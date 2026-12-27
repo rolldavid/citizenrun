@@ -55189,6 +55189,32 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ct-town-committee-certificates
+  kind: crawl_host
+  name: 'Town Committee Certifications of Party Endorsement — Connecticut Town Clerks'
+  publisher: 'Town of East Haven, Connecticut Town Clerk'
+  url: https://www.easthaven-ct.gov/454/Town-Committees-DTC-RTC
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Connecticut municipal Certification of Party Endorsement filings posted by town clerks for Democratic and Republican town committee members (Conn. Gen. Stat. §§ 9-391, 9-392, 9-417). Public municipal records with no reuse restriction found on review. Places endorsed members only after the March primary date when no primary was held, and crops strictly to office, district, and candidate name with zero residential address, phone, or email retention.'
+  licence_spdx: null
+  attribution: 'Town of East Haven, Connecticut Town Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CT
+  hosts: [www.easthaven-ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.easthaven-ct.gov/454/Town-Committees-DTC-RTC',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: easthaven-ct.gov/robots.txt allows /454/Town-Committees-DTC-RTC and /DocumentCenter/View/ under User-agent: * (Crawl-delay: 10). Crops strictly to office, district, and candidate name.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: me-democratic-state-committee
   kind: crawl_host
   name: 'State Committees — Maine Democratic Party'

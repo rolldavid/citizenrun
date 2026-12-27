@@ -1634,6 +1634,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-City-Council/Council-Members-Websites-Info',
     'https://www.dgcoks.gov/county-clerk/voting-and-elections/elected-officials',
     'https://www.dnr.sc.gov/conservation/',
+    'https://www.easthaven-ct.gov/454/Town-Committees-DTC-RTC',
     'https://www.eatoncounty.org/DocumentCenter/View/219/County-Directory-PDF',
     'https://www.ecasb.org/member-districts',
     'https://www.eccv.org/board-members',

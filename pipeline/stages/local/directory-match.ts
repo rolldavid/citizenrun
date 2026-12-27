@@ -415,16 +415,8 @@ function isCityNamedCounty(unitName: string, rowName: string): boolean {
   return rawUnit === `${rawRow} county` || rawUnit === `${rawRow} parish`;
 }
 
-function parsePartyUnitName(name: string): {
-  readonly locality: string;
-  readonly party: string;
-  readonly exactKey: string;
-} | null {
-  const match = PARTY_UNIT_CUE.exec(name.trim());
-  if (match?.[1] === undefined || match[2] === undefined) return null;
-  const locality = match[1].trim();
-  const party = match[2].toLowerCase().replace(/\s+/gu, ' ');
-  const exactLocality = locality
+function normalizePartyLocality(locality: string): string {
+  return locality
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
@@ -438,38 +430,70 @@ function parsePartyUnitName(name: string): {
     .replace(/\bft\.(?=\S)/gu, 'fort ')
     .replace(/\bft\.?\s+/gu, 'fort ')
     .replace(/[^a-z0-9\s]+/gu, ' ')
+    .replace(/\bward\s+0*(\d+)\b/gu, 'ward $1')
     .replace(/\s+/gu, ' ')
     .trim();
+}
+
+function foldBoroSpelling(text: string): string {
+  return text.replace(/borough\b/gu, 'boro');
+}
+
+function parsePartyUnitName(name: string): {
+  readonly locality: string;
+  readonly party: string;
+  readonly exactKey: string;
+} | null {
+  const match = PARTY_UNIT_CUE.exec(name.trim());
+  if (match?.[1] === undefined || match[2] === undefined) return null;
+  const locality = match[1].trim();
+  const party = match[2].toLowerCase().replace(/\s+/gu, ' ');
+  const exactLocality = normalizePartyLocality(locality);
   if (exactLocality === '') return null;
   return { locality, party, exactKey: `${exactLocality}|${party}` };
 }
 
-function matchPartyUnit(rowName: string, units: readonly DirectoryUnitRef[]): string | null {
-  const target = parsePartyUnitName(rowName);
-  if (target === null) return null;
-  const partyUnits = units.filter((unit) => unit.kind === 'party');
-  if (partyUnits.length === 0) return null;
+function extractWardNumberFromSeat(seat: string | null | undefined): string | null {
+  if (seat === null || seat === undefined) return null;
+  const m = /\bward\s+0*(\d+)\b/iu.exec(seat);
+  return m?.[1] ?? null;
+}
 
-  const exact = partyUnits.filter(
-    (unit) => parsePartyUnitName(unit.name)?.exactKey === target.exactKey,
-  );
+function matchPartyLocalityKey(
+  exactKey: string,
+  locality: string,
+  party: string,
+  partyUnits: readonly DirectoryUnitRef[],
+): string | null {
+  const exact = partyUnits.filter((unit) => parsePartyUnitName(unit.name)?.exactKey === exactKey);
   if (exact.length === 1) return exact[0]?.source_key ?? null;
   if (exact.length > 1) return null;
 
-  const targetPlace = directoryPlaceKey(target.locality);
+  // Fold -borough / -boro spelling variants (e.g. Foxboro <-> Foxborough, North Attleboro <-> North Attleborough).
+  const foldedExactKey = foldBoroSpelling(exactKey);
+  if (foldedExactKey !== exactKey || partyUnits.some((u) => /borough\b/iu.test(u.name))) {
+    const folded = partyUnits.filter((unit) => {
+      const parsed = parsePartyUnitName(unit.name);
+      return parsed !== null && foldBoroSpelling(parsed.exactKey) === foldedExactKey;
+    });
+    if (folded.length === 1) return folded[0]?.source_key ?? null;
+    if (folded.length > 1) return null;
+  }
+
+  const targetPlace = directoryPlaceKey(locality);
   if (targetPlace === '') return null;
   const byPlace = partyUnits.filter((unit) => {
     const parsed = parsePartyUnitName(unit.name);
     return (
       parsed !== null &&
-      parsed.party === target.party &&
+      parsed.party === party &&
       directoryPlaceKey(parsed.locality) === targetPlace
     );
   });
   if (byPlace.length === 1) return byPlace[0]?.source_key ?? null;
   if (byPlace.length > 1) {
-    const hasCounty = EXPLICIT_COUNTY_CUE.test(target.locality);
-    const hasCity = EXPLICIT_CITY_CUE.test(target.locality) && !hasCounty;
+    const hasCounty = EXPLICIT_COUNTY_CUE.test(locality);
+    const hasCity = EXPLICIT_CITY_CUE.test(locality) && !hasCounty;
     if (hasCounty) {
       const counties = byPlace.filter((unit) => {
         const parsed = parsePartyUnitName(unit.name);
@@ -489,6 +513,48 @@ function matchPartyUnit(rowName: string, units: readonly DirectoryUnitRef[]): st
       if (cities.length === 1) return cities[0]?.source_key ?? null;
     }
   }
+  return null;
+}
+
+function matchPartyUnit(
+  rowName: string,
+  units: readonly DirectoryUnitRef[],
+  seat?: string | null,
+): string | null {
+  const target = parsePartyUnitName(rowName);
+  if (target === null) return null;
+  const partyUnits = units.filter((unit) => unit.kind === 'party');
+  if (partyUnits.length === 0) return null;
+
+  // When a city committee row names a specific ward in its seat field (e.g. unit "Boston
+  // Democratic Committee", seat "Boston — Ward 1"), resolve to that ward's party committee unit
+  // first when per-ward party units exist.
+  const seatWard = extractWardNumberFromSeat(seat);
+  const localityHasWard = /\bward\s+\d+\b/iu.test(target.exactKey);
+  if (seatWard !== null && !localityHasWard) {
+    const wardLocality = `${target.locality} Ward ${seatWard}`;
+    const wardExactKey = `${normalizePartyLocality(wardLocality)}|${target.party}`;
+    const wardHit = matchPartyLocalityKey(wardExactKey, wardLocality, target.party, partyUnits);
+    if (wardHit !== null) return wardHit;
+  }
+
+  const direct = matchPartyLocalityKey(target.exactKey, target.locality, target.party, partyUnits);
+  if (direct !== null) return direct;
+
+  // When a row embeds a ward number inside the unit name (e.g. "Amesbury (Ward 1) Republican
+  // Committee") for a city that has a single municipal committee unit rather than per-ward units,
+  // fall back cleanly to the city's own party committee unit.
+  if (localityHasWard) {
+    const bareLocality = target.locality
+      .replace(/\s*(?:\(\s*ward\s+\d+\s*\)|[-–—,]?\s*ward\s+\d+)\s*$/iu, '')
+      .trim();
+    if (bareLocality !== '' && bareLocality !== target.locality) {
+      const bareExactKey = `${normalizePartyLocality(bareLocality)}|${target.party}`;
+      const bareHit = matchPartyLocalityKey(bareExactKey, bareLocality, target.party, partyUnits);
+      if (bareHit !== null) return bareHit;
+    }
+  }
+
   return null;
 }
 
@@ -602,6 +668,7 @@ type DirectoryUnitRow = Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
   readonly county?: string | null | undefined;
   readonly office_title?: string | null | undefined;
   readonly body_name?: string | null | undefined;
+  readonly seat?: string | null | undefined;
 };
 
 /**
@@ -670,7 +737,7 @@ export function matchDirectoryUnit(
 /** The unique unit of the row's name and kind, inside the row's county when it prints one. */
 function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef[]): string | null {
   if (row.unit_kind === null && PARTY_UNIT_CUE.test(row.unit_name.trim())) {
-    return matchPartyUnit(row.unit_name, units);
+    return matchPartyUnit(row.unit_name, units, row.seat);
   }
   const trimmedName = row.unit_name.trim();
   const hasCountyCue = EXPLICIT_COUNTY_CUE.test(trimmedName);
@@ -1820,7 +1887,7 @@ const PARTY_STATE_COMMITTEE_TITLE = /\bstate\s+(?:central\s+|executive\s+)?commi
 const PARTY_WARD_TOWNSHIP_TITLE =
   /^(?:(?:democratic|republican|libertarian|green)\s+)?(?:ward|township)\s+(?:or\s+(?:ward|township)\s+)?committee(?:man|woman|person|member|officer|chair(?:man|woman|person)?)\b/iu;
 const PARTY_LOCAL_MUNICIPAL_COMMITTEE_TITLE =
-  /\b(?:(?:city|town|ward|municipal|local)(?:\s*\/\s*(?:city|town|ward|municipal|local))*\s+committee\s+(?:chair(?:man|woman|person)?|member|officer)|municipal\s+(?:chair(?:man|woman|person)?|organization\s+leader))\b/iu;
+  /\b(?:(?:city|town|ward|municipal|local)(?:\s*\/\s*(?:city|town|ward|municipal|local))*\s+committee\s+(?:(?:co-?)?chair(?:man|woman|person)?|member|officer)|municipal\s+(?:(?:co-?)?chair(?:man|woman|person)?|organization\s+leader))\b/iu;
 const PARTY_PRECINCT_TITLE =
   /\b(?:precinct\s+(?:committee(?:\s*(?:man|woman|person|officer|member))?|delegate|chair(?:man|woman|person)?)|county\s+(?:central\s+)?committee\s+(?:member|person|man|woman)|member\s+of\s+(?:the\s+)?county\s+(?:central\s+)?committee|division\s+committee|(?:central\s+)?committee(?:man|woman|person))\b/iu;
 const PARTY_COUNTY_COMMITTEE_TITLE =
@@ -2422,8 +2489,28 @@ export function matchPartyOffice(input: {
   if (isLocalMunicipal) {
     const localOffices = partyOffices.filter((o) => {
       const title = input.records?.get(o.slug)?.title ?? '';
-      return /\b(?:ward|town|municipal|local)\b/iu.test(title);
+      return /\b(?:city|ward|town|municipal|local)\b/iu.test(title);
     });
+    const isChairRow = /\b(?:co-?)?chair(?:man|woman|person)?\b/iu.test(rawTitle);
+    const isMemberRow = !isChairRow && /\bmember\b/iu.test(rawTitle);
+    if (isChairRow) {
+      const chairOffices = localOffices.filter(
+        (o) =>
+          o.officeTypeId === 'party-committee' &&
+          /\bchair\b/iu.test(input.records?.get(o.slug)?.title ?? ''),
+      );
+      if (chairOffices.length === 1 && chairOffices[0] !== undefined) {
+        return { slug: chairOffices[0].slug, seat: input.seat };
+      }
+    }
+    if (isMemberRow) {
+      const memberOffices = localOffices.filter(
+        (o) => o.officeTypeId === 'party-precinct-committee',
+      );
+      if (memberOffices.length === 1 && memberOffices[0] !== undefined) {
+        return { slug: memberOffices[0].slug, seat: input.seat };
+      }
+    }
     if (localOffices.length === 1 && localOffices[0] !== undefined) {
       return { slug: localOffices[0].slug, seat: input.seat };
     }

@@ -6,7 +6,7 @@ import {
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
-import { verifiedOfficialParty } from './official-affiliation.ts';
+import { isPublicPartyReader, verifiedOfficialParty } from './official-affiliation.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
 import { directoryRow, holderName } from './types.ts';
@@ -314,5 +314,19 @@ describe('party of a local official in a serving roster', () => {
     expect(merged.partyConflicts).toHaveLength(1);
     expect(merged.counts['roster_party_filled']).toBe(1);
     expect(merged.counts['roster_party_conflict']).toBe(1);
+  });
+
+  it('excludes party committee readers from isPublicPartyReader', () => {
+    for (const reader of [
+      'ct-town-committee-certificates',
+      'ct-republican-town-committee-chairs',
+      'ma-democratic-local-committee-chairs',
+      'ma-republican-local-committee-chairs',
+      'ma-republican-state-committee',
+      'ma-democratic-state-committee',
+    ]) {
+      expect(isPublicPartyReader(reader), reader).toBe(false);
+    }
+    expect(isPublicPartyReader('ct-sots-town-clerks')).toBe(true);
   });
 });

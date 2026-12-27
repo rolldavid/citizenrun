@@ -114,6 +114,18 @@ function publicPartyRule(directory: string): PartyLabelMap | null {
   return null;
 }
 
+const EXCLUDED_PARTY_READERS: ReadonlySet<string> = new Set([
+  'va-vsa-sheriffs',
+  'la-sos-dpec',
+  'la-sos-rpec',
+  'ct-town-committee-certificates',
+  'ct-republican-town-committee-chairs',
+  'ma-democratic-local-committee-chairs',
+  'ma-republican-local-committee-chairs',
+  'ma-republican-state-committee',
+  'ma-democratic-state-committee',
+]);
+
 /** True when `directory` is a public-office reader whose printed party passes the unified gate. */
 export function isPublicPartyReader(directory: string): boolean {
   if (publicPartyRule(directory) !== null) return true;
@@ -123,9 +135,7 @@ export function isPublicPartyReader(directory: string): boolean {
     trimmed !== 'unverified' &&
     trimmed !== MD_MANUAL.key &&
     trimmed !== PA_DCED_OFFICIALS.key &&
-    trimmed !== 'va-vsa-sheriffs' &&
-    trimmed !== 'la-sos-dpec' &&
-    trimmed !== 'la-sos-rpec'
+    !EXCLUDED_PARTY_READERS.has(trimmed)
   );
 }
 

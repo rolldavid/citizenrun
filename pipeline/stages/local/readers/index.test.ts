@@ -208,6 +208,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ct-gov-municipal-websites',
     'ct-probate-judges',
     'ct-republican-town-committee-chairs',
+    'ct-town-committee-certificates',
     'ct-sots-register',
   ],
   DC: ['dc-oanc', 'dc-council-members', 'dc-sboe-members', 'dc-democratic-state-committee'],
