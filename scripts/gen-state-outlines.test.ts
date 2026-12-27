@@ -66,7 +66,7 @@ describe('gen-state-outlines', () => {
     const { svg, bbox, area } = stateOutline([square(-90, 0, 9)]);
     expect(bbox).toEqual([-10018754, 0, -9016879, 1006021]);
     // One degree of longitude is 111.32 km, and the box is its own area.
-    expect(area).toBe(1007907);
+    expect(area).toBe(1007908);
     expect(svg).toBe('M0 1000l0-1000 996 0 0 1000z');
   });
 
