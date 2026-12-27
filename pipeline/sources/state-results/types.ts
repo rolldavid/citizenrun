@@ -58,6 +58,7 @@ export type ResultsSourceId =
   | 'ca-ceda-city-results'
   | 'ca-ceda-school-results'
   | 'ny-nyc-boe-results'
+  | 'ny-otsego-results'
   | 'ny-sboe-results'
   | 'ks-sos-results'
   | 'ky-sbe-results'
@@ -145,6 +146,25 @@ export interface StateResultsSource {
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */
   certifiedStored?(stored: StoredExport, raw: Uint8Array): Promise<boolean>;
+  /**
+   * Optional day-level aggregation over all stored exports read for one date, run after every
+   * export of the date is parsed (e.g. summing multi-county Kentucky city contests across county
+   * recap sheets and holding incomplete multi-county cities before winner selection).
+   */
+  aggregateDateExports?(
+    exports: readonly {
+      readonly stored: StoredExport;
+      readonly tallies: readonly ContestTally[];
+      readonly certifiedStated: boolean;
+    }[],
+    context?: {
+      readonly expectedCountiesByCity?: ReadonlyMap<string, readonly string[]>;
+    },
+  ): readonly {
+    readonly stored: StoredExport;
+    readonly tallies: readonly ContestTally[];
+    readonly certifiedStated: boolean;
+  }[];
   /** Election dates the host lists, or null when the source has no listing. One request at most. */
   listDates(ctx: RunContext): Promise<readonly string[] | null>;
   /** Fetch one election date's export into the store; null when not modified or not published. */

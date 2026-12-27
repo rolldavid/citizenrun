@@ -1,0 +1,53 @@
+import type { DirectoryReader } from './types.ts';
+import { okCounties, readOklahoma } from '../../../sources/state-local-rosters/ok.ts';
+import {
+  OK_SCHOOL_WEBSITES,
+  readOkSchoolWebsites,
+} from '../../../sources/state-local-rosters/ok-school-websites.ts';
+import {
+  OK_SEB_COUNTY_OFFICERS,
+  readOkSebCountyOfficers,
+} from '../../../sources/state-local-rosters/ok-seb-county-officers.ts';
+import {
+  OK_SEB_JUDGES,
+  readOkSebJudges,
+} from '../../../sources/state-local-rosters/ok-seb-judges.ts';
+import {
+  OK_DAC_ATTORNEYS,
+  readOkDacAttorneys,
+} from '../../../sources/state-local-rosters/ok-dac-attorneys.ts';
+import {
+  OK_TULSA_COUNCIL,
+  readTulsaCouncil,
+} from '../../../sources/state-local-rosters/ok-tulsa-council.ts';
+import {
+  OK_OKC_COUNCIL,
+  readOkcCouncil,
+} from '../../../sources/state-local-rosters/ok-okc-council.ts';
+import {
+  OK_OSDE_BOARD_PRESIDENTS,
+  readOkOsdeBoardPresidents,
+} from '../../../sources/state-local-rosters/ok-osde-board-presidents.ts';
+import {
+  OK_CAAOK_ASSESSORS,
+  readOkCaaokAssessors,
+} from '../../../sources/state-local-rosters/ok-caaok-assessors.ts';
+import {
+  OK_CTAO_TREASURERS,
+  readOkCtaoTreasurers,
+} from '../../../sources/state-local-rosters/ok-ctao-treasurers.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [OK_OKC_COUNCIL.key, readOkcCouncil],
+  [OK_DAC_ATTORNEYS.key, readOkDacAttorneys],
+  ...okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
+  [OK_TULSA_COUNCIL.key, readTulsaCouncil],
+  [OK_SCHOOL_WEBSITES.key, (ctx) => readOkSchoolWebsites(ctx)],
+  [OK_OSDE_BOARD_PRESIDENTS.key, readOkOsdeBoardPresidents],
+  [OK_CAAOK_ASSESSORS.key, readOkCaaokAssessors],
+  [OK_CTAO_TREASURERS.key, readOkCtaoTreasurers],
+  [OK_SEB_COUNTY_OFFICERS.key, (ctx) => readOkSebCountyOfficers(ctx)],
+  [OK_SEB_JUDGES.key, (ctx) => readOkSebJudges(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [...okCounties.map((s) => s.key)];

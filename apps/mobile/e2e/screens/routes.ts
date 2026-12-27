@@ -7618,6 +7618,7 @@ export const SCREENS: ScreenEntry[] = [
   // Home's upload row and the viewer's new posts.
   { id: 'home-upload-preparing', path: '/dev/screens/home/uploadPreparing', auth: 'none' },
   { id: 'home-upload-progress', path: '/dev/screens/home/uploadProgress', auth: 'none' },
+  { id: 'home-upload-finishing', path: '/dev/screens/home/uploadFinishing', auth: 'none' },
   { id: 'home-upload-failed', path: '/dev/screens/home/uploadFailed', auth: 'none' },
   { id: 'home-upload-refused', path: '/dev/screens/home/uploadRefused', auth: 'none' },
   { id: 'home-post-processing', path: '/dev/screens/home/postProcessing', auth: 'none' },

@@ -1,0 +1,91 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  WI_CIRCUIT_CLERKS,
+  readWisconsinCircuitClerks,
+} from '../../../sources/state-local-rosters/wi-circuit.ts';
+import {
+  WI_COUNTY_OFFICERS,
+  readWisconsinCountyOfficers,
+} from '../../../sources/state-local-rosters/wi-county.ts';
+import { wiTownBooks, readWiTownBoards } from '../../../sources/state-local-rosters/wi-towns.ts';
+import {
+  WI_DOJ_SHERIFFS,
+  readWiDojSheriffs,
+} from '../../../sources/state-local-rosters/wi-doj-sheriffs.ts';
+import { WI_JUDGES, readWiJudges } from '../../../sources/state-local-rosters/wi-judges.ts';
+import { WI_BATCH23_READERS } from '../../../sources/state-local-rosters/wi-mi-il-officials-batch23.ts';
+import {
+  WI_MADISON_COUNCIL,
+  readMadisonCouncil,
+} from '../../../sources/state-local-rosters/wi-madison-council.ts';
+import {
+  WI_MILWAUKEE_COUNCIL,
+  readMilwaukeeCouncil,
+} from '../../../sources/state-local-rosters/wi-milwaukee-council.ts';
+import {
+  WI_DANE_SUPERVISORS,
+  readWiDaneSupervisors,
+} from '../../../sources/state-local-rosters/wi-dane-supervisors.ts';
+import {
+  WI_VILAS_TOWNS,
+  readWiVilasTowns,
+} from '../../../sources/state-local-rosters/plains-greatlakes-townships.ts';
+import {
+  WI_REPUBLICAN_EXECUTIVE_COMMITTEE,
+  readStatePartyBatch19,
+  WI_DEMOCRATIC_OFFICERS,
+  WI_DEMOCRATIC_CONGRESSIONAL_CHAIRS,
+} from '../../../sources/state-local-rosters/state-party-batch19.ts';
+import {
+  WI_WCCA_CLERKS,
+  readWiWccaClerks,
+} from '../../../sources/state-local-rosters/wi-wcca-clerks.ts';
+import {
+  WI_CIRCUIT_CLERKS_PDF,
+  readWiCircuitClerksPdf,
+} from '../../../sources/state-local-rosters/wi-circuit-pdf.ts';
+import {
+  COUNTY_OFFICE_PAGES,
+  readCountyOfficePagesForState,
+} from '../../../sources/state-local-rosters/county-office-pages.ts';
+import {
+  WI_APPEALS_JUDGES,
+  readWiAppealsJudges,
+} from '../../../sources/state-local-rosters/wi-appeals-judges.ts';
+import { WI_WEC_CLERKS, readWisconsinClerks } from '../../../sources/state-local-rosters/wi.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
+  [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
+  [WI_CIRCUIT_CLERKS_PDF.key, (ctx) => readWiCircuitClerksPdf(ctx).then((r) => r.read)],
+  [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WI')],
+  [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
+  [WI_DOJ_SHERIFFS.key, readWiDojSheriffs],
+  [WI_JUDGES.key, readWiJudges],
+  [WI_MADISON_COUNCIL.key, readMadisonCouncil],
+  [WI_MILWAUKEE_COUNCIL.key, readMilwaukeeCouncil],
+  [WI_DANE_SUPERVISORS.key, readWiDaneSupervisors],
+  ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
+  [WI_VILAS_TOWNS.key, readWiVilasTowns],
+  [WI_WCCA_CLERKS.key, readWiWccaClerks],
+  [WI_APPEALS_JUDGES.key, readWiAppealsJudges],
+  [
+    WI_REPUBLICAN_EXECUTIVE_COMMITTEE.key,
+    (ctx) => readStatePartyBatch19(ctx, 'wi-republican-executive-committee'),
+  ],
+  [WI_DEMOCRATIC_OFFICERS.key, (ctx) => readStatePartyBatch19(ctx, 'wi-democratic-officers')],
+  [
+    WI_DEMOCRATIC_CONGRESSIONAL_CHAIRS.key,
+    (ctx) => readStatePartyBatch19(ctx, 'wi-democratic-congressional-chairs'),
+  ],
+  ...WI_BATCH23_READERS,
+];
+
+export const GATED_READERS: readonly string[] = [
+  WI_CIRCUIT_CLERKS.key,
+  WI_COUNTY_OFFICERS.key,
+  ...wiTownBooks.map((s) => s.key),
+  WI_REPUBLICAN_EXECUTIVE_COMMITTEE.key,
+  WI_DEMOCRATIC_OFFICERS.key,
+  WI_DEMOCRATIC_CONGRESSIONAL_CHAIRS.key,
+];

@@ -4,12 +4,18 @@
 //    township committeepersons across all 102 counties (10 ILCS 5/7-9).
 // 2. County Officers (`coofficers.pdf`): elected county officers across all 102 counties,
 //    applying edition-date guards for offices that turned over in December 2026.
-// 3. Judicial Officers (`judicialofficers.pdf`): currently held (emits zero rows) until
-//    circuit headings for circuits 21-24 and Cook County and retired/deceased status tags
-//    are parsed safely.
+// 3. Judicial Officers (`judicialofficers.pdf`): joined with the certified ISBE General Election
+//    Official Canvass (`<year>GEOfficialVote.pdf` from `DownloadVoteTotals.aspx`) so retained
+//    judges advance to their new term, election winners replace departing judges, newly converted
+//    associate judgeships are seated, open seats remain empty, and no judge with an ended term is
+//    emitted. Held automatically (zero judicial rows) whenever a pre-turnover book lacks its
+//    matching certified canvass.
 // Home addresses, courthouse street addresses, phone numbers, and emails are discarded at parse.
+import { MONDAY, nthWeekdayOfMonth } from '@citizenrun/rules';
+import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { IL_DOWNLOAD_TOTALS_URL, buildIlYearPostBody, parseIlYears } from '../state-results/il.ts';
 import { parseJudgeName } from './judicial-helpers-batch2.ts';
 import {
   byteOrder,
@@ -18,8 +24,22 @@ import {
   streamPdfPages,
   titleCasePlace,
 } from './pdf-roster-helpers.ts';
-import { cleanRows, countsOf, directoryRow, readFailure, words } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  fetchBody,
+  readFailure,
+  words,
+} from './types.ts';
+import type {
+  DirectoryRead,
+  DirectoryRow,
+  DirectorySource,
+  FetchFailure,
+  HolderName,
+} from './types.ts';
 import type { PdfItem } from './va.ts';
 
 export const SOURCE_IDS = ['il-sbe-officials'] as const;
@@ -30,6 +50,7 @@ export const IL_SBE_COUNTY_PDF_URL =
   'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/coofficers.pdf';
 export const IL_SBE_JUDICIAL_PDF_URL =
   'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/judicialofficers.pdf';
+export const IL_SBE_VOTE_TOTALS_URL = IL_DOWNLOAD_TOTALS_URL;
 
 export const IL_SBE_OFFICIALS: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -54,12 +75,13 @@ export const IL_SBE_OFFICIALS: DirectorySource = {
     'holder',
     'role',
     'party',
+    'termStart',
     'termEnd',
     'selection',
     'asOf',
   ],
   notes:
-    'Streams official ISBE Party Officials, County Officers, and Judicial Officers PDF books in memory without persisting raw files containing home addresses or phones. Preserves county, precinct, ward, and township labels; applies edition-date turnover rules and judicial replacement notes.',
+    'Streams official ISBE Party Officials, County Officers, Judicial Officers, and certified General Election Official Canvass PDFs in memory without persisting raw files containing home addresses or phones. Joins the judicial book with the certified canvass so retained judges, vacancy winners, and converted seats are current and no ended terms are published.',
 };
 
 const MAX_PDF_BYTES = 12_000_000;
@@ -547,23 +569,206 @@ export function parseIlSbeCountyPages(
   return { rows, asOf, vacant, unread };
 }
 
-const JUDICIAL_CIRCUIT_RE =
-  /^([A-Z0-9]+(?:[- ][A-Z0-9]+)*(?:ST|ND|RD|TH)?)\s+JUDICIAL\s+CIRCUIT\b/iu;
+const IL_ALLOWED_CANVASS_HOSTS: ReadonlySet<string> = new Set([
+  'www.elections.il.gov',
+  'elections.il.gov',
+]);
+
+const ORDINAL_TO_NUM: Readonly<Record<string, number>> = {
+  first: 1,
+  '1st': 1,
+  '1': 1,
+  second: 2,
+  '2nd': 2,
+  '2': 2,
+  third: 3,
+  '3rd': 3,
+  '3': 3,
+  fourth: 4,
+  '4th': 4,
+  '4': 4,
+  fifth: 5,
+  '5th': 5,
+  '5': 5,
+  sixth: 6,
+  '6th': 6,
+  '6': 6,
+  seventh: 7,
+  '7th': 7,
+  '7': 7,
+  eighth: 8,
+  '8th': 8,
+  '8': 8,
+  ninth: 9,
+  '9th': 9,
+  '9': 9,
+  tenth: 10,
+  '10th': 10,
+  '10': 10,
+  eleventh: 11,
+  '11th': 11,
+  '11': 11,
+  twelfth: 12,
+  '12th': 12,
+  '12': 12,
+  thirteenth: 13,
+  '13th': 13,
+  '13': 13,
+  fourteenth: 14,
+  '14th': 14,
+  '14': 14,
+  fifteenth: 15,
+  '15th': 15,
+  '15': 15,
+  sixteenth: 16,
+  '16th': 16,
+  '16': 16,
+  seventeenth: 17,
+  '17th': 17,
+  '17': 17,
+  eighteenth: 18,
+  '18th': 18,
+  '18': 18,
+  nineteenth: 19,
+  '19th': 19,
+  '19': 19,
+  twentieth: 20,
+  '20th': 20,
+  '20': 20,
+  'twenty-first': 21,
+  'twenty first': 21,
+  '21st': 21,
+  '21': 21,
+  'twenty-second': 22,
+  'twenty second': 22,
+  '22nd': 22,
+  '22': 22,
+  'twenty-third': 23,
+  'twenty third': 23,
+  '23rd': 23,
+  '23': 23,
+  'twenty-fourth': 24,
+  'twenty fourth': 24,
+  '24th': 24,
+  '24': 24,
+};
+
+const NUM_TO_ORDINAL_TITLE: Readonly<Record<number, string>> = {
+  1: 'First',
+  2: 'Second',
+  3: 'Third',
+  4: 'Fourth',
+  5: 'Fifth',
+  6: 'Sixth',
+  7: 'Seventh',
+  8: 'Eighth',
+  9: 'Ninth',
+  10: 'Tenth',
+  11: 'Eleventh',
+  12: 'Twelfth',
+  13: 'Thirteenth',
+  14: 'Fourteenth',
+  15: 'Fifteenth',
+  16: 'Sixteenth',
+  17: 'Seventeenth',
+  18: 'Eighteenth',
+  19: 'Nineteenth',
+  20: 'Twentieth',
+  21: 'Twenty-first',
+  22: 'Twenty-second',
+  23: 'Twenty-third',
+  24: 'Twenty-fourth',
+};
+
+const IL_24TH_BARE_COUNTIES: ReadonlySet<string> = new Set([
+  'MONROE',
+  'PERRY',
+  'RANDOLPH',
+  'WASHINGTON',
+]);
+
+const IL_COUNTY_CANONICAL: Readonly<Record<string, string>> = {
+  jodaviess: 'Jo Daviess County',
+  'jo daviess': 'Jo Daviess County',
+  dewitt: 'DeWitt County',
+  'de witt': 'DeWitt County',
+  dekalb: 'DeKalb County',
+  'de kalb': 'DeKalb County',
+  dupage: 'DuPage County',
+  'du page': 'DuPage County',
+  lasalle: 'LaSalle County',
+  'la salle': 'LaSalle County',
+  mcdonough: 'McDonough County',
+  mchenry: 'McHenry County',
+  mclean: 'McLean County',
+  'st clair': 'St. Clair County',
+};
+
+const JUDICIAL_DISTRICT_RE = /^([A-Z0-9]+(?:[\s-]+[A-Z0-9]+)*)\s+JUDICIAL\s+DISTRICT$/iu;
+const JUDICIAL_CIRCUIT_RE = /^([A-Z0-9]+(?:[\s-]+[A-Z0-9]+)*)\s+JUDICIAL\s+CIRCUIT\b/iu;
 const COOK_CIRCUIT_RE = /^(?:CIRCUIT\s+COURT\s+OF\s+)?COOK\s+COUNTY(?:\s+JUDICIAL\s+CIRCUIT)?$/iu;
 const APPELLATE_DIST_RE =
-  /^([A-Z0-9]+(?:[- ][A-Z0-9]+)*(?:ST|ND|RD|TH)?)\s+APPELLATE\s+DISTRICT\b/iu;
-const SUPREME_COURT_RE = /^SUPREME\s+COURT\b/iu;
+  /^([A-Z0-9]+(?:[\s-]+[A-Z0-9]+)*(?:ST|ND|RD|TH)?)\s+APPELLATE\s+DISTRICT\b/iu;
+const SUPREME_COURT_RE = /^(?:THE\s+)?SUPREME\s+COURT\b/iu;
+const APPELLATE_COURT_RE = /^(?:THE\s+)?APPELLATE\s+COURT\b/iu;
+const CIRCUIT_COURT_RE = /^(?:THE\s+)?CIRCUIT\s+COURT\b/iu;
+const SUBCIRCUIT_RE = /^([A-Z0-9]+(?:[\s-]+[A-Z0-9]+)*)\s+SUBCIRCUIT$/iu;
 const RESIDENT_COUNTY_RE =
-  /^(?:Resident\s+Judge\s*[-–—:]\s*)?([A-Z][A-Za-z.' -]{1,28})\s+County$/iu;
+  /^(?:Resident\s+Judge\s*[-–—:]\s*)?([A-Z][A-Za-z.' -]{1,28})\s+COUN(?:TY|RY)$/iu;
 const TERM_ENDS_RE = /Term\s+Ends\s*:?\s*(20\d\d)\b/iu;
+const STANDALONE_TERM_ENDS_RE = /^Term\s+Ends\s*:?\s*(20\d\d)$/iu;
 const REPLACED_BY_RE =
-  /\bReplaced\s+by\s+([^;(,]+?)(?:\s*\(([DR])\))?(?=\s+Term\s+Ends\b|\s*[;,.]|$)/iu;
-const INACTIVE_JUDGE_NOTE_RE =
-  /\b(?:retired|deceased|resigned|appointed\s+to|elevated\s+to|recalled|removed)\b/iu;
-const LAST_FIRST_JUDGE_RE = /^([A-Z][^,]+),\s+(?:(II|III|IV|V|Jr\.?|Sr\.?),\s*)?([A-Z][^,]*)$/u;
+  /^\(?Replaced\s+by\s+([^;(,)]+?)(?:\s*\(([DR])\))?\)?(?=\s+Term\s+Ends\b|\s*[;,.]|$)/iu;
+const INLINE_REPLACED_BY_RE =
+  /\bReplaced\s+by\s+([^;(,)]+?)(?:\s*\(([DR])\))?(?=\s+Term\s+Ends\b|\s*[;,.]|$)/iu;
+const DEPARTURE_NOTE_RE =
+  /\b(?:retired|deceased|resigned|appointed\s+to|elected\s+(?:[\w\s]+\s+)?(?:appellate|supreme)|elevated\s+to|recalled|removed|not\s+retained|term\s+expired)\b/iu;
+const LAST_FIRST_JUDGE_RE = /^([A-Za-z][^,]+),\s+(?:(II|III|IV|V|Jr\.?|Sr\.?),?\s+)?([A-Z][^,]*)$/u;
+
+/**
+ * Illinois judicial terms commence and expire on the first Monday in December of the even
+ * election year (Ill. Const. art. VI, § 12(d)).
+ */
+export function ilJudicialTermBoundary(year: number): string {
+  return nthWeekdayOfMonth(year, 12, MONDAY, 1);
+}
+
+/**
+ * Returns the most recent even general-election year whose judicial term boundary
+ * (first Monday in December) is on or before `readOn`.
+ */
+export function latestIlJudicialTurnoverYear(readOn: string): number {
+  const year = Number.parseInt(readOn.slice(0, 4), 10);
+  let candidate = year % 2 === 0 ? year : year - 1;
+  if (ilJudicialTermBoundary(candidate) > readOn) {
+    candidate -= 2;
+  }
+  return candidate;
+}
+
+function parseJudicialOrdinal(raw: string): number | null {
+  const normalized = raw
+    .toLowerCase()
+    .replace(/\s*-\s*/gu, '-')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return ORDINAL_TO_NUM[normalized] ?? null;
+}
+
+function canonicalIlCounty(raw: string): string {
+  const stripped = words(raw)
+    .replace(/\s+coun(?:ty|ry)$/iu, '')
+    .trim();
+  const key = stripped.toLowerCase().replace(/\./gu, '').replace(/\s+/gu, ' ');
+  const mapped = IL_COUNTY_CANONICAL[key];
+  if (mapped !== undefined) return mapped;
+  return `${titleCasePlace(stripped)} County`;
+}
 
 function flipLastFirstJudgeName(raw: string): string {
-  const trimmed = raw.trim();
+  const trimmed = words(raw)
+    .replace(/\s+\./gu, '.')
+    .replace(/\.\s*,/gu, ',');
   if (/Term|COUNTY|CIRCUIT/iu.test(trimmed)) return trimmed;
   const match = LAST_FIRST_JUDGE_RE.exec(trimmed);
   if (!match?.[1] || !match[3]) return trimmed;
@@ -571,28 +776,445 @@ function flipLastFirstJudgeName(raw: string): string {
   return words(match[2] ? `${match[3]} ${match[1]}, ${match[2]}` : `${match[3]} ${match[1]}`);
 }
 
-/**
- * Parser for ISBE `judicialofficers.pdf`. Held by default (`allowHeld !== true`) so misassigned
- * courts or departed judges are never seated automatically; when `allowHeld: true` is passed,
- * parses Supreme, Appellate, 1st-25th Judicial Circuit, and Cook County judges, applying
- * "Replaced by" amendments, flipping Last-First names, and dropping retired/deceased/moved rows.
- */
-export function parseIlSbeJudicialPages(
-  pages: readonly (readonly PdfItem[])[],
-  source: {
-    readonly sourceUrl: string;
-    readonly readOn: string;
-    readonly allowHeld?: boolean;
-  },
-): IlBookParseResult {
-  if (!IsoDateSchema.safeParse(source.readOn).success || pages.length === 0) {
-    return { rows: [], asOf: null, vacant: 0, unread: [] };
+function parseIlJudgeName(raw: string): HolderName | null {
+  const normalized = words(raw)
+    .replace(/\s+\./gu, '.')
+    .replace(/\.\s*,/gu, ',')
+    .replace(/[“”"][^“”"]+[“”"]/gu, ' ')
+    .replace(/\bde([A-Z])/gu, 'de $1');
+  const direct = parseJudgeName(normalized);
+  if (direct !== null) return direct;
+  const spaced = words(normalized.replace(/\b([A-Z])\.([A-Z])\./gu, '$1. $2.'));
+  return parseJudgeName(spaced);
+}
+
+function judgeNameTokens(name: string): string[] {
+  return name
+    .replace(/[“”"][^“”"]+[“”"]/gu, ' ')
+    .replace(/\([^)]+\)/gu, ' ')
+    .replace(/[’']/gu, '')
+    .replace(/\b(?:jr|sr|ii|iii|iv|v)\b\.?/giu, '')
+    .replace(/[-.,]/gu, ' ')
+    .toLowerCase()
+    .split(/\s+/u)
+    .filter((tok) => tok !== '');
+}
+
+function judgeNamesMatch(bookName: string, canvassName: string): boolean {
+  const b = judgeNameTokens(bookName);
+  const c = judgeNameTokens(canvassName);
+  if (b.length === 0 || c.length === 0) return false;
+  if (b.join(' ') === c.join(' ')) return true;
+
+  const bLast = b[b.length - 1] ?? '';
+  const cLast = c[c.length - 1] ?? '';
+  const bLast2 = b.slice(-2).join(' ');
+  const cLast2 = c.slice(-2).join(' ');
+  const bPrev = b[b.length - 2] ?? '';
+  const cPrev = c[c.length - 2] ?? '';
+  const sameLast =
+    bLast === cLast ||
+    bLast2 === cLast2 ||
+    (cPrev !== '' && bLast === cPrev) ||
+    (bPrev !== '' && cLast === bPrev);
+  if (!sameLast) return false;
+
+  const bFirst = b[0] ?? '';
+  const cFirst = c[0] ?? '';
+  if (bFirst === cFirst) return true;
+  if (bFirst.length === 1 && cFirst.startsWith(bFirst)) return true;
+  if (cFirst.length === 1 && bFirst.startsWith(cFirst)) return true;
+
+  const bGiven = b.slice(0, -1);
+  const cGiven = c.slice(0, -1);
+  if (bGiven.some((tok) => tok.length > 1 && cGiven.includes(tok))) return true;
+
+  // Common nickname/shortening pairs within the same surname and circuit (e.g. Tad/Talmadge, Chris/Christ, Marie/Maire).
+  if (
+    bFirst.length >= 2 &&
+    cFirst.length >= 2 &&
+    bFirst[0] === cFirst[0] &&
+    (bFirst.slice(0, 2) === cFirst.slice(0, 2) ||
+      (bFirst.length <= 4 && cFirst.includes(bFirst.slice(0, 2))) ||
+      (cFirst.length <= 4 && bFirst.includes(cFirst.slice(0, 2))))
+  ) {
+    return true;
   }
 
-  let asOf: string | null = null;
+  return false;
+}
+
+function firstAndMiddleInitialMatch(bookName: string, canvassName: string): boolean {
+  const b = judgeNameTokens(bookName);
+  const c = judgeNameTokens(canvassName);
+  if (b.length < 3 || c.length < 3) return false;
+  const bFirst = b[0] ?? '';
+  const cFirst = c[0] ?? '';
+  const bMid = b[1] ?? '';
+  const cMid = c[1] ?? '';
+  return bFirst.length >= 3 && bFirst === cFirst && bMid[0] !== undefined && bMid[0] === cMid[0];
+}
+
+export type IlJudicialScope =
+  | { readonly court: 'supreme'; readonly district: number }
+  | { readonly court: 'appellate'; readonly district: number }
+  | { readonly court: 'circuit'; readonly circuit: number | 'cook' };
+
+export type IlJudicialArea =
+  | { readonly kind: 'at_large' }
+  | { readonly kind: 'inside_chicago' }
+  | { readonly kind: 'county'; readonly county: string }
+  | { readonly kind: 'subcircuit'; readonly subcircuit: number };
+
+export type IlCanvassContestOutcome =
+  | {
+      readonly kind: 'vacancy';
+      readonly scope: IlJudicialScope;
+      readonly area: IlJudicialArea;
+      readonly vacancyOf: string;
+      readonly winnerName: string;
+      readonly winnerParty: 'Democratic' | 'Republican' | null;
+    }
+  | {
+      readonly kind: 'converted';
+      readonly scope: IlJudicialScope;
+      readonly area: IlJudicialArea;
+      readonly convertedFrom: string;
+      readonly winnerName: string;
+      readonly winnerParty: 'Democratic' | 'Republican' | null;
+    }
+  | {
+      readonly kind: 'retention';
+      readonly scope: IlJudicialScope;
+      readonly retainName: string;
+      readonly retained: boolean;
+    };
+
+export type IlCanvassParseResult = {
+  readonly electionYear: number | null;
+  readonly electionDate: string | null;
+  readonly contests: readonly IlCanvassContestOutcome[];
+  readonly unread: readonly string[];
+};
+
+export type IlJudicialJoinCounts = {
+  readonly totalBookSeats: number;
+  readonly continuing: number;
+  readonly retained: number;
+  readonly replacedByWinner: number;
+  readonly convertedNewSeats: number;
+  readonly openEmpty: number;
+};
+
+export type IlJudicialBookParseResult = IlBookParseResult & {
+  readonly held: boolean;
+  readonly joinCounts: IlJudicialJoinCounts | null;
+};
+
+function scopeKey(scope: IlJudicialScope): string {
+  return scope.court === 'circuit'
+    ? `circuit:${String(scope.circuit)}`
+    : `${scope.court}:${String(scope.district)}`;
+}
+
+function areaKey(area: IlJudicialArea): string {
+  if (area.kind === 'county') return `county:${area.county}`;
+  if (area.kind === 'subcircuit') return `subcircuit:${String(area.subcircuit)}`;
+  return area.kind;
+}
+
+/**
+ * Extracts the official `<year>GEOfficialVote.pdf` URL from a year-selected ISBE
+ * `DownloadVoteTotals.aspx` HTML response.
+ */
+export function parseIlOfficialVotePdfLink(
+  html: string,
+  pageUrl: string,
+  year: number,
+): string | null {
+  const $ = load(html);
+  const expected = new RegExp(`^${String(year)}GEOfficialVote\\.pdf$`, 'iu');
+  let found: string | null = null;
+
+  $('#ContentPlaceHolder1_CanTot a[href], #ContentPlaceHolder1_CanTotCty a[href], a[href]').each(
+    (_, anchor) => {
+      if (found !== null) return;
+      const text = words($(anchor).text());
+      if (!expected.test(text)) return;
+      const rawHref = ($(anchor).attr('href') ?? '').trim();
+      if (rawHref === '') return;
+      try {
+        const resolved = new URL(rawHref, pageUrl);
+        if (
+          resolved.protocol === 'https:' &&
+          IL_ALLOWED_CANVASS_HOSTS.has(resolved.hostname.toLowerCase())
+        ) {
+          found = resolved.toString();
+        }
+      } catch {
+        // Ignore malformed links.
+      }
+    },
+  );
+
+  return found;
+}
+
+const CANVASS_COURT_RE = /^JUDGE\s+OF\s+THE\s+(SUPREME|APPELLATE|CIRCUIT)\s+COURT$/iu;
+const CANVASS_VACANCY_RE =
+  /^\(To\s+fill\s+the\s+vacancy\s+of(?:\s+the)?\s+(?:Hon\.?\s*)?(.+?)\)?$/iu;
+const CANVASS_CONVERTED_RE = /^\(Converted\s+from\s+Associate\s+Judgeship\s+of\s+(.+?)\)?$/iu;
+const CANVASS_RETAIN_RE = /^RETAIN\s+(.+)$/iu;
+const CANVASS_WON_RE = /^\(Won\)\s+(.+?)\s+(DEM|REP|IND|LIB|GRN|NP)\s+[\d,]+\s+[\d.]+\s*%$/iu;
+const CANVASS_RTN_YES_RE = /^\(RTN\)\s+YES\b/iu;
+const CANVASS_PLAIN_YES_RE = /^YES\s+[\d,]+\s+[\d.]+\s*%$/iu;
+const CANVASS_NR_RE = /^\(NR\)\s+/iu;
+
+/**
+ * Parses judicial vacancy, retention, and converted-associate outcomes from the certified ISBE
+ * General Election Official Canvass PDF (`<year>GEOfficialVote.pdf`). Deduplicates repeated
+ * multi-page contest headers so every judicial contest is applied at most once.
+ */
+export function parseIlSbeCanvassPages(
+  pages: readonly (readonly PdfItem[])[],
+): IlCanvassParseResult {
+  if (pages.length === 0) {
+    return { electionYear: null, electionDate: null, contests: [], unread: [] };
+  }
+
+  let electionDate: string | null = null;
+  let electionYear: number | null = null;
   for (const page of pages.slice(0, 3)) {
     for (const line of pageLinesText(page)) {
-      if (/\b(?:amended|updated|as\s+of|revised)\b/iu.test(line)) {
+      if (electionDate === null) {
+        const parsed = parseWrittenDate(line);
+        if (parsed !== null) {
+          electionDate = parsed;
+          electionYear = Number.parseInt(parsed.slice(0, 4), 10);
+        }
+      }
+    }
+    if (electionDate !== null) break;
+  }
+
+  type DraftContest = {
+    court: 'supreme' | 'appellate' | 'circuit';
+    scope: IlJudicialScope | null;
+    area: IlJudicialArea;
+    vacancyOf: string | null;
+    convertedFrom: string | null;
+    retainName: string | null;
+    winnerName: string | null;
+    winnerParty: 'Democratic' | 'Republican' | null;
+    retained: boolean | null;
+    sawYesNo: boolean;
+  };
+
+  const drafts: DraftContest[] = [];
+  let current: DraftContest | null = null;
+  const unread: string[] = [];
+
+  for (const page of pages) {
+    for (const line of pageLinesText(page)) {
+      if (/^\d+$/u.test(line) || /\.{5,}/u.test(line)) continue;
+
+      const courtMatch = CANVASS_COURT_RE.exec(line);
+      if (courtMatch?.[1]) {
+        if (current !== null) drafts.push(current);
+        const courtLower = courtMatch[1].toLowerCase() as 'supreme' | 'appellate' | 'circuit';
+        current = {
+          court: courtLower,
+          scope: null,
+          area: { kind: 'at_large' },
+          vacancyOf: null,
+          convertedFrom: null,
+          retainName: null,
+          winnerName: null,
+          winnerParty: null,
+          retained: null,
+          sawYesNo: false,
+        };
+        continue;
+      }
+
+      if (current === null) continue;
+
+      const vacMatch = CANVASS_VACANCY_RE.exec(line);
+      if (vacMatch?.[1]) {
+        current.vacancyOf = words(vacMatch[1]);
+        continue;
+      }
+
+      const convMatch = CANVASS_CONVERTED_RE.exec(line);
+      if (convMatch?.[1]) {
+        current.convertedFrom = words(convMatch[1]);
+        continue;
+      }
+
+      const retMatch = CANVASS_RETAIN_RE.exec(line);
+      if (retMatch?.[1]) {
+        current.retainName = words(retMatch[1]);
+        continue;
+      }
+
+      const wonMatch = CANVASS_WON_RE.exec(line);
+      if (wonMatch?.[1] && wonMatch[2]) {
+        current.winnerName = words(wonMatch[1]);
+        current.winnerParty = normalizeParty(wonMatch[2]);
+        continue;
+      }
+
+      if (CANVASS_RTN_YES_RE.test(line)) {
+        current.retained = true;
+        current.sawYesNo = true;
+        continue;
+      }
+
+      if (CANVASS_NR_RE.test(line)) {
+        current.retained = false;
+        current.sawYesNo = true;
+        continue;
+      }
+
+      if (CANVASS_PLAIN_YES_RE.test(line)) {
+        current.sawYesNo = true;
+        continue;
+      }
+
+      if (
+        current.vacancyOf !== null ||
+        current.convertedFrom !== null ||
+        current.retainName !== null ||
+        current.winnerName !== null ||
+        current.retained !== null
+      ) {
+        continue;
+      }
+
+      if (COOK_CIRCUIT_RE.test(line) && current.court === 'circuit') {
+        current.scope = { court: 'circuit', circuit: 'cook' };
+        continue;
+      }
+      const distMatch = JUDICIAL_DISTRICT_RE.exec(line);
+      if (distMatch?.[1] && (current.court === 'supreme' || current.court === 'appellate')) {
+        const num = parseJudicialOrdinal(distMatch[1]);
+        if (num !== null && num >= 1 && num <= 5) {
+          current.scope = { court: current.court, district: num };
+        }
+        continue;
+      }
+      const circMatch = JUDICIAL_CIRCUIT_RE.exec(line);
+      if (circMatch?.[1] && current.court === 'circuit') {
+        const num = parseJudicialOrdinal(circMatch[1]);
+        if (num !== null && num >= 1 && num <= 24) {
+          current.scope = { court: 'circuit', circuit: num };
+        }
+        continue;
+      }
+      const subMatch = SUBCIRCUIT_RE.exec(line);
+      if (subMatch?.[1] && current.court === 'circuit') {
+        const num = parseJudicialOrdinal(subMatch[1]);
+        if (num !== null && num >= 1 && num <= 20) {
+          current.area = { kind: 'subcircuit', subcircuit: num };
+        }
+        continue;
+      }
+      const countyMatch = RESIDENT_COUNTY_RE.exec(line);
+      if (countyMatch?.[1] && current.court === 'circuit') {
+        current.area = { kind: 'county', county: canonicalIlCounty(countyMatch[1]) };
+      }
+    }
+  }
+  if (current !== null) drafts.push(current);
+
+  const contests: IlCanvassContestOutcome[] = [];
+  const seen = new Set<string>();
+
+  for (const draft of drafts) {
+    if (draft.scope === null) continue;
+
+    if (draft.vacancyOf !== null && draft.winnerName !== null) {
+      const dedupeKey = `vacancy|${scopeKey(draft.scope)}|${areaKey(draft.area)}|${draft.vacancyOf.toLowerCase()}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      contests.push({
+        kind: 'vacancy',
+        scope: draft.scope,
+        area: draft.area,
+        vacancyOf: draft.vacancyOf,
+        winnerName: draft.winnerName,
+        winnerParty: draft.winnerParty,
+      });
+      continue;
+    }
+
+    if (draft.convertedFrom !== null && draft.winnerName !== null) {
+      const dedupeKey = `converted|${scopeKey(draft.scope)}|${areaKey(draft.area)}|${draft.convertedFrom.toLowerCase()}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      contests.push({
+        kind: 'converted',
+        scope: draft.scope,
+        area: draft.area,
+        convertedFrom: draft.convertedFrom,
+        winnerName: draft.winnerName,
+        winnerParty: draft.winnerParty,
+      });
+      continue;
+    }
+
+    if (draft.retainName !== null && (draft.retained !== null || draft.sawYesNo)) {
+      const retained = draft.retained === true;
+      const dedupeKey = `retention|${scopeKey(draft.scope)}|${draft.retainName.toLowerCase()}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      contests.push({
+        kind: 'retention',
+        scope: draft.scope,
+        retainName: draft.retainName,
+        retained,
+      });
+      continue;
+    }
+
+    if (
+      (draft.vacancyOf !== null || draft.convertedFrom !== null || draft.retainName !== null) &&
+      draft.winnerName === null &&
+      draft.retained === null &&
+      !draft.sawYesNo
+    ) {
+      // Multi-page continuation header without results on the second page — safely ignored.
+      continue;
+    }
+    if (draft.winnerName !== null || draft.retained !== null) {
+      unread.push(`canvass_unclassified | ${scopeKey(draft.scope)}`);
+    }
+  }
+
+  return { electionYear, electionDate, contests, unread };
+}
+
+type BookSeat = {
+  readonly scope: IlJudicialScope;
+  readonly area: IlJudicialArea;
+  readonly rawName: string;
+  readonly bookName: string;
+  readonly party: 'Democratic' | 'Republican' | null;
+  readonly termEndYear: number;
+  readonly departure: boolean;
+  replacedBy: string | null;
+  replacedByParty: 'Democratic' | 'Republican' | null;
+  replacedByInactive: boolean;
+};
+
+function parseJudicialBookSeats(pages: readonly (readonly PdfItem[])[]): {
+  readonly asOf: string | null;
+  readonly seats: readonly BookSeat[];
+} {
+  let asOf: string | null = null;
+  for (const page of pages.slice(0, 4)) {
+    for (const line of pageLinesText(page)) {
+      if (/\b(?:amendment|amended|updated|as\s+of|revised)\b/iu.test(line)) {
         asOf = parseWrittenDate(line);
         if (asOf !== null) break;
       }
@@ -600,159 +1222,677 @@ export function parseIlSbeJudicialPages(
     if (asOf !== null) break;
   }
 
-  if (source.allowHeld !== true) {
-    return {
-      rows: [],
-      asOf,
-      vacant: 0,
-      unread: [
-        'IL ISBE judicialofficers.pdf held pending circuit-heading and departed-judge status repair',
-      ],
-    };
-  }
+  const seats: BookSeat[] = [];
+  let section: 'supreme' | 'appellate' | 'circuit' | null = null;
+  let scope: IlJudicialScope | null = null;
+  let area: IlJudicialArea = { kind: 'at_large' };
+  let pendingTermYear: number | null = null;
+  let pendingNameLine: string | null = null;
 
-  const rows: DirectoryRow[] = [];
-  const seen = new Set<string>();
-  const unread: string[] = [];
-  let vacant = 0;
-  let courtScope: {
-    readonly kind: 'supreme' | 'appellate' | 'circuit';
-    readonly label: string;
-  } | null = null;
-  let residentCounty: string | null = null;
+  const pushSeat = (namePart: string, termEndYear: number): void => {
+    if (scope === null) return;
+    const inlineRep = INLINE_REPLACED_BY_RE.exec(namePart);
+    const parens = [...namePart.matchAll(/\(([^)]+)\)/gu)].map((m) => words(m[1] ?? ''));
+    const partyFromParens = parens.map((p) => normalizeParty(p)).find((p) => p !== null) ?? null;
+    const departure = parens.some((p) => DEPARTURE_NOTE_RE.test(p));
+    const withoutInlineRep = inlineRep ? words(namePart.slice(0, inlineRep.index)) : namePart;
+    const cleaned = words(withoutInlineRep.replace(/\s*\([^)]*\)\s*/gu, ' '));
+    const bookName = flipLastFirstJudgeName(cleaned);
+
+    seats.push({
+      scope,
+      area,
+      rawName: namePart,
+      bookName,
+      party: partyFromParens,
+      termEndYear,
+      departure,
+      replacedBy: inlineRep?.[1] ? flipLastFirstJudgeName(words(inlineRep[1])) : null,
+      replacedByParty: inlineRep?.[2] ? normalizeParty(inlineRep[2]) : null,
+      replacedByInactive: inlineRep?.[1] ? DEPARTURE_NOTE_RE.test(inlineRep[1]) : false,
+    });
+  };
 
   for (const page of pages) {
     for (const line of pageLinesText(page)) {
-      if (isContactOrAddressLine(line)) continue;
+      if (
+        isContactOrAddressLine(line) ||
+        /^\d+$/u.test(line) ||
+        /^(?:ST|ND|RD|TH)$/iu.test(line) ||
+        /^TABLE\s+OF\s+CONTENTS$/iu.test(line) ||
+        /\.{5,}/u.test(line)
+      ) {
+        continue;
+      }
+      if (/^STATE\s+BOARD\s+OF\s+ELECTIONS$/iu.test(line)) {
+        break;
+      }
 
-      if (SUPREME_COURT_RE.test(line)) {
-        courtScope = { kind: 'supreme', label: 'Supreme Court of Illinois' };
-        residentCounty = null;
+      if (SUPREME_COURT_RE.test(line) && !TERM_ENDS_RE.test(line)) {
+        section = 'supreme';
+        scope = null;
+        area = { kind: 'at_large' };
         continue;
       }
-      const appMatch = APPELLATE_DIST_RE.exec(line);
-      if (appMatch?.[1]) {
-        courtScope = {
-          kind: 'appellate',
-          label: `${titleCasePlace(appMatch[1])} Appellate District`,
-        };
-        residentCounty = null;
+      if (APPELLATE_COURT_RE.test(line) && !TERM_ENDS_RE.test(line)) {
+        section = 'appellate';
+        scope = null;
+        area = { kind: 'at_large' };
         continue;
       }
+      if (CIRCUIT_COURT_RE.test(line) && !TERM_ENDS_RE.test(line)) {
+        section = 'circuit';
+        scope = null;
+        area = { kind: 'at_large' };
+        continue;
+      }
+
+      const appDistMatch = APPELLATE_DIST_RE.exec(line);
+      if (appDistMatch?.[1] && !TERM_ENDS_RE.test(line)) {
+        const dist = parseJudicialOrdinal(appDistMatch[1]);
+        if (dist !== null && dist >= 1 && dist <= 5) {
+          section = 'appellate';
+          scope = { court: 'appellate', district: dist };
+          area = { kind: 'at_large' };
+          continue;
+        }
+      }
+
+      const judDistMatch = JUDICIAL_DISTRICT_RE.exec(line);
+      if (judDistMatch?.[1] && (section === 'supreme' || section === 'appellate')) {
+        const dist = parseJudicialOrdinal(judDistMatch[1]);
+        if (dist !== null && dist >= 1 && dist <= 5) {
+          scope = { court: section, district: dist };
+          area = { kind: 'at_large' };
+          continue;
+        }
+      }
+
       if (COOK_CIRCUIT_RE.test(line) && !TERM_ENDS_RE.test(line)) {
-        courtScope = { kind: 'circuit', label: 'Circuit Court of Cook County' };
-        residentCounty = 'Cook County';
+        section = 'circuit';
+        scope = { court: 'circuit', circuit: 'cook' };
+        area = { kind: 'at_large' };
         continue;
       }
+
       const circMatch = JUDICIAL_CIRCUIT_RE.exec(line);
-      if (circMatch?.[1]) {
-        courtScope = { kind: 'circuit', label: `${titleCasePlace(circMatch[1])} Judicial Circuit` };
-        residentCounty = null;
-        continue;
-      }
-      if (courtScope === null) continue;
-
-      if (/^At\s+Large\b/iu.test(line)) {
-        residentCounty = courtScope.label === 'Circuit Court of Cook County' ? 'Cook County' : null;
-        continue;
-      }
-      const resMatch = RESIDENT_COUNTY_RE.exec(line);
-      if (resMatch?.[1] && !TERM_ENDS_RE.test(line)) {
-        residentCounty = `${titleCasePlace(resMatch[1])} County`;
-        continue;
+      if (circMatch?.[1] && !TERM_ENDS_RE.test(line)) {
+        const num = parseJudicialOrdinal(circMatch[1]);
+        if (num !== null && num >= 1 && num <= 24) {
+          section = 'circuit';
+          scope = { court: 'circuit', circuit: num };
+          area = { kind: 'at_large' };
+          continue;
+        }
       }
 
-      // A standalone "Replaced by <Name>" line amends the most recently added judge row.
-      if (/^Replaced\s+by\s+/iu.test(line) && rows.length > 0) {
-        const rep = REPLACED_BY_RE.exec(line);
-        const replacement = rep?.[1] ? parseJudgeName(flipLastFirstJudgeName(words(rep[1]))) : null;
-        if (replacement !== null && !INACTIVE_JUDGE_NOTE_RE.test(line)) {
-          const prev = rows[rows.length - 1];
-          if (prev !== undefined) {
-            rows[rows.length - 1] = {
-              ...prev,
-              holder: replacement,
-              party: rep?.[2] ? normalizeParty(rep[2]) : prev.party,
-              quote:
-                `${prev.officeTitle ?? ''} | ${replacement.full} (Term Ends ${prev.termEnd?.slice(0, 4) ?? ''})`.trim(),
-            };
+      if (scope === null) continue;
+      if (
+        /^(?:Court\s+meets\s+in\b|Seven\s+Justices\b|10\s+year\s+terms\b|Circuit\s+Judges\s+&)/iu.test(
+          line,
+        )
+      ) {
+        continue;
+      }
+
+      if (scope.court === 'circuit') {
+        if (/^At\s+Large\b/iu.test(line)) {
+          area = { kind: 'at_large' };
+          continue;
+        }
+        if (/^RESIDENT\s*\(INSIDE\s+CHICAGO\)$/iu.test(line)) {
+          area = { kind: 'inside_chicago' };
+          continue;
+        }
+        const subMatch = SUBCIRCUIT_RE.exec(line);
+        if (subMatch?.[1]) {
+          const num = parseJudicialOrdinal(subMatch[1]);
+          if (num !== null && num >= 1 && num <= 20) {
+            area = { kind: 'subcircuit', subcircuit: num };
+            continue;
           }
+        }
+        const countyMatch = RESIDENT_COUNTY_RE.exec(line);
+        if (countyMatch?.[1] && !TERM_ENDS_RE.test(line)) {
+          area = { kind: 'county', county: canonicalIlCounty(countyMatch[1]) };
+          continue;
+        }
+        if (scope.circuit === 24 && IL_24TH_BARE_COUNTIES.has(line.toUpperCase())) {
+          area = { kind: 'county', county: canonicalIlCounty(line) };
+          continue;
+        }
+      }
+
+      const repMatch = REPLACED_BY_RE.exec(line);
+      if (repMatch?.[1] && seats.length > 0) {
+        const prev = seats[seats.length - 1];
+        if (prev !== undefined) {
+          prev.replacedBy = flipLastFirstJudgeName(words(repMatch[1]));
+          prev.replacedByParty = repMatch[2] ? normalizeParty(repMatch[2]) : prev.replacedByParty;
+          prev.replacedByInactive = DEPARTURE_NOTE_RE.test(line);
+        }
+        continue;
+      }
+
+      const onlyTermMatch = STANDALONE_TERM_ENDS_RE.exec(line);
+      if (onlyTermMatch?.[1]) {
+        const year = Number.parseInt(onlyTermMatch[1], 10);
+        if (pendingNameLine !== null) {
+          pushSeat(pendingNameLine, year);
+          pendingNameLine = null;
+        } else {
+          pendingTermYear = year;
         }
         continue;
       }
 
       const termMatch = TERM_ENDS_RE.exec(line);
-      if (!termMatch?.[1]) continue;
-
-      const endYear = Number.parseInt(termMatch[1], 10);
-      // Illinois judicial terms expire on the first Monday of December of the term-end year.
-      const termEndIso = `${String(endYear)}-12-07`;
-      if (termEndIso <= source.readOn) continue;
-
-      const beforeTerm = words(line.slice(0, termMatch.index).replace(/[-–—,:;]+$/u, ''));
-      const inlineReplacement = REPLACED_BY_RE.exec(beforeTerm);
-      if (inlineReplacement === null && INACTIVE_JUDGE_NOTE_RE.test(beforeTerm)) {
-        vacant += 1;
-        continue;
-      }
-      if (inlineReplacement !== null && INACTIVE_JUDGE_NOTE_RE.test(inlineReplacement[1] ?? '')) {
-        vacant += 1;
-        continue;
-      }
-      const partyFromLine = /\(([DR])\)/u.exec(beforeTerm)?.[1];
-      const rawJudge = inlineReplacement?.[1]
-        ? words(inlineReplacement[1])
-        : words(beforeTerm.replace(/\s*\([A-Za-z]+\)\s*/gu, ' '));
-      const party = normalizeParty(inlineReplacement?.[2] ?? partyFromLine ?? '');
-
-      if (VACANCY_RE.test(rawJudge)) {
-        vacant += 1;
+      if (termMatch?.[1]) {
+        const year = Number.parseInt(termMatch[1], 10);
+        if (pendingNameLine !== null && pendingTermYear !== null) {
+          pushSeat(pendingNameLine, pendingTermYear);
+          pendingNameLine = null;
+          pendingTermYear = null;
+        }
+        const beforeTerm = words(line.slice(0, termMatch.index).replace(/[-–—,:;]+$/u, ''));
+        if (beforeTerm !== '') {
+          pushSeat(beforeTerm, year);
+        }
         continue;
       }
 
-      const holder = parseJudgeName(flipLastFirstJudgeName(rawJudge));
-      if (holder === null) {
-        unread.push(`${courtScope.label} | ${rawJudge}`);
-        continue;
+      if (line.includes(',')) {
+        if (pendingTermYear !== null) {
+          pushSeat(line, pendingTermYear);
+          pendingTermYear = null;
+        } else {
+          pendingNameLine = line;
+        }
       }
-
-      const officeTitle =
-        courtScope.kind === 'supreme'
-          ? 'Justice, Supreme Court of Illinois'
-          : courtScope.kind === 'appellate'
-            ? `Appellate Judge, ${courtScope.label}`
-            : residentCounty !== null
-              ? `Resident Circuit Judge, ${courtScope.label}, ${residentCounty}`
-              : `Circuit Judge, ${courtScope.label}`;
-      const unit =
-        courtScope.kind === 'circuit' && residentCounty !== null
-          ? { state: 'IL', name: residentCounty, kind: 'county' as const, county: null }
-          : { state: 'IL', name: 'Illinois', kind: null, county: null };
-
-      const dedupeKey = `${unit.name}|${officeTitle}|${holder.full.toLowerCase()}`;
-      if (seen.has(dedupeKey)) continue;
-      seen.add(dedupeKey);
-
-      rows.push(
-        directoryRow({
-          directory: IL_SBE_OFFICIALS.key,
-          unit,
-          officeTitle,
-          bodyName: courtScope.label,
-          holder,
-          party,
-          termEnd: String(endYear),
-          selection: 'elected',
-          sourceUrl: source.sourceUrl,
-          quote: `${officeTitle} | ${holder.full} (Term Ends ${String(endYear)})`,
-          readOn: source.readOn,
-          asOf,
-        }),
-      );
     }
   }
 
-  return { rows, asOf, vacant, unread };
+  return { asOf, seats };
+}
+
+function judicialOfficeMetadata(
+  scope: IlJudicialScope,
+  area: IlJudicialArea,
+): {
+  readonly officeTitle: string;
+  readonly bodyName: string;
+  readonly seat: string | null;
+  readonly unit: DirectoryRow['unit'];
+  readonly termYears: number;
+} {
+  if (scope.court === 'supreme') {
+    const ord = NUM_TO_ORDINAL_TITLE[scope.district] ?? String(scope.district);
+    return {
+      officeTitle: `Illinois Supreme Court Justice, ${ord} District`,
+      bodyName: 'Supreme Court of Illinois',
+      seat: `${ord} District`,
+      unit: { state: 'IL', name: 'Illinois', kind: null, county: null },
+      termYears: 10,
+    };
+  }
+  if (scope.court === 'appellate') {
+    const ord = NUM_TO_ORDINAL_TITLE[scope.district] ?? String(scope.district);
+    return {
+      officeTitle: `Illinois Appellate Court Justice, ${ord} District`,
+      bodyName: `${ord} Appellate District`,
+      seat: `${ord} District`,
+      unit: { state: 'IL', name: 'Illinois', kind: null, county: null },
+      termYears: 10,
+    };
+  }
+  if (scope.circuit === 'cook') {
+    if (area.kind === 'subcircuit') {
+      return {
+        officeTitle: `Judge of the Circuit Court of Cook County, Subcircuit ${String(area.subcircuit)}`,
+        bodyName: 'Circuit Court of Cook County',
+        seat: `Subcircuit ${String(area.subcircuit)}`,
+        unit: { state: 'IL', name: 'Illinois', kind: null, county: null },
+        termYears: 6,
+      };
+    }
+    if (area.kind === 'inside_chicago') {
+      return {
+        officeTitle: 'Judge of the Circuit Court of Cook County, Inside Chicago',
+        bodyName: 'Circuit Court of Cook County',
+        seat: 'Inside Chicago',
+        unit: { state: 'IL', name: 'Illinois', kind: null, county: null },
+        termYears: 6,
+      };
+    }
+    return {
+      officeTitle: 'Judge of the Circuit Court of Cook County',
+      bodyName: 'Circuit Court of Cook County',
+      seat: 'At Large',
+      unit: { state: 'IL', name: 'Illinois', kind: null, county: null },
+      termYears: 6,
+    };
+  }
+
+  const ord = NUM_TO_ORDINAL_TITLE[scope.circuit] ?? String(scope.circuit);
+  const bodyName = `${ord} Judicial Circuit`;
+  if (area.kind === 'county') {
+    return {
+      officeTitle: `${area.county} Resident Circuit Judge, ${ord} Circuit`,
+      bodyName,
+      seat: area.county,
+      unit: { state: 'IL', name: area.county, kind: 'county', county: null },
+      termYears: 6,
+    };
+  }
+  if (area.kind === 'subcircuit') {
+    return {
+      officeTitle: `Judge of the Circuit Court, ${ord} Circuit, Subcircuit ${String(area.subcircuit)}`,
+      bodyName,
+      seat: `Subcircuit ${String(area.subcircuit)}`,
+      unit: { state: 'IL', name: 'Illinois', kind: null, county: null },
+      termYears: 6,
+    };
+  }
+  return {
+    officeTitle: `Judge of the Circuit Court, ${ord} Circuit`,
+    bodyName,
+    seat: 'At Large',
+    unit: { state: 'IL', name: 'Illinois', kind: null, county: null },
+    termYears: 6,
+  };
+}
+
+/**
+ * Parses ISBE `judicialofficers.pdf` and joins it with the certified General Election Official
+ * Canvass (`<year>GEOfficialVote.pdf`). Whenever the book predates the latest December judicial
+ * turnover or contains seats whose terms ended in that cycle, the matching certified canvass is
+ * mandatory; without it, the book is held and emits zero rows so expired terms are never shown.
+ */
+export function parseIlSbeJudicialPages(
+  pages: readonly (readonly PdfItem[])[],
+  source: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly canvassPages?: readonly (readonly PdfItem[])[];
+    readonly canvass?: IlCanvassParseResult;
+    readonly canvassUrl?: string;
+  },
+): IlJudicialBookParseResult {
+  if (!IsoDateSchema.safeParse(source.readOn).success || pages.length === 0) {
+    return { rows: [], asOf: null, vacant: 0, unread: [], held: false, joinCounts: null };
+  }
+
+  const { asOf, seats } = parseJudicialBookSeats(pages);
+  if (seats.length === 0) {
+    return { rows: [], asOf, vacant: 0, unread: [], held: false, joinCounts: null };
+  }
+
+  const turnoverYear = latestIlJudicialTurnoverYear(source.readOn);
+  const turnoverBoundary = ilJudicialTermBoundary(turnoverYear);
+  const needsCanvass =
+    asOf === null ||
+    asOf < turnoverBoundary ||
+    seats.some((seat) => seat.termEndYear <= turnoverYear);
+
+  const canvass =
+    source.canvass ??
+    (source.canvassPages !== undefined ? parseIlSbeCanvassPages(source.canvassPages) : null);
+
+  if (
+    needsCanvass &&
+    (canvass === null ||
+      canvass.contests.length === 0 ||
+      (canvass.electionYear !== null && canvass.electionYear !== turnoverYear))
+  ) {
+    return {
+      rows: [],
+      asOf,
+      vacant: 0,
+      unread: [
+        `IL ISBE judicialofficers.pdf held: certified ${String(turnoverYear)} general election canvass required before releasing book`,
+      ],
+      held: true,
+      joinCounts: null,
+    };
+  }
+
+  const canvassYear = canvass?.electionYear ?? turnoverYear;
+  const canvassTermStart = ilJudicialTermBoundary(canvassYear);
+  const unread: string[] = [...(canvass?.unread ?? [])];
+
+  // Track judges who won a Supreme or Appellate Court contest in this canvass so they are not
+  // double-seated on their former Circuit Court seat.
+  const promotedToHigherCourt = (canvass?.contests ?? [])
+    .filter(
+      (c): c is Extract<IlCanvassContestOutcome, { readonly kind: 'vacancy' }> =>
+        c.kind === 'vacancy' && (c.scope.court === 'supreme' || c.scope.court === 'appellate'),
+    )
+    .map((c) => c.winnerName);
+
+  const isPromotedOutOfCircuit = (scope: IlJudicialScope, name: string): boolean =>
+    scope.court === 'circuit' &&
+    promotedToHigherCourt.some((winner) => judgeNamesMatch(name, winner));
+
+  type SeatOutcome =
+    | {
+        readonly kind: 'vacancy_winner';
+        readonly contest: Extract<IlCanvassContestOutcome, { readonly kind: 'vacancy' }>;
+      }
+    | {
+        readonly kind: 'retained';
+        readonly contest: Extract<IlCanvassContestOutcome, { readonly kind: 'retention' }>;
+      }
+    | { readonly kind: 'not_retained' };
+
+  const matchedSeats = new Map<number, SeatOutcome>();
+
+  if (canvass !== null) {
+    // Pass 1: Match each vacancy contest ("To fill the vacancy of Hon. X") at most once.
+    for (const contest of canvass.contests) {
+      if (contest.kind !== 'vacancy') continue;
+      const targetScope = scopeKey(contest.scope);
+      const candidates: number[] = [];
+      for (let i = 0; i < seats.length; i += 1) {
+        if (matchedSeats.has(i)) continue;
+        const seat = seats[i];
+        if (seat === undefined || scopeKey(seat.scope) !== targetScope) continue;
+        if (
+          judgeNamesMatch(seat.bookName, contest.vacancyOf) ||
+          (seat.replacedBy !== null && judgeNamesMatch(seat.replacedBy, contest.vacancyOf))
+        ) {
+          candidates.push(i);
+        }
+      }
+      if (candidates.length === 1 && candidates[0] !== undefined) {
+        matchedSeats.set(candidates[0], { kind: 'vacancy_winner', contest });
+      } else {
+        unread.push(
+          `unmatched_vacancy_contest | ${targetScope} | ${contest.vacancyOf} -> ${contest.winnerName}`,
+        );
+      }
+    }
+
+    // Pass 2a: Match each retention contest ("RETAIN X") at most once by name within court + scope.
+    const unmatchedRetentions: Extract<IlCanvassContestOutcome, { readonly kind: 'retention' }>[] =
+      [];
+    for (const contest of canvass.contests) {
+      if (contest.kind !== 'retention') continue;
+      const targetScope = scopeKey(contest.scope);
+      const expiringMatches: number[] = [];
+      const anyMatches: number[] = [];
+      for (let i = 0; i < seats.length; i += 1) {
+        if (matchedSeats.has(i)) continue;
+        const seat = seats[i];
+        if (seat === undefined || scopeKey(seat.scope) !== targetScope) continue;
+        if (judgeNamesMatch(seat.bookName, contest.retainName)) {
+          anyMatches.push(i);
+          if (seat.termEndYear === canvassYear) expiringMatches.push(i);
+        }
+      }
+      const chosen = expiringMatches.length === 1 ? expiringMatches : anyMatches;
+      if (chosen.length === 1 && chosen[0] !== undefined) {
+        matchedSeats.set(
+          chosen[0],
+          contest.retained ? { kind: 'retained', contest } : { kind: 'not_retained' },
+        );
+      } else {
+        unmatchedRetentions.push(contest);
+      }
+    }
+
+    // Pass 2b: Conservative surname-change match for retention ballots when a unique unmatched
+    // expiring seat in the exact same circuit matches both first name and middle initial.
+    for (const contest of unmatchedRetentions) {
+      const targetScope = scopeKey(contest.scope);
+      const candidates: number[] = [];
+      for (let i = 0; i < seats.length; i += 1) {
+        if (matchedSeats.has(i)) continue;
+        const seat = seats[i];
+        if (
+          seat === undefined ||
+          scopeKey(seat.scope) !== targetScope ||
+          seat.termEndYear !== canvassYear ||
+          seat.departure
+        ) {
+          continue;
+        }
+        if (firstAndMiddleInitialMatch(seat.bookName, contest.retainName)) {
+          candidates.push(i);
+        }
+      }
+      if (candidates.length === 1 && candidates[0] !== undefined) {
+        matchedSeats.set(
+          candidates[0],
+          contest.retained ? { kind: 'retained', contest } : { kind: 'not_retained' },
+        );
+      } else {
+        unread.push(`unmatched_retention_contest | ${targetScope} | ${contest.retainName}`);
+      }
+    }
+  }
+
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  let vacant = 0;
+  let continuingCount = 0;
+  let retainedCount = 0;
+  let replacedByWinnerCount = 0;
+  let convertedNewSeatsCount = 0;
+
+  const emitRow = (params: {
+    readonly scope: IlJudicialScope;
+    readonly area: IlJudicialArea;
+    readonly rawHolder: string;
+    readonly party: 'Democratic' | 'Republican' | null;
+    readonly termStart: string | null;
+    readonly termEnd: string;
+    readonly selection: 'elected' | 'appointed';
+    readonly rowSourceUrl: string;
+    readonly quoteNote: string;
+  }): boolean => {
+    // Hard invariant: never emit a judge whose term has already ended.
+    if (params.termEnd <= source.readOn) {
+      vacant += 1;
+      return false;
+    }
+    if (VACANCY_RE.test(params.rawHolder)) {
+      vacant += 1;
+      return false;
+    }
+    const holder = parseIlJudgeName(params.rawHolder);
+    if (holder === null) {
+      unread.push(`${scopeKey(params.scope)} | ${params.rawHolder}`);
+      return false;
+    }
+
+    const meta = judicialOfficeMetadata(params.scope, params.area);
+    const dedupeKey = `${meta.unit.name}|${meta.officeTitle}|${holder.full.toLowerCase()}`;
+    if (seen.has(dedupeKey)) return false;
+    seen.add(dedupeKey);
+
+    rows.push(
+      directoryRow({
+        directory: IL_SBE_OFFICIALS.key,
+        unit: meta.unit,
+        officeTitle: meta.officeTitle,
+        bodyName: meta.bodyName,
+        seat: meta.seat,
+        holder,
+        party: params.party,
+        termStart: params.termStart,
+        termEnd: params.termEnd,
+        termYears: meta.termYears,
+        selection: params.selection,
+        sourceUrl: params.rowSourceUrl,
+        quote: `${meta.officeTitle} | ${holder.full} (${params.quoteNote})`,
+        readOn: source.readOn,
+        asOf:
+          params.termStart !== null &&
+          params.termStart <= source.readOn &&
+          (asOf === null || params.termStart > asOf)
+            ? params.termStart
+            : asOf,
+      }),
+    );
+    return true;
+  };
+
+  // Emit outcomes for every seat in the judicial book.
+  for (let i = 0; i < seats.length; i += 1) {
+    const seat = seats[i];
+    if (seat === undefined) continue;
+    const outcome = matchedSeats.get(i);
+    const termYears = seat.scope.court === 'circuit' ? 6 : 10;
+
+    if (outcome?.kind === 'vacancy_winner') {
+      // Take the area from the certified canvass whenever the book and canvass differ.
+      const effectiveArea = outcome.contest.area;
+      const newTermEnd = ilJudicialTermBoundary(canvassYear + termYears);
+      if (
+        emitRow({
+          scope: seat.scope,
+          area: effectiveArea,
+          rawHolder: outcome.contest.winnerName,
+          party: outcome.contest.winnerParty,
+          termStart: canvassTermStart,
+          termEnd: newTermEnd,
+          selection: 'elected',
+          rowSourceUrl: source.canvassUrl ?? source.sourceUrl,
+          quoteNote: `Elected ${String(canvassYear)}; Term Ends ${newTermEnd}`,
+        })
+      ) {
+        replacedByWinnerCount += 1;
+      }
+      continue;
+    }
+
+    if (outcome?.kind === 'retained') {
+      if (
+        isPromotedOutOfCircuit(seat.scope, seat.bookName) ||
+        isPromotedOutOfCircuit(seat.scope, outcome.contest.retainName)
+      ) {
+        vacant += 1;
+        continue;
+      }
+      const newTermEnd = ilJudicialTermBoundary(canvassYear + termYears);
+      // Use the canvass ballot name when the judge changed surname, otherwise keep the clean book name.
+      const holderNameRaw = judgeNamesMatch(seat.bookName, outcome.contest.retainName)
+        ? seat.bookName
+        : outcome.contest.retainName;
+      if (
+        emitRow({
+          scope: seat.scope,
+          area: seat.area,
+          rawHolder: holderNameRaw,
+          party: seat.party,
+          termStart: canvassTermStart,
+          termEnd: newTermEnd,
+          selection: 'elected',
+          rowSourceUrl: source.canvassUrl ?? source.sourceUrl,
+          quoteNote: `Retained ${String(canvassYear)}; Term Ends ${newTermEnd}`,
+        })
+      ) {
+        retainedCount += 1;
+      }
+      continue;
+    }
+
+    if (outcome?.kind === 'not_retained') {
+      vacant += 1;
+      continue;
+    }
+
+    // Unmatched seat: if its term ended in or before the latest turnover year, leave it empty.
+    if (seat.termEndYear <= turnoverYear) {
+      vacant += 1;
+      continue;
+    }
+
+    const continuingTermEnd = ilJudicialTermBoundary(seat.termEndYear);
+    if (seat.departure) {
+      if (seat.replacedBy !== null && !seat.replacedByInactive) {
+        if (
+          emitRow({
+            scope: seat.scope,
+            area: seat.area,
+            rawHolder: seat.replacedBy,
+            party: seat.replacedByParty ?? seat.party,
+            termStart: null,
+            termEnd: continuingTermEnd,
+            selection: 'appointed',
+            rowSourceUrl: source.sourceUrl,
+            quoteNote: `Appointed replacement; Term Ends ${continuingTermEnd}`,
+          })
+        ) {
+          continuingCount += 1;
+        }
+      } else {
+        vacant += 1;
+      }
+      continue;
+    }
+
+    if (isPromotedOutOfCircuit(seat.scope, seat.bookName)) {
+      vacant += 1;
+      continue;
+    }
+
+    if (
+      emitRow({
+        scope: seat.scope,
+        area: seat.area,
+        rawHolder: seat.bookName,
+        party: seat.party,
+        termStart: null,
+        termEnd: continuingTermEnd,
+        selection: 'elected',
+        rowSourceUrl: source.sourceUrl,
+        quoteNote: `Term Ends ${continuingTermEnd}`,
+      })
+    ) {
+      continuingCount += 1;
+    }
+  }
+
+  // Pass 3: Emit newly created judgeships converted from associate judgeships in the canvass.
+  if (canvass !== null) {
+    for (const contest of canvass.contests) {
+      if (contest.kind !== 'converted') continue;
+      const termYears = contest.scope.court === 'circuit' ? 6 : 10;
+      const newTermEnd = ilJudicialTermBoundary(canvassYear + termYears);
+      if (
+        emitRow({
+          scope: contest.scope,
+          area: contest.area,
+          rawHolder: contest.winnerName,
+          party: contest.winnerParty,
+          termStart: canvassTermStart,
+          termEnd: newTermEnd,
+          selection: 'elected',
+          rowSourceUrl: source.canvassUrl ?? source.sourceUrl,
+          quoteNote: `Converted Associate Seat ${String(canvassYear)}; Term Ends ${newTermEnd}`,
+        })
+      ) {
+        convertedNewSeatsCount += 1;
+      }
+    }
+  }
+
+  return {
+    rows,
+    asOf,
+    vacant,
+    unread,
+    held: false,
+    joinCounts: {
+      totalBookSeats: seats.length,
+      continuing: continuingCount,
+      retained: retainedCount,
+      replacedByWinner: replacedByWinnerCount,
+      convertedNewSeats: convertedNewSeatsCount,
+      openEmpty: vacant,
+    },
+  };
 }
 
 export type IlSbeBookKind = 'party' | 'county' | 'judicial';
@@ -763,33 +1903,77 @@ const BOOK_URLS: Readonly<Record<IlSbeBookKind, string>> = {
   judicial: IL_SBE_JUDICIAL_PDF_URL,
 };
 
+type PdfPagesFetchResult =
+  | {
+      readonly kind: 'ok';
+      readonly finalUrl: string;
+      readonly pages: readonly (readonly PdfItem[])[];
+    }
+  | {
+      readonly kind: 'error';
+      readonly failure: FetchFailure;
+    };
+
+async function fetchIlCanvassPdfPages(ctx: RunContext, year: number): Promise<PdfPagesFetchResult> {
+  const landing = await fetchBody(ctx, IL_SBE_VOTE_TOTALS_URL, {
+    class: 'adapter',
+    maxBytes: 1_500_000,
+    state: 'IL',
+  });
+  if (landing.kind !== 'ok') {
+    return { kind: 'error', failure: landing };
+  }
+  const landingHtml = new TextDecoder('utf-8').decode(landing.bytes);
+  if (!parseIlYears(landingHtml).includes(year)) {
+    return { kind: 'error', failure: { kind: 'fetch_error', url: landing.finalUrl } };
+  }
+
+  const posted = await ctx.fetcher.fetch({
+    url: IL_SBE_VOTE_TOTALS_URL,
+    class: 'adapter',
+    method: 'POST',
+    body: buildIlYearPostBody(landingHtml, year),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    state: 'IL',
+  });
+  if (posted.kind === 'not_modified') {
+    return { kind: 'error', failure: { kind: 'fetch_error', url: IL_SBE_VOTE_TOTALS_URL } };
+  }
+  if (posted.kind !== 'ok') {
+    return { kind: 'error', failure: failureOf(IL_SBE_VOTE_TOTALS_URL, posted) };
+  }
+  const postBytes = await ctx.bucket.getBytes(posted.cacheKey);
+  if (postBytes === null) {
+    return { kind: 'error', failure: { kind: 'fetch_error', url: posted.finalUrl } };
+  }
+
+  const pdfUrl = parseIlOfficialVotePdfLink(
+    new TextDecoder('utf-8').decode(postBytes),
+    posted.finalUrl,
+    year,
+  );
+  if (pdfUrl === null) {
+    return { kind: 'error', failure: { kind: 'fetch_error', url: posted.finalUrl } };
+  }
+
+  return streamPdfPages(ctx, { url: pdfUrl, state: 'IL', maxBytes: MAX_PDF_BYTES });
+}
+
 /**
  * Reads the official Illinois State Board of Elections PDF books (party, county, and judicial
- * officers) strictly in memory and returns merged, contact-stripped `DirectoryRow` records.
+ * officers joined with the certified general election canvass) strictly in memory and returns
+ * merged, contact-stripped `DirectoryRow` records.
  */
 export async function readIlSbeOfficials(
   ctx: RunContext,
   opts?: {
     readonly books?: readonly IlSbeBookKind[];
-    readonly readPages?: (url: string) => Promise<
-      | {
-          readonly kind: 'ok';
-          readonly finalUrl: string;
-          readonly pages: readonly (readonly PdfItem[])[];
-        }
-      | {
-          readonly kind: 'error';
-          readonly failure: {
-            readonly kind: 'refused' | 'deferred' | 'fetch_error';
-            readonly url?: string;
-            readonly status?: number | null;
-          };
-        }
-    >;
+    readonly readPages?: (url: string) => Promise<PdfPagesFetchResult>;
+    readonly readCanvassPages?: (year: number) => Promise<PdfPagesFetchResult>;
   },
 ): Promise<DirectoryRead> {
   const directory = IL_SBE_OFFICIALS.key;
-  const books = opts?.books ?? (['party', 'county'] as const);
+  const books = opts?.books ?? (['party', 'county', 'judicial'] as const);
 
   const collected: DirectoryRow[] = [];
   const refused: string[] = [];
@@ -812,12 +1996,40 @@ export async function readIlSbeOfficials(
 
     documents += 1;
     const source = { sourceUrl: fetched.finalUrl, readOn: ctx.today };
+
+    if (kind === 'judicial') {
+      const turnoverYear = latestIlJudicialTurnoverYear(ctx.today);
+      const canvassFetch = opts?.readCanvassPages
+        ? await opts.readCanvassPages(turnoverYear)
+        : await fetchIlCanvassPdfPages(ctx, turnoverYear);
+
+      if (canvassFetch.kind !== 'ok') {
+        if (canvassFetch.failure.kind === 'deferred') return { kind: 'deferred', directory };
+        const failUrl = canvassFetch.failure.url;
+        if (canvassFetch.failure.kind === 'refused') refused.push(failUrl);
+        else failed.push(failUrl);
+        // Never release the judicial book without its certified canvass when turnover has occurred.
+        const fallback = parseIlSbeJudicialPages(fetched.pages, source);
+        collected.push(...fallback.rows);
+        unreadLines.push(...fallback.unread);
+        continue;
+      }
+
+      documents += 1;
+      const parsed = parseIlSbeJudicialPages(fetched.pages, {
+        ...source,
+        canvassPages: canvassFetch.pages,
+        canvassUrl: canvassFetch.finalUrl,
+      });
+      collected.push(...parsed.rows);
+      unreadLines.push(...parsed.unread);
+      continue;
+    }
+
     const parsed =
       kind === 'party'
         ? parseIlSbePartyPages(fetched.pages, source)
-        : kind === 'county'
-          ? parseIlSbeCountyPages(fetched.pages, source)
-          : parseIlSbeJudicialPages(fetched.pages, source);
+        : parseIlSbeCountyPages(fetched.pages, source);
 
     collected.push(...parsed.rows);
     unreadLines.push(...parsed.unread);

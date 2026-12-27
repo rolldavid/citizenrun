@@ -7,6 +7,7 @@
 // of the body's offices, or on an at-large body's one office; any other member is listed, never
 // placed by guess. No contact detail reaches a row (D-084). The readers are pure; the two loaders
 // read the bucket.
+import { createHash } from 'node:crypto';
 import { buffer } from 'node:stream/consumers';
 import { load } from 'cheerio';
 import {
@@ -16,6 +17,7 @@ import {
   SourceKeySchema,
   looksPersonal,
   nameKey,
+  namesShareKey,
   text,
 } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
@@ -30,6 +32,7 @@ import { readPageIndex } from '../../crawlers/page-index.ts';
 import {
   AT_LARGE_LABEL,
   MEMBER_FAMILIES,
+  memberName,
   readBodyPage,
   readByCode,
   seatKey,
@@ -42,7 +45,9 @@ import type {
   BodyPageRead,
 } from '../../crawlers/parsers/bodies/index.ts';
 import { decodeHtml } from '../../crawlers/text-decode.ts';
+import { extractHtmlText } from '../../crawlers/text-html.ts';
 import { OFFICE_COLUMN } from '../../extract/canonical.ts';
+import type { PageIndexRow } from '../../extract/stage6-files.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import { canonicalJson } from '../../lib/confidence.ts';
@@ -242,7 +247,12 @@ export const BodyMemberRowSchema = z.strictObject({
 export type BodyMemberRow = z.infer<typeof BodyMemberRowSchema>;
 
 /** Why a member was listed and not placed. */
-export const LISTED_REASONS = ['seat_unknown', 'no_office', 'over_seats'] as const;
+export const LISTED_REASONS = [
+  'seat_unknown',
+  'no_office',
+  'over_seats',
+  'awaiting_page_update',
+] as const;
 export type ListedReason = (typeof LISTED_REASONS)[number];
 
 /** One member a body page names that no office takes unambiguously: counted and listed. */
@@ -383,13 +393,33 @@ function effectiveOfficeLabel(
   return office.jurisdictionDistrictLabel === true ? null : office.label;
 }
 
-/** A body page's stored HTML and when it was last checked. */
+/** A body page's stored HTML, check timestamp, and optional change-tracking metadata. */
 export type StoredBodyPage = {
   /** Successful same-unit cache binding for a district roster. */
   readonly checkedUnit?: string;
   readonly url: string;
   readonly html: string;
   readonly checkedAt: string;
+  /** Stored content hash (`text_sha256` or `raw_sha256`) from the current page index. */
+  readonly contentSha256?: string | null;
+  /** ISO instant or `YYYY-MM-DD` when the page's content last changed. */
+  readonly lastChangedAt?: string | null;
+  /** Prior content hash recorded before a term handover (e.g. from a pre-handover index snapshot). */
+  readonly priorContentSha256?: string | null;
+  /** ISO instant or `YYYY-MM-DD` when `priorContentSha256` was captured. */
+  readonly priorCapturedAt?: string | null;
+};
+
+/** Post-election term handover context for an office that had a recent regular election. */
+export type RecentOfficeTermStart = {
+  /** `YYYY-MM-DD`: the recent regular election date. */
+  readonly electionDate: string;
+  /** `YYYY-MM-DD`: the day the new term began (or earliest handover day for a window). */
+  readonly termStartsOn: string;
+  /** `YYYY-MM-DD`: the day the guard activates (defaults to `termStartsOn`; latest day for windows). */
+  readonly enforcedOn?: string;
+  /** Official certified winners for this office from that election, if known. */
+  readonly certifiedWinners?: readonly string[];
 };
 
 /** Known winners (and optional losers / departed holders) used to unlock winner-keyed board extraction. */
@@ -412,6 +442,13 @@ export type BodyFactsInput = {
   readonly placeholderBodies?: ReadonlySet<string>;
   /** Known winners/holders keyed by `unit_key` or office `slug`, passed as `winnerKey` to `readBodyPage`. */
   readonly winnerKeys?: ReadonlyMap<string, BodyWinnerKey>;
+  /**
+   * Post-election term handovers keyed by office slug for offices that had a recent regular
+   * election. Once `today >= (enforcedOn ?? termStartsOn)`, a page member without a printed term
+   * running past `termStartsOn` is accepted only when the page changed on/after `termStartsOn` or
+   * an official certified result for the office names the same person.
+   */
+  readonly recentTermStarts?: ReadonlyMap<string, RecentOfficeTermStart>;
 };
 
 /** Maps governing-body office types to the board government kind expected by `readBodyPage`'s winner key. */
@@ -512,7 +549,7 @@ export type BodyFactsOutput = {
 
 export type Placement =
   | { readonly slug: string; readonly seat: string | null }
-  | { readonly listed: Exclude<ListedReason, 'over_seats'> };
+  | { readonly listed: Exclude<ListedReason, 'over_seats' | 'awaiting_page_update'> };
 
 // The Maryland Manual prints "Dist. 2" or "Councilmanic District 2". In a seat's
 // district key the same label can be "district-2" or "district-a". These additional
@@ -985,6 +1022,93 @@ function after(written: string, today: string): boolean {
   return written > today.slice(0, written.length);
 }
 
+/** True when a printed term end runs strictly past `termStartsOn` at its stated precision. */
+export function termRunsPastStart(termEnd: string | null, termStartsOn: string): boolean {
+  if (termEnd === null || termEnd === '') return false;
+  return termEnd > termStartsOn.slice(0, termEnd.length);
+}
+
+function normalizedTextHash(html: string): string {
+  const normalized = extractHtmlText(html).normalize('NFC').replace(/\s+/g, ' ').trim();
+  return createHash('sha256').update(normalized, 'utf8').digest('hex');
+}
+
+/**
+ * True when `page` carries proof that its content changed on or after `termStartsOn` (`YYYY-MM-DD`):
+ * - checked on/after `termStartsOn`, AND
+ * - either differs in content hash from a pre-handover snapshot (`priorContentSha256`), OR
+ * - carries a `lastChangedAt` timestamp on/after `termStartsOn`.
+ */
+export function pageChangedAfterTermStart(page: StoredBodyPage, termStartsOn: string): boolean {
+  if (page.checkedAt.slice(0, 10) < termStartsOn) return false;
+  const hasUsablePrior =
+    page.priorContentSha256 !== undefined &&
+    page.priorContentSha256 !== null &&
+    (page.priorCapturedAt === undefined ||
+      page.priorCapturedAt === null ||
+      page.priorCapturedAt.slice(0, 10) < termStartsOn);
+  if (hasUsablePrior) {
+    const currentHash = page.contentSha256 ?? normalizedTextHash(page.html);
+    if (currentHash === page.priorContentSha256) return false;
+    if (page.lastChangedAt !== undefined && page.lastChangedAt !== null) {
+      return page.lastChangedAt.slice(0, 10) >= termStartsOn;
+    }
+    return true;
+  }
+  if (page.lastChangedAt !== undefined && page.lastChangedAt !== null) {
+    return page.lastChangedAt.slice(0, 10) >= termStartsOn;
+  }
+  return false;
+}
+
+/** True when `member` names the same person as one of `certifiedWinners` (without conflicting suffixes). */
+export function memberMatchesCertifiedWinner(
+  member: Pick<BodyMember, 'name'>,
+  certifiedWinners: readonly string[],
+): boolean {
+  for (const winner of certifiedWinners) {
+    const parsed = memberName(winner);
+    if (parsed === null) continue;
+    if (
+      member.name.suffix !== null &&
+      parsed.name.suffix !== null &&
+      member.name.suffix !== parsed.name.suffix
+    ) {
+      continue;
+    }
+    if (namesShareKey(member.name, parsed.name)) return true;
+  }
+  return false;
+}
+
+/**
+ * Post-election undated-page guard: for an office that had a recent regular election whose new term
+ * has begun (`today >= (enforcedOn ?? termStartsOn)`), holds a page member without a printed term
+ * running past `termStartsOn` unless the page changed on/after `termStartsOn` or an official
+ * certified election result names the same person. Never holds offices without a recent election.
+ */
+export function shouldHoldPostElectionPageMember(input: {
+  readonly member: Pick<BodyMember, 'name' | 'termEnd'>;
+  readonly page: StoredBodyPage;
+  readonly recentTermStart: RecentOfficeTermStart | undefined;
+  readonly today: string;
+}): boolean {
+  const { member, page, recentTermStart, today } = input;
+  if (recentTermStart === undefined) return false;
+  if (recentTermStart.electionDate > today) return false;
+  const enforcedOn = recentTermStart.enforcedOn ?? recentTermStart.termStartsOn;
+  if (today < enforcedOn) return false;
+  if (termRunsPastStart(member.termEnd, recentTermStart.termStartsOn)) return false;
+  if (pageChangedAfterTermStart(page, recentTermStart.termStartsOn)) return false;
+  if (
+    recentTermStart.certifiedWinners !== undefined &&
+    memberMatchesCertifiedWinner(member, recentTermStart.certifiedWinners)
+  ) {
+    return false;
+  }
+  return true;
+}
+
 function memberKey(member: BodyMember): string {
   return nameKey(member.name.first, member.name.last) ?? member.name.full.toLowerCase();
 }
@@ -1228,6 +1352,18 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       }
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
+        continue;
+      }
+      if (
+        shouldHoldPostElectionPageMember({
+          member,
+          page: stored,
+          recentTermStart: input.recentTermStarts?.get(placement.slug),
+          today: input.today,
+        })
+      ) {
+        bump('members_awaiting_page_update');
+        listed.push(listedRow(body.unit_key, member, stored, 'awaiting_page_update'));
         continue;
       }
       const row = BodyMemberRowSchema.parse({
@@ -1561,14 +1697,25 @@ export async function loadStateBodies(
   return [...byUnit.values()].sort((a, b) => byString(a.unit_key, b.unit_key));
 }
 
+export type ReadBodyPagesOptions = {
+  /** Pre-handover page index snapshot used to compare content hashes before and after term start. */
+  readonly priorIndex?: ReadonlyMap<
+    string,
+    Pick<PageIndexRow, 'url' | 'text_sha256' | 'raw_sha256' | 'checked_at'>
+  >;
+  /** Optional last-changed timestamps keyed by URL (from crawl change tracking). */
+  readonly lastChangedAtByUrl?: ReadonlyMap<string, string>;
+};
+
 /**
  * The stored HTML of the bodies' pages and of their sites' home pages that the state's page index
- * holds with a raw body, by URL, with the row's `checked_at`.
+ * holds with a raw body, by URL, with the row's `checked_at` and optional change-tracking hashes.
  */
 export async function readBodyPages(
   ctx: RunContext,
   state: string,
   bodies: readonly GoverningBodyRow[],
+  options?: ReadBodyPagesOptions,
 ): Promise<ReadonlyMap<string, StoredBodyPage>> {
   const index = await readPageIndex(ctx.bucket, state);
   const urls = new Set<string>();
@@ -1589,6 +1736,23 @@ export async function readBodyPages(
     const id = linkIdentity(row.url);
     if (id !== null && !indexByIdentity.has(id)) indexByIdentity.set(id, row);
   }
+  const priorByIdentity = new Map<
+    string,
+    Pick<PageIndexRow, 'url' | 'text_sha256' | 'raw_sha256' | 'checked_at'>
+  >();
+  if (options?.priorIndex !== undefined) {
+    for (const row of options.priorIndex.values()) {
+      const id = linkIdentity(row.url);
+      if (id !== null && !priorByIdentity.has(id)) priorByIdentity.set(id, row);
+    }
+  }
+  const changedByIdentity = new Map<string, string>();
+  if (options?.lastChangedAtByUrl !== undefined) {
+    for (const [url, changedAt] of options.lastChangedAtByUrl) {
+      const id = linkIdentity(url);
+      if (id !== null && !changedByIdentity.has(id)) changedByIdentity.set(id, changedAt);
+    }
+  }
   const pages = [...urls].sort(byString).flatMap((url) => {
     const id = linkIdentity(url);
     const row = index.get(url) ?? (id === null ? undefined : indexByIdentity.get(id));
@@ -1604,7 +1768,38 @@ export async function readBodyPages(
       (state === 'CO' || schoolPages.has(url)) && (row.status === 200 || row.status === 304)
         ? row.jurisdiction_key
         : undefined;
-    return [{ url, sha: row.raw_sha256, checkedAt: row.checked_at, checkedUnit }];
+    const prior =
+      options?.priorIndex === undefined
+        ? undefined
+        : (options.priorIndex.get(url) ?? (id === null ? undefined : priorByIdentity.get(id)));
+    // Compare text hashes when both rows carry one, otherwise compare raw hashes apples-to-apples.
+    const useTextHash = row.text_sha256 !== null && prior?.text_sha256 !== null;
+    const contentSha256 =
+      options?.priorIndex !== undefined
+        ? useTextHash
+          ? row.text_sha256
+          : row.raw_sha256
+        : undefined;
+    const priorContentSha256 =
+      prior !== undefined ? (useTextHash ? prior.text_sha256 : prior.raw_sha256) : undefined;
+    const priorCapturedAt = prior?.checked_at ?? undefined;
+    const lastChangedAt =
+      options?.lastChangedAtByUrl === undefined
+        ? undefined
+        : (options.lastChangedAtByUrl.get(url) ??
+          (id === null ? undefined : changedByIdentity.get(id)));
+    return [
+      {
+        url,
+        sha: row.raw_sha256,
+        checkedAt: row.checked_at,
+        checkedUnit,
+        contentSha256,
+        priorContentSha256,
+        priorCapturedAt,
+        lastChangedAt,
+      },
+    ];
   });
 
   // One GET supplies both the bytes and their charset. As in rawBodyKey, try .html before .bin.
@@ -1630,10 +1825,29 @@ export async function readBodyPages(
   }
 
   const out = new Map<string, StoredBodyPage>();
-  for (const { url, sha, checkedAt, checkedUnit } of pages) {
+  for (const {
+    url,
+    sha,
+    checkedAt,
+    checkedUnit,
+    contentSha256,
+    priorContentSha256,
+    priorCapturedAt,
+    lastChangedAt,
+  } of pages) {
     const html = htmlBySha.get(sha);
-    if (html !== undefined)
-      out.set(url, { url, html, checkedAt, ...(checkedUnit ? { checkedUnit } : {}) });
+    if (html !== undefined) {
+      out.set(url, {
+        url,
+        html,
+        checkedAt,
+        ...(checkedUnit !== undefined ? { checkedUnit } : {}),
+        ...(contentSha256 !== undefined ? { contentSha256 } : {}),
+        ...(priorContentSha256 !== undefined ? { priorContentSha256 } : {}),
+        ...(priorCapturedAt !== undefined ? { priorCapturedAt } : {}),
+        ...(lastChangedAt !== undefined ? { lastChangedAt } : {}),
+      });
+    }
   }
   return out;
 }

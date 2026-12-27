@@ -62,7 +62,11 @@ government_types:
           citation: RSMo 162.301.1
         schedule: 'mo_school_april'
         track_set: 'mo_school_declaration'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.341'
+          quote: 'For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.'
+          citation: 'RSMo 115.341; RSMo 115.121.3'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -392,7 +396,11 @@ government_types:
         term_limit_terms: null
         schedule: 'mo_school_april_cycle'
         track_set: 'mo_school_declaration'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.341'
+          quote: 'For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.'
+          citation: 'RSMo 115.341; RSMo 115.121.3'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -578,7 +586,11 @@ government_types:
           citation: RSMo 178.820.1
         schedule: 'mo_school_april_cycle'
         track_set: 'mo_school_declaration'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.840'
+          quote: 'Regular elections in community college districts shall be held on municipal election days in the years in which trustees are to be elected or propositions must be voted upon.'
+          citation: 'RSMo 178.840.1; RSMo 115.341'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -633,7 +645,11 @@ government_types:
         term_limit_terms: null
         schedule: 'mo_school_april_cycle'
         track_set: 'mo_school_declaration'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.840'
+          quote: 'Regular elections in community college districts shall be held on municipal election days in the years in which trustees are to be elected or propositions must be voted upon.'
+          citation: 'RSMo 178.840.1; RSMo 115.341'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -703,7 +719,11 @@ government_types:
         term_limit_terms: null
         schedule: 'mo_school_april'
         track_set: 'mo_school_declaration'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.341'
+          quote: 'For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.'
+          citation: 'RSMo 115.341; RSMo 115.121.3'
         powers:
           - power: 'school-governance'
             relevance: 3

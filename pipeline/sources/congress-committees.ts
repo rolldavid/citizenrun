@@ -76,12 +76,58 @@ export type ClerkAssignment = {
   readonly leadership: string | null;
 };
 
+export type ClerkVacancyCause = 'resignation' | 'death' | 'expulsion' | 'other';
+
+/**
+ * One House seat parsed from `MemberData.xml`: district code, seated member bioguide id and
+ * sworn-in date, or vacancy state (`vacant: true` only when `bioguideID` is empty and a vacancy
+ * footnote or predecessor vacate record is present). Carries no member names, offices, or phones.
+ */
+export type ClerkHouseSeat = {
+  /** Two-letter state plus two-digit district code from `statedistrict` (e.g. `CA34`, `AK00`). */
+  readonly stateDistrict: string;
+  readonly state: string;
+  readonly districtCode: string;
+  /** Seated member's bioguide id, or null when the seat is vacant. */
+  readonly bioguide: string | null;
+  /** ISO date from `member-info/sworn-date`, or null when absent or vacant. */
+  readonly swornDate: string | null;
+  /** ISO date from `member-info/elected-date`, or null when absent or vacant. */
+  readonly electedDate: string | null;
+  /** True when `bioguideID` is empty and a vacancy footnote or predecessor vacate record exists. */
+  readonly vacant: boolean;
+  /** Predecessor's bioguide id from `predecessor-info/pred-memindex`, when present. */
+  readonly predecessorBioguide: string | null;
+  /** Normalised cause from `predecessor-info/@cause` or vacancy footnote keywords. */
+  readonly vacancyCause: ClerkVacancyCause | null;
+  /** ISO date the seat became vacant (`pred-vacate-date` or date parsed from vacancy footnote). */
+  readonly vacatedOn: string | null;
+  /** True when a vacancy footnote is present (raw text is dropped to avoid carrying names). */
+  readonly hasVacancyNote: boolean;
+};
+
+/** House roster metadata and seat states parsed from `MemberData.xml` (no member names). */
+export type ClerkMemberRoster = {
+  /** ISO date parsed from `MemberData/@publish-date`, or null when absent. */
+  readonly publishDate: string | null;
+  /** Congress number from `MemberData/title-info/congress-num`, or null when absent. */
+  readonly congressNum: number | null;
+  /** Every House seat parsed from `MemberData/members/member`, sorted by `stateDistrict`. */
+  readonly seats: readonly ClerkHouseSeat[];
+};
+
 export type ClerkAssignments = {
   readonly assignments: readonly ClerkAssignment[];
   /** Every member the file lists by bioguide id, assigned or not, in byte order. */
   readonly members: readonly string[];
   /** Committee and subcommittee codes that map to no committee of the committees file, in byte order. */
   readonly unknownCodes: readonly string[];
+  /** ISO date parsed from `MemberData/@publish-date`, when parsed from XML. */
+  readonly publishDate?: string | null;
+  /** Congress number from `MemberData/title-info/congress-num`, when parsed from XML. */
+  readonly congressNum?: number | null;
+  /** House seat states (sworn-in dates and vacancies), when parsed from XML. */
+  readonly seats?: readonly ClerkHouseSeat[];
 };
 
 export type SenateSeat = {
@@ -105,12 +151,200 @@ export class CongressCommitteesFormatError extends Error {
 }
 
 const BIOGUIDE = /^[A-Z]\d{6}$/;
+const STATE_DISTRICT = /^([A-Z]{2})(\d{2})$/;
 const THOMAS = /^[A-Z]{4}$/;
 const THOMAS_ANY = /^[A-Z]{4}([0-9]{2})?$/;
 const SUB_DIGITS = /^[0-9]{2}$/;
 const LIS = /^S\d{3}$/;
 const STATE = /^[A-Z]{2}$/;
 const NAME_MAX = 300;
+
+const CLERK_MONTHS: Readonly<Record<string, string>> = {
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+};
+
+/**
+ * The U.S. Congress number in session on `isoDate` (`YYYY-MM-DD`). A new Congress convenes at
+ * noon on January 3 of each odd-numbered year (U.S. Const. amend. XX, sec. 2), so January 1–2
+ * of an odd year still belongs to the prior Congress.
+ */
+export function congressNumberOn(isoDate: string): number {
+  const year = Number(isoDate.slice(0, 4));
+  const monthDay = isoDate.slice(5, 10);
+  const sessionYear = year % 2 === 1 && monthDay < '01-03' ? year - 1 : year;
+  return Math.floor((sessionYear - 1789) / 2) + 1;
+}
+
+function validCalendarDate(year: number, month: number, day: number): string | null {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function parseClerkDateValue(raw: unknown): string | null {
+  if (typeof raw === 'string') {
+    return parseClerkDateString(raw);
+  }
+  if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
+    const rec = raw as Record<string, unknown>;
+    const fromAttr = parseClerkDateString(str(rec['@_date']));
+    if (fromAttr !== null) return fromAttr;
+    return parseClerkDateString(str(rec['#text']));
+  }
+  return null;
+}
+
+function parseClerkDateString(raw: string | null): string | null {
+  if (raw === null) return null;
+  const compact = raw.trim();
+  const yyyymmdd = /^(\d{4})(\d{2})(\d{2})$/.exec(compact);
+  if (yyyymmdd !== null) {
+    return validCalendarDate(Number(yyyymmdd[1]), Number(yyyymmdd[2]), Number(yyyymmdd[3]));
+  }
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(compact);
+  if (iso !== null) {
+    return validCalendarDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  }
+  const named = /\b([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})\b/.exec(compact);
+  if (named !== null) {
+    const month = CLERK_MONTHS[(named[1] ?? '').toLowerCase()];
+    if (month === undefined) return null;
+    return validCalendarDate(Number(named[3]), Number(month), Number(named[2]));
+  }
+  return null;
+}
+
+function parseVacancyCause(
+  rawCause: string | null,
+  footnote: string | null,
+): ClerkVacancyCause | null {
+  if (rawCause !== null) {
+    const upper = rawCause.trim().toUpperCase();
+    if (upper === 'R' || upper === 'RESIGNED' || upper === 'RESIGNATION') return 'resignation';
+    if (upper === 'D' || upper === 'DECEASED' || upper === 'DEATH') return 'death';
+    if (upper === 'E' || upper === 'EXPELLED' || upper === 'EXPULSION') return 'expulsion';
+    if (upper !== '') return 'other';
+  }
+  if (footnote !== null) {
+    const lower = footnote.toLowerCase();
+    if (/\bresign/.test(lower)) return 'resignation';
+    if (/\b(?:death|died|deceased|passing)\b/.test(lower)) return 'death';
+    if (/\bexpel/.test(lower)) return 'expulsion';
+    if (/\bvacan/.test(lower)) return 'other';
+  }
+  return null;
+}
+
+function isVacancyFootnote(text: string | null): boolean {
+  if (text === null) return false;
+  return /\b(?:vacan|resign|death|died|deceased|expel|disqualif)/i.test(text);
+}
+
+function textValue(value: unknown): string | null {
+  if (typeof value === 'string') return blank(value);
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return str((value as Record<string, unknown>)['#text']);
+  }
+  return null;
+}
+
+function parseClerkSeat(member: Record<string, unknown>): ClerkHouseSeat | null {
+  const stateDistrict = str(member['statedistrict']);
+  const match = stateDistrict === null ? null : STATE_DISTRICT.exec(stateDistrict);
+  if (stateDistrict === null || match === null) return null;
+  const state = match[1] ?? '';
+  const districtCode = match[2] ?? '';
+  const info = record(member['member-info']);
+  const rawBioguide = textValue(info['bioguideID']);
+  const bioguide = rawBioguide !== null && BIOGUIDE.test(rawBioguide) ? rawBioguide : null;
+  const swornDate = bioguide === null ? null : parseClerkDateValue(info['sworn-date']);
+  const electedDate = bioguide === null ? null : parseClerkDateValue(info['elected-date']);
+  const pred = record(member['predecessor-info']);
+  const rawPredBioguide = textValue(pred['pred-memindex']);
+  const predecessorBioguide =
+    rawPredBioguide !== null && BIOGUIDE.test(rawPredBioguide) ? rawPredBioguide : null;
+  const infoFootnote = textValue(info['footnote']);
+  const predFootnote = textValue(pred['pred-footnote']);
+  const footnote = infoFootnote ?? predFootnote;
+  const hasVacancyNote = isVacancyFootnote(infoFootnote) || isVacancyFootnote(predFootnote);
+  const rawCause = str(pred['@_cause']);
+  const vacatedOn =
+    parseClerkDateValue(pred['pred-vacate-date']) ??
+    (hasVacancyNote ? parseClerkDateString(footnote) : null);
+  const vacancyCause =
+    bioguide === null || predecessorBioguide !== null || rawCause !== null
+      ? parseVacancyCause(rawCause, hasVacancyNote ? footnote : null)
+      : null;
+  const vacant =
+    bioguide === null && (hasVacancyNote || vacatedOn !== null || predecessorBioguide !== null);
+  return {
+    stateDistrict,
+    state,
+    districtCode,
+    bioguide,
+    swornDate,
+    electedDate,
+    vacant,
+    predecessorBioguide,
+    vacancyCause: vacant ? vacancyCause : null,
+    vacatedOn: vacant ? vacatedOn : null,
+    hasVacancyNote,
+  };
+}
+
+/**
+ * Parses the House seat roster from `MemberData.xml`: publish date, Congress number, seated
+ * members' bioguide ids and sworn-in dates, and vacant seats with predecessor bioguide id,
+ * vacancy cause, and vacate date. Drops all member names, addresses, phones, and office rooms.
+ * Throws CongressCommitteesFormatError when `MemberData/members` is missing.
+ */
+export function parseClerkMemberRoster(xml: string): ClerkMemberRoster {
+  const root = record(record(parseXml(xml))['MemberData']);
+  if (!('members' in root)) {
+    throw new CongressCommitteesFormatError(`${CLERK_MEMBERS_FILE} has no member list`);
+  }
+  const publishDate = parseClerkDateString(str(root['@_publish-date']));
+  const congressNum = positive(textValue(record(root['title-info'])['congress-num']));
+  const seats: ClerkHouseSeat[] = [];
+  for (const rawMember of list(record(root['members'])['member'])) {
+    const seat = parseClerkSeat(record(rawMember));
+    if (seat !== null) {
+      seats.push(seat);
+    }
+  }
+  seats.sort((a, b) => byteOrder(a.stateDistrict, b.stateDistrict));
+  return { publishDate, congressNum, seats };
+}
 
 function blank(value: string | null | undefined): string | null {
   if (value === null || value === undefined) return null;
@@ -320,10 +554,17 @@ export function parseClerkAssignments(
     }
     return thomasId;
   };
+  const publishDate = parseClerkDateString(str(root['@_publish-date']));
+  const congressNum = positive(textValue(record(root['title-info'])['congress-num']));
   const assignments: ClerkAssignment[] = [];
   const members = new Set<string>();
+  const seats: ClerkHouseSeat[] = [];
   for (const rawMember of list(record(root['members'])['member'])) {
     const member = record(rawMember);
+    const parsedSeat = parseClerkSeat(member);
+    if (parsedSeat !== null) {
+      seats.push(parsedSeat);
+    }
     const bioguide = str(record(member['member-info'])['bioguideID']);
     if (bioguide === null || !BIOGUIDE.test(bioguide)) continue;
     members.add(bioguide);
@@ -345,10 +586,14 @@ export function parseClerkAssignments(
       }
     }
   }
+  seats.sort((a, b) => byteOrder(a.stateDistrict, b.stateDistrict));
   return {
     assignments,
     members: [...members].sort(byteOrder),
     unknownCodes: [...unknown].sort(byteOrder),
+    publishDate,
+    congressNum,
+    seats,
   };
 }
 
@@ -644,6 +889,47 @@ async function loadSenate(
     }
   }
   return { lists: [...new Set(lists)].sort(byteOrder), missing, seats: resolved };
+}
+
+const clerkRosterMemo = new WeakMap<
+  object,
+  Map<string, Promise<ClerkMemberRoster | { readonly refused: string }>>
+>();
+
+/**
+ * Today's House seat roster from `MemberData.xml`, read through the shared `house-clerk-members`
+ * dataset cache once per bucket and run id (no extra requests when committees already fetched it).
+ * Returns `{ refused: 'clerk.house.gov' }` when the host is unavailable.
+ */
+export function loadClerkMemberRoster(
+  ctx: RunContext,
+): Promise<ClerkMemberRoster | { readonly refused: string }> {
+  let runs = clerkRosterMemo.get(ctx.bucket);
+  if (runs === undefined) {
+    runs = new Map();
+    clerkRosterMemo.set(ctx.bucket, runs);
+  }
+  let pending = runs.get(ctx.runId);
+  if (pending === undefined) {
+    const started = datasetText(
+      ctx,
+      'house-clerk-members',
+      CLERK_MEMBERS_FILE,
+      CLERK_MEMBERS_URL,
+      true,
+    )
+      .then((xml) => parseClerkMemberRoster(xml))
+      .catch((error: unknown): ClerkMemberRoster | { readonly refused: string } => {
+        if (error instanceof DatasetUnavailableError) {
+          ctx.log.warn('clerk.members_refused', { reason: error.reason });
+          return { refused: CLERK_HOST };
+        }
+        throw error;
+      });
+    runs.set(ctx.runId, started);
+    pending = started;
+  }
+  return pending;
 }
 
 /**
