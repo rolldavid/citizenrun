@@ -1497,6 +1497,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://waynecountyelections.iowa.gov/elected_officials/city/',
     'https://waynecountyelections.iowa.gov/elected_officials/county/',
     'https://waynecountyelections.iowa.gov/elected_officials/school_board/',
+    'https://wcmea.com/find-your-coroner-or-medical-examiner',
     'https://webapp07.montcopa.org/election/2026UnofficialPrimaryElectionSummaryReport.pdf',
     'https://wexfordcounty.org/wp-content/uploads/2025/06/Township-Officials-Spreadsheet-2025.pdf',
     'https://whatcomdemocrats.org/pcos/find',

@@ -1305,6 +1305,12 @@ import {
   wiCircuitClerkPdfTitle,
 } from '../sources/state-local-rosters/wi-circuit-pdf.ts';
 import {
+  WI_CORONER_TERM_END,
+  WI_WCMEA_CORONERS,
+  inWiWcmeaCoronerScope,
+  wiWcmeaCoronerTitle,
+} from '../sources/state-local-rosters/wi-wcmea-coroners.ts';
+import {
   OPEN_DATA_WORKS_OFFICIALS,
   readOpenDataWorksOfficials,
 } from '../sources/state-local-rosters/open-data-works.ts';
@@ -2534,6 +2540,7 @@ const exactTitles = new Map<
   [SD_MANUAL.key, southDakotaOfficeTitle],
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
   [WI_CIRCUIT_CLERKS_PDF.key, wiCircuitClerkPdfTitle],
+  [WI_WCMEA_CORONERS.key, wiWcmeaCoronerTitle],
   [WI_COUNTY_OFFICERS.key, wiCountyTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
@@ -3638,6 +3645,22 @@ export function placeDirectoryRows(input: {
       }
       if (wiHold.status === 'held') {
         periodHeldEndedOn = wiHold.termEndedOn;
+      }
+    }
+    if (row.directory === WI_WCMEA_CORONERS.key) {
+      const coronerHold = heldForTermEnd(WI_CORONER_TERM_END);
+      const coronerInScope =
+        inWiWcmeaCoronerScope(row, input.today) ||
+        (coronerHold.status === 'held' &&
+          inWiWcmeaCoronerScope(row, input.today, { held: true })) ||
+        ((row.first_seen_on ?? row.as_of ?? row.read_on) > WI_CORONER_TERM_END &&
+          inWiWcmeaCoronerScope(row, input.today, { held: true }));
+      if (unit?.state !== 'WI' || unit.kind !== 'county' || !coronerInScope) {
+        noteDrop(row, 'directory_out_of_scope');
+        continue;
+      }
+      if (coronerHold.status === 'held') {
+        periodHeldEndedOn = coronerHold.termEndedOn;
       }
     }
     if (

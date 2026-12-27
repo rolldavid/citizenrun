@@ -1309,6 +1309,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-wec-clerks',
     'wi-courts-circuit-clerks',
     'wi-courts-circuit-clerks-pdf',
+    'wi-wcmea-coroners',
     'us-county-office-pages',
     'wi-county-constitutional-officers',
     'wi-doj-county-sheriffs',
