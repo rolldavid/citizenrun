@@ -233,6 +233,29 @@ test('landing', async ({ page }) => {
   await shot(page, 'landing');
 });
 
+/** The elements that draw a line outside themselves, as the frame of the focus does. */
+async function outlined(page: Page): Promise<readonly string[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll('body *'))
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        return style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0;
+      })
+      .map((element) => element.outerHTML.slice(0, 160)),
+  );
+}
+
+test('no frame round what was clicked', async ({ page }) => {
+  await page.goto('/welcome');
+  const heading = page.getByRole('heading', { level: 1 });
+  await heading.click();
+  await page.keyboard.press('Shift');
+  await page.keyboard.press('ArrowDown');
+  expect(await outlined(page), 'after a click and two keys').toEqual([]);
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await outlined(page)).length, { message: 'after Tab' }).toBe(1);
+});
+
 test('public pages', async ({ page }, testInfo) => {
   for (const target of await publicPages(page.request, testInfo)) {
     const response = await openPublic(page, target);

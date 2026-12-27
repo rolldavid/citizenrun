@@ -26,15 +26,20 @@ export const KEYBOARD_FOCUS = 'html:not([data-focus=pointer]) :focus-visible';
  * A field that has the focus (DS-focus): its own outline in the brand color, a little stronger, and
  * nothing outside it. It lies over the field's border, so nothing moves as the focus comes and goes.
  * It shows for every focus, since a field is typed in whoever put the focus there. A field that has
- * something wrong keeps the color that says so.
+ * something wrong keeps the color that says so. On a gradient the line stands a gap further in: at the
+ * edge it would melt into the ground.
  */
-export function fieldFocusStyle(theme: Theme, radius: number, wrong = false): ViewStyle {
+export function fieldFocusStyle(
+  theme: Theme,
+  radius: number,
+  { wrong = false, onHero = false }: { readonly wrong?: boolean; readonly onHero?: boolean } = {},
+): ViewStyle {
   const width = wrong ? rule.focus : rule.fieldState;
   return {
     outlineStyle: 'solid',
     outlineWidth: width,
-    outlineColor: wrong ? theme.color.danger : theme.color.brand,
-    outlineOffset: -width,
+    outlineColor: wrong ? theme.color.danger : theme.color.brandText,
+    outlineOffset: -width - (onHero ? rule.focusGap : 0),
     borderRadius: radius,
   };
 }

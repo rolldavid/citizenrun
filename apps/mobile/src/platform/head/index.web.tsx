@@ -104,16 +104,24 @@ function writes(event: KeyboardEvent): boolean {
 function FocusSource(): null {
   useLayoutEffect(() => {
     const root = document.documentElement;
-    let keys = false;
+    // Null until a person has pressed anything: until then the browser alone decides, so a focus an
+    // extension or an assistive tool gives stays visible.
+    let keys: boolean | null = null;
     let entered: { readonly from: Element | null } | null = null;
     const mark = (): void => {
-      root.dataset.focus = keys ? 'keys' : 'pointer';
+      if (keys !== null) root.dataset.focus = keys ? 'keys' : 'pointer';
     };
     const onKey = (event: KeyboardEvent): void => {
       const { altKey, ctrlKey, key, metaKey } = event;
-      // Safari on a Mac goes from control to control with Alt and Tab together.
-      if (key === 'Tab' && altKey) keys = true;
-      // Any other shortcut of the browser or the system moves no focus in the page.
+      // Marked at once: where a control is the only one, Tab gives no focus anew. Safari on a Mac
+      // goes from control to control with Alt and Tab together.
+      if (key === 'Tab' && !metaKey && !ctrlKey) {
+        entered = null;
+        keys = true;
+        mark();
+        return;
+      }
+      // A shortcut of the browser or the system moves no focus in the page.
       if (HELD_KEYS.has(key) || metaKey || ctrlKey || altKey) return;
       entered = null;
       if (!writes(event)) keys = true;
@@ -125,10 +133,14 @@ function FocusSource(): null {
     };
     // Tab from the address bar tells the page of no key: the window gets the focus, and then
     // another element than the one that had it before. A click there comes with its pointer first.
+    // The element that gets back the focus it had keeps the look it had.
     const onFocus = (event: FocusEvent): void => {
       if (!(event.target instanceof Element)) {
         entered = { from: document.activeElement };
-      } else if (entered !== null && event.target !== entered.from) {
+        return;
+      }
+      if (entered !== null) {
+        if (event.target === entered.from) return;
         entered = null;
         keys = true;
       }
@@ -138,7 +150,6 @@ function FocusSource(): null {
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('pointerdown', onPointer, true);
     window.addEventListener('focus', onFocus, true);
-    mark();
     return () => {
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('pointerdown', onPointer, true);

@@ -170,7 +170,7 @@ function Boxes({
               BOX,
               fills ? BOX_FILLS : null,
               box,
-              focused && place === next ? fieldFocusStyle(theme, radius.control, wrong) : null,
+              focused && place === next ? fieldFocusStyle(theme, radius.control) : null,
             ]}
           >
             <Animated.View style={pulsing}>

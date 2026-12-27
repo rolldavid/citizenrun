@@ -41,8 +41,10 @@ describe('head.FocusSource', () => {
     );
     const button = drawn.getByRole('button');
     const field = drawn.getByLabelText('two');
-    // Nobody has used a key yet: a control the page itself gives the focus shows no frame.
-    expect(root.dataset.focus).toBe('pointer');
+    // Nobody has pressed anything yet: the browser decides.
+    button.focus();
+    expect(root.dataset.focus).toBeUndefined();
+    button.blur();
 
     press(button);
     button.focus();
@@ -93,6 +95,21 @@ describe('head.FocusSource', () => {
     drawn.unmount();
   });
 
+  it('marks the page at once at Tab, for a control that keeps the focus', () => {
+    const drawn = render(
+      <>
+        <web.head.FocusSource />
+        <button type="button">one</button>
+      </>,
+    );
+    const button = drawn.getByRole('button');
+    press(button);
+    button.focus();
+    key('Tab', button);
+    expect(root.dataset.focus).toBe('keys');
+    drawn.unmount();
+  });
+
   it('takes a focus that enters with the window for the keyboard, unless a pointer brought it', () => {
     const drawn = render(
       <>
@@ -113,7 +130,9 @@ describe('head.FocusSource', () => {
     press(two);
     two.focus();
     expect(root.dataset.focus).toBe('pointer');
-    // Back to the window, which gives the focus to the control that had it.
+    // Back to the window, which gives the focus to the control that had it, also after a key that
+    // moved no focus.
+    key(' ', two);
     enter();
     two.dispatchEvent(new FocusEvent('focus'));
     expect(root.dataset.focus).toBe('pointer');
