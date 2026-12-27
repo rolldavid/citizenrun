@@ -1,0 +1,20 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 402,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_fixture_screen_22"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "billing_error",
+      "message": "There's an issue with your billing or payment information."
+    },
+    "request_id": "req_fixture_screen_22"
+  }
+}
