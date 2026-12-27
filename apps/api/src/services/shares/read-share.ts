@@ -25,7 +25,7 @@ export async function readShare(
       viewerId,
       now,
       ctx: { media: deps.storage.media, log: deps.logger },
-      record,
+      record: () => Promise.resolve(record),
     })
   ).get(ASKED);
   if (read === undefined || (read.thing.state === 'gone' && read.refusal === null)) {

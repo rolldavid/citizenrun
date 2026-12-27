@@ -57,7 +57,7 @@ const AT = '@';
 
 type ReasonParams = FeedReasonView['params'];
 
-/** What a page is read with; `record` is resolved before the transaction opens. */
+/** What a page is read with; `record` is made before the transaction opens. */
 export type FeedReadContext = CivicReadContext & Pick<PostViewCtx, 'record'>;
 
 /** Everything the window needs, read before the walk. */

@@ -22,7 +22,7 @@ import { loadSampleForFeed } from '../../testing/feed-sample.ts';
 import { locationBody } from '../../testing/location.ts';
 import type { TestAuth } from '../../testing/request.ts';
 import { feedReadContextOf } from '../civic/loaders.ts';
-import { resolveRecordContext } from '../records/context.ts';
+import { recordContextReader } from '../records/context.ts';
 import { buildSnapshot } from './build-snapshot.ts';
 import type { FeedDeps } from './build-snapshot.ts';
 import { MODEL_CACHE_POLL_MS } from './model-cache.ts';
@@ -310,7 +310,7 @@ describe('the model arm with trained-size models', () => {
         modelCache: app.deps.modelCache,
         isFlagOn: (key) => flags.isOn(key),
       };
-      const record = await resolveRecordContext(app.deps, now);
+      const record = await recordContextReader(app.deps, now);
       await db.transaction(async (tx) => {
         const snapshot = await buildSnapshot(
           tx,

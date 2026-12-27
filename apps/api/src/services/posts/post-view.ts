@@ -26,8 +26,8 @@ import type { Deps } from '../../deps.ts';
 import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
 import type { MediaBucket, PostMediaRow } from '../../lib/media.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
-import { resolveRecordContext } from '../records/context.ts';
-import type { ShareRecordContext } from '../records/share-facts.ts';
+import { recordContextReader } from '../records/context.ts';
+import type { RecordContextReader } from '../records/context.ts';
 import { loadShared } from '../shares/load-shared.ts';
 import type { ShareRef } from '../shares/load-shared.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
@@ -43,11 +43,11 @@ export type ViewCtx = { media: MediaBucket; now: Date; log: Logger };
  * ViewCtx with the switches and scope rules under which a share may show a vote or an amount
  * (D-1160). A caller inside a transaction resolves it before the transaction opens.
  */
-export type PostViewCtx = ViewCtx & { record: ShareRecordContext };
+export type PostViewCtx = ViewCtx & { record: RecordContextReader };
 
 /** The context of a request's post views. */
 export async function postViewContextOf(deps: Deps, now: Date): Promise<PostViewCtx> {
-  return { ...civicReadContextOf(deps), now, record: await resolveRecordContext(deps, now) };
+  return { ...civicReadContextOf(deps), now, record: await recordContextReader(deps, now) };
 }
 
 type PostOriginal = NonNullable<PostView['repostOf']>;

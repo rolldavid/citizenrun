@@ -18,7 +18,8 @@ import { shareMoneyFacts } from '../funding/share-facts.ts';
 import type { ShareMoneyFact } from '../funding/share-facts.ts';
 import { listedResultsSql } from '../offices/listed-results.ts';
 import { shareVoteFacts } from '../records/share-facts.ts';
-import type { ShareRecordContext, ShareVoteFact } from '../records/share-facts.ts';
+import type { RecordContextReader } from '../records/context.ts';
+import type { ShareVoteFact } from '../records/share-facts.ts';
 import { loadSharePeople } from './share-people.ts';
 import type { SharedPerson } from './share-people.ts';
 import { shareSourceOf } from './share-source.ts';
@@ -352,20 +353,22 @@ export async function loadShared(
     viewerId: string | null;
     now: Date;
     ctx: CivicReadContext;
-    record: ShareRecordContext;
+    /** Asked only where a vote or a figure is among the shares. */
+    record: RecordContextReader;
   },
 ): Promise<Map<string, SharedRead>> {
-  const { refs, viewerId, now, ctx, record } = input;
+  const { refs, viewerId, now, ctx } = input;
   const of = (type: ShareType): ShareRef[] => refs.filter((ref) => ref.type === type);
   if (refs.length === 0) {
     return new Map();
   }
-  const votes = await shareVoteFacts(tx, record, of('vote'));
-  const money = await shareMoneyFacts(
-    tx,
-    record,
-    of('money').flatMap((ref) => parseMoneyShareKey(ref.key) ?? []),
-  );
+  const voteRefs = of('vote');
+  const periods = of('money').flatMap((ref) => parseMoneyShareKey(ref.key) ?? []);
+  const record = voteRefs.length === 0 && periods.length === 0 ? null : await input.record(tx);
+  const votes: Facts['votes'] =
+    record === null ? new Map() : await shareVoteFacts(tx, record, voteRefs);
+  const money: Facts['money'] =
+    record === null ? new Map() : await shareMoneyFacts(tx, record, periods);
   const personIds = [
     ...of('person')
       .map((ref) => ref.personId ?? ref.key)

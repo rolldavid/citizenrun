@@ -52,7 +52,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
-import { resolveRecordContext } from '../records/context.ts';
+import { recordContextReader } from '../records/context.ts';
 import { loadSnapshot } from './build-snapshot.ts';
 import type { FeedSnapshotRow } from './build-snapshot.ts';
 import { filedCounts } from './read-page-facts.ts';
@@ -166,7 +166,7 @@ async function readPage(
   featuresOn = true,
   now = new Date(),
 ): Promise<FeedPage> {
-  const record = await resolveRecordContext(app.deps, now);
+  const record = await recordContextReader(app.deps, now);
   const page = await db.transaction((tx) =>
     readFeedPage(
       tx,

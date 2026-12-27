@@ -6,7 +6,7 @@ import type { Deps } from '../../deps.ts';
 import { flagsOf } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { feedReadContextOf } from '../civic/loaders.ts';
-import { resolveRecordContext } from '../records/context.ts';
+import { recordContextReader } from '../records/context.ts';
 import { buildSnapshot, loadSnapshot, newestSnapshot } from './build-snapshot.ts';
 import type { FeedDeps, FeedSnapshotRow } from './build-snapshot.ts';
 import { readFeedPage } from './read-page.ts';
@@ -130,7 +130,7 @@ export async function getFeed(
   // Read before any transaction opens: a read inside one takes a second pool connection, and enough
   // feeds at once then wait on each other for ever.
   const featuresOn = await flagsOf(deps).isOn('feed_features_on');
-  const record = await resolveRecordContext(deps, now);
+  const record = await recordContextReader(deps, now);
   const run: Run = {
     viewer: { id: viewer.userId },
     limit: query.limit,

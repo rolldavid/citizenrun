@@ -2,7 +2,7 @@ import { posts } from '@citizenrun/db';
 import type { SharePreview, ShareType } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
-import { resolveRecordContext } from '../records/context.ts';
+import { recordContextReader } from '../records/context.ts';
 import { loadShared } from './load-shared.ts';
 
 // The viewer's earlier share of the same thing (D-1160): for 7 days the app leads to it, later a new
@@ -78,7 +78,7 @@ export async function earlierShare(
       viewerId,
       now,
       ctx: { media: deps.storage.media, log: deps.logger },
-      record: await resolveRecordContext(deps, now),
+      record: await recordContextReader(deps, now),
     });
     same.push(...others.filter((row) => read.get(row.id)?.thing.key === thing.key));
   }

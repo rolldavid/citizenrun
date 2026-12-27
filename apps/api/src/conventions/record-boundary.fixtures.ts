@@ -102,6 +102,9 @@ export function runAgainstPersonsOf(value: unknown): Map<unknown, unknown> {
 /** The component of the win line, the one place 12c 3.7 lets an office summary carry money and record values (D-948). */
 export const WIN_LINE_SCHEMA = 'OfficeWinLine';
 
+/** The component of what a share is about, the one place a person's post may carry a vote or an amount (D-1160). */
+export const SHARED_THING_SCHEMA = 'SharedThing';
+
 /** The win line's items that carry money and record values (D-948, 12c 13.2 item 3). */
 const WIN_LINE_ITEMS: readonly string[] = ['money', 'record'];
 

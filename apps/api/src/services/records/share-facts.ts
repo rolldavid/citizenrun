@@ -20,9 +20,6 @@ import { voteKeyOf } from './votes.ts';
 // scopes, stages, holds and corrections decide what a share may say. A whole page of shares is read
 // in a fixed number of statements, and holds are read on every request (PC12C-01).
 
-/** The switches and scope rules a share is read under, for callers outside the records code. */
-export type ShareRecordContext = RecordContext;
-
 /** A `member_vote` key as it was shared, with the person it was shared about once that is known. */
 export type ShareVoteRef = { key: string; personId: string | null };
 

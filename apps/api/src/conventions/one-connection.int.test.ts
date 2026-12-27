@@ -1,13 +1,17 @@
 import { createDb, createPool } from '@citizenrun/db';
 import {
   getTestDatabaseUrl,
+  idAt,
   insertCandidacy,
   insertElection,
+  insertFeedSnapshot,
   insertJurisdiction,
   insertOffice,
   insertPerson,
   insertUpload,
 } from '@citizenrun/db/testing';
+import { FeedPageSchema, postItemKey } from '@citizenrun/shared';
+import type { CreateShareResponse } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -114,5 +118,52 @@ describe('writes on a pool of one connection', () => {
       { auth, body: { text: 'Fixture reply: my vote followed the committee text.' } },
     );
     expect(response.status).toBe(200);
+  });
+
+  it('a vote shared answers, and so does a feed that holds it', async () => {
+    const { db, clock } = testApp.deps;
+    const fixture = await insertRecordFixture(db);
+    await turnRecordSwitches(db, clock, { records: true });
+    await db.execute(sql`update app_flags set enabled = true where key = 'shares_open'`);
+    clock.advance(31_000);
+    const { user, auth } = await memberOf(testApp);
+    resetRecordContextCache();
+    const shared = await testApp.request.post('/v1/shares', {
+      auth,
+      body: {
+        id: idAt(clock.now()),
+        type: 'vote',
+        key: `${fixture.measures[0]?.rollCallKey ?? ''}|${fixture.member.key}`,
+      },
+    });
+    expect(shared.status).toBe(201);
+    const { post } = await shared.json<CreateShareResponse>();
+    await insertFeedSnapshot(db, {
+      userId: user.id,
+      createdAt: clock.now(),
+      items: [
+        {
+          key: postItemKey(post.id),
+          type: 'post',
+          ref: { post_id: post.id },
+          reason: 'popular',
+          reason_ref: null,
+          explore: false,
+          issue_id: null,
+          office_type_id: null,
+          score: 1,
+          features: null,
+        },
+      ],
+    });
+    // The scopes are read inside the feed's transaction, on its own connection.
+    resetRecordContextCache();
+    clock.advance(31_000);
+    const feed = await testApp.request.get('/v1/feed', { auth });
+    expect(feed.status).toBe(200);
+    expect(FeedPageSchema.parse(await feed.json()).items[0]).toMatchObject({
+      type: 'share',
+      post: { shared: { type: 'vote', state: 'ok' } },
+    });
   });
 });

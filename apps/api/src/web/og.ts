@@ -53,7 +53,7 @@ import type { CivicReadContext } from '../services/civic/loaders.ts';
 import { loadFeaturedOffices } from '../services/feed/featured-person.ts';
 import { loadPersonDetail } from '../services/people/get-person.ts';
 import { shareRefOf } from '../services/posts/post-view.ts';
-import { resolveRecordContext } from '../services/records/context.ts';
+import { recordContextReader } from '../services/records/context.ts';
 import { loadShared } from '../services/shares/load-shared.ts';
 import type { ShareRef } from '../services/shares/load-shared.ts';
 import { currentTileVersion } from '../services/tiles/tile-version.ts';
@@ -430,7 +430,7 @@ async function shareSource(
   ref: ShareRef,
 ): Promise<OgSource | null> {
   const ctx = feedReadContextOf(deps);
-  const record = await resolveRecordContext(deps, params.now);
+  const record = await recordContextReader(deps, params.now);
   const read = (
     await loadShared(deps.db, { refs: [ref], viewerId: null, now: params.now, ctx, record })
   ).get(ref.id);

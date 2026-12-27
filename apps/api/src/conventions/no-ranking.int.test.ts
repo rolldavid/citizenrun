@@ -39,6 +39,7 @@ import { resetRecordContextCache } from '../services/records/context.ts';
 import { turnRecordSwitches } from '../services/records/testing/record-fixture.ts';
 import {
   RECORD_KEYS,
+  SHARED_THING_SCHEMA,
   WIN_LINE_SCHEMA,
   bodyKeys,
   diffPaths,
@@ -516,7 +517,10 @@ function scoresOf(value: unknown): unknown[] {
   return [...own, ...Object.values(row).flatMap(scoresOf)];
 }
 
-/** The surface shapes of the document that carry no record key outside the win line (12c 13.2 item 4). */
+/**
+ * The surface shapes of the document that carry no record key outside the win line (12c 13.2 item 4)
+ * and what a person's own post shares (D-1160).
+ */
 const RECORD_SURFACE_SCHEMAS = [
   'OfficeSummary',
   'OfficeExploreItem',
@@ -831,10 +835,10 @@ describe('the API ranking paths read records only through the card path and the 
 
   it('no surface schema or body carries a record key or value outside the win line, and each item has its receipt', async () => {
     const schemas = documentSchemas();
-    const winLine = new Set([WIN_LINE_SCHEMA]);
+    const allowed = new Set([WIN_LINE_SCHEMA, SHARED_THING_SCHEMA]);
     for (const name of RECORD_SURFACE_SCHEMAS) {
       expect(schemas[name], name).toBeDefined();
-      const names = propertyNames(schemas, schemas[name], winLine);
+      const names = propertyNames(schemas, schemas[name], allowed);
       expect(names.size, name).toBeGreaterThan(0);
       expect(
         RECORD_KEYS.filter((key) => names.has(key)),
@@ -845,6 +849,11 @@ describe('the API ranking paths read records only through the card path and the 
     expect(referencedSchemas(schemas, schemas['OfficeSummary']).has(WIN_LINE_SCHEMA)).toBe(true);
     const lineNames = propertyNames(schemas, schemas[WIN_LINE_SCHEMA]);
     expect(RECORD_KEYS.filter((key) => lineNames.has(key))).toEqual(['record']);
+    // What is shared comes inside a post alone: no office, search result or notification names it.
+    for (const name of ['OfficeSummary', 'OfficeExploreItem', 'SearchResult', 'NotificationView']) {
+      expect(referencedSchemas(schemas, schemas[name]).has(SHARED_THING_SCHEMA), name).toBe(false);
+    }
+    expect(referencedSchemas(schemas, schemas['PostView']).has(SHARED_THING_SCHEMA)).toBe(true);
     let items = 0;
     for (const [name, { body }] of await readEach(RECORD_PATHS)) {
       const rest = withoutWinLineItems(body);
