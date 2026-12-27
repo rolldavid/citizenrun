@@ -265,10 +265,18 @@ government_types:
         title: '{jurisdiction} Superintendent of Schools'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%203.&article=IX
+            quote: A Superintendent of Schools for each county may be elected by the qualified electors thereof at each gubernatorial election or may be appointed by the county board of education, and the manner of the selection shall be determined by a majority vote of the electors of the county voting on the question
+            citation: Cal. Const. art. IX, § 3
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%203.&article=IX
+          quote: A Superintendent of Schools for each county may be elected by the qualified electors thereof at each gubernatorial election or may be appointed by the county board of education, and the manner of the selection shall be determined by a majority vote of the electors of the county voting on the question
+          citation: Cal. Const. art. IX, § 3
         stagger: []
         term_years: null
         term_limit_terms: null
@@ -309,7 +317,6 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
 statewide:
   - key: superintendent-of-public-instruction
     office_type: state-education-board

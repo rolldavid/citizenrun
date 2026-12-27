@@ -28,6 +28,7 @@ import { FILINGS_STAGE, readSourceRows } from '../filings/state-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import {
+  loadGovernorTerms,
   loadParties,
   loadPhotoTerms,
   loadSources,
@@ -67,8 +68,17 @@ import {
 import type { ExecutivePerson } from '../sources/openstates-executive.ts';
 import { loadMunicipalities } from '../sources/openstates-municipalities.ts';
 import type { MunicipalityPerson } from '../sources/openstates-municipalities.ts';
-import { WikidataQueryError, currentHolders, personMedia } from '../sources/wikidata.ts';
-import type { WikidataHolder, WikidataPersonMedia } from '../sources/wikidata.ts';
+import {
+  WikidataQueryError,
+  currentHolders,
+  personLabels,
+  personMedia,
+} from '../sources/wikidata.ts';
+import type {
+  WikidataHolder,
+  WikidataPersonLabel,
+  WikidataPersonMedia,
+} from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { serviceHistory } from './people/history.ts';
 import { PAST_COUNTS, buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
@@ -969,6 +979,68 @@ async function runState(
   const knownHolders =
     (await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? [];
   const history = await serviceHistory(ctx, state, officeRefs, knownHolders, datasets);
+  const hasGovernorOffice = offices.some(({ entry }) => entry.office_type === 'governor');
+  const governorTermsFile = await loadGovernorTerms();
+  const governorTerms = hasGovernorOffice
+    ? governorTermsFile.entries.filter((entry) => entry.state === state)
+    : [];
+  const resolvedGovernorQids = new Set<string>();
+  for (const src of knownSources) {
+    if (src.wikidata_qid !== null) resolvedGovernorQids.add(src.wikidata_qid);
+  }
+  for (const member of history?.currentMembers ?? []) {
+    if (member.wikidata !== undefined) resolvedGovernorQids.add(member.wikidata);
+  }
+  for (const member of history?.pastMembers ?? []) {
+    if (member.ids.wikidata !== undefined) resolvedGovernorQids.add(member.ids.wikidata);
+  }
+  for (const exec of [...executives, ...(history?.pastGovernors ?? [])]) {
+    if (exec.wikidataQid !== undefined) resolvedGovernorQids.add(exec.wikidataQid);
+    const mapped = statewideWikidata.get(exec.id);
+    if (mapped !== undefined) resolvedGovernorQids.add(mapped);
+  }
+  const openStatesGovSpans = (history?.pastGovernors ?? []).flatMap((gov) =>
+    gov.roles.flatMap((r) =>
+      executiveOfficeType(r.type) === 'governor' &&
+      r.startDate !== null &&
+      r.endDate !== null &&
+      r.endDate <= ctx.today
+        ? [{ since: r.startDate, until: r.endDate }]
+        : [],
+    ),
+  );
+  const unresolvedGovernorQids = governorTerms.flatMap((entry) => {
+    const entryUntil = entry.until;
+    if (
+      entryUntil === null ||
+      entryUntil > ctx.today ||
+      resolvedGovernorQids.has(entry.person_id) ||
+      openStatesGovSpans.some((span) => span.since < entryUntil && span.until > entry.since)
+    ) {
+      return [];
+    }
+    return [entry.person_id];
+  });
+  let governorLabels: ReadonlyMap<string, WikidataPersonLabel> = new Map();
+  if (unresolvedGovernorQids.length > 0) {
+    try {
+      governorLabels = await personLabels(ctx, unresolvedGovernorQids);
+      if (governorLabels.size > 0) {
+        datasets.wikidata = {
+          edition: ctx.today,
+          downloaded_on: ctx.today,
+          source_url: WIKIDATA_SOURCE_URL,
+        };
+      }
+    } catch (error) {
+      if (error instanceof WikidataQueryError) {
+        wikidataFailed += 1;
+        ctx.log.warn('people.governor_labels_failed', { state, reason: error.reason });
+      } else {
+        throw error;
+      }
+    }
+  }
   const results = (await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema)) ?? [];
   const nycMayorTerm =
     state === 'NY' && municipalities.length > 0
@@ -977,6 +1049,8 @@ async function runState(
   const merged = buildHolders({
     nycMayorTerm,
     ...(history ? { history } : {}),
+    governorTerms,
+    governorLabels,
     state,
     today: ctx.today,
     now: ctx.now,

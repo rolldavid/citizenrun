@@ -455,10 +455,18 @@ government_types:
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+            citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         stagger: []
         term_years:
           value: 4
@@ -498,7 +506,6 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
       - key: 'assessor'
         office_type: 'county-assessor'
         applies_to: null

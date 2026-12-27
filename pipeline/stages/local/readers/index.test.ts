@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './index.ts';
 
 /** Exact state-by-state reader keys and order captured before splitting out of s09-local.ts. */
@@ -171,6 +172,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-san-diego-democratic-central-committee',
     'ca-san-mateo-democratic-central-committee',
     'ca-gov-judicial-appointments',
+    'ca-la-county-elections',
+    ...countyLocalDirectoryReaders('CA').map(([key]) => key),
   ],
   CO: [
     'co-courts',
@@ -276,6 +279,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ga-pacga-prosecutors',
     'ga-democratic-officers',
     'ga-ethics-local-filings',
+    'ga-gma-cities',
   ],
   HI: ['hi-honolulu-council', 'hi-kauai-council', 'hi-maui-council', 'hi-judiciary-judges'],
   IA: [
@@ -679,6 +683,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ms-msa-sheriffs',
     'ms-jackson-council',
     'ms-biloxi-council',
+    'ms-mml-town-pages',
   ],
   MT: [
     'mt-courts-district-clerks',
@@ -733,6 +738,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nh-nhdeeds-registers',
     'nh-concord-council',
     'nh-democratic-officers',
+    'nh-sos-county-roster',
   ],
   NJ: [
     'nj-dca-mayors',
@@ -761,7 +767,6 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-ocean-democratic-committee',
     'nj-ocean-republican-committee',
     'nj-doe-school-ethics',
-    'nj-dca-fds',
   ],
   NM: [
     'nm-sos-county-clerks',
@@ -1043,6 +1048,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'pa-susquehanna-county-committee',
     'pa-pccd-constables',
     'pa-erie-court-constables',
+    'pa-school-directors',
     'us-county-office-pages',
   ],
   RI: [
@@ -1269,6 +1275,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-waupaca-officials',
     'wi-marquette-officials',
     'wi-manitowoc-officials',
+    ...countyLocalDirectoryReaders('WI').map(([key]) => key),
   ],
   WV: [
     'wv-county-courts',

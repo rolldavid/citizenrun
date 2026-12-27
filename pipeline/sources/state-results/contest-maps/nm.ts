@@ -227,31 +227,59 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   const rawText = normaliseOfficeText(row.office_text);
   const text = stripTermLength(rawText);
 
-  if (text === 'united states representative') {
-    if (
-      row.election_date < '2022-01-01' ||
-      row.district_text === null ||
-      !/^[1-3]$/u.test(row.district_text.trim())
-    ) {
+  const usHouse =
+    /^united states representative(?:(?:\s*-\s*|\s+)(?:congressional\s+)?dist(?:rict)?\.?\s+0*(?<inline>[1-3]))?$/u.exec(
+      text,
+    );
+  if (usHouse !== null) {
+    if (row.election_date < '2022-01-01') {
+      return null;
+    }
+    const distNum =
+      usHouse.groups?.['inline'] ??
+      (row.district_text === null
+        ? null
+        : (/^(?:(?:congressional\s+)?dist(?:rict)?\.?\s+)?0*([1-3])$/iu.exec(
+            row.district_text.trim(),
+          )?.[1] ?? null));
+    if (distNum === null) {
       return null;
     }
     return resolveFilingOffice(
-      { ...row, district_text: `District ${row.district_text.trim()}` },
+      {
+        ...row,
+        office_text: 'United States Representative',
+        district_text: `District ${distNum}`,
+        jurisdiction_text: null,
+      },
       parse,
     );
   }
 
-  if (text === 'public education commissioner' || text === 'public education commission') {
-    if (row.election_date < '2022-01-01' || row.district_text === null) {
+  const pec =
+    /^(?:member (?:of (?:the )?)?)?public education commission(?:er)?(?:(?:\s*-\s*|\s+)dist(?:rict)?\.?\s+0*(?<inline>10|[1-9]))?$/u.exec(
+      text,
+    );
+  if (pec !== null) {
+    if (row.election_date < '2022-01-01') {
       return null;
     }
-    const m = /^(?:district\s+)?([1-9]|10)$/iu.exec(row.district_text.trim());
-    if (m?.[1] === undefined) return null;
+    const distNum =
+      pec.groups?.['inline'] ??
+      (row.district_text === null
+        ? null
+        : (/^(?:(?:public\s+education\s+commission(?:er)?|pec)\s+)?(?:dist(?:rict)?\.?\s+)?0*(10|[1-9])$/iu.exec(
+            row.district_text.trim(),
+          )?.[1] ?? null));
+    if (distNum === null) {
+      return null;
+    }
     return resolveFilingOffice(
       {
         ...row,
         office_text: 'Public Education Commissioner',
-        district_text: `District ${m[1]}`,
+        district_text: `District ${distNum}`,
+        jurisdiction_text: null,
       },
       parse,
     );
@@ -333,30 +361,47 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   }
 
   // Magistrate Judge: 30 countywide + 2 multi-division counties in data/templates/nm/courts.yaml.
-  const magistrate = /^magistrate judge(?: division (?<div>[1-9]\d?))?$/u.exec(text);
-  if (magistrate !== null && row.jurisdiction_text !== null) {
+  const magistrate =
+    /^(?:(?<county>.+?)(?:\s+county)?\s+)?magistrate(?:\s+court)?\s+judge(?:(?:\s*-\s*|\s+)(?:division|div)\s+0*(?<div>[1-9]\d?))?$/u.exec(
+      text,
+    );
+  if (magistrate !== null) {
+    const titleCounty = magistrate.groups?.['county']?.trim() ?? null;
     let division = magistrate.groups?.['div'] ?? null;
-    if (division === null && row.district_text !== null) {
+    let districtCounty: string | null = null;
+    if (row.district_text !== null) {
       const distTrim = row.district_text.trim();
-      const divMatch = /(?:division|div\.?)\s+0*([1-9]\d?)$/iu.exec(distTrim);
+      const divMatch =
+        /^(?:(?<county>.+?)\s*[-,:]\s*)?(?:magistrate(?:\s+court)?\s+)?(?:division|div\.?)\s+0*([1-9]\d?)$/iu.exec(
+          distTrim,
+        );
       const countyNum = /^(?<county>.+?)\s*-\s*0*([1-9]\d?)$/u.exec(distTrim);
-      if (divMatch?.[1] !== undefined) {
-        division = divMatch[1];
-      } else if (
-        countyNum?.groups?.['county'] !== undefined &&
-        countyNum[2] !== undefined &&
-        sameCountyText(countyNum.groups['county'], row.jurisdiction_text)
-      ) {
-        division = countyNum[2];
-      } else if (!sameCountyText(distTrim, row.jurisdiction_text)) {
-        return null;
+      if (divMatch?.[2] !== undefined) {
+        division = division ?? divMatch[2];
+        districtCounty = divMatch.groups?.['county']?.trim() ?? null;
+      } else if (countyNum?.groups?.['county'] !== undefined && countyNum[2] !== undefined) {
+        division = division ?? countyNum[2];
+        districtCounty = countyNum.groups['county'].trim();
+      } else if (!/^magistrate(?:\s+court)?$/iu.test(distTrim)) {
+        districtCounty = distTrim;
       }
+    }
+    const county = row.jurisdiction_text ?? titleCounty ?? districtCounty;
+    if (county === null) {
+      return null;
+    }
+    if (
+      (titleCounty !== null && !sameCountyText(titleCounty, county)) ||
+      (districtCounty !== null && !sameCountyText(districtCounty, county))
+    ) {
+      return null;
     }
     return resolveFilingOffice(
       {
         ...row,
         office_text: 'Magistrate Judge',
-        district_text: division === null ? null : `Division ${division}`,
+        district_text: division === null ? null : `Division ${String(Number(division))}`,
+        jurisdiction_text: county,
       },
       parse,
     );
@@ -427,7 +472,22 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  if (COUNTY_ROW.has(text)) {
+  const countyRowText =
+    row.jurisdiction_text !== null &&
+    !COUNTY_ROW.has(text) &&
+    text.startsWith(
+      `${plain(row.jurisdiction_text)
+        .replace(/\s+county$/u, '')
+        .trim()} county `,
+    )
+      ? text.slice(
+          `${plain(row.jurisdiction_text)
+            .replace(/\s+county$/u, '')
+            .trim()} `.length,
+        )
+      : text;
+
+  if (COUNTY_ROW.has(countyRowText)) {
     if (row.jurisdiction_text === null) {
       return null;
     }
@@ -436,11 +496,11 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       return null;
     }
     const canonical =
-      text === 'sheriff'
+      countyRowText === 'sheriff'
         ? 'County Sheriff'
-        : text === 'county probate judge'
+        : countyRowText === 'county probate judge'
           ? 'Probate Judge'
-          : text;
+          : countyRowText;
     return resolveFilingOffice({ ...row, office_text: canonical, district_text: null }, parse);
   }
 

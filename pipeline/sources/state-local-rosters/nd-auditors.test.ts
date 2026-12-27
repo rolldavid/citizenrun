@@ -87,4 +87,22 @@ describe('North Dakota SOS county auditors', () => {
     expect(res.kind).toBe('ok');
     if (res.kind === 'ok') expect(res.rows).toHaveLength(2);
   });
+
+  it('holds unverified auditor rows on/after Apr 1 handover and keeps winner-verified counties', () => {
+    const held = parseNdCountyAuditors(SAMPLE_HTML, '2027-04-01');
+    expect(held.kind).toBe('not_found');
+
+    const verified = parseNdCountyAuditors(SAMPLE_HTML, '2027-04-01', {
+      winners: [
+        { county: 'Cedar County', officeTitle: 'County Auditor', winnerName: 'Alex Rivera' },
+        { county: 'Meadow County', officeTitle: 'County Auditor', winnerName: 'New Auditor' },
+      ],
+    });
+    expect(verified.kind).toBe('ok');
+    if (verified.kind === 'ok') {
+      expect(verified.rows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+        ['Cedar County', 'Alex Rivera'],
+      ]);
+    }
+  });
 });

@@ -17,6 +17,7 @@ import {
   DatasetFileMissingError,
 } from '../../sources/dataset.ts';
 import {
+  loadPastGovernors,
   loadPastLegislators,
   OPENSTATES_PEOPLE_DATASET,
 } from '../../sources/openstates-executive.ts';
@@ -73,13 +74,21 @@ export async function serviceHistory(
   const legislature = offices.some(
     (r) => r.office_type_id === 'state-house' || r.office_type_id === 'state-senate',
   );
-  if (!stateFips || (!congress && !legislature)) return;
+  const governor = refs.some(
+    (r) =>
+      r.origin === 's04-expand' &&
+      r.jurisdiction_key === 'state:' + state &&
+      r.office_type_id === 'governor',
+  );
+  if (!stateFips || (!congress && !legislature && !governor)) return;
   const checked = ctx.now.toISOString();
   const past = legislature ? await loadPastLegislators(ctx) : null;
-  if (past)
+  const pastGovs = governor ? await loadPastGovernors(ctx) : null;
+  const openStatesMeta = past ?? pastGovs;
+  if (openStatesMeta)
     datasets[OPENSTATES_PEOPLE_DATASET] = {
-      ...datasetEntry(ctx, OPENSTATES_PEOPLE_DATASET, past.edition),
-      edition: past.commit,
+      ...datasetEntry(ctx, OPENSTATES_PEOPLE_DATASET, openStatesMeta.edition),
+      edition: openStatesMeta.commit,
     };
   // The records reader looks up both files in the same edition. Read serially
   // so the edition manifest cannot lose one of them on the first run.
@@ -91,10 +100,13 @@ export async function serviceHistory(
     datasets[CONGRESS_TERMS_DATASET] = edition;
     datasets[CONGRESS_HISTORY_DATASET] = { ...edition, source_url: LEGISLATORS_HISTORICAL_URL };
   }
+  const hasDistrictHistory = congress || legislature;
   return {
     stateFips,
     active,
-    ...districtMatches(await districtHistory(ctx, state), stateFips),
+    ...(hasDistrictHistory
+      ? districtMatches(await districtHistory(ctx, state), stateFips)
+      : { overlap: new Map<string, string>(), overlapYears: [] }),
     currentMembers: [...(current?.members.values() ?? [])].filter(
       (m) => !former?.members.has(m.bioguide),
     ),
@@ -103,7 +115,8 @@ export async function serviceHistory(
     ),
     congressCheckedAt: checked,
     legislators: (past?.people ?? []).filter((p) => p.state === state),
+    ...(pastGovs ? { pastGovernors: pastGovs.people.filter((p) => p.state === state) } : {}),
     openStatesCheckedAt: checked,
-    ...(past ? { openStatesCommit: past.commit } : {}),
+    ...(openStatesMeta ? { openStatesCommit: openStatesMeta.commit } : {}),
   };
 }

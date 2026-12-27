@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  PA_SCHOOL_DIRECTORS,
+  readPaSchoolDirectors,
+} from '../../../sources/state-local-rosters/pa-school-directors.ts';
 import { PA_PLEAS, readPaPleas } from '../../../sources/state-local-rosters/pa-common-pleas.ts';
 import { PA_MDJ, readPaMdj } from '../../../sources/state-local-rosters/pa-magisterial-judges.ts';
 import {
@@ -214,6 +218,7 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_SUSQUEHANNA_COUNTY_COMMITTEE.key, (ctx) => readPaSusquehannaCountyCommittee(ctx)],
   [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdConstables(ctx)],
   [PA_ERIE_COURT_CONSTABLES.key, readPaErieCourtConstables],
+  [PA_SCHOOL_DIRECTORS.key, (ctx) => readPaSchoolDirectors(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
 ];
 

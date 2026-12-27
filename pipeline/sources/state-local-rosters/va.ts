@@ -264,18 +264,27 @@ function localityFacts(
   layout: Layout,
   start: string | null,
   area: ScheduleFact['area'],
+  headerUnitX: number | null = null,
 ): { facts: ScheduleFact[]; unit: string | null } {
   const facts: ScheduleFact[] = [];
   const firstColumn = Math.min(...layout.columns.map((col) => col.center));
   const lastColumn = Math.max(...layout.columns.map((col) => col.center));
   const labels = (line: readonly PdfItem[]) =>
     line.filter((item) => center(item) < firstColumn - 30 && !/^\d+$/u.test(item.str));
+  const hasFigure = (line: readonly PdfItem[]) =>
+    line.some((item) => isFigure(item) && columnFor(layout, item) !== null);
+  const isFootnote = (line: readonly PdfItem[], labelItems: readonly PdfItem[]) => {
+    if (labelItems.some((item) => item.str.includes(':') || item.str.length > 60)) return true;
+    if (headerUnitX !== null && labelItems.some((item) => item.x < headerUnitX - 2)) return true;
+    return !hasFigure(line) && lineText(labelItems).endsWith('.');
+  };
   const lines = linesOf(body);
-  const unitLevel = Math.min(...lines.flatMap((line) => labels(line).map((item) => item.x)));
+  const dataLines = lines.filter((line) => !isFootnote(line, labels(line)));
+  const unitLevel =
+    headerUnitX ?? Math.min(...dataLines.flatMap((line) => labels(line).map((item) => item.x)));
   let unit = start;
-  for (const line of lines) {
+  for (const line of dataLines) {
     const labelItems = labels(line);
-    if (labelItems.some((item) => item.str.includes(':') || item.str.length > 60)) continue;
     const unitText = lineText(labelItems.filter((item) => item.x <= unitLevel + 8));
     const seatText = lineText(labelItems.filter((item) => item.x > unitLevel + 8));
     if (unitText !== '') unit = unitText;
@@ -414,17 +423,22 @@ export function scheduleFacts(pages: readonly (readonly PdfItem[])[]): {
         (item) => item.str === 'Code' && item.y < headerY && item.y >= layout.top - SAME_LINE,
       );
       if (code === undefined) {
-        const label = lineText(
-          items.filter(
-            (item) => Math.abs(item.y - headerY) <= SAME_LINE && !/^20\d\d$/u.test(item.str),
-          ),
+        const firstColumn = Math.min(...layout.columns.map((col) => col.center));
+        const headerLabels = items.filter(
+          (item) =>
+            Math.abs(item.y - headerY) <= SAME_LINE &&
+            !/^20\d\d$/u.test(item.str) &&
+            center(item) < firstColumn - 30,
         );
+        const label = lineText(headerLabels);
+        const headerUnitX =
+          headerLabels.length > 0 ? Math.min(...headerLabels.map((item) => item.x)) : null;
         const area = /^Count(?:y|ies)\b/iu.test(label)
           ? 'county'
           : /^Cit(?:y|ies)\b/iu.test(label)
             ? 'city'
             : null;
-        const read = localityFacts(body, layout, unit, area);
+        const read = localityFacts(body, layout, unit, area, headerUnitX);
         facts.push(...read.facts);
         unit = read.unit;
       } else {

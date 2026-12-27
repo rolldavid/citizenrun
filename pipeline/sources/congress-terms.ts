@@ -44,6 +44,8 @@ export type CongressTerm = {
 
 export type CongressMember = {
   readonly bioguide: string;
+  /** Wikidata Q-id when present in the Congress archive. */
+  readonly wikidata?: string;
   /** In the file's order, which is the order of service. */
   readonly terms: readonly CongressTerm[];
 };
@@ -64,7 +66,13 @@ const TermSchema = z.object({
 });
 
 const MemberSchema = z.object({
-  id: z.object({ bioguide: z.string().regex(BIOGUIDE) }),
+  id: z.object({
+    bioguide: z.string().regex(BIOGUIDE),
+    wikidata: z
+      .string()
+      .regex(/^Q\d+$/)
+      .optional(),
+  }),
   terms: z.array(z.unknown()).min(1).max(100),
 });
 
@@ -117,7 +125,11 @@ export function parseCongressTerms(text: string): ParsedCongressTerms {
       invalid += 1;
       continue;
     }
-    members.push({ bioguide: member.data.id.bioguide, terms });
+    members.push({
+      bioguide: member.data.id.bioguide,
+      ...(member.data.id.wikidata === undefined ? {} : { wikidata: member.data.id.wikidata }),
+      terms,
+    });
   }
   return { ok: true, members, invalid };
 }
@@ -224,6 +236,7 @@ export type CongressIds = {
   readonly lis: string | null;
   readonly fec: readonly string[];
   readonly icpsr: number | null;
+  readonly wikidata?: string;
 };
 
 /** A member of `legislators-historical.yaml`, with the terms ended on or after PAST_TERMS_FROM. */
@@ -252,6 +265,10 @@ const PastMemberSchema = z.object({
       .max(20)
       .optional(),
     icpsr: z.int().min(1).max(999_999).optional(),
+    wikidata: z
+      .string()
+      .regex(/^Q\d+$/)
+      .optional(),
   }),
   name: z.object({
     first: NamePart.pipe(z.string().min(1)),
@@ -349,7 +366,12 @@ export function parsePastCongress(text: string): ParsedPastCongress {
           blankToNull(name.official_full) ??
           (suffix === null ? assembled : `${assembled}, ${suffix}`),
       },
-      ids: { lis: id.lis ?? null, fec: id.fec ?? [], icpsr: id.icpsr ?? null },
+      ids: {
+        lis: id.lis ?? null,
+        fec: id.fec ?? [],
+        icpsr: id.icpsr ?? null,
+        ...(id.wikidata === undefined ? {} : { wikidata: id.wikidata }),
+      },
     });
   }
   return { ok: true, members, invalid };

@@ -3,7 +3,8 @@
 // district (including lettered House sub-districts); judicial district seats on their numbered
 // judgeship; county offices in the named county; county commissioners by district or at large;
 // city mayors and councils in the named city; township officers in the named township; and
-// school, park, soil conservation, and Southwest Water Authority seats in their districts.
+// school, park, soil conservation, Southwest Water Authority, and Garrison Diversion Conservancy
+// District seats in their districts.
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { isSubUnitDistrictKey, matchesSubDistrictKey } from '../../../lib/district-keys.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
@@ -26,7 +27,8 @@ type Place =
   | 'township'
   | 'school_district'
   | 'special_district'
-  | 'southwest_water';
+  | 'southwest_water'
+  | 'garrison_diversion';
 
 export type NdOfficeRule = {
   readonly id: string;
@@ -242,7 +244,7 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'county-commissioner',
-    test: /^(?:board of )?county commissioners?(?: (?:- )?at[- ]large)?(?: (?:- )?by district)?(?:(?:,? | - )?district 0*\d{1,2})?$/u,
+    test: /^(?:board of )?county commissioners?(?: (?:- )?at[- ]large)?(?: (?:- )?by district)?(?: (?:- )?at[- ]large)?(?:(?:,? | - )?district 0*\d{1,2})?$/u,
     officeTypeId: 'county-commission',
     title: null,
     place: 'county_seat',
@@ -291,7 +293,7 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'soil-conservation-supervisor',
-    test: /^(?:supervisor(?:,?\s*|\s*-\s*)soil (?:(?:and|&) water )?conservation district|soil (?:(?:and|&) water )?conservation(?: district)? supervisor)$/u,
+    test: /^(?:supervisor(?:,?\s*|\s*-\s*)soil (?:(?:and|&) water )?conservation(?: district)?|soil (?:(?:and|&) water )?conservation(?: district)? supervisor)$/u,
     officeTypeId: 'soil-water-conservation-board',
     title: null,
     place: 'special_district',
@@ -317,11 +319,18 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
     title: /\bsouthwest water authority\b/iu,
     place: 'southwest_water',
   },
+  {
+    id: 'garrison-diversion-conservancy',
+    test: /^(?:director(?:,?\s*|\s*-\s*)garrison diversion conservancy(?: district)?|garrison diversion conservancy(?: district)? director)$/u,
+    officeTypeId: null,
+    title: /\bgarrison diversion conservancy\b/iu,
+    place: 'garrison_diversion',
+  },
 ];
 
 /** The contest name a rule reads: normalised, less unexpired, term-length, and nonpartisan tails. */
 const ND_TRAILING_MODIFIER =
-  /(?:\s*-\s*|\s+)(?:nonpartisan|\(nonpartisan\)|full term|\(full term\)|unexpired \d+[- ]year(?: term)?|\d+[- ]year unexpired(?: term)?|unexpired(?: term)?|\(unexpired(?: \d+[- ]year)?(?: term)?\)|\d+[- ]year term|\(\d+[- ]year term\)|short term|\(short term\))$/u;
+  /(?:\s*[-,]\s*|\s+)(?:nonpartisan|\(nonpartisan\)|full term|\(full term\)|unexpired \d+[- ]year(?: term)?|\d+[- ]year unexpired(?: term)?|unexpired(?: term)?|\(unexpired(?: \d+[- ]year)?(?: term)?\)|\d+[- ]year(?: full)? term|\(\d+[- ]year(?: full)? term\)|short term|\(short term\))$/u;
 
 export function ndContestText(officeText: string): string {
   let text = normaliseOfficeText(officeText);
@@ -530,9 +539,18 @@ function placeOn(
           .trim();
       const wanted = strip(row.jurisdiction_text);
       if (wanted === '') return null;
-      const found = parse.jurisdictions.filter(
-        (j) => j.kind === 'special_district' && strip(j.name) === wanted,
+      const ofTypeKeys = new Set(ofType.map((office) => office.jurisdictionKey));
+      const candidates = parse.jurisdictions.filter(
+        (j) => j.kind === 'special_district' && ofTypeKeys.has(j.key),
       );
+      let found = candidates.filter((j) => strip(j.name) === wanted);
+      if (found.length === 0 && rule.id === 'soil-conservation-supervisor') {
+        const stripCounty = (value: string): string => value.replace(/\s+county$/u, '').trim();
+        const wantedStem = stripCounty(wanted);
+        if (wantedStem !== '') {
+          found = candidates.filter((j) => stripCounty(strip(j.name)) === wantedStem);
+        }
+      }
       const key = found.length === 1 ? (found[0]?.key ?? null) : null;
       return key === null
         ? null
@@ -556,7 +574,48 @@ function placeOn(
       });
       return pickOne(matches, row, parse);
     }
+    case 'garrison_diversion': {
+      const area =
+        row.jurisdiction_text === null
+          ? ''
+          : plain(row.jurisdiction_text)
+              .replace(/\s+county$/u, '')
+              .trim();
+      if (area !== '') {
+        const countyMatches = ofType.filter((office) => {
+          const title = plain(office.title);
+          return (
+            title.endsWith(`director, ${area}`) ||
+            title.endsWith(`director, ${area} county`) ||
+            title.endsWith(`${area} county director`) ||
+            title.endsWith(`(${area} county)`)
+          );
+        });
+        if (countyMatches.length > 0) return pickOne(countyMatches, row, parse);
+      }
+      const districtWide = ofType.filter((office) => !/director,\s+[^,]+$/iu.test(office.title));
+      return districtWide.length > 0 ? pickOne(districtWide, row, parse) : null;
+    }
   }
+}
+
+/** Strips a trailing county name matching `jurisdictionText` from a normalised contest title. */
+function stripMatchingCounty(contestText: string, jurisdictionText: string | null): string | null {
+  if (jurisdictionText === null) return null;
+  const county = plain(jurisdictionText)
+    .replace(/\s+county$/u, '')
+    .trim();
+  if (county === '') return null;
+  for (const suffix of [` ${county} county`, ` ${county}`]) {
+    if (contestText.endsWith(suffix)) {
+      const trimmed = contestText
+        .slice(0, -suffix.length)
+        .replace(/\s*[-,]\s*$/u, '')
+        .trim();
+      if (trimmed !== '') return trimmed;
+    }
+  }
+  return null;
 }
 
 /** The rule a contest name matches first; null when none does. */
@@ -567,7 +626,24 @@ export function ndRuleOf(officeText: string): NdOfficeRule | null {
 
 /** The slug of the one office the first matching rule places; null when no rule matches or it finds none or several. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
-  const rule = ndRuleOf(row.office_text);
+  let rule = ndRuleOf(row.office_text);
+  if (rule === null) {
+    const withoutCounty = stripMatchingCounty(
+      ndContestText(row.office_text),
+      row.jurisdiction_text,
+    );
+    if (withoutCounty !== null) {
+      const candidate = ND_RESULTS_RULES.find((entry) => entry.test.test(withoutCounty)) ?? null;
+      if (
+        candidate !== null &&
+        (candidate.place === 'county' ||
+          candidate.place === 'county_seat' ||
+          candidate.place === 'garrison_diversion')
+      ) {
+        rule = candidate;
+      }
+    }
+  }
   if (rule === null) return null;
   const ofType = parse.offices.filter(
     (office) =>

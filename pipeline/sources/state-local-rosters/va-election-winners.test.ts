@@ -1,0 +1,927 @@
+import { describe, expect, it } from 'vitest';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { directoryRow } from './types.ts';
+import type { DirectoryRow } from './types.ts';
+import {
+  VA_ELECTION_WINNERS,
+  VA_ENR_CDN_BASE,
+  VA_ENR_ELECTION_API,
+  VA_ENR_INDEX_URL,
+  VA_VACATED_SEAT_HOLDS,
+  buildVirginiaWinnersRoster,
+  findWinnersReportBlob,
+  normalizeVaCountyName,
+  normalizeVaTownName,
+  normalizeVirginiaUnit,
+  parseEnrIndex,
+  parseSpecialExport,
+  parseWindows1252Csv,
+  readVirginiaElectionWinners,
+} from './va-election-winners.ts';
+import type { GeneralWinnersFile, SpecialExportFile, WinnerCsvRow } from './va-election-winners.ts';
+
+const READ_ON = '2026-12-26';
+const NOW = new Date('2026-12-26T16:00:00.000Z');
+const JID = 'd2c804ee-4ec2-46bb-91d7-5b41526eab03';
+
+function csvBytes(lines: readonly string[]): Uint8Array {
+  // Encode with Latin-1/Windows-1252 byte values for accented characters (e.g. é = 0xe9).
+  const text = lines.join('\r\n');
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i += 1) {
+    bytes[i] = text.charCodeAt(i) & 0xff;
+  }
+  return bytes;
+}
+
+function makeFile(
+  electionId: string,
+  electionDate: string,
+  rows: readonly WinnerCsvRow[],
+): GeneralWinnersFile {
+  return {
+    electionId,
+    electionDate,
+    sourceUrl: `${VA_ENR_CDN_BASE}${JID}/Election%20Winners_${electionId}.csv`,
+    rows,
+  };
+}
+
+function row(
+  locality: string,
+  district: string,
+  office: string,
+  ballotName: string,
+  seats = 1,
+  politicalParty = '',
+): WinnerCsvRow {
+  return { locality, district, office, politicalParty, ballotName, seats };
+}
+
+function findRows(
+  rows: readonly DirectoryRow[],
+  unitName: string,
+  officeTitle: string,
+  unitKind?: DirectoryRow['unit']['kind'],
+): DirectoryRow[] {
+  return rows.filter(
+    (r) =>
+      r.unit.name === unitName &&
+      r.officeTitle === officeTitle &&
+      (unitKind === undefined || r.unit.kind === unitKind),
+  );
+}
+
+describe('parseWindows1252Csv & report discovery', () => {
+  it('decodes Windows-1252 accented names and quoted nicknames while dropping CandidateId', () => {
+    const bytes = csvBytes([
+      '"Locality","District","Office","PoliticalParty","BallotName","Seats","CandidateId"',
+      '"SALEM CITY","SALEM CITY","Member City Council (Salem City)","","Rene\u00e9 Ferris Turk","3","cs100"',
+      '"WISE COUNTY","DISTRICT FOUR","Member Board of Supervisors (District Four)","","Clarence S. ""Rusty"" Peters, Jr.","1","cs200"',
+    ]);
+    const parsed = parseWindows1252Csv(bytes);
+    expect(parsed).toEqual([
+      {
+        locality: 'SALEM CITY',
+        district: 'SALEM CITY',
+        office: 'Member City Council (Salem City)',
+        politicalParty: '',
+        ballotName: 'Reneé Ferris Turk',
+        seats: 3,
+      },
+      {
+        locality: 'WISE COUNTY',
+        district: 'DISTRICT FOUR',
+        office: 'Member Board of Supervisors (District Four)',
+        politicalParty: '',
+        ballotName: 'Clarence S. "Rusty" Peters, Jr.',
+        seats: 1,
+      },
+    ]);
+  });
+
+  it('finds the Election Winners blob in publicReportCategories', () => {
+    const found = findWinnersReportBlob({
+      jurisdictionId: JID,
+      electionDate: '2026-11-03',
+      isOfficialResults: true,
+      publicReportCategories: [
+        {
+          categoryName: 'Other Reports',
+          reports: [
+            { reportName: 'EnrAbsenteeRawCSV', blobName: 'abs.csv' },
+            { reportName: 'Election Winners', blobName: 'Election Winners_abc.csv' },
+          ],
+        },
+      ],
+    });
+    expect(found).toEqual({
+      jurisdictionId: JID,
+      blobName: 'Election Winners_abc.csv',
+      electionDate: '2026-11-03',
+      isOfficial: true,
+    });
+  });
+});
+
+describe('Virginia unit aliases, ward codes, joint contests, and Washington disambiguation', () => {
+  it('normalizes the four documented Virginia aliases and strips town ward codes', () => {
+    expect(normalizeVaTownName('LACROSSE')).toBe('La Crosse');
+    expect(normalizeVaTownName('MT CRAWFORD')).toBe('Mount Crawford');
+    expect(normalizeVaTownName('MT JACKSON')).toBe('Mount Jackson');
+    expect(normalizeVaCountyName('KING & QUEEN COUNTY')).toBe('King and Queen');
+    expect(normalizeVaTownName('FARMVILLE WARD 0950D')).toBe('Farmville');
+    expect(normalizeVaTownName('SOUTH HILL WARD 2290A')).toBe('South Hill');
+    expect(normalizeVaTownName('WARRENTON WARD B')).toBe('Warrenton');
+    expect(normalizeVaTownName('ST PAUL')).toBe('St. Paul');
+    expect(normalizeVaTownName('PAMPLIN')).toBe('Pamplin City');
+  });
+
+  it('joins multi-year rows with aliases, ward codes, joint contests, recorders, and Washington town vs county', () => {
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          row(
+            'KING & QUEEN COUNTY',
+            'KING & QUEEN COUNTY',
+            'Sheriff (King & Queen County)',
+            'Robert E. Balderson',
+          ),
+          row(
+            'WASHINGTON COUNTY',
+            'WASHINGTON COUNTY',
+            'Treasurer (Washington County)',
+            'Fred W. Parker',
+          ),
+          row(
+            '',
+            'Alleghany County, Covington City',
+            'Sheriff (Alleghany County, Covington City)',
+            'Kyle C. Moore',
+          ),
+          row(
+            '',
+            'Emporia City, Greensville County',
+            'Sheriff. (Emporia City, Greensville County)',
+            'William T. Jarratt, Jr.',
+          ),
+          row(
+            '',
+            '001',
+            'Member, House of Delegates (1st District)',
+            'Patrick A. Hope',
+            1,
+            'Democratic',
+          ),
+        ]),
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          row('MECKLENBURG COUNTY', 'LACROSSE', 'Mayor (Town of Lacrosse)', 'Jeffrey B. Wright'),
+          row(
+            'FAUQUIER COUNTY',
+            'WARRENTON WARD B',
+            'Member Town Council (Town of Warrenton, Second Ward)',
+            'William T. Semple',
+          ),
+          row(
+            'PRINCE EDWARD COUNTY',
+            'FARMVILLE WARD 0950D',
+            'Member Town Council (Town of Farmville Ward D)',
+            'Donald L. Hunter',
+          ),
+          row(
+            'MECKLENBURG COUNTY',
+            'SOUTH HILL WARD 2290A',
+            'Member Town Council (South Hill Ward 1)',
+            'Gavin L. Honeycutt',
+          ),
+        ]),
+        makeFile('2026-November-General', '2026-11-03', [
+          row(
+            'ROCKINGHAM COUNTY',
+            'MT CRAWFORD',
+            'Mayor - Mt Crawford (Town of Mt Crawford)',
+            'Alfred L. Cook',
+          ),
+          row('SHENANDOAH COUNTY', 'MT JACKSON', 'Mayor (Town of Mt Jackson)', 'Donald D. Pifer'),
+          row('', 'BELLE HAVEN', 'Recorder - Belle Haven (Town of Belle Haven)', 'Donna M. Dix'),
+          row(
+            'RAPPAHANNOCK COUNTY',
+            'WASHINGTON',
+            'Treasurer (Town of Washington)',
+            'Deborah L. Harris',
+          ),
+        ]),
+      ],
+      vacatedHolds: [],
+    });
+
+    // Federal & General Assembly rows are excluded from the local roster.
+    expect(out.rows.some((r) => r.holder?.full === 'Patrick A. Hope')).toBe(false);
+
+    // Aliases join cleanly.
+    expect(findRows(out.rows, 'King and Queen', 'Sheriff', 'county')[0]?.holder?.full).toBe(
+      'Robert E. Balderson',
+    );
+    expect(findRows(out.rows, 'La Crosse', 'Mayor', 'town')[0]).toMatchObject({
+      unit: { name: 'La Crosse', kind: 'town', county: 'Mecklenburg' },
+      holder: { full: 'Jeffrey B. Wright' },
+    });
+    expect(findRows(out.rows, 'Mount Crawford', 'Mayor', 'town')[0]?.holder?.full).toBe(
+      'Alfred L. Cook',
+    );
+    expect(findRows(out.rows, 'Mount Jackson', 'Mayor', 'town')[0]?.holder?.full).toBe(
+      'Donald D. Pifer',
+    );
+    expect(findRows(out.rows, 'Belle Haven', 'Recorder', 'town')[0]).toMatchObject({
+      unit: { name: 'Belle Haven', kind: 'town', county: null },
+      holder: { full: 'Donna M. Dix' },
+    });
+
+    // Town ward codes cut cleanly while preserving ward seat labels.
+    expect(findRows(out.rows, 'Warrenton', 'Town Council', 'town')[0]?.seat).toBe('Second Ward');
+    expect(findRows(out.rows, 'Farmville', 'Town Council', 'town')[0]?.seat).toBe('Ward D');
+    expect(findRows(out.rows, 'South Hill', 'Town Council', 'town')[0]?.seat).toBe('Ward 1');
+
+    // Joint constitutional contests emit the officer for BOTH participating places.
+    expect(findRows(out.rows, 'Alleghany', 'Sheriff', 'county')[0]?.holder?.full).toBe(
+      'Kyle C. Moore',
+    );
+    expect(findRows(out.rows, 'Covington', 'Sheriff', 'city')[0]?.holder?.full).toBe(
+      'Kyle C. Moore',
+    );
+    expect(findRows(out.rows, 'Emporia', 'Sheriff', 'city')[0]?.holder?.full).toBe(
+      'William T. Jarratt, Jr.',
+    );
+    expect(findRows(out.rows, 'Greensville', 'Sheriff', 'county')[0]?.holder?.full).toBe(
+      'William T. Jarratt, Jr.',
+    );
+
+    // Washington Town Treasurer (2026) never collides with Washington County Treasurer (2023).
+    expect(findRows(out.rows, 'Washington', 'Treasurer', 'town')).toHaveLength(1);
+    expect(findRows(out.rows, 'Washington', 'Treasurer', 'town')[0]).toMatchObject({
+      unit: { name: 'Washington', kind: 'town', county: 'Rappahannock' },
+      holder: { full: 'Deborah L. Harris' },
+      termStart: '2027-01-01',
+    });
+    expect(findRows(out.rows, 'Washington', 'Treasurer', 'county')).toHaveLength(1);
+    expect(findRows(out.rows, 'Washington', 'Treasurer', 'county')[0]).toMatchObject({
+      unit: { name: 'Washington', kind: 'county', county: null },
+      holder: { full: 'Fred W. Parker' },
+      termStart: '2024-01-01',
+    });
+  });
+
+  it('classifies county-listed town mayors as towns, never counties', () => {
+    expect(normalizeVirginiaUnit('BUCKINGHAM COUNTY', 'DILLWYN', 'Mayor (Dillwyn)')).toEqual([
+      expect.objectContaining({
+        name: 'Dillwyn',
+        kind: 'town',
+        county: 'Buckingham',
+        officeTitle: 'Mayor',
+      }),
+    ]);
+  });
+});
+
+describe('2-seat label class preservation (Wise, Prince George, Winchester, Poquoson, Newport News)', () => {
+  it('keeps BOTH active classes when a label holds two staggered seats, while replacing 2-year councils', () => {
+    const accomacSchedule = directoryRow({
+      directory: 'va-elect-local-schedules',
+      unit: { state: 'VA', name: 'Accomac', kind: 'town', county: 'Accomack' },
+      officeTitle: 'Town Council',
+      bodyName: 'Town Council',
+      seat: null,
+      termYears: 2,
+      electionYears: [2026, 2028, 2030],
+      seatsByYear: { '2026': 6, '2028': 6, '2030': 6 },
+      sourceUrl:
+        'https://www.elections.virginia.gov/media/boardpapers/calendar/TC26_31_November.pdf',
+      quote: 'Accomac 6 2 6 2 6 2',
+      readOn: READ_ON,
+    });
+
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      scheduleRows: [accomacSchedule],
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          row(
+            'WISE COUNTY',
+            'DISTRICT ONE',
+            'Member Board of Supervisors (District One)',
+            'Fred A. Luntsford, Jr.',
+          ),
+          row(
+            'PRINCE GEORGE COUNTY',
+            'DISTRICT 1',
+            'Member Board of Supervisors (District 1)',
+            'R.E. "Bobby" Cox Jr.',
+          ),
+          row(
+            'PRINCE GEORGE COUNTY',
+            'DISTRICT 2',
+            'Member Board of Supervisors (District 2)',
+            'Philip T. Pugh',
+            2,
+          ),
+          row(
+            'PRINCE GEORGE COUNTY',
+            'DISTRICT 2',
+            'Member Board of Supervisors (District 2)',
+            'T. J. Webb',
+            2,
+          ),
+          row(
+            'PRINCE WILLIAM COUNTY',
+            'GAINESVILLE DISTRICT',
+            'Member Board of Supervisors (Gainesville District)',
+            'Robert G. Weir',
+          ),
+        ]),
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          row(
+            'WINCHESTER CITY',
+            'FIRST WARD',
+            'Member City Council (First Ward)',
+            'Timothy H. "Chip" Newcome',
+          ),
+          row('POQUOSON CITY', 'CENTRAL', 'Member City Council (Central)', 'Keith A. Feigh'),
+          row(
+            'NEWPORT NEWS CITY',
+            'CENTRAL DISTRICT',
+            'Member School Board (Central District)',
+            'Rebecca Shwayder Aman',
+          ),
+          row(
+            'ACCOMACK COUNTY',
+            'ACCOMAC',
+            'Member Town Council (Town of Accomac)',
+            'Old Member',
+            6,
+          ),
+        ]),
+        makeFile('2025-November-General', '2025-11-04', [
+          row(
+            'WISE COUNTY',
+            'DISTRICT ONE',
+            'Member Board of Supervisors (District One)',
+            'Randy D. Carter',
+          ),
+          row(
+            'PRINCE GEORGE COUNTY',
+            'DISTRICT 1',
+            'Member Board of Supervisors (District 1)',
+            'R. B. "Ford" Pugh IV',
+          ),
+          row(
+            'PRINCE GEORGE COUNTY',
+            'DISTRICT 2',
+            'Member Board of Supervisors (District 2)',
+            'B. Scott Hammel',
+          ),
+          row(
+            'PRINCE WILLIAM COUNTY',
+            'GAINESVILLE DISTRICT',
+            'Member Board of Supervisors (Gainesville District)',
+            'George T. Stewart',
+          ),
+        ]),
+        makeFile('2026-November-General', '2026-11-03', [
+          row(
+            'WINCHESTER CITY',
+            'FIRST WARD',
+            'Member City Council (First Ward)',
+            'Miles K. Davis',
+          ),
+          row('POQUOSON CITY', 'CENTRAL', 'Member City Council (Central)', 'Stephen K. Geissinger'),
+          row(
+            'NEWPORT NEWS CITY',
+            'CENTRAL DISTRICT',
+            'Member School Board (Central District)',
+            'Lisa R. Surles-Law',
+          ),
+          row(
+            'ACCOMACK COUNTY',
+            'ACCOMAC',
+            'Member Town Council (Town of Accomac)',
+            'New Member',
+            6,
+          ),
+        ]),
+      ],
+    });
+
+    // Wise County District One keeps BOTH 2023 and 2025 winners.
+    expect(
+      findRows(out.rows, 'Wise', 'Board of Supervisors', 'county')
+        .map((r) => [r.seat, r.holder?.full, r.termStart, r.termEnd])
+        .sort(),
+    ).toEqual([
+      ['District One', 'Fred A. Luntsford, Jr.', '2024-01-01', '2027-12-31'],
+      ['District One', 'Randy D. Carter', '2026-01-01', '2029-12-31'],
+    ]);
+
+    // Prince George County keeps 2 seats in District 1 and 3 seats in District 2 (5 total).
+    expect(findRows(out.rows, 'Prince George', 'Board of Supervisors', 'county')).toHaveLength(5);
+
+    // Winchester First Ward keeps BOTH 2024 and 2026 winners.
+    expect(
+      findRows(out.rows, 'Winchester', 'City Council', 'city')
+        .map((r) => r.holder?.full)
+        .sort(),
+    ).toEqual(['Miles K. Davis', 'Timothy H. "Chip" Newcome']);
+
+    // Poquoson Central keeps BOTH 2024 and 2026 winners.
+    expect(
+      findRows(out.rows, 'Poquoson', 'City Council', 'city')
+        .map((r) => r.holder?.full)
+        .sort(),
+    ).toEqual(['Keith A. Feigh', 'Stephen K. Geissinger']);
+
+    // Newport News School Board Central District keeps BOTH 2024 and 2026 winners.
+    expect(
+      findRows(out.rows, 'Newport News City Public Schools', 'School Board', 'school_district')
+        .map((r) => r.holder?.full)
+        .sort(),
+    ).toEqual(['Lisa R. Surles-Law', 'Rebecca Shwayder Aman']);
+
+    // Single-seat Gainesville District replaces the 2023 holder with the 2025 winner.
+    expect(
+      findRows(out.rows, 'Prince William', 'Board of Supervisors', 'county').map(
+        (r) => r.holder?.full,
+      ),
+    ).toEqual(['George T. Stewart']);
+
+    // 2-year full-turnover Accomac Town Council replaces the 2024 class with 2026.
+    expect(
+      findRows(out.rows, 'Accomac', 'Town Council', 'town').map((r) => r.holder?.full),
+    ).toEqual(['New Member']);
+  });
+});
+
+describe('special-election turnover and vacated-seat holds', () => {
+  it('replaces departed officeholders from special exports, preserves old term end, and removes councilors elected to higher office', () => {
+    const specialExports: SpecialExportFile[] = [
+      {
+        electionId: '2025-December-9-Special',
+        electionDate: '2025-12-09',
+        sourceUrl: `${VA_ENR_CDN_BASE}virginia/export-2025-December-9-Special.json`,
+        payload: {
+          electionDate: '2025-12-09',
+          localResults: [
+            {
+              name: 'FAIRFAX COUNTY',
+              ballotItems: [
+                {
+                  name: 'Member Board of Supervisors (Braddock District)',
+                  voteFor: 1,
+                  ballotOptions: [
+                    { name: 'Rachna Sizemore Heizer', voteCount: 10885 },
+                    { name: 'Kenneth P. Balbuena', voteCount: 4815 },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        electionId: '2026-February-3-Special',
+        electionDate: '2026-02-03',
+        sourceUrl: `${VA_ENR_CDN_BASE}virginia/export-2026-February-3-Special.json`,
+        payload: {
+          electionDate: '2026-02-03',
+          localResults: [
+            {
+              name: 'CAROLINE COUNTY',
+              ballotItems: [
+                {
+                  name: 'Treasurer (Caroline County)',
+                  voteFor: 1,
+                  ballotOptions: [
+                    { name: 'C. Priscilla Voit', voteCount: 1019 },
+                    { name: 'Zachary R. Hulo', voteCount: 623 },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        electionId: '2026-February-10-Special',
+        electionDate: '2026-02-10',
+        sourceUrl: `${VA_ENR_CDN_BASE}virginia/export-2026-February-10-Special.json`,
+        payload: {
+          electionDate: '2026-02-10',
+          results: {
+            ballotItems: [
+              {
+                name: 'Member, House of Delegates (5th District)',
+                voteFor: 1,
+                ballotOptions: [
+                  { name: 'R. Kirk McPike', voteCount: 7114 },
+                  { name: 'Marvin Mason Butler', voteCount: 1495 },
+                ],
+              },
+            ],
+          },
+          localResults: [],
+        },
+      },
+      {
+        electionId: '2026-April-21-Special',
+        electionDate: '2026-04-21',
+        sourceUrl: `${VA_ENR_CDN_BASE}virginia/export-2026-April-21-Special.json`,
+        payload: {
+          electionDate: '2026-04-21',
+          localResults: [
+            {
+              name: 'ALEXANDRIA CITY',
+              ballotItems: [
+                {
+                  name: 'Proposed Constitutional Amendment',
+                  voteFor: 1,
+                  ballotOptions: [
+                    { name: 'Yes', voteCount: 50000 },
+                    { name: 'No', voteCount: 10000 },
+                  ],
+                },
+                {
+                  name: 'Member City Council - Special',
+                  voteFor: 1,
+                  ballotOptions: [
+                    { name: 'Sandy O. Marks', voteCount: 25443 },
+                    { name: 'Frank H. Fannon', voteCount: 13890 },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+    ];
+
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          row(
+            'FAIRFAX COUNTY',
+            'BRADDOCK DISTRICT',
+            'Member Board of Supervisors (Braddock District)',
+            'James R. Walkinshaw',
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'CAROLINE COUNTY',
+            'Treasurer (Caroline County)',
+            'Elizabeth B. Curran',
+          ),
+        ]),
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          row(
+            'ALEXANDRIA CITY',
+            'ALEXANDRIA CITY',
+            'Member City Council (Alexandria City)',
+            'Canek Aguirre',
+            6,
+          ),
+          row(
+            'ALEXANDRIA CITY',
+            'ALEXANDRIA CITY',
+            'Member City Council (Alexandria City)',
+            'R. Kirk McPike',
+            6,
+          ),
+        ]),
+      ],
+      specialExports,
+    });
+
+    // Braddock Supervisor: Walkinshaw does NOT come back; Heizer ends on old 2027-12-31 term end.
+    const braddock = findRows(out.rows, 'Fairfax', 'Board of Supervisors', 'county');
+    expect(braddock).toHaveLength(1);
+    expect(braddock[0]).toMatchObject({
+      seat: 'Braddock District',
+      holder: { full: 'Rachna Sizemore Heizer' },
+      termStart: '2025-12-09',
+      termEnd: '2027-12-31',
+    });
+
+    // Caroline Treasurer: Curran does NOT come back; Voit ends on old 2027-12-31 term end.
+    const caroline = findRows(out.rows, 'Caroline', 'Treasurer', 'county');
+    expect(caroline).toHaveLength(1);
+    expect(caroline[0]).toMatchObject({
+      holder: { full: 'C. Priscilla Voit' },
+      termStart: '2026-02-03',
+      termEnd: '2027-12-31',
+    });
+
+    // Alexandria City Council: R. Kirk McPike left for House District 5; Sandy O. Marks fills seat.
+    expect(
+      findRows(out.rows, 'Alexandria', 'City Council', 'city')
+        .map((r) => r.holder?.full)
+        .sort(),
+    ).toEqual(['Canek Aguirre', 'Sandy O. Marks']);
+  });
+
+  it('holds all 15 vacated seats on 2027-November-Special-Elections.pdf until a new certified winner arrives', () => {
+    expect(VA_VACATED_SEAT_HOLDS).toHaveLength(15);
+
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          row(
+            'DICKENSON COUNTY',
+            'DICKENSON COUNTY',
+            'Clerk of Court (Dickenson County)',
+            'Richard W. Edwards',
+          ),
+          row(
+            'STAFFORD COUNTY',
+            'STAFFORD COUNTY',
+            'Clerk of Court (Stafford County)',
+            'Kathleen M. Sterne',
+          ),
+        ]),
+        makeFile('2025-November-General', '2025-11-04', [
+          row(
+            'FRANKLIN COUNTY',
+            'BOONE DISTRICT',
+            'Member Board of Supervisors (Boone District)',
+            'Ronnie L. Thompson',
+          ),
+          row(
+            'FRANKLIN COUNTY',
+            'ROCKY MOUNT DISTRICT',
+            'Member School Board (Rocky Mount District)',
+            'Jeff P. Worley',
+          ),
+        ]),
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          row('MANASSAS CITY', 'MANASSAS CITY', 'Mayor (Manassas City)', 'Michelle Davis-Younger'),
+          row('MADISON COUNTY', 'MADISON', 'Mayor (Town of Madison)', 'William L. Lamar'),
+          row(
+            'ROCKINGHAM COUNTY',
+            'GROTTOES',
+            'Mayor - Grottoes (Town of Grottoes)',
+            'Jo A. Plaster',
+          ),
+          row(
+            'SALEM CITY',
+            'SALEM CITY',
+            'Member City Council (Salem City)',
+            'John E. Saunders',
+            3,
+          ),
+        ]),
+        makeFile('2026-November-General', '2026-11-03', [
+          row(
+            'SALEM CITY',
+            'SALEM CITY',
+            'Member City Council (Salem City)',
+            'H. Hunter Holliday III',
+            2,
+          ),
+        ]),
+      ],
+    });
+
+    expect(findRows(out.rows, 'Dickenson', 'Clerk of the Circuit Court')).toEqual([]);
+    expect(findRows(out.rows, 'Stafford', 'Clerk of the Circuit Court')).toEqual([]);
+    expect(findRows(out.rows, 'Manassas', 'Mayor')).toEqual([]);
+    expect(findRows(out.rows, 'Madison', 'Mayor', 'town')).toEqual([]);
+    expect(findRows(out.rows, 'Grottoes', 'Mayor', 'town')).toEqual([]);
+    expect(findRows(out.rows, 'Franklin', 'Board of Supervisors')).toEqual([]);
+    expect(findRows(out.rows, 'Franklin County Public Schools', 'School Board')).toEqual([]);
+    // Salem 2024 class (termEnd 2028-12-31) is held while 2026 class (termEnd 2030-12-31) stays seated.
+    expect(findRows(out.rows, 'Salem', 'City Council', 'city').map((r) => r.holder?.full)).toEqual([
+      'H. Hunter Holliday III',
+    ]);
+
+    // A new certified special election strictly after 2026-12-23 clears the hold.
+    const cleared = buildVirginiaWinnersRoster({
+      readOn: '2027-11-20',
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          row(
+            'DICKENSON COUNTY',
+            'DICKENSON COUNTY',
+            'Clerk of Court (Dickenson County)',
+            'Richard W. Edwards',
+          ),
+        ]),
+      ],
+      specialExports: [
+        {
+          electionId: '2027-Nov-Special',
+          electionDate: '2027-11-02',
+          sourceUrl: `${VA_ENR_CDN_BASE}virginia/export-2027-Nov-Special.json`,
+          payload: {
+            electionDate: '2027-11-02',
+            localResults: [
+              {
+                name: 'DICKENSON COUNTY',
+                ballotItems: [
+                  {
+                    name: 'Clerk of Court (Dickenson County)',
+                    voteFor: 1,
+                    ballotOptions: [{ name: 'Jane Q. Successor', voteCount: 4200 }],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    expect(
+      findRows(cleared.rows, 'Dickenson', 'Clerk of the Circuit Court').map((r) => r.holder?.full),
+    ).toEqual(['Jane Q. Successor']);
+  });
+
+  it('drops any row carrying personal contact details (zero PII)', () => {
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2026-November-General', '2026-11-03', [
+          row('ACCOMACK COUNTY', 'ACCOMAC', 'Mayor (Town of Accomac)', 'Jane Doe (804) 555-0199'),
+          row('ACCOMACK COUNTY', 'ONLEY', 'Mayor (Town of Onley)', 'Jane Doe test@example.com'),
+          row('ACCOMACK COUNTY', 'SAXIS', 'Mayor (Town of Saxis)', 'Denise L. Drewer'),
+        ]),
+      ],
+    });
+    expect(out.rows.map((r) => r.holder?.full)).toEqual(['Denise L. Drewer']);
+    expect(JSON.stringify(out.rows)).not.toMatch(/555-0199|example\.com/u);
+    expect(JSON.stringify(out.unread)).not.toMatch(/555-0199|example\.com/u);
+  });
+});
+
+describe('readVirginiaElectionWinners end-to-end', () => {
+  it('fetches the index, all four general winners CSVs, and special exports cleanly', async () => {
+    const bucket = createMemoryBucket();
+    const json = (value: unknown) => ({
+      body: new TextEncoder().encode(JSON.stringify(value)),
+      contentType: 'application/json',
+    });
+    const meta = (electionDate: string, blobName: string) =>
+      json({
+        jurisdictionId: JID,
+        electionDate,
+        isOfficialResults: true,
+        publicReportCategories: [
+          {
+            categoryName: 'Other Reports',
+            reports: [{ reportName: 'Election Winners', blobName }],
+          },
+        ],
+      });
+
+    const fetcher = fakeFetcher(bucket, {
+      [VA_ENR_INDEX_URL]: json({
+        id: JID,
+        elections: [
+          {
+            publicElectionId: '2026-November-General',
+            electionDate: '2026-11-03',
+            name: [{ languageId: 'en', text: '2026 November General' }],
+          },
+          {
+            publicElectionId: '2026-March-10-Special',
+            electionDate: '2026-03-10',
+            name: [{ languageId: 'en', text: '2026 March 10 Special' }],
+          },
+          {
+            publicElectionId: '2024-Jan-9-Sp-Local',
+            electionDate: '2024-01-09',
+            name: [{ languageId: 'en', text: '2024 January 9 Special - Local' }],
+          },
+        ],
+      }),
+      [`${VA_ENR_ELECTION_API}2023-Nov-Gen`]: meta('2023-11-07', 'Election Winners_2023.csv'),
+      [`${VA_ENR_ELECTION_API}2024NovemberGeneral`]: meta(
+        '2024-11-05',
+        'Election Winners_2024.csv',
+      ),
+      [`${VA_ENR_ELECTION_API}2025-November-General`]: meta(
+        '2025-11-04',
+        'Election Winners_2025.csv',
+      ),
+      [`${VA_ENR_ELECTION_API}2026-November-General`]: meta(
+        '2026-11-03',
+        'Election Winners_2026.csv',
+      ),
+      [`${VA_ENR_CDN_BASE}${JID}/Election%20Winners_2023.csv`]: {
+        body: csvBytes([
+          '"Locality","District","Office","PoliticalParty","BallotName","Seats","CandidateId"',
+          '"PRINCE WILLIAM COUNTY","WOODBRIDGE DISTRICT","Member Board of Supervisors (Woodbridge District)","","Margaret Angela Franklin","1","cs1"',
+        ]),
+        contentType: 'text/csv',
+      },
+      [`${VA_ENR_CDN_BASE}${JID}/Election%20Winners_2024.csv`]: {
+        body: csvBytes([
+          '"Locality","District","Office","PoliticalParty","BallotName","Seats","CandidateId"',
+          '"WINCHESTER CITY","FIRST WARD","Member City Council (First Ward)","","Timothy H. ""Chip"" Newcome","1","cs2"',
+        ]),
+        contentType: 'text/csv',
+      },
+      [`${VA_ENR_CDN_BASE}${JID}/Election%20Winners_2025.csv`]: {
+        body: csvBytes([
+          '"Locality","District","Office","PoliticalParty","BallotName","Seats","CandidateId"',
+          '"WISE COUNTY","DISTRICT ONE","Member Board of Supervisors (District One)","","Randy D. Carter","1","cs3"',
+        ]),
+        contentType: 'text/csv',
+      },
+      [`${VA_ENR_CDN_BASE}${JID}/Election%20Winners_2026.csv`]: {
+        body: csvBytes([
+          '"Locality","District","Office","PoliticalParty","BallotName","Seats","CandidateId"',
+          '"WINCHESTER CITY","FIRST WARD","Member City Council (First Ward)","","Miles K. Davis","1","cs4"',
+        ]),
+        contentType: 'text/csv',
+      },
+      [`${VA_ENR_CDN_BASE}virginia/export-2026-March-10-Special.json`]: json({
+        electionDate: '2026-03-10',
+        localResults: [
+          {
+            name: 'PRINCE WILLIAM COUNTY',
+            ballotItems: [
+              {
+                name: 'Member Board of Supervisors (Woodbridge District)',
+                voteFor: 1,
+                ballotOptions: [
+                  { name: 'Jeannie M. LaCroix', voteCount: 1787 },
+                  { name: 'Muhammed Sufiyan Casim', voteCount: 1583 },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+      // Older special returning 404 is skipped gracefully.
+      [`${VA_ENR_CDN_BASE}virginia/export-2024-Jan-9-Sp-Local.json`]: {
+        kind: 'error',
+        status: 404,
+        reason: 'http_status',
+      },
+    });
+
+    const read = await readVirginiaElectionWinners(fixtureContext({ bucket, fetcher, now: NOW }));
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.directory).toBe(VA_ELECTION_WINNERS.key);
+    expect(read.counts.documents).toBe(10);
+    expect(read.counts.droppedContact).toBe(0);
+    expect(read.failed).toEqual([]);
+    expect(findRows(read.rows, 'Prince William', 'Board of Supervisors', 'county')).toEqual([
+      expect.objectContaining({
+        seat: 'Woodbridge District',
+        holder: expect.objectContaining({ full: 'Jeannie M. LaCroix' }),
+        termStart: '2026-03-10',
+        termEnd: '2027-12-31',
+      }),
+    ]);
+    expect(findRows(read.rows, 'Winchester', 'City Council', 'city')).toHaveLength(2);
+    expect(findRows(read.rows, 'Wise', 'Board of Supervisors', 'county')).toHaveLength(1);
+  });
+
+  it('ignores tied special-election contests rather than guessing a winner', () => {
+    const parsed = parseSpecialExport(
+      {
+        electionDate: '2026-03-10',
+        localResults: [
+          {
+            name: 'CAROLINE COUNTY',
+            ballotItems: [
+              {
+                name: 'Treasurer (Caroline County)',
+                voteFor: 1,
+                ballotOptions: [
+                  { name: 'Alice A. Candidate', voteCount: 500 },
+                  { name: 'Bob B. Candidate', voteCount: 500 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      'https://enr.elections.virginia.gov/cdn/results/virginia/export-tie.json',
+      '2026-03-10',
+    );
+    expect(parsed).toEqual([]);
+  });
+
+  it('parses the ENR index format safely and rejects malformed JSON', () => {
+    expect(parseEnrIndex(null)).toBeNull();
+    expect(parseEnrIndex({ id: JID, elections: [] })).toEqual({
+      jurisdictionId: JID,
+      elections: [],
+    });
+  });
+});
