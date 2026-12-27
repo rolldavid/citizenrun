@@ -112,7 +112,12 @@ import { replaceConflicts } from './s02-known.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
-import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
+import {
+  StageFileInvalid,
+  isUnreadable,
+  listStageStates,
+  loadStageRows,
+} from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export const S09_FILES = {
@@ -708,7 +713,7 @@ export async function localHeld(ctx: RunContext, state: string): Promise<LocalHe
       listed = await loadStageRows(ctx, 's09-local', state, 'listed_holders', ListedNameSchema);
     }
   } catch (error) {
-    if (error instanceof StageFileInvalid) {
+    if (isUnreadable(error)) {
       ctx.log.warn('people.local_unreadable', { state });
       return new Map();
     }
@@ -1236,6 +1241,7 @@ async function runState(
     holderRows,
     photoTerms: await loadPhotoTerms(),
   });
+  const winnerChecks: StageResult['checks'][number][] = [];
   let built = applyLocalRosters({
     state,
     built: merged,
@@ -1245,7 +1251,7 @@ async function runState(
   });
   if (results.length > 0 && built.people.some(({ source_key: key }) => key.startsWith('roster:'))) {
     const { keepCrawledWinners } = await import('./local/crawled-winners.ts');
-    built = await keepCrawledWinners(ctx, {
+    built = await keepCrawledWinners(ctx, winnerChecks, {
       state,
       built,
       officeRefs,
@@ -1350,6 +1356,7 @@ async function runState(
         : []),
       { name: 'party', passed: true, detail: party.detail },
       ...party.checks,
+      ...winnerChecks,
     ],
     datasets,
   };

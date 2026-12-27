@@ -54,6 +54,8 @@ type Listed = {
   readonly readOn?: string;
   /** What is known of a list that states no day: its last new name, or only its first reading. */
   readonly kind?: 'changed' | 'read';
+  /** The names of the list on the nights before; the last night is `names` on `readOn`. */
+  readonly before?: readonly (readonly [day: string, names: readonly string[]])[];
   readonly rows?: Readonly<Record<string, Partial<BOfficeholder>>>;
 };
 
@@ -73,6 +75,23 @@ function run(input: {
   const days = new Map<string, readonly ListDay[]>();
   for (const [key, list] of Object.entries(input.lists)) {
     const readOn = list.readOn ?? input.today;
+    const nights = [...(list.before ?? []), [readOn, list.names] as const].map(([day, names]) =>
+      names.map((name) => ({
+        officeKey: key,
+        name,
+        nameKey: name.toLowerCase(),
+        list: 'a',
+        listedOn: null,
+        firstSeenOn: null,
+        readOn: day,
+      })),
+    );
+    const tracked = nights.reduce<readonly ListNamesRow[]>(
+      (rows, night) =>
+        trackListNames(night, rows, readOn).map((row) => ListNamesRowSchema.parse(row)),
+      [],
+    );
+    const tonight = listDays(nights.at(-1) ?? [], tracked);
     for (const name of list.names) {
       const [first = '', ...rest] = name.split(' ');
       const personKey = `roster:${key}:${name.toLowerCase()}`;
@@ -90,6 +109,10 @@ function run(input: {
       });
       holders.push(row);
       const stated = list.day === undefined ? MAY : list.day;
+      if (list.before !== undefined) {
+        days.set(row.source_key, tonight.get(`${key}|${name.toLowerCase()}`) ?? []);
+        continue;
+      }
       days.set(row.source_key, [
         stated === null
           ? { day: readOn, kind: list.kind ?? 'read', names: list.names }
@@ -261,6 +284,42 @@ describe('a list older than the last certified vote', () => {
     // The page left Eve Fir out on the first night, and she lost.
     expect(at(['Eve Fir'])).toEqual([['Ann Ash', 'Eve Fir']]);
     expect(at(['New Nut'])).toEqual([]);
+  });
+
+  it('names again who lost, once the winner it named has left the seat', () => {
+    const at = (today: string, before: [string, string[]][]) =>
+      run({ ...oneSeat, today, lists: { [MAYOR]: { names: ['Old Oak'], before } } }).shown(MAYOR);
+    const old: [string, string[]] = ['2026-12-28', ['Old Oak']];
+    const won: [string, string[]] = [FIRST_DAY, ['Win Wood']];
+    const back: [string, string[]] = ['2027-03-01', ['Old Oak']];
+    expect(at('2027-03-01', [old, won])).toEqual(['Old Oak']);
+    // And on the nights after it.
+    expect(at('2027-03-02', [old, won, back])).toEqual(['Old Oak']);
+    // Without the winner on the list before, the name is of the old term.
+    expect(at('2027-03-01', [old])).toEqual(['Win Wood']);
+    expect(at('2027-03-01', [])).toEqual(['Win Wood']);
+  });
+
+  it('of a board names again who lost, once a winner it named has left', () => {
+    const results = [
+      vote(COUNCIL, '2024-11-05', ['+Ben Birch', '+Cal Cedar', '+Dee Elder']),
+      vote(COUNCIL, VOTE, ['+Gus Hazel', '+Ivy Larch', 'Ann Ash', 'Eve Fir']),
+    ];
+    const at = (names: string[], before: [string, string[]][], today = '2027-03-01') =>
+      run({ offices: [council()], results, today, lists: { [COUNCIL]: { names, before } } }).shown(
+        COUNCIL,
+      );
+    const fresh = ['Ben Birch', 'Cal Cedar', 'Dee Elder', 'Gus Hazel', 'Ivy Larch'];
+    const later = ['Ben Birch', 'Cal Cedar', 'Dee Elder', 'Eve Fir', 'Ivy Larch'];
+    expect(
+      at(later, [
+        ['2026-12-28', FIVE],
+        ['2027-01-10', fresh],
+      ]),
+    ).toEqual(later);
+    // A winner still on the list has not made room: the name was only missing before.
+    const partial = ['Ben Birch', 'Cal Cedar', 'Gus Hazel'];
+    expect(at([...partial, 'Eve Fir'], [['2027-01-10', partial]])).not.toContain('Eve Fir');
   });
 
   it('keeps the winner of the full term over who won the rest of the old one that day', () => {

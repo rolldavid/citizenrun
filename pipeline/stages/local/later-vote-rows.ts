@@ -15,6 +15,8 @@ export const ListNamesRowSchema = z.strictObject({
   changed: z.boolean(),
   /** The names that came on `since`, when the list changed. */
   added: z.array(z.string().min(1).max(600)).optional(),
+  /** Who was on the list before a change and is not now. */
+  left: z.array(z.string().min(1).max(600)).optional(),
   read_on: IsoDateSchema,
 });
 export type ListNamesRow = z.infer<typeof ListNamesRowSchema>;

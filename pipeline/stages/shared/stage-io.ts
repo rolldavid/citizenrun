@@ -26,6 +26,13 @@ export class StageFileInvalid extends Error {
   }
 }
 
+/** Whether a stage file could not be read: it is no longer what was written, or no gzip file at all. */
+export function isUnreadable(error: unknown): boolean {
+  if (error instanceof StageFileInvalid) return true;
+  // A cut file, or bytes that are no gzip file, fail in zlib before the hash is looked at.
+  return error instanceof Error && 'code' in error && String(error.code).startsWith('Z_');
+}
+
 /** Default backoff before a single retry when a stage file differs from its `_meta.json`. */
 export const STAGE_MISMATCH_RETRY_DELAY_MS = 1500;
 

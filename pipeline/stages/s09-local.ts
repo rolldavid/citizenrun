@@ -1460,7 +1460,7 @@ import {
 import type { ListDay, ListReading } from './local/later-vote.ts';
 import { ListNamesRowSchema } from './local/later-vote-rows.ts';
 import type { LaterVoteRow, ListDayRow, ListNamesRow } from './local/later-vote-rows.ts';
-import { shownBefore } from './local/crawled-winners.ts';
+import { rowsBefore, shownBefore } from './local/crawled-winners.ts';
 import { nameParts, samePersonName } from './derive/moved-seats.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import { keepWinnerFirstDays } from './local/winner-first-day.ts';
@@ -1576,7 +1576,12 @@ import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
-import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
+import {
+  StageFileInvalid,
+  isUnreadable,
+  listStageStates,
+  loadStageRows,
+} from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './local/readers/index.ts';
 import type { LocalBrowser } from './local/readers/index.ts';
@@ -7207,9 +7212,7 @@ async function listNamesBefore(
     const rows = await loadStageRows(ctx, 's09-local', state, name, ListNamesRowSchema);
     return { rows: rows ?? [], lost: null };
   } catch (error) {
-    // Bytes that are no gzip file fail in zlib, before a line or the hash is looked at.
-    const code = error instanceof Error && 'code' in error ? String(error.code) : '';
-    if (!(error instanceof StageFileInvalid) && !code.startsWith('Z_')) throw error;
+    if (!isUnreadable(error)) throw error;
   }
   const bytes = await ctx.bucket.getBytes(
     bucketKeys.stageOut('s09-local', state, stageFileObjectName(name)),
@@ -9794,13 +9797,20 @@ async function runRosters(
 
   // Results-derived holders, as second sources only.
   const derivedPeople = new Map(
-    (await rowsOf(ctx, 's10-derive', state, 'people', BPersonSchema)).map((person) => [
+    (await rowsBefore(ctx, checks, 's10-derive', state, 'people', BPersonSchema)).map((person) => [
       person.source_key,
       person,
     ]),
   );
   const derived: DerivedHolder[] = [];
-  const derivedRows = await rowsOf(ctx, 's10-derive', state, 'officeholders', BOfficeholderSchema);
+  const derivedRows = await rowsBefore(
+    ctx,
+    checks,
+    's10-derive',
+    state,
+    'officeholders',
+    BOfficeholderSchema,
+  );
   for (const row of derivedRows) {
     const person = derivedPeople.get(row.person_key);
     const url = row.field_meta['person']?.source_url ?? null;
@@ -10135,7 +10145,7 @@ async function runRosters(
     );
   };
   // A list that begins to name a winner the app already shows changes neither the person nor the day.
-  const crawledBefore = await shownBefore(ctx, state, 's09-people');
+  const crawledBefore = await shownBefore(ctx, checks, state, 's09-people');
   const kept = keepWinnerFirstDays({
     officeholders: merged.officeholders,
     people: merged.people,

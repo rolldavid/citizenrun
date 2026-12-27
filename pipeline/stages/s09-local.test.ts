@@ -10212,6 +10212,19 @@ describe('a directory older than the last certified vote', () => {
     expect(after.rosters).toContain('first_day_unknown:county-row-other=1');
   });
 
+  it('goes on when the rows stage 10 wrote before are damaged, and says so', async () => {
+    const { night, bucket } = await seed(FIRST_MONDAY);
+    await night('2027-01-05', null);
+    await bucket.putBytes(
+      bucketKeys.stageOut('s10-derive', 'PA', 'officeholders.ndjson.gz'),
+      new TextEncoder().encode('broken'),
+      'application/gzip',
+    );
+    const after = await night('2027-01-06', null);
+    expect(after.derived).toEqual(['Dana Q. Winner']);
+    expect(after.warnings).toEqual(['s10-derive/officeholders is damaged: read as absent']);
+  });
+
   it('knows a page without a day by its names from night to night', async () => {
     const { night } = await seed(FIRST_MONDAY);
     await night('2026-12-28', null);

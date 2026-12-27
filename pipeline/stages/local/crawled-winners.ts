@@ -4,21 +4,24 @@ import { BOfficeSchema, BOfficeholderSchema, BPersonSchema } from '@citizenrun/s
 import type { BResult } from '@citizenrun/shared';
 import type { z } from 'zod';
 import type { WinnerHoldEntry } from '../../lib/data-files.ts';
-import type { RunContext, StageId } from '../../lib/runner.ts';
+import type { RunContext, StageId, StageResult } from '../../lib/runner.ts';
 import { applyWinnerHolds } from '../derive/winner-holds.ts';
 import type { HoldersOutput } from '../people/holders.ts';
 import { loadStateElections } from '../shared/elections-io.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { StageFileInvalid, loadStageRows } from '../shared/stage-io.ts';
+import { isUnreadable, loadStageRows } from '../shared/stage-io.ts';
 import { resolveTermStarts } from '../shared/term-starts.ts';
 import type { TermStartTemplate } from '../shared/term-starts.ts';
 import { startedVotesByOffice } from './later-vote.ts';
 import { keepWinnerFirstDays } from './winner-first-day.ts';
 import type { ShownBefore } from './winner-first-day.ts';
 
-/** What the run before wrote; nothing when a file cannot be read. */
-async function before<T>(
+type Checks = StageResult['checks'][number][];
+
+/** What the run before wrote; nothing, and a warning in the run's result, when it cannot be read. */
+export async function rowsBefore<T>(
   ctx: RunContext,
+  checks: Checks,
   stage: StageId,
   state: string,
   name: string,
@@ -27,8 +30,13 @@ async function before<T>(
   try {
     return (await loadStageRows(ctx, stage, state, name, schema)) ?? [];
   } catch (error) {
-    if (!(error instanceof StageFileInvalid)) throw error;
+    if (!isUnreadable(error)) throw error;
     ctx.log.warn('people.winners_unreadable', { stage, state, file: name });
+    checks.push({
+      name: 'rows_before',
+      passed: false,
+      detail: `${stage}/${name} is damaged: read as absent`,
+    });
     return [];
   }
 }
@@ -36,13 +44,21 @@ async function before<T>(
 /** The current holders a stage wrote in the run before. */
 export async function shownBefore(
   ctx: RunContext,
+  checks: Checks,
   state: string,
   ...stages: readonly StageId[]
 ): Promise<ShownBefore> {
   const all = await Promise.all(
     stages.map(async (stage) => ({
-      officeholders: await before(ctx, stage, state, 'officeholders', BOfficeholderSchema),
-      people: await before(ctx, stage, state, 'people', BPersonSchema),
+      officeholders: await rowsBefore(
+        ctx,
+        checks,
+        stage,
+        state,
+        'officeholders',
+        BOfficeholderSchema,
+      ),
+      people: await rowsBefore(ctx, checks, stage, state, 'people', BPersonSchema),
     })),
   );
   return {
@@ -54,6 +70,7 @@ export async function shownBefore(
 /** Keeps the key and the cited first day of the winners a crawled page names on local offices. */
 export async function keepCrawledWinners(
   ctx: RunContext,
+  checks: Checks,
   input: {
     readonly state: string;
     readonly built: HoldersOutput;
@@ -75,11 +92,11 @@ export async function keepCrawledWinners(
     ),
   );
   const offices = [
-    ...(await before(ctx, 's04-expand', state, 'offices', BOfficeSchema)),
-    ...(await before(ctx, 's02-known', state, 'offices', BOfficeSchema)),
+    ...(await rowsBefore(ctx, checks, 's04-expand', state, 'offices', BOfficeSchema)),
+    ...(await rowsBefore(ctx, checks, 's02-known', state, 'offices', BOfficeSchema)),
   ].filter((office) => crawled.has(office.slug));
-  const voted = await shownBefore(ctx, state, 's10-derive');
-  const listed = await shownBefore(ctx, state, 's09-people', 's09-local');
+  const voted = await shownBefore(ctx, checks, state, 's10-derive');
+  const listed = await shownBefore(ctx, checks, state, 's09-people', 's09-local');
   const checkedOn = new Map(
     built.officeholders.map((row) => [
       row.source_key,

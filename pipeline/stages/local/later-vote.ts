@@ -104,9 +104,19 @@ export function trackListNames(
     const parts = tonight.map((entry) => entry.parts);
     const old = prior.names.map(listedNameParts);
     const added = tonight.filter((entry) => !namedBefore(entry.parts, parts, old));
+    const left = [...new Set([...(prior.left ?? []), ...prior.names])]
+      .filter((name) => !names.includes(name))
+      .sort();
     rows.push(
       added.length > 0
-        ? { ...line, names, since: readOn, changed: true, added: added.map(({ name }) => name) }
+        ? {
+            ...line,
+            names,
+            since: readOn,
+            changed: true,
+            added: added.map(({ name }) => name),
+            ...(left.length > 0 ? { left } : {}),
+          }
         : { ...prior, ...line, names: [...new Set([...prior.names, ...names])].sort() },
     );
   }
@@ -126,6 +136,8 @@ export type ListDay = {
   readonly names?: readonly string[];
   /** Who came on `day`, when the list changed. */
   readonly added?: readonly string[];
+  /** Who was on the list before it changed and is not now. */
+  readonly left?: readonly string[];
 };
 
 /** The days of the lists behind each name, by `<office>|<name key>`. */
@@ -144,8 +156,11 @@ export function listDays(
         found.push({ day: reading.listedOn, kind: 'stated', ...written });
       }
       if (names?.changed === true) {
-        const { added } = names;
-        const came = added === undefined ? {} : { added };
+        const { added, left } = names;
+        const came = {
+          ...(added === undefined ? {} : { added }),
+          ...(left === undefined ? {} : { left }),
+        };
         found.push({ day: names.since, kind: 'changed', ...written, ...came });
       } else if (reading.listedOn === null) {
         found.push({ day: names?.since ?? reading.readOn, kind: 'read', ...written });
@@ -159,6 +174,7 @@ export function listDays(
 /** What the last vote says of the names on a list. */
 type VoteView = {
   readonly firstDay: string;
+  readonly winners: readonly NameParts[];
   /** The winners of a board; empty for one seat, where a list of two names proves nothing. */
   readonly board: readonly NameParts[];
   readonly lost: (name: NameParts) => boolean;
@@ -169,24 +185,27 @@ type VoteView = {
 /**
  * Whether one of the lists behind a name shows the term that began on `firstDay`. A board's list
  * does when it names every winner. Else its own day decides, or the day it named somebody new whom
- * the vote had not replaced. A first reading proves nothing while the list names somebody the vote
+ * the vote had not replaced, or anybody new after a winner of that vote had left it. A first reading proves nothing while the list names somebody the vote
  * replaced, whatever the day; with other names it does when the term was well under way.
  */
 function showsTerm(
   days: readonly ListDay[],
-  { firstDay, board, lost, replaced }: VoteView,
+  { firstDay, winners, board, lost, replaced }: VoteView,
 ): boolean {
   const underWay = addDays(firstDay, UNCONFIRMED_HOLDOVER_DAYS);
-  return days.some(({ day, kind, names = [], added }) => {
+  return days.some(({ day, kind, names = [], added, left = [] }) => {
     const parts = names.map(listedNameParts);
     const sitting = parts.filter((name) => !lost(name));
     if (board.length > 0 && board.every((winner) => namedAmong(winner, board, sitting)))
       return true;
     if (kind === 'stated') return day >= firstDay;
     if (kind === 'read') return day >= underWay && !parts.some(replaced);
-    return (
-      day >= firstDay &&
-      (added === undefined || added.some((name) => !replaced(listedNameParts(name))))
+    if (day < firstDay) return false;
+    if (added === undefined || added.some((name) => !replaced(listedNameParts(name)))) return true;
+    // The list named a winner before: who follows is new there, also somebody the vote replaced.
+    const gone = left.map(listedNameParts).filter((name) => !lost(name));
+    return winners.some(
+      (winner) => namedAmong(winner, winners, gone) && !namedAmong(winner, winners, sitting),
     );
   });
 }
@@ -304,6 +323,7 @@ function replacedBy(
 
   const view: VoteView = {
     firstDay,
+    winners,
     board: seats === 1 ? [] : winners,
     lost: onlyLost,
     replaced: (name) =>
