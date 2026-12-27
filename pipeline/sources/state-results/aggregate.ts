@@ -373,6 +373,17 @@ export function tallyToResult(input: {
       .filter((candidate) => candidate.winner && candidate.votes > 0)
       .map((candidate) => candidate.votes);
     const lowestWinnerVotes = winnerVoteCounts.length > 0 ? Math.min(...winnerVoteCounts) : null;
+    const loserVoteCounts = listed
+      .filter((candidate) => !candidate.winner && !candidate.writeIn)
+      .map((candidate) => candidate.votes);
+    const highestLoserVotes = loserVoteCounts.length > 0 ? Math.max(...loserVoteCounts) : null;
+    const marginVotes =
+      hasCandidateWinnerMarks &&
+      lowestWinnerVotes !== null &&
+      highestLoserVotes !== null &&
+      lowestWinnerVotes >= highestLoserVotes
+        ? lowestWinnerVotes - highestLoserVotes
+        : null;
     return BResultSchema.parse({
       source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
       office_key: input.officeSlug,
@@ -383,7 +394,7 @@ export function tallyToResult(input: {
       turnout_class: input.turnoutClass,
       total_votes: total,
       winner_votes: lowestWinnerVotes,
-      margin_votes: null,
+      margin_votes: marginVotes,
       contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
       candidates: listed.map((candidate) => ({
         name: candidate.name,
