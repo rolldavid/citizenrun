@@ -12,9 +12,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections', () => {
-  it('loads all 60 verified 2027 special elections from data/special-elections.yaml', async () => {
+  it('loads all 61 verified 2027 special elections from data/special-elections.yaml', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(60);
+    expect(entries).toHaveLength(61);
 
     const byState = new Map<string, number>();
     for (const entry of entries) {
@@ -30,7 +30,7 @@ describe('verified 2027 special elections', () => {
       LA: 7,
       ME: 1,
       MN: 1,
-      MO: 1,
+      MO: 2,
       MS: 1,
       ND: 1,
       SC: 19,
@@ -393,8 +393,11 @@ describe('verified 2027 special elections', () => {
       units: [{ key: 'census:129515', name: 'Independence city', kind: 'city' }],
       existingElections: [],
     });
-    expect(moBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
-      ['mo-independence-city-council-district-1', '2027-04-06'],
+    expect(
+      moBuilt.elections.map((e) => [e.office_key, e.election_date, e.elects_outright]),
+    ).toEqual([
+      ['mo-independence-city-council-district-1', '2027-04-06', true],
+      ['mo-independence-city-council-district-1', '2027-02-02', false],
     ]);
 
     const mandanComm = officeRef('nd-mandan-governing-body', {

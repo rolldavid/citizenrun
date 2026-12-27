@@ -1775,7 +1775,7 @@
   verified_on: 2026-12-26
   notes: 'Adopted RES 26-1921 on official St. Paul Legistar meeting page; filing dates not printed in resolution.'
 
-# --- Missouri (1 verified municipal special election) ---
+# --- Missouri (2 verified municipal special election entries) ---
 
 - id: mo-2027-independence-council-d1
   state: MO
@@ -1807,6 +1807,37 @@
   rule_citation: null
   verified_on: 2026-12-26
   notes: 'Ordinance 19857 passed October 5, 2026 following September 1, 2026 recall; last filing day not printed in packet.'
+
+- id: mo-2027-independence-council-d1-primary
+  state: MO
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Independence'
+    jurisdiction_kind: city
+    seat_label: 'District 1'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Jackson County Board of Election Commissioners / City of Independence Clerk'
+      basis: scraped
+      rule_citation: 'RSMo 115.127'
+  source_url: https://jcebmo.org/wp-content/uploads/02.02.27-Notice-of-Election-fixed.pdf
+  quote: 'SPECIAL PRIMARY ELECTION, CITY OF INDEPENDENCE, MO, TUESDAY, FEBRUARY 2, 2027: COUNCILMEMBER - DISTRICT 1 (UNEXPIRED) (VOTE FOR ONE) — TONY SOMMER; GREGORY KERRY "GK" CALLAHAN; ERIK LAIRD; LEIGH PHILLIPS. Sealed November 24, 2026 by the Jackson County Board of Election Commissioners.'
+  rule_citation: 'RSMo 115.127'
+  verified_on: 2026-12-27
+  notes: 'Four certified candidates for the February 2, 2027 special primary advancing to the April 6, 2027 special general election for the unexpired District 1 term; revised official notice posted December 23, 2026.'
 
 # --- North Dakota (1 verified municipal special election) ---
 
