@@ -781,6 +781,22 @@ function matchSchoolByCodeOrCommon(
   const codeMatch = SCHOOL_STATE_CODE_TAIL.exec(expandedRow);
   if (codeMatch?.[1] !== undefined) {
     const stemKey = schoolDistrictKey(codeMatch[1]);
+    const stripGenericSchoolTail = (raw: string): string =>
+      schoolDistrictKey(raw)
+        .replace(/\b(?:public\s+schools?|school\s+district|schools?|district)\b/gu, ' ')
+        .replace(/\s+/gu, ' ')
+        .trim();
+    const coreStem = stripGenericSchoolTail(codeMatch[1]);
+    if (coreStem !== '') {
+      const coreMatches = schools.filter(
+        (u) =>
+          stripGenericSchoolTail(
+            stripSchoolCommonWord(stripParenthetical(expandTxSchoolCodes(u.name, state))),
+          ) === coreStem,
+      );
+      if (coreMatches.length === 1) return coreMatches[0]?.source_key ?? null;
+      if (coreMatches.length > 1) return null;
+    }
     const fallbackStem = schoolDistrictFallbackKey(codeMatch[1]);
     if (
       fallbackStem !== '' &&

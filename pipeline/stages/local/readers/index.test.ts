@@ -652,7 +652,6 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mn-beltrami-townships',
     'mn-cfb-officials',
     'mn-sos-school-boards',
-    'mn-town-results',
     'mn-paper-town-notices',
     'mn-town-board-pages',
   ],
