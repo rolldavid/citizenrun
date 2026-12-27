@@ -112,7 +112,10 @@ export type ScreeningClientOptions = {
   keyOrder?: readonly AiKeySlot[];
   /** Called each time a key starts to rest; only with a second key. */
   onKeyRest?: (rest: ScreenKeyRest) => void;
-  /** Called each time the provider rejects a key (401 or 403); only with a second key. */
+  /**
+   * Called when the provider rejects a key (401 or 403), at most once per key in
+   * SCREEN_KEY_REST_MS; only with a second key.
+   */
   onKeyRejected?: (key: AiKeySlot) => void;
   /** The clock of the rest, in milliseconds; tests inject one. */
   now?: () => number;
@@ -295,7 +298,8 @@ type ScreenKey = { readonly slot: AiKeySlot; readonly sdk: Anthropic };
  * hour and the other one is asked once, in the same call and within what is left of the attempt's
  * time. Nothing else changes the key: not a timeout, a rate limit or a server error. With no key
  * left, a refusal for money answers as a reached workspace limit; a rejected key then does not
- * rest and answers as any other 4xx, so a passing 403 never puts both keys to rest.
+ * rest and answers as any other 4xx. A key that starts to rest for money ends the rest of a
+ * rejected one, which is asked again at the next call: a passing 403 costs one item, not an hour.
  */
 export function createScreeningClient(options: ScreeningClientOptions): ScreeningClient {
   if (options.apiKey === '') {
@@ -322,17 +326,34 @@ export function createScreeningClient(options: ScreeningClientOptions): Screenin
     second === null ? [first] : options.keyOrder?.[0] === 2 ? [second, first] : [first, second];
   const sleep = options.sleep ?? realSleep;
   const now = options.now ?? Date.now;
-  // Until when each key rests; kept by this client, so by one process.
-  const restsUntil = new Map<AiKeySlot, number>();
+  // Until when each key rests and why; kept by this client, so by one process.
+  const rests = new Map<AiKeySlot, { readonly until: number; readonly reason: KeyRestReason }>();
+  // Until when a further rejection of each key is not reported.
+  const reportedUntil = new Map<AiKeySlot, number>();
 
   /** The first key in the order that does not rest, leaving out `except`, or null. */
   function awakeKey(except: ScreenKey | null = null): ScreenKey | null {
-    return keys.find((key) => key !== except && (restsUntil.get(key.slot) ?? 0) <= now()) ?? null;
+    return keys.find((key) => key !== except && (rests.get(key.slot)?.until ?? 0) <= now()) ?? null;
   }
 
   function rest(key: ScreenKey, reason: KeyRestReason): void {
-    restsUntil.set(key.slot, now() + SCREEN_KEY_REST_MS);
+    if (reason !== 'auth_error') {
+      // The rejected key counted on this one: with no money here it is worth another try.
+      for (const [slot, other] of rests) {
+        if (other.reason === 'auth_error') {
+          rests.delete(slot);
+        }
+      }
+    }
+    rests.set(key.slot, { until: now() + SCREEN_KEY_REST_MS, reason });
     options.onKeyRest?.({ key: key.slot, reason });
+  }
+
+  function reportRejected(key: ScreenKey): void {
+    if ((reportedUntil.get(key.slot) ?? 0) <= now()) {
+      reportedUntil.set(key.slot, now() + SCREEN_KEY_REST_MS);
+      options.onKeyRejected?.(key.slot);
+    }
   }
 
   function params(content: UserContent): Anthropic.Messages.MessageCreateParamsNonStreaming {
@@ -396,7 +417,7 @@ export function createScreeningClient(options: ScreeningClientOptions): Screenin
           // Nothing was answered or billed, so the other key takes the call, once.
           const other: ScreenKey | null = refusedAttemptAt === null ? awakeKey(key) : null;
           if (rejected) {
-            options.onKeyRejected?.(key.slot);
+            reportRejected(key);
             if (other === null) {
               return noAnswer('error', 'http_4xx', null);
             }
