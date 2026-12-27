@@ -728,6 +728,20 @@ describe('a stored contact point', () => {
 });
 
 describe('the desks', () => {
+  it('an office that registers voters is not the one that runs the elections', () => {
+    for (const label of [
+      'Registrar of Voters',
+      'Voter Registration',
+      'Voter registrar',
+      'Registrar',
+    ]) {
+      expect(deskNamed(label, null), label).toBe('voter_registration');
+    }
+    for (const label of ['Elections', 'Board of Elections', 'Elections and Registration']) {
+      expect(deskNamed(label, null), label).toBe('elections');
+    }
+  });
+
   it('are found by their name alone', () => {
     expect(deskNamed('Judge', null)).toBeNull();
     expect(deskNamed('Prosecutor', null)).toBeNull();
