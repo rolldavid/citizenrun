@@ -60,7 +60,7 @@ const roles = ['Clerk', 'Treasurer', 'Trustee'];
 export const KS_CLERK_TERM_END = '2027-01-10';
 export const KS_CLERK_NEXT_TERM_START = '2027-01-11';
 export const KS_TRUSTEE_TERM_END = '2028-12-31';
-const KS_CLERK_NEXT_TERM_END = '2031-01-12';
+export const KS_CLERK_NEXT_TERM_END = '2031-01-12';
 
 export type KsPeriodOptions = {
   readonly termEnd?: string | null;

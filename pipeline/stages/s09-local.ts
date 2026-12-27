@@ -246,6 +246,8 @@ import { coDenverSeats } from './local/co-denver-courts.ts';
 import { laSources, laPeriod } from '../sources/state-local-rosters/la-parishes.ts';
 import { ksSeats } from './local/kansas.ts';
 import { ksTownships, ksPeriod } from '../sources/state-local-rosters/ks-townships.ts';
+import { KS_BALLOT_NOTICES } from '../sources/state-local-rosters/ks-ballot-notices.ts';
+import { KS_CLEARWATER_CEMETERY } from '../sources/state-local-rosters/ks-clearwater-cemetery.ts';
 import { ndSeats } from './local/north-dakota.ts';
 import { ndTownships, ndPeriod } from '../sources/state-local-rosters/nd-townships.ts';
 import { texasCourtSeats } from './local/texas-courts.ts';
@@ -2961,7 +2963,11 @@ export function placeDirectoryRows(input: {
     : null;
   const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
   const laLegacyKeys = new Set<string>(laSources.map((s) => s.key));
-  const ksTownshipKeys = new Set<string>(ksTownships.map((s) => s.key));
+  const ksTownshipKeys = new Set<string>([
+    ...ksTownships.map((s) => s.key),
+    KS_BALLOT_NOTICES.key,
+    KS_CLEARWATER_CEMETERY.key,
+  ]);
   const ndTownshipKeys = new Set<string>(ndTownships.map((s) => s.key));
   const kyLegacyKeys = new Set<string>(kySources.map((s) => s.key));
   const arLegacyKeys = new Set<string>(arCounties.map((s) => s.key));

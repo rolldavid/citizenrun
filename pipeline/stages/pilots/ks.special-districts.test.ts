@@ -191,6 +191,7 @@ describe('Kansas special districts', () => {
       'watershed-district-board',
       'conservation-district-supervisors',
       'cemetery-district-directors',
+      'clearwater-cemetery-district-trustee',
       'drainage-district-board',
       'improvement-district-board',
       'library-district-board',
