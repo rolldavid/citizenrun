@@ -13,6 +13,7 @@ import type {
 import { sql } from 'drizzle-orm';
 import { loadOfficeSummaries, loadResultViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
+import { primaryDecidesSql } from '../feed/sources/stage-result.ts';
 import { periodKeyOf } from '../funding/disputed.ts';
 import { shareMoneyFacts } from '../funding/share-facts.ts';
 import type { ShareMoneyFact } from '../funding/share-facts.ts';
@@ -28,8 +29,11 @@ import {
   moneyStatement,
   officeStatement,
   personStatement,
+  resultDigest,
   resultStatement,
+  sameFact,
   shareDigest,
+  voteDigest,
   voteStatement,
 } from './share-statement.ts';
 
@@ -83,13 +87,13 @@ function gone(ref: ShareRef): SharedRead {
 
 const HELD = { state: 'under_review', statement: null, details: null, source: null } as const;
 
-/** `changed` for a vote or a result whose digest is no longer the one stored; `ok` for anything else. */
+/** `changed` for a vote or a result that is no longer the fact stored; `ok` for anything else. */
 function stateOf(ref: ShareRef, digest: string): 'ok' | 'changed' {
-  return ref.digest === null || ref.digest === digest ? 'ok' : 'changed';
+  return ref.digest === null || sameFact(ref.digest, digest) ? 'ok' : 'changed';
 }
 
-/** A result with the office it is of, while the office's page lists it. */
-type ListedResult = { view: ResultView; officeId: string };
+/** A result with the office it is of, while the office's page lists it; `ofPrimary` when it only chose who runs. */
+type ListedResult = { view: ResultView; officeId: string; ofPrimary: boolean };
 
 async function loadListedResults(
   tx: Db | Tx,
@@ -99,10 +103,14 @@ async function loadListedResults(
   if (asked.length === 0) {
     return new Map();
   }
-  // index: results_pkey, results_contest_key
-  const rows = await tx.execute<{ id: string; officeId: string }>(
-    sql`select r.id, r.office_id as "officeId"
+  // index: results_pkey, results_contest_key, offices_pkey, districts_pkey
+  const rows = await tx.execute<{ id: string; officeId: string; ofPrimary: boolean }>(
+    sql`select r.id, r.office_id as "officeId",
+               r.kind in ('primary', 'primary_runoff')
+                 and (${primaryDecidesSql('r', 'o', 'd')}) is not true as "ofPrimary"
         from results r
+        join offices o on o.id = r.office_id
+        join districts d on d.id = o.district_id
         where r.id = any(${sql.param(asked)}::uuid[])
           and exists (select 1 from (${listedResultsSql(sql`r.office_id`)}) listed
                       where listed.id = r.id)`,
@@ -112,7 +120,7 @@ async function loadListedResults(
   return new Map(
     rows.flatMap((row): [string, ListedResult][] => {
       const view = views.get(row.id);
-      return view === undefined ? [] : [[row.id, { view, officeId: row.officeId }]];
+      return view === undefined ? [] : [[row.id, { ...row, view }]];
     }),
   );
 }
@@ -156,7 +164,7 @@ function officeRead(ref: ShareRef, facts: Facts): SharedRead {
     refusal: outOfUse(office) ? 'not_shareable' : null,
     personId: null,
     officeId: office.id,
-    digest: shareDigest(statement, null),
+    digest: shareDigest(statement),
   };
 }
 
@@ -186,7 +194,7 @@ function personRead(ref: ShareRef, facts: Facts): SharedRead {
     refusal: retired ? 'not_shareable' : null,
     personId: person.id,
     officeId: null,
-    digest: shareDigest(statement, null),
+    digest: shareDigest(statement),
   };
 }
 
@@ -198,10 +206,11 @@ function voteRead(ref: ShareRef, facts: Facts): SharedRead {
   if (fact.state === 'not_recorded') {
     return { ...gone(ref), refusal: 'not_recorded' };
   }
-  const person = facts.people.get(fact.personId)?.person;
-  if (person === undefined) {
+  const found = facts.people.get(fact.personId);
+  if (found === undefined) {
     return gone(ref);
   }
+  const { person, retired } = found;
   const head = {
     type: 'vote',
     key: fact.key,
@@ -213,7 +222,7 @@ function voteRead(ref: ShareRef, facts: Facts): SharedRead {
     return { thing: { ...head, ...HELD }, refusal: 'under_review', ...about, digest: null };
   }
   const statement = voteStatement(person.name, fact);
-  const digest = shareDigest(statement, fact.measure.key);
+  const digest = voteDigest(fact);
   return {
     thing: {
       ...head,
@@ -241,7 +250,7 @@ function voteRead(ref: ShareRef, facts: Facts): SharedRead {
         checkedAt: fact.checkedAt.toISOString(),
       }),
     },
-    refusal: null,
+    refusal: retired ? 'not_shareable' : null,
     ...about,
     digest,
   };
@@ -250,10 +259,11 @@ function voteRead(ref: ShareRef, facts: Facts): SharedRead {
 function moneyRead(ref: ShareRef, facts: Facts): SharedRead {
   const period = parseMoneyShareKey(ref.key);
   const fact = period === null ? undefined : facts.money.get(periodKeyOf(period));
-  const person = fact === undefined ? undefined : facts.people.get(fact.personId)?.person;
-  if (period === null || fact === undefined || person === undefined) {
+  const found = fact === undefined ? undefined : facts.people.get(fact.personId);
+  if (period === null || fact === undefined || found === undefined) {
     return gone(ref);
   }
+  const { person, retired } = found;
   if (fact.state === 'no_day') {
     return { ...gone(ref), refusal: 'not_shareable' };
   }
@@ -294,9 +304,9 @@ function moneyRead(ref: ShareRef, facts: Facts): SharedRead {
         checkedAt: fact.checkedAt.toISOString(),
       }),
     },
-    refusal: null,
+    refusal: retired ? 'not_shareable' : null,
     ...about,
-    digest: shareDigest(statement, null),
+    digest: shareDigest(statement),
   };
 }
 
@@ -306,9 +316,13 @@ function resultRead(ref: ShareRef, facts: Facts): SharedRead {
   if (listed === undefined || office === undefined) {
     return gone(ref);
   }
+  if (listed.ofPrimary) {
+    // Its card would say that the winner of a primary won the office.
+    return { ...gone(ref), refusal: 'not_shareable' };
+  }
   const result = listed.view;
   const statement: ShareStatement = resultStatement(office, result);
-  const digest = shareDigest(statement, null);
+  const digest = resultDigest(result);
   const source: ShareSource | null = shareSourceOf(result);
   return {
     thing: {

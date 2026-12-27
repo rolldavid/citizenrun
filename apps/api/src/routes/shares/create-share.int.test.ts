@@ -72,6 +72,19 @@ const CAMPAIGN = {
   group: 'house',
 };
 
+/** The proof of an election day that a page states. */
+const READ_DAY = {
+  election_date: {
+    source_url: 'https://example.test/calendar',
+    quote: null,
+    checked_at: '2026-09-01T00:00:00Z',
+    confidence: 'high',
+  },
+};
+const WORKED_OUT_DAY = {
+  election_date: { ...READ_DAY.election_date, derived: { rule: 'fixture' } },
+};
+
 type Member = { userId: string; auth: TestAuth };
 
 let testApp: TestApp;
@@ -309,7 +322,14 @@ describe('POST /v1/shares: what may be shared', () => {
     if (vote.shared?.type !== 'vote') {
       throw new Error('not a vote');
     }
-    expect(vote.shared.details?.person.electionDate).not.toBeNull();
+    // A day that was worked out is not said as the day people vote.
+    expect(vote.shared.details?.person.electionDate).toBeNull();
+    await db.execute(sql`update elections set field_meta = ${JSON.stringify(READ_DAY)}::jsonb`);
+    expect(await sharedOf(as, vote.id)).toMatchObject({
+      details: {
+        person: { electionDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u) as string },
+      },
+    });
     const [body] = await db.execute<{ name: string }>(
       sql`select name from record_bodies`,
       'objects',
@@ -471,6 +491,68 @@ describe('POST /v1/shares: what may be shared', () => {
     for (const [type, key] of cases) {
       const response = await post(as, { id: idAt(now()), type, key });
       await expectEnvelope(response, 'shared_item_unavailable');
+    }
+  });
+
+  it('refuses a vote and money of somebody who is not in the current edition', async () => {
+    const as = await member();
+    const money = await funded();
+    await db.execute(
+      sql`update people set retired_at = now()
+          where id in (${f.member.id}::uuid, ${money.person.id}::uuid)`,
+    );
+    const cases: [ShareType, string][] = [
+      ['person', f.member.id],
+      ['vote', voteKey()],
+      ['money', money.key],
+    ];
+    for (const [type, key] of cases) {
+      const response = await post(as, { id: idAt(now()), type, key });
+      await expectEnvelope(response, 'shared_item_unavailable');
+      expect((await preview(null, type, key)).refusal, type).toBe('not_shareable');
+    }
+  });
+
+  it('refuses a primary, unless the office is decided in it', async () => {
+    const as = await member();
+    const cases: [
+      string,
+      { kind: string; party: string | null; decidedIn: 'primary' | null },
+      boolean,
+    ][] = [
+      ['a primary', { kind: 'primary', party: 'democratic', decidedIn: null }, false],
+      ['a primary runoff', { kind: 'primary_runoff', party: 'democratic', decidedIn: null }, false],
+      [
+        'the deciding primary',
+        { kind: 'primary', party: 'democratic', decidedIn: 'primary' },
+        true,
+      ],
+      ['the other primary', { kind: 'primary', party: 'republican', decidedIn: 'primary' }, false],
+      ['a general runoff', { kind: 'general_runoff', party: null, decidedIn: null }, true],
+    ];
+    for (const [name, { decidedIn, ...of }, shareable] of cases) {
+      const { office, result } = await decided();
+      await db.execute(
+        sql`update offices set decided_in = ${decidedIn} where id = ${office.id}::uuid`,
+      );
+      await db.execute(
+        sql`update districts set lean = 20
+            where id = (select district_id from offices where id = ${office.id}::uuid)`,
+      );
+      await db.execute(
+        sql`update results set kind = ${of.kind}, party = ${of.party} where id = ${result.id}::uuid`,
+      );
+      const response = await post(as, { id: idAt(now()), type: 'result', key: result.id });
+      const shown = await preview(null, 'result', result.id);
+      if (shareable) {
+        expect(response.status, name).toBe(201);
+        expect(shown.shared?.statement?.template, name).toBe('share.result_won');
+      } else {
+        await expectEnvelope(response, 'shared_item_unavailable');
+        // Nothing says that its winner won the office.
+        expect(shown, name).toMatchObject({ refusal: 'not_shareable', shared: null });
+      }
+      testApp.deps.clock.advance(10 * SECOND_MS);
     }
   });
 
@@ -663,6 +745,83 @@ describe('POST /v1/shares: the same thing again', () => {
     await expectEnvelope(await post(as, { id, type: 'person', key: f.member.id }), 'id_conflict');
   });
 
+  it('stores one share of a request that comes twice at once', async () => {
+    const { office } = await decided();
+    const things: [ShareType, string][] = [
+      ['vote', voteKey()],
+      ['office', office.id],
+    ];
+    for (let round = 0; round < 20; round += 1) {
+      const as = await member();
+      const [type, key] = things[round % 2] ?? things[0] ?? ['vote', voteKey()];
+      const id = idAt(now());
+      const answers = await Promise.all(
+        [1, 2, 3].map(async () => {
+          const response = await post(as, { id, type, key, note: 'A fixture note.' });
+          return { status: response.status, body: await response.json() };
+        }),
+      );
+      expect(answers.map(({ status }) => status).sort()).toEqual([200, 200, 201]);
+      for (const { body } of answers) {
+        expect(CreateShareResponseSchema.parse(body)).toMatchObject({
+          outcome: 'created',
+          post: { id, caption: 'A fixture note.' },
+        });
+      }
+      expect(await db.select().from(posts).where(eq(posts.authorId, as.userId))).toHaveLength(1);
+    }
+  });
+
+  it('gives an id to one of two things sent at once', async () => {
+    const { office } = await decided();
+    for (let round = 0; round < 20; round += 1) {
+      const as = await member();
+      const id = idAt(now());
+      const answers = await Promise.all([
+        post(as, { id, type: 'vote', key: voteKey() }),
+        post(as, { id, type: 'office', key: office.id }),
+      ]);
+      expect(answers.map(({ status }) => status).sort()).toEqual([201, 409]);
+      const refused = answers.find(({ status }) => status === 409);
+      if (refused !== undefined) {
+        await expectEnvelope(refused, 'id_conflict');
+      }
+      expect(await db.select().from(posts).where(eq(posts.authorId, as.userId))).toHaveLength(1);
+    }
+  });
+
+  it('replaces an earlier share once, and keeps it where the new id was taken meanwhile', async () => {
+    const made: { as: Member; earlier: string }[] = [];
+    for (let round = 0; round < 30; round += 1) {
+      const as = await member();
+      made.push({ as, earlier: (await share(as, 'vote', voteKey())).post.id });
+    }
+    testApp.deps.clock.advance(8 * DAY_MS);
+    for (const { as, earlier } of made.splice(0, 10)) {
+      const fresh = await signInAgain(as);
+      const id = idAt(now());
+      const answers = await Promise.all(
+        [1, 2, 3].map(() => post(fresh, { id, type: 'vote', key: voteKey(), replaces: earlier })),
+      );
+      expect(answers.map(({ status }) => status).sort()).toEqual([200, 200, 201]);
+      const rows = await db.select().from(posts).where(eq(posts.authorId, as.userId));
+      expect(rows.map((row) => row.id)).toEqual([id]);
+    }
+    for (const { as, earlier } of made) {
+      const fresh = await signInAgain(as);
+      const other = await member();
+      const id = idAt(now());
+      const [replaced, taken] = await Promise.all([
+        post(fresh, { id, type: 'vote', key: voteKey(), replaces: earlier }),
+        post(other, { id, type: 'vote', key: voteKey() }),
+      ]);
+      expect([replaced.status, taken.status].sort()).toEqual([201, 409]);
+      const stands = replaced.status === 201 ? id : earlier;
+      const rows = await db.select().from(posts).where(eq(posts.authorId, as.userId));
+      expect(rows.map((row) => row.id)).toEqual([stands]);
+    }
+  });
+
   it('keeps one share of an office, whichever address it is made at', async () => {
     const as = await member();
     const { office } = await decided();
@@ -737,6 +896,22 @@ describe('a share as the record changes', () => {
     });
   });
 
+  it('names filled in later are no correction', async () => {
+    const as = await member();
+    const { result } = await decided();
+    const named = JSON.stringify(result.candidates);
+    await db.execute(sql`update results set candidates = null where id = ${result.id}::uuid`);
+    const { post: won } = await share(as, 'result', result.id);
+    expect(won.shared).toMatchObject({ statement: { values: { winner: null } } });
+    await db.execute(
+      sql`update results set candidates = ${named}::jsonb where id = ${result.id}::uuid`,
+    );
+    expect(await sharedOf(null, won.id)).toMatchObject({
+      state: 'ok',
+      statement: { template: 'share.result_won', values: { winner: 'Fixture Winner' } },
+    });
+  });
+
   it('a total that grows is no correction', async () => {
     const as = await member();
     const money = await funded();
@@ -806,9 +981,26 @@ describe('a share as the record changes', () => {
     const as = await member();
     const reader = await member();
     const { post: vote } = await share(as, 'vote', voteKey());
+    const comment = await insertComment(db, { postId: vote.id, authorId: reader.userId });
+    const lists = [`/v1/posts/${vote.id}/comments`, `/v1/comments/${comment.id}/replies`];
+    for (const path of lists) {
+      expect((await testApp.request.get(path, { auth: reader.auth })).status, path).toBe(200);
+    }
     await db.execute(sql`delete from position_claim_evidence`);
     await db.execute(sql`delete from member_votes where person_id = ${f.member.id}::uuid`);
     expect(await postOf(reader, vote.id)).toBeNull();
+    // Nor are its comments read or written by anyone but the author.
+    for (const path of lists) {
+      for (const auth of [null, reader.auth]) {
+        await expectEnvelope(await testApp.request.get(path, { auth }), 'not_found');
+      }
+      expect((await testApp.request.get(path, { auth: as.auth })).status, path).toBe(200);
+    }
+    const written = await testApp.request.post(`/v1/posts/${vote.id}/comments`, {
+      auth: reader.auth,
+      body: { body: 'A fixture comment.' },
+    });
+    await expectEnvelope(written, 'not_found');
     expect(await sharedOf(as, vote.id)).toMatchObject({
       state: 'gone',
       href: null,
@@ -979,7 +1171,7 @@ describe('a share of a candidate', () => {
   it('says the race, and is the same for every candidate of it', async () => {
     const as = await member();
     const office = await insertOffice(db);
-    const election = await insertElection(db, { officeId: office.id });
+    const election = await insertElection(db, { officeId: office.id, fieldMeta: READ_DAY });
     for (const name of ['Fixture One', 'Fixture Two']) {
       const person = await insertPerson(db, { name });
       await insertCandidacy(db, { personId: person.id, electionId: election.id, status: 'filed' });
@@ -996,5 +1188,23 @@ describe('a share of a candidate', () => {
       await insertLike(db, { userId: as.userId, postId: made.id });
       await insertComment(db, { postId: made.id, authorId: as.userId });
     }
+  });
+
+  it('says no day that was only worked out, and no race that is no longer in the record', async () => {
+    const as = await member();
+    const office = await insertOffice(db);
+    const election = await insertElection(db, { officeId: office.id, fieldMeta: WORKED_OUT_DAY });
+    const person = await insertPerson(db, { name: 'Fixture One' });
+    await insertCandidacy(db, { personId: person.id, electionId: election.id, status: 'filed' });
+    const { post: made } = await share(as, 'person', person.id);
+    expect(made.shared).toMatchObject({
+      statement: { template: 'share.person_candidate', values: { electionDate: null } },
+      details: { person: { standing: 'candidate', electionDate: null } },
+    });
+    await db.execute(sql`update elections set retired_at = now() where id = ${election.id}::uuid`);
+    expect(await sharedOf(null, made.id)).toMatchObject({
+      statement: { template: 'share.person' },
+      details: { person: { standing: 'none', office: null, electionDate: null } },
+    });
   });
 });

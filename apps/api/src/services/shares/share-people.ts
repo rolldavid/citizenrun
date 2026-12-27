@@ -46,7 +46,11 @@ type SeatDbRow = OfficeDbRow & {
   fieldMeta: unknown;
 };
 
-type RaceDbRow = OfficeDbRow & { electionDate: string; sourceUrl: string | null };
+type RaceDbRow = OfficeDbRow & {
+  /** Null for a day that was worked out and not read: it is not said as the day people vote. */
+  electionDate: string | null;
+  sourceUrl: string | null;
+};
 
 const OFFICE_COLUMNS = sql`o.id as "officeId", o.slug, o.title, o.office_type_id as "officeTypeId",
                t.level, j.name as place, o.state::text as state, o.partisan,
@@ -94,7 +98,9 @@ async function readRaces(
   // office_types_pkey, jurisdictions_pkey, reports_target
   const rows = await tx.execute<RaceDbRow>(
     sql`select distinct on (c.person_id) c.person_id as "personId", ${OFFICE_COLUMNS},
-               e.election_date::text as "electionDate", c.source_url as "sourceUrl"
+               case when e.field_meta -> 'election_date' ->> 'confidence' in ('high', 'medium')
+                     and e.field_meta -> 'election_date' -> 'derived' is null
+                    then e.election_date::text end as "electionDate", c.source_url as "sourceUrl"
         from candidacies c
         join elections e on e.id = c.election_id
         join offices o on o.id = e.office_id
@@ -102,7 +108,7 @@ async function readRaces(
         join jurisdictions j on j.id = o.jurisdiction_id
         where c.person_id = any(${sql.param([...personIds])}::uuid[]) and o.retired_at is null
           and c.status in ('filed', 'qualified', 'on_ballot', 'advanced')
-          and e.election_date >= ${officeTodaySql(sql`j.timezone`, now)}
+          and e.retired_at is null and e.election_date >= ${officeTodaySql(sql`j.timezone`, now)}
           and ${electionStandsAloneSql('e')}
           and not exists (select 1 from reports r
                           where r.target_type = 'candidacy' and r.target_id = c.id
