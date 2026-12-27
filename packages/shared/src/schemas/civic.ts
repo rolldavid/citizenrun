@@ -1580,9 +1580,10 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     }),
   ),
   /**
-   * How many seats have a holder nobody can name. Where the office is the whole body and its size is
-   * known: its seats less the holders listed and the vacancies a source states (D-1140). Else the
-   * seats whose last holder's term ended more than 90 days ago with no successor on file (D-1111).
+   * How many seats have a holder nobody can name. Of a known number of seats, where the office has
+   * one seat (D-1153) or is the whole body: its seats less the holders listed and the vacancies a
+   * source states (D-1140). Else the seats whose last holder's term ended more than 90 days ago with
+   * no successor on file (D-1111).
    */
   holdersNotKnown: z.number().int().min(0),
   /**
