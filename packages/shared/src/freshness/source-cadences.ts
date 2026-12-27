@@ -1286,6 +1286,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://seec.ct.gov/Portal/forms/RegForm',
     'https://senecacountyauditoroh.gov/api/Media?p=Regional+Planning/2025+Directory+Of+Elected+Officials+UPDATED+10-10-2025.pdf',
     'https://sequoyah.okcounties.org/',
+    'https://services1.arcgis.com/6wQDrmShAknsVQfn/arcgis/rest/services/ElectionGeography_public_f3257c21ec4440cbbc14b90aeb62375b/FeatureServer/2',
     'https://sheriffsc.org/find-a-sheriff/',
     'https://shiawassee.net/wp-content/uploads/2026/06/2026-Directory-6-30-2026.pdf',
     'https://sic.ed.sc.edu/network/pub_districts.asp',

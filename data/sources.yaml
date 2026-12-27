@@ -62081,7 +62081,33 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams paginated WebForms search results strictly in memory (`transientStream: true`) for elected municipal mayors/councils/township committees, county commissioners and row officers, and fire commissioners while excluding appointed boards, authorities, legal counsel, and duplicate amended filings.'
+  notes: 'Streams paginated WebForms search results strictly in memory (`transientStream: true`) using 21 %County of <X> prefix queries (with A-Z fallback for county-less rows), reading GridView headers by CSS class, splitting town entities from counties, cleaning doubled municipal words, excluding ward seats, committee-chosen mayors, appointed boards, authorities, legal counsel, and duplicate amended filings, and holding oversized boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-ocean-arcgis-officials
+  kind: crawl_host
+  name: 'Ocean County Election Geography Elected Officials Layer'
+  publisher: 'Ocean County Department of Planning / GIS'
+  url: https://services1.arcgis.com/6wQDrmShAknsVQfn/arcgis/rest/services/ElectionGeography_public_f3257c21ec4440cbbc14b90aeb62375b/FeatureServer/2
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Ocean County GIS ArcGIS FeatureServer layer listing municipal elected officials across the 33 municipalities of Ocean County. Read strictly in memory as a second-proof check only once editingInfo.lastEditDate is 2027-01-08 or later.'
+  licence_spdx: null
+  attribution: 'Ocean County Department of Planning / GIS'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: NJ
+  hosts: [services1.arcgis.com]
+  robots_decisions:
+    - {
+        url: 'https://services1.arcgis.com/6wQDrmShAknsVQfn/arcgis/rest/services/ElectionGeography_public_f3257c21ec4440cbbc14b90aeb62375b/FeatureServer/2/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Robots, services1.arcgis.com: /robots.txt answered 403 ("Invalid URL", not a challenge), so every path is allowed. Second-proof helper for Ocean County municipal councils and township committees that checks layer metadata and activates only when editingInfo.lastEditDate is 2027-01-08 or later; never runs alongside nj-dca-fds on the same board.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

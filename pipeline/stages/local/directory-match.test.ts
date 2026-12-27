@@ -3988,4 +3988,131 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ),
     ).toBe('census:480001');
   });
+
+  it('cleans NJ doubled municipal words and matches numbered NJ fire districts across municipal-kind variants within county scope', () => {
+    expect(directoryPlaceKey('Harding Twp. Township')).toBe(directoryPlaceKey('Harding township'));
+    expect(directoryPlaceKey('Glen Ridge Borough Township')).toBe(
+      directoryPlaceKey('Glen Ridge borough'),
+    );
+    expect(directoryPlaceKey('South Orange Village Township')).toBe(
+      directoryPlaceKey('South Orange village'),
+    );
+
+    const njUnits: readonly DirectoryUnitRef[] = [
+      {
+        source_key: 'census:340001',
+        kind: 'township',
+        name: 'Harding township',
+        state: 'NJ',
+        county: 'Morris County',
+      },
+      {
+        source_key: 'census:340002',
+        kind: 'city',
+        name: 'Glen Ridge borough',
+        state: 'NJ',
+        county: 'Essex County',
+      },
+      {
+        source_key: 'census:340101',
+        kind: 'special_district',
+        name: 'Woodbridge Township Fire District No. 1',
+        state: 'NJ',
+        county: 'Middlesex County',
+      },
+      {
+        source_key: 'census:340102',
+        kind: 'special_district',
+        name: 'Woodbridge Township Fire District No. 2',
+        state: 'NJ',
+        county: 'Middlesex County',
+      },
+      {
+        source_key: 'census:340103',
+        kind: 'special_district',
+        name: 'Franklin Township FD No. 1',
+        state: 'NJ',
+        county: 'Somerset County',
+      },
+      {
+        source_key: 'census:340104',
+        kind: 'special_district',
+        name: 'Franklin Township FD No. 1',
+        state: 'NJ',
+        county: 'Gloucester County',
+      },
+    ];
+
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Harding Twp. Township',
+          unit_kind: 'township',
+          unit_county: 'Morris',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340001');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Glen Ridge Borough Township',
+          unit_kind: 'borough',
+          unit_county: 'Essex',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340002');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Woodbridge Fire District No. 1',
+          unit_kind: 'special_district',
+          unit_county: 'Middlesex',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340101');
+    // Different district numbers never cross-match.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Woodbridge Fire District No. 9',
+          unit_kind: 'special_district',
+          unit_county: 'Middlesex',
+        },
+        njUnits,
+      ),
+    ).toBeNull();
+    // Same-named fire districts in different counties disambiguate cleanly by county and fail closed without county.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Franklin Fire District No. 1',
+          unit_kind: 'special_district',
+          unit_county: 'Somerset',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340103');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Franklin Fire District No. 1',
+          unit_kind: 'special_district',
+          unit_county: 'Gloucester',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340104');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Franklin Fire District No. 1',
+          unit_kind: 'special_district',
+        },
+        njUnits,
+      ),
+    ).toBeNull();
+  });
 });
