@@ -3,9 +3,11 @@ import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { harness } from '../../crawlers/discover.fixtures.ts';
 import {
   noticeName,
+  noticeSigningDay,
   noticeUrl,
   parseCoNotice,
   parseCoNoticeLinks,
+  personOf,
   readCoPage,
 } from '../../sources/state-local-rosters/co-notices.ts';
 import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
@@ -183,10 +185,12 @@ describe('Colorado transparency notices', () => {
     ])
       expect(coloradoTargets({ ...input, ...change }).size).toBe(0);
   });
-  it('admits five named or explicitly vacant positions, with no contacts or guessed seat data', () => {
+  it('admits five named or explicitly vacant positions, refuses bad dates/scopes/extra seats, and skips unreadable seats individually', () => {
     const result = parseCoNotice(notice, link, 'Adams', today);
     if (result.kind !== 'ok') throw new Error(result.kind);
     expect(result.data.vacancies).toBe(1);
+    expect(result.data.signedOn).toBe('2026-01-14');
+    expect(noticeSigningDay(result.data)).toBe('2026-01-14');
     const suffixed = parseCoNotice(
       notice.replace('Avery Example', 'Avery "Ace" Example, V'),
       link,
@@ -212,15 +216,66 @@ describe('Colorado transparency notices', () => {
       notice.replace('01/14/2026', '02/31/2026'),
       notice.replace('01/14/2026', '12/21/2026'),
       notice.replace('01/14/2026', '04/30/2025'),
-      notice.replace('Vacant', ''),
-      notice.replace('Vacant', 'No Officer'),
-      notice.replace('Vacant', 'Avery Example'),
       notice.replace(seat('', 5), seat('Dale Parker', 5)),
       notice.replace('Board Member 2', 'Board Member 3'),
-      notice.replace('Drew Sample', 'Drew Sample omit@example.test'),
     ])
       expect(parseCoNotice(bad, link, 'Adams', today).kind).not.toBe('ok');
     expect(parseCoNotice(notice, link, 'Adams', '2029-05-09').kind).not.toBe('ok');
+
+    // Open Seat / No Officer are treated as explicit vacancies; blank, duplicate, or PII cells
+    // are skipped seat-by-seat without discarding the remaining valid seats or leaking PII.
+    for (const openLabel of ['Open Seat', 'Open Position', 'No Officer', 'Unfilled']) {
+      const openRes = parseCoNotice(notice.replace('Vacant', openLabel), link, 'Adams', today);
+      expect(openRes.kind, openLabel).toBe('ok');
+      if (openRes.kind === 'ok') {
+        expect(openRes.data.members).toHaveLength(4);
+        expect(openRes.data.vacancies).toBe(1);
+      }
+    }
+
+    const withBlank = parseCoNotice(notice.replace('Vacant', ''), link, 'Adams', today);
+    expect(withBlank.kind).toBe('ok');
+    if (withBlank.kind === 'ok') {
+      expect(withBlank.data.members).toHaveLength(4);
+      expect(withBlank.data.skippedSeats).toBe(1);
+    }
+
+    const withDup = parseCoNotice(notice.replace('Vacant', 'Avery Example'), link, 'Adams', today);
+    expect(withDup.kind).toBe('ok');
+    if (withDup.kind === 'ok') {
+      expect(withDup.data.members.map((m) => m.name)).toEqual([
+        'Avery Example',
+        'Drew Sample',
+        'Jamie Baker',
+        'Riley Wilson',
+      ]);
+      expect(withDup.data.skippedSeats).toBe(1);
+    }
+
+    const withEmail = parseCoNotice(
+      notice.replace('Drew Sample', 'Drew Sample omit@example.test'),
+      link,
+      'Adams',
+      today,
+    );
+    expect(withEmail.kind).toBe('ok');
+    if (withEmail.kind === 'ok') {
+      expect(withEmail.data.members.map((m) => m.name)).toEqual([
+        'Avery Example',
+        'Jamie Baker',
+        'Riley Wilson',
+      ]);
+      expect(withEmail.data.skippedSeats).toBe(1);
+      expect(JSON.stringify(withEmail.data)).not.toContain('omit@example.test');
+    }
+
+    // A board with zero readable members is still refused.
+    const allBad = notice
+      .replace('Avery Example', 'Bad, Name')
+      .replace('Drew Sample', 'Drew Sample, JD')
+      .replace('Jamie Baker', 'Jamie Baker (Acting Chair)')
+      .replace('Riley Wilson', '');
+    expect(parseCoNotice(allBad, link, 'Adams', today).kind).toBe('identity');
   });
   it('keeps the original role and suffix evidence but only the name as holder, also on a cached read', async () => {
     const { ctx } = harness({}, new Date(at));
@@ -263,7 +318,7 @@ describe('Colorado transparency notices', () => {
     });
     expect(new Set(distinct.officeholders.map((r) => r.person_key)).size).toBe(2);
   });
-  it('withholds ambiguous, incomplete or conflicting boards even with a recognized role', () => {
+  it('refuses ambiguous individual seats while keeping the other seats on the board and recognizing board titles', () => {
     for (const who of [
       'Sample, Drew',
       'Drew Sample, President-elect',
@@ -276,30 +331,54 @@ describe('Colorado transparency notices', () => {
       'Vacant, Director',
       'No Officer (President)',
       'Drew Sample, Director omit@example.test',
-      'Avery Example (Chair)',
-      'Avery Example, Jr.',
-      'Avery Example, III, Treasurer',
       'Drew Sample, JD',
       'Drew Sample (Treasurer, exp. 2027)',
     ]) {
-      expect(
-        parseCoNotice(notice.replace('Drew Sample', who), link, 'Adams', today).kind,
-        who,
-      ).not.toBe('ok');
+      expect(personOf(who), who).toBeNull();
+      const parsed = parseCoNotice(notice.replace('Drew Sample', who), link, 'Adams', today);
+      expect(parsed.kind, who).toBe('ok');
+      if (parsed.kind === 'ok') {
+        expect(parsed.data.members.map((m) => m.name)).toEqual([
+          'Avery Example',
+          'Jamie Baker',
+          'Riley Wilson',
+        ]);
+        expect(parsed.data.skippedSeats).toBe(1);
+      }
+    }
+    // Duplicate person in another seat (even with a role/suffix) keeps only the first occurrence.
+    for (const dup of [
+      'Avery Example (Chair)',
+      'Avery Example, Jr.',
+      'Avery Example, III, Treasurer',
+    ]) {
+      const parsed = parseCoNotice(notice.replace('Drew Sample', dup), link, 'Adams', today);
+      expect(parsed.kind, dup).toBe('ok');
+      if (parsed.kind === 'ok') {
+        expect(parsed.data.members.map((m) => m.name)).toEqual([
+          'Avery Example',
+          'Jamie Baker',
+          'Riley Wilson',
+        ]);
+      }
     }
     const marked = notice.replace('Drew Sample', 'Drew Sample, Secretary');
-    expect(parseCoNotice(marked.replace('Vacant', ''), link, 'Adams', today).kind).not.toBe('ok');
     expect(parseCoNotice(marked, link, 'Eagle', today).kind).not.toBe('ok');
     expect(parseCoNotice(marked, link, 'Adams', '2029-05-09').kind).not.toBe('ok');
     for (const valid of [
       'Drew Sample, Chairman',
       'Drew Sample, Vice-Chair',
+      'Drew Sample, Secretary/Treasurer',
+      'Drew Sample, Secretary / Treasurer',
       'Drew Sample (Secretary/Treasurer)',
+      'Drew Sample, Board Member',
+      'Drew Sample - Treasurer',
     ]) {
-      expect(
-        parseCoNotice(notice.replace('Drew Sample', valid), link, 'Adams', today).kind,
-        valid,
-      ).toBe('ok');
+      const parsed = parseCoNotice(notice.replace('Drew Sample', valid), link, 'Adams', today);
+      expect(parsed.kind, valid).toBe('ok');
+      if (parsed.kind === 'ok') {
+        expect(parsed.data.members).toHaveLength(4);
+      }
     }
   });
   it('passes explicit ballot claims with their citation through the shared roster merge', async () => {
@@ -541,5 +620,53 @@ describe('Colorado transparency notices', () => {
     ]);
     const afterMay2029 = await runOn('2029-05-09');
     expect(afterMay2029.counts).toMatchObject({ dates: 1, offices: 0, holders: 0 });
+  });
+
+  it('keeps the last good board when a renewed notice cannot be parsed and keeps four seats on a one-seat typo', async () => {
+    const { ctx } = harness({}, new Date('2027-01-08T10:00:00.000Z'));
+    const initial = await coloradoNotices(ctx, input, false, page(notice));
+    expect(initial.counts).toMatchObject({ ok: 1, offices: 1, holders: 4 });
+
+    // On Jan 15, a renewed notice arrives with an unreadable election date (refused as `dates`).
+    // Prior valid evidence must NOT be overwritten with null.
+    const jan15 = { ...ctx, today: '2027-01-15', now: new Date('2027-01-15T10:00:00.000Z') };
+    const brokenRenewed = notice.replace('05/04/2027', '05/05/2027');
+    const preserved = await coloradoNotices(jan15, input, false, page(brokenRenewed));
+    expect(preserved.counts).toMatchObject({
+      attempted: 1,
+      dates: 1,
+      refusals: 1,
+      preserved: 1,
+      offices: 1,
+      holders: 4,
+    });
+    expect(preserved.holdings.map((h) => h.name)).toEqual([
+      'Avery Example',
+      'Drew Sample',
+      'Jamie Baker',
+      'Riley Wilson',
+    ]);
+    // Original fetch timestamp is preserved on the kept proof.
+    expect(preserved.holdings[0]?.proof.checked_at).toBe('2027-01-08T10:00:00.000Z');
+
+    // On Jan 23, a renewed notice arrives with one typing error on seat 2: keeps the other 4 seats!
+    const jan23 = { ...ctx, today: '2027-01-23', now: new Date('2027-01-23T10:00:00.000Z') };
+    const oneTypoNotice = notice
+      .replace('01/14/2026', '01/15/2027')
+      .replace('Vacant', 'Taylor Morgan')
+      .replace('Drew Sample', 'Sample, Drew');
+    const renewed = await coloradoNotices(jan23, input, false, page(oneTypoNotice));
+    expect(renewed.counts).toMatchObject({
+      ok: 1,
+      skippedSeats: 1,
+      offices: 1,
+      holders: 4,
+    });
+    expect(renewed.holdings.map((h) => h.name)).toEqual([
+      'Avery Example',
+      'Jamie Baker',
+      'Riley Wilson',
+      'Taylor Morgan',
+    ]);
   });
 });

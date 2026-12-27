@@ -6,12 +6,14 @@ import {
   buildAspxPerPageForm,
   buildAspxSearchForm,
   buildColumnSearchBody,
+  buildMoArCountyElectionColumnQueries,
   buildMoFilingColumnQueries,
   extractAspxFormFields,
   fetchColumnNotices,
   parseAspxGridRows,
   parseColumnSearchResponse,
   processPortalNoticeBatch,
+  trimTruncatedNoticeTail,
 } from './notice-portals.ts';
 
 describe('notice-portals', () => {
@@ -249,5 +251,43 @@ describe('notice-portals', () => {
       status: 503,
       pagesFetched: 0,
     });
+  });
+
+  it('trims trailing cut text on 9,000-char truncated Column notices and wires MO/AR county election extraction', () => {
+    const queries = buildMoArCountyElectionColumnQueries();
+    expect(queries.map((q) => [q.stateCode, q.words])).toEqual([
+      ['MO', 'notice of election'],
+      ['AR', 'unopposed candidates'],
+    ]);
+
+    const padding = 'Notice details for voters. '.repeat(335);
+    const truncatedWiText =
+      padding +
+      '\nNOTICE OF SPRING ELECTION\nVILLAGE OF OREGON\nPresent incumbents:\nVillage President Phil Van Kampen\nVillage Trustee Amanda Peter';
+    expect(truncatedWiText.length).toBeGreaterThanOrEqual(8950);
+
+    const trimmed = trimTruncatedNoticeTail(truncatedWiText, true);
+    expect(trimmed.trimmedChars).toBeGreaterThan(0);
+    expect(trimmed.text).not.toContain('Amanda Peter');
+
+    const parsed = parseColumnSearchResponse({
+      total: 1,
+      results: [
+        {
+          id: 'trunc-wi-1',
+          title: 'Long Wisconsin Notice',
+          text: truncatedWiText,
+          state: 'Wisconsin',
+          county: 'Dane',
+          publishedtimestamp: Date.parse('2026-11-24T00:00:00Z'),
+        },
+      ],
+    });
+    expect(parsed.truncatedCount).toBe(1);
+    const batch = processPortalNoticeBatch(parsed.notices);
+    expect(batch.counts.truncatedNotices).toBe(1);
+    expect(batch.counts.truncatedTailTrimmed).toBe(1);
+    expect(batch.wisconsinTypeA[0]?.incumbents).toEqual(['Phil Van Kampen']);
+    expect(batch.wisconsinTypeA[0]?.incumbents).not.toContain('Amanda Peter');
   });
 });

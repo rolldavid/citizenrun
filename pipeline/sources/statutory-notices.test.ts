@@ -1,9 +1,13 @@
+import { resolve } from 'node:path';
 import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { parseColumnSearchResponse } from './notice-portals.ts';
 import {
   MN_MARCH_2026_CLERK_TERM_END,
   STATUTORY_NOTICE_PORTALS,
   classifyStatutoryNotice,
+  extractCountyElectionNoticeHolders,
   extractGaQualifyingFeeNotice,
   extractMnPaperTownNoticeClerks,
   extractNyFireDistrictNotice,
@@ -472,5 +476,176 @@ describe('extractStatutoryNoticeOfficials', () => {
       ['Pepin', 'Daniel Olson', MN_MARCH_2026_CLERK_TERM_END],
     ]);
     expect(res.records.every((r) => !looksPersonal(r.quote))).toBe(true);
+  });
+
+  it('verifies real Wisconsin Column fixtures: school notices never land on towns and zero names place without a sure unit', async () => {
+    const fixturePath = resolve(
+      import.meta.dirname,
+      '__fixtures__/notice-board-members/wi-column-type-a-sample.json',
+    );
+    const { bytes } = await readSavedSample(fixturePath);
+    const payload: unknown = JSON.parse(Buffer.from(bytes).toString('utf8'));
+    const parsed = parseColumnSearchResponse(payload);
+    expect(parsed.notices).toHaveLength(8);
+
+    const byId = new Map(parsed.notices.map((n) => [n.noticeId, n]));
+    // All 4 real school notices mention towns/villages/cities in their text but MUST stay `kind: 'school'`.
+    for (const [id, expectedSchool, expectedNames] of [
+      ['r7GZJ6FDdREbmfWyuTWw-0', 'Wisconsin Dells', ['Del Morter', 'Jennifer Gavinski']],
+      [
+        'QFwPOajAhIQ5e5psEZKS-0',
+        'Westosha Central High',
+        ['Paige Sefton', 'Bill Lois', 'Cheryl Baysinger', 'Jake Biehn'],
+      ],
+      ['QqSJwJVMfikqxxv7co8o-0', 'Bangor', ['Tina Mathison', 'Jessica Munson', 'Lisa Horstman']],
+      ['FsPtg24WBenVzrCwmSlE-0', 'Waupun Area', ['Karen Gibbs', 'Jodi Schultz']],
+    ] as const) {
+      const notice = byId.get(id);
+      expect(notice, id).toBeDefined();
+      const extracted = extractWisconsinTypeANotices(notice?.body ?? '');
+      expect(extracted, id).toHaveLength(1);
+      expect(extracted[0]?.isSchoolNotice, id).toBe(true);
+      expect(extracted[0]?.unitSure, id).toBe(true);
+      expect(extracted[0]?.unit, id).toEqual({ kind: 'school', name: expectedSchool });
+      expect(extracted[0]?.incumbents, id).toEqual([...expectedNames]);
+      expect(extracted[0]?.termEnd, id).toBe('2027-04-26');
+    }
+
+    // Glued-table municipal notices unglue cleanly and count printed vacancies.
+    const marcellon = extractWisconsinTypeANotices(byId.get('DVBJ0LwoljrMzlC7Qgrj-0')?.body ?? '');
+    expect(marcellon[0]?.unit).toEqual({ kind: 'town', name: 'Marcellon' });
+    expect(marcellon[0]?.incumbents).toEqual([
+      'Scott Holland',
+      'Steven Wenzel',
+      'Corey Rohrbeck',
+      'Randell Fox',
+      'Judith Jerome',
+    ]);
+    expect(marcellon[0]?.termEnd).toBe('2027-04-20');
+
+    const wyocena = extractWisconsinTypeANotices(byId.get('TgJVo2uYgO5qORV68hb3-0')?.body ?? '');
+    expect(wyocena[0]?.unit).toEqual({ kind: 'village', name: 'Wyocena' });
+    expect(wyocena[0]?.vacantCount).toBe(1);
+    expect(wyocena[0]?.incumbents).toEqual(['Ken Bond', 'Owen Landsverk', 'Kim Bauer']);
+
+    // Statewide judicial notice has NO sure local unit and places ZERO records via extractStatutoryNoticeOfficials.
+    const statewideNotice = byId.get('EjbmQWizxnMoXl8p2uQw-0');
+    expect(statewideNotice).toBeDefined();
+    if (statewideNotice === undefined) throw new Error('missing statewide notice fixture');
+    const statewideWi = extractWisconsinTypeANotices(statewideNotice.body);
+    expect(statewideWi[0]?.unit).toBeNull();
+    expect(statewideWi[0]?.unitSure).toBe(false);
+    const statutoryRes = extractStatutoryNoticeOfficials(statewideNotice);
+    expect(statutoryRes.records).toEqual([]);
+  });
+
+  it('extracts MO and AR county election unopposed holders from real fixtures, blocks mixed columns, and drops truncated final contests', async () => {
+    const moPath = resolve(
+      import.meta.dirname,
+      '__fixtures__/notice-board-members/mo-column-sample-ballot.json',
+    );
+    const moSample = await readSavedSample(moPath);
+    const moParsed = parseColumnSearchResponse(
+      JSON.parse(Buffer.from(moSample.bytes).toString('utf8')),
+    );
+    const moHolders = moParsed.notices.flatMap(
+      (n) =>
+        extractCountyElectionNoticeHolders({
+          state: 'MO',
+          county: n.county ?? null,
+          body: n.body,
+          textTruncated: n.textTruncated,
+        }).holders,
+    );
+    expect(moHolders.map((h) => [h.entityName, h.office, h.name, h.termEnd])).toEqual(
+      expect.arrayContaining([
+        ['TOWN OF CARROLLTON', 'COUNCIL AT LARGE', 'Jacob Reffitt', '2028-04-04'],
+        ['TOWN OF CARROLLTON', 'COUNCIL WARD I', 'Justin Lindo', '2028-04-04'],
+        ['CITY OF BLUE SPRINGS', 'COUNCILMEMBER DISTRICT 3', 'Nick Brummel', null],
+        ['CITY OF GRAIN VALLEY', 'ALDERMAN WARD I', 'Kyle Sole', null],
+        ['CITY OF GRAIN VALLEY', 'ALDERMAN WARD II', 'Rick Knox', null],
+      ]),
+    );
+    // Contested races (Blue Springs Dist 1/2, Grain Valley Mayor) must NOT be seated!
+    expect(moHolders.some((h) => h.name === 'Jesse Grimm' || h.name === 'Scotty McMasters')).toBe(
+      false,
+    );
+
+    // Mixed-column Laclede + Linneus guard & ended 1-year term guard
+    const mixedAndEnded = extractCountyElectionNoticeHolders({
+      state: 'MO',
+      county: 'Linn',
+      electionDate: '2025-04-08',
+      asOfDate: '2026-12-27',
+      body: [
+        'CITY OF LACLEDE  CITY OF LINNEUS',
+        'FOR ALDERMAN WARD 1 TWO YEAR TERM',
+        'Vote For ONE',
+        'Alex Turner',
+        'CITY OF BROOKFIELD',
+        'FOR ALDERMAN WARD 2 ONE YEAR TERM',
+        'Vote For ONE',
+        'Sam Carter',
+      ].join('\n'),
+    });
+    expect(mixedAndEnded.holders).toEqual([]);
+    expect(mixedAndEnded.held.map((h) => h.reason)).toEqual(
+      expect.arrayContaining(['mixed_column_ambiguous', 'term_ended']),
+    );
+
+    // Truncated 9,000-character MO ballot drops the final contest so a cut contested race never looks unopposed!
+    const truncatedMo = extractCountyElectionNoticeHolders({
+      state: 'MO',
+      county: 'Franklin',
+      electionDate: '2026-04-07',
+      textTruncated: true,
+      body: [
+        'CITY OF SULLIVAN',
+        'FOR ALDERMAN WARD 1 TWO YEAR TERM',
+        'Vote For ONE',
+        'Martha Kelly',
+        'FOR ALDERMAN WARD 2 TWO YEAR TERM',
+        'Vote For ONE',
+        'George Miller',
+        'Rober', // cut mid-name at char 9,000!
+      ].join('\n'),
+    });
+    expect(truncatedMo.truncatedFinalContestDropped).toBe(true);
+    expect(truncatedMo.holders.map((h) => h.name)).toEqual(['Martha Kelly']);
+    expect(truncatedMo.held.some((h) => h.reason === 'truncated_final_contest')).toBe(true);
+
+    // Real AR unopposed fixture (Chicot + Van Buren): local unopposed only, zero contested leaks, zero PII
+    const arPath = resolve(
+      import.meta.dirname,
+      '__fixtures__/notice-board-members/ar-column-unopposed.json',
+    );
+    const arSample = await readSavedSample(arPath);
+    const arParsed = parseColumnSearchResponse(
+      JSON.parse(Buffer.from(arSample.bytes).toString('utf8')),
+    );
+    const arHolders = arParsed.notices.flatMap(
+      (n) =>
+        extractCountyElectionNoticeHolders({
+          state: 'AR',
+          county: n.county ?? null,
+          body: n.body,
+          textTruncated: n.textTruncated,
+        }).holders,
+    );
+    expect(arHolders.length).toBeGreaterThanOrEqual(60);
+    expect(
+      arHolders.some((h) => h.entityName === 'Lake Village' && h.name === 'Sharon Walker'),
+    ).toBe(true);
+    expect(
+      arHolders.some((h) => h.entityName === 'Eudora' && h.name === 'Stephanie Robinson-Vetrano'),
+    ).toBe(true);
+    expect(arHolders.some((h) => h.entityName === 'Shirley' && h.name === 'Layna A. Jones')).toBe(
+      true,
+    );
+    // Contested candidates in the same AR notices (e.g. Lake Village Mayor Tori L. Green) MUST NOT be seated!
+    expect(arHolders.some((h) => h.name === 'Tori L. Green' || h.name === 'Jeff Pistole')).toBe(
+      false,
+    );
+    expect(arHolders.every((h) => !looksPersonal(h.quote))).toBe(true);
   });
 });
