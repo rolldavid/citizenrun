@@ -737,6 +737,7 @@ describe('deriveHolders open-old-seat on incompatible office win', () => {
       ],
       holds: [
         {
+          id: 'wi-declined-mayor',
           state: 'WI',
           office_slug: wiMayor.slug,
           election_date: '2026-11-03',
@@ -744,7 +745,9 @@ describe('deriveHolders open-old-seat on incompatible office win', () => {
           reason: 'declined',
           source_url: 'https://example.test/declined',
           quote: 'Nora Dual declined to take office as Mayor.',
-          checked_at: '2027-01-02T00:00:00.000Z',
+          verified_on: '2027-01-02',
+          next_look: '2027-06-01',
+          notes: null,
         },
       ],
     });

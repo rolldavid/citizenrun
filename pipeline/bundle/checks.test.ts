@@ -763,9 +763,8 @@ describe('updateSlugRegistries', () => {
     const refs = new Map([
       [
         'wa-seattle-mayor',
-        officeRef({
+        officeRef('wa-seattle-mayor', {
           identity: 'office:1',
-          slug: 'wa-seattle-mayor',
           jurisdiction_key: 'census:1',
           jurisdiction_kind: 'city',
           district_key: 'tiger:place:5363000',

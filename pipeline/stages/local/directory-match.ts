@@ -1916,7 +1916,6 @@ export type CanonicalRowOfficerFamily =
   | 'lister'
   | 'checklist_supervisor'
   | 'trust_fund_trustee'
-  | 'library_trustee'
   | 'tree_warden'
   | 'highway_superintendent'
   | 'township_trustee'
@@ -2019,7 +2018,6 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   lister: new Set(['township-officer', 'city-officer']),
   checklist_supervisor: new Set(['township-officer', 'city-officer']),
   trust_fund_trustee: new Set(['township-officer', 'city-officer']),
-  library_trustee: new Set(['township-officer', 'city-officer']),
   tree_warden: new Set(['township-officer', 'city-officer']),
   highway_superintendent: new Set(['township-officer']),
   township_trustee: new Set(['township-officer']),
@@ -2054,7 +2052,6 @@ const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set(
   'elections_supervisor',
   'justice_of_the_peace',
   'library_board',
-  'library_trustee',
   'lister',
   'local_justice',
   'planning_and_zoning',
@@ -2295,7 +2292,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [
     /^(?:(?:town|city|public)\s+)?(?:board\s+of\s+)?(?:(?:public\s+)?library\s+trustees?|trustees?\s+of\s+(?:the\s+)?(?:public\s+)?library)(?:\s+member)?$/u,
-    'library_trustee',
+    'library_board',
   ],
   [/^(?:(?:town|city)\s+)?tree\s+warden$/u, 'tree_warden'],
   [

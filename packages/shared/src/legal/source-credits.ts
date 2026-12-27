@@ -8,7 +8,6 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'National Center for Education Statistics, Common Core of Data', url: 'https://nces.ed.gov/' },
   { name: 'National Center for Education Statistics, Common Core of Data', url: 'https://nces.ed.gov/' },
-  { name: 'National Center for Education Statistics, Integrated Postsecondary Education Data System', url: 'https://nces.ed.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
@@ -198,4 +197,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Vermont Secretary of State, Elections Division', url: 'https://static.electionresults.vermont.gov/' },
   { name: 'Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts', url: 'https://services3.arcgis.com/' },
   { name: 'Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries', url: 'https://gisdata.in.gov/' },
+  { name: 'National Center for Education Statistics, Integrated Postsecondary Education Data System', url: 'https://nces.ed.gov/' },
 ] as const;
