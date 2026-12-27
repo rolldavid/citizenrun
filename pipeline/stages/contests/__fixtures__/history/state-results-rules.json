@@ -817,7 +817,7 @@
       "district_text": "Addison",
       "jurisdiction_text": "Addison",
       "county_fips": "50001",
-      "key": "VT|census:940120|sheriff|all"
+      "key": "VT|census:950100|sheriff|all"
     },
     {
       "state": "VT",
@@ -827,7 +827,7 @@
       "district_text": "Addison",
       "jurisdiction_text": "Addison",
       "county_fips": "50001",
-      "key": "VT|census:940120|district-attorney|all"
+      "key": "VT|census:950100|district-attorney|all"
     },
     {
       "state": "VT",
@@ -837,7 +837,7 @@
       "district_text": "Addison",
       "jurisdiction_text": "Addison",
       "county_fips": "50001",
-      "key": "VT|census:940120|county-row-other|all"
+      "key": "VT|census:950100|county-row-other|all"
     },
     {
       "state": "VT",
@@ -847,7 +847,7 @@
       "district_text": "Addison",
       "jurisdiction_text": "Addison",
       "county_fips": "50001",
-      "key": "VT|census:940120|trial-judge|all"
+      "key": "VT|census:950100|trial-judge|all"
     },
     {
       "state": "VT",
@@ -857,7 +857,7 @@
       "district_text": "Addison",
       "jurisdiction_text": "Addison",
       "county_fips": "50001",
-      "key": "VT|census:940120|trial-judge|all"
+      "key": "VT|census:950100|trial-judge|all"
     },
     {
       "state": "VT",
@@ -867,7 +867,7 @@
       "district_text": "Orwell town",
       "jurisdiction_text": "Orwell town",
       "county_fips": "50001",
-      "key": "VT|census:940121|trial-judge|all"
+      "key": "VT|census:950101|trial-judge|all"
     }
   ],
   "unplaced": [
@@ -1202,6 +1202,114 @@
       "name": "Las Cruces Public Schools",
       "county_geoids": [
         "35013"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940120",
+      "kind": "city",
+      "name": "Goessel city",
+      "county_geoids": [
+        "20115"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940121",
+      "kind": "city",
+      "name": "Park city",
+      "county_geoids": [
+        "20063"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940122",
+      "kind": "city",
+      "name": "Park City city",
+      "county_geoids": [
+        "20173"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940123",
+      "kind": "city",
+      "name": "Overland Park city",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940124",
+      "kind": "city",
+      "name": "Phillipsburg city",
+      "county_geoids": [
+        "20147"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940125",
+      "kind": "school_district",
+      "name": "Goessel Unified School District 411",
+      "county_geoids": [
+        "20115"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940126",
+      "kind": "school_district",
+      "name": "Shawnee Mission Public Schools",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940127",
+      "kind": "school_district",
+      "name": "Johnson County Community College District",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940128",
+      "kind": "special_district",
+      "name": "Water District 1 of Johnson County",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940129",
+      "kind": "special_district",
+      "name": "Bucklin Hospital District",
+      "county_geoids": [
+        "20057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950100",
+      "kind": "county",
+      "name": "Addison County",
+      "county_geoids": [
+        "50001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950101",
+      "kind": "township",
+      "name": "Orwell town",
+      "county_geoids": [
+        "50001"
       ],
       "active": true
     }
