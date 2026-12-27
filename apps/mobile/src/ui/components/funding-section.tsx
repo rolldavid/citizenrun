@@ -4,10 +4,10 @@ import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { focusTarget } from '@/ui/focus';
-import { playHaptic } from '@/ui/haptic';
 import { rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
+import { ChoiceControl } from './choice-control';
 import { FundingFooter } from './funding-footer';
 import { FundingGroup, FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
@@ -18,8 +18,6 @@ import type { MoneyHistoryProps } from './money-history';
 import { Rule } from './rule';
 import { useScreenScrollTo } from './screen';
 import { SectionHeader } from './section-header';
-import { SegmentedControl } from './segmented-control';
-import { Select } from './select';
 import { Skeleton } from './skeleton';
 import { SourceLine } from './source-line';
 import type { SourceLineProps } from './source-line';
@@ -74,19 +72,12 @@ export type FundingSectionProps = {
   testID: string;
 };
 
-/** The maximum number of periods or scopes shown side by side. */
-const MOST_CELLS = 4;
-const CONTROL_LABEL_MAX = 14; // 06a C-SegmentedControl
-
 // One column, no wider than a column of long-form text.
 const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
 const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
 const BLOCK: ViewStyle = { marginTop: space.x4 };
 const HISTORY: ViewStyle = { marginTop: space.x6 };
-// At its own width, at the start of the column.
 const NOT_SHOWN = { role: 'caption', tone: 'secondary' } as const;
-const CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
-const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
 // The line under the scope control, as wide as the column whatever the control's own width.
 const SYSTEM: ViewStyle = { alignSelf: 'stretch', marginTop: space.x2 };
 // A polite announcement for a change of period or scope.
@@ -178,33 +169,15 @@ export function FundingSection({
         }
       />
       {scope === undefined ? null : (
-        <View style={CONTROL}>
-          {scope.options.length >= 2 &&
-          scope.options.length <= MOST_CELLS &&
-          scope.options.every(({ label }) => label.length <= CONTROL_LABEL_MAX) ? (
-            <SegmentedControl
-              label={scope.label}
-              value={scope.value}
-              options={scope.options}
-              onChange={scope.onChange}
-              testID={partTestIDs.scope}
-            />
-          ) : (
-            <View style={SELECT}>
-              <Select
-                label={scope.label}
-                value={scope.value}
-                options={scope.options}
-                wrapValue={true}
-                placeholder={scope.label}
-                onChange={(value) => {
-                  playHaptic('selection');
-                  scope.onChange(value);
-                }}
-                testID={partTestIDs.scope}
-              />
-            </View>
-          )}
+        <View>
+          <ChoiceControl
+            label={scope.label}
+            value={scope.value}
+            options={scope.options}
+            wrapValue={true}
+            onChange={scope.onChange}
+            testID={partTestIDs.scope}
+          />
           {scope.system === null ? null : (
             <View style={SYSTEM} testID={`${partTestIDs.scope}-system`}>
               <Text role="caption" tone="secondary" selectable={true}>
@@ -238,34 +211,14 @@ export function FundingSection({
               </Text>
             </View>
           ) : null}
-          {periods.length < 2 ? null : periods.length <= MOST_CELLS &&
-            periods.every(({ label }) => label.length <= CONTROL_LABEL_MAX) ? (
-            <View style={CONTROL}>
-              <SegmentedControl
-                label={periodsLabel}
-                value={selectedCycle === null ? '' : String(selectedCycle)}
-                options={options}
-                onChange={choose}
-                testID={partTestIDs.period}
-              />
-            </View>
-          ) : (
-            <View style={CONTROL}>
-              <View style={SELECT}>
-                <Select
-                  label={periodsLabel}
-                  value={selectedCycle === null ? null : String(selectedCycle)}
-                  options={options}
-                  placeholder={periodsLabel}
-                  onChange={(value) => {
-                    // The cells play this themselves; a list does not.
-                    playHaptic('selection');
-                    choose(value);
-                  }}
-                  testID={partTestIDs.period}
-                />
-              </View>
-            </View>
+          {periods.length < 2 ? null : (
+            <ChoiceControl
+              label={periodsLabel}
+              value={selectedCycle === null ? null : String(selectedCycle)}
+              options={options}
+              onChange={choose}
+              testID={partTestIDs.period}
+            />
           )}
           {period !== null ? (
             <View style={BLOCK}>
