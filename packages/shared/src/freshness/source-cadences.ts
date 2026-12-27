@@ -1831,6 +1831,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.mijackson.org/1798/Election-Results-Archive',
     'https://www.minneapolismn.gov/government/city-council/members/',
     'https://www.misheriff.org/sheriffs-offices/',
+    'https://www.mmlonline.com/members/municipalities/',
     'https://www.mncounties.org/aboutmnc/counties/county_board_chairs.php',
     'https://www.mncounties.org/aboutmnc/counties/county_websites.php',
     'https://www.monroecounty.gov/files/leg/2026%20Directory.pdf',
