@@ -521,8 +521,10 @@ describe('tx-tml cookie-free city profile reader', () => {
         const chunks = Readable.from([payload]);
         const action = await consumer(chunks, {
           status: 200,
-          finalUrl: req.url,
           contentType: 'text/html; charset=utf-8',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
           contentLength: payload.byteLength,
         });
         return {
