@@ -109,6 +109,11 @@ export default defineRailway((ctx) => {
     },
   });
 
+  // The mount above cannot name them, and an apply turns off what this file leaves out (OPS-native-backups).
+  const attached = postgres.volumeAttachments?.pgdata;
+  if (!attached) throw new Error('railway.ts: postgres has no volume');
+  attached.backupSchedules = ['DAILY', 'WEEKLY'];
+
   const media = bucket('media', { region: BUCKET_REGION });
   const data = bucket('data', { region: BUCKET_REGION });
   const backups = bucket('backups', { region: BUCKET_REGION });
