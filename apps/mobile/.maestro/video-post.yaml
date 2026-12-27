@@ -1,6 +1,6 @@
 # TEST-maestro-video-post: one clip from the device's library, posted with no crop stage; Home shows
-# the upload row while the phone compresses and sends it, then the post processing and, pulled down
-# until it is live, the post itself. The newest item of the system's picker is chosen by its words,
+# the upload row while the phone compresses and sends it, then the post by itself once it is live, and
+# never as one that is processed. The newest item of the system's picker is chosen by its words,
 # which belong to the system, inside a flow for each platform. Every other target is found by id.
 # The flow reads no push state, so it passes with PUSH_CONFIGURED true or false.
 appId: ${APP_ID}
@@ -64,25 +64,12 @@ onFlowComplete:
     visible:
       id: 'feed.upload'
     timeout: 30000
+# Home follows the post by itself: nothing is pulled down. A slow machine takes minutes over the clip.
 - extendedWaitUntil:
     visible:
-      id: 'post.processing'
-    timeout: 90000
-- assertVisible:
-    id: 'post.processing'
-# Nothing polls the post: Home is pulled down until it is live. A slow machine takes minutes over the
-# clip; the loop ends with the state.
-- repeat:
-    while:
-      visible:
-        id: 'post.processing'
-    times: 90
-    commands:
-      - swipe:
-          start: 50%, 30%
-          end: 50%, 80%
-      - waitForAnimationToEnd
+      id: 'feed.own-post'
+    timeout: 300000
 - assertNotVisible:
     id: 'post.processing'
-- assertVisible:
-    id: 'feed.own-post'
+- assertNotVisible:
+    id: 'feed.upload'
