@@ -65160,3 +65160,22 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-deschutes-county
+  kind: crawl_host
+  name: 'Deschutes County Clerk: special district election pages'
+  publisher: 'Deschutes County Clerk'
+  url: https://www.deschutescounty.gov/1707
+  terms_url: https://www.deschutescounty.gov/1238/Disclaimers
+  terms_read_on: 2026-12-27
+  basis: 'Public county election pages listing open special district and school board positions for the May 2027 election; facts quoted with a link to the page. Disclaimers impose no restriction on automated retrieval.'
+  licence_spdx: null
+  attribution: 'Deschutes County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: OR
+  county_geoid: '41017'
+  hosts: [www.deschutescounty.gov]
+  notes: 'Serves the May 18, 2027 Special District Election candidate positions and filings page (https://www.deschutescounty.gov/1707) cited by data/local-cycles/or.yaml and watched in data/crawl-registries/election-authorities.yaml. robots.txt of www.deschutescounty.gov (200) disallows only admin, search, map and RSS paths for *; /clerk and /1707 are allowed.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

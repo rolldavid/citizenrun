@@ -527,6 +527,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.decaturcountyga.gov/',
     'https://www.dekalbcountyga.gov/',
     'https://www.denvergov.org/',
+    'https://www.deschutescounty.gov/1707',
     'https://www.douglascountynv.gov/government/board-of-county-commissioners',
     'https://www.dsm.city/',
     'https://www.dukescounty.gov/',

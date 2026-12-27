@@ -77,3 +77,15 @@
   ballot_line: null
   source_url: https://ags.hawaii.gov/campaign/files/2024/12/CC-Statement-Writable-2026.pdf
   field_map: null
+# City and County of Honolulu Neighborhood Commission Office: paper candidate registration form for
+# the 33 Neighborhood Boards (candidates may also register online at web5.hnl.info/nbe/candidate).
+- id: hi-honolulu-neighborhood-board-candidacy-declaration
+  kind: declaration
+  title: 2027 Neighborhood Board Election Candidacy Declaration Form
+  office_types:
+    - city-officer
+  jurisdiction_key: 'census:183701'
+  ballot_line: nonpartisan
+  source_url: https://www.honolulu.gov/nco/wp-content/uploads/sites/53/2026/12/2027-Candidate-Registration-Fillable-1.pdf
+  reviewed_sha256: e5a22bac570a8076b584d0ff3f5834772eb36aaca11cf96fcce754f1c3d2968a
+  field_map: null
