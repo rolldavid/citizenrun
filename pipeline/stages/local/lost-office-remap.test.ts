@@ -503,7 +503,6 @@ describe('remapLostOfficeRow and wardFromWinner', () => {
         meetingSchedule: null,
         bodyPage: null,
         unitSite: null,
-        website: null,
         sourceUrl: 'https://www.ncacc.org/counties/mecklenburg',
         quote: `${full}, Commissioner`,
         readOn: '2026-12-23',
