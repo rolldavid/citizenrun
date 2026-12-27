@@ -200,6 +200,22 @@ async function decided(marginVotes = 312) {
   return { office, result };
 }
 
+/** A district that leans 20 points one way: its office is called decided in the primary, with the general ahead. */
+async function leaning(officeId: string): Promise<void> {
+  await db.execute(
+    sql`update offices set partisan = true, decided_in = 'primary' where id = ${officeId}::uuid`,
+  );
+  await db.execute(
+    sql`update districts set lean = 20
+        where id = (select district_id from offices where id = ${officeId}::uuid)`,
+  );
+  await insertElection(db, {
+    officeId,
+    kind: 'general',
+    electionDate: new Date(now().getTime() + 60 * DAY_MS).toISOString().slice(0, 10),
+  });
+}
+
 async function holdVote(key: string): Promise<void> {
   await insertRecordHold(db, {
     targetType: 'member_vote',
@@ -514,32 +530,18 @@ describe('POST /v1/shares: what may be shared', () => {
     }
   });
 
-  it('refuses a primary, unless the office is decided in it', async () => {
+  it('refuses every primary, also one that an estimate calls deciding', async () => {
     const as = await member();
-    const cases: [
-      string,
-      { kind: string; party: string | null; decidedIn: 'primary' | null },
-      boolean,
-    ][] = [
-      ['a primary', { kind: 'primary', party: 'democratic', decidedIn: null }, false],
-      ['a primary runoff', { kind: 'primary_runoff', party: 'democratic', decidedIn: null }, false],
-      [
-        'the deciding primary',
-        { kind: 'primary', party: 'democratic', decidedIn: 'primary' },
-        true,
-      ],
-      ['the other primary', { kind: 'primary', party: 'republican', decidedIn: 'primary' }, false],
-      ['a general runoff', { kind: 'general_runoff', party: null, decidedIn: null }, true],
+    const cases: [string, { kind: string; party: string | null }, boolean][] = [
+      ['a primary', { kind: 'primary', party: 'democratic' }, false],
+      ['the other primary', { kind: 'primary', party: 'republican' }, false],
+      ['a nonpartisan primary', { kind: 'primary', party: null }, false],
+      ['a primary runoff', { kind: 'primary_runoff', party: 'democratic' }, false],
+      ['a general runoff', { kind: 'general_runoff', party: null }, true],
     ];
-    for (const [name, { decidedIn, ...of }, shareable] of cases) {
+    for (const [name, of, shareable] of cases) {
       const { office, result } = await decided();
-      await db.execute(
-        sql`update offices set decided_in = ${decidedIn} where id = ${office.id}::uuid`,
-      );
-      await db.execute(
-        sql`update districts set lean = 20
-            where id = (select district_id from offices where id = ${office.id}::uuid)`,
-      );
+      await leaning(office.id);
       await db.execute(
         sql`update results set kind = ${of.kind}, party = ${of.party} where id = ${result.id}::uuid`,
       );
@@ -555,6 +557,31 @@ describe('POST /v1/shares: what may be shared', () => {
       }
       testApp.deps.clock.advance(10 * SECOND_MS);
     }
+  });
+
+  it('shows a stored share of a primary to nobody but its author', async () => {
+    const as = await member();
+    const reader = await member();
+    const { office, result } = await decided();
+    await leaning(office.id);
+    const { post: shared } = await share(as, 'result', result.id);
+    const page = async (): Promise<{ status: number; text: string }> => {
+      const response = await testApp.request.get(`/p/${shared.id}`);
+      return { status: response.status, text: await response.text() };
+    };
+    const before = await page();
+    expect(before.status).toBe(200);
+    expect(before.text).toContain('Fixture Winner');
+
+    await db.execute(
+      sql`update results set kind = 'primary', party = 'democratic' where id = ${result.id}::uuid`,
+    );
+    const after = await page();
+    expect(after.status).toBe(404);
+    expect(after.text).not.toContain('Fixture Winner');
+    expect(await postOf(null, shared.id)).toBeNull();
+    expect(await postOf(reader, shared.id)).toBeNull();
+    expect(await sharedOf(as, shared.id)).toMatchObject({ state: 'gone', statement: null });
   });
 
   it('shares nothing while the record or the money is switched off', async () => {
