@@ -18,10 +18,12 @@ import {
   legendLift,
   noticeRoom,
   decideCameraRequest,
+  drawnCentre,
   isSameView,
   durationOf,
   fittedZoom,
-  loweredBy,
+  isWholeIn,
+  controlsRoom,
   regionAtOpen,
   regionMaxBounds,
   numbersZoom,
@@ -51,10 +53,12 @@ describe('cameraPadding', () => {
       insets: { top: 0, right: 0, bottom: 300, left: 0 },
       topRowHeight: 44,
       legendHeight: 80,
-      zoomButtonsShown: true,
+      controlsHeight: 0,
     };
-    expect(cameraPadding(layout)).toEqual({ top: 68, bottom: 404, left: 12, right: 68 });
-    expect(cameraPadding({ ...layout, zoomButtonsShown: false }).right).toBe(12);
+    expect(cameraPadding(layout)).toEqual({ top: 68, bottom: 404, left: 12, right: 12 });
+    // The bar of controls and the legend share the bottom: the higher of the two counts.
+    expect(cameraPadding({ ...layout, controlsHeight: 74 }).bottom).toBe(404);
+    expect(cameraPadding({ ...layout, controlsHeight: 100 }).bottom).toBe(424);
   });
 
   it('adds the sheet to the right inset only through insets.right', () => {
@@ -62,7 +66,7 @@ describe('cameraPadding', () => {
       insets: { top: 0, right: 20, bottom: 0, left: 0 },
       topRowHeight: 44,
       legendHeight: 80,
-      zoomButtonsShown: false,
+      controlsHeight: 0,
     });
     expect(padding.right).toBe(32);
     expect(padding.bottom).toBe(104);
@@ -73,7 +77,7 @@ describe('cameraPadding', () => {
       insets: { top: 0, right: 0, bottom: 0, left: 0 },
       topRowHeight: 44,
       legendHeight: 0,
-      zoomButtonsShown: false,
+      controlsHeight: 0,
     };
     expect(cameraPadding(layout).left).toBe(12);
     expect(cameraPadding({ ...layout, insets: { ...layout.insets, left: 372 } }).left).toBe(384);
@@ -81,17 +85,34 @@ describe('cameraPadding', () => {
 });
 
 describe('legendLift', () => {
+  const button = { width: 88, height: 44 };
+  const chip = { width: 352, height: 24 };
+  const bar = { width: 420, height: 42 };
+  const line = { width: 184, height: 26 };
+
   it('keeps the legend in its corner where the credit has room beside it', () => {
     // 12 + 184 + 8 + 88 + 12: the legend, a gap and the credit's room between the insets.
-    expect(legendLift(390, 184)).toBe(0);
-    expect(legendLift(304, 184)).toBe(0);
+    expect(legendLift(390, line, button)).toBe(0);
+    expect(legendLift(304, line, button)).toBe(0);
   });
 
   it('stands the legend above the credit on a map too narrow for both', () => {
-    expect(legendLift(303, 184)).toBe(52);
+    expect(legendLift(303, line, button)).toBe(52);
     // The map pane beside the open filter panel.
-    expect(legendLift(196, 184)).toBe(52);
-    expect(legendLift(390, 280)).toBe(52);
+    expect(legendLift(196, line, button)).toBe(52);
+    expect(legendLift(390, { width: 280, height: 26 }, button)).toBe(52);
+  });
+
+  it('keeps one line under the bar of controls, beside the credit', () => {
+    expect(legendLift(732, line, chip, bar)).toBe(0);
+    // No room beside the credit, room beside the bar: over the credit alone.
+    expect(legendLift(640, { width: 184, height: 26 }, { width: 460, height: 24 }, bar)).toBe(32);
+  });
+
+  it('stands a taller legend beside the bar, and over it where there is no room', () => {
+    const block = { width: 280, height: 84 };
+    expect(legendLift(740, block, chip, bar)).toBe(0);
+    expect(legendLift(700, block, chip, bar)).toBe(82);
   });
 });
 
@@ -329,10 +350,13 @@ describe('regionMaxBounds', () => {
     expect(REGIONS.alaska.max[0]).toBe(-188.0);
     for (const area of REGION_ORDER) {
       if (area !== 'alaska') expect(regionMaxBounds(area)).toEqual(REGIONS[area].max);
-      // A low map is inside the box as written.
+      // A low map is inside the box as written, from north to south.
       const low = { width: 430, height: 200 };
       if (area !== 'lower48')
-        expect(regionMaxBounds(area, low), area).toEqual(regionMaxBounds(area));
+        expect(
+          regionMaxBounds(area, low).filter((_, side) => side % 2 === 1),
+          area,
+        ).toEqual(regionMaxBounds(area).filter((_, side) => side % 2 === 1));
     }
   });
 
@@ -355,12 +379,20 @@ describe('regionMaxBounds', () => {
 describe('the room a phone’s controls take', () => {
   it('the box of the lower 48 lets the country stand under them, and in the middle without them', () => {
     const padding = { top: 180, right: 12, bottom: 60, left: 12 };
-    expect(loweredBy(padding)).toBe(60);
-    expect(loweredBy({ ...padding, bottom: 400 })).toBe(0);
+    expect(controlsRoom(padding)).toEqual({ offCentre: 60, taken: 240 });
+    // Under or over the middle alike: the room is needed on that side.
+    expect(controlsRoom({ ...padding, bottom: 300 }).offCentre).toBe(60);
+    // Less room taken later on does not make the box smaller.
+    const most = controlsRoom(padding);
+    expect(controlsRoom({ ...padding, top: 90 }, most)).toBe(most);
     const world = 512 * 2 ** MIN_ZOOM;
     const y = (lat: number): number =>
       (lngLatToMercator([0, lat])[1] / WEB_MERCATOR_WORLD_M) * world;
-    const [, south, , north] = regionMaxBounds('lower48', { width: 430, height: 640 }, 60);
+    const [, south, , north] = regionMaxBounds(
+      'lower48',
+      { width: 430, height: 640 },
+      controlsRoom(padding),
+    );
     expect(y(north) - y(south)).toBeCloseTo(760, 6);
   });
 
@@ -371,12 +403,53 @@ describe('the room a phone’s controls take', () => {
       if (area === 'lower48') continue;
       const opens = fittedZoom(REGIONS[area].fit, map, padding, 16) ?? Number.NaN;
       const zoom = Math.max(MIN_ZOOM, opens);
-      const box = regionMaxBounds(area, map, loweredBy(padding));
+      const box = regionMaxBounds(area, map, controlsRoom(padding));
       const { max } = REGIONS[area];
-      expect([box[0], box[2]], area).toEqual([Math.max(max[0], -180), max[2]]);
+      expect(box[0], area).toBeLessThanOrEqual(Math.max(max[0], -180));
+      expect(box[2], area).toBeGreaterThanOrEqual(max[2]);
       const { y } = pointsBetween([box[0], box[3]], [box[0], box[1]], zoom);
-      expect(y, area).toBeGreaterThanOrEqual(map.height + 2 * loweredBy(padding) - 1);
+      expect(y, area).toBeGreaterThanOrEqual(map.height + 2 * controlsRoom(padding).offCentre - 1);
     }
+  });
+});
+
+describe('where a region opens and comes back to', () => {
+  it('lies in the box the camera is held in, on every map, with the controls over and under it', () => {
+    for (const map of [
+      { width: 430, height: 836 },
+      { width: 700, height: 400 },
+      { width: 732, height: 780 },
+      { width: 1220, height: 780 },
+    ]) {
+      for (const padding of [
+        { top: 180, right: 12, bottom: 60, left: 12 },
+        { top: 66, right: 12, bottom: 98, left: 12 },
+      ]) {
+        for (const area of REGION_ORDER) {
+          if (area === 'lower48') continue;
+          const { fit } = REGIONS[area];
+          const zoom = Math.max(MIN_ZOOM, fittedZoom(fit, map, padding, 16) ?? Number.NaN);
+          const view = viewAround(drawnCentre(fit), zoom, map, padding);
+          const box = regionMaxBounds(area, map, controlsRoom(padding));
+          const name = `${area} ${String(map.width)} ${String(padding.top)}`;
+          // The date line stops the box at the west; it is then as wide as the map all the same.
+          if (view[0] >= -180) expect(box[0], name).toBeLessThanOrEqual(view[0] + 1e-6);
+          expect(box[2] - box[0], name).toBeGreaterThanOrEqual(view[2] - view[0] - 1e-6);
+          expect(box[2], name).toBeGreaterThanOrEqual(view[2] - 1e-6);
+          expect(box[1], name).toBeLessThanOrEqual(view[1] + 1e-6);
+          expect(box[3], name).toBeGreaterThanOrEqual(view[3] - 1e-6);
+        }
+      }
+    }
+  });
+});
+
+describe('isWholeIn', () => {
+  it('says whether all of a place is in view, so that its box can be kept', () => {
+    const view: LngLatBounds = [-103, 36, -94, 41];
+    expect(isWholeIn(view, [-102, 37, -95, 40])).toBe(true);
+    expect(isWholeIn(view, [-103.1, 37, -95, 40])).toBe(false);
+    expect(isWholeIn(view, [-102, 37, -95, 41.2])).toBe(false);
   });
 });
 

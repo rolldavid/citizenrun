@@ -293,6 +293,8 @@ describe('the contrast rules', () => {
       'mapLabel',
       'mapLabelSecondary',
       'bubbleText',
+      'bubbleTextQuiet',
+      'bubbleOpenText',
       'onMediaControl',
     ]);
     const declared = new Set(TEXT_PAIRS.map(([fg, ground]) => `${fg} on ${ground}`));

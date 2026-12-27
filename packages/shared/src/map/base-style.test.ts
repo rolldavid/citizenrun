@@ -22,6 +22,7 @@ const EXPECTED_IDS = [
   'base-land',
   'base-park',
   'anchor-fill',
+  'anchor-mask',
   'base-water',
   'base-waterway',
   'base-road-minor',
@@ -69,7 +70,7 @@ const LABEL_FIELD = ['coalesce', ['get', 'name_en'], ['get', 'name']];
 const NOT_TUNNEL = ['!=', ['get', 'brunnel'], 'tunnel'];
 const ROUND = { 'line-cap': 'round', 'line-join': 'round' };
 
-/** The 17 rows of MAP-style, written out: `c(key)` is the token of that key, `d(key)` the dimension. */
+/** The 18 rows of MAP-style, written out: `c(key)` is the token of that key, `d(key)` the dimension. */
 function expectedLayers(
   c: (key: string) => string,
   d: (key: MapStyleKey) => number,
@@ -103,6 +104,12 @@ function expectedLayers(
     },
     {
       id: 'anchor-fill',
+      type: 'background',
+      layout: { visibility: 'none' },
+      paint: { 'background-color': c('land') },
+    },
+    {
+      id: 'anchor-mask',
       type: 'background',
       layout: { visibility: 'none' },
       paint: { 'background-color': c('land') },
@@ -273,7 +280,7 @@ describe('base-style', () => {
       'cr-labels',
     ]);
     expect(OVERLAY_SOURCE_ID).toBe('cr-overlay');
-    expect(MAP_ANCHORS).toEqual(['anchor-fill', 'anchor-line', 'anchor-top']);
+    expect(MAP_ANCHORS).toEqual(['anchor-fill', 'anchor-mask', 'anchor-line', 'anchor-top']);
     expect(MAP_FONTS).toEqual({
       regular: 'Noto Sans Regular',
       bold: 'Noto Sans Bold',
@@ -633,6 +640,10 @@ describe('base-style', () => {
       ['districtLine', 'mapDistrictLine'],
       ['levelLine', 'mapLevelLine'],
       ['selection', 'mapSelection'],
+      ['chosen', 'mapChosen'],
+      ['chosenLine', 'mapChosenLine'],
+      ['placeLine', 'mapPlaceLine'],
+      ['placeLineQuiet', 'mapPlaceLineQuiet'],
       ['lineCasing', 'mapLineCasing'],
       ['you', 'mapYou'],
       ['pinBg', 'pinBg'],
@@ -640,7 +651,11 @@ describe('base-style', () => {
       ['pinKeyline', 'pinKeyline'],
       ['bubbleBg', 'bubbleBg'],
       ['bubbleText', 'bubbleText'],
+      ['bubbleTextQuiet', 'bubbleTextQuiet'],
       ['bubbleKeyline', 'bubbleKeyline'],
+      ['bubbleKeylineQuiet', 'bubbleKeylineQuiet'],
+      ['bubbleOpenBg', 'bubbleOpenBg'],
+      ['bubbleOpenText', 'bubbleOpenText'],
       ['pulse', 'mapPulse'],
       ['youTagBg', 'inverseBg'],
       ['youTagText', 'inverseText'],

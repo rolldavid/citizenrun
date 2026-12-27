@@ -13,7 +13,7 @@ const CORE = {
   light: {
     bg: CLOUD, // page ground, bars, rails, map land
     surface: WHITE, // cards, rows, sheets, dialogs, inputs, panels, canvases, incoming message bubbles
-    well: '#E4E8F6', // skeleton blocks, letterbox, hover and pressed fills, disabled fills, notices, segmented ground, map water
+    well: '#E4E8F6', // skeleton blocks, letterbox, hover and pressed fills, disabled fills, notices, segmented ground
     track: '#E4E8F6', // the unfilled part of a ring, a meter bar or a progress bar
     text: INK, // primary text, filled icons
     textSecondary: '#565B7A', // context lines, sources, captions, placeholders, idle tabs, disabled labels
@@ -60,6 +60,9 @@ const CORE = {
     tabBarBg: 'rgba(255,255,255,0.92)', // the tab bar, over blur.tabBar where the platform has a backdrop blur
     mapNoData: WHITE, // fill of a district with no data; always outlined with mapNoDataLine
     mapPark: '#EDEFF9', // parks, from zoom 11
+    mapWater: '#E4E8F6', // the sea, lakes and rivers
+    mapPlaceLine: '#A3AAC9', // the borders of places and the ring of a number
+    mapPlaceLineQuiet: '#CDD2E6', // the same outside the chosen place
   },
   dark: {
     bg: '#0C0F24',
@@ -111,6 +114,9 @@ const CORE = {
     tabBarBg: 'rgba(12,15,36,0.92)',
     mapNoData: '#0C0F24',
     mapPark: '#191D3A',
+    mapWater: '#1C2145',
+    mapPlaceLine: '#535B8E',
+    mapPlaceLineQuiet: '#343B65',
   },
 } as const;
 
@@ -133,7 +139,6 @@ const ALIASES = {
   posterRule: 'posterText',
   mapLand: 'bg',
   mapMask: 'bg',
-  mapWater: 'well',
   mapRoad: 'ruleSoft',
   mapNoDataLine: 'textSecondary',
   mapLabel: 'text',
@@ -142,14 +147,20 @@ const ALIASES = {
   mapDistrictLine: 'bg',
   mapLevelLine: 'text',
   mapSelection: 'text',
+  mapChosen: 'tintBlue',
+  mapChosenLine: 'brandText',
   mapLineCasing: 'bg',
   mapYou: 'text',
   pinBg: 'text',
   pinGlyph: 'bg',
   pinKeyline: 'bg',
-  bubbleBg: 'bg',
+  bubbleBg: 'surface',
   bubbleText: 'text',
-  bubbleKeyline: 'text',
+  bubbleTextQuiet: 'textSecondary',
+  bubbleKeyline: 'mapPlaceLine',
+  bubbleKeylineQuiet: 'mapPlaceLineQuiet',
+  bubbleOpenBg: 'brand',
+  bubbleOpenText: 'onBrand',
   mapPulse: 'text',
 } as const satisfies Record<string, CoreColorToken>;
 
@@ -748,6 +759,9 @@ export const mapStyle = {
   hoverCasing: 4.5,
   selectionLine: 3,
   selectionCasing: 7,
+  // The edge of the place chosen on the map of Explore.
+  chosenLine: 2.5,
+  chosenCasing: 5,
   roadMinor: 1.2,
   roadHighway: 2.4,
   roadMinorFromZoom: 11,
@@ -756,7 +770,7 @@ export const mapStyle = {
   waterwayAtZoom8: 1,
   waterwayAtZoom14: 3,
   pinKeyline: 1.5,
-  bubbleKeyline: 1.5,
+  bubbleKeyline: 1,
   ringLine: 1.5,
   ringCasing: 4.5,
   ringGap: 4,
@@ -771,6 +785,12 @@ export const mapStyle = {
   labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point
   collisionPadding: 8,
   controlInset: 12,
+  // How wide the web's credit is drawn: the whole line, and the short one of a narrow map.
+  creditFull: 352,
+  creditShort: 88,
+  // A number and a name keep this much of the map's edge and of the sheet's clear, looked at every so often.
+  edgeRoom: 16,
+  edgeStep: 32,
   noticeMaxWidth: 280,
   // A level's line stands on a casing this much wider than itself.
   levelCasingExtra: 2.5,
@@ -778,7 +798,7 @@ export const mapStyle = {
   localLineFar: 1,
   localDotsFromZoom: 11,
   // The borders the map draws with every level shown: the larger the place, the wider its line.
-  placeLine: { state: 2, county: 1.25, local: 0.75 },
+  placeLine: { state: 1.25, county: 0.75, local: 0.5 },
   precinctLine: 1,
   precinctDash: 2,
   precinctGap: 2,
@@ -787,10 +807,8 @@ export const mapStyle = {
   labelSelectedSize: 14,
   // From this map width the words of the level control stand beside their glyphs; under it, below them.
   levelWordsFrom: 560,
-  // From this map width the wide-map button says its words; under it, it is an icon.
-  wideButtonWordsFrom: 480,
-  // From this map width the wide-map button stands beside the level control; under it, below the control.
-  wideButtonBesideFrom: 700,
+  // From this map width the bar of controls says its words; under it they are icons.
+  controlWordsFrom: 480,
   panelTop: 64,
 } as const;
 

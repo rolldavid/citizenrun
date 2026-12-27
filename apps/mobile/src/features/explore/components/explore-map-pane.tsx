@@ -2,7 +2,7 @@ import type { CardContext } from '@citizenrun/cards';
 import { useMemo, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import type { MapPadding } from '@/platform/map';
@@ -88,11 +88,18 @@ const SIDE_PANEL: ViewStyle = {
 };
 // The panel is as high as its rows. What is left under it is the map's, to press and to drag.
 const SIDE_CARD: ViewStyle = { flexShrink: 1, minHeight: 0, borderRadius: radius.card };
+const SIDE_BOX = { x: mapStyle.controlInset, y: mapStyle.panelTop, width: size.mapPanel };
 // What the panel covers of the map: the camera and the key keep to the right of it.
 const SIDE_INSETS: MapPadding = { ...NO_INSETS, left: mapStyle.controlInset + size.mapPanel };
 
 /** The box of the wide map's panel. It fades in with its shadow, and stands at once under reduced motion. */
-function SidePanel({ children }: { children: ReactNode }): JSX.Element {
+function SidePanel({
+  onHeight,
+  children,
+}: {
+  onHeight: (height: number) => void;
+  children: ReactNode;
+}): JSX.Element {
   const theme = useTheme();
   const { shown } = usePresence(true);
   const reduced = useReducedMotion();
@@ -102,6 +109,9 @@ function SidePanel({ children }: { children: ReactNode }): JSX.Element {
       <Animated.View
         style={[SIDE_CARD, elevationStyle(theme.name, 'overlay'), fade]}
         testID={EXPLORE_TEST_IDS.mapSidePanel}
+        onLayout={(event: LayoutChangeEvent) => {
+          onHeight(event.nativeEvent.layout.height);
+        }}
       >
         {children}
       </Animated.View>
@@ -204,6 +214,7 @@ export function ExploreMapPane({
   /** What the sheet last said it covers; 0 while there is none. */
   const [coveredHeight, setCoveredHeight] = useState(0);
   const [height, setHeight] = useState(0);
+  const [panelHeight, setPanelHeight] = useState(0);
   const { drawn, leaving, onLeft } = useLeavingSheet(map.sheet, over);
   // The screen's controls come back with the whole map: the sheet that slides away keeps its box.
   const [sheetTop, setSheetTop] = useState(top);
@@ -216,6 +227,10 @@ export function ExploreMapPane({
   const insets = useMemo<MapPadding>(
     () => (over ? { ...NO_INSETS, top, bottom: covered } : side ? SIDE_INSETS : NO_INSETS),
     [over, side, top, covered],
+  );
+  const coveredBy = useMemo(
+    () => (side ? [{ ...SIDE_BOX, height: panelHeight }] : []),
+    [side, panelHeight],
   );
   // The sheet's code is asked for as soon as the map is shown, so a first selection finds it.
   useGestureParts(true);
@@ -239,6 +254,7 @@ export function ExploreMapPane({
           ref={mapRef}
           testID={EXPLORE_TEST_IDS.map}
           insets={insets}
+          coveredBy={coveredBy}
           wide={wide}
         />
       ) : mounts ? (
@@ -264,7 +280,7 @@ export function ExploreMapPane({
         </View>
       ) : null}
       {side && map.sheet !== null ? (
-        <SidePanel>
+        <SidePanel onHeight={setPanelHeight}>
           <ExploreSheet
             sheet={map.sheet}
             issueId={mapIssueOf(map, selectedIssueId)}

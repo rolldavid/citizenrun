@@ -132,7 +132,7 @@ describe('design tokens equal the reference', () => {
   it('colors equal the reference', () => {
     for (const theme of THEMES) {
       const reference: Readonly<Record<string, string>> = TOKENS_REFERENCE.themes[theme];
-      expect(Object.keys(reference)).toHaveLength(82);
+      expect(Object.keys(reference)).toHaveLength(90);
       expect(Object.keys(color[theme]).sort()).toEqual(Object.keys(reference).sort());
       for (const [key, value] of Object.entries(reference)) {
         expect(valueOf(color[theme], key), `${theme}.${key}`).toBe(value);

@@ -31,6 +31,16 @@
       "type": "background"
     },
     {
+      "id": "anchor-mask",
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "background-color": "#F6F7FC"
+      },
+      "type": "background"
+    },
+    {
       "filter": [
         "!=",
         [

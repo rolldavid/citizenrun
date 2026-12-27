@@ -73,6 +73,15 @@ export const LAYER_TEST_STATES: readonly { name: string; state: MapLayerState }[
     state: { ...levelState(null), selectedDistrict: { source: 'county', districtId: 'fixture-district-101' } },
   },
   {
+    // A chosen state: what lies in it leads, and its number was pressed a moment ago.
+    name: 'state-opening',
+    state: {
+      ...levelState(null),
+      selectedDistrict: { source: 'state', districtId: 'fixture-district-9', state: 'ZZ' },
+      openingDistrictId: 'fixture-district-9',
+    },
+  },
+  {
     // The level as the map draws it: its tiles hold the keys, and only its offices are counted.
     name: 'county-narrowed',
     state: { ...levelState('county'), match: fixtureMatch({ ...NO_FILTER, level: 'county' }) },

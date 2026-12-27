@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TILE_LAYER_ZOOMS } from '@citizenrun/db';
 import type { TileLayer } from '@citizenrun/db';
-import { BASE_PLACE_LABEL_IDS, MAP_STYLE_PLACEHOLDERS } from '@citizenrun/shared';
+import { BASE_OWN_TILE_IDS, MAP_STYLE_PLACEHOLDERS } from '@citizenrun/shared';
 import type { MapMeta } from '@citizenrun/shared';
 import { z } from 'zod';
 import { stableJson } from './stable-json.ts';
@@ -14,7 +14,7 @@ import { stableJson } from './stable-json.ts';
 
 /** E-TILE-03: the two style file names. */
 export const STYLE_FILE = /^style-(light|dark)\.json$/;
-/** The base map without its own place names, which the label tiles write instead (D-1087). */
+/** The base map without its own place names and borders, which our tiles draw instead (D-1087). */
 export const BASE_STYLE_FILE = /^base-(light|dark)\.json$/;
 /** E-TILE-04: a content-hashed sprite file name. */
 export const SPRITE_FILE = /^sprite-([0-9a-f]{12})(@2x)?\.(json|png)$/;
@@ -268,7 +268,7 @@ export function ifNoneMatchHits(header: string | undefined, etag: string): boole
     .some((part) => part === etag || part === '*');
 }
 
-/** The served style of `theme`: placeholders filled, the tile sources set, serialised with sorted keys; without the base map's place names when `placeNames` is false. */
+/** The served style of `theme`: placeholders filled, the tile sources set, serialised with sorted keys; without what our own tiles draw (the base map's place names and borders) when `placeNames` is false. */
 export function servedStyle(
   assets: MapAssets,
   theme: 'light' | 'dark',
@@ -280,7 +280,7 @@ export function servedStyle(
   const style = parseStyle(STYLE_FILES[theme], assets.styleText[theme]);
   const layers = placeNames
     ? style.layers
-    : style.layers.filter((layer) => !BASE_PLACE_LABEL_IDS.includes(layer.id));
+    : style.layers.filter((layer) => !BASE_OWN_TILE_IDS.includes(layer.id));
   const sources: Record<string, unknown> = {
     ...style.sources,
     openmaptiles: { ...style.sources.openmaptiles, url: hosts.tilesUrl },

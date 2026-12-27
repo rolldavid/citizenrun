@@ -26,6 +26,8 @@ export function placeLineLayerOf(level: (typeof PLACE_LEVELS)[number]): string {
 export function pictureOf(level: MapLevel | null): MapPicture {
   return level ?? 'all';
 }
+/** The boxes the numbers and the names keep clear of (`cover.ts`). */
+export const COVER_SOURCE = 'cr-cover';
 /**
  * The order sources are handed to the surface (PC7B-49). On a phone the layers of one source are
  * drawn together, so under one anchor this is also the order the layers are drawn in, bottom to top.
@@ -41,6 +43,7 @@ export const SOURCE_ORDER = [
   'cr-labels',
   'cr-offices',
   'cr-overlay',
+  COVER_SOURCE,
 ] as const;
 /** How many cohorts the pins and bubbles are split into for the staggered entrance (MAP-pins). */
 export const COHORTS = 6;
@@ -96,6 +99,8 @@ export function levelLineIds(level: MapLevel, hover: boolean): string[] {
 export function dataLayerIds(hover: boolean): string[] {
   return [
     ...MAP_LEVELS.flatMap((level) => [`cr-${level}-fill`, `cr-${level}-sel-fill`]),
+    'cr-mask',
+    'cr-mask-edge',
     'cr-precinct-line',
     'cr-precinct-sel-casing',
     'cr-precinct-sel-line',
@@ -105,8 +110,6 @@ export function dataLayerIds(hover: boolean): string[] {
     ]),
     'cr-overlay-outline-casing',
     'cr-overlay-outline-line',
-    'cr-mask',
-    'cr-mask-edge',
     ...LABEL_LAYERS.map((name) => `cr-label-${name}`),
     ...RING_SIZES.flatMap((ring) => [`cr-ring-${ring}-casing`, `cr-ring-${ring}-line`]),
     NUMBER_LAYER,
@@ -116,6 +119,7 @@ export function dataLayerIds(hover: boolean): string[] {
       `cr-pins-${String(cohort)}-glyph`,
     ]),
     'cr-sel-label',
+    'cr-cover',
   ];
 }
 
