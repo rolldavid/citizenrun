@@ -1,0 +1,31 @@
+# Official and reviewed state/county precinct boundary maps that replace 2020 Census VTDs
+# for party precinct offices. Each entry drives the generic precinct-map reader in stage 1,
+# county-level replacement of legacy `tiger:vtd:` districts, and bundle cutover checks.
+# Future states (Indiana, Idaho, Ohio, Florida, etc.) add one row here using the same
+# `precinct:<STATE>:<COUNTY_GEOID>:<CODE>` key scheme.
+
+- state: MI
+  state_fips: '26'
+  dataset: mi-sos-precincts
+  edition: '2026-09-29'
+  map_year: 2026
+  format: arcgis_geojson
+  url: https://services3.arcgis.com/dxRQUfTDNtfqZ301/arcgis/rest/services/VotingPrecinct/FeatureServer/0
+  source_url: https://www.arcgis.com/home/item.html?id=b7df95c78668407280a7dead8e26aad0
+  key_field: PrecinctID
+  county_field: CountyFIPS
+  county_fips_mode: 3digit
+  label_field: PrecinctLongName
+  short_label_field: PrecinctShortName
+  ward_field: Ward
+  precinct_field: Precinct
+  expected_count: 3895
+  expected_counties: 83
+  replaces_2020_vtd: true
+  max_record_count: 2000
+  last_edit_ms: 1790715932261
+  checked_on: '2026-12-27'
+  notes: >-
+    Michigan Department of State Bureau of Elections and Center for Shared Solutions 2026 Voting
+    Precincts layer (3,895 precincts across all 83 counties). Replaces all 2020 Census VTDs in
+    Michigan in the same run.

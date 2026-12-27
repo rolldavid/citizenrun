@@ -1,0 +1,174 @@
+// Bundle-level guards for states using `data/precinct-maps.yaml` (e.g. Michigan 2026 now, and
+// Indiana, Idaho, Ohio, Florida next). Prevents partial cutovers, silent fallback to 2020 Census
+// VTDs once admitted, and mixed 2020/current keys within any county.
+import type { PrecinctMapEntry } from '../lib/data-files-precinct-maps.ts';
+import {
+  completeStatePrecinctMap,
+  MI_MAP,
+  parseStatePrecinctKey,
+  precinctMapLabel,
+  STATE_PRECINCT_PREFIX,
+} from '../sources/precinct-keys.ts';
+import { vtdCounty } from '../stages/expand/precincts.ts';
+import type { Assembled } from './assemble.ts';
+
+/** Built-in default spec for Michigan when callers omit an explicit precinct-maps register. */
+export const DEFAULT_STATE_PRECINCT_MAPS: readonly Pick<
+  PrecinctMapEntry,
+  | 'state'
+  | 'state_fips'
+  | 'expected_count'
+  | 'expected_counties'
+  | 'counties'
+  | 'replaces_2020_vtd'
+  | 'lookup_hash'
+>[] = [
+  {
+    state: MI_MAP.state,
+    state_fips: MI_MAP.stateFips,
+    expected_count: MI_MAP.count,
+    expected_counties: MI_MAP.counties,
+    replaces_2020_vtd: true,
+  },
+];
+
+export type StatePrecinctMapCheckSpec = (typeof DEFAULT_STATE_PRECINCT_MAPS)[number];
+
+/**
+ * Verifies one state's official/reviewed precinct map in an assembled bundle:
+ * - Before first admission (no previous map and no `precinct:<ST>:` districts, geometry, or
+ *   offices), allows the legacy 2020 VTD or county-level edition unchanged.
+ * - Once present or previously admitted:
+ *   1. Forbids any county covered by the map from retaining legacy `tiger:vtd:` districts or
+ *      offices (and forbids any `tiger:vtd:<stateFips>` anywhere in a full-state replacement).
+ *   2. Requires the complete district set, matching non-null `lookup_wkb` geometry, and exact
+ *      `geom_hash` equality for every precinct.
+ *   3. Requires both parties' precinct offices (`ramp: 'precinct'`, `partisan: true`, matching
+ *      title label) and county stand-ins (`ramp: 'county'`) for every covered county.
+ */
+export function checkStatePrecinctMap(
+  input: Assembled,
+  spec: StatePrecinctMapCheckSpec,
+  previous: boolean,
+): boolean {
+  const state = input.states.find((s) => s.state === spec.state);
+  if (!state) return false;
+  const prefix = `${STATE_PRECINCT_PREFIX}${spec.state}:`;
+  const districts = state.rows.districts.filter((d) => d.source_key.startsWith(prefix));
+  const geometry = (input.geometry.get(spec.state) ?? []).filter((g) =>
+    g.source_key.startsWith(prefix),
+  );
+  const offices = state.rows.offices.filter((o) => o.office_type_id === 'party-precinct-committee');
+  const hasCurrentOffices = offices.some((o) => o.district_key.startsWith(prefix));
+
+  if (!previous && districts.length === 0 && geometry.length === 0 && !hasCurrentOffices) {
+    return false;
+  }
+
+  const coveredCounties = spec.counties ? new Set(spec.counties) : null;
+  const isForbiddenLegacyVtd = (districtKey: string): boolean => {
+    if (!spec.replaces_2020_vtd || !districtKey.startsWith('tiger:vtd:')) return false;
+    if (coveredCounties === null) {
+      return districtKey.startsWith(`tiger:vtd:${spec.state_fips}`);
+    }
+    const county = vtdCounty(districtKey);
+    return county !== null && coveredCounties.has(county);
+  };
+
+  if (
+    state.rows.districts.some((d) => isForbiddenLegacyVtd(d.source_key)) ||
+    offices.some((o) => isForbiddenLegacyVtd(o.district_key)) ||
+    (input.geometry.get(spec.state) ?? []).some((g) => isForbiddenLegacyVtd(g.source_key))
+  ) {
+    throw new Error(`Mixed 2020 VTD and current ${spec.state} precinct map`);
+  }
+
+  if (
+    !completeStatePrecinctMap(
+      {
+        state: spec.state,
+        expectedCount: spec.expected_count,
+        expectedCounties: spec.expected_counties,
+        counties: spec.counties,
+        lookupHash: spec.lookup_hash,
+      },
+      districts,
+    ) ||
+    geometry.length !== districts.length
+  ) {
+    throw new Error(`Incomplete ${spec.state} precinct map`);
+  }
+
+  const shapes = new Map(geometry.map((g) => [g.source_key, g]));
+  const wanted = new Map<string, string>();
+  const alternatives = new Set<string>();
+  const activeCounties = new Set<string>();
+
+  for (const district of districts) {
+    const parsed = parseStatePrecinctKey(district.source_key);
+    const label = precinctMapLabel(district.name);
+    const shape = shapes.get(district.source_key);
+    if (
+      !parsed ||
+      parsed.state !== spec.state ||
+      !label ||
+      !shape?.lookup_wkb ||
+      shape.geom_hash !== district.geom_hash
+    ) {
+      throw new Error(`Mismatched ${spec.state} precinct geometry`);
+    }
+    activeCounties.add(parsed.county);
+    for (const party of ['democratic', 'republican']) {
+      const unit = `party:${spec.state}:${parsed.county}:${party}`;
+      alternatives.add(unit);
+      wanted.set(`${unit}|${district.source_key}`, label);
+    }
+  }
+
+  for (const office of offices) {
+    const unit = office.jurisdiction_key;
+    const county = unit.split(':')[2] ?? '';
+    if (coveredCounties !== null && !activeCounties.has(county)) continue;
+    const ref = input.officeRefs.get(office.slug);
+    if (
+      office.district_key === `county_approx:${unit}` &&
+      ref?.ramp === 'county' &&
+      alternatives.delete(unit)
+    ) {
+      continue;
+    }
+    const id = `${unit}|${office.district_key}`;
+    const label = wanted.get(id);
+    if (
+      !label ||
+      !office.title.endsWith(`, Precinct ${label}`) ||
+      ref?.ramp !== 'precinct' ||
+      ref.jurisdiction_key !== unit ||
+      ref.district_key !== office.district_key ||
+      !office.partisan
+    ) {
+      throw new Error(`Unexpected ${spec.state} precinct office`);
+    }
+    wanted.delete(id);
+  }
+
+  if (wanted.size > 0 || alternatives.size > 0) {
+    throw new Error(`Missing ${spec.state} precinct office`);
+  }
+  return true;
+}
+
+/** Runs `checkStatePrecinctMap` across every configured state precinct map entry. */
+export function checkStatePrecinctMaps(
+  input: Assembled,
+  previousStates: ReadonlySet<string>,
+  specs: readonly StatePrecinctMapCheckSpec[] = DEFAULT_STATE_PRECINCT_MAPS,
+): ReadonlySet<string> {
+  const ready = new Set<string>();
+  for (const spec of specs) {
+    if (checkStatePrecinctMap(input, spec, previousStates.has(spec.state))) {
+      ready.add(spec.state);
+    }
+  }
+  return ready;
+}

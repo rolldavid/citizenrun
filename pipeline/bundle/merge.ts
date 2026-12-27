@@ -14,7 +14,7 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
-import { precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { parseStatePrecinctKey, precinctDistrictKey } from '../sources/precinct-keys.ts';
 import { cityEd } from '../sources/nyc-precincts.ts';
 import { checkCityMap } from './nyc-precincts.ts';
 import { washingtonPrecinct } from '../sources/wa-precincts.ts';
@@ -22,6 +22,11 @@ import { checkTexasMap } from './tx-precincts.ts';
 import { checkWashingtonMap } from './wa-precincts.ts';
 import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
 import { checkedOregonCounties } from './or-precincts.ts';
+import {
+  checkStatePrecinctMaps,
+  DEFAULT_STATE_PRECINCT_MAPS,
+  type StatePrecinctMapCheckSpec,
+} from './state-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { EVIDENCE_RANK, FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import type { Evidence } from '../lib/confidence.ts';
@@ -854,6 +859,7 @@ export type PreviousPrecincts = {
   readonly nycMap?: true;
   readonly washingtonMap?: true;
   readonly oregonCounties?: ReadonlySet<string>;
+  readonly precinctMapStates?: ReadonlySet<string>;
   readonly offices: number;
   readonly states: ReadonlySet<string>;
 };
@@ -913,6 +919,7 @@ export async function previousPrecincts(
   let nycMap = false;
   let washingtonMap = false;
   const oregonCounties = new Set<string>();
+  const precinctMapStates = new Set<string>();
   const states = new Set<string>();
   for (const entry of entries) {
     const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
@@ -935,6 +942,16 @@ export async function previousPrecincts(
         const county = oregonPrecinct(row.district_key)?.map.county;
         if (county) oregonCounties.add(county);
       }
+      if (
+        state !== undefined &&
+        state !== 'NY' &&
+        state !== 'WA' &&
+        state !== 'OR' &&
+        state !== 'TX'
+      ) {
+        const parsed = parseStatePrecinctKey(row.district_key);
+        if (parsed !== null && parsed.state === state) precinctMapStates.add(state);
+      }
     }
   }
   return {
@@ -943,6 +960,7 @@ export async function previousPrecincts(
     ...(nycMap ? { nycMap: true as const } : {}),
     ...(washingtonMap ? { washingtonMap: true as const } : {}),
     ...(oregonCounties.size ? { oregonCounties } : {}),
+    ...(precinctMapStates.size ? { precinctMapStates } : {}),
   };
 }
 
@@ -1019,9 +1037,11 @@ export function applyPrecinctRamp(
   rollout: readonly string[],
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
+  precinctMaps: readonly StatePrecinctMapCheckSpec[] = DEFAULT_STATE_PRECINCT_MAPS,
 ): { assembled: Assembled; ramp: PrecinctRamp; droppedOffices: ReadonlySet<string> } {
   checkCityMap(assembled, previous.nycMap === true);
   checkWashingtonMap(assembled, previous.washingtonMap === true);
+  checkStatePrecinctMaps(assembled, previous.precinctMapStates ?? new Set(), precinctMaps);
   const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
   const oregonReady = checkedOregonCounties(
     assembled,
