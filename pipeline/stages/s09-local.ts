@@ -9438,7 +9438,8 @@ async function runRosters(
     }
   }
 
-  if (state === 'CO' && deps.colorado) {
+  let coReactivated: ReadonlySet<string> = new Set();
+  if (state === 'CO' && (deps.colorado || deps.coloradoDistrictSites)) {
     const coUnitRefs = units
       .filter((u) => u.kind === 'special_district' && u.state === 'CO')
       .map((u) => ({
@@ -9448,7 +9449,10 @@ async function runRosters(
         censusActive: u.census_active,
         countyGeoid: countyOf(u),
       }));
-    const { reactivated: coReactivated } = await coDolaUnitStatus(ctx, coUnitRefs);
+    coReactivated = (await coDolaUnitStatus(ctx, coUnitRefs)).reactivated;
+  }
+
+  if (state === 'CO' && deps.colorado) {
     const notices = await deps.colorado(
       ctx,
       {
@@ -9482,6 +9486,7 @@ async function runRosters(
         units,
         refs: input.refs,
         offices: input.officeRows,
+        ...(coReactivated.size > 0 ? { reactivated: coReactivated } : {}),
         blocked: new Set([
           ...duplicateKeys,
           ...input.vacancies.map((v) => v.office_key),
