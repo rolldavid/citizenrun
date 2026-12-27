@@ -219,7 +219,7 @@ export interface PipelineFetcher extends Fetcher {
   browserPath?(): Promise<BrowserPath>;
 }
 
-type Target = { url: URL; upgraded: boolean };
+type Target = { url: URL; upgraded: boolean; httpRedirectOnly: boolean };
 
 type Consume = (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>;
 
@@ -292,7 +292,18 @@ function nonNegativeInt(value: string | null): number | null {
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
-function parseTarget(raw: string): Target {
+function isSameSiteRedirectHost(fromHost: string, toHost: string): boolean {
+  const bare = (host: string) =>
+    host
+      .toLowerCase()
+      .replace(/\.+$/u, '')
+      .replace(/^www\./u, '');
+  const a = bare(fromHost);
+  const b = bare(toHost);
+  return a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
+}
+
+function parseTarget(raw: string, allowHttpToHttpsRedirect?: true): Target {
   let url: URL;
   try {
     url = new URL(raw);
@@ -300,13 +311,16 @@ function parseTarget(raw: string): Target {
     throw new FetchRequestError('not a URL');
   }
   if (url.protocol === 'http:') {
+    if (allowHttpToHttpsRedirect === true) {
+      return { url, upgraded: false, httpRedirectOnly: true };
+    }
     url.protocol = 'https:';
-    return { url, upgraded: true };
+    return { url, upgraded: true, httpRedirectOnly: false };
   }
   if (url.protocol !== 'https:') {
     throw new FetchRequestError('only https URLs are fetched');
   }
-  return { url, upgraded: false };
+  return { url, upgraded: false, httpRedirectOnly: false };
 }
 
 function checkHeaders(headers: Readonly<Record<string, string>>, host: string): void {
@@ -857,7 +871,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       controller.abort();
     };
     const transportFailure = (): Attempt => {
-      if (target.upgraded) {
+      if (target.upgraded || target.httpRedirectOnly) {
         return { kind: 'final', result: { kind: 'disallowed', reason: 'not_https' } };
       }
       return {
@@ -1328,7 +1342,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             state: req.state ?? null,
             purpose: req.purpose ?? 'cache',
           };
-    let target = parseTarget(req.url);
+    let target = parseTarget(req.url, req.allowHttpToHttpsRedirect);
     let method = req.method ?? 'GET';
     let body = req.body;
     let extraHeaders: Readonly<Record<string, string>> = req.headers ?? {};
@@ -1603,12 +1617,21 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             return { kind: 'error', status: outcome.status, reason: 'http_status' };
           }
           let upgraded = false;
-          if (next.protocol === 'http:') {
-            next.protocol = 'https:';
-            upgraded = true;
-          }
-          if (next.protocol !== 'https:') {
-            return { kind: 'error', status: outcome.status, reason: 'http_status' };
+          if (target.httpRedirectOnly) {
+            if (
+              next.protocol !== 'https:' ||
+              !isSameSiteRedirectHost(host, next.hostname.toLowerCase())
+            ) {
+              return { kind: 'disallowed', reason: 'not_https' };
+            }
+          } else {
+            if (next.protocol === 'http:') {
+              next.protocol = 'https:';
+              upgraded = true;
+            }
+            if (next.protocol !== 'https:') {
+              return { kind: 'error', status: outcome.status, reason: 'http_status' };
+            }
           }
           if (req.followRedirect !== undefined && !req.followRedirect(next.href)) {
             return { kind: 'error', status: outcome.status, reason: 'redirect_refused' };
@@ -1621,15 +1644,20 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             body = undefined;
           }
           extraHeaders = headersForRedirect(extraHeaders, host, next.hostname.toLowerCase());
-          target = { url: next, upgraded };
+          target = { url: next, upgraded, httpRedirectOnly: false };
           continue;
         }
         case 'final':
           if (trace.status !== null && !authenticatedTransport) {
             await liftIfBlocked(host, trace.status);
           }
-          return outcome.result;
+          return target.httpRedirectOnly
+            ? { kind: 'disallowed', reason: 'not_https' }
+            : outcome.result;
         case 'body': {
+          if (target.httpRedirectOnly) {
+            return { kind: 'disallowed', reason: 'not_https' };
+          }
           if (!authenticatedTransport) await liftIfBlocked(host, outcome.status);
           const contentType = outcome.headers.get('content-type');
           const contentLength = nonNegativeInt(outcome.headers.get('content-length'));

@@ -88,11 +88,81 @@ function bareHost(hostname: string): string {
     .replace(/^www\./u, '');
 }
 
-function isSameSiteHost(fromHost: string, toHost: string): boolean {
+export function isSameSiteHost(fromHost: string, toHost: string): boolean {
   const a = bareHost(fromHost);
   const b = bareHost(toHost);
   if (a === b) return true;
   return a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
+}
+
+export type FallbackRequest = {
+  readonly url: string;
+  readonly kind: 'alt_www' | 'root' | 'http_redirect';
+  readonly allowHttpToHttpsRedirect?: true;
+};
+
+/**
+ * Ordered fallback URLs to probe after a recoverable failure (DNS/connection/TLS error,
+ * `not_https`, or 404 on a path):
+ * 1. Alternate `www.` / bare-host form over `https://`
+ * 2. Root of the host over `https://` (when the primary URL had a non-root path or query)
+ * 3. `http://` probe accepted ONLY if it redirects cleanly to `https://` on the same domain
+ */
+export function fallbackRequestUrls(primaryUrl: string): readonly FallbackRequest[] {
+  let parsed: URL;
+  try {
+    parsed = new URL(primaryUrl);
+  } catch {
+    return [];
+  }
+  const host = parsed.hostname.toLowerCase();
+  const hasSubpath = parsed.pathname !== '/' || parsed.search !== '';
+  const pathAndSearch = `${parsed.pathname}${parsed.search}`;
+  const port = parsed.port !== '' ? `:${parsed.port}` : '';
+  const out: FallbackRequest[] = [];
+  const seen = new Set<string>([`https://${host}${port}${pathAndSearch}`]);
+
+  const add = (
+    url: string,
+    kind: FallbackRequest['kind'],
+    allowHttpToHttpsRedirect?: true,
+  ): void => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    out.push({
+      url,
+      kind,
+      ...(allowHttpToHttpsRedirect === undefined ? {} : { allowHttpToHttpsRedirect }),
+    });
+  };
+
+  // 1. Alternate www. / bare-host form over https://
+  const altHost = host.startsWith('www.') ? host.slice(4) : `www.${host}`;
+  if (
+    altHost.includes('.') &&
+    fetchableHost(altHost) &&
+    !isSuspiciousDomain(altHost) &&
+    !isKnownParkedHost(altHost)
+  ) {
+    add(`https://${altHost}${port}${pathAndSearch}`, 'alt_www');
+  }
+
+  // 2. Root of the host over https:// (when the URL pointed at a subpath or query)
+  if (hasSubpath) {
+    add(`https://${host}${port}/`, 'root');
+    if (
+      altHost.includes('.') &&
+      fetchableHost(altHost) &&
+      !isSuspiciousDomain(altHost) &&
+      !isKnownParkedHost(altHost)
+    ) {
+      add(`https://${altHost}${port}/`, 'root');
+    }
+  }
+
+  // 3. http:// probe (accepted ONLY if it redirects cleanly to https:// on the same domain)
+  add(`http://${host}${port}${pathAndSearch}`, 'http_redirect', true);
+  return out;
 }
 
 function redirectAllowed(target: string): boolean {
@@ -104,15 +174,115 @@ function redirectAllowed(target: string): boolean {
   }
 }
 
+type AttemptOutcome = { readonly verdict: WebsiteVerdict; readonly recoverable: boolean };
+
+async function validateAttempt(
+  fetcher: Fetcher,
+  requestUrl: string,
+  state: string,
+  requestedHost: string,
+  options?: ValidateWebsiteOptions,
+  httpRedirectOnly = false,
+): Promise<AttemptOutcome> {
+  const follow = httpRedirectOnly
+    ? (target: string): boolean => {
+        if (!redirectAllowed(target)) return false;
+        try {
+          const parsed = new URL(target);
+          return parsed.protocol === 'https:' && isSameSiteHost(requestedHost, parsed.hostname);
+        } catch {
+          return false;
+        }
+      }
+    : redirectAllowed;
+
+  let result;
+  try {
+    result = await fetcher.fetch({
+      url: requestUrl,
+      class: 'crawl',
+      state,
+      followRedirect: follow,
+      ...(httpRedirectOnly ? { allowHttpToHttpsRedirect: true as const } : {}),
+    });
+  } catch (error) {
+    if (error instanceof ForbiddenHostError) {
+      return { verdict: { kind: 'unchecked', reason: 'forbidden_host' }, recoverable: false };
+    }
+    if (error instanceof BucketKeyError) {
+      return { verdict: { kind: 'invalid' }, recoverable: false };
+    }
+    throw error;
+  }
+  switch (result.kind) {
+    case 'disallowed':
+      return result.reason === 'not_https'
+        ? { verdict: { kind: 'invalid' }, recoverable: true }
+        : { verdict: { kind: 'unchecked', reason: result.reason }, recoverable: false };
+    case 'challenge':
+      return { verdict: { kind: 'unchecked', reason: 'challenge' }, recoverable: false };
+    case 'not_modified':
+      return { verdict: { kind: 'invalid' }, recoverable: false };
+    case 'error': {
+      const recoverable =
+        (result.status === null && (result.reason === 'network' || result.reason === 'timeout')) ||
+        result.status === 404;
+      return { verdict: { kind: 'invalid' }, recoverable };
+    }
+    case 'ok': {
+      if (result.status === 404) {
+        return { verdict: { kind: 'invalid' }, recoverable: true };
+      }
+      if (result.status !== 200 || !HTML.test(result.contentType ?? '')) {
+        return { verdict: { kind: 'invalid' }, recoverable: false };
+      }
+      if (parseSafeUrl(result.finalUrl, SOURCE_URL_MAX) === null) {
+        return { verdict: { kind: 'invalid' }, recoverable: false };
+      }
+      const final = new URL(result.finalUrl);
+      if (final.protocol !== 'https:') {
+        return { verdict: { kind: 'invalid' }, recoverable: false };
+      }
+      if (httpRedirectOnly && !isSameSiteHost(requestedHost, final.hostname)) {
+        return { verdict: { kind: 'invalid' }, recoverable: false };
+      }
+      if (isSuspiciousDomain(final.hostname) || isKnownParkedHost(final.hostname)) {
+        return { verdict: { kind: 'invalid' }, recoverable: false };
+      }
+      if (options?.bucket !== undefined) {
+        const bytes = await options.bucket.getBytes(result.cacheKey);
+        if (bytes !== null) {
+          const html = decodeHtml(bytes, result.contentType);
+          if (isSuspiciousPage(html)) {
+            return { verdict: { kind: 'invalid' }, recoverable: false };
+          }
+          for (const target of extractClientRedirectTargets(html)) {
+            if (target.includes('://') && isKnownParkedHost(target)) {
+              return { verdict: { kind: 'invalid' }, recoverable: false };
+            }
+          }
+          const crossDomainMove =
+            options.requireGovernmentWord === true ||
+            !isSameSiteHost(requestedHost, final.hostname);
+          if (crossDomainMove && !isUsPublicTld(final.hostname) && !hasGovernmentWord(html)) {
+            return { verdict: { kind: 'invalid' }, recoverable: false };
+          }
+        }
+      }
+      const website = `${final.origin}${final.pathname}`;
+      return SafeUrlSchema.safeParse(website).success
+        ? { verdict: { kind: 'valid', website }, recoverable: false }
+        : { verdict: { kind: 'invalid' }, recoverable: false };
+    }
+  }
+}
+
 /**
  * Requests the unit's site. Valid when the answer is 200 with an HTML type and the final URL passes
- * the safe-link check (https only); the website is the final URL's origin plus path. A refusal by
- * the crawl policy (the daily cap, a blocked or forbidden host) or a
- * challenge is no verdict. An address whose host the fetch layer cannot name is invalid without a
- * request, and so is a site that redirects to such a host: one unit's address never fails the state.
- * When `options.bucket` is supplied, parked/gambling/foreign-spam bodies (including `/lander`
- * forwarding stubs) are rejected, and a moved or cross-domain-redirected landing page on a
- * non-public TLD is held unless the page carries a government word.
+ * the safe-link check (https only); the website is the final URL's origin plus path. Before
+ * declaring an address invalid after a DNS, connection, TLS, `not_https`, or 404 failure (never
+ * after a crawl-policy refusal or challenge), probes the alternate `www.`/bare host, then the host
+ * root, then `http://` only if it redirects cleanly to `https://` on the same domain.
  */
 export async function validateWebsite(
   fetcher: Fetcher,
@@ -125,70 +295,28 @@ export async function validateWebsite(
     return { kind: 'invalid' };
   }
   const requestedHost = new URL(url).hostname;
-  let result;
-  try {
-    result = await fetcher.fetch({
-      url,
-      class: 'crawl',
+  const primary = await validateAttempt(fetcher, url, state, requestedHost, options, false);
+  if (
+    primary.verdict.kind === 'valid' ||
+    primary.verdict.kind === 'unchecked' ||
+    !primary.recoverable
+  ) {
+    return primary.verdict;
+  }
+  for (const fallback of fallbackRequestUrls(url)) {
+    const attempt = await validateAttempt(
+      fetcher,
+      fallback.url,
       state,
-      followRedirect: redirectAllowed,
-    });
-  } catch (error) {
-    if (error instanceof ForbiddenHostError) {
-      return { kind: 'unchecked', reason: 'forbidden_host' };
-    }
-    if (error instanceof BucketKeyError) {
-      return { kind: 'invalid' };
-    }
-    throw error;
-  }
-  switch (result.kind) {
-    case 'disallowed':
-      return result.reason === 'not_https'
-        ? { kind: 'invalid' }
-        : { kind: 'unchecked', reason: result.reason };
-    case 'challenge':
-      return { kind: 'unchecked', reason: 'challenge' };
-    case 'error':
-    case 'not_modified':
-      return { kind: 'invalid' };
-    case 'ok': {
-      if (result.status !== 200 || !HTML.test(result.contentType ?? '')) {
-        return { kind: 'invalid' };
-      }
-      if (parseSafeUrl(result.finalUrl, SOURCE_URL_MAX) === null) {
-        return { kind: 'invalid' };
-      }
-      const final = new URL(result.finalUrl);
-      if (isSuspiciousDomain(final.hostname) || isKnownParkedHost(final.hostname)) {
-        return { kind: 'invalid' };
-      }
-      if (options?.bucket !== undefined) {
-        const bytes = await options.bucket.getBytes(result.cacheKey);
-        if (bytes !== null) {
-          const html = decodeHtml(bytes, result.contentType);
-          if (isSuspiciousPage(html)) {
-            return { kind: 'invalid' };
-          }
-          for (const target of extractClientRedirectTargets(html)) {
-            if (target.includes('://') && isKnownParkedHost(target)) {
-              return { kind: 'invalid' };
-            }
-          }
-          const crossDomainMove =
-            options.requireGovernmentWord === true ||
-            !isSameSiteHost(requestedHost, final.hostname);
-          if (crossDomainMove && !isUsPublicTld(final.hostname) && !hasGovernmentWord(html)) {
-            return { kind: 'invalid' };
-          }
-        }
-      }
-      const website = `${final.origin}${final.pathname}`;
-      return SafeUrlSchema.safeParse(website).success
-        ? { kind: 'valid', website }
-        : { kind: 'invalid' };
+      requestedHost,
+      options,
+      fallback.allowHttpToHttpsRedirect === true,
+    );
+    if (attempt.verdict.kind === 'valid' || attempt.verdict.kind === 'unchecked') {
+      return attempt.verdict;
     }
   }
+  return { kind: 'invalid' };
 }
 
 export type WebsiteOutcome = {

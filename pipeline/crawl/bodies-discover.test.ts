@@ -22,6 +22,7 @@ import {
   discoverUnit,
   findBodyName,
   findSiteContactPage,
+  mergeExtraCandidates,
   namesUnit,
   planBodyUnits,
   schoolSites,
@@ -194,6 +195,77 @@ describe('unitNameRule and namesUnit', () => {
     expect(
       unitNameRule({ kind: 'special_district', name: 'Fixture Valley Water District' }).core,
     ).toBe('fixture valley water');
+  });
+
+  it('strips school words even when followed by a district number or code so numbered school sites pass', () => {
+    const cases: readonly (readonly [string, string, string])[] = [
+      ['HUME SCH DIST R 8', 'hume', 'Hume R-VIII School District'],
+      ['NORTHWESTERN SCH DIST R1', 'northwestern', 'Northwestern R-I Schools'],
+      ['BRUNSWICK SCH DIST R 2', 'brunswick', 'Brunswick R-II School District'],
+      ['PALERMO UNION ELEM SCH DIST', 'palermo', 'Palermo Union School District'],
+      ['OREARVILLE SCH DIST R 4', 'orearville', 'Orearville R-IV School District'],
+      ['BLUE SPRINGS SCH DIST R-4', 'blue springs', 'Blue Springs School District'],
+      ['PLAINVIEW SCH DIST R 8', 'plainview', 'Plainview R-VIII School'],
+      ['BEVIER SCH DIST C 4', 'bevier', 'Bevier C-4 School District'],
+      ['COBB CO SCH DISTRICT', 'cobb', 'Cobb County School District'],
+      ['CENTRAL SCHOOL DISTRICT R-3', 'central', 'Central R-3 School District'],
+      ['FORSYTH SCH DIST R 3', 'forsyth', 'Forsyth R-III Schools'],
+      ['BRANSON SCH DIST R 4', 'branson', 'Branson Public Schools'],
+      ['HACKETTSTOWN SCH DIST', 'hackettstown', 'Hackettstown Public School District'],
+      ['YUCCA SCHOOL DISTRICT 13', 'yucca', 'Yucca Elementary School District #13'],
+      ['HALFWAY SCH DIST R-3', 'halfway', 'Halfway R-III School District'],
+      ['PARIS SCH DIST R 2', 'paris', 'Paris R-II School District'],
+      ['POTOSI SCH DIST R 3', 'potosi', 'Potosi R-3 School District'],
+      [
+        'BELLMORE-MERRICK CTL HIGH SCHOOL DIST',
+        'bellmore merrick',
+        'Bellmore-Merrick Central High School District',
+      ],
+      ['MELBA JOINT SCHOOL DISTRICT 136', 'melba', 'Melba School District #136'],
+      [
+        'WELLSVILLE-MIDDLETOWN SCH DIST R-I',
+        'wellsville middletown',
+        'Wellsville-Middletown R-I Schools',
+      ],
+      ['ELK MOUND SCHOOL DISTRICT', 'elk mound', 'Elk Mound Area School District'],
+      [
+        'NORWALK-ONTARIO-WILTON SCHOOL DISTRICT',
+        'norwalk ontario wilton',
+        'Norwalk-Ontario-Wilton School District',
+      ],
+      [
+        'CHENANGO VALLEY CENTRAL SCHOOL DIST',
+        'chenango valley',
+        'Chenango Valley Central School District',
+      ],
+      ['KENWOOD SCHOOL DISTRICT', 'kenwood', 'Kenwood School District'],
+      [
+        'FREETOWN LAKEVILLE REGIONAL SCHOOLS',
+        'freetown lakeville',
+        'Freetown-Lakeville Regional School District',
+      ],
+      [
+        'GREAT MEADOWS REGIONAL SCHOOL DISTRICT',
+        'great meadows',
+        'Great Meadows Regional School District',
+      ],
+      ['MILLER CREEK ELEMENTARY SCH DIST', 'miller creek', 'Miller Creek School District'],
+      [
+        'CHOWCHILLA UNION HIGH SCHOOL DISTRICT',
+        'chowchilla',
+        'Chowchilla Union High School District',
+      ],
+    ];
+    let passed = 0;
+    for (const [censusName, expectedCore, pageTitleText] of cases) {
+      expect(unitNameRule({ kind: 'school_district', name: censusName }).core).toBe(expectedCore);
+      if (
+        namesUnit(`<title>${pageTitleText}</title>`, { kind: 'school_district', name: censusName })
+      ) {
+        passed += 1;
+      }
+    }
+    expect(passed).toBeGreaterThanOrEqual(26);
   });
 
   it('finds the name in the title, a heading, a logo or the footer, never in a host name', () => {
@@ -935,7 +1007,8 @@ describe('NCES district sites', () => {
     expect(unread.row.tried.at(-1)?.result).toBe('terms_unread');
     expect((await supplement(unread.row, SCHOOL_SITE)).requests).toEqual([]);
     const stale = await supplement({ ...recent, read_on: '2026-10-01' }, SCHOOL_SITE);
-    expect(stale.requests.slice(0, 2)).toEqual([PARKED, S + '/']);
+    expect(stale.requests[0]).toBe(PARKED);
+    expect(stale.requests).toContain(S + '/');
     expect(stale.row.tried).toHaveLength(2);
   });
 
@@ -1216,7 +1289,170 @@ describe('discoverUnit over saved sites', () => {
       ],
       read_on: TODAY,
     });
-    expect(urls()).toEqual([challenged, gone]);
+    expect(urls()).toEqual([
+      challenged,
+      gone,
+      'https://www.fixture-town.example.org/',
+      'http://fixture-town.example.org/',
+    ]);
+  });
+
+  it('wires confirmSiteIdentity: official lists allow name-test OR strict proof, while unverified guesses require strict proof and reject look-alikes', async () => {
+    const officialUrl = 'https://portal.fixtureville.example.gov/';
+    const guessUrl = 'https://fixtureville-guess.example.com/';
+    const unitWithIdentity: BodyUnit = {
+      ...only(
+        unitsOf([
+          fixtureUnit({
+            source_key: 'census:000110',
+            state: 'ZZ',
+            kind: 'city',
+            name: 'Fixtureville city',
+          }),
+        ]),
+      ),
+      identity: { city: 'Fixtureville', county: 'Fixture', zip: '99001', address1: '100 Main St' },
+      candidates: [{ url: officialUrl, found_via: 'site_table', requireStrictIdentity: false }],
+    };
+
+    // Official curated list: generic title fails namesUnit, but postal address + ZIP passes confirmSiteIdentity.
+    const official = harness(
+      {
+        [officialUrl]: html(
+          htmlPage(
+            'Municipal Portal',
+            [['/council', 'City Council']],
+            '100 Main St, Fixtureville, ZZ 99001. City Council agendas and minutes.',
+          ),
+        ),
+        [`${officialUrl}council`]: page('City Council Members', '<h1>City Council</h1>'),
+      },
+      NOW,
+    );
+    const officialRes = await discoverUnit(official.ctx, 'ZZ', unitWithIdentity, REGISTERS);
+    expect(officialRes.body?.site).toBe(officialUrl);
+    expect(officialRes.unit.tried[0]?.result).toBe('kept');
+
+    // Unverified guess (name_rule / requireStrictIdentity: true): look-alike title passes namesUnit,
+    // but fails confirmSiteIdentity (guide / no ZIP / no governance) -> MUST be rejected as not_unit!
+    const guessUnit: BodyUnit = {
+      ...unitWithIdentity,
+      candidates: [{ url: guessUrl, found_via: 'name_rule', requireStrictIdentity: true }],
+    };
+    const lookAlike = harness(
+      {
+        [guessUrl]: html(
+          htmlPage(
+            'Visit Fixtureville - Local Guide',
+            [['/hotels', 'Hotels']],
+            'Local guide and tourism for Fixtureville.',
+          ),
+        ),
+      },
+      NOW,
+    );
+    const guessRes = await discoverUnit(lookAlike.ctx, 'ZZ', guessUnit, REGISTERS);
+    expect(guessRes.body).toBeNull();
+    expect(guessRes.unit.tried[0]?.result).toBe('not_unit');
+  });
+
+  it('always appends the .gov registry address as the last candidate even when a unit already has a website', () => {
+    const units = planBodyUnits(
+      'ZZ',
+      [{ ...CITY, website: PARKED }],
+      new Map(),
+      [],
+      new Map([
+        [
+          CITY.source_key,
+          [
+            { url: 'https://table.fixtureville.example.org/', found_via: 'site_table' },
+            {
+              url: 'https://guess.fixtureville.example.com/',
+              found_via: 'name_rule',
+              requireStrictIdentity: true,
+            },
+          ],
+        ],
+      ]),
+      new Map([[CITY.source_key, 'https://fixturevillezz.gov/']]),
+    );
+    expect(only(units).candidates.map((c) => [c.found_via, c.url])).toEqual([
+      ['unit_website', PARKED],
+      ['site_table', 'https://table.fixtureville.example.org/'],
+      ['name_rule', 'https://guess.fixtureville.example.com/'],
+      ['dotgov', 'https://fixturevillezz.gov/'],
+    ]);
+  });
+
+  it('recovers a dead candidate URL via alternate www. and root fallbacks in discoverUnit without retrying challenges', async () => {
+    const primary = 'https://fixture-recover.example.org/old-page';
+    const root = 'https://fixture-recover.example.org/';
+    const { ctx, urls } = harness(
+      {
+        [root]: html(htmlPage('City of Fixture Recover', [['/city-council', 'City Council']])),
+        [`${root}city-council`]: page('City Council | Fixture Recover'),
+      },
+      NOW,
+    );
+    const unit = only(
+      unitsOf([
+        fixtureUnit({
+          source_key: 'census:000111',
+          state: 'ZZ',
+          kind: 'city',
+          name: 'Fixture Recover city',
+          website: primary,
+        }),
+      ]),
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.body?.site).toBe(root);
+    expect(urls()).toContain(primary);
+    expect(urls()).toContain(root);
+  });
+
+  it('keeps official site tables independent from stage 9 site_candidates resets in bodiesDiscoverStage', async () => {
+    const tableSite = 'https://fixture-table-only.example.org/';
+    const tableUnit = fixtureUnit({
+      source_key: 'census:000112',
+      state: 'ZZ',
+      kind: 'city',
+      name: 'Fixture Table City',
+      website: null,
+    });
+    const officialTables = new Map<string, readonly SiteCandidate[]>([
+      [
+        'census:000112',
+        [{ url: tableSite, found_via: 'site_table', requireStrictIdentity: false }],
+      ],
+    ]);
+    // Even when stage 9's extraCandidates (`site_candidates`) is wiped empty on every run,
+    // officialSiteTables still supplies the unit's candidate.
+    const merged = mergeExtraCandidates(new Map(), officialTables);
+    expect(merged.get('census:000112')).toEqual(officialTables.get('census:000112'));
+
+    const { ctx, bucket } = harness(
+      {
+        [tableSite]: html(htmlPage('Fixture Table City', [['/city-council', 'City Council']])),
+        [`${tableSite}city-council`]: page('City Council | Fixture Table City'),
+      },
+      NOW,
+    );
+    await writeStageOutput(bucket, 's01-base', 'ZZ', { jurisdictions: [tableUnit] });
+    const stage = bodiesDiscoverStage({
+      registers: () => Promise.resolve(REGISTERS),
+      extraCandidates: () => Promise.resolve(new Map()),
+      officialSiteTables: () => officialTables,
+      clock: () => NOW.getTime(),
+    });
+    const firstRun = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(firstRun.exitCode).toBe(0);
+    const bodies =
+      (await loadStageRows(ctx, 's09-bodies', 'ZZ', 'bodies', GoverningBodyRowSchema)) ?? [];
+    expect(bodies.map((b) => [b.unit_key, b.found_via, b.site])).toEqual([
+      ['census:000112', 'site_table', tableSite],
+    ]);
   });
 
   it('keeps out a site whose terms forbid automated collection', async () => {

@@ -66,12 +66,37 @@ describe('findTermsLink', () => {
     );
   });
 
-  it('falls back to the other policy pages by anchor or path', () => {
+  it('prefers explicit legal anchor words over path-only matches and skips rate sheets, rule books, and /policies/ files', () => {
     const html = '<main><a href="/zz-a">Privacy</a> <a href="/zz-legal-notices">Notices</a></main>';
-    expect(findTermsLink(html, HOME)).toBe('https://www.zz-fixture.example.test/zz-legal-notices');
+    expect(findTermsLink(html, HOME)).toBe('https://www.zz-fixture.example.test/zz-a');
     expect(findTermsLink('<a href="/zz-p">Site Privacy</a>', HOME)).toBe(
       'https://www.zz-fixture.example.test/zz-p',
     );
+    expect(findTermsLink('<a href="/legal">Legal Notice</a>', HOME)).toBe(
+      'https://www.zz-fixture.example.test/legal',
+    );
+    expect(findTermsLink('<a href="/copy">Copyright</a>', HOME)).toBe(
+      'https://www.zz-fixture.example.test/copy',
+    );
+    expect(findTermsLink('<a href="/t">Terms and Conditions</a>', HOME)).toBe(
+      'https://www.zz-fixture.example.test/t',
+    );
+
+    // Rate sheets, fee schedules, board rule books, and generic /policies/ links must never stop a unit.
+    expect(
+      findTermsLink(
+        '<main><a href="/policies/amenity-rate-sheet.pdf">Amenity Rates</a><a href="/board-policies">Board Policies</a><a href="/documents/policies/rules.pdf">Rule Book</a><a href="/fees">Fee Schedule</a><a href="/council/terms-of-office">Council Terms of Office</a></main>',
+        HOME,
+      ),
+    ).toBeNull();
+
+    // Prefer a legal page on the same host over a subdomain when both exist.
+    expect(
+      findTermsLink(
+        '<main><a href="https://legal.zz-fixture.example.test/terms">Terms of Use</a><a href="/terms-of-use">Terms of Use</a></main>',
+        HOME,
+      ),
+    ).toBe('https://www.zz-fixture.example.test/terms-of-use');
   });
 
   it('gives null when the page has no terms link', () => {

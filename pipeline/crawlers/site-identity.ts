@@ -164,10 +164,22 @@ const KIND_WORDS_RE =
   '(?:charter township|city and county|consolidated government|unified government|metropolitan government|incorporated village|city|town|village|borough|township|county|parish|municipality|plantation)';
 
 const GENERIC_UNIT_WORDS: ReadonlySet<string> = new Set(
-  'district districts dist authority auth commission board department company corporation association service services system no number special the of and for in at public community regional area joint inc agency improvement protection rural school sch schools unified independent consolidated union elementary high central free municipal county city town township village borough parish state metropolitan metro fire water sewer sanitary sanitation library hospital housing park parks recreation cemetery conservation soil utility utilities power electric health development redevelopment airport port drainage levee flood control irrigation road street lighting ambulance emergency mosquito vector weed college technical county wide'.split(
+  'district districts dist authority auth commission board department company corporation corp association service services system no number special the of and for in at public community regional area joint inc agency improvement protection rural school sch schl schools unified unif independent ind consolidated union elementary elem high central ctl free municipal county co city town township village borough parish state metropolitan metro fire water sewer sanitary sanitation library hospital housing park parks recreation cemetery conservation soil utility utilities power electric health development redevelopment airport port drainage levee flood control irrigation road street lighting ambulance emergency mosquito vector weed college technical wide isd usd cusd ccsd chsd ufsd hsd esd csd sd'.split(
     ' ',
   ),
 );
+
+const SCHOOL_CODE_TOKEN =
+  /^(?:\d+[a-z]{0,2}|r|c|re|(?:r|c|re|j|jt|k|u|s|d)\d+[a-z]?|i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/;
+
+const SCHOOL_PAGE_WORDS =
+  /\b(?:school|schools|sch|district|dist|isd|usd|cusd|ccsd|chsd|ufsd|hsd|esd|csd|sd|education|academy|unified|elementary|high school|k12|board of education)\b/;
+
+const SPECIAL_DISTRICT_PAGE_WORDS =
+  /\b(?:district|dist|authority|auth|fire|water|sewer|sanitary|sanitation|library|hospital|housing|park|parks|recreation|cemetery|conservation|soil|utility|utilities|power|electric|health|airport|port|drainage|levee|flood|irrigation|road|lighting|ambulance|emergency|mosquito|vector|transit|metropolitan|metro|cdd|fpd|swcd|rcd|mud|pud|wsd|wd)\b/;
+
+const CIVIL_GOV_TITLE_PATTERN =
+  /\b(?:city|town|village|borough|township|county|parish) of\b|\b(?:borough|township|county)\b|\b(?:city|town|village) (?:hall|council|government|clerk|commissioners?)\b/;
 
 const GOVERNANCE_WORDS =
   /\b(?:agendas?|minutes|ordinances?|resolutions?|public notices?|board meetings?|meeting (?:schedule|dates|notices?)|board of (?:directors|commissioners|trustees|supervisors|education|selectmen)|board members?|city council|town board|village board|town council|township trustees|commissioners|clerk|superintendent|transparency|budgets?)\b/gi;
@@ -292,7 +304,8 @@ function matchesAddressKey(key: AddressKey, normalizedPageText: string): boolean
 function stripHtmlToPlainText(html: string): string {
   const withoutNoise = html
     .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ');
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/></g, '> <');
   return load(`<div>${withoutNoise}</div>`)('div').text().replace(/\s+/g, ' ').trim();
 }
 
@@ -436,7 +449,13 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
   const unitNameNorm = normalizeName(unit.name);
   const unitTokens = normalizeName(unit.name.replace(/\(.*?\)/g, ' '))
     .split(' ')
-    .filter((w) => w !== '' && !GENERIC_UNIT_WORDS.has(w) && !/^\d+$/.test(w));
+    .filter(
+      (w) =>
+        w !== '' &&
+        !GENERIC_UNIT_WORDS.has(w) &&
+        !/^\d+$/.test(w) &&
+        !(unit.kind === 'school_district' && SCHOOL_CODE_TOKEN.test(w)),
+    );
 
   const core =
     unitTokens.length > 0 &&
@@ -509,11 +528,12 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
     );
 
   const civInSpecial =
-    unit.kind === 'special_district' &&
-    /\b(?:city|town|village|borough|township|county) of\b|\b(?:borough|township|county)\b/.test(
-      titleAndH1Norm,
-    ) &&
-    !core;
+    (unit.kind === 'special_district' &&
+      CIVIL_GOV_TITLE_PATTERN.test(titleAndH1Norm) &&
+      (!core || !SPECIAL_DISTRICT_PAGE_WORDS.test(titleAndH1Norm))) ||
+    (unit.kind === 'school_district' &&
+      CIVIL_GOV_TITLE_PATTERN.test(titleAndH1Norm) &&
+      !SCHOOL_PAGE_WORDS.test(titleAndH1Norm));
 
   const deptWordsFound = new Set(titleAndH1Norm.match(DEPARTMENT_WORDS) ?? []);
   const dept =
@@ -548,6 +568,7 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
     !otherKind &&
     !otherCounty &&
     !otherStateTitle &&
+    !civInSpecial &&
     !(hasOtherState && !hasState) &&
     (hasZip || hasState || hasCity || ownCountyOnPage) &&
     gov;

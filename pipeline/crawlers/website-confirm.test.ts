@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildSharedAddressIndex,
   confirmSiteIdentity,
+  evaluateSiteIdentity,
   namesUnit,
   unitNameKey,
 } from './website-confirm.ts';
@@ -316,5 +317,76 @@ describe('postal-address site identity confirmation', () => {
     });
     expect(guideVerdict.accept).toBe(false);
     expect(guideVerdict.refused).toContain('guide');
+  });
+
+  it('allows name-test OR strict check ONLY for official curated lists and enforces strict check for unverified guesses', () => {
+    const lookAlikeHtml = page(
+      'Fixtureville',
+      'Fixtureville Community Directory',
+      'Local news and businesses in Fixtureville.',
+    );
+
+    // Unverified guess: namesUnit passes, but strict check fails -> MUST be rejected!
+    const guessRejected = evaluateSiteIdentity({
+      unit: cityUnit,
+      finalUrl: 'https://www.fixtureville-news.example.com/',
+      homeHtml: lookAlikeHtml,
+      origin: 'unverified_guess',
+    });
+    expect(guessRejected.engineNameOk).toBe(true);
+    expect(guessRejected.strict.accept).toBe(false);
+    expect(guessRejected.accept).toBe(false);
+
+    // Official list: namesUnit passes -> accepted.
+    const listByName = evaluateSiteIdentity({
+      unit: cityUnit,
+      finalUrl: 'https://www.fixtureville.example.gov/',
+      homeHtml: lookAlikeHtml,
+      origin: 'official_list',
+    });
+    expect(listByName.accept).toBe(true);
+
+    // Official list: title does not name unit, but postal address + ZIP passes strict check -> accepted.
+    const genericTitleWithAddress = page(
+      'Municipal Portal',
+      'Welcome',
+      '100 N. Main St., Fixtureville, OH 43001.',
+    );
+    const listByStrict = evaluateSiteIdentity({
+      unit: cityUnit,
+      finalUrl: 'https://www.muni-portal.example.gov/',
+      homeHtml: genericTitleWithAddress,
+      origin: 'official_list',
+    });
+    expect(listByStrict.engineNameOk).toBe(false);
+    expect(listByStrict.strict.accept).toBe(true);
+    expect(listByStrict.accept).toBe(true);
+
+    // Unverified guess with strict proof (street + ZIP) -> accepted.
+    const guessWithStrict = evaluateSiteIdentity({
+      unit: cityUnit,
+      finalUrl: 'https://www.muni-portal.example.org/',
+      homeHtml: genericTitleWithAddress,
+      origin: 'unverified_guess',
+    });
+    expect(guessWithStrict.accept).toBe(true);
+
+    // Even on an official list, a surrounding city site is refused for a school district.
+    const schoolUnit: SiteIdentityUnit = {
+      id: 'unit-sch-1',
+      name: 'Fixtureville Sch Dist',
+      kind: 'school_district',
+      state: 'OH',
+      zip: '43001',
+    };
+    const citySiteForSchool = evaluateSiteIdentity({
+      unit: schoolUnit,
+      finalUrl: 'https://www.fixtureville.gov/',
+      homeHtml: page('City of Fixtureville', 'City Hall', 'Ohio 43001. City Council agendas.'),
+      engineNameOk: true,
+      origin: 'official_list',
+    });
+    expect(citySiteForSchool.accept).toBe(false);
+    expect(citySiteForSchool.strict.refused).toContain('civ_in_special');
   });
 });
