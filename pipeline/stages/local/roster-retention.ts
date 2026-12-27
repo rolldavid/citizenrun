@@ -157,9 +157,19 @@ export function resolveBareYearTermEndIso(
       if (kind === 'township') return `${String(year)}-11-20`;
       return null;
     case 'IL':
-      // Illinois township terms begin the third Monday in May (60 ILCS 1/50-15); municipal terms follow the April consolidated election.
+      // Illinois township terms begin the third Monday in May (60 ILCS 1/50-15); municipal,
+      // school, and special district terms follow the April consolidated election (first Monday in May).
       if (kind === 'township') return nthWeekdayOfMonthIso(year, 5, 1, 3);
-      if (kind === 'city' || kind === 'village') return nthWeekdayOfMonthIso(year, 5, 1, 1);
+      if (
+        kind === 'city' ||
+        kind === 'village' ||
+        kind === 'town' ||
+        kind === 'municipality' ||
+        kind === 'school_district' ||
+        kind === 'special_district'
+      ) {
+        return nthWeekdayOfMonthIso(year, 5, 1, 1);
+      }
       return null;
     case 'NY':
       if (kind === 'school_district') return `${String(year)}-06-30`;
@@ -220,6 +230,7 @@ export type CountyDirectoryRefreshReason =
   | 'initial_read'
   | 'content_changed'
   | 'january_turnover_round'
+  | 'post_handover_round'
   | 'december_january_weekly'
   | 'unchanged_skip';
 
@@ -245,6 +256,7 @@ export function evaluateCountyDirectoryRefreshSchedule(input: {
   readonly today: string;
   readonly lastReadOn: string | null;
   readonly effectiveFrom?: string | null;
+  readonly turnoverHoldOn?: string | null;
   readonly contentChanged?: boolean;
   readonly linkChanged?: boolean;
   readonly turnoverRoundStart?: string;
@@ -254,6 +266,7 @@ export function evaluateCountyDirectoryRefreshSchedule(input: {
     today,
     lastReadOn,
     effectiveFrom = null,
+    turnoverHoldOn = null,
     contentChanged = false,
     linkChanged = false,
     turnoverRoundStart = '2027-01-06',
@@ -274,6 +287,13 @@ export function evaluateCountyDirectoryRefreshSchedule(input: {
 
   if (contentChanged || linkChanged) {
     return { shouldRead: true, reason: 'content_changed', nextScheduledReadOn: today };
+  }
+
+  if (turnoverHoldOn !== null) {
+    const postHandoverEnd = addDaysIso(turnoverHoldOn, 30);
+    if (today >= turnoverHoldOn && today <= postHandoverEnd && lastReadOn < turnoverHoldOn) {
+      return { shouldRead: true, reason: 'post_handover_round', nextScheduledReadOn: today };
+    }
   }
 
   if (today >= turnoverRoundStart && today <= turnoverRoundEnd && lastReadOn < turnoverRoundStart) {

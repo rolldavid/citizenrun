@@ -35,6 +35,13 @@ import {
   streamTransient,
   type PdfLine,
 } from './batch23-shared.ts';
+import {
+  IL_MUNICIPAL_MAY_HANDOVER_CUTOFF,
+  IL_TOWNSHIP_MAX_HOLDERS,
+  IL_TOWNSHIP_MAX_TRUSTEES,
+  isHeldByIlMunicipalTurnover,
+  readIlCountyBook,
+} from './il-county-books.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import {
   directoryRow,
@@ -184,6 +191,35 @@ export const SOURCE_IDS = [
   'il-vermilion-local-directory',
   'il-washington-local-directory',
   'il-woodford-local-directory',
+  'il-henry-local-directory',
+  'il-livingston-local-directory',
+  'il-macon-local-directory',
+  'il-lasalle-local-directory',
+  'il-carroll-local-directory',
+  'il-whiteside-municipal-directory',
+  'il-cass-local-directory',
+  'il-montgomery-local-directory',
+  'il-cumberland-local-directory',
+  'il-adams-villages-directory',
+  'il-bond-local-directory',
+  'il-marion-local-directory',
+  'il-hancock-local-directory',
+  'il-scott-local-directory',
+  'il-mercer-townships-directory',
+  'il-fulton-highway-commissioners',
+  'il-lee-highway-commissioners',
+  'il-mclean-highway-commissioners',
+  'il-fayette-highway-commissioners',
+  'il-jackson-highway-commissioners',
+  'il-dewitt-highway-commissioners',
+  'il-clay-highway-commissioners',
+  'il-franklin-highway-commissioners',
+  'il-schuyler-highway-commissioners',
+  'il-crawford-highway-commissioners',
+  'il-piatt-highway-commissioners',
+  'il-moultrie-highway-commissioners',
+  'il-putnam-highway-commissioners',
+  'il-quad-cities-regional-directory',
   'mn-anoka-local-directory',
   'mn-brown-local-directory',
   'mn-carlton-local-directory',
@@ -449,6 +485,18 @@ function resolveStatutoryBareYear(
   if (state === 'MN' && (unitKind === 'township' || unitKind === 'town' || unitKind === 'city')) {
     return resolveBareYearTermEndIso(year, state, unitKind, termEndDay) ?? yearStr;
   }
+  if (
+    state === 'IL' &&
+    (unitKind === 'township' ||
+      unitKind === 'city' ||
+      unitKind === 'village' ||
+      unitKind === 'town' ||
+      unitKind === 'municipality' ||
+      unitKind === 'school_district' ||
+      unitKind === 'special_district')
+  ) {
+    return resolveBareYearTermEndIso(year, state, unitKind, termEndDay) ?? yearStr;
+  }
   return yearStr;
 }
 
@@ -487,6 +535,11 @@ export function parseCountyTermEnd(
   const slashMy = /\b(0?[1-9]|1[0-2])\/(20\d{2})\b/u.exec(text);
   if (slashMy?.[1] !== undefined && slashMy[2] !== undefined) {
     return `${slashMy[2]}-${slashMy[1].padStart(2, '0')}`;
+  }
+
+  const slashMyShort = /(?:^|[\s.(])(0?[1-9]|1[0-2])\/([1-3]\d)(?:$|[\s.)])/u.exec(text);
+  if (slashMyShort?.[1] !== undefined && slashMyShort[2] !== undefined) {
+    return `20${slashMyShort[2]}-${slashMyShort[1].padStart(2, '0')}`;
   }
 
   const namedFull =
@@ -1203,12 +1256,12 @@ export function classifyOfficeHeading(
   }
 
   if (
-    /\b(?:superintendent\s+of\s+highways|supt\.?\s+of\s+highways|highway\s+superintendent|highway\s+supt\.?|highway\s+commissioner|highway\s+comm\.?|road\s+commissioner|road\s+comm\.?)\b/iu.test(
+    /\b(?:superintendent\s+of\s+highways|supt\.?\s+of\s+highways|highway\s+superintendent|highway\s+supt\.?|highway\s+commissioner|highway\s+comm\.?|hwy\.?\s+commis?sioner|road\s+commissioner|road\s+commis?sion|road\s+comm\.?|rd\.?\s+commissioner)\b/iu.test(
       text,
     )
   ) {
     const isIlHighwayCommissioner =
-      state?.toUpperCase() === 'IL' && /\b(?:highway|road)\s+comm/iu.test(text);
+      state?.toUpperCase() === 'IL' && /\b(?:highway|hwy\.?|road|rd\.?)\s+comm/iu.test(text);
     return {
       kind: 'elected',
       officeTitle: isIlHighwayCommissioner ? 'Highway Commissioner' : 'Highway Superintendent',
@@ -1662,6 +1715,11 @@ export function evaluateCountyDirectoryGuards(input: {
     string,
     { readonly unitName: string; readonly names: Set<string>; readonly mayors: Set<string> }
   >();
+  // 60 ILCS 1/50-5: Illinois townships elect at most 8 holders total (Supervisor, Clerk, Assessor, Highway Commissioner, 4 Trustees).
+  const ilTownshipHolders = new Map<
+    string,
+    { readonly unitName: string; readonly names: Set<string> }
+  >();
   for (const row of rows) {
     if (row.holder === null || row.officeTitle === null) continue;
     const normUnit = normalizePlaceKey(row.unit.name);
@@ -1674,6 +1732,15 @@ export function evaluateCountyDirectoryGuards(input: {
     };
     group.names.add(row.holder.full.toLowerCase());
     holdersByBody.set(key, group);
+
+    if (state === 'IL' && row.unit.kind === 'township') {
+      const twp = ilTownshipHolders.get(normUnit) ?? {
+        unitName: row.unit.name,
+        names: new Set<string>(),
+      };
+      twp.names.add(`${row.officeTitle.toLowerCase()}|${row.holder.full.toLowerCase()}`);
+      ilTownshipHolders.set(normUnit, twp);
+    }
 
     if (
       state === 'WI' &&
@@ -1719,7 +1786,8 @@ export function evaluateCountyDirectoryGuards(input: {
       seatLimits?.get(`${normUnit}|${group.officeTitle.toLowerCase()}`) ??
       seatLimits?.get(normUnit);
     // Statutory board size limits: WI town boards <= 5 (Wis. Stat. 60.21(1));
-    // MI township trustees <= 4 (MCL 41.70); MI village trustees <= 6 (MCL 62.1).
+    // MI township trustees <= 4 (MCL 41.70); MI village trustees <= 6 (MCL 62.1);
+    // IL township trustees <= 4 (60 ILCS 1/50-5).
     const statutoryLimit =
       state === 'WI' &&
       group.unitKind === 'town' &&
@@ -1729,7 +1797,9 @@ export function evaluateCountyDirectoryGuards(input: {
           ? 4
           : state === 'MI' && group.unitKind === 'village' && group.officeTitle === 'Trustee'
             ? 6
-            : undefined;
+            : state === 'IL' && group.unitKind === 'township' && group.officeTitle === 'Trustee'
+              ? IL_TOWNSHIP_MAX_TRUSTEES
+              : undefined;
     const maxSeats = explicitLimit ?? statutoryLimit;
     if (maxSeats !== undefined && group.names.size > maxSeats) {
       overSeatBodies.push({
@@ -1776,6 +1846,19 @@ export function evaluateCountyDirectoryGuards(input: {
         officeTitle: 'City Council',
         count: cityBoard.names.size,
         maxSeats: maxCitySeats,
+      });
+    }
+  }
+
+  for (const [normUnit, twp] of ilTownshipHolders) {
+    const maxHolders = seatLimits?.get(`${normUnit}|township`) ?? IL_TOWNSHIP_MAX_HOLDERS;
+    if (twp.names.size > maxHolders) {
+      overSeatBodies.push({
+        unitName: twp.unitName,
+        unitKind: 'township',
+        officeTitle: 'Township Elected Officers',
+        count: twp.names.size,
+        maxSeats: maxHolders,
       });
     }
   }
@@ -2357,9 +2440,31 @@ export function parseCountyLocalDirectory(
       termEnd !== null
         ? normalizeTermEndIso(termEnd, { state: entry.state, unitKind: unit.kind, termEndDay })
         : null;
+    if (
+      entry.state === 'IL' &&
+      isHeldByIlMunicipalTurnover({
+        unitKind: unit.kind,
+        termEnd,
+        readOn,
+        turnoverHoldOn,
+        editionDate,
+      })
+    ) {
+      heldTurnoverRows += 1;
+      return;
+    }
     const rowSurvivesTurnover =
-      turnoverHoldOn !== null && rowTermEndIso !== null && rowTermEndIso > turnoverHoldOn;
-    if (turnoverHoldActive && MUNICIPAL_TURNOVER_KINDS.has(unit.kind) && !rowSurvivesTurnover) {
+      turnoverHoldOn !== null &&
+      rowTermEndIso !== null &&
+      (entry.state === 'IL'
+        ? rowTermEndIso > IL_MUNICIPAL_MAY_HANDOVER_CUTOFF
+        : rowTermEndIso > turnoverHoldOn);
+    if (
+      entry.state !== 'IL' &&
+      turnoverHoldActive &&
+      MUNICIPAL_TURNOVER_KINDS.has(unit.kind) &&
+      !rowSurvivesTurnover
+    ) {
       heldTurnoverRows += 1;
       return;
     }
@@ -2827,7 +2932,21 @@ export function parseCountyLocalDirectory(
   }
 
   const effectiveExpectedPlaces = censusPlaces.filter((p) => {
-    if (turnoverHoldActive && MUNICIPAL_TURNOVER_KINDS.has(p.kind)) return false;
+    if (entry.state === 'IL') {
+      if (
+        isHeldByIlMunicipalTurnover({
+          unitKind: p.kind,
+          termEnd: null,
+          readOn,
+          turnoverHoldOn,
+          editionDate,
+        })
+      ) {
+        return false;
+      }
+    } else if (turnoverHoldActive && MUNICIPAL_TURNOVER_KINDS.has(p.kind)) {
+      return false;
+    }
     if (mnCityHoldActive && p.kind === 'city') return false;
     return true;
   });
@@ -4457,6 +4576,10 @@ export async function readCountyLocalDirectory(
       entry,
       options.units !== undefined ? { units: options.units } : {},
     );
+  }
+
+  if (entry.shape === 'il_county_book') {
+    return readIlCountyBook(ctx, entry);
   }
 
   let targetUrl = entry.edition_link.direct_url;

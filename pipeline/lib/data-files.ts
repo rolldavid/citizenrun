@@ -2468,6 +2468,7 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'place_blocks',
   'staff_cards',
   'town_pages',
+  'il_county_book',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 

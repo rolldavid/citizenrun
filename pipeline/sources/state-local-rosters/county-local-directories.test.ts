@@ -111,7 +111,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 178 county lists across 16 states with unique keys and 1-line reader export', () => {
+  it('loads all 207 county lists across 16 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -123,12 +123,12 @@ describe('county-local-directories register and reader wiring', () => {
     const ilEntries = countyLocalDirectories('IL');
     const mnEntries = countyLocalDirectories('MN');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(178);
+    expect(allEntries).toHaveLength(207);
     expect(caEntries).toHaveLength(10);
     expect(wiEntries).toHaveLength(32);
     expect(nyEntries).toHaveLength(33);
     expect(miEntries).toHaveLength(16);
-    expect(ilEntries).toHaveLength(14);
+    expect(ilEntries).toHaveLength(43);
     expect(mnEntries).toHaveLength(47);
     expect(waEntries).toHaveLength(6);
     expect(txEntries).toHaveLength(6);
@@ -165,8 +165,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(txEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('tx-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(178);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(178);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(207);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(207);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -187,7 +187,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(miReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mi-')));
 
     const ilReaders = countyLocalDirectoryReaders('IL');
-    expect(ilReaders).toHaveLength(14);
+    expect(ilReaders).toHaveLength(43);
     expect(ilReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('il-')));
 
     const mnReaders = countyLocalDirectoryReaders('MN');

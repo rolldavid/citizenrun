@@ -5834,6 +5834,854 @@
   name_order: first_last
   notes: Woodford County 2025-2026 Yearbook PDF covering 17 townships and 14 cities and villages.
 
+- directory: il-henry-local-directory
+  state: IL
+  county: Henry
+  county_geoid: '17073'
+  publisher: Henry County Clerk and Recorder
+  landing_url: https://www.henrycty.com/DocumentCenter/View/1242/THEHANDBOOK
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.henrycty.com/DocumentCenter/View/1242/THEHANDBOOK
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - circuit judge
+    - appointed
+    - multi-township assessor
+    - fire district
+    - precinct committeeperson
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2026-12-02'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Henry County Handbook of Elected and Appointed Officials PDF (updated December 2, 2026) covering 24 townships, 15 cities and villages, library districts, park districts, and school boards; sole source for Henry County municipal seats.
+
+- directory: il-livingston-local-directory
+  state: IL
+  county: Livingston
+  county_geoid: '17105'
+  publisher: Livingston County Clerk and Recorder
+  landing_url: https://cms3.revize.com/revize/livingstocountyil/Documents/Government/Yearbook%20updated%2008%20-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms3.revize.com/revize/livingstocountyil/Documents/Government/Yearbook%20updated%2008%20-2026.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - judiciary
+    - appointed
+    - superintendent
+    - administrator
+    - manager
+    - bar association
+    - precinct committeeman
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2026-08'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+    - town
+  column_split: false
+  name_order: first_last
+  notes: Livingston County Yearbook PDF (updated August 2026) covering 30 townships and 15 cities, villages, and towns; municipal rows hold on May 1, 2027 after the April 6, 2027 vote.
+
+- directory: il-macon-local-directory
+  state: IL
+  county: Macon
+  county_geoid: '17115'
+  publisher: Macon County Clerk
+  landing_url: https://maconcounty.illinois.gov/wp-content/uploads/Handbook-of-Officials-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://maconcounty.illinois.gov/wp-content/uploads/Handbook-of-Officials-1.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - contracted
+    - appointed
+    - farmland assessment
+    - fire protection
+    - precinct committeeman
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2025-04-24'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Macon County Handbook of County and Township Officials PDF (April 24, 2025) covering City of Decatur, 12 villages and cities, and 17 townships while excluding contracted assessors.
+
+- directory: il-lasalle-local-directory
+  state: IL
+  county: LaSalle
+  county_geoid: '17099'
+  publisher: LaSalle County Clerk
+  landing_url: https://www.lasallecountyil.gov/DocumentCenter/View/1425/Municipality-Officials-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lasallecountyil.gov/DocumentCenter/View/1425/Municipality-Officials-PDF
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - deputy clerk
+    - appointed
+    - administrator
+    - manager
+    - attorney
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2026-07-08'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: LaSalle County Municipality Officials PDF (July 2026) parsed by column x-bands across 25 cities and villages with addresses and phones dropped at read time; holds on May 1, 2027.
+
+- directory: il-carroll-local-directory
+  state: IL
+  county: Carroll
+  county_geoid: '17015'
+  publisher: Carroll County Clerk and Recorder
+  landing_url: https://www.carrollcountyil.gov/Documents/Departments/Clerk%20and%20Recorder/Documents%20and%20Forms/2025-2026%20YEARBOOK.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.carrollcountyil.gov/Documents/Departments/Clerk%20and%20Recorder/Documents%20and%20Forms/2025-2026%20YEARBOOK.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - appointed
+    - post office
+    - multi-township
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2026'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Carroll County 2025-2026 Yearbook PDF covering 7 cities and villages and 12 townships using S/C/HC/T/A officer prefixes.
+
+- directory: il-whiteside-municipal-directory
+  state: IL
+  county: Whiteside
+  county_geoid: '17195'
+  publisher: Whiteside County Clerk
+  landing_url: https://whitesidecountyil.gov/DocumentCenter/View/236/County-Clerk-Year-Book-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://whitesidecountyil.gov/DocumentCenter/View/236/County-Clerk-Year-Book-PDF
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - city managers
+    - administrators
+    - economic development
+    - enterprise zone
+    - housing authority
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2026'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Whiteside County 2025-2026 Yearbook PDF municipal sections (Mayors and City Clerks for 11 cities and villages; townships stay on the dedicated Whiteside township reader); holds on May 1, 2027.
+
+- directory: il-cass-local-directory
+  state: IL
+  county: Cass
+  county_geoid: '17017'
+  publisher: Cass County Clerk
+  landing_url: https://co.cass.il.us/application/files/9517/9260/3840/CassCo_Directory_update.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://co.cass.il.us/application/files/9517/9260/3840/CassCo_Directory_update.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: same_line
+  skip_words:
+    - appointed
+    - multi-township
+    - rural fire
+    - library director
+    - zoning
+    - housing authority
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2026-10-21'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Cass County Local Public Officials Directory PDF (October 2026) covering 11 townships, 5 cities and villages with printed April 2027 and April 2029 terms, and library districts while skipping appointed officers and fire protection districts.
+
+- directory: il-montgomery-local-directory
+  state: IL
+  county: Montgomery
+  county_geoid: '17135'
+  publisher: Montgomery County Clerk and Recorder
+  landing_url: https://montgomerycountyil.gov/wp-content/uploads/TownshipOfficials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://montgomerycountyil.gov/wp-content/uploads/TownshipOfficials.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - multi-township
+    - appointed
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: last_first
+  notes: Montgomery County Township Officials PDF covering sitting Supervisors, Clerks, Highway Commissioners, Assessors, and Trustees across county townships in Last, First column layout.
+
+- directory: il-cumberland-local-directory
+  state: IL
+  county: Cumberland
+  county_geoid: '17035'
+  publisher: Cumberland County Clerk and Recorder
+  landing_url: https://cumberlandcoil.gov/pdf/2025%20Cumberland%20County%20Yearbook.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cumberlandcoil.gov/pdf/2025%20Cumberland%20County%20Yearbook.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: same_line
+  skip_words:
+    - fire protection
+    - attorney
+    - utilities
+    - public works
+    - precinct committeeperson
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2025'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+    - city
+    - village
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Cumberland County 2025 Yearbook rotated two-half booklet PDF covering 8 townships, 4 villages and cities, and township park and library districts.
+
+- directory: il-adams-villages-directory
+  state: IL
+  county: Adams
+  county_geoid: '17001'
+  publisher: Adams County Clerk
+  landing_url: https://www.adamscountyil.gov/government/villages/trustees/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.adamscountyil.gov/government/villages/trustees/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: same_line
+  skip_words:
+    - not elected
+    - appointed
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Adams County village HTML tables across trustees, mayors-presidents, and clerks pages for 13 villages with printed 2027 and 2029 term ends; skips NOT ELECTED clerks and holds 2027 seats on May 1, 2027.
+
+- directory: il-bond-local-directory
+  state: IL
+  county: Bond
+  county_geoid: '17005'
+  publisher: Bond County Clerk and Recorder
+  landing_url: https://bondcountyil.gov/county-clerk/elected-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://bondcountyil.gov/county-clerk/elected-officials/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - county
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Bond County Clerk Elected Officials HTML page covering Township Supervisors across 9 townships.
+
+- directory: il-marion-local-directory
+  state: IL
+  county: Marion
+  county_geoid: '17121'
+  publisher: Marion County Clerk and Recorder
+  landing_url: https://marioncountyil.gov/township-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://marioncountyil.gov/township-officials/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - multi township
+    - multi-twnp
+    - cemetery
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: last_first
+  notes: Marion County Township Officials HTML table (Last, First) covering 17 townships while skipping multi-township and cemetery rows and refusing any over-cap office mixing outgoing and incoming holders.
+
+- directory: il-hancock-local-directory
+  state: IL
+  county: Hancock
+  county_geoid: '17067'
+  publisher: Hancock County Clerk and Recorder
+  landing_url: https://hancockcounty-il.gov/township-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://hancockcounty-il.gov/township-officials/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - appointed
+    - multi-township
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Hancock County Township Officials HTML page covering Clerks, Supervisors, Highway Commissioners, and Assessors across 23 townships.
+
+- directory: il-scott-local-directory
+  state: IL
+  county: Scott
+  county_geoid: '17171'
+  publisher: Scott County Clerk and Recorder
+  landing_url: https://www.scottcoil.gov/villagesandtownships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.scottcoil.gov/villagesandtownships
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - appointed
+    - vacant
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - village
+    - town
+    - city
+  column_split: false
+  name_order: first_last
+  notes: Scott County Villages and Townships HTML page covering 4 villages, Town of Naples, and City of Winchester (with Wards 1-3); holds on May 1, 2027.
+
+- directory: il-mercer-townships-directory
+  state: IL
+  county: Mercer
+  county_geoid: '17131'
+  publisher: Mercer County Highway Department
+  landing_url: https://www.mercercountyil.org/deparments/highway.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.mercercountyil.org/deparments/highway.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words:
+    - county engineer
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Mercer County Highway Department HTML table covering Supervisors and Highway Commissioners across Mercer County townships.
+
+- directory: il-fulton-highway-commissioners
+  state: IL
+  county: Fulton
+  county_geoid: '17057'
+  publisher: Fulton County Highway Department
+  landing_url: https://fultoncountyil.gov/wp-content/uploads/2025/06/Fulton-County-Road-Commissioners-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://fultoncountyil.gov/wp-content/uploads/2025/06/Fulton-County-Road-Commissioners-1.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2025-06'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Fulton County Road Commissioners PDF filling one Highway Commissioner seat per township across 26 townships.
+
+- directory: il-lee-highway-commissioners
+  state: IL
+  county: Lee
+  county_geoid: '17103'
+  publisher: Lee County Highway Department
+  landing_url: https://www.leecountyil.com/DocumentCenter/View/857/Township-Road-Commisioners-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.leecountyil.com/DocumentCenter/View/857/Township-Road-Commisioners-PDF
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Lee County Township Road Commissioners PDF filling one Highway Commissioner seat per township across 22 townships.
+
+- directory: il-mclean-highway-commissioners
+  state: IL
+  county: McLean
+  county_geoid: '17113'
+  publisher: McLean County Highway Department
+  landing_url: https://www.mcleancountyil.gov/322/Township-Highway-Road-Commissioners
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.mcleancountyil.gov/322/Township-Highway-Road-Commissioners
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: McLean County Township Highway Road Commissioners HTML table filling one Highway Commissioner seat per township.
+
+- directory: il-fayette-highway-commissioners
+  state: IL
+  county: Fayette
+  county_geoid: '17051'
+  publisher: Fayette County Highway Department
+  landing_url: https://www.fayettecountyillinois.gov/county-agencies/highway-department/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.fayettecountyillinois.gov/county-agencies/highway-department/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Fayette County Highway Department HTML table filling one Highway Commissioner seat per township.
+
+- directory: il-jackson-highway-commissioners
+  state: IL
+  county: Jackson
+  county_geoid: '17077'
+  publisher: Jackson County Highway Department
+  landing_url: https://www.jacksoncounty-il.gov/238/Township-Highway-Commissioners
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jacksoncounty-il.gov/238/Township-Highway-Commissioners
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Jackson County Township Highway Commissioners HTML table filling one Highway Commissioner seat per township.
+
+- directory: il-dewitt-highway-commissioners
+  state: IL
+  county: De Witt
+  county_geoid: '17039'
+  publisher: De Witt County Highway Department
+  landing_url: https://dewittcountyil.gov/township_highway_commissioners/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://dewittcountyil.gov/township_highway_commissioners/index.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: De Witt County Township Highway Commissioners HTML table filling one Highway Commissioner seat per township across 13 townships.
+
+- directory: il-clay-highway-commissioners
+  state: IL
+  county: Clay
+  county_geoid: '17025'
+  publisher: Clay County Highway Department
+  landing_url: https://claycounty.illinois.gov/engineering-highway/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://claycounty.illinois.gov/engineering-highway/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Clay County Engineering and Highway HTML list filling one Highway Commissioner seat per township across 12 townships.
+
+- directory: il-franklin-highway-commissioners
+  state: IL
+  county: Franklin
+  county_geoid: '17055'
+  publisher: Franklin County Highway Department
+  landing_url: https://franklincountyil.gov/highway/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://franklincountyil.gov/highway/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Franklin County Highway Department HTML tables filling one Highway Commissioner seat per township across 12 townships.
+
+- directory: il-schuyler-highway-commissioners
+  state: IL
+  county: Schuyler
+  county_geoid: '17169'
+  publisher: Schuyler County Highway Department
+  landing_url: https://www.schuylercounty.org/departments/highway-department/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.schuylercounty.org/departments/highway-department/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Schuyler County Highway Department HTML township blocks reading only Township h4 headings and sibling paragraphs so unrelated page header text and permit tables are ignored.
+
+- directory: il-crawford-highway-commissioners
+  state: IL
+  county: Crawford
+  county_geoid: '17033'
+  publisher: Crawford County Highway Department
+  landing_url: https://crawfordcountyil.org/highway-department/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://crawfordcountyil.org/highway-department/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Crawford County Highway Department HTML list filling one Highway Commissioner seat per township across 10 townships.
+
+- directory: il-piatt-highway-commissioners
+  state: IL
+  county: Piatt
+  county_geoid: '17147'
+  publisher: Piatt County Highway Department
+  landing_url: https://highway.piatt.gov/road_commissioners/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://highway.piatt.gov/road_commissioners/index.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Piatt County Highway Department HTML grid filling one Highway Commissioner seat per township across 8 townships.
+
+- directory: il-moultrie-highway-commissioners
+  state: IL
+  county: Moultrie
+  county_geoid: '17139'
+  publisher: Moultrie County Highway Department
+  landing_url: https://www.moultriecountyil.gov/departments/highway/road_commissioners.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.moultriecountyil.gov/departments/highway/road_commissioners.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Moultrie County Highway Department HTML table filling one Highway Commissioner seat per township across 8 townships.
+
+- directory: il-putnam-highway-commissioners
+  state: IL
+  county: Putnam
+  county_geoid: '17155'
+  publisher: Putnam County Highway Department
+  landing_url: https://putnamil.gov/departments/highway_department.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://putnamil.gov/departments/highway_department.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Putnam County Highway Department HTML table filling one Highway Commissioner seat per township across 4 townships.
+
+- directory: il-quad-cities-regional-directory
+  state: IL
+  county: Rock Island and Mercer
+  county_geoid: '17161'
+  publisher: Bi-State Regional Commission
+  landing_url: https://bistateonline.org/documents/administration/5149-public-officials-directory-april-2026/file
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://bistateonline.org/documents/administration/5149-public-officials-directory-april-2026/file
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: same_line
+  skip_words:
+    - appointed
+    - city manager
+    - administrator
+    - departments
+    - boards and commissions
+    - henry county
+    - iowa
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: '2027-05-01'
+  edition_date: '2026-04'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - city
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: Bi-State Regional Commission Public Officials Directory PDF (April 2026) strictly scoped to Rock Island and Mercer counties in Illinois; excludes Henry County (covered by the Henry County Handbook) and all Iowa counties; holds May 2027 expiring terms on May 1, 2027.
+
 - directory: mn-anoka-local-directory
   state: MN
   county: Anoka

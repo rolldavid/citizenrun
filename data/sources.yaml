@@ -67319,3 +67319,583 @@
   notes: 'Stearns County sitemap-discovered township pages; reads only pages modified since 2025 for March-election towns, skipping the 21 stale 2023 pages, and holds on 2027-03-09.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-henry-local-directory
+  kind: crawl_host
+  name: 'Henry County Handbook of Elected and Appointed Officials'
+  publisher: 'Henry County Clerk and Recorder'
+  url: https://www.henrycty.com/DocumentCenter/View/1242/THEHANDBOOK
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county handbook PDF covering township, city, village, library, park, and school elected officers; public record facts only, streamed transiently with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Henry County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17073'
+  hosts: [www.henrycty.com]
+  fetch_class: adapter
+  notes: 'Henry County Handbook PDF (updated December 2, 2026); sole source for Henry County municipal seats and holds 2027 municipal terms on 2027-05-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-livingston-local-directory
+  kind: crawl_host
+  name: 'Livingston County Yearbook'
+  publisher: 'Livingston County Clerk and Recorder'
+  url: https://cms3.revize.com/revize/livingstocountyil/Documents/Government/Yearbook%20updated%2008%20-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county yearbook PDF covering township, city, village, and town elected officers; public record facts only, streamed transiently with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Livingston County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17105'
+  hosts: [cms3.revize.com]
+  fetch_class: adapter
+  notes: 'Livingston County Yearbook PDF (updated August 2026); municipal rows hold on 2027-05-01 after the April 6, 2027 consolidated election.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-macon-local-directory
+  kind: crawl_host
+  name: 'Macon County Handbook of County and Township Officials'
+  publisher: 'Macon County Clerk'
+  url: https://maconcounty.illinois.gov/wp-content/uploads/Handbook-of-Officials-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk handbook PDF covering Decatur, villages, cities, and townships; public record facts only, streamed transiently with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Macon County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17115'
+  hosts: [maconcounty.illinois.gov]
+  fetch_class: adapter
+  notes: 'Macon County Handbook PDF (April 24, 2025); skips contracted assessors and holds municipal rows on 2027-05-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-lasalle-local-directory
+  kind: crawl_host
+  name: 'LaSalle County Municipality Officials Directory'
+  publisher: 'LaSalle County Clerk'
+  url: https://www.lasallecountyil.gov/DocumentCenter/View/1425/Municipality-Officials-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk municipality officials PDF covering 25 cities and villages; public record facts only, streamed transiently with contact columns dropped.'
+  licence_spdx: null
+  attribution: 'LaSalle County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17099'
+  hosts: [www.lasallecountyil.gov]
+  fetch_class: adapter
+  notes: 'LaSalle County Municipality Officials PDF (July 2026); holds municipal rows on 2027-05-01 after the April 6, 2027 election.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-carroll-local-directory
+  kind: crawl_host
+  name: 'Carroll County 2025-2026 Yearbook'
+  publisher: 'Carroll County Clerk and Recorder'
+  url: https://www.carrollcountyil.gov/Documents/Departments/Clerk%20and%20Recorder/Documents%20and%20Forms/2025-2026%20YEARBOOK.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk yearbook PDF covering townships, cities, and villages; public record facts only, streamed transiently with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Carroll County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17015'
+  hosts: [www.carrollcountyil.gov]
+  fetch_class: adapter
+  notes: 'Carroll County 2025-2026 Yearbook PDF covering 7 cities and villages and 12 townships; holds municipal rows on 2027-05-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-whiteside-municipal-directory
+  kind: crawl_host
+  name: 'Whiteside County 2025-2026 Yearbook (Municipal Officials)'
+  publisher: 'Whiteside County Clerk'
+  url: https://whitesidecountyil.gov/DocumentCenter/View/236/County-Clerk-Year-Book-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk yearbook PDF municipal sections covering mayors and clerks across 11 cities and villages; public record facts only, streamed transiently with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Whiteside County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17195'
+  hosts: [whitesidecountyil.gov]
+  fetch_class: adapter
+  notes: 'Whiteside County Yearbook PDF municipal sections (townships stay on the existing Whiteside township reader); holds on 2027-05-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-cass-local-directory
+  kind: crawl_host
+  name: 'Cass County Local Public Officials Directory'
+  publisher: 'Cass County Clerk'
+  url: https://co.cass.il.us/application/files/9517/9260/3840/CassCo_Directory_update.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county directory PDF covering townships, cities, villages, and library districts; public record facts only, streamed transiently with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Cass County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17017'
+  hosts: [co.cass.il.us]
+  fetch_class: adapter
+  notes: 'Cass County Directory PDF (October 2026); holds April 2027 municipal and district terms on 2027-05-01 while keeping April 2029 and township rows.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-montgomery-local-directory
+  kind: crawl_host
+  name: 'Montgomery County Township Officials Directory'
+  publisher: 'Montgomery County Clerk and Recorder'
+  url: https://montgomerycountyil.gov/wp-content/uploads/TownshipOfficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk township officials PDF; public record facts only, streamed transiently with addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Montgomery County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17135'
+  hosts: [montgomerycountyil.gov]
+  fetch_class: adapter
+  notes: 'Montgomery County Township Officials PDF covering sitting township officers across county townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-cumberland-local-directory
+  kind: crawl_host
+  name: 'Cumberland County 2025 Yearbook'
+  publisher: 'Cumberland County Clerk and Recorder'
+  url: https://cumberlandcoil.gov/pdf/2025%20Cumberland%20County%20Yearbook.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk yearbook PDF covering townships, villages, cities, and library and park districts; public record facts only, streamed transiently with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Cumberland County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17035'
+  hosts: [cumberlandcoil.gov]
+  fetch_class: adapter
+  notes: 'Cumberland County 2025 Yearbook rotated two-half booklet PDF; holds 2027 municipal and district rows on 2027-05-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-adams-villages-directory
+  kind: crawl_host
+  name: 'Adams County Village Officials Directory'
+  publisher: 'Adams County Clerk'
+  url: https://www.adamscountyil.gov/government/villages/trustees/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk village HTML tables (trustees, mayors-presidents, and clerks); public record facts only with addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Adams County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17001'
+  hosts: [www.adamscountyil.gov]
+  fetch_class: adapter
+  notes: 'Adams County 3-page village HTML directory covering 13 villages; skips NOT ELECTED clerks and holds 2027 village rows on 2027-05-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-bond-local-directory
+  kind: crawl_host
+  name: 'Bond County Elected Officials (Township Supervisors)'
+  publisher: 'Bond County Clerk and Recorder'
+  url: https://bondcountyil.gov/county-clerk/elected-officials/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk HTML page listing township supervisors; public record facts only with phone numbers dropped.'
+  licence_spdx: null
+  attribution: 'Bond County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17005'
+  hosts: [bondcountyil.gov]
+  fetch_class: adapter
+  notes: 'Bond County Clerk Elected Officials HTML table covering 9 Township Supervisors.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-marion-local-directory
+  kind: crawl_host
+  name: 'Marion County Township Officials'
+  publisher: 'Marion County Clerk and Recorder'
+  url: https://marioncountyil.gov/township-officials/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk HTML table of township officers; public record facts only with phones dropped and over-cap mixed-term offices refused.'
+  licence_spdx: null
+  attribution: 'Marion County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17121'
+  hosts: [marioncountyil.gov]
+  fetch_class: adapter
+  notes: 'Marion County Township Officials HTML table covering 17 townships; enforces <= 4 trustees and <= 8 total elected holders per township.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-hancock-local-directory
+  kind: crawl_host
+  name: 'Hancock County Township Officials'
+  publisher: 'Hancock County Clerk and Recorder'
+  url: https://hancockcounty-il.gov/township-officials/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk HTML page listing township clerks, supervisors, highway commissioners, and assessors; public record facts only with phones dropped.'
+  licence_spdx: null
+  attribution: 'Hancock County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17067'
+  hosts: [hancockcounty-il.gov]
+  fetch_class: adapter
+  notes: 'Hancock County Township Officials HTML page covering 23 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-scott-local-directory
+  kind: crawl_host
+  name: 'Scott County Villages and Townships Directory'
+  publisher: 'Scott County Clerk and Recorder'
+  url: https://www.scottcoil.gov/villagesandtownships
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county clerk HTML page listing village, town, and city elected officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Scott County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17171'
+  hosts: [www.scottcoil.gov]
+  fetch_class: adapter
+  notes: 'Scott County Villages and Townships HTML page covering 6 municipalities; holds on 2027-05-01.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-mercer-townships-directory
+  kind: crawl_host
+  name: 'Mercer County Township Supervisors and Highway Commissioners'
+  publisher: 'Mercer County Highway Department'
+  url: https://www.mercercountyil.org/deparments/highway.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML table listing township supervisors and highway commissioners; public record facts only with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Mercer County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17131'
+  hosts: [www.mercercountyil.org]
+  fetch_class: adapter
+  notes: 'Mercer County Highway Department HTML table covering township Supervisors and Highway Commissioners.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-fulton-highway-commissioners
+  kind: crawl_host
+  name: 'Fulton County Township Highway Commissioners'
+  publisher: 'Fulton County Highway Department'
+  url: https://fultoncountyil.gov/wp-content/uploads/2025/06/Fulton-County-Road-Commissioners-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department PDF listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Fulton County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17057'
+  hosts: [fultoncountyil.gov]
+  fetch_class: adapter
+  notes: 'Fulton County Road Commissioners PDF filling one Highway Commissioner seat per township across 26 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-lee-highway-commissioners
+  kind: crawl_host
+  name: 'Lee County Township Highway Commissioners'
+  publisher: 'Lee County Highway Department'
+  url: https://www.leecountyil.com/DocumentCenter/View/857/Township-Road-Commisioners-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department PDF listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses, phones, and emails dropped.'
+  licence_spdx: null
+  attribution: 'Lee County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17103'
+  hosts: [www.leecountyil.com]
+  fetch_class: adapter
+  notes: 'Lee County Township Road Commissioners PDF filling one Highway Commissioner seat per township across 22 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-mclean-highway-commissioners
+  kind: crawl_host
+  name: 'McLean County Township Highway Commissioners'
+  publisher: 'McLean County Highway Department'
+  url: https://www.mcleancountyil.gov/322/Township-Highway-Road-Commissioners
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML table listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with phones dropped.'
+  licence_spdx: null
+  attribution: 'McLean County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17113'
+  hosts: [www.mcleancountyil.gov]
+  fetch_class: adapter
+  notes: 'McLean County Township Highway Road Commissioners HTML table filling one Highway Commissioner seat per township.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-fayette-highway-commissioners
+  kind: crawl_host
+  name: 'Fayette County Township Highway Commissioners'
+  publisher: 'Fayette County Highway Department'
+  url: https://www.fayettecountyillinois.gov/county-agencies/highway-department/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML table listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with phones dropped.'
+  licence_spdx: null
+  attribution: 'Fayette County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17051'
+  hosts: [www.fayettecountyillinois.gov]
+  fetch_class: adapter
+  notes: 'Fayette County Highway Department HTML table filling one Highway Commissioner seat per township.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-jackson-highway-commissioners
+  kind: crawl_host
+  name: 'Jackson County Township Highway Commissioners'
+  publisher: 'Jackson County Highway Department'
+  url: https://www.jacksoncounty-il.gov/238/Township-Highway-Commissioners
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML table listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Jackson County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17077'
+  hosts: [www.jacksoncounty-il.gov]
+  fetch_class: adapter
+  notes: 'Jackson County Township Highway Commissioners HTML table filling one Highway Commissioner seat per township.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-dewitt-highway-commissioners
+  kind: crawl_host
+  name: 'De Witt County Township Highway Commissioners'
+  publisher: 'De Witt County Highway Department'
+  url: https://dewittcountyil.gov/township_highway_commissioners/index.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML table listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'De Witt County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17039'
+  hosts: [dewittcountyil.gov]
+  fetch_class: adapter
+  notes: 'De Witt County Township Highway Commissioners HTML table filling one Highway Commissioner seat per township across 13 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-clay-highway-commissioners
+  kind: crawl_host
+  name: 'Clay County Township Highway Commissioners'
+  publisher: 'Clay County Highway Department'
+  url: https://claycounty.illinois.gov/engineering-highway/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML list of elected township highway commissioners (605 ILCS 5/6-112); public record facts only.'
+  licence_spdx: null
+  attribution: 'Clay County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17025'
+  hosts: [claycounty.illinois.gov]
+  fetch_class: adapter
+  notes: 'Clay County Engineering and Highway HTML list filling one Highway Commissioner seat per township across 12 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-franklin-highway-commissioners
+  kind: crawl_host
+  name: 'Franklin County Township Highway Commissioners'
+  publisher: 'Franklin County Highway Department'
+  url: https://franklincountyil.gov/highway/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML tables listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with phones dropped.'
+  licence_spdx: null
+  attribution: 'Franklin County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17055'
+  hosts: [franklincountyil.gov]
+  fetch_class: adapter
+  notes: 'Franklin County Highway Department HTML tables filling one Highway Commissioner seat per township across 12 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-schuyler-highway-commissioners
+  kind: crawl_host
+  name: 'Schuyler County Township Highway Commissioners'
+  publisher: 'Schuyler County Highway Department'
+  url: https://www.schuylercounty.org/departments/highway-department/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML township blocks listing elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Schuyler County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17169'
+  hosts: [www.schuylercounty.org]
+  fetch_class: adapter
+  notes: 'Schuyler County Highway Department HTML township h4 blocks filling one Highway Commissioner seat per township while ignoring unrelated page text.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-crawford-highway-commissioners
+  kind: crawl_host
+  name: 'Crawford County Township Highway Commissioners'
+  publisher: 'Crawford County Highway Department'
+  url: https://crawfordcountyil.org/highway-department/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML list of elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Crawford County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17033'
+  hosts: [crawfordcountyil.org]
+  fetch_class: adapter
+  notes: 'Crawford County Highway Department HTML list filling one Highway Commissioner seat per township across 10 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-piatt-highway-commissioners
+  kind: crawl_host
+  name: 'Piatt County Township Highway Commissioners'
+  publisher: 'Piatt County Highway Department'
+  url: https://highway.piatt.gov/road_commissioners/index.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML grid of elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses, phones, and emails dropped.'
+  licence_spdx: null
+  attribution: 'Piatt County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17147'
+  hosts: [highway.piatt.gov]
+  fetch_class: adapter
+  notes: 'Piatt County Highway Department HTML grid filling one Highway Commissioner seat per township across 8 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-moultrie-highway-commissioners
+  kind: crawl_host
+  name: 'Moultrie County Township Highway Commissioners'
+  publisher: 'Moultrie County Highway Department'
+  url: https://www.moultriecountyil.gov/departments/highway/road_commissioners.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML table of elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses, phones, and emails dropped.'
+  licence_spdx: null
+  attribution: 'Moultrie County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17139'
+  hosts: [www.moultriecountyil.gov]
+  fetch_class: adapter
+  notes: 'Moultrie County Highway Department HTML table filling one Highway Commissioner seat per township across 8 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-putnam-highway-commissioners
+  kind: crawl_host
+  name: 'Putnam County Township Highway Commissioners'
+  publisher: 'Putnam County Highway Department'
+  url: https://putnamil.gov/departments/highway_department.php
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Illinois county highway department HTML table of elected township highway commissioners (605 ILCS 5/6-112); public record facts only with phones dropped.'
+  licence_spdx: null
+  attribution: 'Putnam County Highway Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17155'
+  hosts: [putnamil.gov]
+  fetch_class: adapter
+  notes: 'Putnam County Highway Department HTML table filling one Highway Commissioner seat per township across 4 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-quad-cities-regional-directory
+  kind: crawl_host
+  name: 'Bi-State Regional Commission Public Officials Directory (Rock Island and Mercer IL)'
+  publisher: 'Bi-State Regional Commission'
+  url: https://bistateonline.org/documents/administration/5149-public-officials-directory-april-2026/file
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official regional planning commission public officials directory PDF; public record facts only, strictly scoped to Rock Island and Mercer counties in Illinois with contact details dropped.'
+  licence_spdx: null
+  attribution: 'Bi-State Regional Commission'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17161'
+  hosts: [bistateonline.org]
+  fetch_class: adapter
+  notes: 'Bi-State Regional Commission Public Officials Directory PDF (April 2026) scoped strictly to Rock Island and Mercer counties in Illinois; excludes Henry County and Iowa and holds May 2027 expiring rows on 2027-05-01.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
