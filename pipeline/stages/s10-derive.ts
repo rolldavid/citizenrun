@@ -41,6 +41,7 @@ import { CONGRESS_DATASET } from '../sources/congress.ts';
 import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TermStartRule } from '../templates/schema.ts';
+import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import { deriveHolders } from './derive/holders.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
@@ -567,6 +568,12 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         bump(counts, 'winner_holds_applied', heldWinners.heldCount);
       }
 
+      const baselinePeriod = priorYearEndPeriod(ctx.today);
+      const baselineHolderNames = await readHolderBaseline(ctx, baselinePeriod, state);
+      if (baselineHolderNames === null) {
+        ctx.log.warn('derive.baseline_missing', { state, period: baselinePeriod });
+      }
+
       // Step 1: derived holders.
       const holders = deriveHolders({
         ...(idaho ? { idaho } : {}),
@@ -581,6 +588,9 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         holders: sourced,
         people,
         fullRosterOffices,
+        ...(baselineHolderNames !== null && baselineHolderNames.size > 0
+          ? { baselineHolderNames }
+          : {}),
         ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
       });
 
