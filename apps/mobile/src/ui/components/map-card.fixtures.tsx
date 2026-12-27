@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import type { ColorToken } from '@/ui/tokens';
 
 import type { MapCardProps } from './map-card';
+import { PlacePicture } from './place-picture';
 import type { InteractionPreviewState } from './pressable';
 
 const COUNTY = {
@@ -14,15 +15,22 @@ const COUNTY = {
 } as const;
 
 const PREVIEW_MAP = <View style={{ flex: 1 }} />;
-/** A picture that fills the place it is given. */
-const PREVIEW_PICTURE = <View style={{ flex: 1 }} testID="gallery.map-card-picture" />;
+/** A seat whose district is too small to be seen in its state: a pin in it. */
+const PLACE = {
+  state: 'NC',
+  district: { name: COUNTY.placeName, geometryQuality: 'exact' },
+  outline: {
+    svg: 'M180 0 L720 40 L1000 260 L930 690 L640 1000 L210 930 L0 560 L60 190 Z',
+    bbox: [-8800000, 4200000, -8780000, 4220000],
+  },
+} as const;
 
 export const STATES = {
   still: { ...COUNTY, testID: 'gallery.map-card-still' },
   // The still picture a page gives in place of the pin.
   stillPicture: {
     ...COUNTY,
-    stillPicture: PREVIEW_PICTURE,
+    stillPicture: <PlacePicture variant="still" {...PLACE} />,
     testID: 'gallery.map-card-still-picture',
   },
   // The live map has loaded its code and has drawn nothing yet: the still picture stays.
@@ -38,7 +46,7 @@ export const STATES = {
     ...COUNTY,
     map: PREVIEW_MAP,
     mapReady: true,
-    inset: PREVIEW_PICTURE,
+    inset: <PlacePicture variant="inset" {...PLACE} />,
     testID: 'gallery.map-card-with-inset',
   },
   // A shape that is not the district's own says so.

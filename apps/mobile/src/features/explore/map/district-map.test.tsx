@@ -202,6 +202,20 @@ describe('District preview', () => {
       left: 71,
     });
   });
+  it('stands clear of the small picture in the upper right corner', () => {
+    const size = { width: 320, height: 220 };
+    // Wide enough to reach under the picture from the middle of the map.
+    const wide = [-8800000, 4200000, -8770000, 4220000] as const;
+    const middle = roomAround(size, wide);
+    expect(middle.left).toBe(middle.right);
+    const clear = roomAround(size, wide, true);
+    // The picture's 64, the 12 beside it and 8 between it and the district.
+    expect(clear.right).toBeGreaterThanOrEqual(84);
+    expect(clear.left + clear.right).toBe(middle.left + middle.right);
+    // A narrow district stays in the middle: nothing stands over it.
+    const narrow = [-8800000, 4200000, -8795000, 4220000] as const;
+    expect(roomAround(size, narrow, true)).toEqual(roomAround(size, narrow));
+  });
   it('reports unusable geometry without mounting', () => {
     const change = vi.fn();
     renderWithProviders(

@@ -7,6 +7,9 @@ export type DistrictMapStyle = {
   sources: readonly MapVectorSource[];
 };
 export type DistrictMapModel = {
+  /** The state it lies in, and the kind of seat it elects: where it is in its state. */
+  state: string;
+  officeTypeId: string;
   district: DistrictRef;
   outline: OfficeSummary['outline'];
   style: DistrictMapStyle | null;
@@ -30,11 +33,19 @@ export function districtMapStyle(meta: MapMeta | null): DistrictMapStyle | null 
 }
 
 export function districtMapModel(
-  { slug, district, outline }: Pick<OfficeSummary, 'slug' | 'district' | 'outline'>,
+  {
+    slug,
+    state,
+    officeTypeId,
+    district,
+    outline,
+  }: Pick<OfficeSummary, 'slug' | 'state' | 'officeTypeId' | 'district' | 'outline'>,
   meta: MapMeta | null,
   open: (slug: string) => void,
 ): DistrictMapModel {
   return {
+    state,
+    officeTypeId,
     district,
     outline,
     style: outline === null ? null : districtMapStyle(meta),

@@ -25,6 +25,7 @@ const live = vi.hoisted(() => ({
   started: 0,
   tell: (_status: string): void => undefined,
   focused: true,
+  cornerTaken: false,
 }));
 
 vi.mock('@/lib/navigation', async (importOriginal) => ({
@@ -34,13 +35,17 @@ vi.mock('@/lib/navigation', async (importOriginal) => ({
 vi.mock('./explore-map-loader', () => {
   function DistrictMap(props: {
     testID: string;
+    cornerTaken: boolean;
     onStateChange: (status: string) => void;
   }): ReactElement {
-    const { testID, onStateChange } = props;
+    const { testID, cornerTaken, onStateChange } = props;
     useEffect(() => {
       live.started += 1;
       live.tell = onStateChange;
     }, [onStateChange]);
+    useEffect(() => {
+      live.cornerTaken = cornerTaken;
+    }, [cornerTaken]);
     return createElement('div', { 'data-testid': testID });
   }
   const parts = {
@@ -57,15 +62,25 @@ vi.mock('./explore-map-loader', () => {
 });
 
 const PLACE: DistrictMapModel = {
+  state: 'NC',
+  officeTypeId: 'county-treasurer',
   district: {
     id: '019f4fa0-0000-7000-8000-000000000001',
     name: 'Fixture Wren County',
     level: 'county',
     geometryQuality: 'exact',
   } as DistrictMapModel['district'],
-  outline: { svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z', bbox: [0, 0, 20000, 20000] },
+  outline: {
+    svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
+    bbox: [-8800000, 4200000, -8780000, 4220000],
+  },
   style: { styleUrl: 'light', styleUrlDark: 'dark', sources: [] },
   onOpen: vi.fn<() => void>(),
+};
+/** The box of North Carolina, whose own lines come from the Census file. */
+const ALL_OF_IT: DistrictMapModel['outline'] = {
+  svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
+  bbox: [-9387000, 4000000, -8390000, 4383000],
 };
 const ID = 'office.mini-map';
 
@@ -135,25 +150,40 @@ describe('PlaceMapCard', () => {
     expect(screen.queryByText('Map data')).toBeNull();
   });
 
-  it('has a place for the small picture over the map, and for the still picture under it', () => {
-    const inset = <span data-testid="probe.inset" />;
-    const stillPicture = <span data-testid="probe.still" />;
-    draw({ inset, stillPicture });
+  it('shows the state with the place in it: large until the map has drawn, then in its corner', () => {
+    const still = (): HTMLElement | null =>
+      screen.getByTestId(`${ID}-frame`).querySelector<HTMLElement>('svg');
+    draw();
+    expect(still()).toBeTruthy();
+    expect(live.cornerTaken).toBe(true);
     tell('ready');
-    expect(screen.getByTestId(`${ID}-inset`).contains(screen.getByTestId('probe.inset'))).toBe(
-      true,
-    );
-    // Where the map cannot be drawn the still picture is what stands there.
+    expect(screen.getByTestId(`${ID}-inset`).querySelector('svg')).toBeTruthy();
+    // Where the map cannot be drawn the large picture is what stands there.
     tell('unsupported');
     expect(screen.queryByTestId(`${ID}-map`)).toBeNull();
-    expect(screen.queryByTestId('probe.inset')).toBeNull();
-    expect(screen.getByTestId('probe.still')).toBeTruthy();
+    expect(screen.queryByTestId(`${ID}-inset`)).toBeNull();
+    expect(still()).toBeTruthy();
     // A place with no lines on file has the picture and its words, and opens nothing.
-    draw({ map: { ...PLACE, outline: null, style: null, onOpen: null }, inset, stillPicture });
+    draw({ map: { ...PLACE, outline: null, style: null, onOpen: null } });
     expect(live.started).toBe(1);
-    expect(screen.getByTestId('probe.still')).toBeTruthy();
+    expect(still()).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText('Map data')).toBeNull();
+  });
+
+  it('has no small picture where that is not certain, or would say what the map says', () => {
+    const approximate = { ...PLACE.district, geometryQuality: 'county_approx' } as const;
+    for (const map of [
+      { ...PLACE, district: approximate },
+      { ...PLACE, state: 'CA' },
+      { ...PLACE, officeTypeId: 'us-senate', outline: ALL_OF_IT },
+    ]) {
+      draw({ map });
+      tell('ready');
+      expect(screen.getByTestId(`${ID}-map`)).toBeTruthy();
+      expect(screen.queryByTestId(`${ID}-inset`)).toBeNull();
+      expect(live.cornerTaken).toBe(false);
+    }
   });
 
   it('is one press that opens the place, and lets the map go when the screen is left', () => {

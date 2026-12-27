@@ -16,6 +16,7 @@ import { View } from 'react-native';
 import { map } from '@/platform/map';
 import type { MapFeatureCollection, MapHandle, MapPadding, MapVectorSource } from '@/platform/map';
 import { useTheme } from '@/ui/theme';
+import { size, space } from '@/ui/tokens';
 import { TILE_SIZE } from './camera';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildDistrictMapLayers } from './layers';
@@ -29,6 +30,8 @@ export type DistrictMapProps = {
   outline: OutlineInput;
   testID: string;
   accessibilityLabel: string;
+  /** True where a small picture stands over the map's upper right corner. */
+  cornerTaken?: boolean;
   onStateChange: (status: Status) => void;
 };
 
@@ -36,6 +39,8 @@ const noLayers: readonly string[] = [];
 /** The share of the picture the district may take each way: the rest is what lies round it. */
 const DISTRICT_SHARE = 0.58;
 
+/** What the small picture takes of the map from its upper right corner, with a clear edge round it. */
+const CORNER = space.x3 + size.placePicture.inset + space.x2;
 /** A place as large as a state may take this much, when that brings the lines and names of states. */
 const STATE_SHARE = 0.84;
 /** Just inside the first zoom that has them. */
@@ -44,18 +49,31 @@ const NAMED_ZOOM = MIN_ZOOM + 0.02;
 /**
  * The room round the district, equal on opposite sides, so that it stands in the middle. Below the
  * first zoom of the tiles a map has no lines and no names: a state comes as near as they need, if it
- * then still stands whole in the picture.
+ * then still stands whole in the picture. Where a small picture has the upper right corner the
+ * district stands as far to the left as it must to be clear of it.
  */
 export function roomAround(
   { width, height }: { width: number; height: number },
   [west, south, east, north]: OutlineInput['bbox'],
+  cornerTaken = false,
 ): MapPadding {
   const scale = (TILE_SIZE * 2 ** NAMED_ZOOM) / WEB_MERCATOR_WORLD_M;
   const named = Math.max(((east - west) * scale) / width, ((north - south) * scale) / height);
   const share = named > STATE_SHARE ? DISTRICT_SHARE : Math.max(DISTRICT_SHARE, named);
   const beside = Math.floor((width * (1 - share)) / 2);
   const over = Math.floor((height * (1 - share)) / 2);
-  return { top: over, right: beside, bottom: over, left: beside };
+  const pixels = Math.min(
+    (width - 2 * beside) / (east - west),
+    (height - 2 * over) / (north - south),
+    (TILE_SIZE * 2 ** AUTO_MAX_ZOOM) / WEB_MERCATOR_WORLD_M,
+  );
+  const right = (width + (east - west) * pixels) / 2;
+  const top = (height - (north - south) * pixels) / 2;
+  const aside =
+    cornerTaken && top < CORNER
+      ? Math.min(beside, Math.max(0, Math.ceil(right - (width - CORNER))))
+      : 0;
+  return { top: over, right: beside + aside, bottom: over, left: beside - aside };
 }
 
 /** The district's own rings, for its fill and its edge alike. No district tile is asked for. */
@@ -74,12 +92,13 @@ export function DistrictMap({
   sources,
   testID,
   accessibilityLabel,
+  cornerTaken = false,
   onStateChange,
 }: DistrictMapProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation(['explore']);
   const surface = useRef<MapHandle>(null);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const data = useMemo(() => districtOverlay(outline), [outline]);
   const geojsonSources = useMemo(() => (data ? [{ id: OVERLAY_SOURCE_ID, data }] : []), [data]);
   const layers = useMemo(
@@ -91,7 +110,7 @@ export function DistrictMap({
       ),
     [theme.name, sources],
   );
-  const padding = size === null ? null : roomAround(size, outline.bbox);
+  const padding = box === null ? null : roomAround(box, outline.bbox, cornerTaken);
   const attributionShort = t('explore:map.attributionShort');
   const webStyle = useMemo(
     () => ({
@@ -114,12 +133,12 @@ export function DistrictMap({
         },
       }) => {
         if (width > 0 && height > 0)
-          setSize((prev) =>
+          setBox((prev) =>
             prev?.width === width && prev.height === height ? prev : { width, height },
           );
       }}
     >
-      {size !== null && padding !== null && (
+      {box !== null && padding !== null && (
         <map.Surface
           key={styleUrl}
           styleUrl={styleUrl}
@@ -128,7 +147,7 @@ export function DistrictMap({
           layers={layers}
           initialBounds={boundsAtMaxZoom(
             mercatorBoundsToLngLat(outline.bbox),
-            size,
+            box,
             padding,
             AUTO_MAX_ZOOM,
           )}

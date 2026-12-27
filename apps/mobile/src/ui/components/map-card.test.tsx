@@ -142,9 +142,8 @@ describe('MapCard', () => {
       );
       expect(grounds).toContain(written(color[theme].tintBlue));
     }
-    const given = frameOf('stillPicture');
-    expect(within(given).getByTestId('gallery.map-card-picture')).toBeTruthy();
-    expect(given.querySelector('svg')).toBeNull();
+    // The picture a page gives: the state's shape in place of the pin alone.
+    expect(frameOf('stillPicture').querySelector('svg')).toBeTruthy();
     // Both are drawn over each other, so the one fades into the other with nothing moving.
     const [still, live] = [...frameOf('mapReady').children] as HTMLElement[];
     expect(still?.style.position).toBe('absolute');
