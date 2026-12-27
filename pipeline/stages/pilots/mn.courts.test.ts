@@ -146,9 +146,10 @@ describe('Minnesota courts fragment', () => {
     }
   });
 
-  it('the judicial districts divide every county once and hold the judges the statute gives', () => {
-    // Minn. Stat. 2.722, subd. 1: ten districts of 7, 1, 11, 1, 15, 4, 10, 13, 17 and 8 counties,
-    // with 36, 26, 23, 60, 17, 15, 30, 11, 24 and 45 judges.
+  it('the judicial districts divide every county once and hold the active district judges', () => {
+    // Minn. Stat. 2.722, subd. 1 divides the 87 counties across ten districts of 7, 1, 11, 1, 15,
+    // 4, 10, 13, 17 and 8 counties; with referee conversions under subd. 4a, the Minnesota Judicial
+    // Branch holds 296 district court judges (36, 29, 24, 63, 18, 16, 30, 11, 24 and 45).
     const sets = fragment.template.county_sets.filter((s) => s.id.startsWith('court-'));
     expect(sets.map((s) => [s.id, s.counties.length])).toEqual([
       ['court-judicial-district-1', 7],
@@ -177,17 +178,17 @@ describe('Minnesota courts fragment', () => {
       .map((e) => [e.key, e.seats.count?.value, e.district?.county_union]);
     expect(judges).toEqual([
       ['district-court-judge-1', 36, 'court-judicial-district-1'],
-      ['district-court-judge-2', 26, 'court-judicial-district-2'],
-      ['district-court-judge-3', 23, 'court-judicial-district-3'],
-      ['district-court-judge-4', 60, 'court-judicial-district-4'],
-      ['district-court-judge-5', 17, 'court-judicial-district-5'],
-      ['district-court-judge-6', 15, 'court-judicial-district-6'],
+      ['district-court-judge-2', 29, 'court-judicial-district-2'],
+      ['district-court-judge-3', 24, 'court-judicial-district-3'],
+      ['district-court-judge-4', 63, 'court-judicial-district-4'],
+      ['district-court-judge-5', 18, 'court-judicial-district-5'],
+      ['district-court-judge-6', 16, 'court-judicial-district-6'],
       ['district-court-judge-7', 30, 'court-judicial-district-7'],
       ['district-court-judge-8', 11, 'court-judicial-district-8'],
       ['district-court-judge-9', 24, 'court-judicial-district-9'],
       ['district-court-judge-10', 45, 'court-judicial-district-10'],
     ]);
-    expect(judges.reduce((sum, [, count]) => sum + Number(count), 0)).toBe(287);
+    expect(judges.reduce((sum, [, count]) => sum + Number(count), 0)).toBe(296);
   });
 
   it('the appellate courts hold their justices and judges', () => {
@@ -234,7 +235,7 @@ describe('Minnesota courts fragment', () => {
       [
         'Judge of the District Court, Fourth Judicial District',
         'trial-judge',
-        60,
+        63,
         6,
         false,
         'county_union:MN:court-judicial-district-4',
@@ -242,7 +243,7 @@ describe('Minnesota courts fragment', () => {
       [
         'Judge of the District Court, Sixth Judicial District',
         'trial-judge',
-        15,
+        16,
         6,
         false,
         'county_union:MN:court-judicial-district-6',
@@ -410,8 +411,8 @@ describe('Minnesota statute pass, court', () => {
     // (27031) is in the Sixth (Minn. Stat. 2.722, subd. 1).
     const cases = [
       ['27049', 'Judge of the District Court, First Judicial District', 36],
-      ['27053', 'Judge of the District Court, Fourth Judicial District', 60],
-      ['27031', 'Judge of the District Court, Sixth Judicial District', 15],
+      ['27053', 'Judge of the District Court, Fourth Judicial District', 63],
+      ['27031', 'Judge of the District Court, Sixth Judicial District', 16],
     ] as const;
     for (const [geoid, title, seats] of cases) {
       const set = statute.template.template.county_sets.find((s) => s.counties.includes(geoid));
