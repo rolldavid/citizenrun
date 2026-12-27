@@ -120,6 +120,28 @@ describe('verified board sizes', () => {
     expect(
       file.sizes.filter((r) => r.state === 'MA' && r.basis !== 'charter_or_official_record'),
     ).toEqual([]);
+    // Nebraska council repairs (four wards, two members per ward) and verified council sizes.
+    for (const [unitKey, expectedSeats] of [
+      ['census:184189', 8], // Columbus
+      ['census:208710', 8], // Fairbury
+      ['census:208727', 8], // Gering
+      ['census:204902', 8], // Seward
+      ['census:208729', 5], // Scottsbluff
+      ['census:184191', 10], // Grand Island
+      ['census:169523', 8], // Hastings
+      ['census:169656', 8], // Norfolk
+      ['census:204893', 8], // O'Neill
+      ['census:169575', 4], // Broken Bow
+      ['census:208730', 4], // Rushville
+      ['census:130277', 4], // Indianola
+      ['census:130214', 4], // Sargent
+      ['census:208705', 4], // Wymore
+    ] as const) {
+      const council = file.sizes.find(
+        (r) => r.state === 'NE' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(expectedSeats);
+    }
 
     const sources = await loadSources();
     const uncitable = new Set(

@@ -897,11 +897,31 @@ special_districts:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote:
+            The term of each elected director shall be not more than six years and until his or her successor is elected
+            and qualified.
+          citation: Neb. Rev. Stat. 32-512
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
         powers: []
         pay: null
         pay_range: null
@@ -912,6 +932,11 @@ special_districts:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
   - key: natural-resources-district
     enabling_statute:
       value: Neb. Rev. Stat. 32-513; 2-3213 (natural resources district)
@@ -977,9 +1002,23 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote: candidates for the board of directors of natural resources districts shall be elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-513
         powers: []
         pay: null
         pay_range: null
@@ -990,6 +1029,27 @@ special_districts:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513
+        legal_sizes:
+          value:
+            - 5
+            - 7
+            - 9
+            - 11
+            - 13
+            - 15
+            - 17
+            - 19
+            - 21
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=2-3213
+          quote: each district shall be governed by a board of directors of five, seven, nine, eleven, thirteen, fifteen, seventeen, nineteen, or twenty-one members.
+          citation: Neb. Rev. Stat. 2-3213
   - key: dike-levee-or-drainage-district
     enabling_statute:
       value: Neb. Rev. Stat. 31-301 and after (dike, levee or drainage district)
@@ -1022,3 +1082,74 @@ special_districts:
         - census:202135
         - census:218306
     offices: []
+  - key: regional-metropolitan-transit-authority
+    enabling_statute:
+      value: Neb. Rev. Stat. 18-808 and 32-551 (regional metropolitan transit authority)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+      quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+      citation: Neb. Rev. Stat. 18-808
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+      quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+      citation: Neb. Rev. Stat. 32-551
+    classifier:
+      function_names:
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns:
+        - '^omaha metropolitan transit authority$'
+      unit_keys:
+        - census:151676
+    offices:
+      - key: omaha-transit-authority-directors
+        office_type: transit-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+            quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+            citation: Neb. Rev. Stat. 18-808
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+          quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+          citation: Neb. Rev. Stat. 18-808
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members elected in all subsequent elections shall serve four-year terms and until their successors are elected and qualified.
+          citation: Neb. Rev. Stat. 32-551
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members shall take office on the first Thursday after the first Tuesday in January following their election.
+          citation: Neb. Rev. Stat. 32-551
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+          citation: Neb. Rev. Stat. 32-551
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

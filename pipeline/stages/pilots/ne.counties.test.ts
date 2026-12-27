@@ -10,7 +10,11 @@ import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { neRules } from '@citizenrun/rules/states/ne';
-import { NE_COUNTY_PARTISAN, neCountiesPart } from '@citizenrun/rules/states/ne/counties';
+import {
+  NE_COUNTY_NONPARTISAN,
+  NE_COUNTY_PARTISAN,
+  neCountiesPart,
+} from '@citizenrun/rules/states/ne/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
@@ -168,11 +172,23 @@ describe('Nebraska counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    expect(offices).toHaveLength(22);
-    expect([...new Set(offices.map((o) => o.schedule))]).toEqual([NE_COUNTY_PARTISAN]);
-    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([NE_COUNTY_PARTISAN]);
-    expect(neCountiesPart.schedules).toEqual([NE_COUNTY_PARTISAN]);
-    expect(neCountiesPart.trackSets).toEqual([NE_COUNTY_PARTISAN]);
+    expect(offices).toHaveLength(23);
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
+      NE_COUNTY_NONPARTISAN,
+      NE_COUNTY_PARTISAN,
+    ]);
+    expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual([
+      NE_COUNTY_NONPARTISAN,
+      NE_COUNTY_PARTISAN,
+    ]);
+    expect([...neCountiesPart.schedules].sort()).toEqual([
+      NE_COUNTY_NONPARTISAN,
+      NE_COUNTY_PARTISAN,
+    ]);
+    expect([...neCountiesPart.trackSets].sort()).toEqual([
+      NE_COUNTY_NONPARTISAN,
+      NE_COUNTY_PARTISAN,
+    ]);
     // County pay is left to each county board (23-1114), so the part gives no countyPay.
     expect(whole.template.county_pay).toBe('local');
     expect(neCountiesPart.countyPay).toBeUndefined();
@@ -551,9 +567,9 @@ describe('Nebraska statute pass, county', () => {
 
   it('county terms start on the first Thursday after the first Tuesday in January', () => {
     // Neb. Const. art. XVII, sec. 5 starts county terms on the first Thursday after the first
-    // Tuesday in January (on or after January 3).
+    // Tuesday in January (on or after January 3 -> 2027-01-07 after the 2026 general).
     const county = merged.government_types.find((t) => t.key === 'county');
-    expect(county?.offices.length).toBe(22);
+    expect(county?.offices.length).toBe(23);
     const firstThuAfterFirstTue = {
       kind: 'on_or_after',
       month: 1,
@@ -565,5 +581,91 @@ describe('Nebraska statute pass, county', () => {
       expect(office.term_start?.value, office.key).toEqual(firstThuAfterFirstTue);
       expect(office.term_start?.citation, office.key).toBe('Neb. Const. art. XVII, sec. 5');
     }
+  });
+
+  it('county assessors, district court clerks, and weed boards match verified Nov 3, 2026 ballots', () => {
+    const assessorPattern = new RegExp(entry('county-assessor').applies_to?.name_pattern ?? '');
+    const clerkPattern = new RegExp(
+      entry('clerk-of-the-district-court').applies_to?.name_pattern ?? '',
+    );
+    const weedPattern = new RegExp(entry('county-weed-board').applies_to?.name_pattern ?? '');
+    // All 17 ballot-proven assessors in counties under 3,501 people match.
+    for (const name of [
+      'Boyd County',
+      'Brown County',
+      'Deuel County',
+      'Dundy County',
+      'Franklin County',
+      'Frontier County',
+      'Garfield County',
+      'Gosper County',
+      'Greeley County',
+      'Harlan County',
+      'Hitchcock County',
+      'Nance County',
+      'Pawnee County',
+      'Perkins County',
+      'Rock County',
+      'Sherman County',
+      'Webster County',
+    ]) {
+      expect(assessorPattern.test(name), name).toBe(true);
+    }
+    // Clerk-ex-officio and open/unverified counties do not receive a false assessor office.
+    for (const name of [
+      'Arthur County',
+      'Banner County',
+      'Blaine County',
+      'Garden County',
+      'Grant County',
+      'Hooker County',
+      'Kimball County',
+      'McPherson County',
+      'Thomas County',
+      'Wheeler County',
+    ]) {
+      expect(assessorPattern.test(name), name).toBe(false);
+    }
+    // Ballot-proven district court clerks in counties under 7,000 people match.
+    for (const name of [
+      'Antelope County',
+      'Burt County',
+      'Cherry County',
+      'Clay County',
+      'Dixon County',
+      'Fillmore County',
+      'Furnas County',
+      'Kearney County',
+      'Nuckolls County',
+      'Sheridan County',
+      'Thayer County',
+      'Thurston County',
+    ]) {
+      expect(clerkPattern.test(name), name).toBe(true);
+    }
+    // Ex-officio and open/unverified counties do not receive a false court clerk office.
+    for (const name of [
+      'Arthur County',
+      'Boone County',
+      'Boyd County',
+      'Garden County',
+      'Kimball County',
+      'Morrill County',
+      'Polk County',
+      'Valley County',
+    ]) {
+      expect(clerkPattern.test(name), name).toBe(false);
+    }
+    // Five counties with ballot-proven county weed control boards match.
+    for (const name of [
+      'Dawson County',
+      'Fillmore County',
+      'Hall County',
+      'Holt County',
+      'Thayer County',
+    ]) {
+      expect(weedPattern.test(name), name).toBe(true);
+    }
+    expect(weedPattern.test('Arthur County')).toBe(false);
   });
 });
