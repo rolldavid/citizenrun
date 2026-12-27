@@ -38,8 +38,9 @@ const LAST: ViewStyle = { paddingRight: space.x3 };
 
 /**
  * The bar of the studio: the way back, its title, and at one place the thing the stage ends with:
- * "Next", then "Post". On a phone Back leaves the slides, and "Done" stands in the bar while a text
- * is typed; everywhere else the way out of the post ends the bar.
+ * "Next", then "Post". On a phone one sign stands at the left, the way out at the start and the way
+ * back after it, and "Done" stands in the bar while a text is typed; everywhere else the way out of
+ * the post ends the bar.
  */
 export function StudioHeader({
   vm,
@@ -77,8 +78,6 @@ export function StudioHeader({
       testID="post.close"
     />
   );
-  // On a phone the way out stands at the left, so that "Post" is where "Next" was.
-  const closesLeft = phone && stage !== 'edit';
   return (
     <View ref={bar} style={HEADER}>
       {beside ? null : (
@@ -96,7 +95,7 @@ export function StudioHeader({
             testID="post.back"
           />
         )}
-        {closesLeft ? close : null}
+        {phone && stage === 'start' ? close : null}
         {beside ? (
           <View style={stage === 'start' ? { paddingLeft: space.cardPadding } : null}>{title}</View>
         ) : null}

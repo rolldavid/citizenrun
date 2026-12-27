@@ -431,7 +431,7 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
   };
 
   /** One more gesture is under way on what the hand holds. */
-  const start = (held: Grab): void => {
+  const start = (held: Grab, lifts = true): void => {
     'worklet';
     const under = hands.get();
     hands.set(under + 1);
@@ -459,7 +459,7 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
       live.binY.set(bin.y);
       live.settleSink(0, 'snap');
       // Under a finger it comes up a little; a pointer has its frame round it.
-      if (held.touch && held.kind === 'move') live.settleLift(motion.scale.lift, 'snap');
+      if (lifts && held.touch && held.kind === 'move') live.settleLift(motion.scale.lift, 'snap');
       live.id.set(box.place.id);
       scheduleOnRN(onTake, box.place.id, held.touch);
     } else if (held.kind === 'photo' && photo !== null) {
@@ -559,9 +559,11 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     let at = before;
     if (!at.begun) {
       if (!lasts.get()) {
-        start(at.held);
+        start(at.held, false);
         lasts.set(true);
       }
+      // Between two fingers it is as large as they make it, and no larger.
+      live.settleLift(1, 'snap');
       // What a first finger had done by now stays done.
       at = {
         ...at,

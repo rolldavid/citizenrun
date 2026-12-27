@@ -7,6 +7,7 @@ import * as fixtures from '@/features/post/view-models/create.fixtures';
 import type { PostStudio, PostStudioViewModel } from '@/features/post/view-models/create.types';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { linksFake } from '@/test/platform/links';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -208,7 +209,6 @@ describe('CreateScreenView', () => {
     ['createDialogDetails', 'post.back'],
     ['createDialogDetails', 'post.close'],
     ['createDetails', 'post.back'],
-    ['createDetails', 'post.close'],
   ] as const)(
     '%s has its way out while the studio loads and when it cannot be fetched',
     (name, wayOut) => {
@@ -445,7 +445,7 @@ describe('CreateScreenView', () => {
     expect(never).not.toHaveBeenCalled();
   });
 
-  it('on a phone the first stage and the details leave by an X, and the slides by Back', async () => {
+  it('on a phone one sign stands at the left: an X at the start, and Back after it', async () => {
     const onLeave = vi.fn();
     await draw({ ...fixture('createStart'), onLeave });
     fireEvent.click(screen.getByTestId('post.close'));
@@ -453,9 +453,9 @@ describe('CreateScreenView', () => {
     await draw(fixture('createPhotoOne'));
     expect(screen.queryByTestId('post.close')).toBeNull();
     expect(screen.getByTestId('post.back')).toBeDefined();
-    await draw({ ...fixture('createDetails'), onLeave });
-    fireEvent.click(screen.getByTestId('post.close'));
-    expect(onLeave).toHaveBeenCalledTimes(2);
+    await draw(fixture('createDetails'));
+    expect(screen.queryByTestId('post.close')).toBeNull();
+    expect(screen.getByTestId('post.back')).toBeDefined();
   });
 
   it('the header leaves the focus in the words typed on a slide or in the caption', async () => {
@@ -543,7 +543,7 @@ describe('CreateScreenView', () => {
   });
 
   it('in a dialog the stickers stay within one press while a text is selected', async () => {
-    await draw(withStudio('createTextSelected', {}), {}, EXPANDED);
+    await draw({ ...fixture('createTextSelected'), presentation: 'dialog' }, {}, EXPANDED);
     screen.getByTestId('post.font');
     fireEvent.click(screen.getByTestId('post.add-sticker'));
     expect(await screen.findByTestId('post.stickers')).not.toBeNull();
@@ -690,6 +690,120 @@ describe('CreateScreenView', () => {
     fireEvent.click(office);
     const chosen = tagPicker.results.find((result) => result.kind === 'office');
     expect(onAddTagSticker).toHaveBeenCalledExactlyOnceWith(chosen?.office.id);
+  });
+
+  it("on a phone the system's Back closes the stickers, and nothing else", async () => {
+    const onBack = vi.fn();
+    await draw({ ...fixture('createStickers'), onBack });
+    fireEvent.click(screen.getByTestId('post.add-sticker'));
+    await screen.findByTestId('post.stickers');
+    act(() => {
+      expect(linksFake.pressBack()).toBe(true);
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId('post.stickers')).toBeNull();
+    });
+    expect(onBack).not.toHaveBeenCalled();
+    act(() => {
+      linksFake.pressBack();
+    });
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('a press outside the stickers closes them, and they open on the stickers again', async () => {
+    const vm = fixture('createStickers');
+    const onQueryChange = vi.fn();
+    await draw({ ...vm, tagPicker: { ...vm.tagPicker, onQueryChange } });
+    fireEvent.click(screen.getByTestId('post.add-sticker'));
+    fireEvent.click(await screen.findByTestId('post.sticker-mention'));
+    fireEvent.click(screen.getByTestId('post.stickers-scrim'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('post.stickers')).toBeNull();
+    });
+    expect(onQueryChange).toHaveBeenLastCalledWith('');
+    fireEvent.click(screen.getByTestId('post.add-sticker'));
+    expect(await screen.findByTestId('post.sticker-search')).toBeDefined();
+    expect(screen.queryByTestId('post.sticker-name')).toBeNull();
+  });
+
+  it('the search for a name says what it finds and has the focus', async () => {
+    for (const [naming, asks] of [
+      ['mention', 'Search people'],
+      ['place', 'Search offices and places'],
+    ] as const) {
+      await draw(fixture('createStickers'));
+      fireEvent.click(screen.getByTestId('post.add-sticker'));
+      fireEvent.click(await screen.findByTestId(`post.sticker-${naming}`));
+      const field = screen.getByTestId('post.sticker-name');
+      expect(field.getAttribute('aria-label') ?? field.getAttribute('placeholder')).toBe(asks);
+      expect(document.activeElement).toBe(field);
+    }
+  });
+
+  it('the focus stays on the slide when what held it is taken away', async () => {
+    for (const form of ['screen', 'dialog'] as const) {
+      const vm = { ...fixture('createStickerSelected'), presentation: form };
+      const { redraw } = await draw(vm);
+      const stop = screen.getByRole('button', { name: 'Vote' });
+      act(() => {
+        stop.focus();
+      });
+      const slides = vm.studio.slides.map((slide) => ({
+        ...slide,
+        boxes: slide.boxes.filter((box) => box.id !== vm.studio.boxId),
+      }));
+      redraw({ ...vm, studio: { ...vm.studio, slides, boxId: null } });
+      expect(document.activeElement, form).toBe(screen.getByTestId('post.canvas'));
+    }
+  });
+
+  it('Escape closes the steps first, and their button has the focus again', async () => {
+    const onTogglePosition = vi.fn();
+    const onSelectBox = vi.fn();
+    const vm: PostStudioViewModel = {
+      ...withStudio('createTextPosition', { onTogglePosition, onSelectBox }),
+      presentation: 'dialog',
+    };
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      onTogglePosition.mockClear();
+      const { redraw } = await draw(vm, {}, viewport);
+      const step = within(screen.getByTestId('post.position')).getAllByRole('button')[0];
+      act(() => {
+        step?.focus();
+      });
+      pressEscape(step);
+      expect(onTogglePosition).toHaveBeenCalledTimes(1);
+      expect(onSelectBox).not.toHaveBeenCalled();
+      redraw({ ...vm, studio: { ...vm.studio, positionOpen: false } });
+      expect(document.activeElement).toBe(screen.getByTestId('post.position-toggle'));
+    }
+  });
+
+  it('Enter opens a text for typing, and the release of the key does not end it', async () => {
+    const onStartTyping = vi.fn();
+    const onEndTyping = vi.fn();
+    const vm: PostStudioViewModel = {
+      ...withStudio('createTextSelected', { onStartTyping, onEndTyping }),
+      presentation: 'dialog',
+    };
+    const { redraw } = await draw(vm, {}, EXPANDED);
+    const { slides, slideId, boxId } = vm.studio;
+    const at = slides
+      .find((slide) => slide.id === slideId)
+      ?.boxes.findIndex((box) => box.id === boxId);
+    const stop = screen.getByTestId(`post.canvas-box-${String(at)}`);
+    act(() => {
+      stop.focus();
+    });
+    fireEvent.keyDown(stop, { key: 'Enter' });
+    expect(onStartTyping).toHaveBeenCalledTimes(1);
+    redraw({ ...vm, studio: { ...vm.studio, typingBoxId: boxId } });
+    fireEvent.keyUp(screen.getByTestId('post.canvas-typing'), { key: 'Enter' });
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 50));
+    });
+    expect(onEndTyping).not.toHaveBeenCalled();
+    expect(onStartTyping).toHaveBeenCalledTimes(1);
   });
 
   it('a sticker is a stop too: the keys move and remove it, and nothing opens it for typing', async () => {

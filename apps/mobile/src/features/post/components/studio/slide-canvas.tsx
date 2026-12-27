@@ -4,7 +4,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { isSlideSticker, slideColorsFor } from '@citizenrun/shared/slide';
 import type { SlideBackgroundId, SlideBox, SlideRatio } from '@citizenrun/shared/slide';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
 import type { AccessibilityActionEvent, ViewInstance, ViewStyle } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -27,6 +27,7 @@ import { motion, useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { fixed, gesture as timing, radius, rule, size, space } from '@/ui/tokens';
 
+import { FOCUS_REST } from '../use-stage-focus';
 import { cursorFor } from './box-geometry';
 import type { BoxPlace } from './box-geometry';
 import { useLiveBox, useLivePhoto } from './live-box';
@@ -88,6 +89,10 @@ export type SlideCanvasProps = {
   corner: number;
   /** What floats on the slide: gone while a hand is on it, and while it is typed on. */
   tools: ReactNode;
+  /** Escape on a selected box, where the canvas hears it. */
+  onEscape: () => void;
+  /** The slide itself, which holds the focus when nothing on it does. */
+  surface: RefObject<ViewInstance | null>;
   /** Draws a moment of a gesture as it is, for a still. */
   shownStill?: StageShown;
   t: TFunction;
@@ -289,6 +294,8 @@ export function SlideCanvas({
   onCropChange,
   corner,
   tools,
+  onEscape,
+  surface,
   shownStill,
   t,
   testID,
@@ -467,7 +474,6 @@ export function SlideCanvas({
   // What only a page has: a wheel, a trackpad's pinch, which a browser reports as one, and a pointer
   // that is over something without a press.
   const [over, setOver] = useState<string | null>(null);
-  const surface = useRef<ViewInstance>(null);
   const page = useRef({
     wheel: gestures.wheel,
     point: (_x: number, _y: number): void => undefined,
@@ -514,7 +520,7 @@ export function SlideCanvas({
       element.removeEventListener('pointermove', onPointer);
       element.removeEventListener('pointerleave', onOut);
     };
-  }, []);
+  }, [surface]);
 
   const onKey = (box: StudioBox, key: string, shift: boolean): boolean => {
     if (!enabled) return false;
@@ -534,7 +540,7 @@ export function SlideCanvas({
         return true;
       case 'Escape':
         if (!hearsEscape) return false;
-        onSelectBox(null);
+        onEscape();
         return true;
       default:
         return false;
@@ -589,7 +595,8 @@ export function SlideCanvas({
         <View
           ref={surface}
           collapsable={false}
-          style={[stage, NO_SELECTION]}
+          style={[stage, NO_SELECTION, FOCUS_REST]}
+          tabIndex={-1}
           role="group"
           aria-label={label}
           testID={testID}

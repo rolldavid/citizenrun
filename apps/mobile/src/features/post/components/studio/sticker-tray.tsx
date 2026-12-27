@@ -14,6 +14,7 @@ import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import type { PostStudioViewModel, TagResult } from '@/features/post/view-models/create.types';
+import { useHeldBack } from '@/features/post/view-models/use-held-back';
 import { Button } from '@/ui/components/button';
 import { Icon } from '@/ui/components/icon';
 import { IconButton } from '@/ui/components/icon-button';
@@ -24,6 +25,7 @@ import { SearchField } from '@/ui/components/search-field';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
+import { useSheetDrag } from '@/ui/components/use-sheet-drag';
 import type { IconName } from '@/ui/icons';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
@@ -211,6 +213,7 @@ function NameSearch({
     (result.kind === 'office') === (naming === 'place');
   const results = tagPicker.results.filter(wanted);
   const title = naming === 'place' ? t('post:studio.placeTitle') : t('post:studio.mentionTitle');
+  const asks = naming === 'place' ? t('post:studio.placeSearch') : t('post:studio.mentionSearch');
   const empty =
     tagPicker.status === 'empty' || (tagPicker.status === 'ready' && results.length === 0);
   return (
@@ -232,8 +235,9 @@ function NameSearch({
         </View>
       </View>
       <SearchField
-        label={title}
-        placeholder={t('post:tags.search')}
+        label={asks}
+        placeholder={asks}
+        autoFocus={true}
         value={query}
         onChangeText={search}
         busy={tagPicker.status === 'loading'}
@@ -476,8 +480,9 @@ function StickerTray({
   );
 }
 
-const FULL = ['full'] as const;
-const SCROLLS: ViewStyle = { flex: 1 };
+/** The share of a phone's window the stickers take: over them the slide stays, to press and go back. */
+const TALL = 0.74;
+const SCROLLS: ViewStyle = { flexShrink: 1 };
 const FLOATS: ViewStyle = { height: size.studioStartCard };
 const PANEL = size.studioStickers;
 
@@ -488,6 +493,7 @@ export function Stickers({
   onClose,
   anchor,
   phone,
+  holdsBack,
   t,
 }: {
   vm: PostStudioViewModel;
@@ -495,19 +501,29 @@ export function Stickers({
   onClose: () => void;
   anchor: RefObject<ViewInstance | null>;
   phone: boolean;
+  /** The system's Back closes them: a dialog has its own way to go back. */
+  holdsBack: boolean;
   t: TFunction;
 }): JSX.Element {
-  const { width, gutter } = useBreakpoint();
+  const { width, height, gutter } = useBreakpoint();
+  const { onQueryChange } = vm.tagPicker;
+  // The search for a name ends with them: they open on the stickers again.
+  const close = (): void => {
+    onQueryChange('');
+    onClose();
+  };
+  useHeldBack(open && holdsBack, close);
+  const pull = useSheetDrag({ open, onClose: close });
   const title = t('post:studio.stickers');
   if (phone) {
     return (
-      <Sheet open={open} onClose={onClose} label={title} detents={FULL} testID="post.stickers">
+      <Sheet open={open} onClose={close} label={title} pull={pull} testID="post.stickers">
         <ScrollView
-          style={SCROLLS}
+          style={[SCROLLS, { height: Math.round(height * TALL) }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <StickerTray vm={vm} width={width - 2 * gutter} onDone={onClose} t={t} />
+          <StickerTray vm={vm} width={width - 2 * gutter} onDone={close} t={t} />
         </ScrollView>
       </Sheet>
     );
@@ -515,7 +531,7 @@ export function Stickers({
   return (
     <Popover
       open={open}
-      onClose={onClose}
+      onClose={close}
       anchor={anchor}
       placement="above-end"
       width={PANEL}
@@ -529,7 +545,7 @@ export function Stickers({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <StickerTray vm={vm} width={PANEL - 2 * space.x4} onDone={onClose} t={t} />
+        <StickerTray vm={vm} width={PANEL - 2 * space.x4} onDone={close} t={t} />
       </ScrollView>
     </Popover>
   );

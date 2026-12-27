@@ -12,7 +12,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
-import { dialogHeight } from './studio/studio-layout';
+import { dialogHeight } from './dialog-height';
 import { errorSentence, usePostT } from './use-post-t';
 import { FOCUS_REST, useStageFocus } from './use-stage-focus';
 
@@ -109,7 +109,7 @@ function Arrival({
               testID="post.back"
             />
           )}
-          {!inDialog && at !== 'edit' ? close : null}
+          {!inDialog && at === 'start' ? close : null}
           {beside ? (
             <View style={at === 'start' ? { paddingLeft: space.cardPadding } : null}>{title}</View>
           ) : null}

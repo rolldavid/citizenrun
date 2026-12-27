@@ -153,6 +153,8 @@ export const post = {
     },
     mention: 'Mention',
     mentionTitle: 'Mention a person',
+    mentionSearch: 'Search people',
+    placeSearch: 'Search offices and places',
     place: 'Place',
     placeTitle: 'Add an office',
     emojis: 'Emojis',

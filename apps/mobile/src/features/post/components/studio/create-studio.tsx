@@ -34,13 +34,14 @@ import type { SlideStripProps } from './slide-strip';
 import { DropOverlay, StartCard, Starters, StarterSection } from './start-stage';
 import { Stickers } from './sticker-tray';
 import { StudioHeader } from './studio-header';
-import { STRIP_ROOM, studioLayout } from './studio-layout';
+import { STRIP_ROOM, studioLayout, studioRoom } from './studio-layout';
 import type { SlidePlace, StudioLayout } from './studio-layout';
 import { PictureTools, StudioDock, StudioPane, StudioStrip, TextRows } from './studio-tools';
 import type { ToolsProps, Tray } from './studio-tools';
 import { Travel } from './travel';
 import { useBoxSteps } from './use-box-steps';
 import { useCrossfade } from './use-crossfade';
+import { useFocusKept } from './use-focus-kept';
 import { useKeepsFocus } from './use-keeps-focus';
 import type { StageShown } from './use-stage-gestures';
 import { useStudioToasts } from './use-studio-toasts';
@@ -217,6 +218,9 @@ function EditStage({
   const [tray, setTray] = useState<{ of: string; open: Tray } | null>(null);
   const [stickers, setStickers] = useState(still?.stickers === true);
   const stickersTool = useRef<ViewInstance>(null);
+  const positionTool = useRef<ViewInstance>(null);
+  const surface = useRef<ViewInstance>(null);
+  useFocusKept(studio, surface, positionTool);
   // While a finger works on the slide, nothing else is on the stage.
   const [held, setHeld] = useState(false);
   const rest = useFade(!(held && hand === 'touch'));
@@ -276,10 +280,16 @@ function EditStage({
             setStickers(true);
           }}
           stickersRef={stickersTool}
+          positionRef={positionTool}
           keys={hand === 'keys'}
           t={t}
         />
       }
+      onEscape={() => {
+        if (studio.positionOpen) studio.onTogglePosition();
+        else studio.onSelectBox(null);
+      }}
+      surface={surface}
       {...(still?.shown === undefined ? {} : { shownStill: still.shown })}
       t={t}
       testID="post.canvas"
@@ -297,6 +307,7 @@ function EditStage({
     onStep,
     keys: hand === 'keys',
     announce,
+    positionRef: positionTool,
     notice,
     ...(still?.carried === undefined ? {} : { carriedStill: still.carried }),
     t,
@@ -312,6 +323,7 @@ function EditStage({
       }}
       anchor={stickersTool}
       phone={phone}
+      holdsBack={!inDialog}
       t={t}
     />
   );
@@ -378,9 +390,9 @@ function EditStage({
           <ScrollView
             style={riding ? null : FILL}
             contentContainerStyle={{
-              // On a tall phone the slides stand in the middle of the room under the picture.
+              // On a phone the tools stand at the foot, where a thumb is.
               flexGrow: 1,
-              justifyContent: phone && written === null ? 'center' : 'flex-start',
+              justifyContent: phone ? 'flex-end' : 'flex-start',
               paddingTop: space.x3,
               paddingHorizontal: inset,
               paddingBottom: phone ? space.x2 + (riding ? 0 : bottom) : space.x4,
@@ -404,8 +416,9 @@ function EditStage({
 }
 
 const BESIDE_CAPTION: ViewStyle = { flexDirection: 'row', gap: space.x4, zIndex: z.sticky };
-/** The caption stands this many lines tall before it is written: as tall as the picture beside it. */
-const LINES = { beside: 4, pane: 6 } as const;
+/** The caption stands this many lines tall before it is written: as tall as a picture beside it. */
+const LINES = { beside: 4, under: 3, pane: 6 } as const;
+const OVER_CAPTION: ViewStyle = { gap: space.x4, zIndex: z.sticky };
 
 /** What will be posted, and what is said with it. */
 function DetailsStage({
@@ -429,6 +442,7 @@ function DetailsStage({
   const { mode, stage, canvas } = layout;
   const phone = mode === 'compact';
   const beside = mode === 'expanded';
+  const over = phone && layout.preview === 'over';
   const preview = (
     <Travel from={from} to={layout.place}>
       <PostPreview
@@ -445,7 +459,7 @@ function DetailsStage({
         width={canvas.width}
         ratio={vm.ratio}
         small={phone}
-        corner={phone ? radius.small : radius.tile}
+        corner={phone && !over ? radius.small : radius.tile}
         arrives={arrives}
         t={t}
       />
@@ -456,7 +470,7 @@ function DetailsStage({
     <DetailsCaption
       value={caption}
       onChange={onCaptionChange}
-      lines={phone ? LINES.beside : LINES.pane}
+      lines={over ? LINES.under : phone ? LINES.beside : LINES.pane}
       t={t}
     />
   );
@@ -487,9 +501,9 @@ function DetailsStage({
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={BESIDE_CAPTION}>
-            {preview}
-            <Animated.View style={[WIDE, arrives]}>{words}</Animated.View>
+          <View style={over ? OVER_CAPTION : BESIDE_CAPTION}>
+            <View style={over ? MIDDLE : null}>{preview}</View>
+            <Animated.View style={[over ? null : WIDE, arrives]}>{words}</Animated.View>
           </View>
           <Animated.View style={[{ gap: space.x4 }, arrives]}>
             {notices}
@@ -566,17 +580,9 @@ export function CreateStudio({
   const inDialog = vm.presentation === 'dialog';
   const slide = studio.slides.find((one) => one.id === studio.slideId) ?? studio.slides[0] ?? null;
 
-  // A window that was made narrower or wider keeps the frame it has until its owner changes it.
-  const breakpoint = inDialog
-    ? window.breakpoint === 'compact'
-      ? 'medium'
-      : window.breakpoint
-    : 'compact';
-  const layout = studioLayout(
-    { breakpoint, width: window.width, height: window.height, insets },
-    stage,
-    vm.ratio,
-  );
+  const room = studioRoom(window, inDialog, insets);
+  const { breakpoint } = room;
+  const layout = studioLayout(room, stage, vm.ratio);
 
   // Where the picture stood on the stage before: it moves from there.
   const [walk, setWalk] = useState<{ stage: typeof stage; from: SlidePlace | null }>({
@@ -587,13 +593,7 @@ export function CreateStudio({
     const pictured = walk.stage !== 'start' && stage !== 'start' && studio.video === null;
     setWalk({
       stage,
-      from: pictured
-        ? studioLayout(
-            { breakpoint, width: window.width, height: window.height, insets },
-            walk.stage,
-            vm.ratio,
-          ).place
-        : null,
+      from: pictured ? studioLayout(room, walk.stage, vm.ratio).place : null,
     });
   }
 

@@ -106,6 +106,16 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   await page.keyboard.press('ArrowUp');
   await expect.poll(async () => (await box.boundingBox())?.y ?? dragged).toBeLessThan(dragged);
 
+  // Enter opens the words, which stay open when the key comes up; Escape puts them down.
+  await page.keyboard.press('Enter', { delay: 100 });
+  await expect(field).toBeFocused();
+  await page.keyboard.press('End');
+  await page.keyboard.type('!');
+  await expect(field).toHaveValue(`${WORDS}!`);
+  await page.keyboard.press('Escape');
+  await expect(field).toHaveCount(0);
+  await expect(box).toBeFocused();
+
   await picture(page, '3-moved');
 
   // A sticker is one press in the tray, and says its word with the text. On a phone the tools of

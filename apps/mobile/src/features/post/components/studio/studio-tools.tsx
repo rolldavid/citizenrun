@@ -55,6 +55,8 @@ export type ToolsProps = {
   /** The person works with the keyboard: what only the keys need is shown. */
   keys: boolean;
   announce: (text: string) => void;
+  /** The button of the steps, which gets the focus back when they close. */
+  positionRef: Ref<ViewInstance>;
   notice: ReactNode;
   carriedStill?: SlideStripProps['carriedStill'];
   t: TFunction;
@@ -225,9 +227,10 @@ export function PictureTools({
   stickers,
   onStickers,
   stickersRef,
+  positionRef,
   keys,
   t,
-}: Pick<ToolsProps, 'vm' | 'slide' | 'box' | 'canvas' | 'keys' | 't'> & {
+}: Pick<ToolsProps, 'vm' | 'slide' | 'box' | 'canvas' | 'positionRef' | 'keys' | 't'> & {
   /** The dialog has a pane, which holds the texts and the backgrounds. */
   pane: boolean;
   /** The dock has a row for the whole of a text's tools. */
@@ -286,7 +289,11 @@ export function PictureTools({
     return (
       <View style={FLOATS} pointerEvents="box-none">
         <View style={ENDS} pointerEvents="box-none">
-          {keys || studio.positionOpen ? <PositionTool vm={vm} on="picture" t={t} /> : <View />}
+          {keys || studio.positionOpen ? (
+            <PositionTool vm={vm} positionRef={positionRef} on="picture" t={t} />
+          ) : (
+            <View />
+          )}
           <RemoveTool vm={vm} box={box} on="picture" t={t} />
         </View>
       </View>
@@ -357,11 +364,13 @@ export function PictureTools({
 
 function PositionTool({
   vm,
+  positionRef,
   on,
   t,
-}: Pick<ToolsProps, 'vm' | 't'> & { on: 'picture' | 'ground' }): JSX.Element {
+}: Pick<ToolsProps, 'vm' | 'positionRef' | 't'> & { on: 'picture' | 'ground' }): JSX.Element {
   return (
     <StageTool
+      ref={positionRef}
       label={t('post:studio.position')}
       glyph="move"
       on={on}
@@ -519,7 +528,7 @@ function PaneBoxTools(props: BoxProps): JSX.Element {
       <View style={ENDS}>
         <View style={ROW}>
           {text === null ? null : <StepTools {...props} box={text} />}
-          <PositionTool vm={vm} on="ground" t={t} />
+          <PositionTool vm={vm} positionRef={props.positionRef} on="ground" t={t} />
         </View>
         <RemoveTool vm={vm} box={box} on="ground" t={t} />
       </View>
@@ -672,7 +681,7 @@ export function StudioDock({
           <View style={ROW}>
             {text === null ? null : <StepTools {...props} box={text} />}
             <SizeSlider box={box} vm={vm} t={t} />
-            <PositionTool vm={vm} on="ground" t={t} />
+            <PositionTool vm={vm} positionRef={props.positionRef} on="ground" t={t} />
             <RemoveTool vm={vm} box={box} on="ground" t={t} />
           </View>
         </>

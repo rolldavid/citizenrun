@@ -2,8 +2,10 @@ import type { SlideRatio } from '@citizenrun/shared/slide';
 
 import type { PostStudio } from '@/features/post/view-models/create.types';
 import { MEDIA_RATIO, mediaDialogSize } from '@/ui/components/media-dialog';
-import type { Breakpoint } from '@/ui/shells/use-breakpoint';
+import type { Breakpoint, Layout } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
+
+import { stackedHeight } from '../dialog-height';
 
 // Where the parts of the post studio stand, as numbers: no view, no hook.
 
@@ -15,8 +17,10 @@ const STAGE_AIR = 2 * space.x6;
 const LOW = 560;
 /** The least room under the canvas on a phone: two rows of tools and the air round them. */
 const DOCK = 2 * size.target + 3 * space.x2;
-/** On a tall phone the slide stands this far under the bar at most. */
-const MOST_LEAD = space.x12;
+/** What the details keep under the preview on a phone: the caption, the tags and the author. */
+const WORDS = 424;
+/** The most of a phone's width the preview takes, and the least it is worth a place of its own. */
+const PREVIEW = { share: 0.66, least: 180 } as const;
 
 type Size = { width: number; height: number };
 /** A slide in the studio's own points: where it stands, and how wide it is. */
@@ -33,12 +37,14 @@ export type StudioLayout = {
   canvas: Size;
   /** Where the slide stands, so that it can move there from the place it had on another stage. */
   place: SlidePlace;
-  /** What stays clear between a phone's bar and the slide. */
+  /** What stays clear between a phone's bar and the slide, and again under the slide. */
   lead: number;
   /** Where the slides of the post stand in order: under the slide, or in the pane of a low window. */
   strip: 'stage' | 'pane';
   /** The height of the tools under the stage of a stacked dialog; 0 elsewhere. */
   dock: number;
+  /** Where a phone's details have the preview: over the caption, or beside it where that is low. */
+  preview: 'over' | 'beside';
 };
 
 export type StudioRoom = {
@@ -48,6 +54,30 @@ export type StudioRoom = {
   /** What the status bar and the home indicator take of a phone's height. */
   insets: { top: number; bottom: number };
 };
+
+/**
+ * The room the studio has. A dialog is measured from the window. A screen is as wide as the column
+ * of a feed, which is less than the window of a phone that was turned on its side, and under the
+ * air a screen of that width begins with. Either keeps the frame it has when the window changes.
+ */
+export function studioRoom(
+  window: Pick<Layout, 'breakpoint' | 'width' | 'height' | 'feedColumnWidth'>,
+  inDialog: boolean,
+  insets: StudioRoom['insets'],
+): StudioRoom {
+  const { width, height } = window;
+  if (inDialog) {
+    const breakpoint = window.breakpoint === 'compact' ? 'medium' : window.breakpoint;
+    return { breakpoint, width, height, insets };
+  }
+  const air = window.breakpoint === 'compact' ? 0 : space.x6;
+  return {
+    breakpoint: 'compact',
+    width: Math.min(width, window.feedColumnWidth),
+    height: height - air,
+    insets,
+  };
+}
 
 /** How tall a slide of a width is. */
 export function slideHeight(width: number, ratio: SlideRatio): number {
@@ -108,6 +138,7 @@ export function studioLayout(
       lead: 0,
       strip: beside.strip,
       dock: 0,
+      preview: 'beside',
     };
   };
   switch (room.breakpoint) {
@@ -126,10 +157,7 @@ export function studioLayout(
         return besideLayout(beside, { width, height: maxHeight });
       }
       const dock = stage === 'details' ? size.studioDockDetails : size.studioDock;
-      const height = Math.min(
-        maxHeight,
-        Math.round(size.studioHeader + widest / MEDIA_RATIO + 2 * space.x6 + size.studioDock),
-      );
+      const height = stackedHeight(width, maxHeight);
       const ground = { width, height: Math.max(height - size.studioHeader - dock, 0) };
       const canvas = canvasOf(
         Math.min(size.feedColumn, widest, (ground.height - 2 * space.x6) * MEDIA_RATIO),
@@ -143,6 +171,7 @@ export function studioLayout(
         lead: 0,
         strip: 'stage',
         dock,
+        preview: 'beside',
       };
     }
     case 'compact': {
@@ -155,11 +184,17 @@ export function studioLayout(
         return besideLayout(beside, null);
       }
       const ground = { width: room.width, height: stageHeight };
-      const lead = Math.min(Math.round((free - stageHeight) / 3), MOST_LEAD);
+      const lead = Math.max(Math.floor((free - stageHeight) / 2), 0);
+      const large = Math.min(
+        (tall - size.studioHeader - WORDS) * MEDIA_RATIO,
+        room.width * PREVIEW.share,
+      );
+      const over = large >= PREVIEW.least;
       const canvas =
         stage === 'details'
-          ? canvasOf(size.studioPreview)
+          ? canvasOf(over ? large : size.studioPreview)
           : canvasOf(Math.min(room.width, stageHeight * MEDIA_RATIO));
+      const previewX = over ? Math.round((room.width - canvas.width) / 2) : space.x4;
       return {
         mode: 'compact',
         dialog: null,
@@ -167,19 +202,13 @@ export function studioLayout(
         canvas,
         place:
           stage === 'details'
-            ? { x: space.x4, y: size.studioHeader + space.x3, ...canvas }
+            ? { x: previewX, y: size.studioHeader + space.x3, ...canvas }
             : placeIn(ground, canvas, size.studioHeader + lead),
         lead,
         strip: 'stage',
         dock: 0,
+        preview: over ? 'over' : 'beside',
       };
     }
   }
-}
-
-/** How tall the dialog of Create is: the same at every stage, and while the studio loads. */
-export function dialogHeight(window: Omit<StudioRoom, 'insets'>): number {
-  const breakpoint = window.breakpoint === 'compact' ? 'medium' : window.breakpoint;
-  const room = { ...window, breakpoint, insets: { top: 0, bottom: 0 } };
-  return studioLayout(room, 'start', 'portrait').dialog?.height ?? window.height;
 }

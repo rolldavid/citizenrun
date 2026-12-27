@@ -63,9 +63,15 @@ const ADD: ViewStyle = {
   justifyContent: 'center',
 };
 const EDGE_LINE: ViewStyle = { borderWidth: rule.hairline };
-/** The button that takes a slide away: small on the corner, with a target past its edges. */
+/**
+ * The button that takes a slide away: small on the corner, in a target of its own that reaches as
+ * far up as the row does and lies over the slide beside it.
+ */
 const REMOVE_SIDE = size.icon.standard;
 const REMOVE: ViewStyle = {
+  position: 'absolute',
+  top: ROW_ROOM - space.x2,
+  right: space.x2,
   width: REMOVE_SIDE,
   height: REMOVE_SIDE,
   borderRadius: radius.full,
@@ -73,7 +79,13 @@ const REMOVE: ViewStyle = {
   justifyContent: 'center',
   borderWidth: rule.hairline,
 };
-const REMOVE_PLACE: ViewStyle = { position: 'absolute', top: -space.x2, right: -space.x2 };
+const REMOVE_PLACE: ViewStyle = {
+  position: 'absolute',
+  top: -ROW_ROOM,
+  right: -space.x4,
+  width: size.target,
+  height: size.target,
+};
 const CENTERED: ViewStyle = { flexGrow: 1, justifyContent: 'center' };
 // Out of sight and still met by the Tab key and a screen reader, as a skip link is.
 const UNSEEN: ViewStyle = {
@@ -146,7 +158,10 @@ function Thumb({
     };
   }, [lifted, carriedX, carriedY, x, y, grown]);
   return (
-    <Animated.View role="listitem" style={[PLACED, cell, { zIndex: lifted ? z.sticky : 0 }, moved]}>
+    <Animated.View
+      role="listitem"
+      style={[PLACED, cell, { zIndex: lifted || remove !== null ? z.sticky : 0 }, moved]}
+    >
       <View
         onKeyDown={(event) => {
           const { key, altKey, metaKey } = event.nativeEvent;
@@ -187,19 +202,19 @@ function Thumb({
             label={remove.label}
             radius={radius.full}
             pressScale="icon"
-            drawn={{ width: REMOVE_SIDE, height: REMOVE_SIDE }}
             onPress={remove.onPress}
+            picture={
+              <View
+                style={[
+                  REMOVE,
+                  { backgroundColor: theme.color.surface, borderColor: theme.color.rule },
+                ]}
+              >
+                <Icon name="close" size="small" />
+              </View>
+            }
             testID={remove.testID}
-          >
-            <View
-              style={[
-                REMOVE,
-                { backgroundColor: theme.color.surface, borderColor: theme.color.rule },
-              ]}
-            >
-              <Icon name="close" size="small" />
-            </View>
-          </Pressable>
+          />
         </View>
       )}
     </Animated.View>

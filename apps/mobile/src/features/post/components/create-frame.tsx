@@ -18,12 +18,13 @@ import { useGuardedClose } from './use-guarded-close';
 import { usePostT } from './use-post-t';
 
 /**
- * What Escape and the system's Back do, one thing at a time: end typing, then clear the selection,
- * then go back, which asks before work is lost. Where there is none, they leave.
+ * What Escape and the system's Back do, one thing at a time: end typing, then close Position, then
+ * clear the selection, then go back, which asks before work is lost. Where there is none, they leave.
  */
 export function stepOut({ studio, losesNothing, onBack, onLeave }: PostStudioViewModel): void {
   if (losesNothing) onLeave();
   else if (studio.typingBoxId !== null) studio.onEndTyping();
+  else if (studio.positionOpen) studio.onTogglePosition();
   else if (studio.boxId !== null) studio.onSelectBox(null);
   else onBack();
 }

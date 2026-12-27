@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { size, space } from '@/ui/tokens';
 
 import { sizeAt, sizePlace, zoomAt, zoomPlace } from './amounts';
-import { studioLayout } from './studio-layout';
+import { studioLayout, studioRoom } from './studio-layout';
 import type { StudioRoom } from './studio-layout';
 
 const NONE = { top: 0, bottom: 0 };
@@ -40,7 +40,7 @@ describe('studioLayout', () => {
       const { dialog, stage, canvas } = studioLayout(room, 'edit', 'portrait');
       if (dialog === null) throw new Error('a wide window has a dialog');
       expect(dialog.width).toBeLessThanOrEqual(room.width - 2 * space.x6);
-      expect(dialog.height ?? 0).toBeLessThanOrEqual(room.height);
+      expect(dialog.height).toBeLessThanOrEqual(room.height);
       expect(stage.width).toBe(dialog.width - size.messagesList);
       expect(canvas.width).toBeLessThanOrEqual(size.feedColumn);
       // The stages change inside one frame.
@@ -54,6 +54,60 @@ describe('studioLayout', () => {
       const used = room.insets.top + room.insets.bottom + size.appBar + stage.height;
       expect(room.height - used).toBeGreaterThanOrEqual(size.studioDockCompact - 1);
     }
+  });
+});
+
+describe('a phone held upright', () => {
+  const TALL: StudioRoom = {
+    breakpoint: 'compact',
+    width: 430,
+    height: 932,
+    insets: { top: 59, bottom: 34 },
+  };
+
+  it('the slide stands in the middle between the bar and the tools at the foot', () => {
+    const { lead, stage, place } = studioLayout(TALL, 'edit', 'portrait');
+    const under = 932 - 59 - 34 - size.studioHeader - lead - stage.height;
+    expect(lead).toBeGreaterThan(0);
+    // The two rows of tools, and as much air over them as over the slide.
+    expect(under - lead).toBeGreaterThanOrEqual(2 * size.target);
+    expect(under - lead).toBeLessThan(3 * size.target);
+    expect(place.y).toBe(size.studioHeader + lead);
+  });
+
+  it('the preview is large where the phone is tall, and beside the caption where it is low', () => {
+    const large = studioLayout(TALL, 'details', 'portrait');
+    expect(large.preview).toBe('over');
+    expect(large.canvas.width).toBeGreaterThan(TALL.width / 2);
+    expect(large.place.x * 2 + large.canvas.width).toBeCloseTo(TALL.width, -1);
+    const low = studioLayout({ ...TALL, height: 667, insets: NONE }, 'details', 'portrait');
+    expect(low).toMatchObject({ preview: 'beside', canvas: { width: size.studioPreview } });
+  });
+});
+
+describe('studioRoom', () => {
+  const window = {
+    breakpoint: 'expanded',
+    width: 932,
+    height: 430,
+    feedColumnWidth: size.feedColumnWide,
+  } as const;
+
+  it('a screen that was turned on its side is as wide as its column, not as the window', () => {
+    const room = studioRoom(window, false, NONE);
+    expect(room).toMatchObject({ breakpoint: 'compact', width: size.feedColumnWide });
+    for (const stage of ['edit', 'details'] as const) {
+      const layout = studioLayout(room, stage, 'portrait');
+      expect(layout.mode).toBe('expanded');
+      expect(layout.stage.width + size.messagesList).toBeLessThanOrEqual(room.width);
+      expect(layout.place.x + layout.canvas.width).toBeLessThanOrEqual(layout.stage.width);
+    }
+  });
+
+  it('a dialog has the window, and is never narrower than it was opened', () => {
+    expect(studioRoom(window, true, NONE)).toMatchObject({ breakpoint: 'expanded', width: 932 });
+    const narrow = { ...window, breakpoint: 'compact', width: 430 } as const;
+    expect(studioRoom(narrow, true, NONE)).toMatchObject({ breakpoint: 'medium', width: 430 });
   });
 });
 
