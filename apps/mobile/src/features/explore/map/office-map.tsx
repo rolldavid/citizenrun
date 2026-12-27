@@ -1341,7 +1341,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             layers={layers}
             initialBounds={opened.bounds}
             initialPadding={opened.padding}
-            maxBounds={regionMaxBounds(area, size.height, lowered)}
+            maxBounds={regionMaxBounds(area, size, lowered)}
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}
             interactiveLayerIds={interactive}

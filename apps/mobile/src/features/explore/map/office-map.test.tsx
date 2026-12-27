@@ -270,7 +270,9 @@ describe('OfficeMap', () => {
     expect(Object.keys(props.geojson)).toEqual(['cr-overlay']);
     expect(props.layerIds).toEqual(dataLayerIds(true));
     expect(props.interactiveLayerIds).toEqual(interactiveLayerIds(null));
-    expect(props.maxBounds).toEqual(regionMaxBounds('lower48', PHONE[1]));
+    expect(props.maxBounds).toEqual(
+      regionMaxBounds('lower48', { width: PHONE[0], height: PHONE[1] }),
+    );
     expect(props.initialBounds).toEqual(REGIONS.lower48.fit);
     expect(props.minZoom).toBe(3);
     expect(props.maxZoom).toBe(16);
@@ -1266,7 +1268,7 @@ describe('OfficeMap', () => {
     fireEvent.click(screen.getByTestId('explore.map-jump'));
     expect(screen.getByTestId('explore.map-jump-lower48').textContent).toBe('Lower 48');
     fireEvent.click(screen.getByTestId('explore.map-jump-hawaii'));
-    expect(lastProps().maxBounds).toEqual(REGIONS.hawaii.max);
+    expect(lastProps().maxBounds?.[0]).toBe(REGIONS.hawaii.max[0]);
     const [fit] = callsOf('fitBounds');
     expect(fit?.bounds).toEqual(REGIONS.hawaii.fit);
     expect(fit?.opts.durationMs).toBe(0);
@@ -1279,7 +1281,8 @@ describe('OfficeMap', () => {
     ready();
     fireEvent.click(screen.getByTestId('explore.map-jump'));
     fireEvent.click(screen.getByTestId('explore.map-jump-alaska'));
-    expect(lastProps().maxBounds).toEqual(ALASKA_MAX_CLAMPED);
+    expect(lastProps().maxBounds?.[0]).toBe(ALASKA_MAX_CLAMPED[0]);
+    expect(lastProps().maxBounds?.[2]).toBe(ALASKA_MAX_CLAMPED[2]);
     const [fit] = callsOf('fitBounds');
     expect(fit?.bounds).toEqual(REGIONS.alaska.fit);
   });
@@ -1341,7 +1344,7 @@ describe('OfficeMap', () => {
       coverage: FIXTURE_COVERAGE_TWO,
       cameraRequest: { seq: 3, kind: 'point', point: [-157.8, 21.3], zoom: 11 },
     });
-    expect(lastProps().maxBounds).toEqual(REGIONS.hawaii.max);
+    expect(lastProps().maxBounds?.[0]).toBe(REGIONS.hawaii.max[0]);
     expect(callsOf('jumpTo')).toEqual([
       { op: 'jumpTo', target: { center: [-157.8, 21.3], zoom: 11 } },
     ]);
@@ -1405,7 +1408,7 @@ describe('OfficeMap', () => {
     layOut(view.container, PHONE);
     ready();
     const shown = lastProps();
-    expect(shown.maxBounds).not.toEqual(regionMaxBounds('lower48', 0));
+    expect(shown.maxBounds).not.toEqual(regionMaxBounds('lower48'));
     layOut(view.container, [0, 0]);
     expect(lastProps().maxBounds).toEqual(shown.maxBounds);
     expect(lastProps().attributionCompact).toBe(shown.attributionCompact);

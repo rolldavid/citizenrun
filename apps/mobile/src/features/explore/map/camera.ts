@@ -45,20 +45,23 @@ function eastOf(bounds: LngLatBounds): number {
 /**
  * MAP-coverage-bounds: the box the surface holds the camera in. Alaska's is cut at 180 degrees west on
  * every platform, because MapLibre Native does not hold a box that crosses the antimeridian (PC7B-29, D-823).
- * The library zooms in until the map is inside the box, so for the lower 48 a map of `mapHeight` taller
- * than the box at the least zoom has a taller box: the opening view then shows the country's width.
+ * The library zooms in until the map is inside the box, so where the map is taller than the box at the
+ * zoom the region opens at, the box is made as tall: the opening view then shows the region's width. The
+ * lower 48 open at the least zoom, and every other region where its own box fits.
  * `lowered` is how far down the middle of what the controls leave free lies under the map's own middle:
- * every box is that much taller at both ends, so a region can stand clear of the controls.
+ * the box is that much taller at both ends, so a region can stand clear of the controls.
  */
-export function regionMaxBounds(area: MapArea, mapHeight = 0, lowered = 0): LngLatBounds {
+export function regionMaxBounds(
+  area: MapArea,
+  map: { width: number; height: number } | null = null,
+  lowered = 0,
+): LngLatBounds {
   const max = area === 'alaska' ? ALASKA_MAX_CLAMPED : REGIONS[area].max;
-  const least = area === 'lower48' ? mapHeight : lowered > 0 ? heightAtLeastZoom(max) : 0;
-  return asTallAs(max, least + 2 * lowered);
-}
-
-/** How high a box is drawn at the least zoom, in points. */
-function heightAtLeastZoom([west, south, , north]: LngLatBounds): number {
-  return pointsBetween([west, north], [west, south], MIN_ZOOM).y;
+  if (map === null) return max;
+  const side = mapStyle.controlInset;
+  const free = { top: 2 * lowered, right: side, bottom: 0, left: side };
+  const opens = area === 'lower48' ? null : fittedZoom(REGIONS[area].fit, map, free, MAX_ZOOM);
+  return asTallAs(max, map.height + 2 * lowered, Math.max(MIN_ZOOM, opens ?? MIN_ZOOM));
 }
 
 /** How far the middle of what `padding` leaves free lies under the middle of the map, in points. */
@@ -66,12 +69,12 @@ export function loweredBy(padding: MapPadding): number {
   return Math.max(0, (padding.top - padding.bottom) / 2);
 }
 
-/** The box made as tall as a map of this height at MIN_ZOOM, about its own middle; its sides stay. */
-function asTallAs(box: LngLatBounds, height: number): LngLatBounds {
+/** The box made as tall as a map of this height at `zoom`, about its own middle; its sides stay. */
+function asTallAs(box: LngLatBounds, height: number, zoom: number): LngLatBounds {
   const [west, south, east, north] = box;
   const [, bottom] = lngLatToMercator([west, south]);
   const [, top] = lngLatToMercator([west, north]);
-  const half = ((height / (TILE_SIZE * 2 ** MIN_ZOOM)) * WEB_MERCATOR_WORLD_M) / 2;
+  const half = ((height / (TILE_SIZE * 2 ** zoom)) * WEB_MERCATOR_WORLD_M) / 2;
   const middle = (top + bottom) / 2;
   if (half <= (top - bottom) / 2) return box;
   const [, lower] = mercatorToLngLat([0, middle - half]);

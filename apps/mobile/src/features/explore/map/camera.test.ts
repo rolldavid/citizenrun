@@ -329,20 +329,22 @@ describe('regionMaxBounds', () => {
     expect(REGIONS.alaska.max[0]).toBe(-188.0);
     for (const area of REGION_ORDER) {
       if (area !== 'alaska') expect(regionMaxBounds(area)).toEqual(REGIONS[area].max);
-      // Only the lower 48 depend on the map's height.
-      if (area !== 'lower48') expect(regionMaxBounds(area, 824)).toEqual(regionMaxBounds(area));
+      // A low map is inside the box as written.
+      const low = { width: 430, height: 200 };
+      if (area !== 'lower48')
+        expect(regionMaxBounds(area, low), area).toEqual(regionMaxBounds(area));
     }
   });
 
   it('the box of the lower 48 is as tall as the map at the least zoom, about the same middle', () => {
     const { max } = REGIONS.lower48;
     // A low map: the box as written is taller already.
-    expect(regionMaxBounds('lower48', 460)).toEqual(max);
+    expect(regionMaxBounds('lower48', { width: 430, height: 460 })).toEqual(max);
     const world = 512 * 2 ** MIN_ZOOM;
     const y = (lat: number): number =>
       (lngLatToMercator([0, lat])[1] / WEB_MERCATOR_WORLD_M) * world;
     for (const height of [560, 780, 1100]) {
-      const [west, south, east, north] = regionMaxBounds('lower48', height);
+      const [west, south, east, north] = regionMaxBounds('lower48', { width: 430, height });
       expect([west, east], String(height)).toEqual([max[0], max[2]]);
       expect(y(north) - y(south), String(height)).toBeCloseTo(height, 6);
       expect(y(north) + y(south), String(height)).toBeCloseTo(y(max[3]) + y(max[1]), 6);
@@ -358,15 +360,22 @@ describe('the room a phone’s controls take', () => {
     const world = 512 * 2 ** MIN_ZOOM;
     const y = (lat: number): number =>
       (lngLatToMercator([0, lat])[1] / WEB_MERCATOR_WORLD_M) * world;
-    const [, south, , north] = regionMaxBounds('lower48', 640, 60);
+    const [, south, , north] = regionMaxBounds('lower48', { width: 430, height: 640 }, 60);
     expect(y(north) - y(south)).toBeCloseTo(760, 6);
-    // So do the other regions: at the least zoom each has that much room at both ends.
-    for (const area of ['alaska', 'hawaii', 'puerto_rico'] as const) {
-      const flat = regionMaxBounds(area, 640);
-      const room = regionMaxBounds(area, 640, 60);
-      expect([room[0], room[2]], area).toEqual([flat[0], flat[2]]);
-      expect(y(room[3]) - y(flat[3]), area).toBeCloseTo(60, 6);
-      expect(y(flat[1]) - y(room[1]), area).toBeCloseTo(60, 6);
+  });
+
+  it('every other region stands clear of them too, at the zoom it opens at', () => {
+    const map = { width: 430, height: 836 };
+    const padding = { top: 180, right: 12, bottom: 60, left: 12 };
+    for (const area of REGION_ORDER) {
+      if (area === 'lower48') continue;
+      const opens = fittedZoom(REGIONS[area].fit, map, padding, 16) ?? Number.NaN;
+      const zoom = Math.max(MIN_ZOOM, opens);
+      const box = regionMaxBounds(area, map, loweredBy(padding));
+      const { max } = REGIONS[area];
+      expect([box[0], box[2]], area).toEqual([Math.max(max[0], -180), max[2]]);
+      const { y } = pointsBetween([box[0], box[3]], [box[0], box[1]], zoom);
+      expect(y, area).toBeGreaterThanOrEqual(map.height + 2 * loweredBy(padding) - 1);
     }
   });
 });

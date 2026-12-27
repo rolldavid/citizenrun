@@ -19,6 +19,7 @@ import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type * as ToastModule from '@/ui/components/toast';
 
 import * as mapLoader from '../components/explore-map-loader';
+import { sheetHeight } from '../components/explore-map-pane';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
 import { resetWideMap } from '../components/wide-map-session';
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
@@ -713,6 +714,16 @@ describe('ExploreScreenView', () => {
     expect(council?.textContent).toMatch(/days to file/iu);
     expect(sheet.textContent).toContain('Confirm with your election office.');
     expect(mapAt(COMPACT[0])).toBeTruthy();
+  });
+
+  it('lets the sheet of a place rise so far that the map keeps its share of the window', () => {
+    // A phone of 740: 45 of 100 stay the map's, under the level bar.
+    expect(740 - 158 - 62 - sheetHeight(740 - 158, 740)).toBe(0.45 * 740);
+    // A high window: half of the box, and a very low one: enough for the place's name.
+    expect(sheetHeight(1000, 1100)).toBe(443);
+    expect(sheetHeight(700, 700)).toBe(323);
+    expect(sheetHeight(2000, 1100)).toBe(1000);
+    expect(sheetHeight(260, 430)).toBe(78);
   });
 
   it('puts the offices of the selected place in the results column on a desktop', () => {

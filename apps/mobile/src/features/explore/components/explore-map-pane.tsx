@@ -12,7 +12,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { useFade, useReducedMotion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { mapStyle, radius, size } from '@/ui/tokens';
+import { mapStyle, radius, rule, size, space } from '@/ui/tokens';
 
 import type { OfficeMapHandle, OfficeMapProps } from '../map/office-map.types';
 import type { ExploreMap, ExploreMapSheet } from '../view-models/explore.types';
@@ -61,14 +61,16 @@ export type ExploreSheetProps = {
   onLeft?: () => void;
 };
 
-/** The least of the window's height a chosen place leaves the map over the sheet. */
+/** The least of the window's height a chosen place leaves the map, between the level bar and the sheet. */
 const MAP_SHARE = 0.45;
 /** And the least of its own box the sheet takes on a very low window. */
 const SHEET_SHARE = 0.3;
+/** What the level bar takes of the map's top, with the gap over it. */
+const LEVEL_BAR = mapStyle.controlInset + size.target + 2 * (space.x1 - rule.hairline);
 
 /** How high a sheet first stands in a box of `room`: half of it, or less where the map would have too little. */
-function sheetHeight(room: number, windowHeight: number): number {
-  const spare = Math.max(room - MAP_SHARE * windowHeight, room * SHEET_SHARE);
+export function sheetHeight(room: number, windowHeight: number): number {
+  const spare = Math.max(room - LEVEL_BAR - MAP_SHARE * windowHeight, room * SHEET_SHARE);
   return Math.round(Math.min(room / 2, spare));
 }
 
