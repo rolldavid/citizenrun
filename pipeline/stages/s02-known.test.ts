@@ -109,6 +109,7 @@ function senator(bioguide: string, senateClass: 1 | 2 | 3): Legislator {
     fullName: `Fixture Senator ${bioguide}`,
     nickname: null,
     wikipediaTitle: null,
+    url: null,
   };
 }
 
@@ -1537,7 +1538,12 @@ describe('the US step', () => {
 });
 
 describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term limits', () => {
-  function rep(state: string, bioguide: string, districtNum: number): Legislator {
+  function rep(
+    state: string,
+    bioguide: string,
+    districtNum: number,
+    url: string | null = null,
+  ): Legislator {
     return {
       bioguide,
       type: 'rep',
@@ -1552,6 +1558,7 @@ describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term 
       fullName: `Fixture Rep ${bioguide}`,
       nickname: null,
       wikipediaTitle: null,
+      url,
     };
   }
 
@@ -1584,13 +1591,20 @@ describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term 
         today: '2026-12-25',
         now: new Date('2026-12-25T15:00:00.000Z'),
         districts: coDistricts,
-        legislators: [rep('CO', 'Z000801', 1), rep('CO', 'Z000804', 4)],
+        legislators: [
+          rep('CO', 'Z000801', 1, 'https://z000801.house.gov'),
+          rep('CO', 'Z000804', 4, 'https://z000804.house.gov'),
+        ],
         clerkHouse: { rows: xmlDec22, checkedAt: '2026-12-25T15:00:00.000Z' },
       }),
     );
     const co04Holder = outEnded.officeholders.find((h) => h.person_key === 'bioguide:Z000804');
     expect(co04Holder?.until).toBe('2026-12-21');
     expect(outEnded.counts.house_clerk_vacancies).toBe(1);
+    expect(outEnded.people.find((p) => p.source_key === 'bioguide:Z000801')?.website).toBe(
+      'https://z000801.house.gov',
+    );
+    expect(outEnded.people.find((p) => p.source_key === 'bioguide:Z000804')?.website).toBeNull();
 
     // Case 2: Dec 3 MemberData.xml still lists CO04, while congress-legislators already removed CO04.
     // Keeping the shared Congress file as second record means CO04 stays empty (never resurrected).
