@@ -24,13 +24,26 @@ function matchesOffice(office: BOffice, hold: WinnerHoldEntry): boolean {
   if (hold.district_key !== undefined && office.district_key === hold.district_key) {
     return hold.office_type_id === undefined || office.office_type_id === hold.office_type_id;
   }
+  if (hold.title_pattern !== undefined) {
+    if (hold.office_type_id !== undefined && office.office_type_id !== hold.office_type_id) {
+      return false;
+    }
+    return new RegExp(hold.title_pattern, 'iu').test(office.title);
+  }
   return false;
 }
 
+type CompiledHold = {
+  readonly readings: ReadonlySet<string>;
+  readonly electionDate: string | null;
+  readonly recalledOn: string | null;
+};
+
 /**
  * Filters out verified person-level winner holds for `state` before `deriveHolders` runs.
- * Matching uses office slug or `(office_type_id, district_key)`, exact `election_date`, and
- * parsed person name readings so a hold never suppresses a different candidate or later special
+ * Matching uses office slug, `(office_type_id, district_key)`, or `(office_type_id, title_pattern)`,
+ * exact `election_date` (or any election on or before `recalled_on` when `election_date` is null),
+ * and parsed person name readings so a hold never suppresses a different candidate or later special
  * election winner.
  */
 export function applyWinnerHolds(input: {
@@ -51,32 +64,41 @@ export function applyWinnerHolds(input: {
     return { results: input.results, heldCount: 0 };
   }
 
-  const holdsByOfficeDate = new Map<string, ReadonlySet<string>[]>();
+  const holdsByOffice = new Map<string, CompiledHold[]>();
   for (const hold of stateHolds) {
     const readings = candidateReadings(hold.winner_name);
     if (readings.size === 0) continue;
+    const compiled: CompiledHold = {
+      readings,
+      electionDate: hold.election_date,
+      recalledOn: hold.recalled_on ?? null,
+    };
     for (const office of input.offices) {
       if (!matchesOffice(office, hold)) continue;
-      const key = `${office.slug}|${hold.election_date}`;
-      const list = holdsByOfficeDate.get(key) ?? [];
-      list.push(readings);
-      holdsByOfficeDate.set(key, list);
+      const list = holdsByOffice.get(office.slug) ?? [];
+      list.push(compiled);
+      holdsByOffice.set(office.slug, list);
     }
   }
 
-  if (holdsByOfficeDate.size === 0) {
+  if (holdsByOffice.size === 0) {
     return { results: input.results, heldCount: 0 };
   }
 
   let heldCount = 0;
   const filtered: BResult[] = [];
   for (const result of input.results) {
-    const holdReadings = holdsByOfficeDate.get(`${result.office_key}|${result.election_date}`);
-    if (
-      holdReadings === undefined ||
-      result.candidates === null ||
-      result.candidates.length === 0
-    ) {
+    const officeHolds = holdsByOffice.get(result.office_key);
+    if (officeHolds === undefined || result.candidates === null || result.candidates.length === 0) {
+      filtered.push(result);
+      continue;
+    }
+    const activeHolds = officeHolds.filter((hold) =>
+      hold.electionDate !== null
+        ? hold.electionDate === result.election_date
+        : hold.recalledOn !== null && result.election_date <= hold.recalledOn,
+    );
+    if (activeHolds.length === 0) {
       filtered.push(result);
       continue;
     }
@@ -84,9 +106,9 @@ export function applyWinnerHolds(input: {
     const nextCandidates = result.candidates.map((candidate) => {
       if (!candidate.winner) return candidate;
       const readings = candidateReadings(candidate.name);
-      const isHeld = holdReadings.some((held) => {
+      const isHeld = activeHolds.some((held) => {
         for (const r of readings) {
-          if (held.has(r)) return true;
+          if (held.readings.has(r)) return true;
         }
         return false;
       });

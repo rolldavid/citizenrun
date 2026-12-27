@@ -25,6 +25,33 @@ government_types:
           name_pattern: ^.* borough$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:109066
+            - census:109068
+            - census:109074
+            - census:109102
+            - census:109106
+            - census:130813
+            - census:130850
+            - census:130853
+            - census:130854
+            - census:170148
+            - census:170150
+            - census:170158
+            - census:170159
+            - census:170161
+            - census:170197
+            - census:170201
+            - census:170203
+            - census:170219
+            - census:170220
+            - census:184042
+            - census:193731
+            - census:204931
+            - census:208761
+            - census:211390
+            - census:225079
+            - census:225080
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -115,6 +142,33 @@ government_types:
           name_pattern: ^.* borough$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:109066
+            - census:109068
+            - census:109074
+            - census:109102
+            - census:109106
+            - census:130813
+            - census:130850
+            - census:130853
+            - census:130854
+            - census:170148
+            - census:170150
+            - census:170158
+            - census:170159
+            - census:170161
+            - census:170197
+            - census:170201
+            - census:170203
+            - census:170219
+            - census:170220
+            - census:184042
+            - census:193731
+            - census:204931
+            - census:208761
+            - census:211390
+            - census:225079
+            - census:225080
         title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
@@ -226,6 +280,28 @@ government_types:
           name_pattern: ^(?!(Jersey City|Paterson) city$).* city$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:109091
+            - census:109096
+            - census:130833
+            - census:130835
+            - census:130839
+            - census:130855
+            - census:130867
+            - census:170120
+            - census:170163
+            - census:170164
+            - census:170198
+            - census:184020
+            - census:184024
+            - census:184036
+            - census:186539
+            - census:193724
+            - census:208757
+            - census:208760
+            - census:208763
+            - census:208765
+            - census:225827
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -291,6 +367,28 @@ government_types:
           name_pattern: ^(?!(Jersey City|Paterson) city$).* city$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:109091
+            - census:109096
+            - census:130833
+            - census:130835
+            - census:130839
+            - census:130855
+            - census:130867
+            - census:170120
+            - census:170163
+            - census:170164
+            - census:170198
+            - census:184020
+            - census:184024
+            - census:184036
+            - census:186539
+            - census:193724
+            - census:208757
+            - census:208760
+            - census:208763
+            - census:208765
+            - census:225827
         title: '{jurisdiction} Council Member at Large'
         seats:
           arrangement: at_large
@@ -390,6 +488,28 @@ government_types:
           name_pattern: ^(?!(Jersey City|Paterson) city$).* city$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:109091
+            - census:109096
+            - census:130833
+            - census:130835
+            - census:130839
+            - census:130855
+            - census:130867
+            - census:170120
+            - census:170163
+            - census:170164
+            - census:170198
+            - census:184020
+            - census:184024
+            - census:184036
+            - census:186539
+            - census:193724
+            - census:208757
+            - census:208760
+            - census:208763
+            - census:208765
+            - census:225827
         title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
@@ -490,6 +610,9 @@ government_types:
           name_pattern: ^.* town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:170180
+            - census:204932
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -585,6 +708,9 @@ government_types:
           name_pattern: ^.* town$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:170180
+            - census:204932
         title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
@@ -703,9 +829,22 @@ government_types:
           quote: Council members serve for a term of four years, which coincides with the Mayor's term.
           citation: City of Jersey City, City Council
         term_limit_terms: null
-        schedule: nj_muni_local
-        track_set: nj_muni_local
-        partisan: null
+        term_start:
+          value:
+            month: 1
+            day: 15
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: If a regular municipal election is held on the day of the general election in November pursuant to subsection a. of section 1 of P.L.2009, c.196 (C.40:45-7.1), the term of office of any officer elected shall begin on January 15 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan_november
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Any municipality governed by the provisions of the "Uniform Nonpartisan Elections Law," P.L.1981, c.379 (C.40:45-5 et seq.) may, by ordinance, choose to hold regular municipal elections on the day of the general election, the Tuesday after the first Monday in November.
+          citation: N.J.S.A. 40:45-7.1
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -779,9 +918,22 @@ government_types:
           quote: Council members serve for a term of four years, which coincides with the Mayor's term.
           citation: City of Jersey City, City Council
         term_limit_terms: null
-        schedule: nj_muni_local
-        track_set: nj_muni_local
-        partisan: null
+        term_start:
+          value:
+            month: 1
+            day: 15
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: If a regular municipal election is held on the day of the general election in November pursuant to subsection a. of section 1 of P.L.2009, c.196 (C.40:45-7.1), the term of office of any officer elected shall begin on January 15 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan_november
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Any municipality governed by the provisions of the "Uniform Nonpartisan Elections Law," P.L.1981, c.379 (C.40:45-5 et seq.) may, by ordinance, choose to hold regular municipal elections on the day of the general election, the Tuesday after the first Monday in November.
+          citation: N.J.S.A. 40:45-7.1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -860,9 +1012,22 @@ government_types:
           quote: Council members serve for a term of four years, which coincides with the Mayor's term.
           citation: City of Jersey City, City Council
         term_limit_terms: null
-        schedule: nj_muni_local
-        track_set: nj_muni_local
-        partisan: null
+        term_start:
+          value:
+            month: 1
+            day: 15
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: If a regular municipal election is held on the day of the general election in November pursuant to subsection a. of section 1 of P.L.2009, c.196 (C.40:45-7.1), the term of office of any officer elected shall begin on January 15 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan_november
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Any municipality governed by the provisions of the "Uniform Nonpartisan Elections Law," P.L.1981, c.379 (C.40:45-5 et seq.) may, by ordinance, choose to hold regular municipal elections on the day of the general election, the Tuesday after the first Monday in November.
+          citation: N.J.S.A. 40:45-7.1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -948,7 +1113,11 @@ government_types:
           citation: N.J.S.A. 40:69A-34.1(a)
         schedule: nj_muni_nonpartisan
         track_set: nj_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
+          citation: N.J.S.A. 40:45-7
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -1027,9 +1196,13 @@ government_types:
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
           quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
           citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_local
-        track_set: nj_muni_local
-        partisan: null
+        schedule: nj_muni_nonpartisan
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
+          citation: N.J.S.A. 40:45-7
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1113,9 +1286,13 @@ government_types:
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
           quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
           citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_local
-        track_set: nj_muni_local
-        partisan: null
+        schedule: nj_muni_nonpartisan
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
+          citation: N.J.S.A. 40:45-7
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1166,9 +1343,427 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: municipal-mayor-nonpartisan-may
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130835
+            - census:130855
+            - census:130867
+            - census:170158
+            - census:184036
+            - census:186539
+            - census:208765
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37637?f=templates$fn=document-frameset.htm$3.0
+            quote: The mayor shall be elected by the voters of the municipality, and shall serve for a term of 4 years.
+            citation: N.J.S.A. 40:69A-33
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37637?f=templates$fn=document-frameset.htm$3.0
+          quote: The mayor shall be elected by the voters of the municipality, and shall serve for a term of 4 years.
+          citation: N.J.S.A. 40:69A-33
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as otherwise provided by law, the term of office of any officer elected pursuant to this act shall begin on July 1 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
+          citation: N.J.S.A. 40:45-7
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-governing-body-nonpartisan-may
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:109068
+            - census:109091
+            - census:130835
+            - census:130850
+            - census:130854
+            - census:130855
+            - census:130867
+            - census:170135
+            - census:170148
+            - census:170150
+            - census:170158
+            - census:170180
+            - census:170201
+            - census:170208
+            - census:184024
+            - census:184036
+            - census:186539
+            - census:193724
+            - census:208757
+            - census:208761
+            - census:208765
+            - census:225080
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as otherwise provided by law, the term of office of any officer elected pursuant to this act shall begin on July 1 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
+          citation: N.J.S.A. 40:45-7
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
+            citation: N.J.S.A. 40:55D-62(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
+            citation: N.J.S.A. 40A:21-4
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
+            citation: N.J.S.A. 2A:42-84.2(a)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
+            citation: N.J.S.A. 40A:14-118
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
+            citation: N.J.S.A. 40A:9-165
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37416?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of every municipality may make, amend, repeal and enforce ordinances to: a. Ascertain and establish the boundaries of all streets, highways, lanes, alleys and public places in the municipalities, and prevent and remove all encroachments, obstructions and encumbrances in, over or upon the same or any part thereof; b. Establish, change the grade of or vacate any public street, highway, lane or alley, or any part thereof'
+            citation: N.J.S.A. 40:67-1(a), (b)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: municipal-mayor-nonpartisan-november
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:109096
+            - census:109102
+            - census:109106
+            - census:130839
+            - census:130853
+            - census:170164
+            - census:170197
+            - census:170198
+            - census:170203
+            - census:170220
+            - census:184020
+            - census:208763
+            - census:211390
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37637?f=templates$fn=document-frameset.htm$3.0
+            quote: The mayor shall be elected by the voters of the municipality, and shall serve for a term of 4 years.
+            citation: N.J.S.A. 40:69A-33
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37637?f=templates$fn=document-frameset.htm$3.0
+          quote: The mayor shall be elected by the voters of the municipality, and shall serve for a term of 4 years.
+          citation: N.J.S.A. 40:69A-33
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 15
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: If a regular municipal election is held on the day of the general election in November pursuant to subsection a. of section 1 of P.L.2009, c.196 (C.40:45-7.1), the term of office of any officer elected shall begin on January 15 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan_november
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Any municipality governed by the provisions of the "Uniform Nonpartisan Elections Law," P.L.1981, c.379 (C.40:45-5 et seq.) may, by ordinance, choose to hold regular municipal elections on the day of the general election, the Tuesday after the first Monday in November.
+          citation: N.J.S.A. 40:45-7.1
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-governing-body-nonpartisan-november
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:109066
+            - census:109074
+            - census:109096
+            - census:109102
+            - census:109106
+            - census:130813
+            - census:130833
+            - census:130839
+            - census:130853
+            - census:170120
+            - census:170159
+            - census:170161
+            - census:170163
+            - census:170164
+            - census:170197
+            - census:170198
+            - census:170203
+            - census:170219
+            - census:170220
+            - census:184020
+            - census:184042
+            - census:190894
+            - census:193731
+            - census:204931
+            - census:204932
+            - census:208760
+            - census:208763
+            - census:211390
+            - census:225079
+            - census:225827
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 15
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: If a regular municipal election is held on the day of the general election in November pursuant to subsection a. of section 1 of P.L.2009, c.196 (C.40:45-7.1), the term of office of any officer elected shall begin on January 15 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan_november
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Any municipality governed by the provisions of the "Uniform Nonpartisan Elections Law," P.L.1981, c.379 (C.40:45-5 et seq.) may, by ordinance, choose to hold regular municipal elections on the day of the general election, the Tuesday after the first Monday in November.
+          citation: N.J.S.A. 40:45-7.1
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
+            citation: N.J.S.A. 40:55D-62(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
+            citation: N.J.S.A. 40A:21-4
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
+            citation: N.J.S.A. 2A:42-84.2(a)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
+            citation: N.J.S.A. 40A:14-118
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
+            citation: N.J.S.A. 40A:9-165
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37416?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of every municipality may make, amend, repeal and enforce ordinances to: a. Ascertain and establish the boundaries of all streets, highways, lanes, alleys and public places in the municipalities, and prevent and remove all encroachments, obstructions and encumbrances in, over or upon the same or any part thereof; b. Establish, change the grade of or vacate any public street, highway, lane or alley, or any part thereof'
+            citation: N.J.S.A. 40:67-1(a), (b)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
       - key: municipal-governing-body
         office_type: city-council
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:109066
+            - census:109068
+            - census:109074
+            - census:109091
+            - census:109096
+            - census:109102
+            - census:109106
+            - census:130813
+            - census:130833
+            - census:130835
+            - census:130839
+            - census:130850
+            - census:130853
+            - census:130854
+            - census:130855
+            - census:130867
+            - census:170120
+            - census:170135
+            - census:170148
+            - census:170150
+            - census:170158
+            - census:170159
+            - census:170161
+            - census:170163
+            - census:170164
+            - census:170180
+            - census:170197
+            - census:170198
+            - census:170201
+            - census:170203
+            - census:170208
+            - census:170219
+            - census:170220
+            - census:184020
+            - census:184024
+            - census:184036
+            - census:184042
+            - census:186539
+            - census:190894
+            - census:193724
+            - census:193731
+            - census:204931
+            - census:204932
+            - census:208757
+            - census:208760
+            - census:208761
+            - census:208763
+            - census:208765
+            - census:211390
+            - census:225079
+            - census:225080
+            - census:225827
         title: '{jurisdiction} Governing Body'
         seats:
           arrangement: at_large
@@ -1246,7 +1841,35 @@ government_types:
     offices:
       - key: township-committee
         office_type: township-board
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:109141
+            - census:130886
+            - census:130887
+            - census:130888
+            - census:130892
+            - census:130911
+            - census:170257
+            - census:170259
+            - census:170272
+            - census:170287
+            - census:170290
+            - census:170298
+            - census:170308
+            - census:170331
+            - census:170332
+            - census:170345
+            - census:170351
+            - census:186571
+            - census:193744
+            - census:193749
+            - census:193755
+            - census:208784
+            - census:212068
+            - census:225643
         title: '{jurisdiction} Township Committee'
         seats:
           arrangement: at_large
@@ -1289,6 +1912,198 @@ government_types:
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39609?f=templates$fn=document-frameset.htm$3.0
             quote: 'The committee may subject to general law and the provisions of this act: (1) pass, adopt, amend and repeal any ordinance or, where permitted, any resolution for any purpose required for the government of the municipality or for the accomplishment of any public purpose for which the municipality is authorized to act under general law; (2) control and regulate the finances of the municipality and raise money by borrowing and taxation;'
             citation: N.J.S.A. 40A:63-6(b)(1), (2)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
+            citation: N.J.S.A. 40A:21-4
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
+            citation: N.J.S.A. 2A:42-84.2(a)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
+            citation: N.J.S.A. 40A:14-118
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
+            citation: N.J.S.A. 40A:9-165
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37416?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of every municipality may make, amend, repeal and enforce ordinances to: a. Ascertain and establish the boundaries of all streets, highways, lanes, alleys and public places in the municipalities, and prevent and remove all encroachments, obstructions and encumbrances in, over or upon the same or any part thereof; b. Establish, change the grade of or vacate any public street, highway, lane or alley, or any part thereof'
+            citation: N.J.S.A. 40:67-1(a), (b)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: township-committee-nonpartisan-may
+        office_type: township-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130886
+            - census:130887
+            - census:130888
+            - census:130892
+            - census:170259
+            - census:170272
+            - census:170290
+            - census:170298
+            - census:225643
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as otherwise provided by law, the term of office of any officer elected pursuant to this act shall begin on July 1 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
+          citation: N.J.S.A. 40:45-7
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
+            citation: N.J.S.A. 40:55D-62(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
+            citation: N.J.S.A. 40A:21-4
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
+            citation: N.J.S.A. 2A:42-84.2(a)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
+            citation: N.J.S.A. 40A:14-118
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
+            citation: N.J.S.A. 40A:9-165
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37416?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of every municipality may make, amend, repeal and enforce ordinances to: a. Ascertain and establish the boundaries of all streets, highways, lanes, alleys and public places in the municipalities, and prevent and remove all encroachments, obstructions and encumbrances in, over or upon the same or any part thereof; b. Establish, change the grade of or vacate any public street, highway, lane or alley, or any part thereof'
+            citation: N.J.S.A. 40:67-1(a), (b)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: township-committee-nonpartisan-november
+        office_type: township-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:109141
+            - census:130911
+            - census:170257
+            - census:170287
+            - census:170308
+            - census:170331
+            - census:170332
+            - census:170345
+            - census:170351
+            - census:186571
+            - census:193744
+            - census:193749
+            - census:193755
+            - census:208784
+            - census:212068
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 15
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: If a regular municipal election is held on the day of the general election in November pursuant to subsection a. of section 1 of P.L.2009, c.196 (C.40:45-7.1), the term of office of any officer elected shall begin on January 15 next following election.
+          citation: N.J.S.A. 40:45-17
+        schedule: nj_muni_nonpartisan_november
+        track_set: nj_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+          quote: Any municipality governed by the provisions of the "Uniform Nonpartisan Elections Law," P.L.1981, c.379 (C.40:45-5 et seq.) may, by ordinance, choose to hold regular municipal elections on the day of the general election, the Tuesday after the first Monday in November.
+          citation: N.J.S.A. 40:45-7.1
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
+            citation: N.J.S.A. 40:55D-62(a)
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0

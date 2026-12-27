@@ -25,6 +25,75 @@ export async function readPageIndex(
   return rows;
 }
 
+/** Reads an immutable saved page-index snapshot for `period` (`YYYY-MM` or `YYYY-MM-DD`). */
+export async function readPageIndexSnapshot(
+  bucket: DataBucket,
+  period: string,
+  state: string,
+): Promise<ReadonlyMap<string, PageIndexRow>> {
+  const found = await bucket.getStream(bucketKeys.pagesSnapshot(period, state));
+  const rows = new Map<string, PageIndexRow>();
+  if (found === null) {
+    return rows;
+  }
+  for await (const row of readNdjsonGz(found.body, PageIndexRowSchema)) {
+    rows.set(row.url, row);
+  }
+  return rows;
+}
+
+/**
+ * Ensures a saved page-index snapshot exists for `period` (`YYYY-MM` or `YYYY-MM-DD`) by copying
+ * the current `pipeline-state/pages/<ST>.ndjson.gz` bytes when absent. Returns true when written.
+ */
+export async function ensurePageIndexSnapshot(
+  bucket: DataBucket,
+  period: string,
+  state: string,
+): Promise<boolean> {
+  const dstKey = bucketKeys.pagesSnapshot(period, state);
+  if ((await bucket.head(dstKey)) !== null) {
+    return false;
+  }
+  const bytes = await bucket.getBytes(bucketKeys.pages(state));
+  if (bytes === null) {
+    return false;
+  }
+  await bucket.putBytes(dstKey, bytes, NDJSON_GZ_TYPE);
+  return true;
+}
+
+/**
+ * Loads the most recent pre-handover page-index snapshot for `state` before `today`, preferring
+ * the prior year's December 31 snapshot (`YYYY-12-31`), then prior December (`YYYY-12`), then the
+ * prior calendar month (`YYYY-MM`). Returns `undefined` when no snapshot exists.
+ */
+export async function readPriorPageIndex(
+  bucket: DataBucket,
+  state: string,
+  today: string,
+): Promise<ReadonlyMap<string, PageIndexRow> | undefined> {
+  const year = Number(today.slice(0, 4));
+  const monthNum = Number(today.slice(5, 7));
+  if (!Number.isInteger(year) || !Number.isInteger(monthNum)) return undefined;
+
+  const candidates: string[] = [];
+  if (monthNum <= 6) {
+    const prevYear = String(year - 1);
+    candidates.push(`${prevYear}-12-31`, `${prevYear}-12`);
+  }
+  const prevMonthYear = monthNum === 1 ? year - 1 : year;
+  const prevMonthNum = monthNum === 1 ? 12 : monthNum - 1;
+  const prevMonth = `${String(prevMonthYear)}-${String(prevMonthNum).padStart(2, '0')}`;
+  if (!candidates.includes(prevMonth)) candidates.push(prevMonth);
+
+  for (const period of candidates) {
+    const snap = await readPageIndexSnapshot(bucket, period, state);
+    if (snap.size > 0) return snap;
+  }
+  return undefined;
+}
+
 function byString(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }

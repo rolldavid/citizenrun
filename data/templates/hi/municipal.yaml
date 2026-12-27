@@ -1000,16 +1000,24 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      - key: honolulu-neighborhood-board
+      - key: honolulu-neighborhood-board-1
         office_type: city-officer
         applies_to: null
-        title: 'Honolulu Neighborhood Board Member'
+        title: 'Hawaii Kai Neighborhood Board No. 1 Member'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 15
+            source_url: https://www.honolulu.gov/nco/nb01/
+            quote: 'Neighborhood Board No.01'
+            citation: 'Honolulu Neighborhood Commission Office, Hawaii Kai Neighborhood Board No. 1 (15 seats; Neighborhood Plan § 2-16-201, § 2-15-108)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 15
+          source_url: https://www.honolulu.gov/nco/nb01/
+          quote: 'Neighborhood Board No.01'
+          citation: 'Honolulu Neighborhood Commission Office, Hawaii Kai Neighborhood Board No. 1 (15 seats; Neighborhood Plan § 2-16-201, § 2-15-108)'
         stagger: []
         term_years:
           value: 2
@@ -1028,7 +1036,11 @@ government_types:
           citation: 'Neighborhood Plan § 2-14-102(a)'
         schedule: hi_muni_neighborhood
         track_set: hi_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
         powers:
           - power: 'zoning-land-use'
             relevance: 1
@@ -1060,11 +1072,2607 @@ government_types:
             source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
             quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
             citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
         job_restrictions: []
         district: null
         wikidata_position: null
-        roster_url: null
-        placeholder: true
+        roster_url: https://www.honolulu.gov/nco/nb01/
+      - key: honolulu-neighborhood-board-2
+        office_type: city-officer
+        applies_to: null
+        title: 'Kuliouou-Kalani Iki Neighborhood Board No. 2 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 17
+            source_url: https://www.honolulu.gov/nco/nb02/
+            quote: 'Neighborhood Board No.02'
+            citation: 'Honolulu Neighborhood Commission Office, Kuliouou-Kalani Iki Neighborhood Board No. 2 (17 seats; Neighborhood Plan § 2-16-202, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 17
+          source_url: https://www.honolulu.gov/nco/nb02/
+          quote: 'Neighborhood Board No.02'
+          citation: 'Honolulu Neighborhood Commission Office, Kuliouou-Kalani Iki Neighborhood Board No. 2 (17 seats; Neighborhood Plan § 2-16-202, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb02/
+      - key: honolulu-neighborhood-board-3
+        office_type: city-officer
+        applies_to: null
+        title: 'Waialae-Kahala Neighborhood Board No. 3 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 10
+            source_url: https://www.honolulu.gov/nco/nb03/
+            quote: 'Neighborhood Board No.03'
+            citation: 'Honolulu Neighborhood Commission Office, Waialae-Kahala Neighborhood Board No. 3 (10 seats; Neighborhood Plan § 2-16-203, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: https://www.honolulu.gov/nco/nb03/
+          quote: 'Neighborhood Board No.03'
+          citation: 'Honolulu Neighborhood Commission Office, Waialae-Kahala Neighborhood Board No. 3 (10 seats; Neighborhood Plan § 2-16-203, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb03/
+      - key: honolulu-neighborhood-board-4
+        office_type: city-officer
+        applies_to: null
+        title: 'Kaimuki Neighborhood Board No. 4 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.honolulu.gov/nco/nb04/
+            quote: 'Neighborhood Board No.04'
+            citation: 'Honolulu Neighborhood Commission Office, Kaimuki Neighborhood Board No. 4 (11 seats; Neighborhood Plan § 2-16-204, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.honolulu.gov/nco/nb04/
+          quote: 'Neighborhood Board No.04'
+          citation: 'Honolulu Neighborhood Commission Office, Kaimuki Neighborhood Board No. 4 (11 seats; Neighborhood Plan § 2-16-204, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb04/
+      - key: honolulu-neighborhood-board-5
+        office_type: city-officer
+        applies_to: null
+        title: 'Diamond Head/Kapahulu/St. Louis Heights Neighborhood Board No. 5 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.honolulu.gov/nco/nb05/
+            quote: 'Neighborhood Board No.05'
+            citation: 'Honolulu Neighborhood Commission Office, Diamond Head/Kapahulu/St. Louis Heights Neighborhood Board No. 5 (15 seats; Neighborhood Plan § 2-16-205, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.honolulu.gov/nco/nb05/
+          quote: 'Neighborhood Board No.05'
+          citation: 'Honolulu Neighborhood Commission Office, Diamond Head/Kapahulu/St. Louis Heights Neighborhood Board No. 5 (15 seats; Neighborhood Plan § 2-16-205, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb05/
+      - key: honolulu-neighborhood-board-6
+        office_type: city-officer
+        applies_to: null
+        title: 'Palolo Neighborhood Board No. 6 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 13
+            source_url: https://www.honolulu.gov/nco/nb06/
+            quote: 'Neighborhood Board No.06'
+            citation: 'Honolulu Neighborhood Commission Office, Palolo Neighborhood Board No. 6 (13 seats; Neighborhood Plan § 2-16-206, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://www.honolulu.gov/nco/nb06/
+          quote: 'Neighborhood Board No.06'
+          citation: 'Honolulu Neighborhood Commission Office, Palolo Neighborhood Board No. 6 (13 seats; Neighborhood Plan § 2-16-206, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb06/
+      - key: honolulu-neighborhood-board-7
+        office_type: city-officer
+        applies_to: null
+        title: 'Manoa Neighborhood Board No. 7 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 17
+            source_url: https://www.honolulu.gov/nco/nb07/
+            quote: 'Neighborhood Board No.07'
+            citation: 'Honolulu Neighborhood Commission Office, Manoa Neighborhood Board No. 7 (17 seats; Neighborhood Plan § 2-16-207, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 17
+          source_url: https://www.honolulu.gov/nco/nb07/
+          quote: 'Neighborhood Board No.07'
+          citation: 'Honolulu Neighborhood Commission Office, Manoa Neighborhood Board No. 7 (17 seats; Neighborhood Plan § 2-16-207, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb07/
+      - key: honolulu-neighborhood-board-8
+        office_type: city-officer
+        applies_to: null
+        title: 'McCully-Moiliili Neighborhood Board No. 8 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 13
+            source_url: https://www.honolulu.gov/nco/nb08/
+            quote: 'Neighborhood Board No.08'
+            citation: 'Honolulu Neighborhood Commission Office, McCully-Moiliili Neighborhood Board No. 8 (13 seats; Neighborhood Plan § 2-16-208, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://www.honolulu.gov/nco/nb08/
+          quote: 'Neighborhood Board No.08'
+          citation: 'Honolulu Neighborhood Commission Office, McCully-Moiliili Neighborhood Board No. 8 (13 seats; Neighborhood Plan § 2-16-208, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb08/
+      - key: honolulu-neighborhood-board-9
+        office_type: city-officer
+        applies_to: null
+        title: 'Waikiki Neighborhood Board No. 9 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 17
+            source_url: https://www.honolulu.gov/nco/nb09/
+            quote: 'Neighborhood Board No.09'
+            citation: 'Honolulu Neighborhood Commission Office, Waikiki Neighborhood Board No. 9 (17 seats; Neighborhood Plan § 2-16-209, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 17
+          source_url: https://www.honolulu.gov/nco/nb09/
+          quote: 'Neighborhood Board No.09'
+          citation: 'Honolulu Neighborhood Commission Office, Waikiki Neighborhood Board No. 9 (17 seats; Neighborhood Plan § 2-16-209, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb09/
+      - key: honolulu-neighborhood-board-10
+        office_type: city-officer
+        applies_to: null
+        title: 'Makiki/Lower Punchbowl/Tantalus Neighborhood Board No. 10 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 17
+            source_url: https://www.honolulu.gov/nco/nb10/
+            quote: 'Neighborhood Board No.10'
+            citation: 'Honolulu Neighborhood Commission Office, Makiki/Lower Punchbowl/Tantalus Neighborhood Board No. 10 (17 seats; Neighborhood Plan § 2-16-210, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 17
+          source_url: https://www.honolulu.gov/nco/nb10/
+          quote: 'Neighborhood Board No.10'
+          citation: 'Honolulu Neighborhood Commission Office, Makiki/Lower Punchbowl/Tantalus Neighborhood Board No. 10 (17 seats; Neighborhood Plan § 2-16-210, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb10/
+      - key: honolulu-neighborhood-board-11
+        office_type: city-officer
+        applies_to: null
+        title: 'Ala Moana/Kakaako Neighborhood Board No. 11 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.honolulu.gov/nco/nb11/
+            quote: 'Neighborhood Board No.11'
+            citation: 'Honolulu Neighborhood Commission Office, Ala Moana/Kakaako Neighborhood Board No. 11 (11 seats; Neighborhood Plan § 2-16-211, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.honolulu.gov/nco/nb11/
+          quote: 'Neighborhood Board No.11'
+          citation: 'Honolulu Neighborhood Commission Office, Ala Moana/Kakaako Neighborhood Board No. 11 (11 seats; Neighborhood Plan § 2-16-211, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb11/
+      - key: honolulu-neighborhood-board-12
+        office_type: city-officer
+        applies_to: null
+        title: 'Nuuanu/Punchbowl Neighborhood Board No. 12 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.honolulu.gov/nco/nb12/
+            quote: 'Neighborhood Board No.12'
+            citation: 'Honolulu Neighborhood Commission Office, Nuuanu/Punchbowl Neighborhood Board No. 12 (15 seats; Neighborhood Plan § 2-16-212, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.honolulu.gov/nco/nb12/
+          quote: 'Neighborhood Board No.12'
+          citation: 'Honolulu Neighborhood Commission Office, Nuuanu/Punchbowl Neighborhood Board No. 12 (15 seats; Neighborhood Plan § 2-16-212, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb12/
+      - key: honolulu-neighborhood-board-13
+        office_type: city-officer
+        applies_to: null
+        title: 'Downtown Neighborhood Board No. 13 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb13/
+            quote: 'Neighborhood Board No.13'
+            citation: 'Honolulu Neighborhood Commission Office, Downtown Neighborhood Board No. 13 (9 seats; Neighborhood Plan § 2-16-213, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb13/
+          quote: 'Neighborhood Board No.13'
+          citation: 'Honolulu Neighborhood Commission Office, Downtown Neighborhood Board No. 13 (9 seats; Neighborhood Plan § 2-16-213, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb13/
+      - key: honolulu-neighborhood-board-14
+        office_type: city-officer
+        applies_to: null
+        title: 'Liliha/Puunui/Alewa/Kamehameha Heights Neighborhood Board No. 14 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 13
+            source_url: https://www.honolulu.gov/nco/nb14/
+            quote: 'Neighborhood Board No.14'
+            citation: 'Honolulu Neighborhood Commission Office, Liliha/Puunui/Alewa/Kamehameha Heights Neighborhood Board No. 14 (13 seats; Neighborhood Plan § 2-16-214, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://www.honolulu.gov/nco/nb14/
+          quote: 'Neighborhood Board No.14'
+          citation: 'Honolulu Neighborhood Commission Office, Liliha/Puunui/Alewa/Kamehameha Heights Neighborhood Board No. 14 (13 seats; Neighborhood Plan § 2-16-214, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb14/
+      - key: honolulu-neighborhood-board-15
+        office_type: city-officer
+        applies_to: null
+        title: 'Kalihi-Palama Neighborhood Board No. 15 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 13
+            source_url: https://www.honolulu.gov/nco/nb15/
+            quote: 'Neighborhood Board No.15'
+            citation: 'Honolulu Neighborhood Commission Office, Kalihi-Palama Neighborhood Board No. 15 (13 seats; Neighborhood Plan § 2-16-215, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://www.honolulu.gov/nco/nb15/
+          quote: 'Neighborhood Board No.15'
+          citation: 'Honolulu Neighborhood Commission Office, Kalihi-Palama Neighborhood Board No. 15 (13 seats; Neighborhood Plan § 2-16-215, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb15/
+      - key: honolulu-neighborhood-board-16
+        office_type: city-officer
+        applies_to: null
+        title: 'Kalihi Valley Neighborhood Board No. 16 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb16/
+            quote: 'Neighborhood Board No.16'
+            citation: 'Honolulu Neighborhood Commission Office, Kalihi Valley Neighborhood Board No. 16 (9 seats; Neighborhood Plan § 2-16-216, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb16/
+          quote: 'Neighborhood Board No.16'
+          citation: 'Honolulu Neighborhood Commission Office, Kalihi Valley Neighborhood Board No. 16 (9 seats; Neighborhood Plan § 2-16-216, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb16/
+      - key: honolulu-neighborhood-board-18
+        office_type: city-officer
+        applies_to: null
+        title: 'Aliamanu/Salt Lake/Foster Village Neighborhood Board No. 18 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb18/
+            quote: 'Neighborhood Board No.18'
+            citation: 'Honolulu Neighborhood Commission Office, Aliamanu/Salt Lake/Foster Village Neighborhood Board No. 18 (9 seats; Neighborhood Plan § 2-16-218, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb18/
+          quote: 'Neighborhood Board No.18'
+          citation: 'Honolulu Neighborhood Commission Office, Aliamanu/Salt Lake/Foster Village Neighborhood Board No. 18 (9 seats; Neighborhood Plan § 2-16-218, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb18/
+      - key: honolulu-neighborhood-board-20
+        office_type: city-officer
+        applies_to: null
+        title: 'Aiea Neighborhood Board No. 20 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.honolulu.gov/nco/nb20/
+            quote: 'Neighborhood Board No.20'
+            citation: 'Honolulu Neighborhood Commission Office, Aiea Neighborhood Board No. 20 (15 seats; Neighborhood Plan § 2-16-220, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.honolulu.gov/nco/nb20/
+          quote: 'Neighborhood Board No.20'
+          citation: 'Honolulu Neighborhood Commission Office, Aiea Neighborhood Board No. 20 (15 seats; Neighborhood Plan § 2-16-220, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb20/
+      - key: honolulu-neighborhood-board-21
+        office_type: city-officer
+        applies_to: null
+        title: 'Pearl City Neighborhood Board No. 21 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.honolulu.gov/nco/nb21/
+            quote: 'Neighborhood Board No.21'
+            citation: 'Honolulu Neighborhood Commission Office, Pearl City Neighborhood Board No. 21 (11 seats; Neighborhood Plan § 2-16-221, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.honolulu.gov/nco/nb21/
+          quote: 'Neighborhood Board No.21'
+          citation: 'Honolulu Neighborhood Commission Office, Pearl City Neighborhood Board No. 21 (11 seats; Neighborhood Plan § 2-16-221, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb21/
+      - key: honolulu-neighborhood-board-22
+        office_type: city-officer
+        applies_to: null
+        title: 'Waipahu Neighborhood Board No. 22 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 19
+            source_url: https://www.honolulu.gov/nco/nb22/
+            quote: 'Neighborhood Board No.22'
+            citation: 'Honolulu Neighborhood Commission Office, Waipahu Neighborhood Board No. 22 (19 seats; Neighborhood Plan § 2-16-222, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 19
+          source_url: https://www.honolulu.gov/nco/nb22/
+          quote: 'Neighborhood Board No.22'
+          citation: 'Honolulu Neighborhood Commission Office, Waipahu Neighborhood Board No. 22 (19 seats; Neighborhood Plan § 2-16-222, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb22/
+      - key: honolulu-neighborhood-board-23
+        office_type: city-officer
+        applies_to: null
+        title: 'Ewa Neighborhood Board No. 23 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.honolulu.gov/nco/nb23/
+            quote: 'Neighborhood Board No.23'
+            citation: 'Honolulu Neighborhood Commission Office, Ewa Neighborhood Board No. 23 (11 seats; Neighborhood Plan § 2-16-223, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.honolulu.gov/nco/nb23/
+          quote: 'Neighborhood Board No.23'
+          citation: 'Honolulu Neighborhood Commission Office, Ewa Neighborhood Board No. 23 (11 seats; Neighborhood Plan § 2-16-223, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb23/
+      - key: honolulu-neighborhood-board-24
+        office_type: city-officer
+        applies_to: null
+        title: 'Waianae Coast Neighborhood Board No. 24 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb24/
+            quote: 'Neighborhood Board No.24'
+            citation: 'Honolulu Neighborhood Commission Office, Waianae Coast Neighborhood Board No. 24 (9 seats; Neighborhood Plan § 2-16-224, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb24/
+          quote: 'Neighborhood Board No.24'
+          citation: 'Honolulu Neighborhood Commission Office, Waianae Coast Neighborhood Board No. 24 (9 seats; Neighborhood Plan § 2-16-224, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb24/
+      - key: honolulu-neighborhood-board-25
+        office_type: city-officer
+        applies_to: null
+        title: 'Mililani/Waipio/Melemanu Neighborhood Board No. 25 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 23
+            source_url: https://www.honolulu.gov/nco/nb25/
+            quote: 'Neighborhood Board No.25'
+            citation: 'Honolulu Neighborhood Commission Office, Mililani/Waipio/Melemanu Neighborhood Board No. 25 (23 seats; Neighborhood Plan § 2-16-225, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 23
+          source_url: https://www.honolulu.gov/nco/nb25/
+          quote: 'Neighborhood Board No.25'
+          citation: 'Honolulu Neighborhood Commission Office, Mililani/Waipio/Melemanu Neighborhood Board No. 25 (23 seats; Neighborhood Plan § 2-16-225, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb25/
+      - key: honolulu-neighborhood-board-26
+        office_type: city-officer
+        applies_to: null
+        title: 'Wahiawa-Whitmore Village Neighborhood Board No. 26 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb26/
+            quote: 'Neighborhood Board No.26'
+            citation: 'Honolulu Neighborhood Commission Office, Wahiawa-Whitmore Village Neighborhood Board No. 26 (9 seats; Neighborhood Plan § 2-16-226, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb26/
+          quote: 'Neighborhood Board No.26'
+          citation: 'Honolulu Neighborhood Commission Office, Wahiawa-Whitmore Village Neighborhood Board No. 26 (9 seats; Neighborhood Plan § 2-16-226, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb26/
+      - key: honolulu-neighborhood-board-27
+        office_type: city-officer
+        applies_to: null
+        title: 'North Shore Neighborhood Board No. 27 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.honolulu.gov/nco/nb27/
+            quote: 'Neighborhood Board No.27'
+            citation: 'Honolulu Neighborhood Commission Office, North Shore Neighborhood Board No. 27 (15 seats; Neighborhood Plan § 2-16-227, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.honolulu.gov/nco/nb27/
+          quote: 'Neighborhood Board No.27'
+          citation: 'Honolulu Neighborhood Commission Office, North Shore Neighborhood Board No. 27 (15 seats; Neighborhood Plan § 2-16-227, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb27/
+      - key: honolulu-neighborhood-board-28
+        office_type: city-officer
+        applies_to: null
+        title: 'Koolauloa Neighborhood Board No. 28 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://www.honolulu.gov/nco/nb28/
+            quote: 'Neighborhood Board No.28'
+            citation: 'Honolulu Neighborhood Commission Office, Koolauloa Neighborhood Board No. 28 (11 seats; Neighborhood Plan § 2-16-228, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.honolulu.gov/nco/nb28/
+          quote: 'Neighborhood Board No.28'
+          citation: 'Honolulu Neighborhood Commission Office, Koolauloa Neighborhood Board No. 28 (11 seats; Neighborhood Plan § 2-16-228, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb28/
+      - key: honolulu-neighborhood-board-29
+        office_type: city-officer
+        applies_to: null
+        title: 'Kahaluu Neighborhood Board No. 29 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://www.honolulu.gov/nco/nb29/
+            quote: 'Neighborhood Board No.29'
+            citation: 'Honolulu Neighborhood Commission Office, Kahaluu Neighborhood Board No. 29 (15 seats; Neighborhood Plan § 2-16-229, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.honolulu.gov/nco/nb29/
+          quote: 'Neighborhood Board No.29'
+          citation: 'Honolulu Neighborhood Commission Office, Kahaluu Neighborhood Board No. 29 (15 seats; Neighborhood Plan § 2-16-229, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb29/
+      - key: honolulu-neighborhood-board-30
+        office_type: city-officer
+        applies_to: null
+        title: 'Kaneohe Neighborhood Board No. 30 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 17
+            source_url: https://www.honolulu.gov/nco/nb30/
+            quote: 'Neighborhood Board No.30'
+            citation: 'Honolulu Neighborhood Commission Office, Kaneohe Neighborhood Board No. 30 (17 seats; Neighborhood Plan § 2-16-230, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 17
+          source_url: https://www.honolulu.gov/nco/nb30/
+          quote: 'Neighborhood Board No.30'
+          citation: 'Honolulu Neighborhood Commission Office, Kaneohe Neighborhood Board No. 30 (17 seats; Neighborhood Plan § 2-16-230, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb30/
+      - key: honolulu-neighborhood-board-31
+        office_type: city-officer
+        applies_to: null
+        title: 'Kailua Neighborhood Board No. 31 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 19
+            source_url: https://www.honolulu.gov/nco/nb31/
+            quote: 'Neighborhood Board No.31'
+            citation: 'Honolulu Neighborhood Commission Office, Kailua Neighborhood Board No. 31 (19 seats; Neighborhood Plan § 2-16-231, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 19
+          source_url: https://www.honolulu.gov/nco/nb31/
+          quote: 'Neighborhood Board No.31'
+          citation: 'Honolulu Neighborhood Commission Office, Kailua Neighborhood Board No. 31 (19 seats; Neighborhood Plan § 2-16-231, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb31/
+      - key: honolulu-neighborhood-board-32
+        office_type: city-officer
+        applies_to: null
+        title: 'Waimanalo Neighborhood Board No. 32 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 13
+            source_url: https://www.honolulu.gov/nco/nb32/
+            quote: 'Neighborhood Board No.32'
+            citation: 'Honolulu Neighborhood Commission Office, Waimanalo Neighborhood Board No. 32 (13 seats; Neighborhood Plan § 2-16-232, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://www.honolulu.gov/nco/nb32/
+          quote: 'Neighborhood Board No.32'
+          citation: 'Honolulu Neighborhood Commission Office, Waimanalo Neighborhood Board No. 32 (13 seats; Neighborhood Plan § 2-16-232, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb32/
+      - key: honolulu-neighborhood-board-34
+        office_type: city-officer
+        applies_to: null
+        title: 'Makakilo/Kapolei/Honokai Hale Neighborhood Board No. 34 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb34/
+            quote: 'Neighborhood Board No.34'
+            citation: 'Honolulu Neighborhood Commission Office, Makakilo/Kapolei/Honokai Hale Neighborhood Board No. 34 (9 seats; Neighborhood Plan § 2-16-234, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb34/
+          quote: 'Neighborhood Board No.34'
+          citation: 'Honolulu Neighborhood Commission Office, Makakilo/Kapolei/Honokai Hale Neighborhood Board No. 34 (9 seats; Neighborhood Plan § 2-16-234, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb34/
+      - key: honolulu-neighborhood-board-35
+        office_type: city-officer
+        applies_to: null
+        title: 'Mililani Mauka/Launani Valley Neighborhood Board No. 35 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb35/
+            quote: 'Neighborhood Board No.35'
+            citation: 'Honolulu Neighborhood Commission Office, Mililani Mauka/Launani Valley Neighborhood Board No. 35 (9 seats; Neighborhood Plan § 2-16-235, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb35/
+          quote: 'Neighborhood Board No.35'
+          citation: 'Honolulu Neighborhood Commission Office, Mililani Mauka/Launani Valley Neighborhood Board No. 35 (9 seats; Neighborhood Plan § 2-16-235, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb35/
+      - key: honolulu-neighborhood-board-36
+        office_type: city-officer
+        applies_to: null
+        title: 'Nanakuli/Maili Neighborhood Board No. 36 Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.honolulu.gov/nco/nb36/
+            quote: 'Neighborhood Board No.36'
+            citation: 'Honolulu Neighborhood Commission Office, Nanakuli/Maili Neighborhood Board No. 36 (9 seats; Neighborhood Plan § 2-16-236, § 2-15-108)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/nco/nb36/
+          quote: 'Neighborhood Board No.36'
+          citation: 'Honolulu Neighborhood Commission Office, Nanakuli/Maili Neighborhood Board No. 36 (9 seats; Neighborhood Plan § 2-16-236, § 2-15-108)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'All elections shall be non-partisan and conducted by secret ballot.'
+          citation: 'Neighborhood Plan § 2-17-101(a)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+          quote: 'The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.'
+          citation: 'City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+          - kind: registered_voter
+            value: 'registered as a voter for the neighborhood board election (U.S. citizenship not required)'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Any individual, including military personnel, military family members, and legal resident aliens: (1) Whose primary residence is in the neighborhood district and subdistrict, as applicable; (2) Who is at least eighteen years of age by the third Friday in February of the election year; and (3) Who is registered as a voter for the board election in accordance with section 2-17-202;'
+            citation: 'Neighborhood Plan § 2-17-204(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.honolulu.gov/nco/nb36/
 calendar_pages:
   - url: https://www.honolulu.gov/elections/calendar/
     scope: city
@@ -1072,3 +3680,6 @@ calendar_pages:
   - url: https://www.honolulu.gov/elections/candidates/
     scope: city
     notes: 'The Honolulu Elections Division page for candidates for city office, where county nomination papers are issued and filed.'
+  - url: https://www.honolulu.gov/nco/neighborhood-board-elections/run/
+    scope: city
+    notes: 'The Honolulu Neighborhood Commission Office candidate registration page, with the odd-year Neighborhood Board filing window, deadlines, and withdrawal dates.'

@@ -880,13 +880,14 @@ export function mnContestWinners(
 }
 
 /**
- * Parses files of a Minnesota election date folder (`local.txt`, `cntyRaces.txt`, `SDRace.txt`,
- * `PctStats.txt`, and `BallotQuestions.txt`), returning deduplicated contest tallies (with
- * township clerk/treasurer elections voided by same-day Option B/D votes removed) and turnout
- * summaries.
+ * Parses files of a Minnesota election date folder (`allracesbycounty.txt` OR `cntyRaces.txt` —
+ * never both — alongside `local.txt`, `SDRace.txt`, `PctStats.txt`, and `BallotQuestions.txt`),
+ * returning deduplicated contest tallies (with township clerk/treasurer elections voided by
+ * same-day Option B/D votes removed) and turnout summaries.
  */
 export function parseMnElectionFolder(input: {
   readonly date?: string;
+  readonly allRacesByCounty?: string;
   readonly local?: string;
   readonly cntyRaces?: string;
   readonly sdRace?: string;
@@ -899,13 +900,18 @@ export function parseMnElectionFolder(input: {
   readonly countyTurnout: ReadonlyMap<string, MnTurnoutSummary>;
   readonly statewideTurnout: MnTurnoutSummary;
 } {
+  if (input.allRacesByCounty !== undefined && input.cntyRaces !== undefined) {
+    throw new ResultsFormatError(
+      SOURCE_ID,
+      'never read both allracesbycounty.txt and cntyRaces.txt for the same election date',
+    );
+  }
   const voidedByUnitCode =
     input.local !== undefined && input.ballotQuestions !== undefined
       ? findMnVoidedTownshipOffices(input.local, input.ballotQuestions)
       : input.date !== undefined
         ? verifiedVoidMnTownshipRolesByDate(input.date)
         : new Map<string, ReadonlySet<MnTownOfficerRole>>();
-
   const byKey = new Map<string, ContestTally>();
   const ingest = (fileKind: MnResultsFileKind, content: string | undefined): void => {
     if (content === undefined) return;
@@ -923,6 +929,7 @@ export function parseMnElectionFolder(input: {
       }
     }
   };
+  ingest('allracesbycounty', input.allRacesByCounty);
   ingest('local', input.local);
   ingest('cntyRaces', input.cntyRaces);
   ingest('SDRace', input.sdRace);

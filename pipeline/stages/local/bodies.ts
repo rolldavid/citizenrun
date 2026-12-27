@@ -421,6 +421,8 @@ export type RecentOfficeTermStart = {
   readonly enforcedOn?: string;
   /** Official certified winners for this office from that election, if known. */
   readonly certifiedWinners?: readonly string[];
+  /** Official certified non-winners (losers) for this office from that election, if known. */
+  readonly certifiedLosers?: readonly string[];
 };
 
 /** Known winners (and optional losers / departed holders) used to unlock winner-keyed board extraction. */
@@ -1046,6 +1048,34 @@ function normalizedTextHash(html: string): string {
 }
 
 /**
+ * True when `page` carries a pre-term-start baseline proving the page existed before `termStartsOn`:
+ * - the page itself was last checked before `termStartsOn`, OR
+ * - a saved pre-handover snapshot hash (`priorContentSha256`) captured before `termStartsOn` exists, OR
+ * - explicit change tracking (`lastChangedAt`) places the last change before `termStartsOn`.
+ *
+ * Without a pre-term-start baseline, holding the page would blank out December-start boards or
+ * newly crawled pages that have already been updated for the new term.
+ */
+export function hasPreTermStartBaseline(page: StoredBodyPage, termStartsOn: string): boolean {
+  if (page.checkedAt.slice(0, 10) < termStartsOn) return true;
+  const hasUsablePrior =
+    page.priorContentSha256 !== undefined &&
+    page.priorContentSha256 !== null &&
+    (page.priorCapturedAt === undefined ||
+      page.priorCapturedAt === null ||
+      page.priorCapturedAt.slice(0, 10) < termStartsOn);
+  if (hasUsablePrior) return true;
+  if (
+    page.lastChangedAt !== undefined &&
+    page.lastChangedAt !== null &&
+    page.lastChangedAt.slice(0, 10) < termStartsOn
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
  * True when `page` carries proof that its content changed on or after `termStartsOn` (`YYYY-MM-DD`):
  * - checked on/after `termStartsOn`, AND
  * - either differs in content hash from a pre-handover snapshot (`priorContentSha256`), OR
@@ -1094,27 +1124,89 @@ export function memberMatchesCertifiedWinner(
 }
 
 /**
+ * True for a partial-turnover multi-seat board when sitting page members who did NOT lose in the
+ * recent election, combined with the certified election winners, fit within the known board size
+ * (`<= seats`). Keeps incumbents whose seats were not up while still holding defeated members.
+ */
+export function canKeepNonLosingIncumbents(input: {
+  readonly members: readonly Pick<BodyMember, 'name' | 'termEnd'>[];
+  readonly recentTermStart: RecentOfficeTermStart | undefined;
+  readonly seats: number;
+  readonly isPlaceholder?: boolean;
+}): boolean {
+  const { members, recentTermStart, seats, isPlaceholder } = input;
+  if (recentTermStart === undefined) return false;
+  if (isPlaceholder === true || seats <= 1) return false;
+  const winners = recentTermStart.certifiedWinners;
+  if (winners === undefined || winners.length === 0) return false;
+
+  const losers = recentTermStart.certifiedLosers;
+  const nonLosing = members.filter(
+    (member) =>
+      memberMatchesCertifiedWinner(member, winners) ||
+      losers === undefined ||
+      !memberMatchesCertifiedWinner(member, losers),
+  );
+
+  const uniqueWinners: NonNullable<ReturnType<typeof memberName>>[] = [];
+  for (const winner of winners) {
+    const parsed = memberName(winner);
+    if (parsed === null) continue;
+    const alreadyCounted = uniqueWinners.some(
+      (existing) =>
+        (existing.name.suffix === null ||
+          parsed.name.suffix === null ||
+          existing.name.suffix === parsed.name.suffix) &&
+        namesShareKey(existing.name, parsed.name),
+    );
+    if (!alreadyCounted) uniqueWinners.push(parsed);
+  }
+  if (uniqueWinners.length === 0) return false;
+
+  let unmatchedWinners = 0;
+  for (const winner of uniqueWinners) {
+    const onPage = nonLosing.some((member) =>
+      memberMatchesCertifiedWinner(member, [winner.name.full]),
+    );
+    if (!onPage) unmatchedWinners += 1;
+  }
+  return nonLosing.length + unmatchedWinners <= seats;
+}
+
+/**
  * Post-election undated-page guard: for an office that had a recent regular election whose new term
  * has begun (`today >= (enforcedOn ?? termStartsOn)`), holds a page member without a printed term
- * running past `termStartsOn` unless the page changed on/after `termStartsOn` or an official
- * certified election result names the same person. Never holds offices without a recent election.
+ * running past `termStartsOn` ONLY when a pre-term-start baseline exists and the page has not
+ * changed on/after `termStartsOn` (unless an official certified result names the person or
+ * partial-turnover non-losing incumbents plus certified winners fit within the board size).
  */
 export function shouldHoldPostElectionPageMember(input: {
   readonly member: Pick<BodyMember, 'name' | 'termEnd'>;
   readonly page: StoredBodyPage;
   readonly recentTermStart: RecentOfficeTermStart | undefined;
   readonly today: string;
+  readonly keepNonLosingIncumbents?: boolean;
 }): boolean {
-  const { member, page, recentTermStart, today } = input;
+  const { member, page, recentTermStart, today, keepNonLosingIncumbents } = input;
   if (recentTermStart === undefined) return false;
   if (recentTermStart.electionDate > today) return false;
   const enforcedOn = recentTermStart.enforcedOn ?? recentTermStart.termStartsOn;
   if (today < enforcedOn) return false;
   if (termRunsPastStart(member.termEnd, recentTermStart.termStartsOn)) return false;
+  if (!hasPreTermStartBaseline(page, recentTermStart.termStartsOn)) return false;
   if (pageChangedAfterTermStart(page, recentTermStart.termStartsOn)) return false;
   if (
     recentTermStart.certifiedWinners !== undefined &&
     memberMatchesCertifiedWinner(member, recentTermStart.certifiedWinners)
+  ) {
+    return false;
+  }
+  if (
+    keepNonLosingIncumbents === true &&
+    !(
+      recentTermStart.certifiedLosers !== undefined &&
+      memberMatchesCertifiedWinner(member, recentTermStart.certifiedLosers)
+    )
   ) {
     return false;
   }
@@ -1327,7 +1419,10 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         }
       }
     }
-    const placed = new Map<string, BodyMemberRow[]>();
+    const officeCandidates = new Map<
+      string,
+      { member: BodyMember; stored: StoredBodyPage; seat: string | null }[]
+    >();
     for (const { member, stored } of chosen.values()) {
       if (
         (member.termEnd !== null && before(member.termEnd, input.today)) ||
@@ -1371,42 +1466,62 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
         continue;
       }
-      if (
-        shouldHoldPostElectionPageMember({
-          member,
-          page: stored,
-          recentTermStart: input.recentTermStarts?.get(placement.slug),
-          today: input.today,
-        })
-      ) {
-        bump('members_awaiting_page_update');
-        listed.push(listedRow(body.unit_key, member, stored, 'awaiting_page_update'));
-        continue;
-      }
-      const row = BodyMemberRowSchema.parse({
-        office_key: placement.slug,
-        unit_key: body.unit_key,
-        name: member.name.full,
-        first_name: member.name.first,
-        middle_name: member.name.middle,
-        last_name: member.name.last,
-        suffix: member.name.suffix,
-        nickname: member.name.nickname,
-        role: member.role,
-        title: member.title,
-        seat_label: placement.seat,
-        since: member.termStart,
-        term_end: member.termEnd,
-        member_page: member.memberPage,
-        source_url: stored.url,
-        quote: member.quote,
-        term_quote: member.termQuote,
-        family: member.family,
-        checked_at: stored.checkedAt,
+      const list = officeCandidates.get(placement.slug) ?? [];
+      list.push({ member, stored, seat: placement.seat });
+      officeCandidates.set(placement.slug, list);
+    }
+
+    const placed = new Map<string, BodyMemberRow[]>();
+    for (const [slug, candidates] of officeCandidates) {
+      const office = unitOffices.find((o) => o.slug === slug);
+      const seats = office?.seats ?? 1;
+      const isPlaceholder = seats === 1 && input.placeholderBodies?.has(slug) === true;
+      const recentTermStart = input.recentTermStarts?.get(slug);
+      const keepNonLosingIncumbents = canKeepNonLosingIncumbents({
+        members: candidates.map((c) => c.member),
+        recentTermStart,
+        seats,
+        isPlaceholder,
       });
-      const list = placed.get(row.office_key) ?? [];
-      list.push(row);
-      placed.set(row.office_key, list);
+      for (const { member, stored, seat } of candidates) {
+        if (
+          shouldHoldPostElectionPageMember({
+            member,
+            page: stored,
+            recentTermStart,
+            today: input.today,
+            keepNonLosingIncumbents,
+          })
+        ) {
+          bump('members_awaiting_page_update');
+          listed.push(listedRow(body.unit_key, member, stored, 'awaiting_page_update'));
+          continue;
+        }
+        const row = BodyMemberRowSchema.parse({
+          office_key: slug,
+          unit_key: body.unit_key,
+          name: member.name.full,
+          first_name: member.name.first,
+          middle_name: member.name.middle,
+          last_name: member.name.last,
+          suffix: member.name.suffix,
+          nickname: member.name.nickname,
+          role: member.role,
+          title: member.title,
+          seat_label: seat,
+          since: member.termStart,
+          term_end: member.termEnd,
+          member_page: member.memberPage,
+          source_url: stored.url,
+          quote: member.quote,
+          term_quote: member.termQuote,
+          family: member.family,
+          checked_at: stored.checkedAt,
+        });
+        const list = placed.get(row.office_key) ?? [];
+        list.push(row);
+        placed.set(row.office_key, list);
+      }
     }
     for (const [slug, rows] of placed) {
       const office = unitOffices.find((o) => o.slug === slug);
@@ -1785,10 +1900,14 @@ export async function readBodyPages(
       (state === 'CO' || schoolPages.has(url)) && (row.status === 200 || row.status === 304)
         ? row.jurisdiction_key
         : undefined;
-    const prior =
+    const rawPrior =
       options?.priorIndex === undefined
         ? undefined
         : (options.priorIndex.get(url) ?? (id === null ? undefined : priorByIdentity.get(id)));
+    const prior =
+      rawPrior !== undefined && rawPrior.checked_at !== null && rawPrior.raw_sha256 !== null
+        ? rawPrior
+        : undefined;
     // Compare text hashes when both rows carry one, otherwise compare raw hashes apples-to-apples.
     const useTextHash = row.text_sha256 !== null && prior?.text_sha256 !== null;
     const contentSha256 =

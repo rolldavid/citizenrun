@@ -565,4 +565,82 @@ describe('buildCongressCommittees over the saved files', () => {
       congressNum: 120,
     });
   });
+
+  it('holds back House committee seats on and after January 3 until the 120th Congress Clerk file or newer membership file arrives while keeping Senate seats', async () => {
+    const committees = parseCommittees(await text('committees-current-excerpt.yaml'));
+    const seats = parseMembership(await text('committee-membership-current-excerpt.yaml'));
+    const clerk119 = parseClerkAssignments(await text('MemberData-excerpt.xml'), committees);
+    const senateSeats = parseSenateMembership(await text('committee_memberships_SSAF.xml'));
+    const people = new Set(seats.map((s) => `bioguide:${s.bioguide}`));
+    const senateInput = {
+      lists: [...new Set(senateSeats.map((s) => s.thomasId))].sort(),
+      missing: [],
+      seats: senateSeats,
+    };
+
+    // On January 3, 2027 with the stale 119th Congress Clerk XML: House committee seats and House
+    // members on joint committees are held back; Senate seats stay intact.
+    const held = buildCongressCommittees({
+      committees,
+      seats,
+      clerk: clerk119,
+      senate: senateInput,
+      people,
+      now: '2027-01-03T09:41:00.000Z',
+      sourceUrls: SOURCE_URLS,
+    });
+    expect(held.houseSeatsHeld).toMatchObject({
+      reason: 'stale_congress',
+      expectedCongress: 120,
+      fileCongress: 119,
+    });
+    expect(held.houseSeatsHeld?.heldSeats).toBeGreaterThan(0);
+    const byKey = new Map(held.committees.map((c) => [c.source_key, c]));
+    // Zero House committee seats emitted.
+    expect(held.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house')).toEqual([]);
+    // House member on the joint committee is held back; Senate member on the joint committee stays.
+    expect(
+      held.seats.find((s) => s.source_key === 'congress-committee:JSEC|bioguide:S001183'),
+    ).toBeUndefined();
+    expect(
+      held.seats.find((s) => s.source_key === 'congress-committee:JSEC|bioguide:S001227'),
+    ).toBeDefined();
+    // Senate committee seats stay intact.
+    expect(
+      held.seats.find((s) => s.source_key === 'congress-committee:SSAF13|bioguide:B001236'),
+    ).toBeDefined();
+    // Stale 119th Congress vacancies are suppressed.
+    expect(held.vacancies).toEqual([]);
+
+    // Once the Clerk XML switches to the 120th Congress, House committee seats return.
+    const freshClerk = buildCongressCommittees({
+      committees,
+      seats,
+      clerk: { ...clerk119, congressNum: 120, publishDate: '2027-01-03' },
+      senate: senateInput,
+      people,
+      now: '2027-01-03T09:41:00.000Z',
+      sourceUrls: SOURCE_URLS,
+    });
+    expect(freshClerk.houseSeatsHeld).toBeNull();
+    expect(
+      freshClerk.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house').length,
+    ).toBeGreaterThan(0);
+
+    // A membership file modified after January 3 also lifts the hold even if Clerk XML lags.
+    const freshMembership = buildCongressCommittees({
+      committees,
+      seats,
+      clerk: clerk119,
+      senate: senateInput,
+      people,
+      now: '2027-01-05T09:41:00.000Z',
+      sourceUrls: SOURCE_URLS,
+      membershipModifiedOn: '2027-01-05',
+    });
+    expect(freshMembership.houseSeatsHeld).toBeNull();
+    expect(
+      freshMembership.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house').length,
+    ).toBeGreaterThan(0);
+  });
 });

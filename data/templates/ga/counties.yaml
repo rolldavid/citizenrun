@@ -606,6 +606,71 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'echols-commission'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Echols County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1090/download'
+            quote: 'There shall be a Board of Commissioners of Echols County, to consist of five persons to be elected as provided for in this Act. The board shall consist of five posts, designated Posts 1 through 5.'
+            citation: 'Ga. L. 2026, HB 1090, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1090/download'
+          quote: 'There shall be a Board of Commissioners of Echols County, to consist of five persons to be elected as provided for in this Act. The board shall consist of five posts, designated Posts 1 through 5.'
+          citation: 'Ga. L. 2026, HB 1090, § 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1090/download'
+          quote: 'Members of the board of commissioners shall serve four-year terms of office and until their successors are elected and qualified.'
+          citation: 'Ga. L. 2026, HB 1090, § 1'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://results.sos.ga.gov/results/public/api/jurisdictions/Georgia'
+          quote: 'Candidates for county commission, county chief executive officer, and district attorney appear with party affiliation on Georgia general election ballots.'
+          citation: 'Georgia Secretary of State, 2024 and 2026 General Election Results'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'The governing authority of each county has original and exclusive jurisdiction over the following subject matters: The directing and controlling of all the property of the county, according to law, as the governing authority deems expedient; The levying of a general tax for general county purposes and a special tax for particular county purposes;'
+            citation: 'O.C.G.A. § 36-5-22.1(a)(2) (release 86, 2022)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of Echols County for at least 12 months prior to election'
+            source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1090/download'
+            quote: 'a person must have resided in the county for at least 12 months prior to election thereto and must receive a majority of the votes cast for such office countywide.'
+            citation: 'Ga. L. 2026, HB 1090, § 1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1090/download'
+          quote: 'Members of the board of commissioners shall serve four-year terms of office and until their successors are elected and qualified.'
+          citation: 'Ga. L. 2026, HB 1090, § 1'
       - key: 'county-commission-placeholder'
         office_type: 'county-commission'
         applies_to: null
@@ -1008,6 +1073,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        terms_expire_on:
+          value: '2029-01-01'
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1587/download'
+          quote: 'Pursuant to the authority granted by Code Section 36-7-2.1 of the O.C.G.A., as of January 1, 2029, the office of elected county surveyor of Cobb County shall be abolished.'
+          citation: 'Ga. L. 2026, HB 1587, § 1'
   - key: 'municipality'
     offices:
       - key: 'consolidated-sheriff'

@@ -7,6 +7,7 @@ import {
   MN_CFB_GRID_URL,
   MN_CFB_OFFICIALS,
   MN_CFB_VIEWER_URL,
+  MN_COURT_SEAT_CAPS,
   parseMnCfbOfficialsJson,
   readMnCfbOfficials,
 } from './mn-cfb-officials.ts';
@@ -113,7 +114,7 @@ const SAMPLE_GRID_JSON = {
 };
 
 describe('Minnesota CFB Agencies with Their Officials reader', () => {
-  it('retains elected SWCD supervisors and districted commissioners while excluding districtless commissioners, unmatched judges, appointees, staff, PII, and over-capacity rosters', () => {
+  it('retains elected SWCD supervisors, districted commissioners, and Minnesota judges while excluding districtless commissioners, appointees, staff, PII, and over-capacity rosters', () => {
     const parsed = parseMnCfbOfficialsJson(SAMPLE_GRID_JSON, {
       sourceUrl: MN_CFB_VIEWER_URL,
       readOn: '2026-12-24',
@@ -125,6 +126,14 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
       parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
     ).toEqual([
       ['county', 'Aitkin', 'County Commissioner', 'District 3', 'Travis Leiviska'],
+      [
+        null,
+        'Minnesota',
+        'Judge of the District Court, Eighth Judicial District',
+        null,
+        'Thomas Van Hon',
+      ],
+      [null, 'Minnesota', 'Chief Justice of the Minnesota Supreme Court', null, 'Natalie Hudson'],
       [
         'special_district',
         'Dakota County Soil and Water Conservation District',
@@ -142,8 +151,8 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     ]);
 
     const serialized = JSON.stringify(parsed.rows);
-    expect(serialized).not.toContain('Natalie Hudson');
-    expect(serialized).not.toContain('Thomas Van Hon');
+    expect(serialized).toContain('Natalie Hudson');
+    expect(serialized).toContain('Thomas Van Hon');
     expect(serialized).not.toContain('Retired Person');
     expect(serialized).not.toContain('Appointed Referee');
     expect(serialized).not.toContain('Appointed Manager');
@@ -156,7 +165,7 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     expect(parsed.unread.some((line) => line.includes('Overfull'))).toBe(true);
   });
 
-  it('parses the live cols/data keyed-array grid format, strips SWCD area suffixes, and cleanly drops districtless commissioners and judges', () => {
+  it('parses the live cols/data keyed-array grid format, strips SWCD area suffixes, allows Olmsted 7 commissioners, keeps judges, and drops districtless commissioners', () => {
     const livePayload = {
       cols: ['AgencyName', 'Position', 'OfficialName'],
       data: {
@@ -194,6 +203,14 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     expect(
       parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
     ).toEqual([
+      [
+        null,
+        'Minnesota',
+        'Judge of the District Court, Fourth Judicial District',
+        null,
+        'Thomas Van Hon',
+      ],
+      [null, 'Minnesota', 'Chief Justice of the Minnesota Supreme Court', null, 'Natalie Hudson'],
       [
         'special_district',
         'Beltrami Soil and Water Conservation District',
@@ -236,7 +253,7 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     if (result.kind !== 'ok') return;
 
     expect(result.directory).toBe(MN_CFB_OFFICIALS.key);
-    expect(result.rows).toHaveLength(3);
+    expect(result.rows).toHaveLength(5);
     expect(result.counts.documents).toBe(1);
     expect(fetcher.streamRequests).toHaveLength(1);
     expect(fetcher.streamRequests[0]?.url).toBe(MN_CFB_GRID_URL);
@@ -252,5 +269,63 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-24T12:00:00Z') });
     const result = await readMnCfbOfficials(ctx);
     expect(result.kind).toBe('refused');
+  });
+
+  it('caps the ten trial courts at 296 seats and allows seven commissioners in Olmsted County', () => {
+    const districtCaps = [
+      MN_COURT_SEAT_CAPS['1st Judicial District'],
+      MN_COURT_SEAT_CAPS['2nd Judicial District'],
+      MN_COURT_SEAT_CAPS['3rd Judicial District'],
+      MN_COURT_SEAT_CAPS['4th Judicial District'],
+      MN_COURT_SEAT_CAPS['5th Judicial District'],
+      MN_COURT_SEAT_CAPS['6th Judicial District'],
+      MN_COURT_SEAT_CAPS['7th Judicial District'],
+      MN_COURT_SEAT_CAPS['8th Judicial District'],
+      MN_COURT_SEAT_CAPS['9th Judicial District'],
+      MN_COURT_SEAT_CAPS['10th Judicial District'],
+    ];
+    expect(districtCaps).toEqual([36, 29, 24, 63, 18, 16, 30, 11, 24, 45]);
+    expect(districtCaps.reduce<number>((sum, n) => sum + (n ?? 0), 0)).toBe(296);
+
+    const sevenOlmsted = {
+      data: [
+        'Alice Adams',
+        'Bob Baker',
+        'Carol Clark',
+        'Dan Davis',
+        'Eve Evans',
+        'Frank Foster',
+        'Grace Green',
+      ].map((name, i) => ({
+        agency_name: 'Olmsted County',
+        office_title: `County Commissioner District ${String(i + 1)}`,
+        official_name: name,
+      })),
+    };
+    const parsedSeven = parseMnCfbOfficialsJson(sevenOlmsted, {
+      sourceUrl: MN_CFB_VIEWER_URL,
+      readOn: '2026-12-26',
+    });
+    expect(parsedSeven).not.toBeNull();
+    expect(parsedSeven?.rows).toHaveLength(7);
+    expect(parsedSeven?.unread).toEqual([]);
+
+    const eightOlmsted = {
+      data: [
+        ...sevenOlmsted.data,
+        {
+          agency_name: 'Olmsted County',
+          office_title: 'County Commissioner District 8',
+          official_name: 'Henry Hill',
+        },
+      ],
+    };
+    const parsedEight = parseMnCfbOfficialsJson(eightOlmsted, {
+      sourceUrl: MN_CFB_VIEWER_URL,
+      readOn: '2026-12-26',
+    });
+    expect(parsedEight).not.toBeNull();
+    expect(parsedEight?.rows).toHaveLength(0);
+    expect(parsedEight?.unread.some((line) => line.includes('Olmsted'))).toBe(true);
   });
 });

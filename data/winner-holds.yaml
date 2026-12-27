@@ -30,9 +30,33 @@
   next_look: 2027-02-03
   notes: 'Special election is tracked as tx-2027-house-93; person-level hold keeps the disqualified winner out of derived elect and officeholder rows until the special election winner is seated.'
 
-# Indiana: Richland Township (Monroe County) merges into the Town of Ellettsville on 2027-01-01
-# under Ind. Code § 36-1.5-4-6, terminating the township trustee and three-member township board
-# before the November 3, 2026 winners could take office.
+- id: or-2025-prairie-city-mayor-recall
+  state: OR
+  office_type_id: mayor
+  title_pattern: '^Prairie City\b'
+  winner_name: 'Ed Clark'
+  election_date: null
+  recalled_on: 2025-10-07
+  reason: recalled
+  source_url: https://grantcountyoregon.net/DocumentCenter/View/2343/Certified-Election-Results-10-07-2025-Recall
+  quote: 'Prairie City Mayor Recall Election 10/07/2025: Yes, I Vote For the Recall 219; No, I Vote Against the Recall 106 (certified by Grant County Clerk Laurie Cates).'
+  verified_on: 2026-12-27
+  next_look: 2027-05-01
+  notes: 'Prairie City mayor recalled October 7, 2025; person-level hold keeps the recalled holder out of derived rows from prior election results while allowing successors.'
+
+- id: or-2026-lake-county-sd7-pos2-recall
+  state: OR
+  office_type_id: school-board
+  title_pattern: '^Lake County School District (?:7|#7)\b'
+  winner_name: "Amanda O'Bryan"
+  election_date: null
+  recalled_on: 2026-10-13
+  reason: recalled
+  source_url: https://www.lakecountyor.org/government/recall_election_10-13-2026.php
+  quote: "Recall of Lake County School District #7, Director, Position 2 - Amanda O'Bryan (recall election October 13, 2026; 897 yes of 1,179 ballots)."
+  verified_on: 2026-12-27
+  next_look: 2027-05-20
+  notes: 'Lake County School District 7 Position 2 director recalled October 13, 2026; person-level hold keeps the recalled holder out of derived rows from May 2023/2025 results while leaving co-directors and successors unaffected.'
 - id: in-2026-richland-township-monroe-trustee
   state: IN
   office_type_id: township-officer

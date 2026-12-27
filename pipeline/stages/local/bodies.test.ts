@@ -21,6 +21,8 @@ import {
   boardGovernmentKindOf,
   bodyFacts,
   bodyOfficeOf,
+  canKeepNonLosingIncumbents,
+  hasPreTermStartBaseline,
   linkProof,
   loadStateBodies,
   memberMatchesCertifiedWinner,
@@ -2000,5 +2002,239 @@ describe('post-election undated-page guard', () => {
       recentTermStarts: termStarts,
     });
     expect(updatedOut.members.map((m) => m.name)).toEqual(['Bob Baker']);
+  });
+
+  it('keeps December-start boards and newly crawled pages when no pre-term-start baseline copy exists', () => {
+    const caUnit = 'census:060401';
+    const caUrl = 'https://www.pacificcity.example.gov/council';
+    const caBody = body(
+      caUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.pacificcity.example.gov/',
+      [{ url: caUrl, role: 'members' }],
+    );
+    const caOffice = office(
+      'ca-pacific-council',
+      caUnit,
+      'city-council',
+      'Pacific City Council',
+      5,
+    );
+    const caHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Alice Alvarez</td><td>Council Member</td></tr>
+      <tr><td>Brian Brooks</td><td>Council Member</td></tr>
+      <tr><td>Carla Chen</td><td>Council Member</td></tr>
+      <tr><td>David Diaz</td><td>Council Member</td></tr>
+      <tr><td>Elena Evans</td><td>Council Member</td></tr>
+    </table></main>`;
+    const decStarts = new Map<string, RecentOfficeTermStart>([
+      ['ca-pacific-council', { electionDate: '2026-11-03', termStartsOn: '2026-12-14' }],
+    ]);
+
+    // Case 1: Page updated/checked on Dec 16 (after Dec 14 term start) with NO prior copy at all -> keep all 5.
+    const noPriorPage: StoredBodyPage = {
+      url: caUrl,
+      html: caHtml,
+      checkedAt: '2026-12-16T06:00:00.000Z',
+    };
+    expect(hasPreTermStartBaseline(noPriorPage, '2026-12-14')).toBe(false);
+    const dec27NoPrior = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([[caUrl, noPriorPage]]),
+      today: '2026-12-27',
+      recentTermStarts: decStarts,
+    });
+    expect(dec27NoPrior.members).toHaveLength(5);
+    expect(dec27NoPrior.listed).toEqual([]);
+
+    // Case 2: Only snapshot available was captured AFTER Dec 14 (e.g. Dec 26) -> NOT a pre-term baseline -> keep all 5.
+    const sameHash = 'd'.repeat(64);
+    const postStartPriorPage: StoredBodyPage = {
+      url: caUrl,
+      html: caHtml,
+      checkedAt: '2027-01-05T06:00:00.000Z',
+      contentSha256: sameHash,
+      priorContentSha256: sameHash,
+      priorCapturedAt: '2026-12-26T06:00:00.000Z',
+    };
+    expect(hasPreTermStartBaseline(postStartPriorPage, '2026-12-14')).toBe(false);
+    const jan5PostStartPrior = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([[caUrl, postStartPriorPage]]),
+      today: '2027-01-05',
+      recentTermStarts: decStarts,
+    });
+    expect(jan5PostStartPrior.members).toHaveLength(5);
+    expect(jan5PostStartPrior.listed).toEqual([]);
+
+    // Case 3: Page first crawled in January (checkedAt Jan 5, no Dec baseline) -> keep all 5.
+    const janStarts = new Map<string, RecentOfficeTermStart>([
+      ['ca-pacific-council', { electionDate: '2026-11-03', termStartsOn: '2027-01-01' }],
+    ]);
+    const janFirstCrawl = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([
+        [caUrl, { url: caUrl, html: caHtml, checkedAt: '2027-01-05T06:00:00.000Z' }],
+      ]),
+      today: '2027-01-05',
+      recentTermStarts: janStarts,
+    });
+    expect(janFirstCrawl.members).toHaveLength(5);
+    expect(janFirstCrawl.listed).toEqual([]);
+
+    // Case 4: Page itself was last crawled BEFORE Dec 14 (Dec 10) -> provably pre-term copy -> hold.
+    const stalePreTermPage: StoredBodyPage = {
+      url: caUrl,
+      html: caHtml,
+      checkedAt: '2026-12-10T06:00:00.000Z',
+    };
+    expect(hasPreTermStartBaseline(stalePreTermPage, '2026-12-14')).toBe(true);
+    const dec27StaleCrawl = bodyFacts({
+      bodies: [caBody],
+      offices: [caOffice],
+      pages: new Map([[caUrl, stalePreTermPage]]),
+      today: '2026-12-27',
+      recentTermStarts: decStarts,
+    });
+    expect(dec27StaleCrawl.members).toEqual([]);
+    expect(dec27StaleCrawl.listed).toHaveLength(5);
+  });
+
+  it('keeps non-losing incumbents on a partial-turnover council of 5 when they plus certified winners fit within 5 seats', () => {
+    const unit = 'census:270505';
+    const url = 'https://www.staggerville.example.gov/council';
+    const councilBody = body(
+      unit,
+      ['city-council'],
+      'City Council',
+      'https://www.staggerville.example.gov/',
+      [{ url, role: 'members' }],
+    );
+    const councilOffice = office(
+      'mn-staggerville-council',
+      unit,
+      'city-council',
+      'Staggerville City Council',
+      5,
+    );
+    const unchangedHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Alice Adams</td><td>Council Member</td></tr>
+      <tr><td>Bob Baker</td><td>Council Member</td></tr>
+      <tr><td>Carol Clark</td><td>Council Member</td></tr>
+      <tr><td>Dave Davis</td><td>Council Member</td></tr>
+      <tr><td>Eve Evans</td><td>Council Member</td></tr>
+    </table></main>`;
+    const hash = 'e'.repeat(64);
+    const unchangedPage: StoredBodyPage = {
+      url,
+      html: unchangedHtml,
+      checkedAt: '2027-01-05T06:00:00.000Z',
+      contentSha256: hash,
+      priorContentSha256: hash,
+      priorCapturedAt: '2026-12-31T06:00:00.000Z',
+    };
+
+    // 2 of 5 seats up in Nov: Dave Davis & Eve Evans lost; Frank Foster & Grace Green won.
+    // Non-losing sitting incumbents (3) + certified winners (2) = 5 <= 5 seats -> keep the 3 non-losers, hold the 2 losers.
+    const twoLostStarts = new Map<string, RecentOfficeTermStart>([
+      [
+        'mn-staggerville-council',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Frank Foster', 'Grace Green'],
+          certifiedLosers: ['Dave Davis', 'Eve Evans'],
+        },
+      ],
+    ]);
+    const twoLostOut = bodyFacts({
+      bodies: [councilBody],
+      offices: [councilOffice],
+      pages: new Map([[url, unchangedPage]]),
+      today: '2027-01-05',
+      recentTermStarts: twoLostStarts,
+    });
+    expect(twoLostOut.members.map((m) => m.name)).toEqual([
+      'Alice Adams',
+      'Bob Baker',
+      'Carol Clark',
+    ]);
+    expect(twoLostOut.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Dave Davis', 'awaiting_page_update'],
+      ['Eve Evans', 'awaiting_page_update'],
+    ]);
+
+    // 1 returning winner (Dave) + 1 new winner (Frank), 1 loser (Eve) -> 4 non-losing + 1 new = 5 <= 5 -> keep 4, hold Eve.
+    const oneReelectedStarts = new Map<string, RecentOfficeTermStart>([
+      [
+        'mn-staggerville-council',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Dave Davis', 'Frank Foster'],
+          certifiedLosers: ['Eve Evans'],
+        },
+      ],
+    ]);
+    const oneReelectedOut = bodyFacts({
+      bodies: [councilBody],
+      offices: [councilOffice],
+      pages: new Map([[url, unchangedPage]]),
+      today: '2027-01-05',
+      recentTermStarts: oneReelectedStarts,
+    });
+    expect(oneReelectedOut.members.map((m) => m.name)).toEqual([
+      'Alice Adams',
+      'Bob Baker',
+      'Carol Clark',
+      'Dave Davis',
+    ]);
+    expect(oneReelectedOut.listed.map((r) => [r.name, r.reason])).toEqual([
+      ['Eve Evans', 'awaiting_page_update'],
+    ]);
+
+    // When an incumbent retired (not in certifiedLosers), 4 non-losing + 2 new winners = 6 > 5 -> cannot distinguish
+    // who retired, so undated non-winner members stay held.
+    const retiredStarts = new Map<string, RecentOfficeTermStart>([
+      [
+        'mn-staggerville-council',
+        {
+          electionDate: '2026-11-03',
+          termStartsOn: '2027-01-04',
+          certifiedWinners: ['Frank Foster', 'Grace Green'],
+          certifiedLosers: ['Dave Davis'],
+        },
+      ],
+    ]);
+    expect(
+      canKeepNonLosingIncumbents({
+        members: ['Alice Adams', 'Bob Baker', 'Carol Clark', 'Dave Davis', 'Eve Evans'].map(
+          (full) => {
+            const [first = '', last = ''] = full.split(' ');
+            return {
+              name: { full, first, middle: null, last, suffix: null, nickname: null },
+              termEnd: null,
+            };
+          },
+        ),
+        recentTermStart: retiredStarts.get('mn-staggerville-council'),
+        seats: 5,
+      }),
+    ).toBe(false);
+    const retiredOut = bodyFacts({
+      bodies: [councilBody],
+      offices: [councilOffice],
+      pages: new Map([[url, unchangedPage]]),
+      today: '2027-01-05',
+      recentTermStarts: retiredStarts,
+    });
+    expect(retiredOut.members).toEqual([]);
+    expect(retiredOut.listed).toHaveLength(5);
   });
 });

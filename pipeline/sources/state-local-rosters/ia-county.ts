@@ -14,7 +14,7 @@ type CountySource = {
 
 // Iowa Code §§39.8 and 39.17. The directories label the election year as the
 // ending year. Do not make it a date or promote an incoming official in November.
-// Hold the transition week and require a new observation after it.
+// County terms begin January 2; hold January 1 before accepting the next cycle.
 const officers = new Map([
   ['Auditor', { type: 'county-clerk', template: 'county-auditor', first: 1976 }],
   ['Sheriff', { type: 'sheriff', template: 'sheriff', first: 1976 }],
@@ -68,7 +68,7 @@ export function countyRule(s: CountySource, role: string, year: string, day: str
     return null;
   const cycle = now + (now % 2),
     end = Number(year);
-  if (end !== cycle && (end !== cycle + 2 || (now % 2 === 1 && day.slice(5) < '01-08')))
+  if (end !== cycle && (end !== cycle + 2 || (now % 2 === 1 && day.slice(5) < '01-02')))
     return null;
   const single = officers.get(role);
   if (s.kind !== 'university' && single && (end - single.first) % 4 === 0)

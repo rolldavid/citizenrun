@@ -41,7 +41,7 @@ export const ME_MPA_DISTRICT_ATTORNEYS: DirectorySource = {
     sentence: null,
     readOn: '2026-12-23',
   },
-  fields: ['officeTitle', 'seat', 'holder', 'selection'],
+  fields: ['officeTitle', 'seat', 'holder', 'selection', 'asOf'],
   notes:
     'Official Maine Prosecutors Association directory covering all 8 statutory prosecutorial districts (30-A M.R.S. § 254). Reads only district numbers and District Attorney names; street addresses, phones, and email addresses are discarded at parse time.',
 };
@@ -82,13 +82,81 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function validAsOfDate(raw: string | null | undefined, readOn: string): string | null {
+  if (raw === null || raw === undefined) return null;
+  const date = raw.slice(0, 10);
+  return IsoDateSchema.safeParse(date).success && date <= readOn ? date : null;
+}
+
+function findProsecutorialDistrictRecords(node: unknown): Record<string, unknown> | null {
+  if (node === null || typeof node !== 'object') return null;
+  const record = node as Record<string, unknown>;
+  const collections = record['recordsByCollectionId'];
+  if (collections !== null && typeof collections === 'object') {
+    const found = (collections as Record<string, unknown>)['ProsecutorialDistricts'];
+    if (found !== null && typeof found === 'object') {
+      return found as Record<string, unknown>;
+    }
+  }
+  for (const value of Object.values(record)) {
+    const nested = findProsecutorialDistrictRecords(value);
+    if (nested !== null) return nested;
+  }
+  return null;
+}
+
+/**
+ * Extracts each prosecutorial district's last-updated date (`YYYY-MM-DD`) from the embedded
+ * `#wix-warmup-data` collection payload on the Maine Prosecutors Association page, so stale
+ * pre-turnover entries cannot overwrite certified election winners until MPA updates them.
+ */
+export function extractMeMpaDistrictAsOfDates(
+  html: string,
+  readOn: string,
+): ReadonlyMap<number, string> {
+  const out = new Map<number, string>();
+  if (!IsoDateSchema.safeParse(readOn).success) return out;
+  const $ = load(html);
+  const rawJson = $('#wix-warmup-data').text().trim();
+  if (rawJson === '') return out;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return out;
+  }
+  const records = findProsecutorialDistrictRecords(parsed);
+  if (records === null) return out;
+  for (const entry of Object.values(records)) {
+    if (entry === null || typeof entry !== 'object') continue;
+    const rec = entry as Record<string, unknown>;
+    const title = typeof rec['title_fld'] === 'string' ? words(rec['title_fld']) : '';
+    const distMatch = DISTRICT_RE.exec(title);
+    if (distMatch === null) continue;
+    const updatedObj = rec['_updatedDate'];
+    const rawDate =
+      typeof updatedObj === 'string'
+        ? updatedObj
+        : updatedObj !== null &&
+            typeof updatedObj === 'object' &&
+            typeof (updatedObj as Record<string, unknown>)['$date'] === 'string'
+          ? String((updatedObj as Record<string, unknown>)['$date'])
+          : null;
+    const asOf = validAsOfDate(rawDate, readOn);
+    if (asOf !== null) {
+      out.set(Number(distMatch[1]), asOf);
+    }
+  }
+  return out;
+}
+
 /**
  * Parses the Maine Prosecutors Association districts page into sitting District Attorney rows
  * across Maine's eight statutory prosecutorial districts.
  */
 export function parseMeMpaDistrictAttorneysHtml(
   html: string,
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly asOf?: string | null },
   minExpected: number = ME_PROSECUTORIAL_DISTRICTS - 1,
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!IsoDateSchema.safeParse(source.readOn).success) return null;
@@ -96,6 +164,8 @@ export function parseMeMpaDistrictAttorneysHtml(
 
   const headings = $('h3, h4').toArray();
   if (headings.length === 0) return null;
+  const districtAsOf = extractMeMpaDistrictAsOfDates(html, source.readOn);
+  const fallbackAsOf = validAsOfDate(source.asOf, source.readOn);
 
   const seen = new Set<number>();
   const rows: DirectoryRow[] = [];
@@ -146,6 +216,7 @@ export function parseMeMpaDistrictAttorneysHtml(
           sourceUrl: source.sourceUrl,
           quote: `District ${distStr} | ${holder.full} - District Attorney`,
           readOn: source.readOn,
+          asOf: districtAsOf.get(dist) ?? fallbackAsOf,
         }),
       );
     }

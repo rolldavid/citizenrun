@@ -1044,6 +1044,45 @@ export function parseSpecialExport(
 
 type ClassMode = 'newest_class' | 'two_class' | 'annual_4yr';
 
+function bodyKeyOf(target: Pick<NormalizedUnitTarget, 'kind' | 'name' | 'officeTitle'>): string {
+  return `${target.kind}|${target.name.toLowerCase()}|${target.officeTitle.toLowerCase()}`;
+}
+
+/**
+ * Virginia constitutional officers whose regular full-term general elections always fall in
+ * odd-numbered years under Va. Code §§ 24.2-217 and 24.2-218 (never even-numbered years).
+ */
+const CONSTITUTIONAL_OFFICER_TITLES: ReadonlySet<string> = new Set([
+  'Clerk of the Circuit Court',
+  "Commonwealth's Attorney",
+  'Commissioner of the Revenue',
+  'Sheriff',
+  'Treasurer',
+]);
+
+/**
+ * Independent cities whose school board ward schedules transition across odd/even years and are
+ * explicitly excluded from single-seat odd-to-even rest-of-term inference.
+ */
+const REST_OF_TERM_EXCLUDED_UNITS: ReadonlySet<string> = new Set([
+  'norfolk',
+  'norfolk city public schools',
+  'newport news',
+  'newport news city public schools',
+]);
+
+/**
+ * Documented Virginia council seat capacities for councils whose raw election-row counts alone
+ * cannot distinguish 2-year full-turnover or charter-size caps when schedule rows are absent.
+ */
+const VA_KNOWN_BOARD_SEATS: Readonly<Record<string, number>> = {
+  'town|front royal|town council': 4,
+  'town|ivor|town council': 4,
+  'town|pamplin city|town council': 6,
+  'town|pocahontas|town council': 4,
+  'town|stanardsville|town council': 4,
+};
+
 function labelKeyOf(
   target: Pick<NormalizedUnitTarget, 'kind' | 'name' | 'officeTitle' | 'seat'>,
 ): string {
@@ -1114,9 +1153,11 @@ const BUILTIN_ANNUAL_4YR_LABELS: ReadonlySet<string> = new Set([
 export function indexScheduleMultiClass(scheduleRows: readonly DirectoryRow[]): {
   readonly twoClassKeys: ReadonlySet<string>;
   readonly twoYearTermKeys: ReadonlySet<string>;
+  readonly bodySeatCounts: ReadonlyMap<string, number>;
 } {
   const twoClassKeys = new Set<string>();
   const twoYearTermKeys = new Set<string>();
+  const bodySeatCounts = new Map<string, number>();
   for (const row of scheduleRows) {
     if (row.officeTitle === null) continue;
     const isSchool = row.officeTitle === 'School Board';
@@ -1130,6 +1171,14 @@ export function indexScheduleMultiClass(scheduleRows: readonly DirectoryRow[]): 
           ? `${row.unit.name} City Public Schools`
           : `${row.unit.name} Public Schools`
       : row.unit.name;
+    const bKey = bodyKeyOf({
+      kind: unitKind,
+      name: unitName,
+      officeTitle: row.officeTitle,
+    });
+    if (row.bodySize !== null && row.bodySize > 0) {
+      bodySeatCounts.set(bKey, row.bodySize);
+    }
     const key = labelKeyOf({
       kind: unitKind,
       name: unitName,
@@ -1154,7 +1203,13 @@ export function indexScheduleMultiClass(scheduleRows: readonly DirectoryRow[]): 
       }
     }
   }
-  return { twoClassKeys, twoYearTermKeys };
+  return { twoClassKeys, twoYearTermKeys, bodySeatCounts };
+}
+
+function personKeyOfRaw(raw: string): string | null {
+  const holder = parseWinnerHolder(raw);
+  if (holder === null || holder.first === null || holder.last === null) return null;
+  return nameKey(holder.first, holder.last) ?? holder.full.toLowerCase();
 }
 
 function classModeFor(
@@ -1162,6 +1217,7 @@ function classModeFor(
   records: readonly ParsedWinnerRecord[],
   scheduleTwoClass: ReadonlySet<string>,
   scheduleTwoYear: ReadonlySet<string>,
+  knownBodySeats: number | undefined,
 ): ClassMode {
   if (BUILTIN_ANNUAL_4YR_LABELS.has(key)) return 'annual_4yr';
   if (scheduleTwoYear.has(key)) return 'newest_class';
@@ -1170,7 +1226,9 @@ function classModeFor(
   // For at-large multi-seat City Councils, Town Councils, and School Boards without an explicit
   // 2-year schedule entry, detect staggered 4-year classes: two same-parity regular years (e.g.
   // 2024 + 2026 or 2023 + 2025) where seats are split (seats <= 4 in each year, or unequal counts
-  // like 3 + 2). Full-turnover 2-year towns (5 or 6 seats elected every 2 years) stay newest_class.
+  // like 3 + 2). Full-turnover 2-year towns (whose newest ballot fills the full known council, or
+  // where 5+ seats repeat, or where multiple incumbents from the prior ballot win again 2 years
+  // later) stay newest_class.
   const first = records[0]?.target;
   if (
     first !== undefined &&
@@ -1190,6 +1248,24 @@ function classModeFor(
     if (latest !== undefined && prev !== undefined && latest - prev === 2) {
       const sLatest = regularByYear.get(latest) ?? 1;
       const sPrev = regularByYear.get(prev) ?? 1;
+      if (knownBodySeats !== undefined && sLatest >= knownBodySeats) {
+        return 'newest_class';
+      }
+      if (sLatest === sPrev && sLatest >= 4) {
+        const prevPeople = new Set(
+          records
+            .filter((r) => !r.isSpecial && r.electionYear === prev)
+            .map((r) => personKeyOfRaw(r.holderRaw))
+            .filter((pk): pk is string => pk !== null),
+        );
+        let overlap = 0;
+        for (const r of records) {
+          if (r.isSpecial || r.electionYear !== latest) continue;
+          const pk = personKeyOfRaw(r.holderRaw);
+          if (pk !== null && prevPeople.has(pk)) overlap += 1;
+        }
+        if (overlap >= 2) return 'newest_class';
+      }
       // A 5- or 6-seat town council re-elected in full every 2 years has sLatest >= 5 and
       // sPrev >= 5; staggered 4-year councils elect half the council (2, 3, or 4) each 2 years.
       if (sLatest + sPrev <= 11 && (sLatest !== sPrev || sLatest <= 4)) {
@@ -1296,13 +1372,17 @@ function parseDepartedToHigherOffice(
 /**
  * Combines Virginia's general Election Winners CSV files (2023-2026) and special-election exports
  * into one coherent local officeholder roster following Virginia's seat-placement, multi-class,
- * special-election turnover, and vacated-seat hold rules.
+ * rest-of-term unexpired date, special-election over-capacity holdback, and vacated-seat rules.
  */
 export function buildVirginiaWinnersRoster(input: {
   readonly generalFiles: readonly GeneralWinnersFile[];
   readonly specialExports?: readonly SpecialExportFile[];
   readonly scheduleRows?: readonly DirectoryRow[];
   readonly vacatedHolds?: readonly VacatedSeatHold[];
+  /** Optional body-level seat counts (`kind|unit|officeTitle` lowercased -> seats). */
+  readonly knownSeatCounts?: ReadonlyMap<string, number>;
+  /** Optional normalized person keys (`nameKey`) confirmed by another current list. */
+  readonly confirmedHolderKeys?: ReadonlySet<string>;
   readonly readOn: string;
   readonly asOf?: string | null;
 }): {
@@ -1311,19 +1391,47 @@ export function buildVirginiaWinnersRoster(input: {
   readonly droppedContact: number;
 } {
   const holds = input.vacatedHolds ?? VA_VACATED_SEAT_HOLDS;
-  const { twoClassKeys, twoYearTermKeys } = indexScheduleMultiClass(input.scheduleRows ?? []);
+  const { twoClassKeys, twoYearTermKeys, bodySeatCounts } = indexScheduleMultiClass(
+    input.scheduleRows ?? [],
+  );
+  const confirmedHolders = input.confirmedHolderKeys ?? new Set<string>();
+  const knownSeats = new Map<string, number>();
+  for (const [bKey, count] of Object.entries(VA_KNOWN_BOARD_SEATS)) {
+    knownSeats.set(bKey, count);
+  }
+  for (const [bKey, count] of bodySeatCounts) {
+    knownSeats.set(bKey, count);
+  }
+  if (input.knownSeatCounts !== undefined) {
+    for (const [bKey, count] of input.knownSeatCounts) {
+      knownSeats.set(bKey.toLowerCase(), count);
+    }
+  }
 
   const records: ParsedWinnerRecord[] = [];
+  // Track all non-special single-seat regular contest years per label — including write-in wins
+  // whose placeholder name is skipped — so an even-year unexpired election following a 2023/2025
+  // write-in full-term election (e.g. Mecklenburg County School Board District 4) still preserves
+  // the running full term's end date.
+  const regularSingleSeatContestYears = new Map<string, Set<number>>();
   const movedToHigherOffice = new Map<string, string>();
   for (const file of input.generalFiles) {
     const electionYear = Number.parseInt(file.electionDate.slice(0, 4), 10);
     if (!Number.isFinite(electionYear)) continue;
     for (const row of file.rows) {
-      const winner = cleanWinnerName(row.ballotName);
-      if (winner === '' || WRITE_IN_PLACEHOLDER_RE.test(winner)) continue;
       const targets = normalizeVirginiaUnit(row.locality, row.district, row.office);
       if (targets.length === 0) continue;
       const isSpecial = /\bSpecial\b/iu.test(row.office);
+      if (!isSpecial && row.seats === 1) {
+        for (const target of targets) {
+          const lKey = labelKeyOf(target);
+          const yrs = regularSingleSeatContestYears.get(lKey) ?? new Set<number>();
+          yrs.add(electionYear);
+          regularSingleSeatContestYears.set(lKey, yrs);
+        }
+      }
+      const winner = cleanWinnerName(row.ballotName);
+      if (winner === '' || WRITE_IN_PLACEHOLDER_RE.test(winner)) continue;
       const party = normalizeParty(row.politicalParty);
       for (const target of targets) {
         records.push({
@@ -1366,8 +1474,10 @@ export function buildVirginiaWinnersRoster(input: {
   for (const [key, group] of groups) {
     const sampleTarget = group[0]?.target;
     if (sampleTarget === undefined) continue;
+    const bKey = bodyKeyOf(sampleTarget);
+    const knownBodySeats = knownSeats.get(bKey);
     const isTwoYear = twoYearTermKeys.has(key);
-    const mode = classModeFor(key, group, twoClassKeys, twoYearTermKeys);
+    const mode = classModeFor(key, group, twoClassKeys, twoYearTermKeys, knownBodySeats);
     const termYears = defaultTermYears(sampleTarget, mode, isTwoYear);
 
     const regulars = group.filter((r) => !r.isSpecial);
@@ -1417,21 +1527,75 @@ export function buildVirginiaWinnersRoster(input: {
       activeRegulars.every((r) => r.seats === 1) &&
       activeRegulars.length <= 1;
 
+    // Rest-of-term (unexpired term) detection for single-seat odd-year Virginia offices:
+    // When a one-seat county board, county school board, or county/city constitutional officer
+    // had its full-term election in an odd year (e.g. 2023 or 2025) and votes again in an even
+    // year (e.g. 2024 or 2026) without "Special" in the contest heading while that full term is
+    // still running, the winner fills ONLY the remainder of the running full term.
+    // Norfolk, Newport News, and multi-seat/multi-class labels are excluded.
+    let runningFullTermYear: number | null = null;
+    if (
+      isSingleSeatNewest &&
+      activeRegulars.length === 1 &&
+      regulars.every((r) => r.seats === 1) &&
+      newestRegularYear !== null &&
+      newestRegularYear % 2 === 0 &&
+      !REST_OF_TERM_EXCLUDED_UNITS.has(sampleTarget.name.toLowerCase()) &&
+      (sampleTarget.kind === 'county' ||
+        (sampleTarget.kind === 'school_district' && sampleTarget.county !== null) ||
+        (sampleTarget.kind === 'city' &&
+          CONSTITUTIONAL_OFFICER_TITLES.has(sampleTarget.officeTitle)))
+    ) {
+      const contestYears = [
+        ...new Set([...regularYears, ...(regularSingleSeatContestYears.get(key) ?? [])]),
+      ].sort((a, b) => a - b);
+      const prevOdd = [...contestYears]
+        .reverse()
+        .find((y) => y < newestRegularYear && y % 2 === 1 && newestRegularYear < y + termYears);
+      if (prevOdd !== undefined) {
+        runningFullTermYear = prevOdd;
+      }
+    }
+
     // Special elections:
     // - For a single-seat `newest_class` label, a special winner strictly newer than the latest
     //   regular election REPLACES the regular winner and inherits its term end.
     // - For multi-seat/multi-class bodies, a special election on or after the newest class (and
     //   strictly after the oldest active class) fills an unexpired seat of the older class so
     //   same-day November special winners are never dropped.
+    // - Earlier special contests strictly before `latestRegularDate` whose winners ran again in
+    //   `newestRegularYear` filled the expiring class already replaced by `newestRegularYear`.
     const specialCutoffDate = isSingleSeatNewest ? latestRegularDate : earliestActiveRegularDate;
+    const newestRegularPeople = new Set(
+      activeRegulars
+        .filter((r) => r.electionYear === newestRegularYear)
+        .map((r) => personKeyOfRaw(r.holderRaw))
+        .filter((pk): pk is string => pk !== null),
+    );
+    const supersededSpecialContests = new Set<string>();
+    if (!isSingleSeatNewest && latestRegularDate !== '' && newestRegularPeople.size > 0) {
+      for (const s of specials) {
+        if (s.electionDate >= latestRegularDate) continue;
+        const pk = personKeyOfRaw(s.holderRaw);
+        if (pk !== null && newestRegularPeople.has(pk)) {
+          supersededSpecialContests.add(`${s.electionDate}|${String(s.seats)}`);
+        }
+      }
+    }
     const newerSpecials = specials
-      .filter((s) => specialCutoffDate === '' || s.electionDate > specialCutoffDate)
+      .filter(
+        (s) =>
+          (specialCutoffDate === '' || s.electionDate > specialCutoffDate) &&
+          !supersededSpecialContests.has(`${s.electionDate}|${String(s.seats)}`),
+      )
       .sort((a, b) => b.electionDate.localeCompare(a.electionDate));
 
+    type SeatedClassRole = 'newest_regular' | 'prior_regular' | 'special';
     type SeatedCandidate = {
       readonly record: ParsedWinnerRecord;
       readonly termStart: string;
       readonly termEnd: string | null;
+      readonly classRole: SeatedClassRole;
     };
     const seated: SeatedCandidate[] = [];
 
@@ -1441,13 +1605,15 @@ export function buildVirginiaWinnersRoster(input: {
       const latestSpecialWinners = newerSpecials.filter(
         (s) => s.electionDate === latestSpecialDate,
       );
+      const baseTermYear = runningFullTermYear ?? newestRegularYear;
       const oldTermEnd =
-        newestRegularYear !== null ? regularTermDates(newestRegularYear, termYears).termEnd : null;
+        baseTermYear !== null ? regularTermDates(baseTermYear, termYears).termEnd : null;
       for (const sp of latestSpecialWinners) {
         seated.push({
           record: sp,
           termStart: sp.electionDate,
           termEnd: oldTermEnd,
+          classRole: 'special',
         });
       }
     } else {
@@ -1455,13 +1621,29 @@ export function buildVirginiaWinnersRoster(input: {
       const sortedRegulars = [...activeRegulars].sort((a, b) =>
         b.electionDate.localeCompare(a.electionDate),
       );
+      const singleClassWithSpecial = activeRegularYears.size === 1 && newerSpecials.length > 0;
       for (const r of sortedRegulars) {
-        const dates = regularTermDates(r.electionYear, termYears);
-        seated.push({
-          record: r,
-          termStart: dates.termStart,
-          termEnd: dates.termEnd,
-        });
+        if (runningFullTermYear !== null && r.electionYear === newestRegularYear) {
+          seated.push({
+            record: r,
+            termStart: r.electionDate,
+            termEnd: regularTermDates(runningFullTermYear, termYears).termEnd,
+            classRole: 'newest_regular',
+          });
+        } else {
+          const dates = regularTermDates(r.electionYear, termYears);
+          const classRole: SeatedClassRole =
+            singleClassWithSpecial ||
+            (newestRegularYear !== null && r.electionYear < newestRegularYear)
+              ? 'prior_regular'
+              : 'newest_regular';
+          seated.push({
+            record: r,
+            termStart: dates.termStart,
+            termEnd: dates.termEnd,
+            classRole,
+          });
+        }
       }
       // Include newer special winners (e.g. Alexandria City Council Apr 2026 special or Marion
       // Town Council Apr 2025 special), giving them the unexpired class term end.
@@ -1474,11 +1656,18 @@ export function buildVirginiaWinnersRoster(input: {
           record: sp,
           termStart: sp.electionDate,
           termEnd: unexpiredTermEnd,
+          classRole: 'special',
         });
       }
     }
 
-    // Emit deduplicated rows, respecting vacated-seat holds.
+    // Resolve and deduplicate seated candidates, respecting vacated-seat holds and higher-office departures.
+    type ResolvedCandidate = {
+      readonly candidate: SeatedCandidate;
+      readonly holder: NonNullable<ReturnType<typeof parseWinnerHolder>>;
+      readonly personKey: string;
+    };
+    const resolved: ResolvedCandidate[] = [];
     const seenPeople = new Set<string>();
     const heldNotices = new Set<string>();
     for (const item of seated) {
@@ -1506,7 +1695,85 @@ export function buildVirginiaWinnersRoster(input: {
       if (leftOn !== undefined && leftOn > item.record.electionDate) continue;
       if (seenPeople.has(pKey)) continue;
       seenPeople.add(pKey);
+      resolved.push({ candidate: item, holder, personKey: pKey });
+    }
 
+    // Compute seat capacity for this label so combined regular + special winners NEVER exceed
+    // known seat count. When over capacity, hold back the vacated prior regular class (except
+    // names confirmed by another current list) while keeping the newest regular class and
+    // special winner(s).
+    const activeSeatsByYear = new Map<number, number>();
+    for (const r of activeRegulars) {
+      activeSeatsByYear.set(
+        r.electionYear,
+        Math.max(activeSeatsByYear.get(r.electionYear) ?? 0, r.seats),
+      );
+    }
+    let inferredCap = 0;
+    for (const s of activeSeatsByYear.values()) inferredCap += s;
+    if (mode === 'annual_4yr') {
+      inferredCap = Math.max(inferredCap, 5);
+    }
+    if (inferredCap === 0 && newerSpecials.length > 0) {
+      inferredCap = Math.max(...newerSpecials.map((s) => s.seats));
+    }
+    const isUndividedLabel = sampleTarget.seat === null || sampleTarget.seat === 'At Large';
+    const labelSeatCap =
+      isUndividedLabel && knownBodySeats !== undefined
+        ? inferredCap > 0
+          ? Math.min(inferredCap, knownBodySeats)
+          : knownBodySeats
+        : inferredCap > 0
+          ? inferredCap
+          : null;
+
+    let finalResolved = resolved;
+    if (labelSeatCap !== null && resolved.length > labelSeatCap) {
+      const newestReg = resolved.filter((r) => r.candidate.classRole === 'newest_regular');
+      const specList = resolved.filter((r) => r.candidate.classRole === 'special');
+      const priorReg = resolved.filter((r) => r.candidate.classRole === 'prior_regular');
+      const confirmedPrior = priorReg.filter((r) => confirmedHolders.has(r.personKey));
+
+      const kept: ResolvedCandidate[] = [];
+      // 1. Keep the newest regular class first (only if it fits within seat capacity).
+      if (newestReg.length <= labelSeatCap) {
+        kept.push(...newestReg);
+      } else {
+        kept.push(...newestReg.slice(0, labelSeatCap));
+      }
+      // 2. Keep special winners grouped by election date (newest special date first), fitting
+      // within remaining seat capacity so older ambiguous specials never push a board over cap.
+      const specialsByDate = new Map<string, ResolvedCandidate[]>();
+      for (const sp of specList) {
+        const d = sp.candidate.record.electionDate;
+        const list = specialsByDate.get(d) ?? [];
+        list.push(sp);
+        specialsByDate.set(d, list);
+      }
+      const specDates = [...specialsByDate.keys()].sort((a, b) => b.localeCompare(a));
+      for (const d of specDates) {
+        const batch = specialsByDate.get(d) ?? [];
+        if (kept.length + batch.length <= labelSeatCap) {
+          kept.push(...batch);
+        }
+      }
+      // 3. Keep any prior-class members explicitly confirmed by another current list, up to cap.
+      for (const item of confirmedPrior) {
+        if (kept.length >= labelSeatCap) break;
+        kept.push(item);
+      }
+
+      const heldCount = resolved.length - kept.length;
+      if (heldCount > 0) {
+        const seatSuffix = sampleTarget.seat !== null ? ` (${sampleTarget.seat})` : '';
+        unread.push(
+          `Held vacated prior class for ${sampleTarget.name} ${sampleTarget.officeTitle}${seatSuffix} (${String(heldCount)} held; ${String(kept.length)}/${String(labelSeatCap)} seats)`,
+        );
+      }
+      finalResolved = kept;
+    }
+
+    for (const { candidate: item, holder } of finalResolved) {
       rawRows.push(
         directoryRow({
           directory: VA_ELECTION_WINNERS.key,
@@ -1534,7 +1801,58 @@ export function buildVirginiaWinnersRoster(input: {
     }
   }
 
-  const clean = cleanRows(rawRows);
+  // Whole-body capacity safety guard: never return more names than known seats for any body.
+  const rowsByBody = new Map<string, DirectoryRow[]>();
+  for (const row of rawRows) {
+    if (row.officeTitle === null) continue;
+    const bKey = bodyKeyOf({
+      kind: row.unit.kind ?? 'county',
+      name: row.unit.name,
+      officeTitle: row.officeTitle,
+    });
+    const list = rowsByBody.get(bKey) ?? [];
+    list.push(row);
+    rowsByBody.set(bKey, list);
+  }
+  const droppedForBodyCap = new Set<DirectoryRow>();
+  for (const [bKey, bodyRows] of rowsByBody) {
+    const cap = knownSeats.get(bKey);
+    if (cap === undefined || bodyRows.length <= cap) continue;
+    const byTermEnd = new Map<string, DirectoryRow[]>();
+    for (const row of bodyRows) {
+      const te = row.termEnd ?? '';
+      const list = byTermEnd.get(te) ?? [];
+      list.push(row);
+      byTermEnd.set(te, list);
+    }
+    const sortedEnds = [...byTermEnd.keys()].sort((a, b) => a.localeCompare(b));
+    let remaining = bodyRows.length;
+    for (const te of sortedEnds) {
+      if (remaining <= cap) break;
+      const batch = byTermEnd.get(te) ?? [];
+      for (const row of batch) {
+        const pk =
+          row.holder !== null && row.holder.first !== null && row.holder.last !== null
+            ? (nameKey(row.holder.first, row.holder.last) ?? row.holder.full.toLowerCase())
+            : null;
+        if (pk !== null && confirmedHolders.has(pk) && remaining - 1 >= cap) continue;
+        droppedForBodyCap.add(row);
+        remaining -= 1;
+        if (remaining <= cap) break;
+      }
+    }
+    const sample = bodyRows[0];
+    if (sample !== undefined) {
+      unread.push(
+        `Held over-capacity body rows for ${sample.unit.name} ${sample.officeTitle ?? ''} (${String(bodyRows.length - remaining)} held; ${String(remaining)}/${String(cap)} seats)`,
+      );
+    }
+  }
+
+  const guardedRows =
+    droppedForBodyCap.size > 0 ? rawRows.filter((row) => !droppedForBodyCap.has(row)) : rawRows;
+
+  const clean = cleanRows(guardedRows);
   return {
     rows: clean.rows,
     unread: withoutContact(unread),

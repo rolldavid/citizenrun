@@ -3,13 +3,17 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import {
   COLUMN_STANDARD_QUERIES,
+  buildAspxNextPageForm,
   buildAspxPerPageForm,
   buildAspxSearchForm,
   buildColumnSearchBody,
   buildMoFilingColumnQueries,
+  extractAspxFormAction,
   extractAspxFormFields,
+  fetchCoCancelledDistrictNotices,
   fetchColumnNotices,
   parseAspxGridRows,
+  parseCoCancelledElectionNotice,
   parseColumnSearchResponse,
   processPortalNoticeBatch,
 } from './notice-portals.ts';
@@ -317,5 +321,116 @@ describe('notice-portals', () => {
       'recall_question',
       'recall_question',
     ]);
+  });
+
+  it('fetches Colorado cancelled special-district election notices via Search.aspx and Next pagination without opening detail pages', async () => {
+    const initialHtml = `
+      <form action="/(S(sess123))/Search.aspx" method="post">
+        <input type="hidden" name="__VIEWSTATE" value="vs0" />
+        <input type="radio" name="ctl00$ContentPlaceHolder1$as1$rdoType" value="AND" checked="checked" />
+      </form>`;
+    expect(extractAspxFormAction(initialHtml, 'https://www.publicnoticecolorado.com/')).toBe(
+      'https://www.publicnoticecolorado.com/(S(sess123))/Search.aspx',
+    );
+
+    const nextForm = buildAspxNextPageForm({ __VIEWSTATE: 'vs1' }, 2);
+    expect(nextForm.get('__EVENTTARGET')).toContain('lbNext');
+
+    const page1Html = `
+      <form action="/(S(sess123))/Search.aspx" method="post">
+        <input type="hidden" name="__VIEWSTATE" value="vs1" />
+        <select name="ctl00$ContentPlaceHolder1$WSExtendedGridNP1$GridView1$ctl01$ddlPerPage"></select>
+        <div>Page 1 of 2 Pages</div>
+        <table id="GridView1">
+          <tr>
+            <td><a href="Details.aspx?SID=abc&amp;ID=5001">View</a></td>
+            <td>Denver Post\nThursday, March 20, 2025\nNOTICE OF CANCELLATION OF REGULAR ELECTION BY THE DESIGNATED ELECTION OFFICIAL FOR 13th Ave. Station Metro. Dist. No. 1 for the May 6, 2025 regular election... click 'view' to open the full text.</td>
+          </tr>
+          <tr>
+            <td><a href="Details.aspx?SID=abc&amp;ID=5002">View</a></td>
+            <td>Denver Post\nThursday, March 20, 2025\nNOTICE OF CANCELLATION OF REGULAR ELECTION Downtown Business Improvement District May 6, 2025... click 'view' to open the full text.</td>
+          </tr>
+        </table>
+      </form>`;
+    const page2Html = `
+      <form action="/(S(sess123))/Search.aspx" method="post">
+        <input type="hidden" name="__VIEWSTATE" value="vs2" />
+        <div>Page 2 of 2 Pages</div>
+        <table id="GridView1">
+          <tr>
+            <td><a href="Details.aspx?SID=abc&amp;ID=5003">View</a></td>
+            <td>Colorado Springs Gazette\nFriday, March 21, 2025\nNOTICE OF CANCELLATION OF REGULAR ELECTION Peak Metropolitan District No. 4 May 6, 2025... click 'view' to open the full text.</td>
+          </tr>
+        </table>
+      </form>`;
+
+    // Business improvement districts are excluded while Metro. Dist. short forms normalize cleanly.
+    const bidParsed = parseCoCancelledElectionNotice({
+      newspaper: 'Denver Post',
+      publishedDateRaw: 'Thursday, March 20, 2025',
+      publishedDate: '2025-03-20',
+      previewText:
+        'NOTICE OF CANCELLATION OF REGULAR ELECTION Downtown Business Improvement District',
+      noticeId: '5002',
+    });
+    expect(bidParsed).toBeNull();
+
+    const bucket = createMemoryBucket();
+    const seenUrls: string[] = [];
+    const seenTargets: string[] = [];
+    let step = 0;
+    const responses = [initialHtml, page1Html, page1Html, page2Html];
+
+    const fetcher: Fetcher = {
+      async fetch(req: FetchRequest): Promise<FetchResult> {
+        expect(req.url).not.toContain('Details.aspx');
+        seenUrls.push(req.url);
+        if (req.body) {
+          const bodyStr = Buffer.from(req.body).toString('utf8');
+          const params = new URLSearchParams(bodyStr);
+          seenTargets.push(
+            params.get('__EVENTTARGET') ??
+              params.get('ctl00$ContentPlaceHolder1$as1$rdoType') ??
+              '',
+          );
+        }
+        const html = responses[step] ?? page2Html;
+        const key = `cache/raw/co-notice-${String(step)}.html`;
+        step += 1;
+        await bucket.putBytes(key, new Uint8Array(Buffer.from(html, 'utf8')), 'text/html');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          sha256: '1'.repeat(64),
+          bytes: html.length,
+          cacheKey: key,
+        };
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+
+    const res = await fetchCoCancelledDistrictNotices(
+      { fetcher, bucket },
+      { dateRange: ['03/01/2025', '05/10/2025'], perPage: 50, maxPages: 5 },
+    );
+
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.pagesFetched).toBe(2);
+    expect(res.totalPages).toBe(2);
+    expect(res.notices.map((n) => [n.normalizedName, n.electionYear, n.noticeId])).toEqual([
+      ['13th ave station metropolitan district 1', 2025, '5001'],
+      ['peak metropolitan district 4', 2025, '5003'],
+    ]);
+    // Every POST went to session Search.aspx, never default.aspx or Details.aspx.
+    expect(seenUrls.slice(1).every((u) => u.endsWith('/(S(sess123))/Search.aspx'))).toBe(true);
+    expect(seenTargets[0]).toBe('EXACT');
+    expect(seenTargets[1]).toContain('ddlPerPage');
+    expect(seenTargets[2]).toContain('lbNext');
   });
 });

@@ -5,9 +5,12 @@ import {
   SPDPID_PARTY_COLUMNS,
   SdHeaderError,
   SdHolderRowSchema,
+  TX_DISTRICT_NAME_ALIASES,
+  districtCountySuffixKey,
   districtFallbackKey,
   districtNameKey,
   dolaDistricts,
+  hasDistrictKindConflict,
   holderName,
   linkSdHolders,
   parseSpdpidEntryDate,
@@ -17,6 +20,7 @@ import {
   readSpdpidBoard,
   readSpdpidCounties,
   readSpdpidReports,
+  resolveTxDistrictTermEnd,
   sdHolderProof,
   sdSiteCandidates,
   siteUrl,
@@ -1318,5 +1322,248 @@ describe('the row schema', () => {
     expect(() => holder({ title: FIXTURE_EMAIL })).toThrow();
     expect(() => holder({ full_name: `Avery ${FIXTURE_PHONE}` })).toThrow();
     expect(() => holder({ quote: `Avery Fixture, ${FIXTURE_STREET}` })).toThrow();
+  });
+});
+
+describe('Texas alias pairs, county-suffix pass, kind guard, multi-source selection, and month terms', () => {
+  it('maps all 39 verified empty Texas district alias pairs while excluding every HOLD district', () => {
+    const aliasUnitKeys = new Set(TX_DISTRICT_NAME_ALIASES.map((a) => a.unitKey));
+    expect(aliasUnitKeys.size).toBeGreaterThanOrEqual(39);
+    // All 5 HOLD districts must stay absent from TX_DISTRICT_NAME_ALIASES.
+    for (const heldUnit of [
+      'census:195728', // Bee GCD (old filing)
+      'census:215962', // Brazoria County GCD (old filing)
+      'census:194994', // Lost Pines GCD (appointed)
+      'census:215958', // Gateway GCD (appointed)
+      'census:113853', // Sienna MUD 3 (annexed Dec 7, 2026)
+    ]) {
+      expect(aliasUnitKeys.has(heldUnit)).toBe(false);
+    }
+
+    // Link every unique alias unit cleanly through linkSdHolders without losing any other district.
+    const seenUnits = new Set<string>();
+    const sampleAliases = TX_DISTRICT_NAME_ALIASES.filter((a) => {
+      if (seenUnits.has(a.unitKey)) return false;
+      seenUnits.add(a.unitKey);
+      return true;
+    });
+    const aliasUnits: SdUnit[] = sampleAliases.map((a, i) => ({
+      key: a.unitKey,
+      name: `CENSUS TARGET UNIT ${String(i + 1)}`,
+      countyGeoid: a.countyGeoid,
+    }));
+    const aliasDistricts: SdDistrict[] = sampleAliases.map((a, i) => ({
+      source: 'tx-spdpid',
+      state: 'TX',
+      district_id: String(700001 + i),
+      name: a.stateName,
+      kind: 'Municipal Utility District',
+      county_geoids: [a.countyGeoid],
+      website: null,
+      website_quote: null,
+      report_year: 2026,
+      source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+    }));
+    const aliasOffices: SdOffice[] = aliasUnits.map((u) => ({
+      slug: `tx-alias-${u.key.slice(7)}`,
+      jurisdictionKey: u.key,
+      officeTypeId: 'water-district-board',
+      countyGeoid: u.countyGeoid,
+      inventory: 'modeled',
+      label: null,
+    }));
+    const aliasHolders: SdHolderRow[] = aliasDistricts.map((d, i) =>
+      holder({
+        district_id: d.district_id,
+        district_name: d.name,
+        full_name: `Jordan Director${String(i + 1)}`,
+        first_name: 'Jordan',
+        last_name: `Director${String(i + 1)}`,
+        as_of: '2026-03-15',
+      }),
+    );
+
+    const linked = linkSdHolders({
+      districts: aliasDistricts,
+      holders: aliasHolders,
+      units: aliasUnits,
+      offices: aliasOffices,
+      today: '2026-12-26',
+    });
+    expect(linked.links).toHaveLength(sampleAliases.length);
+  });
+
+  it('never matches a utility district with an emergency services district of the same number', () => {
+    expect(
+      hasDistrictKindConflict(
+        'Fort Bend County MUD 5',
+        'Municipal Utility District',
+        'Fort Bend County Emergency Services District 5',
+      ),
+    ).toBe(true);
+    expect(
+      hasDistrictKindConflict(
+        'Fort Bend County ESD 5',
+        'Emergency Services District',
+        'Fort Bend County MUD 5',
+      ),
+    ).toBe(true);
+    expect(
+      hasDistrictKindConflict(
+        'Fort Bend County MUD 5',
+        'Municipal Utility District',
+        'Fort Bend County Municipal Utility District 5',
+      ),
+    ).toBe(false);
+  });
+
+  it('matches trailing county qualifiers in pass 4 while refusing bare kind-and-number names', () => {
+    expect(districtCountySuffixKey('Kelly Lane WCID 2 of Travis Co')).toBe(
+      districtCountySuffixKey('Kelly Lane Water Control and Improvement District #2'),
+    );
+    expect(districtCountySuffixKey('MUD 1 of Hood County')).toBe('');
+
+    const res = linkSdHolders({
+      districts: [
+        {
+          source: 'tx-spdpid',
+          state: 'TX',
+          district_id: '800001',
+          name: 'Kelly Lane Water Control and Improvement District #2',
+          kind: 'Water Control and Improvement District',
+          county_geoids: ['48453'],
+          website: null,
+          website_quote: null,
+          report_year: 2026,
+          source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+        },
+        {
+          source: 'tx-spdpid',
+          state: 'TX',
+          district_id: '800002',
+          name: 'MUD 1 of Hood County',
+          kind: 'Municipal Utility District',
+          county_geoids: ['48221'],
+          website: null,
+          website_quote: null,
+          report_year: 2026,
+          source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+        },
+      ],
+      units: [
+        { key: 'census:484530', name: 'Kelly Lane Wcid 2 of Travis Co', countyGeoid: '48453' },
+        { key: 'census:482210', name: 'MUD 1', countyGeoid: '48221' },
+      ],
+      offices: [
+        {
+          slug: 'tx-kelly-lane-wcid-2-director',
+          jurisdictionKey: 'census:484530',
+          officeTypeId: 'water-district-board',
+          countyGeoid: '48453',
+          inventory: 'modeled',
+          label: null,
+        },
+        {
+          slug: 'tx-hood-mud-1-director',
+          jurisdictionKey: 'census:482210',
+          officeTypeId: 'water-district-board',
+          countyGeoid: '48221',
+          inventory: 'modeled',
+          label: null,
+        },
+      ],
+      holders: [
+        holder({
+          district_id: '800001',
+          district_name: 'Kelly Lane WCID 2',
+          full_name: 'Jordan Alvarez',
+        }),
+        holder({
+          district_id: '800002',
+          district_name: 'MUD 1 of Hood County',
+          full_name: 'Morgan Reid',
+        }),
+      ],
+      today: '2026-12-26',
+    });
+
+    expect(res.links.map((l) => [l.officeSlug, l.holder.full_name])).toEqual([
+      ['tx-kelly-lane-wcid-2-director', 'Jordan Alvarez'],
+    ]);
+  });
+
+  it('resolves duplicate registrations and multi-source TX claims to the single newest or own-site board without dropping either', () => {
+    const u: SdUnit = { key: 'census:237100', name: 'Siena Mud 1', countyGeoid: '48491' };
+    const o: SdOffice = {
+      slug: 'tx-siena-mud-1-director',
+      jurisdictionKey: u.key,
+      officeTypeId: 'water-district-board',
+      countyGeoid: '48491',
+      inventory: 'modeled',
+      label: null,
+    };
+    const res = linkSdHolders({
+      districts: [
+        {
+          source: 'tx-spdpid',
+          state: 'TX',
+          district_id: '1001',
+          name: 'Siena Municipal Utility District #1',
+          kind: 'Municipal Utility District',
+          county_geoids: ['48491'],
+          website: null,
+          website_quote: null,
+          report_year: 2026,
+          source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+        },
+        {
+          source: 'tx-district-directory',
+          state: 'TX',
+          district_id: '2001',
+          name: 'Siena Municipal Utility District No. 1',
+          kind: 'Municipal Utility District',
+          county_geoids: ['48491'],
+          website: null,
+          website_quote: null,
+          report_year: 2026,
+          source_url: 'https://districtdirectory.org/siena-mud-1/',
+        },
+      ],
+      units: [u],
+      offices: [o],
+      holders: [
+        holder({
+          source: 'tx-spdpid',
+          district_id: '1001',
+          district_name: 'Siena Municipal Utility District #1',
+          full_name: 'Older Filing Person',
+          as_of: '2026-02-03',
+        }),
+        holder({
+          source: 'tx-district-directory',
+          district_id: '2001',
+          district_name: 'Siena Municipal Utility District No. 1',
+          full_name: 'Newer Directory Person',
+          as_of: '2026-11-15',
+          term_end: '2028-05',
+          source_url: 'https://districtdirectory.org/siena-mud-1/',
+        }),
+      ],
+      today: '2026-12-26',
+    });
+
+    expect(res.counts['units_multi_claim_resolved']).toBe(1);
+    expect(res.links.map((l) => [l.holder.source, l.holder.full_name])).toEqual([
+      ['tx-district-directory', 'Newer Directory Person'],
+    ]);
+  });
+
+  it('resolves Texas even-year May and November month-only term ends to uniform election dates', () => {
+    expect(resolveTxDistrictTermEnd('2028-05')).toBe('2028-05-06'); // First Saturday in May 2028
+    expect(resolveTxDistrictTermEnd('2028-11')).toBe('2028-11-07'); // First Tuesday after first Monday in Nov 2028
+    expect(resolveTxDistrictTermEnd('2030-05')).toBe('2030-05-04');
+    expect(resolveTxDistrictTermEnd('2027-05')).toBeNull(); // Odd year not uniform general-law water cycle
+    expect(resolveTxDistrictTermEnd('2028-03')).toBeNull(); // Non-May/Nov month
+    expect(resolveTxDistrictTermEnd('2028-05-06')).toBe('2028-05-06');
   });
 });

@@ -811,6 +811,70 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'tax-collector'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!(?:Arkansas|Bradley|Calhoun|Clark|Clay|Grant|Howard|Johnson|Lafayette|Lee|Little River|Monroe|Nevada|Ouachita|Perry|Phillips|Pike|Polk|Prairie|Pulaski|Scott|Sebastian|Sevier|St\. Francis|Woodruff) County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'If a separate collector of taxes has been created by law for a county, the qualified electors of that county shall elect one (1) collector of taxes for a term of four (4) years, with duties as provided by law.'
+            citation: 'Ark. Const. art. 7, § 46; University of Arkansas Cooperative Extension Service, Trend of Splitting Up Sheriff and Tax Collector Role Continues in Arkansas (May 7, 2025)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+          quote: 'If a separate collector of taxes has been created by law for a county, the qualified electors of that county shall elect one (1) collector of taxes for a term of four (4) years, with duties as provided by law.'
+          citation: 'Ark. Const. art. 7, § 46; University of Arkansas Cooperative Extension Service, Trend of Splitting Up Sheriff and Tax Collector Role Continues in Arkansas (May 7, 2025)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+          quote: 'If a separate collector of taxes has been created by law for a county, the qualified electors of that county shall elect one (1) collector of taxes for a term of four (4) years, with duties as provided by law.'
+          citation: 'Ark. Const. art. 7, § 46 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://uaex.uada.edu/business-communities/ced-blog/posts/2025/may/trend-continues-for-splitting-sheriff-tax-collector-roles-in-arkansas.aspx'
+          quote: 'Voters in Poinsett County will elect a separate sheriff and tax collector in the November 2026 elections, with the split official Jan. 1, 2027.'
+          citation: 'Ark. Code § 21-1-102(a)(1); Acts 11, 12, and 160 of 2025; University of Arkansas Cooperative Extension Service (May 7, 2025)'
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'surveyor'
         office_type: 'county-row-other'
         applies_to: null

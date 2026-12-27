@@ -9,12 +9,14 @@
 //   false hits like Georgia probate notices on AND queries), and read ONLY search list rows —
 //   never open individual detail pages.
 // - Notices only add or confirm facts; failed or empty reads never remove previously saved data.
+import { looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import {
   extractGaQualifyingFeeNotice,
+  extractMnTownshipFilingNotice,
   extractNyFireDistrictNotice,
   extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
@@ -26,6 +28,7 @@ import type {
   ExtractStatutoryNoticeOptions,
   ExtractStatutoryNoticeResult,
   GaQualifyingFeeNotice,
+  MnTownshipFilingNotice,
   NyFireDistrictNotice,
   NyVillageNotice,
   StatutoryNoticeInput,
@@ -560,6 +563,266 @@ export function buildAspxPerPageForm(
   });
 }
 
+/**
+ * Resolves the session-scoped ASPX form action URL (e.g. `Search.aspx`) from the HTML `<form>`
+ * element so follow-up search and pagination posts never fall back to `default.aspx`.
+ */
+export function extractAspxFormAction(html: string, currentUrl: string): string {
+  const $ = load(html);
+  const action = $('form[action]').first().attr('action')?.trim();
+  if (!action) return currentUrl;
+  try {
+    return new URL(action, currentUrl).toString();
+  } catch {
+    return currentUrl;
+  }
+}
+
+/**
+ * Builds the ASPX postback form to step to the next page of a GridView result list.
+ * Supports either an explicit Next link event target or numeric `Page$<n>` postbacks.
+ */
+export function buildAspxNextPageForm(
+  baseFields: Readonly<Record<string, string>>,
+  nextPageNumber: number,
+  eventTarget = `${ASPX_GRID_PREFIX}lbNext`,
+): URLSearchParams {
+  const usePageArg = !eventTarget.endsWith('lbNext') && !eventTarget.endsWith('btnNext');
+  return new URLSearchParams({
+    ...baseFields,
+    __EVENTTARGET: eventTarget,
+    __EVENTARGUMENT: usePageArg ? `Page$${String(nextPageNumber)}` : '',
+  });
+}
+
+// --- Colorado Press Association Cancelled District Election Reader -------------------------------
+
+export const CO_PUBLIC_NOTICE_URL = 'https://www.publicnoticecolorado.com/';
+export const CO_CANCELLED_ELECTION_QUERY = 'cancellation of regular election';
+
+const CO_BID_RE = /\b(?:business\s+improvement\s+dist(?:r?ict)?|b\.i\.d\.)\b/iu;
+const CO_NOTICE_LEAD_RE =
+  /^.*?\b(?:notice\s+of\s+)?cancell?(?:ation|ed)\s+of\s+(?:regular\s+)?election(?:\s+and\s+certified\s+statement\s+of\s+results)?(?:\s+by\s+the\s+designated\s+election\s+official)?(?:\s+(?:for|of)\s+(?:the\s+)?)?/iu;
+const CO_DISTRICT_NAME_RE =
+  /\b([0-9A-Z][A-Za-z0-9&.,'’/ -]{1,100}?(?:Metropolitan|Metro\.?|Fire\s+Protection|Water\s+and\s+Sanitation|Water\s*&\s*Sanitation|Water|Sanitation|Park\s+and\s+Recreation|Park\s*&\s*Recreation|Hospital|Health\s+Service|Ambulance|Library|Cemetery|Conservancy|Conservation)\s+Dist(?:r?ict)?\.?(?:\s+(?:Nos?\.?|#)?\s*\d+[A-Za-z]?(?:\s*(?:,|and|&|-)\s*\d+[A-Za-z]?)*)?)\b/u;
+
+export type CoCancelledDistrictElection = {
+  readonly districtName: string;
+  readonly normalizedName: string;
+  readonly electionYear: number | null;
+  readonly publishedDate: string | null;
+  readonly newspaper: string;
+  readonly noticeId: string | null;
+  readonly quote: string;
+};
+
+/** Normalizes abbreviated Colorado special-district spellings (`Metro. Dist. #4` -> `metropolitan district 4`). */
+export function normalizeCoCancelledDistrictName(raw: string): string {
+  return raw
+    .replace(/\bMetro\.?\s+Dist\.?\b/giu, 'Metropolitan District')
+    .replace(/\bDist\.?\b/giu, 'District')
+    .replace(/\bNos?\.?\s+(?=\d)/giu, '')
+    .replace(/#/gu, ' ')
+    .replace(/[.,]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Extracts a Colorado special-district cancelled-election record from a single GridView1 search
+ * preview row without opening CAPTCHA-gated detail pages. Excludes Business Improvement Districts
+ * and any preview carrying personal contact data.
+ */
+export function parseCoCancelledElectionNotice(
+  row: AspxGridNoticeRow,
+): CoCancelledDistrictElection | null {
+  const preview = row.previewText.trim();
+  if (preview === '' || CO_BID_RE.test(preview)) return null;
+  if (!/\bcancell?(?:ed|ation)\b/iu.test(preview)) return null;
+  const afterLead = preview.replace(CO_NOTICE_LEAD_RE, '').trim();
+  const match = CO_DISTRICT_NAME_RE.exec(afterLead) ?? CO_DISTRICT_NAME_RE.exec(preview);
+  const rawDistrict = match?.[1]?.replace(/\s+/gu, ' ').trim();
+  if (!rawDistrict || CO_BID_RE.test(rawDistrict)) return null;
+  const yearMatch =
+    /\bMay\s+\d{1,2},?\s+(20\d{2})\b/iu.exec(preview) ??
+    /\b(20\d{2})\b/u.exec(row.publishedDate ?? '');
+  const electionYear = yearMatch?.[1] !== undefined ? Number(yearMatch[1]) : null;
+  const quote = preview.slice(0, 300);
+  if (looksPersonal(rawDistrict) || looksPersonal(quote)) return null;
+  return {
+    districtName: rawDistrict,
+    normalizedName: normalizeCoCancelledDistrictName(rawDistrict),
+    electionYear,
+    publishedDate: row.publishedDate,
+    newspaper: row.newspaper,
+    noticeId: row.noticeId,
+    quote,
+  };
+}
+
+export type FetchCoCancelledNoticesOptions = {
+  readonly dateRange: readonly [from: string, to: string];
+  readonly query?: string;
+  readonly perPage?: number;
+  readonly maxPages?: number;
+  readonly portalUrl?: string;
+};
+
+export type FetchCoCancelledNoticesResult =
+  | {
+      readonly ok: true;
+      readonly notices: readonly CoCancelledDistrictElection[];
+      readonly rawRowCount: number;
+      readonly pagesFetched: number;
+      readonly totalPages: number;
+    }
+  | {
+      readonly ok: false;
+      readonly reason: string;
+      readonly status: number | null;
+      readonly pagesFetched: number;
+    };
+
+/**
+ * Queries `publicnoticecolorado.com` using the ASPX session search form (`EXACT` match on
+ * `"cancellation of regular election"`), switches to 50 rows/page, and steps through GridView1
+ * pages via Next postbacks — strictly reading list previews only and never opening `Details.aspx`.
+ */
+export async function fetchCoCancelledDistrictNotices(
+  deps: ColumnFetchDeps,
+  opts: FetchCoCancelledNoticesOptions,
+): Promise<FetchCoCancelledNoticesResult> {
+  const portalUrl = opts.portalUrl ?? CO_PUBLIC_NOTICE_URL;
+  const query = opts.query ?? CO_CANCELLED_ELECTION_QUERY;
+  const perPage = opts.perPage ?? 50;
+  const maxPages = Math.max(1, opts.maxPages ?? 25);
+
+  const loadHtml = async (
+    url: string,
+    method: 'GET' | 'POST',
+    form?: URLSearchParams,
+  ): Promise<
+    | { readonly ok: true; readonly html: string; readonly finalUrl: string }
+    | { readonly ok: false; readonly reason: string; readonly status: number | null }
+  > => {
+    const fetched = await deps.fetcher.fetch({
+      url,
+      class: 'adapter',
+      state: 'CO',
+      method,
+      ...(form !== undefined
+        ? {
+            body: new Uint8Array(Buffer.from(form.toString(), 'utf8')),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          }
+        : {}),
+      expectedKind: 'html',
+    });
+    if (fetched.kind !== 'ok') {
+      const status =
+        fetched.kind === 'error' || fetched.kind === 'challenge' ? fetched.status : null;
+      const reason =
+        fetched.kind === 'not_modified'
+          ? 'not_modified'
+          : fetched.kind === 'challenge'
+            ? 'challenge'
+            : fetched.reason;
+      return { ok: false, reason, status };
+    }
+    const bytes = await deps.bucket.getBytes(fetched.cacheKey);
+    if (bytes === null) {
+      return { ok: false, reason: 'cache_missing', status: fetched.status };
+    }
+    return {
+      ok: true,
+      html: Buffer.from(bytes).toString('utf8'),
+      finalUrl: fetched.finalUrl,
+    };
+  };
+
+  // Step 1: GET portal entry page to establish session URL and extract ViewState/form fields.
+  const initial = await loadHtml(portalUrl, 'GET');
+  if (!initial.ok) {
+    return { ok: false, reason: initial.reason, status: initial.status, pagesFetched: 0 };
+  }
+  const initialFields = extractAspxFormFields(initial.html);
+  const searchUrl = extractAspxFormAction(initial.html, initial.finalUrl);
+
+  // Step 2: POST exact-phrase date-range search to session Search.aspx.
+  const searchForm = buildAspxSearchForm(initialFields, {
+    query,
+    matchType: 'EXACT',
+    dateRange: opts.dateRange,
+  });
+  let pageRes = await loadHtml(searchUrl, 'POST', searchForm);
+  if (!pageRes.ok) {
+    return { ok: false, reason: pageRes.reason, status: pageRes.status, pagesFetched: 0 };
+  }
+  if (!pageRes.html.includes('GridView1')) {
+    return { ok: false, reason: 'missing_result_grid', status: 200, pagesFetched: 0 };
+  }
+
+  // Step 3: Switch result grid to 50 rows/page when more than 1 page or perPage requested.
+  const postSearchFields = extractAspxFormFields(pageRes.html);
+  const gridActionUrl = extractAspxFormAction(pageRes.html, pageRes.finalUrl);
+  if (perPage > 0 && pageRes.html.includes('ddlPerPage')) {
+    const sizedRes = await loadHtml(
+      gridActionUrl,
+      'POST',
+      buildAspxPerPageForm(postSearchFields, perPage),
+    );
+    if (sizedRes.ok && sizedRes.html.includes('GridView1')) {
+      pageRes = sizedRes;
+    }
+  }
+
+  const notices: CoCancelledDistrictElection[] = [];
+  const seenKey = new Set<string>();
+  let rawRowCount = 0;
+  let pagesFetched = 0;
+  let totalPages = 1;
+
+  for (let pageNum = 1; pageNum <= maxPages; pageNum += 1) {
+    if (!pageRes.html.includes('GridView1')) {
+      return { ok: false, reason: 'missing_result_grid', status: 200, pagesFetched };
+    }
+    const grid = parseAspxGridRows(pageRes.html);
+    pagesFetched += 1;
+    totalPages = Math.max(totalPages, grid.totalPages);
+    rawRowCount += grid.rows.length;
+
+    for (const row of grid.rows) {
+      const parsed = parseCoCancelledElectionNotice(row);
+      if (parsed === null) continue;
+      const dedup = `${parsed.normalizedName}|${String(parsed.electionYear ?? '')}|${parsed.noticeId ?? parsed.publishedDate ?? ''}`;
+      if (seenKey.has(dedup)) continue;
+      seenKey.add(dedup);
+      notices.push(parsed);
+    }
+
+    if (pageNum >= grid.totalPages || grid.rows.length === 0 || pageNum >= maxPages) {
+      break;
+    }
+
+    const nextFields = extractAspxFormFields(pageRes.html);
+    const nextUrl = extractAspxFormAction(pageRes.html, pageRes.finalUrl);
+    const nextRes = await loadHtml(nextUrl, 'POST', buildAspxNextPageForm(nextFields, pageNum + 1));
+    if (!nextRes.ok) {
+      return { ok: false, reason: nextRes.reason, status: nextRes.status, pagesFetched };
+    }
+    pageRes = nextRes;
+  }
+
+  return {
+    ok: true,
+    notices,
+    rawRowCount,
+    pagesFetched,
+    totalPages,
+  };
+}
+
 export type AspxGridNoticeRow = {
   readonly newspaper: string;
   readonly publishedDateRaw: string;
@@ -656,6 +919,7 @@ export function parseAspxGridRows(html: string): {
 export type ProcessedNoticeBatch = {
   readonly officialExtractions: readonly ExtractStatutoryNoticeResult[];
   readonly wisconsinTypeA: readonly WisconsinTypeANotice[];
+  readonly mnTownshipFilings: readonly MnTownshipFilingNotice[];
   readonly nyFireDistricts: readonly NyFireDistrictNotice[];
   readonly nyVillages: readonly NyVillageNotice[];
   readonly gaQualifyingFees: readonly GaQualifyingFeeNotice[];
@@ -670,8 +934,9 @@ export type ProcessedNoticeBatch = {
 
 /**
  * Processes a batch of portal notices through `extractStatutoryNoticeOfficials` and the checked
- * specialized structured extractors (WI Type A/caucus, NY fire districts, NY villages, GA fees,
- * and vacancy/special election filters). Pure and additive: never emits deletions.
+ * specialized structured extractors (WI Type A/caucus, MN township filings, NY fire districts,
+ * NY villages, GA fees, and vacancy/special election filters). Pure and additive: never emits
+ * deletions.
  */
 export function processPortalNoticeBatch(
   notices: readonly NormalizedPortalNotice[],
@@ -679,6 +944,7 @@ export function processPortalNoticeBatch(
 ): ProcessedNoticeBatch {
   const officialExtractions: ExtractStatutoryNoticeResult[] = [];
   const wisconsinTypeA: WisconsinTypeANotice[] = [];
+  const mnTownshipFilings: MnTownshipFilingNotice[] = [];
   const nyFireDistricts: NyFireDistrictNotice[] = [];
   const nyVillages: NyVillageNotice[] = [];
   const gaQualifyingFees: GaQualifyingFeeNotice[] = [];
@@ -697,6 +963,17 @@ export function processPortalNoticeBatch(
     const state = (notice.state ?? '').toUpperCase();
     if (state === 'WI') {
       wisconsinTypeA.push(...extractWisconsinTypeANotices(notice.body));
+    }
+    if (state === 'MN') {
+      const mnTownship = extractMnTownshipFilingNotice({
+        noticeId: notice.noticeId ?? null,
+        newspaper: notice.newspaper,
+        countyHint: notice.county ?? null,
+        publishedDate: notice.publishedDate ?? null,
+        text: notice.body,
+        sourceUrl: notice.url ?? null,
+      });
+      if (mnTownship !== null) mnTownshipFilings.push(mnTownship);
     }
     if (state === 'NY') {
       const fire = extractNyFireDistrictNotice(notice.body);
@@ -721,6 +998,7 @@ export function processPortalNoticeBatch(
   return {
     officialExtractions,
     wisconsinTypeA,
+    mnTownshipFilings,
     nyFireDistricts,
     nyVillages,
     gaQualifyingFees,

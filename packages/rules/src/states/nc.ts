@@ -949,18 +949,17 @@ function municipalYear(office: OfficeRef, year: number): MunicipalYear {
   const cycles = KEYED_TYPES.has(office.officeTypeId)
     ? KEY_CYCLES.get(office.templateKey)
     : undefined;
-  if (cycles !== undefined) {
-    if (year < Math.min(...cycles.map((c) => c.first))) {
-      return { elected: oddMunicipalYear(year), citation: null };
-    }
+  if (cycles !== undefined && year >= Math.min(...cycles.map((c) => c.first))) {
     const match = cycles.find(
       (c) =>
         year >= c.first && (c.last === null || year <= c.last) && (year - c.first) % c.every === 0,
     );
     return { elected: match !== undefined, citation: match?.citation ?? null };
   }
-  if (office.derivedCycle !== null) {
-    return { elected: inCycle(office.derivedCycle, year), citation: null };
+  const derived = cycleOf(office, undefined);
+  if (derived !== undefined) {
+    const elected = inCycle(derived, year);
+    return { elected, citation: elected ? derived.citation : null };
   }
   return { elected: oddMunicipalYear(year), citation: null };
 }

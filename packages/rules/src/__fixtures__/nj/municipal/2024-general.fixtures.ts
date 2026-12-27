@@ -5,12 +5,14 @@ import { generalFixtureParts } from './offices.ts';
 
 const parts = generalFixtureParts(
   2024,
-  { primary: '2024-06-04', general: '2024-11-05' },
+  { primary: '2024-06-04', general: '2024-11-05', nonpartisanDue: '2024-08-22' },
   {
     contests:
       'June 4 – 4 p.m. Nomination Petition Filing Deadline for Independent Candidates for General Election (before 4:00 p.m. of the day of the primary election) N.J.S.A. 19:13-9 ... November 5 General Election (Tuesday after first Monday in November)',
     petitions:
       'June 4 – 4 p.m. Nomination Petition Filing Deadline for Independent Candidates for General Election (before 4:00 p.m. of the day of the primary election) N.J.S.A. 19:13-9',
+    nonpartisanPetitions:
+      'August 22 Nomination Petition Filing Deadline for Municipal Non-Partisan Candidates to be voted at the November General Election (on or before 75th day prior to election) N.J.S.A. 40:45-8',
   },
 );
 

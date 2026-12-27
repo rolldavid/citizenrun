@@ -9,8 +9,10 @@ import { NC_COLUMNS, NC_COLUMNS_BEFORE_2022, NC_CONTACT_COLUMNS } from './adapte
 import {
   NC_HISTORY_SOURCE_ID,
   NC_HISTORY_YEARS,
+  NC_TERM_HISTORY_YEARS,
   combineNcHistoryParts,
   createNcSbeHistory,
+  extractNcContestTerms,
   ncListUrl,
   parseNcHistory,
 } from './history.ts';
@@ -162,6 +164,86 @@ describe('North Carolina’s past candidate files', () => {
     expect(() => body([{ url: 'https://example.test/list.csv', text: list2020 }])).toThrow(
       FilingFormatError,
     );
+  });
+
+  it('extracts deduplicated contest term metadata without reading names or contact columns', () => {
+    const raw = body([
+      {
+        url: URL_2020,
+        text: csv(NC_COLUMNS_BEFORE_2022, [
+          {
+            election_dt: '11/03/2020',
+            county_name: 'WAKE',
+            contest_name: 'TOWN OF CARY TOWN COUNCIL AT-LARGE',
+            name_on_ballot: 'Alpha Fixture',
+            is_unexpired: 'FALSE',
+            has_primary: 'FALSE',
+            is_partisan: 'FALSE',
+            vote_for: '1',
+            term: '4',
+          },
+          {
+            election_dt: '11/03/2020',
+            county_name: 'WAKE',
+            contest_name: 'TOWN OF CARY TOWN COUNCIL AT-LARGE',
+            name_on_ballot: 'Beta Fixture',
+            is_unexpired: 'FALSE',
+            has_primary: 'FALSE',
+            is_partisan: 'FALSE',
+            vote_for: '1',
+            term: '4',
+          },
+        ]),
+      },
+      {
+        url: URL_2022,
+        text: csv(NC_COLUMNS, [
+          {
+            election_dt: '11/08/2022',
+            county_name: 'WAKE',
+            contest_name: 'TOWN OF CARY TOWN COUNCIL DISTRICT A (UNEXPIRED)',
+            name_on_ballot: 'Gamma Fixture',
+            is_unexpired: 'FALSE',
+            has_primary: 'FALSE',
+            is_partisan: 'FALSE',
+            vote_for: '1',
+            term: '2',
+          },
+        ]),
+      },
+    ]);
+    const extracted = extractNcContestTerms(raw);
+    expect(NC_TERM_HISTORY_YEARS).toEqual([2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+    expect(extracted).toEqual([
+      {
+        year: 2020,
+        electionDate: '2020-11-03',
+        countyName: 'WAKE',
+        contestName: 'TOWN OF CARY TOWN COUNCIL AT-LARGE',
+        isUnexpired: false,
+        hasPrimary: false,
+        isPartisan: false,
+        voteFor: 1,
+        termYears: 4,
+        sourceUrl: URL_2020,
+      },
+      {
+        year: 2022,
+        electionDate: '2022-11-08',
+        countyName: 'WAKE',
+        contestName: 'TOWN OF CARY TOWN COUNCIL DISTRICT A (UNEXPIRED)',
+        isUnexpired: true,
+        hasPrimary: false,
+        isPartisan: false,
+        voteFor: 1,
+        termYears: 2,
+        sourceUrl: URL_2022,
+      },
+    ]);
+    const serialized = JSON.stringify(extracted);
+    for (const forbidden of ['Alpha Fixture', 'Beta Fixture', '123 Fixture St', '555-0100']) {
+      expect(serialized).not.toContain(forbidden);
+    }
   });
 });
 

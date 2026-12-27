@@ -1,14 +1,17 @@
 // The results workflow's plan (PIPE-wf-results, D-945): which states its hourly run reads and how.
 // A state inside an election night whose results host allows reading live returns runs every hour
-// (twice, 30 minutes apart, in the job); a state with an election 1 to 45 days past whose newest
-// export lacks its certified label runs once a day, at the first run after 06:00 local; every state
-// runs on the Monday run, as the weekly job did; any other state is skipped.
+// (twice, 30 minutes apart, in the job); a state with an election 1 to 120 days past whose newest
+// export lacks its certified label runs once a day from 06:00 local onward (retrying on later
+// hours if missed) until finished for that day; every state runs once on Monday from 11:00 UTC
+// onward (retrying on later Monday hours if started late) until finished for that Monday; any
+// other state is skipped.
 import { toDayNumber } from '@citizenrun/rules';
 import { loadSources } from '../lib/data-files.ts';
+import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from '../lib/timezones.ts';
 import { decodeText, withZip } from '../sources/state-results/read.ts';
-import { DUE_DAYS, localDateTime } from '../sources/state-results/due.ts';
+import { UNCERTIFIED_DUE_DAYS, localDateTime } from '../sources/state-results/due.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import { listStoredExports, readListing } from '../sources/state-results/store.ts';
 import type { StateResultsSource, StoredExport } from '../sources/state-results/types.ts';
@@ -27,6 +30,8 @@ export type ResultsPlanState = {
   readonly electionNightReads: boolean;
   /** Per election date: whether the newest stored export carries its source's certified label. */
   readonly certifiedSeen: ReadonlyMap<string, boolean>;
+  /** ISO instant of the state's newest finished `s07-results` run, or null when none is recorded. */
+  readonly lastFinishedAt?: string | null;
 };
 
 export type ResultsPlanEntry = { readonly state: string; readonly mode: ResultsMode };
@@ -52,22 +57,69 @@ function insideElectionNight(dates: readonly string[], now: Date, zone: string):
   });
 }
 
-/** True at the day's canvass run while an election 1 to 45 days past lacks the certified label. */
+function parseFinishedAt(value: string | null | undefined): Date | null {
+  if (value === null || value === undefined) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/** True when the state already finished a results run today at or after 06:00 local. */
+function finishedCanvassToday(
+  lastFinishedAt: string | null | undefined,
+  localDate: string,
+  zone: string,
+): boolean {
+  const last = parseFinishedAt(lastFinishedAt);
+  if (last === null) return false;
+  const lastLocal = localDateTime(last, zone);
+  return (
+    lastLocal.date > localDate ||
+    (lastLocal.date === localDate && lastLocal.minutes >= CANVASS_HOUR * 60)
+  );
+}
+
+/**
+ * True from 06:00 local onward while an election 1 to 120 days past lacks the certified label and
+ * no run has finished yet today at or after 06:00 local.
+ */
 function canvassRun(state: ResultsPlanState, now: Date): boolean {
   const local = localDateTime(now, state.zone);
-  if (Math.floor(local.minutes / 60) !== CANVASS_HOUR) return false;
+  if (local.minutes < CANVASS_HOUR * 60) return false;
+  if (finishedCanvassToday(state.lastFinishedAt, local.date, state.zone)) return false;
   const today = toDayNumber(local.date);
   return state.electionDates.some((date) => {
     const age = today - toDayNumber(date);
-    return age >= 1 && age <= DUE_DAYS && state.certifiedSeen.get(date) !== true;
+    return age >= 1 && age <= UNCERTIFIED_DUE_DAYS && state.certifiedSeen.get(date) !== true;
   });
 }
 
-function weeklyRun(now: Date): boolean {
-  return now.getUTCDay() === WEEKLY_UTC_DAY && now.getUTCHours() === WEEKLY_UTC_HOUR;
+/**
+ * True on Mondays from 11:00 UTC onward until the state has a finished run on or after that
+ * Monday's 11:00 UTC mark, so a late-starting Monday run still reads every state.
+ */
+function weeklyRun(state: ResultsPlanState, now: Date): boolean {
+  if (now.getUTCDay() !== WEEKLY_UTC_DAY || now.getUTCHours() < WEEKLY_UTC_HOUR) return false;
+  const last = parseFinishedAt(state.lastFinishedAt);
+  if (last === null) return true;
+  const windowStartMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+    WEEKLY_UTC_HOUR,
+  );
+  return last.getTime() < windowStartMs;
 }
 
-/** Each state's mode for the run at `now`; a state selected for nothing is left out. Pure. */
+const MODE_PRIORITY: Readonly<Record<ResultsMode, number>> = {
+  election_night: 0,
+  canvass: 1,
+  weekly: 2,
+};
+
+/**
+ * Each state's mode for the run at `now`; a state selected for nothing is left out. Prioritises
+ * election-night and uncertified canvass states ahead of routine weekly states. Pure.
+ */
 export function resultsDue(input: {
   readonly states: readonly ResultsPlanState[];
   readonly now: Date;
@@ -82,11 +134,11 @@ export function resultsDue(input: {
       out.push({ state: state.state, mode: 'election_night' });
     } else if (canvassRun(state, input.now)) {
       out.push({ state: state.state, mode: 'canvass' });
-    } else if (weeklyRun(input.now)) {
+    } else if (weeklyRun(state, input.now)) {
       out.push({ state: state.state, mode: 'weekly' });
     }
   }
-  return out;
+  return out.sort((a, b) => MODE_PRIORITY[a.mode] - MODE_PRIORITY[b.mode]);
 }
 
 /** True when the stored export's bytes, or a file of its archive, carry `label` as written. */
@@ -153,6 +205,7 @@ export async function resultsPlanStates(
         certifiedSeen.set(stored.date, await carriesLabel(ctx, source, stored, label));
       }
     }
+    const stageMeta = await readStageMeta(ctx.bucket, 's07-results', state);
     out.push({
       state,
       electionDates: [...dates].sort(),
@@ -160,6 +213,7 @@ export async function resultsPlanStates(
       pollsCloseLocal: reader?.polls_close_local ?? null,
       electionNightReads: reader !== undefined,
       certifiedSeen,
+      lastFinishedAt: stageMeta?.finished_at ?? null,
     });
   }
   return out;

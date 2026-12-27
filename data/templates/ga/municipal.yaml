@@ -2647,6 +2647,119 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: pembroke-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Pembroke city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+            quote: 'The next general election for mayor and five city council members shall be held on the Tuesday after the first Monday in November, 2027, at which time a mayor and five city council members shall be elected to take office on the second Monday in January, 2028.'
+            citation: 'Ga. L. 2026, HB 1508, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+          quote: 'The next general election for mayor and five city council members shall be held on the Tuesday after the first Monday in November, 2027, at which time a mayor and five city council members shall be elected to take office on the second Monday in January, 2028.'
+          citation: 'Ga. L. 2026, HB 1508, § 1'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2027
+        term_years:
+          value: 4
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+          quote: 'Thereafter, all successors to the mayor and council members shall serve four-year terms of office and until their successors are elected and qualified.'
+          citation: 'Ga. L. 2026, HB 1508, § 1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+          quote: 'A municipal general election shall be held on the Tuesday after the first Monday in November in odd-numbered years, and all persons elected at such elections shall take office on the second Monday in January following such election.'
+          citation: 'Ga. L. 2026, HB 1508, § 1'
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: pembroke-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Pembroke city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+            quote: 'The next general election for mayor and five city council members shall be held on the Tuesday after the first Monday in November, 2027, at which time a mayor and five city council members shall be elected to take office on the second Monday in January, 2028.'
+            citation: 'Ga. L. 2026, HB 1508, § 1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 6
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+          quote: 'The next general election for mayor and five city council members shall be held on the Tuesday after the first Monday in November, 2027, at which time a mayor and five city council members shall be elected to take office on the second Monday in January, 2028.'
+          citation: 'Ga. L. 2026, HB 1508, § 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+          quote: 'Thereafter, all successors to the mayor and council members shall serve four-year terms of office and until their successors are elected and qualified.'
+          citation: 'Ga. L. 2026, HB 1508, § 1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+          quote: 'A municipal general election shall be held on the Tuesday after the first Monday in November in odd-numbered years, and all persons elected at such elections shall take office on the second Monday in January following such election.'
+          citation: 'Ga. L. 2026, HB 1508, § 1'
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
+          quote: 'The council members elected from Districts 1, 3, and 5 in the 2027 general election shall each serve an initial term of office of two years and until their successors are elected and qualified. The mayor and council members from Districts 2 and 4 elected in the 2027 general election shall each serve a term of office of four years'
+          citation: 'Ga. L. 2026, HB 1508, § 1'
       - key: city-council
         office_type: city-council
         applies_to: null

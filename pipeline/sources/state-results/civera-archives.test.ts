@@ -639,6 +639,7 @@ describe('civera-archives', () => {
       const v2Source = createCiveraArchiveSource(MARIN_V2);
       expect(v2Source.state).toBe('CA');
       expect(v2Source.status).toBe('export');
+      expect(v2Source.backfillListedDates).toBe(true);
       expect(v2Source).not.toHaveProperty('certifiedStored');
       const v2Bytes = new TextEncoder().encode(SYNTHETIC_V2_CSV);
       const v2Parsed = await v2Source.parse(v2Bytes, '2026-11-03');

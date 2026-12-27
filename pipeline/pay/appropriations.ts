@@ -14,7 +14,7 @@ import { nhCredit, nhSurveys, NH_CURRENT, NH_NEXT } from './new-hampshire-county
 import { riIssues, riRate } from './rhode-island.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { PA_EXECUTIVES, pennsylvaniaSalary } from './pennsylvania-salary.ts';
-import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
+import { ARIZONA_JP_STATUTE, ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
   FL_EDR_FY27,
   IA_ISAC_URL,
@@ -768,6 +768,7 @@ const OHIO_COUNTY_PAY = new Set([
 // as the source of a salary or expire an unrelated local rate with it.
 export function maximumInForce(url: string | null | undefined, today: string): boolean {
   if (url === WA_ADJUSTMENT) return servicePeriod(today);
+  if (url === ARIZONA_JP_STATUTE) return today >= '2026-01-01' && today <= '2027-12-31';
   const issue = url ? riIssues.get(url) : undefined;
   return !issue || (today >= issue.from && today <= issue.through);
 }

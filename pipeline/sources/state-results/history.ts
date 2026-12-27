@@ -540,7 +540,7 @@ export async function runHistory(
 
   const pastWindow = date < electionWindow(ctx.today).from;
   const labelledExports = new Set<string>();
-  if (pastWindow) {
+  if (pastWindow && source.uncertifiedCopy !== true) {
     for (const item of read) {
       if (
         (!fromOwnerSave(item.stored) || reviewedFor(source, date, item.stored)) &&
@@ -588,6 +588,7 @@ export async function runHistory(
     seatCountKnown,
     turnout,
     certified: (electionKey, item) => {
+      if (source.uncertifiedCopy === true) return false;
       const certifiedOn =
         electionKey === null ? undefined : certificationByElectionKey.get(electionKey);
       const effectiveDate = verifiedAtOf(item).slice(0, 10);

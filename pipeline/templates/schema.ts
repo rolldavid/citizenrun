@@ -347,6 +347,11 @@ export const OfficeEntrySchema = z.strictObject({
   // states no split, so each of those elections is the body's, with its seats up null ("not known
   // yet"); cited to the text that elects it in parts. Absent: D-923's term check applies.
   elected_in_part: cited(z.literal(true)).optional(),
+  // Statutory date on which all sitting terms of this office expire (e.g., abolition or board
+  // reorganization taking effect on a fixed future calendar date).
+  terms_expire_on: cited(IsoDateSchema).optional(),
+  // Statutory elected seat count taking effect after a scheduled future transition or expansion.
+  successor_seats: cited(z.int().min(1)).optional(),
   // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, so in a rollout
   // state it makes one office per voting district (PIPE-expand step 6). Only on a party
   // committee's `party-precinct-committee` entry whose unit is `precinct`. `true`: in every party

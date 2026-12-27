@@ -233,6 +233,16 @@ export type CongressCommitteesInput = {
   /** The run's instant, `YYYY-MM-DDTHH:MM:SS.sssZ`. */
   readonly now: string;
   readonly sourceUrls: Readonly<Record<SourceId, string>>;
+  /** Optional ISO date when `committee-membership-current.yaml` was modified, if known. */
+  readonly membershipModifiedOn?: string | null;
+};
+
+/** Metadata reported when stale prior-Congress House committee seats are held back on/after Jan 3. */
+export type HeldHouseCommitteeSeats = {
+  readonly reason: 'stale_congress';
+  readonly expectedCongress: number;
+  readonly fileCongress: number;
+  readonly heldSeats: number;
 };
 
 export type CongressCommitteesOutput = {
@@ -241,6 +251,8 @@ export type CongressCommitteesOutput = {
   readonly conflicts: ConflictEntry[];
   /** Vacant House seats reported in `MemberData.xml`, in `stateDistrict` order (no member names). */
   readonly vacancies: ClerkHouseVacancy[];
+  /** Non-null when House committee seats were held back due to a stale prior-Congress Clerk file. */
+  readonly houseSeatsHeld: HeldHouseCommitteeSeats | null;
   readonly report: CongressCommitteeReport;
 };
 
@@ -357,6 +369,31 @@ export function buildCongressCommittees(input: CongressCommitteesInput): Congres
   }
   const senateLists = 'refused' in input.senate ? new Set<string>() : new Set(input.senate.lists);
 
+  const clerkInput = 'refused' in input.clerk ? null : input.clerk;
+  const today = input.now.slice(0, 10);
+  const clerkHouseState =
+    clerkInput?.congressNum !== undefined && clerkInput.congressNum !== null
+      ? buildClerkHouseState(
+          {
+            publishDate: clerkInput.publishDate ?? null,
+            congressNum: clerkInput.congressNum,
+            seats: clerkInput.seats ?? [],
+          },
+          today,
+        )
+      : null;
+  const congressStartDate =
+    clerkHouseState === null
+      ? null
+      : `${String(1789 + (clerkHouseState.expectedCongress - 1) * 2)}-01-03`;
+  const membershipFreshForCongress =
+    congressStartDate !== null &&
+    input.membershipModifiedOn !== undefined &&
+    input.membershipModifiedOn !== null &&
+    input.membershipModifiedOn > congressStartDate;
+  const holdHouseSeats =
+    clerkHouseState?.reason === 'stale_congress' && !membershipFreshForCongress;
+
   /** Whether the Clerk's list speaks for this member on this committee. */
   const clerkCovers = (committee: CongressCommittee, bioguide: string): boolean =>
     clerk !== null &&
@@ -371,6 +408,7 @@ export function buildCongressCommittees(input: CongressCommitteesInput): Congres
   let peopleMissing = 0;
   let committeeMissing = 0;
   let agreed = 0;
+  let heldHouseSeats = 0;
   for (const id of [...ids].sort(byteOrder)) {
     const [thomasId = '', bioguide = ''] = id.split('|');
     const committee = byThomas.get(thomasId);
@@ -381,6 +419,10 @@ export function buildCongressCommittees(input: CongressCommitteesInput): Congres
     const personKey = `bioguide:${bioguide}`;
     if (!input.people.has(personKey)) {
       peopleMissing += 1;
+      continue;
+    }
+    if (holdHouseSeats && clerkCovers(committee, bioguide)) {
+      heldHouseSeats += 1;
       continue;
     }
     const key = committeeKey({ congressThomasId: thomasId });
@@ -491,11 +533,10 @@ export function buildCongressCommittees(input: CongressCommitteesInput): Congres
       byteOrder(a.kind, b.kind),
   );
   const subcommittees = input.committees.filter((c) => c.parentThomasId !== null).length;
-  const clerkInput = 'refused' in input.clerk ? null : input.clerk;
   const clerkPublishDate = clerkInput?.publishDate ?? null;
   const clerkCongressNum = clerkInput?.congressNum ?? null;
   const vacancies: ClerkHouseVacancy[] =
-    clerkInput?.seats === undefined
+    holdHouseSeats || clerkInput?.seats === undefined
       ? []
       : clerkInput.seats
           .filter((seat) => seat.vacant)
@@ -510,11 +551,21 @@ export function buildCongressCommittees(input: CongressCommitteesInput): Congres
             congressNum: clerkCongressNum,
           }))
           .sort((a, b) => byteOrder(a.stateDistrict, b.stateDistrict));
+  const houseSeatsHeld: HeldHouseCommitteeSeats | null =
+    holdHouseSeats && clerkHouseState.fileCongress !== null
+      ? {
+          reason: 'stale_congress',
+          expectedCongress: clerkHouseState.expectedCongress,
+          fileCongress: clerkHouseState.fileCongress,
+          heldSeats: heldHouseSeats,
+        }
+      : null;
   return {
     committees,
     seats,
     conflicts,
     vacancies,
+    houseSeatsHeld,
     report: {
       committees: input.committees.length - subcommittees,
       subcommittees,

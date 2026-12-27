@@ -70,7 +70,7 @@ import {
 } from '../sources/co-term-limits.ts';
 import type { ColoradoTermLimitRow, ColoradoTermLimitsData } from '../sources/co-term-limits.ts';
 import { CongressCommitteesFormatError } from '../sources/congress-committees.ts';
-import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
+import { loadLegislators, officialCongressUrl, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
   CONGRESS_TERMS_DATASET,
@@ -157,6 +157,7 @@ import {
   HOUSE_TERM,
   SENATE_CLASS_FIRST,
   SENATE_TERM,
+  senateClassesOfState,
   congressEligibility,
   federalGeneralContests,
   federalOfficeOf,
@@ -1555,7 +1556,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       suffix: member.suffix,
       party: partyOf(member.party, input.parties),
       photo: null,
-      website: null,
+      website: officialCongressUrl(member.url),
       roster_only: false,
       origin: { created_by: 'bundle', key, datasets: ['congress-legislators'] },
     });
@@ -1631,11 +1632,16 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   const stateDistrict = input.districts.find((d) => d.source_key === `tiger:state:${stateFips}`);
   const senateFields = federalEntryFields(template, 'us_senate');
   const senatePay = congressPay(CONGRESS_PAY['us-senate'], input.federalMarks.senate_pay);
-  for (const senateClass of [1, 2, 3] as const) {
-    const holders = senateHolders.get(senateClass);
-    if (holders === undefined) {
-      continue;
-    }
+  const configuredSenateClasses =
+    stateDistrict !== undefined &&
+    (houseDistricts.length > 0 || senateHolders.size > 0 || input.legislators.length > 0)
+      ? senateClassesOfState(state)
+      : null;
+  const senateClasses =
+    configuredSenateClasses ??
+    ([1, 2, 3] as const).filter((senateClass) => senateHolders.has(senateClass));
+  for (const senateClass of senateClasses) {
+    const holders = senateHolders.get(senateClass) ?? [];
     const districtKey = `tiger:state:${stateFips}`;
     drafts.push({
       identity: officeIdentity(
@@ -1873,6 +1879,10 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         ) {
           holderUntil = clerkVacancy.vacatedOn;
           counts.house_clerk_vacancies += 1;
+          const departed = people.get(personKey);
+          if (departed !== undefined && departed.website !== null) {
+            people.set(personKey, { ...departed, website: null });
+          }
         }
       }
 

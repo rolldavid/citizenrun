@@ -640,6 +640,8 @@
   pages:
     - url: 'https://dcboe.org/candidates/candidate-ballot-access-information'
       page_kind: candidate_list_page
+    - url: 'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election'
+      page_kind: candidate_list_page
     - url: 'https://dcboe.org/events'
       page_kind: calendar
     - url: 'https://dcboe.org/getContentAsset/4d04f4a1-fb2a-4f8a-809f-d3f708f232df/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-Election-Calendar-Version-09292026.pdf?language=en'
@@ -4701,6 +4703,51 @@
   terms:
     url: 'https://sos.oregon.gov/Pages/terms-and-conditions.aspx'
     read_on: '2026-12-05'
+    decision: allow
+- key: or-clackamas-county-elections
+  state: OR
+  name: 'Clackamas County Elections'
+  site: 'https://www.clackamas.us/elections'
+  pages:
+    - url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+      page_kind: candidate_list_page
+  listed_by:
+    source: or-sos-elections
+    page: 'https://sos.oregon.gov/elections/pages/county-officials.aspx'
+  read_on: '2026-12-27'
+  terms:
+    url: 'https://www.clackamas.us/liability.html'
+    read_on: '2026-12-27'
+    decision: allow
+- key: or-deschutes-county-clerk
+  state: OR
+  name: 'Deschutes County Clerk Elections Division'
+  site: 'https://www.deschutescounty.gov/clerk'
+  pages:
+    - url: 'https://www.deschutescounty.gov/1707'
+      page_kind: candidate_list_page
+  listed_by:
+    source: or-sos-elections
+    page: 'https://sos.oregon.gov/elections/pages/county-officials.aspx'
+  read_on: '2026-12-27'
+  terms:
+    url: 'https://www.deschutescounty.gov/1238/Disclaimers'
+    read_on: '2026-12-27'
+    decision: allow
+- key: or-multnomah-county-elections
+  state: OR
+  name: 'Multnomah County Elections Division'
+  site: 'https://multco.us/elections'
+  pages:
+    - url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+      page_kind: candidate_list_page
+  listed_by:
+    source: or-sos-elections
+    page: 'https://sos.oregon.gov/elections/pages/county-officials.aspx'
+  read_on: '2026-12-27'
+  terms:
+    url: 'https://multco.us/info/privacy-policy'
+    read_on: '2026-12-27'
     decision: allow
 - key: pa-state-election-office
   state: PA
