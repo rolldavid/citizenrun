@@ -8,6 +8,7 @@ export * from './load-status.ts';
 export * from './lanes.ts';
 export * from './field-report-export.ts';
 export * from './personal-data.ts';
+export * from './personal-scan.ts';
 export * from './filings.ts';
 export * from './finance-reports.ts';
 export * from './campaign-links.ts';

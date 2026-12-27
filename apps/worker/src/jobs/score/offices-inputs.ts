@@ -445,12 +445,12 @@ export function primaryElectsNext(
   return first !== null && first.kind === 'primary';
 }
 
-async function readOffices(
-  tx: Tx,
-  afterId: string | null,
-  limit: number,
-  now: Date,
-): Promise<OfficeRow[]> {
+async function readOffices(tx: Tx, choice: OfficeChoice, now: Date): Promise<OfficeRow[]> {
+  const chosen =
+    'ids' in choice
+      ? sql`o.id = any(${sql.param([...choice.ids])}::uuid[])`
+      : sql`(${choice.afterId}::uuid is null or o.id > ${choice.afterId}::uuid)`;
+  const limit = 'ids' in choice ? sql`` : sql`limit ${choice.limit}`;
   // A vacancy the last vote filled opens no seat, and is not known to be one still.
   // index: offices_pkey; district_registrations_district
   const rows = await tx.execute(
@@ -491,9 +491,9 @@ async function readOffices(
           limit 1
         ) reg on true
         where o.retired_at is null
-          and (${afterId}::uuid is null or o.id > ${afterId}::uuid)
+          and ${chosen}
         order by o.id
-        limit ${limit}`,
+        ${limit}`,
     'objects',
   );
   return rows.map((row) => OfficeRowSchema.parse(row));
@@ -603,8 +603,11 @@ async function readPowers(tx: Tx, ids: readonly string[]): Promise<PowerRow[]> {
   return rows.map((row) => PowerRowSchema.parse(row));
 }
 
+/** The next `limit` offices after `afterId` in id order, or the offices with these ids. */
+export type OfficeChoice = { afterId: string | null; limit: number } | { ids: readonly string[] };
+
 /**
- * The next `limit` non-retired offices after `afterId` in id order, each with the input
+ * The chosen offices that are not retired, in id order, each with the input
  * scoreOffice takes: its district, jurisdiction and office type, its live elections with the
  * headline track's proof, its results and its officeholders, with the notarization and required ad
  * costs of the state's run-plan template; its registered voters and measured turnout, its pay,
@@ -612,15 +615,13 @@ async function readPowers(tx: Tx, ids: readonly string[]): Promise<PowerRow[]> {
  */
 export async function loadScoringBatch(
   tx: Tx,
-  args: {
-    afterId: string | null;
-    limit: number;
+  args: OfficeChoice & {
     now: Date;
     /** The run's active votes models (D-638); null scores with the turnout table. */
     votesModels: CompiledVotesModels | null;
   },
 ): Promise<ScoringBatch> {
-  const offices = await readOffices(tx, args.afterId, args.limit, args.now);
+  const offices = await readOffices(tx, args, args.now);
   const inputs = new Map<string, OfficeBatchEntry>();
   if (offices.length === 0) {
     return { offices, inputs };

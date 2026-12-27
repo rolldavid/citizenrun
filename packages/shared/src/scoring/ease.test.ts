@@ -255,6 +255,21 @@ describe('ease, each row', () => {
     );
   });
 
+  it('two seats of one day are one cycle, uncontested only when both were', () => {
+    const day = (electionDate: string, ...contested: (boolean | null)[]): ScoringResult[] =>
+      contested.map((each, n) =>
+        result({ id: `${electionDate}-${String(n)}`, electionDate, contested: each }),
+      );
+    const of = (...days: ScoringResult[][]) =>
+      row(scored({ stageResults: days.flat() }).inputs, 'uncontested');
+    expect(of(day('2025-11-04', false, false)).known).toBe(false);
+    expect(of(day('2025-11-04', false, false), day('2023-11-07', true, false))).toMatchObject({
+      known: true,
+      value: 0.5,
+    });
+    expect(of(day('2025-11-04', false, null), day('2023-11-07', false)).known).toBe(false);
+  });
+
   it('one of two uncontested gives 0.5', () => {
     const r = row(scored({ stageResults: cycles(true, false) }).inputs, 'uncontested');
     expect(r.value).toBe(0.5);

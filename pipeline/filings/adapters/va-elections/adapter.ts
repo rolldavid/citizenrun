@@ -41,7 +41,7 @@ import {
   listPageUrls,
 } from './pages.ts';
 import { vaParty } from './status-map.ts';
-import { extractVaXlsxRows, isXlsxBytes } from './xlsx.ts';
+import { extractVaXlsxRows, isXlsxBytes, looksLikeListHeader } from './xlsx.ts';
 
 /** The list table's header, in order, as the pages write it (the first row of the table, no th cells). */
 export const VA_COLUMNS: readonly string[] = [
@@ -199,6 +199,9 @@ function tableRows(part: RawPart): { rows: string[][]; heading: string } {
       (columns) => header.length === columns.length && header.every((h, i) => h === columns[i]),
     );
     if (layout === undefined) {
+      if (looksLikeListHeader(header)) {
+        rows.push(VA_COLUMNS.map(() => ''));
+      }
       continue;
     }
     tables += 1;
@@ -439,6 +442,21 @@ function sameFiling(a: Read, b: Read): boolean {
   return plain(a) === plain(b);
 }
 
+/** The officers a city may share with a county: one race, listed under each of the two. */
+const SHARED_OFFICER =
+  /^(?:sheriff|treasurer|commonwealth['’]s attorney|clerk of (?:the )?(?:circuit )?court|commissioner of (?:the )?revenue)$/iu;
+const inCity = (read: Read): boolean => /\bcity$/iu.test(read.row.jurisdiction_text ?? '');
+const inCounty = (read: Read): boolean => /\bcounty$/iu.test(read.row.jurisdiction_text ?? '');
+
+/** True when two reads of one key are the race of an officer a city shares with a county. */
+function sharedOfficer(a: Read, b: Read): boolean {
+  return (
+    SHARED_OFFICER.test(a.row.office_text) &&
+    ((inCity(a) && inCounty(b)) || (inCounty(a) && inCity(b))) &&
+    sameFiling(a, { ...b, officeHint: a.officeHint })
+  );
+}
+
 /** Pure: the combined body of the list pages to allow-listed rows and office facts. */
 function parseVaLists(raw: Uint8Array, parse: ParseContext): ParseResult {
   let text = new TextDecoder('utf-8').decode(raw);
@@ -466,7 +484,7 @@ function parseVaLists(raw: Uint8Array, parse: ParseContext): ParseResult {
   let errors = 0;
   // A federal or General Assembly seat is listed once per locality, and a filing can be on several
   // pages (all offices, and federal or local): its copies are one filing.
-  const filings = new Map<string, { read: Read; localities: Set<string | null> }>();
+  const filings = new Map<string, { read: Read; readonly localities: Set<string | null> }>();
   const facts: Fact[] = [];
   const pageOffices = new Map<string, Map<string, { incumbentText: string }[]>>();
   const partyLabels = new Set<string>();
@@ -501,6 +519,12 @@ function parseVaLists(raw: Uint8Array, parse: ParseContext): ParseResult {
       filings.set(key, { read, localities: new Set([read.row.jurisdiction_text]) });
     } else if (sameFiling(seen.read, read)) {
       seen.localities.add(read.row.jurisdiction_text);
+    } else if (sharedOfficer(seen.read, read)) {
+      seen.localities.add(read.row.jurisdiction_text);
+      // Placed in the county, whose office it is.
+      if (inCounty(read)) {
+        seen.read = read;
+      }
     } else {
       errors += 1;
     }

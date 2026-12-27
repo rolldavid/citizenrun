@@ -19,7 +19,7 @@ import { filingKey } from '../../filing-key.ts';
 import { joinNameColumns, nameParts } from '../../name-parts.ts';
 import { FilingFormatError } from '../../types.ts';
 import type { FilingAdapter, ParseContext, ParseResult, ParsedFiling } from '../../types.ts';
-import { officeText, officeTitle, resolveOffice } from './contest-map.ts';
+import { isUnknownOffice, officeText, officeTitle, resolveOffice } from './contest-map.ts';
 import { TX_FINANCE_SOURCE_ID, TX_FINANCE_STATE, fetchTxFinance } from './fetch.ts';
 import { TX_FINANCE_PRESENCE_STATUS } from './status-map.ts';
 
@@ -340,6 +340,13 @@ export function parseTxFinance(raw: Uint8Array, parse: ParseContext): Registrati
     }
     const office = soughtOffice(record);
     if (office === null) {
+      if (
+        isUnknownOffice(cell(record, COLUMN.ctaCode), cell(record, COLUMN.ctaDescription)) ||
+        isUnknownOffice(cell(record, COLUMN.contestCode), cell(record, COLUMN.contestDescription))
+      ) {
+        errors++;
+        continue;
+      }
       counts.noOffice++;
       continue;
     }

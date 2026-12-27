@@ -8,8 +8,10 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   LoaderInfoSchema,
+  filingsReadOf,
 } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
+import { CUT_LIST_READ } from '@citizenrun/shared/testing';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -61,7 +63,8 @@ function source(
   names: readonly string[],
   fetchedAt = '2027-05-04T09:00:00.000Z',
 ): FilingsBundleSource {
-  return { source: id, state, fetchedAt, rows: rowsOf(state, id, names) };
+  const proven = { complete: true, incomplete: null, unstated: [] };
+  return { source: id, state, fetchedAt, proven, rows: rowsOf(state, id, names) };
 }
 
 async function keys(bucket: DataBucket, prefix: string): Promise<string[]> {
@@ -165,7 +168,10 @@ describe('publishFilingsBundle', () => {
       states: ['ZZ'],
       assets: [],
       datasets: {},
-      checks: [{ name: 'personal_data', passed: true, detail: 'rows 2' }],
+      checks: [
+        { name: 'personal_data', passed: true, detail: 'rows 2' },
+        { name: 'filings_read:zz-alpha:ZZ', passed: true, detail: 'complete' },
+      ],
       filing_sources: [
         {
           source: 'zz-alpha',
@@ -218,20 +224,104 @@ describe('publishFilingsBundle', () => {
     expect(await keys(older, 'pipeline-state/')).toEqual([]);
   });
 
-  it('a personal-data row refuses the bundle', async () => {
+  it('a personal-data row is left out, its source is not written as full, and the others are', async () => {
     const bucket = await bucketWithLoader(3);
     const { log, lines } = captureLogger();
     const result = await publishFilingsBundle(
       filingsRunContext({ bucket, now: NOW, log }),
-      [source('ZZ', 'zz-alpha', ['Alpha One', 'Fixture 123 Main Street'])],
+      [
+        source('ZZ', 'zz-alpha', ['Alpha One', 'Fixture 123 Main Street']),
+        source('ZY', 'zy-beta', ['Beta One']),
+      ],
       R3,
     );
-    expect(result).toEqual({ status: 'refused', reason: 'personal_data' });
-    expect(await published(bucket)).toEqual([]);
-    expect(await keys(bucket, 'pipeline-state/')).toEqual([]);
-    const raw = lines.map((line) => line.raw).join('\n');
-    expect(raw).toContain('filings.publish_refused');
-    expect(raw).not.toContain('Main Street');
+    expect(result.status).toBe('published');
+    const written = await fileRows(bucket, VERSION);
+    expect(written.map((row) => row.raw.name).sort()).toEqual(['Alpha One', 'Beta One']);
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(VERSION, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(
+      manifest?.filing_sources.map((entry) => [entry.source, entry.snapshot, entry.rows]),
+    ).toEqual([
+      ['zy-beta', 'full', 1],
+      ['zz-alpha', 'none', 1],
+    ]);
+    expect(manifest?.checks).toContainEqual({
+      name: 'rows_cut',
+      passed: true,
+      detail: 'filings row with personal data: 1',
+    });
+    expect(manifest?.checks).toContainEqual({
+      name: 'filing_sources_incomplete',
+      passed: true,
+      detail: 'zz-alpha ZZ days=1',
+    });
+    const read = (id: string, state: string) => filingsReadOf(manifest?.checks ?? [], id, state);
+    expect(read('zy-beta', 'ZY')).toMatchObject({ complete: true, incomplete: null });
+    expect(read('zz-alpha', 'ZZ')).toMatchObject({
+      complete: false,
+      incomplete: { bad_rows: 1 },
+    });
+    expect(JSON.stringify(manifest)).not.toContain('Main Street');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('Main Street');
+  });
+
+  it('says of a list with a row left out what the loader is tested with', async () => {
+    const bucket = await bucketWithLoader(3);
+    const list = source('ZZ', 'zz-list', ['Alpha One', 'Alpha Two', 'Alpha Three']);
+    const rows = list.rows.map((row, at) =>
+      at === 0 ? { ...row, raw: { ...row.raw, election_date: '2027-02-31' } } : row,
+    );
+    const [read] = CUT_LIST_READ.filing_sources;
+    const result = await publishFilingsBundle(
+      filingsRunContext({ bucket, now: '2027-01-16T06:00:00.000Z' }),
+      [{ ...list, rows, fetchedAt: read?.fetched_at ?? '' }],
+      R3,
+    );
+    expect(result.status).toBe('published');
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile('20270116T060000Z-filings', 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.filing_sources).toEqual(CUT_LIST_READ.filing_sources);
+    expect(manifest?.checks).toEqual(expect.arrayContaining(CUT_LIST_READ.checks));
+  });
+
+  it('a row whose election day does not exist is left out, and its source is not written as full', async () => {
+    const bucket = await bucketWithLoader(3);
+    const alpha = source('ZZ', 'zz-alpha', ['Alpha One', 'Alpha Two', 'Alpha Three']);
+    const [first, second, third] = alpha.rows;
+    if (first === undefined || second === undefined || third === undefined) expect.fail('no rows');
+    const rows = [
+      { ...first, raw: { ...first.raw, election_date: '2027-02-31' } },
+      { ...second, raw: { ...second.raw, filed_on: '2027-02-31' } },
+      third,
+    ];
+    const result = await publishFilingsBundle(
+      filingsRunContext({ bucket, now: NOW }),
+      [{ ...alpha, rows }, source('ZZ', 'zz-beta', ['Beta One'])],
+      R3,
+    );
+    expect(result.status).toBe('published');
+    const written = await fileRows(bucket, VERSION);
+    expect(written.map((row) => row.raw.name).sort()).toEqual([
+      'Alpha Three',
+      'Alpha Two',
+      'Beta One',
+    ]);
+    expect(written.find((row) => row.raw.name === 'Alpha Two')?.raw.filed_on).toBeNull();
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(VERSION, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.filing_sources.map((entry) => [entry.snapshot, entry.rows])).toEqual([
+      ['none', 2],
+      ['full', 1],
+    ]);
+    // The list as it was read counts as published: the next run does not publish it again.
+    expect((await readPublished(bucket))['zz-alpha']?.rows_sha256).toBe(rowsSha256(rows));
   });
 
   it('published.json is updated after the pointer', async () => {
@@ -328,6 +418,7 @@ describe('publishFilingsBundle', () => {
       source: 'fec',
       state,
       fetchedAt,
+      proven: { complete: false, incomplete: null, unstated: [] },
       rows: all.filter((row) => row.state === state),
       national: true,
     });
@@ -351,6 +442,8 @@ describe('publishFilingsBundle', () => {
       { source: 'fec', state: 'NC', snapshot: 'full', fetched_at: fetchedAt, rows: 1 },
       { source: 'fec', state: 'WA', snapshot: 'full', fetched_at: fetchedAt, rows: 1 },
     ]);
+    // The read proves nobody absent, in any state, and no check fails for it.
+    expect(manifest.checks.map((check) => check.name)).toEqual(['personal_data']);
     // published.json keeps one entry for the national source: state US, every state's rows.
     expect((await readPublished(bucket))['fec']).toEqual({
       state: 'US',

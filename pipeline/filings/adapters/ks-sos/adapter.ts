@@ -581,6 +581,7 @@ async function fetchWith(ctx: AdapterContext, deps: KsSosDeps): Promise<RawSnaps
       ctx.run.bucket,
       KS_SOURCE_ID,
       parts.map((part) => ({ url: part.url, label: part.label, seenAt: part.fetchedAt })),
+      { sharedUrl: true },
     );
   }
   return putRawSnapshot(ctx.run.bucket, {

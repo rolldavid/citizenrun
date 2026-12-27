@@ -144,6 +144,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['census_active', 'bool'],
     ['ended_on', 'date'],
     ['successor_id', 'uuid'],
+    ['county_gov_site', 'text'],
     ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],
   ),
@@ -320,6 +321,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['election_date', 'date'],
     ['kind', 'text'],
     ['party', 'text'],
+    ['seat', 'text'],
     ['turnout_class', 'text'],
     ['total_votes', 'int'],
     ['winner_votes', 'int'],
@@ -449,6 +451,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['source_url', 'text'],
     ['last_seen_at', 'timestamptz'],
     ['gone_at', 'timestamptz'],
+    ['missed_at', 'timestamptz'],
   ),
   unmatched_filings: cols(
     ['filing_key', 'text'],

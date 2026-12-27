@@ -5,5 +5,6 @@ export * from './money-scope.ts';
 export * from './next-vote.ts';
 export * from './open-seat.ts';
 export * from './result-people.ts';
+export * from './result-seat.ts';
 export * from './section-address.ts';
 export * from './term-count.ts';

@@ -11,10 +11,12 @@ import { normaliseTxOfficeText, resolveTxOffice, txCounty } from '../tx-common/o
  * The code list's office codes and their titles: the list's own description, except where the
  * Texas office rules read the office's full title (`Comptroller` is the Comptroller of Public
  * Accounts, `Land Commissioner` the Commissioner of the General Land Office). `NONE` names no office
- * and is not here.
+ * and is not here. The board of the Agua Special Utility District files with the Commission by its own
+ * statute (Special District Local Laws Code 7201.055); the list has no code for it, the index does.
  */
 export const TX_FINANCE_OFFICE_TITLES: Readonly<Record<string, string>> = Object.freeze({
   AGRICULTUR: 'Agriculture Commissioner',
+  AGUASUDDIR: 'Agua Special Utility District Director',
   ATTYGEN: 'Attorney General',
   COMPTROLLER: 'Comptroller of Public Accounts',
   PARTYCHAIRCO: 'County Chair',
@@ -63,6 +65,16 @@ export function officeTitle(code: string, description: string): string | null {
     return title;
   }
   return TX_FINANCE_NO_OFFICE_CODES.has(code) || description === '' ? null : description;
+}
+
+/** True for a code that is new: neither listed nor described, and not one that names no office. */
+export function isUnknownOffice(code: string, description: string): boolean {
+  return (
+    description === '' &&
+    code !== 'OTHER' &&
+    !Object.hasOwn(TX_FINANCE_OFFICE_TITLES, code) &&
+    !TX_FINANCE_NO_OFFICE_CODES.has(code)
+  );
 }
 
 /** A registration's office text: the title, `, District <d>`, `, Place <p>` and ` (<county>)` when given. */
