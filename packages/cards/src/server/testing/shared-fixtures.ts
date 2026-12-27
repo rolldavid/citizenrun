@@ -33,7 +33,7 @@ export const SHARED_CARD_FIXTURES = {
   },
   /** No deadline: what the office pays and the votes that win it. */
   officePay: { ...officeThin, details: { office: paid } },
-  /** A result in a district whose shape is known. */
+  /** A result in a district whose outline is known: the card still shows the office's drawing. */
   resultDistrict: {
     ...resultWon,
     details: {

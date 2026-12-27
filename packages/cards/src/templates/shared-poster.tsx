@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 import { Rect } from '@citizenrun/cards/primitives';
-import { DistrictShape } from '../art/district-shape.tsx';
 import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
@@ -14,13 +13,15 @@ import { fitLines, layoutFoot, LEFT, RIGHT, stackText, TextLines } from './share
 import type { TextLine } from './shared-parts.tsx';
 
 // CARD-shared, the poster: an office, an open seat or a result, the same in both themes. The title
-// stands largest under the kicker's pill; the drawing on its white plate, or the district, stands at
+// stands largest under the kicker's pill; the office's drawing on its white plate stands at
 // the right of the foot, and what else is known beside it.
 
 /** The title's cap top, the share of its size it moves left, and its line step as a share of its size. */
 const TITLE = { capTop: 190, bearing: 0.02, leading: 0.98 } as const;
 /** The line under the title: the room over its cap top and its line step. */
 const SECOND = { gap: 52, leading: 1.2, lines: 2 } as const;
+/** The room over the quiet line under that. */
+const THIRD_GAP = 36;
 /**
  * The picture's square: its sides from the largest, the largest where no words stand beside it, the
  * room over it, and the gap to the words.
@@ -92,7 +93,22 @@ export function layoutSharedPoster(model: SharedPosterModel): SharedPosterLayout
           CANVAS.measure,
           SECOND.lines,
         );
-  const top = (second?.foot ?? titleFoot) + PICTURE.over;
+  const third =
+    model.third === null
+      ? null
+      : stackText(
+          model.third,
+          {
+            size: CANVAS.type.shared.quiet,
+            face: 'regular',
+            tone: 'quiet',
+            leading: SECOND.leading,
+          },
+          (second?.foot ?? titleFoot) + THIRD_GAP,
+          CANVAS.measure,
+          1,
+        );
+  const top = (third?.foot ?? second?.foot ?? titleFoot) + PICTURE.over;
   const room = Math.floor(foot.base - top);
   const smallest = PICTURE.steps[PICTURE.steps.length - 1] ?? PICTURE.steps[0];
   const sides = model.lines.length === 0 ? [PICTURE.alone] : PICTURE.steps;
@@ -111,7 +127,7 @@ export function layoutSharedPoster(model: SharedPosterModel): SharedPosterLayout
       lines: title.lines.map((text, index) => ({ text, baseline: round1(first + index * step) })),
       cut: title.cut,
     },
-    second: second?.lines ?? [],
+    second: [...(second?.lines ?? []), ...(third?.lines ?? [])],
     picture: { x: RIGHT - size, y: foot.base - size, size },
     words: best?.words.lines ?? [],
     foot: foot.lines,
@@ -174,35 +190,22 @@ export function SharedPosterBody(props: {
         </CanvasText>
       ))}
       <TextLines lines={second} ink={ink} secondary={secondary} />
-      {model.picture.kind === 'district' ? (
-        <DistrictShape
-          svg={model.picture.outline.svg}
-          bbox={model.picture.outline.bbox}
-          x={picture.x}
-          y={picture.y}
-          size={picture.size}
-          fill={ink}
-        />
-      ) : (
-        <>
-          <Rect
-            x={round1(picture.x)}
-            y={round1(picture.y)}
-            width={round1(picture.size)}
-            height={round1(picture.size)}
-            fill={colors.onHero}
-            rx={CANVAS.radius.thumbPanel}
-          />
-          <OfficeArt
-            id={model.picture.illustrationId}
-            x={picture.x + inset}
-            y={picture.y + inset}
-            size={picture.size - 2 * inset}
-            roles={plateRoles(colors)}
-            gradientId={`${id}a`}
-          />
-        </>
-      )}
+      <Rect
+        x={round1(picture.x)}
+        y={round1(picture.y)}
+        width={round1(picture.size)}
+        height={round1(picture.size)}
+        fill={colors.onHero}
+        rx={CANVAS.radius.thumbPanel}
+      />
+      <OfficeArt
+        id={model.illustrationId}
+        x={picture.x + inset}
+        y={picture.y + inset}
+        size={picture.size - 2 * inset}
+        roles={plateRoles(colors)}
+        gradientId={`${id}a`}
+      />
       <TextLines lines={words} ink={ink} secondary={secondary} />
       <TextLines lines={foot} ink={ink} secondary={secondary} />
     </>

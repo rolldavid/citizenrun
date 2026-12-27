@@ -2,7 +2,6 @@ import { memo } from 'react';
 import type { JSX } from 'react';
 import { assertNever } from '@citizenrun/shared';
 import { Rect } from '@citizenrun/cards/primitives';
-import { DistrictShape } from '../art/district-shape.tsx';
 import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
@@ -126,16 +125,7 @@ function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
         ink={colors.posterText}
         secondary={colors.posterTextSecondary}
       />
-      {size < PICTURE.min ? null : model.picture.kind === 'district' ? (
-        <DistrictShape
-          svg={model.picture.outline.svg}
-          bbox={model.picture.outline.bbox}
-          x={x}
-          y={y}
-          size={size}
-          fill={colors.posterText}
-        />
-      ) : (
+      {size < PICTURE.min ? null : (
         <>
           <Rect
             x={x}
@@ -146,7 +136,7 @@ function PosterThumb(props: ThumbProps<SharedPosterModel>): JSX.Element {
             rx={CANVAS.radius.thumbPanel}
           />
           <OfficeArt
-            id={model.picture.illustrationId}
+            id={model.illustrationId}
             x={x + inset}
             y={y + inset}
             size={size - 2 * inset}
@@ -183,7 +173,7 @@ function StatementThumb(props: ThumbProps<SharedStatementModel>): JSX.Element {
   const ink = { ink: colors.text, secondary: colors.textSecondary };
   return (
     <>
-      <WashGround colors={colors} id={`${id}w`} />
+      <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.tile} />
       <Title title={title} fill={colors.text} />
       <TextLines lines={under?.lines ?? []} x={EDGE} {...ink} />
       {model.illustrationId === null || art < PICTURE.min ? null : (
@@ -221,7 +211,7 @@ function PersonThumb(props: ThumbProps<SharedPersonModel>): JSX.Element {
   const under = first === undefined || lines < 1 ? null : lineUnder(first.text, title.foot, lines);
   return (
     <>
-      <WashGround colors={colors} id={`${id}w`} />
+      <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.tile} />
       <RoundPicture
         face={model.face}
         x={EDGE}
@@ -246,7 +236,7 @@ function QuietThumb(props: ThumbProps<SharedQuietModel>): JSX.Element {
   const { model, colors, id } = props;
   return (
     <>
-      <WashGround colors={colors} id={`${id}w`} />
+      <WashGround colors={colors} id={`${id}w`} radius={CANVAS.washGlow.tile} />
       <Title title={layoutTitle(model.title, 'title', TITLE.capTop)} fill={colors.textSecondary} />
     </>
   );

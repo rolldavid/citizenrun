@@ -2,9 +2,15 @@ import type { JSX, ReactNode } from 'react';
 import { Circle, Image, Path, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
-import { clipText, fitWrapped, layoutText } from '../layout-text.ts';
+import { clipText, fitWrapped, layoutText, measureText } from '../layout-text.ts';
 import type { FontFace } from '../primitives/types.ts';
-import { gradientLine, LinearGradientDef, paintOf, twoStops } from '../primitives/gradients.tsx';
+import {
+  GlowDef,
+  gradientLine,
+  LinearGradientDef,
+  paintOf,
+  twoStops,
+} from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 
 // CARD-shared: what the cards of a shared thing have in common: the root, the ground of a statement,
@@ -42,9 +48,19 @@ export function SharedRoot(props: { width: number; children: ReactNode }): JSX.E
   );
 }
 
-/** The wash across a whole card, from the blue tint to the violet one. `id` names its gradient. */
-export function WashGround(props: { colors: CanvasColors; id: string }): JSX.Element {
-  const { colors, id } = props;
+/**
+ * The wash across a whole card, from the blue tint to the violet one, with a quiet violet glow in its
+ * top right corner. `id` names the wash's gradient; the glow never reaches a round picture, whose
+ * corners are painted with the wash alone.
+ */
+export function WashGround(props: {
+  colors: CanvasColors;
+  id: string;
+  radius?: number;
+}): JSX.Element {
+  const { colors, id, radius = CANVAS.washGlow.radius } = props;
+  const { peak, fadeAt } = CANVAS.washGlow;
+  const glowId = `${id}o`;
   return (
     <>
       <LinearGradientDef
@@ -53,6 +69,16 @@ export function WashGround(props: { colors: CanvasColors; id: string }): JSX.Ele
         stops={twoStops(colors.tintBlue, colors.tintViolet)}
       />
       <Rect {...GROUND} fill={paintOf(id)} />
+      <GlowDef
+        id={glowId}
+        cx={CANVAS.width}
+        cy={0}
+        r={radius}
+        color={colors.artEnd}
+        peak={peak}
+        fadeAt={fadeAt}
+      />
+      <Rect x={CANVAS.width - radius} y={0} width={radius} height={radius} fill={paintOf(glowId)} />
     </>
   );
 }
@@ -131,13 +157,18 @@ export function layoutFoot(model: { note: string | null; sources: readonly strin
   base: number;
 } {
   const size = CANVAS.type.small;
+  const sources = model.sources.filter((text) => text !== '');
+  const joined = sources.join(' ');
+  // The source and the picture's credit share a line where both fit it whole.
+  const quiet =
+    sources.length > 1 && measureText(joined, { face: 'regular', size }) <= CANVAS.measure
+      ? [joined]
+      : sources;
   const said: { text: string; face: 'medium' | 'regular'; tone: TextLine['tone'] }[] = [
     ...(model.note === null
       ? []
       : [{ text: model.note, face: 'medium' as const, tone: 'strong' as const }]),
-    ...model.sources
-      .filter((text) => text !== '')
-      .map((text) => ({ text, face: 'regular' as const, tone: 'quiet' as const })),
+    ...quiet.map((text) => ({ text, face: 'regular' as const, tone: 'quiet' as const })),
   ];
   const first = FOOT.last - Math.max(0, said.length - 1) * FOOT.step;
   return {

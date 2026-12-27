@@ -36,6 +36,8 @@ export const CANVAS = {
   // The coral glow of a poster: its radius in units, its alpha at the centre, the share of the
   // radius where it reaches 0, and the alpha text keeps out of.
   glow: { radius: 320, peak: 0.9, fadeAt: 1, textLimit: 0.4 },
+  // The violet glow of a shared thing's wash, wide and quiet enough for text to stand on; `tile` in a grid.
+  washGlow: { radius: 560, tile: 470, peak: 0.34, fadeAt: 1 },
   type: {
     hero: { min: 110, max: 184 }, // the figure in its tile: fitted, not stepped
     heroThumb: { min: 164, max: 264 },

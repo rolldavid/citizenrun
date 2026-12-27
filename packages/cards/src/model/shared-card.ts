@@ -15,9 +15,10 @@ import type {
   ShareStatement,
   TFunction,
 } from '@citizenrun/shared';
-import { validOutline } from '../art/district-shape.tsx';
+import { CANVAS } from '../canvas.ts';
 import { hasOfficeType, illustrationFor } from '../art/illustration.ts';
 import type { CardContext } from '../feed.ts';
+import { measureText } from '../layout-text.ts';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
 import { checkedDate, officeSourceLines } from '../text/source-line.ts';
 import { filingCount, FLAG_DAYS, isFarDeadline, officePay } from './office-facts.ts';
@@ -39,13 +40,7 @@ import { initialsOf } from './thumbnail-candidate.ts';
 // and money raised; and a quiet card for a thing that is being checked or is gone. One thing stands
 // large on each. A value that is not known has no line.
 
-type Outline = { svg: string; bbox: [number, number, number, number] };
-
-/** What stands beside the words of a poster. */
-export type SharedPicture =
-  { kind: 'district'; outline: Outline } | { kind: 'drawing'; illustrationId: string };
-
-/** A person as a card shows one: a small round picture, or the initials, with the name beside or under it. */
+/** A person as a card shows one: a round picture, or the initials, with the name beside or under it. */
 export type SharedFace = {
   name: string;
   initials: string;
@@ -70,9 +65,12 @@ export type SharedPosterModel = Common & {
   title: string;
   /** Under the title: the place of an office, or who won. */
   second: string | null;
+  /** Under that, quiet: what an office pays while its filing deadline has the foot. */
+  third: string | null;
   /** The one line under the title in a grid cell: the place, who won, or that a result is not final. */
   tileLine: string | null;
-  picture: SharedPicture;
+  /** The drawing of the office, on a white plate. */
+  illustrationId: string;
   /** At the foot, beside the picture. */
   lines: readonly SharedLine[];
   /** Filing closes in seven days or fewer: the kicker says so on coral. */
@@ -162,10 +160,6 @@ function quiet(text: string): SharedLine {
 
 // ------------------------------------------------------------------------------------- offices
 
-function pictureOf(office: OfficeSummary): SharedPicture {
-  return { kind: 'drawing', illustrationId: illustrationFor(office.officeTypeId) };
-}
-
 function payText(pay: OfficePay, t: TFunction, ctx: CardContext): string {
   const amount = formatMoney(pay.cents, ctx.locale);
   const { about } = pay;
@@ -193,22 +187,34 @@ function payText(pay: OfficePay, t: TFunction, ctx: CardContext): string {
   }
 }
 
+function votesText(office: OfficeSummary, t: TFunction): string | null {
+  const votes = office.votesToWin;
+  if (votes === null) return null;
+  return office.votesEstimated === true
+    ? t('cards:sharedCard.votes_about', { count: votes })
+    : t('cards:sharedCard.votes', { count: votes });
+}
+
 /** What is known of an office someone could run for: its pay, then the votes that win it. */
 function officeLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SharedLine[] {
   const pay = officePay(office);
-  const votes = office.votesToWin;
+  const votes = votesText(office, t);
   return [
     ...(pay === null ? [] : [strong(payText(pay, t, ctx))]),
-    ...(votes === null
-      ? []
-      : [
-          quiet(
-            office.votesEstimated === true
-              ? t('cards:sharedCard.votes_about', { count: votes })
-              : t('cards:sharedCard.votes', { count: votes }),
-          ),
-        ]),
+    ...(votes === null ? [] : [quiet(votes)]),
   ];
+}
+
+/** The pay as one quiet line under the place, with the votes that win where both fit it. */
+function payLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const known = officePay(office);
+  if (known === null) return null;
+  const pay = payText(known, t, ctx);
+  const votes = votesText(office, t);
+  if (votes === null) return pay;
+  const both = t('cards:sharedCard.payAndVotes', { pay, votes });
+  const style = { face: 'regular', size: CANVAS.type.shared.quiet } as const;
+  return measureText(both, style) <= CANVAS.measure ? both : pay;
 }
 
 /** The day filing closes, with its hour where a source gives one, and "about" for an estimate. */
@@ -245,8 +251,9 @@ function officeModel(
     note: noteOf(shared, t),
     title: titleOf(office, t),
     second: place,
+    third: null,
     tileLine: place,
-    picture: pictureOf(office),
+    illustrationId: illustrationFor(office.officeTypeId),
     soon: false,
   } as const;
   if (statement.template === 'share.office_ended') {
@@ -289,6 +296,7 @@ function officeModel(
     const soon = counted && count.days <= FLAG_DAYS;
     return {
       ...base,
+      third: payLine(office, t, ctx),
       // In its last days the count takes the first line of the card, on coral.
       kicker: soon ? lead : base.kicker,
       lines: soon ? [strong(day)] : [strong(lead), strong(day)],
@@ -345,7 +353,6 @@ function resultModel(
   if (shared.details === null) return null;
   const { office, result } = shared.details;
   const place = placeOf(office.jurisdiction.name, office.jurisdiction.state, t);
-  const { outline } = office;
   const { certified } = statement.values;
   const second = resultSecond(statement, t, ctx);
   return {
@@ -354,11 +361,9 @@ function resultModel(
     note: noteOf(shared, t),
     title: shareTitle(statement, t, ctx.locale),
     second,
+    third: null,
     tileLine: certified ? second : t('cards:sharedKicker.unofficial'),
-    picture:
-      outline !== null && validOutline(outline.svg)
-        ? { kind: 'district', outline }
-        : pictureOf(office),
+    illustrationId: illustrationFor(office.officeTypeId),
     lines: [
       strong(titleOf(office, t)),
       ...(place === null ? [] : [quiet(place)]),
@@ -486,6 +491,7 @@ function personModel(
       ...(person.office === null ? [] : [strong(titleOf(person.office, t))]),
       ...(place === null ? [] : [quiet(place)]),
       ...(last === null ? [] : [quiet(last)]),
+      ...(person.office === null ? [quiet(t('cards:sharedCard.record'))] : []),
     ],
     illustrationId: drawingOf(person.office),
     sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
@@ -545,14 +551,16 @@ function moneyModel(
   if (shared.details === null) return null;
   const { person, money } = shared.details;
   const face = faceOf(person, options);
+  // A large zero would read as mockery: the card says in words that nothing was reported.
+  const none = money.raisedCents === 0;
   return {
     kind: 'statement',
     kicker: t('cards:sharedKicker.money'),
     note: noteOf(shared, t),
-    title: formatMoney(money.raisedCents, ctx.locale),
-    figure: true,
+    title: none ? t('cards:sharedCard.noMoney') : formatMoney(money.raisedCents, ctx.locale),
+    figure: !none,
     lines: [
-      strong(raisedForText(money, t)),
+      ...(none ? [] : [strong(raisedForText(money, t))]),
       quiet(
         t('cards:sharedCard.through', { date: formatDate(money.through, ctx.locale, 'medium') }),
       ),

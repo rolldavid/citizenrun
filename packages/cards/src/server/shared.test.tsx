@@ -7,7 +7,8 @@ import { SHARED_CARD_FIXTURES, SHARED_CTX } from './testing/shared-fixtures.ts';
 import type { SharedFixtureName } from './testing/shared-fixtures.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CanvasColors, CardTheme } from '../colors.ts';
-import { setStrictGlyphs } from '../layout-text.ts';
+import { measureText, setStrictGlyphs } from '../layout-text.ts';
+import type { FontFace } from '../primitives/types.ts';
 import {
   APP_PICTURES,
   buildSharedCard,
@@ -42,7 +43,7 @@ const DRAWN: readonly SharedFixtureName[] = [
   'officeLong',
   'officePay',
   'officeGone',
-  'resultDistrict',
+  'resultWon',
   'resultChanged',
   'resultRetention',
   'personHolds',
@@ -50,7 +51,9 @@ const DRAWN: readonly SharedFixtureName[] = [
   'voteYes',
   'voteMotionLong',
   'voteUnderReview',
+  'personThin',
   'moneyRaised',
+  'moneyZero',
 ];
 const TILES: readonly SharedFixtureName[] = [
   'officeOpen',
@@ -58,7 +61,7 @@ const TILES: readonly SharedFixtureName[] = [
   'voteYes',
   'moneyRaised',
   'resultChanged',
-  'resultDistrict',
+  'resultWon',
 ];
 const PHOTO = `data:image/jpeg;base64,${readFileSync(
   new URL('../__fixtures__/photo.jpg', import.meta.url),
@@ -97,6 +100,46 @@ function tileOf(model: SharedCardModel): (colors: CanvasColors) => ReactElement 
 /** The words a card draws, line after line. */
 function wordsOf(markup: string): string {
   return [...markup.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) => match[1]).join(' ');
+}
+
+/** The lines that run into the drawing: its square keeps a seventh of its side as air. */
+function overArt(
+  art: { x: number; y: number; size: number },
+  lines: readonly { text: string; baseline: number; size: number; face: FontFace }[],
+): string[] {
+  const left = art.x + art.size / 8;
+  const top = art.y + art.size / 14;
+  return lines
+    .filter(
+      ({ text, size, face, baseline }) =>
+        baseline > top && CANVAS.margin + measureText(text, { face, size }) > left,
+    )
+    .map((line) => line.text);
+}
+
+function channels(color: string): number[] {
+  return [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+}
+
+function mixed(under: string, over: string, alpha: number): string {
+  const top = channels(over);
+  return `#${channels(under)
+    .map((value, index) => Math.round(value * (1 - alpha) + (top[index] ?? 0) * alpha))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+function luminance(color: string): number {
+  const [r = 0, g = 0, b = 0] = channels(color).map((value) => {
+    const share = value / 255;
+    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [low = 0, high = 0] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
 }
 
 describe('the card of a shared thing renders to PNG', () => {
@@ -178,23 +221,21 @@ describe('shared card checks', () => {
   });
 
   it('keeps its words apart in English and in a language 40% longer', () => {
+    const footOf = (foot: readonly { baseline: number }[]): number =>
+      (foot[0]?.baseline ?? CANVAS.height) - CANVAS.type.small;
     for (const t of [tEn, tPseudo]) {
       for (const name of NAMES) {
         const model = modelOf(name, t);
         if (model.kind === 'statement') {
           const { title, lines, byline, foot, art } = layoutSharedStatement(model);
-          const last = lines.at(-1)?.baseline ?? title.foot;
-          expect(last, name).toBeLessThan(byline.top);
-          expect(byline.lines.at(-1)?.baseline ?? 0, name).toBeLessThan(
-            (foot[0]?.baseline ?? CANVAS.height) - CANVAS.type.small,
-          );
-          if (art !== null) expect(art.y, name).toBeGreaterThan(last);
+          expect(lines.at(-1)?.baseline ?? title.foot, name).toBeLessThan(byline.top);
+          expect(byline.lines.at(-1)?.baseline ?? 0, name).toBeLessThan(footOf(foot));
+          if (art !== null) expect(overArt(art, [...lines, ...byline.lines]), name).toEqual([]);
         }
         if (model.kind === 'person') {
           const { lines, foot, art } = layoutSharedPerson(model);
-          const last = lines.at(-1)?.baseline ?? 0;
-          expect(last, name).toBeLessThan((foot[0]?.baseline ?? CANVAS.height) - CANVAS.type.small);
-          if (art !== null) expect(art.y, name).toBeGreaterThan(last);
+          expect(lines.at(-1)?.baseline ?? 0, name).toBeLessThan(footOf(foot));
+          if (art !== null) expect(overArt(art, lines), name).toEqual([]);
         }
         if (model.kind === 'poster') {
           const { title, second, words, picture } = layoutSharedPoster(model);
@@ -207,6 +248,30 @@ describe('shared card checks', () => {
         }
       }
     }
+  });
+
+  it('every text on the wash keeps its contrast where the glow is strongest under it', () => {
+    for (const theme of THEMES) {
+      const colors = CARD_COLORS[theme];
+      const { radius, peak } = CANVAS.washGlow;
+      // The nearest a line under a title comes to the corner; a title itself is large text.
+      const least = Math.hypot(CANVAS.margin, 400);
+      const alpha = peak * Math.max(0, 1 - least / radius);
+      for (const wash of [colors.tintBlue, colors.tintViolet]) {
+        const ground = mixed(wash, colors.artEnd, alpha);
+        expect(contrast(colors.textSecondary, ground), `${theme} secondary`).toBeGreaterThan(4.5);
+        const corner = mixed(wash, colors.artEnd, peak);
+        expect(contrast(colors.text, corner), `${theme} title`).toBeGreaterThan(4.5);
+      }
+    }
+  });
+
+  it('says in words that no money was reported, never a large zero', () => {
+    const words = wordsOf(renderToStaticMarkup(cardOf(modelOf('moneyZero'))(CARD_COLORS.light)));
+    expect(words).toContain('No money');
+    expect(words).toContain('By the reports through Jun 30, 2026');
+    expect(words).not.toContain('$0');
+    expect(buildSharedRow(sharedOf('moneyZero'), tEn, SHARED_CTX).title).toBe('No money reported');
   });
 
   it('a yes and a no are drawn alike', () => {
@@ -228,6 +293,14 @@ describe('shared card checks', () => {
         .filter((tag) => tag.name === 'text')
         .map((tag) => tag.attributes.get('fill'));
     expect(paints(no)).toEqual(paints(yes));
+  });
+
+  it('draws the office, never the bare shape of its district', () => {
+    for (const draw of [cardOf, tileOf]) {
+      expect(renderToStaticMarkup(draw(modelOf('resultDistrict'))(CARD_COLORS.light))).toBe(
+        renderToStaticMarkup(draw(modelOf('resultWon'))(CARD_COLORS.light)),
+      );
+    }
   });
 
   it('a vote on a motion never reads as a vote on the measure', () => {

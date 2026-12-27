@@ -185,6 +185,9 @@ export function shareSentence(statement: ShareStatement, t: TFunction, locale: s
     }
     case 'share.money': {
       const { name, raisedCents, cycle, through } = statement.values;
+      if (raisedCents === 0) {
+        return t('cards:share.moneyNone', { name, date: day(through) });
+      }
       return t('cards:share.money', {
         name,
         amount: formatMoney(raisedCents, locale),
@@ -264,6 +267,7 @@ export function shareTitle(statement: ShareStatement, t: TFunction, locale: stri
     case 'share.vote_motion':
       return motionTitle(statement.values.option, t);
     case 'share.money':
+      if (statement.values.raisedCents === 0) return t('cards:sharedCard.noMoney');
       return t('cards:sharedCard.raisedRow', {
         amount: formatMoney(statement.values.raisedCents, locale),
       });

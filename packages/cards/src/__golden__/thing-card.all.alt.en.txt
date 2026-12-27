@@ -16,7 +16,7 @@ voteUnderReview: Fixture Holder. This is being checked.
 voteGone: No longer in the public record we hold.
 moneyRaised: Fixture Holder raised $48,200 for 2026, by the reports through September 30, 2026.
 moneyLong: Maximiliana Fixture-Longworthington de la Fuente y Santibáñez III raised $123,456,789 for 2027, by the reports through June 30, 2027.
-moneyZero: Fixture Li raised $0 for 2026, by the reports through June 30, 2026.
+moneyZero: No money reported for Fixture Li, by the reports through June 30, 2026.
 moneyUnderReview: Fixture Holder. This is being checked.
 moneyGone: No longer in the public record we hold.
 resultWon: Fixture Holder won Treasurer, Fixture County, by 312 votes on November 3, 2026.
