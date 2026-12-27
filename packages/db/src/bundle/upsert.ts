@@ -24,7 +24,7 @@ import type { PhotoPlacement } from './copy-assets.ts';
 import {
   HOLD_TODAY_ZONE,
   closingDay,
-  materialChangeQuery,
+  listChangedOffices,
   seatsKnownValue,
   seatsOverridden,
 } from './holds.ts';
@@ -98,6 +98,10 @@ type UpsertSpec = {
    * alone; without it such a row waits for its slot (D-1119).
    */
   lastChecked?: SQL;
+  /** A condition on `t` that holds for the live row of every row of `source`: the part upsertInParts reads. */
+  among?: SQL;
+  /** The order new rows are written in, for a table that numbers its rows; without it the plan decides. */
+  insertedBy?: SQL;
 };
 
 /**
@@ -167,12 +171,12 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
         ...keys.map((key) => sql`src.${id(key)}`),
         ...nonKey.map((name) => sql`${taken(name)} as ${id(name)}`),
       ])}, v.ready, case when v.ready and not (${isNew}) then ${before} end as prior_values
-      from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
+      from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}${spec.among ?? sql``}
       cross join lateral (${verdict} offset 0) v
       where ${isNew} or ${differs('src')}),
     up as (
       insert into ${id(table)} as t (${columns})
-      select ${columns} from todo where ready
+      select ${columns} from todo where ready${spec.insertedBy === undefined ? sql`` : sql` order by ${spec.insertedBy}`}
       on conflict (${list(keys.map(id))}) do update set ${list(setItems)}
       where ${differs('excluded')}
       returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted),
@@ -183,7 +187,47 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
              case when up.inserted then null else todo.prior_values end
       from up join todo on ${keyMatch(table, 'todo', 'up')})
     insert into load_waiting (table_name, waiting)
-    select ${nameLiteral(table)}, count(*) from todo where not ready having count(*) > 0`;
+    select ${nameLiteral(table)}, count(*) from todo where not ready having count(*) > 0
+    on conflict (table_name) do update set waiting = load_waiting.waiting + excluded.waiting`;
+}
+
+/** Where the parts of upsertInParts begin. */
+const PART_STARTS = [
+  '00000000-0000-0000-0000-000000000000',
+  '40000000-0000-0000-0000-000000000000',
+  '80000000-0000-0000-0000-000000000000',
+  'c0000000-0000-0000-0000-000000000000',
+] as const;
+
+/**
+ * The upsert of a table too large to join in memory, a part of its rows at a time: the joins write
+ * whole rows to temporary files, which stay until their statement ends. The parts are ranges of `by`,
+ * a key column whose ids are hashes, so they are alike in size. `source` gets the condition that
+ * keeps the staged rows of a part, on `stagedId`, the value `by` takes.
+ */
+async function upsertInParts(
+  tx: Tx,
+  bound: Bound,
+  spec: Omit<UpsertSpec, 'source' | 'among'> & {
+    by: 'id' | 'office_id';
+    stagedId: SQL;
+    source: (among: SQL) => SQL;
+  },
+): Promise<void> {
+  const { by, stagedId, source, ...rest } = spec;
+  for (const [n, start] of PART_STARTS.entries()) {
+    const next = PART_STARTS[n + 1];
+    const among = (key: SQL): SQL =>
+      sql` and ${key} >= ${start}::uuid${next === undefined ? sql`` : sql` and ${key} < ${next}::uuid`}`;
+    await run(
+      tx,
+      upsertWithChanges(bound, {
+        ...rest,
+        source: source(among(stagedId)),
+        among: among(sql`t.${id(by)}`),
+      }),
+    );
+  }
 }
 
 /**
@@ -385,7 +429,7 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
   // index: bundle_rows_key; jurisdictions_source_key_key; districts_source_key_key;
   // offices_source_key_key
   // A suppressed column is written null and compared as null (PIPE-loader-suppressions).
-  const source = sql`select s.id, ${stagedColumns(
+  const source = (among: SQL): SQL => sql`select s.id, ${stagedColumns(
     'offices',
     suppressedRefs('offices', sql`s.source_key`, {
       jurisdiction_id: sql`j.id`,
@@ -408,24 +452,25 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
     join districts d on d.source_key = s.data ->> 'district_key'
     left join offices lo on lo.source_key = s.source_key
     where s.bundle_id = ${b} and s.file = 'offices'
-      and not ${rowSuppressed('offices', sql`s.source_key`)}`;
+      and not ${rowSuppressed('offices', sql`s.source_key`)}${among}`;
   // index: load_changed_offices_pkey
   const material = sql`exists (select 1 from load_changed_offices c where c.office_id = t.id)`;
-  await run(
-    tx,
-    upsertWithChanges(bound, {
-      table: 'offices',
-      source,
-      columns,
-      kept: officesKept,
-      set: {
-        changed_at: sql`case when ${material} then greatest(t.changed_at, ${now}) else t.changed_at end`,
-        updated_at: sql`greatest(t.updated_at, ${now})`,
-      },
-      notCompared: ['changed_at', 'updated_at'],
-      orWhere: material,
-    }),
-  );
+  await upsertInParts(tx, bound, {
+    table: 'offices',
+    by: 'id',
+    stagedId: sql`s.id`,
+    source,
+    columns,
+    kept: officesKept,
+    set: {
+      changed_at: sql`case when ${material} then greatest(t.changed_at, ${now}) else t.changed_at end`,
+      updated_at: sql`greatest(t.updated_at, ${now})`,
+    },
+    notCompared: ['changed_at', 'updated_at'],
+    orWhere: material,
+    // `tile_id` counts the rows as they are written.
+    insertedBy: sql`id`,
+  });
   await run(
     tx,
     retireWithChanges(bound, 'offices', sql``, rowSuppressed('offices', sql`t.source_key`)),
@@ -498,18 +543,19 @@ function endedOffices(bound: Bound): SQL {
 async function officePowersStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // index: bundle_rows_key; offices_source_key_key
-  const source = sql`select ${stagedColumns('office_powers', { office_id: sql`o.id` })}
+  const source = (
+    among: SQL,
+  ): SQL => sql`select ${stagedColumns('office_powers', { office_id: sql`o.id` })}
     from staging.bundle_rows s
     join offices o on o.source_key = s.data ->> 'office_key'
-    where s.bundle_id = ${b} and s.file = 'office_powers'`;
-  await run(
-    tx,
-    upsertWithChanges(bound, {
-      table: 'office_powers',
-      source,
-      columns: loaderColumnNames('office_powers'),
-    }),
-  );
+    where s.bundle_id = ${b} and s.file = 'office_powers'${among}`;
+  await upsertInParts(tx, bound, {
+    table: 'office_powers',
+    by: 'office_id',
+    stagedId: sql`o.id`,
+    source,
+    columns: loaderColumnNames('office_powers'),
+  });
   // index: office_powers_pkey
   await run(
     tx,
@@ -633,39 +679,41 @@ async function electionsStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // The five headline columns are derived from the tracks (L-headline-deadline), never taken from the bundle.
   // index: bundle_rows_key; offices_source_key_key
-  const source = sql`select s.id, ${stagedColumns('elections', { office_id: sql`o.id` })}
+  const source = (
+    among: SQL,
+  ): SQL => sql`select s.id, ${stagedColumns('elections', { office_id: sql`o.id` })}
     from staging.bundle_rows s
     join offices o on o.source_key = s.data ->> 'office_key'
-    where s.bundle_id = ${b} and s.file = 'elections'`;
-  await run(
-    tx,
-    upsertWithChanges(bound, {
-      table: 'elections',
-      source,
-      columns: ['id', ...loaderColumnNames('elections')],
-      // index: load_near_elections_pkey
-      lastChecked: sql`exists (select 1 from load_near_elections e where e.election_id = t.id)`,
-    }),
-  );
+    where s.bundle_id = ${b} and s.file = 'elections'${among}`;
+  await upsertInParts(tx, bound, {
+    table: 'elections',
+    by: 'id',
+    stagedId: sql`s.id`,
+    source,
+    columns: ['id', ...loaderColumnNames('elections')],
+    // index: load_near_elections_pkey
+    lastChecked: sql`exists (select 1 from load_near_elections e where e.election_id = t.id)`,
+  });
   await run(tx, retireWithChanges(bound, 'elections'));
 }
 
 async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // index: bundle_rows_key; elections_source_key_key
-  const source = sql`select s.id, ${stagedColumns('filing_tracks', { election_id: sql`e.id` })}
+  const source = (
+    among: SQL,
+  ): SQL => sql`select s.id, ${stagedColumns('filing_tracks', { election_id: sql`e.id` })}
     from staging.bundle_rows s
     join elections e on e.source_key = s.data ->> 'election_key'
-    where s.bundle_id = ${b} and s.file = 'filing_tracks'`;
-  await run(
-    tx,
-    upsertWithChanges(bound, {
-      table: 'filing_tracks',
-      source,
-      columns: ['id', ...loaderColumnNames('filing_tracks')],
-      lastChecked: nearDeadline(sql`src.opens_on`, sql`src.closes_on`, bound.today),
-    }),
-  );
+    where s.bundle_id = ${b} and s.file = 'filing_tracks'${among}`;
+  await upsertInParts(tx, bound, {
+    table: 'filing_tracks',
+    by: 'id',
+    stagedId: sql`s.id`,
+    source,
+    columns: ['id', ...loaderColumnNames('filing_tracks')],
+    lastChecked: nearDeadline(sql`src.opens_on`, sql`src.closes_on`, bound.today),
+  });
   // Per parent election: staged, retired by this load, or named by a staged track.
   // index: bundle_rows_key; bundle_changes_bundle; elections_source_key_key; filing_tracks_track_key
   await run(
@@ -682,8 +730,10 @@ async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
         select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'elections'
         union select (c.row_key ->> 'id')::uuid from bundle_changes c
               where c.bundle_id = ${b} and c.table_name = 'elections' and c.op = 'retire'
-        union select e.id from staging.bundle_rows s join elections e on e.source_key = s.data ->> 'election_key'
-              where s.bundle_id = ${b} and s.file = 'filing_tracks'),`,
+        -- The keys alone, so that no staged row is written to disk by the join.
+        union select e.id from (select distinct s.data ->> 'election_key' as election_key from staging.bundle_rows s
+                                where s.bundle_id = ${b} and s.file = 'filing_tracks') s
+              join elections e on e.source_key = s.election_key),`,
     ),
   );
 }
@@ -1339,15 +1389,11 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     officesLeftOut: ctx.officesLeftOut,
   };
   const has = (file: FullFile): boolean => ctx.files.has(file);
-  // A utility statement takes no parameters: create first, then fill with an insert that does.
-  await run(
-    tx,
-    sql`create temp table load_changed_offices (office_id uuid primary key, state char(2) not null) on commit drop`,
-  );
-  await run(
-    tx,
-    sql`insert into load_changed_offices (office_id, state) ${materialChangeQuery(ctx.bundleId, today, ctx.officesLeftOut)}`,
-  );
+  await listChangedOffices(tx, {
+    bundleId: ctx.bundleId,
+    today,
+    officesLeftOut: ctx.officesLeftOut,
+  });
   await run(
     tx,
     sql`create temp table load_person_targets (person_key text primary key, target_id uuid not null, depth int not null) on commit drop`,

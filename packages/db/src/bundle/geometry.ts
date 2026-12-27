@@ -7,6 +7,7 @@ import {
   insertDisplayBandFullSql,
   insertDistrictPartsSql,
 } from '../sql/district-geometry.ts';
+import { releaseStaging } from './staging-room.ts';
 
 // The geometry step of PIPE-loader-geometry (D-208, D-210, D-204), after the main
 // transaction has committed: one transaction per staged state, touching only the districts whose
@@ -253,5 +254,6 @@ export async function applyGeometry(
   }
   // index: district_geometry_pkey
   await db.execute(sql`delete from staging.district_geometry where bundle_id = ${b}`);
+  await releaseStaging(db, 'district_geometry', log);
   return { districts };
 }

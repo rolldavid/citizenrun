@@ -1,5 +1,5 @@
 import { localDateTimeIn } from '@citizenrun/shared';
-import type { BundleManifest } from '@citizenrun/shared';
+import type { BundleManifest, Logger } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { dataBundles } from '../schema/bundles.ts';
@@ -140,7 +140,12 @@ export async function prepareLoad(
   db: Db,
   reader: BundleReader,
   manifestPath: string,
-  opts: { readonly bundleId: string; readonly media: MediaAssetWriter; readonly now: Date },
+  opts: {
+    readonly bundleId: string;
+    readonly media: MediaAssetWriter;
+    readonly now: Date;
+    readonly log?: Logger;
+  },
 ): Promise<PrepareOutcome> {
   const { bundleId, media, now } = opts;
   let published: BundleManifest;
@@ -174,7 +179,7 @@ export async function prepareLoad(
       ? initial
       : { ...initial, skipped_files: [...unchanged.names].sort() };
 
-  await clearStaging(db);
+  await clearStaging(db, opts.log);
   const report = await stageFullFiles(db, reader, manifest, bundleId);
   let geometry: { staged: boolean; states: string[] } = { staged: false, states: [] };
   if (!filings) {
