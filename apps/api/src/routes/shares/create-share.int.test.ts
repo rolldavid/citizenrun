@@ -10,6 +10,7 @@ import {
   insertLike,
   insertOffice,
   insertPerson,
+  insertPost,
   insertRateCounter,
   insertRecordBodyMember,
   insertRecordHold,
@@ -769,6 +770,21 @@ describe('POST /v1/shares: the same thing again', () => {
         });
       }
       expect(await db.select().from(posts).where(eq(posts.authorId, as.userId))).toHaveLength(1);
+    }
+  });
+
+  it('answers a request that comes twice at once with the day’s last place', async () => {
+    for (let round = 0; round < 20; round += 1) {
+      const as = await member(2 * DAY_MS);
+      for (let index = 1; index < LIMITS.postsPerDay.newAccount; index += 1) {
+        await insertPost(db, { id: idAt(now()), authorId: as.userId, createdAt: now() });
+      }
+      const body = { id: idAt(now()), type: 'vote', key: voteKey() };
+      const answers = await Promise.all([1, 2, 3].map(() => post(as, body)));
+      expect(answers.map(({ status }) => status).sort()).toEqual([200, 200, 201]);
+      // Another share finds the day full.
+      const over = await post(as, { id: idAt(now()), type: 'person', key: f.member.id });
+      await expectEnvelope(over, 'daily_limit_reached');
     }
   });
 

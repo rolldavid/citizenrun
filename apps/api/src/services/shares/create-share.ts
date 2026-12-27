@@ -149,10 +149,22 @@ export async function createShare(
     return existing(deps, viewerId, earlier, now);
   }
   // 5. The note's gate, the daily limit and the row.
-  const stored = await insertRepostRow(deps, viewer, writeOf(read), body.note ?? null, now, {
-    id,
-    replacesId: earlier?.postId ?? null,
-  });
+  let stored: string | null;
+  try {
+    stored = await insertRepostRow(deps, viewer, writeOf(read), body.note ?? null, now, {
+      id,
+      replacesId: earlier?.postId ?? null,
+    });
+  } catch (error) {
+    // This very request may have come twice at once and its twin have taken the day's last place.
+    if (error instanceof ApiError && error.code === 'daily_limit_reached') {
+      const twin = await repeated(deps, viewerId, id, body, now);
+      if (twin !== null) {
+        return twin;
+      }
+    }
+    throw error;
+  }
   if (stored === null) {
     // The same request came twice at once, or the id was taken meanwhile for something else (409); or
     // another request shared the same thing first.
