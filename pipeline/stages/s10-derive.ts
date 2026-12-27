@@ -42,6 +42,7 @@ import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import { deriveHolders } from './derive/holders.ts';
+import type { OfficeGeo } from './derive/promoted-vacancies.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
 import type { CoverageLevel, FilingSourceView } from './derive/not-running.ts';
@@ -345,10 +346,25 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           OfficialPartyRowSchema,
         )) ?? [];
       const jurisdictions =
-        deps.uncontestedWinners !== undefined || officialPartyRows.length > 0
-          ? ((await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ??
-            [])
-          : [];
+        (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ?? [];
+      const jurisdictionByKey = new Map(jurisdictions.map((j) => [j.source_key, j]));
+      const officeRefBySlug = new Map(officeRefs.map((ref) => [ref.slug, ref]));
+      const officeGeo = new Map<string, OfficeGeo>();
+      for (const office of offices) {
+        const ref = officeRefBySlug.get(office.slug);
+        const j = jurisdictionByKey.get(office.jurisdiction_key);
+        const parentKey = j?.parent_key ?? null;
+        const countyFromKey = /^county:(\d{5})$/.exec(office.jurisdiction_key)?.[1] ?? null;
+        const countyFromParent =
+          parentKey !== null ? (/^county:(\d{5})$/.exec(parentKey)?.[1] ?? null) : null;
+        officeGeo.set(office.slug, {
+          state,
+          jurisdictionKey: office.jurisdiction_key,
+          jurisdictionKind: ref?.jurisdiction_kind ?? j?.kind ?? null,
+          countyGeoid: ref?.county_geoid ?? countyFromKey ?? countyFromParent,
+          parentJurisdictionKey: parentKey,
+        });
+      }
       const jurisdictionMatchMap = buildJurisdictionMatchMap(jurisdictions, officeRefs);
       const jurisdictionNames = new Map<string, string>();
       const jurisdictionCounties = new Map<string, string>();
@@ -473,11 +489,20 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         holders: sourced,
         people,
         fullRosterOffices,
+        officeGeo,
         ...(baselineHolderNames !== null && baselineHolderNames.size > 0
           ? { baselineHolderNames }
           : {}),
         ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
       });
+
+      // Exclude sourced holders vacated by winning a different incompatible office from
+      // downstream not-running and term-limited evaluations.
+      const vacatedSourcedKeys = new Set(holders.untilFacts.map((fact) => fact.key));
+      const activeSourced =
+        vacatedSourcedKeys.size === 0
+          ? sourced
+          : sourced.filter((holder) => !vacatedSourcedKeys.has(holder.source_key));
 
       // Step 2: not running, over every current holder.
       const allPeople = new Map(people);
@@ -496,14 +521,14 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         levelOf: (office) => coverageLevel(levels.get(office.office_type_id)),
         elections,
         tracks,
-        holders: [...sourced, ...holders.officeholders],
+        holders: [...activeSourced, ...holders.officeholders],
         people: allPeople,
         sources: filingSources(state, filings, nationFailures, deps.filingAdapters),
         unflagged,
       });
 
       // Step 3: term-limited, from the histories the holders' keys name.
-      const clients = sourced
+      const clients = activeSourced
         .map((holder) => legistarClientOf(holder.person_key))
         .filter((client): client is string => client !== null);
       const vacancyClients = stated
@@ -530,7 +555,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           offices,
           choiceDays: (office) => [...(choiceDays.get(office.slug) ?? [])],
           termStarts,
-          holders: sourced,
+          holders: activeSourced,
           state,
           history: (holder, asked) =>
             termHistory(
@@ -560,6 +585,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const facts = sortFacts([
         ...holders.partyFacts,
         ...holders.termEndFacts,
+        ...holders.untilFacts,
         ...running.facts,
         ...limited.facts,
         ...vacant.facts,

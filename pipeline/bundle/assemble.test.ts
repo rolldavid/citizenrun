@@ -2,6 +2,7 @@ import type { BCampaignLink, BElectorContest, BFinanceReportDeadline } from '@ci
 import {
   BCampaignLinkSchema,
   BFinanceReportDeadlineSchema,
+  BOfficeholderSchema,
   BPartySchema,
   campaignLinkSourceKey,
   financeReportSourceKey,
@@ -1360,6 +1361,77 @@ describe('derived facts', () => {
     );
     expect(reelectedPerson?.party).toBe('Democratic');
     expect(reelectedPerson?.photo?.source_url).toBe('https://example.test/dana-fox.jpg');
+  });
+
+  it('applies s10-derive until facts to open a promoted sourced holder seat and clears term_ended_on', () => {
+    const senSlug = 'zz-state-senate-district-4';
+    const senPerson = person('openstates:ocd-person/zz-sen-4', {
+      name: 'Morgan Reyes',
+      first_name: 'Morgan',
+      last_name: 'Reyes',
+    });
+    const endedProof = proof({ checked_at: '2027-01-04T06:00:00.000Z' });
+    const senHolder = holder(senSlug, senPerson.source_key, {
+      since: '2025-01-06',
+      term_end: '2029-01-01',
+      term_ended_on: '2027-01-01',
+      field_meta: { person: endedProof, term_ended_on: endedProof },
+    });
+    const untilProof = {
+      source_url: 'https://results.example.test/zz-governor/2026-11-03',
+      quote:
+        'Vacated ZZ State Senate District 4 on 2027-01-04 upon taking office as Governor of ZZ',
+      confidence: 'low' as const,
+      checked_at: '2027-01-04T06:00:00.000Z',
+      rule_citation: 'State constitutional separation of powers and dual-office ban',
+      derived: {
+        rule: 'result_winner' as const,
+        inputs: ['zz-governor|2026-11-03|general|', senHolder.source_key],
+      },
+    };
+    const out = assemble(
+      inputs({
+        ...stateInputs({
+          known: {
+            offices: [office(senSlug, { office_type_id: 'state-senate', seats: 1 })],
+            people: [senPerson],
+            officeholders: [senHolder],
+          },
+        }),
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-04T06:00:00.000Z' }),
+          people: [],
+          person_aliases: [],
+          officeholders: [],
+          facts: [
+            {
+              table: 'officeholders',
+              key: senHolder.source_key,
+              field: 'until',
+              value: '2027-01-04',
+              evidence: {
+                kind: 'dataset',
+                value: '2027-01-04',
+                source_url: untilProof.source_url,
+                quote: untilProof.quote,
+                rule_citation: untilProof.rule_citation,
+                checked_at: untilProof.checked_at,
+              },
+              origin: 's10-derive',
+              meta: untilProof,
+            },
+          ],
+        },
+      }),
+      '2027-01-04',
+    ).states[0];
+
+    expect(out?.rows.officeholders).toHaveLength(1);
+    const updated = out?.rows.officeholders[0];
+    expect(updated?.until).toBe('2027-01-04');
+    expect(updated?.term_ended_on ?? null).toBeNull();
+    expect(updated?.field_meta['term_ended_on']).toBeUndefined();
+    expect(BOfficeholderSchema.safeParse(updated).success).toBe(true);
   });
 
   it('keeps held members on a multi-seat board when only partial derived winners are known', () => {
