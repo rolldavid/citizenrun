@@ -1137,7 +1137,7 @@ describe('the default preview image', () => {
     const i18n = createI18n({ lng: 'en' });
     const hostileT = i18n.getFixedT('en');
     // Every instance reads the one catalog, so the title is put back.
-    const title = hostileT('cards:preview.defaultTitle');
+    const title = i18n.getFixedT('en', 'cards')('preview.defaultTitle');
     onTestFinished(() => {
       i18n.addResource('en', 'cards', 'preview.defaultTitle', title);
     });
