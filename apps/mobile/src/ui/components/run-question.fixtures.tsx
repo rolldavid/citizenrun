@@ -5,6 +5,47 @@ import type { RunQuestionProps } from './run-question';
 
 const press = (): void => undefined;
 
+const LIMIT = {
+  title: "You're running for 3 offices",
+  body: 'Three at a time is the most. Choose one to drop to run for County Treasurer.',
+  rows: [
+    {
+      id: 'over',
+      title: 'School Board Member, District 2',
+      place: 'Fixture Wren County, ZZ',
+      illustration: 'school-board',
+      date: 'The election was Tue, Nov 3',
+      standing: '4 steps done · Only you see it',
+    },
+    {
+      id: 'closes',
+      title: 'City Council Member',
+      place: 'Fixture Marlow, ZZ',
+      illustration: 'city-council',
+      date: 'Filing closes Jan 22, 2027',
+      standing: '1 step done · Public',
+    },
+    {
+      id: 'none',
+      title: 'Soil and Water Conservation District Supervisor, Subdistrict 4',
+      place: 'Fixture Upper Marlow and Lower Marlow Joint Conservation District, ZZ',
+      illustration: null,
+      date: 'Election date not known yet',
+      standing: 'No steps done yet · Only you see it',
+    },
+  ],
+  chosen: null,
+  onChoose: press,
+  ends: 'The plan of the one you drop is closed and its reminders stop.',
+  yes: '',
+} as const;
+const CHOSEN = {
+  ...LIMIT,
+  chosen: 'over',
+  ends: 'Your plan for School Board Member, District 2 is closed and its reminders stop.',
+  yes: 'Drop School Board Member, District 2 and run',
+} as const;
+
 const QUESTION = {
   open: true,
   onClose: press,
@@ -17,6 +58,8 @@ const QUESTION = {
   },
   busy: false,
   failure: null,
+  last: false,
+  limit: null,
 } as const;
 
 export const STATES = {
@@ -45,6 +88,21 @@ export const STATES = {
     ...QUESTION,
     failure: { text: 'This office is no longer listed.', again: false },
     testID: 'gallery.run-question-refused',
+  },
+  third: { ...QUESTION, last: true, testID: 'gallery.run-question-third' },
+  limit: { ...QUESTION, limit: LIMIT, testID: 'gallery.run-question-limit' },
+  limitChosen: { ...QUESTION, limit: CHOSEN, testID: 'gallery.run-question-limit-chosen' },
+  limitWaiting: {
+    ...QUESTION,
+    limit: CHOSEN,
+    busy: true,
+    testID: 'gallery.run-question-limit-waiting',
+  },
+  limitFailed: {
+    ...QUESTION,
+    limit: CHOSEN,
+    failure: { text: 'Something went wrong on our side. Try again.', again: true },
+    testID: 'gallery.run-question-limit-failed',
   },
 } as const satisfies Readonly<Record<string, RunQuestionProps>>;
 

@@ -1,22 +1,13 @@
 import type { ErrorCode } from '@citizenrun/shared';
-import {
-  getGetDeclarationQueryKey,
-  getGetOfficeQueryKey,
-  getListMyDeclarationsInfiniteQueryKey,
-  getListMyDeclarationsQueryKey,
-  getListOfficeDeclarationsInfiniteQueryKey,
-  getListOfficeDeclarationsQueryKey,
-  withdrawDeclaration,
-} from '@citizenrun/shared/api';
+import { withdrawDeclaration } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { patchOfficeViewerEverywhere } from '@/features/office';
 import { dismissTo } from '@/lib/navigation';
-import { applyFeedPatch } from '@/lib/optimistic-feed';
 import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
-import { calendar } from '@/platform/calendar';
+
+import { forgetDeclaration } from './forget-declaration';
 
 export type WithdrawDeclaration = {
   withdraw: () => void;
@@ -64,18 +55,7 @@ export function useWithdrawDeclaration(input: {
         }
         return;
       }
-      // D-172: Android deletes the app's events of this declaration; iOS and the web do nothing.
-      await calendar.removeDeclarationEvents(declarationId);
-      patchOfficeViewerEverywhere(client, officeId, { running: false, declarationId: null });
-      applyFeedPatch(client, { entity: 'office', id: officeId, running: false });
-      void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(officeSlug) });
-      void client.invalidateQueries({ queryKey: getListOfficeDeclarationsQueryKey(officeId) });
-      void client.invalidateQueries({
-        queryKey: getListOfficeDeclarationsInfiniteQueryKey(officeId),
-      });
-      void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
-      void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
-      client.removeQueries({ queryKey: getGetDeclarationQueryKey(declarationId), exact: true });
+      await forgetDeclaration(client, { declarationId, officeId, officeSlug });
       inFlight.current = false;
       if (mounted.current) {
         setPending(false);

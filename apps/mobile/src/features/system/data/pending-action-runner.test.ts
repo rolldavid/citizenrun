@@ -95,7 +95,7 @@ describe('runPendingAction', () => {
       await press({ kind: 'run', ...OFFICE }, page);
       expect(runMoment()).toMatchObject({
         ask: { office: { id: ID }, path: page, openPlan: true },
-        step: { at: 'asking' },
+        step: { at: 'opening' },
       });
       expect(stub.requests.map((request) => request.method)).toEqual(['GET']);
       expect(routerCalls).toEqual([]);
@@ -140,7 +140,7 @@ describe('runPendingAction', () => {
     answer(path, json(200, fixtureOfficeSummary({ id: ID, slug: OFFICE.slug })), 'GET');
     pendingActionResult()?.onRetry();
     await vi.waitFor(() => {
-      expect(runMoment()?.step.at).toBe('asking');
+      expect(runMoment()?.step.at).toBe('opening');
     });
     expect(pendingActionResult()).toBeNull();
     expect(stub.requests).toHaveLength(2);

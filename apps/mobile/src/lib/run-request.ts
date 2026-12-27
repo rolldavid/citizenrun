@@ -1,6 +1,6 @@
 // The office a person asked to run for, from the press until the plan opens. Memory only: a page load
 // starts with nothing asked.
-import type { ErrorCode, OfficeSummary } from '@citizenrun/shared';
+import type { DeclarationView, ErrorCode, OfficeSummary } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
 import type { Href } from '@/lib/view-models/common.types';
@@ -16,13 +16,22 @@ export type RunAsk = {
   onRan: (() => void) | null;
 };
 
+/** `opening`: the person's runs are read, and nothing is drawn yet. */
 export type RunStep =
+  | { at: 'opening' }
   | { at: 'asking' }
   | { at: 'sending' }
   | { at: 'failed'; reason: ErrorCode | 'offline' }
   | { at: 'celebrating' };
 
-export type RunMoment = { ask: RunAsk; step: RunStep };
+export type RunMoment = {
+  ask: RunAsk;
+  step: RunStep;
+  /** The offices the person runs for, as last read; null where they are not known. */
+  runs: readonly DeclarationView[] | null;
+  /** The run to be dropped for this one, where the runs are as many as an account may have. */
+  chosen: string | null;
+};
 
 let moment: RunMoment | null = null;
 const listeners = new Set<() => void>();
@@ -47,7 +56,7 @@ export function askToRun(ask: RunAsk): void {
   if (moment !== null && (moment.step.at === 'sending' || moment.step.at === 'celebrating')) {
     return;
   }
-  set({ ask, step: { at: 'asking' } });
+  set({ ask, step: { at: 'opening' }, runs: null, chosen: null });
 }
 
 /** Moves the ask on; false when it is over or another took its place. */
@@ -55,8 +64,26 @@ export function stepRun(ask: RunAsk, step: RunStep): boolean {
   if (moment?.ask !== ask) {
     return false;
   }
-  set({ ask, step });
+  set({ ...moment, step });
   return true;
+}
+
+/** Asks with the person's runs as they are now; false when the ask is over. */
+export function askWithRuns(ask: RunAsk, runs: RunMoment['runs']): boolean {
+  if (moment?.ask !== ask) {
+    return false;
+  }
+  const { chosen } = moment;
+  const stays = runs?.some((run) => run.id === chosen) ?? false;
+  set({ ask, step: { at: 'asking' }, runs, chosen: stays ? chosen : null });
+  return true;
+}
+
+/** Chooses the run to be dropped. */
+export function chooseRunToDrop(ask: RunAsk, id: string): void {
+  if (moment?.ask === ask && (moment.step.at === 'asking' || moment.step.at === 'failed')) {
+    set({ ...moment, step: { at: 'asking' }, chosen: id });
+  }
 }
 
 /** Ends the ask; false when it was over already. */

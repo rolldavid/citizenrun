@@ -1,0 +1,444 @@
+import type { DeclarationView, OfficeSummary } from '@citizenrun/shared';
+import {
+  getGetOfficeQueryKey,
+  getListMyDeclarationsInfiniteQueryKey,
+  getListMyDeclarationsQueryKey,
+} from '@citizenrun/shared/api';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, screen } from '@testing-library/react';
+import type { JSX } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useRunOffice } from '@/features/office';
+import { RunHost } from '@/features/run/root';
+import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
+import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
+import { resetRunMoment, runMoment } from '@/lib/run-request';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import {
+  fixtureDeclarationDetail,
+  fixtureOfficeSummary,
+} from '@/lib/view-models/__fixtures__/civic';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
+import { calendarFake } from '@/test/platform/calendar';
+import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
+import { finishSignIn } from '@/test/run';
+import { Button } from '@/ui/components/button';
+import { ToastHost } from '@/ui/components/toast';
+import { motion } from '@/ui/motion';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('nothing here loads an asset');
+  },
+}));
+
+const OFFICE: OfficeSummary = fixtureOfficeSummary();
+const PAGE = `/office/${OFFICE.slug}`;
+const PLAN = `${PAGE}/run`;
+const RUN_PATH = `/v1/offices/${OFFICE.id}/run`;
+const MINE_PATH = '/v1/me/declarations';
+const DETAIL = fixtureDeclarationDetail(OFFICE);
+/** Longer than a press waits for the person's runs. */
+const PAST_THE_WAIT_MS = 1000;
+
+function idOf(index: number): string {
+  return `01890000-0000-7000-8000-0000000007${String(index).padStart(2, '0')}`;
+}
+
+/** An open run for an office of its own. */
+function runOf(
+  index: number,
+  title: string,
+  extra: Partial<DeclarationView> = {},
+): DeclarationView {
+  const office = fixtureOfficeSummary({
+    id: `01890000-0000-7000-8000-0000000008${String(index).padStart(2, '0')}`,
+    slug: `zz-fixture-run-${String(index)}`,
+    title,
+    nextElection: null,
+    filingDeadline: null,
+    filingStatus: 'dates_not_known',
+  });
+  return { ...fixtureDeclarationDetail(office, idOf(index)).declaration, ...extra };
+}
+
+const LATER = runOf(1, 'City Clerk', { electionDate: '2099-11-03', stepsDone: 2 });
+const UNKNOWN = runOf(2, 'County Coroner', { isPublic: true, publicListed: true });
+const OVER = runOf(3, 'School Board Member', { electionDate: '2020-11-03', filed: true });
+const THREE = [UNKNOWN, LATER, OVER];
+
+let stub: ApiStub;
+let mine: readonly DeclarationView[] = [];
+let mineReply: () => StubReply;
+let runReply: (request: RecordedRequest) => StubReply;
+let more: StubRoute[] = [];
+
+function Page(): JSX.Element {
+  const { run } = useRunOffice();
+  return (
+    <Button
+      variant="run"
+      label="Run for this office"
+      testID="page.run"
+      onPress={() => {
+        run(OFFICE, { openPlan: true });
+      }}
+    />
+  );
+}
+
+function mount(): void {
+  renderWithProviders(
+    <QueryClientProvider client={queryClient.get()}>
+      <ToastHost>
+        <Page />
+        <RunHost />
+      </ToastHost>
+    </QueryClientProvider>,
+  );
+}
+
+function useRoutes(): void {
+  stub.use([
+    { method: 'GET', path: MINE_PATH, reply: () => mineReply() },
+    { method: 'POST', path: RUN_PATH, reply: (request) => runReply(request) },
+    ...more,
+  ]);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
+  });
+  setViewport(1440, 900);
+  stub = installApiStub([]);
+  mine = THREE;
+  more = [];
+  mineReply = () => json(200, { items: mine, nextCursor: null });
+  runReply = () => json(201, DETAIL);
+  useRoutes();
+  configureTestApiClient();
+  markNavigationReady();
+  setRoute(PAGE);
+  trackCurrentPath(PAGE);
+  setSessionPresence('present');
+});
+
+afterEach(() => {
+  act(() => {
+    resetRunMoment();
+  });
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  takePendingAction();
+  resetPendingAction();
+  resetSessionPresence();
+  resetNavigationState();
+  resetRouterMock();
+});
+
+/** Moves the clock, and lets the code and the answers that wait on it arrive. */
+async function pass(ms = 0): Promise<void> {
+  for (let round = 0; round < 8; round += 1) {
+    await act(async () => {
+      await vi.dynamicImportSettled();
+      await vi.advanceTimersByTimeAsync(round === 0 ? ms : 0);
+    });
+  }
+}
+
+async function pressRun(): Promise<void> {
+  screen.getByTestId('page.run').focus();
+  fireEvent.click(screen.getByTestId('page.run'));
+  await pass();
+  await pass(motion.duration.sheet);
+}
+
+async function press(testID: string): Promise<void> {
+  fireEvent.click(screen.getByTestId(testID));
+  await pass(motion.duration.sheet);
+}
+
+const sheet = (): HTMLElement | null => screen.queryByTestId('run.question');
+const words = (): string => sheet()?.textContent ?? '';
+const yes = (): HTMLElement => screen.getByTestId('run.question-yes');
+const rows = (): HTMLElement[] => screen.getAllByRole('radio');
+const rowOf = (run: DeclarationView): string => `run.question-row-${run.id}`;
+const sent = (method: string, path: string): RecordedRequest[] =>
+  stub.requests.filter((request) => request.method === method && request.path === path);
+
+describe('three offices already', () => {
+  it('shows the three to choose from, not the question, and sends no run', async () => {
+    mount();
+    await pressRun();
+    expect(words()).toContain("You're running for 3 offices");
+    expect(words()).toContain(`Choose one to drop to run for ${OFFICE.title}.`);
+    expect(words()).not.toContain('Run for this office?');
+    expect(words()).not.toContain('!');
+    // The election that is over first, with its day; the one with no date last.
+    expect(rows().map((row) => row.getAttribute('data-testid'))).toEqual(
+      [OVER, LATER, UNKNOWN].map(rowOf),
+    );
+    const [over, later, unknown] = rows().map((row) => row.textContent);
+    expect(over).toContain('The election was Nov 3, 2020');
+    expect(over).toContain('Filed · Only you see it');
+    expect(later).toContain('The election is Nov 3, 2099');
+    expect(later).toContain('2 steps done · Only you see it');
+    expect(unknown).toContain('Election date not known yet');
+    expect(unknown).toContain('No steps done yet · Public');
+    // Nothing is chosen for the person.
+    expect(rows().every((row) => row.getAttribute('aria-checked') === 'false')).toBe(true);
+    expect(yes().textContent).toBe('Choose one to drop');
+    fireEvent.click(yes());
+    await pass();
+    expect(sent('POST', RUN_PATH)).toEqual([]);
+  });
+
+  it('one press chooses, the next drops it and runs, and the same celebration comes', async () => {
+    const client = queryClient.get();
+    client.setQueryData(getGetOfficeQueryKey(UNKNOWN.office.slug), UNKNOWN.office);
+    mount();
+    await pressRun();
+    await press(rowOf(UNKNOWN));
+    expect(yes().textContent).toBe('Drop County Coroner and run');
+    expect(screen.getByTestId('run.question-ends').textContent).toBe(
+      'Your plan for County Coroner is closed, its reminders stop and your public listing is removed.',
+    );
+    mine = [LATER, OVER, DETAIL.declaration];
+    fireEvent.click(yes());
+    fireEvent.click(yes());
+    await pass(motion.duration.sheet);
+    expect(sent('POST', RUN_PATH).map((request) => request.body)).toEqual([
+      { insteadOf: UNKNOWN.id },
+    ]);
+    expect(sheet()).toBeNull();
+    expect(screen.getByTestId('run.celebration').textContent).toContain(OFFICE.title);
+    // The dropped office reads Run again, and the phone's dates of it go.
+    expect(calendarFake.calls).toContainEqual({
+      op: 'removeDeclarationEvents',
+      declarationId: UNKNOWN.id,
+    });
+    const dropped = client.getQueryData<OfficeSummary>(getGetOfficeQueryKey(UNKNOWN.office.slug));
+    expect(dropped?.viewer).toMatchObject({ running: false, declarationId: null });
+
+    await pass(motion.duration.celebrationHold);
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+  });
+
+  it('says what stays with the election office where the dropped run was filed', async () => {
+    mount();
+    await pressRun();
+    await press(rowOf(OVER));
+    expect(screen.getByTestId('run.question-ends').textContent).toBe(
+      'Your plan for School Board Member is closed and its reminders stop. What you filed with the election office stays filed until you withdraw it there.',
+    );
+  });
+
+  it('Not now, Esc and a press outside drop nothing', async () => {
+    mount();
+    for (const close of ['run.question-no', 'run.question-scrim']) {
+      await pressRun();
+      await press(rowOf(LATER));
+      await press(close);
+      expect(sheet()).toBeNull();
+    }
+    await pressRun();
+    // The last choice is not kept.
+    expect(rows().every((row) => row.getAttribute('aria-checked') === 'false')).toBe(true);
+    fireEvent.keyUp(document, { key: 'Escape' });
+    await pass(motion.duration.sheet);
+    expect(sheet()).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('page.run'));
+    expect(sent('POST', RUN_PATH)).toEqual([]);
+  });
+
+  it.each([
+    ['a dialog', 1440],
+    ['a sheet', 390],
+  ])('works by the keyboard in %s', async (_form, width) => {
+    setViewport(width, 844);
+    mount();
+    await pressRun();
+    expect(document.activeElement).toBe(screen.getByTestId(rowOf(OVER)));
+    // One stop in the Tab order, and the arrows move the choice and the focus.
+    expect(rows().map((row) => row.tabIndex)).toEqual([0, -1, -1]);
+    const group = screen.getByRole('radiogroup');
+    expect(group.getAttribute('aria-label')).toContain("You're running for 3 offices");
+    fireEvent.keyDown(screen.getByTestId(rowOf(OVER)), { key: 'ArrowDown' });
+    await pass();
+    expect(document.activeElement).toBe(screen.getByTestId(rowOf(LATER)));
+    expect(rows().map((row) => row.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+    expect(yes().textContent).toBe('Drop City Clerk and run');
+  });
+
+  it('a failure stays in place, the old runs stand, and the same press tries again', async () => {
+    runReply = () => ({ kind: 'network_error' });
+    mount();
+    await pressRun();
+    await press(rowOf(LATER));
+    await press('run.question-yes');
+    expect(screen.getByTestId('run.question-failure').textContent).toContain("isn't available");
+    expect(yes().textContent).toBe('Drop City Clerk and run');
+    expect(calendarFake.calls).toEqual([]);
+    runReply = () => json(201, DETAIL);
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH).map((request) => request.body)).toEqual([
+      { insteadOf: LATER.id },
+      { insteadOf: LATER.id },
+    ]);
+    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+  });
+
+  it('keeps a run the server did not end, where the new one was open already', async () => {
+    runReply = () => json(200, DETAIL);
+    mount();
+    await pressRun();
+    await press(rowOf(LATER));
+    await press('run.question-yes');
+    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+    expect(calendarFake.calls).toEqual([]);
+  });
+
+  it('a run dropped on another device makes room: the question comes back', async () => {
+    runReply = () => {
+      mine = [UNKNOWN, OVER];
+      return apiError(404, 'not_found');
+    };
+    mount();
+    await pressRun();
+    await press(rowOf(LATER));
+    await press('run.question-yes');
+    expect(words()).toContain('Run for this office?');
+    expect(screen.queryByTestId('run.question-failure')).toBeNull();
+    runReply = () => json(201, DETAIL);
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH).at(-1)?.body).toEqual({});
+    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+  });
+});
+
+describe('where the runs are not known at the press', () => {
+  it("the question opens, and the server's refusal turns it into the choice", async () => {
+    mineReply = () => ({ kind: 'hang' });
+    runReply = (request) =>
+      JSON.stringify(request.body) === '{}'
+        ? apiError(422, 'run_limit_reached')
+        : json(201, DETAIL);
+    mount();
+    await pressRun();
+    // Nothing yet: the runs are still being read.
+    expect(sheet()).toBeNull();
+    await pass(PAST_THE_WAIT_MS);
+    expect(words()).toContain('Run for this office?');
+
+    mineReply = () => json(200, { items: mine, nextCursor: null });
+    await press('run.question-yes');
+    expect(words()).toContain("You're running for 3 offices");
+    expect(screen.queryByTestId('run.question-failure')).toBeNull();
+    await press(rowOf(OVER));
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH).at(-1)?.body).toEqual({ insteadOf: OVER.id });
+    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+  });
+
+  it('says the limit in words, and the press can be repeated, while they cannot be read', async () => {
+    mineReply = () => ({ kind: 'network_error' });
+    runReply = () => apiError(422, 'run_limit_reached');
+    mount();
+    await pressRun();
+    await press('run.question-yes');
+    expect(screen.getByTestId('run.question-failure').textContent).toContain('3 offices at a time');
+    mineReply = () => json(200, { items: mine, nextCursor: null });
+    await press('run.question-yes');
+    expect(words()).toContain("You're running for 3 offices");
+  });
+});
+
+describe('around the limit', () => {
+  it.each([
+    [0, false],
+    [1, false],
+    [2, true],
+  ])('with %i open the question says it will be the third: %s', async (open, said) => {
+    mine = THREE.slice(0, open);
+    mount();
+    await pressRun();
+    expect(words()).toContain('Run for this office?');
+    expect(words().includes('This will be your third.')).toBe(said);
+  });
+
+  it('more than three from before are dropped one at a time, down to the swap', async () => {
+    const fourth = runOf(4, 'County Assessor');
+    mine = [...THREE, fourth];
+    more = [
+      {
+        method: 'DELETE',
+        path: `/v1/declarations/${fourth.id}`,
+        reply: { kind: 'empty', status: 204 },
+      },
+    ];
+    useRoutes();
+    mount();
+    await pressRun();
+    expect(words()).toContain("You're running for 4 offices");
+    expect(words()).toContain('drop 2 of them, one at a time');
+    await press(rowOf(fourth));
+    expect(yes().textContent).toBe('Drop County Assessor');
+    mine = THREE;
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH)).toEqual([]);
+    expect(words()).toContain("You're running for 3 offices");
+    expect(rows()).toHaveLength(3);
+    await press(rowOf(OVER));
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH).map((request) => request.body)).toEqual([{ insteadOf: OVER.id }]);
+  });
+
+  it('reads the runs once for presses close together, and again after they changed', async () => {
+    mount();
+    await pressRun();
+    await press('run.question-no');
+    await pressRun();
+    expect(sent('GET', MINE_PATH)).toHaveLength(1);
+    expect(sent('GET', MINE_PATH)[0]?.query).toEqual({ status: 'open', limit: '50' });
+    await press('run.question-no');
+    const client = queryClient.get();
+    await client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
+    await client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
+    await pressRun();
+    expect(sent('GET', MINE_PATH)).toHaveLength(2);
+  });
+
+  it('a visitor who runs for three meets the choice after the sign-in', async () => {
+    setSessionPresence('absent');
+    mount();
+    await pressRun();
+    expect(sheet()).toBeNull();
+    more = [{ method: 'GET', path: `/v1/offices/${OFFICE.slug}`, reply: json(200, OFFICE) }];
+    useRoutes();
+    act(() => {
+      setRoute(PAGE);
+      trackCurrentPath(PAGE);
+      setSessionPresence('present');
+    });
+    await finishSignIn();
+    await pass();
+    await pass(motion.duration.sheet);
+    expect(words()).toContain("You're running for 3 offices");
+    expect(runMoment()?.step.at).toBe('asking');
+  });
+});

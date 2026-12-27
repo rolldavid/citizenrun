@@ -110,7 +110,9 @@ describe('useRunOffice', () => {
     press(hook, OFFICE);
     expect(runMoment()).toEqual({
       ask: { office: OFFICE, path: PAGE, openPlan: true, onRan: null },
-      step: { at: 'asking' },
+      step: { at: 'opening' },
+      runs: null,
+      chosen: null,
     });
     // A press on another office asks about that one.
     press(hook, OTHER, false);

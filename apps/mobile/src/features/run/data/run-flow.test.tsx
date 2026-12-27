@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
-import { askToRun, resetRunMoment, runMoment } from '@/lib/run-request';
+import { askToRun, askWithRuns, resetRunMoment, runMoment } from '@/lib/run-request';
 import type { RunAsk } from '@/lib/run-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
@@ -102,10 +102,11 @@ function runRequests() {
   return stub.requests.filter((request) => request.method === 'POST' && request.path === RUN_PATH);
 }
 
-/** A press on Run, up to the question. */
+/** A press on Run, up to the question, for someone whose other runs are not known. */
 function ask(openPlan = true, onRan: (() => void) | null = null): RunAsk {
   const asked: RunAsk = { office: OFFICE, path: PAGE, openPlan, onRan };
   askToRun(asked);
+  askWithRuns(asked, null);
   return asked;
 }
 
@@ -215,7 +216,7 @@ describe('confirmRun', () => {
     // Nor can another press on Run take its place, or anything close it, while it waits.
     askToRun({ ...asked, office: OTHER });
     declineRun(asked);
-    expect(runMoment()).toEqual({ ask: asked, step: { at: 'sending' } });
+    expect(runMoment()).toMatchObject({ ask: asked, step: { at: 'sending' } });
 
     answer();
     await Promise.all([first, second]);

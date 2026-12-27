@@ -11,6 +11,8 @@ import { Button } from './button';
 import { Icon } from './icon';
 import { Notice } from './notice';
 import { OfficeTile } from './office-tile';
+import { RunLimit, RunLimitAnswers } from './run-limit';
+import type { RunLimitProps } from './run-limit';
 import { Sheet } from './sheet';
 import { SubjectRow } from './sign-up-subject';
 import { Text } from './text';
@@ -32,6 +34,10 @@ export type RunQuestionProps = {
   busy: boolean;
   /** What went wrong, in one sentence; `again` where the same press can still succeed. */
   failure: { text: string; again: boolean } | null;
+  /** True where one more run makes as many as an account may have: said in one quiet line. */
+  last: boolean;
+  /** The offices one runs for, in the place of the question, where they are as many as may be. */
+  limit: RunLimitProps | null;
   testID?: string;
 };
 
@@ -41,13 +47,15 @@ const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: s
 const LINE_ICON: ViewStyle = { width: size.icon.medium, alignItems: 'center' };
 const LINE_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const CLOSES: ViewStyle = { marginTop: space.x1 };
+const LAST: ViewStyle = { marginTop: space.x4 };
 const FAILURE: ViewStyle = { marginTop: space.x4 };
 const ANSWERS: ViewStyle = { marginTop: space.x6, gap: space.x2 };
 
 /**
  * C-RunQuestion: asked on every press on Run, before anything is sent. The office comes first, then
  * the question and what a yes means in three short lines, then the two answers. A dialog from medium
- * up and a sheet on a phone. The focus starts on the yes, so Enter confirms.
+ * up and a sheet on a phone. The focus starts on the yes, so Enter confirms. With `limit` the same
+ * frame holds C-RunLimit.
  */
 export function RunQuestion({
   open,
@@ -56,16 +64,19 @@ export function RunQuestion({
   office,
   busy,
   failure,
+  last,
+  limit,
   testID = 'run.question',
 }: RunQuestionProps): JSX.Element {
   const { t } = useTranslation('run');
   const yes = useRef<ViewInstance>(null);
   const failed = failure !== null;
+  const limited = limit !== null;
   const canAnswer = failure === null || failure.again;
 
   // Again after a failure: the button that waited could not hold the focus.
   useEffect(() => {
-    if (!open || busy) return undefined;
+    if (!open || busy || limited) return undefined;
     // In the next frame, once the window of the question has taken note of where the focus was.
     const frame = requestAnimationFrame(() => {
       // Not on every platform's view, whatever the type says.
@@ -75,7 +86,33 @@ export function RunQuestion({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [open, busy, failed]);
+  }, [open, busy, failed, limited]);
+
+  if (limit !== null) {
+    const { yes: words, ...rows } = limit;
+    return (
+      <Sheet
+        open={open}
+        onClose={onClose}
+        label={limit.title}
+        dialogWidth={size.signUpDialog}
+        dismissible={!busy}
+        testID={testID}
+        footer={
+          <RunLimitAnswers
+            yes={words}
+            ready={limit.chosen !== null && canAnswer}
+            busy={busy}
+            onYes={onYes}
+            onClose={onClose}
+            testID={testID}
+          />
+        }
+      >
+        <RunLimit {...rows} busy={busy} failure={failure?.text ?? null} testID={testID} />
+      </Sheet>
+    );
+  }
 
   const lines: readonly { icon: IconName; text: string }[] = [
     { icon: 'doc', text: t('question.plan') },
@@ -123,6 +160,13 @@ export function RunQuestion({
             </View>
           ))}
         </View>
+        {last ? (
+          <View style={LAST} testID={`${testID}-last`}>
+            <Text role="caption" tone="secondary">
+              {t('question.last')}
+            </Text>
+          </View>
+        ) : null}
         {failure === null ? null : (
           <View style={FAILURE}>
             <Notice kind="error" text={failure.text} testID={`${testID}-failure`} />

@@ -253,6 +253,34 @@ export const run = {
     no: 'Not now',
     close: 'Close',
     offline: 'No connection. Nothing was started.',
+    last: 'This will be your third. Three at a time is the most.',
+  },
+  // In the place of the question, for someone who runs for as many offices as one account may.
+  limit: {
+    title: "You're running for {{count, number}} offices",
+    body: 'Three at a time is the most. Choose one to drop to run for {{office}}.',
+    bodyOver:
+      'Three at a time is the most. To run for {{office}}, drop {{count, number}} of them, one at a time.',
+    over: 'The election was {{date}}',
+    closes: 'Filing closes {{date}}',
+    election: 'The election is {{date}}',
+    noDate: 'Election date not known yet',
+    noSteps: 'No steps done yet',
+    steps_one: '{{count, number}} step done',
+    steps_other: '{{count, number}} steps done',
+    standing: '{{steps}} · {{seen}}',
+    public: 'Public',
+    private: 'Only you see it',
+    filed: 'Filed',
+    choose: 'Choose one to drop',
+    yes: 'Drop {{office}} and run',
+    drop: 'Drop {{office}}',
+    ends: 'The plan of the one you drop is closed and its reminders stop.',
+    endsPrivate: 'Your plan for {{office}} is closed and its reminders stop.',
+    endsPublic:
+      'Your plan for {{office}} is closed, its reminders stop and your public listing is removed.',
+    endsFiled:
+      '{{ends}} What you filed with the election office stays filed until you withdraw it there.',
   },
   // Shown once, after the server has said yes.
   celebration: {

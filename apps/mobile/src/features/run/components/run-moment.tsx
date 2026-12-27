@@ -12,6 +12,7 @@ import { deadlineDate, officeRowClosing, officeRowPlace } from '@/ui/present';
 import { useRunMomentActions } from '../view-models/use-run-moment-actions';
 
 import { errorSentence, useRunPresent } from './run-plan-parts';
+import { presentRunLimit } from './present-run-limit';
 import type { PresentCtx } from './present-run-plan';
 
 /** The day filing closes, while it is still to come; null where nobody knows one. */
@@ -49,8 +50,8 @@ export function RunMoment({ moment, open }: { moment: Moment; open: boolean }): 
   const { t, ctx } = useRunPresent();
   // The place of an office is written by the cards' catalog.
   useTranslation('cards');
-  const { ask, step } = moment;
-  const actions = useRunMomentActions(ask, step);
+  const { ask, step, chosen } = moment;
+  const actions = useRunMomentActions(moment);
   const { office } = ask;
   const title = office.title;
   const place = officeRowPlace(office, t);
@@ -59,11 +60,20 @@ export function RunMoment({ moment, open }: { moment: Moment; open: boolean }): 
   return (
     <>
       <RunQuestion
-        open={open && !celebrates}
+        open={open && !celebrates && step.at !== 'opening'}
         office={{ title, place, closes: closesOf(ask, t, ctx), illustration }}
         // It leaves as it stood when the answer came.
         busy={step.at === 'sending' || celebrates}
         failure={failureOf(step, actions.again, t)}
+        last={actions.last}
+        limit={
+          actions.toDrop === null
+            ? null
+            : {
+                ...presentRunLimit({ runs: actions.toDrop, chosen, office: title }, t, ctx),
+                onChoose: actions.onChoose,
+              }
+        }
         onYes={actions.onYes}
         onClose={actions.onClose}
       />
