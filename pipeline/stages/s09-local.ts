@@ -15,6 +15,7 @@ import {
   LOCAL_TERM_END_HOLD_DAYS,
   evaluateLocalTermHold,
   isRosterReadKept,
+  isSourceDeferredByEditionDate,
   shouldKeepPreviousDirectoryRows,
   type LocalTermHoldResult,
 } from './local/roster-retention.ts';
@@ -7123,7 +7124,9 @@ async function runRosters(
             tracksRegistered &&
             registered.some(
               ([key]) =>
-                !GATED_DIRECTORY_READERS.has(key) && stored?.payload.outcomes[key] === undefined,
+                !GATED_DIRECTORY_READERS.has(key) &&
+                !isSourceDeferredByEditionDate(key, ctx.today) &&
+                stored?.payload.outcomes[key] === undefined,
             )
           );
         })()
@@ -8665,7 +8668,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     const browser = browsers.get(ctx) ?? null;
     const sourceHosts = await directoryHostsMap();
     const dueReaders = (DIRECTORY_READERS[state] ?? []).filter(
-      ([directory]) => !skip.has(directory),
+      ([directory]) => !skip.has(directory) && !isSourceDeferredByEditionDate(directory, ctx.today),
     );
     const reads: DirectoryRead[] = await runHostPool(dueReaders, {
       maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
