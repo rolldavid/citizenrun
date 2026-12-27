@@ -6,6 +6,7 @@ import type { CongressMember } from '../sources/congress-terms.ts';
 import {
   aliasName,
   buildMemberIndex,
+  buildStatementHolders,
   familyKey,
   isLink,
   knownPerson,
@@ -14,11 +15,13 @@ import {
   matchEthicsName,
   matchMemberFiling,
   matchStateName,
+  matchStateStatement,
   nameTokens,
   nicknameIndex,
   tokensAgree,
 } from './documents-match.ts';
 import type { KnownPerson, MemberIndex } from './documents-match.ts';
+import { buildPeopleFacts } from './own-words-people.ts';
 import {
   CANDIDATES,
   PAT_A,
@@ -234,5 +237,388 @@ describe('M4, state names', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('state disclosure statement matching (seat + full name, fail-closed)', () => {
+  const people = buildPeopleFacts({
+    fullVersion: 'fixture',
+    people: [
+      {
+        source_key: 'roster:nj-westfield-mayor:jane-smith',
+        name: 'Jane Smith',
+        last_name: 'Smith',
+        party: null,
+        website: null,
+      },
+      {
+        source_key: 'roster:nj-washington-bergen-council:alex-rivera',
+        name: 'Alex Rivera',
+        last_name: 'Rivera',
+        party: null,
+        website: null,
+      },
+      {
+        source_key: 'roster:nj-washington-morris-council:alex-rivera',
+        name: 'Alex Rivera',
+        last_name: 'Rivera',
+        party: null,
+        website: null,
+      },
+      {
+        source_key: 'roster:nj-alpine-council:robert-chen-1',
+        name: 'Robert Chen',
+        last_name: 'Chen',
+        party: null,
+        website: null,
+      },
+      {
+        source_key: 'roster:nj-alpine-council:robert-chen-2',
+        name: 'Robert M. Chen',
+        last_name: 'Chen',
+        party: null,
+        website: null,
+      },
+      {
+        source_key: 'openstates:ocd-person/00000000-0000-4000-8000-000000000031',
+        name: 'Robert Fixture',
+        last_name: 'Fixture',
+        party: null,
+        website: null,
+      },
+      {
+        source_key: 'roster:wa-duvall-council:sara-taylor',
+        name: 'Sara Taylor',
+        last_name: 'Taylor',
+        party: null,
+        website: null,
+      },
+    ],
+    jurisdictions: [
+      { source_key: 'state:NJ', name: 'New Jersey', state: 'NJ', kind: 'state' },
+      { source_key: 'county:nj-union', name: 'Union County', state: 'NJ', kind: 'county' },
+      { source_key: 'county:nj-bergen', name: 'Bergen County', state: 'NJ', kind: 'county' },
+      { source_key: 'county:nj-morris', name: 'Morris County', state: 'NJ', kind: 'county' },
+      {
+        source_key: 'census:nj-westfield',
+        name: 'Westfield town',
+        state: 'NJ',
+        kind: 'city',
+        parent_key: 'county:nj-union',
+      },
+      {
+        source_key: 'census:nj-wash-bergen',
+        name: 'Washington township',
+        state: 'NJ',
+        kind: 'township',
+        parent_key: 'county:nj-bergen',
+      },
+      {
+        source_key: 'census:nj-wash-morris',
+        name: 'Washington township',
+        state: 'NJ',
+        kind: 'township',
+        parent_key: 'county:nj-morris',
+      },
+      {
+        source_key: 'census:nj-alpine',
+        name: 'Alpine borough',
+        state: 'NJ',
+        kind: 'city',
+        parent_key: 'county:nj-bergen',
+      },
+      { source_key: 'state:WA', name: 'Washington', state: 'WA', kind: 'state' },
+      { source_key: 'census:wa-duvall', name: 'Duvall city', state: 'WA', kind: 'city' },
+    ],
+    offices: [
+      {
+        source_key: 'nj-westfield-mayor',
+        office_type_id: 'mayor',
+        jurisdiction_key: 'census:nj-westfield',
+        title: 'Mayor of Westfield',
+      },
+      {
+        source_key: 'nj-wash-bergen-committee',
+        office_type_id: 'township-board',
+        jurisdiction_key: 'census:nj-wash-bergen',
+        title: 'Washington Township Committee',
+      },
+      {
+        source_key: 'nj-wash-morris-committee',
+        office_type_id: 'township-board',
+        jurisdiction_key: 'census:nj-wash-morris',
+        title: 'Washington Township Committee',
+      },
+      {
+        source_key: 'nj-alpine-council',
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:nj-alpine',
+        title: 'Alpine Borough Council',
+      },
+      {
+        source_key: 'wa-state-senate-district-31',
+        office_type_id: 'state-senate',
+        jurisdiction_key: 'state:WA',
+        district_key: 'wa:sldu:31',
+        title: 'Washington State Senator District 31',
+      },
+      {
+        source_key: 'wa-duvall-city-council-pos-3',
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:wa-duvall',
+        title: 'Duvall City Council',
+      },
+    ],
+    officeholders: [
+      {
+        person_key: 'roster:nj-westfield-mayor:jane-smith',
+        office_key: 'nj-westfield-mayor',
+        until: null,
+      },
+      {
+        person_key: 'roster:nj-washington-bergen-council:alex-rivera',
+        office_key: 'nj-wash-bergen-committee',
+        until: null,
+      },
+      {
+        person_key: 'roster:nj-washington-morris-council:alex-rivera',
+        office_key: 'nj-wash-morris-committee',
+        until: null,
+      },
+      {
+        person_key: 'roster:nj-alpine-council:robert-chen-1',
+        office_key: 'nj-alpine-council',
+        until: null,
+      },
+      {
+        person_key: 'roster:nj-alpine-council:robert-chen-2',
+        office_key: 'nj-alpine-council',
+        until: null,
+      },
+      {
+        person_key: 'openstates:ocd-person/00000000-0000-4000-8000-000000000031',
+        office_key: 'wa-state-senate-district-31',
+        until: null,
+      },
+      {
+        person_key: 'roster:wa-duvall-council:sara-taylor',
+        office_key: 'wa-duvall-city-council-pos-3',
+        seat_label: 'Position 3',
+        until: null,
+      },
+    ],
+  });
+
+  const njHolders = buildStatementHolders('NJ', people);
+  const waHolders = buildStatementHolders('WA', people);
+
+  it('links by (state, seat/office, full name) including county disambiguation and nicknames', () => {
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'Jane Smith',
+          year: 2026,
+          seats: [
+            {
+              state: 'NJ',
+              officeTypeId: 'mayor',
+              jurisdictionName: 'Westfield',
+              county: 'Union',
+            },
+          ],
+        },
+        { aliases: [], holders: njHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({
+      personKey: 'roster:nj-westfield-mayor:jane-smith',
+      basis: 'state_district_name',
+    });
+
+    // Same-name township in Bergen vs Morris disambiguated strictly by county.
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'Rivera, Alex',
+          year: 2026,
+          seats: [
+            {
+              state: 'NJ',
+              officeTypeId: 'township-board',
+              jurisdictionName: 'Washington',
+              county: 'Bergen',
+            },
+          ],
+        },
+        { aliases: [], holders: njHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({
+      personKey: 'roster:nj-washington-bergen-council:alex-rivera',
+      basis: 'state_district_name',
+    });
+
+    // Legislative district + nickname agreement.
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'Bob Fixture',
+          year: 2025,
+          seats: [{ state: 'WA', officeTypeId: 'state-senate', district: '31' }],
+        },
+        { aliases: [], holders: waHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({
+      personKey: 'openstates:ocd-person/00000000-0000-4000-8000-000000000031',
+      basis: 'state_district_name',
+    });
+
+    // Local seat position matches when equal and fails closed when different.
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'Sara Taylor',
+          year: 2026,
+          seats: [
+            {
+              state: 'WA',
+              officeTypeId: 'city-council',
+              jurisdictionName: 'Duvall',
+              seatLabel: 'Pos. 03',
+            },
+          ],
+        },
+        { aliases: [], holders: waHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({
+      personKey: 'roster:wa-duvall-council:sara-taylor',
+      basis: 'state_district_name',
+    });
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'Sara Taylor',
+          year: 2026,
+          seats: [
+            {
+              state: 'WA',
+              officeTypeId: 'city-council',
+              jurisdictionName: 'Duvall',
+              seatLabel: 'Position 1',
+            },
+          ],
+        },
+        { aliases: [], holders: waHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({ miss: 'no_seat_holder' });
+  });
+
+  it('fails closed on ambiguous seats, missing county disambiguation, surname-only mismatch, or missing seats', () => {
+    // Same-name township without county matches two distinct Alex Riveras -> HELD (ambiguous).
+    const noCounty = matchStateStatement(
+      {
+        filerName: 'Alex Rivera',
+        year: 2026,
+        seats: [
+          {
+            state: 'NJ',
+            officeTypeId: 'township-board',
+            jurisdictionName: 'Washington',
+            county: null,
+          },
+        ],
+      },
+      { aliases: [], holders: njHolders, nicknames: NICKNAMES, proposalPool: [] },
+    );
+    expect(isLink(noCounty)).toBe(false);
+    expect('miss' in noCounty ? noCounty.miss : null).toBe('ambiguous');
+
+    // Two Roberts on Alpine council -> HELD (ambiguous).
+    const twoRoberts = matchStateStatement(
+      {
+        filerName: 'Bob Chen',
+        year: 2026,
+        seats: [
+          {
+            state: 'NJ',
+            officeTypeId: 'city-council',
+            jurisdictionName: 'Alpine',
+            county: 'Bergen',
+          },
+        ],
+      },
+      { aliases: [], holders: njHolders, nicknames: NICKNAMES, proposalPool: [] },
+    );
+    expect(isLink(twoRoberts)).toBe(false);
+    expect('miss' in twoRoberts ? twoRoberts.miss : null).toBe('ambiguous');
+
+    // Same surname but different given name on Westfield Mayor -> HELD (name_disagrees).
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'John Smith',
+          year: 2026,
+          seats: [
+            {
+              state: 'NJ',
+              officeTypeId: 'mayor',
+              jurisdictionName: 'Westfield',
+              county: 'Union',
+            },
+          ],
+        },
+        { aliases: [], holders: njHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({ miss: 'name_disagrees' });
+
+    // No seat at all -> NEVER auto-links by name alone!
+    const noSeat = matchStateStatement(
+      { filerName: 'Jane Smith', year: 2026, seats: [] },
+      {
+        aliases: [],
+        holders: njHolders,
+        nicknames: NICKNAMES,
+        proposalPool: njHolders.map((h) => h.person),
+      },
+    );
+    expect(isLink(noSeat)).toBe(false);
+    expect('miss' in noSeat ? noSeat.miss : null).toBe('no_alias');
+
+    // Enforcement matcher `matchStateName` remains strictly alias-only!
+    const enforcement = matchStateName(
+      'Jane Smith',
+      [],
+      njHolders.map((h) => h.person),
+    );
+    expect(isLink(enforcement)).toBe(false);
+    expect('miss' in enforcement ? enforcement.miss : null).toBe('no_alias');
+  });
+
+  it('links earlier filings by proven person_id only when name agrees (including legacy surname-first)', () => {
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'TAYLOR SARA',
+          year: 2019,
+          seats: [],
+          knownPersonKey: 'roster:wa-duvall-council:sara-taylor',
+        },
+        { aliases: [], holders: waHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({
+      personKey: 'roster:wa-duvall-council:sara-taylor',
+      basis: 'state_district_name',
+    });
+
+    // Different person name with a stale/mismatched knownPersonKey stays held.
+    expect(
+      matchStateStatement(
+        {
+          filerName: 'Unrelated Person',
+          year: 2019,
+          seats: [],
+          knownPersonKey: 'roster:wa-duvall-council:sara-taylor',
+        },
+        { aliases: [], holders: waHolders, nicknames: NICKNAMES, proposalPool: [] },
+      ),
+    ).toEqual({ miss: 'no_alias' });
   });
 });

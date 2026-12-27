@@ -20107,7 +20107,7 @@
   robots_checked_on: 2026-12-09
   ci_status: unknown
   state: WA
-  hosts: [data.wa.gov, my.pdc.wa.gov]
+  hosts: [data.wa.gov, my.pdc.wa.gov, www.pdc.wa.gov]
   robots_decisions:
     - {
         url: 'https://data.wa.gov/resource/ehbc-shxw.json',
