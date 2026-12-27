@@ -799,7 +799,6 @@ describe('Massachusetts municipal template comparison helper', () => {
         termEnd: null,
         termEndProof: null,
         website: null,
-        carried: false,
         proof: {
           source_url: opts.url,
           quote: `${name} | Select Board`,

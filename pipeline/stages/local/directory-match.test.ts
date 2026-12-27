@@ -4549,6 +4549,7 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       refs: [selectBoardRef],
       records: new Map([[selectBoardOffice.slug, selectBoardOffice]]),
       checkedAt: CHECKED_AT,
+      today: TODAY,
     });
     expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
       [selectBoardOffice.slug, 'Alice Select'],
