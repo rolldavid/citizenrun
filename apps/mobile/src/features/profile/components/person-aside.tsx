@@ -30,8 +30,6 @@ export type PersonAsideProps = {
   besideMoney: boolean;
   /** Filings is on the screen: it names the office itself, with its dates. */
   besideFilings: boolean;
-  /** The posts over it are still on their way, and the page is laid out again when they come. */
-  settling: boolean;
   /** Shown from the cache with no connection: a claim cannot be made. */
   stale: boolean;
   /** What the footing of the office held binds its actions to. */
@@ -57,7 +55,6 @@ export function hasPersonAside(
   besideMoney: boolean,
 ): boolean {
   return (
-    data.where !== null ||
     support !== null ||
     offersClaim(data, besideMoney) ||
     (data.positions !== null && data.person.retiredAt === null)
@@ -65,17 +62,16 @@ export function hasPersonAside(
 }
 
 /**
- * What stands beside a person's tabs at expanded, and under them elsewhere: where the office is, at
- * expanded the office as a row with the source of who holds it, the campaign's links with their
+ * What stands beside a person's tabs at expanded, and under them elsewhere: at expanded the office
+ * as a row with the source of who holds it and, under it, where it is; the campaign's links with their
  * source, "Claim this profile" as one quiet button, and where the person stands on the viewer's
- * issues. The filings name the office themselves, so beside them it is not said again.
+ * issues. The filings name the office and its place themselves, so beside them neither is said again.
  */
 export function PersonAside({
   data,
   support,
   besideMoney,
   besideFilings,
-  settling,
   stale,
   bind,
   onOpenProof,
@@ -87,10 +83,12 @@ export function PersonAside({
   const claims = offersClaim(data, besideMoney);
   return (
     <View style={expanded ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
-      <PersonWhere where={data.where} still={settling} t={t} />
-      {/* Elsewhere the office stands above what the tab shows. */}
+      {/* Elsewhere the office stands above what the tab shows, and its place in the filings. */}
       {expanded && !besideFilings ? (
-        <PersonOffice data={data} bind={bind} onOpenProof={onOpenProof} t={t} ctx={ctx} />
+        <>
+          <PersonOffice data={data} bind={bind} onOpenProof={onOpenProof} t={t} ctx={ctx} />
+          <PersonWhere where={data.where} t={t} />
+        </>
       ) : null}
       {support === null ? null : <PersonSupportLinks support={support} />}
       {claims && claim !== null ? (

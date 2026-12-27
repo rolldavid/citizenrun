@@ -1,7 +1,7 @@
 import { personPageMeta } from '@citizenrun/shared';
 import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { createElement, useEffect, useImperativeHandle, useState } from 'react';
+import { createElement, useImperativeHandle, useState } from 'react';
 import type { JSX, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -29,7 +29,7 @@ import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
-import { color, size } from '@/ui/tokens';
+import { color } from '@/ui/tokens';
 
 import { PersonScreen, PersonScreenView } from './person-screen';
 
@@ -101,26 +101,6 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a drawing of the app loads no asset');
   },
 }));
-
-// The live map loads apart from the page. A case that hands the parts over counts how often a map starts.
-const live = vi.hoisted(() => ({ on: false, started: 0 }));
-vi.mock('@/features/explore/map-entry', async (importOriginal) => {
-  const actual = await importOriginal<{ useExploreMapParts: (wanted: boolean) => unknown }>();
-  function DistrictMap({ testID }: { testID: string }): ReactElement {
-    useEffect(() => {
-      live.started += 1;
-    }, []);
-    return createElement('div', { 'data-testid': testID });
-  }
-  const parts = { DistrictMap, DistrictMapCredit: (): null => null };
-  return {
-    ...actual,
-    useExploreMapParts: (wanted: boolean): unknown => {
-      const loaded = actual.useExploreMapParts(wanted && !live.on);
-      return live.on ? parts : loaded;
-    },
-  };
-});
 
 // The route's screen asks its hook for the person: the hook answers what a case hands it.
 const hook = vi.hoisted(() => {
@@ -250,6 +230,20 @@ function sectionHeadings(): string[] {
 beforeAll(async () => {
   await loadPersonPage();
 });
+
+/** The links of a campaign, which stand beside the tabs or under them. */
+const SUPPORT: PersonReadyData['support'] = {
+  site: null,
+  donate: {
+    url: 'https://campaign.example.test/give',
+    host: 'campaign.example.test',
+    sourceKind: 'campaign_site',
+    sourceUrl: 'https://campaign.example.test/',
+    checkedAt: '2026-11-09T12:00:00.000Z',
+    reachable: true,
+  },
+  volunteer: null,
+};
 
 describe('PersonScreenView', () => {
   /** Draws every fixture at one window size and checks what holds for each of them. */
@@ -495,8 +489,7 @@ describe('PersonScreenView', () => {
 
   it('the posts that tag the person are the first tab, as the grid of every profile', () => {
     setViewport(...COMPACT);
-    const { where } = dataOf(fixtures.personSeatMap);
-    draw(withData(fixtures.personPosts, { where }));
+    draw(withData(fixtures.personPosts, { support: SUPPORT }));
     const grid = gridAt(PHONE_GRID);
     expect(screen.getByTestId('person.tab-posts').getAttribute('aria-selected')).toBe('true');
     expect(nameOf(screen.getByRole('tabpanel'))).toBe('Posts');
@@ -609,9 +602,7 @@ describe('PersonScreenView', () => {
       queryClientFake.reset();
       renderWithProviders(
         <WithTestClient>
-          <PersonScreenView
-            vm={withData(withSection(tab), { where: dataOf(fixtures.personSeatMap).where })}
-          />
+          <PersonScreenView vm={withData(withSection(tab), { support: SUPPORT })} />
         </WithTestClient>,
       );
     }
@@ -1451,7 +1442,7 @@ describe('PersonScreenView', () => {
         stale: false,
         data: {
           ...dataOf(fixtures.personNameChecked),
-          where: dataOf(fixtures.personSeatMap).where,
+          support: SUPPORT,
           posts,
         },
       });
@@ -1479,34 +1470,37 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('the district and the office stand beside the tabs or under them, and the header says where the page came from', () => {
+  it('the filings hold the office and its place, and beside the posts the two stand together', () => {
+    const support = dataOf(fixtures.personSeatMap);
+    // The claim gives the page a column beside it.
+    const claimable = withData(fixtures.personSeatMap, {
+      claim: support.claim ?? dataOf(fixtures.personUnclaimed).claim,
+    });
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      draw(fixtures.personSeatMap);
+      draw(claimable);
       openTab('filings');
-      const aside = screen.getByTestId('person.aside');
-      const card = within(aside).getByTestId('person.mini-map');
+      const panel = screen.getByRole('tabpanel');
+      const place = within(panel).getByTestId('person.mini-map');
+      expect(screen.getAllByTestId('person.mini-map')).toHaveLength(1);
+      expect(within(panel).getByText('Where the office is')).toBeTruthy();
+      const last = screen.getAllByTestId(/^person\.seat-/u).at(-1);
+      if (last === undefined) throw new Error('the fixture holds no office');
+      expect(last.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       // The filings hold the same row, so it is not drawn a second time beside or under them.
       expect(screen.queryByTestId('person.office-row')).toBeNull();
+      expect(
+        screen.getByTestId('person.header').contains(screen.getByTestId('person.unclaimed-note')),
+      ).toBe(true);
       openTab('posts');
       gridAt(viewport[0]);
       const row = screen.getByTestId('person.office-row');
-      const map = screen.getByTestId('person.mini-map');
       expect(row.getAttribute('href')).toBe('/office/county-treasurer-wren');
-      // Beside the page the office is under its map; elsewhere it stands above what the tab shows.
-      expect((map.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(
-        viewport === EXPANDED,
-      );
-      openTab('filings');
-      const header = screen.getByTestId('person.header');
-      const origin = screen.getByTestId('person.unclaimed-note');
-      expect(header.contains(origin)).toBe(true);
-      const panel = screen.getByRole('tabpanel');
-      expect(panel.contains(aside)).toBe(false);
-      const last = screen.getAllByTestId(/^person\.seat-/u).at(-1);
-      if (last === undefined) throw new Error('the fixture holds no office');
-      if (viewport !== EXPANDED) {
-        expect(last.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      const map = screen.queryByTestId('person.mini-map');
+      expect(map !== null).toBe(viewport === EXPANDED);
+      if (map !== null) {
+        expect(screen.getByTestId('person.aside').contains(map)).toBe(true);
+        expect(row.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       }
     }
     setViewport(...COMPACT);
@@ -1526,70 +1520,20 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it('the place of the map and its credit is held from the first draw, so the claim under it stays put', () => {
-    setViewport(...EXPANDED);
+  it('the row of the place says where it is, opens it on the map, and has its room from the first draw', () => {
     const ready = dataOf(fixtures.personSeatMap).where;
-    if (ready?.status !== 'ready') throw new Error('the fixture holds no map');
-    const steps: Readonly<Record<string, PersonReadyData['where']>> = {
-      'the office is on its way': { status: 'loading' },
-      'the map is on its way': { ...ready, map: { ...ready.map, style: null } },
-      'the map has not drawn': ready,
-    };
-    for (const [step, where] of Object.entries(steps)) {
-      draw(withData(fixtures.personSeatMap, { where }));
-      const aside = screen.getByTestId('person.aside');
-      expect(
-        within(aside).getByText('Map data').closest('[aria-hidden="true"]'),
-        step,
-      ).toBeTruthy();
-      expect(within(aside).queryByRole('link', { name: /OpenMapTiles/u }), step).toBeNull();
-    }
-    // The block that waits is as tall as the card: its picture and the line under it.
+    if (ready?.status !== 'ready') throw new Error('the fixture holds no place');
     draw(withData(fixtures.personSeatMap, { where: { status: 'loading' } }));
-    const block = [
-      ...screen.getByTestId('person.mini-map-loading').querySelectorAll<HTMLElement>('*'),
-    ].find((part) => part.style.height !== '');
-    expect(block?.style.height).toBe(`${String(size.mapCard + size.target)}px`);
-    setViewport(...COMPACT);
-  });
-
-  it('the live map starts once, when the posts over it have come', () => {
-    const waiting = withData(fixtures.personSeatMap, { posts: null });
-    const come = withData(fixtures.personSeatMap, { posts: dataOf(fixtures.personPosts).posts });
-    live.on = true;
-    try {
-      for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
-        cleanup();
-        live.started = 0;
-        setViewport(viewport[0], viewport[1]);
-        const Page = (): JSX.Element => {
-          const [vm, setVm] = useState(waiting);
-          return (
-            <>
-              <PersonScreenView vm={vm} />
-              <button
-                type="button"
-                data-testid="posts-come"
-                onClick={() => {
-                  setVm(come);
-                }}
-              />
-            </>
-          );
-        };
-        renderWithProviders(<Page />);
-        openTab('posts');
-        // Beside the page it stands still, so it starts at once; under the posts the shape waits.
-        expect(live.started, String(viewport[0])).toBe(viewport === EXPANDED ? 1 : 0);
-        expect(screen.getByTestId('person.mini-map-frame')).toBeTruthy();
-        fireEvent.click(screen.getByTestId('posts-come'));
-        gridAt(viewport[0]);
-        expect(screen.getByTestId('person.mini-map-map')).toBeTruthy();
-        expect(live.started, String(viewport[0])).toBe(1);
-      }
-    } finally {
-      live.on = false;
-    }
+    openTab('filings');
+    expect(screen.getByTestId('person.mini-map-loading')).toBeTruthy();
+    const onOpen = vi.fn<() => void>();
+    draw(withData(fixtures.personSeatMap, { where: { ...ready, map: { ...ready.map, onOpen } } }));
+    openTab('filings');
+    const row = screen.getByTestId('person.mini-map');
+    expect(row.textContent).toContain(ready.map.district.name);
+    expect(nameOf(row)).toMatch(/ on the map$/u);
+    fireEvent.click(row);
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('the name as its source prints it stands with the filings, where the page writes it another way', () => {

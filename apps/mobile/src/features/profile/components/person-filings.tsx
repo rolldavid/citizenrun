@@ -20,6 +20,7 @@ import { space } from '@/ui/tokens';
 
 import { CandidacyTimeline } from './candidacy-timeline';
 import { PERSON_TEST_IDS } from './person-test-ids';
+import { PersonWhere } from './person-where';
 import { presentSeat, presentSeatSource } from './present-person';
 import type { PersonFacts, PresentCtx, PresentedSeat, SeatSource } from './present-person';
 
@@ -159,8 +160,8 @@ export type PersonFilingsProps = {
 
 /**
  * What public records say of the person: the name as its source prints it where the page writes it
- * another way, the filing timeline, the facts with their footings and the offices held. The dates of
- * the office held now stand once, in the facts.
+ * another way, the filing timeline, the facts with their footings, the offices held and where the office
+ * the page is about is. The dates of the office held now stand once, in the facts.
  */
 export function PersonFilings({
   data,
@@ -212,6 +213,12 @@ export function PersonFilings({
           </View>
         )}
       </View>
+      {data.where === null ? null : (
+        <View style={SECTION}>
+          <SectionHeader label={t('office:section.whereOffice')} />
+          <PersonWhere where={data.where} t={t} />
+        </View>
+      )}
     </View>
   );
 }

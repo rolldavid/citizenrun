@@ -1437,53 +1437,32 @@ describe('OfficeScreenView', () => {
     );
   });
 
-  it('the mini map opens the place on the map', () => {
+  it('the row of the place opens it on the map', () => {
     setViewport(...COMPACT);
     const onOpen = vi.fn<() => void>();
     const data = dataOf(fixtures.officeReady);
     draw(readyWith({ where: { ...data.where, onOpen } }));
     const map = screen.getByTestId('office.mini-map');
-    // One target: the place and its level, then what pressing it does and what the map shows.
+    // One target: the place and its level, then what pressing it does.
     expect(map.getAttribute('role')).toBe('button');
-    expect(nameOf(map)).toMatch(
-      /Show Fixture Wren County on the map\. Map with Fixture Wren County highlighted$/u,
-    );
+    expect(nameOf(map)).toBe('Fixture Wren County. County. Show Fixture Wren County on the map');
+    // Its shape alone says nothing of where it is, so none is drawn.
+    expect(screen.queryByTestId('office.mini-map-frame')).toBeNull();
     fireEvent.click(map);
     expect(onOpen).toHaveBeenCalledTimes(1);
 
-    // A place with no map to open is a picture, not a target.
+    // A place with no shape to show on the map is said, and is no target.
     draw(readyWith({ where: { ...data.where, onOpen: null } }));
     const still = screen.getByTestId('office.mini-map');
     expect(still.getAttribute('role')).not.toBe('button');
     expect(still.closest('a')).toBeNull();
   });
 
-  it("the credit's place is held before the map is drawn, so nothing under it moves", () => {
+  it('who may vote is said under the place of an office only members vote for', () => {
     setViewport(...COMPACT);
-    const { where } = dataOf(fixtures.officeReady);
-    expect(where.outline).not.toBeNull();
-    draw(readyWith({ where }));
-    expect(screen.getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
-    // With no shape there is no map to come, and nothing to hold a place for.
-    draw(readyWith({ where: { ...where, outline: null } }));
-    expect(screen.queryByText('Map data')).toBeNull();
-  });
-
-  it("the members line leaves the last line of the credits its target's room", () => {
-    setViewport(...COMPACT);
-    const { where } = dataOf(fixtures.officeMembersOnly);
-    const said = english('office:electorate.members');
-    const roomOver = (): string | undefined =>
-      screen.getByText(said).parentElement?.style.marginTop;
     draw(fixtures.officeMembersOnly);
-    // A credit's target ends 20 under its words (the map's own test holds it).
-    expect(roomOver()).toBe('20px');
-    // With no shape there is no map to come and no credit to press.
-    draw({
-      ...fixtures.officeMembersOnly,
-      data: { ...dataOf(fixtures.officeMembersOnly), where: { ...where, outline: null } },
-    } as OfficeViewModel);
-    expect(roomOver()).toBe('8px');
+    const said = screen.getByText(english('office:electorate.members'));
+    expect(follows(screen.getByTestId('office.mini-map'), said)).toBe(true);
   });
 
   it('a figure opens the panel its score is worked out in', () => {
@@ -1592,7 +1571,7 @@ describe('OfficeScreenView', () => {
     expect(still.textContent).toContain('results');
     expect(still.textContent).toContain('how hard it is');
     expect(sectionOf(still).nextElementSibling).toBeNull();
-    // The mini map has no target.
+    // The row of the place has no target.
     const map = screen.queryByTestId('office.mini-map');
     expect(map?.getAttribute('role') ?? null).not.toBe('button');
     expect(map?.closest('a') ?? null).toBeNull();

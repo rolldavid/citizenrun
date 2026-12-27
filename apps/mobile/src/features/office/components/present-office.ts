@@ -65,7 +65,7 @@ import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { IssueChipProps } from '@/ui/components/issue-chip';
 import { miniMapText } from '@/ui/components/mini-map-still';
-import type { MiniMapStillProps } from '@/ui/components/mini-map-still';
+import type { PlaceRowProps } from '@/ui/components/place-row';
 import type { NoticeProps } from '@/ui/components/notice';
 import type { PersonRowProps } from '@/ui/components/person-row';
 import type { PillProps } from '@/ui/components/pill';
@@ -1253,7 +1253,7 @@ export function presentIssueChips(
 // ---------------------------------------------------------------------------------------------------
 // Block 4: where it is
 
-export type WhereProps = { map: MiniMapStillProps; membersLine: string | null };
+export type WhereProps = { place: PlaceRowProps; membersLine: string | null };
 
 export function presentWhere(
   office: OfficeDetail,
@@ -1261,8 +1261,7 @@ export function presentWhere(
   t: TFunction,
 ): WhereProps {
   return {
-    map: {
-      outline: where.outline,
+    place: {
       placeName: where.district.name,
       ...miniMapText(where.district, t),
       onPress: where.onOpen,

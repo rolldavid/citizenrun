@@ -174,8 +174,7 @@ describe('where it is', () => {
   it('the map row, and the line for an office only members vote for', () => {
     const onOpen = vi.fn();
     const where = presentWhere(OFFICE, { ...dataOf(fixtures.officeReady).where, onOpen }, t);
-    expect(where.map).toMatchObject({
-      outline: OFFICE.outline,
+    expect(where.place).toMatchObject({
       placeName: OFFICE.district.name,
       levelLabel: 'the level',
       onPress: onOpen,

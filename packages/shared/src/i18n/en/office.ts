@@ -206,6 +206,8 @@ export const office = {
     win: 'What it takes to win',
     electoral: 'How it is won',
     where: 'Where it is',
+    /** On a person's page. */
+    whereOffice: 'Where the office is',
     pay: 'Pay and time',
     controls: 'What it controls',
     budget: 'Budget',

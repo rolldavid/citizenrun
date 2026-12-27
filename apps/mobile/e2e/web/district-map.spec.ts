@@ -50,18 +50,10 @@ test.describe('District maps', () => {
     const path = `/office/${officeSlug}`;
     await page.goto(path);
     const card = page.getByTestId(office.miniMap);
-    await expect(card).toHaveAccessibleName(/ Map with .+ highlighted$/);
-    await expect(page.getByTestId(office.miniMapPart.id('map'))).toHaveAttribute(
-      'data-map-state',
-      'ready',
-      { timeout: 20_000 },
-    );
-    await expect(page.getByTestId(office.miniMapPart.id('credit')).getByRole('link')).toHaveCount(
-      3,
-    );
+    await expect(card).toHaveAccessibleName(/ on the map$/);
     const label = await card.getAttribute('aria-label');
-    const place = / Map with (.+?) highlighted$/.exec(label ?? '')?.[1];
-    if (!place) throw new Error('The preview must identify its district');
+    const place = /Show (.+) on the map$/.exec(label ?? '')?.[1];
+    if (!place) throw new Error('The row must name its district');
     await card.focus();
     await page.keyboard.press('Enter');
     await selected(page, officeSlug);
@@ -78,9 +70,12 @@ test.describe('District maps', () => {
     await page.keyboard.press('Escape');
     await cleared(page);
   });
-  test('the officeholder card opens their current seat', async ({ page }) => {
+  test('the row of the place among an officeholder’s filings opens their current seat', async ({
+    page,
+  }) => {
     const { districtHolder } = seedFacts();
     await page.goto(`/c/${districtHolder.person}`);
+    await page.getByTestId(person.tab.id('filings')).click();
     const card = page.getByTestId(person.miniMap);
     await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();

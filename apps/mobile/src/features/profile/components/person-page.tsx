@@ -276,7 +276,6 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       besideMoney={besideMoney}
       besideFilings={frame === 'filings'}
       // Under the posts it moves from the loading page to the grid's end.
-      settling={!expanded && tab === 'posts' && posts.status === 'loading'}
       stale={stale}
       bind={bind}
       onOpenProof={setProof}

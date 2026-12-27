@@ -12,7 +12,6 @@ import type {
 import type {
   DealInput,
   FilingWindowInput,
-  MapMeta,
   OfficeCandidateView,
   Issue,
   OfficeDetail,
@@ -34,7 +33,6 @@ import type { OfficeReadyData, OfficeSocialKey, OfficeViewModel } from './office
 type OfficeReady = Extract<OfficeViewModel, { status: 'ready' }>['data'];
 
 export type OfficeBuildInput = {
-  meta?: MapMeta | null;
   office: OfficeDetail;
   /** The time the filing window is read at. */
   now: Date;
@@ -318,7 +316,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       holder,
       entry: personEntry(holder.person, signedIn, callbacks.onToggleFollowPerson),
     })),
-    where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
+    where: districtMapModel(office, null, callbacks.onOpenMap),
     // A report about an ended government is refused, so none is offered (D-1111).
     fieldReport:
       signedIn && sentOrNull(office.endedOn) === null
