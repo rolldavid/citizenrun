@@ -1,0 +1,11 @@
+{
+  "url": "https://kaufman-cad.org/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:48.157Z",
+  "sha256": "62e217f85ee2a7f34cf3be4f0eda887f41b85f852dc153b3e682e6db8fa6963b",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "2ced134ee71f04f63f6397075051a414c8bc8e7adf3e624939c393ea7d77eeb3",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}

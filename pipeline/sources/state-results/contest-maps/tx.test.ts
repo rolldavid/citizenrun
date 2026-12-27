@@ -242,6 +242,28 @@ const CASES: readonly {
     slug: 'tx-district-attorney-27',
   },
   {
+    rule: 'appraisal-district-director',
+    office: 'HCAD, Director, At-Large, Place 1',
+    slug: 'tx-harris-county-appraisal-district-board-of-directors',
+    parse: {
+      ...txParseContext,
+      offices: [
+        ...txParseContext.offices,
+        {
+          ...office(
+            'tx-harris-county-appraisal-district-board-of-directors',
+            'board-of-review',
+            'Harris County Appraisal District Board of Directors',
+            'tiger:county:48201',
+            txParseContext.jurisdictions.find((j) => j.name === 'Harris County')?.key ??
+              'census:175891',
+          ),
+          seats: 3,
+        },
+      ],
+    },
+  },
+  {
     rule: 'county-office',
     office: 'Harris County Sheriff',
     slug: 'tx-harris-county-sheriff',
@@ -442,5 +464,147 @@ describe('tx results contest map', () => {
     expect(resolveOffice(row('State Rep 151'), PARSE)).toBeNull();
     expect(resolveOffice(row('County Sheriff'), txParseContext)).toBeNull(); // no county
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'IA' })).toBeNull();
+  });
+
+  it('resolves Texas appraisal district director contests across explicit CAD and county-scoped generic titles', () => {
+    const counties = [
+      ['Bell', 'census:175852', '48027'],
+      ['Bexar', 'census:175853', '48029'],
+      ['Brazoria', 'census:175856', '48039'],
+      ['Collin', 'census:135035', '48085'],
+      ['Fort Bend', 'census:175882', '48157'],
+      ['Gregg', 'census:175888', '48183'],
+      ['Harris', 'census:175891', '48201'],
+      ['Midland', 'census:175921', '48329'],
+      ['Montgomery', 'census:175925', '48339'],
+      ['Tom Green', 'census:175948', '48451'],
+      ['Travis', 'census:175949', '48453'],
+    ] as const;
+
+    const existingKeys = new Set(PARSE.jurisdictions.map((j) => j.key));
+    const existingNames = new Set(PARSE.jurisdictions.map((j) => j.name));
+    const harrisKey =
+      PARSE.jurisdictions.find((j) => j.name === 'Harris County')?.key ?? 'census:175891';
+    const countyKeyOf = (name: string, fallback: string) =>
+      name === 'Harris' ? harrisKey : fallback;
+
+    const appraisalParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        ...counties
+          .filter(([name, key]) => !existingKeys.has(key) && !existingNames.has(`${name} County`))
+          .map(([name, key]) => ({ key, kind: 'county' as const, name: `${name} County` })),
+      ],
+      offices: [
+        ...PARSE.offices,
+        ...counties.map(([name, key, fips]) => ({
+          ...office(
+            `tx-${name.toLowerCase().replace(/\s+/g, '-')}-county-appraisal-district-board-of-directors`,
+            'board-of-review',
+            `${name} County Appraisal District Board of Directors`,
+            `tiger:county:${fips}`,
+            countyKeyOf(name, key),
+          ),
+          seats: 3,
+        })),
+      ],
+    };
+
+    expect(resolveOffice(row('BELL CAD, PLACE 1', { jurisdiction: 'Bell' }), appraisalParse)).toBe(
+      'tx-bell-county-appraisal-district-board-of-directors',
+    );
+    expect(
+      resolveOffice(
+        row('Board of Directors, Place 2 – Collin CAD', { jurisdiction: 'Collin County' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-collin-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('FORT BEND CENTRAL APPRAISAL DISTRICT BOARD OF DIRECTORS', {
+          jurisdiction: 'Fort Bend',
+        }),
+        appraisalParse,
+      ),
+    ).toBe('tx-fort-bend-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('HCAD, Director, At-Large, Place 1', { jurisdiction: 'Harris County' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-harris-county-appraisal-district-board-of-directors');
+    // Cross-county safety: an HCAD contest inside Fort Bend County's file resolves to Harris, never Fort Bend.
+    expect(
+      resolveOffice(
+        row('HCAD, Director, At-Large, Place 1', { jurisdiction: 'Fort Bend County' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-harris-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('MCAD District Board of Directors, Place 3', { jurisdiction: 'Montgomery' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-montgomery-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('Travis Central Appraisal District, Travis County, Board of Directors, Place 1', {
+          jurisdiction: 'Travis',
+        }),
+        appraisalParse,
+      ),
+    ).toBe('tx-travis-county-appraisal-district-board-of-directors');
+
+    // County-scoped generic titles in Bexar, Brazoria, Gregg, Midland, and Tom Green.
+    expect(
+      resolveOffice(row('For Director, Place 1', { jurisdiction: 'Bexar County' }), appraisalParse),
+    ).toBe('tx-bexar-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('Director, Position 2', { jurisdiction: 'Brazoria County' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-brazoria-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('BOARD OF DIRECTORS, PLACE 3', { jurisdiction: 'Gregg County' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-gregg-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('BOARD OF DIRECTORS, PLACE 1', { jurisdiction: 'Midland County' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-midland-county-appraisal-district-board-of-directors');
+    expect(
+      resolveOffice(
+        row('Board of Directors, Place 2', { jurisdiction: 'Tom Green County' }),
+        appraisalParse,
+      ),
+    ).toBe('tx-tom-green-county-appraisal-district-board-of-directors');
+
+    // Unrelated water/MUD directors and generic titles in non-mapped counties must stay null.
+    expect(
+      resolveOffice(
+        row('For Director Edwards Aquifer Authority District 1', { jurisdiction: 'Bexar County' }),
+        appraisalParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('For Permanent Director Bexar Municipal Utility District No. 1', {
+          jurisdiction: 'Bexar County',
+        }),
+        appraisalParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('For Director, Place 1', { jurisdiction: 'Harris County' }),
+        appraisalParse,
+      ),
+    ).toBeNull();
   });
 });

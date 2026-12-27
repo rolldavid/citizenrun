@@ -180,6 +180,14 @@ import {
   readTxMontgomeryTaxDistricts,
   readTxWilliamsonDistricts,
 } from '../../../sources/state-local-rosters/tx-county-tax-districts.ts';
+import {
+  TX_APPRAISAL_DIRECTORS,
+  readTxAppraisalDirectors,
+} from '../../../sources/state-local-rosters/tx-appraisal-directors.ts';
+import {
+  TX_APPRAISAL_OPENELECTIONS,
+  readTxAppraisalOpenElections,
+} from '../../../sources/state-local-rosters/tx-appraisal-openelections.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
@@ -243,6 +251,8 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_DALLAS_TAX_DISTRICTS.key, (ctx) => readTxDallasTaxDistricts(ctx)],
   [TX_MONTGOMERY_TAX_DISTRICTS.key, (ctx) => readTxMontgomeryTaxDistricts(ctx)],
   [TX_CENSUS_DISTRICT_SITES.key, (ctx) => readTxCensusDistrictSites(ctx)],
+  [TX_APPRAISAL_DIRECTORS.key, (ctx) => readTxAppraisalDirectors(ctx)],
+  [TX_APPRAISAL_OPENELECTIONS.key, (ctx) => readTxAppraisalOpenElections(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
