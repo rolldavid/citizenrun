@@ -70,7 +70,8 @@ import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
-import { loadSources } from '../lib/data-files.ts';
+import { loadSources, loadWinnerHolds } from '../lib/data-files.ts';
+import type { WinnerHoldEntry } from '../lib/data-files.ts';
 import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
 import type { LegistarDiscovery, LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { FactSchema } from '../lib/facts.ts';
@@ -1447,7 +1448,10 @@ import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
 import { ensurePageIndexSnapshot, readPriorPageIndex } from '../crawlers/page-index.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
+import { holdListsOlderThanVote, listDays } from './local/later-vote.ts';
+import type { LaterVoteRow, ListDay, ListDayRow } from './local/later-vote.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';
+import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { loadStateElections } from './shared/elections-io.ts';
 import { resolveTermStarts } from './shared/term-starts.ts';
 import type { TermStartTemplate } from './shared/term-starts.ts';
@@ -1579,6 +1583,10 @@ export const S09_LOCAL_FILES = {
   coopElections: 'coop_elections',
   /** Stage-internal: printed governing-body meeting rules split into week, day, hour and place. */
   meetingRules: 'meeting_rules',
+  /** Stage-internal: the holders whose list states its own day, for stage 10. */
+  listDays: 'list_days',
+  /** Stage-internal: the offices whose list is older than their last certified vote, for stage 10. */
+  laterVotes: 'later_votes',
 } as const;
 
 /** The process's requests to webapi.legistar.com on its UTC day (D-770). */
@@ -2193,6 +2201,8 @@ export type ElectionInputs = {
  * Legistar and Wikidata only.
  */
 export type LocalRosterDeps = {
+  /** The winners known not to take office (`winner-holds.yaml`): their vote replaces nobody. */
+  readonly winnerHolds?: () => Promise<readonly WinnerHoldEntry[]>;
   readonly texasWater?: typeof loadTexasWater;
   readonly txWaterReports?: typeof readTxTceqWaterReports;
   readonly txWaterMaxDistricts?: number;
@@ -2276,6 +2286,10 @@ export type RosterHolding = {
   readonly placedAsMayorFallback?: true;
   /** Shared anchor office key when one combined-office row fans out to multiple offices for the same person. */
   readonly sharedPersonOfficeKey?: string;
+  /** The day the list itself is from, when it states one of its own. */
+  readonly listedOn?: string;
+  /** The day the list first gave this name, when that is kept. */
+  readonly firstSeenOn?: string;
 };
 
 const CA_ROSTER_COUNTY_PDF = /\/ca(?:l)?-roster\/(\d{4})\/(?:\d{4}-)?counties\.pdf$/iu;
@@ -4665,6 +4679,9 @@ export function placeDirectoryRows(input: {
         ...(row.office_title ? { officeTitle: row.office_title } : {}),
         ...(placedAsMayorFallback ? { placedAsMayorFallback: true as const } : {}),
         ...(sharedPersonOfficeKey !== undefined ? { sharedPersonOfficeKey } : {}),
+        // A list dated on the day of its reading states no day of its own.
+        ...(row.as_of !== undefined && row.as_of < row.read_on ? { listedOn: row.as_of } : {}),
+        ...(row.first_seen_on === undefined ? {} : { firstSeenOn: row.first_seen_on }),
       });
     }
   }
@@ -7233,6 +7250,8 @@ type RosterOutputs = {
   readonly officeholders: readonly BOfficeholder[];
   readonly facts: readonly Fact[];
   readonly meetingRules: readonly MeetingRuleRow[];
+  readonly listDays: readonly ListDayRow[];
+  readonly laterVotes: readonly LaterVoteRow[];
   readonly listed: readonly ListedHolderRow[];
   readonly partyConflicts?: readonly ConflictRow[];
   readonly elections: readonly CoopElectionRow[];
@@ -9948,6 +9967,91 @@ async function runRosters(
     });
   }
 
+  // A list older than the last certified vote for a seat never beats the winner of that vote.
+  const dayOfList = listDays(
+    mergeHoldings.flatMap((holding) => {
+      const nameKey = holderNameKey(holding.first, holding.last, holding.name);
+      return nameKey === null
+        ? []
+        : [
+            {
+              officeKey: holding.officeKey,
+              nameKey,
+              list: holding.directory ?? holding.proof.source_url ?? holding.kind,
+              listedOn: holding.listedOn ?? null,
+              firstSeenOn: holding.firstSeenOn ?? null,
+              readOn: holding.proof.checked_at.slice(0, 10),
+            },
+          ];
+    }),
+  );
+  const mergedPeople = new Map(merged.people.map((person) => [person.source_key, person]));
+  const readBefore = new Map(
+    officeholders.map((row) => [row.source_key, row.field_meta['person']?.checked_at ?? null]),
+  );
+  const dayOf = (row: BOfficeholder): ListDay | null => {
+    const person = mergedPeople.get(row.person_key);
+    const nameKey =
+      person === undefined
+        ? null
+        : holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+    const listed = nameKey === null ? undefined : dayOfList.get(`${row.office_key}|${nameKey}`);
+    // A record or an item read before the lists is as old as its reading.
+    const read = readBefore.has(row.source_key)
+      ? readBefore.get(row.source_key)
+      : listed === undefined
+        ? row.field_meta['person']?.checked_at
+        : null;
+    const readDay = read?.slice(0, 10) ?? null;
+    if (listed === undefined) return readDay === null ? null : { day: readDay, statedDay: null };
+    return readDay !== null && readDay > listed.day ? { ...listed, day: readDay } : listed;
+  };
+  const winnerHolds = deps.winnerHolds === undefined ? [] : await deps.winnerHolds();
+  const afterVote = holdListsOlderThanVote({
+    state,
+    today: ctx.today,
+    offices: input.officeRows.map((office) => ({
+      ...office,
+      seats: seats.get(office.slug) ?? office.seats,
+    })),
+    results: applyWinnerHolds({
+      state,
+      today: ctx.today,
+      offices: input.officeRows,
+      results: stateResults,
+      holds: winnerHolds,
+    }).results,
+    elections: stateResults.length === 0 ? [] : await loadStateElections(ctx, state),
+    termStarts: resolveTermStarts(input.officeRows, input.refs, stateTemplate),
+    officeholders: merged.officeholders,
+    people: merged.people,
+    dayOf,
+  });
+  add('', afterVote.counts);
+  for (const row of afterVote.held) {
+    const name = mergedPeople.get(row.person_key)?.name;
+    const url = row.field_meta['person']?.source_url ?? null;
+    if (name === undefined || url === null) continue;
+    listed.push({
+      source: 'directory',
+      unit_key: null,
+      office_key: row.office_key,
+      name,
+      seat_label: row.seat_label,
+      reason: 'older_than_vote',
+      source_url: url,
+    });
+  }
+  const statedDays: ListDayRow[] = afterVote.officeholders.flatMap((row) => {
+    const stated = row.until === null ? (dayOf(row)?.statedDay ?? null) : null;
+    return stated === null ? [] : [{ holder_key: row.source_key, listed_on: stated }];
+  });
+  const named = new Set(afterVote.officeholders.map((row) => row.person_key));
+  const gone = new Set(
+    afterVote.held.flatMap((row) => (named.has(row.person_key) ? [] : [row.person_key])),
+  );
+  const shownPeople = merged.people.filter((person) => !gone.has(person.source_key));
+
   // Charters (paced: the pass reads only the charters due, within its call budget).
   const charters = await refreshCharterState(ctx, state, deps, dryRun, (pass) => {
     add('charters_', pass.counts);
@@ -10072,12 +10176,14 @@ async function runRosters(
       cost: item.cost,
     }));
 
-  const aliases = merged.people.flatMap(personAliases);
+  const aliases = shownPeople.flatMap(personAliases);
   meetingRules.sort((a, b) => byteOrder(a.office_key, b.office_key) || byteOrder(a.raw, b.raw));
   return {
-    people: merged.people,
+    people: shownPeople,
     aliases,
-    officeholders: merged.officeholders,
+    officeholders: afterVote.officeholders,
+    listDays: statedDays,
+    laterVotes: afterVote.rows,
     attempts: [...merged.attempts, ...linkAttempts, ...zeroYieldAttempts],
     capacity: pages.capacity,
     facts,
@@ -10281,6 +10387,7 @@ function siteHostKey(url: string, fallback: string): string {
 
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
+  winnerHolds: () => loadWinnerHolds(),
   texasWater: loadTexasWater,
   txWaterReports: readTxTceqWaterReports,
   colorado: coloradoNotices,
@@ -10979,6 +11086,12 @@ async function runState(
       await opts.out.writeRows(S09_LOCAL_FILES.coopElections, [...rosters.elections]),
       ...(rosters.meetingRules.length > 0
         ? [await opts.out.writeRows(S09_LOCAL_FILES.meetingRules, [...rosters.meetingRules])]
+        : []),
+      ...(rosters.listDays.length > 0
+        ? [await opts.out.writeRows(S09_LOCAL_FILES.listDays, [...rosters.listDays])]
+        : []),
+      ...(rosters.laterVotes.length > 0
+        ? [await opts.out.writeRows(S09_LOCAL_FILES.laterVotes, [...rosters.laterVotes])]
         : []),
       await opts.out.writeRows(ATTEMPTS_FILE, [...rosters.attempts]),
       await opts.out.writeRows(CAPACITY_FILE, [...rosters.capacity]),

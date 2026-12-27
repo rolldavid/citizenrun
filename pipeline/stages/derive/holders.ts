@@ -27,6 +27,8 @@ import type {
 } from '@citizenrun/shared';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { movedSeats, nameParts } from './moved-seats.ts';
+import type { SeatWin } from './moved-seats.ts';
 import { idahoRegister, idahoWinners } from '../../sources/id-precincts.ts';
 import {
   joinOfficialPartyTable,
@@ -856,6 +858,124 @@ function collapse(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }
 
+/** The term of an office for the winners of `cycleYear`, where a charter or a seat sets its own. */
+function termYearsOfResult(office: BOffice, officeState: string, cycleYear: number): number | null {
+  const mnTermYears = mnCityTermYearsForOffice(
+    {
+      state: officeState,
+      slug: office.slug,
+      districtKey: office.district_key,
+      officeTypeId: office.office_type_id,
+    },
+    mnCharterTermYears(
+      {
+        state: officeState,
+        jurisdictionKey: office.jurisdiction_key,
+        districtKey: office.district_key,
+        officeTypeId: office.office_type_id,
+        title: office.title,
+        slug: office.slug,
+      },
+      cycleYear,
+      office.term_years,
+    ),
+  );
+  return alSeatTermYearsForOffice(
+    {
+      state: officeState,
+      officeTypeId: office.office_type_id,
+      title: office.title,
+      slug: office.slug,
+    },
+    mnTermYears,
+  );
+}
+
+/** A certified vote whose winners are in office by `today`. */
+export type StartedVote = {
+  readonly result: BResult;
+  readonly winners: readonly Winner[];
+  readonly others: readonly Winner[];
+  /** The first day of the new term when a cited rule states it; null when it is not known. */
+  readonly startsOn: string | null;
+  /** `running`: the term lasts today. `over`: it has ended, or its length is not known. */
+  readonly term: 'running' | 'over';
+  /** A vote for the rest of a term: its first day is never known. */
+  readonly special: boolean;
+};
+
+/**
+ * The certified votes of an office whose winners have taken their seats by `today`, newest first,
+ * by the rules that seat a winner (`certifiedElectingDesc`, `seatClaim`). A vote for the rest of a
+ * term counts from UNKNOWN_START_HOLD_DAYS after its day.
+ */
+export function startedVotes(input: {
+  readonly office: BOffice;
+  readonly state: string;
+  readonly results: readonly BResult[];
+  readonly electionsByKey: ReadonlyMap<string, BElection>;
+  readonly rule: TermStartRule | null;
+  readonly today: string;
+}): readonly StartedVote[] {
+  const { office, state, results, rule, today } = input;
+  const { electing, gaUnopposedPrimaryKeys } = certifiedElectingDesc(
+    results,
+    office,
+    state,
+    input.electionsByKey,
+  );
+  const votes: StartedVote[] = [];
+  const add = (result: BResult, rest: Pick<StartedVote, 'startsOn' | 'term' | 'special'>): void => {
+    const winners = resultWinners(result);
+    if (winners.length === 0) return;
+    const won = new Set(winners);
+    const others = (result.candidates ?? []).filter((candidate) => !won.has(candidate));
+    votes.push({ result, winners, others, ...rest });
+  };
+  for (const result of electing) {
+    const runoff =
+      result.kind === 'general' &&
+      electing.some((newer) => {
+        const gap = dayNumber(newer.election_date) - dayNumber(result.election_date);
+        return newer.kind === 'general_runoff' && gap > 0 && gap <= RUNOFF_WINDOW_DAYS;
+      });
+    if (runoff) continue;
+    const cycleYear = cycleYearOf(result, electing);
+    const years = termYearsOfResult(office, state, cycleYear);
+    const claim = seatClaim(result, electing, rule, years, today);
+    if (claim.state === 'elect') continue;
+    const waitsForNovember =
+      rule === null &&
+      gaUnopposedPrimaryKeys.has(result.source_key) &&
+      today < `${String(cycleYear + 1)}-01-01`;
+    if (waitsForNovember) continue;
+    add(result, {
+      startsOn: claim.state === 'seated' && claim.basis === 'cited_term_start' ? claim.from : null,
+      term: claim.state === 'seated' ? 'running' : 'over',
+      special: false,
+    });
+  }
+  for (const result of results) {
+    if (!result.certified || result.party !== null) continue;
+    if (result.kind !== 'special' && !UNEXPIRED_KEY.test(result.source_key)) continue;
+    if (today < addDays(result.election_date, UNKNOWN_START_HOLD_DAYS)) continue;
+    add(result, { startsOn: null, term: 'running', special: true });
+  }
+  return votes.sort((a, b) => compareGeneralDesc(a.result, b.result));
+}
+
+/** A started vote as `movedSeats` reads it. */
+export function seatWinOf(vote: StartedVote): SeatWin {
+  return {
+    officeKey: vote.result.office_key,
+    electionDate: vote.result.election_date,
+    resultKey: vote.result.source_key,
+    startsOn: vote.startsOn,
+    running: vote.term === 'running',
+    winners: vote.winners.map((winner) => nameParts(winner.name)),
+  };
+}
+
 function winnerPerson(
   slug: string,
   key: string,
@@ -1223,6 +1343,20 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       recordCertifiedHoldoverYear(st, result.election_date);
     }
   }
+  // A winner who took another seat of the same body since has left this one.
+  const movedTo = movedSeats(input.offices, (officeKey) => {
+    const office = officeBySlug.get(officeKey);
+    const results = byOffice.get(officeKey);
+    if (office === undefined || results === undefined) return [];
+    return startedVotes({
+      office,
+      state: (input.state ?? officeKey.slice(0, 2)).toUpperCase(),
+      results,
+      electionsByKey,
+      rule: input.termStarts?.get(officeKey) ?? null,
+      today: input.today,
+    }).map(seatWinOf);
+  });
   const offices = [...input.offices].sort((a, b) => byteOrder(a.slug, b.slug));
   for (const office of offices) {
     const results = byOffice.get(office.slug) ?? [];
@@ -1332,34 +1466,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           office.seats === 1
             ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
             : null;
-        const mnTermYears = mnCityTermYearsForOffice(
-          {
-            state: officeState,
-            slug: office.slug,
-            districtKey: office.district_key,
-            officeTypeId: office.office_type_id,
-          },
-          mnCharterTermYears(
-            {
-              state: officeState,
-              jurisdictionKey: office.jurisdiction_key,
-              districtKey: office.district_key,
-              officeTypeId: office.office_type_id,
-              title: office.title,
-              slug: office.slug,
-            },
-            cycleYearOf(candidateResult, electing),
-            office.term_years,
-          ),
-        );
-        const effectiveTermYears = alSeatTermYearsForOffice(
-          {
-            state: officeState,
-            officeTypeId: office.office_type_id,
-            title: office.title,
-            slug: office.slug,
-          },
-          mnTermYears,
+        const effectiveTermYears = termYearsOfResult(
+          office,
+          officeState,
+          cycleYearOf(candidateResult, electing),
         );
         const isGaUnopposedPrimary = gaUnopposedPrimaryKeys.has(candidateResult.source_key);
         let claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
@@ -1648,6 +1758,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       const cohortWinners = resultWinners(cohort.result);
       for (const winner of cohortWinners) {
         const key = winnerKey(winner);
+        if (movedTo(office.slug, cohort.result.election_date, nameParts(winner.name)) !== null) {
+          bump(counts, 'derived_moved_seat');
+          continue;
+        }
         if (key !== null) {
           if (seenWinnerKeys.has(key)) continue;
           seenWinnerKeys.add(key);
@@ -1666,6 +1780,19 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const newestCohort = seatedCohorts[0];
     if (newestCohort === undefined) continue;
     const general = newestCohort.result;
+    // More running winners than seats: someone of an older vote has left, and nothing says who. The
+    // winners of the last vote stay, and nobody of an older one is named.
+    const lastWinners = stackedWinners.filter(
+      (entry) => entry.result.election_date === general.election_date,
+    );
+    if (
+      stackedWinners.length > office.seats &&
+      lastWinners.length > 0 &&
+      lastWinners.length <= office.seats
+    ) {
+      bump(counts, 'derived_older_winners_held', stackedWinners.length - lastWinners.length);
+      stackedWinners.splice(0, stackedWinners.length, ...lastWinners);
+    }
     const checkedAt = general.checked_at ?? input.resultsCheckedAt;
 
     const newestClaim = newestCohort.claim;

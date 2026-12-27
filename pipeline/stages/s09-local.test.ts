@@ -120,6 +120,8 @@ import {
 import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
 import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
+import { DEPS, result } from './derive/zz-derive.fixtures.ts';
+import { makeS10Derive } from './s10-derive.ts';
 import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import type { HoldersOutput } from './people/holders.ts';
@@ -10051,5 +10053,122 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       derived: [],
     });
     expect(emptyOfficeMerged.officeholders).toHaveLength(2);
+  });
+});
+
+describe('a directory older than the last certified vote', () => {
+  it('gives the office to the winner once the new term has begun, through stage 10', async () => {
+    const bucket = createMemoryBucket();
+    const county = rowJurisdiction('census:42001', {
+      state: 'PA',
+      kind: 'county',
+      name: 'Adams County',
+    });
+    const recorder = rowOffice('pa-adams-county-recorder-of-deeds', {
+      jurisdiction_key: county.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Adams County Recorder of Deeds',
+      term_years: 4,
+    });
+    await writeStageOutput(bucket, 's01-base', 'PA', { jurisdictions: [county] });
+    await writeStageOutput(bucket, 's04-expand', 'PA', {
+      offices: [recorder],
+      [OFFICE_REFS_FILE]: [
+        officeRef(recorder.slug, {
+          jurisdiction_key: county.source_key,
+          jurisdiction_kind: 'county',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+    });
+    await writeStageOutput(bucket, 's07-results', 'PA', {
+      results: [
+        result(recorder.slug, '2026-11-03', {
+          candidates: [
+            { name: 'Dana Q. Winner', party: null, votes: 900, winner: true },
+            { name: 'Lee Sitting', party: null, votes: 700, winner: false },
+          ],
+        }),
+      ],
+    });
+    // The list is read again every day and says each time that it is of May.
+    const night = async (today: string, asOf: string) => {
+      const { ctx } = await setup(`${today}T03:17:00.000Z`, bucket);
+      const module = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          refreshDays: 0,
+          bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+          directories: () =>
+            Promise.resolve([
+              {
+                kind: 'ok' as const,
+                directory: 'pa-proda-recorders',
+                rows: [
+                  makeDirectoryRow({
+                    directory: 'pa-proda-recorders',
+                    unit: { state: 'PA', kind: 'county', name: 'Adams County', county: null },
+                    officeTitle: 'Recorder of Deeds',
+                    holder: {
+                      full: 'Lee Sitting',
+                      first: 'Lee',
+                      middle: null,
+                      last: 'Sitting',
+                      suffix: null,
+                      nickname: null,
+                    },
+                    selection: 'elected',
+                    sourceUrl: 'https://padeeds.com/county-officials',
+                    quote: 'Adams County | Recorder of Deeds | Lee Sitting',
+                    asOf,
+                    readOn: today,
+                  }),
+                ],
+                counts: { rows: 1, holders: 1, documents: 1, droppedContact: 0, unread: 0 },
+                refused: [],
+                failed: [],
+                unreadLines: [],
+              },
+            ]),
+        },
+      });
+      expect((await runStage(module, ctx, ['PA'], { dryRun: false })).exitCode).toBe(0);
+      expect((await runStage(makeS10Derive(DEPS), ctx, ['PA'], { dryRun: false })).exitCode).toBe(
+        0,
+      );
+      const derived: string[] = [];
+      for await (const row of readStageRows(bucket, 's10-derive', 'PA', 'people', BPersonSchema)) {
+        derived.push(row.name);
+      }
+      return {
+        listed: (await rows(bucket, 'people', BPersonSchema, 'PA')).map((row) => row.name),
+        reasons: (await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'PA')).map(
+          (row) => row.reason,
+        ),
+        files: (await readStageMeta(bucket, 's09-local', 'PA'))?.files.map((file) => file.name),
+        derived,
+      };
+    };
+
+    // No rule states the first day here, so the winner is seated after the wait for an unknown one.
+    const before = await night('2027-02-10', '2026-05-20');
+    expect(before).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
+    expect(before.files).toContain('list_days');
+    expect(before.files).not.toContain('later_votes');
+
+    const after = await night('2027-02-20', '2026-05-20');
+    expect(after).toMatchObject({
+      listed: [],
+      reasons: ['older_than_vote'],
+      derived: ['Dana Q. Winner'],
+    });
+
+    // A list of the new term is later than the vote and wins, whomever it names.
+    const newer = await night('2027-02-21', '2027-01-15');
+    expect(newer).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
   });
 });

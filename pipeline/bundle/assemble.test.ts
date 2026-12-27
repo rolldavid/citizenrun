@@ -1206,6 +1206,57 @@ describe('derived facts', () => {
     expect(state?.counts['fact_row_missing']).toBe(1);
   });
 
+  it('seats a winner compared with an older list beside the members of the list, while seats are free', () => {
+    const slug = 'zz-fixture-council';
+    const names = ['legistar:fixtureville:10', 'legistar:fixtureville:11'];
+    const derivedKey = `result:${slug}:dana fox`;
+    const runWith = (seats: number, results: string[], name = 'Dana Fox') =>
+      assemble(
+        inputs({
+          ...stateInputs({ expand: { offices: [office(slug, { seats })] } }),
+          local: {
+            meta: stageMeta('s09-local'),
+            people: names.map((key, i) => person(key, { name: ['Avery Quinn', 'Robin Hale'][i] })),
+            person_aliases: [],
+            officeholders: names.map((key) => holder(slug, key)),
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive'),
+            people: [person(derivedKey, { name })],
+            person_aliases: [],
+            officeholders: [
+              holder(slug, derivedKey, {
+                field_meta: {
+                  person: proof({ derived: { rule: 'result_winner', inputs: results } }),
+                },
+              }),
+            ],
+            facts: [],
+          },
+        }),
+      ).states[0];
+    const vote = `${slug}|2026-11-03|general|`;
+    const compared = [vote, `${slug}|${String(names[0])}|`];
+
+    const beside = runWith(3, compared);
+    expect(beside?.rows.officeholders.map((h) => h.person_key).sort()).toEqual([
+      ...names,
+      derivedKey,
+    ]);
+    expect(beside?.counts['derived_holder_superseded']).toBe(0);
+    // No seat left, no older list named, or a member under the same name: the list stands alone.
+    for (const out of [
+      runWith(2, compared),
+      runWith(3, [vote]),
+      runWith(3, compared, 'Robin Hale'),
+    ]) {
+      expect(out?.rows.officeholders.map((h) => h.person_key).sort()).toEqual(names);
+      expect(out?.counts['derived_holder_superseded']).toBe(1);
+    }
+  });
+
   it('replaces a stale sourced holder with a certified derived winner only when all four conditions hold', () => {
     const slug = 'zz-fixture-sheriff';
     const derivedKey = `result:${slug}:dana fox`;

@@ -1,9 +1,11 @@
 import { BOfficeholderSchema, BPersonSchema, personSlug } from '@citizenrun/shared';
 import type { BOfficeholder, BPerson } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { zzStatewideRef } from '../__fixtures__/s09/zz-s09.ts';
+import { s09Context, scriptFetcher, zzStatewideRef } from '../__fixtures__/s09/zz-s09.ts';
+import { writeStageOutput } from '../testing/filings.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { HoldersOutput } from './people/holders.ts';
-import { applyLocalRosters } from './s09-people.ts';
+import { applyLocalRosters, localHeld } from './s09-people.ts';
 import { OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
@@ -177,5 +179,45 @@ describe('applyLocalRosters appellate and capacity reconciliation', () => {
     // The unmatched roster: row is withheld (1 + 1 > 1); openstates: mayor stays untouched for mayorAssignments.
     expect(out.officeholders.map((h) => h.person_key)).toEqual(['openstates:ocd-person/1']);
     expect(out.counts).toMatchObject({ roster_in_local: 1 });
+  });
+});
+
+describe('localHeld', () => {
+  it('leaves out a crawled name stage 9b held back for a later vote', async () => {
+    const council = 'zz-city-council';
+    const bucket = createMemoryBucket();
+    await writeStageOutput(bucket, 's09-local', STATE, {
+      people: [],
+      officeholders: [],
+      later_votes: [
+        {
+          office_key: council,
+          election_date: '2026-11-03',
+          list_row: `${council}|roster:${council}:lee sitting|`,
+          replaced: [`roster:${council}:lee sitting`],
+          moved: [],
+        },
+      ],
+    });
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2027-01-20T03:17:00.000Z' },
+    );
+    const crawled = ['Lee Sitting', 'Avery Quill'].map((name) => {
+      const [first = '', last = ''] = name.split(' ');
+      return makePerson(`roster:${council}:${name.toLowerCase()}`, name, first, last);
+    });
+    const out = applyLocalRosters({
+      state: STATE,
+      built: builtOf(
+        crawled,
+        crawled.map((person) => makeHolder(council, person.source_key)),
+      ),
+      holderRows: [],
+      officeRefs: [officeRef(council, { office_type_id: 'city-council', seats: 5 })],
+      local: await localHeld(ctx, STATE),
+    });
+    expect(out.people.map((person) => person.name)).toEqual(['Avery Quill']);
   });
 });

@@ -87,6 +87,8 @@ import type {
   WikidataPersonMedia,
 } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
+import { LaterVoteRowSchema } from './local/later-vote.ts';
+import type { LaterVoteRow } from './local/later-vote.ts';
 import { serviceHistory } from './people/history.ts';
 import { PAST_COUNTS, buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
 import type { HoldersOutput } from './people/holders.ts';
@@ -673,12 +675,14 @@ export type LocalHeld = ReadonlyMap<
 >;
 
 /** Stage 9b's latest current holders of the state, by office; empty when it has no output. */
-async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
+export async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
   let people: readonly BPerson[] | null;
   let holders: readonly BOfficeholder[] | null;
+  let laterVotes: readonly LaterVoteRow[] | null;
   try {
     people = await loadStageRows(ctx, 's09-local', state, 'people', BPersonSchema);
     holders = await loadStageRows(ctx, 's09-local', state, 'officeholders', BOfficeholderSchema);
+    laterVotes = await loadStageRows(ctx, 's09-local', state, 'later_votes', LaterVoteRowSchema);
   } catch (error) {
     if (error instanceof StageFileInvalid) {
       ctx.log.warn('people.local_unreadable', { state });
@@ -698,6 +702,18 @@ async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
     const person = byKey.get(row.person_key);
     if (person !== undefined) {
       for (const key of personNameReadings(person)) entry.names.add(key);
+    }
+    out.set(row.office_key, entry);
+  }
+  // A name stage 9b held back for a later vote is not brought in again from a page of the crawl.
+  for (const row of laterVotes ?? []) {
+    const entry = out.get(row.office_key) ?? {
+      names: new Set<string>(),
+      people: new Set<string>(),
+    };
+    const prefix = `roster:${row.office_key}:`;
+    for (const key of [...row.replaced, ...row.moved]) {
+      if (key.startsWith(prefix)) entry.names.add(key.slice(prefix.length));
     }
     out.set(row.office_key, entry);
   }
