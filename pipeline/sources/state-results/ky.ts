@@ -553,6 +553,12 @@ const RECAP_TRAILING_PARTY =
 const RECAP_WRITE_IN_PREFIX = /^Write-?In\s*:\s*(.*)$/iu;
 const RECAP_WRITE_IN_SUFFIX = /^(.+?)\s*\(\s*(?:W|Write-?In)\s*\)$/iu;
 const RECAP_PCT = /^\d{1,3}(?:\.\d+)?%$/u;
+/** The pages of an Electionware precinct sheet print the precinct under the day and the county. */
+const RECAP_PRECINCT_PAGE = /^precinct\s+summary\b/iu;
+const RECAP_DAY_AND_COUNTY = /^[a-z]+\s+\d{1,2},?\s+\d{4}\s+.+\s+county$/iu;
+const RECAP_PRECINCT_CODE = /^[A-Z]{1,2}-?\d{2,4}$/u;
+/** The printed sum of a contest's votes; `Contest Totals` also counts the ballots without one. */
+const RECAP_VOTES_CAST = /^(?:total\s+votes(?:\s+cast)?|cast\s+votes)\b/iu;
 
 function detectRecapTotalPosition(line: string): 'first' | 'last' | null {
   const lower = line.toLowerCase();
@@ -572,6 +578,24 @@ function detectRecapTotalPosition(line: string): 'first' | 'last' | null {
   if (totalIdx < firstMode) return 'first';
   if (totalIdx > lastMode) return 'last';
   return null;
+}
+
+/** The whole numbers a row ends with; percentages between them are left out. */
+function trailingNumbers(line: string): number[] {
+  const tokens = line.split(' ');
+  const start = tokens.findLastIndex((t) => !VOTE_NUMBER.test(t) && !RECAP_PCT.test(t)) + 1;
+  return tokens
+    .slice(start)
+    .filter((t) => VOTE_NUMBER.test(t))
+    .map((t) => Number(t.replaceAll(',', '')));
+}
+
+/** False when a row prints its votes by mode and no total at either end is their sum. */
+function modesAddUp(line: string): boolean {
+  const nums = trailingNumbers(line);
+  if (nums.length < 3) return true;
+  const sum = nums.reduce((total, n) => total + n, 0);
+  return 2 * (nums[0] ?? 0) === sum || 2 * (nums.at(-1) ?? 0) === sum;
 }
 
 function pickTotalFromStats(
@@ -813,6 +837,10 @@ function createKyRecapParser(
     totalPosition: 'first' | 'last' | 'auto';
     namedWriteInInBlock: number;
     unresolvedWriteInInBlock: boolean;
+    /** Votes of the block's `Write-In Totals` line that no later line has explained yet. */
+    openWriteInTotal: number;
+    ballotVotesInBlock: number;
+    writeInVotesInBlock: number;
   } = {
     currentContest: null,
     currentMagnitude: null,
@@ -820,11 +848,19 @@ function createKyRecapParser(
     totalPosition: isSummaryLayout ? 'first' : 'auto',
     namedWriteInInBlock: 0,
     unresolvedWriteInInBlock: false,
+    openWriteInTotal: 0,
+    ballotVotesInBlock: 0,
+    writeInVotesInBlock: 0,
   };
+  /** Contests whose printed numbers contradict each other. */
+  const disagreeing = new Set<string>();
 
   const resetBlockWriteIns = (): void => {
     state.namedWriteInInBlock = 0;
     state.unresolvedWriteInInBlock = false;
+    state.openWriteInTotal = 0;
+    state.ballotVotesInBlock = 0;
+    state.writeInVotesInBlock = 0;
   };
 
   const ensureContest = (rawTitle: string, magnitude: number | null): void => {
@@ -855,14 +891,32 @@ function createKyRecapParser(
   };
 
   const processPage = (lines: readonly string[]): void => {
-    for (const line of lines) {
-      if (line === '') {
+    // The precinct is no part of the heading of the page's first contest.
+    const precinctAt = lines.some((line) => RECAP_PRECINCT_PAGE.test(line))
+      ? lines.findIndex((line) => RECAP_DAY_AND_COUNTY.test(line)) + 1
+      : 0;
+    for (const [at, line] of lines.entries()) {
+      if (line === '' || (at > 0 && at === precinctAt)) {
         state.pendingHeadingLines = [];
         continue;
       }
 
       // Contest summary / totals lines close the active contest block cleanly without becoming candidates.
       if (RECAP_CLOSE_CONTEST_LINE.test(line)) {
+        if (state.currentContest !== null && RECAP_VOTES_CAST.test(line)) {
+          const printed = pickTotalFromStats(
+            line.split(' ').filter((t) => VOTE_NUMBER.test(t) || RECAP_PCT.test(t)),
+            state.totalPosition,
+          );
+          const ballot = state.ballotVotesInBlock;
+          if (
+            printed !== null &&
+            printed !== ballot &&
+            printed !== ballot + state.writeInVotesInBlock
+          ) {
+            disagreeing.add(state.currentContest);
+          }
+        }
         state.currentContest = null;
         state.currentMagnitude = null;
         state.pendingHeadingLines = [];
@@ -898,15 +952,23 @@ function createKyRecapParser(
           const votes = parseAggregateWriteInVotes(line, state.totalPosition);
           const acc = accumulators.get(state.currentContest);
           if (votes !== null && acc !== undefined) {
+            const before = acc.writeInTotal;
             if (/^write-?in\s+totals?\b/iu.test(line)) {
               if (!state.unresolvedWriteInInBlock) {
                 const remainder = votes - state.namedWriteInInBlock;
-                if (remainder > 0) acc.writeInTotal += remainder;
+                if (remainder > 0) {
+                  acc.writeInTotal += remainder;
+                  state.openWriteInTotal = remainder;
+                }
               }
             } else {
-              acc.writeInTotal += votes;
+              // The line repeats votes that a total printed above it already counts.
+              acc.writeInTotal += votes - state.openWriteInTotal;
+              state.openWriteInTotal = 0;
               state.unresolvedWriteInInBlock = true;
             }
+            state.writeInVotesInBlock += acc.writeInTotal - before;
+            if (!modesAddUp(line)) disagreeing.add(state.currentContest);
           }
         }
         state.pendingHeadingLines = [];
@@ -973,9 +1035,16 @@ function createKyRecapParser(
               place: county,
               magnitude: state.currentMagnitude,
             });
+            if (candidate.writeIn) state.writeInVotesInBlock += candidate.votes;
+            else state.ballotVotesInBlock += candidate.votes;
             if (candidate.writeIn && !isAggregateWriteIn) {
               state.namedWriteInInBlock += candidate.votes;
+              const counted = Math.min(state.openWriteInTotal, candidate.votes);
+              acc.writeInTotal -= counted;
+              state.openWriteInTotal -= counted;
+              state.writeInVotesInBlock -= counted;
             }
+            if (!modesAddUp(line)) disagreeing.add(state.currentContest);
           }
           state.pendingHeadingLines = [];
           continue;
@@ -1000,11 +1069,20 @@ function createKyRecapParser(
   };
 
   const finish = (): KyParsedPdf => {
+    // A precinct that stayed in a heading took its votes from the contest without it.
+    for (const title of accumulators.keys()) {
+      const words = title.split(' ');
+      if (!RECAP_PRECINCT_CODE.test(words[0] ?? '')) continue;
+      const contest = words
+        .map((_, i) => words.slice(i + 1).join(' '))
+        .find((rest) => accumulators.has(rest));
+      if (contest !== undefined) disagreeing.add(title).add(contest);
+    }
     const tallies: ContestTally[] = [];
-    for (const acc of accumulators.values()) {
+    for (const [title, acc] of accumulators) {
       const built = acc.tally(SOURCE_ID, county);
       if (built.candidates.length > 0 || built.writeInTotal > 0) {
-        tallies.push(built);
+        tallies.push(disagreeing.has(title) ? { ...built, totalsDisagree: true } : built);
       }
     }
     return {
@@ -1750,7 +1828,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   certifiedLabel: 'Official',
   severalPerDate: true,
-  parserVersion: 3,
+  parserVersion: 4,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const dates = new Set<string>();
