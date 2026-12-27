@@ -7,6 +7,7 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { SafetyOverlays } from '@/features/safety';
 import { useNow } from '@/lib/now';
+import { hasFinePointer } from '@/lib/pointer';
 import { MessageBubble } from '@/ui/components/message-bubble';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
@@ -230,9 +231,9 @@ export function ReadyThread({
     </View>
   ) : null;
 
-  // Beside the list on a desktop a conversation opens ready to type in. Elsewhere the field waits for a
-  // press, because the focus would bring up a keyboard over the messages.
-  const fieldTakesFocus = inPane && layout.breakpoint === 'expanded' && composer.mode === 'open';
+  // Beside the list a conversation opens ready to type in where there is a desktop's keyboard. On a
+  // touch screen the field waits for a press: the focus would bring up a keyboard over the messages.
+  const fieldTakesFocus = inPane && hasFinePointer() && composer.mode === 'open';
   const appBar: AppBarProps = {
     ...threadAppBarProps({
       other,

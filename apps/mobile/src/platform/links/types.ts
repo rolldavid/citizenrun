@@ -92,6 +92,9 @@ export interface Links {
    *  true; for a press of the person's own, since nothing limits it. `path` is one safeInternalPath
    *  answered. Phones: returns false and does nothing. */
   loadAgain(path: string): boolean;
+  /** Web: true while what the person points with first is a mouse or a trackpad, which is where a real
+   *  keyboard is, and false on a touch screen of any size. Phones and tablets of the apps: false. */
+  hasFinePointer(): boolean;
   /** True on the web, where `subscribeKeyDown` hears the page's keys; false on phones. */
   readonly keysSupported: boolean;
   /** Web: adds one `keydown` listener on `document`; the returned function removes it. Phones: never calls the
