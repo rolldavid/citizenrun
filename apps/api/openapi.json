@@ -21114,8 +21114,8 @@
           },
           "wrap": {
             "type": "number",
-            "minimum": 200,
-            "maximum": 948,
+            "minimum": 20,
+            "maximum": 3792,
             "default": 948
           },
           "rotation": {
@@ -21182,10 +21182,17 @@
           "boxes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SlideBox"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SlideBox"
+                },
+                {
+                  "$ref": "#/components/schemas/SlideSticker"
+                }
+              ]
             },
             "minItems": 1,
-            "maxItems": 8
+            "maxItems": 18
           }
         },
         "required": [
@@ -21193,6 +21200,72 @@
           "ratio",
           "background",
           "boxes"
+        ],
+        "additionalProperties": false
+      },
+      "SlideSticker": {
+        "type": "object",
+        "properties": {
+          "sticker": {
+            "type": "string",
+            "enum": [
+              "emoji",
+              "mention",
+              "place",
+              "run",
+              "open-seat",
+              "im-running",
+              "vote",
+              "meet-me",
+              "my-town",
+              "thank-you",
+              "join-us",
+              "hello",
+              "today",
+              "star",
+              "heart",
+              "check",
+              "arrow",
+              "circle",
+              "underline",
+              "sparkles",
+              "sun",
+              "megaphone",
+              "ballot"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0.4,
+            "maximum": 4
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "sticker",
+          "text",
+          "x",
+          "y",
+          "scale",
+          "rotation"
         ],
         "additionalProperties": false
       },
