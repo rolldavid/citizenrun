@@ -1854,6 +1854,11 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Columbus and Akron select their council president from among council members
+            # rather than electing a separate president of council (FY2025 audits; BOE roster).
+            - census:209050
+            - census:209096
         title: '{jurisdiction} President of Council'
         seats:
           arrangement: at_large
@@ -1916,6 +1921,9 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Akron does not elect a city auditor (FY2025 audit).
+            - census:209096
         title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
@@ -1973,6 +1981,10 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Columbus and Akron do not elect a city treasurer (FY2025 audits; BOE roster).
+            - census:209050
+            - census:209096
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -2030,6 +2042,9 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Akron does not elect a director of law (FY2025 audit).
+            - census:209096
         title: '{jurisdiction} Director of Law'
         seats:
           arrangement: at_large

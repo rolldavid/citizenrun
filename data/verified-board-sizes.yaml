@@ -1152,6 +1152,18 @@ sources:
   - url: https://www.ycusd.org/District/GOVERNING-BOARD/index.html
   - url: https://www.uusd.net/apps/pages/index.jsp?uREC_ID=675179&type=d&pREC_ID=1067715
   - url: https://www.washingtonunified.org/district/board/
+  - url: https://www.nassaucountyny.gov/DocumentCenter/View/51151/2026-Elected-Officials-List
+  - url: https://app.fac.gov/dissemination/report/pdf/2025-09-GSAFAC-0000412832
+  - url: https://vote.franklincountyohio.gov/candidates/elected-officials
+  - url: https://gis.lojic.org/maps/rest/services/LojicSolutions/OpenDataPolitical/MapServer/8
+  - url: https://kansascity.legistar.com/DepartmentDetail.aspx?ID=43595&GUID=1B48510D-ACF9-410D-AB56-5B087BBBB437
+  - url: https://cityofirvine.gov/city-council
+  - url: https://littlerock.gov/government/board-of-directors/meet-your-board-members/
+  - url: https://app.fac.gov/dissemination/report/pdf/2025-12-GSAFAC-0000423105
+  - url: https://services1.arcgis.com/lfAczuQbfdRGdFQE/ArcGIS/rest/services/Commission_Districts/FeatureServer/17
+  - url: https://www.naperville.il.us/267/City-Council
+  - url: https://browardleague.org/wp-content/uploads/2026/12/BLOC-Membership-Directory-Layout-December-2026.pdf
+  - url: https://services1.arcgis.com/AutSHdEbRDZToajo/arcgis/rest/services/Meridian_Council_Districts_Approved/FeatureServer/0
 sizes:
   - state: AL
     unit_key: census:122559
@@ -15982,9 +15994,11 @@ sizes:
   - state: NY
     unit_key: census:131387
     office_type_id: city-council
-    seats: 4
-    basis: statute_strong_default
-    source: 205
+    seats: 6
+    basis: official_source
+    source: 782
+    derived_from: 'Nassau County 2026 Elected Officials List; Town of North Hempstead page and 2024 audit (6 council members)'
+    grade: A
   - state: NY
     unit_key: census:131388
     office_type_id: city-council
@@ -17920,15 +17934,20 @@ sizes:
   - state: NY
     unit_key: census:170895
     office_type_id: city-council
-    seats: 4
-    basis: statute_strong_default
-    source: 205
+    seats: 6
+    basis: official_source
+    source: 782
+    derived_from: 'Nassau County 2026 Elected Officials List; Town of Hempstead council districts map (6 districts)'
+    arrangement: district
+    grade: A
   - state: NY
     unit_key: census:170896
     office_type_id: city-council
-    seats: 4
-    basis: statute_strong_default
-    source: 205
+    seats: 6
+    basis: official_source
+    source: 782
+    derived_from: 'Nassau County 2026 Elected Officials List; Town of Oyster Bay elected officials page (6 council members)'
+    grade: A
   - state: NY
     unit_key: census:170897
     office_type_id: city-council
@@ -113056,11 +113075,12 @@ sizes:
   - state: FL
     unit_key: census:161572
     office_type_id: city-council
-    seats: 5
+    seats: 7
     basis: official_source
-    source: 453
-    derived_from: 'ballots 2010 to 2021 plus a second count: two elections in a row: 2011:3 2012:2 2014:3 2015:2 2017:3 2018:2'
-    grade: B
+    source: 783
+    derived_from: 'FY2025 audit report: four district commissioners, two at-large commissioners, and mayor'
+    arrangement: mixed
+    grade: A
   - state: FL
     unit_key: census:161573
     office_type_id: city-council
@@ -140096,6 +140116,95 @@ sizes:
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2-5 and 7 on ballot'
     grade: A
     replaces_default: true
+  - state: OH
+    unit_key: census:209050
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 802
+    derived_from: 'Franklin County Board of Elections elected officials roster and FY2025 audit: nine council members'
+    arrangement: district
+    grade: A
+  - state: KY
+    unit_key: census:165866
+    office_type_id: city-council
+    seats: 26
+    basis: official_source
+    source: 803
+    derived_from: 'City council districts map layer (26 districts) and FY2025 audit'
+    arrangement: district
+    grade: A
+  - state: MO
+    unit_key: census:186236
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 804
+    derived_from: 'City meeting portal (13 members including mayor) and city districts map (6 districts and 6 at-large council seats)'
+    arrangement: mixed
+    grade: A
+  - state: CA
+    unit_key: census:161229
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 805
+    derived_from: 'City council page: districts 1 to 6 and separately elected mayor'
+    arrangement: district
+    grade: A
+  - state: AR
+    unit_key: census:100435
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 806
+    derived_from: 'City board of directors page: wards 1 to 7 and at-large positions 8 to 10'
+    arrangement: mixed
+    grade: A
+  - state: IL
+    unit_key: census:189929
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 807
+    derived_from: 'FY2025 audit report: ten ward alderpersons and two at-large alderpersons'
+    arrangement: mixed
+    grade: A
+  - state: FL
+    unit_key: census:161586
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 808
+    derived_from: 'City commission districts map (6 districts) and Broward League of Cities December 2026 directory (7 members including mayor)'
+    arrangement: mixed
+    grade: A
+  - state: IL
+    unit_key: census:162299
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 809
+    derived_from: 'City council page and meeting portal: eight at-large council members'
+    arrangement: at_large
+    grade: A
+  - state: FL
+    unit_key: census:161595
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 810
+    derived_from: 'Broward League of Cities December 2026 directory: 5 commission seats including mayor'
+    grade: B
+  - state: ID
+    unit_key: census:162037
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 811
+    derived_from: 'City council districts map layer (seats 1 to 6) and Ada County November 2025 election results'
+    arrangement: district
+    grade: A
 removals:
   - state: AL
     unit_key: census:100193

@@ -2,6 +2,8 @@ import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
+import { mergeRosterHolders } from '../s09-local.ts';
+import type { RosterHolding } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
@@ -1320,5 +1322,198 @@ describe('verified board sizes', () => {
         false,
       );
     }
+  });
+
+  it('includes checked official sizes for the largest cities and Long Island towns while leaving unread Brookhaven at default', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const expected: readonly [string, string, number][] = [
+      ['OH', 'census:209050', 9], // Columbus city
+      ['KY', 'census:165866', 26], // Louisville/Jefferson County metro government
+      ['NY', 'census:170895', 6], // Hempstead town
+      ['NY', 'census:170896', 6], // Oyster Bay town
+      ['NY', 'census:131387', 6], // North Hempstead town
+      ['MO', 'census:186236', 12], // Kansas City city (12 council + 1 mayor = 13)
+      ['CA', 'census:161229', 6], // Irvine city
+      ['AR', 'census:100435', 10], // Little Rock city
+      ['IL', 'census:189929', 12], // Aurora city
+      ['FL', 'census:161586', 7], // Hollywood city
+      ['IL', 'census:162299', 8], // Naperville city
+      ['FL', 'census:161572', 7], // Gainesville city
+      ['FL', 'census:161595', 5], // Coral Springs city
+      ['ID', 'census:162037', 6], // Meridian city
+    ];
+    for (const [state, unitKey, seats] of expected) {
+      const stateData = verifiedBoardSizesForState(file, state);
+      const entry = stateData.sizes.get(`${unitKey}|city-council`);
+      expect(entry, `${state} ${unitKey}`).toBeDefined();
+      expect(entry?.seats, `${state} ${unitKey}`).toBe(seats);
+      expect(entry?.basis, `${state} ${unitKey}`).toBe('official_source');
+    }
+    // Brookhaven town council stays at the NY Town Law default until an official page is read.
+    const nyData = verifiedBoardSizesForState(file, 'NY');
+    const brookhaven = nyData.sizes.get('census:171023|city-council');
+    expect(brookhaven?.seats).toBe(4);
+    expect(brookhaven?.basis).toBe('statute_strong_default');
+  });
+
+  it('graduates Aurora, Naperville, Kansas City, Irvine, Little Rock, Meridian, and Florida commissions to checked sizes', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const cases: readonly [string, string, number, boolean][] = [
+      ['IL', 'census:189929', 12, true],
+      ['IL', 'census:162299', 8, true],
+      ['MO', 'census:186236', 12, true],
+      ['CA', 'census:161229', 6, false],
+      ['AR', 'census:100435', 10, true],
+      ['FL', 'census:161586', 7, false],
+      ['FL', 'census:161572', 7, false],
+      ['FL', 'census:161595', 5, false],
+      ['ID', 'census:162037', 6, true],
+    ];
+    for (const [state, unitKey, expectedSeats, hasMayor] of cases) {
+      const slug = `${state.toLowerCase()}-${unitKey.slice(7)}-council`;
+      const offices: BOffice[] = [
+        sampleOffice({
+          source_key: slug,
+          slug,
+          jurisdiction_key: unitKey,
+          office_type_id: 'city-council',
+          placeholder: true,
+        }),
+      ];
+      const refs: OfficeRefRow[] = [
+        sampleRef({
+          slug,
+          jurisdiction_key: unitKey,
+          office_type_id: 'city-council',
+        }),
+      ];
+      if (hasMayor) {
+        const mayorSlug = `${state.toLowerCase()}-${unitKey.slice(7)}-mayor`;
+        offices.push(
+          sampleOffice({
+            source_key: mayorSlug,
+            slug: mayorSlug,
+            jurisdiction_key: unitKey,
+            office_type_id: 'mayor',
+            placeholder: false,
+            seats: 1,
+            body_size: 1,
+          }),
+        );
+        refs.push(
+          sampleRef({
+            slug: mayorSlug,
+            jurisdiction_key: unitKey,
+            office_type_id: 'mayor',
+            seats: 1,
+            body_size: 1,
+          }),
+        );
+      }
+      const out = applyVerifiedBoardSizes({
+        data: verifiedBoardSizesForState(file, state),
+        checkedAt: '2026-12-26T00:00:00.000Z',
+        offices,
+        officeRefs: refs,
+        officePowers: [],
+      });
+      const council = out.offices.find((o) => o.slug === slug);
+      expect(council?.placeholder, `${state} ${unitKey}`).toBe(false);
+      expect(council?.seats, `${state} ${unitKey}`).toBe(expectedSeats);
+      expect(council?.body_size, `${state} ${unitKey}`).toBe(expectedSeats);
+    }
+  });
+
+  it('graduates Hempstead, Oyster Bay, and North Hempstead councils to 6 seats so the Nassau list seats all 18 council members', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const nyData = verifiedBoardSizesForState(file, 'NY');
+    const towns = [
+      { key: 'census:170895', slug: 'ny-hempstead-town-council', name: 'Hempstead' },
+      { key: 'census:170896', slug: 'ny-oyster-bay-town-council', name: 'Oyster Bay' },
+      { key: 'census:131387', slug: 'ny-north-hempstead-town-council', name: 'North Hempstead' },
+    ] as const;
+
+    const offices = towns.map((t) =>
+      sampleOffice({
+        source_key: t.slug,
+        slug: t.slug,
+        jurisdiction_key: t.key,
+        office_type_id: 'city-council',
+        placeholder: false,
+        seats: 1,
+        seat_count_known: false,
+      }),
+    );
+    const refs = towns.map((t) =>
+      sampleRef({
+        slug: t.slug,
+        jurisdiction_key: t.key,
+        office_type_id: 'city-council',
+        seats: 1,
+        seat_count_known: false,
+      }),
+    );
+
+    const graduated = applyVerifiedBoardSizes({
+      data: nyData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices,
+      officeRefs: refs,
+      officePowers: [],
+    });
+    expect(graduated.sized).toBe(3);
+    expect(graduated.offices.map((o) => [o.slug, o.seats])).toEqual(towns.map((t) => [t.slug, 6]));
+
+    const nassauProof = {
+      source_url:
+        'https://www.nassaucountyny.gov/DocumentCenter/View/51151/2026-Elected-Officials-List',
+      quote: '2026 Elected Officials List',
+      confidence: 'high' as const,
+      checked_at: '2026-12-26T00:00:00.000Z',
+    };
+    const holdings: RosterHolding[] = towns.flatMap((t, townIdx) =>
+      Array.from({ length: 6 }, (_, i): RosterHolding => {
+        const last = `Member${String(townIdx * 6 + i + 1)}`;
+        return {
+          kind: 'directory',
+          directory: 'nassau_2026_elected_officials',
+          officeKey: t.slug,
+          name: `${t.name} ${last}`,
+          first: t.name,
+          middle: null,
+          last,
+          suffix: null,
+          seatLabel: `District ${String(i + 1)}`,
+          since: null,
+          termEnd: null,
+          proof: nassauProof,
+          sinceProof: null,
+          termEndProof: null,
+          website: null,
+        };
+      }),
+    );
+
+    // At the old statutory default of 4 seats per town, all 18 council members are rejected.
+    const rejectedAtFour = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      derived: [],
+      holdings,
+      seats: new Map(towns.map((t) => [t.slug, 4])),
+    });
+    expect(rejectedAtFour.officeholders).toHaveLength(0);
+    expect(rejectedAtFour.counts.roster_over_seats).toBe(18);
+
+    // With the graduated 6-seat boards, all 18 council members are seated cleanly.
+    const seatedAtSix = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      derived: [],
+      holdings,
+      seats: new Map(graduated.offices.map((o) => [o.slug, o.seats])),
+    });
+    expect(seatedAtSix.officeholders).toHaveLength(18);
+    expect(seatedAtSix.counts.roster_over_seats).toBe(0);
   });
 });

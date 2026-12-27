@@ -685,6 +685,7 @@ const TOWN_TYPES = new Map([
   ['town-supervisor', 'township-board'],
   ['town-clerk', 'township-officer'],
   ['town-highway-superintendent', 'township-officer'],
+  ['town-receiver-of-taxes', 'township-officer'],
   ['town-council', 'city-council'],
 ]);
 
