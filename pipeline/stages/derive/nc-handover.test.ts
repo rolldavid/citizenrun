@@ -24,7 +24,10 @@ describe('North Carolina Dec 7 county officers and Jan 1 district attorneys hand
     const daEntries = template.statewide.filter((entry) =>
       entry.key.startsWith('district-attorney-prosecutorial-district-'),
     );
-    expect(daEntries.length).toBe(42);
+    expect(daEntries.length).toBe(43);
+    expect(
+      daEntries.some((entry) => entry.key === 'district-attorney-prosecutorial-district-19'),
+    ).toBe(true);
     for (const entry of daEntries) {
       expect(entry.term_start).not.toBeNull();
       if (entry.term_start === null) continue;

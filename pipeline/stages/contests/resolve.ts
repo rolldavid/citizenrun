@@ -235,12 +235,13 @@ export function foldUnitName(name: string, stripWords: readonly string[]): strin
 
 /**
  * The state's county, city, township, school and special district units, sorted by key. `listing`
- * (the parsed Census listing by PID6, as stage 4 reads it) gives each unit its county; without it
- * no unit has a county.
+ * (the parsed Census listing by PID6, as stage 4 reads it) gives each unit its primary county;
+ * optional `multiCountyByUnit` adds every county GEOID a cross-county unit spans.
  */
 export function unitIndex(
   jurisdictions: readonly BJurisdiction[],
   listing: ReadonlyMap<string, Pick<ParsedListingRow, 'fips_state' | 'fips_county'>> = new Map(),
+  multiCountyByUnit: ReadonlyMap<string, readonly string[]> = new Map(),
 ): readonly UnitIndexEntry[] {
   const units: UnitIndexEntry[] = [];
   for (const row of jurisdictions) {
@@ -250,12 +251,18 @@ export function unitIndex(
       listed === undefined || listed.fips_county === null
         ? null
         : `${listed.fips_state}${listed.fips_county}`;
+    const extras = multiCountyByUnit.get(row.source_key) ?? [];
+    const geoids = new Set<string>();
+    if (county !== null) geoids.add(county);
+    for (const extra of extras) {
+      if (extra !== '') geoids.add(extra);
+    }
     units.push({
       key: row.source_key,
       kind: row.kind as InventoryUnitKind, // narrowed by INVENTORY_KINDS above
       name: row.name,
       folded: foldUnitName(row.name, []),
-      countyGeoids: county === null ? [] : [county],
+      countyGeoids: [...geoids].sort(byteOrder),
       active: row.census_active !== false,
     });
   }

@@ -8,19 +8,25 @@
 // Every parser emits canonical `ContestTally` rows via `ContestAccumulator` and strictly separates
 // official/certified canvasses from unofficial election-night feeds.
 import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import { parseCountyCanvassPdf } from './county-canvass-pdf.ts';
 import {
   ContestAccumulator,
   cleanCell,
   countCell,
   decodeText,
   parseJsonPayload,
+  parseSeatCountFromTitle,
+  parseVoteForInstruction,
   sortTallies,
   stripBom,
 } from './read.ts';
-import { ResultsFormatError } from './types.ts';
-import type { ContestTally } from './types.ts';
+import { downloadExport } from './store.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
-export const SOURCE_IDS = ['il-regional-enr'] as const;
+export const SOURCE_IDS = ['il-regional-enr', 'il-platinum-results'] as const;
+const PLATINUM_SOURCE_ID = 'il-platinum-results' as const;
 
 export const LIBERTY_HOST = 'accessliberty.com';
 export const GBS_HOST = 'results.gbsvote.com';
@@ -48,8 +54,16 @@ export type IlRegionalEnrResult = {
 };
 
 const NAMED_WRITE_IN = /^(.+?)\s*\(Write[\s-]*In\)$/iu;
-const VOTE_FOR_PATTERN = /\bVote\s+For\s*:?\s*(\d{1,3})\b/iu;
-const VOTE_FOR_PAREN = /\(\s*Vote\s+For\s*:?\s*\d{1,3}\s*\)/iu;
+const VOTE_FOR_WORD_OR_DIGIT =
+  '(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+const VOTE_FOR_PATTERN = new RegExp(
+  `\\bVote\\s+For\\s*:?\\s*(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?(${VOTE_FOR_WORD_OR_DIGIT})\\b`,
+  'iu',
+);
+const VOTE_FOR_PAREN = new RegExp(
+  `\\(\\s*Vote\\s+For\\s*:?\\s*(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?${VOTE_FOR_WORD_OR_DIGIT}\\s*\\)`,
+  'iu',
+);
 const CONTEST_PARTY_SUFFIX =
   /(?:\s-\s(Democratic|Republican|Libertarian|Green|Nonpartisan|DEM|Dem|REP|Rep|LIB|Lib)|\s\((Democratic|Republican|Libertarian|Green|DEM|Dem|REP|Rep|LIB|Lib)\))$/u;
 const AGGREGATE_WRITE_IN =
@@ -143,13 +157,11 @@ function pickVotes(source: string, obj: JsonObj): number {
   return sum;
 }
 
-function parseMagnitude(source: string, raw: string | null): number | null {
+function parseMagnitude(_source: string, raw: string | null): number | null {
   if (raw === null) return null;
   const cleaned = cleanCell(raw);
   if (cleaned === '') return null;
-  const count = countCell(source, cleaned);
-  if (count === null || count <= 0) return null;
-  return count;
+  return parseVoteForInstruction(cleaned);
 }
 
 function cleanContestHeading(
@@ -170,8 +182,16 @@ function cleanContestHeading(
     contestName = cleanCell(
       contestName
         .replace(VOTE_FOR_PAREN, '')
-        .replace(/(?:[-|]\s*)?\bVote\s+For\s*:?\s*\d{1,3}\b/iu, ''),
+        .replace(
+          new RegExp(
+            `(?:[-|]\\s*)?\\bVote\\s+For\\s*:?\\s*(?:up\\s+to\\s+|not\\s+more\\s+than\\s+|no\\s+more\\s+than\\s+|at\\s+most\\s+)?${VOTE_FOR_WORD_OR_DIGIT}\\b`,
+            'iu',
+          ),
+          '',
+        ),
     );
+  } else if (magnitude === null) {
+    magnitude = parseSeatCountFromTitle(contestName);
   }
   let partyText = explicitParty;
   if (partyText === null) {
@@ -833,3 +853,310 @@ export function parsePlatinumSummary(
     ...parsed,
   };
 }
+
+export type PlatinumIlCountyConfig = {
+  readonly slug: string;
+  readonly county: string;
+  readonly countyFips: string;
+  readonly platinumId: number;
+  readonly dates: readonly string[];
+  /**
+   * Dates whose county clerk also published a matching official post-canvass abstract confirming
+   * the Platinum summary figures (e.g., Clinton County April 2023). Unmarked Platinum summaries
+   * remain uncertified unless the downloaded document itself carries an explicit official mark.
+   */
+  readonly verifiedOfficialDates: readonly string[];
+  /** True when Platinum summary reports omit Vote For seat counts (Williamson County). */
+  readonly omitsVoteFor: boolean;
+};
+
+/**
+ * Verified Illinois counties published on Platinum Technology Resource
+ * (`https://platinumelectionresults.com/history/reports/summary/<year>_ce/<id>`) for April 2023
+ * and April 2025 consolidated elections.
+ *
+ * - Clinton (10) and Wayne (14) cover April 2023 here; April 2025 is read from the signed county
+ *   abstracts in `il-county-results`.
+ * - Adams County (54) is intentionally omitted for 2023 because its 2023 Platinum file is empty.
+ * - Williamson County (51) omits Vote For seat counts and uses `allowOfficeSizeFallback`.
+ */
+export const PLATINUM_IL_COUNTIES: readonly PlatinumIlCountyConfig[] = Object.freeze([
+  {
+    slug: 'dekalb',
+    county: 'DeKalb County',
+    countyFips: '17037',
+    platinumId: 66,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'marion',
+    county: 'Marion County',
+    countyFips: '17121',
+    platinumId: 18,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'clinton',
+    county: 'Clinton County',
+    countyFips: '17027',
+    platinumId: 10,
+    dates: ['2023-04-04'],
+    verifiedOfficialDates: ['2023-04-04'],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'wayne',
+    county: 'Wayne County',
+    countyFips: '17191',
+    platinumId: 14,
+    dates: ['2023-04-04'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'franklin',
+    county: 'Franklin County',
+    countyFips: '17055',
+    platinumId: 21,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'pike',
+    county: 'Pike County',
+    countyFips: '17149',
+    platinumId: 103,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'randolph',
+    county: 'Randolph County',
+    countyFips: '17157',
+    platinumId: 13,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'fayette',
+    county: 'Fayette County',
+    countyFips: '17051',
+    platinumId: 15,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'union',
+    county: 'Union County',
+    countyFips: '17181',
+    platinumId: 16,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: false,
+  },
+  {
+    slug: 'williamson',
+    county: 'Williamson County',
+    countyFips: '17199',
+    platinumId: 51,
+    dates: ['2023-04-04', '2025-04-01'],
+    verifiedOfficialDates: [],
+    omitsVoteFor: true,
+  },
+]);
+
+const PLATINUM_BY_ID: ReadonlyMap<number, PlatinumIlCountyConfig> = new Map(
+  PLATINUM_IL_COUNTIES.map((entry) => [entry.platinumId, entry]),
+);
+const PLATINUM_BY_FIPS: ReadonlyMap<string, PlatinumIlCountyConfig> = new Map(
+  PLATINUM_IL_COUNTIES.map((entry) => [entry.countyFips, entry]),
+);
+const PLATINUM_ALL_DATES: readonly string[] = Object.freeze(
+  [...new Set(PLATINUM_IL_COUNTIES.flatMap((entry) => entry.dates))].sort(),
+);
+
+/** Builds the Platinum consolidated election summary URL (`.../summary/<year>_ce/<id>`). */
+export function platinumConsolidatedSummaryUrl(date: string, platinumId: number): string {
+  const year = date.slice(0, 4);
+  if (!/^\d{4}$/u.test(year) || !Number.isInteger(platinumId) || platinumId < 1) {
+    throw new ResultsFormatError(
+      PLATINUM_SOURCE_ID,
+      `invalid Platinum summary target: date=${date}, id=${String(platinumId)}`,
+    );
+  }
+  return `${PLATINUM_SUMMARY_BASE_URL}${year}_ce/${String(platinumId)}`;
+}
+
+/** Resolves a Platinum Illinois county entry from a stored export's URL or FIPS-prefixed key. */
+export function platinumIlCountyFromStored(
+  stored: Pick<StoredExport, 'url' | 'objectKey'>,
+): PlatinumIlCountyConfig | null {
+  const fromUrl = /\/history\/reports\/summary\/\d{4}_ce\/(\d+)\b/iu.exec(stored.url)?.[1];
+  if (fromUrl !== undefined) {
+    const found = PLATINUM_BY_ID.get(Number(fromUrl));
+    if (found !== undefined) return found;
+  }
+  const base = stored.objectKey.split('/').at(-1) ?? '';
+  const fips = /^(\d{5})-/u.exec(base)?.[1];
+  if (fips !== undefined) {
+    return PLATINUM_BY_FIPS.get(fips) ?? null;
+  }
+  return null;
+}
+
+function isPdfBytes(raw: Uint8Array): boolean {
+  return (
+    raw.length >= 5 &&
+    raw[0] === 0x25 &&
+    raw[1] === 0x50 &&
+    raw[2] === 0x44 &&
+    raw[3] === 0x46 &&
+    raw[4] === 0x2d
+  );
+}
+
+/**
+ * Parses a Platinum summary download — supporting PDF summaries served by
+ * `/history/reports/summary/<year>_ce/<id>` as well as HTML and JSON summaries.
+ */
+export async function parsePlatinumSummaryExport(
+  raw: Uint8Array,
+  opts: IlRegionalEnrParseOptions & { readonly electionDate?: string | null } = {},
+): Promise<IlRegionalEnrResult> {
+  if (isPdfBytes(raw)) {
+    const year = opts.electionDate?.slice(0, 4) ?? '';
+    const parsed = await parseCountyCanvassPdf(raw, {
+      sourceId: PLATINUM_SOURCE_ID,
+      jurisdictionText: opts.jurisdiction ?? null,
+      electionLabel: /^\d{4}$/u.test(year) ? `${year} Consolidated Election` : null,
+      requireExplicitCertification: opts.requireOfficial === true,
+      skipBallotQuestions: true,
+    });
+    if (parsed.tallies.length === 0) {
+      throw new ResultsFormatError(
+        PLATINUM_SOURCE_ID,
+        'Platinum summary PDF contains no parseable contests',
+      );
+    }
+    return {
+      platform: 'platinum',
+      electionName: parsed.electionLabel,
+      electionDate: opts.electionDate ?? null,
+      jurisdiction: opts.jurisdiction ?? null,
+      statusText: parsed.certification.certified ? 'Official' : null,
+      isOfficial: parsed.certification.certified,
+      tallies: parsed.tallies,
+    };
+  }
+  return parsePlatinumSummary(raw, opts);
+}
+
+function platinumCountiesForDate(date: string): readonly PlatinumIlCountyConfig[] {
+  return PLATINUM_IL_COUNTIES.filter((entry) => entry.dates.includes(date));
+}
+
+/**
+ * Illinois Platinum Technology Resource consolidated election source (`il-platinum-results`):
+ * fetches April 2023 and April 2025 summary PDFs across ten verified Illinois counties, using
+ * office-size fallback for Williamson County (which omits Vote For counts) and keeping unmarked
+ * Platinum summaries uncertified unless explicitly marked official or matched to a signed abstract.
+ */
+export const ilPlatinumResults: StateResultsSource = {
+  id: PLATINUM_SOURCE_ID,
+  state: 'IL',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: null,
+  severalPerDate: true,
+  countyScoped: true,
+  backfillListedDates: true,
+  allowOfficeSizeFallback: false,
+  parserVersion: 1,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(PLATINUM_ALL_DATES);
+  },
+
+  expectedExportUrls(date: string): readonly string[] {
+    return platinumCountiesForDate(date).map((entry) =>
+      platinumConsolidatedSummaryUrl(date, entry.platinumId),
+    );
+  },
+
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    const entries = platinumCountiesForDate(date);
+    if (entries.length === 0) return null;
+    const year = date.slice(0, 4);
+    let first: StoredExport | null = null;
+    let lastError: ResultsFetchError | null = null;
+    for (const entry of entries) {
+      const url = platinumConsolidatedSummaryUrl(date, entry.platinumId);
+      try {
+        const stored = await downloadExport(ctx, ilPlatinumResults, {
+          date,
+          url,
+          fileName: `${entry.countyFips}-${entry.slug}-${String(entry.platinumId)}-${year}_ce.pdf`,
+          previous,
+        });
+        first ??= stored;
+      } catch (error) {
+        if (error instanceof ResultsFetchError) {
+          lastError = error;
+          continue;
+        }
+        throw error;
+      }
+    }
+    if (first === null && lastError !== null) {
+      throw lastError;
+    }
+    return first;
+  },
+
+  async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const county = platinumIlCountyFromStored(stored);
+    const parsed = await parsePlatinumSummaryExport(raw, {
+      jurisdiction: county?.county ?? null,
+      electionDate: stored.date,
+      requireOfficial: false,
+    });
+    return parsed.tallies;
+  },
+
+  async parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+    const parsed = await parsePlatinumSummaryExport(raw, {
+      jurisdiction: null,
+      electionDate: date,
+      requireOfficial: false,
+    });
+    return parsed.tallies;
+  },
+
+  async certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    try {
+      const county = platinumIlCountyFromStored(stored);
+      const parsed = await parsePlatinumSummaryExport(raw, {
+        jurisdiction: county?.county ?? null,
+        electionDate: stored.date,
+        requireOfficial: false,
+      });
+      if (parsed.tallies.length === 0) return false;
+      if (parsed.isOfficial) return true;
+      return county !== null && county.verifiedOfficialDates.includes(stored.date);
+    } catch {
+      return false;
+    }
+  },
+};

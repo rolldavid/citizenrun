@@ -173,7 +173,9 @@ function nmLegislature(
     Number(tally.districtText) > (upper ? 42 : 70)
   )
     return null;
-  // On the current 2021-redistricted lines. The Senate is not regularly up in 2022 or 2026.
+  // On the current 2021-redistricted lines. The Senate is not regularly up in 2022 or 2026,
+  // except Senate District 33's November 3, 2026 vacancy election.
+  const isSenate33Special2026 = upper && date === '2026-11-03' && tally.districtText === '33';
   if (isPrimary) {
     const housePrimary = date === '2022-06-07' || date === '2024-06-04' || date === '2026-06-02';
     const senatePrimary = date === '2024-06-04';
@@ -183,7 +185,11 @@ function nmLegislature(
     )
       return null;
   } else {
-    if (date < '2022-11-08' || (upper && date.slice(0, 4) !== '2024') || tally.partyText !== null)
+    if (
+      date < '2022-11-08' ||
+      (upper && date.slice(0, 4) !== '2024' && !isSenate33Special2026) ||
+      tally.partyText !== null
+    )
       return null;
   }
   const number = tally.districtText;
@@ -200,6 +206,14 @@ function nmLegislature(
     (o) => o.officeTypeId === type && o.title === title,
   );
   if (!slug) return null;
+  if (isSenate33Special2026) {
+    const special = parse.elections.filter(
+      (e) => e.officeSlug === slug && e.date === date && e.kind === 'special' && e.party === null,
+    );
+    if (special.length === 1 && special[0]?.key) {
+      return { officeSlug: slug, kind: 'special', party: null, electionKey: special[0].key };
+    }
+  }
   return isGeneral
     ? bindGeneral(slug, date, parse)
     : primary(slug, date, tally.partyText === 'Democratic' ? 'democratic' : 'republican', parse);
