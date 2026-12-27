@@ -123,6 +123,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://doa.alaska.gov/apoc/home.html',
     'https://docquery.fec.gov/dcdev/posted/<file_number>.fec',
     'https://docs.legis.wisconsin.gov/',
+    'https://docs.legis.wisconsin.gov/2027/legislators/assembly',
     'https://docs.legis.wisconsin.gov/statutes/statutes/11/ii/0204',
     'https://docs.sandiego.gov/',
     'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/',

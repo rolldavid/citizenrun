@@ -1,11 +1,26 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { readSavedSample } from '../../../testing/saved-sample.ts';
 import {
+  WI_ASSEMBLY_MEMBERS_URL_2027,
+  WI_SENATE_JOURNAL_URL_2027,
+  WI_SENATE_MEMBERS_URL_2027,
+  WI_TERM_START_2027,
   buildIncomingRoster,
   createNameIndexWithIncoming,
+  isWiNewTermDistrict,
+  loadWiIncomingMembers,
   parseNhIncomingLegislators,
   parseVaIncomingMembers,
+  parseWiFirstDayJournal,
+  parseWiIncomingMembers,
+  wiFirstDayJournalUrl,
+  wiMembersUrl,
+  wiSenateNewTermParity,
 } from './incoming-members.ts';
 import type { RosterMember } from './common.ts';
+
+const WI_FIXTURES_DIR = join(import.meta.dirname, '__fixtures__', 'wi-incoming');
 
 describe('incoming legislative members for NameIndex', () => {
   it('parses NH legislators.txt while stripping home addresses, phones, and emails', () => {
@@ -193,5 +208,510 @@ describe('incoming legislative members for NameIndex', () => {
       chamberOrgIds: { upper: 'org-nh-senate' },
     });
     expect(onEmpty.roster).toEqual(existing);
+  });
+});
+
+describe('Wisconsin Legislature incoming members (January 4, 2027)', () => {
+  it('computes Wisconsin Senate odd/even term parity and official URLs accurately', () => {
+    expect(wiSenateNewTermParity(2023)).toBe('odd');
+    expect(wiSenateNewTermParity(2025)).toBe('even');
+    expect(wiSenateNewTermParity(2027)).toBe('odd');
+    expect(wiSenateNewTermParity(2029)).toBe('even');
+
+    const odd2027 = Array.from({ length: 33 }, (_, i) => i + 1).filter((d) =>
+      isWiNewTermDistrict('upper', d, 2027),
+    );
+    const even2025 = Array.from({ length: 33 }, (_, i) => i + 1).filter((d) =>
+      isWiNewTermDistrict('upper', d, 2025),
+    );
+    expect(odd2027).toHaveLength(17);
+    expect(odd2027[0]).toBe(1);
+    expect(odd2027.at(-1)).toBe(33);
+    expect(even2025).toHaveLength(16);
+    expect(even2025[0]).toBe(2);
+    expect(even2025.at(-1)).toBe(32);
+
+    const asm2027 = Array.from({ length: 99 }, (_, i) => i + 1).filter((d) =>
+      isWiNewTermDistrict('lower', d, 2027),
+    );
+    expect(asm2027).toHaveLength(99);
+    expect(isWiNewTermDistrict('lower', 100, 2027)).toBe(false);
+    expect(isWiNewTermDistrict('upper', 34, 2027)).toBe(false);
+
+    expect(wiMembersUrl(2027, 'lower')).toBe(WI_ASSEMBLY_MEMBERS_URL_2027);
+    expect(wiMembersUrl(2027, 'upper')).toBe(WI_SENATE_MEMBERS_URL_2027);
+    expect(wiFirstDayJournalUrl(2027, 'upper', WI_TERM_START_2027)).toBe(
+      WI_SENATE_JOURNAL_URL_2027,
+    );
+    expect(wiFirstDayJournalUrl(2027, 'lower', WI_TERM_START_2027, 'pdf')).toBe(
+      'https://docs.legis.wisconsin.gov/2027/related/journals/assembly/20270104.pdf',
+    );
+  });
+
+  it('parses all 99 Assembly and 17 odd / 16 even Senate seats from saved docs.legis.wisconsin.gov HTML', async () => {
+    const decoder = new TextDecoder('utf-8');
+    const asmSample = await readSavedSample(join(WI_FIXTURES_DIR, 'assembly-2025.html'));
+    const senSample = await readSavedSample(join(WI_FIXTURES_DIR, 'senate-2025.html'));
+
+    const assembly = parseWiIncomingMembers(
+      decoder.decode(asmSample.bytes),
+      'lower',
+      WI_TERM_START_2027,
+    );
+    expect(assembly).toHaveLength(99);
+    expect(assembly.map((r) => Number(r.district))).toEqual(
+      Array.from({ length: 99 }, (_, i) => i + 1),
+    );
+    // Verifies letter-anchor (<a id="A" />), leadership title exclusion, and multi-word surname.
+    expect(assembly.find((r) => r.district === '82')).toEqual({
+      chamber: 'lower',
+      sourceId: '2872',
+      name: 'Scott Allen',
+      givenName: 'Scott',
+      familyName: 'Allen',
+      district: '82',
+      party: 'Republican',
+      start: '2027-01-04',
+      end: null,
+    });
+    expect(assembly.find((r) => r.district === '33')).toMatchObject({
+      name: 'Robin Vos',
+      givenName: 'Robin',
+      familyName: 'Vos',
+      party: 'Republican',
+    });
+    expect(assembly.find((r) => r.district === '45')).toMatchObject({
+      name: 'Clinton Anderson',
+      givenName: 'Clinton',
+      familyName: 'Anderson',
+      party: 'Democratic',
+    });
+    expect(assembly.find((r) => r.district === '17')).toMatchObject({
+      name: 'Supreme Moore Omokunde',
+      givenName: 'Supreme',
+      familyName: 'Moore Omokunde',
+      party: 'Democratic',
+    });
+    // Leadership titles and hometowns must never leak into member names.
+    for (const member of assembly) {
+      expect(member.name).not.toMatch(/Speaker|Chair|Leader|Whip|Waukesha|Milwaukee/i);
+    }
+
+    // 2027 session: ONLY the 17 odd Senate districts turn over; 16 even holdovers stay excluded.
+    const senate2027 = parseWiIncomingMembers(
+      decoder.decode(senSample.bytes),
+      'upper',
+      WI_TERM_START_2027,
+    );
+    expect(senate2027).toHaveLength(17);
+    expect(senate2027.every((r) => Number(r.district) % 2 === 1)).toBe(true);
+    expect(senate2027.find((r) => r.district === '19')).toMatchObject({
+      name: 'Rachael Cabral-Guevara',
+      givenName: 'Rachael',
+      familyName: 'Cabral-Guevara',
+      party: 'Republican',
+    });
+    expect(senate2027.find((r) => r.district === '28')).toBeUndefined();
+
+    // 2025 session: ONLY the 16 even Senate districts turned over.
+    const senate2025 = parseWiIncomingMembers(
+      decoder.decode(senSample.bytes),
+      'upper',
+      '2025-01-06',
+    );
+    expect(senate2025).toHaveLength(16);
+    expect(senate2025.every((r) => Number(r.district) % 2 === 0)).toBe(true);
+    expect(senate2025.find((r) => r.district === '8')).toMatchObject({
+      name: 'Jodi Habush Sinykin',
+      givenName: 'Jodi',
+      familyName: 'Habush Sinykin',
+      party: 'Democratic',
+    });
+
+    // Full directory mode returns all 33 Senators.
+    const allSenators = parseWiIncomingMembers(
+      decoder.decode(senSample.bytes),
+      'upper',
+      WI_TERM_START_2027,
+      { newTermsOnly: false },
+    );
+    expect(allSenators).toHaveLength(33);
+  });
+
+  it('strips Capitol contact, voting address, staff spans, vacant seats, and handles suffixes', () => {
+    const html = `
+      <div class="rounded odd" id="district12">
+        <span class="info" style="width:16em;">
+          <span>
+            <a id="G" />
+            <strong><a href="https://legis.wisconsin.gov/assembly/12/goodwin">Goodwin, Russell Antonio, Sr.</a></strong>
+            <small>(D - Milwaukee)</small>
+            <br /><span style="width:8em;"><strong>Assistant Minority Leader</strong></span>
+          </span>
+          <br /><span style="width:8em;"><small>District 12</small></span>
+          <br /><span style="width:8em;"><a href="/2027/legislators/assembly/3012">Details</a></span>
+        </span>
+        <span class='info office'><span class='title'><strong>Madison Office</strong>:</span>Room 100 North</span>
+        <span class='info telephone'>(608) 555-0199</span>
+        <span class='info fax'>(608) 555-0198</span>
+        <span class='info email'><a href="mailto:Rep.Goodwin@legis.wisconsin.gov">Rep.Goodwin@legis.wisconsin.gov</a></span>
+        <span class='info voting_address'>123 Home Rd, Milwaukee, WI 53201</span>
+        <span class='info staff'><span>Staff Person</span><a href="mailto:staff@legis.wisconsin.gov">staff@legis.wisconsin.gov</a></span>
+      </div>
+      <div class="rounded even" id="district13">
+        <span class="info"><span><strong>Vacant</strong></span><span style="width:8em;"><small>District 13</small></span></span>
+      </div>
+    `;
+    const parsed = parseWiIncomingMembers(html, 'lower', WI_TERM_START_2027);
+    expect(parsed).toEqual([
+      {
+        chamber: 'lower',
+        sourceId: '3012',
+        name: 'Russell Antonio Goodwin Sr.',
+        givenName: 'Russell',
+        familyName: 'Goodwin',
+        district: '12',
+        party: 'Democratic',
+        start: '2027-01-04',
+        end: null,
+      },
+    ]);
+    const serialized = JSON.stringify(parsed);
+    expect(serialized).not.toContain('555-0199');
+    expect(serialized).not.toContain('legis.wisconsin.gov');
+    expect(serialized).not.toContain('123 Home Rd');
+    expect(serialized).not.toContain('Staff Person');
+    expect(serialized).not.toContain('Milwaukee');
+    expect(serialized).not.toContain('Assistant Minority Leader');
+  });
+
+  it('parses official Wisconsin first-day opening journal HTML and PDF-extracted text as fallback', async () => {
+    const decoder = new TextDecoder('utf-8');
+    const asmJournal = await readSavedSample(
+      join(WI_FIXTURES_DIR, 'assembly-journal-20250106.html'),
+    );
+    const senJournal = await readSavedSample(join(WI_FIXTURES_DIR, 'senate-journal-20250106.html'));
+
+    const asmRows = parseWiFirstDayJournal(decoder.decode(asmJournal.bytes), 'lower', '2025-01-06');
+    expect(asmRows).toHaveLength(33);
+    expect(asmRows[0]).toEqual({
+      chamber: 'lower',
+      sourceId: null,
+      name: 'Joel Kitchens',
+      givenName: 'Joel',
+      familyName: 'Kitchens',
+      district: '1',
+      party: 'Republican',
+      start: '2025-01-06',
+      end: null,
+    });
+    expect(asmRows.find((r) => r.district === '12')).toMatchObject({
+      name: 'Russell Antonio Goodwin, Sr.',
+      givenName: 'Russell',
+      familyName: 'Goodwin',
+      party: 'Democratic',
+    });
+    expect(JSON.stringify(asmRows)).not.toContain('Sturgeon Bay');
+
+    // Strips LEAVE OF ABSENCE notes from PDF text lines.
+    const asmPdfText = [
+      '95 Jill Billings – (D – La Crosse) L EAVE OF A BSENCE',
+      '96 Tara Johnson – (D – Town of Shelby)',
+    ].join('\n');
+    expect(parseWiFirstDayJournal(asmPdfText, 'lower', WI_TERM_START_2027)).toEqual([
+      {
+        chamber: 'lower',
+        sourceId: null,
+        name: 'Jill Billings',
+        givenName: 'Jill',
+        familyName: 'Billings',
+        district: '95',
+        party: 'Democratic',
+        start: '2027-01-04',
+        end: null,
+      },
+      {
+        chamber: 'lower',
+        sourceId: null,
+        name: 'Tara Johnson',
+        givenName: 'Tara',
+        familyName: 'Johnson',
+        district: '96',
+        party: 'Democratic',
+        start: '2027-01-04',
+        end: null,
+      },
+    ]);
+
+    // 2025 Senate Statement of Canvass: all 16 even-numbered districts.
+    const sen2025Rows = parseWiFirstDayJournal(
+      decoder.decode(senJournal.bytes),
+      'upper',
+      '2025-01-06',
+    );
+    expect(sen2025Rows).toHaveLength(16);
+    expect(sen2025Rows.every((r) => Number(r.district) % 2 === 0)).toBe(true);
+    expect(sen2025Rows[0]).toMatchObject({
+      district: '2',
+      name: 'Eric Wimberger',
+      givenName: 'Eric',
+      familyName: 'Wimberger',
+    });
+
+    // 2027 Senate Statement of Canvass: 17 odd-numbered districts, stopping before introductions.
+    const oddLines = Array.from(
+      { length: 17 },
+      (_, i) =>
+        `${String(i * 2 + 1)}${i === 0 ? 'st' : i === 1 ? 'rd' : 'th'} District Senator Winner${String(i + 1)}`,
+    );
+    const sen2027Text = [
+      'Statement of Canvass',
+      'Senate District Elected',
+      ...oddLines,
+      'Done in the City of Milwaukee, this 30th day of November 2026.',
+      '2nd District Holdover Mentioned In Speech',
+    ].join('\n');
+    const sen2027Rows = parseWiFirstDayJournal(sen2027Text, 'upper', WI_TERM_START_2027);
+    expect(sen2027Rows).toHaveLength(17);
+    expect(sen2027Rows.every((r) => Number(r.district) % 2 === 1)).toBe(true);
+  });
+
+  it('replaces outgoing WI Assembly and odd Senate members on 2027-01-04 without disturbing holdover Senators', () => {
+    const existingRoster: RosterMember[] = [
+      {
+        personId: 'ocd-person/wi-asm-82-old',
+        orgId: 'org-wi-assembly',
+        name: 'Scott Allen',
+        givenName: 'Scott',
+        familyName: 'Allen',
+        district: '82',
+        party: 'Republican',
+        start: '2025-01-06',
+        end: null,
+      },
+      {
+        personId: 'ocd-person/wi-asm-45-reelected',
+        orgId: 'org-wi-assembly',
+        name: 'Clinton Anderson',
+        givenName: 'Clinton',
+        familyName: 'Anderson',
+        district: '45',
+        party: 'Democratic',
+        start: '2025-01-06',
+        end: null,
+      },
+      {
+        personId: 'ocd-person/wi-sen-1-old',
+        orgId: 'org-wi-senate',
+        name: 'Andre Jacque',
+        givenName: 'Andre',
+        familyName: 'Jacque',
+        district: '1',
+        party: 'Republican',
+        start: '2023-01-03',
+        end: null,
+      },
+      {
+        personId: 'ocd-person/wi-sen-28-holdover',
+        orgId: 'org-wi-senate',
+        name: 'Julian Bradley',
+        givenName: 'Julian',
+        familyName: 'Bradley',
+        district: '28',
+        party: 'Republican',
+        start: '2025-01-06',
+        end: null,
+      },
+    ];
+
+    const incomingAsm = parseWiIncomingMembers(
+      `
+      <div class="rounded odd" id="district82">
+        <span class="info"><span><strong><a href="/a">Newcomer, Jordan</a></strong> <small>(D - Waukesha)</small></span></span>
+      </div>
+      <div class="rounded even" id="district45">
+        <span class="info"><span><strong><a href="/b">Anderson, Clinton</a></strong> <small>(D - Beloit)</small></span></span>
+      </div>
+      `,
+      'lower',
+      WI_TERM_START_2027,
+    );
+    const incomingSen = parseWiIncomingMembers(
+      `
+      <div class="rounded odd" id="district1">
+        <span class="info"><span><strong><a href="/c">Winner, Casey</a></strong> <small>(D - Green Bay)</small></span></span>
+      </div>
+      <div class="rounded even" id="district28">
+        <span class="info"><span><strong><a href="/d">Bradley, Julian</a></strong> <small>(R - New Berlin)</small></span></span>
+      </div>
+      `,
+      'upper',
+      WI_TERM_START_2027,
+    );
+    // Even Senate District 28 was filtered out as a holdover.
+    expect(incomingSen).toHaveLength(1);
+
+    const built = buildIncomingRoster({
+      existingRoster,
+      knownPeople: [
+        {
+          personId: 'ocd-person/wi-asm-82-new',
+          orgId: 'org-wi-assembly',
+          name: 'Jordan Newcomer',
+          district: '82',
+        },
+        {
+          personId: 'ocd-person/wi-asm-45-reelected',
+          orgId: 'org-wi-assembly',
+          name: 'Clinton Anderson',
+          district: '45',
+        },
+        {
+          personId: 'ocd-person/wi-sen-1-new',
+          orgId: 'org-wi-senate',
+          name: 'Casey Winner',
+          district: '1',
+        },
+      ],
+      incoming: [...incomingAsm, ...incomingSen],
+      chamberOrgIds: { lower: 'org-wi-assembly', upper: 'org-wi-senate' },
+      replaceOutgoingByDistrict: true,
+    });
+
+    expect(built.added).toBe(3);
+    expect(built.replaced).toBe(2);
+    expect(built.unmatchedIncoming).toBe(0);
+
+    const oldAsm82 = built.roster.find((m) => m.personId === 'ocd-person/wi-asm-82-old');
+    const reelectedAsm45 = built.roster.find(
+      (m) => m.personId === 'ocd-person/wi-asm-45-reelected' && m.start === '2025-01-06',
+    );
+    const oldSen1 = built.roster.find((m) => m.personId === 'ocd-person/wi-sen-1-old');
+    const holdoverSen28 = built.roster.find((m) => m.personId === 'ocd-person/wi-sen-28-holdover');
+
+    expect(oldAsm82?.end).toBe('2027-01-03');
+    expect(reelectedAsm45?.end).toBeNull();
+    expect(oldSen1?.end).toBe('2027-01-03');
+    expect(holdoverSen28?.end).toBeNull();
+
+    const index = createNameIndexWithIncoming({
+      dumpLinks: [],
+      aliases: [],
+      memberships: new Map(),
+      roster: built.roster,
+    });
+
+    // Day before session opens (2027-01-03): outgoing still resolve; incoming do not.
+    expect(index.resolve('org-wi-assembly', 'Scott Allen', '2027-01-03')).toEqual({
+      personId: 'ocd-person/wi-asm-82-old',
+    });
+    expect(index.resolve('org-wi-assembly', 'Jordan Newcomer', '2027-01-03')).toEqual({
+      miss: 'unmatched',
+    });
+    expect(index.resolve('org-wi-senate', 'Julian Bradley', '2027-01-03')).toEqual({
+      personId: 'ocd-person/wi-sen-28-holdover',
+    });
+
+    // On and after 2027-01-04: incoming members replace outgoing; holdover Senator continues.
+    expect(index.resolve('org-wi-assembly', 'Scott Allen', '2027-01-04')).toEqual({
+      miss: 'unmatched',
+    });
+    expect(index.resolve('org-wi-assembly', 'Jordan Newcomer', '2027-01-04')).toEqual({
+      personId: 'ocd-person/wi-asm-82-new',
+    });
+    expect(index.resolve('org-wi-senate', 'Andre Jacque', '2027-01-05')).toEqual({
+      miss: 'unmatched',
+    });
+    expect(index.resolve('org-wi-senate', 'Casey Winner', '2027-01-05')).toEqual({
+      personId: 'ocd-person/wi-sen-1-new',
+    });
+    expect(index.resolve('org-wi-senate', 'Julian Bradley', '2027-01-05')).toEqual({
+      personId: 'ocd-person/wi-sen-28-holdover',
+    });
+  });
+
+  it('loads 116 incoming WI members on 2027-01-04, gates earlier dates, falls back to journal, and fails closed', async () => {
+    const asmSample = await readSavedSample(join(WI_FIXTURES_DIR, 'assembly-2025.html'));
+    const senSample = await readSavedSample(join(WI_FIXTURES_DIR, 'senate-2025.html'));
+
+    const makeCtx = (
+      today: string,
+      responses: Readonly<Record<string, Uint8Array | '404' | '503'>>,
+    ) => {
+      const requested: string[] = [];
+      const cache = new Map<string, Uint8Array>();
+      const warnings: string[] = [];
+      const ctx = {
+        today,
+        fetcher: {
+          fetch: (req: { readonly url: string }) => {
+            requested.push(req.url);
+            const entry = responses[req.url];
+            if (entry === undefined || entry === '404') {
+              return Promise.resolve({ kind: 'not_found' as const });
+            }
+            if (entry === '503') {
+              return Promise.resolve({ kind: 'server_error' as const });
+            }
+            const key = `cache:${req.url}`;
+            cache.set(key, entry);
+            return Promise.resolve({ kind: 'ok' as const, cacheKey: key });
+          },
+        },
+        bucket: {
+          getBytes: (key: string) => Promise.resolve(cache.get(key) ?? null),
+        },
+        log: {
+          warn: (event: string) => {
+            warnings.push(event);
+          },
+        },
+      } as unknown as Parameters<typeof loadWiIncomingMembers>[0];
+      return { ctx, requested, warnings };
+    };
+
+    // Before 2027-01-04: gated off without making requests.
+    const before = makeCtx('2027-01-03', {});
+    expect(await loadWiIncomingMembers(before.ctx)).toBeNull();
+    expect(before.requested).toEqual([]);
+
+    // On 2027-01-04: reads member lists first and returns 99 Assembly + 17 odd Senate = 116.
+    const onOpening = makeCtx('2027-01-04', {
+      [WI_ASSEMBLY_MEMBERS_URL_2027]: asmSample.bytes,
+      [WI_SENATE_MEMBERS_URL_2027]: senSample.bytes,
+    });
+    const loaded = await loadWiIncomingMembers(onOpening.ctx);
+    expect(loaded).not.toBeNull();
+    expect(loaded).toHaveLength(116);
+    expect(loaded?.filter((r) => r.chamber === 'lower')).toHaveLength(99);
+    expect(loaded?.filter((r) => r.chamber === 'upper')).toHaveLength(17);
+    expect(onOpening.requested).toEqual([WI_ASSEMBLY_MEMBERS_URL_2027, WI_SENATE_MEMBERS_URL_2027]);
+
+    // Member-list 503 on Senate falls back to first-day Senate journal HTML.
+    const oddJournalHtml = `<html><body><div data-path="/1">Statement of Canvass</div><div data-path="/2">Senate District Elected</div>${Array.from(
+      { length: 17 },
+      (_, i) =>
+        `<div data-path="/r${String(i)}">${String(i * 2 + 1)}th District Member${String(i + 1)} Person</div>`,
+    ).join('')}<div data-path="/end">Done in the City of Milwaukee</div></body></html>`;
+    const fallback = makeCtx('2027-01-04', {
+      [WI_ASSEMBLY_MEMBERS_URL_2027]: asmSample.bytes,
+      [WI_SENATE_MEMBERS_URL_2027]: '503',
+      [WI_SENATE_JOURNAL_URL_2027]: Buffer.from(oddJournalHtml, 'utf8'),
+    });
+    const loadedFallback = await loadWiIncomingMembers(fallback.ctx);
+    expect(loadedFallback).toHaveLength(116);
+    expect(fallback.requested).toEqual([
+      WI_ASSEMBLY_MEMBERS_URL_2027,
+      WI_SENATE_MEMBERS_URL_2027,
+      WI_SENATE_JOURNAL_URL_2027,
+    ]);
+
+    // Fails closed to null when both member list and journal fail.
+    const failed = makeCtx('2027-01-04', {
+      [WI_ASSEMBLY_MEMBERS_URL_2027]: '404',
+      [WI_SENATE_MEMBERS_URL_2027]: '404',
+    });
+    expect(await loadWiIncomingMembers(failed.ctx)).toBeNull();
+    expect(failed.warnings).toContain('records.wi_incoming_incomplete');
   });
 });

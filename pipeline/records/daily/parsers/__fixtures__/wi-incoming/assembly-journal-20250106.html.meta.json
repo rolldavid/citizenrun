@@ -1,0 +1,12 @@
+{
+  "url": "https://docs.legis.wisconsin.gov/2025/related/journals/assembly/20250106",
+  "fetchedAt": "2026-12-27T06:36:00.000Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "5af6af2a702850a18d0241b041cf3c6be3c2eaca96e79fedbbdbc8659c15cb92",
+  "transformations": [
+    "kept only the certified Assembly member list div[data-path] entries from the opening journal",
+    "removed page chrome, scripts, correspondence addresses, and surrounding remarks",
+    "wrote each CRLF line ending as LF, the repository line ending"
+  ],
+  "sha256": "1cb177dba737f683c552d27ace3d51015ca73c135443adc0033c4dc957df555a"
+}

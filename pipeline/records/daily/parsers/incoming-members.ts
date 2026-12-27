@@ -3,6 +3,9 @@
 // Open States dump. These helpers turn official legislature member files or incoming member lists
 // into `RosterMember` entries for `NameIndex` while discarding personal contact fields (street
 // addresses, phones, emails) and failing closed without dropping existing members on read errors.
+import { load } from 'cheerio';
+import { getDocumentProxy } from 'unpdf';
+import type { RunContext } from '../../../lib/runner.ts';
 import { NameIndex } from './common.ts';
 import type { AliasEntry, DumpNameLink, RosterMember } from './common.ts';
 import type { RawMembership } from '../../openstates-build.ts';
@@ -182,23 +185,57 @@ export type BuildIncomingRosterInput = {
   readonly incoming: readonly IncomingMemberRecord[] | null;
   /** Mapping from `'lower' | 'upper'` to the chamber organization id (`ocd-organization/...`). */
   readonly chamberOrgIds: Readonly<Partial<Record<'lower' | 'upper', string>>>;
+  /**
+   * When true, ends open-ended existing roster members whose `(orgId, district)` is replaced by a
+   * different matched incoming person on `record.start` (setting `end` to the day before
+   * `record.start`). Holdover members whose districts are absent from `incoming` and re-elected
+   * incumbents (same `personId`) are never modified.
+   */
+  readonly replaceOutgoingByDistrict?: boolean;
 };
 
 export type BuildIncomingRosterResult = {
   readonly roster: readonly RosterMember[];
   readonly added: number;
+  readonly replaced: number;
   readonly unmatchedIncoming: number;
 };
 
+function dayBeforeIso(isoDate: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(isoDate.trim());
+  if (match === null) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const ms = Date.UTC(year, month - 1, day) - 86_400_000;
+  const d = new Date(ms);
+  const y = String(d.getUTCFullYear()).padStart(4, '0');
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+
+function normaliseDistrictKey(value: string | null | undefined): string | null {
+  const clean = normaliseDistrict(value);
+  if (clean === null) return null;
+  const digits = /^0*(\d+)([A-Za-z]*)$/u.exec(clean);
+  if (digits !== null) {
+    return `${String(Number(digits[1]))}${(digits[2] ?? '').toLowerCase()}`;
+  }
+  return clean.toLowerCase();
+}
+
 /**
  * Merges newly read incoming legislative members with existing roster members and known person
- * ids. Never removes or ends any existing member: if `incoming` is null or empty (e.g. a fetch
- * failed), returns `existingRoster` unchanged.
+ * ids. Never removes any existing member: if `incoming` is null or empty (e.g. a fetch failed),
+ * returns `existingRoster` unchanged. When `replaceOutgoingByDistrict` is set, ends outgoing
+ * members in replaced districts on the day before the incoming term starts while leaving holdover
+ * seats and re-elected incumbents untouched.
  */
 export function buildIncomingRoster(input: BuildIncomingRosterInput): BuildIncomingRosterResult {
   const existing = [...(input.existingRoster ?? [])];
   if (input.incoming === null || input.incoming.length === 0) {
-    return { roster: existing, added: 0, unmatchedIncoming: 0 };
+    return { roster: existing, added: 0, replaced: 0, unmatchedIncoming: 0 };
   }
 
   const knownByOrgAndName = new Map<string, KnownSeatPerson[]>();
@@ -209,9 +246,9 @@ export function buildIncomingRoster(input: BuildIncomingRosterInput): BuildIncom
     byName.push(person);
     knownByOrgAndName.set(nameKey, byName);
 
-    const dist = normaliseDistrict(person.district);
-    if (dist !== null) {
-      const distKey = `${person.orgId}\u0000${dist.toLowerCase()}`;
+    const distKeyPart = normaliseDistrictKey(person.district);
+    if (distKeyPart !== null) {
+      const distKey = `${person.orgId}\u0000${distKeyPart}`;
       const byDist = knownByOrgAndDistrict.get(distKey) ?? [];
       byDist.push(person);
       knownByOrgAndDistrict.set(distKey, byDist);
@@ -227,6 +264,10 @@ export function buildIncomingRoster(input: BuildIncomingRosterInput): BuildIncom
   const out = [...existing];
   let added = 0;
   let unmatchedIncoming = 0;
+  const replacementsByOrgDistrict = new Map<
+    string,
+    { readonly incomingPersonId: string; readonly start: string }
+  >();
 
   for (const record of input.incoming) {
     const orgId = input.chamberOrgIds[record.chamber];
@@ -235,21 +276,18 @@ export function buildIncomingRoster(input: BuildIncomingRosterInput): BuildIncom
       continue;
     }
 
+    const recordDistKey = normaliseDistrictKey(record.district);
     let matched: KnownSeatPerson | null = null;
     const byName = knownByOrgAndName.get(`${orgId}\u0000${foldForMatch(record.name)}`) ?? [];
     if (byName.length === 1) {
       matched = byName[0] ?? null;
-    } else if (byName.length > 1 && record.district !== null) {
-      const dist = record.district.toLowerCase();
-      const narrowed = byName.filter(
-        (p) => (normaliseDistrict(p.district) ?? '').toLowerCase() === dist,
-      );
+    } else if (byName.length > 1 && recordDistKey !== null) {
+      const narrowed = byName.filter((p) => normaliseDistrictKey(p.district) === recordDistKey);
       if (narrowed.length === 1) matched = narrowed[0] ?? null;
     }
 
-    if (matched === null && record.district !== null) {
-      const byDist =
-        knownByOrgAndDistrict.get(`${orgId}\u0000${record.district.toLowerCase()}`) ?? [];
+    if (matched === null && recordDistKey !== null) {
+      const byDist = knownByOrgAndDistrict.get(`${orgId}\u0000${recordDistKey}`) ?? [];
       if (byDist.length === 1) {
         const candidate = byDist[0];
         const fam = foldForMatch(record.familyName ?? '');
@@ -266,6 +304,13 @@ export function buildIncomingRoster(input: BuildIncomingRosterInput): BuildIncom
 
     const start = record.start ?? matched.start ?? null;
     const end = record.end ?? matched.end ?? null;
+    if (input.replaceOutgoingByDistrict === true && recordDistKey !== null && start !== null) {
+      replacementsByOrgDistrict.set(`${orgId}\u0000${recordDistKey}`, {
+        incomingPersonId: matched.personId,
+        start,
+      });
+    }
+
     const dedupeKey = `${orgId}\u0000${matched.personId}\u0000${start ?? ''}\u0000${foldForMatch(record.name)}`;
     if (seenKeys.has(dedupeKey)) continue;
     seenKeys.add(dedupeKey);
@@ -285,7 +330,27 @@ export function buildIncomingRoster(input: BuildIncomingRosterInput): BuildIncom
     added += 1;
   }
 
-  return { roster: out, added, unmatchedIncoming };
+  let replaced = 0;
+  if (input.replaceOutgoingByDistrict === true && replacementsByOrgDistrict.size > 0) {
+    for (let i = 0; i < existing.length; i += 1) {
+      const member = out[i];
+      if (member === undefined || member.orgId === undefined || member.orgId === null) continue;
+      const distKeyPart = normaliseDistrictKey(member.district);
+      if (distKeyPart === null) continue;
+      const replacement = replacementsByOrgDistrict.get(`${member.orgId}\u0000${distKeyPart}`);
+      if (replacement === undefined) continue;
+      if (replacement.incomingPersonId === member.personId) continue;
+      if (member.end !== null && member.end !== undefined && member.end < replacement.start) {
+        continue;
+      }
+      const endDate = dayBeforeIso(replacement.start);
+      if (endDate === null) continue;
+      out[i] = { ...member, end: endDate };
+      replaced += 1;
+    }
+  }
+
+  return { roster: out, added, replaced, unmatchedIncoming };
 }
 
 /** Builds a `NameIndex` populated with dump links, aliases, memberships, and incoming roster members. */
@@ -296,4 +361,586 @@ export function createNameIndexWithIncoming(input: {
   readonly roster: readonly RosterMember[];
 }): NameIndex {
   return new NameIndex(input);
+}
+
+// --- Wisconsin Legislature incoming session members (January 4, 2027) ---------------------------
+
+/** Statutory start date of the 2027–2028 Wisconsin legislative session (Wis. Stat. § 13.02(1)). */
+export const WI_TERM_START_2027 = '2027-01-04';
+export const WI_ASSEMBLY_SEATS = 99;
+export const WI_SENATE_SEATS = 33;
+export const WI_SENATE_ODD_SEATS = 17;
+export const WI_SENATE_EVEN_SEATS = 16;
+
+export const WI_ASSEMBLY_MEMBERS_URL_2027 =
+  'https://docs.legis.wisconsin.gov/2027/legislators/assembly';
+export const WI_SENATE_MEMBERS_URL_2027 =
+  'https://docs.legis.wisconsin.gov/2027/legislators/senate';
+export const WI_ASSEMBLY_JOURNAL_URL_2027 =
+  'https://docs.legis.wisconsin.gov/2027/related/journals/assembly/20270104';
+export const WI_SENATE_JOURNAL_URL_2027 =
+  'https://docs.legis.wisconsin.gov/2027/related/journals/senate/20270104';
+
+const WI_MIN_ASSEMBLY_COMPLETE = 85;
+const WI_MIN_SENATE_COMPLETE = 14;
+const WI_NAME_SUFFIX_RE = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu;
+const WI_VACANT_RE = /^(?:vacant|seat\s+vacant|open\s+seat)$/iu;
+
+/** Official `docs.legis.wisconsin.gov` member directory URL for a legislative session and chamber. */
+export function wiMembersUrl(sessionYear: number, chamber: 'lower' | 'upper'): string {
+  const slug = chamber === 'upper' ? 'senate' : 'assembly';
+  return `https://docs.legis.wisconsin.gov/${String(sessionYear)}/legislators/${slug}`;
+}
+
+/** Official `docs.legis.wisconsin.gov` first-day journal URL (HTML or PDF) for a session opening. */
+export function wiFirstDayJournalUrl(
+  sessionYear: number,
+  chamber: 'lower' | 'upper',
+  isoDate: string,
+  format: 'html' | 'pdf' = 'html',
+): string {
+  const slug = chamber === 'upper' ? 'senate' : 'assembly';
+  const yyyymmdd = isoDate.replace(/-/gu, '');
+  const ext = format === 'pdf' ? '.pdf' : '';
+  return `https://docs.legis.wisconsin.gov/${String(sessionYear)}/related/journals/${slug}/${yyyymmdd}${ext}`;
+}
+
+/**
+ * Parity of Wisconsin Senate districts starting a new 4-year term in `sessionYear`
+ * (Wis. Const. art. IV, § 5):
+ * - Odd districts (1, 3, ..., 33; 17 seats) are elected in 2022, 2026, 2030 -> sessions 2023, 2027, 2031.
+ * - Even districts (2, 4, ..., 32; 16 seats) are elected in 2024, 2028 -> sessions 2025, 2029.
+ */
+export function wiSenateNewTermParity(sessionYear: number): 'odd' | 'even' {
+  return sessionYear % 4 === 3 ? 'odd' : 'even';
+}
+
+/**
+ * True when `district` starts a new legislative term in `sessionYear`.
+ * All 99 Assembly districts turn over every odd-numbered session; in the Senate, only the 17 odd
+ * districts (2027, 2031) or 16 even districts (2025, 2029) turn over while the other half hold over.
+ */
+export function isWiNewTermDistrict(
+  chamber: 'lower' | 'upper',
+  district: number,
+  sessionYear: number,
+): boolean {
+  if (!Number.isInteger(district) || district < 1) return false;
+  if (chamber === 'lower') return district <= WI_ASSEMBLY_SEATS;
+  if (district > WI_SENATE_SEATS) return false;
+  const parity = wiSenateNewTermParity(sessionYear);
+  return parity === 'odd' ? district % 2 === 1 : district % 2 === 0;
+}
+
+function parseWiFiledName(raw: string): {
+  readonly name: string;
+  readonly givenName: string | null;
+  readonly familyName: string | null;
+} | null {
+  const clean = squash(raw);
+  if (clean === '' || WI_VACANT_RE.test(clean)) return null;
+  if (!clean.includes(',')) {
+    const tokens = clean.split(/\s+/u).filter(Boolean);
+    return {
+      name: clean,
+      givenName: tokens[0] ?? null,
+      familyName: tokens.at(-1) ?? null,
+    };
+  }
+  const parts = clean
+    .split(',')
+    .map((p) => squash(p))
+    .filter((p) => p !== '');
+  if (parts.length < 2) return null;
+  const family = parts[0] ?? '';
+  let givenRest = '';
+  let suffix = '';
+  if (parts.length === 2) {
+    givenRest = parts[1] ?? '';
+  } else if (WI_NAME_SUFFIX_RE.test(parts[1] ?? '')) {
+    suffix = parts[1] ?? '';
+    givenRest = parts.slice(2).join(' ');
+  } else if (WI_NAME_SUFFIX_RE.test(parts[parts.length - 1] ?? '')) {
+    suffix = parts[parts.length - 1] ?? '';
+    givenRest = parts.slice(1, -1).join(' ');
+  } else {
+    givenRest = parts.slice(1).join(' ');
+  }
+  const givenTokens = givenRest.split(/\s+/u).filter(Boolean);
+  if (suffix === '' && givenTokens.length > 1 && WI_NAME_SUFFIX_RE.test(givenTokens.at(-1) ?? '')) {
+    suffix = givenTokens.pop() ?? '';
+  }
+  const givenCore = givenTokens.join(' ');
+  const fullName = squash([givenCore, family, suffix].filter(Boolean).join(' '));
+  if (fullName === '' || WI_VACANT_RE.test(fullName)) return null;
+  return {
+    name: fullName,
+    givenName: givenTokens[0] ?? null,
+    familyName: family !== '' ? family : null,
+  };
+}
+
+function parseWiDirectName(raw: string): {
+  readonly name: string;
+  readonly givenName: string | null;
+  readonly familyName: string | null;
+} | null {
+  const clean = squash(raw);
+  if (clean === '' || WI_VACANT_RE.test(clean)) return null;
+  const withoutSuffix = squash(clean.replace(/,?\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu, ''));
+  const tokens = withoutSuffix.split(/\s+/u).filter(Boolean);
+  if (tokens.length === 0) return null;
+  return {
+    name: clean,
+    givenName: tokens[0] ?? null,
+    familyName: tokens.at(-1) ?? null,
+  };
+}
+
+export type ParseWiIncomingOptions = {
+  /** Session year used to determine Wisconsin Senate odd/even term parity; defaults to year of `termStart`. */
+  readonly sessionYear?: number;
+  /**
+   * When true (default), Senate parsing keeps only districts beginning a new 4-year term in
+   * `sessionYear` (the 17 odd districts in 2027) so holdover Senators are not disturbed.
+   * Set false to return all 33 Senate cards from the directory page.
+   */
+  readonly newTermsOnly?: boolean;
+};
+
+/**
+ * Parses a Wisconsin Legislature HTML member directory page
+ * (`docs.legis.wisconsin.gov/<year>/legislators/assembly` or `.../senate`) into zero-PII
+ * `IncomingMemberRecord` rows.
+ *
+ * Reads ONLY the primary member identity span (name, party code, district number, and Details
+ * numeric id). Never reads Capitol office, telephone, fax, email, voting_address, staff, or town
+ * fields. By default (`newTermsOnly: true`), Senate parsing filters to the 17 odd districts (2027)
+ * or 16 even districts (2025) turning over in that session so holdover Senators stay untouched.
+ */
+export function parseWiIncomingMembers(
+  body: string,
+  chamber: 'lower' | 'upper',
+  termStart = WI_TERM_START_2027,
+  opts?: ParseWiIncomingOptions,
+): IncomingMemberRecord[] {
+  const sessionYear = opts?.sessionYear ?? Number(termStart.slice(0, 4));
+  const newTermsOnly = opts?.newTermsOnly ?? true;
+  const maxDistrict = chamber === 'upper' ? WI_SENATE_SEATS : WI_ASSEMBLY_SEATS;
+  const $ = load(stripBom(body));
+  const byDistrict = new Map<number, IncomingMemberRecord>();
+
+  $('div.rounded[id^="district"]').each((_, el) => {
+    const card = $(el);
+    const idAttr = card.attr('id') ?? '';
+    const idMatch = /^district0*(\d+)$/iu.exec(idAttr.trim());
+    if (idMatch === null) return;
+    const districtNum = Number(idMatch[1]);
+    if (!Number.isInteger(districtNum) || districtNum < 1 || districtNum > maxDistrict) return;
+    if (newTermsOnly && !isWiNewTermDistrict(chamber, districtNum, sessionYear)) return;
+
+    // Inspect ONLY the first direct `span.info` block (never .office/.telephone/.fax/.email/.voting_address/.staff).
+    const firstInfo = card.children('span.info').first();
+    if (firstInfo.length === 0) return;
+    const headerSpan = firstInfo.children('span').first();
+    if (headerSpan.length === 0) return;
+
+    // The page places `<a id="A" />` before the first member of each letter; HTML5 parsing splits
+    // that into an empty `<strong></strong>` before the real `<strong><a>Last, First</a></strong>`,
+    // while leadership titles appear in a nested `<span><strong>Speaker</strong></span>`. Taking
+    // the first non-empty direct child `strong` captures only the member's name cleanly.
+    const rawName = headerSpan
+      .children('strong')
+      .map((__, node) => squash($(node).text()))
+      .get()
+      .find((text) => text !== '');
+    if (rawName === undefined) return;
+    const parsedName = parseWiFiledName(rawName);
+    if (parsedName === null) return;
+
+    // Extract only the party code before `-` inside `(R - City)`; never keep the city/town.
+    const partyRaw = squash(headerSpan.children('small').first().text());
+    const partyMatch = /^\(\s*([A-Za-z]+)(?:\s*[–—-]|(?:\s*\)))/u.exec(partyRaw);
+    const party = partyMatch !== null ? normaliseParty(partyMatch[1]) : null;
+
+    // Optional numeric member id from the `Details` link `/<year>/legislators/(assembly|senate)/<id>`.
+    let sourceId: string | null = null;
+    firstInfo.find('a[href]').each((__, a) => {
+      if (sourceId !== null) return;
+      const href = $(a).attr('href') ?? '';
+      const m = /\/\d{4}\/legislators\/(?:assembly|senate)\/(\d+)\b/iu.exec(href);
+      if (m?.[1] !== undefined) sourceId = m[1];
+    });
+
+    if (!byDistrict.has(districtNum)) {
+      byDistrict.set(districtNum, {
+        chamber,
+        sourceId,
+        name: parsedName.name,
+        givenName: parsedName.givenName,
+        familyName: parsedName.familyName,
+        district: String(districtNum),
+        party,
+        start: termStart,
+        end: null,
+      });
+    }
+  });
+
+  return [...byDistrict.entries()].sort((a, b) => a[0] - b[0]).map(([, record]) => record);
+}
+
+/**
+ * Extracts lines from a two-column Wisconsin Legislature first-day journal PDF (left column then
+ * right column per page) with gap-aware spacing and baseline tolerance for ordinal superscripts.
+ */
+export async function extractWiJournalPdfText(bytes: Uint8Array, maxPages = 8): Promise<string> {
+  const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
+  const lines: string[] = [];
+  const limit = Math.min(pdf.numPages, maxPages);
+  for (let p = 1; p <= limit; p += 1) {
+    const page = await pdf.getPage(p);
+    const viewport = page.getViewport({ scale: 1 });
+    const midX = viewport.width / 2;
+    const content = await page.getTextContent();
+    for (const side of ['left', 'right'] as const) {
+      const items: { x: number; y: number; w: number; s: string }[] = [];
+      for (const item of content.items) {
+        if (!('str' in item) || item.str.trim() === '') continue;
+        const transform = item.transform as readonly number[];
+        const x = transform[4] ?? 0;
+        const y = transform[5] ?? 0;
+        const w = 'width' in item && typeof item.width === 'number' ? item.width : 0;
+        if ((side === 'left' && x < midX) || (side === 'right' && x >= midX)) {
+          items.push({ x, y, w, s: item.str });
+        }
+      }
+      items.sort((a, b) => b.y - a.y || a.x - b.x);
+      const groups: { x: number; y: number; w: number; s: string }[][] = [];
+      for (const item of items) {
+        const last = groups.at(-1);
+        const first = last?.[0];
+        if (last !== undefined && first !== undefined && Math.abs(first.y - item.y) <= 5) {
+          last.push(item);
+        } else {
+          groups.push([item]);
+        }
+      }
+      for (const group of groups) {
+        group.sort((a, b) => a.x - b.x);
+        let text = '';
+        for (let i = 0; i < group.length; i += 1) {
+          const current = group[i];
+          if (current === undefined) continue;
+          if (i > 0) {
+            const prev = group[i - 1];
+            const gap = prev === undefined ? 0 : current.x - (prev.x + prev.w);
+            if (gap > 1.5 && !text.endsWith(' ') && !current.s.startsWith(' ')) {
+              text += ' ';
+            }
+          }
+          text += current.s;
+        }
+        const clean = squash(text);
+        if (clean !== '') lines.push(clean);
+      }
+    }
+  }
+  return lines.join('\n');
+}
+
+function journalBodyLines(body: string): string[] {
+  const clean = stripBom(body);
+  if (/<div\b[^>]*data-path=/iu.test(clean) || /<html\b|<body\b/iu.test(clean)) {
+    const $ = load(clean);
+    const pathDivs = $('div[data-path]');
+    if (pathDivs.length > 0) {
+      return pathDivs
+        .map((_, el) => squash($(el).text()))
+        .get()
+        .filter((line) => line !== '');
+    }
+    return textLines($.text());
+  }
+  return textLines(clean);
+}
+
+/**
+ * Parses a Wisconsin Legislature first-day opening journal (either HTML or text extracted from the
+ * two-column PDF) into zero-PII `IncomingMemberRecord` rows as a fallback when the member directory
+ * page is unavailable.
+ *
+ * - Assembly: reads `District Representative` rows (`1 Joel Kitchens – (R – Sturgeon Bay)`),
+ *   stripping hometowns and `LEAVE OF ABSENCE` annotations.
+ * - Senate: reads the `Statement of Canvass` certified rows (`1st District ...` / `2nd District ...`),
+ *   stopping before senator introduction remarks and filtering by session parity when `newTermsOnly`
+ *   is enabled.
+ */
+export function parseWiFirstDayJournal(
+  body: string,
+  chamber: 'lower' | 'upper',
+  termStart = WI_TERM_START_2027,
+  opts?: ParseWiIncomingOptions,
+): IncomingMemberRecord[] {
+  const sessionYear = opts?.sessionYear ?? Number(termStart.slice(0, 4));
+  const newTermsOnly = opts?.newTermsOnly ?? true;
+  const lines = journalBodyLines(body);
+  const byDistrict = new Map<number, IncomingMemberRecord>();
+
+  if (chamber === 'lower') {
+    const rowRe =
+      /^(\d{1,2})\s+(.+?)\s*[–—-]\s*\(\s*([DRI]|Dem\w*|Rep\w*|Ind\w*)\s*[–—-]\s*[^)]+\)/iu;
+    for (const rawLine of lines) {
+      const line = squash(rawLine);
+      const match = rowRe.exec(line);
+      if (match === null) continue;
+      const districtNum = Number(match[1]);
+      if (!Number.isInteger(districtNum) || districtNum < 1 || districtNum > WI_ASSEMBLY_SEATS) {
+        continue;
+      }
+      const parsedName = parseWiDirectName(match[2] ?? '');
+      if (parsedName === null) continue;
+      if (!byDistrict.has(districtNum)) {
+        byDistrict.set(districtNum, {
+          chamber: 'lower',
+          sourceId: null,
+          name: parsedName.name,
+          givenName: parsedName.givenName,
+          familyName: parsedName.familyName,
+          district: String(districtNum),
+          party: normaliseParty(match[3]),
+          start: termStart,
+          end: null,
+        });
+      }
+    }
+  } else {
+    let inCanvass = false;
+    let sawHeader = false;
+    const rowRe =
+      /^(\d{1,2})(?:st|nd|rd|th)\s+District\s+(.+?)(?:\s*[–—-]\s*\(\s*([DRI]|Dem\w*|Rep\w*|Ind\w*)\s*(?:[–—-][^)]*)?\))?$/iu;
+    for (const rawLine of lines) {
+      const line = squash(rawLine);
+      if (
+        /^Statement\s+of\s+Canvass\b/iu.test(line) ||
+        /^Senate\s+District\s+Elected\b/iu.test(line)
+      ) {
+        inCanvass = true;
+        if (/^Senate\s+District\s+Elected\b/iu.test(line)) sawHeader = true;
+        continue;
+      }
+      if (
+        inCanvass &&
+        (/^Done\s+in\s+the\s+City\s+of\b/iu.test(line) ||
+          /^With\s+unanimous\s+consent\b/iu.test(line) ||
+          /^_{5,}$/u.test(line))
+      ) {
+        if (byDistrict.size > 0 || sawHeader) break;
+      }
+      const match = rowRe.exec(line);
+      if (match === null) continue;
+      if (
+        !inCanvass &&
+        byDistrict.size === 0 &&
+        !/^\d{1,2}(?:st|nd|rd|th)\s+District\s+[A-Z]/u.test(line)
+      ) {
+        continue;
+      }
+      const districtNum = Number(match[1]);
+      if (!Number.isInteger(districtNum) || districtNum < 1 || districtNum > WI_SENATE_SEATS) {
+        continue;
+      }
+      if (newTermsOnly && !isWiNewTermDistrict('upper', districtNum, sessionYear)) continue;
+      const parsedName = parseWiDirectName(match[2] ?? '');
+      if (parsedName === null) continue;
+      if (!byDistrict.has(districtNum)) {
+        byDistrict.set(districtNum, {
+          chamber: 'upper',
+          sourceId: null,
+          name: parsedName.name,
+          givenName: parsedName.givenName,
+          familyName: parsedName.familyName,
+          district: String(districtNum),
+          party: match[3] !== undefined ? normaliseParty(match[3]) : null,
+          start: termStart,
+          end: null,
+        });
+      }
+    }
+  }
+
+  return [...byDistrict.entries()].sort((a, b) => a[0] - b[0]).map(([, record]) => record);
+}
+
+export type LoadWiIncomingOptions = {
+  readonly sessionYear?: number;
+  readonly termStart?: string;
+  readonly today?: string;
+  readonly allowBeforeTermStart?: boolean;
+  readonly newTermsOnly?: boolean;
+};
+
+async function fetchWiBytes(
+  ctx: Pick<RunContext, 'fetcher' | 'bucket' | 'log'>,
+  url: string,
+  source: string,
+): Promise<Uint8Array | null> {
+  try {
+    const response = await ctx.fetcher.fetch({
+      url,
+      class: 'adapter',
+      state: 'WI',
+    });
+    if (response.kind !== 'ok') {
+      ctx.log.warn('records.wi_incoming_fetch_failed', { source, kind: response.kind });
+      return null;
+    }
+    const bytes = await ctx.bucket.getBytes(response.cacheKey);
+    if (bytes === null) {
+      ctx.log.warn('records.wi_incoming_cache_missing', { source });
+      return null;
+    }
+    return bytes;
+  } catch (error) {
+    ctx.log.warn('records.wi_incoming_fetch_error', {
+      source,
+      error: error instanceof Error ? error.name : String(error),
+    });
+    return null;
+  }
+}
+
+/**
+ * Loads incoming Wisconsin Legislature members on or after `termStart` (`2027-01-04`):
+ * 99 Assembly seats + 17 odd-district Senate seats starting new terms (leaving the 16 even-district
+ * holdover Senators untouched).
+ *
+ * Strategy:
+ * 1. Before `termStart`, returns `null` without fetching (the 2027 pages answer 404 until opening day).
+ * 2. Reads the official member directory pages first (`/2027/legislators/assembly` and `.../senate`).
+ * 3. Falls back per chamber to the first-day opening journal (Assembly two-column PDF for all 99
+ *    districts; Senate HTML Statement of Canvass, then PDF) if a member directory page fails or is
+ *    incomplete.
+ * 4. Fails closed to `null` if either chamber cannot reach its completeness floor so outgoing
+ *    members are never replaced on a failed or truncated read.
+ */
+export async function loadWiIncomingMembers(
+  ctx: Pick<RunContext, 'fetcher' | 'bucket' | 'log' | 'today'>,
+  opts?: LoadWiIncomingOptions,
+): Promise<readonly IncomingMemberRecord[] | null> {
+  const termStart = opts?.termStart ?? WI_TERM_START_2027;
+  const sessionYear = opts?.sessionYear ?? Number(termStart.slice(0, 4));
+  const today = opts?.today ?? ctx.today;
+  const newTermsOnly = opts?.newTermsOnly ?? true;
+  if (opts?.allowBeforeTermStart !== true && today < termStart) {
+    return null;
+  }
+
+  const decoder = new TextDecoder('utf-8');
+
+  // Assembly: member list first, then two-column first-day journal PDF fallback.
+  let assembly: IncomingMemberRecord[] = [];
+  const asmHtmlBytes = await fetchWiBytes(
+    ctx,
+    wiMembersUrl(sessionYear, 'lower'),
+    'assembly_members',
+  );
+  if (asmHtmlBytes !== null) {
+    assembly = parseWiIncomingMembers(decoder.decode(asmHtmlBytes), 'lower', termStart, {
+      sessionYear,
+      newTermsOnly,
+    });
+  }
+  if (assembly.length < WI_MIN_ASSEMBLY_COMPLETE) {
+    const asmPdfBytes = await fetchWiBytes(
+      ctx,
+      wiFirstDayJournalUrl(sessionYear, 'lower', termStart, 'pdf'),
+      'assembly_journal_pdf',
+    );
+    if (asmPdfBytes !== null) {
+      try {
+        const pdfText = await extractWiJournalPdfText(asmPdfBytes);
+        const fromJournal = parseWiFirstDayJournal(pdfText, 'lower', termStart, {
+          sessionYear,
+          newTermsOnly,
+        });
+        if (fromJournal.length > assembly.length) assembly = fromJournal;
+      } catch (error) {
+        ctx.log.warn('records.wi_incoming_journal_pdf_error', {
+          chamber: 'lower',
+          error: error instanceof Error ? error.name : String(error),
+        });
+      }
+    }
+  }
+  if (assembly.length < WI_MIN_ASSEMBLY_COMPLETE) {
+    ctx.log.warn('records.wi_incoming_incomplete', {
+      chamber: 'lower',
+      count: assembly.length,
+      minExpected: WI_MIN_ASSEMBLY_COMPLETE,
+    });
+    return null;
+  }
+
+  // Senate: member list first (filtered to new-term parity), then first-day journal HTML / PDF fallback.
+  let senate: IncomingMemberRecord[] = [];
+  const senHtmlBytes = await fetchWiBytes(
+    ctx,
+    wiMembersUrl(sessionYear, 'upper'),
+    'senate_members',
+  );
+  if (senHtmlBytes !== null) {
+    senate = parseWiIncomingMembers(decoder.decode(senHtmlBytes), 'upper', termStart, {
+      sessionYear,
+      newTermsOnly,
+    });
+  }
+  if (senate.length < WI_MIN_SENATE_COMPLETE) {
+    const senJournalHtmlBytes = await fetchWiBytes(
+      ctx,
+      wiFirstDayJournalUrl(sessionYear, 'upper', termStart, 'html'),
+      'senate_journal_html',
+    );
+    if (senJournalHtmlBytes !== null) {
+      const fromHtml = parseWiFirstDayJournal(
+        decoder.decode(senJournalHtmlBytes),
+        'upper',
+        termStart,
+        { sessionYear, newTermsOnly },
+      );
+      if (fromHtml.length > senate.length) senate = fromHtml;
+    }
+  }
+  if (senate.length < WI_MIN_SENATE_COMPLETE) {
+    const senJournalPdfBytes = await fetchWiBytes(
+      ctx,
+      wiFirstDayJournalUrl(sessionYear, 'upper', termStart, 'pdf'),
+      'senate_journal_pdf',
+    );
+    if (senJournalPdfBytes !== null) {
+      try {
+        const pdfText = await extractWiJournalPdfText(senJournalPdfBytes);
+        const fromPdf = parseWiFirstDayJournal(pdfText, 'upper', termStart, {
+          sessionYear,
+          newTermsOnly,
+        });
+        if (fromPdf.length > senate.length) senate = fromPdf;
+      } catch (error) {
+        ctx.log.warn('records.wi_incoming_journal_pdf_error', {
+          chamber: 'upper',
+          error: error instanceof Error ? error.name : String(error),
+        });
+      }
+    }
+  }
+  if (senate.length < WI_MIN_SENATE_COMPLETE) {
+    ctx.log.warn('records.wi_incoming_incomplete', {
+      chamber: 'upper',
+      count: senate.length,
+      minExpected: WI_MIN_SENATE_COMPLETE,
+    });
+    return null;
+  }
+
+  return [...assembly, ...senate];
 }
