@@ -128,8 +128,13 @@ export async function extractCanvassPdfLines(
       : [0];
   const lines: string[] = [];
   for (let pageNum = 1; pageNum <= doc.numPages; pageNum += 1) {
-    const page = await doc.getPage(pageNum);
-    const content = await page.getTextContent();
+    let content: Awaited<ReturnType<Awaited<ReturnType<typeof doc.getPage>>['getTextContent']>>;
+    try {
+      const page = await doc.getPage(pageNum);
+      content = await page.getTextContent();
+    } catch {
+      throw new ResultsFormatError(sourceId, 'the export is not a readable PDF');
+    }
     const items: PdfGlyph[] = [];
     for (const item of content.items) {
       if (!('str' in item)) continue;
@@ -553,6 +558,8 @@ const PARTY_CANONICAL: Readonly<Record<string, string>> = Object.freeze({
   INDEPENDENT: 'IND',
   UNA: 'IND',
   UNAFFILIATED: 'IND',
+  BYP: 'IND',
+  'BY PETITION': 'IND',
   NP: 'NP',
   NON: 'NP',
   NOP: 'NP',
@@ -565,6 +572,12 @@ const PARTY_CANONICAL: Readonly<Record<string, string>> = Object.freeze({
   CON: 'CON',
   CONSTITUTION: 'CON',
   'CONSTITUTION PARTY': 'CON',
+  LMN: 'LMN',
+  'LEGAL MARIJUANA NOW': 'LMN',
+  NWP: 'NWP',
+  'NEBRASKA WORKING PEOPLE': 'NWP',
+  AFP: 'AFP',
+  'AMERICA FIRST': 'AFP',
 });
 
 /** Normalizes a party token into CitizenRun's canonical short code (`REP`, `DEM`, `LIB`, `IND`, `NP`, etc.). */
@@ -575,11 +588,12 @@ export function normalizePartyCode(raw: string | null | undefined): string | nul
   return PARTY_CANONICAL[cleaned] ?? null;
 }
 
-const PREFIX_PARTY_RE = /^(?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA)\s+(?<rest>.+)$/u;
+const PREFIX_PARTY_RE =
+  /^(?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|BYP|LMN|NWP|AFP)\s+(?<rest>.+)$/u;
 const PAREN_PARTY_RE =
-  /^(?<rest>.+?)\s*\((?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|Republican|Democratic|Democrat|Libertarian|Independent|Non-?Partisan|Green|Constitution)\)$/iu;
+  /^(?<rest>.+?)\s*\((?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|BYP|LMN|NWP|AFP|Republican|Democratic|Democrat|Libertarian|Independent|Non-?Partisan|Green|Constitution)\)$/iu;
 const TRAILING_PARTY_RE =
-  /^(?<rest>.+?)\s+(?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|Republican|Democratic|Libertarian|Independent|Non-?Partisan)$/iu;
+  /^(?<rest>.+?)\s+(?<party>REP|DEM|LIB|LBT|IND|NP|NON|GRN|CON|UNA|BYP|LMN|NWP|AFP|Republican|Democratic|Libertarian|Independent|Non-?Partisan)$/iu;
 
 function extractCandidateParty(rawLabel: string): {
   readonly name: string;
@@ -654,13 +668,16 @@ function parseIntCount(token: string): number {
 }
 
 const REPORT_BOILERPLATE_RE =
-  /^(?:Summary\s+Results\s+Report|Election\s+Summary(?:\s+Report)?|Statement\s+of\s+Votes\s+Cast|Official\s+(?:Results|Summary|Canvass|Final|Election\s+Results)|Certified\s+(?:Official|Final|Canvass|Results)|Final\s+Official|Page\s+\d+(?:\s+of\s+\d+)?|Run\s+Time|Run\s+Date|Report\s+generated|Printed\s+on|Canvass\s+Date|Registered\s+Voters|Ballots\s+Cast|Voter\s+Turnout|Turnout|Precincts\s+Reporting|Precincts\s+Reported|Precincts\s+Counted|Times\s+Cast|Times\s+Counted|Times\s+Blanked|Number\s+of\s+Precincts|Total\s+Ballots|Total\s+Number\s+of\s+Voters|Electionware|Dominion\s+Voting|Hart\s+InterCivic|Verity\b|Statistics\b|STATISTICS\b)/iu;
+  /^(?:Summary\s+Results\s+Report|Election\s+Summary(?:\s+Report)?|Precinct\s+Summary\b|Statement\s+of\s+Votes\s+Cast|Official\s+(?:Results|Summary|Canvass|Final|Election\s+Results)|Certified\s+(?:Official|Final|Canvass|Results)|Final\s+Official|Page\s+\d+(?:\s+of\s+\d+)?|Run\s+Time|Run\s+Date|Report\s+generated|Printed\s+on|Canvass\s+Date|Registered\s+Voters|Ballots\s+Cast|Voter\s+Turnout|Turnout|Precincts\s+Reporting|Precincts\s+Reported|Precincts\s+Counted|Precincts\s+Complete|Precincts\s+Partially\s+Reported|Election\s+Day\s+Precincts\s+Reporting|Absentee\s*\/\s*Early\s+Precincts\s+Reporting|Times\s+Cast|Times\s+Counted|Times\s+Blanked|Number\s+of\s+Precincts|Total\s+Ballots|Total\s+Number\s+of\s+Voters|Electionware|Dominion\s+Voting|Hart\s+InterCivic|Verity\b|Statistics\b|STATISTICS\b)/iu;
+
+const PAGE_FOOTER_RE =
+  /^(?:.*\b\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}\b.*\b(?:Page\s+)?\d+\s+of\s+\d+|.*-\s*(?:Page\s+)?\d+\s+of\s+\d+|\d{1,2}\/\d{1,2}\/\d{2,4}\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)$/iu;
 
 const COUNTY_LOCATION_HEADER_RE =
   /^[A-Z][A-Za-z .'-]+\s+(?:County|Parish|Borough),\s+[A-Z][A-Za-z .]+$/u;
 
 const HEADING_TRAILING_NUMBER_RE =
-  /\b(?:District|Dist\.?|Subdistrict|Subdist\.?|Sub-?Dist\.?|Ward|Precinct|Pct\.?|Division|Div\.?|Position|Pos\.?|Seat|Zone|Area|Unit|Circuit|Judicial|School\s+District|SD|ESU|NRD|PPD|No\.?|#|Term|Year|Class|Group|Place|Office|Section|Court|Trustee\s+Area|Board\s+Member)\s+\d{1,4}$/iu;
+  /\b(?:District|Dist\.?|Distr\.?|Subdistrict|Subdist\.?|Sub-?Dist\.?|Subdiv\.?|Sub-?Div\.?|Ward|Precinct|Pct\.?|Division|Div\.?|Position|Pos\.?|Seat|Zone|Area|Unit|Circuit|Judicial|School\s+District|Sch\.?\s*Dist\.?|SD|ESU|NRD|PPD|No\.?|#|Term|Year|Class|Group|Place|Office|Section|Court|Trustee\s+Area|Board\s+Member)\s+\d{1,4}$/iu;
 
 const DATE_LINE_RE =
   /^(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$/iu;
@@ -669,7 +686,7 @@ const ELECTION_HEADER_LINE_RE =
   /^(?:(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass|Abstract))?(?:\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})?|(?:Official|Certified)\s+(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated)\s+Election.*)$/iu;
 
 const COLUMN_HEADER_RE =
-  /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:TOTAL|Total|VOTE\s*%|Vote\s*%|Pct\.?|%|Election\s+Day|Early\s+Voting|Absentee|Mail(?:-In)?|Provisional|In-Person|Advance|Polls)(?:\s+|$))+$/iu;
+  /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:TOTAL|Total|VOTE\s*%|Vote\s*%|Pct\.?|%|Election(?:\s+Day)?|Day|Early(?:\s+Voting)?|Voting|Absentee|Mail(?:-In)?|Provision(?:al)?|al|In-Person|Advance|Polls)(?:\s+|$))+$/iu;
 
 const TOTAL_VOTES_LABEL_RE = /^(?:Total\s+Votes\s+Cast|Total\s+Votes|Cast\s+Votes|Total)$/iu;
 const CONTEST_TOTALS_LABEL_RE = /^Contest\s+Totals?$/iu;
@@ -795,7 +812,7 @@ function detectTotalColumnPosition(headerLine: string): 'first' | 'last' | null 
     'early',
     'absentee',
     'mail',
-    'provisional',
+    'provision',
     'advance',
     'polls',
     'in-person',
@@ -854,6 +871,7 @@ function contestMergeKey(record: CanvassContestRecord): string {
   return [
     record.tally.contestName.trim().toLowerCase().replace(/\s+/gu, ' '),
     record.tally.partyText ?? '',
+    record.tally.magnitude === null ? '' : String(record.tally.magnitude),
     record.flags.unexpired ? 'u' : '',
     record.flags.shortTerm ? 's' : '',
     record.flags.special ? 'x' : '',
@@ -1950,6 +1968,7 @@ export function parseCountyCanvassLines(
   for (const line of lines) {
     if (
       REPORT_BOILERPLATE_RE.test(line) ||
+      PAGE_FOOTER_RE.test(line) ||
       DATE_LINE_RE.test(line) ||
       ELECTION_HEADER_LINE_RE.test(line) ||
       (state.open === null && pendingHeading.length === 0 && COUNTY_LOCATION_HEADER_RE.test(line))

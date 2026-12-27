@@ -686,6 +686,49 @@ describe('NE results contest map', () => {
     expect(resolveOffice(row('Lincoln Airport Authority'), PARSE)).toBe('ne-lincoln-airport-board');
   });
 
+  it('resolves abbreviated Nebraska county ballot headings (dist., subdist., subdiv., cc, boe, sd, vlg, twp, Roman/word wards, NRD codes, combined row offices)', () => {
+    expect(resolveOffice(row('US Senator 6 YR'), PARSE)).toBe('ne-us-sen-c2');
+    expect(resolveOffice(row('Congress Dist. 2'), PARSE)).toBe('ne-cd-2');
+    expect(resolveOffice(row('Governor/Lt. Governor'), PARSE)).toBe('ne-gov');
+    expect(resolveOffice(row('Sec. of State'), PARSE)).toBe('ne-sos');
+    expect(resolveOffice(row('State Auditor'), PARSE)).toBe('ne-aud');
+    expect(resolveOffice(row('State BOE Dist 4'), PARSE)).toBe('ne-sboe-4');
+    expect(
+      resolveOffice(
+        row('Boyd Co Assessor/Reg of Deeds', { jurisdiction_text: 'Boyd County' }),
+        PARSE,
+      ),
+    ).toBe('ne-boyd-county-assessor');
+    expect(resolveOffice(row('CDC', { jurisdiction_text: 'Antelope County' }), PARSE)).toBe(
+      'ne-antelope-county-clerk-of-the-district-court',
+    );
+    expect(
+      resolveOffice(row('Douglas Co Comm-Dist 5', { jurisdiction_text: 'Douglas County' }), PARSE),
+    ).toBe('ne-douglas-comm-5');
+    expect(resolveOffice(row('Cortland Vlg Bd'), PARSE)).toBe('ne-cortland-village-board');
+    expect(resolveOffice(row('Village of Doniphan'), PARSE)).toBe('ne-doniphan-village-board');
+    expect(resolveOffice(row('Member of Doniphan Village'), PARSE)).toBe(
+      'ne-doniphan-village-board',
+    );
+    expect(resolveOffice(row('Adams Twp Bd'), PARSE)).toBe('ne-adams-township-board');
+    expect(resolveOffice(row('Adams Township'), PARSE)).toBe('ne-adams-township-board');
+    expect(resolveOffice(row('Beatrice Wd 2 CC'), PARSE)).toBe('ne-beatrice-council');
+    expect(resolveOffice(row('Beatrice City Council Ward II'), PARSE)).toBe('ne-beatrice-council');
+    expect(resolveOffice(row('Beatrice City Council Member Ward Two'), PARSE)).toBe(
+      'ne-beatrice-council',
+    );
+    expect(resolveOffice(row('ESU No. 3 Dist. 5'), PARSE)).toBe('ne-esu-3-board');
+    expect(resolveOffice(row('No 343 Mid-Plains CC Dist 4'), PARSE)).toBe('ne-mpcc-d4');
+    expect(resolveOffice(row('Western CC Dist 1'), PARSE)).toBe('ne-wncc-d1');
+    expect(resolveOffice(row('CP NRD SubDist 4'), PARSE)).toBe('ne-central-platte-nrd');
+    expect(resolveOffice(row('PMR NRD SubDist 7 2 YR'), PARSE)).toBe('ne-papio-nrd');
+    expect(resolveOffice(row('Cedar-Knox PPD SubDiv 2 6 YR'), PARSE)).toBe(
+      'ne-cedar-knox-ppd-board',
+    );
+    expect(resolveOffice(row('Omaha SD 1 District 6'), PARSE)).toBe('ne-ops-d6');
+    expect(resolveOffice(row('BOE Omaha Schools Distr. 6'), PARSE)).toBe('ne-ops-d6');
+  });
+
   it('rejects judicial retention, initiatives, dissolve questions, presidential tickets, out-of-range districts, and wrong state', () => {
     for (const label of [
       'President and Vice President of the United States',

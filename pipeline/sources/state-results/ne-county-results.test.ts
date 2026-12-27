@@ -1,9 +1,25 @@
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../../env.ts';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../filings/types.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { createRunContext } from '../../lib/runner.ts';
+import { resultsDue } from '../../stages/s07-results-plan.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import type { InventoryResolveContext } from './contest.ts';
+import { dueElectionDates } from './due.ts';
+import { STATE_RESULTS_SOURCES, runStateResults } from './index.ts';
 import {
+  NE_COUNTY_GENERAL_DATES,
+  NE_COUNTY_INDEX_COUNTIES,
   NE_COUNTY_INDEX_URL,
   buildNeHistoricalPdfLinks,
+  cleanNeCanvassLines,
+  neCountyOfficialPdfUrl,
+  neCountyResults,
   neCountySlug,
+  neCountyStoredFileName,
   neElectionDate,
   nePrimaryDay,
   normalizeNeCountyName,
@@ -11,7 +27,9 @@ import {
   parseNeCountyIndexHtml,
   parseNeCountyPdfSummary,
   parseNeCountyResultFile,
+  resolveNeCounty,
 } from './ne-county-results.ts';
+import type { StoredExport } from './types.ts';
 
 async function syntheticPdf(lines: readonly string[]): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -345,5 +363,489 @@ describe('ne-county-results', () => {
     const unofficialRes = await parseNeCountyPdfSummary(unofficialPdf, { county: 'Garden' });
     expect(unofficialRes.status).toBe('skipped_unofficial');
     expect(unofficialRes.tallies).toEqual([]);
+
+    const corruptRes = await parseNeCountyPdfSummary(new TextEncoder().encode('not-a-pdf'), {
+      county: 'Morrill',
+    });
+    expect(corruptRes.status).toBe('skipped_corrupt_pdf');
+    expect(corruptRes.tallies).toEqual([]);
+  });
+
+  it('cleans Electionware headers, wrapped column headers, appended precinct reports, and Precinct Summary subheaders', async () => {
+    const electionwarePdf = await syntheticPdf([
+      'Summary Results Report Official Results',
+      'NE Adams 261103 General Election_6110',
+      'November 3, 2026 Adams County, Nebraska',
+      'Commissioner District 1',
+      'Vote For 1',
+      'TOTAL Election Early Provision',
+      'Day Voting al',
+      'REP Morgan Reed 912 700 200 12',
+      'Write-In Totals 34 30 4 0',
+      'Not Assigned 34 30 4 0',
+      'Total Votes Cast 946 730 204 12',
+      'Election Summary - 11/17/2026 11:55 AM 2 of 20',
+      'Report generated with Electionware Copyright (c) 2007-2020',
+      'Summary Results Report Official Results',
+      'NE Adams 261103 General Election_6110',
+      'November 3, 2026 Adams County, Nebraska',
+      'Ayr Village Board',
+      'Vote For 3',
+      'TOTAL Election Early Provision',
+      'Day Voting al',
+      'Casey Brooks 24 20 4 0',
+      'Taylor Price 22 18 4 0',
+      'Jordan Lane 17 15 2 0',
+      'Write-In Totals 2 2 0 0',
+      'Not Assigned 2 2 0 0',
+      'Total Votes Cast 65 55 10 0',
+      'Election Summary - 11/17/2026 11:55 AM 20 of 20',
+      // Appended precinct-by-precinct report must be truncated so county totals are not doubled.
+      'Summary Results Report Official Results',
+      'NE Adams 261103 General Election_6110',
+      'November 3, 2026 Adams County, Nebraska',
+      'Commissioner District 1',
+      'Vote For 1',
+      'REP Morgan Reed 912 700 200 12',
+      'Total Votes Cast 912 700 200 12',
+      'Precinct Summary - 11/17/2026 11:58 AM 1 of 120',
+    ]);
+
+    const parsed = await parseNeCountyPdfSummary(electionwarePdf, { county: 'Adams' });
+    expect(parsed.status).toBe('ok');
+    expect(parsed.withheld).toEqual([]);
+    expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+      'Ayr Village Board',
+      'Commissioner District 1',
+    ]);
+    const comm = parsed.tallies.find((t) => t.contestName === 'Commissioner District 1');
+    expect(comm?.candidates).toEqual([
+      { name: 'Morgan Reed', partyText: 'REP', votes: 912, writeIn: false },
+    ]);
+    expect(comm?.writeInTotal).toBe(34);
+
+    // Precinct Summary-only files strip the per-page precinct subheader line cleanly.
+    const cleanedPrecinct = cleanNeCanvassLines([
+      'Summary Results Report OFFICIAL RESULTS',
+      'NE Saunders 261103 General Election_6110',
+      'November 3, 2026 Saunders County, Nebraska',
+      'Valparaiso',
+      '669 574 95 0 67.17%',
+      'Ashland Mayor',
+      'Vote For 1',
+      'Precinct Summary - 11/16/2026 11:56 AM Page 1 of 320',
+    ]);
+    expect(cleanedPrecinct).toEqual([
+      'Summary Results Report OFFICIAL RESULTS',
+      'Ashland Mayor',
+      'Vote For 1',
+      'Precinct Summary - 11/16/2026 11:56 AM Page 1 of 320',
+    ]);
+  });
+
+  it('registers all 87 Nebraska index counties with valid FIPS, preserves spaces in URLs, and skips scans and unofficial counties cleanly', () => {
+    expect(NE_COUNTY_INDEX_COUNTIES).toHaveLength(87);
+    const fipsSet = new Set(NE_COUNTY_INDEX_COUNTIES.map((c) => c.countyFips));
+    expect(fipsSet.size).toBe(87);
+    for (const entry of NE_COUNTY_INDEX_COUNTIES) {
+      expect(entry.countyFips).toMatch(/^31\d{3}$/u);
+    }
+
+    const boxButte = NE_COUNTY_INDEX_COUNTIES.find((c) => c.county === 'Box Butte County');
+    expect(boxButte?.form2026).toBe('pdf_scan');
+    if (boxButte === undefined) throw new Error('missing Box Butte entry');
+    expect(neCountyOfficialPdfUrl(boxButte, 2024)).toBe(
+      'https://countyelectionresults.nebraska.gov/election_files/Box%20Butte/2024_General_official_results.pdf',
+    );
+
+    const expected2026 = neCountyResults.expectedExportUrls?.('2026-11-03') ?? [];
+    expect(expected2026.length).toBe(42);
+    expect(expected2026.some((u) => u.includes('Garden') || u.includes('Kimball'))).toBe(false);
+    expect(expected2026.some((u) => u.includes('Antelope') || u.includes('York'))).toBe(false);
+    expect(expected2026.some((u) => u.includes('Red%20Willow'))).toBe(true);
+    expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
+      'ne-sos-results',
+      'ne-county-results',
+      'county-archive-official',
+    ]);
+  });
+
+  it('parses live table rows with adjacent <td> tags without losing Updated On timestamps', () => {
+    const compactHtml = `<!doctype html><html><head><title>2026 General Election</title></head><body>
+      <table><tr><td>County</td><td>Results</td><td>Updated On</td></tr>
+      <tr><td>Adams</td><td><a href='election_files/Adams/2026_General_official_results.pdf'>Official Results</a></td><td>11/17/2026 11:13 AM</td></tr>
+      <tr><td>Garden</td><td><a href='election_files/Garden/2026_General_unofficial_results.pdf'>Unofficial Results</a></td><td>11/3/2026 8:54 PM</td></tr>
+      </table></body></html>`;
+    const links = parseNeCountyIndexHtml(compactHtml, NE_COUNTY_INDEX_URL);
+    expect(links).toEqual([
+      {
+        county: 'Adams County',
+        countySlug: 'Adams',
+        year: 2026,
+        electionKind: 'general',
+        electionDate: '2026-11-03',
+        format: 'pdf',
+        url: 'https://countyelectionresults.nebraska.gov/election_files/Adams/2026_General_official_results.pdf',
+        status: 'official',
+        updatedAt: '11/17/2026 11:13 AM',
+      },
+    ]);
+  });
+
+  it('never certifies unofficial, scan-only, or corrupt county files and resolves local contests strictly inside the reporting county', async () => {
+    const adamsEntry = NE_COUNTY_INDEX_COUNTIES.find((c) => c.county === 'Adams County');
+    const yorkEntry = NE_COUNTY_INDEX_COUNTIES.find((c) => c.county === 'York County');
+    const gardenEntry = NE_COUNTY_INDEX_COUNTIES.find((c) => c.county === 'Garden County');
+    if (adamsEntry === undefined || yorkEntry === undefined || gardenEntry === undefined) {
+      throw new Error('missing expected county entries');
+    }
+
+    const adamsPdf = await syntheticPdf([
+      'Summary Results Report Official Results',
+      'NE Adams 261103 General Election_6110',
+      'November 3, 2026 Adams County, Nebraska',
+      'Governor/Lt. Governor',
+      'Vote For 1',
+      'TOTAL',
+      'REP Pillen/Kelly 7,500',
+      'DEM Walz/Steffen 3,200',
+      'Total Votes Cast 10,700',
+      'County Assessor',
+      'Vote For 1',
+      'TOTAL',
+      'REP Avery Cole 8,414',
+      'Write-In Totals 165',
+      'Total Votes Cast 8,579',
+      'Ayr Village Board',
+      'Vote For 3',
+      'TOTAL',
+      'Morgan Reed 24',
+      'Casey Brooks 22',
+      'Jordan Lane 17',
+      'Total Votes Cast 63',
+    ]);
+    const scanPdf = await syntheticPdf([]);
+    const unofficialPdf = await syntheticPdf([
+      'Summary Results Report UNOFFICIAL RESULTS',
+      'County Sheriff',
+      'Vote For 1',
+      'TOTAL',
+      'REP Pat Lane 500',
+      'Total Votes Cast 500',
+    ]);
+
+    const mkStored = (
+      entry: (typeof NE_COUNTY_INDEX_COUNTIES)[number],
+      url = neCountyOfficialPdfUrl(entry, 2026),
+    ): StoredExport => ({
+      date: '2026-11-03',
+      objectKey: `datasets/ne-county-results-20261103/2026-12-27/${neCountyStoredFileName(entry, '2026-11-03', 'pdf')}`,
+      url,
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-27T09:00:00.000Z',
+    });
+
+    const adamsStored = mkStored(adamsEntry);
+    expect(await neCountyResults.certifiedStored?.(adamsStored, adamsPdf)).toBe(true);
+    expect(await neCountyResults.certifiedStored?.(mkStored(yorkEntry), scanPdf)).toBe(false);
+    expect(await neCountyResults.parseStored?.(mkStored(yorkEntry), scanPdf)).toEqual([]);
+    expect(
+      await neCountyResults.certifiedStored?.(
+        mkStored(
+          gardenEntry,
+          'https://countyelectionresults.nebraska.gov/election_files/Garden/2026_General_unofficial_results.pdf',
+        ),
+        unofficialPdf,
+      ),
+    ).toBe(false);
+    expect(await neCountyResults.certifiedStored?.(adamsStored, unofficialPdf)).toBe(false);
+
+    const tallies = (await neCountyResults.parseStored?.(adamsStored, adamsPdf)) ?? [];
+    const jurisdictions: ContestJurisdiction[] = [
+      { key: 'state:NE', kind: 'state', name: 'Nebraska', parentKey: null },
+      { key: 'census:31001', kind: 'county', name: 'Adams County', parentKey: null },
+      { key: 'census:31001v', kind: 'city', name: 'Ayr village', parentKey: null },
+      { key: 'census:31185', kind: 'county', name: 'York County', parentKey: null },
+    ];
+    const offices: ContestOffice[] = [
+      {
+        slug: 'ne-gov',
+        title: 'Governor of Nebraska',
+        jurisdictionKey: 'state:NE',
+        districtKey: 'tiger:state:31',
+        officeTypeId: 'governor',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ne-adams-assessor',
+        title: 'Adams County Assessor',
+        jurisdictionKey: 'census:31001',
+        districtKey: 'census:31001',
+        officeTypeId: 'county-assessor',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ne-ayr-village-board',
+        title: 'Ayr Village Board of Trustees',
+        jurisdictionKey: 'census:31001v',
+        districtKey: 'census:31001v',
+        officeTypeId: 'city-council',
+        seats: 5,
+        placeholder: false,
+      },
+      {
+        slug: 'ne-york-assessor',
+        title: 'York County Assessor',
+        jurisdictionKey: 'census:31185',
+        districtKey: 'census:31185',
+        officeTypeId: 'county-assessor',
+        seats: 1,
+        placeholder: false,
+      },
+    ];
+    const parse: ParseContext = {
+      state: 'NE',
+      today: '2026-12-27',
+      jurisdictions,
+      offices,
+      elections: [],
+    };
+    const inventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'census:31001',
+          kind: 'county',
+          name: 'Adams County',
+          active: true,
+          countyGeoids: ['31001'],
+        },
+        {
+          key: 'census:31001v',
+          kind: 'city',
+          name: 'Ayr village',
+          active: true,
+          countyGeoids: ['31001'],
+        },
+        {
+          key: 'census:31185',
+          kind: 'county',
+          name: 'York County',
+          active: true,
+          countyGeoids: ['31185'],
+        },
+      ],
+      offices: [],
+    };
+
+    const placed = tallies
+      .map((tally) =>
+        resolveNeCounty(tally, '2026-11-03', adamsStored.url, parse, neCountyResults, inventory),
+      )
+      .filter((r) => r !== null);
+    expect(placed.map((r) => r.officeSlug)).toEqual(['ne-ayr-village-board', 'ne-adams-assessor']);
+  });
+
+  it('daily canvass ends on 2 January while a weekly run keeps asking for 3 November until 3 March when no file is stored', async () => {
+    const planInput = (nowIso: string) =>
+      resultsDue({
+        now: new Date(nowIso),
+        states: [
+          {
+            state: 'NE',
+            zone: 'America/Chicago',
+            electionDates: ['2026-11-03'],
+            pollsCloseLocal: null,
+            electionNightReads: false,
+            certifiedSeen: new Map(),
+          },
+        ],
+      });
+
+    // 2 January 2027 (60 days past 3 Nov 2026): daily canvass run fires at 06:37 local (12:37 UTC).
+    expect(planInput('2027-01-02T12:37:00.000Z')).toEqual([{ state: 'NE', mode: 'canvass' }]);
+    // 3 January 2027 (61 days past 3 Nov 2026, Sunday): daily canvass run has ended.
+    expect(planInput('2027-01-03T12:37:00.000Z')).toEqual([]);
+    // 4 January 2027 (Monday 11:37 UTC): weekly run fires.
+    expect(planInput('2027-01-04T11:37:00.000Z')).toEqual([{ state: 'NE', mode: 'weekly' }]);
+
+    // Uncertified window keeps 2026-11-03 due through 2027-03-03 (120 days) while no file is stored,
+    // and drops it on 2027-03-04 (121 days).
+    const uncertified = new Set(['2026-11-03']);
+    expect(
+      dueElectionDates({
+        electionDates: ['2026-11-03'],
+        now: new Date('2027-01-04T11:37:00.000Z'),
+        zone: 'America/Chicago',
+        uncertifiedDates: uncertified,
+      }),
+    ).toEqual(['2026-11-03']);
+    expect(
+      dueElectionDates({
+        electionDates: ['2026-11-03'],
+        now: new Date('2027-03-03T18:00:00.000Z'),
+        zone: 'America/Chicago',
+        uncertifiedDates: uncertified,
+      }),
+    ).toEqual(['2026-11-03']);
+    expect(
+      dueElectionDates({
+        electionDates: ['2026-11-03'],
+        now: new Date('2027-03-04T18:00:00.000Z'),
+        zone: 'America/Chicago',
+        uncertifiedDates: uncertified,
+      }),
+    ).toEqual([]);
+
+    // End-to-end weekly run on 1 February 2027 with no stored file still fetches 2026-11-03 and
+    // places Adams County contests cleanly via runStateResults.
+    const adamsPdf = await syntheticPdf([
+      'Summary Results Report Official Results',
+      'NE Adams 261103 General Election_6110',
+      'November 3, 2026 Adams County, Nebraska',
+      'County Assessor',
+      'Vote For 1',
+      'TOTAL',
+      'REP Avery Cole 8,414',
+      'Write-In Totals 165',
+      'Total Votes Cast 8,579',
+    ]);
+    const indexHtml = `<!doctype html><html><head><title>2026 General Election</title></head><body><table>
+      <tr><td>Adams</td><td><a href='election_files/Adams/2026_General_official_results.pdf'>Official Results</a></td><td>11/17/2026 11:13 AM</td></tr>
+      <tr><td>York</td><td><a href='election_files/York/2026_General_official_results.pdf'>Official Results</a></td><td>11/16/2026 11:19 AM</td></tr>
+      <tr><td>Garden</td><td><a href='election_files/Garden/2026_General_unofficial_results.pdf'>Unofficial Results</a></td><td>11/3/2026 8:54 PM</td></tr>
+      </table></body></html>`;
+
+    const fetchedUrls: string[] = [];
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      fetch(req) {
+        fetchedUrls.push(req.url);
+        if (req.url === NE_COUNTY_INDEX_URL) {
+          return Promise.resolve({
+            kind: 'ok',
+            status: 200,
+            bytes: new TextEncoder().encode(indexHtml),
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+          });
+        }
+        return Promise.resolve({ kind: 'error', status: 404, reason: 'not found' });
+      },
+      async download(req, key) {
+        fetchedUrls.push(req.url);
+        if (req.url.includes('/Adams/2026_General_official_results.pdf')) {
+          await bucket.putBytes(key, adamsPdf, 'application/pdf');
+          return {
+            kind: 'ok',
+            status: 200,
+            bytes: adamsPdf.byteLength,
+            sha256: 'b'.repeat(64),
+            etag: '"adams-2026"',
+            lastModified: null,
+          };
+        }
+        return { kind: 'error', status: 404, reason: 'not found' };
+      },
+      stream() {
+        return Promise.reject(new Error('unexpected stream'));
+      },
+    };
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'fixture-run',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const ctx = createRunContext({
+      env,
+      now: new Date('2027-02-01T11:37:00.000Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    const parseContext: ParseContext = {
+      state: 'NE',
+      today: '2027-02-01',
+      jurisdictions: [
+        { key: 'census:31001', kind: 'county', name: 'Adams County', parentKey: null },
+      ],
+      offices: [
+        {
+          slug: 'ne-adams-assessor',
+          title: 'Adams County Assessor',
+          jurisdictionKey: 'census:31001',
+          districtKey: 'census:31001',
+          officeTypeId: 'county-assessor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'ne-adams-assessor|2026-11-03|general|',
+          officeSlug: 'ne-adams-assessor',
+          date: '2026-11-03',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+    const outcome = await runStateResults(ctx, 'NE', {
+      parseContext,
+      certificationByElectionKey: new Map([
+        ['ne-adams-assessor|2026-11-03|general|', '2026-12-01'],
+      ]),
+      inventory: {
+        rules: [],
+        units: [
+          {
+            key: 'census:31001',
+            kind: 'county',
+            name: 'Adams County',
+            active: true,
+            countyGeoids: ['31001'],
+          },
+        ],
+        offices: [],
+      },
+      sources: [neCountyResults],
+    });
+
+    expect(NE_COUNTY_GENERAL_DATES).toContain('2026-11-03');
+    // Adams official PDF fetched; York scan and Garden unofficial never requested.
+    expect(fetchedUrls.some((u) => u.includes('/Adams/2026_General_official_results.pdf'))).toBe(
+      true,
+    );
+    expect(fetchedUrls.some((u) => u.includes('/York/2026_General_official_results.pdf'))).toBe(
+      false,
+    );
+    expect(fetchedUrls.some((u) => u.includes('/Garden/2026_General_unofficial_results.pdf'))).toBe(
+      false,
+    );
+    expect(outcome.rows).toHaveLength(1);
+    expect(outcome.rows[0]).toMatchObject({
+      office_key: 'ne-adams-assessor',
+      election_date: '2026-11-03',
+      kind: 'general',
+      certified: true,
+      total_votes: 8579,
+      candidates: [{ name: 'Avery Cole', party: 'republican', votes: 8414, winner: true }],
+    });
   });
 });

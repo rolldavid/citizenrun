@@ -543,6 +543,11 @@ describe('the registered sources', () => {
       'md-sbe-results-rep',
       'md-sbe-results-np',
     ]);
+    expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
+      'ne-sos-results',
+      'ne-county-results',
+      'county-archive-official',
+    ]);
     expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual(['pa-dos-results', 'clarity-enr']);
     for (const state of COUNTY_TABLE_STATES) {
       expect(STATE_RESULTS_SOURCES[state]?.some((s) => s.id.endsWith('-county-results'))).toBe(
