@@ -1044,6 +1044,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx',
     'https://elect.ky.gov/_api/web/lists/getbytitle(\'County%20Clerks\')/items?$select=County,Clerk,Modified&$top=150',
     'https://electionresults.iowa.gov/IA/',
+    'https://electionresults.iowa.gov/IA/127077/',
     'https://electionresultsfiles.sos.mn.gov/',
     'https://elections.calhouncountymi.gov/August2026/docs/SOV_Offical.pdf',
     'https://elections.cedarcounty.iowa.gov/elected_officials/city/',

@@ -960,6 +960,46 @@
       "jurisdiction_text": "Polk County",
       "county_fips": "19153",
       "key": "IA|census:190901|soil-water-conservation-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2024,
+      "office_text": "Center Township Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Allamakee",
+      "county_fips": "19005",
+      "key": "IA|census:940120|township-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2026,
+      "office_text": "Center Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Allamakee",
+      "county_fips": "19005",
+      "key": "IA|census:940120|township-officer|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2024,
+      "office_text": "Center Township Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Decatur",
+      "county_fips": "19053",
+      "key": "IA|census:940121|township-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2026,
+      "office_text": "Center Township Clerk",
+      "district_text": null,
+      "jurisdiction_text": "Decatur",
+      "county_fips": "19053",
+      "key": "IA|census:940121|township-officer|all"
     }
   ],
   "unplaced": [
@@ -970,6 +1010,15 @@
       "office_text": "Board of Finance To Fill Vacancy",
       "district_text": null,
       "jurisdiction_text": "Greenwich"
+    },
+    {
+      "state": "IA",
+      "source": "ia-clarity-results",
+      "year": 2024,
+      "office_text": "Amaqua Township - Public Measure AMA",
+      "district_text": null,
+      "jurisdiction_text": "Boone",
+      "county_fips": "19015"
     }
   ],
   "units": [
@@ -1321,6 +1370,24 @@
       "name": "Polk County Soil and Water Conservation District",
       "county_geoids": [
         "19153"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940120",
+      "kind": "township",
+      "name": "Center township",
+      "county_geoids": [
+        "19005"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940121",
+      "kind": "township",
+      "name": "Center township",
+      "county_geoids": [
+        "19053"
       ],
       "active": true
     }

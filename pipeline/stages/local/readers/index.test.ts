@@ -400,6 +400,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ia-democratic-state-central-committee',
     'ia-democratic-county-chairs',
     'ia-clarity-school-boards',
+    'ia-clarity-townships',
   ],
   ID: [
     'id-twin-falls-committee',
