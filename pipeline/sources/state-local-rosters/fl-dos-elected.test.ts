@@ -1,8 +1,12 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { BOffice } from '@citizenrun/shared';
+import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { OfficeRefRow } from '../../stages/shared/office-ref.ts';
 import { stateJudgeSeatsBatch2 } from '../../stages/local/state-judges-batch2.ts';
 import type { RosterRead, StoredDirectories } from '../../stages/local/state.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   FL_2026_ELECTED_ELECTION_ID,
   FL_DOS_ELECTED,
@@ -12,6 +16,7 @@ import {
   flCircuitJudgeTermDates,
   flExtractCanListFormBody,
   parseFlExtractCanListTsv,
+  readFlDosElected,
 } from './fl-dos-elected.ts';
 
 function tsvWithCountyCode(rows: readonly Record<string, string>[]): string {
@@ -337,6 +342,163 @@ describe('Florida Division of Elections extractCanList.asp elected list and circ
       seatLabel: 'Group 24',
       since: '2027-01-05',
       termEnd: '2033-01-04',
+    });
+  });
+
+  it('holds the prior list (returns error instead of partial ok) when any of the three election-year requests fails', async () => {
+    const tsv2022 = tsvWithCountyCode([
+      {
+        ElectionID: '20221108-GEN',
+        OfficeCode: 'CTJ',
+        OfficeDesc: 'Circuit Judge',
+        Juris1num: '017',
+        Juris2num: '001',
+        StatusCode: 'ELE',
+        StatusDesc: 'Elected',
+        NameLast: 'Oldwinner',
+        NameFirst: 'Pat',
+      },
+    ]);
+    const tsv2024 = tsvWithCountyCode([
+      {
+        ElectionID: '20241105-GEN',
+        OfficeCode: 'CTJ',
+        OfficeDesc: 'Circuit Judge',
+        Juris1num: '017',
+        Juris2num: '001',
+        StatusCode: 'ELE',
+        StatusDesc: 'Elected',
+        NameLast: 'Newerwinner',
+        NameFirst: 'Riley',
+      },
+      {
+        ElectionID: '20241105-GEN',
+        OfficeCode: 'CTJ',
+        OfficeDesc: 'Circuit Judge',
+        Juris1num: '018',
+        Juris2num: '002',
+        StatusCode: 'ELE',
+        StatusDesc: 'Elected',
+        NameLast: 'Brooks',
+        NameFirst: 'Dana',
+      },
+    ]);
+    const tsv2026 = tsvWithCountyCode([
+      {
+        ElectionID: '20261103-GEN',
+        OfficeCode: 'CTJ',
+        OfficeDesc: 'Circuit Judge',
+        Juris1num: '018',
+        Juris2num: '003',
+        StatusCode: 'ELE',
+        StatusDesc: 'Elected',
+        NameLast: 'Latest',
+        NameFirst: 'Alex',
+      },
+    ]);
+
+    const makePostFetcher = (
+      responses: Readonly<
+        Record<string, { readonly kind: 'ok'; readonly body: string } | 'error' | 'refused'>
+      >,
+    ): Fetcher => {
+      const bucket = createMemoryBucket();
+      const base = fakeFetcher(bucket, {});
+      return {
+        ...base,
+        async stream(req, consumer) {
+          const bodyStr = req.body ? new TextDecoder().decode(req.body) : '';
+          const elecId = new URLSearchParams(bodyStr).get('elecID') ?? '';
+          const spec = responses[elecId];
+          if (spec === undefined || spec === 'error') {
+            return { kind: 'error', status: 500, reason: 'http_status' };
+          }
+          if (spec === 'refused') {
+            return { kind: 'refused', reason: 'robots' };
+          }
+          const bytes = new TextEncoder().encode(spec.body);
+          const outcome = await consumer(Readable.from([bytes]), {
+            status: 200,
+            contentType: 'text/plain',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: bytes.byteLength,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: bytes.byteLength,
+            aborted: outcome === 'abort',
+          };
+        },
+      };
+    };
+
+    // All three succeed -> complete list with 2024 superseding 2022 for Circuit 17 Group 1.
+    const okCtx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: makePostFetcher({
+        '20221108-GEN': { kind: 'ok', body: tsv2022 },
+        '20241105-GEN': { kind: 'ok', body: tsv2024 },
+        '20261103-GEN': { kind: 'ok', body: tsv2026 },
+      }),
+      now: new Date('2027-01-05T12:00:00Z'),
+    });
+    const okRead = await readFlDosElected(okCtx);
+    expect(okRead.kind).toBe('ok');
+    if (okRead.kind === 'ok') {
+      expect(okRead.rows).toHaveLength(3);
+      expect(okRead.rows.find((r) => r.seat === 'Group 1')?.holder?.full).toBe('Riley Newerwinner');
+    }
+
+    // One request (2024) fails -> returns fetch_error so s09-local holds the prior complete list.
+    const partialFailCtx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: makePostFetcher({
+        '20221108-GEN': { kind: 'ok', body: tsv2022 },
+        '20241105-GEN': 'error',
+        '20261103-GEN': { kind: 'ok', body: tsv2026 },
+      }),
+      now: new Date('2027-01-05T12:00:00Z'),
+    });
+    const partialFailRead = await readFlDosElected(partialFailCtx);
+    expect(partialFailRead).toMatchObject({
+      kind: 'fetch_error',
+      directory: FL_DOS_ELECTED.key,
+    });
+
+    // One request returns HTML error page -> returns format error instead of partial ok.
+    const partialHtmlCtx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: makePostFetcher({
+        '20221108-GEN': { kind: 'ok', body: tsv2022 },
+        '20241105-GEN': { kind: 'ok', body: '<html><body>Service unavailable</body></html>' },
+        '20261103-GEN': { kind: 'ok', body: tsv2026 },
+      }),
+      now: new Date('2027-01-05T12:00:00Z'),
+    });
+    const partialHtmlRead = await readFlDosElected(partialHtmlCtx);
+    expect(partialHtmlRead).toMatchObject({
+      kind: 'format',
+      directory: FL_DOS_ELECTED.key,
+    });
+
+    // One request refused -> returns refused instead of partial ok.
+    const partialRefusedCtx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: makePostFetcher({
+        '20221108-GEN': { kind: 'ok', body: tsv2022 },
+        '20241105-GEN': { kind: 'ok', body: tsv2024 },
+        '20261103-GEN': 'refused',
+      }),
+      now: new Date('2027-01-05T12:00:00Z'),
+    });
+    const partialRefusedRead = await readFlDosElected(partialRefusedCtx);
+    expect(partialRefusedRead).toMatchObject({
+      kind: 'refused',
+      directory: FL_DOS_ELECTED.key,
     });
   });
 });

@@ -10,11 +10,18 @@
 // Never stores any personal contact information for a judge.
 import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { firstWeekdayOnOrAfter } from '@citizenrun/rules';
+import type { RunContext } from '../../lib/runner.ts';
 import { parseMnMediaFile } from '../state-results/mn.ts';
 import type { MnResultsFileKind } from '../state-results/mn.ts';
 import { byteOrder, isBlockedJudgeText } from './judicial-helpers-batch2.ts';
-import { directoryRow, holderName, words } from './types.ts';
+import { directoryRow, fetchBody, holderName, words } from './types.ts';
 import type { DirectoryRow } from './types.ts';
+
+export const MN_JUDICIAL_BALLOT_DATES: Readonly<Record<number, string>> = Object.freeze({
+  2022: '2022-11-08',
+  2024: '2024-11-05',
+  2026: '2026-11-03',
+});
 
 export const MN_JUDICIAL_BALLOT_URLS: Readonly<Record<number, string>> = Object.freeze({
   2022: 'https://electionresultsfiles.sos.mn.gov/20221108/judicialdst.txt',
@@ -22,7 +29,14 @@ export const MN_JUDICIAL_BALLOT_URLS: Readonly<Record<number, string>> = Object.
   2026: 'https://electionresultsfiles.sos.mn.gov/20261103/judicialdst.txt',
 });
 
-export type MnJudicialBallotFileKind = 'judicialdst' | 'allracesbycounty';
+/** Disjoint statewide judicial results files (Supreme Court and Court of Appeals). */
+export const MN_STATEWIDE_JUDICIAL_BALLOT_URLS: Readonly<Record<number, string>> = Object.freeze({
+  2022: 'https://electionresultsfiles.sos.mn.gov/20221108/judicial.txt',
+  2024: 'https://electionresultsfiles.sos.mn.gov/20241105/judicial.txt',
+  2026: 'https://electionresultsfiles.sos.mn.gov/20261103/judicial.txt',
+});
+
+export type MnJudicialBallotFileKind = 'judicialdst' | 'judicial' | 'allracesbycounty';
 
 export type MnJudicialBallotWinner = {
   readonly officeTitle: string;
@@ -106,9 +120,12 @@ export function assertSingleMnJudicialSource(
   filesForDate: readonly (MnResultsFileKind | MnJudicialBallotFileKind)[],
 ): void {
   const kinds = new Set<string>(filesForDate);
-  if (kinds.has('allracesbycounty') && (kinds.has('cntyRaces') || kinds.has('judicialdst'))) {
+  if (
+    kinds.has('allracesbycounty') &&
+    (kinds.has('cntyRaces') || kinds.has('judicialdst') || kinds.has('judicial'))
+  ) {
     throw new Error(
-      'Minnesota results guard: never read both allracesbycounty.txt and cntyRaces.txt/judicialdst.txt for the same election date',
+      'Minnesota results guard: never read both allracesbycounty.txt and cntyRaces.txt/judicialdst.txt/judicial.txt for the same election date',
     );
   }
 }
@@ -178,8 +195,10 @@ export function parseMnJudicialBallotFile(input: {
   if (!Number.isInteger(electionYear)) return [];
   const sourceUrl =
     input.sourceUrl ??
-    MN_JUDICIAL_BALLOT_URLS[electionYear] ??
-    `https://electionresultsfiles.sos.mn.gov/${input.electionDate.replaceAll('-', '')}/judicialdst.txt`;
+    (input.fileKind === 'judicial'
+      ? MN_STATEWIDE_JUDICIAL_BALLOT_URLS[electionYear]
+      : MN_JUDICIAL_BALLOT_URLS[electionYear]) ??
+    `https://electionresultsfiles.sos.mn.gov/${input.electionDate.replaceAll('-', '')}/${input.fileKind === 'judicial' ? 'judicial' : 'judicialdst'}.txt`;
 
   const tallies = parseMnMediaFile(input.content, {
     date: input.electionDate,
@@ -406,6 +425,78 @@ export function joinMnJudgesWithBallots(input: {
   });
 }
 
+const MAX_BALLOT_BYTES = 8 * 1024 * 1024;
+
+export type MnFetchedBallotFile = {
+  readonly electionDate: string;
+  readonly fileKind: MnJudicialBallotFileKind;
+  readonly winners: readonly MnJudicialBallotWinner[];
+};
+
+/**
+ * Fetches the disjoint Minnesota Secretary of State district (`judicialdst.txt`) and statewide
+ * (`judicial.txt`) ballot result files for 2022, 2024, and 2026 (strictly never combining
+ * `allracesbycounty.txt`) to enrich sitting CFB judges with seat numbers and six-year term ends.
+ */
+export async function readMnJudicialBallotFiles(ctx: RunContext): Promise<{
+  readonly files: readonly MnFetchedBallotFile[];
+  readonly pagesRead: number;
+  readonly failed: readonly string[];
+}> {
+  const files: MnFetchedBallotFile[] = [];
+  const failed: string[] = [];
+  let pagesRead = 0;
+
+  for (const year of [2022, 2024, 2026] as const) {
+    const electionDate = MN_JUDICIAL_BALLOT_DATES[year];
+    if (electionDate === undefined || electionDate > ctx.today) continue;
+
+    const specs: readonly {
+      readonly fileKind: 'judicialdst' | 'judicial';
+      readonly url: string;
+    }[] = [
+      { fileKind: 'judicialdst', url: MN_JUDICIAL_BALLOT_URLS[year] ?? '' },
+      { fileKind: 'judicial', url: MN_STATEWIDE_JUDICIAL_BALLOT_URLS[year] ?? '' },
+    ];
+
+    for (const spec of specs) {
+      if (spec.url === '') continue;
+      const res = await fetchBody(ctx, spec.url, {
+        class: 'adapter',
+        maxBytes: MAX_BALLOT_BYTES,
+        state: 'MN',
+      });
+      if (res.kind !== 'ok') {
+        failed.push(spec.url);
+        continue;
+      }
+      pagesRead += 1;
+      const content = new TextDecoder('utf-8').decode(res.bytes);
+      const winners = parseMnJudicialBallotFile({
+        content,
+        electionDate,
+        fileKind: spec.fileKind,
+        sourceUrl: spec.url,
+      });
+      if (winners.length > 0) {
+        files.push({ electionDate, fileKind: spec.fileKind, winners });
+      }
+    }
+  }
+
+  return { files, pagesRead, failed };
+}
+
+function mnCourtBodyName(officeTitle: string): string {
+  if (/Supreme\s+Court/iu.test(officeTitle)) return 'Minnesota Supreme Court';
+  if (/Court\s+of\s+Appeals/iu.test(officeTitle)) return 'Minnesota Court of Appeals';
+  const dist = /Judge\s+of\s+the\s+District\s+Court,\s+([A-Za-z]+)\s+Judicial\s+District/iu.exec(
+    officeTitle,
+  );
+  if (dist?.[1]) return `${dist[1]} Judicial District Court`;
+  return officeTitle;
+}
+
 /** Converts joined sitting Minnesota judges into `DirectoryRow` records with seat & term end. */
 export function mnJoinedJudgesToDirectoryRows(
   joined: readonly MnJoinedJudge[],
@@ -422,7 +513,7 @@ export function mnJoinedJudgesToDirectoryRows(
         directory,
         unit: { state: 'MN', name: 'Minnesota', kind: null, county: null },
         officeTitle: judge.officeTitle,
-        bodyName: judge.officeTitle,
+        bodyName: mnCourtBodyName(judge.officeTitle),
         seat: judge.seatLabel,
         holder: parsedHolder,
         termStart: judge.termStart,

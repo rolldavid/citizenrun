@@ -3,7 +3,10 @@
 // replaces a stale sourced holder only when a cited term-start rule exists, handover has arrived,
 // the sourced term ended, and the sourced evidence predates handover. Pure.
 import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
-import { alSeatTermYearsForOffice } from '../../sources/state-results/al-seats-and-cycles.ts';
+import {
+  alSeatNextRegularElectionDate,
+  alSeatTermYearsForOffice,
+} from '../../sources/state-results/al-seats-and-cycles.ts';
 import { mnCityTermYearsForOffice } from '../../sources/state-results/mn-city-terms.ts';
 import {
   BOfficeholderSchema,
@@ -732,9 +735,19 @@ export function seatClaim(
   }
   // With no cited start rule on file, compute the stand-in exclusive end of 1 January of the
   // year after the term runs out. Marked `stand_in` so it is never published as a cited date.
-  const endYear = Number.isInteger(termYears)
+  let endYear = Number.isInteger(termYears)
     ? cycleYearOf(result, generals) + termYears
     : Number(addYears(result.election_date, termYears).slice(0, 4));
+  if (
+    opts?.nextRegularElectionDate !== undefined &&
+    opts.nextRegularElectionDate !== null &&
+    opts.nextRegularElectionDate > result.election_date
+  ) {
+    const nextYear = Number(opts.nextRegularElectionDate.slice(0, 4));
+    if (Number.isInteger(nextYear) && nextYear < endYear) {
+      endYear = nextYear;
+    }
+  }
   const safeEnd = `${String(endYear + 1)}-01-01`;
   if (today >= safeEnd) {
     return { state: 'expired' };
@@ -805,9 +818,19 @@ function expiredClaimEnd(
       }
     }
   }
-  const endYear = Number.isInteger(termYears)
+  let endYear = Number.isInteger(termYears)
     ? cycleYearOf(result, generals) + termYears
     : Number(addYears(result.election_date, termYears).slice(0, 4));
+  if (
+    nextRegularElectionDate !== undefined &&
+    nextRegularElectionDate !== null &&
+    nextRegularElectionDate > result.election_date
+  ) {
+    const nextYear = Number(nextRegularElectionDate.slice(0, 4));
+    if (Number.isInteger(nextYear) && nextYear < endYear) {
+      endYear = nextYear;
+    }
+  }
   return { end: `${String(endYear + 1)}-01-01`, basis: 'stand_in' };
 }
 
@@ -1328,10 +1351,31 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         office.seats === 1 ? (regularElectionDatesByOffice.get(office.slug) ?? []) : [];
 
       for (const candidateResult of electing) {
-        const nextRegularElectionDate =
+        const candidateCycleYear = cycleYearOf(candidateResult, electing);
+        const scheduledNextDate =
           office.seats === 1
             ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
             : null;
+        const alNextDate =
+          officeState === 'AL'
+            ? alSeatNextRegularElectionDate(
+                {
+                  state: officeState,
+                  officeTypeId: office.office_type_id,
+                  title: office.title,
+                  slug: office.slug,
+                  districtKey: office.district_key,
+                },
+                candidateCycleYear,
+                UNEXPIRED_KEY.test(candidateResult.source_key),
+              )
+            : null;
+        const nextRegularElectionDate =
+          scheduledNextDate !== null && alNextDate !== null
+            ? scheduledNextDate < alNextDate
+              ? scheduledNextDate
+              : alNextDate
+            : (alNextDate ?? scheduledNextDate);
         const mnTermYears = mnCityTermYearsForOffice(
           {
             state: officeState,
@@ -1348,7 +1392,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               title: office.title,
               slug: office.slug,
             },
-            cycleYearOf(candidateResult, electing),
+            candidateCycleYear,
             office.term_years,
           ),
         );

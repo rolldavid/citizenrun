@@ -181,6 +181,11 @@ import {
   isStateJudgeBatch2Directory,
   stateJudgeSeatsBatch2,
 } from './local/state-judges-batch2.ts';
+import {
+  hasStatePensionBoards,
+  isStatePensionDirectory,
+  statePensionBoardSeats,
+} from './local/state-pensions.ts';
 import { holdStaleCaliforniaCityBlocks } from '../sources/state-local-rosters/ca.ts';
 import {
   CA_CEDA_2024_WINNERS,
@@ -3307,6 +3312,7 @@ export function placeDirectoryRows(input: {
       row.directory === WV_COURTS.key ||
       STATE_JUDGE_DIRECTORIES.has(row.directory) ||
       isStateJudgeBatch2Directory(row.directory) ||
+      isStatePensionDirectory(row.directory) ||
       idRegister(row.directory) ||
       row.directory === SC_DNR.key ||
       conservationGroups.includes(row.directory)
@@ -9515,6 +9521,27 @@ async function runRosters(
     });
     if (found.length > 0) {
       counts['state_judges_batch2_supplemental'] = found.length;
+      appendAll(holdings, found);
+    }
+  }
+
+  if (hasStatePensionBoards(state) && directories.read) {
+    const found = statePensionBoardSeats({
+      read: directories.read,
+      now: ctx.now,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    if (found.length > 0) {
+      counts['state_pension_boards'] = found.length;
       appendAll(holdings, found);
     }
   }
