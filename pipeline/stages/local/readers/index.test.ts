@@ -771,6 +771,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
   ],
   NV: [
     'nv-clark-commission',
+    'nv-clark-elected-officials',
+    'nv-ethics-acknowledgments',
     'nv-las-vegas-council',
     'nv-doe-school-websites',
     'nv-naco-officials',

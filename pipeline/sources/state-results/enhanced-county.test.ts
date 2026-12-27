@@ -630,4 +630,68 @@ describe('Enhanced Voting countywide results', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('resolves Idaho Retain Magistrate contests onto non-placeholder county magistrate offices as retention elections', () => {
+    const magistrateOffice = {
+      ...id.office,
+      slug: 'id-ada-county-magistrate-judge',
+      title: 'Ada County Magistrate Judge',
+      officeTypeId: 'trial-judge',
+      seats: 21,
+      placeholder: false,
+    };
+    const placed = resolveEnhancedCounty(
+      'ID',
+      {
+        contestName: 'Retain Magistrate Riley Mercer',
+        jurisdictionText: 'Ada County',
+        districtText: null,
+        partyText: 'Nonpartisan',
+        electionLabel: 'General Election - November 3, 2026',
+        magnitude: 1,
+        candidates: [
+          { name: 'Yes', votes: 85000, partyText: null, writeIn: false },
+          { name: 'No', votes: 25000, partyText: null, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      general,
+      idSite + 'nov2026/data',
+      { ...id.parse, offices: [...id.parse.offices, magistrateOffice] },
+      source,
+      id.inventory,
+    );
+    expect(placed).toEqual({
+      officeSlug: 'id-ada-county-magistrate-judge',
+      kind: 'retention',
+      party: null,
+      electionKey: null,
+    });
+
+    // Placeholder magistrate office must not be placed.
+    const placeholderMag = { ...magistrateOffice, placeholder: true };
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          contestName: 'Retain Magistrate Riley Mercer',
+          jurisdictionText: 'Ada County',
+          districtText: null,
+          partyText: 'Nonpartisan',
+          electionLabel: 'General Election - November 3, 2026',
+          magnitude: 1,
+          candidates: [
+            { name: 'Yes', votes: 85000, partyText: null, writeIn: false },
+            { name: 'No', votes: 25000, partyText: null, writeIn: false },
+          ],
+          writeInTotal: 0,
+        },
+        general,
+        idSite + 'nov2026/data',
+        { ...id.parse, offices: [...id.parse.offices, placeholderMag] },
+        source,
+        id.inventory,
+      ),
+    ).toBeUndefined();
+  });
 });
