@@ -61831,6 +61831,43 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: munibit-directory
+  kind: crawl_host
+  name: 'MuniBit Municipal Governing-Body People Widgets'
+  publisher: 'Local governments publishing public official rosters on MuniBit'
+  url: https://www.villageofcazenoviany.gov/mayorandboard
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public municipal governing-body pages served without sign-in on official local government hosts using MuniBit /api/public/mwjsPeople widgets. Reads script payloads from each unit own host, filters to elected governing-body categories/titles, enforces term and Dec 31 rollover guards, and strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Local governments publishing public governing-body rosters on MuniBit'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'URL pattern: per unit, official board page URL from data/munibit-sites.json and its own-host /api/public/mwjsPeople widget script. Drops vacant placeholders, organization rows, staff categories, and all personal phone/email/address/bio fields in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-state-library-districts
+  kind: crawl_host
+  name: 'New York State Library Public School-District and Special-District Library Directory'
+  publisher: 'New York State Library (New York State Education Department)'
+  url: https://nysl.nysed.gov/find-your-public-library?field_library_type_target_id=24
+  terms_url: https://www.nysed.gov/terms-of-use
+  terms_read_on: 2026-12-26
+  basis: 'Official public library directory published by the New York State Library (N.Y. Education Law § 260(2)) paired with verified official library board-of-trustees pages and verified board sizes; contains no personal contact data.'
+  licence_spdx: null
+  attribution: 'New York State Library (New York State Education Department)'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NY
+  hosts: [nysl.nysed.gov]
+  fetch_class: adapter
+  notes: 'Verified 2026-12-26: robots.txt on nysl.nysed.gov allows /find-your-public-library. Loads the verified 207-library discovery and size table from data/ny-libraries.json and verified board sizes in data/board-size-rules/ny-libraries.yaml.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: fac-single-audit
   kind: dataset
   name: 'Federal Audit Clearinghouse Single Audit Local Government Reports'

@@ -2632,6 +2632,7 @@ const fallbackExactTitles = new Map<
   [MO_MCTA_TREASURERS.key, (unitName, role) => moMctaTreasurerTitle(unitName, role)],
   [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
   [OK_OKC_COUNCIL.key, okOkcTitle],
+  [MUNIBIT_DIRECTORY_KEY, munibitOfficeTitle],
 ]);
 
 /** Statewide judicial-circuit / prosecutorial-district directories whose offices live on `state:XX`. */
@@ -3815,7 +3816,14 @@ export function placeDirectoryRows(input: {
               ? resolveExactTitle()
               : placeMember(
                   { role, seat: effectiveSeat, title: row.office_title },
-                  bodyOffices,
+                  unit?.state === 'NY' &&
+                    kind === 'township' &&
+                    role === 'member' &&
+                    row.office_title !== null &&
+                    /\bcouncil/iu.test(row.office_title) &&
+                    unitOffices.some((o) => o.officeTypeId === 'city-council')
+                    ? unitOffices.filter((o) => o.officeTypeId === 'city-council')
+                    : bodyOffices,
                   unitOffices,
                 );
     // County/parish-labeled seats in multi-county or single-county conservation districts
