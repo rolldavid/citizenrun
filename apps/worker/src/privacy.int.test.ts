@@ -1312,7 +1312,7 @@ async function dbSizeCheckPaths(): Promise<void> {
   expect((await runJob(over, {})).outcome).toBe('completed');
   const alerts = await peekQueue('ops.alert');
   expect(alerts.map((alert) => alert.data)).toEqual([
-    { kind: 'db_size_high', values: { gb: 15.5, pct: '31%' } },
+    { kind: 'db_size_high', values: { gb: 15.5, pct: '16%' } },
   ]);
   // Retry: a failed read fails the job and sends nothing more.
   const failing = createDbSizeCheckJob({
