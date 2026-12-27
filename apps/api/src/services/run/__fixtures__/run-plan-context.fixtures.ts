@@ -111,6 +111,7 @@ export function fixtureOffice(overrides: Partial<RunPlanOffice> = {}): RunPlanOf
       votesEstimated: true,
       decidedIn: 'general',
     },
+    electionOffice: null,
     ...overrides,
   };
 }

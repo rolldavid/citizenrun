@@ -265,7 +265,12 @@ function buildUnitViews(
       active: true,
     };
 
-    fvapUnits.push(common);
+    fvapUnits.push({
+      ...common,
+      fips_state: listing?.fips_state ?? null,
+      fips_county: listing?.fips_county ?? null,
+      fips_place: listing?.fips_place ?? null,
+    });
     txUnits.push(common);
     waUnits.push(common);
     stateUnits.push({

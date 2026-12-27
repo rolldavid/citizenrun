@@ -237,6 +237,7 @@ export const officeDetailFixture: OfficeDetail = {
   contactUrl: null,
   voterInfoUrl: null,
   contactPoints: null,
+  electionOffice: null,
   whereToFile: null,
   partySelection: null,
   eligibility: null,

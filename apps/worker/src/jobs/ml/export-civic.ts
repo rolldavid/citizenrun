@@ -1,4 +1,4 @@
-import { searchRerankFacts, toSearchRerankOffice } from '@citizenrun/db';
+import { searchRerankFacts, toSearchRerankOffice, wholeElectorateSql } from '@citizenrun/db';
 import type { SearchRerankFact } from '@citizenrun/db';
 import { SEARCH_RERANK_EXPORT_OFFICES, searchRerankFeatures } from '@citizenrun/shared';
 import type { SearchRerankQuery } from '@citizenrun/shared';
@@ -48,8 +48,10 @@ export async function writeVotesFile(ctx: JobContext, writer: NdjsonGzWriter): P
       sql`select r.id, r.office_id as "officeId", o.office_type_id as "officeTypeId", o.state,
                  to_char(r.election_date, 'YYYY-MM-DD') as "electionDate", r.kind,
                  r.turnout_class as "turnoutClass", t.electorate as "electorateKind",
-                 r.total_votes as "totalVotes", r.winner_votes as "winnerVotes",
-                 r.margin_votes as "marginVotes", r.contested, r.certified,
+                 -- The votes on a seat of a part of the voters are no share of the whole office's.
+                 case when w.whole then r.total_votes end as "totalVotes",
+                 case when w.whole then r.winner_votes end as "winnerVotes",
+                 case when w.whole then r.margin_votes end as "marginVotes", r.contested, r.certified,
                  case when o.seats_known then o.seats end as seats,
                  o.seats_up_next as "seatsUpNext", o.electorate, d.population,
                  d.population_18 as "population18", d.geometry_quality as "geometryQuality"
@@ -57,6 +59,7 @@ export async function writeVotesFile(ctx: JobContext, writer: NdjsonGzWriter): P
           join offices o on o.id = r.office_id
           join office_types t on t.id = o.office_type_id
           join districts d on d.id = o.district_id
+          cross join lateral (select ${wholeElectorateSql(sql`r`)} as whole) w
           where (${after}::uuid is null or r.id > ${after}::uuid)
           order by r.id
           limit ${EXPORT_BATCH}::int`,

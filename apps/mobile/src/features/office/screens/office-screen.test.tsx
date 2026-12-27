@@ -1070,6 +1070,31 @@ describe('OfficeScreenView', () => {
     );
   });
 
+  it('one seat of a divided board says that its holder is not known, and a vacant one that it is', () => {
+    const base = fixtures.officeNobodyKnown;
+    if (base.status !== 'ready') throw new Error('the fixture is ready');
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const seat = { ...base.data.office, title: 'Director, Division 3', seats: 1, bodySize: 5 };
+      draw({ ...base, data: { ...base.data, office: seat } });
+      const line = screen.getByTestId('office.holders-not-known');
+      expect(line.textContent).toBe('Holder not known yet');
+      // A screen reader hears the same words, after the heading they belong to.
+      expect(line.closest('[aria-hidden="true"]')).toBeNull();
+      const heading = screen.getByRole('heading', { name: 'Who holds it' });
+      expect(heading.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(document.body.textContent).not.toContain('seat is vacant');
+
+      const office = { ...seat, holdersNotKnown: 0, openSeat: 'vacant' as const };
+      draw({ ...base, data: { ...base.data, office } });
+      expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+      expect(screen.queryByRole('heading', { name: 'Who holds it' })).toBeNull();
+      const hero = screen.getByTestId('office.hero-holder');
+      expect(hero.textContent).toContain('Open seat');
+      expect(hero.textContent).toContain('seat is vacant');
+    }
+  });
+
   it('a term that ended has its mark, and the official pages open outside', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeTermEnded);
@@ -2745,6 +2770,41 @@ describe('the office in depth', () => {
     ).toEqual([newest.sourceUrl]);
   });
 
+  it(
+    'two seats of one day are told apart in the list and in the sheet',
+    { timeout: 60_000 },
+    () => {
+      const [first] = dataOf(fixtures.officeResultSeats).office.results;
+      for (const theme of ['light', 'dark'] as const) {
+        for (const viewport of [
+          [360, 740],
+          [430, 932],
+          [820, 1180],
+          [1440, 900],
+        ] as const) {
+          cleanup();
+          setViewport(viewport[0], viewport[1]);
+          draw(fixtures.officeResultSeats, { theme });
+          const table = screen.getByTestId('office.results');
+          expect(
+            within(table)
+              .getAllByTestId('office.result-seat')
+              .map((seat) => seat.textContent),
+          ).toEqual(['Ward 1', 'Ward 2', 'Position 3, short term']);
+          expect(table.textContent).not.toMatch(/ward-|chancellor/iu);
+          fireEvent.click(screen.getByTestId(`office.results-${first?.id ?? ''}`));
+          const sheet = screen.getByTestId('office.proof-sheet');
+          expect(within(sheet).getByTestId('office.result-sheet-seat').textContent).toBe('Ward 1');
+          expect(within(sheet).getAllByTestId('office.result-people-row')).toHaveLength(2);
+        }
+      }
+      // An office whose results name no seat has no such line.
+      cleanup();
+      draw(fixtures.officeReady);
+      expect(screen.queryByTestId('office.result-seat')).toBeNull();
+    },
+  );
+
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officePresident);
@@ -2796,6 +2856,37 @@ describe('the office in depth', () => {
     expect(screen.getByTestId('office.turnout-not-known').textContent).toMatch(
       /^Turnout is not known yet for /u,
     );
+  });
+
+  it('the election office stands once, under the sentence that sends a person to it', () => {
+    const onOpenContact = vi.fn<OfficeReadyData['onOpenContact']>(() => Promise.resolve('opened'));
+    const vm = readyWith({ ...dataOf(fixtures.officeElectionOffice), onOpenContact });
+    for (const [width, height] of [[360, 740], [430, 932], MEDIUM, EXPANDED] as const) {
+      setViewport(width, height);
+      draw(vm);
+      const row = screen.getByTestId('office.election-office');
+      expect(row.textContent).toContain(
+        'County elections office Fixture Wren County (336) 555-2368',
+      );
+      expect(follows(screen.getByTestId('office.deadline-live'), row)).toBe(true);
+      expect(follows(row, screen.getByTestId('office.field-filingFeeCents'))).toBe(true);
+      expect(screen.getByTestId('office.deadline-live').textContent).toContain(CAUTION);
+    }
+    const call = screen.getByTestId('office.election-office-call');
+    expect(nameOf(call)).toBe('Call County elections office, 336 555 2368');
+    fireEvent.click(call);
+    expect(onOpenContact).toHaveBeenCalledOnce();
+  });
+
+  it('with no election office, or an answer that has no such key, Filing is as it was', () => {
+    const data = dataOf(fixtures.officeElectionOffice);
+    const { electionOffice, ...older } = data.office;
+    expect(electionOffice).not.toBeNull();
+    for (const office of [{ ...older, electionOffice: null }, older as typeof data.office]) {
+      draw(readyWith({ ...data, office }));
+      expect(screen.queryByTestId('office.election-office')).toBeNull();
+      expect(screen.getByTestId('office.deadline-live').textContent).toContain(CAUTION);
+    }
   });
 
   it('one link leads to the page of the state on where to vote, once the vote is near', () => {

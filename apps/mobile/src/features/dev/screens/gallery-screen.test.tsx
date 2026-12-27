@@ -42,6 +42,7 @@ import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
+import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
@@ -514,6 +515,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(checklistStepFixtures.STATES),
   },
   {
+    id: 'C-ElectionOfficeRow',
+    slug: 'election-office-row',
+    states: Object.keys(electionOfficeRowFixtures.STATES),
+  },
+  {
     id: 'C-EligibilityRow',
     slug: 'eligibility-row',
     states: Object.keys(eligibilityRowFixtures.STATES),
@@ -957,6 +963,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FilterSheet',
       'MiniMapStill',
       'C-ChecklistStep',
+      'C-ElectionOfficeRow',
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',

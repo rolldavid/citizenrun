@@ -51,7 +51,7 @@ function isPerson(winner: string, holder: NewHolder, pairs: NicknamePairs): bool
 /**
  * The live offices whose holders change by the start of a term alone. Either the same people hold the
  * same seats, in rows of a new term; or every holder the bundle newly seats there began on or after
- * the day the live edition was loaded, and by `today`, and is a certified winner of the last election
+ * the day the live edition was loaded, and by `begunBy`, and is a certified winner of the last election
  * in the year before that day, and the office loses no more holders than it gains. Of a person who
  * holds the office before and after only the seats are compared, as the hold itself counts neither a
  * first day nor the end of a term. A change in what the office's past holders were makes it no
@@ -61,10 +61,10 @@ function isPerson(winner: string, holder: NewHolder, pairs: NicknamePairs): bool
 export async function certifiedTurnovers(
   db: Db | Tx,
   bundleId: string,
-  input: { readonly today: string; readonly zone: string },
+  input: { readonly begunBy: string; readonly zone: string },
 ): Promise<string[]> {
   const b = sql`${bundleId}::uuid`;
-  const day = sql`${input.today}::date`;
+  const day = sql`${input.begunBy}::date`;
   // index: bundle_rows_key; data_bundles_loaded; officeholders_source_key_key; officeholders_office;
   // results_contest
   const rows = await db.execute<NewHolder>(

@@ -163,6 +163,7 @@ export * from './filter-sheet';
 export * from './mini-map-still';
 export * from './checklist-step';
 export * from './eligibility-row';
+export * from './election-office-row';
 export * from './petition-tracker';
 export * from './calendar-list';
 export * from './banner';

@@ -9,19 +9,21 @@
 --   more_holders_than_seats  offices with more people on file than seats: the size is too small
 --   some_on_file             offices with the line although people are listed: the size may be too large
 --   size_without_source      offices with the line whose size no source states
+-- board_of_several_offices counts the offices of several seats whose body is split over several
+-- offices: they say nothing of a seat nobody is on file for.
 begin transaction read only;
 set local statement_timeout = '120s';
 with office as (
   select o.id, o.office_type_id as kind, o.state::text as state, o.seats,
          coalesce(o.vacant_seats_up_next, 0) as vacancies,
          not o.placeholder and o.seats_known as size_known,
-         coalesce(o.body_size, o.seats) = o.seats
-           and (coalesce(o.body_size, 0) = 1
-                -- Another office of the type and the government may fill seats of the same body.
-                or count(*) filter (where o.seats <> 1 or o.body_size is distinct from 1)
-                     over (partition by o.jurisdiction_id, o.office_type_id)
-                   = case when o.seats <> 1 or o.body_size is distinct from 1 then 1 else 0 end)
-           as whole_body,
+         -- One seat is counted by itself. Several are where the office is the whole body: another
+         -- office of the type and the government may fill seats of the same one.
+         o.seats = 1
+           or (coalesce(o.body_size, o.seats) = o.seats
+               and count(*) filter (where o.seats <> 1 or o.body_size is distinct from 1)
+                     over (partition by o.jurisdiction_id, o.office_type_id) = 1)
+           as counts_its_seats,
          coalesce(o.field_meta -> 'seats' ->> 'source_url',
                   o.field_meta -> 'body_size' ->> 'source_url') is not null as size_sourced,
          t.today
@@ -47,10 +49,10 @@ with office as (
   where oh.until is null and oh.person_id not in (select id from taken_down)
   group by o.id
 ), line as (
-  select o.kind, o.state, o.seats, o.size_sourced, o.size_known, o.whole_body,
-         o.size_known and o.whole_body as counted,
+  select o.kind, o.state, o.seats, o.size_sourced, o.size_known,
+         o.size_known and o.counts_its_seats as counted,
          coalesce(h.shown, 0) as shown,
-         case when o.size_known and o.whole_body
+         case when o.size_known and o.counts_its_seats
               then greatest(0, o.seats - coalesce(h.shown, 0) - o.vacancies)
               else coalesce(h.long_over, 0) end as not_known
   from office o
@@ -68,7 +70,7 @@ select kind,
        count(*) filter (where counted and not_known > 0 and not size_sourced) as size_without_source,
        count(*) filter (where not counted and not_known > 0) as term_long_over_only,
        count(*) filter (where not size_known) as size_not_known,
-       count(*) filter (where size_known and not whole_body) as board_of_several_offices
+       count(*) filter (where size_known and not counted) as board_of_several_offices
 from line
 group by grouping sets ((kind), (kind, state))
 order by grouping(state) desc, with_line desc, kind, state;

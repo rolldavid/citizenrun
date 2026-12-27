@@ -38,6 +38,9 @@ export const OFFICE_TEST_IDS = {
   turnoutNotKnown: 'office.turnout-not-known',
   whereToVote: 'office.where-to-vote',
   resultPeople: 'office.result-people',
+  /** The seat under the year of a past result, and in the sheet its row opens. */
+  resultSeat: 'office.result-seat',
+  resultSheetSeat: 'office.result-sheet-seat',
   stateResults: 'office.state-results',
   stateResultsOpen: 'office.state-results-open',
   stateResultsSource: 'office.state-results-source',
@@ -63,6 +66,8 @@ export const OFFICE_TEST_IDS = {
   contactSource: 'office.contact-source',
   contactShowAll: 'office.contact-show-all',
   contactNotKnown: 'office.contact-not-known',
+  /** The election office in Filing; and the base of its parts (`-source`, `-call`, `-open`). */
+  electionOffice: 'office.election-office',
   meterEase: 'office.meter-ease',
   meterImpact: 'office.meter-impact',
   easeInputs: 'office.ease-inputs',

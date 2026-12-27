@@ -255,6 +255,20 @@ export const office = {
     yearGeneralRunoff: '{{year}} runoff',
     yearSpecial: '{{year}} special election',
     yearRetention: '{{year}} retention',
+    // A result with its seat, where a line names it by its year.
+    yearSeat: '{{year}} ({{seat}})',
+    // Which seat of a board a result is of, where the board filled more than one that day.
+    seat: {
+      ward: 'Ward {{label}}',
+      district: 'District {{label}}',
+      seat: 'Seat {{label}}',
+      position: 'Position {{label}}',
+      place: 'Place {{label}}',
+      post: 'Post {{label}}',
+      atLarge: 'At large',
+      shortTerm: 'Short term',
+      partShortTerm: '{{seat}}, short term',
+    },
     uncontested: 'Nobody else ran',
     unofficial: 'Unofficial',
     // The sheet of one result: everyone who ran.
@@ -677,6 +691,29 @@ export const office = {
       party: 'Part of the party',
       other: 'Part of {{name}}',
     },
+  },
+  /** Whom to ask about running, by the kind of its place. Never a promise that a person files there. */
+  electionOffice: {
+    elections: {
+      state: 'State elections office',
+      county: 'County elections office',
+      parish: 'Parish elections office',
+      city: 'City elections office',
+      town: 'Town elections office',
+      township: 'Township elections office',
+      village: 'Village elections office',
+      borough: 'Borough elections office',
+      other: 'Elections office',
+    },
+    clerk: {
+      city: 'City clerk',
+      town: 'Town clerk',
+      township: 'Township clerk',
+      village: 'Village clerk',
+      borough: 'Borough clerk',
+      other: "Clerk's office",
+    },
+    source: '{{office}}, see the source',
   },
   support: {
     title: 'Ways to help',
