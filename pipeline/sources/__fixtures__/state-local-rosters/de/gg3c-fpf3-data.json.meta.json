@@ -1,0 +1,6 @@
+{
+  "url": "https://data.delaware.gov/resource/gg3c-fpf3.json?$select=objectid,name,nom_dist,district_board_member_1,district_board_member_2,at_large_board_member_1,at_large_board_member_2,at_large_board_member_3,at_large_board_member_4,at_large_board_member_5&$limit=500",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "526fed906366832b82d37642b36463b7bd214db7edfbb162504dde8cb954588e",
+  "contentType": "application/json"
+}
