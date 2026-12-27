@@ -1324,6 +1324,27 @@ describe('ThreadScreenPreview and MessagesSplitPreview', () => {
   });
 });
 
+describe('the field of a conversation beside the list', () => {
+  it('is ready to type in on a desktop, and says whom the message is for', async () => {
+    const list = inboxFixtures.inboxReady;
+    await drawView(<ThreadScreenPreview vm={fixtures.threadActive} list={list} />, EXPANDED);
+    const vm = fixtures.threadActive;
+    if (vm.status !== 'ready') throw new Error('the fixture is a loaded thread');
+    const { user } = vm.data.other;
+    const typed = await field();
+    expect(typed.placeholder).toBe(`Message ${user.name ?? user.handle}`);
+    expect(document.activeElement).toBe(typed);
+  });
+
+  it('waits for a press on a phone', async () => {
+    const list = inboxFixtures.inboxReady;
+    await drawView(<ThreadScreenPreview vm={fixtures.threadActive} list={list} />, COMPACT);
+    const typed = await field();
+    expect(typed.placeholder).toBe('Message');
+    expect(document.activeElement).not.toBe(typed);
+  });
+});
+
 describe('a window that changes its width', () => {
   it('keeps the message that is being typed, and the focus in its field', async () => {
     const list = inboxFixtures.inboxReady;

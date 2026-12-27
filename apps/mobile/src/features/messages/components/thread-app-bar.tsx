@@ -1,5 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
@@ -9,7 +9,7 @@ import { Avatar, avatarInitials } from '@/ui/components/avatar';
 import { Link } from '@/ui/components/link';
 import { OverTarget } from '@/ui/components/list-row';
 import { Text } from '@/ui/components/text';
-import { useFocusOnMount } from '@/ui/focus';
+import { useCountedHeading, useFocusOnMount } from '@/ui/focus';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { size, space } from '@/ui/tokens';
 
@@ -27,12 +27,22 @@ const AVATAR_ROOM: ViewStyle = { width: size.avatar.sm, height: size.avatar.sm }
  * The other member of the thread in the bar's middle: a round avatar, the name over the handle, or
  * the handle alone for an account with no name, as one link to the profile. The name is the
  * screen's heading and takes the focus when the thread opens, so a screen reader says whose
- * thread it is. An avatar's initials are drawn over the link and never in it: the link keeps the
+ * thread it is; where the field of the thread takes it, the field says so. An avatar's initials are drawn over the link and never in it: the link keeps the
  * avatar's room, so its name holds every word it shows.
  */
-function ThreadPerson({ other }: { other: UserEntry }): JSX.Element {
+function ThreadPerson({
+  other,
+  takesFocus,
+}: {
+  other: UserEntry;
+  takesFocus: boolean;
+}): JSX.Element {
   const heading = useRef<TextInstance>(null);
-  useFocusOnMount(heading);
+  const none = useRef<TextInstance>(null);
+  // As the thread opened: a window that changes its width moves the focus nowhere.
+  const [takes] = useState(takesFocus);
+  useFocusOnMount(takes ? heading : none);
+  useCountedHeading(heading);
   const { user } = other;
   const written = AT + user.handle;
   const lettered = user.avatar === null && avatarInitials(user.name, user.handle) !== '';
@@ -88,6 +98,8 @@ export function threadAppBarProps(input: {
   other: UserEntry;
   onBack: (() => void) | null;
   onOpenMenu: () => void;
+  /** The thread's field takes the focus as the thread opens, and the heading does not. */
+  fieldTakesFocus: boolean;
   t: TFunction;
 }): Extract<AppBarProps, { variant: 'screen' }> {
   return {
@@ -100,6 +112,6 @@ export function threadAppBarProps(input: {
       onPress: input.onOpenMenu,
       testID: 'messages.menu',
     },
-    center: <ThreadPerson other={input.other} />,
+    center: <ThreadPerson other={input.other} takesFocus={!input.fieldTakesFocus} />,
   };
 }

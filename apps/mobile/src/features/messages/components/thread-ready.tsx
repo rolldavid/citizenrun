@@ -230,9 +230,13 @@ export function ReadyThread({
     </View>
   ) : null;
 
+  // Beside the list on a desktop a conversation opens ready to type in. Elsewhere the field waits for a
+  // press, because the focus would bring up a keyboard over the messages.
+  const fieldTakesFocus = inPane && layout.breakpoint === 'expanded' && composer.mode === 'open';
   const appBar: AppBarProps = {
     ...threadAppBarProps({
       other,
+      fieldTakesFocus,
       onBack,
       onOpenMenu: () => {
         setMenuOpen(true);
@@ -247,6 +251,7 @@ export function ReadyThread({
     <ThreadComposer
       composer={composer}
       stale={vm.stale}
+      readyFor={fieldTakesFocus ? otherName : null}
       onSent={() => {
         setSent((count) => count + 1);
       }}
