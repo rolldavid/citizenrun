@@ -107,27 +107,22 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
       }}
       testID="onboarding.handle"
     >
-      {/* The handle is all the step asks for, so Enter in its field sends it. */}
-      <View
-        onKeyDownCapture={(event) => {
-          if (event.nativeEvent.key !== 'Enter' || !canContinue || sending || vm.offline) return;
-          event.preventDefault();
-          vm.onContinue();
+      <HandleField
+        label={t('onboarding:handle.label')}
+        value={value}
+        onChangeText={(typed) => {
+          setValue(typed);
+          vm.onChange(typed);
         }}
-      >
-        <HandleField
-          label={t('onboarding:handle.label')}
-          value={value}
-          onChangeText={(typed) => {
-            setValue(typed);
-            vm.onChange(typed);
-          }}
-          check={vm.check === 'failed' ? 'invalid' : vm.check}
-          statusText={statusText()}
-          autoFocus={true}
-          testID="onboarding.handle-field"
-        />
-      </View>
+        check={vm.check === 'failed' ? 'invalid' : vm.check}
+        statusText={statusText()}
+        autoFocus={true}
+        // The handle is all the step asks for, so the keyboard's own key sends it.
+        onSubmit={() => {
+          if (canContinue && !sending && !vm.offline) vm.onContinue();
+        }}
+        testID="onboarding.handle-field"
+      />
       <View style={HELPER}>
         <Text role="caption" tone="secondary">
           {t('onboarding:handle.helper')}
