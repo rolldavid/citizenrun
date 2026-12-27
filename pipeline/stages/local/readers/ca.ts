@@ -171,6 +171,16 @@ import {
   CA_CFMR009_UNOPPOSED,
   readCaCfmr009Unopposed,
 } from '../../../sources/state-local-rosters/ca-cfmr009-unopposed.ts';
+import {
+  CA_SAN_DIEGO_ELECTIONS,
+  readCaSanDiegoElections,
+} from '../../../sources/state-local-rosters/ca-san-diego.ts';
+import {
+  CA_HUMBOLDT_DISCLOSURE_BOARDS,
+  CA_SOLANO_DISCLOSURE_BOARDS,
+  readCaHumboldtDisclosureBoards,
+  readCaSolanoDisclosureBoards,
+} from '../../../sources/state-local-rosters/ca-disclosure-docs.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -232,6 +242,9 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_CEDA_2024_WINNERS.key, (ctx) => readCaCeda2024Winners(ctx)],
   [CA_CFMR009_UNOPPOSED.key, (ctx) => readCaCfmr009Unopposed(ctx)],
   [CA_LA_COUNTY_ELECTIONS.key, (ctx) => readCaLaCountyElections(ctx)],
+  [CA_SAN_DIEGO_ELECTIONS.key, (ctx) => readCaSanDiegoElections(ctx)],
+  [CA_SOLANO_DISCLOSURE_BOARDS.key, (ctx) => readCaSolanoDisclosureBoards(ctx)],
+  [CA_HUMBOLDT_DISCLOSURE_BOARDS.key, (ctx) => readCaHumboldtDisclosureBoards(ctx)],
   ...countyLocalDirectoryReaders('CA'),
 ];
 

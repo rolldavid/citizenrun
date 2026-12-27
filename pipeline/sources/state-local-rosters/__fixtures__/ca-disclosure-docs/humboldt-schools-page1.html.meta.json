@@ -1,0 +1,11 @@
+{
+  "url": "https://humboldtcounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx",
+  "fetchedAt": "2026-12-27T11:32:10.000Z",
+  "sha256": "919d82c02f59efc8a6673728228710f231fe8f1c0a389c0c703030da6e61a6cc",
+  "contentType": "text/html",
+  "originalSha256": "cd59e9ac6399f7b8690ede04398f14210635e21ea665d80b27e83541bd4c5a40",
+  "transformations": [
+    "captured Humboldt County School Districts page 1 of 13 currently-held filer search response from Humboldt DisclosureDocs",
+    "stripped ASP.NET ViewState, EventValidation, and DevExpress callbackState tokens and CSS boilerplate"
+  ]
+}

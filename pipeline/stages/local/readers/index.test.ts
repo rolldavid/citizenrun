@@ -187,6 +187,9 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-ceda-2024-winners',
     'ca-cfmr009-unopposed',
     'ca-la-county-elections',
+    'ca-san-diego-elections',
+    'ca-solano-disclosure-boards',
+    'ca-humboldt-disclosure-boards',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
   ],
   CO: [
