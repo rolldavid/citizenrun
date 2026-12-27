@@ -544,9 +544,10 @@ describe('bundle writer per-state resilience', () => {
     expect(manifest?.checks.some((c) => c.name === 'state_fallback:ZZ' && c.passed)).toBe(true);
   }, 60_000);
 
-  it('refuses the full edition when more than 10 states fail', async () => {
+  it('publishes healthy states fresh when 11 states fail and falls back the 11 failed states', async () => {
     const { bucket, templatesDir } = await setupRevision1Bucket();
-    const extraStates = [
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v1', '2026-12-21T17:00:00.000Z');
+    const elevenExtra = [
       ['AA', '81'],
       ['BB', '82'],
       ['CC', '83'],
@@ -557,23 +558,143 @@ describe('bundle writer per-state resilience', () => {
       ['HH', '88'],
       ['II', '89'],
       ['JJ', '90'],
-      ['KK', '91'],
     ] as const;
-    for (const [st, fips] of extraStates) {
-      await writeMinimalState(bucket, st, fips, `${st} Governor`, '2026-12-21T17:00:00.000Z');
-      // Rewrite s02-known later so every one of the 11 states has a stale calendar.
-      const later = await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), `stale-${st}`);
-      await rewriteStageOutput(later, 's02-known', st, { offices: (rows) => rows });
+    for (const [st, fips] of elevenExtra) {
+      await writeMinimalState(bucket, st, fips, `${st} Governor v1`, '2026-12-21T17:00:00.000Z');
     }
 
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    expect(
+      await runBundle(
+        await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), 'v1-eleven-run'),
+        { kind: 'full', dryRun: false, states: [] },
+        deps,
+      ),
+    ).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // Update YY fresh while 11 states (ZZ + AA..JJ) fail.
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v2 fresh', '2026-12-22T17:00:00.000Z');
+    const failedEleven = ['ZZ', ...elevenExtra.map(([st]) => st)];
+    const v2Version = '20261222T180000Z-full';
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      { ...(await zzContext(bucket, new Date('2026-12-22T18:00:00.000Z'), 'v2-eleven-run')), log },
+      {
+        kind: 'full',
+        dryRun: false,
+        states: [],
+        failedStages: failedEleven.map((st) => `s04-expand:${st}`),
+      },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    const offices = await readNdjsonRows<BOffice>(
+      bucket,
+      bucketKeys.bundleFile(v2Version, 'offices.ndjson.gz'),
+    );
+    expect(offices.find((o) => o.source_key === 'yy-governor')?.title).toBe('YY Governor v2 fresh');
+    for (const [st] of elevenExtra) {
+      expect(offices.find((o) => o.source_key === `${st.toLowerCase()}-governor`)?.title).toBe(
+        `${st} Governor v1`,
+      );
+    }
+    const fallbackLogs = lines.filter((line) => line.parsed.event === 'bundle.state_fallback_used');
+    expect(fallbackLogs).toHaveLength(11);
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(v2Version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    for (const st of failedEleven) {
+      expect(manifest?.checks.some((c) => c.name === `state_fallback:${st}` && c.passed)).toBe(
+        true,
+      );
+    }
+  }, 60_000);
+
+  it('refuses the full edition when more than 40 states fail', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    const fortyOneStates = [
+      'AL',
+      'AK',
+      'AZ',
+      'AR',
+      'CA',
+      'CO',
+      'CT',
+      'DE',
+      'FL',
+      'GA',
+      'HI',
+      'ID',
+      'IL',
+      'IN',
+      'IA',
+      'KS',
+      'KY',
+      'LA',
+      'ME',
+      'MD',
+      'MA',
+      'MI',
+      'MN',
+      'MS',
+      'MO',
+      'MT',
+      'NE',
+      'NV',
+      'NH',
+      'NJ',
+      'NM',
+      'NY',
+      'NC',
+      'ND',
+      'OH',
+      'OK',
+      'OR',
+      'PA',
+      'RI',
+      'SC',
+      'SD',
+    ];
     const { log, lines } = captureLogger();
     const deps = zzBundleDeps(templatesDir, {
       writerRevision: 1,
       runStage: () => Promise.resolve({ failedChecks: ['stage_error'] }),
     });
     const outcome = await runBundle(
-      { ...(await zzContext(bucket, new Date(PROCESS_START), 'eleven-bad')), log },
-      { kind: 'full', dryRun: false, states: [] },
+      { ...(await zzContext(bucket, new Date(PROCESS_START), 'forty-one-bad')), log },
+      {
+        kind: 'full',
+        dryRun: false,
+        states: [],
+        failedStages: fortyOneStates.map((st) => `s04-expand:${st}`),
+      },
       deps,
     );
     expect(outcome.status).toBe('stopped');

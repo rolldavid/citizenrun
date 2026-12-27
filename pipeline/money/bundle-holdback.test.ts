@@ -17,7 +17,7 @@ import {
 } from './bundle-state.ts';
 import { writeCategoryInputs } from './bundle-categories-testing.ts';
 import { CATEGORY_PARTIALS_PREFIX } from './categories/partials.ts';
-import { fundingFiles, writeBundleInputs } from './bundle-testing.ts';
+import { buildFiles, fundingFiles, writeBundleInputs } from './bundle-testing.ts';
 import { runMoneyBundle } from './bundle.ts';
 import { loadStateDonorTable } from './state/inputs.ts';
 import {
@@ -39,7 +39,7 @@ async function writeBrokenStateScope(
   ctx: ReturnType<typeof createRunContext>,
   repo: string,
   state: string,
-  opts: { badBreakdown?: boolean } = {},
+  opts: { badBreakdown?: boolean; schemaInvalidRow?: boolean } = {},
 ): Promise<void> {
   const table = loadStateDonorTable(repo, state);
   if (table === null) throw new Error(`no donor table for ${state}`);
@@ -71,34 +71,45 @@ async function writeBrokenStateScope(
                   checked_at: '2026-12-20T12:00:00.000Z',
                 },
               ]
-            : name === 'money_person_cycles' && !opts.badBreakdown
+            : name === 'money_person_cycles' && opts.schemaInvalidRow
               ? [
                   {
-                    source_key: `${state}|bad-person|2026`,
-                    person_key: 'openstates:ocd-person/00000000-0000-4000-8000-000000000099',
+                    source_key: `${state}|schema-bad|2026`,
+                    person_key: null,
                     scope: state,
-                    cycle: 2026,
-                    election_key: null,
-                    coverage: 'covered',
-                    coverage_reason: null,
-                    total_receipts_cents: 100_000,
-                    second_source_cents: 100_000,
-                    second_source_url: 'https://cf.fixture.test/report/1',
-                    totals_agreement: 'conflict',
-                    itemised_receipts_cents: 100_000,
-                    unitemised_receipts_cents: 0,
-                    contributions_from_people_cents: 100_000,
-                    contributions_from_committees_cents: 0,
-                    self_funding_cents: 0,
-                    other_receipts_cents: 0,
-                    form3l_lobbyist_cents: null,
-                    form3l_lobbyist_count: null,
-                    platform_totals: [],
-                    committee_ids: [],
-                    checked_at: '2026-12-20T12:00:00.000Z',
+                    cycle: 'not-a-number',
+                    totals_agreement: 'agrees',
+                    unexpected_extra_field: true,
                   },
                 ]
-              : [];
+              : name === 'money_person_cycles' && !opts.badBreakdown
+                ? [
+                    {
+                      source_key: `${state}|bad-person|2026`,
+                      person_key: 'openstates:ocd-person/00000000-0000-4000-8000-000000000099',
+                      scope: state,
+                      cycle: 2026,
+                      election_key: null,
+                      coverage: 'covered',
+                      coverage_reason: null,
+                      total_receipts_cents: 100_000,
+                      second_source_cents: 100_000,
+                      second_source_url: 'https://cf.fixture.test/report/1',
+                      totals_agreement: 'conflict',
+                      itemised_receipts_cents: 100_000,
+                      unitemised_receipts_cents: 0,
+                      contributions_from_people_cents: 100_000,
+                      contributions_from_committees_cents: 0,
+                      self_funding_cents: 0,
+                      other_receipts_cents: 0,
+                      form3l_lobbyist_cents: null,
+                      form3l_lobbyist_count: null,
+                      platform_totals: [],
+                      committee_ids: [],
+                      checked_at: '2026-12-20T12:00:00.000Z',
+                    },
+                  ]
+                : [];
         files.push(await runOpts.out.writeRows(name, rows));
       }
       if (opts.badBreakdown) {
@@ -357,5 +368,230 @@ describe('money bundle per-scope state holdback', { timeout: 60_000 }, () => {
     // Federal category partials must be scanned and read once per cycle, not once per scope check.
     expect(partialLists.length).toBe(1);
     expect(partialReads.length).toBe(2);
+  });
+
+  it('holds back a state with one schema-invalid row before prepare/encode and carries its previous slice', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const firstCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-schema-holdback-1' },
+      now: new Date('2026-12-20T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBundleInputs(bucket);
+    await writeFakeLocalInputs(firstCtx);
+    await writeFakeNicknames(firstCtx);
+    const repo = fakeLocalRepo();
+    const adapters = [...fakeEntries(), fakeLocalEntry()];
+    expect((await runMoneyState(firstCtx, 'ZZ', { repoRoot: repo, adapters })).outcome).toBe(
+      'written',
+    );
+    expect(
+      (await runMoneyState(firstCtx, FAKE_LOCAL_SCOPE, { repoRoot: repo, adapters })).outcome,
+    ).toBe('written');
+
+    const first = await runMoneyBundle(firstCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(first.published).toMatch(/-money$/);
+    if (first.published === null) throw new Error('expected first published bundle');
+
+    // Break ZZ with a malformed row whose types would fail schema parsing (and crash prepare).
+    const secondCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-schema-holdback-2' },
+      now: new Date('2026-12-20T12:05:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBrokenStateScope(secondCtx, repo, 'ZZ', { schemaInvalidRow: true });
+
+    const second = await runMoneyBundle(secondCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(second.published).toMatch(/-money$/);
+    if (second.published === null) throw new Error('expected second published bundle');
+
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(second.published, 'manifest.json'),
+      KindManifestSchema,
+    );
+    expect(manifest?.scopes).toEqual(['federal', 'ZZ', FAKE_LOCAL_SCOPE]);
+    const heldLog = lines
+      .map((l) => l.parsed)
+      .find((entry) => entry['event'] === 'money.state_scope_held_back');
+    expect(heldLog).toMatchObject({
+      state: 'ZZ',
+      gates: ['state_schema_valid'],
+      carriedFrom: first.published,
+    });
+  });
+
+  it('carries forward a state whose latest s07-money-state output is incomplete', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const firstCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-incomplete-1' },
+      now: new Date('2026-12-20T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBundleInputs(bucket);
+    await writeFakeLocalInputs(firstCtx);
+    await writeFakeNicknames(firstCtx);
+    const repo = fakeLocalRepo();
+    const adapters = [...fakeEntries(), fakeLocalEntry()];
+    expect((await runMoneyState(firstCtx, 'ZZ', { repoRoot: repo, adapters })).outcome).toBe(
+      'written',
+    );
+    expect(
+      (await runMoneyState(firstCtx, FAKE_LOCAL_SCOPE, { repoRoot: repo, adapters })).outcome,
+    ).toBe('written');
+    const first = await runMoneyBundle(firstCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(first.published).toMatch(/-money$/);
+    if (first.published === null) throw new Error('expected first published bundle');
+
+    // Corrupt ZZ's stage output so readStateInputsWithIncomplete flags it as state_output_incomplete.
+    await bucket.delete([bucketKeys.stageOut(STATE_STAGE, 'ZZ', 'money_scopes.ndjson.gz')]);
+
+    const secondCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-incomplete-2' },
+      now: new Date('2026-12-20T12:05:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    const second = await runMoneyBundle(secondCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(second.published).toMatch(/-money$/);
+    if (second.published === null) throw new Error('expected second published bundle');
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(second.published, 'manifest.json'),
+      KindManifestSchema,
+    );
+    expect(manifest?.scopes).toEqual(['federal', 'ZZ', FAKE_LOCAL_SCOPE]);
+    const heldLog = lines
+      .map((l) => l.parsed)
+      .find((entry) => entry['event'] === 'money.state_scope_held_back');
+    expect(heldLog).toMatchObject({
+      state: 'ZZ',
+      gates: ['state_output_incomplete'],
+      carriedFrom: first.published,
+    });
+  });
+
+  it('refuses a bad federal slice with no previous bundle, and falls back federal to last accepted rows when a previous bundle and healthy states exist', async () => {
+    // 1. Without a previous bundle, federal validation refuses cleanly.
+    const coldBucket = createMemoryBucket();
+    const { log: coldLog } = captureLogger();
+    const coldCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-federal-cold' },
+      now: new Date('2026-12-20T12:00:00.000Z'),
+      bucket: coldBucket,
+      fetcher: NO_FETCHER,
+      log: coldLog,
+    });
+    await writeBundleInputs(coldBucket, {
+      files: {
+        money_receipts: buildFiles({ nn: '06', file: 'money_receipts' })['money_receipts'] ?? [],
+      },
+    });
+    await writeFakeLocalInputs(coldCtx);
+    await writeFakeNicknames(coldCtx);
+    const repo = fakeLocalRepo();
+    const adapters = [...fakeEntries(), fakeLocalEntry()];
+    expect(
+      (await runMoneyState(coldCtx, FAKE_LOCAL_SCOPE, { repoRoot: repo, adapters })).outcome,
+    ).toBe('written');
+    const coldOutcome = await runMoneyBundle(coldCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(coldOutcome.published).toBeNull();
+    expect(coldOutcome.result.checks.filter((c) => !c.passed).map((c) => c.name)).toContain(
+      'money_gate_06',
+    );
+
+    // 2. With a previous published bundle and a healthy state, federal falls back to last accepted rows.
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const firstCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-federal-fallback-1' },
+      now: new Date('2026-12-20T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBundleInputs(bucket);
+    await writeFakeLocalInputs(firstCtx);
+    await writeFakeNicknames(firstCtx);
+    expect(
+      (await runMoneyState(firstCtx, FAKE_LOCAL_SCOPE, { repoRoot: repo, adapters })).outcome,
+    ).toBe('written');
+    const first = await runMoneyBundle(firstCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(first.published).toMatch(/-money$/);
+    if (first.published === null) throw new Error('expected first published bundle');
+
+    // Now break the federal output while keeping the healthy state scope.
+    await writeBundleInputs(bucket, {
+      files: {
+        money_receipts: buildFiles({ nn: '06', file: 'money_receipts' })['money_receipts'] ?? [],
+      },
+    });
+    const secondCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-federal-fallback-2' },
+      now: new Date('2026-12-20T12:05:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    const second = await runMoneyBundle(secondCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(second.published).toMatch(/-money$/);
+    if (second.published === null) throw new Error('expected second published bundle');
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(second.published, 'manifest.json'),
+      KindManifestSchema,
+    );
+    expect(manifest?.scopes).toEqual(['federal', FAKE_LOCAL_SCOPE]);
+    const federalCheck = manifest?.checks.find((c) => c.name === 'federal_scope_held_back');
+    expect(federalCheck?.passed).toBe(true);
+    expect(federalCheck?.detail).toContain(first.published);
+    const federalLog = lines
+      .map((l) => l.parsed)
+      .find((entry) => entry['event'] === 'money.federal_scope_held_back');
+    expect(federalLog).toMatchObject({
+      gates: expect.arrayContaining(['money_gate_06']),
+      carriedFrom: first.published,
+    });
   });
 });

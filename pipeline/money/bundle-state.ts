@@ -218,21 +218,37 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
 }
 
 /**
+ * The states the bundle carries, ascending, together with any state whose output was skipped as
+ * `state_output_incomplete` so the bundle can carry forward its last complete slice when
+ * available.
+ */
+export async function readStateInputsWithIncomplete(
+  ctx: RunContext,
+  repoRoot: string,
+): Promise<{ readonly states: StateInput[]; readonly incomplete: string[] }> {
+  const states: StateInput[] = [];
+  const incomplete: string[] = [];
+  for (const state of await stateFolders(ctx)) {
+    const judged = await judge(ctx, repoRoot, state);
+    if (judged.kind === 'left') {
+      ctx.log.info('money_bundle.state_skipped', { state, reason: judged.reason });
+      if (judged.reason === 'state_output_incomplete') {
+        incomplete.push(state);
+      }
+      continue;
+    }
+    states.push(judged.input);
+  }
+  return { states, incomplete };
+}
+
+/**
  * The states the bundle carries, ascending. A state left out is logged
  * `money_bundle.state_skipped` with its reason; it has no scope row in the bundle, so the loader
  * deletes its scope and its earlier receipts are no longer reached.
  */
 export async function readStateInputs(ctx: RunContext, repoRoot: string): Promise<StateInput[]> {
-  const out: StateInput[] = [];
-  for (const state of await stateFolders(ctx)) {
-    const judged = await judge(ctx, repoRoot, state);
-    if (judged.kind === 'left') {
-      ctx.log.info('money_bundle.state_skipped', { state, reason: judged.reason });
-      continue;
-    }
-    out.push(judged.input);
-  }
-  return out;
+  return (await readStateInputsWithIncomplete(ctx, repoRoot)).states;
 }
 
 /** The build's rows with each carried state's rows after them, table by table. */
