@@ -1,14 +1,11 @@
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { navigateTo } from '@/lib/navigation';
 import { onDemand } from '@/lib/on-demand';
 import { showToast } from '@/ui/components/toast';
 
-import { SHARE_TEST_IDS } from '../components/share-test-ids';
 import { closeShare, openShare, shareWindow, useShareWindow } from '../view-models/share-store';
-import type { ShareNews } from '../view-models/use-share-sheet';
 import { useWaitingShare } from '../view-models/use-waiting-share';
 
 // Loaded on the first press, so the window and the drawings of its cards stay off every route's
@@ -20,7 +17,7 @@ const windowCode = onDemand(() => import('./share-window'));
  * does not arrive a toast offers the press again, so no press goes unanswered.
  */
 export function ShareHost(): JSX.Element | null {
-  const { t } = useTranslation(['share', 'common', 'errors']);
+  const { t } = useTranslation(['common', 'errors']);
   const { opening, open } = useShareWindow();
   const { parts, failed, retry } = windowCode.useParts(open);
   useWaitingShare();
@@ -40,39 +37,13 @@ export function ShareHost(): JSX.Element | null {
         onPress: () => {
           openShare(target);
         },
-        testID: SHARE_TEST_IDS.retry,
+        testID: 'share.failed-retry',
       },
-      testID: SHARE_TEST_IDS.failed,
+      testID: 'share.failed',
     });
   }, [failed, retry, t]);
 
-  const onNews = useCallback(
-    (news: ShareNews): void => {
-      if (news.kind === 'shared') {
-        showToast({
-          kind: 'success',
-          text: t('share:done'),
-          action: {
-            label: t('share:see'),
-            onPress: () => {
-              navigateTo(`/p/${news.postId}`);
-            },
-            testID: SHARE_TEST_IDS.see,
-          },
-          testID: SHARE_TEST_IDS.done,
-        });
-        return;
-      }
-      showToast(
-        news.kind === 'copied'
-          ? { kind: 'success', text: t('common:device.share.copied') }
-          : { kind: 'error', text: t('common:device.share.failed') },
-      );
-    },
-    [t],
-  );
-
   return opening === null || parts === null ? null : (
-    <parts.ShareWindow key={opening.seq} opening={opening} open={open} onNews={onNews} />
+    <parts.ShareWindow key={opening.seq} opening={opening} open={open} />
   );
 }

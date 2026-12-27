@@ -14,5 +14,4 @@ export const SHARE_TEST_IDS = {
   accountBack: 'share.account-back',
   done: 'share.done',
   see: 'share.see',
-  failed: 'share.failed',
 } as const;

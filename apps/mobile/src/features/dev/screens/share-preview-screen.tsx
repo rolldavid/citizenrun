@@ -1,9 +1,10 @@
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { ShareButton, ShareRow } from '@/features/share';
-import { sharedOffice, sharedPerson, ShareSheet } from '@/features/share/fixtures';
+import { ShareSheet } from '@/features/share/fixtures';
 import type { ShareSheetViewModel } from '@/features/share/fixtures';
 import { Pressable } from '@/ui/components/pressable';
 import { Screen } from '@/ui/components/screen';
@@ -20,41 +21,43 @@ const ROW: ViewStyle = { padding: space.x4, borderRadius: radius.card, gap: spac
  */
 export function SharePreviewScreenView({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
   const theme = useTheme();
+  const { t } = useTranslation('share');
+  const shared = vm.card.status === 'ready' ? vm.card.shared : null;
+  const name = shared?.subject?.name ?? null;
   return (
     <Screen
-      appBar={{ variant: 'screen', title: sharedPerson.subject.name, onBack: null }}
+      appBar={{ variant: 'screen', title: t('sheet.label'), onBack: null }}
       testID="dev.share-preview"
     >
-      <View style={CONTENT}>
-        <ShareButton
-          target={{ type: 'office', key: sharedOffice.key, known: sharedOffice }}
-          testID="dev.share-button"
-        />
-        <ShareRow
-          target={{ type: 'person', key: sharedPerson.key, known: sharedPerson }}
-          name={sharedPerson.subject.name}
-          testID="dev.share-row"
-        >
-          {({ onLongPress }) => (
-            <Pressable
-              role="link"
-              label={sharedPerson.subject.name}
-              hover="fill"
-              feedback="fill"
-              radius={radius.card}
-              onLongPress={onLongPress}
-              testID="dev.share-row-link"
-            >
-              <View style={[ROW, { backgroundColor: theme.color.surface }]}>
-                <Text role="bodyStrong">{sharedPerson.subject.name}</Text>
-                <Text role="caption" tone="secondary">
-                  {sharedPerson.details.person.office?.title}
-                </Text>
-              </View>
-            </Pressable>
-          )}
-        </ShareRow>
-      </View>
+      {vm.open || shared === null || name === null ? null : (
+        <View style={CONTENT}>
+          <ShareButton
+            target={{ type: shared.type, key: shared.key, known: shared }}
+            testID="dev.share-button"
+          />
+          <ShareRow
+            target={{ type: shared.type, key: shared.key, known: shared }}
+            name={name}
+            testID="dev.share-row"
+          >
+            {({ onLongPress }) => (
+              <Pressable
+                role="link"
+                label={name}
+                hover="fill"
+                feedback="fill"
+                radius={radius.card}
+                onLongPress={onLongPress}
+                testID="dev.share-row-link"
+              >
+                <View style={[ROW, { backgroundColor: theme.color.surface }]}>
+                  <Text role="bodyStrong">{name}</Text>
+                </View>
+              </Pressable>
+            )}
+          </ShareRow>
+        </View>
+      )}
       {vm.open ? <ShareSheet vm={vm} /> : null}
     </Screen>
   );

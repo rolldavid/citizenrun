@@ -2,7 +2,7 @@ import type { SharePreview } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { navigateTo } from '@/lib/navigation';
+import { navigateTo, resetNavigationState, setFeedEventSink } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
@@ -58,6 +58,7 @@ afterEach(() => {
   news.length = 0;
   resetShareStore();
   resetShareHandoff();
+  resetNavigationState();
   vi.mocked(navigateTo).mockClear();
 });
 
@@ -259,6 +260,27 @@ describe('useShareSheet', () => {
     hook.rerender({ open: false });
     const made = shareFake.calls.filter((call) => call.op === 'prepare').length;
     expect(shareFake.calls.filter((call) => call.op === 'release')).toHaveLength(made);
+  });
+
+  it('tells the feed item it came from of a share to followers and of a copied link', async () => {
+    const told: string[] = [];
+    setFeedEventSink((_origin, event) => {
+      told.push(event);
+    });
+    const feedOrigin = { snapshotId: 'fixture-snapshot', position: 3, itemKey: 'office:fixture' };
+    const hook = mount({ ...OFFICE, feedOrigin });
+    await waitFor(() => {
+      expect(vm(hook).onCopy).not.toBeNull();
+    });
+    act(() => {
+      vm(hook).onCopy?.();
+    });
+    await waitFor(() => {
+      expect(told).toEqual(['share']);
+    });
+    hook.unmount();
+    await send(mount({ ...OFFICE, feedOrigin }));
+    expect(told).toEqual(['share', 'repost']);
   });
 
   it('sends an office in a message, and a fact by its link alone', () => {

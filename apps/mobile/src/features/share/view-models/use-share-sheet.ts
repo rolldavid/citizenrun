@@ -135,7 +135,7 @@ export function useShareSheet(
         return;
       }
       keepWords(target, '');
-      report('share');
+      report('repost');
       for (const filters of repostInvalidations()) void client.invalidateQueries(filters);
       closeShare();
       onNews({ kind: 'shared', postId: post.id });
