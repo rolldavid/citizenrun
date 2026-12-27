@@ -35442,19 +35442,29 @@
 
 - id: wi-town-notices
   kind: crawl_host
-  name: 'Wisconsin towns: notices of election'
-  publisher: 'Towns of Siren and Neva'
+  name: 'Wisconsin towns: notices of election and caucus notices'
+  publisher: 'Wisconsin town clerks'
   url: https://tn.siren.wi.gov/wp-content/uploads/2025/2026ElectionInfo.pdf
-  hosts: [tn.siren.wi.gov, townofnevawi.gov]
+  hosts:
+    - tn.siren.wi.gov
+    - townofnevawi.gov
+    - townofmentorwi.gov
+    - tn.pleasantsprings.wi.gov
+    - townofstcroixfallswi.gov
+    - townofrichmondwi.gov
+    - townofstockbridge.gov
+    - townofwestfieldsaukwi.gov
+    - www.tn.waupaca.wi.gov
+    - townofwautomawi.gov
   terms_url: null
   terms_read_on: null
   basis: 'Public government information, quoted with a link to the page.'
   licence_spdx: null
-  attribution: 'Town of Siren; Town of Neva'
+  attribution: 'Town of Siren; Town of Neva; Wisconsin town clerks publishing election and caucus notices'
   robots_checked_on: null
   ci_status: unknown
   state: WI
-  notes: "The towns' published copies of the Elections Commission's calendar and of type A notices of election that the Wisconsin municipal fragment (calendar_pages) and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
+  notes: 'Wisconsin town websites publishing copies of the Elections Commission calendar, Type A notices of election, January town caucus notices and minutes (Wis. Stat. 8.05(1)), and April spring election results. Each host is checked against its robots.txt at request time; hosts disallowing automated crawlers are excluded. Terms of use not read; robots.txt not yet read for this row.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
