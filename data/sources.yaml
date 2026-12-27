@@ -64137,3 +64137,229 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: az-maricopa-precinct-committeemen
+  kind: crawl_host
+  name: 'Maricopa County Precinct Committeemen (2026-2028)'
+  publisher: 'Maricopa County Board of Supervisors'
+  url: 'https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20REP%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152166&isSection=False&isAttachment=True'
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Maricopa County Board of Supervisors April 22, 2026 cancellation exhibits (Meeting 4667, Item 268214) appointing unopposed Democratic, Republican, and Libertarian precinct committeemen deemed elected under A.R.S. §§ 16-410, 16-822(B) for October 1, 2026 to October 1, 2028.'
+  licence_spdx: null
+  attribution: 'Maricopa County Board of Supervisors'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [mccobagenda.databankcloud.com]
+  robots_decisions:
+    - {
+        url: 'https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20DEM%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152165&isSection=False&isAttachment=True',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20REP%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152166&isSection=False&isAttachment=True',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20LBT%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152164&isSection=False&isAttachment=True',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Direct official PDF exhibits streamed in memory. robots.txt returned HTTP 503 on 2026-12-27 (absent). Keeps precinct number/name, party, and candidate name only with zero PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-pima-precinct-committeemen
+  kind: crawl_host
+  name: 'Pima County Precinct Committeemen (2026-2028)'
+  publisher: 'Pima County Board of Supervisors'
+  url: https://legistar.granicus.com/pima/attachments/7cf92bb3-0a3d-45b1-b8e6-838683a0426d.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Pima County Board of Supervisors Matter 21233 exhibit (May 12, 2026) appointing unopposed precinct committeemen under A.R.S. §§ 16-410, 16-822(B) for October 1, 2026 to October 1, 2028.'
+  licence_spdx: null
+  attribution: 'Pima County Board of Supervisors'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [legistar.granicus.com]
+  robots_decisions:
+    - {
+        url: 'https://legistar.granicus.com/pima/attachments/7cf92bb3-0a3d-45b1-b8e6-838683a0426d.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Direct Matter 21233 PDF exhibit streamed in memory without querying the vendor API. robots.txt returned HTTP 403 on 2026-12-27 (absent). Strips contact columns by PDF position and retains precinct, party, and name only.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-pinal-precinct-committeemen
+  kind: crawl_host
+  name: 'Pinal County Precinct Committeemen (2026-2028)'
+  publisher: 'Pinal County Board of Supervisors'
+  url: https://public.destinyhosted.com/pinaldocs/2026/BOS/20260527_195/1796_Resolution_No._052726-ED.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Pinal County Board of Supervisors Resolution No. 052726-ED (May 27, 2026) appointing unopposed precinct committeemen under A.R.S. §§ 16-410, 16-822(B) for October 1, 2026 to October 1, 2028.'
+  licence_spdx: null
+  attribution: 'Pinal County Board of Supervisors'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [public.destinyhosted.com]
+  robots_decisions:
+    - {
+        url: 'https://public.destinyhosted.com/pinaldocs/2026/BOS/20260527_195/1796_Resolution_No._052726-ED.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Direct Resolution No. 052726-ED PDF streamed in memory. public.destinyhosted.com/robots.txt sets Disallow: / (recorded for adapter access). Two-column layout parsed by x-position; retains precinct, party, and name only.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-cochise-precinct-committeemen
+  kind: crawl_host
+  name: 'Cochise County Precinct Committeemen (2026-2028)'
+  publisher: 'Cochise County Elections Department'
+  url: https://cochise.az.gov/DocumentCenter/View/27764
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Cochise County Elections Department 2026-2028 Precinct Committeemen roster covering Democratic, Libertarian, and Republican precincts under A.R.S. §§ 16-410, 16-822.'
+  licence_spdx: null
+  attribution: 'Cochise County Elections Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [cochise.az.gov]
+  robots_decisions:
+    - {
+        url: 'https://cochise.az.gov/DocumentCenter/View/27764',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'robots.txt allows /DocumentCenter/View/27764. Running top header repeats Democratic on all 16 pages; parser tracks body party transitions and precinct-number resets across Democratic, Libertarian, and Republican sections while stripping City/State/ZIP columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-yuma-precinct-committeemen
+  kind: crawl_host
+  name: 'Yuma County Precinct Committeemen (2026-2028)'
+  publisher: 'Yuma County Board of Supervisors'
+  url: 'https://public.destinyhosted.com/yumacdocs/2026/BOSREG/20260504_1722/14404_AI_%2314404_Attachment_A.pdf'
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Yuma County Board of Supervisors May 4, 2026 Attachment A appointing unopposed Democratic, Libertarian, and Republican precinct committeemen under A.R.S. §§ 16-410, 16-822(B) through October 1, 2028.'
+  licence_spdx: null
+  attribution: 'Yuma County Board of Supervisors'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [public.destinyhosted.com]
+  robots_decisions:
+    - {
+        url: 'https://public.destinyhosted.com/yumacdocs/2026/BOSREG/20260504_1722/14404_AI_%2314404_Attachment_A.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Direct Attachment A PDF streamed in memory. public.destinyhosted.com/robots.txt sets Disallow: / (recorded for adapter access). Uses PDF horizontal cell borders to assign vertically centered merged precinct cells cleanly.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-gila-precinct-committeemen
+  kind: crawl_host
+  name: 'Gila County Precinct Committeemen (2026-2028)'
+  publisher: 'Gila County Board of Supervisors'
+  url: 'https://public.destinyhosted.com/44522/agenda/agenda-item.cfm?seq=10110&rev=0'
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Gila County Board of Supervisors June 2, 2026 Order (Item 10110, Attachment A) cancelling uncontested precinct elections and appointing filers under A.R.S. §§ 16-410, 16-822(B) through October 1, 2028.'
+  licence_spdx: null
+  attribution: 'Gila County Board of Supervisors'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [public.destinyhosted.com]
+  robots_decisions:
+    - {
+        url: 'https://public.destinyhosted.com/44522/agenda/agenda-item.cfm?seq=10110&rev=0',
+        decision: allowed,
+        rule: 'Allow: /44522/agenda/',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Opens agenda item 10110 (explicitly allowed by robots.txt Allow: /44522/agenda/) and streams the direct Order PDF attachment in memory; retains precinct, party, and name only.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-la-paz-precinct-committeemen
+  kind: crawl_host
+  name: 'La Paz County Precinct Committeemen (2026-2028)'
+  publisher: 'La Paz County Elections Department'
+  url: https://www.lapaz.gov/DocumentCenter/View/9835/26-28-ELECT-APPOINTED-PCs
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official La Paz County 2026-2028 Elected/Appointed Precinct Committeemen Exhibit A covering Democratic and Republican precincts under A.R.S. §§ 16-410, 16-822.'
+  licence_spdx: null
+  attribution: 'La Paz County Elections Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [www.lapaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.lapaz.gov/DocumentCenter/View/9835/26-28-ELECT-APPOINTED-PCs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'robots.txt allows /DocumentCenter/View/9835/26-28-ELECT-APPOINTED-PCs. Direct PDF streamed in memory; joins wrapped comma-separated names and retains precinct, party, and name only.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-greenlee-precinct-committeemen
+  kind: crawl_host
+  name: 'Greenlee County Precinct Committeemen (2026-2028)'
+  publisher: 'Greenlee County Elections Department'
+  url: https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Dems.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Greenlee County Elections Department 2026-2028 Democratic and Republican Precinct Committeemen rosters appointed under A.R.S. § 16-822(B) through October 1, 2028.'
+  licence_spdx: null
+  attribution: 'Greenlee County Elections Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AZ
+  hosts: [greenlee.az.gov]
+  robots_decisions:
+    - {
+        url: 'https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Dems.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Reps-2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'robots.txt allows /wp-content/uploads/. Both Democratic and Republican PDFs are streamed strictly in memory; Address column and Phone # overflow page are dropped before assembly so zero personal contact data is retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
