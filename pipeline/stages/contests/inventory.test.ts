@@ -230,6 +230,139 @@ describe('buildInventory', () => {
   it('nothing placed gives no row', () => {
     expect(buildInventory([], RULES, UNITS, 'ZZ')).toEqual({ rows: [], unplaced: [] });
   });
+
+  it('joins bare number and DISTRICT n labels of the same unit and office type (Trinity/Flat Rock/Fletcher style), keeping the key that already has a page', () => {
+    const stateRule: LocalContestRule = { ...COUNCIL, source: 'zz-results' };
+    const bothRules = [...RULES, stateRule];
+    const groups = [
+      group({
+        source: 'medsl',
+        electionDate: '2022-11-08',
+        districtText: '003',
+        magnitude: 1,
+      }),
+      group({
+        source: 'zz-results',
+        electionDate: '2024-11-05',
+        districtText: 'DISTRICT 3',
+        magnitude: 1,
+        sourceUrl: 'https://example.test/zz-results',
+      }),
+    ];
+
+    // With no pre-existing page, keeps the explicitly labelled DISTRICT 3 key and merges contests.
+    const fresh = buildInventory(groups, bothRules, UNITS, 'ZZ');
+    expect(fresh.rows).toHaveLength(1);
+    expect(fresh.rows[0]).toMatchObject({
+      key: 'ZZ|census:900010|city-council|district-3',
+      label: 'DISTRICT 3',
+      first_seen: '2022-11-08',
+      last_seen: '2024-11-05',
+    });
+    expect(fresh.rows[0]?.contests).toHaveLength(2);
+
+    // When 003 already has a registered page, keeps 003 as the canonical key and merges DISTRICT 3 into it.
+    const keepBare = buildInventory(groups, bothRules, UNITS, 'ZZ', {
+      existingKeys: new Set(['ZZ|census:900010|city-council|003']),
+    });
+    expect(keepBare.rows).toHaveLength(1);
+    expect(keepBare.rows[0]).toMatchObject({
+      key: 'ZZ|census:900010|city-council|003',
+      label: '003',
+      first_seen: '2022-11-08',
+      last_seen: '2024-11-05',
+    });
+    expect(keepBare.rows[0]?.contests).toHaveLength(2);
+
+    // When both already have pages, prefers the explicitly labelled key.
+    const keepLabelled = buildInventory(groups, bothRules, UNITS, 'ZZ', {
+      existingKeys: new Set([
+        'ZZ|census:900010|city-council|003',
+        'ZZ|census:900010|city-council|district-3',
+      ]),
+    });
+    expect(keepLabelled.rows).toHaveLength(1);
+    expect(keepLabelled.rows[0]?.key).toBe('ZZ|census:900010|city-council|district-3');
+
+    // Distinct explicit seat kinds (DISTRICT 1 vs SEAT 1) on the same board stay separate.
+    const distinctKinds = buildInventory(
+      [
+        group({ districtText: 'DISTRICT 1', electionDate: '2024-11-05' }),
+        group({ districtText: 'SEAT 1', electionDate: '2024-11-05' }),
+      ],
+      bothRules,
+      UNITS,
+      'ZZ',
+    );
+    expect(distinctKinds.rows.map((r) => r.key)).toEqual([
+      'ZZ|census:900010|city-council|district-1',
+      'ZZ|census:900010|city-council|seat-1',
+    ]);
+
+    // County board seats across years (`DISTRICT 1..6` and `DISTRICT 01..06` + at-large) produce
+    // 7 distinct seats with zero padded-zero duplicates, while District 10 stays apart from 1 and
+    // Ward 4 stays apart from District 4.
+    const countyRule: LocalContestRule = {
+      state: 'ZZ',
+      source: 'medsl',
+      office_pattern: '^FIXTURE COUNTY BOARD OF COMMISSIONERS$',
+      office_type_id: 'county-commission',
+      unit_kind: 'county',
+      unit_from: 'county',
+      strip_words: ['county'],
+      district_from: 'district',
+      title: 'Board of Commissioners',
+    };
+    const countyUnits = unitIndex(
+      [jurisdiction('900001', 'county', 'Fixture County')],
+      new Map([['900001', { fips_state: '99', fips_county: '001' }]]),
+    );
+    const countyBoard = buildInventory(
+      [
+        group({
+          officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+          districtText: 'AT-LARGE',
+          electionDate: '2024-11-05',
+        }),
+        ...[1, 2, 3, 4, 5, 6].flatMap((n) => [
+          group({
+            officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+            districtText: `DISTRICT ${String(n)}`,
+            electionDate: '2016-11-08',
+          }),
+          group({
+            officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+            districtText: `DISTRICT 0${String(n)}`,
+            electionDate: '2024-11-05',
+          }),
+        ]),
+        group({
+          officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+          districtText: 'DISTRICT 10',
+          electionDate: '2024-11-05',
+        }),
+        group({
+          officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+          districtText: 'WARD 04',
+          electionDate: '2024-11-05',
+        }),
+      ],
+      [countyRule],
+      countyUnits,
+      'ZZ',
+    );
+    expect(countyBoard.rows.map((r) => r.key)).toEqual([
+      'ZZ|census:900001|county-commission|all',
+      'ZZ|census:900001|county-commission|district-1',
+      'ZZ|census:900001|county-commission|district-10',
+      'ZZ|census:900001|county-commission|district-2',
+      'ZZ|census:900001|county-commission|district-3',
+      'ZZ|census:900001|county-commission|district-4',
+      'ZZ|census:900001|county-commission|district-5',
+      'ZZ|census:900001|county-commission|district-6',
+      'ZZ|census:900001|county-commission|ward-4',
+    ]);
+  });
 });
 
 describe('pickBoardSizeFromInventory', () => {

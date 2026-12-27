@@ -1,7 +1,7 @@
 // Per-state bundle fallback: when a state still fails checks after in-job calendar recovery,
 // replace only that state's rows with its rows from the last accepted full edition so the other
 // states publish fresh data. Refuses the edition only if more than MAX_FALLBACK_STATES states fall
-// back; a single state falling back for MAX_CONSECUTIVE_FALLBACK_DAYS consecutive days raises an
+// back; a single state still falling back MAX_CONSECUTIVE_FALLBACK_DAYS days after its first raises an
 // alarm without halting the rest of the country.
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
@@ -30,76 +30,58 @@ import {
   IsoDateSchema,
   StateCodeSchema,
 } from '@citizenrun/shared';
-import type {
-  BCampaignLink,
-  BCommitteeMembership,
-  BDistrict,
-  BDistrictFallback,
-  BDistrictRegistration,
-  BElection,
-  BFiling,
-  BFilingTrack,
-  BFinanceReportDeadline,
-  BForm,
-  BGeometry,
-  BJurisdiction,
-  BLegislativeCommittee,
-  BOffice,
-  BOfficePayYear,
-  BOfficePower,
-  BOfficeholder,
-  BPerson,
-  BPersonAlias,
-  BResult,
-  BundleManifest,
-} from '@citizenrun/shared';
+import type { BFiling, BGeometry, BundleManifest } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { evaluateLocalTermHold } from '../stages/derive/local-term-hold.ts';
 import { NATION_KEY, NATION_STATE } from '../stages/national.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
+import { daysSince } from './incomplete-sources.ts';
 import type { AssetRow } from './inputs.ts';
 import type { LoadStatusResult } from './load-status.ts';
 import { holdInvalidStateRows, settleScopes } from './row-hold.ts';
 import type { DroppedKeys, HeldRow } from './row-hold.ts';
-import { addCuts } from './row-repair.ts';
+import { addCut, addCuts } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
 
 /** Refuse the full edition when strictly more than this many states fall back in one run. */
 export const MAX_FALLBACK_STATES = 10;
 
-/** Raise a consecutive-fallback alarm when any single state falls back for this many days in a row. */
+/** Raise the alarm from this day on after the first day of a state that falls back. */
 export const MAX_CONSECUTIVE_FALLBACK_DAYS = 3;
 
-/** Bucket key storing active per-state consecutive fallback streaks. */
+/** Bucket key storing since when each state that falls back does so. */
 export const STATE_FALLBACK_HISTORY_KEY = 'pipeline-state/bundle/state-fallbacks.json';
 
 const MANIFEST_FILE = 'manifest.json';
-const MS_PER_DAY = 86_400_000;
 
 export const StateFallbackEntrySchema = z.strictObject({
   first_day: IsoDateSchema,
   last_day: IsoDateSchema,
   consecutive_days: z.int().min(1),
   reasons: z.array(z.string().min(1).max(200)).max(20),
+  /**
+   * The first full edition written with the part fresh again. The entry stands until the loader has
+   * taken that one or a later one: the app shows the older rows until then.
+   */
+  fresh_in: z.string().min(1).max(60).optional(),
+  /** The people whose holding went with the part's older rows (`withoutEndedTerms`); none on an older entry. */
+  people: z.array(z.string().min(1)).optional(),
 });
 
 export const StateFallbackHistorySchema = z.strictObject({
   states: z.record(StateCodeSchema, StateFallbackEntrySchema),
+  /** The precinct maps that failed their check, by name. */
+  maps: z.record(z.string().min(2).max(40), StateFallbackEntrySchema).optional(),
 });
 export type StateFallbackHistory = z.infer<typeof StateFallbackHistorySchema>;
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
-}
-
-function dayDiff(earlier: string, later: string): number {
-  return Math.round(
-    (Date.parse(`${later}T00:00:00.000Z`) - Date.parse(`${earlier}T00:00:00.000Z`)) / MS_PER_DAY,
-  );
 }
 
 /** Reads the persisted fallback streak history; returns an empty map when absent or invalid. */
@@ -116,7 +98,27 @@ export async function readFallbackHistory(bucket: DataBucket): Promise<StateFall
   }
 }
 
-/** Persists active fallback streaks; states not currently falling back are cleared. */
+/** True when a state or a precinct map is on record. */
+export function hasFallbacks({ states, maps = {} }: StateFallbackHistory): boolean {
+  return Object.keys(states).length + Object.keys(maps).length > 0;
+}
+
+/** The history without what the accepted full edition `version` carries fresh again. */
+export function settledHistory(
+  { states, maps }: StateFallbackHistory,
+  version: string | null,
+): StateFallbackHistory {
+  // The time a version starts with orders them.
+  const open = (entries: FallbackEntries): FallbackEntries =>
+    Object.fromEntries(
+      Object.entries(entries).filter(
+        ([, { fresh_in: fresh }]) => fresh === undefined || version === null || version < fresh,
+      ),
+    );
+  return { states: open(states), ...(maps === undefined ? {} : { maps: open(maps) }) };
+}
+
+/** Stores since when each state that falls back does so. */
 export async function writeFallbackHistory(
   bucket: DataBucket,
   history: StateFallbackHistory,
@@ -128,59 +130,103 @@ export type FallbackPolicyDecision = {
   readonly allowed: boolean;
   readonly tooManyStates: boolean;
   readonly exceededStates: readonly string[];
+  /** The days since the first day of each state that fails, that one included. */
   readonly streaks: ReadonlyMap<string, number>;
   readonly nextHistory: StateFallbackHistory;
 };
 
+type FallbackEntries = StateFallbackHistory['states'];
+
+/** How the edition `version` has a part of the country: fresh, by older rows, or not at all. */
+export type Carried = {
+  readonly version: string;
+  readonly as: (name: string) => 'fresh' | 'older' | 'absent';
+};
+
+/**
+ * How long each of `behind` has been so. The first day stays until the loader has taken an edition
+ * that carries the part fresh again (`settledHistory`): a night without an edition, or with one the
+ * loader refuses, does not start the count again, and a part this edition does not carry stays as it
+ * was.
+ */
+export function partAges(
+  before: FallbackEntries,
+  behind: ReadonlyMap<string, readonly string[]>,
+  today: string,
+  carried?: Carried,
+): { readonly entries: FallbackEntries; readonly days: ReadonlyMap<string, number> } {
+  const days = new Map<string, number>();
+  const entries: FallbackEntries = {};
+  for (const [name, entry] of Object.entries(before)) {
+    const { fresh_in: freshIn, ...older } = entry;
+    const as = carried?.as(name) ?? 'absent';
+    entries[name] =
+      as === 'absent' || carried === undefined
+        ? entry
+        : as === 'older'
+          ? older
+          : { ...older, fresh_in: freshIn ?? carried.version };
+  }
+  for (const name of [...behind.keys()].sort(byteOrder)) {
+    const reasons = [...new Set(behind.get(name) ?? [])].sort(byteOrder).slice(0, 20);
+    const firstDay = before[name]?.first_day ?? today;
+    const people = before[name]?.people;
+    const count = daysSince(firstDay, today);
+    days.set(name, count);
+    entries[name] = {
+      first_day: firstDay,
+      last_day: today,
+      consecutive_days: count,
+      reasons: reasons.length > 0 ? reasons : ['check_failed'],
+      ...(people === undefined ? {} : { people }),
+    };
+  }
+  return { entries, days };
+}
+
+/** The people whose holding went earlier, by state, those of the state's maps among them. */
+export function unseatedOfState({ states, maps = {} }: StateFallbackHistory, state: string) {
+  const ofMaps = Object.entries(maps).filter(([name]) => name.slice(0, 2) === state);
+  return new Set(
+    [states[state], ...ofMaps.map(([, entry]) => entry)].flatMap((e) => e?.people ?? []),
+  );
+}
+
+/** Adds to the entry of each part the people whose holding went with it now. */
+export function noteUnseated(
+  entries: FallbackEntries,
+  unseated: ReadonlyMap<string, readonly string[]>,
+): void {
+  for (const [name, people] of unseated) {
+    const entry = entries[name];
+    if (entry === undefined || people.length === 0) continue;
+    const all = new Set([...(entry.people ?? []), ...people]);
+    entries[name] = { ...entry, people: [...all].sort(byteOrder) };
+  }
+}
+
 /**
  * Evaluates whether the set of failing states is eligible for fallback on `today`.
- * Refuses the full edition only if `failedStates.size > MAX_FALLBACK_STATES`; any state reaching
- * `MAX_CONSECUTIVE_FALLBACK_DAYS` consecutive days is reported in `exceededStates` as a warning
- * alarm while still allowing per-state fallback for the rest of the country.
+ * Refuses the full edition only if `failedStates.size > MAX_FALLBACK_STATES`; any state whose first
+ * day is `MAX_CONSECUTIVE_FALLBACK_DAYS` days ago (`partAges`) is reported in `exceededStates` as a
+ * warning alarm while still allowing per-state fallback for the rest of the country.
  */
 export function evaluateFallbackPolicy(
   history: StateFallbackHistory,
   failedStates: ReadonlyMap<string, readonly string[]>,
   today: string,
+  carried?: Carried,
 ): FallbackPolicyDecision {
-  const streaks = new Map<string, number>();
-  const nextStates: StateFallbackHistory['states'] = {};
-  const exceededStates: string[] = [];
-
-  for (const state of [...failedStates.keys()].sort(byteOrder)) {
-    const reasons = [...new Set(failedStates.get(state) ?? [])].sort(byteOrder).slice(0, 20);
-    const prev = history.states[state];
-    let firstDay = today;
-    let consecutiveDays = 1;
-    if (prev !== undefined) {
-      const diff = dayDiff(prev.last_day, today);
-      if (diff === 0) {
-        firstDay = prev.first_day;
-        consecutiveDays = prev.consecutive_days;
-      } else if (diff === 1) {
-        firstDay = prev.first_day;
-        consecutiveDays = prev.consecutive_days + 1;
-      }
-    }
-    streaks.set(state, consecutiveDays);
-    nextStates[state] = {
-      first_day: firstDay,
-      last_day: today,
-      consecutive_days: consecutiveDays,
-      reasons: reasons.length > 0 ? reasons : ['check_failed'],
-    };
-    if (consecutiveDays >= MAX_CONSECUTIVE_FALLBACK_DAYS) {
-      exceededStates.push(state);
-    }
-  }
-
+  const { entries, days } = partAges(history.states, failedStates, today, carried);
   const tooManyStates = failedStates.size > MAX_FALLBACK_STATES;
   return {
     allowed: !tooManyStates,
     tooManyStates,
-    exceededStates,
-    streaks,
-    nextHistory: { states: nextStates },
+    exceededStates: [...days]
+      .filter(([, count]) => count >= MAX_CONSECUTIVE_FALLBACK_DAYS)
+      .map(([state]) => state),
+    streaks: days,
+    nextHistory: { states: entries },
   };
 }
 
@@ -228,6 +274,7 @@ const STATE_TABLES: readonly StateTableName[] = [
 ];
 
 type KeyedRow = { readonly source_key: string };
+type StateRow<K extends StateTableName> = NonNullable<AssembledRows[K]>[number];
 
 /** Maps each state-scoped table -> state code -> rows belonging to that state. */
 export function splitEditionByState(
@@ -360,37 +407,100 @@ export function splitEditionByState(
   return byTable;
 }
 
+/** What is counted of a holder an older edition can no longer speak for. */
+export const ENDED_TERM_CUT = 'holder long past the end of the term';
+
+/**
+ * The rows of an older edition without the holders whose `term_end` is so long past on `today` that a
+ * fresh row would no longer name them (`evaluateLocalTermHold`): who holds the seat is not known there.
+ * Until then the holder stays, who may have been elected again. A stated end stays, for it is a fact.
+ * Only the holding goes, never its person: `people` are those who lost one.
+ */
+export function withoutEndedTerms(
+  rows: AssembledRows,
+  today: string,
+  cuts: RowCuts,
+): { readonly rows: AssembledRows; readonly people: readonly string[] } {
+  const people: string[] = [];
+  const officeholders = rows.officeholders.filter((row) => {
+    const { term_end: end, term_ended_on: endedOn, until } = row;
+    const stays =
+      until !== null ||
+      (endedOn ?? null) !== null ||
+      evaluateLocalTermHold(end ?? null, today).status !== 'expired';
+    if (!stays) people.push(row.person_key);
+    return stays;
+  });
+  addCut(cuts, 'officeholders', ENDED_TERM_CUT, people.length);
+  return { rows: { ...rows, officeholders }, people };
+}
+
+/**
+ * Those of `unseated`, whose holding went in an edition before, who have no office and no committee in
+ * `rows`: nothing else there says that they belong to the part. Of any other person without a seat the
+ * state is not known, and the edition has them by its fresh rows or not at all.
+ */
+export function stillUnseated(
+  rows: AssembledRows,
+  unseated: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const left = new Set(unseated);
+  for (const row of rows.officeholders) left.delete(row.person_key);
+  for (const row of rows.committee_memberships ?? []) left.delete(row.person_key);
+  return left;
+}
+
 /**
  * The rows of `failedStates` in the accepted edition, repaired and scanned as fresh rows are, with what
- * refers to a row left out gone: an older writer may have let through what the loader now refuses. A
- * person left out keeps the seat by the row `fresh` has of the same person. `failures` names a state
- * that loses too much of its accepted rows by it (`settleScopes`): there is nothing older to take.
+ * refers to a row left out gone: an older writer may have let through what the loader now refuses. The
+ * holders long past the end of their term on `today` are not among them (`withoutEndedTerms`), and
+ * their people are, with those whose holding went before (`unseated`, by state; `stillUnseated`);
+ * `people` names, by state, who lost one now. A person left out keeps the seat by the row `fresh` has of the same person. `failures` names a state that loses too much of its
+ * accepted rows by it (`settleScopes`): there is nothing older to take.
  */
 export function soundAcceptedRows(
   accepted: AssembledRows,
   failedStates: ReadonlySet<string>,
   fresh: AssembledRows,
+  today: string,
+  unseated: (state: string) => ReadonlySet<string>,
 ): {
   readonly rows: AssembledRows;
+  readonly people: ReadonlyMap<string, readonly string[]>;
   readonly heldRows: readonly HeldRow[];
   readonly clearedRows: readonly HeldRow[];
   readonly dropped: readonly DroppedKeys[];
   readonly cuts: RowCuts;
   readonly failures: ReturnType<typeof settleScopes>['failures'];
 } {
+  const cuts: RowCuts = new Map();
   const split = splitEditionByState(accepted);
   const otherPeople = new Map(fresh.people.map((person) => [person.source_key, person]));
+  const people = new Map<string, readonly string[]>();
   const scopes = [...failedStates].sort(byteOrder).map((state) => {
-    const before = emptyRows();
+    const all = emptyRows();
     for (const table of STATE_TABLES) {
-      (before as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
+      (all as Record<string, unknown>)[table] = split.get(table)?.get(state) ?? [];
     }
+    const earlier = stillUnseated(accepted, unseated(state));
+    if (earlier.size > 0) {
+      all.people = [...all.people, ...accepted.people.filter((p) => earlier.has(p.source_key))];
+      all.person_aliases = [
+        ...all.person_aliases,
+        ...accepted.person_aliases.filter((row) => earlier.has(row.person_key)),
+      ];
+      all.campaign_links = [
+        ...(all.campaign_links ?? []),
+        ...(accepted.campaign_links ?? []).filter((row) => earlier.has(row.subject_key)),
+      ];
+    }
+    const { rows: before, people: now } = withoutEndedTerms(all, today, cuts);
+    people.set(state, now);
     const held = holdInvalidStateRows(state, before, emptyRows(), [], { otherPeople });
     // There are no older rows to take, so a value taken out of these is logged and fails nothing.
     return { state, before, ...held, cleared: new Map() };
   });
   const settled = settleScopes(scopes);
-  const cuts: RowCuts = new Map();
   for (const scope of scopes) addCuts(cuts, scope.cuts);
   addCuts(cuts, settled.cuts);
   const rows = emptyRows();
@@ -403,6 +513,7 @@ export function soundAcceptedRows(
   }
   return {
     rows,
+    people,
     heldRows: scopes.flatMap((scope) => scope.heldRows),
     clearedRows: scopes.flatMap((scope) => scope.clearedRows),
     dropped: scopes.map((scope) => scope.dropped),
@@ -412,17 +523,16 @@ export function soundAcceptedRows(
 }
 
 /**
- * Replaces every row belonging to `failedStates` in `next` with the corresponding rows from
- * `accepted`, preserving all other states' fresh rows. When a person holds offices in both a
- * failed state and a good state, the good state's copy wins.
+ * Replaces every row belonging to `failedStates` in `next` with `older`, the rows of those states
+ * alone (`soundAcceptedRows`), preserving all other states' fresh rows. When a person holds offices in
+ * both a failed state and a good state, the good state's copy wins.
  */
 export function applyStateFallbacks(
   next: AssembledRows,
-  accepted: AssembledRows,
+  older: AssembledRows,
   failedStates: ReadonlySet<string>,
 ): AssembledRows {
   if (failedStates.size === 0) return next;
-  const acceptedSplit = splitEditionByState(accepted);
   const nextSplit = splitEditionByState(next);
   const out: AssembledRows = { ...next };
 
@@ -437,12 +547,8 @@ export function applyStateFallbacks(
       }
     }
     const merged = new Map<string, KeyedRow>();
-    // Insert accepted rows for failed states first so good-state rows overwrite on shared people.
-    for (const state of [...failedStates].sort(byteOrder)) {
-      for (const row of acceptedSplit.get(table)?.get(state) ?? []) {
-        merged.set(row.source_key, row);
-      }
-    }
+    // Insert the older rows first so good-state rows overwrite on shared people.
+    for (const row of (older[table] ?? []) as readonly KeyedRow[]) merged.set(row.source_key, row);
     for (const row of nextList) {
       if (inGood.has(row.source_key) || !inFailed.has(row.source_key)) {
         merged.set(row.source_key, row);
@@ -493,6 +599,7 @@ async function readVerifiedBundleRows<T>(
   manifest: BundleManifest,
   name: string,
   schema: z.ZodType<T>,
+  keep: (row: T) => boolean,
 ): Promise<T[] | null> {
   const entries = manifest.files.filter((file) => file.name === name);
   if (entries.length === 0) return [];
@@ -503,15 +610,17 @@ async function readVerifiedBundleRows<T>(
       return null;
     }
     for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
-      out.push(row);
+      if (keep(row)) out.push(row);
     }
   }
   return out;
 }
 
 /**
- * Loads and SHA-256 verifies the last accepted full edition's rows, geometry for `statesNeeded`,
- * and photo asset metadata so failed states can fall back cleanly.
+ * Loads and SHA-256 verifies the rows, filings and geometry of `statesNeeded` in the last accepted full
+ * edition, and photo asset metadata, so failed states can fall back cleanly. Every file is read whole
+ * and a row of another state is let go at once: of those only the keys of the people in office stay,
+ * until the people are read. A person with no seat in any state is kept, for the history may name them (`stillUnseated`).
  */
 export async function readAcceptedEdition(
   ctx: Pick<RunContext, 'bucket'>,
@@ -539,55 +648,55 @@ export async function readAcceptedEdition(
   }
 
   const rows = emptyRows();
-  const loaders: readonly (readonly [string, z.ZodType, (list: unknown[]) => void])[] = [
-    ['jurisdictions', BJurisdictionSchema, (l) => (rows.jurisdictions = l as BJurisdiction[])],
-    ['districts', BDistrictSchema, (l) => (rows.districts = l as BDistrict[])],
-    [
-      'district_fallbacks',
-      BDistrictFallbackSchema,
-      (l) => (rows.district_fallbacks = l as BDistrictFallback[]),
-    ],
-    [
-      'district_registrations',
-      BDistrictRegistrationSchema,
-      (l) => (rows.district_registrations = l as BDistrictRegistration[]),
-    ],
-    ['offices', BOfficeSchema, (l) => (rows.offices = l as BOffice[])],
-    ['office_powers', BOfficePowerSchema, (l) => (rows.office_powers = l as BOfficePower[])],
-    [
-      'office_pay_years',
-      BOfficePayYearSchema,
-      (l) => (rows.office_pay_years = l as BOfficePayYear[]),
-    ],
-    ['elections', BElectionSchema, (l) => (rows.elections = l as BElection[])],
-    ['filing_tracks', BFilingTrackSchema, (l) => (rows.filing_tracks = l as BFilingTrack[])],
-    ['results', BResultSchema, (l) => (rows.results = l as BResult[])],
-    ['people', BPersonSchema, (l) => (rows.people = l as BPerson[])],
-    ['person_aliases', BPersonAliasSchema, (l) => (rows.person_aliases = l as BPersonAlias[])],
-    ['officeholders', BOfficeholderSchema, (l) => (rows.officeholders = l as BOfficeholder[])],
-    ['forms', BFormSchema, (l) => (rows.forms = l as BForm[])],
-    [
-      'finance_report_deadlines',
-      BFinanceReportDeadlineSchema,
-      (l) => (rows.finance_report_deadlines = l as BFinanceReportDeadline[]),
-    ],
-    ['campaign_links', BCampaignLinkSchema, (l) => (rows.campaign_links = l as BCampaignLink[])],
-    [
-      'legislative_committees',
-      BLegislativeCommitteeSchema,
-      (l) => (rows.legislative_committees = l as BLegislativeCommittee[]),
-    ],
-    [
-      'committee_memberships',
-      BCommitteeMembershipSchema,
-      (l) => (rows.committee_memberships = l as BCommitteeMembership[]),
-    ],
-  ];
-
-  for (const [name, schema, assign] of loaders) {
-    const loaded = await readVerifiedBundleRows(ctx.bucket, version, manifest, name, schema);
-    if (loaded === null) return { ok: false, reason: `accepted_file_unverified:${name}` };
-    assign(loaded);
+  const unverified: string[] = [];
+  /** Reads a file into `rows`, and answers the keys of the rows kept. */
+  const read = async <K extends StateTableName>(
+    table: K,
+    schema: z.ZodType<StateRow<K>>,
+    keep: (row: StateRow<K>) => boolean,
+  ): Promise<ReadonlySet<string>> => {
+    if (unverified.length > 0) return new Set();
+    const list = await readVerifiedBundleRows(ctx.bucket, version, manifest, table, schema, keep);
+    if (list === null) unverified.push(table);
+    (rows as Record<string, unknown>)[table] = list ?? [];
+    return new Set((list ?? []).map((row) => row.source_key));
+  };
+  const ofState = (row: { readonly state: string }) => statesNeeded.has(row.state);
+  // Each file after those its rows are known by, and the people after all that seat them.
+  const units = await read('jurisdictions', BJurisdictionSchema, ofState);
+  const drawn = await read('districts', BDistrictSchema, (row) => units.has(row.jurisdiction_key));
+  const ofDistrict = (row: { readonly district_key: string }) => drawn.has(row.district_key);
+  await read('district_fallbacks', BDistrictFallbackSchema, ofDistrict);
+  await read('district_registrations', BDistrictRegistrationSchema, ofDistrict);
+  const offices = await read('offices', BOfficeSchema, (row) => units.has(row.jurisdiction_key));
+  const ofOffice = (row: { readonly office_key: string }) => offices.has(row.office_key);
+  await read('office_powers', BOfficePowerSchema, ofOffice);
+  await read('office_pay_years', BOfficePayYearSchema, ofOffice);
+  const elections = await read('elections', BElectionSchema, ofOffice);
+  await read('filing_tracks', BFilingTrackSchema, (row) => elections.has(row.election_key));
+  await read('results', BResultSchema, ofOffice);
+  await read('forms', BFormSchema, ofState);
+  await read('finance_report_deadlines', BFinanceReportDeadlineSchema, ofState);
+  const seated = new Set<string>();
+  const seatedElsewhere = new Set<string>();
+  const seats = (person: string, here: boolean): boolean => {
+    (here ? seated : seatedElsewhere).add(person);
+    return here;
+  };
+  await read('officeholders', BOfficeholderSchema, (row) => seats(row.person_key, ofOffice(row)));
+  const committees = await read('legislative_committees', BLegislativeCommitteeSchema, ofState);
+  await read('committee_memberships', BCommitteeMembershipSchema, (row) =>
+    seats(row.person_key, committees.has(row.committee_key)),
+  );
+  const people = await read(
+    'people',
+    BPersonSchema,
+    ({ source_key: key }) => seated.has(key) || !seatedElsewhere.has(key),
+  );
+  await read('person_aliases', BPersonAliasSchema, (row) => people.has(row.person_key));
+  await read('campaign_links', BCampaignLinkSchema, (row) => people.has(row.subject_key));
+  if (unverified.length > 0) {
+    return { ok: false, reason: `accepted_file_unverified:${unverified.join(',')}` };
   }
   if (
     statesNeeded.has(NATION_STATE) &&
@@ -601,6 +710,7 @@ export async function readAcceptedEdition(
     manifest,
     'filings',
     BFilingSchema,
+    ofState,
   );
   if (filings === null) return { ok: false, reason: 'accepted_file_unverified:filings' };
 

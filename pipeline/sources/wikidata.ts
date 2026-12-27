@@ -226,6 +226,62 @@ export async function personMedia(
   return parsePersonMedia(await sparqlAnswer(ctx, personMediaQuery(unique)));
 }
 
+export type WikidataPersonLabel = {
+  readonly personQid: string;
+  readonly label: string;
+  readonly enwikiTitle: string | null;
+};
+
+/** Batched SPARQL query for each person's English label and English Wikipedia article title. */
+export function personLabelsQuery(qids: readonly string[]): string {
+  const valid = [...new Set(qids)];
+  for (const qid of valid) {
+    if (!QID.test(qid)) throw new WikidataQidError();
+  }
+  const values = valid.map((qid) => `wd:${qid}`).join(' ');
+  return [
+    'SELECT ?person ?personLabel ?article WHERE {',
+    `  VALUES ?person { ${values} }`,
+    '  OPTIONAL { ?article schema:about ?person ; schema:isPartOf <https://en.wikipedia.org/> . }',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }',
+    '}',
+  ].join('\n');
+}
+
+/** Parsed display labels and Wikipedia article titles by Wikidata person QID. */
+export function parsePersonLabels(json: unknown): ReadonlyMap<string, WikidataPersonLabel> {
+  const parsed = SparqlSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new WikidataQueryError('invalid_shape');
+  }
+  const out = new Map<string, WikidataPersonLabel>();
+  for (const binding of parsed.data.results.bindings) {
+    const qid = ENTITY.exec(binding.person?.value ?? '')?.[1];
+    const label = binding.personLabel?.value.replace(/\s+/g, ' ').trim() ?? '';
+    if (qid === undefined || label === '' || QID.test(label)) {
+      continue;
+    }
+    const title = binding.article === undefined ? null : articleTitle(binding.article.value);
+    const known = out.get(qid);
+    if (known === undefined) {
+      out.set(qid, { personQid: qid, label, enwikiTitle: title });
+    } else if (known.enwikiTitle === null && title !== null) {
+      out.set(qid, { ...known, enwikiTitle: title });
+    }
+  }
+  return out;
+}
+
+/** Fetches English labels and Wikipedia titles for a list of Wikidata person QIDs. */
+export async function personLabels(
+  ctx: RunContext,
+  qids: readonly string[],
+): Promise<ReadonlyMap<string, WikidataPersonLabel>> {
+  const unique = [...new Set(qids)].sort();
+  if (unique.length === 0) return new Map();
+  return parsePersonLabels(await sparqlAnswer(ctx, personLabelsQuery(unique)));
+}
+
 // --- past holdings (D-1024) ---
 
 /** A holding is kept as past when its statement's end time is on or after this day (D-1024). */

@@ -124,8 +124,16 @@ function typeOf(key: 'city' | 'township') {
   return found;
 }
 
-function holds(entry: OfficeEntry, name: string): boolean {
-  const pattern = entry.applies_to?.name_pattern ?? null;
+function holds(entry: OfficeEntry, name: string, unitKey?: string): boolean {
+  const narrow = entry.applies_to;
+  if (narrow === null) return true;
+  if (narrow.unit_keys !== undefined) {
+    if (unitKey === undefined || !narrow.unit_keys.includes(unitKey)) return false;
+  }
+  if (narrow.exclude_unit_keys !== undefined) {
+    if (unitKey !== undefined && narrow.exclude_unit_keys.includes(unitKey)) return false;
+  }
+  const pattern = narrow.name_pattern;
   return pattern === null || patternMatches(pattern, name);
 }
 
@@ -134,16 +142,16 @@ function holds(entry: OfficeEntry, name: string): boolean {
  * and a `placeholder: true` entry only where no other entry of its office type does (PIPE-expand
  * step 2). Population bounds are not used by this fragment.
  */
-function entriesFor(key: 'city' | 'township', name: string): string[] {
+function entriesFor(key: 'city' | 'township', name: string, unitKey?: string): string[] {
   const offices = typeOf(key).offices;
   const ordinary = offices.filter(
-    (e) => e.placeholder !== true && e.seat_count_known !== false && holds(e, name),
+    (e) => e.placeholder !== true && e.seat_count_known !== false && holds(e, name, unitKey),
   );
   const types = new Set(ordinary.map((e) => e.office_type));
   const fallbacks = offices.filter(
     (e) =>
       (e.placeholder === true || e.seat_count_known === false) &&
-      holds(e, name) &&
+      holds(e, name, unitKey) &&
       !types.has(e.office_type),
   );
   return [...ordinary, ...fallbacks].map((e) => e.key).sort();
@@ -385,8 +393,45 @@ describe('New York municipal family', () => {
   it('a town takes its supervisor, clerk, superintendent of highways and the placeholder council', () => {
     // Town Law §§ 20, 24, 60: elective, two-year terms; the council's size turns on the town's
     // class, which no list read gives, so it is the placeholder entry.
-    expect(entriesFor('township', 'Dryden town')).toEqual([
+    expect(entriesFor('township', 'Dryden town', DRYDEN_TOWN)).toEqual([
       'town-clerk',
+      'town-council',
+      'town-highway-superintendent',
+      'town-supervisor',
+    ]);
+  });
+
+  it('Long Island towns add Receiver of Taxes and drop non-elected highway superintendents and appointed clerk', () => {
+    // Nassau County towns elect Receiver of Taxes and do not elect a Superintendent of Highways.
+    for (const [name, key] of [
+      ['Hempstead town', 'census:170895'],
+      ['Oyster Bay town', 'census:170896'],
+      ['North Hempstead town', 'census:131387'],
+    ] as const) {
+      expect(entriesFor('township', name, key), name).toEqual([
+        'town-clerk',
+        'town-council',
+        'town-receiver-of-taxes',
+        'town-supervisor',
+      ]);
+    }
+    // Suffolk County first-class towns elect Receiver of Taxes alongside their other town officers.
+    for (const [name, key] of [
+      ['Brookhaven town', 'census:171023'],
+      ['Islip town', 'census:109708'],
+      ['Babylon town', 'census:184112'],
+      ['Huntington town', 'census:171024'],
+    ] as const) {
+      expect(entriesFor('township', name, key), name).toEqual([
+        'town-clerk',
+        'town-council',
+        'town-highway-superintendent',
+        'town-receiver-of-taxes',
+        'town-supervisor',
+      ]);
+    }
+    // Ramapo town appoints its town clerk.
+    expect(entriesFor('township', 'Ramapo town', 'census:109689')).toEqual([
       'town-council',
       'town-highway-superintendent',
       'town-supervisor',
@@ -420,7 +465,7 @@ describe('New York municipal family', () => {
       typeOf('township')
         .offices.filter((e) => e.placeholder !== true && e.seat_count_known !== false)
         .map((e) => e.office_type),
-    ).toEqual(['township-board', 'township-officer', 'township-officer']);
+    ).toEqual(['township-board', 'township-officer', 'township-officer', 'township-officer']);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -493,9 +538,9 @@ describe('New York municipal family', () => {
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Supervisor').slug)).toEqual(twoYear);
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Clerk').slug)).toEqual(twoYear);
     // Town councils hold their transitional 2027 election under L. 2023, ch. 741, § 5 (22 June
-    // primary, 2 November general) alongside § 80's even years (2026 and 2028).
+    // primary, 2 November general) for seats won in 2023 and vote in 2028 for seats won in 2025,
+    // with no regular four-year council vote in 2026.
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Council').slug)).toEqual([
-      ...partisanYear('2026-06-23', '2026-11-03'),
       ...partisanYear('2027-06-22', '2027-11-02'),
       ...partisanYear('2028-06-27', '2028-11-07'),
     ]);
@@ -830,6 +875,7 @@ describe('New York statute pass, municipal', () => {
       'town-supervisor': 'N.Y. Town Law § 24',
       'town-clerk': 'N.Y. Town Law § 24',
       'town-highway-superintendent': 'N.Y. Town Law § 24',
+      'town-receiver-of-taxes': 'N.Y. Town Law § 24',
       'town-council': 'N.Y. Town Law § 24',
       'nyc-mayor': 'New York City Charter § 4',
       'nyc-council': 'New York City Charter § 25(a)',
@@ -887,6 +933,15 @@ describe('New York statute pass, municipal', () => {
         2,
       ]);
     }
+    const receiver = entry('town-receiver-of-taxes');
+    expect(receiver.seats.count?.source_url).toBe(`${SENATE_PDF}TWN20/`);
+    expect(receiver.term_years?.source_url).toBe(`${SENATE_PDF}TWN24/`);
+    expect([
+      receiver.office_type,
+      receiver.schedule,
+      receiver.track_set,
+      receiver.term_years?.value,
+    ]).toEqual(['township-officer', 'ny_muni_town', 'ny_muni_partisan', 4]);
     expect(
       officesOf(merged, DRYDEN_TOWN)
         .filter((o) => o.office_type_id === 'township-officer')
@@ -897,4 +952,82 @@ describe('New York statute pass, municipal', () => {
       ['Dryden town Superintendent of Highways', 1, false],
     ]);
   });
+
+  it('applies filed NY town local laws for four-year terms and effective-dated appointed offices', async () => {
+    const baseUnits = await loadPilotUnits(UNITS);
+    const drydenJ = baseUnits.jurisdictions.find((j) => j.source_key === DRYDEN_TOWN);
+    const drydenD = baseUnits.districts.find((d) => d.jurisdiction_key === DRYDEN_TOWN);
+    const drydenL = baseUnits.listing.find((l) => l.pid6 === '131444');
+    if (drydenJ === undefined || drydenD === undefined || drydenL === undefined) {
+      throw new Error('missing dryden pilot unit');
+    }
+    const drydenG = baseUnits.geometry.find((g) => g.source_key === drydenD.source_key);
+    if (drydenG === undefined) throw new Error('missing dryden pilot geometry');
+    const townClone = (pid6: string, name: string, cousub: string) => {
+      const key = `census:${pid6}`;
+      const dKey = `tiger:cousub:${cousub}`;
+      return {
+        jurisdiction: { ...drydenJ, source_key: key, census_id: pid6, name },
+        district: { ...drydenD, source_key: dKey, jurisdiction_key: key, name },
+        geometry: { ...drydenG, source_key: dKey },
+        listing: { ...drydenL, pid6, name },
+      };
+    };
+    const western = townClone('170911', 'Western town', '3606580258');
+    const santaClara = townClone('131355', 'Santa Clara town', '3603365189');
+    const customUnits = {
+      ...baseUnits,
+      jurisdictions: [...baseUnits.jurisdictions, western.jurisdiction, santaClara.jurisdiction],
+      districts: [...baseUnits.districts, western.district, santaClara.district],
+      geometry: [...baseUnits.geometry, western.geometry, santaClara.geometry],
+      listing: [...baseUnits.listing, western.listing, santaClara.listing],
+    };
+    const dec2026 = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: customUnits,
+      today: '2026-12-26',
+      now: new Date('2026-12-26T12:00:00.000Z'),
+    });
+    const jan2027 = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: customUnits,
+      today: '2027-01-01',
+      now: new Date('2027-01-01T12:00:00.000Z'),
+    });
+
+    // Western town Supervisor has a filed 4-year term starting with the 2026 election.
+    const westernSup = officesOf(dec2026, 'census:170911').find(
+      (o) => o.title === 'Western town Supervisor',
+    );
+    expect(westernSup?.term_years).toBe(4);
+    expect(westernSup?.field_meta['term_years']?.rule_citation).toBe(
+      'Town of Western Local Law No. 2 of 2026',
+    );
+    expect(
+      electionsOf(dec2026, westernSup?.slug ?? '')
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date),
+    ).toEqual(['2026-11-03', '2030-11-05']);
+
+    // Santa Clara town Clerk stays in the bundle on 2027-01-01 (keeping the office and holder),
+    // clears its two-year elective term only on the law's effective date, and emits no 2026+ votes.
+    const santaClerkBefore = officesOf(dec2026, 'census:131355').find(
+      (o) => o.title === 'Santa Clara town Clerk',
+    );
+    const santaClerkOnDay = officesOf(jan2027, 'census:131355').find(
+      (o) => o.title === 'Santa Clara town Clerk',
+    );
+    expect(santaClerkBefore?.term_years).toBe(2);
+    expect(santaClerkOnDay).toBeDefined();
+    expect(santaClerkOnDay?.term_years).toBeNull();
+    expect(santaClerkOnDay?.seats_up_next).toBeNull();
+    expect(santaClerkOnDay?.field_meta['term_years']).toBeUndefined();
+    expect(
+      electionsOf(jan2027, santaClerkOnDay?.slug ?? '')
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date),
+    ).toEqual([]);
+  }, 120_000);
 });

@@ -7,6 +7,12 @@
 // memory for matching and never logged or stored here.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import type { StatementSeat } from '../../records/documents-match.ts';
+import {
+  WA_LOCAL_ELECTED_OFFICES,
+  parseWaJurisdiction,
+  parseWaSeat,
+} from '../state-local-rosters/wa-pdc-officials.ts';
 import { hasStoredText, readDocument, readPage, urlPathId } from '../house-ethics.ts';
 import type {
   EthicsDocument,
@@ -26,7 +32,7 @@ export const SOCRATA_PAGE_ROWS = 50_000;
 
 const CASE_PAGE_HOST = 'www.pdc.wa.gov';
 const DOCUMENT_HOST = 'wapdc-document-images-prod.s3.us-west-2.amazonaws.com';
-const STATEMENT_HOST = 'my.pdc.wa.gov';
+const STATEMENT_HOSTS: ReadonlySet<string> = new Set(['my.pdc.wa.gov', 'www.pdc.wa.gov']);
 const DISPOSITION_MAX = 200;
 
 /**
@@ -91,8 +97,12 @@ export type WaStatementLink = {
   publisher: 'wa-pdc-f1';
   kind: 'statement_of_economic_interest';
   documentId: string; // the PDC's statement id
+  /** WA PDC person_id (memory only; joins current and earlier yearly filings of one official). */
+  personId?: string | null;
   filerName: string; // memory only
-  year: number | null; // the year the statement's period ends
+  /** Non-PII normalized elected seats from `offices` (memory only; addresses dropped at parse). */
+  seats?: readonly StatementSeat[];
+  year: number | null; // the year the statement's period ends (clamped to 1900..2100)
   filedOn: string | null;
   documentUrl: string;
   sourceUrl: string;
@@ -157,11 +167,163 @@ type DocumentRow = z.infer<typeof DocumentRowSchema>;
 
 const StatementRowSchema = z.object({
   id: z.string().regex(/^\d{1,20}$/u),
+  person_id: z.union([z.string(), z.number()]).optional(),
   name: z.string().optional(),
   receipt_date: z.string().optional(),
   period_end: z.string().optional(),
   url: UrlFieldSchema,
+  offices: z.string().optional(),
 });
+
+// Strict non-PII allowlist for F-1 `offices` JSON entries: drops address, city, state, postcode,
+// email, phone, and every other personal contact field immediately in memory.
+const StatementOfficeEntrySchema = z.object({
+  office: z.string().optional(),
+  jurisdiction: z.string().optional(),
+  position: z.string().optional(),
+});
+
+const WA_LOCAL_OFFICE_TYPE_BY_NAME: Readonly<Record<string, string>> = Object.freeze({
+  MAYOR: 'mayor',
+  'CITY COUNCIL MEMBER': 'city-council',
+  'TOWN COUNCIL MEMBER': 'city-council',
+  'COUNTY COMMISSIONER': 'county-commission',
+  'COUNTY COUNCIL MEMBER': 'county-commission',
+  'COUNTY EXECUTIVE': 'county-executive',
+  'COUNTY ASSESSOR': 'county-assessor',
+  'COUNTY ASSESSOR-TREASURER': 'county-assessor',
+  'COUNTY AUDITOR': 'county-clerk',
+  'COUNTY CLERK': 'county-clerk',
+  'COUNTY CORONER': 'county-row-other',
+  'COUNTY PROSECUTOR': 'district-attorney',
+  'COUNTY SHERIFF': 'sheriff',
+  'COUNTY TREASURER': 'county-treasurer',
+  'SCHOOL DIRECTOR': 'school-board',
+  'FIRE COMMISSIONER': 'fire-district-board',
+  'PORT COMMISSIONER': 'special-district-other',
+  'PUBLIC UTILITY COMMISSIONER': 'public-power-board',
+  'HOSPITAL COMMISSIONER': 'hospital-district-board',
+  'WATER & SEWER COMMISSIONER': 'water-district-board',
+  'PARK & RECREATION COMMISSIONER': 'special-district-other',
+  'CEMETERY COMMISSIONER': 'special-district-other',
+  'LIBRARY TRUSTEE': 'special-district-other',
+});
+
+const WA_STATE_OFFICE_TYPE_BY_NAME: Readonly<
+  Record<string, { readonly officeTypeId: string; readonly officeTitle: string }>
+> = Object.freeze({
+  'STATE REPRESENTATIVE': { officeTypeId: 'state-house', officeTitle: 'State Representative' },
+  'STATE SENATOR': { officeTypeId: 'state-senate', officeTitle: 'State Senator' },
+  GOVERNOR: { officeTypeId: 'governor', officeTitle: 'Governor' },
+  'LIEUTENANT GOVERNOR': {
+    officeTypeId: 'statewide-executive-other',
+    officeTitle: 'Lieutenant Governor',
+  },
+  'SECRETARY OF STATE': { officeTypeId: 'secretary-of-state', officeTitle: 'Secretary of State' },
+  'STATE TREASURER': { officeTypeId: 'state-treasurer', officeTitle: 'State Treasurer' },
+  'ATTORNEY GENERAL': { officeTypeId: 'attorney-general', officeTitle: 'Attorney General' },
+  'STATE AUDITOR': { officeTypeId: 'statewide-executive-other', officeTitle: 'State Auditor' },
+  'INSURANCE COMMISSIONER': {
+    officeTypeId: 'insurance-commissioner',
+    officeTitle: 'Insurance Commissioner',
+  },
+  'SUPERINTENDENT OF PUBLIC INSTRUCTION': {
+    officeTypeId: 'state-education-board',
+    officeTitle: 'Superintendent of Public Instruction',
+  },
+  'COMMISSIONER OF PUBLIC LANDS': {
+    officeTypeId: 'oil-gas-land-commission',
+    officeTitle: 'Commissioner of Public Lands',
+  },
+  'STATE LAND COMMISSIONER': {
+    officeTypeId: 'oil-gas-land-commission',
+    officeTitle: 'Commissioner of Public Lands',
+  },
+  'SUPERIOR COURT JUDGE': { officeTypeId: 'trial-judge', officeTitle: 'Superior Court Judge' },
+  'DISTRICT COURT JUDGE': { officeTypeId: 'trial-judge', officeTitle: 'District Court Judge' },
+  'MUNICIPAL COURT JUDGE': { officeTypeId: 'trial-judge', officeTitle: 'Municipal Court Judge' },
+  'APPEALS COURT JUDGE': {
+    officeTypeId: 'state-appellate-judge',
+    officeTitle: 'Court of Appeals Judge',
+  },
+  'STATE SUPREME COURT JUSTICE': {
+    officeTypeId: 'state-appellate-judge',
+    officeTitle: 'Supreme Court Justice',
+  },
+});
+
+const LEG_DISTRICT_RE = /\bLEG(?:ISLATIVE)?\s+DISTRICT\s+0*([1-9]\d?)\b/iu;
+
+/**
+ * Parses non-PII elected seats from a WA PDC F-1 `offices` JSON string in memory.
+ * Drops addresses, cities, states, postcodes, and non-elected staff roles completely.
+ */
+export function parseWaStatementOffices(officesJson: string | undefined): StatementSeat[] {
+  const raw = (officesJson ?? '').trim();
+  if (raw === '' || raw === '[]') return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const out: StatementSeat[] = [];
+  const seen = new Set<string>();
+  for (const item of parsed) {
+    const entry = StatementOfficeEntrySchema.safeParse(item);
+    if (!entry.success) continue;
+    const rawOffice = (entry.data.office ?? '').replace(/\s+/gu, ' ').trim().toUpperCase();
+    const rawJurisdiction = (entry.data.jurisdiction ?? '').replace(/\s+/gu, ' ').trim();
+    const seatLabel = parseWaSeat(entry.data.position);
+
+    const localSpec = WA_LOCAL_ELECTED_OFFICES[rawOffice];
+    const localTypeId = WA_LOCAL_OFFICE_TYPE_BY_NAME[rawOffice];
+    if (localSpec !== undefined && localTypeId !== undefined) {
+      const unit = parseWaJurisdiction(rawJurisdiction, localSpec.allowedKinds);
+      if (unit === null) continue;
+      const seat: StatementSeat = {
+        state: 'WA',
+        officeTypeId: localTypeId,
+        officeTitle: localSpec.officeTitle,
+        jurisdictionName: unit.name,
+        seatLabel,
+      };
+      const key = `${localTypeId}|${unit.name}|${seatLabel ?? ''}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(seat);
+      }
+      continue;
+    }
+
+    const stateSpec = WA_STATE_OFFICE_TYPE_BY_NAME[rawOffice];
+    if (stateSpec !== undefined) {
+      const district =
+        stateSpec.officeTypeId === 'state-house' || stateSpec.officeTypeId === 'state-senate'
+          ? (LEG_DISTRICT_RE.exec(rawJurisdiction)?.[1] ?? null)
+          : null;
+      const jurisdictionName =
+        stateSpec.officeTypeId === 'trial-judge'
+          ? (parseWaJurisdiction(rawJurisdiction, ['county', 'city', 'town'])?.name ?? null)
+          : null;
+      const seat: StatementSeat = {
+        state: 'WA',
+        officeTypeId: stateSpec.officeTypeId,
+        officeTitle: stateSpec.officeTitle,
+        ...(district !== null ? { district } : {}),
+        ...(jurisdictionName !== null ? { jurisdictionName } : {}),
+        seatLabel,
+      };
+      const key = `${stateSpec.officeTypeId}|${district ?? ''}|${jurisdictionName ?? ''}|${seatLabel ?? ''}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(seat);
+      }
+    }
+  }
+  return out;
+}
 
 function soqlList(values: readonly string[]): string {
   return values.map((value) => `'${value.replace(/'/g, "''")}'`).join(', ');
@@ -192,14 +354,22 @@ export function socrataDate(value: string | undefined): string | null {
   return Number.isNaN(at.getTime()) ? null : at.toISOString().slice(0, 10);
 }
 
-/** An https URL on `host`, kept whole (a statement's link carries its id in the fragment); null otherwise. */
-function urlOn(value: string | undefined, host: string): string | null {
+/** An https URL on one of `hosts`, kept whole (a statement's link carries its id in the fragment); null otherwise. */
+function urlOn(value: string | undefined, hosts: string | ReadonlySet<string>): string | null {
   if (value === undefined) {
     return null;
   }
   try {
     const url = new URL(value.trim());
-    return url.protocol === 'https:' && url.hostname.toLowerCase() === host ? url.href : null;
+    if (url.protocol !== 'https:') return null;
+    const host = url.hostname.toLowerCase();
+    return typeof hosts === 'string'
+      ? host === hosts
+        ? url.href
+        : null
+      : hosts.has(host)
+        ? url.href
+        : null;
   } catch {
     return null;
   }
@@ -337,7 +507,17 @@ export function finalOrderDocuments(
 
 const CASE_COLUMNS = ['case', 'closed', 'respondent', 'status', 'url'] as const;
 const DOCUMENT_COLUMNS = ['case', 'document_type', 'url', 'case_url'] as const;
-const STATEMENT_COLUMNS = ['id', 'name', 'receipt_date', 'period_end', 'url'] as const;
+// Strictly non-PII columns only: never requests json, certification_name, certification_email,
+// certification_phone, certification, history, or candidacies.
+const STATEMENT_COLUMNS = [
+  'id',
+  'person_id',
+  'name',
+  'receipt_date',
+  'period_end',
+  'url',
+  'offices',
+] as const;
 
 /** The final orders with their texts read (a scan or an unreadable document is skipped). */
 export async function readWaPdcEnforcement(
@@ -481,20 +661,28 @@ export async function readWaPdcStatements(
   for (const raw of read.rows) {
     const parsed = StatementRowSchema.safeParse(raw);
     const row = parsed.success ? parsed.data : null;
-    const name = (row?.name ?? '').replace(/\s+/g, ' ').trim();
-    const documentUrl = urlOn(row?.url?.url, STATEMENT_HOST);
+    const name = (row?.name ?? '').replace(/\s+/gu, ' ').trim();
+    const documentUrl = urlOn(row?.url?.url, STATEMENT_HOSTS);
     if (row === null || name === '' || documentUrl === null) {
       counts.statementsSkipped += 1;
       continue;
     }
     const periodEnd = socrataDate(row.period_end);
+    const rawYear = periodEnd === null ? null : Number(periodEnd.slice(0, 4));
+    const year = rawYear !== null && rawYear >= 1900 && rawYear <= 2100 ? rawYear : null;
+    const rawPersonId =
+      typeof row.person_id === 'number' ? String(row.person_id) : (row.person_id ?? '').trim();
+    const personId = /^\d{1,20}$/u.test(rawPersonId) ? rawPersonId : null;
+    const seats = parseWaStatementOffices(row.offices);
     counts.statements += 1;
     statements.push({
       publisher: 'wa-pdc-f1',
       kind: 'statement_of_economic_interest',
       documentId: row.id,
+      ...(personId !== null ? { personId } : {}),
       filerName: name,
-      year: periodEnd === null ? null : Number(periodEnd.slice(0, 4)),
+      ...(seats.length > 0 ? { seats } : {}),
+      year,
       filedOn: socrataDate(row.receipt_date),
       documentUrl,
       sourceUrl: WA_F1_SOURCE_URL,

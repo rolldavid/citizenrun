@@ -61,13 +61,50 @@ describe('Ohio regular-term county base salaries', () => {
     }
   });
 
-  it('observes new terms, withholding mixed seats and prorated transitions', () => {
+  it('observes new terms, returning both statutory schedules for county commissioners and withholding prorated transitions', () => {
     const amounts = (templateKey: string, officeTypeId: string) =>
       [2026, 2027, 2028, 2029].map((year) => {
         const result = pay(year, { templateKey, officeTypeId });
         return result === null ? null : result.value.amountCents / 100;
       });
-    expect(amounts('county-commissioner', 'county-commission')).toEqual([59_917, null, null, null]);
+    // County commissioners: 2026 uniform 1.75%, 2027-2028 both statutory schedules (prior 1.75%
+    // for 2025-term seats & 5% for 2027-term seat), 2029 uniform 5% from Jan 3.
+    expect(amounts('county-commissioner', 'county-commission')).toEqual([
+      59_917, 60_966, 62_033, 71_576,
+    ]);
+    const comm2027 = pay(2027, {
+      templateKey: 'county-commissioner',
+      officeTypeId: 'county-commission',
+    });
+    expect(comm2027?.value.amountCents).toBe(6_096_600);
+    expect(comm2027?.value.maxAmountCents).toBe(6_492_200);
+    expect(comm2027?.value.schedules?.map((s) => s.amountCents)).toEqual([6_096_600, 6_492_200]);
+    expect(comm2027?.citation).toMatchObject({
+      validFrom: '2027-01-01',
+      validTo: '2027-12-31',
+      sourceUrl: 'https://codes.ohio.gov/ohio-revised-code/section-325.18',
+    });
+    expect(comm2027?.citation.citation).toContain('tables 1a & 1b');
+    const comm2028 = pay(2028, {
+      templateKey: 'county-commissioner',
+      officeTypeId: 'county-commission',
+    });
+    expect(comm2028?.value.amountCents).toBe(6_203_300);
+    expect(comm2028?.value.maxAmountCents).toBe(6_816_800);
+    const comm2029Early = ohRules.countyPay({
+      year: 2029,
+      asOf: '2029-01-02',
+      office: { ...office, templateKey: 'county-commissioner', officeTypeId: 'county-commission' },
+    });
+    expect(comm2029Early?.value.amountCents).toBe(6_311_900);
+    expect(comm2029Early?.value.maxAmountCents).toBe(7_157_600);
+    const comm2029New = ohRules.countyPay({
+      year: 2029,
+      asOf: '2029-01-03',
+      office: { ...office, templateKey: 'county-commissioner', officeTypeId: 'county-commission' },
+    });
+    expect(comm2029New?.value.amountCents).toBe(7_157_600);
+    expect(comm2029New?.value.maxAmountCents).toBeUndefined();
     expect(amounts('county-auditor', 'county-clerk')).toEqual([78_412, 79_784, 89_210, 93_671]);
     expect(pay(2027)?.citation).toMatchObject({
       validFrom: '2027-01-01',

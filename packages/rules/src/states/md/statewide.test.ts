@@ -367,7 +367,7 @@ describe('MD statewide part', () => {
           if (track === 'independent') {
             expect(declaration?.note?.quote).toContain('not later than the first Monday in July');
           } else {
-            expect(declaration?.note).toBeNull();
+            expect(declaration?.note?.ruleCitation).toBe('Md. Code, Election Law § 5-301(c)');
           }
         }
       }

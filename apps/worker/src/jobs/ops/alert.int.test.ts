@@ -38,6 +38,10 @@ const SAMPLES = {
     version: '20270115T060000Z-full',
   },
   bundle_blocked: { bundleId: '0195d2c4-0000-7000-8000-000000000002' },
+  parts_behind: {
+    bundleId: '0195d2c4-0000-7000-8000-000000000002',
+    parts: 'LA (3 days), NY-city (4 days)',
+  },
   filings_withdrawal_gate: { bundleId: '0195d2c4-0000-7000-8000-000000000002', state: 'WA' },
   filings_missing: {
     bundleId: '0195d2c4-0000-7000-8000-000000000002',

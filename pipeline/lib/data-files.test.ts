@@ -14,6 +14,7 @@ import {
   ExecutiveActionIssuesFileSchema,
   FundingTopicsFileSchema,
   PartiesFileSchema,
+  PrecinctMapsSchema,
   PrecinctRolloutSchema,
   RegistryEntrySchema,
   REGISTER_FILES,
@@ -26,6 +27,7 @@ import {
   WaveDatesSchema,
   checkMedslOfficeMap,
   checkPowerPhrases,
+  checkPrecinctMaps,
   checkSearchSynonyms,
   hasMarker,
   loadBoundarySources,
@@ -37,12 +39,16 @@ import {
   loadMedslOfficeMap,
   loadParties,
   loadPhotoTerms,
+  loadPrecinctMaps,
   loadPrecinctRollout,
+  precinctMapForState,
   loadPowerPhrases,
   loadPowers,
   loadRegistries,
   loadSnapshotSources,
   loadSources,
+  GovernorTermsFileSchema,
+  loadGovernorTerms,
   loadStatewideWikidata,
   loadTimezones,
   loadTraining,
@@ -79,15 +85,40 @@ import {
   loadFinanceCalendars,
   BUNDLE_WITHHOLDS_FILE,
   BundleWithholdsFileSchema,
+  COUNTY_COMBINED_OFFICES_FILE,
   activeBundleWithholds,
+  buildCountyCombinedOfficeIndex,
   loadBundleWithholds,
+  loadCountyCombinedOffices,
+  parseCountyCombinedOfficesCsv,
   SPECIAL_ELECTIONS_FILE,
   SpecialElectionsFileSchema,
+  UNOPPOSED_RULES_FILE,
   WINNER_HOLDS_FILE,
   WinnerHoldsFileSchema,
   loadSpecialElections,
+  loadUnopposedRules,
   loadWinnerHolds,
+  COUNTY_LOCAL_DIRECTORIES_FILE,
+  CountyLocalDirectoriesFileSchema,
+  loadCountyLocalDirectories,
+  loadCountyLocalDirectoriesSync,
+  COUNTY_DIRECTORY_UNIT_ALIASES_FILE,
+  CountyDirectoryUnitAliasesFileSchema,
+  loadCountyDirectoryUnitAliases,
+  loadCountyDirectoryUnitAliasesSync,
+  VOTE_DESK_FILE,
+  loadVoteDesk,
+  loadVoteDeskSync,
+  SEASON_FILINGS_FILE,
+  SeasonFilingsFileSchema,
+  loadSeasonFilings,
+  SPECIAL_WATCH_LIST_FILE,
+  SpecialWatchListFileSchema,
+  loadSpecialWatchList,
 } from './data-files.ts';
+import { loadCrawlRegistries } from '../crawl/registry-schema.ts';
+import { chooseListLink } from './reachability.ts';
 import type {
   DataFileFinding,
   RecordsFiles,
@@ -170,11 +201,88 @@ describe('the register files', () => {
       loadWaveDates(),
       loadTraining(),
       loadStatewideWikidata(),
+      loadGovernorTerms(),
     ]);
     expect(loaded).toHaveLength(Object.keys(REGISTER_FILES).length);
-    const [sources, , , , , , , nicknames, snapshots, timezones, parties, , , statewideWikidata] =
-      loaded;
+    const [
+      sources,
+      ,
+      ,
+      ,
+      ,
+      ,
+      ,
+      nicknames,
+      snapshots,
+      timezones,
+      parties,
+      ,
+      ,
+      statewideWikidata,
+      governorTerms,
+    ] = loaded;
     expect(statewideWikidata.entries.length).toBeGreaterThanOrEqual(150);
+    expect(governorTerms.entries).toHaveLength(114);
+    expect(new Set(governorTerms.entries.map((entry) => entry.state)).size).toBe(50);
+    expect(
+      governorTerms.entries
+        .filter((entry) => entry.until === '2027-01-01')
+        .map((entry) => entry.state)
+        .sort(),
+    ).toEqual(['MI', 'NM']);
+    expect(
+      governorTerms.entries
+        .filter((entry) => entry.until === '2027-01-04')
+        .map((entry) => entry.state)
+        .sort(),
+    ).toEqual(['CA', 'MN', 'NV', 'WI', 'WY']);
+    // No incoming future term has an open-ended until.
+    expect(
+      governorTerms.entries.filter((entry) => entry.until === null && entry.since >= '2027-01-01'),
+    ).toEqual([]);
+    // Reject overlapping terms and multiple open-ended governors in one state.
+    expect(
+      problemsOf(
+        [
+          'schema_version: 1',
+          'entries:',
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q887111'",
+          "    since: '2011-01-01'",
+          "    until: '2019-01-02'",
+          "    agrees_with_openstates: 'not in that file'",
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q5607720'",
+          "    since: '2019-01-01'",
+          "    until: '2027-01-01'",
+          "    agrees_with_openstates: 'not in that file'",
+        ].join('\n'),
+        GovernorTermsFileSchema,
+      ).join('\n'),
+    ).toMatch(/entries.*1.*since.*governor terms in one state must not overlap/u);
+    expect(
+      problemsOf(
+        [
+          'schema_version: 1',
+          'entries:',
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q5607720'",
+          "    since: '2019-01-01'",
+          '    until: null',
+          "    agrees_with_openstates: 'not in that file'",
+          "  - state: 'MI'",
+          "    position_id: 'Q5589680'",
+          "    person_id: 'Q9999999'",
+          "    since: '2027-01-01'",
+          '    until: null',
+          "    agrees_with_openstates: 'not in that file'",
+        ].join('\n'),
+        GovernorTermsFileSchema,
+      ).join('\n'),
+    ).toMatch(/entries.*1.*until.*a state may have at most one open-ended governor term/u);
     expect(sources.length).toBeGreaterThan(30);
     expect(Object.isFrozen(sources)).toBe(true);
     expect(Object.isFrozen(sources[0])).toBe(true);
@@ -278,6 +386,8 @@ describe('the register files', () => {
       'ca-sos-results',
       'clarity-enr',
       'co-sos-results',
+      'county-archive-official',
+      'ct-ctems-results',
       'ct-sots-results',
       'dc-boe-certified-results',
       'de-sos-results',
@@ -288,12 +398,17 @@ describe('the register files', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-county-results',
+      'il-electionstats-results',
       'il-liberty-txt',
+      'il-platinum-results',
       'il-regional-enr',
       'il-sbe-results',
       'in-results',
+      'ks-local-results',
       'ks-sos-results',
       'ky-sbe-results',
+      'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
       'md-sbe-results',
@@ -301,10 +416,14 @@ describe('the register files', () => {
       'md-sbe-results-np',
       'md-sbe-results-rep',
       'me-sos-results',
+      'mi-county-pdfs',
+      'mi-county-pdfs-south',
+      'mi-marquette-archive',
       'mi-sos-results',
       'mn-sos-results',
       'mo-sos-results',
       'mp-cec',
+      'ms-sos-results',
       'mt-county-results',
       'mt-results',
       'nc-enrs',
@@ -318,10 +437,14 @@ describe('the register files', () => {
       'nv-clark-results',
       'nv-sos-results',
       'ny-nyc-boe-results',
+      'ny-otsego-results',
       'ny-sboe-results',
       'oh-boe-county-pdfs',
+      'oh-county-results',
       'oh-sos-results',
       'ok-sos-results',
+      'openelections-county-officers',
+      'or-county-results',
       'or-sos-results',
       'pa-dos-results',
       'ri-boe-results',
@@ -331,11 +454,14 @@ describe('the register files', () => {
       'smartresults',
       'tn-sos-results',
       'tx-sos-results',
+      'tx-sos-unopposed',
       'tx-tlc-results',
       'ut-ltgov-results',
       'va-results',
+      'vt-sos-open-results',
       'vt-sos-results',
       'wa-results',
+      'wi-county-canvass',
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
@@ -719,25 +845,43 @@ describe('sourceHostRules', () => {
       'accessliberty.com',
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
+      'alconacountymi.com',
       'api.danecounty.gov',
+      'api.github.com',
       'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
+      'boe.clermontcountyohio.gov',
+      'boe.guernseycounty.gov',
+      'boe.ottawa.oh.gov',
+      'bondcountyil.gov',
+      'candidate.texas-election.com',
+      'clintonco.illinois.gov',
+      'columbiana.boe.ohio.gov',
       'countyelectionresults.nebraska.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
+      'ctemspublic.tgstg.net',
       'data.capitol.texas.gov',
+      'data.delaware.gov',
+      'detroitmi.gov',
       'elect.ky.gov',
+      'electionarchive.mqtco.org',
       'electionarchive.vermont.gov',
+      'electionarchive.washtenaw.org',
       'electionhistory.ct.gov',
+      'electionhistory.madisoncountyil.gov',
       'electionresults.dcboe.org',
+      'electionresults.iowa.gov',
       'electionresults.mt.gov',
       'electionresults.nebraska.gov',
+      'electionresults.ri.gov',
       'electionresults.sd.gov',
       'electionresults.sos.mn.gov',
       'electionresults.sos.nm.gov',
       'electionresults.utah.gov',
+      'elections.calhouncountymi.gov',
       'elections.cdn.sos.ca.gov',
       'elections.clarkcountynv.gov',
       'elections.delaware.gov',
@@ -745,16 +889,29 @@ describe('sourceHostRules', () => {
       'elections.il.gov',
       'elections.maryland.gov',
       'elections.ny.gov',
+      'electionstats.hancockcounty-il.gov',
       'electionstats.sos.nm.gov',
       'electionstats.state.ma.us',
+      'enr-results-api.totalresults.com',
       'enr.indianavoters.in.gov',
       'files.hawaii.gov',
+      'fultoncountyilelections.gov',
+      'hillsdalecounty.gov',
       'historical.elections.virginia.gov',
+      'iroquoiscountyil.gov',
+      'jaspercountyillinois.gov',
+      'liveresults.boe.ohio.gov',
       'livevoterturnout.com',
+      'menardcountyil.gov',
       'miboecfr.nictusa.com',
+      'montgomerycountyil.gov',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
+      'oceana.mi.us',
       'platinumelectionresults.com',
+      'pollresults.net',
+      'presqueislecounty.org',
+      'raw.githubusercontent.com',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
@@ -764,6 +921,7 @@ describe('sourceHostRules', () => {
       'results.saccounty.gov',
       'results.sos.ga.gov',
       'results.sos.nd.gov',
+      'results.tally-enr.com',
       'results.texas-election.com',
       'results.vote.wa.gov',
       'results.voteidaho.gov',
@@ -783,22 +941,38 @@ describe('sourceHostRules', () => {
       'sos.nh.gov',
       'sos.tn.gov',
       'sos.wyo.gov',
+      'static.electionresults.vermont.gov',
       'va2.elstats.civera.com',
+      'vote.delawarecountyohio.gov',
+      'vote.franklincountyohio.gov',
       'vote.nyc',
+      'vote.utah.gov',
       'voteidaho.gov',
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
+      'waynecountyil.gov',
+      'wexfordcounty.org',
+      'www.alpenacounty.org',
+      'www.antrimcountymi.gov',
       'www.boe.ohio.gov',
+      'www.cheboygancounty.net',
+      'www.co.marion.or.us',
+      'www.co.portage.wi.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.gogebic.gov',
+      'www.ike-lab.com',
       'www.livevoterturnout.com',
+      'www.mackinaccounty.net',
       'www.maine.gov',
+      'www.menomineecountymi.gov',
       'www.michigan.gov',
       'www.nj.gov',
       'www.nvsos.gov',
       'www.ohiosos.gov',
+      'www.otsegocountyny.gov',
       'www.pa.gov',
       'www.ri.gov',
       'www.sdvote.com',
@@ -806,9 +980,14 @@ describe('sourceHostRules', () => {
       'www.sos.arkansas.gov',
       'www.sos.ca.gov',
       'www.sos.mo.gov',
+      'www.sos.ms.gov',
       'www.sos.nd.gov',
       'www.sos.nh.gov',
+      'www.stclaircountyil.gov',
+      'www.tuscolacounty.org',
+      'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
+      'www.wkyt.com',
     ]);
   });
 
@@ -1081,6 +1260,100 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+
+  it('accepts fips_state reassignments and added units while refusing malformed combinations', () => {
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '185785',
+        fips_state: '23',
+        reason: 'Unit is in Maine.',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        fips_county: '027',
+        reason: 'Consolidated school district.',
+      }).success,
+    ).toBe(true);
+    // Added units require name, fips_state, and tab; cannot combine add and exclude.
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        reason: 'Missing required fields.',
+      }).success,
+    ).toBe(false);
+    expect(
+      UnitOverrideSchema.safeParse({
+        pid6: '994527',
+        add: true,
+        exclude: true,
+        tab: 'School District',
+        name: 'Clarendon County School District',
+        fips_state: '45',
+        reason: 'Contradictory flags.',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts dated dissolution and merger overrides and rejects inverted date ranges', () => {
+    const base = {
+      pid6: '164024',
+      reason: 'Dissolved into reorganized Town of Ellettsville effective January 1, 2027.',
+    };
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        ended_on: '2027-01-01',
+        successor_pid6: '163619',
+        source_url: 'https://ellettsville.in.us/egov/apps/document/center.egov?view=item&id=1788',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        name: 'Tri-Township',
+        effective_on: '2026-01-01',
+      }).success,
+    ).toBe(true);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        effective_on: '2027-02-01',
+        ended_on: '2027-01-01',
+      }).success,
+    ).toBe(false);
+    expect(
+      UnitOverrideSchema.safeParse({
+        ...base,
+        ended_on: '2027-01-01',
+        successor_pid6: '16361',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('closes the five dissolved SC school units, keeps Barnwell (182724) open, moves 185785 to Maine, and adds Clarendon', async () => {
+    const overrides = await loadUnitOverrides();
+    const byPid6 = new Map(overrides.map((row) => [row.pid6, row]));
+    for (const closedPid6 of ['182731', '187473', '118586', '112947', '182725']) {
+      expect(byPid6.get(closedPid6)?.exclude, closedPid6).toBe(true);
+    }
+    // Barnwell County School District (census:182724) MUST remain open.
+    expect(byPid6.get('182724')?.exclude).toBeUndefined();
+    expect(byPid6.get('185785')?.fips_state).toBe('23');
+    expect(byPid6.get('994527')).toMatchObject({
+      add: true,
+      tab: 'School District',
+      name: 'Clarendon County School District',
+      fips_state: '45',
+      fips_county: '027',
+    });
   });
 });
 
@@ -1546,6 +1819,7 @@ const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntri
     'medsl-office-map.yaml',
     'office-types.yaml',
     'bundle-withholds.yaml',
+    'precinct-maps.yaml',
   ].map((file) => [file, true]),
 );
 
@@ -3099,6 +3373,95 @@ describe('data/precinct-rollout.yaml', () => {
   });
 });
 
+describe('data/precinct-maps.yaml', () => {
+  it('validates the committed precinct map register and verifies every dataset exists in sources.yaml', async () => {
+    const [maps, sources] = await Promise.all([loadPrecinctMaps(), loadSources()]);
+    expect(maps.length).toBeGreaterThan(0);
+    const sourceIds = new Set(sources.map((s) => s.id));
+    expect(checkPrecinctMaps(maps, sourceIds)).toEqual([]);
+    const mi = precinctMapForState(maps, 'MI');
+    expect(mi).not.toBeNull();
+    expect(mi?.state_fips).toBe('26');
+    expect(mi?.dataset).toBe('mi-sos-precincts');
+    expect(mi?.expected_count).toBe(3895);
+    expect(mi?.expected_counties).toBe(83);
+    expect(mi?.replaces_2020_vtd).toBe(true);
+    const indiana = precinctMapForState(maps, 'IN');
+    expect(indiana).not.toBeNull();
+    expect(indiana?.state_fips).toBe('18');
+    expect(indiana?.dataset).toBe('in-gio-precincts');
+    expect(indiana?.object_id_field).toBe('objectid');
+    expect(indiana?.expected_count).toBe(5121);
+    expect(indiana?.expected_counties).toBe(92);
+    expect(indiana?.replaces_2020_vtd).toBe(true);
+    expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
+  });
+
+  it('rejects mismatched state_fips, duplicate states, invalid counties, and missing pagination bounds', () => {
+    const base = {
+      state: 'IN',
+      state_fips: '18',
+      dataset: 'in-precincts',
+      edition: '2026-09-11',
+      map_year: 2026,
+      format: 'arcgis_geojson',
+      url: 'https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0',
+      source_url: 'https://gisdata.in.gov/',
+      key_field: 'p26_stfid',
+      county_field: 'p26county',
+      county_fips_mode: '3digit',
+      label_field: 'p26',
+      expected_count: 5121,
+      expected_counties: 92,
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+    };
+    expect(() =>
+      parseYamlWith(stringify([base]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
+    ).not.toThrow();
+
+    // Wrong state_fips
+    expect(() =>
+      parseYamlWith(
+        stringify([{ ...base, state_fips: '26' }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // Duplicate state
+    expect(() =>
+      parseYamlWith(
+        stringify([base, { ...base, dataset: 'in-precincts-2' }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // County not belonging to state_fips
+    expect(() =>
+      parseYamlWith(
+        stringify([{ ...base, expected_counties: 1, counties: ['26125'] }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // Missing max_record_count for arcgis_geojson
+    const noPage = { ...base } as Record<string, unknown>;
+    delete noPage['max_record_count'];
+    expect(() =>
+      parseYamlWith(stringify([noPage]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
+    ).toThrow(DataFileError);
+
+    // Unregistered dataset id reported by checkPrecinctMaps
+    expect(checkPrecinctMaps([base as never], new Set(['mi-sos-precincts']))).toEqual([
+      '[0] (IN): dataset in-precincts is not registered in data/sources.yaml',
+    ]);
+  });
+});
+
 describe("state donors' category keys (D-946)", () => {
   const LABEL = 'data/funding/states/ZZ/donors.yaml';
   const DONOR = {
@@ -3460,12 +3823,15 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(60);
+    expect(entries).toHaveLength(101);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(79);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
+    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });
 
-  it('rejects duplicate ids, filing closes after election, http urls, and missing target keys', () => {
+  it('rejects duplicate ids, invalid kind, filing closes after election, http urls, and missing target keys', () => {
     const valid = [
       '- id: zz-2027-sample-special',
       '  state: ZZ',
@@ -3483,6 +3849,24 @@ describe('data/special-elections.yaml', () => {
       "  verified_on: '2026-12-24'",
     ].join('\n');
     expect(problemsOf(valid, SpecialElectionsFileSchema)).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: general\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: primary\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: recall\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).not.toEqual([]);
     expect(problemsOf(`${valid}\n${valid}`, SpecialElectionsFileSchema)).not.toEqual([]);
     expect(
       problemsOf(valid.replace('2027-01-12', '2027-04-10'), SpecialElectionsFileSchema),
@@ -3524,10 +3908,20 @@ describe('campaign finance source register entries', () => {
 describe('data/winner-holds.yaml', () => {
   it('validates the committed winner holds file and returns frozen entries', async () => {
     const entries = await loadWinnerHolds();
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(12);
     expect(entries.map((entry) => entry.id)).toEqual([
       'ar-2026-boone-county-assessor',
       'tx-2026-house-93',
+      'or-2025-prairie-city-mayor-recall',
+      'or-2026-lake-county-sd7-pos2-recall',
+      'in-2026-richland-township-monroe-trustee',
+      'in-2026-richland-township-monroe-board-thrasher',
+      'in-2026-richland-township-monroe-board-thomsen',
+      'in-2026-richland-township-monroe-board-willibey',
+      'nv-2026-assembly-3',
+      'nv-2026-assembly-37',
+      'nv-2024-senate-6',
+      'nv-2026-district-court-8-dept-6',
     ]);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
@@ -3560,6 +3954,719 @@ describe('data/winner-holds.yaml', () => {
     try {
       await expect(loadWinnerHolds(dir)).resolves.toEqual([]);
       expect(WINNER_HOLDS_FILE).toBe('winner-holds.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/unopposed-rules.csv', () => {
+  it('validates the committed unopposed rules table covering all 50 states and DC', async () => {
+    const rules = await loadUnopposedRules();
+    expect(rules.length).toBeGreaterThanOrEqual(70);
+    const states = new Set(rules.map((r) => r.state));
+    expect(states.size).toBe(51);
+    expect(Object.isFrozen(rules)).toBe(true);
+    expect(Object.isFrozen(rules[0])).toBe(true);
+
+    // California school boards are seated without a board of supervisors appointment resolution.
+    const caSchools = rules.find((r) => r.state === 'CA' && r.office_levels.includes('school'));
+    expect(caSchools).toMatchObject({
+      rule_class: 'A',
+      policy: 'off_ballot_declared',
+      on_ballot: 'no',
+    });
+    // Mississippi requires every race on the ballot to be unopposed (off_ballot_if_local_vote).
+    const ms = rules.find((r) => r.state === 'MS');
+    expect(ms).toMatchObject({
+      rule_class: 'A',
+      policy: 'off_ballot_if_local_vote',
+    });
+    // Class C town rows never allow off-ballot seating.
+    const ncTowns = rules.find((r) => r.state === 'NC' && r.office_levels.includes('municipal'));
+    expect(ncTowns).toMatchObject({ rule_class: 'C', policy: 'writein_can_beat' });
+    const nyLocal = rules.find((r) => r.state === 'NY' && r.office_levels.includes('municipal'));
+    expect(nyLocal).toMatchObject({ rule_class: 'C', policy: 'writein_can_beat' });
+  });
+
+  it('rejects Class C/D rows that permit off-ballot seating and returns empty when absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-unopposed-rules-'));
+    try {
+      await expect(loadUnopposedRules(dir)).resolves.toEqual([]);
+      expect(UNOPPOSED_RULES_FILE).toBe('unopposed-rules.csv');
+
+      const badCsv = [
+        'state,scope,office_levels,rule_class,policy,on_ballot,write_in_rule,winner_is_certain_from,minimum_votes,exceptions,statute,statute_url,verification_status,evidence_paper,publisher',
+        'NC,municipal,municipal,C,off_ballot_declared,yes,any write-in,canvass,one_vote,,G.S. 163-123,https://www.ncleg.gov/,verified_statute,results,SBE',
+      ].join('\n');
+      await writeFile(join(dir, UNOPPOSED_RULES_FILE), badCsv);
+      await expect(loadUnopposedRules(dir)).rejects.toThrow(/Class C\/D/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-local-directories.yaml', () => {
+  it('validates the committed county local directories register across all 278 county lists and voter-system reports', async () => {
+    const entries = await loadCountyLocalDirectories();
+    const byState = (st: string) => entries.filter((entry) => entry.state === st);
+    const ca = byState('CA');
+    const wi = byState('WI');
+    const ny = byState('NY');
+    const wa = byState('WA');
+    const tx = byState('TX');
+    const mi = byState('MI');
+    const il = byState('IL');
+    const mn = byState('MN');
+    const nd = byState('ND');
+    const sd = byState('SD');
+    const ks = byState('KS');
+    expect(entries).toHaveLength(278);
+    expect(ca).toHaveLength(10);
+    expect(wi).toHaveLength(39);
+    expect(ny).toHaveLength(33);
+    expect(mi).toHaveLength(28);
+    expect(il).toHaveLength(43);
+    expect(mn).toHaveLength(47);
+    expect(nd).toHaveLength(19);
+    expect(sd).toHaveLength(8);
+    expect(ks).toHaveLength(25);
+    expect(wa).toHaveLength(6);
+    expect(tx).toHaveLength(6);
+    expect(byState('OR')).toHaveLength(2);
+    expect(byState('GA')).toHaveLength(2);
+    expect(byState('MT')).toHaveLength(2);
+    expect(byState('SC')).toHaveLength(2);
+    expect(byState('VA')).toHaveLength(2);
+    expect(byState('WY')).toHaveLength(2);
+    expect(byState('AZ')).toHaveLength(1);
+    expect(byState('ID')).toHaveLength(1);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(278);
+    expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(52);
+    expect(entries.map((entry) => entry.directory)).toContain('nd-williams-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nd-divide-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nd-ransom-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('sd-yankton-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ks-cowley-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ks-chase-townships-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-langlade-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-price-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-trempealeau-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-eau-claire-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-iowa-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-oconto-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-adams-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wi-barron-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-antrim-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-chippewa-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(19);
+    expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
+    expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-peoria-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-tazewell-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-henry-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-livingston-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-macon-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-lasalle-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('il-quad-cities-regional-directory');
+    expect(il.filter((entry) => entry.shape === 'il_county_book')).toHaveLength(29);
+    expect(
+      il
+        .filter(
+          (entry) =>
+            entry.shape === 'il_county_book' &&
+            entry.expected_kinds.some((k) => k === 'village' || k === 'city'),
+        )
+        .every((entry) => entry.turnover_hold_on === '2027-05-01'),
+    ).toBe(true);
+    expect(entries.map((entry) => entry.directory)).toContain('mn-martin-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('mn-pennington-local-directory');
+    expect(il.find((entry) => entry.county === 'Tazewell')).toMatchObject({
+      column_split: true,
+      max_bytes: 40000000,
+    });
+    expect(mn.find((entry) => entry.county === 'Martin')?.edition_date).toBe('2027');
+    expect(
+      mn.filter((entry) => entry.effective_from === '2027-01-05').map((e) => e.directory),
+    ).toEqual([
+      'mn-cottonwood-local-directory',
+      'mn-swift-local-directory',
+      'mn-itasca-cities-directory',
+      'mn-chippewa-cities-directory',
+      'mn-rock-cities-directory',
+      'mn-crow-wing-cities-directory',
+      'mn-freeborn-cities-directory',
+      'mn-clay-cities-directory',
+      'mn-mower-cities-directory',
+      'mn-morrison-cities-directory',
+      'mn-stevens-cities-directory',
+      'mn-fillmore-cities-directory',
+      'mn-polk-cities-directory',
+      'mn-kandiyohi-cities-directory',
+    ]);
+    expect(
+      mn
+        .filter((entry) => entry.expected_kinds.includes('township'))
+        .every((entry) => entry.turnover_hold_on === '2027-03-09'),
+    ).toBe(true);
+    expect(mn.filter((entry) => entry.shape === 'town_pages').map((e) => e.county)).toEqual([
+      'Otter Tail',
+      'Aitkin',
+      'McLeod',
+      'Grant',
+      'Todd',
+      'Stearns',
+    ]);
+    expect(mi.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
+      'Alcona',
+      'Cass',
+      'Eaton',
+      'Lenawee',
+      'Oakland',
+      'Shiawassee',
+      'Wayne',
+    ]);
+    expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ca-ventura-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('or-umatilla-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('wa-skagit-dike-drainage-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('tx-brazoria-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-monroe-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-niagara-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-tioga-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-warren-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-cortland-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-seneca-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-otsego-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-franklin-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-fulton-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-wayne-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-jefferson-councils-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
+    expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
+    expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(27);
+    expect(
+      ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
+    ).toEqual(['Clinton', 'Warren', 'Wayne']);
+    expect(ny.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
+      'Broome',
+      'Delaware',
+      'Essex',
+      'Oswego',
+    ]);
+    expect(ny.find((entry) => entry.county === 'Cayuga')?.edition_date).toBe('2026-04-15');
+    expect(ny.find((entry) => entry.county === 'Erie')?.format).toBe('xlsx');
+    expect(ny.find((entry) => entry.directory === 'ny-cattaraugus-local-directory')).toMatchObject({
+      edition_date: '2026-04-15',
+      format: 'pdf',
+      landing_url:
+        'https://www.cattco.gov/sites/default/files/downloads/county-directory-20260415.pdf',
+      column_split: false,
+    });
+    expect(
+      ny.find((entry) => entry.directory === 'ny-jefferson-local-directory')?.expected_kinds,
+    ).toEqual(['town']);
+    expect(
+      ny.find((entry) => entry.directory === 'ny-jefferson-councils-directory')?.expected_kinds,
+    ).toEqual(['city', 'village']);
+    expect(
+      entries.find((e) => e.directory === 'or-umatilla-local-directory')?.voter_report_kind,
+    ).toBe('or_dp012a');
+    expect(
+      entries.find((e) => e.directory === 'ca-ventura-local-directory')?.voter_report_kind,
+    ).toBe('ca_oimr011');
+    expect(entries.find((e) => e.directory === 'tx-brazoria-local-directory')?.name_order).toBe(
+      'last_first',
+    );
+    expect(entries.find((e) => e.directory === 'tx-ellis-local-directory')?.term_end_day).toEqual({
+      city: '05-31',
+      school_district: '05-31',
+      special_district: '05-31',
+    });
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(loadCountyLocalDirectoriesSync()).toEqual(entries);
+    expect(DATA_FILE_LOADERS['countyLocalDirectories']).toBe(loadCountyLocalDirectories);
+    expect(COUNTY_LOCAL_DIRECTORIES_FILE).toBe('county-local-directories.yaml');
+  });
+
+  it('rejects duplicate directory keys, wrong state prefix, bad URLs, invalid shapes, mismatched voter_report_kind, and missing link rules', () => {
+    const valid = [
+      '- directory: ca-fixture-local-directory',
+      '  state: CA',
+      '  county: Fixture',
+      "  county_geoid: '06099'",
+      '  publisher: Fixture County Registrar',
+      '  landing_url: https://example.gov/elections',
+      '  edition_link:',
+      "    href_pattern: 'elected.*\\\\.pdf'",
+      '    text_pattern: null',
+      '    direct_url: https://example.gov/elected.pdf',
+      '    pick: newest_year',
+      '  format: pdf',
+      '  shape: block',
+      '  term_date_order: after_name',
+      '  skip_words: [appointed]',
+      "  expected_refresh_by: '2027-01-31'",
+      '  expected_kinds: [city, school_district]',
+    ].join('\n');
+
+    expect(problemsOf(valid, CountyLocalDirectoriesFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, CountyLocalDirectoriesFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('ca-fixture-local-directory', 'tx-fixture-local-directory'),
+        CountyLocalDirectoriesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('https://', 'http://'), CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('shape: block', 'shape: unknown'), CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(`${valid}\n  voter_report_kind: or_dp012a`, CountyLocalDirectoriesFileSchema),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("href_pattern: 'elected.*\\\\.pdf'", 'href_pattern: null'),
+        CountyLocalDirectoriesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when county-local-directories.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-county-local-dirs-'));
+    try {
+      await expect(loadCountyLocalDirectories(dir)).resolves.toEqual([]);
+      expect(loadCountyLocalDirectoriesSync(dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-directory-unit-aliases.yaml', () => {
+  it('validates the committed county-scoped alias table and enforces county + kind isolation', async () => {
+    const aliases = await loadCountyDirectoryUnitAliases();
+    expect(aliases.length).toBeGreaterThanOrEqual(45);
+    expect(Object.isFrozen(aliases)).toBe(true);
+    expect(Object.isFrozen(aliases[0])).toBe(true);
+    expect(loadCountyDirectoryUnitAliasesSync()).toEqual(aliases);
+    expect(DATA_FILE_LOADERS['countyDirectoryUnitAliases']).toBe(loadCountyDirectoryUnitAliases);
+    expect(COUNTY_DIRECTORY_UNIT_ALIASES_FILE).toBe('county-directory-unit-aliases.yaml');
+    expect(
+      aliases.find((a) => a.county_geoid === '41059' && a.printed_name === 'Echo Fire District')
+        ?.census_unit_key,
+    ).toBe('census:111770');
+    expect(
+      aliases.find((a) => a.county_geoid === '48139' && a.printed_name === 'MIDLOTHIAN ISD')
+        ?.unit_kind,
+    ).toBe('school_district');
+  });
+
+  it('rejects duplicate county-scoped aliases, invalid census keys, and school/water districts tagged as towns', () => {
+    const valid = [
+      '- state: OR',
+      "  county_geoid: '41059'",
+      '  printed_name: Echo Fire District',
+      '  unit_kind: special_district',
+      '  census_unit_key: census:111770',
+      '  census_name: Echo Rural Fire Protection District',
+    ].join('\n');
+
+    expect(problemsOf(valid, CountyDirectoryUnitAliasesFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, CountyDirectoryUnitAliasesFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('census:111770', 'bad:111770'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('unit_kind: special_district', 'unit_kind: town'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        [
+          '- state: TX',
+          "  county_geoid: '48139'",
+          '  printed_name: MIDLOTHIAN ISD',
+          '  unit_kind: city',
+          '  census_unit_key: census:182930',
+          '  census_name: Midlothian Independent School District',
+        ].join('\n'),
+        CountyDirectoryUnitAliasesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+
+  it('returns an empty list when county-directory-unit-aliases.yaml is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-county-unit-aliases-'));
+    try {
+      await expect(loadCountyDirectoryUnitAliases(dir)).resolves.toEqual([]);
+      expect(loadCountyDirectoryUnitAliasesSync(dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/county-combined-offices.csv', () => {
+  it('validates the committed California county ballot-title table and exact coverage counts', async () => {
+    const rows = await loadCountyCombinedOffices();
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(Object.isFrozen(rows[0])).toBe(true);
+    expect(Object.isFrozen(rows[0]?.offices)).toBe(true);
+
+    const active = rows.filter(
+      (row) =>
+        row.state === 'CA' &&
+        row.from <= '2026-12-26' &&
+        (row.to === null || '2026-12-26' <= row.to),
+    );
+    const counties = new Set(active.map((row) => row.county));
+    expect(counties.size).toBe(57);
+
+    const sheriffCoroner = new Set(
+      active
+        .filter((row) => row.offices.includes('sheriff') && row.offices.includes('coroner'))
+        .map((row) => row.county),
+    );
+    expect(sheriffCoroner.size).toBe(43);
+
+    const withTreasurer = new Set(
+      active.filter((row) => row.offices.includes('treasurer')).map((row) => row.county),
+    );
+    expect(withTreasurer.size).toBe(47);
+    for (const appointed of [
+      'Alpine',
+      'Glenn',
+      'Kings',
+      'Los Angeles',
+      'Marin',
+      'Mono',
+      'Sacramento',
+      'Santa Clara',
+      'Tulare',
+      'Yolo',
+    ]) {
+      expect(withTreasurer.has(appointed), appointed).toBe(false);
+    }
+
+    const withRecorder = new Set(
+      active.filter((row) => row.offices.includes('register_of_deeds')).map((row) => row.county),
+    );
+    const withClerk = new Set(
+      active.filter((row) => row.offices.includes('county_clerk')).map((row) => row.county),
+    );
+    expect(withRecorder.size).toBe(52);
+    expect(withClerk.size).toBe(51);
+
+    // Mendocino split Auditor-Controller from Treasurer-Tax Collector on 2026-07-05.
+    const index = buildCountyCombinedOfficeIndex(rows);
+    const mendocino = index.byStateCounty.get('CA|mendocino') ?? [];
+    expect(
+      mendocino.find(
+        (row) =>
+          row.from === '2023-01-02' && row.to === '2026-07-04' && row.offices.includes('treasurer'),
+      )?.offices,
+    ).toEqual(['auditor', 'treasurer', 'tax_collector']);
+    expect(
+      mendocino.find(
+        (row) => row.from === '2026-07-05' && row.to === null && row.offices.includes('treasurer'),
+      )?.offices,
+    ).toEqual(['treasurer', 'tax_collector']);
+    expect(
+      mendocino.find(
+        (row) => row.from === '2026-07-05' && row.to === null && row.offices.includes('auditor'),
+      )?.offices,
+    ).toEqual(['auditor']);
+  });
+
+  it('rejects bad headers, unknown families, reversed dates, http urls, duplicates, and overlapping office ranges', () => {
+    const header = 'state,county,title,offices,from,to,source';
+    const valid = `${header}\nCA,Mendocino,Sheriff-Coroner,sheriff|coroner,2023-01-02,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`;
+    expect(parseCountyCombinedOfficesCsv(valid)).toHaveLength(1);
+
+    expect(() => parseCountyCombinedOfficesCsv(valid.replace('state,county', 'st,county'))).toThrow(
+      DataFileError,
+    );
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('sheriff|coroner', 'sheriff|wizard')),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('sheriff|coroner', 'sheriff|sheriff')),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(valid.replace('2023-01-02,,', '2026-07-05,2026-07-04,')),
+    ).toThrow(DataFileError);
+    expect(() => parseCountyCombinedOfficesCsv(valid.replace('https://', 'http://'))).toThrow(
+      DataFileError,
+    );
+    expect(() =>
+      parseCountyCombinedOfficesCsv(
+        `${valid}CA,Mendocino,Sheriff-Coroner,sheriff|coroner,2023-01-02,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`,
+      ),
+    ).toThrow(DataFileError);
+    expect(() =>
+      parseCountyCombinedOfficesCsv(
+        `${valid}CA,Mendocino,Coroner,coroner,2024-01-01,,https://elections.cdn.sos.ca.gov/2022/county.pdf\n`,
+      ),
+    ).toThrow(DataFileError);
+  });
+
+  it('returns an empty list when county-combined-offices.csv is absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-combined-offices-'));
+    try {
+      await expect(loadCountyCombinedOffices(dir)).resolves.toEqual([]);
+      expect(COUNTY_COMBINED_OFFICES_FILE).toBe('county-combined-offices.csv');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/vote-desk.yaml', () => {
+  it('validates the committed vote-desk tables and registers voteDesk in DATA_FILE_LOADERS', async () => {
+    const file = await loadVoteDesk();
+    expect(file).not.toBeNull();
+    expect(file?.calendars).toHaveLength(115);
+    expect(file?.calendars.filter((entry) => entry.scope === 'body_kind')).toHaveLength(40);
+    expect(file?.calendars.filter((entry) => entry.scope === 'place')).toHaveLength(75);
+    expect(file?.papers).toHaveLength(118);
+    expect(file?.seats_up).toHaveLength(70);
+    expect(file?.seats_up.filter((entry) => entry.in_spring_queue)).toHaveLength(60);
+    expect(file?.seats_up.filter((entry) => !entry.in_spring_queue)).toHaveLength(10);
+    expect(Object.isFrozen(file)).toBe(true);
+    expect(loadVoteDeskSync()).toEqual(file);
+    expect(DATA_FILE_LOADERS['voteDesk']).toBe(loadVoteDesk);
+    expect(VOTE_DESK_FILE).toBe('vote-desk.yaml');
+  });
+});
+
+describe('data/filings/season-2027.yaml', () => {
+  it('validates the committed 2027 season table, repaired DC watch address, and KY party filing window', async () => {
+    const entries = await loadSeasonFilings();
+    expect(entries).toHaveLength(2);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
+    expect(SEASON_FILINGS_FILE).toBe(join('filings', 'season-2027.yaml'));
+
+    const byId = new Map(entries.map((entry) => [entry.id, entry]));
+    const dc = byId.get('dc-2027-04-06-council-special');
+    expect(dc).toMatchObject({
+      state: 'DC',
+      election_date: '2027-04-06',
+      election_kind: 'special',
+      office_count: 2,
+      opens_on: '2026-11-16',
+      closes_on: '2027-01-06',
+      closes_time: '17:00',
+      hourly_watch_from: '2027-01-04',
+      hourly_watch_to: '2027-01-07',
+      list_url: 'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
+      readers: ['dc-boe-special-2027'],
+    });
+
+    const ky = byId.get('ky-2027-05-18-statewide-party');
+    expect(ky).toMatchObject({
+      state: 'KY',
+      election_date: '2027-05-18',
+      general_date: '2027-11-02',
+      election_kind: 'primary',
+      office_count: 7,
+      opens_on: '2026-11-04',
+      closes_on: '2027-01-08',
+      closes_time: '16:00',
+      hourly_watch_from: '2027-01-07',
+      hourly_watch_to: '2027-01-08',
+      follow_up_dates: ['2027-01-11'],
+      list_url: 'https://web.sos.ky.gov/CandidateFilings/Default.aspx',
+      readers: ['ky-sos', 'ky-sos-statewide'],
+    });
+
+    const sourceIds = new Set((await loadSources()).map((entry) => entry.id));
+    for (const entry of entries) {
+      for (const reader of entry.readers) {
+        expect(sourceIds.has(reader), `${entry.id}:${reader}`).toBe(true);
+      }
+    }
+
+    // DC snapshot entry follows the List of Candidates PDF link and ignores calendar/signature PDFs.
+    const snapshots = await loadSnapshotSources();
+    const dcSnap = snapshots.find((entry) => entry.source === 'dc-boe-special-2027');
+    expect(dcSnap?.state).toBe('DC');
+    expect(dcSnap?.recipe.kind).toBe('discover_get');
+    if (dcSnap?.recipe.kind === 'discover_get') {
+      expect(dcSnap.recipe.page).toBe(
+        'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
+      );
+      const sampleHtml = [
+        '<a href="/getContentAsset/9159d5c1-1703-4bb4-a278-1f4efbff9969/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-APR-6-AL-CM-Special-Election-Calendar-11092026.pdf?language=en">Election Calendar</a>',
+        '<a href="/getContentAsset/08776fc6-332e-4d36-9b26-69b783d9ec2d/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-At-Large-Ward-4-Special-Election-CANDIDATE-LIST_12142026.pdf?language=en">List of Candidates</a>',
+        '<a href="/getContentAsset/bf4cd560-03aa-4036-8a5a-67890affa4f2/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-ALCM_W4CM-Special-Election-Signature-Requirement.pdf?language=en">SIGNATURE REQUIREMENTS</a>',
+      ].join('');
+      expect(chooseListLink(sampleHtml, dcSnap.recipe.page, dcSnap.recipe.link_pattern)).toBe(
+        'https://www.dcboe.org/getContentAsset/08776fc6-332e-4d36-9b26-69b783d9ec2d/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-At-Large-Ward-4-Special-Election-CANDIDATE-LIST_12142026.pdf?language=en',
+      );
+    }
+
+    // DC state election office crawl registry watches the repaired special-election page.
+    const { entries: crawlEntries } = await loadCrawlRegistries();
+    const dcOffice = crawlEntries.find(({ entry }) => entry.key === 'dc-state-election-office');
+    expect(dcOffice?.entry.pages).toContainEqual({
+      url: 'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
+      page_kind: 'candidate_list_page',
+    });
+  });
+
+  it('rejects duplicate ids, reversed dates, http URLs, and returns empty when absent', async () => {
+    const valid = [
+      '- id: zz-2027-04-06-sample',
+      '  state: ZZ',
+      "  place: 'Fixture City'",
+      "  election_date: '2027-04-06'",
+      '  election_kind: special',
+      "  offices_summary: 'Fixture Council'",
+      "  opens_on: '2026-12-01'",
+      "  closes_on: '2027-01-06'",
+      "  closes_time: '17:00'",
+      "  hourly_watch_from: '2027-01-04'",
+      "  hourly_watch_to: '2027-01-07'",
+      '  list_url: https://elections.example.gov/special',
+      "  watch_signal: 'Candidate list changes'",
+      "  verified_on: '2026-12-27'",
+    ].join('\n');
+
+    expect(problemsOf(valid, SeasonFilingsFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, SeasonFilingsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("opens_on: '2026-12-01'", "opens_on: '2027-02-01'"),
+        SeasonFilingsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("closes_on: '2027-01-06'", "closes_on: '2027-05-01'"),
+        SeasonFilingsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("hourly_watch_from: '2027-01-04'", "hourly_watch_from: '2027-01-10'"),
+        SeasonFilingsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(problemsOf(valid.replace('https://', 'http://'), SeasonFilingsFileSchema)).not.toEqual(
+      [],
+    );
+
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-season-filings-'));
+    try {
+      await expect(loadSeasonFilings(dir)).resolves.toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/filings/special-watch-list.yaml', () => {
+  it('validates the 16 pre-proclamation watched seats across 9 states and DC without duplicating called specials', async () => {
+    const entries = await loadSpecialWatchList();
+    expect(entries).toHaveLength(16);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(DATA_FILE_LOADERS['specialWatchList']).toBe(loadSpecialWatchList);
+    expect(SPECIAL_WATCH_LIST_FILE).toBe(join('filings', 'special-watch-list.yaml'));
+
+    const states = [...new Set(entries.map((entry) => entry.state))].sort();
+    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'TN', 'TX', 'WI']);
+    expect(
+      entries
+        .filter((entry) => entry.contingent)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual(['ca-assembly-17', 'dc-council-ward-5', 'mn-us-house-3', 'ny-assembly-92']);
+    expect(
+      entries.filter((entry) => entry.order_source_access === 'blocked').map((e) => e.id),
+    ).toEqual(['tn-senate-31']);
+    expect(entries.every((entry) => entry.status === 'awaiting_order')).toBe(true);
+    expect(entries.every((entry) => entry.watch_from === '2027-01-02')).toBe(true);
+    expect(entries.every((entry) => entry.watch_to === '2027-02-15')).toBe(true);
+
+    // No awaiting_order watched seat is prematurely entered in data/special-elections.yaml.
+    const specials = await loadSpecialElections();
+    const calledSeats = new Set(
+      specials.map(
+        (entry) =>
+          `${entry.state}:${entry.target.office_type_id}:${entry.target.district_key ?? ''}`,
+      ),
+    );
+    for (const watched of entries) {
+      if (watched.status === 'awaiting_order') {
+        const key = `${watched.state}:${watched.office_type_id}:${watched.district_key ?? ''}`;
+        expect(calledSeats.has(key), watched.id).toBe(false);
+      }
+    }
+  });
+
+  it('rejects duplicate ids, mismatched contingency fields, reversed watch window, http URLs, and returns empty when absent', async () => {
+    const valid = [
+      '- id: zz-senate-1',
+      '  state: ZZ',
+      "  seat: 'Senate 1'",
+      '  office_type_id: state-senate',
+      "  district_key: 'tiger:sldu:99001'",
+      "  reason: 'Seat expected to open January 3, 2027'",
+      '  contingent: false',
+      '  contingent_on: null',
+      '  order_source_url: https://governor.example.gov/news',
+      '  order_source_access: reachable',
+      "  watch_from: '2027-01-02'",
+      "  watch_to: '2027-02-15'",
+      '  status: awaiting_order',
+      "  verified_on: '2026-12-27'",
+    ].join('\n');
+
+    expect(problemsOf(valid, SpecialWatchListFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, SpecialWatchListFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('contingent: false', 'contingent: true'),
+        SpecialWatchListFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('contingent_on: null', "contingent_on: 'zz-other-seat'"),
+        SpecialWatchListFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("watch_from: '2027-01-02'", "watch_from: '2027-03-01'"),
+        SpecialWatchListFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('https://', 'http://'), SpecialWatchListFileSchema),
+    ).not.toEqual([]);
+
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-special-watch-'));
+    try {
+      await expect(loadSpecialWatchList(dir)).resolves.toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

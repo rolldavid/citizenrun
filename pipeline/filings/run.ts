@@ -27,6 +27,7 @@ import { checkoutGitSha } from '../bundle/publish.ts';
 import { hourlyEntries, isDue as snapshotIsDue } from '../crawlers/archiver.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { loadSeasonFilings } from '../lib/data-files.ts';
 import type { SnapshotSource } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
@@ -83,8 +84,14 @@ import type {
 } from './types.ts';
 import { listStageStates } from '../stages/shared/stage-io.ts';
 import { loadTimezoneRegister, zoneForState } from '../lib/timezones.ts';
-import { DAILY_HOUR_UTC, dueThisRun, openAmong, stateWindows } from './windows.ts';
-import type { OpenWindows, OpenWindowsDeps } from './windows.ts';
+import {
+  DAILY_HOUR_UTC,
+  dueThisRun,
+  openAmong,
+  stateWindows,
+  windowsFromSeasonFilings,
+} from './windows.ts';
+import type { FilingWindow, OpenWindows, OpenWindowsDeps } from './windows.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export type FilingsRunOptions = {
@@ -307,13 +314,28 @@ export async function openWindowsByState(
     const register = await loadTimezoneRegister();
     zoneOf = (state) => zoneForState(register, state);
   }
-  const open: OpenWindows = { states: new Set(), jurisdictions: new Set() };
-  const openStates = new Set<string>();
+  const extraWindows = deps.extraWindows ?? windowsFromSeasonFilings(await loadSeasonFilings());
+  const byState = new Map<string, FilingWindow[]>();
+  for (const window of extraWindows) {
+    if (window.state === NATIONAL_STATE) {
+      continue;
+    }
+    const list = byState.get(window.state) ?? [];
+    list.push(window);
+    byState.set(window.state, list);
+  }
   for (const state of await listStageStates(ctx, 's05-deadlines')) {
     if (state === NATIONAL_STATE) {
       continue;
     }
-    const found = openAmong(await stateWindows(ctx, state), now, zoneOf);
+    const list = byState.get(state) ?? [];
+    list.push(...(await stateWindows(ctx, state)));
+    byState.set(state, list);
+  }
+  const open: OpenWindows = { states: new Set(), jurisdictions: new Set() };
+  const openStates = new Set<string>();
+  for (const [state, stateList] of byState) {
+    const found = openAmong(stateList, now, zoneOf);
     for (const key of found.states) open.states.add(key);
     for (const key of found.jurisdictions) open.jurisdictions.add(key);
     if (found.states.size > 0 || found.jurisdictions.size > 0) {

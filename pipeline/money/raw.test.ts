@@ -16,6 +16,7 @@ import {
   RawRunReportSchema,
   contiguousRun,
   rawChecksFile,
+  rawReadCycles,
   rawRowsFile,
   readRawForCommittees,
   rowsFromReads,
@@ -1141,5 +1142,51 @@ describe('the pure rules', () => {
     expect(writesOneRowPerContribution([330_000, 330_000], 2024)).toBe(true);
     expect(writesOneRowPerContribution([330_001], 2024)).toBe(false);
     expect(writesOneRowPerContribution(at(10, 0), 2030)).toBeNull();
+  });
+
+  it('reads the closed prior even-year cycle during January–April of an odd year', async () => {
+    expect([...rawReadCycles('2026-12-31')]).toEqual([2026]);
+    expect([...rawReadCycles('2027-01-01')]).toEqual([2028, 2026]);
+    expect([...rawReadCycles('2027-03-15')]).toEqual([2028, 2026]);
+    expect([...rawReadCycles('2027-04-30')]).toEqual([2028, 2026]);
+    expect([...rawReadCycles('2027-05-01')]).toEqual([2028]);
+    expect([...rawReadCycles('2028-01-15')]).toEqual([2028]);
+
+    const committeeId = 'C99999921';
+    const yearEnd = builtFiling({
+      committee: committeeId,
+      from: '20250101',
+      through: '20261231',
+      line23: '1000.00',
+      rows: [{ amount: '1000.00', date: '20261215' }],
+    });
+    const posted = new Map([[201, yearEnd]]);
+
+    const janBucket = createMemoryBucket();
+    const jan = await rawContext(janBucket, posted, { runId: 'jan-2027' });
+    await readRawForCommittees(
+      { ...jan.ctx, today: '2027-01-15' },
+      rawInputs({
+        loadedCycles: [2026, 2028],
+        selection: [{ committeeId, cycle: 2026, basis: ['line23_gap'], topicListed: false }],
+        bulkFileNumbers: new Map([[committeeId, [201]]]),
+      }),
+      { committee: null, backfill: false, elapsedMs: () => 0 },
+    );
+    expect((await checksOf(janBucket, 2026)).map((c) => c.committeeId)).toEqual([committeeId]);
+    expect(await rowsOf(janBucket, 2026)).toHaveLength(1);
+
+    const mayBucket = createMemoryBucket();
+    const may = await rawContext(mayBucket, posted, { runId: 'may-2027' });
+    await readRawForCommittees(
+      { ...may.ctx, today: '2027-05-01' },
+      rawInputs({
+        loadedCycles: [2026, 2028],
+        selection: [{ committeeId, cycle: 2026, basis: ['line23_gap'], topicListed: false }],
+        bulkFileNumbers: new Map([[committeeId, [201]]]),
+      }),
+      { committee: null, backfill: false, elapsedMs: () => 0 },
+    );
+    expect(await checksOf(mayBucket, 2026)).toEqual([]);
   });
 });

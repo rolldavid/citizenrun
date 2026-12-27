@@ -190,9 +190,27 @@ describe('CA statewide family', () => {
       ['state-senate', 3],
       ['state-house', 6],
     ]);
-    expect(legislature.map((entry) => ({ ...entry, term_limit_terms: null }))).toEqual(
-      single.legislature,
-    );
+    // Cal. Const. art. IV, § 2(a)(2): odd Senate districts elect in presidential years (2024, 2028)
+    // and even Senate districts elect in midterm years (2026, 2030), reversing the single-file typo.
+    const senate = legislature.find((entry) => entry.office_type === 'state-senate');
+    expect(senate?.district_groups).toEqual([
+      { group: 'A', districts: 'odd', every: 4, first: 2024 },
+      { group: 'B', districts: 'even', every: 4, first: 2026 },
+    ]);
+    expect(
+      legislature.map((entry) => ({
+        ...entry,
+        term_limit_terms: null,
+        ...(entry.office_type === 'state-senate'
+          ? {
+              district_groups: [
+                { group: 'A', districts: 'odd', every: 4, first: 2026 },
+                { group: 'B', districts: 'even', every: 4, first: 2024 },
+              ],
+            }
+          : {}),
+      })),
+    ).toEqual(single.legislature);
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
     expect(own['calendar_pages']).toEqual(single.calendar_pages);

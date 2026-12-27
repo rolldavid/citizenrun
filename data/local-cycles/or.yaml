@@ -1,0 +1,2005 @@
+# Cited May 18, 2027 Oregon special district and school board seat lists published by the county
+# clerks of Clackamas, Deschutes, and Multnomah Counties (ORS 255.335, 255.235, 260.034). Each row
+# records a verified board position on the May 18, 2027 ballot with a verbatim quote from the
+# county clerk's official page or candidate guide; two-year unexpired seats carry every: 2 so they
+# appear in both 2027 (unexpired) and 2029 (next regular four-year term).
+
+# === Clackamas County ===
+# Clackamas Community College
+- state: OR
+  unit_key: 'census:137123'
+  office_type_id: community-college-board
+  seat_label: 'Zone 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas Community College District, Zone 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:137123'
+  office_type_id: community-college-board
+  seat_label: 'Zone 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas Community College District, Zone 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:137123'
+  office_type_id: community-college-board
+  seat_label: 'Zone 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas Community College District, Zone 5'
+  read_on: '2026-12-27'
+# Canby School District 86
+- state: OR
+  unit_key: 'census:212771'
+  office_type_id: school-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Canby School District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:212771'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Canby School District, Position 5'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:212771'
+  office_type_id: school-board
+  seat_label: 'Position 6'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Canby School District, Position 6'
+  read_on: '2026-12-27'
+# Colton School District 53
+- state: OR
+  unit_key: 'census:133425'
+  office_type_id: school-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton School District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133425'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton School District, Position 5'
+  read_on: '2026-12-27'
+# Estacada School District 108
+- state: OR
+  unit_key: 'census:210851'
+  office_type_id: school-board
+  seat_label: 'Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Estacada School District, Zone 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:210851'
+  office_type_id: school-board
+  seat_label: 'Zone 6 - At Large'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Estacada School District, Zone 6 - At Large'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:210851'
+  office_type_id: school-board
+  seat_label: 'Zone 7 - At Large'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Estacada School District, Zone 7 - At Large'
+  read_on: '2026-12-27'
+# Gladstone School District 115
+- state: OR
+  unit_key: 'census:202460'
+  office_type_id: school-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Gladstone School District, Position 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202460'
+  office_type_id: school-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Gladstone School District, Position 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202460'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Gladstone School District, Position 5'
+  read_on: '2026-12-27'
+# Lake Oswego School District 7J
+- state: OR
+  unit_key: 'census:118362'
+  office_type_id: school-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Lake Oswego School District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:118362'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Lake Oswego School District, Position 5'
+  read_on: '2026-12-27'
+# Molalla River School District 35
+- state: OR
+  unit_key: 'census:111790'
+  office_type_id: school-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Molalla River School District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111790'
+  office_type_id: school-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Molalla River School District, Position 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111790'
+  office_type_id: school-board
+  seat_label: 'Position 7'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Molalla River School District, Position 7'
+  read_on: '2026-12-27'
+# North Clackamas School District 12
+- state: OR
+  unit_key: 'census:210852'
+  office_type_id: school-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'North Clackamas School District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:210852'
+  office_type_id: school-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'North Clackamas School District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:210852'
+  office_type_id: school-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'North Clackamas School District, Position 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:210852'
+  office_type_id: school-board
+  seat_label: 'Position 7'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'North Clackamas School District, Position 7'
+  read_on: '2026-12-27'
+# Oregon City School District 62
+- state: OR
+  unit_key: 'census:182362'
+  office_type_id: school-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oregon City School District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182362'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oregon City School District, Position 5'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182362'
+  office_type_id: school-board
+  seat_label: 'Position 6'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oregon City School District, Position 6'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182362'
+  office_type_id: school-board
+  seat_label: 'Position 7'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oregon City School District, Position 7'
+  read_on: '2026-12-27'
+# Oregon Trail School District 46
+- state: OR
+  unit_key: 'census:182363'
+  office_type_id: school-board
+  seat_label: 'Zone 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oregon Trail School District, Zone 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182363'
+  office_type_id: school-board
+  seat_label: 'Zone 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oregon Trail School District, Zone 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182363'
+  office_type_id: school-board
+  seat_label: 'Zone 6 - At Large'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oregon Trail School District, Zone 6 - At Large'
+  read_on: '2026-12-27'
+# West Linn-Wilsonville School District 3J
+- state: OR
+  unit_key: 'census:111791'
+  office_type_id: school-board
+  seat_label: 'Position 2, Zone A'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'West Linn - Wilsonville School District, Position 2, Zone A (Wilsonville)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111791'
+  office_type_id: school-board
+  seat_label: 'Position 4, Zone B'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'West Linn - Wilsonville School District, Position 4, Zone B (West Linn)'
+  read_on: '2026-12-27'
+# Canby Rural Fire Protection District 62
+- state: OR
+  unit_key: 'census:211829'
+  office_type_id: fire-district-board
+  seat_label: 'Zone 1 - At Large'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Canby Fire District, Zone 1 - At Large'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:211829'
+  office_type_id: fire-district-board
+  seat_label: 'Zone 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Canby Fire District, Zone 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:211829'
+  office_type_id: fire-district-board
+  seat_label: 'Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Canby Fire District, Zone 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:211829'
+  office_type_id: fire-district-board
+  seat_label: 'Zone 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Canby Fire District, Zone 5'
+  read_on: '2026-12-27'
+# Clackamas County Rural Fire Protection District 1
+- state: OR
+  unit_key: 'census:139671'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas County Fire District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:139671'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas County Fire District, Position 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:139671'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas County Fire District, Position 5'
+  read_on: '2026-12-27'
+# Colton Rural Fire Protection District
+- state: OR
+  unit_key: 'census:111635'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton Fire District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111635'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton Fire District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111635'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton Fire District, Position 5'
+  read_on: '2026-12-27'
+# Estacada Rural Fire Protection District
+- state: OR
+  unit_key: 'census:133248'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Estacada Fire District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133248'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Estacada Fire District, Position 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133248'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Estacada Fire District, Position 5'
+  read_on: '2026-12-27'
+# Hoodland Rural Fire Protection District 74
+- state: OR
+  unit_key: 'census:154631'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Hoodland Fire District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154631'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Hoodland Fire District, Position 2'
+  read_on: '2026-12-27'
+# Molalla Rural Fire Protection District
+- state: OR
+  unit_key: 'census:154634'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Molalla Fire District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154634'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Molalla Fire District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154634'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Molalla Fire District, Position 3'
+  read_on: '2026-12-27'
+# Monitor Rural Fire Protection District 58
+- state: OR
+  unit_key: 'census:133369'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Monitor Fire District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133369'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Monitor Fire District, Position 2'
+  read_on: '2026-12-27'
+# Alder Creek-Barlow Water District
+- state: OR
+  unit_key: 'census:154621'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Aldercreek - Barlow Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154621'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Aldercreek - Barlow Water District, Position 4'
+  read_on: '2026-12-27'
+# Boring Water District
+- state: OR
+  unit_key: 'census:111640'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Boring Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111640'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Boring Water District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111640'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Boring Water District, Position 4'
+  read_on: '2026-12-27'
+# Clackamas River Water District
+- state: OR
+  unit_key: 'census:154614'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas River Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154614'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Clackamas River Water District, Position 2'
+  read_on: '2026-12-27'
+# Colton Water District
+- state: OR
+  unit_key: 'census:133247'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133247'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton Water District, Position 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133247'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Colton Water District, Position 5'
+  read_on: '2026-12-27'
+# Country Club Water District
+- state: OR
+  unit_key: 'census:191295'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Country Club Water District, Position 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:191295'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Country Club Water District, Position 5'
+  read_on: '2026-12-27'
+# Lake Grove Water District
+- state: OR
+  unit_key: 'census:111638'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Lake Grove Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111638'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Lake Grove Water District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111638'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Lake Grove Water District, Position 3'
+  read_on: '2026-12-27'
+# Mossy Brae Water District
+- state: OR
+  unit_key: 'census:133254'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Mossy Brae Water District, Position 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133254'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Mossy Brae Water District, Position 5'
+  read_on: '2026-12-27'
+# Mulino Water District
+- state: OR
+  unit_key: 'census:154627'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Mulino Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154627'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Mulino Water District, Position 2'
+  read_on: '2026-12-27'
+# Oak Lodge Water Services Authority District
+- state: OR
+  unit_key: 'census:207053'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oak Lodge Water Services Authority District, Position 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:207053'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Oak Lodge Water Services Authority District, Position 5'
+  read_on: '2026-12-27'
+# Palatine Hill Water District
+- state: OR
+  unit_key: 'census:154632'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Palatine Hill Water District, Position 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154632'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Palatine Hill Water District, Position 5'
+  read_on: '2026-12-27'
+# Rivergrove Water District
+- state: OR
+  unit_key: 'census:154629'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Rivergrove Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154629'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Rivergrove Water District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154629'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Rivergrove Water District, Position 4'
+  read_on: '2026-12-27'
+# Riverside Water District
+- state: OR
+  unit_key: 'census:154623'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Riverside Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154623'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Riverside Water District, Position 4'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154623'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Riverside Water District, Position 5'
+  read_on: '2026-12-27'
+# Sleepy Hollow Water District
+- state: OR
+  unit_key: 'census:133253'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Sleepy Hollow Water District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133253'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Sleepy Hollow Water District, Position 4'
+  read_on: '2026-12-27'
+# Southwood Park Water District
+- state: OR
+  unit_key: 'census:133257'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Southwood Park Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133257'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Southwood Park Water District, Position 4'
+  read_on: '2026-12-27'
+# Wildwood Annex Water District
+- state: OR
+  unit_key: 'census:133251'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Wildwood Annex Water District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133251'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Wildwood Annex Water District, Position 2'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133251'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Wildwood Annex Water District, Position 3'
+  read_on: '2026-12-27'
+# Government Camp Sanitary District
+- state: OR
+  unit_key: 'census:154616'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Government Camp Sanitary District, Position 1'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154616'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Government Camp Sanitary District, Position 3'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154616'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.clackamas.us/elections/may-18-2027-special-district-election'
+  quote: 'Government Camp Sanitary District, Position 5'
+  read_on: '2026-12-27'
+
+# === Deschutes County ===
+# Central Oregon Community College District
+- state: OR
+  unit_key: 'census:182381'
+  office_type_id: community-college-board
+  seat_label: 'Zone 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Central Oregon Community College District:'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182381'
+  office_type_id: community-college-board
+  seat_label: 'Zone 6'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 6, Four-Year Term: Precincts 1, 3, 4, 7, 11, 13, 20, and 35.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182381'
+  office_type_id: community-college-board
+  seat_label: 'Zone 7'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 7, Four-Year Term: Precincts 8, 10, 16, 23, 24, 38, 39, 40, 42, 49, and 50.'
+  read_on: '2026-12-27'
+# Deschutes Public Library District
+- state: OR
+  unit_key: 'census:219970'
+  office_type_id: special-district-other
+  seat_label: 'Zone 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 1, Four-Year Term: Precincts 17, 18, 28, 29, 36 and 48.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:219970'
+  office_type_id: special-district-other
+  seat_label: 'Zone 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 4, Four-Year Term: Precincts 2, 4, 9, 12, 21, 25, 33, 43 and 44.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:219970'
+  office_type_id: special-district-other
+  seat_label: 'Zone 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 5, Four-Year Term: Precincts 1, 3, 6, 7, 8, 26, 27, 32, 35 and 46.'
+  read_on: '2026-12-27'
+# Bend Metro Park & Recreation District
+- state: OR
+  unit_key: 'census:154728'
+  office_type_id: special-district-other
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Bend Metro Park & Recreation District: Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154728'
+  office_type_id: special-district-other
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Bend Metro Park & Recreation District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+# La Pine Park & Recreation District
+- state: OR
+  unit_key: 'census:211434'
+  office_type_id: special-district-other
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'La Pine Park & Recreation District: Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:211434'
+  office_type_id: special-district-other
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'La Pine Park & Recreation District: Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Redmond Area Park & Recreation District
+- state: OR
+  unit_key: 'census:219967'
+  office_type_id: special-district-other
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Redmond Area Park & Recreation District: Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:219967'
+  office_type_id: special-district-other
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Redmond Area Park & Recreation District: Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Sisters Park & Recreation District
+- state: OR
+  unit_key: 'census:249987'
+  office_type_id: special-district-other
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Sisters Park & Recreation District: Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:249987'
+  office_type_id: special-district-other
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Sisters Park & Recreation District: Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Alfalfa Fire District
+- state: OR
+  unit_key: 'census:249971'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Alfalfa Fire District (Includes Portion of Crook County): Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:249971'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Alfalfa Fire District (Includes Portion of Crook County): Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:249971'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Alfalfa Fire District (Includes Portion of Crook County): Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+# Black Butte Ranch Rural Fire Protection District
+- state: OR
+  unit_key: 'census:133291'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Black Butte Ranch Rural Fire Protection District: Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133291'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Black Butte Ranch Rural Fire Protection District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133291'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Black Butte Ranch Rural Fire Protection District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+# Cloverdale Rural Fire Protection District
+- state: OR
+  unit_key: 'census:154731'
+  office_type_id: fire-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Cloverdale Rural Fire Protection District: Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154731'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Cloverdale Rural Fire Protection District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154731'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Cloverdale Rural Fire Protection District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154731'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 2
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Cloverdale Rural Fire Protection District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term. Position Number 5, Two-Year Unexpired Term.'
+  read_on: '2026-12-27'
+# Deschutes County Rural Fire Protection District No. 2
+- state: OR
+  unit_key: 'census:133284'
+  office_type_id: fire-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Deschutes County Rural Fire Protection District Number 2: Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133284'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Deschutes County Rural Fire Protection District Number 2: Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# La Pine Rural Fire Protection District
+- state: OR
+  unit_key: 'census:154733'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'La Pine Rural Fire Protection District (Includes Portion of Klamath County): Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154733'
+  office_type_id: fire-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'La Pine Rural Fire Protection District (Includes Portion of Klamath County): Position Number 3, Four-Year Term. Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154733'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'La Pine Rural Fire Protection District (Includes Portion of Klamath County): Position Number 3, Four-Year Term. Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Sisters-Camp Sherman Rural Fire Protection District
+- state: OR
+  unit_key: 'census:154716'
+  office_type_id: fire-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Sisters-Camp Sherman Rural Fire Protection District (Includes Portion of Jefferson County): Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154716'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Sisters-Camp Sherman Rural Fire Protection District (Includes Portion of Jefferson County): Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Oregon Water Wonderland Unit II Sanitary District
+- state: OR
+  unit_key: 'census:154729'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Oregon Water Wonderland Unit II Sanitary District: Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154729'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Oregon Water Wonderland Unit II Sanitary District: Position Number 3, Four-Year Term. Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154729'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Oregon Water Wonderland Unit II Sanitary District: Position Number 3, Four-Year Term. Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Starwood Sanitary District
+- state: OR
+  unit_key: 'census:133290'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Starwood Sanitary District: Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+# Terrebonne Sanitary District
+- state: OR
+  unit_key: 'census:252613'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Terrebonne Sanitary District: Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:252613'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Terrebonne Sanitary District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:252613'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Terrebonne Sanitary District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:252613'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 2
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Terrebonne Sanitary District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term. Position Number 5, Two-Year Unexpired Term.'
+  read_on: '2026-12-27'
+# Tumalo Basin Sewer District
+- state: OR
+  unit_key: 'census:252614'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Tumalo Basin Sewer District: Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:252614'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Tumalo Basin Sewer District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:252614'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Tumalo Basin Sewer District: Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+# Bend-La Pine Administrative School District No. 1
+- state: OR
+  unit_key: 'census:212846'
+  office_type_id: school-board
+  seat_label: 'Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 3, Four-Year Term: Precincts 2, 4, 6, 9, 25 and 32.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:212846'
+  office_type_id: school-board
+  seat_label: 'Zone 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 5, Four-Year Term: Precincts 21, 33, 34, 42, 43 and 44.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:212846'
+  office_type_id: school-board
+  seat_label: 'Zone 6, At-Large'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Zone 6, At-Large, Four-Year Term.'
+  read_on: '2026-12-27'
+# Redmond School District 2J
+- state: OR
+  unit_key: 'census:203639'
+  office_type_id: school-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Redmond School District 2J (Includes Portion of Jefferson County): Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:203639'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Redmond School District 2J (Includes Portion of Jefferson County): Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Sisters School District 6
+- state: OR
+  unit_key: 'census:182380'
+  office_type_id: school-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Sisters School District 6 (Includes Portion of Jefferson County): Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182380'
+  office_type_id: school-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Sisters School District 6 (Includes Portion of Jefferson County): Position Number 3, Four-Year Term. Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+# Chaparral Water Control District
+- state: OR
+  unit_key: 'census:214747'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Chaparral Water Control District ( 321 electors): Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:214747'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Chaparral Water Control District ( 321 electors): Position Number 3, Four-Year Term. Position Number 4, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:214747'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Chaparral Water Control District ( 321 electors): Position Number 3, Four-Year Term. Position Number 4, Four-Year Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Laidlaw Water District
+- state: OR
+  unit_key: 'census:154727'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Laidlaw Water District ( 239 electors): Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154727'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Laidlaw Water District ( 239 electors): Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154727'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 2
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Laidlaw Water District ( 239 electors): Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Two-Year Unexpired Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154727'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Laidlaw Water District ( 239 electors): Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Two-Year Unexpired Term. Position Number 5, Four-Year Term.'
+  read_on: '2026-12-27'
+# Terrebonne Domestic Water District
+- state: OR
+  unit_key: 'census:154717'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Terrebonne Domestic Water District ( 1112 electors): Position Number 1, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154717'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Terrebonne Domestic Water District ( 1112 electors): Position Number 1, Four-Year Term. Position Number 2, Four-Year Term.'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154717'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://www.deschutescounty.gov/1707'
+  quote: 'Terrebonne Domestic Water District ( 1112 electors): Position Number 1, Four-Year Term. Position Number 2, Four-Year Term. Position Number 3, Four-Year Term.'
+  read_on: '2026-12-27'
+
+# === Multnomah County ===
+# Multnomah Education Service District
+- state: OR
+  unit_key: 'census:182455'
+  office_type_id: school-board
+  seat_label: 'Position 5, Zone 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Multnomah Education Service District Director, Position 5, Zone 1 (4-year term)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182455'
+  office_type_id: school-board
+  seat_label: 'Position 6, At-Large'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Director, Position 6, At-Large (4-year term)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182455'
+  office_type_id: school-board
+  seat_label: 'Position 7, Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Director, Position 7, Zone 3 (4-year term)'
+  read_on: '2026-12-27'
+# Mt. Hood Community College District
+- state: OR
+  unit_key: 'census:202467'
+  office_type_id: community-college-board
+  seat_label: 'Position 6, At-Large'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Mt. Hood Community College District Director, Positions 6 & 7, At-Large (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202467'
+  office_type_id: community-college-board
+  seat_label: 'Position 7, At-Large'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Mt. Hood Community College District Director, Positions 6 & 7, At-Large (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202467'
+  office_type_id: community-college-board
+  seat_label: 'Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Mt. Hood Community College District Director, Positions 6 & 7, At-Large (4-year terms) Director, Zones 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202467'
+  office_type_id: community-college-board
+  seat_label: 'Zone 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Mt. Hood Community College District Director, Positions 6 & 7, At-Large (4-year terms) Director, Zones 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+# Portland Community College District
+- state: OR
+  unit_key: 'census:133442'
+  office_type_id: community-college-board
+  seat_label: 'Zone 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Portland Community College District Director, Zones 2, 3 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133442'
+  office_type_id: community-college-board
+  seat_label: 'Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Portland Community College District Director, Zones 2, 3 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133442'
+  office_type_id: community-college-board
+  seat_label: 'Zone 7'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Portland Community College District Director, Zones 2, 3 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+# Centennial School District 28J
+- state: OR
+  unit_key: 'census:182451'
+  office_type_id: school-board
+  seat_label: 'Position 2, Zone 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Centennial School District Director, Positions 4 & 5, At-Large (4-year terms) Director, Position 2, Zone 2 (4-year term)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182451'
+  office_type_id: school-board
+  seat_label: 'Position 4, At-Large'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Centennial School District Director, Positions 4 & 5, At-Large (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182451'
+  office_type_id: school-board
+  seat_label: 'Position 5, At-Large'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Centennial School District Director, Positions 4 & 5, At-Large (4-year terms)'
+  read_on: '2026-12-27'
+# Corbett School District 39
+- state: OR
+  unit_key: 'census:118401'
+  office_type_id: school-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett School District Director, Positions 1, 6 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:118401'
+  office_type_id: school-board
+  seat_label: 'Position 6'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett School District Director, Positions 1, 6 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:118401'
+  office_type_id: school-board
+  seat_label: 'Position 7'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett School District Director, Positions 1, 6 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+# David Douglas School District 40
+- state: OR
+  unit_key: 'census:202466'
+  office_type_id: school-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'David Douglas School District Director, Positions 4, 5 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202466'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'David Douglas School District Director, Positions 4, 5 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202466'
+  office_type_id: school-board
+  seat_label: 'Position 7'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'David Douglas School District Director, Positions 4, 5 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+# Gresham-Barlow School District 10J
+- state: OR
+  unit_key: 'census:182450'
+  office_type_id: school-board
+  seat_label: 'Position 1, Zone 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Gresham-Barlow School District Director, Position 1, Zone 1 (4-year term)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182450'
+  office_type_id: school-board
+  seat_label: 'Position 2, Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Gresham-Barlow School District Director, Position 1, Zone 1 (4-year term) Director, Position 2, Zone 3 (4-year term)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182450'
+  office_type_id: school-board
+  seat_label: 'Position 7, At-Large'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Director, Position 7, At-Large (4-year term)'
+  read_on: '2026-12-27'
+# Parkrose School District 3
+- state: OR
+  unit_key: 'census:182452'
+  office_type_id: school-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Parkrose School District Director, Positions 2 & 3 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182452'
+  office_type_id: school-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Parkrose School District Director, Positions 2 & 3 (4-year terms)'
+  read_on: '2026-12-27'
+# Portland School District 1J
+- state: OR
+  unit_key: 'census:182453'
+  office_type_id: school-board
+  seat_label: 'Zone 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Portland School District Director, Zones 1, 2, 3 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182453'
+  office_type_id: school-board
+  seat_label: 'Zone 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Portland School District Director, Zones 1, 2, 3 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182453'
+  office_type_id: school-board
+  seat_label: 'Zone 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Portland School District Director, Zones 1, 2, 3 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:182453'
+  office_type_id: school-board
+  seat_label: 'Zone 7'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Portland School District Director, Zones 1, 2, 3 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+# Reynolds School District 7
+- state: OR
+  unit_key: 'census:203648'
+  office_type_id: school-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 2
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Reynolds School District Director, Positions 5, 6 & 7 (4-year terms) Director, Positions 1 & 4 (2-year unexpired terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:203648'
+  office_type_id: school-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 2
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Reynolds School District Director, Positions 5, 6 & 7 (4-year terms) Director, Positions 1 & 4 (2-year unexpired terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:203648'
+  office_type_id: school-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Reynolds School District Director, Positions 5, 6 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:203648'
+  office_type_id: school-board
+  seat_label: 'Position 6'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Reynolds School District Director, Positions 5, 6 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:203648'
+  office_type_id: school-board
+  seat_label: 'Position 7'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Reynolds School District Director, Positions 5, 6 & 7 (4-year terms)'
+  read_on: '2026-12-27'
+# Riverdale School District 51J
+- state: OR
+  unit_key: 'census:118402'
+  office_type_id: school-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Riverdale School District Director, Positions 2 & 4 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:118402'
+  office_type_id: school-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Riverdale School District Director, Positions 2 & 4 (4-year terms)'
+  read_on: '2026-12-27'
+# Corbett Rural Fire Protection District 14
+- state: OR
+  unit_key: 'census:133377'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett RFPD Director, Positions 3, 4 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133377'
+  office_type_id: fire-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett RFPD Director, Positions 3, 4 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:133377'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett RFPD Director, Positions 3, 4 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+# Multnomah County Rural Fire Protection District 10
+- state: OR
+  unit_key: 'census:154991'
+  office_type_id: fire-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Multnomah RFPD Director, Positions 2 & 4 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154991'
+  office_type_id: fire-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Multnomah RFPD Director, Positions 2 & 4 (4-year terms)'
+  read_on: '2026-12-27'
+# Riverdale Rural Fire Protection District
+- state: OR
+  unit_key: 'census:205225'
+  office_type_id: fire-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Riverdale RFPD Director, Positions 3, 4 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:205225'
+  office_type_id: fire-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Riverdale RFPD Director, Positions 3, 4 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:205225'
+  office_type_id: fire-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Riverdale RFPD Director, Positions 3, 4 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+# Alto Park Water District
+- state: OR
+  unit_key: 'census:154985'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Alto Park Water District Commissioner, Positions 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154985'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Alto Park Water District Commissioner, Positions 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154985'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Alto Park Water District Commissioner, Positions 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+# Burlington Water District
+- state: OR
+  unit_key: 'census:202451'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Burlington Water District Commissioner, Positions 2, 3 & 4 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202451'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Burlington Water District Commissioner, Positions 2, 3 & 4 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202451'
+  office_type_id: water-district-board
+  seat_label: 'Position 4'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Burlington Water District Commissioner, Positions 2, 3 & 4 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:202451'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 2
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Burlington Water District Commissioner, Positions 2, 3 & 4 (4-year terms) Commissioner, Position 5 (2-year unexpired term)'
+  read_on: '2026-12-27'
+# Corbett Water District
+- state: OR
+  unit_key: 'census:111754'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett Water District Commissioner, Positions 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111754'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett Water District Commissioner, Positions 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111754'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Corbett Water District Commissioner, Positions 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+# Lusted Water District
+- state: OR
+  unit_key: 'census:155002'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Lusted Water District Commissioner, Position 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:155002'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Lusted Water District Commissioner, Position 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:155002'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Lusted Water District Commissioner, Position 1, 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+# Pleasant Home Water District
+- state: OR
+  unit_key: 'census:111756'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Pleasant Home Water District Commissioner, Positions 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:111756'
+  office_type_id: water-district-board
+  seat_label: 'Position 5'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Pleasant Home Water District Commissioner, Positions 3 & 5 (4-year terms)'
+  read_on: '2026-12-27'
+# Valley View Water District
+- state: OR
+  unit_key: 'census:154997'
+  office_type_id: water-district-board
+  seat_label: 'Position 1'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Valley View Water District Commissioner, Positions 1, 2 & 3 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154997'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Valley View Water District Commissioner, Positions 1, 2 & 3 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:154997'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Valley View Water District Commissioner, Positions 1, 2 & 3 (4-year terms)'
+  read_on: '2026-12-27'
+# Urban Flood Safety & Water Quality District
+- state: OR
+  unit_key: 'census:251557'
+  office_type_id: water-district-board
+  seat_label: 'Position 2'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Urban Flood Safety & Water Quality District Director, Positions 2 & 3 (4-year terms)'
+  read_on: '2026-12-27'
+- state: OR
+  unit_key: 'census:251557'
+  office_type_id: water-district-board
+  seat_label: 'Position 3'
+  first: 2027
+  every: 4
+  source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
+  quote: 'Urban Flood Safety & Water Quality District Director, Positions 2 & 3 (4-year terms)'
+  read_on: '2026-12-27'

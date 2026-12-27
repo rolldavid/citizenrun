@@ -1,19 +1,19 @@
 import { readFile, rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
-  BDistrictSchema,
   BElectionSchema,
-  BJurisdictionSchema,
   BOfficeSchema,
+  BPartySchema,
+  BPersonSchema,
   BResultSchema,
   BUNDLE_LOAD_STATUS_KEY,
   BundleLoadStatusSchema,
   BundleManifestSchema,
+  FILE_FIRST_REVISION,
 } from '@citizenrun/shared';
-import type { BFiling, BOffice, BResult } from '@citizenrun/shared';
+import type { BFiling, BOffice, BParty, BResult } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
-import { box, exactGeometry } from '../__fixtures__/s04/zz-units.ts';
 import { runFilings } from '../filings/run.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -27,6 +27,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { WithholdableFile } from './load-status.ts';
+import { writeMinimalState } from './testing/editions.ts';
 import {
   ZZ_TEMPLATE_FIXTURE,
   fixtureStage,
@@ -36,7 +37,10 @@ import {
   zzContext,
   zzTemplatesDir,
 } from './testing/zz-outputs.ts';
-import { runBundle } from './writer.ts';
+import { DIRECTORY_FUNNEL_FILE } from './directory-funnel.ts';
+import { planGeometry, planGeometryAsync } from './geometry.ts';
+import { PARTY_LABELS_FILE, readInputs } from './inputs.ts';
+import { extractAssemblyMetadata, runBundle } from './writer.ts';
 
 const PROCESS_START = '2026-12-21T18:44:02.000Z';
 const EXPECTED_VERSION = '20261221T184402Z-full';
@@ -285,142 +289,6 @@ async function readNdjsonRows<T>(bucket: DataBucket, key: string): Promise<T[]> 
     .split('\n')
     .filter((line) => line !== '')
     .map((line) => JSON.parse(line) as T);
-}
-
-async function writeMinimalState(
-  bucket: DataBucket,
-  state: string,
-  fips: string,
-  title: string,
-  at: string,
-): Promise<void> {
-  const tag = at.replace(/[^A-Za-z0-9]/gu, '');
-  const ctx = await zzContext(bucket, new Date(at), `setup-${state}-${tag}`);
-  const jurKey = `state:${state}`;
-  const distKey = `tiger:state:${fips}`;
-  const geom = exactGeometry(distKey, box(-90, 30, -89, 31));
-  const passed = (name: string) => ({ name, passed: true, detail: 'passed' });
-  const jur = BJurisdictionSchema.parse({
-    source_key: jurKey,
-    kind: 'state',
-    name: `Fixture ${state}`,
-    state,
-    census_id: null,
-    parent_key: null,
-    population: 1000,
-    website: null,
-    timezone: null,
-    budget_cents: null,
-    budget_year: null,
-    census_active: null,
-    label_lng: geom.label_point?.[0] ?? null,
-    label_lat: geom.label_point?.[1] ?? null,
-    field_meta: {},
-  });
-  const dist = BDistrictSchema.parse({
-    source_key: distKey,
-    jurisdiction_key: jurKey,
-    name: `Fixture ${state} Statewide`,
-    level: 'state',
-    geometry_quality: 'exact',
-    geom_hash: geom.geom_hash,
-    population: 1000,
-    population_18: 800,
-    lean: null,
-    lean_basis: null,
-    field_meta: {},
-  });
-  const office = BOfficeSchema.parse({
-    source_key: `${state.toLowerCase()}-governor`,
-    slug: `${state.toLowerCase()}-governor`,
-    office_type_id: 'governor',
-    jurisdiction_key: jurKey,
-    district_key: distKey,
-    title,
-    placeholder: false,
-    seats: 1,
-    body_size: null,
-    seats_up_next: null,
-    vacant_seats_up_next: null,
-    term_years: 4,
-    term_limit_terms: null,
-    partisan: true,
-    party_selection: null,
-    electorate: null,
-    pay_annual_cents: null,
-    pay_kind: null,
-    pay_amount_cents: null,
-    pay_period: null,
-    pay_change_note: null,
-    benefits: null,
-    hours_per_week: null,
-    full_time: null,
-    meeting_times: null,
-    fits_day_job: null,
-    filing_fee_cents: null,
-    signatures_required: null,
-    where_to_file: null,
-    eligibility: null,
-    field_meta: {},
-  });
-  await runStage(
-    fixtureStage(
-      's01-base',
-      state,
-      {
-        jurisdictions: [jur],
-        districts: [dist],
-        district_fallbacks: [],
-        geometry: [geom],
-        coverage: [],
-      },
-      {
-        checks: [
-          passed('listing_header'),
-          passed('unit_counts'),
-          passed('join_rate'),
-          passed(`geometry_valid:${state}`),
-        ],
-      },
-    ),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
-  await runStage(
-    fixtureStage('s02-known', state, {
-      offices: [office],
-      office_powers: [],
-      people: [],
-      officeholders: [],
-      office_refs: [],
-      elections: [],
-    }),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
-  await runStage(
-    fixtureStage('s04-expand', state, {
-      offices: [],
-      office_powers: [],
-      elections: [],
-      jurisdictions: [],
-      districts: [],
-      district_fallbacks: [],
-      geometry: [],
-      office_refs: [],
-    }),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
-  await runStage(
-    fixtureStage('s05-deadlines', state, { filing_tracks: [], facts: [] }),
-    ctx,
-    [state],
-    { dryRun: false },
-  );
 }
 
 describe('bundle writer per-state resilience', () => {
@@ -1066,5 +934,379 @@ describe('bundle writer office addresses', () => {
     expect(
       published.lines.filter((l) => l.parsed.event === 'bundle.office_left_out_alarm'),
     ).toHaveLength(49);
+  }, 60_000);
+
+  it('surfaces a non-blocking 5% overnight state holder drop alarm in logs and manifest checks', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    const seedCtx = await zzContext(bucket, new Date(PROCESS_START), 'zz-drop-alarm-seed');
+    const extraHolders = Array.from({ length: 15 }, (_, i) => {
+      const idx = String(i + 1);
+      const slug = `zz-fixture-extra-office-${idx}`;
+      const personKey = `fixture:drop-alarm:${idx}`;
+      return {
+        slug,
+        personKey,
+        office: {
+          slug,
+          source_key: slug,
+          jurisdiction_key: 'census:990001',
+          district_key: 'tiger:county:99001',
+          office_type_id: 'county-commission',
+          title: `Fixture County Extra Seat ${idx}`,
+          seats: 1,
+          body_size: null,
+          placeholder: false,
+          partisan: false,
+          term_years: 4,
+          term_limit_terms: null,
+          pay_cents: null,
+          pay_period: null,
+          pay_notes: null,
+          pay_range_low_cents: null,
+          pay_range_high_cents: null,
+          benefits: null,
+          eligibility: [],
+          job_restrictions: [],
+          schedule_key: null,
+          track_set: null,
+          website: null,
+          origin: { created_by: 's04-expand', key: slug, datasets: ['tiger'] },
+        },
+        ref: {
+          slug,
+          identity: `census:990001|extra-seat-${idx}|tiger:county:99001`,
+          jurisdiction_key: 'census:990001',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:99001',
+          office_type_id: 'county-commission',
+          seats: 1,
+          body_size: null,
+        },
+        person: {
+          source_key: personKey,
+          slug: `extra-holder-${idx}`,
+          name: `Extra Holder ${idx}`,
+          first_name: 'Extra',
+          middle_name: null,
+          last_name: `Holder${idx}`,
+          suffix: null,
+          party: null,
+          photo: null,
+          website: null,
+          roster_only: false,
+          origin: { created_by: 'bundle', key: personKey, datasets: ['crawl'] },
+        },
+        holder: {
+          source_key: `${slug}|${personKey}|`,
+          office_key: slug,
+          person_key: personKey,
+          seat_label: null,
+          since: '2025-01-01',
+          until: null,
+          term_end: '2029-01-01',
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: {
+            person: {
+              source_url: 'https://www.fixturecounty.gov/officials',
+              quote: `Extra Holder ${idx}`,
+              confidence: 'medium',
+              checked_at: '2026-12-21T10:00:00.000Z',
+            },
+          },
+        },
+      };
+    });
+
+    await rewriteStageOutput(seedCtx, 's04-expand', 'ZZ', {
+      offices: (existing) => [
+        ...existing,
+        ...extraHolders.map((entry) => ({
+          ...(existing.find((row) => row['slug'] === 'zz-fixture-county-sheriff') ?? {}),
+          slug: entry.slug,
+          source_key: entry.slug,
+          title: entry.office.title,
+        })),
+      ],
+      office_refs: (existing) => [
+        ...existing,
+        ...extraHolders.map((entry) => ({
+          ...(existing.find((row) => row['slug'] === 'zz-fixture-county-sheriff') ?? {}),
+          slug: entry.slug,
+          identity: entry.ref.identity,
+        })),
+      ],
+    });
+    await rewriteStageOutput(seedCtx, 's05-deadlines', 'ZZ', {});
+    const seedLocal = fixtureStage('s09-local', 'ZZ', {
+      people: extraHolders.map((entry) => entry.person),
+      person_aliases: [],
+      officeholders: extraHolders.map((entry) => entry.holder),
+      facts: [],
+      assets: [],
+    });
+    expect((await runStage(seedLocal, seedCtx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    // 1. Publish v1 with all 15 extra ZZ holders and mark it as the accepted edition.
+    const v1Time = '2026-12-21T18:00:00.000Z';
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: 1,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    const first = await runBundle(
+      await zzContext(bucket, new Date(v1Time), 'drop-alarm-v1'),
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(first).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // 2. Drop 12 of the 15 extra ZZ holders in s09-local and publish v2 (>5% and >=10 drop).
+    const v2Time = '2026-12-22T18:00:00.000Z';
+    const v2Version = '20261222T180000Z-full';
+    const v2Ctx = await zzContext(bucket, new Date(v2Time), 'drop-alarm-v2');
+    const droppedKeys = new Set(extraHolders.slice(0, 12).map((entry) => entry.personKey));
+    await rewriteStageOutput(v2Ctx, 's09-local', 'ZZ', {
+      officeholders: (existing) =>
+        existing.filter(
+          (row) => !(typeof row['person_key'] === 'string' && droppedKeys.has(row['person_key'])),
+        ),
+    });
+
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      { ...v2Ctx, log },
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.state_holder_drop_alarm')?.parsed,
+    ).toMatchObject({
+      level: 'warn',
+      state: 'ZZ',
+      dropped: 12,
+      threshold_percent: 5,
+      baseline_version: v1Version,
+    });
+
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(v2Version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    const alarmCheck = manifest?.checks.find((c) => c.name === 'state_holder_drop_alarm:ZZ');
+    expect(alarmCheck).toBeDefined();
+    expect(alarmCheck?.passed).toBe(true);
+    expect(alarmCheck?.detail).toContain('warning');
+    expect(alarmCheck?.detail).toContain('dropped=12');
+    expect(alarmCheck?.detail).toContain(`baseline_version=${v1Version}`);
+  }, 60_000);
+});
+
+describe('bundle writer lightweight metadata extraction and early memory release', () => {
+  it('preserves party names, directory funnel logs, stage-1 checks, and state fallback after releasing raw inputs', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    const revision = FILE_FIRST_REVISION.parties;
+    await bucket.putBytes(
+      bucketKeys.loaderInfo(),
+      Buffer.from(
+        JSON.stringify({
+          schema_version: 1,
+          schema_revision: revision,
+          updated_at: '2026-12-21T14:00:00.000Z',
+        }),
+      ),
+      'application/json',
+    );
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor v1', '2026-12-21T17:00:00.000Z');
+
+    // Add a printed party label and a person with that party in YY, plus a directory funnel row.
+    const seedCtx = await zzContext(bucket, new Date('2026-12-21T17:05:00.000Z'), 'meta-seed-yy');
+    const yyPerson = BPersonSchema.parse({
+      source_key: 'yy:person:gov',
+      slug: 'yy-gov-holder',
+      name: 'Taylor Fixture',
+      first_name: 'Taylor',
+      middle_name: null,
+      last_name: 'Fixture',
+      suffix: null,
+      party: 'fixture_reform',
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: 'yy:person:gov', datasets: ['crawl'] },
+    });
+    const yyPeopleStage = fixtureStage('s09-people', 'YY', {
+      people: [yyPerson],
+      person_aliases: [],
+      officeholders: [
+        {
+          source_key: 'yy-governor|yy:person:gov|',
+          office_key: 'yy-governor',
+          person_key: 'yy:person:gov',
+          seat_label: null,
+          since: '2025-01-01',
+          until: null,
+          term_end: '2029-01-01',
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: {},
+        },
+      ],
+      assets: [],
+      [PARTY_LABELS_FILE]: [
+        {
+          key: 'fixture_reform',
+          label: 'Fixture Reform Party',
+          source_url: 'https://sos.yy.gov/parties',
+          rank: 50,
+        },
+      ],
+    });
+    expect((await runStage(yyPeopleStage, seedCtx, ['YY'], { dryRun: false })).exitCode).toBe(0);
+    const yyLocalStage = fixtureStage('s09-local', 'YY', {
+      people: [],
+      person_aliases: [],
+      officeholders: [],
+      facts: [],
+      assets: [],
+      [DIRECTORY_FUNNEL_FILE]: [
+        {
+          directory: 'yy-state-roster',
+          state: 'YY',
+          status: 'ok',
+          rows_read: 1,
+          rows_matched: 1,
+          people_seated: 1,
+          sole_source: 1,
+          confirmed_source: 0,
+          loss_reasons: {},
+          seated_by_office: { 'yy-governor': 1 },
+        },
+      ],
+    });
+    expect((await runStage(yyLocalStage, seedCtx, ['YY'], { dryRun: false })).exitCode).toBe(0);
+
+    // Verify extractAssemblyMetadata captures lightweight summaries accurately before stripping.
+    const rawInputs = await readInputs(seedCtx, ['YY', 'ZZ']);
+    const meta = extractAssemblyMetadata(rawInputs, { full: true, withParties: true });
+    expect(meta.jurisdictionKeysByState.get('YY')).toContain('state:YY');
+    expect(meta.jurisdictionKeysByState.get('ZZ')).toContain('state:ZZ');
+    expect(meta.directoryFunnelByState.get('YY')).toHaveLength(1);
+    expect(meta.hasResultsMeta.has('ZZ')).toBe(true);
+    expect(meta.datedPartyLabels.some((label) => label.key === 'fixture_reform')).toBe(true);
+
+    // Verify streaming planGeometryAsync is byte-identical to planGeometry and consumes its Map.
+    const geomMap = new Map(rawInputs.states.map((s) => [s.state, s.base.geometry]));
+    const syncPlan = planGeometry(geomMap, rawInputs.zipCentroids, null);
+    const asyncPlan = await planGeometryAsync(geomMap, rawInputs.zipCentroids, null, {
+      consume: true,
+    });
+    expect(geomMap.size).toBe(0);
+    expect(asyncPlan.changed).toBe(syncPlan.changed);
+    expect(
+      asyncPlan.files.map((f) => ({ path: f.path, sha256: f.sha256, bytes: f.bytes })),
+    ).toEqual(syncPlan.files.map((f) => ({ path: f.path, sha256: f.sha256, bytes: f.bytes })));
+
+    // Publish v1 accepted edition with both YY and ZZ.
+    const v1Version = '20261221T180000Z-full';
+    const deps = zzBundleDeps(templatesDir, {
+      writerRevision: revision,
+      clock: () => new Date('2026-12-22T18:05:00.000Z'),
+    });
+    const first = await runBundle(
+      await zzContext(bucket, new Date('2026-12-21T18:00:00.000Z'), 'meta-v1'),
+      { kind: 'full', dryRun: false, states: [] },
+      deps,
+    );
+    expect(first).toMatchObject({ status: 'published', fullVersion: v1Version });
+
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      {
+        checked_at: '2026-12-22T18:04:00.000Z',
+        loads: [
+          {
+            kind: 'full',
+            latest: v1Version,
+            status: 'loaded',
+            failed_gate: null,
+            active: {
+              version: v1Version,
+              loaded_at: '2026-12-21T18:10:00.000Z',
+              rows: {},
+            },
+          },
+        ],
+      },
+      BundleLoadStatusSchema,
+    );
+
+    // Publish v2 with ZZ falling back while YY publishes fresh, keeping parties, funnel, and stage-1 checks.
+    const v2Version = '20261222T180000Z-full';
+    const v2Ctx = await zzContext(bucket, new Date('2026-12-22T18:00:00.000Z'), 'meta-v2');
+    const { log, lines } = captureLogger();
+    const second = await runBundle(
+      { ...v2Ctx, log },
+      { kind: 'full', dryRun: false, states: [], failedStages: ['s04-expand:ZZ'] },
+      deps,
+    );
+    expect(second).toMatchObject({ status: 'published', fullVersion: v2Version });
+
+    const parties = (
+      await readNdjsonRows<BParty>(bucket, bucketKeys.bundleFile(v2Version, 'parties.ndjson.gz'))
+    ).map((row) => BPartySchema.parse(row));
+    expect(parties.find((p) => p.key === 'fixture_reform')?.name).toBe('Fixture Reform Party');
+
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(v2Version, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.checks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'listing_header', passed: true }),
+        expect.objectContaining({ name: 'unit_counts', passed: true }),
+        expect.objectContaining({ name: 'join_rate', passed: true }),
+        expect.objectContaining({ name: 'geometry_valid:YY', passed: true }),
+        expect.objectContaining({ name: 'state_fallback:ZZ', passed: true }),
+      ]),
+    );
+    expect(manifest?.checks.some((c) => c.name === 'geometry_valid:ZZ')).toBe(false);
+    expect(lines.some((line) => line.parsed.event === 'bundle.party_names')).toBe(true);
+    expect(
+      lines.find((line) => line.parsed.event === 'bundle.directory_funnel')?.parsed,
+    ).toMatchObject({
+      totals: { directories: 1, people_seated: 1, people_landed: 1 },
+    });
   }, 60_000);
 });

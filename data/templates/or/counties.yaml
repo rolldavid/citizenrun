@@ -31,7 +31,7 @@ government_types:
       - key: 'board-of-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(Baker|Columbia|Coos|Curry|Deschutes|Douglas|Jefferson|Klamath|Lake|Lincoln|Linn|Marion|Morrow|Polk|Tillamook|Wallowa|Wasco|Yamhill) County$'
+          name_pattern: '^(Baker|Columbia|Coos|Curry|Douglas|Jefferson|Klamath|Lake|Lincoln|Linn|Marion|Morrow|Polk|Tillamook|Wallowa|Wasco|Yamhill) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Commissioners'
@@ -49,6 +49,123 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors203.html'
           quote: '(b) Unless provided otherwise by county charter or ordinance, consist of three county commissioners. A majority of the board is required to transact county business.'
           citation: 'ORS 203.240(1)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
+          citation: 'ORS 204.010(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
+        retention: null
+        schedule: 'or_county_commission'
+        track_set: 'or_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+          quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+          citation: 'ORS 249.002(7)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors215.html'
+            quote: '(1) Except as provided in ORS 527.722, the county governing body shall adopt and may from time to time revise a comprehensive plan and zoning, subdivision and other ordinances applicable to all of the land in the county.'
+            citation: 'ORS 215.050(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html'
+            quote: '(1) A determination under ORS 285C.606 (1) by the Oregon Business Development Commission that a project shall be exempt from property taxation under ORS 307.123 must be requested by official action of the governing body of the county in which the proposed eligible project will be located, taken at a regular or duly called special meeting of the governing body.'
+            citation: 'ORS 285C.609(1)'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors653.html'
+            quote: '(3) A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors169.html'
+            quote: '(1) The county court or board of county commissioners of each county is the inspector of the local correctional facilities in the county.'
+            citation: 'ORS 169.040(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors431.html'
+            quote: '(1) Subject to the availability of funds paid pursuant to ORS 431.380, each governing body of a local public health authority shall: (a) In collaboration with the local public health administrator appointed under ORS 431.418, develop public health policies and goals for the local public health authority;'
+            citation: 'ORS 431.415(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors368.html'
+            quote: '(1) County roads and work performed on county roads shall comply with specifications and standards, including standards for width, adopted by the county governing body.'
+            citation: 'ORS 368.036(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors294.html'
+            quote: '(1)(a) After the public hearing required under ORS 294.453 (1) and consideration of matters discussed at the public hearing, the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor for either the ensuing year or each of the years of the ensuing budget period and to itemize and categorize the ad valorem property tax amount or rate as required under ORS 310.060.'
+            citation: 'ORS 294.456(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) Except as otherwise provided by law, the governing body of each county shall fix the compensation of its own members and of every other county officer, deputy and employee when the compensation of such individuals is paid from county funds.'
+            citation: 'ORS 204.116(1)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors309.html'
+            quote: '(1) The county governing body shall appoint: (a) A pool of members of the county governing body or the governing body’s designees who are eligible and willing to serve as members of the county property value appeals board.'
+            citation: 'ORS 309.067(1)(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the United States and an elector under the Oregon Constitution'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) A person is not eligible to serve in any office listed in ORS 204.005 unless the person is a citizen of the United States and an elector under the Oregon Constitution.'
+            citation: 'ORS 204.016(1)'
+          - kind: 'residency'
+            value: 'a resident of the county for the year before the election'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(2) A person is not eligible to serve in any elective office listed in ORS 204.005 unless the person meets the requirements of subsection (1) of this section and in addition is a resident of the county in which the person is elected for the period of one year preceding the next election, except that in counties of less than 25,000 population the requirement of residency in the county in which the person is elected does not apply to an elected county surveyor.'
+            citation: 'ORS 204.016(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(e) A county commissioner to succeed any commissioner whose term of office expires the following January.'
+          citation: 'ORS 204.005(1)(e)'
+      - key: 'deschutes-county-board-of-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Deschutes County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://sos.oregon.gov/blue-book/government/Pages/deschutes.aspx'
+            quote: 'Commissioners: Chair Phil Chang (2029); Amy Sabbadini (2031), Jamie Collins (2031), Morgan Schmidt (2029), Rick Russell (2029)'
+            citation: 'Oregon Blue Book, Deschutes County; Deschutes County Measure 9-173; ORS 203.240(1)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://sos.oregon.gov/blue-book/government/Pages/deschutes.aspx'
+          quote: 'Commissioners: Chair Phil Chang (2029); Amy Sabbadini (2031), Jamie Collins (2031), Morgan Schmidt (2029), Rick Russell (2029)'
+          citation: 'Oregon Blue Book, Deschutes County; Deschutes County Measure 9-173; ORS 203.240(1)(b)'
         stagger: []
         term_years:
           value: 4
@@ -668,10 +785,7 @@ government_types:
         roster_url: null
       - key: 'sheriff'
         office_type: 'sheriff'
-        applies_to:
-          name_pattern: '^(?!(Benton|Clatsop|Hood River|Jackson|Josephine|Lane|Multnomah|Umatilla|Washington) County$)'
-          population_min: null
-          population_max: null
+        applies_to: null
         title: '{jurisdiction} Sheriff'
         seats:
           arrangement: 'at_large'
@@ -741,7 +855,7 @@ government_types:
       - key: 'county-clerk'
         office_type: 'county-clerk'
         applies_to:
-          name_pattern: '^(?!(Benton|Clatsop|Hood River|Jackson|Josephine|Lane|Multnomah|Umatilla|Washington) County$)'
+          name_pattern: '^(?!(Benton|Clatsop|Hood River|Lane|Multnomah|Umatilla|Washington) County$)'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk'
@@ -818,7 +932,7 @@ government_types:
       - key: 'county-assessor'
         office_type: 'county-assessor'
         applies_to:
-          name_pattern: '^(?!(Benton|Clatsop|Hood River|Jackson|Josephine|Lane|Multnomah|Umatilla|Washington) County$)'
+          name_pattern: '^(?!(Benton|Clatsop|Hood River|Multnomah|Umatilla|Washington) County$)'
           population_min: null
           population_max: null
         title: '{jurisdiction} Assessor'
@@ -900,7 +1014,7 @@ government_types:
       - key: 'county-treasurer'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(?!(Benton|Clatsop|Hood River|Jackson|Josephine|Lane|Multnomah|Umatilla|Washington) County$)'
+          name_pattern: '^(?!(Benton|Clatsop|Hood River|Jackson|Lane|Multnomah|Umatilla|Washington) County$)'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -1029,6 +1143,203 @@ government_types:
             source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors008.html'
             quote: 'A person elected district attorney must, at the time of election, have been admitted to practice in the Supreme Court of Oregon.'
             citation: 'ORS 8.630'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Baker|Coos|Crook|Douglas|Gilliam|Grant|Jackson|Josephine|Klamath|Lake|Linn|Union|Wheeler) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(2) Unless an adopted county charter or a county ordinance provides otherwise, the governing body of a county shall appoint a county surveyor.'
+            citation: 'ORS 204.005(2); Oregon Blue Book County Government Directory'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(2) Unless an adopted county charter or a county ordinance provides otherwise, the governing body of a county shall appoint a county surveyor.'
+          citation: 'ORS 204.005(2); Oregon Blue Book County Government Directory'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
+          citation: 'ORS 204.010(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
+        retention: null
+        schedule: 'or_county_cycle'
+        track_set: 'or_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+          quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+          citation: 'ORS 249.002(7)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors209.html'
+            quote: 'The lettering on the map and narrative must be of sufficient size and clarity to be reproduced clearly.'
+            citation: 'ORS 209.250(2)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the United States and an elector under the Oregon Constitution'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) A person is not eligible to serve in any office listed in ORS 204.005 unless the person is a citizen of the United States and an elector under the Oregon Constitution.'
+            citation: 'ORS 204.016(1)'
+          - kind: 'other'
+            value: 'registered under Oregon law as a registered professional land surveyor'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(3) A person is not eligible to be a candidate for election or appointment to the office of county surveyor unless registered under the laws of this state as a registered professional land surveyor.'
+            citation: 'ORS 204.016(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Multnomah|Washington) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.washingtoncountyor.gov/auditor'
+            quote: 'The County Auditor is elected county-wide and operates independently of the Board of County Commissioners and the County Administrator.'
+            citation: 'Multnomah County Charter; Washington County Charter'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.washingtoncountyor.gov/auditor'
+          quote: 'The County Auditor is elected county-wide and operates independently of the Board of County Commissioners and the County Administrator.'
+          citation: 'Multnomah County Charter; Washington County Charter'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.multco.us/auditor'
+          quote: 'Hi, I’m Jennifer McGuirk, Multnomah County’s elected Auditor. I started my second four-year term in January 2023 and am accountable directly to the public.'
+          citation: 'Multnomah County Charter; Washington County Charter'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+          quote: 'all officers, except the Governor elected at any regular general biennial election after the adoption of this amendment shall assume the duties of their respective offices on the first Monday in January following such election.'
+          citation: 'Or. Const. Art. II, § 14'
+        retention: null
+        schedule: 'or_county_cycle'
+        track_set: 'or_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
+          quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
+          citation: 'ORS 249.002(7)'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.washingtoncountyor.gov/auditor'
+            quote: 'The County Auditor conducts performance audits that provide accountability to the public and improve County programs, services, and operations.'
+            citation: 'Washington County Charter; Multnomah County Charter'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'an elector of the county'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+            quote: 'Every county officer shall be an elector of the county, and the county assessor, county sheriff, county coroner and county surveyor shall possess such other qualifications as may be prescribed by law.'
+            citation: 'Or. Const. Art. VI, § 8'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-legal-counsel'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Josephine County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Legal Counsel'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sos.oregon.gov/blue-book/government/Pages/josephine.aspx'
+            quote: 'Counsel Wally Hicks (2030)'
+            citation: 'Oregon Blue Book, Josephine County; Josephine County Home Rule Charter'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sos.oregon.gov/blue-book/government/Pages/josephine.aspx'
+          quote: 'Counsel Wally Hicks (2030)'
+          citation: 'Oregon Blue Book, Josephine County; Josephine County Home Rule Charter'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.oregon.gov/blue-book/government/Pages/josephine.aspx'
+          quote: 'Counsel Wally Hicks (2030)'
+          citation: 'Oregon Blue Book, Josephine County; Josephine County Home Rule Charter'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+          quote: 'all officers, except the Governor elected at any regular general biennial election after the adoption of this amendment shall assume the duties of their respective offices on the first Monday in January following such election.'
+          citation: 'Or. Const. Art. II, § 14'
+        retention: null
+        schedule: 'or_county_cycle'
+        track_set: 'or_county_nonpartisan'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'an elector of the county'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+            quote: 'Every county officer shall be an elector of the county, and the county assessor, county sheriff, county coroner and county surveyor shall possess such other qualifications as may be prescribed by law.'
+            citation: 'Or. Const. Art. VI, § 8'
         job_restrictions: []
         district: null
         wikidata_position: null

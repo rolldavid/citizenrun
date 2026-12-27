@@ -16,8 +16,10 @@ import {
   insertDistrict,
   insertJurisdiction,
   insertOffice,
+  insertResult,
   insertUser,
   listTestKeys,
+  loadFixture,
   makeOfficePower,
   putTestObject,
   resetStorage,
@@ -405,6 +407,60 @@ describe('the gates', () => {
         });
         expect(outcome.prepared.gates.every((result) => result.passed)).toBe(true);
       }
+    });
+
+    it('rejects 6% fewer officeholders', async () => {
+      const db = getTestDb();
+      const large = {
+        version: VERSION,
+        files: zzBundle({ today: TODAY, offices: 200, electionsPerOffice: 1 }),
+        geometry: zzGeometry(),
+      };
+      await loadFixture(db, large, { now: new Date('2027-01-15T06:00:00Z') });
+      const next = { ...large, version: fixtureVersion('2027-01-15T07:00:00Z', 'full') };
+      const { outcome } = await prepare(fault('shrink-officeholders').build(next));
+      expect(outcome.ok).toBe(false);
+      if (!outcome.ok) {
+        const failed = outcome.stats.gates.filter((result) => !result.passed);
+        expect(failed).toEqual([
+          { name: 'shrink:officeholders', passed: false, detail: 'rows 188 of live 200' },
+        ]);
+      }
+    });
+
+    it('counts the results of each state, so that a full one does not hide a short one', async () => {
+      const db = getTestDb();
+      const full = {
+        version: VERSION,
+        files: zzBundle({ today: TODAY, results: 50 }),
+        geometry: zzGeometry(),
+      };
+      await loadFixture(db, full, { now: new Date('2027-01-15T06:00:00Z') });
+      const jurisdiction = await insertJurisdiction(db, { state: 'ZY' });
+      const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+      const office = await insertOffice(db, {
+        jurisdictionId: jurisdiction.id,
+        districtId: district.id,
+      });
+      for (let day = 1; day <= 26; day += 1) {
+        await insertResult(db, {
+          officeId: office.id,
+          electionDate: `2024-01-${String(day).padStart(2, '0')}`,
+        });
+      }
+      // 999 of 1,026 rows are over 95%, and all 26 of one state are missing. The file is not the one
+      // before, which would not be read again (D-1135).
+      const { outcome } = await prepare({
+        ...full,
+        version: fixtureVersion('2027-01-15T07:00:00Z', 'full'),
+        files: { ...full.files, results: rows(full, 'results').slice(1) },
+      });
+      const { gates } = outcome.ok ? outcome.prepared : outcome.stats;
+      expect(gates).toContainEqual({
+        name: 'shrink:results',
+        passed: true,
+        detail: 'warning: ZY rows 0 of live 26',
+      });
     });
 
     it('records no shrink entry for a table whose file is absent', async () => {

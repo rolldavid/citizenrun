@@ -1,0 +1,11 @@
+{
+  "url": "https://www.wkyt.com/politics/election-results/",
+  "fetchedAt": "2026-12-27T06:50:43.000Z",
+  "sha256": "f1a18810d2e4ffb7af455b91a232e6c95a362c75fce0abd08d173e306c05cb95",
+  "contentType": "text/html",
+  "originalSha256": "5a2c05f1de4bd02675369bb6cb68d340f1ee0ddc85925f233eecf43f10924435",
+  "transformations": [
+    "kept the page election heading (h1, h3) and outer wrapper card with the 14 Breathitt, Rowan, and Magoffin county/municipal race cards plus 1 statewide U.S. Senate card and 1 Jackson County",
+    "removed site chrome, scripts, styles, and the other 231 race cards"
+  ]
+}

@@ -25,7 +25,7 @@ export type IaResultsContestRule = {
 /** Optional trailing party marker in Clarity primary exports (` - Democratic`, ` - Democratic Party`, ` (REP)`). */
 const PARTY_TAIL = String.raw`(?: (?:- )?(?:(?:democratic|republican|libertarian)(?: party)?|dem|rep|lib)| \((?:dem|rep|lib|democratic|republican|libertarian)\))?`;
 /** Optional vacancy marker on single-seat county or legislative contests (`To Fill a Vacancy`). */
-const VACANCY_TAIL = String.raw`(?: (?:- )?to fill (?:a )?vacancy)?`;
+const VACANCY_TAIL = String.raw`(?: (?:- )?to fill (?:a |the )?vacancy)?`;
 /** Separator between an office title and a district/ward label (` `, `, `, ` - `). */
 const SEP = String.raw`(?:, | - | )`;
 
@@ -128,6 +128,51 @@ function iaCounty(
   if (wanted === '') return null;
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'county' && countyBase(unit.name) === wanted,
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+const IA_TOWNSHIP_SPELLING_ALIASES: Readonly<Record<string, string>> = {
+  'crawford|soilder': 'soldier',
+  'fayette|pleas valley': 'pleasant valley',
+  'floyd|st charles': 'st charles',
+  'hancock|twin lake': 'twin lakes',
+  'howard|oak dale': 'oakdale',
+  'jasper|lynngrove': 'lynn grove',
+  'jones|scotch gove': 'scotch grove',
+  'lucas|ottercreek': 'otter creek',
+  'muscatine|wapsinonic': 'wapsinonoc',
+  'wayne|southfork': 'south fork',
+  'woodbury|westfork': 'west fork',
+};
+
+function townshipBase(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/\b(?:township|twp\.?)\b/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * The one Iowa township inside `county` matching `raw`. Never cross-matches a namesake township
+ * in another county: requires a resolved parent county and `unit.parentKey === county.key`.
+ */
+function iaTownship(
+  raw: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const county = iaCounty('', row, parse);
+  if (county === null) return null;
+  const base = townshipBase(raw);
+  if (base === '') return null;
+  const cBase = countyBase(county.name);
+  const canonical = IA_TOWNSHIP_SPELLING_ALIASES[`${cBase}|${base}`] ?? base;
+  const found = parse.jurisdictions.filter(
+    (unit) =>
+      unit.kind === 'township' &&
+      unit.parentKey === county.key &&
+      townshipBase(unit.name) === canonical,
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }
@@ -330,10 +375,22 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
   {
     id: 'county-hospital-trustees',
     test: rx(
-      `(?:(?<county>(?!county\\b).+?) )?county (?:public )?hospital trustees?${VACANCY_TAIL}${PARTY_TAIL}`,
+      `(?:(?:(?<county>(?!county\\b).+?) )?county (?:(?:public )?hospital|health center) (?:board of )?tru(?:e)?stees?|(?<broadlawns>broadlawns)(?: (?:medical center|hospital))? trustees?|(?<sunnycrest>sunnycrest manor)(?: hospital)? trustees?)${VACANCY_TAIL}${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
-      const county = iaCounty(group(m, 'county'), row, parse);
+      let countyName = group(m, 'county');
+      if (group(m, 'broadlawns') !== '') {
+        if (row.jurisdiction_text !== null && countyBase(row.jurisdiction_text) !== 'polk') {
+          return null;
+        }
+        countyName = 'polk';
+      } else if (group(m, 'sunnycrest') !== '') {
+        if (row.jurisdiction_text !== null && countyBase(row.jurisdiction_text) !== 'dubuque') {
+          return null;
+        }
+        countyName = 'dubuque';
+      }
+      const county = iaCounty(countyName, row, parse);
       if (county === null) return null;
       const expectedTitle = `${normaliseOfficeText(county.name)} hospital trustees`;
       return pickOne(
@@ -519,6 +576,46 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
             office.jurisdictionKey === city.key &&
             office.officeTypeId === 'city-council' &&
             normaliseOfficeText(office.title) === expectedTitle,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'township-trustee',
+    test: rx(
+      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) (?:trustees?|tustee)(?: 20\\d{2} term)?${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const township = iaTownship(group(m, 'township'), row, parse);
+      if (township === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === township.key &&
+            office.officeTypeId === 'township-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'township-clerk',
+    test: rx(
+      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) clerk${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const township = iaTownship(group(m, 'township'), row, parse);
+      if (township === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === township.key &&
+            office.officeTypeId === 'township-officer',
         ),
         row,
         parse,

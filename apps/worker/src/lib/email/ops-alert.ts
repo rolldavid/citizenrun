@@ -38,6 +38,7 @@ type OpsAlertName =
   | 'bundleHeld'
   | 'bundleBlocked'
   | 'laneLate'
+  | 'partsBehind'
   | 'filingsWithdrawalGate'
   | 'filingsMissing'
   | 'filingsIncomplete'
@@ -143,6 +144,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.laneLate.subject', options),
         body: t('notifications:opsAlert.laneLate.body', options),
+      };
+    case 'parts_behind':
+      return {
+        subject: t('notifications:opsAlert.partsBehind.subject', options),
+        body: t('notifications:opsAlert.partsBehind.body', options),
       };
     case 'filings_withdrawal_gate':
       return {

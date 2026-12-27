@@ -163,6 +163,7 @@ describe('Arizona party part', () => {
       expect(plan.steps.filter((s) => s.note !== null).map((s) => s.id)).toEqual([
         'check_eligibility',
         'collect_signatures',
+        'prepare_declaration',
       ]);
       expect(plan.steps[0]?.note?.quote).toBe(ELIGIBLE.quote);
       expect(plan.steps[2]?.note?.ruleCitation).toBe('A.R.S. § 16-314(A)');

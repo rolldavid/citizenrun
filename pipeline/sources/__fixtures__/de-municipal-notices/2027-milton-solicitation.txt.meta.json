@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/municipality/Milton/2027_MiltonCandidateSolicitationNotice.pdf",
+  "fetchedAt": "2026-12-27T04:55:00.000Z",
+  "sha256": "60c170f4a4c26456d7e3074c4ee255d6ffee581250a818411eb289395e8ef9d1",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "the PDF text layer as unpdf extracts it, pages joined with a form feed",
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers"
+  ]
+}

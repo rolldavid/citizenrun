@@ -213,4 +213,31 @@ describe('Philadelphia current committee membership', () => {
       expect(placeDirectoryRows({ ...args, ...change }).holdings).toHaveLength(0);
     }
   });
+
+  it('retains prior good rows with original check day up to 60 days on failed, format, or not_found reads', () => {
+    const later = '2027-02-18'; // 60 days after 2026-12-20
+    for (const outcome of ['failed', 'format', 'not_found'] as const) {
+      const { holdings } = placeDirectoryRows({
+        ...args,
+        today: later,
+        checkedAt: later + 'T21:00:00.000Z',
+        attemptedAt: { [key]: later + 'T21:00:00.000Z' },
+        retainedChecks: { [key]: checkedAt },
+        outcomes: { [key]: outcome },
+      });
+      expect(holdings, outcome).toHaveLength(1);
+      expect(holdings[0]?.carried, outcome).toBe(true);
+      expect(holdings[0]?.proof.checked_at, outcome).toBe(checkedAt);
+    }
+    expect(
+      placeDirectoryRows({
+        ...args,
+        today: '2030-05-21',
+        checkedAt: '2030-05-21T21:00:00.000Z',
+        attemptedAt: { [key]: '2030-05-21T21:00:00.000Z' },
+        retainedChecks: { [key]: checkedAt },
+        outcomes: { [key]: 'failed' },
+      }).holdings,
+    ).toEqual([]);
+  });
 });

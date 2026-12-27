@@ -4,7 +4,7 @@
 import { roundDiv } from '../num/rounding.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
-import { mayBeFewGivers, mayCountPeople } from './small-group.ts';
+import { mayCountPeople, partFewGivers } from './small-group.ts';
 
 /** The stored figures of a period, as money_person_cycles holds them. */
 export type GiftFiguresInput = {
@@ -32,26 +32,38 @@ export type GiftFigures = {
   thresholdCents: number | null;
 };
 
-/** The reporting period a day lies in, counted from year 0: a calendar quarter, for a state half a year. */
-function reportingPeriod(day: string, scope: string): number {
-  const months = scope === 'federal' ? 3 : 6;
-  const month = Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
-  return Math.floor(month / months);
+/** The last gift of a report may come this many days before the report ends. */
+const LAST_GIFT_DAYS = 14;
+
+/** The calendar quarter of a date: a report ends with each, so two dates of different ones have one between. */
+function quarterOf(date: string): string {
+  return `${date.slice(0, 4)}-${String(Math.ceil(Number(date.slice(5, 7)) / 3))}`;
 }
 
 /**
- * True when the last gift lies in another reporting period than the end of the period's total, in
- * either direction, and what is between the two may be a few people's (INV-75).
+ * Whether the gifts reach the end of the period's total: the last one is not after it, close to it and
+ * in the same quarter.
+ */
+function reachesEnd(giftThrough: string, through: string): boolean {
+  const last = Date.parse(giftThrough);
+  const end = Date.parse(through);
+  return (
+    last <= end &&
+    end <= last + LAST_GIFT_DAYS * 86_400_000 &&
+    quarterOf(giftThrough) === quarterOf(through)
+  );
+}
+
+/**
+ * True when the last gift lies after the end of the period's total, or so long before it that a
+ * report may lie between, and what is between the two may be a few people's (INV-75).
  */
 function partsFewGivers(i: GiftFiguresInput, giftCents: number, giftThrough: string): boolean {
   if (i.individualItemisedCents === null || i.through === null) {
     return false;
   }
-  const cents = Math.abs(i.individualItemisedCents - giftCents);
   return (
-    reportingPeriod(giftThrough, i.scope) !== reportingPeriod(i.through, i.scope) &&
-    cents > 0 &&
-    mayBeFewGivers({ ...i, cents })
+    !reachesEnd(giftThrough, i.through) && partFewGivers(i, i.individualItemisedCents, giftCents)
   );
 }
 

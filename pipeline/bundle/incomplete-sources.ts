@@ -58,7 +58,8 @@ function readChecks(
 
 const MS_PER_DAY = 86_400_000;
 
-function daysSince(first: string, today: string): number {
+/** The days since `first`, that day included. */
+export function daysSince(first: string, today: string): number {
   return Math.max(1, Math.round((Date.parse(today) - Date.parse(first)) / MS_PER_DAY) + 1);
 }
 

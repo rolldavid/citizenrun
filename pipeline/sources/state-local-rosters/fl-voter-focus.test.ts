@@ -4,12 +4,21 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   FL_VOTER_FOCUS_COUNTIES,
   FL_VOTER_FOCUS_KEY,
+  FL_VOTER_FOCUS_STALE_BOARD_COUNTIES,
+  FL_VOTER_FOCUS_STALE_SCHOOL_BOARD_COUNTIES,
+  FL_VOTER_FOCUS_VOLUSIA_BOARD_HANDOVER,
+  evaluateFlVoterFocusFreshness,
   expandFlSpecialDistrictName,
   findFlVoterFocusCounty,
   flVoterFocusCountyUrl,
+  flVoterFocusHandoverDate,
+  flVoterFocusRowFamily,
+  flVoterFocusWinnersFromDirectoryRows,
   parseFlVoterFocusHtml,
+  readFlVoterFocus,
   readFlVoterFocusCounty,
 } from './fl-voter-focus.ts';
+import { FL_FAC_COUNTIES_PAGE_URL, parseFlFacCounties } from './fl-fac-counties.ts';
 
 function mockContext(body: string, url: string): { ctx: RunContext; requested: string[] } {
   const bytes = new TextEncoder().encode(body);
@@ -156,13 +165,31 @@ const MANATEE_FIXTURE = `
 `;
 
 describe('Florida Voter Focus county registry', () => {
-  it('covers all 67 Florida counties and marks Manatee city rows as stale', () => {
+  it('covers all 67 Florida counties, holds the 21 stale boards and 10 stale school boards, and keeps Volusia current until Jan 5', () => {
     expect(FL_VOTER_FOCUS_COUNTIES).toHaveLength(67);
+    expect(FL_VOTER_FOCUS_COUNTIES.filter((c) => c.gate === 'untested')).toHaveLength(0);
+    expect(FL_VOTER_FOCUS_STALE_BOARD_COUNTIES).toHaveLength(21);
+    expect(FL_VOTER_FOCUS_STALE_SCHOOL_BOARD_COUNTIES).toHaveLength(10);
+    expect(FL_VOTER_FOCUS_COUNTIES.filter((c) => c.staleCountyBoardRows)).toHaveLength(21);
+    expect(FL_VOTER_FOCUS_COUNTIES.filter((c) => c.staleSchoolBoardRows)).toHaveLength(10);
     expect(findFlVoterFocusCounty('stjohns')?.county).toBe('St. Johns');
     expect(findFlVoterFocusCounty('St. Johns County')?.slug).toBe('stjohns');
     expect(findFlVoterFocusCounty('Miami-Dade')?.gate).toBe('empty');
     expect(findFlVoterFocusCounty('manatee')?.staleCityRows).toBe(true);
     expect(findFlVoterFocusCounty('lee')?.staleCityRows).toBe(false);
+    expect(findFlVoterFocusCounty('polk')?.staleCountyBoardRows).toBe(true);
+    expect(findFlVoterFocusCounty('polk')?.staleSchoolBoardRows).toBe(false);
+    expect(findFlVoterFocusCounty('lake')?.staleCountyBoardRows).toBe(false);
+    expect(findFlVoterFocusCounty('lake')?.staleSchoolBoardRows).toBe(true);
+    expect(findFlVoterFocusCounty('volusia')?.staleCountyBoardRows).toBe(false);
+    expect(findFlVoterFocusCounty('volusia')?.staleSchoolBoardRows).toBe(false);
+    expect(findFlVoterFocusCounty('volusia')?.boardHandoverDate).toBe(
+      FL_VOTER_FOCUS_VOLUSIA_BOARD_HANDOVER,
+    );
+    expect(flVoterFocusHandoverDate('Volusia County', 'county_board')).toBe('2027-01-05');
+    expect(flVoterFocusHandoverDate('Duval', 'county_board')).toBe('2027-07-01');
+    expect(flVoterFocusHandoverDate('Orange', 'county_board')).toBe('2026-12-08');
+    expect(flVoterFocusHandoverDate('Alachua', 'county_board')).toBe('2026-11-17');
     expect(flVoterFocusCountyUrl('lee')).toBe(
       'https://www.voterfocus.com/OfficeHolders/WHOfficesResult.php?County=lee',
     );
@@ -338,10 +365,13 @@ describe('Florida Voter Focus HTML parser', () => {
       readOn: '2026-12-24',
     });
 
+    // Columbia's county commission board is held after the Nov 2026 handover while municipal
+    // and special-district rows on the same page continue to route cleanly.
+    expect(parsed.heldFamilies).toEqual(['county_board']);
+    expect(parsed.skippedStaleCountyBoard).toBe(1);
     expect(
       parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.unit.county, r.bodyName, r.holder?.full]),
     ).toEqual([
-      ['county', 'Columbia County', 'Columbia', 'Board of County Commissioners', 'Marcus Bennett'],
       ['town', 'Fort White', 'Columbia', 'Fort White Town Council', 'Elena Ortiz'],
       ['city', 'Fort White', 'Columbia', 'Fort White City Commission', 'Devon Brooks'],
       ['city', 'Lake City', 'Columbia', 'Lake City Council', 'Hannah Patel'],
@@ -379,6 +409,311 @@ describe('Florida Voter Focus HTML parser', () => {
       'Wildwood Utility Dependent District',
     );
   });
+
+  it('holds county board rows for all 21 stale boards after handover while keeping non-stale officers', () => {
+    for (const slug of FL_VOTER_FOCUS_STALE_BOARD_COUNTIES) {
+      const entry = findFlVoterFocusCounty(slug);
+      expect(entry).not.toBeNull();
+      const html = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">Board of County Commissioners District 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Departed Commissioner</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 2</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Sheriff</td>
+    <td class="OfficeHolder"><span class="Value Holder">Current Sheriff</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Term: 2024 - 2028</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Countywide</td>
+  </tr>
+  <tr id="ResultRow_3">
+    <td class="OfficeName">${entry?.county ?? slug} County School Board District 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">School Member</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 2</td>
+  </tr>
+</table></body></html>`;
+
+      const parsed = parseFlVoterFocusHtml(html, {
+        county: slug,
+        sourceUrl: flVoterFocusCountyUrl(slug),
+        readOn: '2026-12-26',
+      });
+
+      expect(
+        parsed.rows.filter((r) => flVoterFocusRowFamily(r) === 'county_board'),
+        `${slug} leaked a county board row`,
+      ).toHaveLength(0);
+      expect(parsed.heldFamilies).toContain('county_board');
+      expect(parsed.skippedStaleCountyBoard).toBe(1);
+      expect(parsed.rows.some((r) => r.officeTitle === 'Sheriff')).toBe(true);
+
+      const schoolRows = parsed.rows.filter((r) => flVoterFocusRowFamily(r) === 'school_board');
+      if (entry?.staleSchoolBoardRows) {
+        expect(schoolRows, `${slug} leaked a stale school board row`).toHaveLength(0);
+        expect(parsed.heldFamilies).toContain('school_board');
+      } else {
+        expect(schoolRows, `${slug} dropped a fresh school board row`).toHaveLength(1);
+      }
+    }
+  });
+
+  it('holds all 10 stale school boards while keeping Lake and Okaloosa county boards and superintendents', () => {
+    for (const slug of FL_VOTER_FOCUS_STALE_SCHOOL_BOARD_COUNTIES) {
+      const entry = findFlVoterFocusCounty(slug);
+      expect(entry).not.toBeNull();
+      const html = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">County Commissioner District 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Elena Vance</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 1</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">${entry?.county ?? slug} County School Board District 4</td>
+    <td class="OfficeHolder"><span class="Value Holder">Departed School Member</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 4</td>
+  </tr>
+  <tr id="ResultRow_3">
+    <td class="OfficeName">Superintendent of Schools</td>
+    <td class="OfficeHolder"><span class="Value Holder">Sitting Superintendent</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Term: 2024 - 2028</td>
+    <td class="ContactInformation"></td>
+    <td class="District">Countywide</td>
+  </tr>
+</table></body></html>`;
+
+      const parsed = parseFlVoterFocusHtml(html, {
+        county: slug,
+        sourceUrl: flVoterFocusCountyUrl(slug),
+        readOn: '2026-12-26',
+      });
+
+      expect(
+        parsed.rows.filter((r) => flVoterFocusRowFamily(r) === 'school_board'),
+        `${slug} leaked a stale school board row`,
+      ).toHaveLength(0);
+      expect(parsed.skippedStaleSchoolBoard).toBe(1);
+      expect(parsed.rows.some((r) => r.officeTitle === 'Superintendent of Schools')).toBe(true);
+
+      const boardRows = parsed.rows.filter((r) => flVoterFocusRowFamily(r) === 'county_board');
+      if (slug === 'lake' || slug === 'okaloosa') {
+        expect(boardRows, `${slug} should keep its fresh county board`).toHaveLength(1);
+      } else {
+        expect(boardRows, `${slug} should hold its stale county board`).toHaveLength(0);
+      }
+    }
+  });
+
+  it('keeps Volusia County Council current until January 5, 2027 and tests winners only on and after handover', () => {
+    const volusiaOldHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">Volusia County Council District 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Clara Henson</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Term: 2022 - 2026</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 1</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Volusia County Council Chair</td>
+    <td class="OfficeHolder"><span class="Value Holder">David Porter</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">At-Large</td>
+  </tr>
+</table></body></html>`;
+
+    const volusiaUpdatedHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">Volusia County Council District 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Marcus Delgado</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Term: 2027 - 2031</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 1</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Volusia County Council Chair</td>
+    <td class="OfficeHolder"><span class="Value Holder">Nadia Brooks</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Term: 2027 - 2031</td>
+    <td class="ContactInformation"></td>
+    <td class="District">At-Large</td>
+  </tr>
+</table></body></html>`;
+
+    const winners = [
+      { county: 'volusia', family: 'county_board' as const, name: 'Marcus Delgado' },
+      { county: 'volusia', family: 'county_board' as const, name: 'Nadia Brooks' },
+    ];
+
+    // Before Jan 5 (Dec 26 and Jan 4): Volusia's prior names and bare 2026 terms are still current.
+    for (const preDay of ['2026-12-26', '2027-01-04']) {
+      const before = parseFlVoterFocusHtml(volusiaOldHtml, {
+        county: 'volusia',
+        sourceUrl: flVoterFocusCountyUrl('volusia'),
+        readOn: preDay,
+        winners,
+      });
+      expect(before.heldFamilies).toEqual([]);
+      expect(before.freshness?.countyBoard.testedWinners).toBe(0);
+      expect(before.freshness?.countyBoard.held).toBe(false);
+      expect(before.rows.map((r) => [r.bodyName, r.holder?.full])).toEqual([
+        ['County Council', 'Clara Henson'],
+        ['County Council', 'David Porter'],
+      ]);
+    }
+
+    // On Jan 5: old page fails winner check and expires bare 2026 terms.
+    const staleOnJan5 = parseFlVoterFocusHtml(volusiaOldHtml, {
+      county: 'volusia',
+      sourceUrl: flVoterFocusCountyUrl('volusia'),
+      readOn: '2027-01-05',
+      winners,
+    });
+    expect(staleOnJan5.skippedExpired).toBe(1);
+    expect(staleOnJan5.heldFamilies).toEqual(['county_board']);
+    expect(staleOnJan5.freshness?.countyBoard.held).toBe(true);
+    expect(staleOnJan5.freshness?.countyBoard.missingWinners).toEqual([
+      'Marcus Delgado',
+      'Nadia Brooks',
+    ]);
+    expect(staleOnJan5.rows).toHaveLength(0);
+
+    // On Jan 5: updated page with the new winners passes and seats them.
+    const freshOnJan5 = parseFlVoterFocusHtml(volusiaUpdatedHtml, {
+      county: 'volusia',
+      sourceUrl: flVoterFocusCountyUrl('volusia'),
+      readOn: '2027-01-05',
+      winners,
+    });
+    expect(freshOnJan5.heldFamilies).toEqual([]);
+    expect(freshOnJan5.freshness?.countyBoard.held).toBe(false);
+    expect(freshOnJan5.freshness?.countyBoard.matchedWinners).toBe(2);
+    expect(freshOnJan5.rows.map((r) => r.holder?.full)).toEqual(['Marcus Delgado', 'Nadia Brooks']);
+  });
+
+  it('compares winner surnames strictly within the same body, tolerates spelling variants, and releases holds once updated', () => {
+    // Winner `Jordan Morales` still sits on the School Board from an older post, while
+    // Board of County Commissioners still names the departed commissioner -> MUST HOLD county_board.
+    const crossBodyHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">County Commissioner District 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Departed Incumbent</span><span class="Value Party">DEM</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 2</td>
+  </tr>
+  <tr id="ResultRow_2">
+    <td class="OfficeName">Bay County School Board District 1</td>
+    <td class="OfficeHolder"><span class="Value Holder">Jordan Morales</span><span class="Value Party">NOP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 1</td>
+  </tr>
+</table></body></html>`;
+
+    const crossBody = parseFlVoterFocusHtml(crossBodyHtml, {
+      county: 'bay',
+      sourceUrl: flVoterFocusCountyUrl('bay'),
+      readOn: '2026-12-26',
+      winners: [{ county: 'bay', family: 'county_board', name: 'Jordan Morales' }],
+    });
+    expect(crossBody.heldFamilies).toEqual(['county_board']);
+    expect(crossBody.freshness?.countyBoard.held).toBe(true);
+    expect(crossBody.freshness?.countyBoard.missingWinners).toEqual(['Jordan Morales']);
+    expect(crossBody.rows.map((r) => [flVoterFocusRowFamily(r), r.holder?.full])).toEqual([
+      ['school_board', 'Jordan Morales'],
+    ]);
+
+    // Broward-style two-way surname spelling (`McKinzie` vs `McKenzie`) matches within the same
+    // body and releases a previously held board once updated.
+    const updatedBrowardHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">County Commissioner District 8</td>
+    <td class="OfficeHolder"><span class="Value Holder">Robert McKenzie</span><span class="Value Party">DEM</span></td>
+    <td class="HolderStatus">Term: 2026 - 2030</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 8</td>
+  </tr>
+</table></body></html>`;
+
+    const updatedBroward = parseFlVoterFocusHtml(updatedBrowardHtml, {
+      county: 'broward',
+      sourceUrl: flVoterFocusCountyUrl('broward'),
+      readOn: '2026-12-26',
+      winners: [{ county: 'broward', family: 'county_board', name: 'Robert McKinzie' }],
+    });
+    expect(updatedBroward.heldFamilies).toEqual([]);
+    expect(updatedBroward.freshness?.countyBoard.matchedWinners).toBe(1);
+    expect(updatedBroward.rows.map((r) => r.holder?.full)).toEqual(['Robert McKenzie']);
+
+    // Distinct short surnames (`Smith` vs `Smyth` with different first initial) must NOT falsely match.
+    const mismatchReport = evaluateFlVoterFocusFreshness({
+      county: 'bay',
+      rows: updatedBroward.rows,
+      winners: [{ county: 'bay', family: 'county_board', name: 'Alice Smyth' }],
+      readOn: '2026-12-26',
+    });
+    expect(mismatchReport.countyBoard.held).toBe(true);
+  });
+
+  it('expires bare 2026 term ends on non-Volusia county boards after handover and bridges FAC winners', () => {
+    const fac = parseFlFacCounties(
+      {
+        counties: [
+          {
+            county: 'Alachua',
+            races: [
+              {
+                office: 'County Commissioner',
+                district: 'District 2',
+                up: true,
+                candidates: [{ name: 'Marihelen Wheeler', party: 'Dem', elected: true }],
+              },
+            ],
+          },
+        ],
+      },
+      { sourceUrl: FL_FAC_COUNTIES_PAGE_URL, readOn: '2026-12-26' },
+    );
+    const winners = flVoterFocusWinnersFromDirectoryRows(fac?.rows ?? []);
+    expect(winners).toEqual([
+      { county: 'alachua', family: 'county_board', name: 'Marihelen Wheeler' },
+    ]);
+
+    const alachuaBare2026Html = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">County Commissioner District 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Old Commissioner</span><span class="Value Party">DEM</span></td>
+    <td class="HolderStatus">Term: 2022 - 2026</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 2</td>
+  </tr>
+</table></body></html>`;
+
+    const parsed = parseFlVoterFocusHtml(alachuaBare2026Html, {
+      county: 'alachua',
+      sourceUrl: flVoterFocusCountyUrl('alachua'),
+      readOn: '2026-12-26',
+      winners,
+    });
+    expect(parsed.skippedExpired).toBe(1);
+    expect(parsed.heldFamilies).toEqual(['county_board', 'school_board']);
+    expect(parsed.rows).toHaveLength(0);
+  });
 });
 
 describe('Florida Voter Focus async county reader', () => {
@@ -400,5 +735,34 @@ describe('Florida Voter Focus async county reader', () => {
       expect(read.rows).toHaveLength(4);
       expectNoContactLeak(read.rows);
     }
+  });
+
+  it('returns not_found rather than format error when all rows on a page are held as stale, and skips untested counties fail-closed', async () => {
+    const onlyBoardHtml = `
+<!doctype html><html><body><table>
+  <tr id="ResultRow_1">
+    <td class="OfficeName">County Commissioner District 2</td>
+    <td class="OfficeHolder"><span class="Value Holder">Departed Member</span><span class="Value Party">REP</span></td>
+    <td class="HolderStatus">Active</td>
+    <td class="ContactInformation"></td>
+    <td class="District">District 2</td>
+  </tr>
+</table></body></html>`;
+    const url = flVoterFocusCountyUrl('alachua');
+    const { ctx } = mockContext(onlyBoardHtml, url);
+    const read = await readFlVoterFocusCounty(ctx, 'alachua');
+    expect(read.kind).toBe('not_found');
+
+    const { ctx: untestedCtx, requested } = mockContext(LEE_FIXTURE, flVoterFocusCountyUrl('lee'));
+    const leeEntry = findFlVoterFocusCounty('lee');
+    expect(leeEntry).not.toBeNull();
+    if (leeEntry === null) return;
+    const customUntested = {
+      ...leeEntry,
+      gate: 'untested' as const,
+    };
+    const agg = await readFlVoterFocus(untestedCtx, { counties: [customUntested] });
+    expect(requested).toEqual([]);
+    expect(agg.kind).toBe('format');
   });
 });

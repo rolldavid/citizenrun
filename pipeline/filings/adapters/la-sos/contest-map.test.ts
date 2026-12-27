@@ -184,6 +184,14 @@ const CASES: readonly {
 const UNPLACED: readonly { rule: string; office: string; district: string | null }[] = [
   { rule: 'parish-council', office: 'Acadia Parish Police Jury Member', district: 'District 3' },
   { rule: 'parish-office', office: 'District Attorney', district: null },
+  { rule: 'court-of-appeal', office: 'Judge, Court of Appeal', district: '1st Circuit' },
+  { rule: 'parish-president', office: 'Parish President', district: null },
+  {
+    rule: 'justice-of-the-peace',
+    office: 'Justice(s) of the Peace',
+    district: 'Justice of the Peace Ward 2',
+  },
+  { rule: 'constable', office: 'Constable(s)', district: 'Justice of the Peace Ward 2' },
 ];
 
 describe('the Louisiana contest map', () => {
@@ -272,6 +280,97 @@ describe('the Louisiana contest map', () => {
     expect(
       resolveOffice(row('U.S. Senator', null, 'Louisiana', '2022-11-08'), laParseContext),
     ).toBe('la-louisiana-u-s-senator-class-3');
+  });
+
+  it('matches 2027 closed-primary party tails, ordinal districts, plural school boards, marshals, selectmen, and JP/constable labels', () => {
+    expect(
+      resolveOffice(
+        row('BESE', 'District 1 - Democratic Party', null, '2027-04-17'),
+        laParseContext,
+      ),
+    ).toBe('la-louisiana-state-board-of-elementary-and-secondary-education-district-1');
+    expect(
+      resolveOffice(
+        row('Justice of the Supreme Court', '1st Supreme Court District', null, '2027-04-17'),
+        laParseContext,
+      ),
+    ).toBe('la-louisiana-justice-of-the-supreme-court-district-1');
+    expect(
+      resolveOffice(
+        row('Member(s) of School Board', 'District 5', 'Acadia Parish', '2027-10-09'),
+        laParseContext,
+      ),
+    ).toBe('la-acadia-parish-school-district');
+    expect(
+      resolveOffice(
+        row('Selectman', 'District 1', 'City of Abbeville', '2027-10-09'),
+        laParseContext,
+      ),
+    ).toBe('la-abbeville-city');
+
+    const withParishExtras: ParseContext = {
+      ...laParseContext,
+      offices: [
+        ...laParseContext.offices,
+        {
+          slug: 'la-acadia-parish-governing-authority',
+          title: 'Acadia Parish Governing Authority',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: 'census:105701',
+          districtKey: 'tiger:county:22001',
+          seats: 8,
+          placeholder: false,
+        },
+        {
+          slug: 'la-acadia-parish-justice-of-the-peace-ward-2',
+          title: 'Acadia Parish Justice of the Peace, Ward 2',
+          officeTypeId: 'justice-of-the-peace',
+          jurisdictionKey: 'census:105701',
+          districtKey: 'parent_fallback:census:105701:ward-2',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'la-acadia-parish-constable-ward-2',
+          title: 'Acadia Parish Constable, Ward 2',
+          officeTypeId: 'county-row-other',
+          jurisdictionKey: 'census:105701',
+          districtKey: 'parent_fallback:census:105701:ward-2',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const acadiaUnit = laParseContext.jurisdictions.find((j) => j.name === 'Acadia Parish');
+    const ctxWithKey: ParseContext = {
+      ...withParishExtras,
+      offices: withParishExtras.offices.map((o) =>
+        o.slug.startsWith('la-acadia-parish-') &&
+        o.jurisdictionKey === 'census:105701' &&
+        acadiaUnit
+          ? { ...o, jurisdictionKey: acadiaUnit.key }
+          : o,
+      ),
+    };
+    expect(resolveOffice(row('Police Juror', 'District 3', 'Acadia Parish'), ctxWithKey)).toBe(
+      'la-acadia-parish-governing-authority',
+    );
+    expect(
+      resolveOffice(
+        row(
+          'Justice(s) of the Peace',
+          'Justice of the Peace Ward 2 (2 to be elected)',
+          'Acadia Parish',
+        ),
+        ctxWithKey,
+      ),
+    ).toBe('la-acadia-parish-justice-of-the-peace-ward-2');
+    expect(
+      resolveOffice(
+        row('Constable(s)', 'Justice of the Peace Ward 2', 'Acadia Parish'),
+        ctxWithKey,
+      ),
+    ).toBe('la-acadia-parish-constable-ward-2');
   });
 
   it('a row outside the rules, or in no known parish, keeps a null hint', () => {

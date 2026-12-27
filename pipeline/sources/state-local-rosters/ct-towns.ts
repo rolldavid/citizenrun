@@ -40,12 +40,73 @@ export const ctBooks = [
 export type CtBook = (typeof ctBooks)[number];
 export const ctDate = '2026-09-22';
 // Registrars of voters elected in November 2026 take office January 6, 2027 (CGS § 9-190a).
-// Town clerks are elected in odd-numbered municipal years (May 2027 for Union, November 2027 otherwise).
+// Town clerks elected in odd-numbered municipal years take office July 1, 2027 in Union (May election)
+// and January 3, 2028 in November-election towns (CGS § 9-189).
+export const CT_REGISTRAR_TERM_END = '2027-01-05';
+export const CT_UNION_CLERK_TERM_END = '2027-06-30';
+export const CT_TOWN_CLERK_TERM_END = '2028-01-02';
+
+export function ctTermEnd(book: CtBook | string, town?: string): string {
+  const key = typeof book === 'string' ? book : book.key;
+  if (key === 'ct-sots-registrars') return CT_REGISTRAR_TERM_END;
+  if (town === 'Union') return CT_UNION_CLERK_TERM_END;
+  return CT_TOWN_CLERK_TERM_END;
+}
+
+const CT_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
+/** Parses a Connecticut SOTS cover timestamp (e.g. `Tuesday, September 22, 2026 at 12:17:22 PM`) into ISO `YYYY-MM-DD`. */
+export function parseCtStampDate(stamp: string): string | null {
+  const m =
+    /^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([A-Z][a-z]+) (\d{1,2}), (20\d{2}) at \d{1,2}:\d{2}:\d{2} [AP]M$/u.exec(
+      stamp,
+    );
+  if (!m?.[1] || !m[2] || !m[3]) return null;
+  const monthIdx = CT_MONTHS.indexOf(m[1] as (typeof CT_MONTHS)[number]);
+  if (monthIdx < 0) return null;
+  const year = Number(m[3]);
+  const dayNum = Number(m[2]);
+  const check = new Date(Date.UTC(year, monthIdx, dayNum));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== monthIdx ||
+    check.getUTCDate() !== dayNum
+  )
+    return null;
+  return `${String(year)}-${String(monthIdx + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+}
+
 export function ctPeriod(day: string, book?: CtBook | string): boolean {
-  if (day < '2026-12-20') return false;
   const key = typeof book === 'string' ? book : book?.key;
-  if (key === 'ct-sots-registrars') return day < '2027-01-06';
-  return day < '2027-11-01';
+  return day >= '2026-12-20' && (key === undefined || isCtBook(key));
+}
+
+/** Active term window plus the 60-day post-term-end hold window for pre-turnover editions. */
+export function ctHoldPeriod(
+  day: string,
+  book?: CtBook | string,
+  town?: string,
+  holdDays = 60,
+): boolean {
+  if (day < '2026-12-20') return false;
+  const termEnd = book === undefined ? CT_TOWN_CLERK_TERM_END : ctTermEnd(book, town);
+  if (day <= termEnd) return true;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 export const isCtBook = (id: string) => ctBooks.some((b) => b.key === id);
 
@@ -56,6 +117,10 @@ export function ctOfficer(
   tag: string,
   day: string,
   partyCode?: string | null,
+  edition: { readonly stamp: string; readonly asOf: string } = {
+    stamp: book.stamp,
+    asOf: ctDate,
+  },
 ) {
   const holder = holderName(name);
   // An appointed clerk does not establish that the elected template applies.
@@ -63,7 +128,9 @@ export function ctOfficer(
   // Neither deputy registrars nor assistants have the listed registrar title.
   if (
     !ctPeriod(day, book) ||
-    (book.key === 'ct-sots-town-clerks' && town === 'Union' && day >= '2027-05-01') ||
+    edition.asOf < ctDate ||
+    edition.asOf > day ||
+    parseCtStampDate(edition.stamp) !== edition.asOf ||
     !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(town) ||
     !(tag === 'Elec' || tag === 'Re-e' || (book.size === 2 && tag === 'Appo')) ||
     !holder?.first ||
@@ -83,11 +150,11 @@ export function ctOfficer(
     officeTitle: book.title,
     holder,
     party,
-    asOf: ctDate,
+    asOf: edition.asOf,
     readOn: day,
     sourceUrl: book.url,
     // Omit contact lines. Keep the printed party code (when known) and election qualifier.
-    quote: [book.header, book.stamp, name, townLabel, book.title + ' ' + tag].join(' … '),
+    quote: [book.header, edition.stamp, name, townLabel, book.title + ' ' + tag].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
@@ -100,14 +167,20 @@ export function hasElection(group: readonly { quote: string }[]) {
 
 export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], day: string) {
   const cover = pages[0];
+  const stampItem = cover?.find((p) => p.y === 54 && parseCtStampDate(p.str) !== null);
+  const asOf = stampItem ? parseCtStampDate(stampItem.str) : null;
   if (
     !ctPeriod(day, book) ||
-    pages.length !== book.pages ||
+    pages.length < 2 ||
     !cover?.some((p) => p.str === 'State of Connecticut' && p.y === 713) ||
     !cover.some((p) => p.str === book.header && p.y === 569) ||
-    !cover.some((p) => p.str === book.stamp && p.y === 54)
+    !stampItem ||
+    !asOf ||
+    asOf < ctDate ||
+    asOf > day
   )
     return null;
+  const edition = { stamp: stampItem.str, asOf };
   const towns = new Map<string, (DirectoryRow | null)[]>();
   for (const page of pages.slice(1)) {
     for (const [index, cell] of page.entries()) {
@@ -131,7 +204,7 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
       const town = m[1];
       const partyCode = m[2];
       const group = towns.get(town) ?? [];
-      group.push(ctOfficer(book, town, name.str, m[4], day, partyCode));
+      group.push(ctOfficer(book, town, name.str, m[4], day, partyCode, edition));
       towns.set(town, group);
     }
   }
@@ -148,7 +221,11 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
   return out;
 }
 
-export async function readCtTown(ctx: RunContext, book: CtBook): Promise<DirectoryRead> {
+export async function readCtTown(
+  ctx: RunContext,
+  book: CtBook,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   const { key: directory, url } = book;
   if (!ctBooks.includes(book) || !ctPeriod(ctx.today, book))
     return { kind: 'not_found', directory, url };
@@ -175,8 +252,17 @@ export async function readCtTown(ctx: RunContext, book: CtBook): Promise<Directo
     return { kind: 'fetch_error', directory, url };
   const bytes = Buffer.concat(chunks);
   const invalid = { kind: 'format', directory, url } as const;
-  if (createHash('sha256').update(bytes).digest('hex') !== book.sha) return invalid;
-  const rows = ctPages(book, await pdfItems(bytes), ctx.today);
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  if (digest !== book.sha) {
+    ctx.log.info('local.ct_town_edition_changed', { directory, digest });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(bytes);
+  } catch {
+    return invalid;
+  }
+  const rows = ctPages(book, pages, ctx.today);
   if (!rows?.length) return invalid;
   return {
     kind: 'ok',

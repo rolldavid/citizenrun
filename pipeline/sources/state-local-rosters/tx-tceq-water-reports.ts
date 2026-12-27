@@ -89,6 +89,28 @@ const DIRECTOR_CODE_RE =
 const ZIP_OR_ADDRESS_RE =
   /\b\d{5}(?:-\d{4})?\b|\bP\.?\s*O\.?\s*BOX\b|\b(?:SUITE|STE|BLVD|AVE|ST\.|RD\.|DR\.|LN\.|HWY|PKWY)\b/iu;
 
+const RECEIVERSHIP_OR_TEMP_RE =
+  /\b(?:receivership|conservatorship|court[-\s]+appointed|state[-\s]+appointed|tceq[-\s]+appointed|temporary\s+(?:board|directors?)|receiver\s+appointed|in\s+receivership)\b/iu;
+
+const VOTER_APPROVED_AMOUNT_LABELS = [
+  'bonds approved:',
+  'voter approved:',
+  'voter-approved:',
+  'approved amount:',
+  'tax bonds approved:',
+  'unlimited tax bonds approved:',
+  'approved bonds:',
+] as const;
+
+/** Newest-term floor for undated full-board seating: refuse reports whose newest term is May 2026 or earlier. */
+export const TX_TCEQ_STALE_REPORT_CUTOFF = '2026-05-31';
+
+/** Minimum running-term cutoff when Number of Directors is 0 (must run past December 2026). */
+export const TX_TCEQ_ZERO_COUNT_TERM_CUTOFF = '2026-12-31';
+
+/** Default statutory maximum seats when Number of Directors is printed as 0 on a water district report. */
+export const TX_TCEQ_DEFAULT_STATUTORY_MAX_SEATS = 5;
+
 const HONORIFIC_RE = /^(?:(?:Dr|Mr|Ms|Mrs|Rev|Hon)\.?\s+)+/iu;
 const CREDENTIAL_RE = /,?\s+(?:Ed\.?D\.?|Ph\.?D\.?|M\.?D\.?|J\.?D\.?|P\.?E\.?|Esq\.?|CPA)$/iu;
 
@@ -187,6 +209,23 @@ function valueAfter(tokens: readonly string[], label: string): string | null {
   return next;
 }
 
+function parsePositiveDollarAmount(raw: string | null): number | null {
+  if (raw === null) return null;
+  const cleaned = words(raw).replace(/[$,]/gu, '');
+  if (!/^\d+(?:\.\d{1,2})?$/u.test(cleaned)) return null;
+  const amount = Number(cleaned);
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
+}
+
+function findVoterApprovedAmount(tokens: readonly string[]): number | null {
+  for (const label of VOTER_APPROVED_AMOUNT_LABELS) {
+    const val = valueAfter(tokens, label);
+    const amount = parsePositiveDollarAmount(val);
+    if (amount !== null) return amount;
+  }
+  return null;
+}
+
 export type TxTceqWaterReportParseOptions = {
   readonly districtNumber: string;
   readonly districtName?: string;
@@ -195,6 +234,8 @@ export type TxTceqWaterReportParseOptions = {
   readonly readOn: string;
   /** Emit a unit-level board-size row when `Number of Directors > 0` even if no directors have running terms. */
   readonly emitBoardSizeRow?: boolean;
+  /** Maximum legal board size allowed when `Number of Directors` is 0 (default: 5). */
+  readonly maxLegalSeats?: number;
 };
 
 export type TxTceqWaterReportParseResult = {
@@ -203,6 +244,11 @@ export type TxTceqWaterReportParseResult = {
   readonly county: string | null;
   readonly districtType: string | null;
   readonly activityStatus: string | null;
+  readonly financialStatus: string | null;
+  readonly dateEnded: string | null;
+  readonly dateConfirmed: string | null;
+  readonly voterApprovedAmount: number | null;
+  readonly inReceivership: boolean;
   readonly numberOfDirectors: number | null;
   readonly districtWayChosen: string | null;
   readonly rows: readonly DirectoryRow[];
@@ -211,13 +257,16 @@ export type TxTceqWaterReportParseResult = {
   readonly skippedUndated: number;
   readonly skippedConsultant: number;
   readonly skippedAppointedGwcd: boolean;
+  readonly fullBoardApplied: boolean;
   readonly unread: readonly string[];
 };
 
 /**
  * Parses one TCEQ IWUD `RunDistrictInformationReport` HTML page into PII-free `DirectoryRow`
- * entries. Only directors with explicit future term dates and `Elected`/`Appointed` way-chosen
- * flags are emitted as holders.
+ * entries. Always drops consultants, personal contact fields, expired terms, dissolved districts,
+ * receiverships/conservatorships, temporary/appointed boards, and stale pre-May-2026 reports.
+ * Supports full-board seating for active voter-confirmed districts with current terms (including
+ * zero-printed-count boards with majority Elected directors and a term running past Dec 2026).
  */
 export function parseTxTceqWaterReportHtml(
   html: string,
@@ -228,6 +277,12 @@ export function parseTxTceqWaterReportHtml(
   if (tokens.length === 0) return null;
 
   const activityStatus = valueAfter(tokens, 'Activity Status:');
+  const financialStatus = valueAfter(tokens, 'Financial Status:');
+  const dateEndedRaw = valueAfter(tokens, 'Date Ended:');
+  const dateEnded = dateEndedRaw !== null ? parseUsDateToIso(dateEndedRaw) : null;
+  const dateConfirmedRaw = valueAfter(tokens, 'Date Confirmed:');
+  const dateConfirmed = dateConfirmedRaw !== null ? parseUsDateToIso(dateConfirmedRaw) : null;
+  const voterApprovedAmount = findVoterApprovedAmount(tokens);
   const districtType = valueAfter(tokens, 'Type:');
   const districtWayChosen = valueAfter(tokens, 'Way Chosen:');
   const rawNumDirectors = valueAfter(tokens, 'Number of Directors:');
@@ -249,14 +304,26 @@ export function parseTxTceqWaterReportHtml(
   const districtName = words(parsedName);
   const county = normalizeCountyName(opts.county ?? valueAfter(tokens, 'Primary County:'));
 
-  // Refuse inactive districts.
-  if (activityStatus !== null && activityStatus.toLowerCase() !== 'active') {
+  const headerText = tokens.slice(0, 80).join(' ');
+  const inReceivership =
+    RECEIVERSHIP_OR_TEMP_RE.test(headerText) ||
+    (activityStatus !== null && RECEIVERSHIP_OR_TEMP_RE.test(activityStatus)) ||
+    (financialStatus !== null && RECEIVERSHIP_OR_TEMP_RE.test(financialStatus)) ||
+    (districtWayChosen !== null && RECEIVERSHIP_OR_TEMP_RE.test(districtWayChosen));
+
+  // Refuse dissolved districts (Date Ended printed) and court/state receiverships or temporary boards.
+  if (dateEnded !== null || inReceivership) {
     return {
       districtNumber: opts.districtNumber,
       districtName,
       county,
       districtType,
       activityStatus,
+      financialStatus,
+      dateEnded,
+      dateConfirmed,
+      voterApprovedAmount,
+      inReceivership,
       numberOfDirectors: null,
       districtWayChosen,
       rows: [],
@@ -265,6 +332,7 @@ export function parseTxTceqWaterReportHtml(
       skippedUndated: 0,
       skippedConsultant: 0,
       skippedAppointedGwcd: false,
+      fullBoardApplied: false,
       unread: [],
     };
   }
@@ -276,6 +344,11 @@ export function parseTxTceqWaterReportHtml(
       county,
       districtType,
       activityStatus,
+      financialStatus,
+      dateEnded,
+      dateConfirmed,
+      voterApprovedAmount,
+      inReceivership: false,
       numberOfDirectors,
       districtWayChosen,
       rows: [],
@@ -284,9 +357,12 @@ export function parseTxTceqWaterReportHtml(
       skippedUndated: 0,
       skippedConsultant: 0,
       skippedAppointedGwcd: true,
+      fullBoardApplied: false,
       unread: [],
     };
   }
+
+  const isInactive = activityStatus !== null && activityStatus.toLowerCase() !== 'active';
 
   type ParsedOfficial = {
     code: string;
@@ -330,33 +406,132 @@ export function parseTxTceqWaterReportHtml(
     }
   }
 
+  // Separate board directors from consultants/staff, and refuse court/state receiver lines.
+  const directorOfficials: ParsedOfficial[] = [];
+  let skippedConsultant = 0;
+  let receiverDirectorFound = false;
+  for (const official of officials) {
+    if (RECEIVERSHIP_OR_TEMP_RE.test(official.title)) {
+      receiverDirectorFound = true;
+      continue;
+    }
+    const isConsultant = CONSULTANT_OR_STAFF_TITLE_RE.test(official.title);
+    const isDirector =
+      !isConsultant &&
+      (DIRECTOR_TITLE_RE.test(official.title) || DIRECTOR_CODE_RE.test(official.code));
+    if (!isDirector) {
+      skippedConsultant += 1;
+      continue;
+    }
+    directorOfficials.push(official);
+  }
+
+  if (receiverDirectorFound) {
+    return {
+      districtNumber: opts.districtNumber,
+      districtName,
+      county,
+      districtType,
+      activityStatus,
+      financialStatus,
+      dateEnded,
+      dateConfirmed,
+      voterApprovedAmount,
+      inReceivership: true,
+      numberOfDirectors: null,
+      districtWayChosen,
+      rows: [],
+      droppedContact: 0,
+      skippedExpired: 0,
+      skippedUndated: 0,
+      skippedConsultant,
+      skippedAppointedGwcd: false,
+      fullBoardApplied: false,
+      unread: [],
+    };
+  }
+
+  // Count director-level Way Chosen (ignoring weak header-line Way Chosen): if at least 3
+  // directors have Way Chosen and every single one is Appointed, refuse as an appointed board.
+  const electedCount = directorOfficials.filter((o) => o.wayChosen === 'elected').length;
+  const appointedCount = directorOfficials.filter((o) => o.wayChosen === 'appointed').length;
+  if (electedCount === 0 && appointedCount >= 3 && directorOfficials.length >= 3) {
+    return {
+      districtNumber: opts.districtNumber,
+      districtName,
+      county,
+      districtType,
+      activityStatus,
+      financialStatus,
+      dateEnded,
+      dateConfirmed,
+      voterApprovedAmount,
+      inReceivership: false,
+      numberOfDirectors: isInactive ? null : numberOfDirectors,
+      districtWayChosen,
+      rows: [],
+      droppedContact: 0,
+      skippedExpired: 0,
+      skippedUndated: 0,
+      skippedConsultant,
+      skippedAppointedGwcd: false,
+      fullBoardApplied: false,
+      unread: [],
+    };
+  }
+
+  // Determine whether this active, voter-confirmed report qualifies for full-board seating of
+  // blank-term directors (never seating directors whose printed term has already ended, and
+  // refusing any report whose newest term is May 2026 or earlier).
+  let newestTermEnd: string | null = null;
+  for (const official of directorOfficials) {
+    if (official.termEnd !== null && (newestTermEnd === null || official.termEnd > newestTermEnd)) {
+      newestTermEnd = official.termEnd;
+    }
+  }
+  const hasVoteProof = dateConfirmed !== null || voterApprovedAmount !== null;
+  const maxLegalSeats = opts.maxLegalSeats ?? TX_TCEQ_DEFAULT_STATUTORY_MAX_SEATS;
+  const qualifiesSizedFullBoard =
+    !isInactive &&
+    hasVoteProof &&
+    numberOfDirectors !== null &&
+    numberOfDirectors >= 3 &&
+    numberOfDirectors <= 9 &&
+    directorOfficials.length === numberOfDirectors &&
+    newestTermEnd !== null &&
+    newestTermEnd > TX_TCEQ_STALE_REPORT_CUTOFF;
+  const qualifiesZeroCountBoard =
+    !isInactive &&
+    hasVoteProof &&
+    (parsedDirectors === 0 || numberOfDirectors === null) &&
+    directorOfficials.length >= 3 &&
+    directorOfficials.length <= maxLegalSeats &&
+    electedCount > directorOfficials.length / 2 &&
+    newestTermEnd !== null &&
+    newestTermEnd > TX_TCEQ_ZERO_COUNT_TERM_CUTOFF &&
+    newestTermEnd > opts.readOn;
+  const fullBoardApplied = qualifiesSizedFullBoard || qualifiesZeroCountBoard;
+
   const rawRows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
   let skippedExpired = 0;
   let skippedUndated = 0;
-  let skippedConsultant = 0;
 
-  for (const official of officials) {
-    const isConsultant = CONSULTANT_OR_STAFF_TITLE_RE.test(official.title);
-    const isDirector =
-      !isConsultant &&
-      (DIRECTOR_TITLE_RE.test(official.title) || DIRECTOR_CODE_RE.test(official.code));
-
-    if (!isDirector) {
-      skippedConsultant += 1;
-      continue;
-    }
-
-    if (official.termEnd === null) {
-      skippedUndated += 1;
-      continue;
-    }
-    if (official.termEnd <= opts.readOn) {
+  for (const official of directorOfficials) {
+    // Always leave out any director whose printed term has ended.
+    if (official.termEnd !== null && official.termEnd <= opts.readOn) {
       skippedExpired += 1;
       continue;
     }
-    if (official.wayChosen === null) {
+
+    const hasRunningTerm = official.termEnd !== null && official.termEnd > opts.readOn;
+    if (hasRunningTerm) {
+      if (official.wayChosen === null && !fullBoardApplied) {
+        skippedUndated += 1;
+        continue;
+      }
+    } else if (!fullBoardApplied) {
       skippedUndated += 1;
       continue;
     }
@@ -379,6 +554,15 @@ export function parseTxTceqWaterReportHtml(
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
 
+    const quoteParts = [
+      `${districtName} (TCEQ ${opts.districtNumber})`,
+      official.title,
+      holder.full,
+      ...(hasRunningTerm && official.termEnd !== null ? [`Term Expires ${official.termEnd}`] : []),
+      ...(official.wayChosen !== null ? [official.wayChosen] : []),
+      ...(isInactive ? [`Activity Status: ${activityStatus}`] : []),
+    ];
+
     rawRows.push(
       directoryRow({
         directory: TX_TCEQ_WATER_REPORTS.key,
@@ -392,20 +576,23 @@ export function parseTxTceqWaterReportHtml(
         bodyName: `${districtName} Board of Directors`,
         holder,
         role: words(official.title),
-        termEnd: official.termEnd,
+        termEnd: hasRunningTerm ? official.termEnd : null,
         selection: official.wayChosen,
         bodySize: numberOfDirectors,
         sourceUrl: opts.sourceUrl,
-        quote: words(
-          `${districtName} (TCEQ ${opts.districtNumber}) | ${official.title} | ${holder.full} | Term Expires ${official.termEnd} | ${official.wayChosen}`,
-        ),
+        quote: words(quoteParts.join(' | ')),
         readOn: opts.readOn,
         asOf: opts.readOn,
       }),
     );
   }
 
-  if (rawRows.length === 0 && numberOfDirectors !== null && (opts.emitBoardSizeRow ?? true)) {
+  if (
+    !isInactive &&
+    rawRows.length === 0 &&
+    numberOfDirectors !== null &&
+    (opts.emitBoardSizeRow ?? true)
+  ) {
     rawRows.push(
       directoryRow({
         directory: TX_TCEQ_WATER_REPORTS.key,
@@ -442,7 +629,12 @@ export function parseTxTceqWaterReportHtml(
     county,
     districtType,
     activityStatus,
-    numberOfDirectors,
+    financialStatus,
+    dateEnded,
+    dateConfirmed,
+    voterApprovedAmount,
+    inReceivership: false,
+    numberOfDirectors: isInactive ? null : numberOfDirectors,
     districtWayChosen,
     rows: clean.rows,
     droppedContact: clean.droppedContact,
@@ -450,6 +642,7 @@ export function parseTxTceqWaterReportHtml(
     skippedUndated,
     skippedConsultant,
     skippedAppointedGwcd: false,
+    fullBoardApplied,
     unread: withoutContact(unread),
   };
 }
@@ -485,6 +678,10 @@ export type TxTceqWaterBatchOptions = {
    * oldest-checked first.
    */
   readonly checkedByDistrict?: ReadonlyMap<string, string> | Readonly<Record<string, string>>;
+  /** Districts whose TCEQ register president/status row changed since last run (highest priority). */
+  readonly changedDistricts?: ReadonlySet<string>;
+  /** Open districts with no current holders (prioritized before already-filled districts). */
+  readonly openDistricts?: ReadonlySet<string>;
   /** Invoked for each district whose page was fetched and parsed cleanly in this run. */
   readonly onDistrictChecked?: (districtNumber: string, rows: readonly DirectoryRow[]) => void;
 };
@@ -548,9 +745,9 @@ export function txTceqDistrictLastChecked(
 }
 
 /**
- * Orders TCEQ water district targets oldest-checked first (never-checked districts first, then
- * oldest `checked_at` / `read_on`, breaking ties by district number) and caps the returned batch
- * to `maxDistricts` (default 400).
+ * Orders TCEQ water district targets by priority: register-changed districts first, then open
+ * districts without holders, then never-checked districts, then oldest `checked_at` / `read_on`,
+ * breaking ties by district number, and caps the returned batch to `maxDistricts` (default 400).
  */
 export function selectTxTceqWaterBatch(
   targets: readonly TxTceqWaterDistrictTarget[],
@@ -558,6 +755,8 @@ export function selectTxTceqWaterBatch(
     readonly maxDistricts?: number;
     readonly priorRows?: readonly TxTceqWaterPriorRow[];
     readonly checkedByDistrict?: ReadonlyMap<string, string> | Readonly<Record<string, string>>;
+    readonly changedDistricts?: ReadonlySet<string>;
+    readonly openDistricts?: ReadonlySet<string>;
   } = {},
 ): TxTceqWaterDistrictTarget[] {
   const limit = Math.max(0, Math.floor(opts.maxDistricts ?? DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS));
@@ -573,9 +772,18 @@ export function selectTxTceqWaterBatch(
   }
 
   const lastChecked = txTceqDistrictLastChecked(opts.priorRows, opts.checkedByDistrict);
+  const changed = opts.changedDistricts;
+  const open = opts.openDistricts;
+  const tierOf = (id: string): number => {
+    if (changed?.has(id) === true) return 0;
+    if (open?.has(id) === true) return 1;
+    return 2;
+  };
   unique.sort((a, b) => {
     const idA = words(a.districtNumber);
     const idB = words(b.districtNumber);
+    const tierDiff = tierOf(idA) - tierOf(idB);
+    if (tierDiff !== 0) return tierDiff;
     const checkedA = lastChecked.get(idA) ?? '';
     const checkedB = lastChecked.get(idB) ?? '';
     if (checkedA !== checkedB) {

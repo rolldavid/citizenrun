@@ -579,4 +579,50 @@ describe('placement of the measured local contests', () => {
       key: 'NY|census:186680|trial-judge|all',
     });
   });
+
+  it('resolves all 36 NY town council contests onto town council rather than town supervisor', () => {
+    const ny = STATES.find((fixture) => fixture.state === 'NY');
+    if (!ny) throw new Error('missing New York history fixture');
+    const index = units(ny.units);
+    const townCouncils = ny.families.filter((family) =>
+      /\bTOWN\b.*\bCOUNCIL/u.test(family.office_text),
+    );
+    expect(townCouncils).toHaveLength(36);
+    const unitByKey = new Map(index.map((u) => [u.key, u]));
+    for (const row of townCouncils) {
+      const unitKey = row.key.split('|')[1];
+      if (!unitKey) throw new Error(`missing unit key in ${row.key}`);
+      const unit = unitByKey.get(unitKey);
+      if (!unit) throw new Error(`missing unit ${unitKey}`);
+      const townSlug = unit.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const offices: InventoryOfficeRef[] = [
+        {
+          slug: `ny-${townSlug}-supervisor`,
+          identity: `${unitKey}|town-supervisor|tiger:cousub:3600000000`,
+          office_type_id: 'township-board',
+          jurisdiction_key: unitKey,
+          district_key: 'tiger:cousub:3600000000',
+          title: `${unit.name} Supervisor`,
+        },
+        {
+          slug: `ny-${townSlug}-council`,
+          identity: `${unitKey}|town-council|tiger:cousub:3600000000`,
+          office_type_id: 'city-council',
+          jurisdiction_key: unitKey,
+          district_key: 'tiger:cousub:3600000000',
+          title: `${unit.name} Council`,
+        },
+      ];
+      const resolved = resolveInventoryContest(group(row), {
+        state: 'NY',
+        rules: RULES,
+        units: index,
+        offices,
+      });
+      expect(resolved, row.office_text).toEqual({
+        officeSlug: `ny-${townSlug}-council`,
+        key: `NY|${unitKey}|city-council|all`,
+      });
+    }
+  });
 });

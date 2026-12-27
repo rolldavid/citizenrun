@@ -12,9 +12,11 @@ import {
   MAX_PARALLEL_CAP,
   NON_SITE_SHARE,
   PLAN_JOB_MINUTES,
+  REQUEST_SECONDS,
   SCHEDULED_JOBS,
   RAW_BODY_BYTES,
   SHARD_BUDGET_MINUTES,
+  SHARD_JOB_TIMEOUT_MINUTES,
   TEXT_BYTES,
   chooseSchedule,
   daysToCover,
@@ -216,6 +218,9 @@ describe('sizeCrawl', () => {
   });
 
   it('matches the schedules and timeouts of the workflow files', () => {
+    expect(SHARD_BUDGET_MINUTES).toBe(140);
+    expect(SHARD_JOB_TIMEOUT_MINUTES).toBe(150);
+    expect(REQUEST_SECONDS).toBeCloseTo(2.59, 6);
     for (const job of SCHEDULED_JOBS.filter((entry) => entry.exists)) {
       const text = readFileSync(join(repoRoot(), '.github', 'workflows', job.file), 'utf8');
       expect(text, job.file).toContain(`'${job.cron}'`);
@@ -223,6 +228,11 @@ describe('sizeCrawl', () => {
     const crawl = readFileSync(join(repoRoot(), '.github/workflows/pipeline-crawl.yml'), 'utf8');
     expect(crawl).toContain('timeout-minutes: 360');
     expect(crawl).toContain('max-parallel: 20');
+    const daily = readFileSync(
+      join(repoRoot(), '.github/workflows/pipeline-crawl-daily.yml'),
+      'utf8',
+    );
+    expect(daily).toContain(`timeout-minutes: ${String(SHARD_JOB_TIMEOUT_MINUTES)}`);
   });
 });
 

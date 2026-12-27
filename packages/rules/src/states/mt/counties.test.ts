@@ -32,9 +32,11 @@ import {
   MT_COUNTY_CHARTER,
   MT_COUNTY_COMMISSION,
   MT_COUNTY_CYCLE,
+  MT_COUNTY_OFFICER_TERM,
   MT_COUNTY_PARTISAN,
   MT_COUNTY_RUN_PLAN_TYPES,
   mtCountiesPart,
+  mtCountyOfficerNextCycle,
 } from './counties.ts';
 
 // The family test runs on the federal list (README "Rules parts" item 4); the state's own holidays
@@ -286,6 +288,71 @@ describe('Montana counties family rules', () => {
     );
     const other = { ...office(SHERIFF, 'other'), schedule: 'mt_county_other' };
     expect(rules.contests({ office: other, year: 2026 })).toEqual([]);
+  });
+
+  it('derives sheriff and county attorney next vote from official November 2026 pages and MCA 7-4-2205', () => {
+    const officialUrl = 'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=01&map=CTY';
+    // Regular November 2026 sheriff contest + 4-year term (MCA 7-4-2205(1)) -> November 2030.
+    const regular = mtCountyOfficerNextCycle({
+      electionDate: '2026-11-03',
+      contestTitle: 'County Sheriff',
+      sourceUrl: officialUrl,
+    });
+    expect(regular).not.toBeNull();
+    expect(regular?.first).toBe(2026);
+    expect(regular?.every).toBe(4);
+    expect(regular?.citation.citation).toContain(MT_COUNTY_OFFICER_TERM.citation);
+    expect(regular?.citation.sourceUrl).toBe(officialUrl);
+
+    const sheriff2026: OfficeRef = { ...office(SHERIFF, 'nov2026'), derivedCycle: regular };
+    expect(rules.contests({ office: sheriff2026, year: 2028 })).toEqual([]);
+    expect(
+      rules.contests({ office: sheriff2026, year: 2030 }).find((c) => c.kind === 'general')?.date,
+    ).toBe('2030-11-05');
+
+    // Unexpired-term contest on November 2026 ballot -> next regular vote is November 2028.
+    const unexpired = mtCountyOfficerNextCycle({
+      electionDate: '2026-11-03',
+      contestTitle: 'County Attorney - Unexpired Term',
+      sourceUrl: officialUrl,
+    });
+    expect(unexpired?.first).toBe(2028);
+    expect(unexpired?.every).toBe(4);
+
+    const attorneyUnexpired: OfficeRef = {
+      ...office(SHERIFF, 'unexpired2026'),
+      officeTypeId: 'district-attorney',
+      derivedCycle: {
+        first: 2026,
+        every: 4,
+        citation: {
+          citation: 'Official 2026 general results',
+          sourceUrl: officialUrl,
+          quote: 'County Attorney (Unexpired Term)',
+          validFrom: '2026-11-03',
+          validTo: null,
+        },
+      },
+    };
+    expect(
+      rules.contests({ office: attorneyUnexpired, year: 2028 }).find((c) => c.kind === 'general')
+        ?.date,
+    ).toBe('2028-11-07');
+    expect(rules.contests({ office: attorneyUnexpired, year: 2030 })).toEqual([]);
+    expect(
+      rules.contests({ office: attorneyUnexpired, year: 2032 }).find((c) => c.kind === 'general')
+        ?.date,
+    ).toBe('2032-11-02');
+
+    // Private publications are never accepted as a cycle source.
+    expect(
+      mtCountyOfficerNextCycle({
+        electionDate: '2026-11-03',
+        contestTitle: 'County Sheriff',
+        sourceUrl:
+          'https://boltsmag.org/whats-on-the-ballot/when-are-elections-for-prosecutor-and-sheriff/',
+      }),
+    ).toBeNull();
   });
 
   it('the county canvass is due fourteen days after the election', () => {

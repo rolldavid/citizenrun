@@ -22,11 +22,21 @@ export type ContestTally = {
     readonly partyText: string | null;
     readonly votes: number;
     readonly writeIn: boolean;
-    readonly isWinner?: boolean;
+    readonly isWinner?: boolean | undefined;
   }[]; // summed over precincts and voting modes; writeIn true for a named write-in candidate
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
   readonly retentionCandidate?: string | null | undefined;
+  /** True when the contest is a verified unopposed winner with no published vote total. */
+  readonly unopposedNoVotes?: boolean | undefined;
+  /** Original joined ballot heading when one multi-post contest is expanded into separate office tallies. */
+  readonly jointContestKey?: string | null | undefined;
+  /** Official certified winner names (e.g. RCV final round or certified write-in) that beat the first-round count. */
+  readonly certifiedWinners?: readonly string[] | undefined;
+  /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
+  readonly holdWinner?: boolean | undefined;
+  /** State unit code (e.g. 5-digit MCD/place code or 4-digit school/SWCD code) kept separate from `districtText`. */
+  readonly unitCode?: string | null | undefined;
 };
 
 export type StoredExport = {
@@ -49,6 +59,7 @@ export type ResultsSourceId =
   | 'mn-sos-results'
   | 'ne-sos-results'
   | 'co-sos-results'
+  | 'county-archive-official'
   | 'fl-dos-results'
   | 'wi-wec-results'
   | 'oh-sos-results'
@@ -58,9 +69,12 @@ export type ResultsSourceId =
   | 'ca-ceda-city-results'
   | 'ca-ceda-school-results'
   | 'ny-nyc-boe-results'
+  | 'ny-otsego-results'
   | 'ny-sboe-results'
+  | 'ks-local-results'
   | 'ks-sos-results'
   | 'ky-sbe-results'
+  | 'ky-wkyt-results'
   | 'ia-clarity-results'
   | 'ia-sos-results'
   | 'mt-results'
@@ -70,11 +84,16 @@ export type ResultsSourceId =
   | 'al-sos-results'
   | 'ar-results'
   | 'az-sos-results'
+  | 'ct-ctems-results'
   | 'ct-sots-results'
   | 'de-sos-results'
   | 'ga-sos-results'
   | 'hi-oe-results'
   | 'id-results'
+  | 'il-county-results'
+  | 'il-electionstats-results'
+  | 'il-platinum-results'
+  | 'il-regional-enr'
   | 'il-sbe-results'
   | 'in-results'
   | 'ma-sos-results'
@@ -84,6 +103,7 @@ export type ResultsSourceId =
   | 'md-sbe-results-np'
   | 'mi-sos-results'
   | 'mo-sos-results'
+  | 'ms-sos-results'
   | 'nd-results'
   | 'nd-enr-results'
   | 'nh-sos-results'
@@ -92,6 +112,7 @@ export type ResultsSourceId =
   | 'nv-sos-results'
   | 'nv-clark-results'
   | 'ok-sos-results'
+  | 'openelections-county-officers'
   | 'or-sos-results'
   | 'ri-boe-results'
   | 'sc-results'
@@ -99,9 +120,12 @@ export type ResultsSourceId =
   | 'sd-sos-results-leg'
   | 'tn-sos-results'
   | 'tx-sos-results'
+  | 'tx-sos-unopposed'
   | 'tx-tlc-results'
   | 'ut-ltgov-results'
+  | 'vt-sos-open-results'
   | 'vt-sos-results'
+  | 'wi-county-canvass'
   | 'wi-dane-results'
   | 'wv-sos-results'
   | 'wy-sos-results'
@@ -124,6 +148,14 @@ export interface StateResultsSource {
   readonly resolver?: ResultsResolver;
   /** Only contest headings were read. Never send any of these exports to vote resolution. */
   readonly inventoryOnly?: true;
+  /** True when the source publishes unofficial local/news results that never mark rows certified. */
+  readonly unofficial?: true;
+  /**
+   * True when the source is a secondary or university archive copy rather than an official
+   * election authority canvass: every loaded result stays `certified: false` and
+   * `certifiedStated: false` regardless of statutory certification dates or archived rules.
+   */
+  readonly uncertifiedCopy?: true;
   /** The text that marks the certified canvass (data/sources.yaml `certified_label`); absent or null: none recorded. */
   readonly certifiedLabel?: string | null;
   /** An export-specific certified label when the official heading varies by election year or kind. */
@@ -137,14 +169,40 @@ export interface StateResultsSource {
   readonly severalPerDate?: boolean;
   /** True when each export holds a single county's slice (guards multi-county shared districts). */
   readonly countyScoped?: boolean;
+  /**
+   * Allows falling back to the office's full seat count when an export prints no vote-for count
+   * (e.g., counties whose summary PDFs omit Vote For or whose ElectionStats contests print 0
+   * ballots). Accepts a boolean or a per-tally predicate so fallback stays scoped to affected
+   * counties.
+   */
+  readonly allowOfficeSizeFallback?: boolean | ((tally: ContestTally) => boolean);
   /** True for newly registered sources that should backfill listed past dates a few per run. */
   readonly backfillListedDates?: boolean;
   /** For a known set of independent files, resume partial dates even after the due window. */
-  expectedExportUrls?(date: string): readonly string[];
+  expectedExportUrls?: ((date: string) => readonly string[]) | undefined;
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */
   certifiedStored?(stored: StoredExport, raw: Uint8Array): Promise<boolean>;
+  /**
+   * Optional day-level aggregation over all stored exports read for one date, run after every
+   * export of the date is parsed (e.g. summing multi-county Kentucky city contests across county
+   * recap sheets and holding incomplete multi-county cities before winner selection).
+   */
+  aggregateDateExports?(
+    exports: readonly {
+      readonly stored: StoredExport;
+      readonly tallies: readonly ContestTally[];
+      readonly certifiedStated: boolean;
+    }[],
+    context?: {
+      readonly expectedCountiesByCity?: ReadonlyMap<string, readonly string[]>;
+    },
+  ): readonly {
+    readonly stored: StoredExport;
+    readonly tallies: readonly ContestTally[];
+    readonly certifiedStated: boolean;
+  }[];
   /** Election dates the host lists, or null when the source has no listing. One request at most. */
   listDates(ctx: RunContext): Promise<readonly string[] | null>;
   /** Fetch one election date's export into the store; null when not modified or not published. */

@@ -10,14 +10,14 @@ import {
 } from './state-rules.ts';
 
 describe('state rules data layer', () => {
-  it('loads and validates all 300 verified rules across all state files', async () => {
+  it('loads and validates all 307 verified rules across all state files', async () => {
     const files = await loadAllStateRules();
     expect(files.length).toBe(52);
 
     const allRules = files.flatMap((file) =>
       file.rules.map((rule) => ({ state: file.state, ...rule })),
     );
-    expect(allRules.length).toBe(300);
+    expect(allRules.length).toBe(307);
 
     const byField = new Map<string, number>();
     for (const rule of allRules) {
@@ -40,6 +40,7 @@ describe('state rules data layer', () => {
     expect(byField.get('recall_signatures')).toBe(35);
     expect(byField.get('sore_loser_rule')).toBe(32);
     expect(byField.get('childcare_from_campaign_funds')).toBe(28);
+    expect(byField.get('holdover')).toBe(7);
     expect(byField.get('write_in_filing')).toBe(11);
     expect(byField.get('resign_to_run')).toBe(1);
 
@@ -67,6 +68,15 @@ describe('state rules data layer', () => {
     expect(us?.state).toBe('US');
     const childcare = us === null ? [] : stateRulesByField(us, 'childcare_from_campaign_funds');
     expect(childcare.length).toBe(1);
+    const indiana = await loadStateRulesForState('IN');
+    expect(indiana).not.toBeNull();
+    const inHoldover = indiana === null ? [] : stateRulesByField(indiana, 'holdover');
+    expect(inHoldover.length).toBe(6);
+    expect(inHoldover.some((r) => r.applies_to === 'township board')).toBe(true);
+    const michigan = await loadStateRulesForState('MI');
+    expect(michigan).not.toBeNull();
+    const miHoldover = michigan === null ? [] : stateRulesByField(michigan, 'holdover');
+    expect(miHoldover.map((r) => r.citation)).toEqual(['MCL 168.362']);
     expect(await loadStateRulesForState('ZZ')).toBeNull();
   });
 

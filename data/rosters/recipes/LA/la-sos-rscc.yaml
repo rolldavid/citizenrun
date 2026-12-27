@@ -1,0 +1,41 @@
+# Declarative roster recipe for the Louisiana Republican State Central Committee export
+# from the Louisiana Secretary of State Voter Portal.
+# Party post (not a public seat). Never copy address, phone, race, or gender.
+schema_version: 1
+id: la-sos-rscc
+state: LA
+office_id: '062_1'
+office_category: party_committee
+party_post: true
+unit_kind: null
+unit_name: Louisiana Republican Party
+body_name: Louisiana Republican State Central Committee
+office_title: Republican State Central Committee Member
+url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=062_1
+format: csv
+transient_stream: true
+cycle_term_end: '2028-03-18'
+expected_office_titles:
+  - RSCC Member
+columns:
+  read:
+    - OfficeTitle
+    - OfficeTitleDescription
+    - FirstName
+    - LastName
+    - Suffix
+    - Party
+    - ExpDate
+    - Parish
+  forbidden_pii:
+    - Address
+    - City
+    - State
+    - Zip
+    - Phone
+    - Race
+    - Gender
+guards:
+  leave_party_empty_when_blank: true
+  leave_term_end_empty_when_blank: true
+  drop_contact_rows: true

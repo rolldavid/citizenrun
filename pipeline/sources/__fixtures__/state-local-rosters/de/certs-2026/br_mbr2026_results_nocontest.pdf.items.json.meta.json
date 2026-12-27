@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/brandywine/board/2026/br_mbr2026_results_nocontest.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "a2ce1e6dc9a1d6379231d889440fca22025ccec2c5ea45b3e547ea0c47355ed0",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

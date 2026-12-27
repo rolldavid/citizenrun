@@ -27,7 +27,20 @@ statewide:
       quote: (e) The approval or rejection by the registered voters of a justice or judge as provided for in subsections (c) and (d) shall be a vote for the justice's or judge's retention in office for a term of ten years or his removal.
       citation: Md. Const. art. IV, § 5A(e)
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: &a2
       threshold_pct:
         value: 50
@@ -115,7 +128,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -168,7 +194,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -221,7 +260,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -274,7 +326,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -327,7 +392,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -380,7 +458,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -433,7 +524,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -486,7 +590,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -539,7 +656,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -592,7 +722,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -645,7 +788,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -698,7 +854,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -751,7 +920,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -804,7 +986,20 @@ statewide:
     stagger: []
     term_years: *a1
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'window'
+        not_before:
+          kind: 'days_after_election'
+          days: 8
+        not_after:
+          kind: 'fixed'
+          month: 12
+          day: 31
+          year_offset: 0
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+      quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+      citation: 'Md. Const. art. XVII, sec. 4'
     retention: *a2
     schedule: md_court_appellate
     track_set: md_court_retention
@@ -928,7 +1123,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1011,7 +1219,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1094,7 +1315,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1177,7 +1411,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1260,7 +1507,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1343,7 +1603,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1426,7 +1699,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1509,7 +1795,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1592,7 +1891,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1675,7 +1987,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1758,7 +2083,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1841,7 +2179,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -1924,7 +2275,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2007,7 +2371,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2090,7 +2467,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2173,7 +2563,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2256,7 +2659,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2339,7 +2755,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2422,7 +2851,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2505,7 +2947,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2588,7 +3043,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2671,7 +3139,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2754,7 +3235,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -2837,7 +3331,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -2895,7 +3402,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -2953,7 +3473,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3016,7 +3549,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3079,7 +3625,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3137,7 +3696,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3200,7 +3772,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3263,7 +3848,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3326,7 +3924,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3384,7 +3995,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3447,7 +4071,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3505,7 +4142,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3563,7 +4213,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3626,7 +4289,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3684,7 +4360,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3742,7 +4431,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3805,7 +4507,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3863,7 +4578,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3921,7 +4649,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -3984,7 +4725,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate
@@ -4044,7 +4798,20 @@ government_types:
           quote: Each of the said Judges shall hold the office for the term of fifteen years from the time of the election, and until the Judge's successor is elected and qualified, or until the Judge shall have attained the age of seventy years, whichever may first happen, and be re-eligible thereto until he shall have attained the age of seventy years, and not after.
           citation: Md. Const. art. IV, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_circuit
         track_set: md_court_candidate
@@ -4127,7 +4894,20 @@ government_types:
           quote: SEC. 3. All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify
           citation: Md. Const. art. XVII, § 3
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/17art17.html'
+          quote: 'shall, except in cases otherwise expressly provided herein, commence from the time of their Election. All such officers shall qualify as soon after their election as practicable, and shall enter upon the duties of their respective offices immediately upon their qualification'
+          citation: 'Md. Const. art. XVII, sec. 4'
         retention: null
         schedule: md_court_orphans
         track_set: md_court_candidate

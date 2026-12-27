@@ -397,7 +397,7 @@ describe('MN statewide part', () => {
       'Minn. Stat. 204B.06, subd. 2',
     );
     expect(plan?.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'Minn. Stat. 204B.09, subd. 1(b)',
+      'Minn. Stat. 204B.09, subd. 1(b); Minn. Stat. § 204B.06, subd. 1(b)',
     );
     if (plan !== null) {
       assertRunPlanTemplate(plan, 'MN');

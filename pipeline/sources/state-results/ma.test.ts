@@ -238,4 +238,55 @@ describe('Massachusetts official results reader', () => {
     if (raw === null) throw new Error('expected stored export');
     expect((await SOURCE.parse(raw, '2024-11-05')).length).toBe(1);
   });
+
+  it('keeps 2026 county/council rows including Franklin County Sheriff vacancy vote while excluding Special stages', () => {
+    const html2026 = `
+<html><body>
+<table id="search_results_table">
+  <tbody>
+    <tr class="election_item">
+      <td>2026</td>
+      <td>Governor's Council</td>
+      <td>4th</td>
+      <td>General Election</td>
+      <td><table class="candidates"><tbody>
+        <tr><td class="candidate"><div class="name">Council Winner</div><div class="party">Democratic</div></td><td class="number">145,200</td></tr>
+      </tbody></table></td>
+    </tr>
+    <tr class="election_item">
+      <td>2026</td>
+      <td>Sheriff</td>
+      <td>Franklin</td>
+      <td>General Election</td>
+      <td><table class="candidates"><tbody>
+        <tr><td class="candidate"><div class="name">Franklin Vacancy Winner</div><div class="party">Democratic</div></td><td class="number">24,100</td></tr>
+      </tbody></table></td>
+    </tr>
+    <tr class="election_item">
+      <td>2026</td>
+      <td>State Senate</td>
+      <td>1st Middlesex</td>
+      <td>Special General Election</td>
+      <td><table class="candidates"><tbody>
+        <tr><td class="candidate"><div class="name">Special Senate Winner</div><div class="party">Democratic</div></td><td class="number">12,300</td></tr>
+      </tbody></table></td>
+    </tr>
+    <tr class="election_item">
+      <td>2026</td>
+      <td>State Representative</td>
+      <td>5th Essex</td>
+      <td>Special State Election</td>
+      <td><table class="candidates"><tbody>
+        <tr><td class="candidate"><div class="name">Special House Winner</div><div class="party">Democratic</div></td><td class="number">7,800</td></tr>
+      </tbody></table></td>
+    </tr>
+  </tbody>
+</table>
+</body></html>`;
+    const tallies = parseMaHtml(html2026, '2026-11-03');
+    expect(tallies.map((t) => [t.contestName, t.districtText])).toEqual([
+      ["Governor's Council", '4th'],
+      ['Sheriff', 'Franklin'],
+    ]);
+  });
 });

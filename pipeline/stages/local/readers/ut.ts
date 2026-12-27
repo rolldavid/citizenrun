@@ -1,0 +1,33 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  UT_COUNTY_WEBSITES,
+  readUtahCountyWebsites,
+} from '../../../sources/state-local-rosters/ut-websites.ts';
+import { UT_JUDGES, readUtJudges } from '../../../sources/state-local-rosters/ut-judges.ts';
+import {
+  UT_SLCO_COUNCIL,
+  readSlcoCouncil,
+} from '../../../sources/state-local-rosters/ut-slco-council.ts';
+import {
+  UT_USBE_SCHOOL_WEBSITES,
+  readUtUsbeSchoolWebsites,
+} from '../../../sources/state-local-rosters/ut-usbe-school-websites.ts';
+import {
+  UT_USA_SHERIFFS,
+  readUtUsaSheriffs,
+} from '../../../sources/state-local-rosters/ut-usa-sheriffs.ts';
+import {
+  UT_DEMOCRATIC_COUNTY_OFFICERS,
+  readUtDemocraticCountyOfficers,
+} from '../../../sources/state-local-rosters/ut-party-batch1.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
+  [UT_JUDGES.key, readUtJudges],
+  [UT_SLCO_COUNCIL.key, readSlcoCouncil],
+  [UT_USBE_SCHOOL_WEBSITES.key, readUtUsbeSchoolWebsites],
+  [UT_DEMOCRATIC_COUNTY_OFFICERS.key, readUtDemocraticCountyOfficers],
+  [UT_USA_SHERIFFS.key, readUtUsaSheriffs],
+];
+
+export const GATED_READERS: readonly string[] = [];

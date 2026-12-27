@@ -182,6 +182,15 @@ describe('Colorado transparency notices', () => {
       { offices: [board, board] },
     ])
       expect(coloradoTargets({ ...input, ...change }).size).toBe(0);
+
+    // Restored Census-inactive Colorado district marked Active in DOLA passes when in `reactivated`.
+    expect(
+      coloradoTargets({
+        ...input,
+        units: [{ ...unit, census_active: false }],
+        reactivated: new Set([unit.source_key]),
+      }).size,
+    ).toBe(1);
   });
   it('admits five named or explicitly vacant positions, with no contacts or guessed seat data', () => {
     const result = parseCoNotice(notice, link, 'Adams', today);

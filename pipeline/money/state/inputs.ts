@@ -84,6 +84,8 @@ export type StatePerson = {
   readonly jurisdictionKey?: string | null;
   /** A local person's district or position label as the office carries it; null when none. */
   readonly localDistrict?: string | null;
+  /** Optional source register person identifier when known for the person. */
+  readonly registerId?: string | null;
 };
 
 type StageInput = 's02-known' | 's04-expand' | 's08-filings' | 's09-people';

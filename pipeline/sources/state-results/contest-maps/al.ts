@@ -143,6 +143,75 @@ function sameCounty(county: string, row: AllowedFilingRow): boolean {
   return reporting !== '' && reporting === foldCounty(county);
 }
 
+/** Parsed Alabama circuit or district judge place details extracted from a contest title. */
+export type AlJudgePlace =
+  | { readonly kind: 'circuit'; readonly circuit: number; readonly place: number | null }
+  | {
+      readonly kind: 'district';
+      readonly county: string;
+      readonly division: 'bessemer' | 'birmingham' | null;
+      readonly place: number | null;
+    };
+
+/**
+ * Extracts circuit/county, optional Jefferson division, and place number from an Alabama
+ * judicial contest title (`CIRCUIT COURT JUDGE, 13TH JUDICIAL CIRCUIT, PLACE 5`,
+ * `DISTRICT COURT JUDGE, JEFFERSON COUNTY, BESSEMER DIVISION, PLACE 2`).
+ */
+export function parseAlJudgePlace(officeText: string): AlJudgePlace | null {
+  const text = normaliseOfficeText(officeText)
+    .replace(/^for /u, '')
+    .replace(/\s*(?:\((?:rep|dem|republican|democratic)\)|-\s*(?:rep|dem))$/u, '')
+    .trim();
+
+  const circuit =
+    /^(?:circuit(?: court)? judge,? (?:(?<ord>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit|circuit (?:no\.? )?(?<num>[1-9]\d?))|(?<ord2>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit(?: court)? judge)(?:,? place (?:no\.? )?(?<place>[1-9]\d?))?$/u.exec(
+      text,
+    );
+  const circuitNumStr = circuit?.[2] ?? circuit?.groups?.['num'] ?? circuit?.[5];
+  if (circuitNumStr !== undefined) {
+    const number = Number(circuitNumStr);
+    const ordText = circuit?.groups?.['ord'] ?? circuit?.groups?.['ord2'];
+    if (number > 41 || (ordText !== undefined && ordText !== ordinal(number))) return null;
+    const placeStr = circuit?.groups?.['place'];
+    return {
+      kind: 'circuit',
+      circuit: number,
+      place: placeStr === undefined ? null : Number(placeStr),
+    };
+  }
+
+  const districtJudge =
+    /^(?:district(?: court)? judge,? (?<countyA>[a-z][a-z .'-]*?) county|(?<countyB>[a-z][a-z .'-]*?) county district(?: court)? judge)(?:,? (?<divA>bessemer|birmingham) division)?(?:,? place (?:no\.? )?(?<place>[1-9]\d?))?(?:,? (?<divB>bessemer|birmingham) division)?$/u.exec(
+      text,
+    );
+  const djCounty = districtJudge?.groups?.['countyA'] ?? districtJudge?.groups?.['countyB'];
+  if (djCounty !== undefined) {
+    const rawDiv = districtJudge?.groups?.['divA'] ?? districtJudge?.groups?.['divB'];
+    const division = rawDiv === 'bessemer' || rawDiv === 'birmingham' ? rawDiv : null;
+    const placeStr = districtJudge?.groups?.['place'];
+    return {
+      kind: 'district',
+      county: foldCounty(djCounty),
+      division,
+      place: placeStr === undefined ? null : Number(placeStr),
+    };
+  }
+
+  return null;
+}
+
+function matchesPlaceSeat(office: ContestOffice, baseTitle: string, place: number): boolean {
+  const norm = normaliseOfficeText(office.title);
+  if (
+    norm === `${baseTitle}, place ${String(place)}` ||
+    norm === `${baseTitle} place ${String(place)}`
+  ) {
+    return true;
+  }
+  return norm.startsWith(baseTitle) && office.districtKey.endsWith(`:place-${String(place)}`);
+}
+
 /** The slug of the one Alabama federal, statewide, legislative or single-seat local office a contest places; null otherwise. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   if (parse.state !== 'AL' || row.district_text !== null) {
@@ -278,49 +347,75 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  // Single-judge judicial circuits (multi-judge circuits have `seats > 1` and are never collapsed).
-  const circuit =
-    /^(?:circuit(?: court)? judge,? (?:(?<ord>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit|circuit (?:no\.? )?(?<num>[1-9]\d?))|(?<ord2>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit(?: court)? judge)(?:,? place (?:no\.? )?1)?$/u.exec(
-      text,
-    );
-  const circuitNumStr = circuit?.[2] ?? circuit?.groups?.['num'] ?? circuit?.[5];
-  if (circuitNumStr !== undefined) {
-    const number = Number(circuitNumStr);
-    const ordText = circuit?.groups?.['ord'] ?? circuit?.groups?.['ord2'];
-    if (number > 41 || (ordText !== undefined && ordText !== ordinal(number))) return null;
-    const title = `circuit judge, ${ordinal(number)} judicial circuit`;
-    return pickOne(
-      parse.offices.filter(
-        (office) =>
-          office.jurisdictionKey === AL_STATE_KEY &&
-          office.officeTypeId === 'trial-judge' &&
-          office.seats === 1 &&
-          normaliseOfficeText(office.title) === title,
-      ),
-      row,
-      parse,
-    );
-  }
+  // Circuit and county district judges: place each judge place onto its own single-seat place
+  // office when modeled per place, or onto a single-seat court for unnumbered / Place 1 contests.
+  // Never collapse a place onto a multi-seat (`seats > 1`) office block.
+  const judgePlace = parseAlJudgePlace(row.office_text);
+  if (judgePlace !== null) {
+    const place = judgePlace.place;
+    if (judgePlace.kind === 'circuit') {
+      const baseTitle = `circuit judge, ${ordinal(judgePlace.circuit)} judicial circuit`;
+      if (place !== null) {
+        const byPlace = pickOne(
+          parse.offices.filter(
+            (office) =>
+              office.jurisdictionKey === AL_STATE_KEY &&
+              office.officeTypeId === 'trial-judge' &&
+              office.seats === 1 &&
+              matchesPlaceSeat(office, baseTitle, place),
+          ),
+          row,
+          parse,
+        );
+        if (byPlace !== null) return byPlace;
+      }
+      if (place === null || place === 1) {
+        return pickOne(
+          parse.offices.filter(
+            (office) =>
+              office.jurisdictionKey === AL_STATE_KEY &&
+              office.officeTypeId === 'trial-judge' &&
+              office.seats === 1 &&
+              normaliseOfficeText(office.title) === baseTitle,
+          ),
+          row,
+          parse,
+        );
+      }
+      return null;
+    }
 
-  // Single-judge county district courts (multi-seat counties have `seats > 1` and are never collapsed).
-  const districtJudge =
-    /^(?:district(?: court)? judge,? (?<countyA>[a-z][a-z .'-]*?) county|(?<countyB>[a-z][a-z .'-]*?) county district(?: court)? judge)(?:,? place (?:no\.? )?1)?$/u.exec(
-      text,
-    );
-  const djCounty = districtJudge?.groups?.['countyA'] ?? districtJudge?.groups?.['countyB'];
-  if (djCounty !== undefined) {
-    if (!sameCounty(djCounty, row)) return null;
-    const wanted = `${foldCounty(djCounty)} county district judge`;
-    return pickOne(
-      parse.offices.filter(
-        (office) =>
-          office.officeTypeId === 'trial-judge' &&
-          office.seats === 1 &&
-          foldCounty(office.title) === wanted,
-      ),
-      row,
-      parse,
-    );
+    if (!sameCounty(judgePlace.county, row)) return null;
+    const baseTitle =
+      judgePlace.division !== null
+        ? `${judgePlace.county} county district judge, ${judgePlace.division} division`
+        : `${judgePlace.county} county district judge`;
+    if (place !== null) {
+      const byPlace = pickOne(
+        parse.offices.filter(
+          (office) =>
+            office.officeTypeId === 'trial-judge' &&
+            office.seats === 1 &&
+            matchesPlaceSeat(office, baseTitle, place),
+        ),
+        row,
+        parse,
+      );
+      if (byPlace !== null) return byPlace;
+    }
+    if (place === null || place === 1) {
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            office.officeTypeId === 'trial-judge' &&
+            office.seats === 1 &&
+            foldCounty(office.title) === baseTitle,
+        ),
+        row,
+        parse,
+      );
+    }
+    return null;
   }
 
   // Single-seat county row offices in `<Role>, <County> County` or `<County> County <Role>` forms

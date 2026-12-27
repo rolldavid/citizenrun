@@ -7,6 +7,7 @@ import {
   markBundleRejected,
 } from '@citizenrun/db/bundle';
 import type { LoadResult } from '@citizenrun/db/bundle';
+import { statesWithoutResults } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -26,7 +27,7 @@ import { fullCoversFilings, newerLoaded } from './superseding.ts';
 /** Milliseconds between two heartbeats while the core runs: one upsert statement can outlast the 60-second heartbeat. */
 export const HEARTBEAT_TOUCH_MS = 30_000;
 
-const ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_held
+const ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_held, parts_behind
 
 /** Seconds before a load that waits for an older bundle's match runs again (J-bundle.load step 3). */
 const ORDER_RETRY_SECONDS = 120;
@@ -116,6 +117,45 @@ async function waitForOrder(ctx: JobContext, row: BundleRow, payload: Payload): 
   return true;
 }
 
+/** The most characters a text value of an alert may have (`ops.alert`). */
+const ALERT_TEXT_CHARS = 120;
+
+/** The parts, comma-joined, as many as fit an alert, and how many more there are. */
+function partsText(parts: readonly string[]): string {
+  for (let shown = parts.length; shown > 0; shown -= 1) {
+    const more = parts.length - shown;
+    const text = parts.slice(0, shown).join(', ') + (more > 0 ? ` and ${String(more)} more` : '');
+    if (text.length <= ALERT_TEXT_CHARS) return text;
+  }
+  return `${String(parts.length)} parts`;
+}
+
+/** What a loaded edition is short of or carries from an older one: nothing is held for it (PIPE-loader-gates). */
+async function tellOfWarnings(
+  ctx: JobContext,
+  row: BundleRow,
+  { gates, parts_behind: behind = {} }: LoadResult['stats'],
+): Promise<void> {
+  const short = gates.find((gate) => gate.name === 'shrink:results')?.detail ?? null;
+  if (short !== null) {
+    ctx.log.warn('bundle.results_short', { bundleId: row.id, detail: short });
+  }
+  const parts = [
+    // A state whose results are all missing: the live ones stay, and none is renewed.
+    ...statesWithoutResults(short ?? '').map((state) => `${state} (no results)`),
+    ...Object.entries(behind)
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([part, days]) => `${part} (${String(days)} days)`),
+  ];
+  if (parts.length > 0) {
+    await ctx.enqueue(
+      'ops.alert',
+      { kind: 'parts_behind', values: { bundleId: row.id, parts: partsText(parts) } },
+      { throttle: { seconds: ALERT_WINDOW_SECONDS, key: 'parts_behind' } },
+    );
+  }
+}
+
 async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload): Promise<void> {
   if (await waitForOrder(ctx, row, payload)) {
     return;
@@ -159,6 +199,7 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
         };
       }
       ctx.log.info('bundle.loaded', { bundleId: row.id, counts });
+      await tellOfWarnings(ctx, row, result.stats);
       return;
     }
   }

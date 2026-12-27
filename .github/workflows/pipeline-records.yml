@@ -238,7 +238,7 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          reader='(CA|CO|FL|GA|IA|MA|MD|MS|NH|NM|OK|VA|VT)'
+          reader='(AR|CA|CO|FL|GA|IA|KY|MA|MD|MS|MT|ND|NH|NM|OH|OK|OR|PA|RI|UT|VA|VT|WY)'
           reviewed="^${reader}(,${reader})*$"
           if [[ "$SCOPE" =~ $reviewed && ",$SCOPE," == *",$STATE,"* ]]; then
             pnpm run pipeline records-openstates --scope "$STATE"
@@ -397,7 +397,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           SCOPE: ${{ inputs.scope }}
-          DOCUMENT_SCOPES: US,WA,NY,WV,SC,OK,KY,NV,NH,ND,AR,DC,VT,TX,CA,FL,GA,IL,MN,CT
+          DOCUMENT_SCOPES: US,WA,NY,WV,SC,OK,KY,NV,NH,ND,AR,DC,VT,TX,CA,FL,GA,IL,MN,CT,NJ
         run: |
           scope_pattern='^(US|[A-Z]{2})(,(US|[A-Z]{2}))*$'
           list="$DOCUMENT_SCOPES"

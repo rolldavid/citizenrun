@@ -777,12 +777,18 @@ describe('South Carolina statute pass, county', () => {
       year_offset: 1,
     });
     expect(mergedEntry('auditor').term_start?.citation).toBe('S.C. Code 4-11-10');
+    // S.C. Code 4-9-90: county council seats begin on January 2 following the election.
+    const jan2After = { month: 1, day: 2, nth_weekday: null, year_offset: 1 };
     for (const key of [
       'greenville-county-council',
       'horry-county-council',
       'lexington-county-council',
-      'berkeley-county-supervisor',
       'horry-county-council-chairman',
+    ]) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(jan2After);
+    }
+    for (const key of [
+      'berkeley-county-supervisor',
       'county-commission-placeholder',
       'solicitor-circuit-13',
     ]) {

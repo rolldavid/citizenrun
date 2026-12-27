@@ -17,6 +17,7 @@ import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
+import { appliesTo } from '../expand/offices.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
@@ -224,8 +225,8 @@ describe('Minnesota municipal family', () => {
     // A four-year mayor of a city electing every two years: which years are the mayor's is not
     // given (D-923), so no election is guessed.
     expect(dates(NEW_HOPE, 'New Hope city Mayor')).toEqual([]);
-    // Minneapolis (mayor and all 13 ward council seats) votes on the 2025/2029 cycle; St. Paul's
-    // mayor votes 2025/2029 and council votes 2027.
+    // Minneapolis (mayor and all 13 ward council seats) votes on the 2025/2029 cycle; St. Paul
+    // moved to presidential even years with next vote 2028-11-07 for both mayor and council.
     expect(dates(MINNEAPOLIS, 'Minneapolis city Mayor')).toEqual([
       ['2025-11-04', 'general', null],
       ['2029-11-06', 'general', null],
@@ -236,18 +237,19 @@ describe('Minnesota municipal family', () => {
     ]);
     expect(dates(ST_PAUL, 'St. Paul city Mayor')).toEqual([
       ['2025-11-04', 'general', null],
-      ['2029-11-06', 'general', null],
+      ['2028-11-07', 'general', null],
     ]);
-    expect(dates(ST_PAUL, 'St. Paul city Council')).toEqual([['2027-11-02', 'general', null]]);
-    // 205.075, subd. 2: White Bear township elects in November of even years.
+    expect(dates(ST_PAUL, 'St. Paul city Council')).toEqual([['2028-11-07', 'general', null]]);
+    // 205.075, subd. 2 & 367.03, subd. 4: White Bear township elects supervisors in November of
+    // even years (4-year staggered terms); clerk and treasurer are not on the ballot.
     expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
     ]);
-    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
-      ['2026-11-03', 'general', null],
-      ['2028-11-07', 'general', null],
-    ]);
+    expect(office(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors').term_years).toBe(
+      4,
+    );
+    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([]);
     expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer')).toEqual([]);
   });
 
@@ -265,7 +267,7 @@ describe('Minnesota municipal family', () => {
       ['nonpartisan', '2027-07-13', '2027-07-27', '17:00'],
     ]);
     // The November 2026 town election's period runs 14 to 28 July 2026.
-    expect(firstTracks(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
+    expect(firstTracks(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
       ['nonpartisan', '2026-07-14', '2026-07-28', '17:00'],
     ]);
   });
@@ -599,6 +601,21 @@ describe('Minnesota statute pass, municipal', () => {
     for (const key of ['town-supervisors', 'town-clerk', 'town-treasurer']) {
       expect(entry(key).term_start?.value, key).toEqual(townWindow);
     }
+    // November-election towns (such as White Bear township) override ref.term_start to the first
+    // Monday in January following the election (Minn. Stat. 367.03, subd. 4) for supervisors,
+    // clerk, and treasurer, and carry the verbatim statute quote on term_years.
+    for (const title of [
+      'White Bear township Board of Supervisors',
+      'White Bear township Clerk',
+      'White Bear township Treasurer',
+    ]) {
+      const expanded = mergedOffice(WHITE_BEAR_TOWNSHIP, title);
+      const ref = merged.expand.officeRefs.find((r) => r.slug === expanded.slug);
+      expect(ref?.term_start, title).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT_YEAR);
+      expect(expanded.field_meta['term_years']?.quote, title).toBe(
+        'Except as provided in subdivision 4a, supervisors and other town officers in towns that hold the town general election in November shall be elected for terms of four years commencing on the first Monday in January and until their successors are elected and qualified.',
+      );
+    }
     for (const key of [
       'minneapolis-mayor',
       'minneapolis-council',
@@ -614,13 +631,116 @@ describe('Minnesota statute pass, municipal', () => {
   it('elected superintendents, regents and township officers: the township officers', () => {
     for (const key of ['town-clerk', 'town-treasurer']) {
       const e = entry(key);
-      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+      expect([e.office_type, e.schedule, e.track_set], key).toEqual([
         'township-officer',
         'mn_muni_town_march',
         'mn_muni_town',
-        null,
       ]);
+      expect(e.applies_to?.name_pattern, key).toBeNull();
+      expect(e.applies_to?.population_min, key).toBeNull();
+      expect(e.applies_to?.population_max, key).toBeNull();
     }
+    const clerk = entry('town-clerk');
+    const treasurer = entry('town-treasurer');
+    // 155 verified Option B (appointed) and Option D (combined clerk-treasurer) township offices:
+    // 130 immediate exclusions (63 clerks + 67 treasurers) and 25 dated exclusions keeping
+    // sitting officers on screen until their running terms expire (10 on 2027-01-04, 15 on 2029-01-01).
+    expect(clerk.applies_to?.exclude_unit_keys).toHaveLength(63);
+    expect(clerk.applies_to?.exclude_unit_keys_from).toHaveLength(10);
+    expect(treasurer.applies_to?.exclude_unit_keys).toHaveLength(67);
+    expect(treasurer.applies_to?.exclude_unit_keys_from).toHaveLength(15);
+    const allDated = [
+      ...(clerk.applies_to?.exclude_unit_keys_from ?? []),
+      ...(treasurer.applies_to?.exclude_unit_keys_from ?? []),
+    ];
+    expect(allDated.filter((d) => d.from === '2027-01-04')).toHaveLength(10);
+    expect(allDated.filter((d) => d.from === '2029-01-01')).toHaveLength(15);
+
+    // Immediate Option B / Option D exclusions drop off right away (e.g., Alma clerk, Brunswick
+    // treasurer, Belgrade Option D treasurer, Walden clerk).
+    expect(
+      appliesTo(clerk, 'town-clerk', 'Alma township', 100, 'census:168100', [], '2026-12-27'),
+    ).toBe(false);
+    expect(
+      appliesTo(
+        treasurer,
+        'town-treasurer',
+        'Brunswick township',
+        1200,
+        'census:190574',
+        [],
+        '2026-12-27',
+      ),
+    ).toBe(false);
+    expect(
+      appliesTo(
+        treasurer,
+        'town-treasurer',
+        'Belgrade township',
+        1000,
+        'census:107094',
+        [],
+        '2026-12-27',
+      ),
+    ).toBe(false);
+    expect(
+      appliesTo(clerk, 'town-clerk', 'Walden township', 450, 'census:128844', [], '2026-12-27'),
+    ).toBe(false);
+
+    // Sitting officers elected in 2022 stay on screen through 2027-01-03 and drop on 2027-01-04
+    // (Garrison clerk, Higdem Option D treasurer, Moore treasurer).
+    for (const [officeEntry, key, name] of [
+      [clerk, 'census:167879', 'Garrison township'],
+      [treasurer, 'census:107130', 'Higdem township'],
+      [treasurer, 'census:168455', 'Moore township'],
+    ] as const) {
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2026-12-27'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2027-01-03'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2027-01-04'), name).toBe(
+        false,
+      );
+    }
+
+    // Sitting officers elected in 2024 stay on screen through 2028-12-31 and drop on 2029-01-01
+    // (Deer River clerk, Clay treasurer, Beulah Option D treasurer, Burleene clerk & treasurer).
+    for (const [officeEntry, key, name] of [
+      [clerk, 'census:167990', 'Deer River township'],
+      [treasurer, 'census:167979', 'Clay township'],
+      [treasurer, 'census:128835', 'Beulah township'],
+      [clerk, 'census:168470', 'Burleene township'],
+      [treasurer, 'census:168470', 'Burleene township'],
+    ] as const) {
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2027-01-04'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2028-12-31'), name).toBe(
+        true,
+      );
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2029-01-01'), name).toBe(
+        false,
+      );
+    }
+
+    // Towns whose offices remain elected stay included (Danielson, Walden treasurer, Workman clerk
+    // and treasurer, and ordinary townships like White Bear).
+    for (const [officeEntry, key, name] of [
+      [clerk, 'census:208549', 'Danielson township'],
+      [treasurer, 'census:208549', 'Danielson township'],
+      [treasurer, 'census:128844', 'Walden township'],
+      [clerk, 'census:128805', 'Workman township'],
+      [treasurer, 'census:128805', 'Workman township'],
+      [clerk, WHITE_BEAR_TOWNSHIP, 'White Bear township'],
+      [treasurer, WHITE_BEAR_TOWNSHIP, 'White Bear township'],
+    ] as const) {
+      expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2029-06-01'), name).toBe(
+        true,
+      );
+    }
+
     expect(
       officesOf(merged, WHITE_BEAR_TOWNSHIP)
         .filter((o) => o.office_type_id === 'township-officer')

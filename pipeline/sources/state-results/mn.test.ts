@@ -4,16 +4,27 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_LAYOUT } from '../../__fixtures__/state-results/mn/zz-layout.fixtures.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
+import { resolveContestMagnitude, tallyToResult } from './aggregate.ts';
 import {
+  MN_ELECTION_DATES,
   MN_MEDIA_FILES,
   MN_RESULTS_LAYOUTS,
+  MN_VERIFIED_VOID_TOWNSHIP_CONTESTS,
   SOURCE,
   SOURCE_IDS,
+  classifyMnTownOptionQuestion,
   extractMnLocalityFromTitle,
   extractMnMagnitude,
+  extractMnLocalQuestionVotes,
+  findMnVoidedTownshipOffices,
+  isMnUnitCode,
   mnContestWinners,
   mnCountyName,
   mnDateFolderUrls,
+  mnElectionDatesUpTo,
+  mnExportFilesForDate,
+  mnUniformElectionDatesForYear,
+  parseMnBallotQuestions,
   parseMnElectionFolder,
   parseMnMediaFile,
   parseMnPrecinctStats,
@@ -136,13 +147,13 @@ describe('mn-sos-results parse', () => {
 
     const list = await SOURCE.parse(new TextEncoder().encode(media), '2026-11-03');
     expect(
-      list.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
+      list.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.unitCode, t.magnitude]),
     ).toEqual([
-      ['County Commissioner District 1', 'Aitkin County', '01', null],
-      ['County Commissioner District 1', 'Anoka County', '01', null],
-      ['School Board Member (ISD #1) (Elect 4)', 'Aitkin County', '0001', 4],
-      ['State Representative District 1A', 'Aitkin County', '1A', null],
-      ['U.S. Senator', null, null, null],
+      ['County Commissioner District 1', 'Aitkin County', '01', undefined, 1],
+      ['County Commissioner District 1', 'Anoka County', '01', undefined, 1],
+      ['School Board Member (ISD #1) (Elect 4)', 'Aitkin County', null, '0001', 4],
+      ['State Representative District 1A', 'Aitkin County', '1A', undefined, 1],
+      ['U.S. Senator', null, null, undefined, 1],
     ]);
 
     const senate = contest(list, 'U.S. Senator', null);
@@ -242,25 +253,107 @@ describe('mn-sos-results parse', () => {
 });
 
 describe('mn-sos-results source', () => {
+  it('lists 2022–2027 uniform election dates from the statutory rule and fetches static media files', async () => {
+    const localRow =
+      'MN;62;;5001;Council Member Ward 4 (City of St. Paul);58000;1001;Molly Coleman;;;NP;10;10;3200;58.18;5500\n';
+    const { ctx, fetcher } = tableContext({
+      'https://electionresultsfiles.sos.mn.gov/20250812/local.txt': new TextEncoder().encode(
+        localRow,
+      ),
+    });
+    expect(SOURCE.status).toBe('export');
+    expect(MN_ELECTION_DATES).toEqual([
+      '2022-08-09',
+      '2022-11-08',
+      '2023-08-08',
+      '2023-11-07',
+      '2024-08-13',
+      '2024-11-05',
+      '2025-08-12',
+      '2025-11-04',
+      '2026-08-11',
+      '2026-11-03',
+      '2027-02-09',
+      '2027-04-13',
+      '2027-05-11',
+      '2027-08-10',
+      '2027-11-02',
+    ]);
+    expect(mnUniformElectionDatesForYear(2028)).toEqual([
+      '2028-02-08',
+      '2028-04-11',
+      '2028-05-09',
+      '2028-08-08',
+      '2028-11-07',
+    ]);
+    expect(await SOURCE.listDates(ctx)).toEqual(mnElectionDatesUpTo(ctx.today));
+    expect(await SOURCE.listDates({ ...ctx, today: '2027-11-02' })).toContain('2027-11-02');
+    expect(await SOURCE.listDates({ ...ctx, today: '2028-11-07' })).toContain('2028-11-07');
+    expect(mnExportFilesForDate('2026-11-03')).toEqual([
+      'allracesbycounty.txt',
+      'local.txt',
+      'SDRace.txt',
+      'BallotQuestions.txt',
+    ]);
+    expect(mnExportFilesForDate('2027-11-02')).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+      'BallotQuestions.txt',
+    ]);
+    expect(mnExportFilesForDate('2028-02-08')).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+      'BallotQuestions.txt',
+    ]);
+    expect(mnExportFilesForDate('2025-08-12')).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+      'BallotQuestions.txt',
+    ]);
+    expect(SOURCE.expectedExportUrls?.('2025-08-12')).toEqual([
+      'https://electionresultsfiles.sos.mn.gov/20250812/local.txt',
+      'https://electionresultsfiles.sos.mn.gov/20250812/cntyRaces.txt',
+      'https://electionresultsfiles.sos.mn.gov/20250812/SDRace.txt',
+      'https://electionresultsfiles.sos.mn.gov/20250812/BallotQuestions.txt',
+    ]);
+
+    // A spring uniform special-election date with no published SOS folder returns null cleanly.
+    expect(await SOURCE.fetchDate(ctx, '2027-02-09', null)).toBeNull();
+
+    const stored = await SOURCE.fetchDate(ctx, '2025-08-12', null);
+    expect(stored).not.toBeNull();
+    expect(stored?.url).toBe('https://electionresultsfiles.sos.mn.gov/20250812/local.txt');
+    expect(fetcher.calls.length).toBe(8);
+    if (stored !== null) {
+      const parsed = await SOURCE.parseStored?.(stored, new TextEncoder().encode(localRow));
+      expect(parsed?.map((t) => [t.contestName, t.districtText, t.unitCode])).toEqual([
+        ['Council Member Ward 4 (City of St. Paul)', null, '58000'],
+      ]);
+    }
+    expect(countingFetcher().calls()).toBe(0);
+  });
+
   it('downloads the date folder contest files and parses each stored file by kind', async () => {
     const localBody = new TextEncoder().encode(
       'MN;69;;5011;Mayor (City of Duluth);17000;1001;Elena Navarro;;;NP;35;35;14200;100.00;14200\n',
     );
-    const cntyBody = new TextEncoder().encode(
-      'MN;27;;0410;County Sheriff;;1001;Nadia Al-Mansoor;;;NP;410;410;320000;100.00;320000\n',
+    const sdBody = new TextEncoder().encode(
+      'MN;19;;6003;School Board Member (ISD #196) (Elect 3);0196;1001;Miriam Kovacs;;;NP;40;40;28000;100.00;28000\n',
     );
     const { ctx, fetcher } = tableContext({
       'https://electionresultsfiles.sos.mn.gov/20261103/local.txt': localBody,
-      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt': cntyBody,
+      'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt': sdBody,
     });
     expect(SOURCE.status).toBe('export');
     expect(SOURCE.severalPerDate).toBe(true);
-    expect(await SOURCE.listDates(ctx)).toBeNull();
     expect(SOURCE.expectedExportUrls?.('2026-11-03')).toEqual([
       'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
-      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/BallotQuestions.txt',
     ]);
     const stored = await SOURCE.fetchDate(ctx, '2026-11-03', null);
     expect(stored).toMatchObject({
@@ -270,14 +363,16 @@ describe('mn-sos-results source', () => {
     expect(fetcher.calls.map((c) => c.url)).toEqual([
       'https://electionresultsfiles.sos.mn.gov/20261103/allracesbycounty.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
-      'https://electionresultsfiles.sos.mn.gov/20261103/cntyRaces.txt',
       'https://electionresultsfiles.sos.mn.gov/20261103/SDRace.txt',
+      'https://electionresultsfiles.sos.mn.gov/20261103/BallotQuestions.txt',
     ]);
     if (stored === null) throw new Error('expected stored MN export');
     const parsedLocal = await SOURCE.parseStored?.(stored, localBody);
     expect(parsedLocal?.[0]).toMatchObject({
       contestName: 'Mayor (City of Duluth)',
       jurisdictionText: 'City of Duluth',
+      districtText: null,
+      unitCode: '17000',
     });
     expect(countingFetcher().calls()).toBe(0);
   });
@@ -288,7 +383,7 @@ describe('mn-sos-results source', () => {
       state: 'MN',
       resolver: 'inventory',
       severalPerDate: true,
-      parserVersion: 4,
+      parserVersion: 6,
     });
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'MN', results_host: true });
@@ -297,28 +392,76 @@ describe('mn-sos-results source', () => {
 });
 
 describe('mn-sos-results local, county, school, and precinct files', () => {
-  it('builds official Minnesota date folder URLs and lists all four static media files', () => {
-    expect(MN_MEDIA_FILES).toEqual(['local.txt', 'cntyRaces.txt', 'SDRace.txt', 'PctStats.txt']);
+  it('builds official Minnesota date folder URLs and lists all five static media files', () => {
+    expect(MN_MEDIA_FILES).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+      'PctStats.txt',
+      'BallotQuestions.txt',
+    ]);
     expect(mnDateFolderUrls('2022-11-08')).toEqual({
       local: 'https://electionresultsfiles.sos.mn.gov/20221108/local.txt',
       cntyRaces: 'https://electionresultsfiles.sos.mn.gov/20221108/cntyRaces.txt',
       sdRace: 'https://electionresultsfiles.sos.mn.gov/20221108/SDRace.txt',
       pctStats: 'https://electionresultsfiles.sos.mn.gov/20221108/PctStats.txt',
+      ballotQuestions: 'https://electionresultsfiles.sos.mn.gov/20221108/BallotQuestions.txt',
     });
     expect(() => mnDateFolderUrls('20221108')).toThrow(ResultsFormatError);
   });
 
-  it('extracts (Elect N) seat magnitudes and locality labels without misreading districts', () => {
+  it('extracts (Elect N) seat magnitudes and defaults titles without (Elect N) to 1', () => {
     expect(extractMnMagnitude('School Board Member (ISD #625) (Elect 4)')).toBe(4);
     expect(extractMnMagnitude('City Council Member At Large (Elect up to 3)')).toBe(3);
     expect(extractMnMagnitude('Town Supervisor (Oak Grove Twp) (Elect 2)')).toBe(2);
-    expect(extractMnMagnitude('County Commissioner District 5')).toBeNull();
-    expect(extractMnMagnitude('Mayor (City of Duluth)')).toBeNull();
+    expect(extractMnMagnitude('County Commissioner District 5')).toBe(1);
+    expect(extractMnMagnitude('Mayor (City of Duluth)')).toBe(1);
     expect(extractMnLocalityFromTitle('Mayor (City of Duluth)')).toBe('City of Duluth');
     expect(extractMnLocalityFromTitle('Town Supervisor Seat A (Oak Grove Twp)')).toBe(
       'Oak Grove Twp',
     );
     expect(extractMnLocalityFromTitle('County Sheriff')).toBeNull();
+  });
+
+  it('defaults a title without (Elect N) to magnitude 1 so only the top vote-getter wins even on multi-seat boards', () => {
+    const singleSeatLocal = [
+      'MN;01;;5101;Town Supervisor Seat A (Aitkin Twp);00478;1001;Hannah Solberg;;;NP;1;1;180;60.00;300',
+      'MN;01;;5101;Town Supervisor Seat A (Aitkin Twp);00478;2001;Caleb Lind;;;NP;1;1;120;40.00;300',
+    ].join('\n');
+    const [tally] = parseMnMediaFile(singleSeatLocal, {
+      date: '2026-11-03',
+      fileKind: 'local',
+      unitNames: new Map([['01:00478', 'Aitkin township']]),
+    });
+    expect(tally).toBeDefined();
+    if (tally === undefined) return;
+    expect(tally.magnitude).toBe(1);
+    const resolvedMagnitude = resolveContestMagnitude({
+      tally,
+      seatsUpNext: 3,
+      officeSeats: 5,
+    });
+    expect(resolvedMagnitude).toBe(1);
+    const result = tallyToResult({
+      tally,
+      officeSlug: 'mn-aitkin-township-board-supervisor',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: resolvedMagnitude,
+      electionKey: 'mn-aitkin-township-board-supervisor|2026-11-03|general|',
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: 'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+    });
+    expect('skipped' in result).toBe(false);
+    if ('skipped' in result) return;
+    expect(result.candidates).toEqual([
+      { name: 'Hannah Solberg', party: null, votes: 180, winner: true },
+      { name: 'Caleb Lind', party: null, votes: 120, winner: false },
+    ]);
+    expect(mnContestWinners(tally).winners.map((c) => c.name)).toEqual(['Hannah Solberg']);
   });
 
   it('parses local.txt with city/town MCD code placement and multi-county city aggregation', () => {
@@ -353,11 +496,17 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
     });
 
     expect(
-      tallies.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
+      tallies.map((t) => [
+        t.contestName,
+        t.jurisdictionText,
+        t.districtText,
+        t.unitCode,
+        t.magnitude,
+      ]),
     ).toEqual([
-      ['Council Member At Large (Elect 2)', 'Duluth city', '17000', 2],
-      ['Mayor (City of St. Cloud)', 'St. Cloud city', '56896', null],
-      ['Town Supervisor Seat B (Aitkin Twp)', 'Aitkin township', '00478', null],
+      ['Council Member At Large (Elect 2)', 'Duluth city', null, '17000', 2],
+      ['Mayor (City of St. Cloud)', 'St. Cloud city', null, '56896', 1],
+      ['Town Supervisor Seat B (Aitkin Twp)', 'Aitkin township', null, '00478', 1],
     ]);
 
     const mayor = contest(tallies, 'Mayor (City of St. Cloud)', 'St. Cloud city');
@@ -417,17 +566,24 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
     });
 
     expect(
-      folder.tallies.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
+      folder.tallies.map((t) => [
+        t.contestName,
+        t.jurisdictionText,
+        t.districtText,
+        t.unitCode,
+        t.magnitude,
+      ]),
     ).toEqual([
-      ['County Sheriff', 'Hennepin County', null, null],
-      ['County Sheriff', 'Ramsey County', null, null],
+      ['County Sheriff', 'Hennepin County', null, undefined, 1],
+      ['County Sheriff', 'Ramsey County', null, undefined, 1],
       [
         'School Board Member (ISD #196) (Elect 3)',
         'Rosemount-Apple Valley-Eagan ISD 196',
+        null,
         '0196',
         3,
       ],
-      ['Soil and Water Supervisor District 2', 'Hennepin County', '02', null],
+      ['Soil and Water Supervisor District 2', 'Hennepin County', '02', undefined, 1],
     ]);
 
     const sd = contest(
@@ -515,5 +671,215 @@ describe('mn-sos-results local, county, school, and precinct files', () => {
     expect(() => parseMnPrecinctStats('MN;01;0005;AITKIN;1;bad;50;600;200;0;0;800')).toThrow(
       ResultsFormatError,
     );
+  });
+
+  it('keeps 4-digit school/SWCD codes and 5-digit place codes in unitCode and leaves districtText null', () => {
+    expect(isMnUnitCode('0319')).toBe(true);
+    expect(isMnUnitCode('0001')).toBe(true);
+    expect(isMnUnitCode('3001')).toBe(true);
+    expect(isMnUnitCode('00172')).toBe(true);
+    expect(isMnUnitCode('43000-01')).toBe(true);
+    expect(isMnUnitCode('01')).toBe(false);
+    expect(isMnUnitCode('1A')).toBe(false);
+    expect(isMnUnitCode('62')).toBe(false);
+    expect(isMnUnitCode('WARD 2')).toBe(false);
+
+    const sdAndLocal = [
+      'MN;;;5000;School Board Member (ISD #319) (Elect 3);0319;9001;Hannah Solberg;;;NP;10;10;800;100.00;800',
+      'MN;;;1010;Council Member (Ada) (Elect 4);00172;9001;Jeff Peacock;;;NP;2;2;357;100.00;357',
+      'MN;27;;0431;Soil and Water Supervisor District 1;3001;9001;Kieran Walsh;;;NP;50;50;41000;100.00;41000',
+      'MN;27;;0391;County Commissioner District 3;03;9001;Samira Ortiz;;;NP;20;20;900;100.00;900',
+    ].join('\n');
+    const tallies = parseMnMediaFile(sdAndLocal, { date: '2026-11-03' });
+    expect(tallies.map((t) => [t.contestName, t.districtText, t.unitCode])).toEqual([
+      ['Council Member (Ada) (Elect 4)', null, '00172'],
+      ['County Commissioner District 3', '03', undefined],
+      ['School Board Member (ISD #319) (Elect 3)', null, '0319'],
+      ['Soil and Water Supervisor District 1', null, '3001'],
+    ]);
+  });
+});
+
+describe('mn-sos-results void township officer elections (Minn. Stat. 367.34 / 367.36)', () => {
+  const sampleBallotQuestions = [
+    // Amo 2026: Q1 clerk appointed (without printing "Option B"), Q2 treasurer appointed
+    '17;4031;01441;;TOWNSHIP QUESTION 1 (Amo Twp);APPOINTING TOWN CLERK;Should Amo Township Board be allowed to make the town clerk an appointed position?',
+    '17;4032;01441;;TOWNSHIP QUESTION 2 (Amo Twp);APPOINT TOWN TREASURER;Should Amo Township Board be allowed to make the treasurer an appointed position?',
+    // Brunswick 2026: Q1 clerk FAILED (268-270), Q2 treasurer PASSED (274-265)
+    '33;4031;08344;;TOWNSHIP QUESTION 1 (Brunswick Twp);Shall the Board Adopt Option B for the Clerk position?;Shall Option B, providing for the appointment of the clerk by the town board, be adopted for the government of the Town of Brunswick?',
+    '33;4032;08344;;TOWNSHIP QUESTION 2 (Brunswick Twp);Shall the Board Adopt Option B for the Treasurer position?;Shall Option B, providing for the appointment of the treasurer by the town board, be adopted for the government of the Town of Brunswick?',
+    // Clearwater 2026: Q1 clerk Option B with explanatory sentence mentioning treasurer
+    '86;4031;11818;;TOWNSHIP QUESTION 1 (Clearwater Twp);Approval of Option B;Shall Option B, providing for the appointment of the clerk by the town board, be adopted for the government of the town? Minnesota Statutes, sections 367.30 and 367.31 provide for optional forms of town government and one of the options (Option B) allows the Town to seek the transition of treasurer position from an elected office to an appointed office',
+    // Danielson 2026: nonresident fallback ONLY -> NOT Option B, elected clerk must stay!
+    '47;4031;14698;;TOWNSHIP QUESTION 1 (Danielson Twp);Danielson Township Clerk and/or Treasurer Appointment Process;In the event that no one files for and/or no one accepts an appointment for the position(s) of Township Clerk and/or Township Treasurer from within the Township. We the voters of Danielson Township allow/approve the Township Supervisors to appoint an individual from outside the Township of Danielson to serve in these roles.',
+    // Dale 2026: abandoning Option D -> NOT voiding treasurer, elected treasurer must stay!
+    '17;4031;14608;;TOWNSHIP QUESTION 1 (Dale Twp);Dale Township Board requests abandonment of Clerk/Treasurer position;Shall option D, providing for the combining of the offices of clerk and treasurer as an (elected) position, be abandoned for the government of the town? By voting Yes on this ballot question, you are voting to separate the Clerk and Treasurer positions',
+    // Washington 2026: Option D passed -> voids treasurer ONLY, keeps elected clerk!
+    '40;4031;68350;;TOWNSHIP QUESTION 1 (Washington Twp);Whether to Combine the Offices of Town Clerk and Treasurer;Shall option D, providing for combining the offices of clerk and treasurer, be adopted for the government of the town?',
+    // Windemere 2026: Option B for combined clerk/treasurer
+    '58;4032;70780;;TOWNSHIP QUESTION 2 (Windemere Twp);Question 2: Appointment of Clerk/Treasurer;Shall Option B, providing for the appointment of the clerk/treasurer by the town board, be adopted for the government of the town?',
+    // Synthetic contingent Q2 whose Q1 failed -> must NOT void clerk
+    '11;4031;99999;;TOWNSHIP QUESTION 1 (Fixture Twp);Combine Clerk and Treasurer;Shall Option D, providing for combining the offices of clerk and treasurer, be adopted for the government of the town?',
+    '11;4032;99999;;TOWNSHIP QUESTION 2 (Fixture Twp);Appointment of Clerk-Treasurer;If Town Question 1 is approved, shall Option B, providing for the appointment of the clerk-treasurer by the town board, be adopted for the government of the town?',
+  ].join('\n');
+
+  const sampleLocal = [
+    // Amo: Q1 passed (43-14), clerk contest with named winner -> VOID
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Amo Twp);01441;9001;YES;;;NP;1;1;43;75.44;57',
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Amo Twp);01441;9002;NO;;;NP;1;1;14;24.56;57',
+    'MN;;;4021;Town Clerk (Amo Township);01441;9001;Karla Nelson;;;NP;1;1;54;100.00;54',
+    // Brunswick: Q1 failed (268-270), Q2 passed (274-265), treasurer contest -> VOID
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Brunswick Twp);08344;9001;YES;;;NP;1;1;268;49.81;538',
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Brunswick Twp);08344;9002;NO;;;NP;1;1;270;50.19;538',
+    'MN;;;4032;TOWNSHIP QUESTION 2 (Brunswick Twp);08344;9001;YES;;;NP;1;1;274;50.83;539',
+    'MN;;;4032;TOWNSHIP QUESTION 2 (Brunswick Twp);08344;9002;NO;;;NP;1;1;265;49.17;539',
+    'MN;;;4022;Town Treasurer (Brunswick Township);08344;9001;Shari Hartog;;;NP;1;1;475;100.00;475',
+    // Clearwater: Q1 passed (388-238), clerk contest -> VOID
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Clearwater Twp);11818;9001;YES;;;NP;1;1;388;61.98;626',
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Clearwater Twp);11818;9002;NO;;;NP;1;1;238;38.02;626',
+    'MN;;;4021;Town Clerk (Clearwater Township);11818;9001;Jean Just;;;NP;1;1;542;100.00;542',
+    // Danielson: Q1 passed (84-46), NOT Option B -> KEEP clerk!
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Danielson Twp);14698;9001;YES;;;NP;1;1;84;64.62;130',
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Danielson Twp);14698;9002;NO;;;NP;1;1;46;35.38;130',
+    'MN;;;4021;Town Clerk (Danielson Township);14698;9001;Russ Peterson;;;NP;1;1;120;100.00;120',
+    // Dale: Q1 passed (66-6), abandoning Option D -> KEEP treasurer!
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Dale Twp);14608;9001;YES;;;NP;1;1;66;91.67;72',
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Dale Twp);14608;9002;NO;;;NP;1;1;6;8.33;72',
+    'MN;;;4022;Town Treasurer (Dale Township);14608;9001;Phillip Duerksen;;;NP;1;1;70;100.00;70',
+    // Washington: Q1 Option D passed (372-100) -> VOID treasurer (write-in), KEEP clerk (named)!
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Washington Twp);68350;9001;YES;;;NP;1;1;372;78.81;472',
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Washington Twp);68350;9002;NO;;;NP;1;1;100;21.19;472',
+    'MN;;;4021;Special Election for Town Clerk (Washington Township);68350;9001;Rebecca A. Meyer;;;NP;1;1;432;100.00;432',
+    'MN;;;4022;Town Treasurer (Washington Township);68350;9901;WRITE-IN;;;WI;1;1;21;100.00;21',
+    // Windemere: Q2 Option B passed (644-286) -> VOID combined clerk-treasurer!
+    'MN;;;4032;TOWNSHIP QUESTION 2 (Windemere Twp);70780;9001;YES;;;NP;1;1;644;69.25;930',
+    'MN;;;4032;TOWNSHIP QUESTION 2 (Windemere Twp);70780;9002;NO;;;NP;1;1;286;30.75;930',
+    'MN;;;4023;Special Election for Town Clerk - Treasurer (Windemere Township);70780;9001;Scott Danelski;;;NP;1;1;767;100.00;767',
+    // Contingent Q2 whose Q1 failed -> KEEP clerk!
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Fixture Twp);99999;9001;YES;;;NP;1;1;10;25.00;40',
+    'MN;;;4031;TOWNSHIP QUESTION 1 (Fixture Twp);99999;9002;NO;;;NP;1;1;30;75.00;40',
+    'MN;;;4032;TOWNSHIP QUESTION 2 (Fixture Twp);99999;9001;YES;;;NP;1;1;25;62.50;40',
+    'MN;;;4032;TOWNSHIP QUESTION 2 (Fixture Twp);99999;9002;NO;;;NP;1;1;15;37.50;40',
+    'MN;;;4021;Town Clerk (Fixture Township);99999;9001;Jordan Fixture;;;NP;1;1;35;100.00;35',
+  ].join('\n');
+
+  it('parses BallotQuestions.txt and classifies Option B, Option D, abandonment, and nonresident fallback accurately', () => {
+    const rows = parseMnBallotQuestions(sampleBallotQuestions);
+    expect(rows).toHaveLength(11);
+    expect(
+      classifyMnTownOptionQuestion({
+        questionName: 'TOWNSHIP QUESTION 1 (Danielson Twp)',
+        title: 'Danielson Township Clerk and/or Treasurer Appointment Process',
+        body: 'In the event that no one files for and/or no one accepts an appointment from within the Township, allow supervisors to appoint an individual from outside the Township.',
+      }),
+    ).toBeNull();
+    expect(
+      classifyMnTownOptionQuestion({
+        questionName: 'TOWNSHIP QUESTION 1 (Dale Twp)',
+        title: 'Abandonment of Clerk/Treasurer position',
+        body: 'Shall option D, providing for the combining of the offices of clerk and treasurer as an elected position, be abandoned for the government of the town?',
+      }),
+    ).toBeNull();
+    expect(
+      classifyMnTownOptionQuestion({
+        questionName: 'TOWNSHIP QUESTION 1 (Adrian Twp)',
+        title: 'Approval to Appoint the Position of Treasurer',
+        body: 'The Township Board of Adrian has proposed to revoke the election of the position of Treasurer and make this an appointed position. This change would remain permanent until a new request is made to the board to return to an elected position.',
+      }),
+    ).toEqual({ kind: 'option_b', roles: ['treasurer'], contingentOnQ1: false });
+    expect(
+      classifyMnTownOptionQuestion({
+        questionName: 'TOWNSHIP QUESTION 1 (Washington Twp)',
+        title: 'Combine Offices of Town Clerk and Treasurer',
+        body: 'Shall option D, providing for combining the offices of clerk and treasurer, be adopted for the government of the town?',
+      }),
+    ).toEqual({ kind: 'option_d', roles: ['treasurer'], contingentOnQ1: false });
+
+    const votes = extractMnLocalQuestionVotes(sampleLocal);
+    expect(votes.find((v) => v.mcdCode === '08344' && v.officeId === '4031')?.passed).toBe(false);
+    expect(votes.find((v) => v.mcdCode === '08344' && v.officeId === '4032')?.passed).toBe(true);
+
+    const voided = findMnVoidedTownshipOffices(sampleLocal, sampleBallotQuestions);
+    expect([...(voided.get('01441') ?? [])]).toEqual(['clerk']);
+    expect([...(voided.get('08344') ?? [])]).toEqual(['treasurer']);
+    expect([...(voided.get('11818') ?? [])]).toEqual(['clerk']);
+    expect([...(voided.get('68350') ?? [])]).toEqual(['treasurer']);
+    expect([...(voided.get('70780') ?? [])]).toEqual(['clerk', 'clerk-treasurer', 'treasurer']);
+    expect(voided.has('14698')).toBe(false);
+    expect(voided.has('14608')).toBe(false);
+    expect(voided.has('99999')).toBe(false);
+  });
+
+  it('drops voided contests in parseMnElectionFolder and SOURCE.aggregateDateExports while keeping valid elections', async () => {
+    const folder = parseMnElectionFolder({
+      date: '2026-11-03',
+      local: sampleLocal,
+      ballotQuestions: sampleBallotQuestions,
+    });
+    expect(folder.tallies.map((t) => t.contestName)).toEqual([
+      'Special Election for Town Clerk (Washington Township)',
+      'Town Clerk (Danielson Township)',
+      'Town Clerk (Fixture Township)',
+      'Town Treasurer (Dale Township)',
+    ]);
+
+    const storedLocal = {
+      date: '2026-11-03',
+      objectKey: 'datasets/mn-sos-results-20261103/2026-11-03/local.txt',
+      url: 'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-26T00:00:00.000Z',
+    };
+    const storedBq = {
+      date: '2026-11-03',
+      objectKey: 'datasets/mn-sos-results-20261103/2026-11-03/BallotQuestions.txt',
+      url: 'https://electionresultsfiles.sos.mn.gov/20261103/BallotQuestions.txt',
+      sha256: 'b'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-26T00:00:00.000Z',
+    };
+
+    const localTallies =
+      (await SOURCE.parseStored?.(storedLocal, new TextEncoder().encode(sampleLocal))) ?? [];
+    const bqTallies =
+      (await SOURCE.parseStored?.(storedBq, new TextEncoder().encode(sampleBallotQuestions))) ?? [];
+    const aggregated = SOURCE.aggregateDateExports?.([
+      { stored: storedLocal, tallies: localTallies, certifiedStated: false },
+      { stored: storedBq, tallies: bqTallies, certifiedStated: false },
+    ]);
+    const remainingNames = (aggregated ?? []).flatMap((item) =>
+      item.tallies.map((t) => t.contestName),
+    );
+    expect(remainingNames).toEqual([
+      'Special Election for Town Clerk (Washington Township)',
+      'Town Clerk (Danielson Township)',
+      'Town Clerk (Fixture Township)',
+      'Town Treasurer (Dale Township)',
+    ]);
+
+    // Fallback without BallotQuestions.txt still blocks verified 2026 void contests and strips internal markers.
+    const fallbackAggregated = SOURCE.aggregateDateExports?.([
+      { stored: storedLocal, tallies: localTallies, certifiedStated: false },
+    ]);
+    expect(
+      (fallbackAggregated ?? []).flatMap((item) => item.tallies.map((t) => t.contestName)),
+    ).toEqual([
+      'Special Election for Town Clerk (Washington Township)',
+      'Town Clerk (Danielson Township)',
+      'Town Clerk (Fixture Township)',
+      'Town Treasurer (Dale Township)',
+    ]);
+  });
+
+  it('tracks exact verified counts of void township contests for 2022, 2024, and 2026', () => {
+    const byDate = (date: string) =>
+      MN_VERIFIED_VOID_TOWNSHIP_CONTESTS.filter((entry) => entry.date === date);
+    expect(byDate('2022-11-08')).toHaveLength(14);
+    expect(byDate('2024-11-05')).toHaveLength(18);
+    expect(byDate('2026-11-03')).toHaveLength(26);
+    expect(MN_VERIFIED_VOID_TOWNSHIP_CONTESTS).toHaveLength(58);
   });
 });

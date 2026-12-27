@@ -137,7 +137,11 @@ function agreed(s: Scope, rows: readonly DirectoryHolder[], day: string, seats: 
       (row) =>
         row.body_name === s.court && (row.unit_name === p.county || row.source_url === p.url),
     );
-    if (candidates.length !== seats) return null;
+    const validCount =
+      s.court === 'Magistrate Court'
+        ? candidates.length >= 1 && candidates.length <= seats
+        : candidates.length === seats;
+    if (!validCount) return null;
     const current = new Map<string, DirectoryHolder>();
     for (const row of candidates) {
       const key = verify(p, s, row, day);

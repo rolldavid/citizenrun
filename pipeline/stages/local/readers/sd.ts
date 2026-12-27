@@ -1,0 +1,60 @@
+import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
+import {
+  SD_SUPREME_COURT,
+  readSdSupremeCourt,
+} from '../../../sources/state-local-rosters/sd-supreme-court.ts';
+import {
+  SD_SCHOOL_WEBSITES,
+  readSdSchoolWebsites,
+} from '../../../sources/state-local-rosters/sd-school-websites.ts';
+import { SD_MANUAL, readSouthDakotaManual } from '../../../sources/state-local-rosters/sd.ts';
+import { SD_JUDGES, readSdJudges } from '../../../sources/state-local-rosters/sd-judges.ts';
+import {
+  SD_BROOKINGS_TOWNSHIPS,
+  readSdBrookingsTownships,
+} from '../../../sources/state-local-rosters/plains-greatlakes-townships.ts';
+import {
+  SD_SDSA_SHERIFFS,
+  readSdSdsaSheriffs,
+} from '../../../sources/state-local-rosters/sd-sdsa-sheriffs.ts';
+import {
+  SD_SDSAA_STATES_ATTORNEYS,
+  readSdSdsaaStatesAttorneys,
+} from '../../../sources/state-local-rosters/sd-sdsaa-states-attorneys.ts';
+import {
+  SD_DANR_CONSERVATION,
+  readSdConservation,
+} from '../../../sources/state-local-rosters/sd-conservation.ts';
+import {
+  SD_DEMOCRATIC_COUNTY_OFFICERS,
+  readSdDemocraticCountyOfficers,
+} from '../../../sources/state-local-rosters/sd-party-batch1.ts';
+import {
+  SD_SOS_AUDITORS,
+  SD_SOS_REGISTERS_OF_DEEDS,
+  readSdSosAuditors,
+  readSdSosRegistersOfDeeds,
+} from '../../../sources/state-local-rosters/sd-sos-county-officers.ts';
+import {
+  SD_VACANCY_NOTICES,
+  readSdVacancyNotices,
+} from '../../../sources/state-local-rosters/sd-vacancy-notices.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
+  [SD_DANR_CONSERVATION.key, (ctx) => readSdConservation(ctx)],
+  [SD_JUDGES.key, readSdJudges],
+  [SD_SUPREME_COURT.key, readSdSupremeCourt],
+  [SD_SCHOOL_WEBSITES.key, (ctx) => readSdSchoolWebsites(ctx)],
+  [SD_BROOKINGS_TOWNSHIPS.key, readSdBrookingsTownships],
+  [SD_DEMOCRATIC_COUNTY_OFFICERS.key, readSdDemocraticCountyOfficers],
+  [SD_SDSA_SHERIFFS.key, readSdSdsaSheriffs],
+  [SD_SDSAA_STATES_ATTORNEYS.key, readSdSdsaaStatesAttorneys],
+  [SD_SOS_AUDITORS.key, (ctx) => readSdSosAuditors(ctx)],
+  [SD_SOS_REGISTERS_OF_DEEDS.key, (ctx) => readSdSosRegistersOfDeeds(ctx)],
+  ...countyLocalDirectoryReaders('SD'),
+  [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [SD_MANUAL.key];

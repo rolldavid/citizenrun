@@ -212,7 +212,7 @@ describe('Iowa, the merged template', () => {
     );
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
-      ['county', 'county-public-hospital-trustees', 'hospital-district-board'],
+      ['county', 'county-public-hospital-trustees-placeholder', 'hospital-district-board'],
       ['merged-area', 'community-college-board-placeholder', 'community-college-board'],
     ]);
     // Fire, water, and soil and water first; six blocks elect a board, nine are appointed/landowner.
@@ -268,8 +268,9 @@ describe('Iowa, the merged template', () => {
       ).map(([title, type, seats]): Row => [title, type, seats, false, STATE_DISTRICT]),
     );
 
-    // Counties: Polk's own five districts (no default board) with the county officers and the
-    // extension council; Des Moines County's board on the placeholder entry.
+    // Counties: Polk's own five districts (no default board) with the county officers, extension
+    // council, and seven-seat hospital board (6-year terms, 347.9(3)); Des Moines County's board
+    // on the placeholder entry.
     expect(rows(capture('counties'), POLK)).toEqual(
       [
         ...[1, 2, 3, 4, 5].map((n): Row => [
@@ -279,8 +280,15 @@ describe('Iowa, the merged template', () => {
           false,
           `parent_fallback:${POLK}:district-${String(n)}`,
         ]),
+        [
+          'Polk County Hospital Trustees',
+          'hospital-district-board',
+          7,
+          false,
+          'tiger:county:19153',
+        ],
         ...countyOffices('Polk County', '19153'),
-      ].sort(byFirst),
+      ].sort(byFirst) as Row[],
     );
     expect(rows(capture('counties'), DES_MOINES_COUNTY)).toEqual(
       [
@@ -294,15 +302,15 @@ describe('Iowa, the merged template', () => {
         ...countyOffices('Des Moines County', '19057'),
       ].sort(byFirst),
     );
-    // Wayne County: the hospital trustees' placeholder office beside the other families' offices.
+    // Wayne County: the verified seven-seat hospital trustees beside the other families' offices.
     expect(rows(capture('special-districts'), WAYNE)).toEqual(
       [
         ['Wayne County Board of Supervisors', 'county-commission', 1, true, 'tiger:county:19185'],
         [
           'Wayne County Hospital Trustees',
           'hospital-district-board',
-          1,
-          true,
+          7,
+          false,
           'tiger:county:19185',
         ],
         ...countyOffices('Wayne County', '19185'),
@@ -723,10 +731,16 @@ describe('Iowa statute pass, merged', () => {
       0,
       'year',
     ]);
-    // The hospital trustees' entry is a placeholder: its 347.13 list reaches no office.
-    expect(powersOf(capture('special-districts'), WAYNE, 'Wayne County Hospital Trustees')).toEqual(
-      [],
-    );
+    // Wayne County Hospital Trustees is a verified seven-seat board and carries its 347.13 powers.
+    expect(
+      powersOf(capture('special-districts'), WAYNE, 'Wayne County Hospital Trustees').map(
+        ([id, rel, , url]) => [id, rel, url],
+      ),
+    ).toEqual([
+      ['property-tax-levy', 3, `${CODE}347.pdf`],
+      ['public-fund-investment', 3, `${CODE}347.pdf`],
+      ['public-hospital-governance', 3, `${CODE}347.pdf`],
+    ]);
   });
 
   it('courts: the appellate courts carry appellate review powers and start on January 1', () => {

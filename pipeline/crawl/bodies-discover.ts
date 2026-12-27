@@ -8,7 +8,11 @@
 // CivicClerk) is recorded and never requested (D-331). Every request is a crawl-class call through
 // the run's fetcher; nothing passes a challenge or a sign-in page. Rows hold no person's name,
 // email address, phone number or street address; logs hold counts only.
-import { activeDirectoryPaths, directoryPath } from '../lib/body-paths.ts';
+import {
+  activeDirectoryPaths,
+  directoryPathForKind,
+  directorySiteRoot,
+} from '../lib/body-paths.ts';
 import { load } from 'cheerio';
 import { BJurisdictionSchema, IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
@@ -188,6 +192,8 @@ export type BodyUnit = {
   readonly candidates: readonly SiteCandidate[];
   /** The pages of the unit's verified Legistar client, joined to any body found. */
   readonly legistarPages: readonly CandidatePage[];
+  /** Official body pages named by state/county directories, joined when on the kept site. */
+  readonly directoryPages?: readonly CandidatePage[];
 };
 
 /** The listing columns discovery reads. */
@@ -363,12 +369,27 @@ export function planBodyUnits(
     if (!BodyUnitKeySchema.safeParse(unit.source_key).success) continue;
     const facts = listing.get(unit.source_key.slice('census:'.length)) ?? null;
     const raw: SiteCandidate[] = [];
+    const directory = paths.get(unit.source_key);
     if (unit.website !== null) {
-      const directory = paths.get(unit.source_key);
+      const sameHostDirectory =
+        directory !== undefined && hostOf(directory) === hostOf(unit.website)
+          ? directory
+          : undefined;
       raw.push({
         url: unit.website,
         found_via: 'unit_website',
-        ...(directory ? { directory } : {}),
+        ...(sameHostDirectory ? { directory: sameHostDirectory } : {}),
+      });
+    }
+    if (
+      unit.kind === 'school_district' &&
+      directory !== undefined &&
+      (unit.website === null || hostOf(directory) !== hostOf(unit.website))
+    ) {
+      raw.push({
+        url: directorySiteRoot(directory),
+        found_via: 'registry',
+        directory,
       });
     }
     const listed = facts?.web_address == null ? null : websiteRequestUrl(facts.web_address);
@@ -383,15 +404,59 @@ export function planBodyUnits(
       });
     }
     raw.push(...(extra.get(unit.source_key) ?? []));
-    const seen = new Set<string>();
+    const byIdentity = new Map<string, number>();
     const candidates: SiteCandidate[] = [];
+    const directoryPages: CandidatePage[] = [];
+    const seenDirectoryPage = new Set<string>();
+    const sanitizePages = (pages: readonly CandidatePage[] | undefined): CandidatePage[] => {
+      if (pages === undefined || pages.length === 0) return [];
+      const out: CandidatePage[] = [];
+      const localSeen = new Set<string>();
+      for (const page of pages) {
+        const safe = safeHttpsUrl(page.url);
+        if (safe === null) continue;
+        const pageId = urlIdentity(safe);
+        if (localSeen.has(pageId)) continue;
+        localSeen.add(pageId);
+        out.push({ url: safe, role: page.role });
+      }
+      return out;
+    };
     for (const candidate of [...raw].sort((a, b) => order(a.found_via) - order(b.found_via))) {
       const url = safeHttpsUrl(candidate.url);
       if (url === null) continue;
+      const safePages = sanitizePages(candidate.pages);
+      if (candidate.found_via === 'state_directory') {
+        for (const page of safePages) {
+          const pageId = urlIdentity(page.url);
+          if (seenDirectoryPage.has(pageId)) continue;
+          seenDirectoryPage.add(pageId);
+          directoryPages.push(page);
+        }
+      }
       const identity = urlIdentity(url);
-      if (seen.has(identity)) continue;
-      seen.add(identity);
-      candidates.push({ ...candidate, url });
+      const existingIdx = byIdentity.get(identity);
+      if (existingIdx !== undefined) {
+        const existing = candidates[existingIdx];
+        if (existing !== undefined && safePages.length > 0) {
+          const merged = [...(existing.pages ?? [])];
+          const existingIds = new Set(merged.map((p) => urlIdentity(p.url)));
+          for (const page of safePages) {
+            const pageId = urlIdentity(page.url);
+            if (existingIds.has(pageId)) continue;
+            existingIds.add(pageId);
+            merged.push(page);
+          }
+          candidates[existingIdx] = { ...existing, pages: merged };
+        }
+        continue;
+      }
+      byIdentity.set(identity, candidates.length);
+      candidates.push({
+        ...candidate,
+        url,
+        ...(safePages.length > 0 ? { pages: safePages } : {}),
+      });
     }
     const officeTypeIds = bodyOfficeTypeIds(unit.kind, unit.name, facts);
     const school =
@@ -429,6 +494,7 @@ export function planBodyUnits(
       ...(school ? { school } : {}),
       candidates,
       legistarPages,
+      ...(directoryPages.length > 0 ? { directoryPages } : {}),
     });
   }
   return units.sort((a, b) => byString(a.key, b.key));
@@ -1299,7 +1365,7 @@ async function walkSite(
     budget.remaining >= 1 &&
     !attempted.has(directory) &&
     !pages.some((p) => p.url === directory || classifyPage(p)?.role === 'members') &&
-    directoryPath(directory) &&
+    directoryPathForKind(directory, unitKind) &&
     follow(directory) &&
     new URL(directory).origin === new URL(home.url).origin
   ) {
@@ -1617,21 +1683,40 @@ export async function discoverUnit(
             home,
             bounds,
             budget,
-            candidate.found_via === 'unit_website' ? candidate.directory : undefined,
+            candidate.found_via === 'unit_website' ||
+              (unit.kind === 'school_district' && candidate.found_via === 'registry')
+              ? candidate.directory
+              : undefined,
             directoryOnly,
             unit.kind,
           );
+    const sameSiteDirectoryPages = (unit.directoryPages ?? []).filter((page) => {
+      const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
+      if (
+        pageHost === null ||
+        isSignInUrl(page.url) ||
+        forbiddenPlatformOf(pageHost) !== null ||
+        registers.excludedHosts.has(pageHost)
+      ) {
+        return false;
+      }
+      const normalized = schoolHost(page.url);
+      return normalized === schoolHost(finalUrl) || normalized === schoolHost(candidate.url);
+    });
     const named = registry
       ? []
-      : [...(candidate.pages ?? []), ...unit.legistarPages].filter((page) => {
-          const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
-          return (
-            pageHost !== null &&
-            forbiddenPlatformOf(pageHost) === null &&
-            !registers.excludedHosts.has(pageHost) &&
-            (inBounds(page.url, bounds) || meetingPlatformOf(pageHost) !== null)
-          );
-        });
+      : [
+          ...[...(candidate.pages ?? []), ...unit.legistarPages].filter((page) => {
+            const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
+            return (
+              pageHost !== null &&
+              forbiddenPlatformOf(pageHost) === null &&
+              !registers.excludedHosts.has(pageHost) &&
+              (inBounds(page.url, bounds) || meetingPlatformOf(pageHost) !== null)
+            );
+          }),
+          ...sameSiteDirectoryPages,
+        ];
     const found = [...walked.pages, ...walked.platformLinks];
     const pages = selectBodyPages(
       found,
@@ -1755,7 +1840,7 @@ function pendingDirectory(
   if (
     !site?.directory ||
     site.found_via !== 'unit_website' ||
-    !['county', 'city', 'township'].includes(unit.kind) ||
+    !isBodyUnitKind(unit.kind) ||
     before.kind !== unit.kind ||
     before.directory_review ||
     !before.read_on ||
@@ -1765,7 +1850,7 @@ function pendingDirectory(
     kept.found_via !== site.found_via ||
     kept.url !== site.url ||
     owners.get(schoolHost(site.url)) !== unit.key ||
-    !directoryPath(site.directory) ||
+    !directoryPathForKind(site.directory, unit.kind) ||
     new URL(site.directory).origin !== new URL(site.url).origin ||
     urlIdentity(site.directory) === urlIdentity(site.url)
   )

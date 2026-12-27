@@ -861,6 +861,47 @@ describe('a refused contact point', () => {
     expect(await live()).toEqual(['clerk: (336) 555-7003']);
   });
 
+  it('is one whose quote names a candidate only the live results have, of a file short of them', async () => {
+    const past = zzBundle({ today: TODAY, offices: 2, results: 1 }).results ?? [];
+    const [first] = past;
+    if (first === undefined) {
+      throw new Error('No results in the fixture.');
+    }
+    const named = { ...first, office_key: OFFICE };
+    const results = [
+      {
+        ...named,
+        candidates: [
+          { name: 'Avery Fixmore', party: null, votes: 600, winner: true },
+          { name: 'Fixture Runner', party: null, votes: 400, winner: false },
+        ],
+        total_votes: 1000,
+        winner_votes: 600,
+        margin_votes: 200,
+      },
+    ];
+    const taken = zzContactPoint({ owner_key: UNIT, value: '(336) 555-7003', label: 'clerk' });
+    const clerk = zzContactPoint({
+      owner_key: UNIT,
+      value: '(336) 555-7002',
+      label: 'clerk',
+      quote: 'Clerk, Avery Fixmore, (336) 555-7002',
+    });
+    const load = async (minute: number, points: BContactPoint[], rows: typeof results, now: Date) =>
+      (
+        await loadFixture(
+          getTestDb(),
+          input(minute, points, (files) => {
+            files.results = rows;
+          }),
+          { now, approved: true },
+        )
+      ).result.stats.refused_rows;
+    expect(await load(0, [taken], results, NOW)).toEqual(REASONS({}));
+    expect(await load(1, [taken, clerk], [], LATER)).toEqual(REASONS({ person_named: 1 }));
+    expect(await live()).toEqual(['clerk: (336) 555-7003']);
+  });
+
   it('is one of an office of a judge, a prosecutor or a public defender', async () => {
     for (const [minute, title] of [
       [0, 'County Attorney'],

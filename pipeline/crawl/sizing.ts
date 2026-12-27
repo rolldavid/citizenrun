@@ -45,14 +45,14 @@ export const WATCHED_PAGES_PER_SITE = 1.83;
 export const RAW_BODY_BYTES = 266_000;
 /** Measured: the mean stored text (gzip) of a new page, 2.0 MB for 1,261 texts. */
 export const TEXT_BYTES = 1_600;
-/** The time budget of one shard inside the job's 345-minute limit (11.2). */
-export const SHARD_BUDGET_MINUTES = 330;
-export const SHARD_JOB_TIMEOUT_MINUTES = 345;
-/** 11.2: the daily crawl's cron, `17 4 * * *`, and the end of its job limit, 10:02 UTC. */
-export const CRAWL_START_MINUTE = 4 * 60 + 17;
-export const CRAWL_WINDOW_END_MINUTE = CRAWL_START_MINUTE + SHARD_JOB_TIMEOUT_MINUTES;
+/** The time budget of one shard inside the job's 150-minute limit. */
+export const SHARD_BUDGET_MINUTES = 140;
+export const SHARD_JOB_TIMEOUT_MINUTES = 150;
 /** The `plan` job before the matrix, at its timeout as every plan job of 11.2. */
 export const PLAN_JOB_MINUTES = 15;
+/** 11.2: the daily crawl's cron, `17 4 * * *`, and the end of its shard window, 06:52 UTC. */
+export const CRAWL_START_MINUTE = 4 * 60 + 17;
+export const CRAWL_WINDOW_END_MINUTE = CRAWL_START_MINUTE + PLAN_JOB_MINUTES + SHARD_BUDGET_MINUTES;
 /** GitHub Actions, standard hosted runners, Free plan (read on docs.github.com). */
 export const ACTIONS_CONCURRENT_JOBS_FREE = 20;
 export const CONCURRENCY_MARGIN = 2;
@@ -141,7 +141,7 @@ function at(hours: number, minutes: number): number {
 }
 
 /**
- * The scheduled workflows whose runs can hold runners between 04:17 and 10:02 UTC (11.2 and
+ * The scheduled workflows whose runs can hold runners during the daily crawl window (11.2 and
  * 12b 8.2 and 8.3), each job at its `timeout-minutes`. Push-triggered workflows
  * (`ci.yml`, `eas.yml`, `railway-config.yml`) are not scheduled; the margin of 2 is theirs.
  */
@@ -924,7 +924,7 @@ export function sizeCrawl(input: SizingInput): SizingReport {
       limit: 'job execution time',
       value: `${String(ACTIONS_JOB_LIMIT_MINUTES)} minutes`,
       crawl: `timeout-minutes ${String(SHARD_JOB_TIMEOUT_MINUTES)}, shard budget ${String(Math.max(chosen.shard_budget_minutes, 0))} minutes`,
-      // The job timeout (345) is under the 360-minute limit; the shard budget stays inside it.
+      // The job timeout (150) is under the 360-minute limit; the shard budget stays inside it.
       fits: chosen.shard_budget_minutes <= SHARD_JOB_TIMEOUT_MINUTES,
     },
     {

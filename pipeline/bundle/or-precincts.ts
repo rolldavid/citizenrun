@@ -72,10 +72,16 @@ function checkOregonCounty(input: Assembled, previous: boolean, map: OregonMap) 
 
 // Multiple counties share Oregon's state activation. A county in the previous
 // publication cannot return to county approximations when another is added.
-export function checkedOregonCounties(input: Assembled, previous: ReadonlySet<string>) {
+// `run` runs the check of one county, and says what a failed one gives.
+export function checkedOregonCounties(
+  input: Assembled,
+  previous: ReadonlySet<string>,
+  run: (county: string, check: () => boolean) => boolean = (_county, check) => check(),
+) {
   const ready = new Set<string>();
   for (const map of oregonMaps) {
-    if (checkOregonCounty(input, previous.has(map.county), map)) ready.add(map.county);
+    const check = () => checkOregonCounty(input, previous.has(map.county), map);
+    if (run(map.county, check)) ready.add(map.county);
   }
   return ready;
 }

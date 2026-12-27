@@ -468,80 +468,133 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
   });
 
   it('trial courts are offices on their districts', () => {
-    // The record: 40 superior court districts of G.S. 7A-41(a) and 39 district court districts of
-    // G.S. 7A-133(a) are made of whole counties and are written; the 41 drawn from precincts are held.
+    // All 73 superior court districts (103 seats, G.S. 7A-41(a)) and all 47 district court
+    // districts (289 seats, G.S. 7A-133(a)) are modeled with one numbered seat office per contest:
+    // 79 whole-county districts sit on their county unions and 41 precinct-split districts sit on
+    // the state unit (parent_fallback) because sub-county precinct lines are not yet mapped.
     const courts = template.statewide.filter((e) => e.office_type === 'trial-judge');
     const superior = courts.filter((e) => e.key.startsWith('superior-court-district-'));
     const district = courts.filter((e) => e.key.startsWith('district-court-district-'));
-    expect([superior.length, district.length, courts.length]).toEqual([40, 39, 79]);
+    expect([superior.length, district.length, courts.length]).toEqual([73, 47, 120]);
+    const superiorSeats = superior.reduce(
+      (sum, e) => sum + (e.seats.district_count?.value ?? 0),
+      0,
+    );
+    const districtSeats = district.reduce(
+      (sum, e) => sum + (e.seats.district_count?.value ?? 0),
+      0,
+    );
+    expect([superiorSeats, districtSeats, superiorSeats + districtSeats]).toEqual([103, 289, 392]);
+    const wholeCounty = courts.filter((e) => e.district !== null);
+    const precinctSplit = courts.filter((e) => e.district === null);
+    expect([wholeCounty.length, precinctSplit.length]).toEqual([79, 41]);
+    expect(precinctSplit.reduce((sum, e) => sum + (e.seats.district_count?.value ?? 0), 0)).toBe(
+      64,
+    );
     const sets = new Map(template.county_sets.map((set) => [set.id, set]));
-    expect(template.county_sets.length).toBe(80);
+    expect(template.county_sets.length).toBe(82);
     const prosecutors = template.statewide.filter((e) => e.office_type === 'district-attorney');
-    expect(prosecutors).toHaveLength(42);
+    expect(prosecutors).toHaveLength(43);
+    const prosecutorByKey = new Map(prosecutors.map((entry) => [entry.key, entry]));
+    const coveredCounties = new Map<string, string[]>();
     for (const entry of prosecutors) {
-      expect(sets.has(entry.district?.county_union ?? ''), entry.key).toBe(true);
+      const unionId = entry.district?.county_union ?? '';
+      expect(sets.has(unionId), entry.key).toBe(true);
+      for (const county of sets.get(unionId)?.counties ?? []) {
+        coveredCounties.set(county, [...(coveredCounties.get(county) ?? []), entry.key]);
+      }
     }
+    // Effective January 1, 2027 (G.S. 7A-60(a1)): all 43 prosecutorial districts partition all 100
+    // North Carolina counties once each; Catawba (37035) forms Prosecutorial District 19, while
+    // Burke (37023) and Caldwell (37027) remain in Prosecutorial District 36.
+    expect(coveredCounties.size).toBe(100);
+    expect([...coveredCounties.entries()].filter(([, owners]) => owners.length > 1)).toEqual([]);
+    expect(prosecutorByKey.get('district-attorney-prosecutorial-district-19')?.district).toEqual({
+      county_union: 'prosecutorial-district-19',
+    });
+    expect(sets.get('prosecutorial-district-19')?.counties).toEqual(['37035']);
+    expect(prosecutorByKey.get('district-attorney-prosecutorial-district-36')?.district).toEqual({
+      county_union: 'prosecutorial-district-36',
+    });
+    expect(sets.get('prosecutorial-district-36')?.counties).toEqual(['37023', '37027']);
+    // District Court District 36 keeps all three counties (Burke, Caldwell, Catawba) unchanged.
+    expect(courts.find((entry) => entry.key === 'district-court-district-36')?.district).toEqual({
+      county_union: 'district-court-district-36',
+    });
+    expect(sets.get('district-court-district-36')?.counties).toEqual(['37023', '37027', '37035']);
     for (const entry of courts) {
-      expect(entry.district?.county_union, entry.key).toBe(entry.key);
-      const set = sets.get(entry.key);
-      expect(set, entry.key).toBeDefined();
-      expect(
-        set?.counties.every((geoid) => /^37\d{3}$/.test(geoid)),
-        entry.key,
-      ).toBe(true);
+      if (entry.district !== null) {
+        expect(entry.district.county_union, entry.key).toBe(entry.key);
+        const set = sets.get(entry.key);
+        expect(set, entry.key).toBeDefined();
+        expect(
+          set?.counties.every((geoid) => /^37\d{3}$/.test(geoid)),
+          entry.key,
+        ).toBe(true);
+      }
+      expect(entry.seats.arrangement, entry.key).toBe('by_district');
+      expect(entry.seats.count, entry.key).toBeNull();
+      expect(entry.seats.district_count?.value, entry.key).toBe(entry.body_size?.value);
+      expect(entry.seats.label_pattern, entry.key).toMatch(/Seat \{n\}$/);
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
       expect(entry.schedule, entry.key).toBe('nc_trial_court');
       expect(entry.track_set, entry.key).toBe('nc_partisan');
       expect(entry.partisan?.value, entry.key).toBe(true);
-      expect(entry.seats.count?.value, entry.key).toBe(entry.body_size?.value);
       expect(entry.wikidata_position, entry.key).toBeNull();
-      expect(entry.roster_url, entry.key).toBeNull();
+      expect(entry.roster_url, entry.key).toBe('https://www.nccourts.gov/judicial-directory');
     }
     expect(superior.every((e) => e.term_years?.value === 8)).toBe(true);
     expect(district.every((e) => e.term_years?.value === 4)).toBe(true);
     // Seats as the tables give them: Mecklenburg's district court has 21 judges, Gaston's superior
-    // court 3, and District 21 of G.S. 7A-133 its four seats in the two groups of G.S. 7A-133(b5).
+    // court 3, and all 41 precinct-split districts carry their statutory seat counts.
     const byKey = entries();
-    expect(byKey.get('district-court-district-26')?.seats.count?.value).toBe(21);
+    expect(byKey.get('district-court-district-26')?.seats.district_count?.value).toBe(21);
     expect(sets.get('district-court-district-26')?.counties).toEqual(['37119']);
-    expect(byKey.get('superior-court-district-38')?.seats.count?.value).toBe(3);
-    expect(byKey.get('district-court-district-21')?.stagger).toEqual([
-      { group: 'A', seats: 2, every: 4, first: 2020 },
-      { group: 'B', seats: 2, every: 4, first: 2022 },
-    ]);
+    expect(byKey.get('superior-court-district-38')?.seats.district_count?.value).toBe(3);
     expect(sets.get('district-court-district-21')?.counties).toEqual(['37007', '37153', '37165']);
-    // No district drawn from precincts is written.
-    for (const held of [
-      'superior-court-district-10a',
-      'superior-court-district-16a',
-      'district-court-district-11a',
-    ]) {
-      expect(byKey.has(held), held).toBe(false);
+    for (const [key, seats] of [
+      ['superior-court-district-6a', 1],
+      ['superior-court-district-10a', 1],
+      ['superior-court-district-14c', 2],
+      ['superior-court-district-16a', 1],
+      ['superior-court-district-16b', 3],
+      ['superior-court-district-26h', 1],
+      ['superior-court-district-31a', 2],
+      ['district-court-district-10a', 3],
+      ['district-court-district-10d', 5],
+      ['district-court-district-11a', 5],
+      ['district-court-district-11b', 2],
+    ] as const) {
+      expect(byKey.get(key)?.district, key).toBeNull();
+      expect(byKey.get(key)?.seats.district_count?.value, key).toBe(seats);
     }
 
-    // The capture holds Durham and Orange counties: the harness keeps the sets that touch them.
+    // The capture holds Durham and Orange counties: the harness keeps the 3 whole-county sets
+    // touching them (7 + 5 + 2 = 14 seats) plus all 41 precinct-split districts (64 seats) = 78
+    // single-seat numbered trial-judge offices.
     const judges = run.expand.offices.filter((o) => o.office_type_id === 'trial-judge');
-    expect(
-      judges.map((o) => [o.title, o.district_key, o.seats, o.jurisdiction_key]).sort(),
-    ).toEqual([
-      [
-        'District Court Judge, District Court District 16',
-        'county_union:NC:district-court-district-16',
-        7,
-        'state:NC',
-      ],
-      [
-        'District Court Judge, District Court District 18',
-        'county_union:NC:district-court-district-18',
-        5,
-        'state:NC',
-      ],
-      [
-        'Superior Court Judge, Superior Court District 18',
-        'county_union:NC:superior-court-district-18',
-        2,
-        'state:NC',
-      ],
-    ]);
+    expect(judges.length).toBe(78);
+    expect(judges.every((o) => o.seats === 1 && o.jurisdiction_key === 'state:NC')).toBe(true);
+    const judgeTitles = new Set(judges.map((o) => o.title));
+    for (const expectedTitle of [
+      'District Court Judge, District Court District 16, Seat 1',
+      'District Court Judge, District Court District 16, Seat 7',
+      'District Court Judge, District Court District 18, Seat 1',
+      'District Court Judge, District Court District 18, Seat 5',
+      'Superior Court Judge, Superior Court District 18, Seat 1',
+      'Superior Court Judge, Superior Court District 18, Seat 2',
+      'Superior Court Judge, Superior Court District 16A, Seat 1',
+      'Superior Court Judge, Superior Court District 16B, Seat 3',
+      'District Court Judge, District Court District 10D, Seat 5',
+      'District Court Judge, District Court District 11A, Seat 5',
+    ]) {
+      expect(judgeTitles.has(expectedTitle), expectedTitle).toBe(true);
+    }
     const unions = run.expand.districts
       .filter((d) => d.source_key.startsWith('county_union:NC:'))
       .map((d) => d.source_key)
@@ -555,5 +608,65 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
     for (const judge of judges) {
       expect(electionsOf(run, judge.slug), judge.slug).toEqual([]);
     }
+  });
+
+  it('models Wake and Mecklenburg nine-seat boards, preserves Guilford placeholder, and splits sanitary districts from soil-water', () => {
+    const byKey = entries();
+
+    // Wake County: 2 staggered at-large seats (1 up 2028, 1 up 2030) + 7 single-member districts = 9 seats.
+    const wakeAtLarge = byKey.get('wake-county-board-of-commissioners-at-large');
+    expect(wakeAtLarge?.seats.count?.value).toBe(2);
+    expect(wakeAtLarge?.stagger).toEqual([
+      { group: 'A', seats: 1, every: 4, first: 2026 },
+      { group: 'B', seats: 1, every: 4, first: 2028 },
+    ]);
+    let wakeDistrictSeats = 0;
+    for (let n = 1; n <= 7; n += 1) {
+      const dist = byKey.get(`wake-county-board-of-commissioners-district-${String(n)}`);
+      expect(dist?.seats.district_count?.value, `Wake District ${String(n)}`).toBe(1);
+      expect(dist?.body_size?.value, `Wake District ${String(n)}`).toBe(9);
+      expect(dist?.term_years?.value, `Wake District ${String(n)}`).toBe(4);
+      wakeDistrictSeats += dist?.seats.district_count?.value ?? 0;
+    }
+    expect((wakeAtLarge?.seats.count?.value ?? 0) + wakeDistrictSeats).toBe(9);
+
+    // Mecklenburg County: 3 at-large seats + 6 district seats = 9 seats, two-year terms.
+    const meckAtLarge = byKey.get('mecklenburg-county-board-of-commissioners-at-large');
+    const meckDistrict = byKey.get('mecklenburg-county-board-of-commissioners-district');
+    expect(meckAtLarge?.seats.count?.value).toBe(3);
+    expect(meckDistrict?.seats.district_count?.value).toBe(6);
+    expect(
+      (meckAtLarge?.seats.count?.value ?? 0) + (meckDistrict?.seats.district_count?.value ?? 0),
+    ).toBe(9);
+    expect(meckAtLarge?.term_years?.value).toBe(2);
+    expect(meckDistrict?.term_years?.value).toBe(2);
+
+    // County commissioner placeholder carries the G.S. 153A-26 first Monday in December term start.
+    const countyPlaceholder = byKey.get('county-board-of-commissioners');
+    expect(countyPlaceholder?.term_start?.value).toEqual({
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    });
+
+    // Sanitary districts use the dedicated odd-year schedule and July municipal filing while
+    // soil and water conservation districts keep nc_soil_water.
+    const sanitaryBlock = template.special_districts.find((b) => b.key === 'sanitary-district');
+    expect(sanitaryBlock?.classifier.unit_keys).toContain('census:110129');
+    expect(sanitaryBlock?.classifier.unit_keys).toContain('census:205088');
+    expect(sanitaryBlock?.classifier.unit_keys).toContain('census:110137');
+    const sanitaryOffice = byKey.get('sanitary-district-board');
+    expect(sanitaryOffice?.schedule).toBe('nc_sanitary_district');
+    expect(sanitaryOffice?.track_set).toBe('nc_municipal');
+    expect(sanitaryOffice?.term_start?.value).toEqual({
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    });
+    const soilWaterOffice = byKey.get('soil-water-supervisor');
+    expect(soilWaterOffice?.schedule).toBe('nc_soil_water');
+    expect(soilWaterOffice?.track_set).toBe('nc_soil_water');
   });
 });

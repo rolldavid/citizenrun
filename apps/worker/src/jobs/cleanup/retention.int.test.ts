@@ -159,6 +159,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
   uploads: { rules: ['H4', 'N3'] },
+  early_media: { none: 'follows its upload' },
   rate_limits: { rules: ['H1'] },
   usage_counters: { rules: ['N7'] },
   app_events: { rules: ['N6'] },

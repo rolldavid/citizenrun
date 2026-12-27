@@ -109,6 +109,7 @@ export type {
 } from './data-ops.ts';
 export type { MarkDeletingResult } from './accounts/index.ts';
 export * from './notifications/index.ts';
+export * from './posts/index.ts';
 export * from './schema/index.ts';
 export * from './schema/partitioned.ts';
 export {

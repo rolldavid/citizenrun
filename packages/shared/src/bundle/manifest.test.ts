@@ -4,6 +4,8 @@ import {
   BundleManifestSchema,
   filingsReadChecks,
   filingsReadOf,
+  partBehindCheck,
+  partsBehindOf,
 } from './manifest.ts';
 import { MANIFEST_FIXTURES } from './rows.fixtures.ts';
 
@@ -96,6 +98,30 @@ describe('BundleManifestSchema', () => {
       'zip_centroids',
       'geometry',
     ]);
+  });
+});
+
+describe('what the checks say of the parts of an older edition', () => {
+  const part = { since: '2027-01-02', version: '20270101T060000Z-a1b2c3d' };
+
+  it('is read as it was written, and passes in a manifest', () => {
+    const checks = [
+      partBehindCheck({ ...part, kind: 'state', name: 'LA', days: 3 }),
+      partBehindCheck({ ...part, kind: 'map', name: 'NY-city', days: 12 }),
+    ];
+    expect(partsBehindOf(checks)).toEqual({ LA: 3, 'NY-city': 12 });
+    expect(passes({ ...full, checks })).toBe(true);
+  });
+
+  it('is nothing for a check that failed, says no days or is of something else', () => {
+    const check = partBehindCheck({ ...part, kind: 'state', name: 'LA', days: 3 });
+    expect(
+      partsBehindOf([
+        { ...check, passed: false },
+        { ...check, detail: 'for long' },
+        { ...check, name: 'state_fallback:LA' },
+      ]),
+    ).toEqual({});
   });
 });
 

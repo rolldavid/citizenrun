@@ -1,14 +1,47 @@
 import { describe, expect, it } from 'vitest';
 import {
   CARRIED_DIRECTORY_OUTCOMES,
+  DEFERRED_EDITION_EFFECTIVE_DATES,
   ROSTER_UNCONFIRMED_DAYS,
+  WV_CHARLESTON_SEAT_COUNT,
+  WV_CHARLESTON_TERM_END,
+  WV_CHARLESTON_TERM_STOP,
+  WV_CHARLESTON_UNIT_KEY,
+  californiaHandoverDate,
+  californiaSchoolBoardHandoverDate,
+  californiaSpecialDistrictHandoverDate,
+  californiaTermEndBoundary,
+  compareDirectoryEditionsByBody,
+  evaluateCaliforniaTermGuard,
+  evaluateCountyDirectoryRefreshSchedule,
+  evaluateCountyListSeatGuard,
+  evaluateLocalTermHold,
+  evaluateRosterTurnover,
+  evaluateSpecialDistrictSeatRetention,
+  evaluateWvCharlestonTermStop,
+  isDeferredNyCountyEdition,
+  isDirectoryEditionCurrent,
   isRosterAgeUnconfirmed,
   isRosterReadKept,
+  isSourceDeferredByEditionDate,
+  isStaleRosterHeading,
+  isTermCurrentForElection,
+  isUnchangedEditionAfterElection,
+  isWvCharlestonUnit,
+  mostRecentCaliforniaHandoverOnOrBefore,
+  normalizeTermEndIso,
+  normalizeTermEndWritten,
+  nthWeekdayOfMonth,
+  parseRosterHeadingEndYear,
+  partitionAuditRosterRowsByTerm,
+  resolveBareYearTermEndIso,
   resolveDirectoryCheck,
   resolveDirectoryCheckOnDay,
+  resolveSpecialDistrictChangeDay,
   shouldKeepPreviousDirectoryRows,
 } from './roster-retention.ts';
-import { mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
+import { leagueFallback } from './municipal-mayors.ts';
+import { districtHoldings, mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { DirectoryHolder, StoredDirectories } from './state.ts';
 import { jurisdiction as rowJurisdiction, office as rowOffice } from '../../bundle/testing/rows.ts';
@@ -289,5 +322,1087 @@ describe('roster retention helpers', () => {
       holdings: sevenCarried,
     });
     expect(withUnlabeledVacancy.officeholders).toHaveLength(6);
+  });
+
+  it('evaluates statutory turnover by term end, post-term dating, 60-day hold, and expiry', () => {
+    expect(evaluateRosterTurnover({ termEnd: null, today: '2027-01-10' })).toEqual({
+      status: 'current',
+      reason: 'in_term',
+    });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-03', asOf: '2026-09-01' }),
+    ).toEqual({ status: 'current', reason: 'in_term' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-04', asOf: '2026-09-01' }),
+    ).toEqual({ status: 'held', termEndedOn: '2027-01-03' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-03-04', asOf: null }),
+    ).toEqual({ status: 'held', termEndedOn: '2027-01-03' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-03-05', asOf: '2026-09-01' }),
+    ).toEqual({ status: 'expired' });
+    // An edition dated after term end is immediately current and stays current past day 60.
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-06', asOf: '2027-01-05' }),
+    ).toEqual({ status: 'current', reason: 'dated_after_term_end' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-03-10', asOf: '2027-01-05' }),
+    ).toEqual({ status: 'current', reason: 'dated_after_term_end' });
+    // A future asOf date cannot bypass the post-term hold.
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-04', asOf: '2027-01-05' }),
+    ).toEqual({ status: 'held', termEndedOn: '2027-01-03' });
+  });
+
+  it('defers 2027 New York Clinton and Warren county lists until January 1, 2027', () => {
+    expect(DEFERRED_EDITION_EFFECTIVE_DATES['ny-clinton-officials']).toBe('2027-01-01');
+    expect(DEFERRED_EDITION_EFFECTIVE_DATES['ny-warren-officials']).toBe('2027-01-01');
+
+    expect(isSourceDeferredByEditionDate('ny-clinton-officials', '2026-12-26')).toBe(true);
+    expect(isSourceDeferredByEditionDate('ny-warren-officials', '2026-12-31')).toBe(true);
+    expect(isSourceDeferredByEditionDate('ny-clinton-officials', '2027-01-01')).toBe(false);
+    expect(isSourceDeferredByEditionDate('ny-warren-officials', '2027-01-01')).toBe(false);
+    expect(isSourceDeferredByEditionDate('ny-chautauqua-officials', '2026-12-26')).toBe(false);
+
+    expect(isDeferredNyCountyEdition('Clinton County', '2026-12-31')).toBe(true);
+    expect(isDeferredNyCountyEdition('Warren', '2026-12-31')).toBe(true);
+    expect(isDeferredNyCountyEdition('Clinton', '2027-01-01')).toBe(false);
+    expect(isDeferredNyCountyEdition('Warren County', '2027-01-01')).toBe(false);
+    expect(isDeferredNyCountyEdition('Albany', '2026-12-26')).toBe(false);
+  });
+
+  it('resolves per-state and per-district special-district change days without blanket NJ or VT dates', () => {
+    // NY: January 1 under Public Officers Law § 4(1) across December, July, November, and Belfast schedules.
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NY', schedule: 'ny_district_fire' }, 2027),
+    ).toMatchObject({
+      date: '2027-01-01',
+      precision: 'day',
+    });
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NY', schedule: 'ny_district_fire_july' }, 2027),
+    ).toMatchObject({
+      date: '2027-01-01',
+      precision: 'day',
+    });
+
+    // NJ: February-election districts hand over at noon on the first Tuesday in March (2027-03-02).
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NJ', schedule: 'nj_district_fire_february' }, 2027),
+    ).toMatchObject({ date: '2027-03-02', precision: 'day' });
+    // NJ November-election districts (e.g., Hopewell FD 1, Lambertville FD 1) NEVER inherit March 2.
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NJ', schedule: 'nj_district_fire_november' }, 2027),
+    ).toMatchObject({ date: null, precision: null });
+    expect(
+      resolveSpecialDistrictChangeDay(
+        {
+          state: 'NJ',
+          schedule: 'nj_district_fire_november',
+          printedChangeDate: '2027-01-01',
+        },
+        2027,
+      ),
+    ).toMatchObject({ date: '2027-01-01', precision: 'day' });
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NJ', schedule: 'nj_district_fire_unknown' }, 2027),
+    ).toMatchObject({ date: null, precision: null });
+
+    // VT: Printed meeting month/date overrides statutory second Monday in January (2027-01-11).
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'VT', schedule: 'vt_district_fire_meeting' }, 2027),
+    ).toMatchObject({ date: '2027-01-11', precision: 'day' });
+    expect(
+      resolveSpecialDistrictChangeDay(
+        { state: 'VT', schedule: 'vt_district_fire_meeting', printedChangeDate: '2027-05' },
+        2027,
+      ),
+    ).toMatchObject({ date: '2027-05', precision: 'month' });
+    expect(
+      resolveSpecialDistrictChangeDay(
+        { state: 'VT', schedule: 'vt_district_fire_meeting', printedChangeDate: '2027-07' },
+        2027,
+      ),
+    ).toMatchObject({ date: '2027-07', precision: 'month' });
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'VT', schedule: 'vt_district_efud_meeting' }, 2027),
+    ).toMatchObject({ date: '2027-05-12', precision: 'day' });
+
+    // ME and NH have no single statewide handover day; only printed district dates apply.
+    expect(resolveSpecialDistrictChangeDay({ state: 'ME' }, 2027).date).toBeNull();
+    expect(resolveSpecialDistrictChangeDay({ state: 'NH' }, 2027).date).toBeNull();
+    expect(
+      resolveSpecialDistrictChangeDay({ state: 'NH', printedChangeDate: '2027-03-16' }, 2027),
+    ).toMatchObject({ date: '2027-03-16', precision: 'day' });
+  });
+
+  it('refuses stale roster heading years and guards seats across NY, NJ, VT, ME, and NH change days', () => {
+    expect(parseRosterHeadingEndYear('Commissioners 2025')).toBe(2025);
+    expect(parseRosterHeadingEndYear('2025/2026 Board of Fire Commissioners')).toBe(2026);
+    expect(parseRosterHeadingEndYear('Board of Fire Commissioners')).toBeNull();
+
+    expect(isStaleRosterHeading('Commissioners 2025', '2026-12-26')).toBe(true);
+    expect(isStaleRosterHeading('2025/2026 Board', '2026-12-26', '2026-03-03')).toBe(true);
+    expect(isStaleRosterHeading('2026 Board', '2026-12-26')).toBe(false);
+
+    // Stale page heading is refused rather than loaded.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NJ',
+        schedule: 'nj_district_fire_february',
+        readOn: '2026-12-26',
+        today: '2026-12-26',
+        pageHeading: 'Commissioners 2025',
+      }),
+    ).toEqual({ action: 'refuse', reason: 'stale_heading_year' });
+
+    // NY Dec 8 winner is deferred before Jan 1 and current on Jan 1.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2026-12-31',
+        termStart: '2027-01-01',
+        termEnd: '2031-12-31',
+      }),
+    ).toEqual({ action: 'defer_until_start', termStart: '2027-01-01' });
+
+    // NY seat with printed term_end 2026-12-31 and no Dec 8 winner yet is HELD (neither emptied nor unflagged).
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2027-01-05',
+        termEnd: '2026-12-31',
+        hasPrintedWinner: false,
+      }),
+    ).toEqual({ action: 'hold_term_ended', termEndedOn: '2026-12-31' });
+    // Once a printed winner is available for that seat, the ended prior holder expires cleanly.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2027-01-05',
+        termEnd: '2026-12-31',
+        hasPrintedWinner: true,
+      }),
+    ).toEqual({ action: 'expire', termEndedOn: '2026-12-31' });
+
+    // NY undated board read Dec 26 is kept with its read date pending reread after Jan 1 (not emptied blindly).
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2026-12-26',
+        today: '2027-01-05',
+      }),
+    ).toMatchObject({
+      action: 'keep_pending_reread',
+      readOn: '2026-12-26',
+      changeDay: '2027-01-01',
+    });
+    // After a post-Jan-1 reread, it is current again.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NY',
+        schedule: 'ny_district_fire',
+        readOn: '2027-01-12',
+        today: '2027-01-12',
+      }),
+    ).toEqual({ action: 'keep_current', readOn: '2027-01-12' });
+
+    // VT Dorset FD 1 (meets in May) is NOT flagged on Jan 11; flagged only once May arrives.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'VT',
+        schedule: 'vt_district_fire_meeting',
+        printedChangeDate: '2027-05',
+        readOn: '2026-12-26',
+        today: '2027-01-15',
+      }),
+    ).toEqual({ action: 'keep_current', readOn: '2026-12-26' });
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'VT',
+        schedule: 'vt_district_fire_meeting',
+        printedChangeDate: '2027-05',
+        readOn: '2026-12-26',
+        today: '2027-05-01',
+      }),
+    ).toMatchObject({ action: 'keep_pending_reread', changeDay: '2027-05' });
+
+    // NJ November-election fire district (Lambertville FD 1, starts Jan 1) is NOT affected by March 2.
+    expect(
+      evaluateSpecialDistrictSeatRetention({
+        state: 'NJ',
+        schedule: 'nj_district_fire_november',
+        printedChangeDate: '2027-01-01',
+        readOn: '2027-01-10',
+        today: '2027-03-03',
+      }),
+    ).toEqual({ action: 'keep_current', readOn: '2027-01-10' });
+  });
+
+  it('computes California statutory Dec 4 special-district and Dec 11 school-board handover dates', () => {
+    expect(nthWeekdayOfMonth(2026, 12, 5, 1)).toBe('2026-12-04');
+    expect(nthWeekdayOfMonth(2026, 12, 5, 2)).toBe('2026-12-11');
+    expect(nthWeekdayOfMonth(2026, 2, 5, 5)).toBeNull();
+
+    // First Friday in December (Cal. Elections Code §§ 10507, 10554)
+    expect(californiaSpecialDistrictHandoverDate(2024)).toBe('2024-12-06');
+    expect(californiaSpecialDistrictHandoverDate(2026)).toBe('2026-12-04');
+    expect(californiaSpecialDistrictHandoverDate(2028)).toBe('2028-12-01');
+    expect(californiaHandoverDate(2026, 'special_district')).toBe('2026-12-04');
+
+    // Second Friday in December (Cal. Education Code § 5017)
+    expect(californiaSchoolBoardHandoverDate(2024)).toBe('2024-12-13');
+    expect(californiaSchoolBoardHandoverDate(2026)).toBe('2026-12-11');
+    expect(californiaSchoolBoardHandoverDate(2028)).toBe('2028-12-08');
+    expect(californiaHandoverDate(2026, 'school_board')).toBe('2026-12-11');
+
+    // Imprecise year / December term ends map to statutory handover day, never Dec 31.
+    expect(californiaTermEndBoundary('2026', 'special_district')).toBe('2026-12-04');
+    expect(californiaTermEndBoundary('2026-12', 'special_district')).toBe('2026-12-04');
+    expect(californiaTermEndBoundary('2026-12-04', 'special_district')).toBe('2026-12-04');
+    expect(californiaTermEndBoundary('2026', 'school_board')).toBe('2026-12-11');
+    expect(californiaTermEndBoundary('2026-12', 'school_board')).toBe('2026-12-11');
+    expect(californiaTermEndBoundary('2026-12-11', 'school_board')).toBe('2026-12-11');
+    expect(californiaTermEndBoundary('2026-06', 'school_board')).toBe('2026-06-30');
+
+    // Most recent even-year handover relative to run day
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-03', 'special_district')).toBe(
+      '2024-12-06',
+    );
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-04', 'special_district')).toBe(
+      '2026-12-04',
+    );
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-05', 'school_board')).toBe('2024-12-13');
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-11', 'school_board')).toBe('2026-12-11');
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2027-01-09', 'school_board')).toBe('2026-12-11');
+  });
+
+  it('guards California Dec 4 special-district and Dec 11 school-board term boundaries strictly', () => {
+    // Special district: Dec 4, 2026 boundary
+    for (const end of ['2026', '2026-12', '2026-12-04']) {
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'special_district',
+          today: '2026-12-04',
+          termEnd: end,
+          readOn: '2026-11-20',
+        }),
+        `sd on handover ${end}`,
+      ).toEqual({ allow: true, effectiveTermEnd: '2026-12-04' });
+
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'special_district',
+          today: '2026-12-05',
+          termEnd: end,
+          readOn: '2026-12-05',
+        }),
+        `sd after handover ${end}`,
+      ).toEqual({
+        allow: false,
+        reason: 'term_ended',
+        effectiveTermEnd: '2026-12-04',
+        handoverDate: '2026-12-04',
+      });
+    }
+
+    // School board: still current on Dec 5 (after Dec 4), current on Dec 11, ended on Dec 12.
+    for (const end of ['2026', '2026-12', '2026-12-11']) {
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'school_board',
+          today: '2026-12-05',
+          termEnd: end,
+          readOn: '2026-12-05',
+        }),
+        `school on Dec 5 ${end}`,
+      ).toEqual({ allow: true, effectiveTermEnd: '2026-12-11' });
+
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'school_board',
+          today: '2026-12-11',
+          termEnd: end,
+          readOn: '2026-12-11',
+        }),
+        `school on Dec 11 ${end}`,
+      ).toEqual({ allow: true, effectiveTermEnd: '2026-12-11' });
+
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'school_board',
+          today: '2026-12-12',
+          termEnd: end,
+          readOn: '2026-12-12',
+        }),
+        `school on Dec 12 ${end}`,
+      ).toEqual({
+        allow: false,
+        reason: 'term_ended',
+        effectiveTermEnd: '2026-12-11',
+        handoverDate: '2026-12-11',
+      });
+    }
+
+    // Pre-handover undated lists without post-handover proof are blocked after Dec 4 / Dec 11.
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'special_district',
+        today: '2026-12-05',
+        termEnd: null,
+        listMadeOn: '2026-11-20',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({
+      allow: false,
+      reason: 'pre_handover_without_proof',
+      effectiveTermEnd: null,
+      handoverDate: '2026-12-04',
+    });
+
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'school_board',
+        today: '2026-12-12',
+        termEnd: null,
+        listMadeOn: '2026-07-07',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({
+      allow: false,
+      reason: 'pre_handover_without_proof',
+      effectiveTermEnd: null,
+      handoverDate: '2026-12-11',
+    });
+
+    // Post-handover proof allows current undated rosters, and 2028/2030 seats on pre-handover lists survive.
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'school_board',
+        today: '2026-12-26',
+        termEnd: null,
+        listMadeOn: '2026-12-15',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({ allow: true, effectiveTermEnd: null });
+
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'school_board',
+        today: '2026-12-26',
+        termEnd: '2028-12',
+        listMadeOn: '2026-07-07',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({ allow: true, effectiveTermEnd: '2028-12-08' });
+  });
+
+  it('enforces seat-by-seat county list date guards and refuses unchanged post-election editions', () => {
+    // An April 2025 list rejects seats voted on in November 2025 while keeping seats running to 2027.
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2026-01-15',
+        listMadeOn: '2025-04-15',
+        seatLastElectionDate: '2025-11-04',
+        termEnd: null,
+      }),
+    ).toEqual({ allow: false, reason: 'voted_after_list_made', effectiveTermEnd: null });
+
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2026-03-10',
+        listMadeOn: '2026-03-01',
+        seatLastElectionDate: '2023-11-07',
+        termEnd: '2027-12-31',
+      }),
+    ).toEqual({ allow: true, effectiveTermEnd: '2027-12-31' });
+
+    // No holder with a printed term end before today passes, and notBefore holds early loads.
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2027-01-09',
+        listMadeOn: '2026-06-01',
+        termEnd: '2026-12-31',
+      }),
+    ).toEqual({ allow: false, reason: 'term_ended', effectiveTermEnd: '2026-12-31' });
+
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2027-01-08',
+        listMadeOn: '2027-01-05',
+        notBefore: '2027-01-11',
+        termEnd: '2028-12-31',
+      }),
+    ).toEqual({ allow: false, reason: 'before_not_before', effectiveTermEnd: '2028-12-31' });
+
+    // An unchanged edition after a November vote is refused until names update or re-election is confirmed.
+    expect(
+      isUnchangedEditionAfterElection({
+        bodyVoted: true,
+        previousEditionNames: ['Alice One', 'Bob Two', 'Cara Three'],
+        currentEditionNames: ['cara three', 'Alice One', 'Bob Two'],
+      }),
+    ).toBe(true);
+    expect(
+      isUnchangedEditionAfterElection({
+        bodyVoted: true,
+        previousEditionNames: ['Alice One', 'Bob Two', 'Cara Three'],
+        currentEditionNames: ['Alice One', 'Dana Four', 'Cara Three'],
+      }),
+    ).toBe(false);
+    expect(
+      isUnchangedEditionAfterElection({
+        bodyVoted: true,
+        previousEditionNames: ['Alice One', 'Bob Two'],
+        currentEditionNames: ['Alice One', 'Bob Two'],
+        allIncumbentsConfirmedReelected: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('drops ended Dec 4 special-district and Dec 11 school-board rows in placeDirectoryRows while keeping 2028 seats', () => {
+    const fireUnit = rowJurisdiction('census:143238', {
+      state: 'CA',
+      kind: 'special_district',
+      name: 'Weaverville Fire Protect Dist',
+      parent_key: 'state:CA',
+      population: null,
+      census_active: true,
+      website: null,
+    });
+    const fireOffice = rowOffice('ca-weaverville-fire-protect-dist', {
+      jurisdiction_key: fireUnit.source_key,
+      district_key: 'county_approx:census:143238',
+      office_type_id: 'special-district-other',
+      title: 'Weaverville Fire Protect Dist',
+      placeholder: false,
+      seats: 5,
+      body_size: 5,
+      term_years: 4,
+      partisan: false,
+    });
+    const schoolUnit = rowJurisdiction('census:178377', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Stockton Unified School District',
+      parent_key: 'state:CA',
+      population: 200000,
+      census_active: true,
+      website: null,
+    });
+    const schoolOffice = rowOffice('ca-stockton-unified-school-district-governing-board-member', {
+      jurisdiction_key: schoolUnit.source_key,
+      district_key: 'tiger:unsd:0638010',
+      office_type_id: 'school-board',
+      title: 'Stockton Unified School District Governing Board Member',
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+      term_years: 4,
+      partisan: false,
+    });
+    const makeCaRow = (overrides: Partial<DirectoryHolder>): DirectoryHolder => ({
+      directory: 'ca-fixture-county-list',
+      unit_name: fireUnit.name,
+      unit_kind: 'special_district',
+      office_title: 'Director',
+      body_name: 'Board of Directors',
+      role: 'member',
+      seat: null,
+      name: 'Alex Pine',
+      first: 'Alex',
+      middle: null,
+      last: 'Pine',
+      suffix: null,
+      term_start: null,
+      term_end: '2026',
+      body_size: null,
+      term_years: 4,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://elections.fixture.ca.gov/list',
+      quote: 'Alex Pine, Director, Term 2022-2026',
+      read_on: '2026-12-05',
+      ...overrides,
+    });
+
+    const rows: DirectoryHolder[] = [
+      // Special district ended Dec 4 (printed as year-only 2026)
+      makeCaRow({ name: 'Alex Pine', first: 'Alex', last: 'Pine', term_end: '2026' }),
+      // Special district ended Dec 4 (printed as 2026-12)
+      makeCaRow({ name: 'Blair Oak', first: 'Blair', last: 'Oak', term_end: '2026-12' }),
+      // Special district pre-handover undated row
+      makeCaRow({
+        name: 'Casey Cedar',
+        first: 'Casey',
+        last: 'Cedar',
+        term_end: null,
+        as_of: '2026-11-15',
+      }),
+      // Special district continuing term to 2028 -> kept
+      makeCaRow({ name: 'Devon Birch', first: 'Devon', last: 'Birch', term_end: '2028-12-01' }),
+      // School board ended Dec 11 (printed as 2026-12) -> kept on Dec 5, dropped on Dec 12
+      makeCaRow({
+        unit_name: schoolUnit.name,
+        unit_kind: 'school_district',
+        office_title: 'Trustee',
+        body_name: 'Board of Education',
+        name: 'Elena Maple',
+        first: 'Elena',
+        last: 'Maple',
+        term_end: '2026-12',
+      }),
+      // School board pre-handover undated row (Madera July 2026 pattern) -> kept on Dec 5, dropped on Dec 12
+      makeCaRow({
+        unit_name: schoolUnit.name,
+        unit_kind: 'school_district',
+        office_title: 'Trustee',
+        body_name: 'Board of Education',
+        name: 'Frank Willow',
+        first: 'Frank',
+        last: 'Willow',
+        term_end: null,
+        as_of: '2026-07-07',
+      }),
+      // School board continuing term to 2028 -> always kept
+      makeCaRow({
+        unit_name: schoolUnit.name,
+        unit_kind: 'school_district',
+        office_title: 'Trustee',
+        body_name: 'Board of Education',
+        name: 'Grace Aspen',
+        first: 'Grace',
+        last: 'Aspen',
+        term_end: '2028',
+      }),
+    ];
+
+    const shared = {
+      outcomes: { 'ca-fixture-county-list': 'ok' },
+      units: [fireUnit, schoolUnit],
+      offices: [
+        {
+          slug: fireOffice.slug,
+          jurisdictionKey: fireUnit.source_key,
+          officeTypeId: fireOffice.office_type_id,
+          seats: 5,
+          label: null,
+        },
+        {
+          slug: schoolOffice.slug,
+          jurisdictionKey: schoolUnit.source_key,
+          officeTypeId: schoolOffice.office_type_id,
+          seats: 7,
+          label: null,
+        },
+      ],
+      records: new Map([
+        [fireOffice.slug, fireOffice],
+        [schoolOffice.slug, schoolOffice],
+      ]),
+    };
+
+    // Dec 5, 2026: special district Dec 4 terms & undated pre-Dec-4 row are dropped, while
+    // school board Dec 11 terms remain active until Dec 11.
+    const dec5 = placeDirectoryRows({
+      ...shared,
+      rows,
+      checkedAt: '2026-12-05T12:00:00.000Z',
+      today: '2026-12-05',
+    });
+    expect(dec5.holdings.map((h) => h.name).sort()).toEqual([
+      'Devon Birch',
+      'Elena Maple',
+      'Frank Willow',
+      'Grace Aspen',
+    ]);
+
+    // Dec 12, 2026: school board Dec 11 term and July 2026 undated row are also dropped;
+    // only 2028 seats on both boards remain seated.
+    const dec12 = placeDirectoryRows({
+      ...shared,
+      rows: rows.map((r) => ({ ...r, read_on: '2026-12-12' })),
+      checkedAt: '2026-12-12T12:00:00.000Z',
+      today: '2026-12-12',
+    });
+    expect(dec12.holdings.map((h) => h.name).sort()).toEqual(['Devon Birch', 'Grace Aspen']);
+
+    // Special-district links also filter ended Dec 4 terms in districtHoldings.
+    const sdLinks = [
+      {
+        unitKey: fireUnit.source_key,
+        officeSlug: fireOffice.slug,
+        seatLabel: null,
+        holder: {
+          source: 'co-dola' as const,
+          state: 'CO' as const,
+          district_id: '1001',
+          district_name: fireUnit.name,
+          full_name: 'Alex Pine',
+          first_name: 'Alex',
+          middle_name: null,
+          last_name: 'Pine',
+          suffix: null,
+          title: 'Director',
+          seat: null,
+          term_start: '2022-12-02',
+          term_end: '2026-12-04',
+          selection: 'elected' as const,
+          report_year: 2026,
+          source_url: 'https://elections.fixture.ca.gov/sd',
+          quote: 'Alex Pine, Director, term ends Dec 4, 2026',
+          read_on: '2026-12-05',
+        },
+      },
+      {
+        unitKey: fireUnit.source_key,
+        officeSlug: fireOffice.slug,
+        seatLabel: null,
+        holder: {
+          source: 'co-dola' as const,
+          state: 'CO' as const,
+          district_id: '1001',
+          district_name: fireUnit.name,
+          full_name: 'Devon Birch',
+          first_name: 'Devon',
+          middle_name: null,
+          last_name: 'Birch',
+          suffix: null,
+          title: 'Director',
+          seat: null,
+          term_start: '2024-12-06',
+          term_end: '2028-12-01',
+          selection: 'elected' as const,
+          report_year: 2026,
+          source_url: 'https://elections.fixture.ca.gov/sd',
+          quote: 'Devon Birch, Director, term ends Dec 1, 2028',
+          read_on: '2026-12-05',
+        },
+      },
+    ];
+    expect(
+      districtHoldings(sdLinks, '2026-12-05T12:00:00.000Z', '2026-12-05').map((h) => h.name),
+    ).toEqual(['Devon Birch']);
+  });
+
+  it('parses MM/YYYY term ends (11/2024) and refuses pre-election editions and expired terms', () => {
+    expect(normalizeTermEndWritten('11/2024')).toBe('2024-11');
+    expect(normalizeTermEndWritten('12/11/2026')).toBe('2026-12-11');
+    expect(normalizeTermEndWritten('13/2024')).toBeNull();
+    expect(normalizeTermEndIso('11/2024')).toBe('2024-11-30');
+    expect(evaluateLocalTermHold('11/2024', '2026-12-26')).toEqual({ status: 'expired' });
+    expect(evaluateLocalTermHold('12/2026', '2026-12-26')).toEqual({ status: 'current' });
+
+    // Pre-election edition refusal (Benzie MI revised 2024-04-18 vs 2024-11-05 election).
+    expect(isDirectoryEditionCurrent('2024-04-18', '2024-11-05')).toBe(false);
+    expect(isDirectoryEditionCurrent('2024-12-01', '2024-11-05')).toBe(true);
+    expect(isDirectoryEditionCurrent('05/2025', '2026-06-02')).toBe(false);
+
+    // Individual term checks against today and last election.
+    expect(isTermCurrentForElection('11/2024', '2024-11-05', '2026-12-26')).toBe(false);
+    expect(isTermCurrentForElection('11/2024', null, '2026-12-26')).toBe(false);
+    expect(isTermCurrentForElection('2028-12-08', '2026-11-03', '2026-12-26')).toBe(true);
+  });
+
+  it('compares directory editions body by body and retains any missing board on its own', () => {
+    const previous = [
+      { body: 'gratton-school', name: 'A' },
+      { body: 'gratton-school', name: 'B' },
+      { body: 'salida-school', name: 'C' },
+      { body: 'salida-school', name: 'D' },
+    ];
+    const current = [
+      { body: 'gratton-school', name: 'A' },
+      { body: 'gratton-school', name: 'E' },
+      { body: 'waterford-city', name: 'F' },
+    ];
+
+    const diff = compareDirectoryEditionsByBody(previous, current, (r) => r.body);
+    expect(diff.retainedBodies).toEqual(['salida-school']);
+    expect(diff.addedBodies).toEqual(['waterford-city']);
+    expect(diff.reducedBodies).toEqual([
+      {
+        bodyKey: 'salida-school',
+        previousCount: 2,
+        currentCount: 0,
+        retainedPrevious: true,
+      },
+    ]);
+    expect(diff.merged.map((r) => `${r.body}:${r.name}`)).toEqual([
+      'gratton-school:A',
+      'gratton-school:E',
+      'salida-school:C',
+      'salida-school:D',
+      'waterford-city:F',
+    ]);
+  });
+
+  it('uses leagueFallback with configurable county directory keys so a 5-seat board stays at 5 names', () => {
+    const board = 'zz-five-seat-board';
+    const primary = ['One A', 'Two B', 'Three C', 'Four D', 'Five E'].map((name) =>
+      makeHolding(board, name, { directory: 'zz-primary-roster' }),
+    );
+    const county = makeHolding(board, 'Six Extra', { directory: 'zz-county-list' });
+    const fallbackKeys = new Set(['zz-county-list']);
+
+    const filtered = leagueFallback([...primary, county], [], [], fallbackKeys);
+    expect(filtered).toHaveLength(5);
+    expect(filtered.map((h) => h.name)).not.toContain('Six Extra');
+  });
+
+  it('resolves bare term-end years to full last-day ISO dates per state and body kind', () => {
+    expect(resolveBareYearTermEndIso(2026, 'CA', 'school_district')).toBe('2026-12-11');
+    expect(resolveBareYearTermEndIso(2026, 'CA', 'special_district')).toBe('2026-12-04');
+    expect(resolveBareYearTermEndIso(2028, 'CA', 'school_district')).toBe('2028-12-08');
+    expect(resolveBareYearTermEndIso(2028, 'CA', 'special_district')).toBe('2028-12-01');
+    expect(resolveBareYearTermEndIso(2027, 'TX', 'city')).toBe('2027-05-31');
+    expect(resolveBareYearTermEndIso(2027, 'TX', 'school_district', '11-30')).toBe('2027-11-30');
+    expect(resolveBareYearTermEndIso(2027, 'CO', 'special_district')).toBe('2027-05-31');
+    expect(resolveBareYearTermEndIso(2027, 'NJ', 'borough')).toBe('2027-01-07');
+    expect(resolveBareYearTermEndIso(2027, 'WI', 'town')).toBe('2027-04-20');
+    expect(resolveBareYearTermEndIso(2027, 'OR', 'special_district')).toBe('2027-06-30');
+    expect(resolveBareYearTermEndIso(2027, 'ZZ', 'city')).toBeNull();
+
+    // Context-aware normalizeTermEndIso and evaluateLocalTermHold avoid premature Dec 31 holds.
+    expect(normalizeTermEndIso('2027', { state: 'TX', unitKind: 'city' })).toBe('2027-05-31');
+    expect(
+      evaluateLocalTermHold('2027', '2027-06-15', 60, { state: 'TX', unitKind: 'city' }),
+    ).toEqual({
+      status: 'held',
+      termEndedOn: '2027-05-31',
+    });
+    expect(
+      evaluateLocalTermHold('2027', '2027-08-15', 60, { state: 'TX', unitKind: 'city' }),
+    ).toEqual({
+      status: 'expired',
+    });
+  });
+
+  it('schedules county directory refreshes weekly in January and December and on change otherwise', () => {
+    // Future effectiveFrom (e.g. Warren NY 2027 edition) defers until 2027-01-01.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2026-12-27',
+        lastReadOn: null,
+        effectiveFrom: '2027-01-01',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'deferred_effective_from',
+      nextScheduledReadOn: '2027-01-01',
+    });
+
+    // January 6-31 2027 turnover round forces a re-read for any list last read before Jan 6.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-06',
+        lastReadOn: '2027-01-03',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'january_turnover_round',
+      nextScheduledReadOn: '2027-01-06',
+    });
+
+    // Within January, unchanged lists wait 7 days then re-read weekly.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-10',
+        lastReadOn: '2027-01-06',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'unchanged_skip',
+      nextScheduledReadOn: '2027-01-13',
+    });
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-01-13',
+        lastReadOn: '2027-01-06',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'december_january_weekly',
+      nextScheduledReadOn: '2027-01-13',
+    });
+
+    // In February through November, unchanged lists skip until December 1, while changes read immediately.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-03-15',
+        lastReadOn: '2027-01-27',
+      }),
+    ).toEqual({
+      shouldRead: false,
+      reason: 'unchanged_skip',
+      nextScheduledReadOn: '2027-12-01',
+    });
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-03-15',
+        lastReadOn: '2027-01-27',
+        linkChanged: true,
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'content_changed',
+      nextScheduledReadOn: '2027-03-15',
+    });
+
+    // In December, weekly cadence resumes automatically.
+    expect(
+      evaluateCountyDirectoryRefreshSchedule({
+        today: '2027-12-08',
+        lastReadOn: '2027-12-01',
+      }),
+    ).toEqual({
+      shouldRead: true,
+      reason: 'december_january_weekly',
+      nextScheduledReadOn: '2027-12-08',
+    });
+  });
+
+  it('ends Charleston WV municipal seats cleanly on 2027-01-04 without dropping running sibling terms', () => {
+    expect(WV_CHARLESTON_UNIT_KEY).toBe('census:176983');
+    expect(WV_CHARLESTON_TERM_END).toBe('2027-01-03');
+    expect(WV_CHARLESTON_TERM_STOP).toBe('2027-01-04');
+    expect(WV_CHARLESTON_SEAT_COUNT).toBe(29);
+
+    // Strictly identifies Charleston, WV and never matches South Charleston or Charleston, SC.
+    expect(isWvCharlestonUnit({ state: 'WV', unitKey: 'census:176983' })).toBe(true);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'Charleston city' })).toBe(true);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'City of Charleston' })).toBe(true);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'South Charleston' })).toBe(false);
+    expect(isWvCharlestonUnit({ state: 'WV', unitName: 'South Charleston city' })).toBe(false);
+    expect(isWvCharlestonUnit({ state: 'SC', unitName: 'Charleston city' })).toBe(false);
+
+    // Through 2027-01-03, outgoing 2023-2027 officers (dated 1/04/2027 or undated council rows)
+    // remain current, while an already-expired earlier term on the same page is dropped.
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '1/04/2027',
+        readOn: '2026-12-27',
+        today: '2027-01-03',
+      }),
+    ).toEqual({ status: 'current' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: null,
+        readOn: '2026-12-27',
+        today: '2027-01-03',
+      }),
+    ).toEqual({ status: 'current' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '6/30/2025',
+        readOn: '2026-12-27',
+        today: '2027-01-03',
+      }),
+    ).toEqual({ status: 'expired' });
+
+    // On 2027-01-04, outgoing 1/04/2027 and undated council rows expire immediately (no 60-day
+    // hold), while a running 2027-2031 term or a certified 2026 winner stays current.
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '1/04/2027',
+        readOn: '2026-12-27',
+        today: '2027-01-04',
+      }),
+    ).toEqual({ status: 'expired' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: null,
+        readOn: '2026-12-27',
+        today: '2027-01-04',
+      }),
+    ).toEqual({ status: 'expired' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: '2031-01-06',
+        readOn: '2027-01-04',
+        today: '2027-01-04',
+      }),
+    ).toEqual({ status: 'current' });
+    expect(
+      evaluateWvCharlestonTermStop({
+        termEnd: null,
+        readOn: '2026-12-27',
+        today: '2027-01-04',
+        certifiedWinnerMatch: true,
+      }),
+    ).toEqual({ status: 'current' });
+
+    // Mixed audit page: ended terms standing beside running ones drop per row without ever
+    // discarding officers whose terms are still running on today.
+    const auditPageRows = [
+      { id: 'charleston-mayor-outgoing', charleston: true, termEnd: '1/04/2027' },
+      { id: 'charleston-treasurer-outgoing', charleston: true, termEnd: '1/04/2027' },
+      { id: 'charleston-judge-outgoing', charleston: true, termEnd: '1/04/2027' },
+      { id: 'charleston-council-undated', charleston: true, termEnd: null },
+      { id: 'charleston-mayor-new', charleston: true, termEnd: '2031-01-06' },
+      { id: 'belington-ended-2025', charleston: false, termEnd: '3/31/2025' },
+      { id: 'belington-running-2027', charleston: false, termEnd: '3/31/2027' },
+      { id: 'belington-running-2029', charleston: false, termEnd: '3/31/2029' },
+    ];
+    const partitioned = partitionAuditRosterRowsByTerm(auditPageRows, {
+      today: '2027-01-04',
+      getTermEnd: (r) => r.termEnd,
+      getReadOn: () => '2026-12-27',
+      isCharlestonRow: (r) => r.charleston,
+    });
+    expect(partitioned.running.map((r) => r.id)).toEqual([
+      'charleston-mayor-new',
+      'belington-running-2027',
+      'belington-running-2029',
+    ]);
+    expect(partitioned.ended.map((r) => r.id)).toEqual([
+      'charleston-mayor-outgoing',
+      'charleston-treasurer-outgoing',
+      'charleston-judge-outgoing',
+      'charleston-council-undated',
+      'belington-ended-2025',
+    ]);
+  });
+
+  it('drops outgoing Charleston WV directory rows on 2027-01-04 in placeDirectoryRows while keeping running terms', () => {
+    const charleston = rowJurisdiction('census:176983', {
+      state: 'WV',
+      kind: 'city',
+      name: 'Charleston city',
+      parent_key: 'census:176937',
+      population: 46482,
+      census_active: true,
+      website: 'https://www.charlestonwv.gov/',
+    });
+    const belington = rowJurisdiction('census:114897', {
+      state: 'WV',
+      kind: 'city',
+      name: 'Belington town',
+      parent_key: 'census:176918',
+      population: 1805,
+      census_active: true,
+      website: null,
+    });
+    const charlestonCouncil = rowOffice('wv-charleston-city-council-at-large', {
+      jurisdiction_key: charleston.source_key,
+      district_key: 'tiger:place:5414600',
+      office_type_id: 'city-council',
+      title: 'Charleston city Council At-Large',
+      placeholder: false,
+      seats: 6,
+      body_size: 26,
+      term_years: 4,
+      partisan: true,
+    });
+    const belingtonCouncil = rowOffice('wv-belington-town-council', {
+      jurisdiction_key: belington.source_key,
+      district_key: 'tiger:place:5405764',
+      office_type_id: 'city-council',
+      title: 'Belington town Council',
+      placeholder: false,
+      seats: 5,
+      body_size: 5,
+      term_years: 4,
+      partisan: null,
+    });
+    const baseRow: Omit<DirectoryHolder, 'unit_name' | 'name' | 'first' | 'last' | 'term_end'> = {
+      directory: 'wv-audit-fixture',
+      unit_kind: 'city',
+      office_title: 'Council Member',
+      body_name: 'City Council',
+      role: 'member',
+      seat: null,
+      middle: null,
+      suffix: null,
+      term_start: '2023-01-03',
+      body_size: null,
+      term_years: 4,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://www.wvsao.gov/ChiefInspector/Default',
+      quote: 'Elective: Council Members',
+      read_on: '2026-12-27',
+    };
+    const rows: DirectoryHolder[] = [
+      {
+        ...baseRow,
+        unit_name: 'Charleston city',
+        name: 'Becki Ceperley',
+        first: 'Becki',
+        last: 'Ceperley',
+        term_end: null,
+      },
+      {
+        ...baseRow,
+        unit_name: 'Charleston city',
+        name: 'Linda Bodie',
+        first: 'Linda',
+        last: 'Bodie',
+        term_end: '2031-01-06',
+      },
+      {
+        ...baseRow,
+        unit_name: 'Belington town',
+        name: 'Dana Running',
+        first: 'Dana',
+        last: 'Running',
+        term_end: '2027-03-31',
+      },
+    ];
+    const common = {
+      rows,
+      outcomes: { 'wv-audit-fixture': 'ok' },
+      units: [charleston, belington],
+      offices: [
+        {
+          slug: charlestonCouncil.slug,
+          jurisdictionKey: charleston.source_key,
+          officeTypeId: 'city-council',
+          seats: 6,
+          label: null,
+        },
+        {
+          slug: belingtonCouncil.slug,
+          jurisdictionKey: belington.source_key,
+          officeTypeId: 'city-council',
+          seats: 5,
+          label: null,
+        },
+      ],
+      records: new Map([
+        [charlestonCouncil.slug, charlestonCouncil],
+        [belingtonCouncil.slug, belingtonCouncil],
+      ]),
+    };
+
+    // On 2027-01-03, outgoing undated Charleston council row and running Belington row stay seated.
+    const jan3 = placeDirectoryRows({
+      ...common,
+      checkedAt: '2027-01-03T06:00:00.000Z',
+      today: '2027-01-03',
+    });
+    expect(jan3.holdings.map((h) => h.name).sort()).toEqual([
+      'Becki Ceperley',
+      'Dana Running',
+      'Linda Bodie',
+    ]);
+
+    // On 2027-01-04, outgoing Charleston row drops immediately (no 60-day hold) while both the
+    // running 2031 Charleston row and the running Belington row remain seated.
+    const jan4 = placeDirectoryRows({
+      ...common,
+      checkedAt: '2027-01-04T06:00:00.000Z',
+      today: '2027-01-04',
+    });
+    expect(jan4.holdings.map((h) => h.name).sort()).toEqual(['Dana Running', 'Linda Bodie']);
   });
 });

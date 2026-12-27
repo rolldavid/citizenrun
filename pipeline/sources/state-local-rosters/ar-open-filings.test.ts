@@ -1,21 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALLOWED_AR_OPEN_HOSTS,
+  AR_CAMPAIGN_ACCOUNTS_URL,
   AR_OPEN_COUNTY_FILINGS,
   AR_OPEN_MUNICIPAL_FILINGS,
   BLOCKED_AR_SUBSCRIBER_HOSTS,
   arOpenFilingTitle,
   arSeatMatchesBallot,
   buildArSeatDescriptor,
+  corroborateArCampaignAccounts,
   deriveArUnopposedWinners,
   evaluateArGeneralRunoff,
   isAllowedArOpenUrl,
+  parseArCampaignAccountsPayload,
   parseArOpenListText,
   preserveLastGoodArRows,
   readArOpenFilingPage,
 } from './ar-open-filings.ts';
 import type { CertifiedArBallotContest } from './ar-open-filings.ts';
-import { directoryRow, holderName } from './types.ts';
+import { directoryRow, holderName, rowCarriesContact } from './types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 
 const SAMPLE_BALLOT: readonly CertifiedArBallotContest[] = [
@@ -385,5 +388,165 @@ describe('ar-open-filings parsers and unopposed derivation guards', () => {
     expect(arOpenFilingTitle('Brookland', 'Recorder-Treasurer', null)).toBe(
       'Brookland Recorder-Treasurer',
     );
+  });
+});
+
+describe('Arkansas campaign accounts as second proof (never standalone)', () => {
+  it('parses real Ethics Disclosures API shape, strips honorifics/stray suffixes, flags wardless councils, and requires second proof', () => {
+    expect(isAllowedArOpenUrl(AR_CAMPAIGN_ACCOUNTS_URL)).toBe(true);
+
+    const payload = {
+      data: {
+        items: [
+          {
+            filerName: 'Carter, Boone County Treasurer. Sandy F., Ms.',
+            firstName: 'Sandy',
+            lastName: 'Carter',
+            suffix: 'Ms.',
+            office: 'County Treasurer',
+            officeDistrictName: null,
+            jurisdictionName: 'Boone',
+            politicalParty: 'Republican Party',
+            filerStatus: 'Active',
+            filingYear: '2026',
+            totalRaised: 1200,
+          },
+          {
+            filerName: 'Tinsley, Sam',
+            firstName: 'Sam',
+            lastName: 'Tinsley',
+            suffix: null,
+            office: 'Justice of the Peace',
+            officeDistrictName: '6',
+            jurisdictionName: 'Boone',
+            politicalParty: 'Republican Party',
+            filerStatus: 'Active',
+            filingYear: '2026',
+          },
+          {
+            filerName: 'Miller, John',
+            firstName: 'John',
+            lastName: 'Miller',
+            suffix: 'Decatur ar',
+            office: 'County Assessor',
+            officeDistrictName: null,
+            jurisdictionName: 'Benton',
+            politicalParty: 'Republican Party',
+            filerStatus: 'Active',
+            filingYear: '2026',
+          },
+          {
+            filerName: 'Sanderson, Patricia',
+            firstName: 'Patricia ',
+            lastName: 'Sanderson',
+            suffix: null,
+            office: 'City Council Member',
+            officeDistrictName: null,
+            jurisdictionName: 'London',
+            politicalParty: 'Non-Partisan',
+            filerStatus: 'Active',
+            filingYear: '2026',
+          },
+          {
+            filerName: 'Withdrew, Carl',
+            firstName: 'Carl',
+            lastName: 'Withdrew',
+            suffix: null,
+            office: 'County Coroner',
+            officeDistrictName: null,
+            jurisdictionName: 'Boone',
+            politicalParty: 'Republican Party',
+            filerStatus: 'Terminated',
+            filingYear: '2026',
+          },
+        ],
+      },
+    };
+
+    const parsed = parseArCampaignAccountsPayload(payload, { filingYear: '2026' });
+    expect(parsed.totalRows).toBe(5);
+    expect(parsed.yearRows).toBe(5);
+    expect(parsed.skippedTerminated).toBe(1);
+    expect(parsed.wardlessCouncilCount).toBe(1);
+    expect(parsed.records.map((r) => r.candidateName)).toEqual([
+      'Sandy Carter',
+      'Sam Tinsley',
+      'John Miller',
+      'Patricia Sanderson',
+    ]);
+    const councilRec = parsed.records.find((r) => r.candidateName === 'Patricia Sanderson');
+    expect(councilRec?.noWardSeat).toBe(true);
+    expect(councilRec?.seat).toBeNull();
+
+    // Without a second source, 0 accounts are corroborated — all sit strictly as signals!
+    const noProof = corroborateArCampaignAccounts({
+      accounts: parsed.records,
+      secondProofRows: [],
+      ballotContests: [],
+    });
+    expect(noProof.corroborated).toHaveLength(0);
+    expect(noProof.uncorroboratedSignals).toHaveLength(3);
+
+    // With an agreeing second proof for Boone County Treasurer, ONLY Sandy Carter is corroborated.
+    const treasurerSeat = buildArSeatDescriptor({
+      county: 'Boone',
+      place: 'county',
+      rawOffice: 'County Treasurer',
+    });
+    expect(treasurerSeat).not.toBeNull();
+    if (treasurerSeat === null) return;
+    const withProof = corroborateArCampaignAccounts({
+      accounts: parsed.records,
+      secondProofRows: [
+        {
+          seat: treasurerSeat,
+          candidateName: 'Sandy Carter',
+          sourceUrl: 'https://www.arcounties.org/counties/boone/',
+          sourceLabel: 'county-page',
+        },
+      ],
+      ballotContests: [],
+    });
+    expect(withProof.corroborated).toHaveLength(1);
+    expect(withProof.corroborated[0]?.account.candidateName).toBe('Sandy Carter');
+    expect(withProof.uncorroboratedSignals).toHaveLength(2);
+
+    // Early open-filing list (`needsSecondProof: true`) promotes ONLY the seat corroborated by
+    // the campaign account list and keeps the uncorroborated seat held!
+    const earlyGuideText = [
+      'Boone County',
+      'County offices',
+      'Treasurer',
+      'Sandy Carter (R)',
+      'Sheriff',
+      'Uncorroborated Candidate (R)',
+    ].join('\n');
+    const earlyRows = parseArOpenListText('guide', earlyGuideText).rows;
+    const derived = deriveArUnopposedWinners({
+      directory: AR_OPEN_MUNICIPAL_FILINGS.key,
+      sourceUrl: 'https://www.deltaplexnews.com/2026-election-guide/',
+      readOn: '2027-01-05',
+      pageKind: 'guide',
+      electionDate: '2026-11-03',
+      snapshotDate: '2026-10-15',
+      finalDeadlineDate: '2026-08-05',
+      termStartDate: '2027-01-01',
+      today: '2027-01-05',
+      needsSecondProof: true,
+      campaignAccountSecondProof: parsed.records,
+      parsedRows: earlyRows,
+      ballotContests: [],
+    });
+    expect(derived.activeRows).toHaveLength(1);
+    const firstActive = derived.activeRows[0];
+    expect(firstActive?.holder?.full).toBe('Sandy Carter');
+    if (firstActive !== undefined) {
+      expect(rowCarriesContact(firstActive)).toBe(false);
+    }
+    expect(
+      derived.rejected.some(
+        (r) => r.officeTitle === 'Sheriff' && r.reason === 'pre_deadline_snapshot',
+      ),
+    ).toBe(true);
   });
 });

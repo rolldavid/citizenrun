@@ -14,14 +14,29 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
-import { precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { parseStatePrecinctKey, precinctDistrictKey } from '../sources/precinct-keys.ts';
 import { cityEd } from '../sources/nyc-precincts.ts';
+import {
+  NEW_YORK_CITY,
+  PRECINCT_OFFICE_TYPE,
+  TEXAS,
+  WASHINGTON,
+  isOfMap,
+  oregonCounty,
+  registeredMap,
+} from './held-maps.ts';
+import type { HeldPrecinctMap, PrecinctMap } from './held-maps.ts';
 import { checkCityMap } from './nyc-precincts.ts';
 import { washingtonPrecinct } from '../sources/wa-precincts.ts';
 import { checkTexasMap } from './tx-precincts.ts';
 import { checkWashingtonMap } from './wa-precincts.ts';
 import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
 import { checkedOregonCounties } from './or-precincts.ts';
+import {
+  checkStatePrecinctMaps,
+  DEFAULT_STATE_PRECINCT_MAPS,
+  type StatePrecinctMapCheckSpec,
+} from './state-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { EVIDENCE_RANK, FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import type { Evidence } from '../lib/confidence.ts';
@@ -311,13 +326,22 @@ export function mergeFacts(
   const dropped: Dropped = {};
   const rawGrouped = groupFacts(currentFacts(facts, dropped));
   const grouped = new Map<string, readonly Evidence[]>();
+  const rowsWithFactsByTable = new Map<MetaTable, Set<string>>();
   for (const [key, evidence] of rawGrouped) {
-    const [table, , field] = splitFactKey(key);
+    const [table, rowKey, field] = splitFactKey(key);
     if (table === 'offices' && field === 'seats' && hasConflictingPageSeats(evidence)) {
       count(dropped, 'seats_page_conflict');
       continue;
     }
     grouped.set(key, evidence);
+    if (META_TABLES.includes(table as MetaTable)) {
+      let rowSet = rowsWithFactsByTable.get(table as MetaTable);
+      if (rowSet === undefined) {
+        rowSet = new Set();
+        rowsWithFactsByTable.set(table as MetaTable, rowSet);
+      }
+      rowSet.add(rowKey);
+    }
   }
   const maximum = ['pay_max_cents', 'pay_max_period', 'pay_max_annual_cents'] as const;
   const currentOffices = rows.offices.map((office) => {
@@ -359,6 +383,11 @@ export function mergeFacts(
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
     const input = table === 'offices' ? currentOffices : rows[table];
+    const rowsWithFacts = rowsWithFactsByTable.get(table);
+    if (rowsWithFacts === undefined || rowsWithFacts.size === 0) {
+      (out as Record<MetaTable, unknown[]>)[table] = table === 'offices' ? input : [...input];
+      continue;
+    }
     const merged = mergeTableFacts(
       table,
       input as readonly (BOffice & { source_key: string })[],
@@ -388,10 +417,12 @@ export function mergeFacts(
       now,
       OPTIONAL_COLUMNS[table],
     );
-    const before = new Map(
-      (input as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
-    );
+    const before = new Map<string, { source_key: string }>();
+    for (const row of input as readonly { source_key: string }[]) {
+      if (rowsWithFacts.has(row.source_key)) before.set(row.source_key, row);
+    }
     (out as Record<MetaTable, unknown[]>)[table] = merged.rows.map((row) => {
+      if (!rowsWithFacts.has(row.source_key)) return row;
       let fieldMeta = row.field_meta;
       for (const [field, meta] of Object.entries(row.field_meta)) {
         const evidence = grouped.get(factKey({ table, key: row.source_key, field }));
@@ -505,10 +536,10 @@ export function applyDeadlineNotices(
   const counts: Record<string, number> = {};
   const settled: string[] = [];
   const heldRows: HeldRow[] = [];
-  let elections: BElection[] = rows.elections.filter(
+  const elections: BElection[] = rows.elections.filter(
     (election) => electionState.get(election.source_key) === undefined,
   );
-  let tracks: BFilingTrack[] = rows.filing_tracks.filter(
+  const tracks: BFilingTrack[] = rows.filing_tracks.filter(
     (track) => electionState.get(track.election_key) === undefined,
   );
   const created: { elections: BElection[]; tracks: BFilingTrack[] } = { elections: [], tracks: [] };
@@ -525,8 +556,8 @@ export function applyDeadlineNotices(
       notices,
       stage4FinishedAt: stage4FinishedAt.get(state) ?? now.toISOString(),
     });
-    elections = [...elections, ...result.elections];
-    tracks = [...tracks, ...result.tracks];
+    appendAll(elections, result.elections);
+    appendAll(tracks, result.tracks);
     appendAll(created.elections, result.createdElections);
     appendAll(created.tracks, result.createdTracks);
     for (const [name, value] of Object.entries(result.counts)) {
@@ -574,11 +605,16 @@ function freshMap(
   merged: ReadonlySet<string>,
   now: Date,
 ): Record<string, FieldMetaRow> {
-  const out: Record<string, FieldMetaRow> = {};
+  let out: Record<string, FieldMetaRow> | null = null;
   for (const [field, meta] of Object.entries(map)) {
-    out[field] = merged.has(factKey({ table, key, field })) ? meta : applyFreshness(meta, now);
+    const next = merged.has(factKey({ table, key, field })) ? meta : applyFreshness(meta, now);
+    if (out !== null) {
+      out[field] = next;
+    } else if (next !== meta) {
+      out = { ...map, [field]: next };
+    }
   }
-  return out;
+  return out ?? map;
 }
 
 /**
@@ -596,10 +632,10 @@ export function freshenRows(
   for (const fact of currentFacts(facts)) merged.add(factKey(fact));
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
-    (out as Record<MetaTable, unknown[]>)[table] = rows[table].map((row) => ({
-      ...row,
-      field_meta: freshMap(table, row.source_key, row.field_meta, merged, now),
-    }));
+    (out as Record<MetaTable, unknown[]>)[table] = rows[table].map((row) => {
+      const nextMeta = freshMap(table, row.source_key, row.field_meta, merged, now);
+      return nextMeta === row.field_meta ? row : { ...row, field_meta: nextMeta };
+    });
   }
   out.filing_tracks = out.filing_tracks.map((track) =>
     stale(track.checked_at, now) ? { ...track, confidence: dropOne(track.confidence) } : track,
@@ -614,10 +650,8 @@ export function freshenRows(
 
 /** `fits_day_job` from full time, hours a week and meeting times (L-fits-day-job, D-500). */
 export function deriveFitsDayJob(office: BOffice): BOffice {
-  return {
-    ...office,
-    fits_day_job: fitsDayJob(office.full_time, office.hours_per_week, office.meeting_times),
-  };
+  const next = fitsDayJob(office.full_time, office.hours_per_week, office.meeting_times);
+  return next === office.fits_day_job ? office : { ...office, fits_day_job: next };
 }
 
 type Dropped = Record<string, number>;
@@ -823,17 +857,30 @@ export function applyPlausibility(
       ...rows,
       districts,
       offices,
-      office_pay_years: rows.office_pay_years.filter((row) => !droppedOffices.has(row.office_key)),
-      office_powers: rows.office_powers.filter((power) => !droppedOffices.has(power.office_key)),
+      office_pay_years:
+        droppedOffices.size === 0
+          ? rows.office_pay_years
+          : rows.office_pay_years.filter((row) => !droppedOffices.has(row.office_key)),
+      office_powers:
+        droppedOffices.size === 0
+          ? rows.office_powers
+          : rows.office_powers.filter((power) => !droppedOffices.has(power.office_key)),
       elections,
       filing_tracks: tracks,
-      officeholders: rows.officeholders.filter((holder) => !droppedOffices.has(holder.office_key)),
+      officeholders:
+        droppedOffices.size === 0
+          ? rows.officeholders
+          : rows.officeholders.filter((holder) => !droppedOffices.has(holder.office_key)),
       ...(rows.contact_points === undefined
         ? {}
         : {
-            contact_points: rows.contact_points.filter(
-              (point) => point.owner_kind !== 'office' || !droppedOffices.has(point.owner_key),
-            ),
+            contact_points:
+              droppedOffices.size === 0
+                ? rows.contact_points
+                : rows.contact_points.filter(
+                    (point) =>
+                      point.owner_kind !== 'office' || !droppedOffices.has(point.owner_key),
+                  ),
           }),
     },
     dropped,
@@ -846,7 +893,6 @@ export function applyPlausibility(
 /** A bundle's precinct offices may stand at most this many above the previous full bundle's. */
 export const PRECINCT_RAMP_PER_BUNDLE = 60_000;
 
-const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
 const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
@@ -854,6 +900,7 @@ export type PreviousPrecincts = {
   readonly nycMap?: true;
   readonly washingtonMap?: true;
   readonly oregonCounties?: ReadonlySet<string>;
+  readonly precinctMapStates?: ReadonlySet<string>;
   readonly offices: number;
   readonly states: ReadonlySet<string>;
 };
@@ -913,6 +960,7 @@ export async function previousPrecincts(
   let nycMap = false;
   let washingtonMap = false;
   const oregonCounties = new Set<string>();
+  const precinctMapStates = new Set<string>();
   const states = new Set<string>();
   for (const entry of entries) {
     const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
@@ -935,6 +983,16 @@ export async function previousPrecincts(
         const county = oregonPrecinct(row.district_key)?.map.county;
         if (county) oregonCounties.add(county);
       }
+      if (
+        state !== undefined &&
+        state !== 'NY' &&
+        state !== 'WA' &&
+        state !== 'OR' &&
+        state !== 'TX'
+      ) {
+        const parsed = parseStatePrecinctKey(row.district_key);
+        if (parsed !== null && parsed.state === state) precinctMapStates.add(state);
+      }
     }
   }
   return {
@@ -943,20 +1001,19 @@ export async function previousPrecincts(
     ...(nycMap ? { nycMap: true as const } : {}),
     ...(washingtonMap ? { washingtonMap: true as const } : {}),
     ...(oregonCounties.size ? { oregonCounties } : {}),
+    ...(precinctMapStates.size ? { precinctMapStates } : {}),
   };
 }
 
-/** One state's rows without the given offices (with their dependants) and, when asked, its voting districts. */
+/** One state's rows without the given offices (with their dependants) and the districts `dropDistrict` names. */
 function withoutForm(
   state: AssembledState,
   offices: ReadonlySet<string>,
-  dropDistricts: boolean,
+  dropDistrict: (key: string) => boolean,
 ): AssembledState {
   const { rows } = state;
   const districts = new Set(
-    dropDistricts
-      ? rows.districts.filter((d) => precinctDistrictKey(d.source_key)).map((d) => d.source_key)
-      : [],
+    rows.districts.filter((d) => dropDistrict(d.source_key)).map((d) => d.source_key),
   );
   if (offices.size === 0 && districts.size === 0) return state;
   const elections = new Set(
@@ -985,6 +1042,13 @@ function withoutForm(
       ...rows,
       districts: rows.districts.filter((d) => !districts.has(d.source_key)),
       district_fallbacks: rows.district_fallbacks.filter((d) => !districts.has(d.district_key)),
+      ...(rows.district_registrations === undefined
+        ? {}
+        : {
+            district_registrations: rows.district_registrations.filter(
+              (row) => !districts.has(row.district_key),
+            ),
+          }),
       offices: rows.offices.filter((o) => !offices.has(o.source_key)),
       office_pay_years: rows.office_pay_years.filter((row) => !offices.has(row.office_key)),
       office_powers: rows.office_powers.filter((p) => !powers.has(p.source_key)),
@@ -1013,19 +1077,81 @@ function withoutForm(
  * refused every later one waits too. A state whose precinct form is kept loses its county form (the
  * offices marked `county`); every other state keeps its county form and loses its precinct form, so
  * the two forms of one county never reach one bundle. The marker itself stays in the refs.
+ *
+ * With `holdFailedMaps` a map that fails its check is held alone (`heldMaps`) and stops nothing. Where
+ * the previous bundle carried it, none of its rows are kept, for the older ones to come back
+ * (`restoreHeldMaps`), and no further state is taken in; elsewhere its seats stay in their county form.
  */
 export function applyPrecinctRamp(
   assembled: Assembled,
   rollout: readonly string[],
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
-): { assembled: Assembled; ramp: PrecinctRamp; droppedOffices: ReadonlySet<string> } {
-  checkCityMap(assembled, previous.nycMap === true);
-  checkWashingtonMap(assembled, previous.washingtonMap === true);
-  const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
-  const oregonReady = checkedOregonCounties(
+  precinctMaps: readonly StatePrecinctMapCheckSpec[] = DEFAULT_STATE_PRECINCT_MAPS,
+  opts: { readonly holdFailedMaps?: boolean } = {},
+): {
+  assembled: Assembled;
+  ramp: PrecinctRamp;
+  droppedOffices: ReadonlySet<string>;
+  heldMaps: readonly HeldPrecinctMap[];
+} {
+  const heldMaps: HeldPrecinctMap[] = [];
+  const runMapCheck = <T>(map: PrecinctMap, carried: boolean, check: () => T, fallback: T): T => {
+    if (opts.holdFailedMaps !== true) {
+      return check();
+    }
+    try {
+      return check();
+    } catch (error) {
+      heldMaps.push({
+        state: map.state,
+        rule:
+          error instanceof Error && error.message !== '' ? error.message : 'precinct_map_invalid',
+        map,
+        restore: carried,
+      });
+      return fallback;
+    }
+  };
+  runMapCheck(
+    NEW_YORK_CITY,
+    previous.states.has('NY'),
+    () => {
+      checkCityMap(assembled, previous.nycMap === true);
+    },
+    undefined,
+  );
+  runMapCheck(
+    WASHINGTON,
+    previous.states.has('WA'),
+    () => {
+      checkWashingtonMap(assembled, previous.washingtonMap === true);
+    },
+    undefined,
+  );
+  checkStatePrecinctMaps(
     assembled,
-    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
+    previous.precinctMapStates ?? new Set(),
+    precinctMaps,
+    (spec, check) =>
+      runMapCheck(registeredMap(spec), previous.states.has(spec.state), check, false),
+  );
+  const texasReady = runMapCheck(
+    TEXAS,
+    previous.states.has('TX'),
+    () => checkTexasMap(assembled, previous.states.has('TX')),
+    false,
+  );
+  const oregonBefore =
+    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []);
+  const oregonReady = checkedOregonCounties(assembled, oregonBefore, (county, check) =>
+    runMapCheck(oregonCounty(county), oregonBefore.has(county), check, false),
+  );
+  const mapGoesBack = heldMaps.some((held) => held.restore);
+  const waiting = heldMaps.filter((held) => !held.restore);
+  // Oregon's maps wait one by one; another map waits with the precinct seats of its state.
+  const waitingStates = new Set(
+    waiting.map(({ state }) => state).filter((state) => state !== 'OR'),
   );
   const retainMap = (key: string) => {
     const local = oregonPrecinct(key);
@@ -1050,13 +1176,15 @@ export function applyPrecinctRamp(
   for (const state of rollout) {
     if (
       admitted.has(state) ||
+      waitingStates.has(state) ||
       !precinctCount.has(state) ||
       (state === 'TX' && !texasReady) ||
       (state === 'OR' && oregonReady.size === 0)
     )
       continue;
     const n = precinctCount.get(state) ?? 0;
-    if (held.length === 0 && total + n <= limit) {
+    // How many offices a map that goes back has is not known here.
+    if (held.length === 0 && !mapGoesBack && total + n <= limit) {
       admitted.add(state);
       total += n;
     } else {
@@ -1068,20 +1196,26 @@ export function applyPrecinctRamp(
   const states = assembled.states.map((state) => {
     const keep = admitted.has(state.state);
     const drop: 'precinct' | 'county' = keep ? 'county' : 'precinct';
-    const offices = new Set(
-      state.rows.offices.filter((o) => formOf(o) === drop).map((o) => o.source_key),
-    );
+    const own = heldMaps.filter((held) => held.state === state.state);
+    const isDropped = (office: BOffice) => {
+      const map = own.find((held) => isOfMap(held.map, office));
+      if (map?.restore === true) return true;
+      return formOf(office) === (map === undefined ? drop : 'precinct');
+    };
+    const offices = new Set(state.rows.offices.filter(isDropped).map((o) => o.source_key));
     for (const officeKey of offices) droppedOffices.add(officeKey);
-    if (!keep) {
+    const dropDistrict = (key: string) =>
+      (!keep && precinctDistrictKey(key)) || own.some((held) => held.map.district(key));
+    if (!keep || own.length > 0) {
       const rows = geometry.get(state.state);
       if (rows !== undefined) {
         geometry.set(
           state.state,
-          rows.filter((row) => !precinctDistrictKey(row.source_key)),
+          rows.filter((row) => !dropDistrict(row.source_key)),
         );
       }
     }
-    const result = withoutForm(state, offices, !keep);
+    const result = withoutForm(state, offices, dropDistrict);
     // S01 may contain a newly reviewed county while S04 still carries county offices.
     if (keep && state.state === 'OR') {
       const shapes = geometry.get('OR');
@@ -1109,6 +1243,7 @@ export function applyPrecinctRamp(
       held,
     },
     droppedOffices,
+    heldMaps,
   };
 }
 
@@ -1170,10 +1305,13 @@ export function mergedValueOf(
 }
 
 export {
+  STATE_HOLDER_DROP_ALARM_PERCENT,
+  detectStateHolderDropAlarms,
   detectStateHolderDrops,
   emitBundleDirectoryFunnelLogs,
   previousStateHolderCounts,
   reconcileBundleDirectoryFunnel,
+  stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './directory-funnel.ts';
 export type {
@@ -1183,4 +1321,5 @@ export type {
   PreviousStateHolderCountsResult,
   PreviousStateHolderUnavailableReason,
   StateHolderDrop,
+  StateHolderDropAlarmCheck,
 } from './directory-funnel.ts';

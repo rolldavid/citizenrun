@@ -126,7 +126,8 @@ describe('MT merged template', () => {
       'Yellowstone County Clerk of the District Court',
       'Yellowstone County Coroner',
       'Yellowstone County County Attorney',
-      'Yellowstone County Justice of the Peace',
+      'Yellowstone County Justice of the Peace, Department 1',
+      'Yellowstone County Justice of the Peace, Department 2',
       'Yellowstone County Public Administrator',
       'Yellowstone County Sheriff',
       'Yellowstone County Superintendent of Schools',
@@ -136,6 +137,7 @@ describe('MT merged template', () => {
     expect(offices('counties', 'census:108124').map((o) => o[0])).toEqual([
       'county-executive',
       ...Array.from({ length: 12 }, () => 'county-commission'),
+      'trial-judge',
     ]);
     // Municipal: the mayor and the council placeholder.
     expect(offices('municipal', 'census:190755')).toEqual([
@@ -170,13 +172,20 @@ describe('MT merged template', () => {
       ['county_union:MT:court-district-13', 10],
       ['county_union:MT:court-district-5', 1],
     ]);
-    for (const county of ['census:169404', 'census:169433']) {
-      expect(
-        officesOf(run, county)
-          .filter((o) => o.office_type_id === 'trial-judge')
-          .map((o) => [o.placeholder, o.title.endsWith('Justice of the Peace')]),
-      ).toEqual([[true, true]]);
-    }
+    expect(
+      officesOf(run, 'census:169404')
+        .filter((o) => o.office_type_id === 'trial-judge')
+        .map((o) => [o.placeholder, o.title]),
+    ).toEqual([[false, 'Beaverhead County Justice of the Peace']]);
+    expect(
+      officesOf(run, 'census:169433')
+        .filter((o) => o.office_type_id === 'trial-judge')
+        .map((o) => [o.placeholder, o.title])
+        .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1)),
+    ).toEqual([
+      [false, 'Yellowstone County Justice of the Peace, Department 1'],
+      [false, 'Yellowstone County Justice of the Peace, Department 2'],
+    ]);
   });
 
   it("precinct committees per county and party with the skip rule in seats_rule's quote", async () => {

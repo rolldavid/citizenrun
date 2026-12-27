@@ -3,9 +3,11 @@ import { filterContactPoints } from '../contacts/filter.ts';
 import type { ContactFilterEdition } from '../contacts/filter.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import {
+  evaluateWaSaoBoardSize,
   fetchWaSaoLocalGovernments,
   matchWaSaoContacts,
   parseWaSaoLocalGovernments,
+  parseWaSaoRegister,
 } from './wa-sao-contacts.ts';
 import type { WaCensusUnit } from './wa-sao-contacts.ts';
 
@@ -217,5 +219,101 @@ describe('wa-sao-contacts', () => {
     const second = await fetchWaSaoLocalGovernments(ctx, { minRows: 5 });
     expect(second.status).toBe('not_modified');
     expect(second.rows).toHaveLength(5);
+  });
+
+  it('parses SAO register size, origin, endDate, and entityDescription and requires number/text/ballot agreement', () => {
+    const rows = parseWaSaoRegister(
+      JSON.stringify([
+        {
+          mcag: '1258',
+          commonName: 'Central Pierce Fire and Rescue',
+          govType: 'Fire Protection District',
+          county: 'Pierce',
+          status: 'Active',
+          governingBodySize: 5,
+          governingBodyOriginsDesc: 'Elected',
+          entityDescription: 'Governed by a five-member elected board of fire commissioners.',
+        },
+        {
+          mcag: '2530',
+          commonName: 'King County Fire Protection District 40',
+          govType: 'Fire Protection District',
+          county: 'King',
+          status: 'Active',
+          governingBodySize: 5,
+          governingBodyOriginsDesc: 'Elected',
+          entityDescription: 'The board was cut from five to three after joining Renton RFA.',
+        },
+        {
+          mcag: '1291',
+          commonName: 'Eastside Fire and Rescue',
+          govType: 'Fire Protection District',
+          county: 'King',
+          status: 'Active',
+          governingBodySize: 8,
+          governingBodyOriginsDesc: 'Elected',
+          entityDescription: 'Board named by five governments under an interlocal agreement.',
+        },
+        {
+          mcag: '2564',
+          commonName: 'Pierce County Fire Protection District 18',
+          govType: 'Fire Protection District',
+          county: 'Pierce',
+          status: 'Inactive',
+          endDate: '2026-01-01T00:00:00',
+          governingBodySize: 5,
+          governingBodyOriginsDesc: 'Elected',
+          entityDescription: 'Merged on January 1, 2026.',
+        },
+        {
+          mcag: '0011',
+          commonName: 'City of Forks',
+          govType: 'City/Town',
+          county: 'Clallam',
+          status: 'Active',
+          governingBodySize: 6,
+          governingBodyOriginsDesc: 'Elected',
+          entityDescription: null,
+        },
+        {
+          mcag: '0012',
+          commonName: 'City of Bremerton',
+          govType: 'City/Town',
+          county: 'Kitsap',
+          status: 'Active',
+          governingBodySize: 7,
+          governingBodyOriginsDesc: 'Elected',
+          entityDescription: null,
+        },
+      ]),
+    );
+    expect(rows).toHaveLength(6);
+
+    const centralPierce = rows.find((r) => r.mcag === '1258');
+    const king40 = rows.find((r) => r.mcag === '2530');
+    const eastside = rows.find((r) => r.mcag === '1291');
+    const pierce18 = rows.find((r) => r.mcag === '2564');
+    const forks = rows.find((r) => r.mcag === '0011');
+    const bremerton = rows.find((r) => r.mcag === '0012');
+    if (!centralPierce || !king40 || !eastside || !pierce18 || !forks || !bremerton) {
+      throw new Error('expected all six SAO register test rows');
+    }
+
+    expect(evaluateWaSaoBoardSize(centralPierce, { ballotHighestPosition: 5 })).toMatchObject({
+      status: 'verified',
+      seats: 5,
+    });
+    expect(evaluateWaSaoBoardSize(centralPierce, { ballotHighestPosition: 3 }).status).toBe(
+      'conflict',
+    );
+    expect(evaluateWaSaoBoardSize(king40).status).toBe('conflict');
+    expect(evaluateWaSaoBoardSize(eastside).status).toBe('not_directly_elected');
+    expect(pierce18.end_date).toBe('2026-01-01');
+    expect(evaluateWaSaoBoardSize(pierce18).status).toBe('ended');
+    expect(evaluateWaSaoBoardSize(forks, { isCityWithMayor: true })).toMatchObject({
+      status: 'verified',
+      seats: 5,
+    });
+    expect(evaluateWaSaoBoardSize(bremerton, { isCityWithMayor: true }).status).toBe('hold');
   });
 });

@@ -910,6 +910,21 @@ function filingCheck(
   };
 }
 
+/**
+ * The cycles read during a regular raw-filing run on `today`: the current two-year cycle, plus
+ * the closed prior even-year cycle during January through April of an odd-numbered year so
+ * post-election and year-end federal reports (due January 31) and their amendments are read.
+ */
+export function rawReadCycles(today: string): ReadonlySet<number> {
+  const current = cycleOfDate(today);
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  if (Number.isInteger(year) && year % 2 === 1 && month >= 1 && month <= 4) {
+    return new Set([current, current - 2]);
+  }
+  return new Set([current]);
+}
+
 /** The work list, in the order the run reads it: resume pending work first, favoring current filings within each group. */
 function workList(
   ctx: RunContext,
@@ -926,6 +941,7 @@ function workList(
     wanted.set(committeeId, cycles);
   };
   const current = cycleOfDate(ctx.today);
+  const activeCycles = rawReadCycles(ctx.today);
   for (const entry of inputs.selection) {
     if (!loaded.has(entry.cycle)) {
       continue;
@@ -938,7 +954,7 @@ function workList(
       if (!readBefore(entry.committeeId, entry.cycle)) {
         add(entry.committeeId, entry.cycle);
       }
-    } else if (entry.cycle === current) {
+    } else if (activeCycles.has(entry.cycle)) {
       add(entry.committeeId, entry.cycle);
     }
   }

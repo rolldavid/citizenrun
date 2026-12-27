@@ -171,3 +171,256 @@ special_districts:
         - census:218010
         - census:218011
     offices: []
+  # Western Coventry Fire District: five elected directors, three-year staggered terms; 2027 annual
+  # district meeting election on April 5, 2027 (letters of intent accepted Dec. 1-31, 2026).
+  - key: western-coventry-fire-district
+    enabling_statute:
+      value: 'Western Coventry Fire District Charter and Official District Notice'
+      source_url: https://www.wcfd.net/board.html
+      quote: 'The Board of Directors oversees the Western Coventry Fire District on behalf of district residents.'
+      citation: 'Western Coventry Fire District, Board of Directors'
+    elected:
+      value: true
+      source_url: https://www.wcfd.net/
+      quote: 'Western Coventry Fire District will accept Letters of Intent from December 1 through December 31, 2026, for one Board of Directors position with a three-year term. The election will be held at the Annual District Meeting on April 5, 2027.'
+      citation: 'Western Coventry Fire District, Official District Notice (Nov. 15, 2026)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['^western coventry fire district$']
+    offices:
+      - key: western-coventry-fire-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.wcfd.net/board.html
+            quote: 'The Board of Directors oversees the Western Coventry Fire District on behalf of district residents.'
+            citation: 'Western Coventry Fire District, Board of Directors (five elected directors)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.wcfd.net/board.html
+          quote: 'The Board of Directors oversees the Western Coventry Fire District on behalf of district residents.'
+          citation: 'Western Coventry Fire District, Board of Directors (five elected directors)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://www.wcfd.net/
+          quote: 'Western Coventry Fire District will accept Letters of Intent from December 1 through December 31, 2026, for one Board of Directors position with a three-year term. The election will be held at the Annual District Meeting on April 5, 2027.'
+          citation: 'Western Coventry Fire District, Official District Notice (Nov. 15, 2026)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_district_western_coventry
+        track_set: ri_district_western_coventry
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.wcfd.net/
+          quote: 'Western Coventry Fire District will accept Letters of Intent from December 1 through December 31, 2026, for one Board of Directors position with a three-year term. The election will be held at the Annual District Meeting on April 5, 2027.'
+          citation: 'Western Coventry Fire District, Official District Notice (Nov. 15, 2026)'
+  # Richmond-Carolina Fire District: seven elected district officers (five-member voting board of
+  # directors plus treasurer and clerk), three-year staggered terms; annual meeting on the first
+  # Monday in June with written filing to the clerk by 4:30 p.m., 30 days prior.
+  - key: richmond-carolina-fire-district
+    enabling_statute:
+      value: 'P.L. 1986, ch. 28 (Richmond-Carolina Fire District), as amended by 2018 H 7281'
+      source_url: https://webserver.rilegislature.gov/BillText18/HouseText18/H7281.pdf
+      quote: 'That portion of the town of Richmond, Rhode Island, shown in Appendix A which is herein incorporated into a fire district known as the Richmond-Carolina Fire District'
+      citation: 'Richmond-Carolina Fire District Charter (2018 H 7281), § 1(I)(A)'
+    elected:
+      value: true
+      source_url: https://webserver.rilegislature.gov/BillText18/HouseText18/H7281.pdf
+      quote: 'Every person having reached the age of eighteen (18) years who resides in said district and is an eligible voter in the town of Richmond or is a taxpayer to the district shall have the right to vote at any meeting of the district or any adjournment thereof'
+      citation: 'Richmond-Carolina Fire District Charter (2018 H 7281), § 1(II)(A)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['^richmond[- ]carolina fire district$']
+    offices:
+      - key: richmond-carolina-fire-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors and Officers'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://webserver.rilegislature.gov/BillText18/HouseText18/H7281.pdf
+            quote: 'They shall fill the vacancies on expired or unexpired terms of duly elected officers, who shall consist of a chief, first deputy chief, second deputy chief, two (2) members of the board of directors, treasurer, clerk.'
+            citation: 'Richmond-Carolina Fire District Charter (2018 H 7281), § 1(V)(A)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://webserver.rilegislature.gov/BillText18/HouseText18/H7281.pdf
+          quote: 'They shall fill the vacancies on expired or unexpired terms of duly elected officers, who shall consist of a chief, first deputy chief, second deputy chief, two (2) members of the board of directors, treasurer, clerk.'
+          citation: 'Richmond-Carolina Fire District Charter (2018 H 7281), § 1(V)(A)(1)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://www.rcfd.org/content/board/
+          quote: 'Board of Directors'
+          citation: 'Richmond-Carolina Fire District Board of Directors (three-year staggered terms)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_district_richmond_carolina
+        track_set: ri_district_richmond_carolina
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/BillText18/HouseText18/H7281.pdf
+          quote: 'They shall fill the vacancies on expired or unexpired terms of duly elected officers, who shall consist of a chief, first deputy chief, second deputy chief, two (2) members of the board of directors, treasurer, clerk.'
+          citation: 'Richmond-Carolina Fire District Charter (2018 H 7281), § 1(V)(A)(1)'
+  # Portsmouth Water and Fire District: seven-member Administrative Board, three-year staggered
+  # terms; annual election on the second Wednesday in June with 25-signature petition due to the
+  # clerk by 4:00 p.m. on the 30th day prior.
+  - key: portsmouth-water-and-fire-district
+    enabling_statute:
+      value: 'Portsmouth Water and Fire District Charter (1952 A 840A, as amended through 2004)'
+      source_url: https://portsmouthwater.org/about/pwfd-charter/
+      quote: 'The powers of the district shall be exercised by the administrative board.'
+      citation: 'Portsmouth Water and Fire District Charter, § 4'
+    elected:
+      value: true
+      source_url: https://portsmouthwater.org/about/pwfd-charter/
+      quote: 'The inhabitants of the district qualified to vote for town officers shall be electors of the district and as such shall be eligible to vote in all elections of officers of the district.'
+      citation: 'Portsmouth Water and Fire District Charter, § 2'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY', '24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['^portsmouth water and fire district$']
+    offices:
+      - key: portsmouth-water-fire-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Administrative Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://portsmouthwater.org/about/pwfd-charter/
+            quote: 'The administrative board shall, from and after the second Wednesday in June, 1993, consist of the seven (7) remaining members, including a moderator, clerk, treasurer, two (2) assessors, a collector of taxes and a water commissioner, and all the powers of the district shall be exercised by said administrative board.'
+            citation: 'Portsmouth Water and Fire District Charter, § 4B'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://portsmouthwater.org/about/pwfd-charter/
+          quote: 'The administrative board shall, from and after the second Wednesday in June, 1993, consist of the seven (7) remaining members, including a moderator, clerk, treasurer, two (2) assessors, a collector of taxes and a water commissioner, and all the powers of the district shall be exercised by said administrative board.'
+          citation: 'Portsmouth Water and Fire District Charter, § 4B'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://portsmouthwater.org/about/pwfd-charter/
+          quote: 'Upon the expiration of the term of any officer a successor shall be elected for a term of three years.'
+          citation: 'Portsmouth Water and Fire District Charter, § 4'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_district_portsmouth_water_fire
+        track_set: ri_district_portsmouth_water_fire
+        partisan:
+          value: false
+          source_url: https://portsmouthwater.org/about/pwfd-charter/
+          quote: 'The ballots shall contain no designation of party or political principle and there shall be no primaries or other preliminary elections.'
+          citation: 'Portsmouth Water and Fire District Charter, § 3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://portsmouthwater.org/about/pwfd-charter/
+          quote: 'An election of officers shall be held in the district on the second Wednesday in June in every year'
+          citation: 'Portsmouth Water and Fire District Charter, § 3'
+  # Charlestown Fire District: five-member Board of Engineers, two-year staggered terms.
+  - key: charlestown-fire-district
+    enabling_statute:
+      value: 'Charlestown Fire District Charter, § 4'
+      source_url: https://www.charlestownfd.org/board-of-engineers
+      quote: 'The board of engineers shall be responsible for the care, management, and control of all property and equipment owned by the district which is used for the prevention or extinguishment of fires.'
+      citation: 'Charlestown Fire District Charter, § 4'
+    elected:
+      value: true
+      source_url: https://www.charlestownfd.org/board-of-engineers
+      quote: 'The qualified taxable inhabitants of said Charlestown fire district at each annual meeting and at any other meeting when vacancies occur, shall elect a board consisting of five (5) engineers.'
+      citation: 'Charlestown Fire District Charter, § 4'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['^charlestown fire district$']
+    offices:
+      - key: charlestown-fire-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Engineers'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.charlestownfd.org/board-of-engineers
+            quote: 'The qualified taxable inhabitants of said Charlestown fire district at each annual meeting and at any other meeting when vacancies occur, shall elect a board consisting of five (5) engineers.'
+            citation: 'Charlestown Fire District Charter, § 4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.charlestownfd.org/board-of-engineers
+          quote: 'The qualified taxable inhabitants of said Charlestown fire district at each annual meeting and at any other meeting when vacancies occur, shall elect a board consisting of five (5) engineers.'
+          citation: 'Charlestown Fire District Charter, § 4'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.charlestownfd.org/board-of-engineers
+          quote: 'All five (5) engineers shall serve two-year terms, which terms shall be staggered.'
+          citation: 'Charlestown Fire District Charter, § 4'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_district_charlestown_fire
+        track_set: ri_district_charlestown_fire
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.charlestownfd.org/board-of-engineers
+          quote: 'All five (5) engineers shall serve two-year terms, which terms shall be staggered.'
+          citation: 'Charlestown Fire District Charter, § 4'

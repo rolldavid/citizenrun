@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.delaware.gov/school/delmar/board/2026/2026_delmar_official_results.pdf",
+  "fetchedAt": "2026-12-27T05:35:00.000Z",
+  "sha256": "479400216fe0f03cd0d9280e110ce42242ec42442ae9de7ac3f62a91d918d3d3",
+  "contentType": "application/json",
+  "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transformations": [
+    "geometric PDF text items extracted per page via unpdf",
+    "PDF binary structure and metadata are not kept"
+  ]
+}

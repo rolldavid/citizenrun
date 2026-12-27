@@ -760,6 +760,8 @@ export function committeeDetail(over: Partial<CommitteeDetail> = {}): CommitteeD
     filers: [],
     registrant: null,
     sources: [],
+    sourceLines: [],
+    campaignOf: null,
     stateLobbying: [],
     links: [committeeLink(committee)],
     changes: [],
@@ -843,6 +845,8 @@ type SourceGroup = {
  */
 export function moneySources(o: {
   baseCents: number;
+  /** The sum the period's own sentence gives of the same gifts; left out where it has none. */
+  saidCents?: number;
   classifiedBp: number;
   groups: readonly SourceGroup[];
   unclassified: { cents: number; shareBp: number };
@@ -860,8 +864,10 @@ export function moneySources(o: {
           shareBp,
         })),
         smallerCents: null,
+        smallerShareBp: null,
         smallerIncludesNotClassified: false,
         notClassifiedCents: o.unclassified.cents,
+        notClassifiedShareBp: o.unclassified.shareBp,
         classifiedShareBp: o.classifiedBp,
         agreement: 'no_second_source',
         secondSourceCents: null,
@@ -875,7 +881,9 @@ export function moneySources(o: {
     sourceLines: {
       lines: [
         line('money.sources_classified', { classifiedBp: o.classifiedBp }),
-        line('money.sources_individuals', { amountCents: o.baseCents }),
+        ...(o.saidCents === undefined
+          ? [line('money.sources_individuals', { amountCents: o.baseCents })]
+          : []),
       ],
       groups: [
         ...o.groups.map((group) => ({
@@ -888,6 +896,13 @@ export function moneySources(o: {
         },
       ],
       method: line('money.sources_method', {}),
+      basis:
+        o.saidCents === undefined || o.saidCents === o.baseCents
+          ? null
+          : line('money.sources_two_sums', {
+              listedCents: o.baseCents,
+              reportedCents: o.saidCents,
+            }),
     },
   };
 }

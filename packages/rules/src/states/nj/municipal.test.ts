@@ -24,10 +24,13 @@ import {
   NJ_MUNI_GENERAL,
   NJ_MUNI_LOCAL,
   NJ_MUNI_NONPARTISAN,
+  NJ_MUNI_NONPARTISAN_NOVEMBER,
   NJ_MUNI_PARTISAN,
   mayRunoffContest,
   mayRunoffDay,
   njMunicipalPart,
+  novemberRunoffContest,
+  novemberRunoffDay,
 } from './municipal.ts';
 
 // The family runs alone with the federal holidays (D-950). No fixtured date sits on a holiday of
@@ -74,7 +77,7 @@ const declaredRules: readonly RuleDeclaration[] = [
       never: true,
       fields: ['closesOn', 'petitionDue'],
       reason:
-        'The 75th day before the second Tuesday in May (8 to 14 May) is a Thursday from 22 to 28 February, and the 64th day before it, in force until 19 July 2023, a Monday from 5 to 11 March: no legal holiday of the State or the nation falls on either',
+        'The 75th day before the second Tuesday in May (8 to 14 May) is a Thursday from 22 to 28 February, the 64th day before it (in force until 19 July 2023) a Monday from 5 to 11 March, and the 75th day before the November general election (2 to 8 November) a Thursday from 19 to 25 August: no legal holiday of the State or the nation falls on any of them',
     },
   },
 ];
@@ -118,17 +121,24 @@ const TOWNSHIP_COMMITTEE = office({
 });
 const PATERSON_COUNCIL = office({
   templateKey: 'paterson-council-at-large',
-  partisan: null,
+  partisan: false,
   schedule: NJ_MUNI_NONPARTISAN,
   trackSet: NJ_MUNI_NONPARTISAN,
   termYears: null,
 });
+const TRENTON_COUNCIL = office({
+  templateKey: 'municipal-governing-body-nonpartisan-november',
+  partisan: false,
+  schedule: NJ_MUNI_NONPARTISAN_NOVEMBER,
+  trackSet: NJ_MUNI_NONPARTISAN,
+  termYears: null,
+});
 const JERSEY_CITY_COUNCIL = office({
-  templateKey: 'jersey-city-council-at-large',
+  templateKey: 'municipal-governing-body',
   partisan: null,
   schedule: NJ_MUNI_LOCAL,
   trackSet: NJ_MUNI_LOCAL,
-  termYears: 4,
+  termYears: null,
 });
 
 const PRIMARY_2026: ContestRef = { date: '2026-06-02', kind: 'primary', party: 'democratic' };
@@ -381,11 +391,40 @@ describe('New Jersey municipal family', () => {
     }
   });
 
-  it('the May nonpartisan run-off falls on the fifth Tuesday after the May election', () => {
-    // N.J.S.A. 40:45-19: fifth Tuesday next following the regular municipal election (15 June 2027),
-    // held where voters adopted run-offs (40:45-18).
-    expect(mayRunoffDay(2026)).toBe('2026-06-16');
-    expect(mayRunoffDay(2027)).toBe('2027-06-15');
+  it('the November nonpartisan election and its petitions have no June primary', () => {
+    expect(contestsOf(TRENTON_COUNCIL, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(TRENTON_COUNCIL, 2027)).toEqual([['2027-11-02', 'general', null]]);
+    const track2026 = trackOf(TRENTON_COUNCIL, GENERAL_2026, 'nonpartisan');
+    expect([track2026.closesOn.value, track2026.whereToFile?.value]).toEqual([
+      '2026-08-20',
+      'the municipal clerk',
+    ]);
+    const track2027 = trackOf(
+      TRENTON_COUNCIL,
+      { date: '2027-11-02', kind: 'general', party: null },
+      'nonpartisan',
+    );
+    expect([track2027.closesOn.value, track2027.whereToFile?.value]).toEqual([
+      '2027-08-19',
+      'the municipal clerk',
+    ]);
+    // A December run-off takes no new filing petitions.
+    expect(
+      rules.filingTracks({
+        office: TRENTON_COUNCIL,
+        contest: { date: '2027-12-07', kind: 'general_runoff', party: null },
+      }),
+    ).toEqual([]);
+  });
+
+  it('the May nonpartisan run-off falls on the fourth Tuesday, or fifth if the fourth is primary day', () => {
+    // N.J.S.A. 40:45-19: fourth Tuesday next following the May election, moving to the fifth
+    // Tuesday when the fourth Tuesday falls on the June primary day.
+    expect(mayRunoffDay(2023)).toBe('2023-06-13'); // 4th Tue June 6 is primary day -> 5th Tue
+    expect(mayRunoffDay(2024)).toBe('2024-06-11'); // primary June 4 -> 4th Tue June 11
+    expect(mayRunoffDay(2025)).toBe('2025-06-17'); // 4th Tue June 10 is rescheduled primary -> 5th Tue
+    expect(mayRunoffDay(2026)).toBe('2026-06-09'); // primary June 2 -> 4th Tue June 9
+    expect(mayRunoffDay(2027)).toBe('2027-06-15'); // 4th Tue June 8 is primary day -> 5th Tue
     const runoff2027 = mayRunoffContest(2027);
     expect([
       runoff2027.date,
@@ -396,6 +435,22 @@ describe('New Jersey municipal family', () => {
     expect(rules.contests({ office: PATERSON_COUNCIL, year: 2027 }).map((c) => c.kind)).toEqual([
       'general',
     ]);
+  });
+
+  it('the November nonpartisan run-off falls on the Tuesday after the first Monday in December', () => {
+    // N.J.S.A. 40:45-19: subsequent Tuesday next after the first Monday in December.
+    expect(novemberRunoffDay(2023)).toBe('2023-12-05');
+    expect(novemberRunoffDay(2024)).toBe('2024-12-03');
+    expect(novemberRunoffDay(2025)).toBe('2025-12-02');
+    expect(novemberRunoffDay(2026)).toBe('2026-12-08');
+    expect(novemberRunoffDay(2027)).toBe('2027-12-07');
+    const runoff2027 = novemberRunoffContest(2027);
+    expect([
+      runoff2027.date,
+      runoff2027.kind,
+      runoff2027.party,
+      runoff2027.dateCitation.citation,
+    ]).toEqual(['2027-12-07', 'general_runoff', null, 'N.J.S.A. 40:45-19']);
   });
 
   it('a body each unit dates gets no contest', () => {

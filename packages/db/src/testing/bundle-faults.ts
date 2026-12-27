@@ -174,13 +174,13 @@ export const GATE_FAULTS: readonly GateFault[] = [
     },
   },
   {
-    label: 'shrink-results',
-    gate: 'shrink:results',
+    label: 'shrink-officeholders',
+    gate: 'shrink:officeholders',
     needsPriorLoad: true,
     build: (base) => {
       const input = structuredClone(base);
-      const rows = rowsOf(input, 'results');
-      input.files.results = rows.slice(0, Math.max(rows.length - SHRINK_DROPPED_ROWS, 0));
+      const rows = rowsOf(input, 'officeholders');
+      input.files.officeholders = rows.slice(0, Math.floor(rows.length * 0.94));
       return input;
     },
   },

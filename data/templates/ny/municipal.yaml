@@ -3081,7 +3081,13 @@ government_types:
         roster_url: null
       - key: town-clerk
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            # Ramapo town appoints its town clerk (town board page).
+            - census:109689
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -3144,7 +3150,16 @@ government_types:
         roster_url: null
       - key: town-highway-superintendent
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            # Hempstead, Oyster Bay, and North Hempstead do not elect a highway superintendent
+            # (Nassau County 2026 Elected Officials List; North Hempstead 2024 audit).
+            - census:170895
+            - census:170896
+            - census:131387
         title: '{jurisdiction} Superintendent of Highways'
         seats:
           arrangement: at_large
@@ -3185,6 +3200,76 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/HAY284/'
             quote: 'shall be expended for the repair and improvement of such highways, sluices, culverts, and bridges and walks, at such places and in such manner as may be agreed upon by the town board and the town superintendent of highways.'
             citation: 'N.Y. Highway Law § 284'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-receiver-of-taxes
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            # Long Island towns of the first class with an elective receiver of taxes
+            # (Hempstead, Oyster Bay, North Hempstead, Brookhaven, Islip, Babylon, Huntington).
+            - census:170895
+            - census:170896
+            - census:131387
+            - census:171023
+            - census:109708
+            - census:184112
+            - census:171024
+        title: '{jurisdiction} Receiver of Taxes'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN20/
+            quote: Every town of the first class shall have a supervisor, four town council members, unless the number of council members shall have been increased to six or decreased to two as provided by this chapter, a town clerk, two town justices, a town superintendent of highways, one assessor, a receiver of taxes and assessments, as many town police officers and such other employees as the town board may determine necessary for the proper conduct of the affairs of the town.
+            citation: N.Y. Town Law § 20(1)(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: The terms of office of the town justices and elective receivers of taxes and assessments shall be four years.
+          citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
         pay:
           local: true
         pay_range: null

@@ -794,7 +794,8 @@ describe('VA regular filings from 2027', () => {
   ] as const)('keeps the signature start distinct from filing for %s', (officeTypeId, count) => {
     const track = filings({ jurisdictionKind: 'state', officeTypeId }, general);
     expect(track.whereToFile?.citation.citation).toBe('Va. Code § 24.2-505(B)');
-    expect(track.opensOn).toBeNull();
+    expect(track.opensOn?.value).toBe('2027-01-04');
+    expect(track.opensOn?.citation.sourceUrl).toContain('2027-11-02_GA_Bulletin.pdf');
     expect(track.petitionOpens?.value).toBe('2027-01-01');
     expect(track.petitionDue).toEqual(track.closesOn);
     expect(track.petitionDue?.value).toBe('2027-06-15');
@@ -904,6 +905,177 @@ describe('VA regular filings from 2027', () => {
       general,
     );
     expect(soil.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+    expect(soil.opensOn?.value).toBe('2027-01-04');
+  });
+
+  it('covers every Virginia local office under the 2027 Local Office Candidate Bulletin', () => {
+    // County board of supervisors (statewide generic entry): primary vs independent are distinct
+    // windows; independent opens Jan 4, 2027 and closes Jun 15, 2027; primary opens Mar 15, 2027
+    // and closes Apr 1, 2027.
+    const bosGeneral = filings(
+      {
+        jurisdictionKind: 'county',
+        officeTypeId: 'county-commission',
+        templateKey: 'county-board-of-supervisors',
+        schedule: 'va_june_primary',
+        trackSet: 'va_partisan',
+        partisan: true,
+      },
+      general,
+    );
+    expect(bosGeneral.opensOn?.value).toBe('2027-01-04');
+    expect(bosGeneral.opensOn?.citation.sourceUrl).toContain(
+      '2027-11-02-Local-Office-Gen-Bulletin.pdf',
+    );
+    expect(bosGeneral.closesOn.value).toBe('2027-06-15');
+    expect(bosGeneral.closesTime?.value).toBe('19:00');
+    expect(bosGeneral.whereToFile?.citation.citation).toBe('Va. Code § 24.2-505(C)');
+    expect(bosGeneral.fee?.value).toEqual({ kind: 'none' });
+    expect(bosGeneral.petitionOpens?.value).toBe('2027-01-01');
+    expect(bosGeneral.petitionDue?.value).toBe('2027-06-15');
+    expect(bosGeneral.signatures).toBeNull();
+
+    const bosPrimary = filings(
+      {
+        jurisdictionKind: 'county',
+        officeTypeId: 'county-commission',
+        templateKey: 'county-board-of-supervisors',
+        schedule: 'va_june_primary',
+        trackSet: 'va_partisan',
+        partisan: true,
+      },
+      primary,
+    );
+    expect(bosPrimary.opensOn?.value).toBe('2027-03-15');
+    expect(bosPrimary.closesOn.value).toBe('2027-04-01');
+    expect(bosPrimary.closesTime?.value).toBe('17:00');
+    expect(bosPrimary.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(B)');
+
+    // Statewide city council, town council, school board, city mayor, town mayor, town officers,
+    // and generic SWCD board all get 2027 opening day Jan 4, 2027 and whereToFile/petition/fee.
+    for (const [overrides, expectedSignatures] of [
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'city-council',
+          templateKey: 'city-council',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        null,
+      ],
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'city-council',
+          templateKey: 'city-council-partisan',
+          schedule: 'va_june_primary',
+          trackSet: 'va_partisan',
+          partisan: true,
+        },
+        null,
+      ],
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'city-council',
+          templateKey: 'town-council',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        null,
+      ],
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'mayor',
+          templateKey: 'city-mayor',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        { kind: 'fixed', count: 125 },
+      ],
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'mayor',
+          templateKey: 'city-mayor-partisan',
+          schedule: 'va_june_primary',
+          trackSet: 'va_partisan',
+          partisan: true,
+        },
+        { kind: 'fixed', count: 125 },
+      ],
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'mayor',
+          templateKey: 'town-mayor',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        null,
+      ],
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'city-officer',
+          templateKey: 'town-recorder',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        { kind: 'fixed', count: 50 },
+      ],
+      [
+        {
+          jurisdictionKind: 'city',
+          officeTypeId: 'city-officer',
+          templateKey: 'town-treasurer',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        { kind: 'fixed', count: 50 },
+      ],
+      [
+        {
+          jurisdictionKind: 'school_district',
+          officeTypeId: 'school-board',
+          templateKey: 'school-board',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        null,
+      ],
+      [
+        {
+          jurisdictionKind: 'special_district',
+          officeTypeId: 'soil-water-conservation-board',
+          templateKey: 'soil-water-conservation-district-board',
+          schedule: 'va_november_general',
+          trackSet: 'va_nonpartisan',
+          partisan: false,
+        },
+        { kind: 'fixed', count: 25 },
+      ],
+    ] as const) {
+      const track = filings(overrides, general);
+      expect(track.opensOn?.value, overrides.templateKey).toBe('2027-01-04');
+      expect(track.closesOn.value, overrides.templateKey).toBe('2027-06-15');
+      expect(track.whereToFile?.citation.citation, overrides.templateKey).toBe(
+        'Va. Code § 24.2-505(C)',
+      );
+      expect(track.fee?.value, overrides.templateKey).toEqual({ kind: 'none' });
+      expect(track.petitionOpens?.value, overrides.templateKey).toBe('2027-01-01');
+      expect(track.petitionDue?.value, overrides.templateKey).toBe('2027-06-15');
+      expect(track.signatures?.value ?? null, overrides.templateKey).toEqual(expectedSignatures);
+    }
   });
   it('does not expand coverage for off-calendar, unsupported party or prior contests', () => {
     for (const c of [

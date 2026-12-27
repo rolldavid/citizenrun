@@ -1,5 +1,7 @@
 // The member parsers over one saved page per family (made-up pages in each family's markup), the
 // name, seat and term readers, and the personal-data guard.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { isQuoteGrounded, textKeys } from '../../../extract/grounding.ts';
@@ -8,7 +10,14 @@ import { BODY_FIXTURES, bodyFixtureHtml } from './__fixtures__/zz-bodies.ts';
 import type { BodyFixture } from './__fixtures__/zz-bodies.ts';
 import { readBodyPage, readByCode } from './index.ts';
 import type { BodyPageRead } from './index.ts';
-import { memberName, readMembers, roleOfTitle, seatKey, seatLabelOf } from './members.ts';
+import {
+  memberName,
+  parseStreamlineCardTerm,
+  readMembers,
+  roleOfTitle,
+  seatKey,
+  seatLabelOf,
+} from './members.ts';
 import { notAfter, termFromText, writtenDate } from './terms.ts';
 
 const TODAY = '2026-12-14';
@@ -1933,5 +1942,161 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
       </table></main>
     </body></html>`;
     expect(page(mismatchedH1).members).toEqual([]);
+  });
+
+  it('parses bare and labeled Streamline card terms while flagging unparsed numeric terms', () => {
+    for (const [raw, expected] of [
+      ['11/30/26', { start: null, end: '2026-11-30' }],
+      ['11/30/28', { start: null, end: '2028-11-30' }],
+      ['6/30/2024', { start: null, end: '2024-06-30' }],
+      ['12/04/2028', { start: null, end: '2028-12-04' }],
+      ['2027', { start: null, end: '2027' }],
+      ['May 2027', { start: null, end: '2027-05' }],
+      ['6-30-2027', { start: null, end: '2027-06-30' }],
+      ['June 30 2029', { start: null, end: '2029-06-30' }],
+      ['December 2026', { start: null, end: '2026-12' }],
+      ['Ends December 3, 2027', { start: null, end: '2027-12-03' }],
+      ['Appointment ending 12/2026', { start: null, end: '2026-12' }],
+      [
+        'Term Began December 2024 - Appointment Ends December 2028',
+        { start: '2024-12', end: '2028-12' },
+      ],
+      ['12/02/2022 to 12/04 /2026', { start: '2022-12-02', end: '2026-12-04' }],
+      ['(2025-2029)', { start: '2025', end: '2029' }],
+      ['current term will expire on 12/31/27', { start: null, end: '2027-12-31' }],
+    ] as const) {
+      expect(parseStreamlineCardTerm(raw), raw).toEqual({ term: expected, unparsedTerm: false });
+    }
+
+    for (const unparsed of [
+      'Next election date 11/3/2026',
+      'Next election date 11/2/2028',
+      '4 years',
+      'Term 4 Years',
+      '4 Year Term',
+      '4 year term (2027)',
+      'Elected 2003',
+      '2024 - Present',
+    ]) {
+      expect(parseStreamlineCardTerm(unparsed), unparsed).toEqual({
+        term: null,
+        unparsedTerm: true,
+      });
+    }
+
+    expect(parseStreamlineCardTerm('At Will')).toEqual({ term: null, unparsedTerm: false });
+  });
+
+  it('reads real official Streamline special-district board fixtures cleanly with zero PII', () => {
+    const fixtureDir = join(import.meta.dirname, '__fixtures__');
+    const readFixture = (file: string, url: string) => {
+      const html = readFileSync(join(fixtureDir, file), 'utf8');
+      return { html, read: readBodyPage({ url, html, role: 'members', today: '2026-12-27' }) };
+    };
+
+    // Alpine Springs: bare MM/DD/YY dates after Term: label (4 expired 2026-11-30, 1 current 2028-11-30).
+    const alpine = readFixture(
+      'streamline-alpine-springs.html',
+      'https://www.alpinesprings.org/board-members',
+    );
+    expect(alpine.read.family).toBe('streamline');
+    expect(alpine.read.members).toHaveLength(5);
+    expect(alpine.read.members.map((m) => [m.name.full, m.termEnd])).toEqual([
+      ['Janet Grant', '2026-11-30'],
+      ['Bert Clement', '2028-11-30'],
+      ['Evan Salke', '2026-11-30'],
+      ['Christine York', '2026-11-30'],
+      ['Kurt Gooding', '2026-11-30'],
+    ]);
+    expectQuotesClean(alpine.read, alpine.html);
+
+    // Seeley County Water District: all 5/5 read despite zero-width characters in name and term.
+    const seeley = readFixture(
+      'streamline-seeley-water.html',
+      'https://seeleywater.specialdistrict.org/board-members',
+    );
+    expect(seeley.read.family).toBe('streamline');
+    expect(seeley.read.members).toHaveLength(5);
+    expect(seeley.read.members.map((m) => [m.name.full, m.termStart, m.termEnd])).toEqual([
+      ['Bianca M. Vasquez', '2025', '2029'],
+      ['Keith Baird', '2026', '2028'],
+      ['Jason Grima', '2026', '2030'],
+      ['Donald Murphy', '2021', '2026'],
+      ['Leslie Hill', '2021', '2026'],
+    ]);
+    expectQuotesClean(seeley.read, seeley.html);
+
+    // Chester Public Utility District: all 5/5 read despite inner h2 headings inside the intro article.
+    const chester = readFixture(
+      'streamline-chester-pud.html',
+      'https://www.chesterpud.org/board-members',
+    );
+    expect(chester.read.family).toBe('streamline');
+    expect(chester.read.members).toHaveLength(5);
+    expect(chester.read.members.map((m) => [m.name.full, m.termEnd])).toEqual([
+      ['Steve Graffweg', '2027-12-03'],
+      ['Tami Tharpe', '2027-12-03'],
+      ['Kimberly Green', '2027-12-03'],
+      ['Rick Paulsen', '2027-12-03'],
+      ['Justin Bottini', '2027-12-03'],
+    ]);
+    expectQuotesClean(chester.read, chester.html);
+
+    // Apple Valley Foothill: Next election date yields no termEnd and flags unparsedTerm (staff dropped).
+    const avfcwd = readFixture(
+      'streamline-avfcwd.html',
+      'https://avfcwd.specialdistrict.org/board-members',
+    );
+    expect(avfcwd.read.family).toBe('streamline');
+    expect(avfcwd.read.members).toHaveLength(5);
+    expect(avfcwd.read.members.every((m) => m.termEnd === null && m.unparsedTerm === true)).toBe(
+      true,
+    );
+    expect(avfcwd.read.counts['member_unparsed_term']).toBe(5);
+    expectQuotesClean(avfcwd.read, avfcwd.html);
+  });
+
+  it('refuses Streamline foundation, association, executive, and advisory boards and excludes open-position vacancies', () => {
+    const makeStreamlineBoard = (title: string, heading: string) => `<html>
+      <head><title>${title}</title></head>
+      <body><main>
+        <article id="poc" class="full-poc"><header><h2><span>${heading}</span></h2></header></article>
+        <section class="poc-instances"><div class="items">
+          <article class="poc-instance"><a class="inner" href="/a"><header><h3><span>Avery Quill</span></h3></header><p class="teaser"><strong>Position:</strong> President<br><strong>Term:</strong> 2028<br></p></a></article>
+          <article class="poc-instance"><a class="inner" href="/b"><header><h3><span>Blake Marrow</span></h3></header><p class="teaser"><strong>Position:</strong> Director<br><strong>Term:</strong> 2028<br></p></a></article>
+        </div></section>
+      </main></body>
+    </html>`;
+
+    for (const [title, heading] of [
+      ['Board Members - Fixture Parks Foundation', 'Board Members'],
+      ['Foundation Board Members - Fixture District', 'Foundation Board Members'],
+      ['Board Members - Special Districts Association', 'Board Members'],
+      ['Executive Board - State Water Association', 'Executive Board'],
+      ['Board Members - Citizens Advisory Board', 'Board Members'],
+      ['Advisory Board - Fixture District', 'Advisory Board'],
+    ] as const) {
+      const read = page(makeStreamlineBoard(title, heading));
+      expect(read.members, `${title} / ${heading}`).toEqual([]);
+    }
+
+    const numberedHtml = `<html>
+      <head><title>Board Members - Fixture Water Control District</title></head>
+      <body><main>
+        <article id="poc" class="full-poc"><header><h2><span>Board Members</span></h2></header></article>
+        <section class="poc-instances"><div class="items">
+          <article class="poc-instance"><a class="inner" href="/p1"><header><h3><span>Avery Quill</span></h3></header><p class="teaser"><strong>Position:</strong> 1<br><strong>Term:</strong> 6-30-2027<br></p></a></article>
+          <article class="poc-instance"><a class="inner" href="/p2"><header><h3><span>Blake Marrow</span></h3></header><p class="teaser"><strong>Position:</strong> 2 President<br><strong>Term:</strong> June 30 2029<br></p></a></article>
+          <article class="poc-instance"><a class="inner" href="/p3"><header><h3><span>Open Position</span></h3></header><p class="teaser"><strong>Position:</strong> 3<br><strong>Term:</strong> June 30 2029<br></p></a></article>
+        </div></section>
+      </main></body>
+    </html>`;
+    const numbered = page(numberedHtml);
+    expect(numbered.family).toBe('streamline');
+    expect(summary(numbered).map((m) => [m.name, m.seat, m.end])).toEqual([
+      ['Avery Quill', 'Position 1', '2027-06-30'],
+      ['Blake Marrow', 'Position 2', '2029-06-30'],
+    ]);
+    expectQuotesClean(numbered, numberedHtml);
   });
 });

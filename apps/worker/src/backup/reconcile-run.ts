@@ -132,6 +132,11 @@ export interface ReconcileStore {
     limit: number,
   ): Promise<{ mediaId: string; postId: string; keys: string[] }[]>;
   removePostForMissingMedia(postId: string, apply: boolean): Promise<boolean>;
+  /**
+   * Leaves every file checked before its post to the usual way: its objects may have been deleted
+   * since the backup, and no post may go live on them. Returns how many.
+   */
+  leaveEarlyMedia(apply: boolean): Promise<number>;
 }
 
 export type ReplayListPrefix = 'replay/deletions/' | 'replay/moderation/';
@@ -485,7 +490,8 @@ async function checkMedia(
     }
     after = last.mediaId;
   }
-  deps.log.info('reconcile.step', { step: 4, ...counts });
+  const earlyLeft = await deps.store.leaveEarlyMedia(options.apply);
+  deps.log.info('reconcile.step', { step: 4, ...counts, earlyLeft });
 }
 
 /**

@@ -26,6 +26,8 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:WI', kind: 'state', name: 'Wisconsin', parentKey: null },
   { key: 'census:550001', kind: 'county', name: 'Milwaukee County', parentKey: null },
   { key: 'census:550002', kind: 'county', name: 'Dane County', parentKey: null },
+  { key: 'census:550003', kind: 'county', name: 'St. Croix County', parentKey: null },
+  { key: 'census:550004', kind: 'county', name: 'Grant County', parentKey: null },
   { key: 'census:550100', kind: 'city', name: 'Madison city', parentKey: null },
   { key: 'census:550101', kind: 'city', name: 'Shorewood village', parentKey: null },
   {
@@ -191,10 +193,37 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'wi-dane-sheriff',
+    title: 'Dane County Sheriff',
+    jurisdictionKey: 'census:550002',
+    districtKey: 'census:550002',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'wi-dane-cc',
     title: 'Dane County Clerk of Circuit Court',
     jurisdictionKey: 'census:550002',
     districtKey: 'census:550002',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wi-stcroix-sheriff',
+    title: 'St. Croix County Sheriff',
+    jurisdictionKey: 'census:550003',
+    districtKey: 'census:550003',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wi-grant-coroner',
+    title: 'Grant County Coroner',
+    jurisdictionKey: 'census:550004',
+    districtKey: 'census:550004',
     officeTypeId: 'county-row-other',
     seats: 1,
     placeholder: false,
@@ -299,7 +328,18 @@ describe('WI results contest map', () => {
   it('resolves county row officers, municipal executives, and Milwaukee School Board', () => {
     expect(resolveOffice(row('Milwaukee County Executive'), PARSE)).toBe('wi-milw-exec');
     expect(resolveOffice(row('Milwaukee County Comptroller'), PARSE)).toBe('wi-milw-comp');
+    expect(resolveOffice(row('Dane County Sheriff'), PARSE)).toBe('wi-dane-sheriff');
+    expect(resolveOffice(row('Sheriff', { jurisdiction_text: 'Dane County' }), PARSE)).toBe(
+      'wi-dane-sheriff',
+    );
+    expect(resolveOffice(row('Sheriff, Dane County'), PARSE)).toBe('wi-dane-sheriff');
+    expect(resolveOffice(row('St Croix County Sheriff'), PARSE)).toBe('wi-stcroix-sheriff');
     expect(resolveOffice(row('Dane County Clerk of Circuit Court'), PARSE)).toBe('wi-dane-cc');
+    expect(resolveOffice(row('Dane County Clerk of Courts'), PARSE)).toBe('wi-dane-cc');
+    expect(resolveOffice(row('Clerk of Courts', { jurisdiction_text: 'Dane County' }), PARSE)).toBe(
+      'wi-dane-cc',
+    );
+    expect(resolveOffice(row('Coroner - Grant County'), PARSE)).toBe('wi-grant-coroner');
     expect(resolveOffice(row('Dane County Register of Deeds'), PARSE)).toBe('wi-dane-rod');
     expect(resolveOffice(row('Mayor, City of Madison'), PARSE)).toBe('wi-mad-mayor');
     expect(resolveOffice(row('Shorewood Village President'), PARSE)).toBe('wi-shore-pres');

@@ -1,0 +1,31 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  ME_MPA_DISTRICT_ATTORNEYS,
+  readMeMpaDistrictAttorneys,
+} from '../../../sources/state-local-rosters/me-mpa-district-attorneys.ts';
+import {
+  ME_MACD_CONSERVATION_WEBSITES,
+  readMeMacdConservationWebsites,
+} from '../../../sources/state-local-rosters/me-macd-conservation-websites.ts';
+import {
+  ME_MRDA_DEEDS_WEBSITES,
+  readMeMrdaDeedsWebsites,
+} from '../../../sources/state-local-rosters/me-mrda-deeds-websites.ts';
+import {
+  ME_MCCA_COUNTY_OFFICIALS,
+  readMeMccaCountyOfficials,
+} from '../../../sources/state-local-rosters/me-mcca-county-officials.ts';
+import {
+  ME_DEMOCRATIC_STATE_COMMITTEE,
+  readMeDemocraticStateCommittee,
+} from '../../../sources/state-local-rosters/me-party-batch1.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials],
+  [ME_MPA_DISTRICT_ATTORNEYS.key, readMeMpaDistrictAttorneys],
+  [ME_MACD_CONSERVATION_WEBSITES.key, readMeMacdConservationWebsites],
+  [ME_MRDA_DEEDS_WEBSITES.key, readMeMrdaDeedsWebsites],
+  [ME_DEMOCRATIC_STATE_COMMITTEE.key, readMeDemocraticStateCommittee],
+];
+
+export const GATED_READERS: readonly string[] = [];

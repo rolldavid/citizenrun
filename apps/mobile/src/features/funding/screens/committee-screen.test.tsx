@@ -112,7 +112,7 @@ beforeAll(async () => {
 describe('CommitteeScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(17);
+    expect(Object.keys(FIXTURES)).toHaveLength(20);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -209,9 +209,16 @@ describe('CommitteeScreenView', () => {
       for (const id of idsIn(root)) {
         expect(id, name).not.toMatch(/^(?:person|profile|office)\./u);
       }
-      // No way from here to a person's or a user's page.
+      // No way from here to a person's or a user's page, but the one a campaign committee is of.
+      const own =
+        vm.status === 'ready' && vm.data.committee.campaignOf
+          ? `/c/${vm.data.committee.campaignOf.slug}/funding`
+          : null;
       for (const link of root.querySelectorAll('a[href]')) {
         const href = link.getAttribute('href') ?? '';
+        if (href === own) {
+          continue;
+        }
         expect(href, name).not.toMatch(/^\/(?:c|u)\//u);
       }
       if (vm.status === 'ready') {
@@ -221,6 +228,76 @@ describe('CommitteeScreenView', () => {
         );
       }
     }
+  });
+
+  it('says where the money comes from, one period at a time', () => {
+    draw(fixtures.committeeSources);
+    const block = screen.getByTestId('committee.sources');
+    expect(within(block).getByRole('heading', { name: 'Where money comes from' })).toBeTruthy();
+    expect(block.textContent).toContain('Named gifts to this committee: $4,150,000.');
+    fireEvent.click(within(block).getByRole('radio', { name: '2023-24' }));
+    const older = screen.getByTestId('committee.sources');
+    expect(older.textContent).toContain('Named gifts to this committee: $3,880,000.');
+    expect(older.textContent).not.toContain('$4,150,000');
+  });
+
+  it('gives the reason and no table where too few donors can be grouped, and no block without any', () => {
+    draw(fixtures.committeeFewDonors);
+    const block = screen.getByTestId('committee.sources');
+    expect(block.textContent).toContain('Too few donors in any one industry to show this.');
+    expect(screen.queryByTestId('committee.sources-table')).toBeNull();
+    expect(screen.queryByTestId('committee.sources-period')).toBeNull();
+    draw(fixtures.committeeReady);
+    expect(screen.queryByTestId('committee.sources')).toBeNull();
+    expect(screen.queryByTestId('committee.lobbying')).toBeNull();
+  });
+
+  it("says whose campaign committee it is in the place of the sources, and leads to that person's page", () => {
+    draw(fixtures.committeeOwnCampaign);
+    const block = screen.getByTestId('committee.campaign');
+    expect(block.textContent).toBe(
+      "Where money comes fromThis is a campaign committee of Dana Fixture. The whole campaign's money is shown together on their page.Dana Fixture's funding",
+    );
+    const link = within(block).getByRole('link', { name: "Dana Fixture's funding" });
+    expect(link.getAttribute('href')).toBe('/c/dana-fixture/funding');
+    expect(screen.queryByTestId('committee.sources')).toBeNull();
+    // With a period that has sources the block is theirs.
+    const sources = readyOf(fixtures.committeeSources);
+    draw(
+      withData(sources, {
+        committee: {
+          ...sources.data.committee,
+          campaignOf: { name: 'Dana Fixture', slug: 'dana-fixture' },
+        },
+      }),
+    );
+    expect(screen.getByTestId('committee.sources')).toBeTruthy();
+    expect(screen.queryByTestId('committee.campaign')).toBeNull();
+  });
+
+  it('shows pay and expenses to a state in two columns', () => {
+    draw(fixtures.committeeSources);
+    const table = screen.getByTestId('committee.lobbying-0-table');
+    for (const name of ['Year', 'Pay to lobbyists', 'Expenses']) {
+      expect(within(table).getByRole('columnheader', { name })).toBeTruthy();
+    }
+    expect(table.textContent).toContain('$182,500');
+    expect(table.textContent).toContain('Not known yet');
+  });
+
+  it('opens with 20 transfers and brings more when asked, the first new one with the focus', () => {
+    draw(fixtures.committeeSources);
+    const rows = () => screen.getAllByText(/^Fixture Transfer Committee \d+$/u);
+    expect(rows()).toHaveLength(20);
+    const more = screen.getByRole('button', { name: 'Show more: Transfers to other committees' });
+    fireEvent.click(more);
+    expect(rows()).toHaveLength(40);
+    expect(document.activeElement?.textContent).toBe('Fixture Transfer Committee 21 2025-26');
+    fireEvent.click(screen.getByTestId('committee.transfers-more'));
+    expect(rows()).toHaveLength(45);
+    expect(screen.queryByTestId('committee.transfers-more')).toBeNull();
+    draw(fixtures.committeeSuperPac);
+    expect(screen.queryByTestId('committee.transfers-more')).toBeNull();
   });
 
   it('block 8 sits between status and links', () => {

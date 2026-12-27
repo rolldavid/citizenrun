@@ -53,7 +53,10 @@ const GS_163_294_2 = `${GS}/Chapter_163/GS_163-294.2.html`;
 const GS_103_4 = `${GS}/Chapter_103/GS_103-4.html`;
 const GS_103_5 = `${GS}/Chapter_103/GS_103-5.html`;
 const GS_115C_37 = `${GS}/Chapter_115C/GS_115C-37.html`;
+const GS_130A_50 = `${GS}/Chapter_130A/GS_130A-50.html`;
 const GS_139_6 = `${GS}/Chapter_139/GS_139-6.html`;
+const SL_2023_30 =
+  'https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-30.html';
 const OSHR_HOLIDAYS = 'https://oshr.nc.gov/state-employee-resources/benefits/leave/holidays';
 
 // The official pages state no effective date for these texts; each validFrom is the opening day of
@@ -106,6 +109,18 @@ const SOIL_WATER_DATE = cite(
   GS_139_6,
   'All elections for members of the district board of supervisors shall be held at the same time as the regular election for county officers beginning in November 1974. The election shall be nonpartisan and no primary election shall be held.',
   FROM_2022_SOIL_WATER,
+);
+const SANITARY_DISTRICT_DATE = cite(
+  'N.C.G.S. § 163-279(b)',
+  GS_163_279,
+  'Beginning in 1973, sanitary district elections shall be held at the times provided in this section or in G.S. 130A-50(b1).',
+  FROM_2023_MUNICIPAL,
+);
+const SANITARY_DISTRICT_EVEN_DATE = cite(
+  'N.C.G.S. § 130A-50(f)',
+  GS_130A_50,
+  'A sanitary district board may adopt a resolution to require the election of the sanitary district board to be at the time of the election for county officers.',
+  FROM_2023_MUNICIPAL,
 );
 const MUNICIPAL_PLURALITY_DATE = cite(
   'N.C.G.S. § 163-279(a)(1)',
@@ -552,6 +567,7 @@ const SCHEDULES = [
   'nc_municipal_runoff',
   'nc_school',
   'nc_soil_water',
+  'nc_sanitary_district',
   'nc_trial_court',
   'nc_no_public_election',
 ] as const;
@@ -688,6 +704,161 @@ const SHERIFF_TERM = cite(
   'Sheriff County At the regular election Four years, from the for members of the General first Monday in Assembly immediately December next after preceding the termination election of each regular term',
   FROM_2020_CYCLE,
 );
+const COUNTY_COMMISSION_TERM = cite(
+  'N.C.G.S. § 163-1(a)',
+  GS_163_1,
+  'County County At the regular election Two years, from the Commissioners for members of the General first Monday in Assembly immediately December next after preceding the termination election of each regular term',
+  FROM_2020_CYCLE,
+);
+const WAKE_DISTRICTS_4_5_6 = cite(
+  'S.L. 2023-30, § 1(d)(1)',
+  SL_2023_30,
+  'In 2024, and every four years thereafter, the members elected from Districts 4, 5, and 6 shall each serve a four-year term.',
+  '2023-06-07',
+);
+const WAKE_DISTRICTS_1_2_3_7 = cite(
+  'S.L. 2023-30, § 1(d)(2)',
+  SL_2023_30,
+  'In 2026, and every four years thereafter, the members elected from Districts 1, 2, 3, and 7 shall each serve a four-year term.',
+  '2023-06-07',
+);
+const WAKE_DISTRICT_2024_CYCLE: Cycle = {
+  first: 2024,
+  every: 4,
+  last: null,
+  citation: WAKE_DISTRICTS_4_5_6,
+};
+const WAKE_DISTRICT_2026_CYCLE: Cycle = {
+  first: 2026,
+  every: 4,
+  last: null,
+  citation: WAKE_DISTRICTS_1_2_3_7,
+};
+const COUNTY_COMMISSION_KEY_CYCLES: ReadonlyMap<string, Cycle> = new Map([
+  ['wake-county-board-of-commissioners-district-1', WAKE_DISTRICT_2026_CYCLE],
+  ['wake-county-board-of-commissioners-district-2', WAKE_DISTRICT_2026_CYCLE],
+  ['wake-county-board-of-commissioners-district-3', WAKE_DISTRICT_2026_CYCLE],
+  ['wake-county-board-of-commissioners-district-4', WAKE_DISTRICT_2024_CYCLE],
+  ['wake-county-board-of-commissioners-district-5', WAKE_DISTRICT_2024_CYCLE],
+  ['wake-county-board-of-commissioners-district-6', WAKE_DISTRICT_2024_CYCLE],
+  ['wake-county-board-of-commissioners-district-7', WAKE_DISTRICT_2026_CYCLE],
+]);
+const WAKE_COUNTY_UNIT = 'census:194514';
+const WAKE_2026_DISTRICTS: ReadonlySet<string> = new Set(['1', '2', '3', '7']);
+const WAKE_2024_DISTRICTS: ReadonlySet<string> = new Set(['4', '5', '6']);
+
+/**
+ * Craven, Jones, and Wilson counties elect all seven commissioner seats concurrently every four
+ * years (2018, 2022, 2026, 2030).
+ */
+const QUADRENNIAL_COUNTY_BOARD_UNITS: ReadonlySet<string> = new Set([
+  'census:205055', // Craven County
+  'census:171102', // Jones County
+  'census:131691', // Wilson County
+]);
+const QUADRENNIAL_COUNTY_BOARD_CYCLE: Cycle = {
+  first: 2018,
+  every: 4,
+  last: null,
+  citation: COUNTY_COMMISSION_TERM,
+};
+
+/**
+ * Sanitary and regional water/sewer districts that hold odd-year November elections under
+ * G.S. 163-279(b) and G.S. 130A-50, keyed by Census unit key.
+ */
+const SANITARY_ODD_BIENNIAL: Cycle = {
+  first: MUNICIPAL_FIRST_YEAR,
+  every: 2,
+  last: null,
+  citation: SANITARY_DISTRICT_DATE,
+};
+const SANITARY_ODD_2021_QUADRENNIAL: Cycle = {
+  first: 2021,
+  every: 4,
+  last: null,
+  citation: SANITARY_DISTRICT_DATE,
+};
+const SANITARY_ODD_2023_QUADRENNIAL: Cycle = {
+  first: 2023,
+  every: 4,
+  last: null,
+  citation: SANITARY_DISTRICT_DATE,
+};
+const SANITARY_DISTRICT_UNIT_CYCLES: ReadonlyMap<string, Cycle> = new Map([
+  ['census:153583', SANITARY_ODD_2021_QUADRENNIAL], // Belfast-Patetown Sanitary District
+  ['census:153582', SANITARY_ODD_2021_QUADRENNIAL], // Eastern Wayne Sanitary District
+  ['census:153581', SANITARY_ODD_2021_QUADRENNIAL], // Southeastern Wayne Sanitary District
+  ['census:110179', SANITARY_ODD_2023_QUADRENNIAL], // Northwestern Wayne Sanitary District
+  ['census:198232', SANITARY_ODD_2023_QUADRENNIAL], // Southwestern Wayne Sanitary District
+  ['census:110129', SANITARY_ODD_BIENNIAL], // Brunswick Regional Water and Sewer
+  ['census:131849', SANITARY_ODD_BIENNIAL], // Fork Township Sanitary District
+  ['census:131807', SANITARY_ODD_BIENNIAL], // Roanoke Rapids Sanitary District
+  ['census:153479', SANITARY_ODD_BIENNIAL], // Sedgefield Sanitary District
+  ['census:192809', SANITARY_ODD_BIENNIAL], // Southeast Brunswick Sanitary District
+  ['census:131852', SANITARY_ODD_BIENNIAL], // Southern Wayne Sanitary District
+  ['census:153501', SANITARY_ODD_BIENNIAL], // Whitley Heights Sanitary District
+  ['census:205088', SANITARY_ODD_BIENNIAL], // Woodfin Sanitary District
+  ['census:110137', SANITARY_ODD_BIENNIAL], // Goldston-Gulf Sanitary District
+]);
+
+function wakeDistrictNumber(districtKey: string | null | undefined): string | null {
+  if (districtKey === null || districtKey === undefined) return null;
+  const tail = districtKey.slice(districtKey.lastIndexOf(':') + 1);
+  const match = /^(?:district-)?0*([1-7])$/u.exec(tail);
+  return match?.[1] ?? null;
+}
+
+function countyCommissionCycle(office: OfficeRef): Cycle | undefined {
+  const byKey = COUNTY_COMMISSION_KEY_CYCLES.get(office.templateKey);
+  if (byKey !== undefined) {
+    return byKey;
+  }
+  const unitKey = office.jurisdictionKey;
+  if (unitKey === null || unitKey === undefined) {
+    return undefined;
+  }
+  if (unitKey === WAKE_COUNTY_UNIT) {
+    const num = wakeDistrictNumber(office.districtKey);
+    if (num !== null) {
+      if (WAKE_2026_DISTRICTS.has(num)) return WAKE_DISTRICT_2026_CYCLE;
+      if (WAKE_2024_DISTRICTS.has(num)) return WAKE_DISTRICT_2024_CYCLE;
+    }
+  }
+  if (QUADRENNIAL_COUNTY_BOARD_UNITS.has(unitKey)) {
+    return QUADRENNIAL_COUNTY_BOARD_CYCLE;
+  }
+  return undefined;
+}
+
+function sanitaryDistrictContests(office: OfficeRef, year: number): ContestOut[] {
+  const unitCycle =
+    office.jurisdictionKey === null || office.jurisdictionKey === undefined
+      ? undefined
+      : SANITARY_DISTRICT_UNIT_CYCLES.get(office.jurisdictionKey);
+  if (unitCycle !== undefined) {
+    return year >= unitCycle.first && (year - unitCycle.first) % unitCycle.every === 0
+      ? [contest(novemberElectionDay(year), 'general', null, unitCycle.citation)]
+      : [];
+  }
+  if (office.derivedCycle !== null) {
+    if (!inCycle(office.derivedCycle, year)) {
+      return [];
+    }
+    return [
+      contest(
+        novemberElectionDay(year),
+        'general',
+        null,
+        year % 2 === 1 ? SANITARY_DISTRICT_DATE : SANITARY_DISTRICT_EVEN_DATE,
+      ),
+    ];
+  }
+  return oddMunicipalYear(year)
+    ? [contest(novemberElectionDay(year), 'general', null, SANITARY_DISTRICT_DATE)]
+    : [];
+}
+
 const FOUR_YEAR_COUNTY_TYPES: ReadonlySet<string> = new Set(['sheriff', 'county-row-other']);
 const COUNTY_OFFICER_CYCLES: ReadonlyMap<string, Cycle> = new Map([
   ['sheriff', { first: 2026, every: 4, last: null, citation: SHERIFF_TERM }],
@@ -769,28 +940,45 @@ function trialCourtContests(office: OfficeRef, year: number): ContestOut[] {
 
 type MunicipalYear = { readonly elected: boolean; readonly citation: Citation | null };
 
-/** Whether a municipal office is elected in `year`, and the charter text that says so when keyed. */
+/**
+ * Whether a municipal office is elected in `year`, and the charter text that says so when keyed.
+ * Keyed charter schedules always win; otherwise a verified cycle row (`derivedCycle`) governs
+ * which years are elected, falling back to the odd-year statutory default of G.S. 163-279(a).
+ */
 function municipalYear(office: OfficeRef, year: number): MunicipalYear {
   const cycles = KEYED_TYPES.has(office.officeTypeId)
     ? KEY_CYCLES.get(office.templateKey)
     : undefined;
-  if (cycles === undefined || year < Math.min(...cycles.map((c) => c.first))) {
-    return { elected: oddMunicipalYear(year), citation: null };
+  if (cycles !== undefined && year >= Math.min(...cycles.map((c) => c.first))) {
+    const match = cycles.find(
+      (c) =>
+        year >= c.first && (c.last === null || year <= c.last) && (year - c.first) % c.every === 0,
+    );
+    return { elected: match !== undefined, citation: match?.citation ?? null };
   }
-  const match = cycles.find(
-    (c) =>
-      year >= c.first && (c.last === null || year <= c.last) && (year - c.first) % c.every === 0,
-  );
-  return { elected: match !== undefined, citation: match?.citation ?? null };
+  const derived = cycleOf(office, undefined);
+  if (derived !== undefined) {
+    return { elected: inCycle(derived, year), citation: null };
+  }
+  return { elected: oddMunicipalYear(year), citation: null };
 }
 
 function ncContests(office: OfficeRef, year: number): readonly ContestOut[] {
   switch (office.schedule) {
-    case 'nc_state_general':
+    case 'nc_state_general': {
       if (FOUR_YEAR_COUNTY_TYPES.has(office.officeTypeId)) {
         return countyOfficerContests(office, year);
       }
+      if (office.officeTypeId === 'county-commission') {
+        const boardCycle = countyCommissionCycle(office);
+        if (boardCycle !== undefined) {
+          return year >= boardCycle.first && (year - boardCycle.first) % boardCycle.every === 0
+            ? stateCycle(office, year, boardCycle.citation)
+            : [];
+        }
+      }
       return year % 2 === 0 ? stateCycle(office, year, GENERAL_BIENNIAL) : [];
+    }
     case 'nc_state_general_quadrennial':
       return year % 4 === 0 ? stateCycle(office, year, GENERAL_QUADRENNIAL) : [];
     case 'nc_trial_court':
@@ -801,6 +989,8 @@ function ncContests(office: OfficeRef, year: number): readonly ContestOut[] {
       return year % 2 === 0
         ? [contest(novemberElectionDay(year), 'general', null, SOIL_WATER_DATE)]
         : [];
+    case 'nc_sanitary_district':
+      return sanitaryDistrictContests(office, year);
     case 'nc_municipal': {
       const { elected, citation } = municipalYear(office, year);
       return elected
@@ -1153,6 +1343,7 @@ function ncCertification(office: OfficeRef, contestRef: ContestRef): Computed<Is
       return kind === 'general' ? after(date, 21, STATE_CANVASS) : null;
     case 'nc_school':
     case 'nc_soil_water':
+    case 'nc_sanitary_district':
     case 'nc_municipal':
     case 'nc_municipal_primary':
       return after(date, 10, COUNTY_CANVASS);

@@ -19,6 +19,11 @@ import {
   arCountiesPart,
 } from '@citizenrun/rules/states/ar/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { arCounties } from '../../sources/state-local-rosters/ar.ts';
+import {
+  AR_SHERIFF_COLLECTOR_COUNTIES,
+  AR_TREASURER_COLLECTOR_COUNTIES,
+} from '../../sources/state-local-rosters/ar-aac-county-officers.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -123,15 +128,15 @@ function countyOffices(from: PilotRun, key: string): Row[] {
 
 /**
  * The offices every county gets from the fragment, worked by hand from its entries: the county
- * judge, the six officers of art. 7, secs. 19 and 46, the county clerk's placeholder seat (each
- * county may elect one, Amendment 41 as amended by Amendment 95, and no source read names which),
- * and one justice of the peace for each quorum court district.
+ * judge, the seven county officers of art. 7, secs. 19 and 46 (including the single-seat county
+ * clerk confirmed across all 75 Arkansas counties), and one justice of the peace for each quorum
+ * court district.
  */
-function expectedOffices(county: string, districts: number): Row[] {
+function expectedOffices(county: string, districts: number, hasTaxCollector = false): Row[] {
   const rows: Row[] = [
     [`${county} Assessor`, 'county-assessor', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
-    [`${county} Clerk`, 'county-clerk', 1, true],
+    [`${county} Clerk`, 'county-clerk', 1, false],
     [`${county} Constable`, 'county-row-other', 1, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Judge`, 'county-executive', 1, false],
@@ -139,6 +144,9 @@ function expectedOffices(county: string, districts: number): Row[] {
     [`${county} Surveyor`, 'county-row-other', 1, false],
     [`${county} Treasurer`, 'county-treasurer', 1, false],
   ];
+  if (hasTaxCollector) {
+    rows.push([`${county} Tax Collector`, 'county-treasurer', 1, false]);
+  }
   for (let n = 1; n <= districts; n++) {
     rows.push([
       `${county} Justice of the Peace, District ${String(n)}`,
@@ -219,6 +227,7 @@ describe('Arkansas counties fragment', () => {
       'coroner',
       'treasurer',
       'perry-tax-collector',
+      'tax-collector',
       'surveyor',
       'justices-of-the-peace-15',
       'justices-of-the-peace-13',
@@ -250,17 +259,18 @@ describe('Arkansas counties fragment', () => {
     ]);
     expect(arCountiesPart.trackSets).toEqual([AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR]);
     expect(whole.template.county_pay).toBe('local');
-    // One placeholder entry, the county clerk's. Constables use seat_count_known: false so each
-    // county expands an office for township constables whose count varies locally.
-    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([
-      'county-clerk',
-    ]);
+    // No placeholder county entries remain: county clerks have a verified single seat across all
+    // 75 counties, and constables use seat_count_known: false so each county expands an office for
+    // township constables whose count varies locally.
+    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([]);
   });
 
   it('each saved unit expands to its offices', () => {
     expect(countyOffices(run, PULASKI_COUNTY)).toEqual(expectedOffices('Pulaski County', 15));
-    expect(countyOffices(run, CRAIGHEAD_COUNTY)).toEqual(expectedOffices('Craighead County', 13));
-    expect(countyOffices(run, BAXTER_COUNTY)).toEqual(expectedOffices('Baxter County', 11));
+    expect(countyOffices(run, CRAIGHEAD_COUNTY)).toEqual(
+      expectedOffices('Craighead County', 13, true),
+    );
+    expect(countyOffices(run, BAXTER_COUNTY)).toEqual(expectedOffices('Baxter County', 11, true));
     expect(countyOffices(run, CALHOUN_COUNTY)).toEqual(expectedOffices('Calhoun County', 9));
   });
 
@@ -289,8 +299,9 @@ describe('Arkansas counties fragment', () => {
   it("Hempstead County's quorum court keeps its eleven districts", () => {
     // The Secretary of State's district layer gives Hempstead County eleven districts, though its
     // population falls in the nine-district class; its own entry applies, and the class entry not.
+    // Hempstead also splits Sheriff and Tax Collector for 2027, so it expands Tax Collector.
     expect(countyOffices(hempstead, HEMPSTEAD_COUNTY)).toEqual(
-      expectedOffices('Hempstead County', 11),
+      expectedOffices('Hempstead County', 11, true),
     );
     expect(
       officeByTitle(
@@ -457,7 +468,7 @@ describe('Arkansas counties fragment', () => {
     ).toEqual([['nonpartisan', '2025-11-03', '2025-11-12', '2025-07-20', '2025-09-18', null]]);
   });
 
-  it('the county clerk is the only placeholder office of a county', () => {
+  it('every county clerk expands as a single-seat non-placeholder office', () => {
     for (const [from, key, county] of [
       [run, PULASKI_COUNTY, 'Pulaski County'],
       [run, CRAIGHEAD_COUNTY, 'Craighead County'],
@@ -470,7 +481,14 @@ describe('Arkansas counties fragment', () => {
           .filter((o) => o.placeholder)
           .map((o) => [o.title, o.office_type_id, o.seats]),
         key,
-      ).toEqual([[`${county} Clerk`, 'county-clerk', 1]]);
+      ).toEqual([]);
+      const clerk = officeByTitle(from, key, `${county} Clerk`);
+      expect([clerk.office_type_id, clerk.seats, clerk.body_size, clerk.placeholder], key).toEqual([
+        'county-clerk',
+        1,
+        1,
+        false,
+      ]);
     }
   });
 });
@@ -659,15 +677,28 @@ describe('Arkansas statute pass, county', () => {
     expect(mergedEntry('sheriff').powers[0]?.citation).toBe(
       'Ark. Code § 14-14-1301(a)(5)(B)(i) (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)',
     );
-    // The county clerk's statute power is on its placeholder entry (7-5-401(a)); a placeholder
-    // office expands no power row (PIPE-expand step 2).
+    // The county clerk's statute power (Ark. Code § 7-5-401(a)) now expands onto every county clerk.
     expect(mergedEntry('county-clerk').powers.map((p): PowerRow => [p.power, p.relevance])).toEqual(
       [['election-administration', 2]],
     );
     expect(mergedEntry('county-clerk').powers[0]?.quote).toBe(
       'The county clerk shall be the custodian of the absentee ballots and early voting ballots for any early voting conducted by the county clerk.',
     );
-    expect(powersOf(merged, PULASKI_COUNTY, 'Pulaski County Clerk')).toEqual([]);
+    expect(
+      powersOf(merged, PULASKI_COUNTY, 'Pulaski County Clerk').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'election-administration',
+        2,
+        'The county clerk shall be the custodian of the absentee ballots and early voting ballots for any early voting conducted by the county clerk.',
+        ELC,
+      ],
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -705,6 +736,7 @@ describe('Arkansas statute pass, county', () => {
       ['public-fund-investment', 2],
     ]);
     expect(mergedEntry('perry-tax-collector').powers).toEqual([]);
+    expect(mergedEntry('tax-collector').powers).toEqual([]);
     const treasurer = powersOf(merged, BAXTER_COUNTY, 'Baxter County Treasurer');
     expect(treasurer.map((r) => [r.power_id, r.relevance, r.source_url])).toEqual([
       ['public-fund-investment', 2, ALA],
@@ -732,8 +764,60 @@ describe('Arkansas statute pass, county', () => {
       quote: 'take office on January 1, 2027.',
       citation: 'Act 985 of 2025, § 1(b)',
     });
-    // It applies to Perry County alone: no saved county gets a tax collector.
-    for (const unit of COUNTIES) {
+    // Perry County has its own Act 985 entry; the general tax-collector entry covers the other
+    // 50 separate-collector counties (51 total from 2027), leaving the 18 sheriff-collects and 6
+    // treasurer-collects counties without a separate tax collector.
+    const generalCollector = mergedEntry('tax-collector');
+    expect(generalCollector.office_type).toBe('county-treasurer');
+    expect(generalCollector.term_years?.value).toBe(4);
+    expect(generalCollector.term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    const perryPattern = new RegExp(collector.applies_to?.name_pattern ?? '^$');
+    const generalPattern = new RegExp(generalCollector.applies_to?.name_pattern ?? '^$');
+    const allNames = arCounties.map((c) => c.county);
+    expect(allNames).toHaveLength(75);
+    const withSeparateCollector = allNames.filter(
+      (name) => perryPattern.test(name) || generalPattern.test(name),
+    );
+    const matchedBoth = allNames.filter(
+      (name) => perryPattern.test(name) && generalPattern.test(name),
+    );
+    expect(matchedBoth).toEqual([]);
+    expect(withSeparateCollector).toHaveLength(51);
+    for (const sheriffCounty of AR_SHERIFF_COLLECTOR_COUNTIES) {
+      expect(withSeparateCollector, sheriffCounty).not.toContain(sheriffCounty);
+    }
+    for (const treasurerCounty of AR_TREASURER_COLLECTOR_COUNTIES) {
+      expect(withSeparateCollector, treasurerCounty).not.toContain(treasurerCounty);
+    }
+    // Six counties changing for 2027: Hempstead, Montgomery, Perry, Poinsett, Searcy get separate
+    // tax collectors; Ouachita combines with Treasurer and gets no separate collector.
+    for (const splitCounty of [
+      'Hempstead County',
+      'Montgomery County',
+      'Perry County',
+      'Poinsett County',
+      'Searcy County',
+    ]) {
+      expect(withSeparateCollector, splitCounty).toContain(splitCounty);
+    }
+    expect(withSeparateCollector).not.toContain('Ouachita County');
+    // Saved fixture counties: Baxter, Craighead, and Hempstead expand Tax Collector; Pulaski
+    // (treasurer collects) and Calhoun (sheriff collects) do not.
+    expect(
+      officesOf(merged, BAXTER_COUNTY).filter((o) => o.title.endsWith('Tax Collector')),
+    ).toHaveLength(1);
+    expect(
+      officesOf(merged, CRAIGHEAD_COUNTY).filter((o) => o.title.endsWith('Tax Collector')),
+    ).toHaveLength(1);
+    expect(
+      officesOf(mergedHempstead, HEMPSTEAD_COUNTY).filter((o) => o.title.endsWith('Tax Collector')),
+    ).toHaveLength(1);
+    for (const unit of [PULASKI_COUNTY, CALHOUN_COUNTY]) {
       expect(
         officesOf(merged, unit).filter((o) => o.title.endsWith('Tax Collector')),
         unit,
@@ -748,7 +832,9 @@ describe('Arkansas statute pass, county', () => {
       year_offset: 1,
     });
     expect(assessorStart?.citation).toBe('Ark. Code 14-15-201; 21-1-102');
-    // No other county officer's, justice's or prosecuting attorney's term start is loaded here.
+    // Ark. Code 21-1-102(a)(1): county officers, justices of the peace, and prosecuting attorneys
+    // begin on January 1 following their election.
+    const jan1After = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
     for (const key of [
       'county-judge',
       'sheriff',
@@ -760,7 +846,7 @@ describe('Arkansas statute pass, county', () => {
       ...JUSTICES,
       'prosecuting-attorney-district-6',
     ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual(jan1After);
     }
   });
 });

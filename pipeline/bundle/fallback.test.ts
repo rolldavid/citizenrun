@@ -7,16 +7,23 @@ import {
   BPersonAliasSchema,
   BPersonSchema,
 } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import {
   MAX_CONSECUTIVE_FALLBACK_DAYS,
   MAX_FALLBACK_STATES,
+  StateFallbackHistorySchema,
   acceptedFullVersion,
   applyStateFallbacks,
   evaluateFallbackPolicy,
+  noteUnseated,
+  settledHistory,
+  soundAcceptedRows,
+  unseatedOfState,
 } from './fallback.ts';
+import type { StateFallbackHistory } from './fallback.ts';
+import { district, holder, jurisdiction, office, person } from './testing/rows.ts';
 
 function stateRows(state: string, suffix: string, sharedPersonName: string): AssembledRows {
   const rows = emptyRows();
@@ -195,6 +202,117 @@ function mergeTwo(a: AssembledRows, b: AssembledRows): AssembledRows {
   return out;
 }
 
+describe('the holders of an older edition', () => {
+  const SEAT = 'ca-us-house-12';
+  const REP = 'fixture:rep';
+  const failed = new Set(['CA']);
+  const edition = (termEnd: string): AssembledRows => ({
+    ...emptyRows(),
+    jurisdictions: [jurisdiction('state:CA', { kind: 'state', state: 'CA' })],
+    districts: [district('tiger:cd:0612', { jurisdiction_key: 'state:CA' })],
+    offices: [office(SEAT, { jurisdiction_key: 'state:CA', district_key: 'tiger:cd:0612' })],
+    people: [person(REP)],
+    person_aliases: [
+      BPersonAliasSchema.parse({
+        source_key: `${REP}|Fixture Rep`,
+        person_key: REP,
+        alias: 'Fixture Rep',
+      }),
+    ],
+    officeholders: [holder(SEAT, REP, { term_end: termEnd })],
+  });
+  let history: StateFallbackHistory = { states: {} };
+  const night = (accepted: AssembledRows, fresh: AssembledRows, today: string) => {
+    const older = soundAcceptedRows(accepted, failed, fresh, today, (state) =>
+      unseatedOfState(history, state),
+    );
+    expect(older.failures).toEqual([]);
+    const { nextHistory } = evaluateFallbackPolicy(history, new Map([['CA', ['late']]]), today);
+    noteUnseated(nextHistory.states, older.people);
+    history = nextHistory;
+    return applyStateFallbacks(fresh, older.rows, failed);
+  };
+  beforeEach(() => {
+    history = { states: {} };
+  });
+
+  it('keep a member who was elected again on the last day of the old term and after it', () => {
+    for (const today of ['2027-01-02', '2027-01-03', '2027-01-04']) {
+      const after = night(edition('2027-01-03'), edition('2029-01-03'), today);
+      expect(after.officeholders, today).toMatchObject([
+        { person_key: REP, term_end: '2027-01-03', until: null },
+      ]);
+      expect(after.people, today).toHaveLength(1);
+    }
+  });
+
+  it('stay for sixty days after the term, and only the holding goes then, on every later night too', () => {
+    const last = night(edition('2027-01-03'), emptyRows(), '2027-03-04');
+    expect(last.officeholders).toHaveLength(1);
+    // No worked-out mark that the term ended: the row says what its source said.
+    expect(last.officeholders[0]?.term_ended_on ?? null).toBeNull();
+    let after = last;
+    for (const today of ['2027-03-05', '2027-03-06', '2027-03-07']) {
+      after = night(after, emptyRows(), today);
+      expect(after.officeholders, today).toEqual([]);
+      expect(
+        after.people.map((row) => row.source_key),
+        today,
+      ).toEqual([REP]);
+      expect(after.person_aliases, today).toHaveLength(1);
+      expect(after.offices, today).toHaveLength(1);
+      expect(history.states['CA']?.people, today).toEqual([REP]);
+    }
+  });
+
+  it('bring back no person of another state, who may have a new key there', () => {
+    const accepted = edition('2027-01-03');
+    accepted.people = [...accepted.people, person('fixture:old-key', { name: 'Fixture Moved' })];
+    const fresh = {
+      ...emptyRows(),
+      people: [person('fixture:new-key', { name: 'Fixture Moved' })],
+    };
+    let after = accepted;
+    for (const today of ['2027-03-05', '2027-03-06']) {
+      after = night(after, fresh, today);
+      expect(
+        after.people.map((row) => row.source_key),
+        today,
+      ).toEqual(['fixture:new-key', REP]);
+    }
+  });
+
+  it('are carried by no list of an entry that has none, and one is begun with the next to go', () => {
+    const entry = {
+      first_day: '2027-01-01',
+      last_day: '2027-03-04',
+      consecutive_days: 63,
+      reasons: ['late'],
+    };
+    history = StateFallbackHistorySchema.parse({ states: { CA: entry } });
+    const accepted = edition('2027-01-03');
+    accepted.people = [...accepted.people, person('fixture:unlisted')];
+    const after = night(accepted, emptyRows(), '2027-03-05');
+    expect(after.people.map((row) => row.source_key)).toEqual([REP]);
+    expect(history.states['CA']).toMatchObject({ first_day: '2027-01-01', people: [REP] });
+  });
+
+  it('are those of the maps too when their state falls back whole', () => {
+    const entry = {
+      first_day: '2027-01-01',
+      last_day: '2027-01-01',
+      consecutive_days: 1,
+      reasons: [],
+    };
+    const maps = {
+      'NY-city': { ...entry, people: ['a'] },
+      'OR-41039': { ...entry, people: ['b'] },
+    };
+    const both = { states: { NY: { ...entry, people: ['c'] } }, maps };
+    expect([...unseatedOfState(both, 'NY')].sort()).toEqual(['a', 'c']);
+  });
+});
+
 describe('per-state bundle fallback', () => {
   it('replaces a failed state with accepted rows while preserving fresh rows of other states and multi-state people', () => {
     const accepted = mergeTwo(
@@ -206,7 +324,10 @@ describe('per-state bundle fallback', () => {
       stateRows('WA', 'fresh', 'Shared Fresh'),
     );
 
-    const spliced = applyStateFallbacks(next, accepted, new Set(['LA']));
+    const failed = new Set(['LA']);
+    const older = soundAcceptedRows(accepted, failed, next, '2026-12-28', () => new Set());
+    expect(older.failures).toEqual([]);
+    const spliced = applyStateFallbacks(next, older.rows, failed);
 
     expect(spliced.offices.find((o) => o.source_key === 'la-governor')?.title).toBe(
       'LA Governor accepted',
@@ -269,13 +390,69 @@ describe('per-state bundle fallback', () => {
     expect(day3.exceededStates).toEqual(['LA']);
     expect(day3.streaks.get('LA')).toBe(3);
 
-    // A healthy day clears LA's streak so a later failure restarts at day 1.
-    const healthy = evaluateFallbackPolicy(day2.nextHistory, new Map(), '2026-12-30');
-    expect(healthy.nextHistory.states).toEqual({});
-    const restarted = evaluateFallbackPolicy(healthy.nextHistory, failLa, '2026-12-31');
+    // An accepted healthy day clears LA's streak so a later failure restarts at day 1.
+    const healthy = evaluateFallbackPolicy(day2.nextHistory, new Map(), '2026-12-30', {
+      version: '20261230T100000Z-full',
+      as: () => 'fresh',
+    });
+    const settled = settledHistory(healthy.nextHistory, '20261230T100000Z-full');
+    expect(settled.states).toEqual({});
+    const restarted = evaluateFallbackPolicy(settled, failLa, '2026-12-31');
     expect(restarted.allowed).toBe(true);
     expect(restarted.exceededStates).toEqual([]);
     expect(restarted.streaks.get('LA')).toBe(1);
+  });
+
+  it('counts the days from the first one also over a night without an edition', () => {
+    const failLa = new Map([['LA', ['calendar_stale:LA']]]);
+    const first = evaluateFallbackPolicy({ states: {} }, failLa, '2026-12-28');
+    const later = evaluateFallbackPolicy(first.nextHistory, failLa, '2026-12-30');
+    expect(later.streaks.get('LA')).toBe(3);
+    expect(later.exceededStates).toEqual(['LA']);
+    expect(later.nextHistory.states['LA']).toMatchObject({
+      first_day: '2026-12-28',
+      last_day: '2026-12-30',
+      consecutive_days: 3,
+    });
+  });
+
+  it('leaves a state an edition does not carry as it was', () => {
+    const { nextHistory } = evaluateFallbackPolicy(
+      { states: {} },
+      new Map([['LA', ['calendar_stale:LA']]]),
+      '2026-12-28',
+    );
+    const without = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-29', {
+      version: '20261229T100000Z-full',
+      as: () => 'absent',
+    });
+    expect(without.nextHistory).toEqual(nextHistory);
+    expect(without.exceededStates).toEqual([]);
+  });
+
+  it('counts on from the first day until the loader has taken an edition with the state fresh', () => {
+    const failLa = new Map([['LA', ['calendar_stale:LA']]]);
+    const fresh = (day: number) => ({
+      version: `202612${String(day)}T100000Z-full`,
+      as: () => 'fresh' as const,
+    });
+    const { nextHistory } = evaluateFallbackPolicy({ states: {} }, failLa, '2026-12-27');
+    const one = evaluateFallbackPolicy(nextHistory, new Map(), '2026-12-28', fresh(28));
+    const two = evaluateFallbackPolicy(one.nextHistory, new Map(), '2026-12-29', fresh(29));
+    expect(two.nextHistory.states['LA']).toMatchObject({
+      first_day: '2026-12-27',
+      fresh_in: '20261228T100000Z-full',
+    });
+    // Neither was loaded, or it is not known whether one was: the app still has the older rows.
+    for (const accepted of ['20261227T100000Z-full', null]) {
+      const open = settledHistory(two.nextHistory, accepted);
+      const again = evaluateFallbackPolicy(open, failLa, '2026-12-30');
+      expect(again.streaks.get('LA')).toBe(4);
+      expect(again.nextHistory.states['LA']).not.toHaveProperty('fresh_in');
+    }
+    // The second was, though the first was refused.
+    const settled = settledHistory(two.nextHistory, '20261229T100000Z-full');
+    expect(evaluateFallbackPolicy(settled, failLa, '2026-12-30').streaks.get('LA')).toBe(1);
   });
 
   it('uses the last known accepted full version even when the load receipt is stale', () => {

@@ -108,6 +108,72 @@ export const SENATE_ELIGIBILITY = [
  */
 export const SENATE_CLASS_FIRST = { 1: 2024, 2: 2026, 3: 2028 } as const;
 
+/**
+ * The two constitutional U.S. Senate classes assigned to each of the 50 states (and none for DC),
+ * from U.S. Constitution, Article I, Section 3. Used so a vacant Senate class still keeps its
+ * office page when no current senator is listed for that seat.
+ */
+export const STATE_SENATE_CLASSES: Readonly<Record<string, readonly (1 | 2 | 3)[]>> = Object.freeze(
+  {
+    AL: [2, 3],
+    AK: [2, 3],
+    AZ: [1, 3],
+    AR: [2, 3],
+    CA: [1, 3],
+    CO: [2, 3],
+    CT: [1, 3],
+    DE: [1, 2],
+    DC: [],
+    FL: [1, 3],
+    GA: [2, 3],
+    HI: [1, 3],
+    ID: [2, 3],
+    IL: [2, 3],
+    IN: [1, 3],
+    IA: [2, 3],
+    KS: [2, 3],
+    KY: [2, 3],
+    LA: [2, 3],
+    ME: [1, 2],
+    MD: [1, 3],
+    MA: [1, 2],
+    MI: [1, 2],
+    MN: [1, 2],
+    MS: [1, 2],
+    MO: [1, 3],
+    MT: [1, 2],
+    NE: [1, 2],
+    NV: [1, 3],
+    NH: [2, 3],
+    NJ: [1, 2],
+    NM: [1, 2],
+    NY: [1, 3],
+    NC: [2, 3],
+    ND: [1, 3],
+    OH: [1, 3],
+    OK: [2, 3],
+    OR: [2, 3],
+    PA: [1, 3],
+    RI: [1, 2],
+    SC: [2, 3],
+    SD: [2, 3],
+    TN: [1, 2],
+    TX: [1, 2],
+    UT: [1, 3],
+    VT: [1, 3],
+    VA: [1, 2],
+    WA: [1, 3],
+    WV: [1, 2],
+    WI: [1, 3],
+    WY: [1, 2],
+  },
+);
+
+/** The constitutional Senate classes of `state`, or null for synthetic/unknown state codes. */
+export function senateClassesOfState(state: string): readonly (1 | 2 | 3)[] | null {
+  return STATE_SENATE_CLASSES[state] ?? null;
+}
+
 /** The day of every regular election of the House (2 U.S.C. 7), as last amended on 1934-06-05. */
 export const HOUSE_ELECTION_DAY: Citation = {
   citation: '2 U.S.C. 7',

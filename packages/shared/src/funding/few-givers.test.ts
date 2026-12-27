@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fewGiversOf, withoutFewGivers } from './few-givers.ts';
+import { fewGiversOf, namedGiftsSumShown, passedOnShown, withoutFewGivers } from './few-givers.ts';
 import type { PeriodFigures } from './few-givers.ts';
 
 const PERIOD: PeriodFigures = {
@@ -126,6 +126,127 @@ describe('withoutFewGivers', () => {
       individualUnitemisedCents: null,
       candidateContributionsCents: null,
       candidateLoansCents: null,
+    });
+  });
+});
+
+describe('passedOnShown', () => {
+  /** Four people may give 350,000 for each of the two elections. */
+  const FEW = 2_800_000;
+  const NO_GIFTS = {
+    giftDonorCount: null,
+    giftCount: null,
+    giftCents: null,
+    giftMedianCents: null,
+    giftThrough: null,
+    itemisationThresholdCents: null,
+    through: '2026-06-30',
+  };
+  const at = (
+    itemised: number | null,
+    platformCents: number,
+    earmarkedCents: number,
+    more: { listedCents?: number; giversWithheld?: boolean; few?: 'itemised' | 'individuals' } = {},
+  ) =>
+    passedOnShown(
+      {
+        ...PERIOD,
+        ...NO_GIFTS,
+        electionsInCycle: 2,
+        totalReceiptsCents: null,
+        individualItemisedCents: itemised,
+      },
+      more.few ?? 'none',
+      {
+        platformCents,
+        earmarkedCents,
+        listedCents: more.listedCents ?? null,
+        giversWithheld: more.giversWithheld ?? false,
+      },
+    );
+  const BOTH = { platforms: true, earmarked: true };
+
+  it('with an unknown number of elections a large difference still shows, a small one does not', () => {
+    const period = {
+      ...PERIOD,
+      ...NO_GIFTS,
+      electionsInCycle: null,
+      totalReceiptsCents: null,
+      individualItemisedCents: 150_000_000,
+    };
+    for (const cycle of [2026, 2028]) {
+      const shown = (platformCents: number, earmarkedCents: number) =>
+        passedOnShown({ ...period, cycle }, 'none', {
+          platformCents,
+          earmarkedCents,
+          listedCents: null,
+          giversWithheld: false,
+        });
+      expect(shown(100_000_000, 5_000_000), String(cycle)).toEqual(BOTH);
+      expect(shown(100_000_000, 45_000_000), String(cycle)).toEqual({
+        platforms: false,
+        earmarked: true,
+      });
+      // The sum of the named gifts stands by the same test.
+      const named = (baseCents: number) =>
+        namedGiftsSumShown({ ...period, cycle }, { baseCents, secondSourceCents: null });
+      expect(named(105_000_000), String(cycle)).toBe(true);
+      expect(named(145_000_000), String(cycle)).toBe(false);
+    }
+  });
+
+  it('gives both where more than a few people gave directly', () => {
+    expect(at(50_000_000 + FEW + 1, 40_000_000, 10_000_000)).toEqual(BOTH);
+  });
+
+  it('leaves the platforms out where the two leave what a few people gave', () => {
+    for (const direct of [1, 70_000, FEW, -70_000]) {
+      expect(at(50_000_000 + direct, 40_000_000, 10_000_000)).toEqual({
+        platforms: false,
+        earmarked: true,
+      });
+      expect(at(40_000_000 + direct, 40_000_000, 0).platforms).toBe(false);
+    }
+  });
+
+  it("leaves the committees' amounts out where they alone leave it", () => {
+    expect(at(10_070_000, 0, 10_000_000)).toEqual({ platforms: false, earmarked: false });
+  });
+
+  it('leaves nothing out where nothing lies between, or no sum stands beside them', () => {
+    expect(at(50_000_000, 40_000_000, 10_000_000)).toEqual(BOTH);
+    expect(at(null, 40_000_000, 10_000_000)).toEqual(BOTH);
+  });
+
+  it('reads the itemized gifts and the small-donor money together too', () => {
+    const period = {
+      ...PERIOD,
+      ...NO_GIFTS,
+      electionsInCycle: 2,
+      totalReceiptsCents: null,
+      individualItemisedCents: 10_000_000,
+    };
+    const shown = (individualUnitemisedCents: number, platformCents: number, earmarkedCents = 0) =>
+      passedOnShown({ ...period, individualUnitemisedCents }, 'none', {
+        platformCents,
+        earmarkedCents,
+        listedCents: null,
+        giversWithheld: false,
+      });
+    // $100,000 and $60,000, less $155,000 passed on, leave $5,000.
+    expect(shown(6_000_000, 15_500_000).platforms).toBe(false);
+    expect(shown(6_000_000, 0, 15_500_000).earmarked).toBe(false);
+    expect(shown(9_000_000, 15_500_000)).toEqual(BOTH);
+  });
+
+  it('reads the sum of the listed gifts too', () => {
+    expect(at(90_000_000, 40_000_000, 0, { listedCents: 40_070_000 }).platforms).toBe(false);
+  });
+
+  it('leaves both out where the named gifts are of a few people themselves', () => {
+    expect(at(null, 40_000_000, 10_000_000, { few: 'itemised', giversWithheld: true })).toEqual({
+      platforms: false,
+      earmarked: false,
     });
   });
 });

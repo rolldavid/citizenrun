@@ -82,7 +82,7 @@ describe('Washington run plans', () => {
       'https://www.pdc.wa.gov/registration-reporting/candidates-committees/candidate-faq',
     );
     expect(noteCitation(plan, 'check_eligibility')).toBe('RCW 29A.24.075(1)');
-    expect(noteCitation(plan, 'prepare_declaration')).toBe('RCW 29A.24.031(5)');
+    expect(noteCitation(plan, 'prepare_declaration')).toBe('RCW 29A.24.031(5); RCW 29A.24.060');
     expect(noteCitation(plan, 'pay_filing_fee')).toBe('RCW 29A.24.091(4)');
     expect(plan.campaignFundsChildcare?.allowed).toBe(true);
     expectAnchorsDated(plan, c, 'nonpartisan');
@@ -97,7 +97,7 @@ describe('Washington run plans', () => {
     expect(plan?.steps.map((s) => s.id)).toEqual(IDS);
     expect(plan?.campaignFundsChildcare).toBeNull();
     expect(plan?.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-      'RCW 29A.24.031',
+      'RCW 29A.24.031; RCW 29A.24.060',
     );
   });
 

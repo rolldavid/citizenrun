@@ -23,6 +23,7 @@ import {
   parseSafeUrl,
   text,
 } from '@citizenrun/shared';
+import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
 import {
   PHRASES_MAX,
@@ -38,11 +39,39 @@ import {
   loadScreenKeywords,
   validateRecordsDir,
 } from './data-files-records.ts';
+import {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+} from './county-combined-offices.ts';
+import type {
+  CountyCombinedOfficeFamily,
+  CountyCombinedOfficeIndex,
+  CountyCombinedOfficeRow,
+} from './county-combined-offices.ts';
 import { DONOR_CATEGORIES_FILE, DonorCategoriesFileSchema } from './data-files-categories.ts';
 import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-files-funding.ts';
 import type { StateDonorsFile } from './data-files-funding.ts';
 import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
+import {
+  PRECINCT_MAPS_FILE,
+  PrecinctMapEntrySchema,
+  PrecinctMapsSchema,
+  checkPrecinctMaps,
+  loadPrecinctMaps,
+  precinctMapForState,
+} from './data-files-precinct-maps.ts';
+import type {
+  CountyFipsMode,
+  PrecinctMapEntry,
+  PrecinctMapFormat,
+} from './data-files-precinct-maps.ts';
+import { validateTermLimitsDir } from './data-files-term-limits.ts';
+import { loadVoteDesk } from './data-files-vote-desk.ts';
 import {
   allSites,
   hostOf,
@@ -668,6 +697,77 @@ export const StatewideWikidataFileSchema = z.strictObject({
 });
 export type StatewideWikidataFile = z.infer<typeof StatewideWikidataFileSchema>;
 
+const WIKIDATA_QID = /^Q\d+$/u;
+
+export const GovernorTermEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    position_id: z.string().regex(WIKIDATA_QID, 'not a Wikidata position Q-id'),
+    person_id: z.string().regex(WIKIDATA_QID, 'not a Wikidata person Q-id'),
+    since: IsoDateSchema,
+    until: IsoDateSchema.nullable(),
+    until_as_printed: IsoDateSchema.nullable().optional(),
+    agrees_with_openstates: z.enum(['yes', 'not in that file', 'start not found']),
+  })
+  .refine((entry) => entry.until === null || entry.since < entry.until, {
+    message: 'since must precede until',
+    path: ['until'],
+  });
+export type GovernorTermEntry = z.infer<typeof GovernorTermEntrySchema>;
+
+export const GovernorTermsFileSchema = z
+  .strictObject({
+    schema_version: z.literal(1),
+    entries: z.array(GovernorTermEntrySchema).min(1).max(2000),
+  })
+  .superRefine((file, ctx) => {
+    const byState = new Map<string, { index: number; entry: GovernorTermEntry }[]>();
+    const seen = new Set<string>();
+    file.entries.forEach((entry, index) => {
+      const key = `${entry.state}|${entry.person_id}|${entry.since}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['entries', index, 'since'],
+          message: 'duplicate governor term entry',
+        });
+      }
+      seen.add(key);
+      const list = byState.get(entry.state) ?? [];
+      list.push({ index, entry });
+      byState.set(entry.state, list);
+    });
+    for (const items of byState.values()) {
+      const openEnded = items.filter(({ entry }) => entry.until === null);
+      if (openEnded.length > 1) {
+        const extra = openEnded[1];
+        if (extra !== undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['entries', extra.index, 'until'],
+            message: 'a state may have at most one open-ended governor term',
+          });
+        }
+      }
+      const ordered = [...items].sort((a, b) =>
+        a.entry.since < b.entry.since ? -1 : a.entry.since > b.entry.since ? 1 : 0,
+      );
+      for (let i = 1; i < ordered.length; i += 1) {
+        const prev = ordered[i - 1];
+        const curr = ordered[i];
+        if (prev === undefined || curr === undefined) continue;
+        if (prev.entry.until === null || prev.entry.until > curr.entry.since) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['entries', curr.index, 'since'],
+            message: 'governor terms in one state must not overlap',
+          });
+        }
+      }
+    }
+  });
+export type GovernorTermsFile = z.infer<typeof GovernorTermsFileSchema>;
+
 export const BoundarySourceSchema = z
   .strictObject({
     key: RegisterIdSchema,
@@ -831,26 +931,74 @@ export const CountyNameOverrideSchema = z.strictObject({
 });
 export type CountyNameOverride = z.infer<typeof CountyNameOverrideSchema>;
 
+const CalendarDateSchema = IsoDateSchema.refine(isCalendarDate, 'not a calendar date');
+
 export const UnitOverrideSchema = z
   .strictObject({
     pid6: z.string().regex(/^\d{6}$/, 'not a six-digit PID6'),
     website: SafeUrlSchema.optional(),
     name: text(200).optional(),
+    // Two-digit FIPS state code when the listing assigns a unit to the wrong state.
+    fips_state: z
+      .string()
+      .regex(/^\d{2}$/, 'not a two-digit FIPS state code')
+      .optional(),
+    // Three-digit FIPS county code for an added unit or county correction.
+    fips_county: z
+      .string()
+      .regex(/^\d{3}$/, 'not a three-digit FIPS county code')
+      .optional(),
     // The unit's place code in the TIGER vintage in use, where the listing has an older one (D-887).
     fips_place: z
       .string()
       .regex(/^\d{5}$/, 'not a five-digit FIPS place code')
       .optional(),
+    tab: z
+      .enum(['General Purpose', 'Special District', 'School District', 'DEP School Dist'])
+      .optional(),
+    county_area_name: text(200).optional(),
+    school_level_description: text(200).optional(),
+    add: z.literal(true).optional(),
     exclude: z.literal(true).optional(),
+    // First calendar day (YYYY-MM-DD) the override takes effect (e.g. a rename or merger date).
+    effective_on: CalendarDateSchema.optional(),
+    // Calendar day (YYYY-MM-DD) on which a dissolved or merged unit ceases to exist.
+    ended_on: CalendarDateSchema.optional(),
+    // PID6 of the successor unit that assumed this unit's duties after merger or reorganization.
+    successor_pid6: z
+      .string()
+      .regex(/^\d{6}$/, 'not a six-digit PID6')
+      .optional(),
+    source_url: SafeUrlSchema.optional(),
     reason: text(500),
   })
   .refine(
     (row) =>
       row.website !== undefined ||
       row.name !== undefined ||
+      row.fips_state !== undefined ||
       row.fips_place !== undefined ||
-      row.exclude !== undefined,
-    'an override sets website, name, fips_place or exclude',
+      row.add !== undefined ||
+      row.exclude !== undefined ||
+      row.ended_on !== undefined,
+    'an override sets website, name, fips_state, fips_place, add, exclude or ended_on',
+  )
+  .refine(
+    (row) => !(row.add === true && row.exclude === true),
+    'an override cannot set both add and exclude',
+  )
+  .refine(
+    (row) =>
+      row.add !== true ||
+      (row.name !== undefined && row.fips_state !== undefined && row.tab !== undefined),
+    'an added unit override requires name, fips_state and tab',
+  )
+  .refine(
+    (row) =>
+      row.effective_on === undefined ||
+      row.ended_on === undefined ||
+      row.effective_on <= row.ended_on,
+    'effective_on must be on or before ended_on',
   );
 export type UnitOverride = z.infer<typeof UnitOverrideSchema>;
 
@@ -1147,8 +1295,6 @@ export const WaveDatesSchema = z.array(WaveDateRowSchema).superRefine((rows, ctx
 /** The file under data/ that holds the finance states' reporting calendars. */
 export const FINANCE_CALENDARS_FILE = 'finance-calendars.yaml';
 
-const CalendarDateSchema = IsoDateSchema.refine(isCalendarDate, 'not a calendar date');
-
 /**
  * One reporting calendar page of a finance state: the report due dates it states, the page and the
  * text that states them. `money --due` runs the state while a date d holds d <= today <= d + 2.
@@ -1318,6 +1464,7 @@ export const REGISTER_FILES = Object.freeze({
   sources: { file: 'sources.yaml', schema: SourcesFileSchema },
   photoTerms: { file: 'photo_terms.yaml', schema: z.array(PhotoTermsEntrySchema).max(5000) },
   statewideWikidata: { file: 'statewide-wikidata.yaml', schema: StatewideWikidataFileSchema },
+  governorTerms: { file: 'governor-terms.yaml', schema: GovernorTermsFileSchema },
   boundarySources: {
     file: 'boundary_sources.yaml',
     schema: z.array(BoundarySourceSchema).max(5000),
@@ -1431,6 +1578,10 @@ export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoT
 
 export function loadStatewideWikidata(dir: string = dataDir()): Promise<StatewideWikidataFile> {
   return load(dir, REGISTER_FILES.statewideWikidata.file, REGISTER_FILES.statewideWikidata.schema);
+}
+
+export function loadGovernorTerms(dir: string = dataDir()): Promise<GovernorTermsFile> {
+  return load(dir, REGISTER_FILES.governorTerms.file, REGISTER_FILES.governorTerms.schema);
 }
 
 export function loadBoundarySources(dir: string = dataDir()): Promise<readonly BoundarySource[]> {
@@ -2274,7 +2425,8 @@ export const SpecialElectionEntrySchema = z
   .strictObject({
     id: RegisterIdSchema,
     state: StateCodeSchema,
-    election_date: CalendarDateSchema,
+    kind: z.enum(['special', 'general', 'primary']).default('special'),
+    election_date: CalendarDateSchema.nullable(),
     primary_date: CalendarDateSchema.nullable().default(null),
     party: PartySchema.nullable().default(null),
     elects_outright: z.boolean().default(true),
@@ -2289,7 +2441,22 @@ export const SpecialElectionEntrySchema = z
     notes: text(1000).nullable().default(null),
   })
   .superRefine((entry, ctx) => {
-    if (entry.primary_date !== null && entry.primary_date > entry.election_date) {
+    if (entry.election_date === null) {
+      if (entry.primary_date !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['primary_date'],
+          message: 'primary_date requires election_date',
+        });
+      }
+      if (!entry.filing.some((f) => f.closes_on !== null || f.petition_due !== null)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['election_date'],
+          message: 'election_date may be null only when a filing or petition deadline is given',
+        });
+      }
+    } else if (entry.primary_date !== null && entry.primary_date > entry.election_date) {
       ctx.addIssue({
         code: 'custom',
         path: ['primary_date'],
@@ -2307,14 +2474,22 @@ export const SpecialElectionEntrySchema = z
         });
       }
       seenTracks.add(filing.track);
-      if (filing.closes_on !== null && filing.closes_on > earliestElection) {
+      if (
+        earliestElection !== null &&
+        filing.closes_on !== null &&
+        filing.closes_on > earliestElection
+      ) {
         ctx.addIssue({
           code: 'custom',
           path: ['filing', i, 'closes_on'],
           message: 'closes_on must be on or before election date',
         });
       }
-      if (filing.petition_due !== null && filing.petition_due > earliestElection) {
+      if (
+        earliestElection !== null &&
+        filing.petition_due !== null &&
+        filing.petition_due > earliestElection
+      ) {
         ctx.addIssue({
           code: 'custom',
           path: ['filing', i, 'petition_due'],
@@ -2401,6 +2576,7 @@ export const WinnerHoldReasonSchema = z.enum([
   'ineligible',
   'voided',
   'disqualified',
+  'recalled',
 ]);
 export type WinnerHoldReason = z.infer<typeof WinnerHoldReasonSchema>;
 
@@ -2411,8 +2587,11 @@ export const WinnerHoldEntrySchema = z
     office_slug: SlugSchema.optional(),
     office_type_id: RefIdSchema.optional(),
     district_key: SourceKeySchema.optional(),
+    title_pattern: text(200).optional(),
     winner_name: text(200),
-    election_date: CalendarDateSchema,
+    effective_on: CalendarDateSchema.optional(),
+    election_date: CalendarDateSchema.nullable(),
+    recalled_on: CalendarDateSchema.optional(),
     reason: WinnerHoldReasonSchema,
     source_url: SafeUrlSchema,
     quote: text(2000),
@@ -2421,8 +2600,15 @@ export const WinnerHoldEntrySchema = z
     notes: text(1000).nullable().default(null),
   })
   .refine(
-    (entry) => entry.office_slug !== undefined || entry.district_key !== undefined,
-    'set at least one of office_slug or district_key',
+    (entry) =>
+      entry.office_slug !== undefined ||
+      entry.district_key !== undefined ||
+      entry.title_pattern !== undefined,
+    'set at least one of office_slug, district_key, or title_pattern',
+  )
+  .refine(
+    (entry) => entry.election_date !== null || entry.recalled_on !== undefined,
+    'election_date may be null only when recalled_on is set',
   );
 export type WinnerHoldEntry = z.infer<typeof WinnerHoldEntrySchema>;
 
@@ -2456,6 +2642,748 @@ export async function loadWinnerHolds(
   return deepFreeze(rows);
 }
 
+// --- data/verified-holder-changes.yaml ---
+
+export const VERIFIED_HOLDER_CHANGES_FILE = 'verified-holder-changes.yaml';
+
+export const VerifiedHolderChangeKindSchema = z.enum(['appointment', 'special_winner', 'vacancy']);
+export type VerifiedHolderChangeKind = z.infer<typeof VerifiedHolderChangeKindSchema>;
+
+export const VerifiedHolderChangeEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    kind: VerifiedHolderChangeKindSchema,
+    office_slug: SlugSchema.optional(),
+    office_type_id: RefIdSchema.optional(),
+    office_template: RefIdSchema.optional(),
+    district_key: SourceKeySchema.optional(),
+    seat_label: text(120).nullable().default(null),
+    holder_name: text(200).nullable().default(null),
+    party: PartySchema.nullable().default(null),
+    effective_on: CalendarDateSchema,
+    term_end: CalendarDateSchema.nullable().default(null),
+    until: CalendarDateSchema.nullable().default(null),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    rule_citation: text(300).nullable().default(null),
+    verified_on: CalendarDateSchema,
+    next_look: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (
+      entry.office_slug === undefined &&
+      entry.district_key === undefined &&
+      entry.office_template === undefined
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['office_slug'],
+        message: 'set at least one of office_slug, district_key, or office_template',
+      });
+    }
+    if (entry.kind === 'vacancy') {
+      if (entry.holder_name !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['holder_name'],
+          message: 'vacancy entries must leave holder_name null',
+        });
+      }
+    } else if (entry.holder_name === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['holder_name'],
+        message: 'appointment and special_winner entries require holder_name',
+      });
+    }
+    if (entry.until !== null && entry.until < entry.effective_on) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['until'],
+        message: 'until must be on or after effective_on',
+      });
+    }
+    if (entry.term_end !== null && entry.term_end < entry.effective_on) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['term_end'],
+        message: 'term_end must be on or after effective_on',
+      });
+    }
+  });
+export type VerifiedHolderChangeEntry = z.infer<typeof VerifiedHolderChangeEntrySchema>;
+
+export const VerifiedHolderChangesFileSchema = z
+  .array(VerifiedHolderChangeEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate verified holder change id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type VerifiedHolderChangesFile = z.infer<typeof VerifiedHolderChangesFileSchema>;
+
+/** Loads `<dir>/verified-holder-changes.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadVerifiedHolderChanges(
+  dir: string = dataDir(),
+): Promise<readonly VerifiedHolderChangeEntry[]> {
+  const path = join(dir, VERIFIED_HOLDER_CHANGES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, VerifiedHolderChangesFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/unopposed-rules.csv ---
+
+export const UNOPPOSED_RULES_FILE = 'unopposed-rules.csv';
+
+export const UnopposedRuleClassSchema = z.enum(['A', 'B', 'C', 'D']);
+export type UnopposedRuleClass = z.infer<typeof UnopposedRuleClassSchema>;
+
+export const UnopposedRuleOfficeLevelSchema = z.enum([
+  'all',
+  'state',
+  'county',
+  'municipal',
+  'school',
+  'special_district',
+  'party_committee',
+  'judicial',
+]);
+export type UnopposedRuleOfficeLevel = z.infer<typeof UnopposedRuleOfficeLevelSchema>;
+
+export const UnopposedRulePolicySchema = z.enum([
+  'off_ballot_declared',
+  'off_ballot_if_local_vote',
+  'on_ballot',
+  'writein_can_beat',
+]);
+
+export const UnopposedRuleVerificationSchema = z.enum([
+  'verified_statute',
+  'verified_official_manual',
+  'verified_search_text',
+  'unverified_hold',
+]);
+
+const UnopposedRuleCsvRowSchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    scope: text(200),
+    office_levels: z
+      .string()
+      .min(1)
+      .transform((raw, ctx) => {
+        const levels = raw
+          .split('|')
+          .map((token) => token.trim())
+          .filter((token) => token !== '');
+        if (levels.length === 0) {
+          ctx.addIssue({ code: 'custom', message: 'office_levels must name at least one level' });
+          return z.NEVER;
+        }
+        const parsed: UnopposedRuleOfficeLevel[] = [];
+        for (const token of levels) {
+          const check = UnopposedRuleOfficeLevelSchema.safeParse(token);
+          if (!check.success) {
+            ctx.addIssue({
+              code: 'custom',
+              message: `unknown office level "${token}"`,
+            });
+            return z.NEVER;
+          }
+          parsed.push(check.data);
+        }
+        return parsed;
+      }),
+    rule_class: UnopposedRuleClassSchema,
+    policy: UnopposedRulePolicySchema,
+    on_ballot: z.enum(['yes', 'no', 'primary_only']),
+    write_in_rule: text(300),
+    winner_is_certain_from: text(300),
+    minimum_votes: z.enum(['none', 'one_vote', 'one_vote_primary']),
+    exceptions: z.string().max(600),
+    statute: text(300),
+    statute_url: z.union([z.literal(''), SafeUrlSchema]),
+    verification_status: UnopposedRuleVerificationSchema,
+    evidence_paper: text(300),
+    publisher: text(300),
+  })
+  .superRefine((row, ctx) => {
+    if (
+      (row.rule_class === 'C' || row.rule_class === 'D') &&
+      (row.policy === 'off_ballot_declared' || row.policy === 'off_ballot_if_local_vote')
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['policy'],
+        message: 'Class C/D write-in or unverified rules must never permit off-ballot seating',
+      });
+    }
+    if (row.rule_class === 'A' && row.on_ballot === 'yes') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['on_ballot'],
+        message: 'Class A off-ballot rules must set on_ballot to no or primary_only',
+      });
+    }
+  });
+
+export type UnopposedRuleRow = z.infer<typeof UnopposedRuleCsvRowSchema>;
+
+/** Loads `<dir>/unopposed-rules.csv`, or an empty list when absent; throws DataFileError on invalid rows. */
+export async function loadUnopposedRules(
+  dir: string = dataDir(),
+): Promise<readonly UnopposedRuleRow[]> {
+  const path = join(dir, UNOPPOSED_RULES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = await readFile(path, 'utf8');
+  const records = parseCsv<Record<string, string>>(raw.replace(/^\uFEFF/u, ''), {
+    columns: true,
+    skip_empty_lines: true,
+    trim: true,
+  });
+  const rows: UnopposedRuleRow[] = [];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  records.forEach((record, index) => {
+    const parsed = UnopposedRuleCsvRowSchema.safeParse(record);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const field = issue.path.length > 0 ? `.${issue.path.join('.')}` : '';
+        problems.push(`${dataFileLabel(path)}: [${String(index)}]${field} ${issue.message}`);
+      }
+      return;
+    }
+    const key = `${parsed.data.state}|${parsed.data.scope.toLowerCase()}`;
+    if (seen.has(key)) {
+      problems.push(`${dataFileLabel(path)}: [${String(index)}] duplicate rule for ${key}`);
+      return;
+    }
+    seen.add(key);
+    rows.push(parsed.data);
+  });
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
+  return deepFreeze(rows);
+}
+
+export {
+  PRECINCT_MAPS_FILE,
+  PrecinctMapEntrySchema,
+  PrecinctMapsSchema,
+  checkPrecinctMaps,
+  loadPrecinctMaps,
+  precinctMapForState,
+};
+export type { CountyFipsMode, PrecinctMapEntry, PrecinctMapFormat };
+
+export {
+  PARTIAL_TERM_RULES,
+  SessionStartEntrySchema,
+  TERM_LIMITS_DIR,
+  TermLimitMemberEntrySchema,
+  TermLimitPublicationSchema,
+  TermLimitRuleEntrySchema,
+  TermLimitsFileSchema,
+  loadTermLimitsDirSync,
+  loadTermLimitsFile,
+  loadTermLimitsFileSync,
+  validateTermLimitsDir,
+} from './data-files-term-limits.ts';
+export type {
+  PartialTermRule,
+  SessionStartEntry,
+  TermLimitMemberEntry,
+  TermLimitPublication,
+  TermLimitRuleEntry,
+  TermLimitsFile,
+} from './data-files-term-limits.ts';
+// --- data/county-local-directories.yaml ---
+
+export const COUNTY_LOCAL_DIRECTORIES_FILE = 'county-local-directories.yaml';
+
+export const COUNTY_DIRECTORY_SHAPES = [
+  'table',
+  'voter_report',
+  'block',
+  'inline',
+  'place_blocks',
+  'staff_cards',
+  'town_pages',
+  'il_county_book',
+  'mi_wi_county_book',
+  'plains_county_book',
+] as const;
+export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
+
+export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf', 'xlsx', 'xls', 'doc', 'csv'] as const;
+export type CountyDirectoryFormat = (typeof COUNTY_DIRECTORY_FORMATS)[number];
+
+export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line', 'none'] as const;
+export type CountyTermDateOrder = (typeof COUNTY_TERM_DATE_ORDERS)[number];
+
+export const COUNTY_DIRECTORY_UNIT_KINDS = [
+  'city',
+  'town',
+  'village',
+  'township',
+  'borough',
+  'municipality',
+  'school_district',
+  'special_district',
+] as const;
+export type CountyDirectoryUnitKind = (typeof COUNTY_DIRECTORY_UNIT_KINDS)[number];
+
+export const CountyDirectoryEditionLinkRuleSchema = z
+  .strictObject({
+    href_pattern: text(300)
+      .refine((pattern) => compiles(pattern), 'not a regular expression')
+      .nullable(),
+    text_pattern: text(300)
+      .refine((pattern) => compiles(pattern), 'not a regular expression')
+      .nullable()
+      .default(null),
+    direct_url: SafeUrlSchema,
+    pick: z.enum(['newest_year', 'direct']).default('newest_year'),
+  })
+  .superRefine((rule, ctx) => {
+    if (rule.pick === 'newest_year' && rule.href_pattern === null && rule.text_pattern === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['href_pattern'],
+        message: 'newest_year edition discovery needs href_pattern or text_pattern',
+      });
+    }
+  });
+export type CountyDirectoryEditionLinkRule = z.infer<typeof CountyDirectoryEditionLinkRuleSchema>;
+
+const PartialEditionDateSchema = z
+  .string()
+  .regex(
+    /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/,
+    'not YYYY, YYYY-MM, or YYYY-MM-DD',
+  );
+
+export const CountyBoardDistrictConfigSchema = z.strictObject({
+  expected_districts: z.int().min(1).max(100),
+  term_end: PartialEditionDateSchema.nullable().default(null),
+});
+export type CountyBoardDistrictConfig = z.infer<typeof CountyBoardDistrictConfigSchema>;
+
+export const COUNTY_VOTER_REPORT_KINDS = ['or_dp012a', 'ca_oimr011'] as const;
+export type CountyVoterReportKind = (typeof COUNTY_VOTER_REPORT_KINDS)[number];
+
+const MonthDaySchema = z.string().regex(/^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, 'not MM-DD');
+
+export const CountyLocalDirectoryEntrySchema = z
+  .strictObject({
+    directory: RegisterIdSchema,
+    state: StateCodeSchema,
+    county: text(120),
+    county_geoid: GeoidCountySchema,
+    publisher: text(200),
+    landing_url: SafeUrlSchema,
+    edition_link: CountyDirectoryEditionLinkRuleSchema,
+    format: z.enum(COUNTY_DIRECTORY_FORMATS),
+    shape: z.enum(COUNTY_DIRECTORY_SHAPES),
+    voter_report_kind: z.enum(COUNTY_VOTER_REPORT_KINDS).nullable().default(null),
+    term_date_order: z.enum(COUNTY_TERM_DATE_ORDERS),
+    term_end_day: z
+      .partialRecord(z.enum(COUNTY_DIRECTORY_UNIT_KINDS), MonthDaySchema)
+      .nullable()
+      .default(null),
+    skip_words: z.array(text(120)).max(200).default([]),
+    expected_refresh_by: IsoDateSchema,
+    turnover_hold_on: IsoDateSchema.nullable().default(null),
+    edition_date: PartialEditionDateSchema.nullable().default(null),
+    last_election_date: IsoDateSchema.nullable().default(null),
+    effective_from: IsoDateSchema.nullable().default(null),
+    expected_kinds: z.array(z.enum(COUNTY_DIRECTORY_UNIT_KINDS)).min(1).max(8),
+    county_board: CountyBoardDistrictConfigSchema.nullable().default(null),
+    column_split: z.boolean().default(false),
+    name_order: z.enum(['first_last', 'last_first']).default('first_last'),
+    max_bytes: z.int().min(1_000_000).max(50_000_000).nullable().default(null),
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    const prefix = `${entry.state.toLowerCase()}-`;
+    if (!entry.directory.startsWith(prefix)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['directory'],
+        message: `directory key must start with ${prefix}`,
+      });
+    }
+    if (entry.voter_report_kind !== null && entry.shape !== 'voter_report') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['voter_report_kind'],
+        message: 'voter_report_kind requires shape voter_report',
+      });
+    }
+  });
+export type CountyLocalDirectoryEntry = z.infer<typeof CountyLocalDirectoryEntrySchema>;
+
+export const CountyLocalDirectoriesFileSchema = z
+  .array(CountyLocalDirectoryEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.directory)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'directory'],
+          message: 'duplicate county local directory key',
+        });
+      }
+      seen.add(row.directory);
+    });
+  });
+export type CountyLocalDirectoriesFile = z.infer<typeof CountyLocalDirectoriesFileSchema>;
+
+/** Loads `<dir>/county-local-directories.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadCountyLocalDirectories(
+  dir: string = dataDir(),
+): Promise<readonly CountyLocalDirectoryEntry[]> {
+  const path = join(dir, COUNTY_LOCAL_DIRECTORIES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, CountyLocalDirectoriesFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Synchronous loader for `<dir>/county-local-directories.yaml`, used to build state reader tables. */
+export function loadCountyLocalDirectoriesSync(
+  dir: string = dataDir(),
+): readonly CountyLocalDirectoryEntry[] {
+  const path = join(dir, COUNTY_LOCAL_DIRECTORIES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = readFileSync(path, 'utf8');
+  const rows = parseYamlWith(raw, dataFileLabel(path), CountyLocalDirectoriesFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/county-directory-unit-aliases.yaml ---
+
+export const COUNTY_DIRECTORY_UNIT_ALIASES_FILE = 'county-directory-unit-aliases.yaml';
+
+const MUNICIPAL_ALIAS_KINDS: ReadonlySet<CountyDirectoryUnitKind> = new Set([
+  'city',
+  'town',
+  'village',
+  'township',
+  'borough',
+  'municipality',
+]);
+
+const ALIAS_SCHOOL_NAME_RE =
+  /\b(?:school\s+district|community\s+college|board\s+of\s+education|isd|usd|esd|jusd|uhsd)\b/iu;
+
+const ALIAS_SPECIAL_DISTRICT_NAME_RE =
+  /\b(?:water\s+(?:control\s+|conservation\s+)?district|irrigation\s+district|fire\s+(?:protection\s+)?district|rural\s+fire\s+district|hospital\s+district|sanitary\s+district|cemetery\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|dike\s+district|diking\s+district|drainage\s+district|community\s+services\s+district|municipal\s+utility\s+district|public\s+utility\s+district|radio\s*&\s*data\s+district|harbor\s+district|port\s+of\b|library\s+district|mud\b|csd\b|fpd\b)\b/iu;
+
+export const CountyDirectoryUnitAliasEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    county_geoid: GeoidCountySchema,
+    printed_name: text(200),
+    unit_kind: z.enum(COUNTY_DIRECTORY_UNIT_KINDS),
+    census_unit_key: z.string().regex(/^census:\d{6}$/, 'not a census:<pid6> unit key'),
+    census_name: text(200),
+    notes: text(500).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    // Prevent cross-kind namesake collisions: a school or special district alias can never
+    // be tagged as a municipality (city/town/village/township/borough).
+    if (MUNICIPAL_ALIAS_KINDS.has(entry.unit_kind)) {
+      if (ALIAS_SCHOOL_NAME_RE.test(entry.printed_name)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['unit_kind'],
+          message: 'school district printed_name must have unit_kind school_district',
+        });
+      }
+      if (ALIAS_SPECIAL_DISTRICT_NAME_RE.test(entry.printed_name)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['unit_kind'],
+          message: 'special district printed_name must have unit_kind special_district',
+        });
+      }
+    }
+  });
+export type CountyDirectoryUnitAliasEntry = z.infer<typeof CountyDirectoryUnitAliasEntrySchema>;
+
+export const CountyDirectoryUnitAliasesFileSchema = z
+  .array(CountyDirectoryUnitAliasEntrySchema)
+  .max(5000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      const key = `${row.state}|${row.county_geoid}|${row.unit_kind}|${row.printed_name.trim().toLowerCase()}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'printed_name'],
+          message:
+            'duplicate county-scoped printed_name alias for state, county_geoid, and unit_kind',
+        });
+      }
+      seen.add(key);
+    });
+  });
+export type CountyDirectoryUnitAliasesFile = z.infer<typeof CountyDirectoryUnitAliasesFileSchema>;
+
+/** Loads `<dir>/county-directory-unit-aliases.yaml`, or an empty list when absent. */
+export async function loadCountyDirectoryUnitAliases(
+  dir: string = dataDir(),
+): Promise<readonly CountyDirectoryUnitAliasEntry[]> {
+  const path = join(dir, COUNTY_DIRECTORY_UNIT_ALIASES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, CountyDirectoryUnitAliasesFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Synchronous loader for `<dir>/county-directory-unit-aliases.yaml`. */
+export function loadCountyDirectoryUnitAliasesSync(
+  dir: string = dataDir(),
+): readonly CountyDirectoryUnitAliasEntry[] {
+  const path = join(dir, COUNTY_DIRECTORY_UNIT_ALIASES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = readFileSync(path, 'utf8');
+  const rows = parseYamlWith(raw, dataFileLabel(path), CountyDirectoryUnitAliasesFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/vote-desk.yaml ---
+
+export {
+  VOTE_DESK_FILE,
+  VOTE_DESK_PAPER_KINDS,
+  VOTE_DESK_UNOPPOSED_CLASSES,
+  VOTE_DESK_VERIFICATIONS,
+  VoteDeskBodyCalendarSchema,
+  VoteDeskCalendarEntrySchema,
+  VoteDeskCalendarIdSchema,
+  VoteDeskFileSchema,
+  VoteDeskPaperEntrySchema,
+  VoteDeskPlaceCalendarSchema,
+  VoteDeskSeatShareEntrySchema,
+  VoteDeskVoteDaySchema,
+  duePapersOn,
+  evaluateMissingPaperAlarms,
+  indexVoteDesk,
+  loadVoteDesk,
+  loadVoteDeskSync,
+  planSeatDeskEntry,
+} from './data-files-vote-desk.ts';
+export type {
+  VoteDeskBodyCalendar,
+  VoteDeskCalendarEntry,
+  VoteDeskDuePaper,
+  VoteDeskFile,
+  VoteDeskIndex,
+  VoteDeskMissingPaperAlarm,
+  VoteDeskPaperEntry,
+  VoteDeskPaperKind,
+  VoteDeskPaperObservation,
+  VoteDeskPlaceCalendar,
+  VoteDeskSeatPlan,
+  VoteDeskSeatShareEntry,
+  VoteDeskUnopposedClass,
+  VoteDeskVerification,
+} from './data-files-vote-desk.ts';
+// --- data/filings/season-2027.yaml ---
+
+export const SEASON_FILINGS_FILE = join('filings', 'season-2027.yaml');
+
+export const SeasonFilingEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    place: text(200),
+    jurisdiction_key: SourceKeySchema.nullable().default(null),
+    election_date: CalendarDateSchema,
+    general_date: CalendarDateSchema.nullable().default(null),
+    election_kind: z.enum(['primary', 'general', 'special', 'runoff']),
+    offices_summary: text(300),
+    office_count: z.int().min(1).max(10_000).nullable().default(null),
+    opens_on: CalendarDateSchema.nullable(),
+    closes_on: CalendarDateSchema,
+    closes_time: LocalTimeSchema.nullable().default(null),
+    hourly_watch_from: CalendarDateSchema,
+    hourly_watch_to: CalendarDateSchema,
+    follow_up_dates: z.array(CalendarDateSchema).max(10).default([]),
+    list_url: SafeUrlSchema,
+    readers: z.array(RegisterIdSchema).max(10).default([]),
+    watch_signal: text(300),
+    verified_on: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.opens_on !== null && entry.opens_on > entry.closes_on) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['opens_on'],
+        message: 'opens_on must be on or before closes_on',
+      });
+    }
+    if (entry.closes_on > entry.election_date) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['closes_on'],
+        message: 'closes_on must be on or before election_date',
+      });
+    }
+    if (entry.general_date !== null && entry.election_date > entry.general_date) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['general_date'],
+        message: 'general_date must be on or after election_date',
+      });
+    }
+    if (entry.hourly_watch_from > entry.hourly_watch_to) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['hourly_watch_from'],
+        message: 'hourly_watch_from must be on or before hourly_watch_to',
+      });
+    }
+  });
+export type SeasonFilingEntry = z.infer<typeof SeasonFilingEntrySchema>;
+
+export const SeasonFilingsFileSchema = z
+  .array(SeasonFilingEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate season filing id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type SeasonFilingsFile = z.infer<typeof SeasonFilingsFileSchema>;
+
+/** Loads `<dir>/filings/season-2027.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadSeasonFilings(
+  dir: string = dataDir(),
+): Promise<readonly SeasonFilingEntry[]> {
+  const path = join(dir, SEASON_FILINGS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, SeasonFilingsFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/filings/special-watch-list.yaml ---
+
+export const SPECIAL_WATCH_LIST_FILE = join('filings', 'special-watch-list.yaml');
+
+export const SpecialWatchEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    seat: text(120),
+    office_type_id: RefIdSchema,
+    district_key: SourceKeySchema.nullable().default(null),
+    seat_label: text(120).nullable().default(null),
+    reason: text(300),
+    contingent: z.boolean(),
+    contingent_on: text(200).nullable().default(null),
+    order_source_url: SafeUrlSchema,
+    order_source_access: z.enum(['reachable', 'blocked']),
+    watch_from: CalendarDateSchema,
+    watch_to: CalendarDateSchema,
+    status: z.enum(['awaiting_order', 'called']),
+    verified_on: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.watch_from > entry.watch_to) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['watch_from'],
+        message: 'watch_from must be on or before watch_to',
+      });
+    }
+    if (entry.contingent && entry.contingent_on === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['contingent_on'],
+        message: 'contingent watch entry must specify contingent_on',
+      });
+    }
+    if (!entry.contingent && entry.contingent_on !== null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['contingent_on'],
+        message: 'non-contingent watch entry must have contingent_on null',
+      });
+    }
+  });
+export type SpecialWatchEntry = z.infer<typeof SpecialWatchEntrySchema>;
+
+export const SpecialWatchListFileSchema = z
+  .array(SpecialWatchEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate special watch id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type SpecialWatchListFile = z.infer<typeof SpecialWatchListFileSchema>;
+
+/** Loads `<dir>/filings/special-watch-list.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadSpecialWatchList(
+  dir: string = dataDir(),
+): Promise<readonly SpecialWatchEntry[]> {
+  const path = join(dir, SPECIAL_WATCH_LIST_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, SpecialWatchListFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2464,6 +3392,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     sources: loadSources,
     photoTerms: loadPhotoTerms,
     statewideWikidata: loadStatewideWikidata,
+    governorTerms: loadGovernorTerms,
     boundarySources: loadBoundarySources,
     registries: loadRegistries,
     coopEinOverrides: loadCoopEinOverrides,
@@ -2498,10 +3427,31 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
     executiveActionIssues: loadExecutiveActionIssues,
     bundleWithholds: loadBundleWithholds,
+    countyCombinedOffices: loadCountyCombinedOffices,
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
+    verifiedHolderChanges: loadVerifiedHolderChanges,
+    unopposedRules: loadUnopposedRules,
+    termLimits: validateTermLimitsDir,
+    precinctMaps: loadPrecinctMaps,
+    countyLocalDirectories: loadCountyLocalDirectories,
+    countyDirectoryUnitAliases: loadCountyDirectoryUnitAliases,
+
+    voteDesk: loadVoteDesk,
+    seasonFilings: loadSeasonFilings,
+    specialWatchList: loadSpecialWatchList,
   });
+
+export {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+};
+export type { CountyCombinedOfficeFamily, CountyCombinedOfficeIndex, CountyCombinedOfficeRow };
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
 export async function validateDataFiles(dir: string = dataDir()): Promise<void> {

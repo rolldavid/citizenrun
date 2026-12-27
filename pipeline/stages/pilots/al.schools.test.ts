@@ -434,10 +434,17 @@ describe('Alabama statute pass, school', () => {
     );
   });
 
-  it('term starts the schema cannot state stay unset', () => {
-    // § 16-3-1 and § 45-22-100.01(b) start the term on the first Monday after the second Tuesday
-    // in January after the election, which no term-start rule form holds; none is written.
-    for (const key of [...STATE_BOARD_KEYS, ...CULLMAN_BOARD_KEYS, ...SUPERINTENDENT_KEYS]) {
+  it('term starts follow the statute where set', () => {
+    // Ala. Code 16-9-8(a): elected county superintendents take office on January 1 following election.
+    for (const key of SUPERINTENDENT_KEYS) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
+    }
+    for (const key of [...STATE_BOARD_KEYS, ...CULLMAN_BOARD_KEYS]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
     expect(mergedEntry('county-board-of-education').term_start).toBeNull();

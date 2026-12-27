@@ -2904,6 +2904,35 @@ describe('the office in depth', () => {
     expect(sheet.textContent).toContain('The present term ends January 4, 2027.');
   });
 
+  it('the pay of earlier years is behind a control, in one table that says what each is paid for', async () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePayYears);
+    expect(screen.queryByText('Set by law')).toBeNull();
+    // The table is loaded when it is asked for: here it is ready before that.
+    await import('@/features/office/components/office-pay-years');
+    fireEvent.click(screen.getByTestId('office.pay-years'));
+    const table = await screen.findByTestId('office.pay-years-table');
+    const rows = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.textContent);
+    expect(rows).toEqual([
+      expect.stringMatching(/^2026.*\$60,000 a year$/u),
+      expect.stringMatching(/^2026.*\$150 per meeting$/u),
+      expect.stringMatching(/^2025.*\$58,000 a year$/u),
+      expect.stringMatching(/^2024.*From a pay register.*\$56,123\.45 a year$/u),
+    ]);
+    // One link for each page the years were read on.
+    expect(
+      screen
+        .getAllByTestId(/^office\.pay-years-source-\d$/u)
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['https://code.example.test/pay', 'https://pay.example.test/2024']);
+    // An answer with no year, or of an older API, has no control.
+    draw(fixtures.officePayUpTo);
+    expect(screen.queryByTestId('office.pay-years')).toBeNull();
+  });
+
   it('a pay known only as a maximum says up to, on the page and in the deal', () => {
     setViewport(...COMPACT);
     draw(fixtures.officePayUpTo);

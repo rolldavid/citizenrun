@@ -32,6 +32,8 @@ export const FL_SOURCE_ID = 'fl-elections';
 export const FL_STATE = 'FL';
 /** The list's download page, the proof URL of every row. */
 export const FL_LIST_URL = 'https://dos.elections.myflorida.com/candidates/downloadcanlist.asp';
+/** The Candidate Tracking System direct extract endpoint for elected candidate TSV downloads. */
+export const FL_EXTRACT_URL = 'https://dos.elections.myflorida.com/candidates/extractCanList.asp';
 
 /** The file's header, in order, as the 2026 election's download writes it (read 2026-12-09). */
 export const FL_ELECTIONS_COLUMNS: readonly string[] = [

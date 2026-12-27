@@ -1,0 +1,247 @@
+import type { DirectoryReader } from './types.ts';
+import {
+  CA_LA_COUNTY_ELECTIONS,
+  readCaLaCountyElections,
+} from '../../../sources/state-local-rosters/ca-la-county-elections.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
+import { CA_ROSTER, readCaliforniaRoster } from '../../../sources/state-local-rosters/ca.ts';
+import {
+  CA_COUNTY_ELECTIONS,
+  readCaCountyElections,
+} from '../../../sources/state-local-rosters/ca-county-elections.ts';
+import {
+  CA_SANJOSE_COUNCIL,
+  readSanJoseCouncil,
+} from '../../../sources/state-local-rosters/ca-sanjose-council.ts';
+import { caCountySources, readCaCounty } from '../../../sources/state-local-rosters/ca-county.ts';
+import {
+  CA_SF_OFFICIALS,
+  readSfOfficials,
+} from '../../../sources/state-local-rosters/ca-sf-officials.ts';
+import {
+  CA_LA_OFFICIALS,
+  readLaCityOfficials,
+} from '../../../sources/state-local-rosters/ca-la-officials.ts';
+import {
+  CA_ALAMEDA_SUPERVISORS,
+  readAlamedaSupervisors,
+} from '../../../sources/state-local-rosters/ca-alameda-supervisors.ts';
+import {
+  CA_RIVERSIDE_COUNCIL,
+  readRiversideCouncil,
+} from '../../../sources/state-local-rosters/ca-riverside-council.ts';
+import {
+  CA_SANDIEGO_SUPERVISORS,
+  readSanDiegoSupervisors,
+} from '../../../sources/state-local-rosters/ca-sandiego-supervisors.ts';
+import {
+  CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE,
+  readCaSanDiegoDemocraticCentralCommittee,
+  CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE,
+  readCaSanMateoDemocraticCentralCommittee,
+} from '../../../sources/state-local-rosters/ca-party-batch17.ts';
+import {
+  CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE,
+  readLaDemocraticCentralCommittee,
+  CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE,
+  readSfDemocraticCentralCommittee,
+  CA_SANTA_CLARA_DEMOCRATIC_CENTRAL_COMMITTEE,
+  readSantaClaraDemocraticCentralCommittee,
+  CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE,
+  readSacramentoDemocraticCentralCommittee,
+} from '../../../sources/state-local-rosters/ca-party-batch14.ts';
+import {
+  CA_ALAMEDA_JUDGES,
+  readCaAlamedaJudges,
+} from '../../../sources/state-local-rosters/ca-alameda-judges.ts';
+import {
+  CA_APPELLATE_JUDGES,
+  readCaAppellateJudges,
+} from '../../../sources/state-local-rosters/ca-appellate-judges.ts';
+import {
+  CA_FRESNO_JUDGES,
+  readCaFresnoJudges,
+} from '../../../sources/state-local-rosters/ca-fresno-judges.ts';
+import {
+  CA_MARIN_JUDGES,
+  readCaMarinJudges,
+} from '../../../sources/state-local-rosters/ca-marin-judges.ts';
+import {
+  CA_MONTEREY_JUDGES,
+  readCaMontereyJudges,
+} from '../../../sources/state-local-rosters/ca-monterey-judges.ts';
+import { CA_OC_JUDGES, readCaOcJudges } from '../../../sources/state-local-rosters/ca-oc-judges.ts';
+import {
+  CA_STANISLAUS_JUDGES,
+  readCaStanislausJudges,
+} from '../../../sources/state-local-rosters/ca-stanislaus-judges.ts';
+import {
+  CA_GOV_JUDICIAL_APPOINTMENTS,
+  readCaGovJudicialAppointments,
+} from '../../../sources/state-local-rosters/ca-gov-judicial-appointments.ts';
+import {
+  CA_FRESNO_COUNCIL,
+  readFresnoCouncil,
+} from '../../../sources/state-local-rosters/ca-fresno-council.ts';
+import {
+  CA_LONGBEACH_OFFICIALS,
+  readLongBeachOfficials,
+} from '../../../sources/state-local-rosters/ca-longbeach-council.ts';
+import {
+  CA_SACRAMENTO_COUNCIL,
+  readSacramentoCouncil,
+} from '../../../sources/state-local-rosters/ca-sacramento-council.ts';
+import {
+  CA_CDAA_ATTORNEYS,
+  readCaCdaaAttorneys,
+} from '../../../sources/state-local-rosters/ca-cdaa-attorneys.ts';
+import {
+  CA_CAA_OFFICERS,
+  readCaCaaOfficers,
+} from '../../../sources/state-local-rosters/ca-caa-officers.ts';
+import {
+  CA_CACTTC_COUNTY_WEBSITES,
+  readCaCacttcCountyWebsites,
+} from '../../../sources/state-local-rosters/ca-cacttc-county-websites.ts';
+import {
+  CA_BOE_OFFICERS,
+  readCaBoeOfficers,
+} from '../../../sources/state-local-rosters/ca-boe-officers.ts';
+import {
+  CA_BART_BOARD,
+  readCaBartBoard,
+} from '../../../sources/state-local-rosters/ca-bart-board.ts';
+import {
+  CA_SACRAMENTO_SUPERVISORS,
+  readCaSacramentoSupervisors,
+} from '../../../sources/state-local-rosters/ca-sacramento-supervisors.ts';
+import {
+  CA_SANMATEO_JUDGES,
+  readCaSanMateoJudges,
+} from '../../../sources/state-local-rosters/ca-sanmateo-judges.ts';
+import {
+  CA_SANTABARBARA_JUDGES,
+  readCaSantaBarbaraJudges,
+} from '../../../sources/state-local-rosters/ca-santabarbara-judges.ts';
+import {
+  CA_SANTACRUZ_JUDGES,
+  readCaSantaCruzJudges,
+} from '../../../sources/state-local-rosters/ca-santacruz-judges.ts';
+import {
+  CA_SDUSD_BOARD,
+  readCaSdusdBoard,
+} from '../../../sources/state-local-rosters/ca-sdusd-board.ts';
+import {
+  CA_SFUSD_BOARD,
+  readCaSfusdBoard,
+} from '../../../sources/state-local-rosters/ca-sfusd-board.ts';
+import {
+  CA_SOLANO_JUDGES,
+  readCaSolanoJudges,
+} from '../../../sources/state-local-rosters/ca-solano-judges.ts';
+import {
+  CA_SONOMA_JUDGES,
+  readCaSonomaJudges,
+} from '../../../sources/state-local-rosters/ca-sonoma-judges.ts';
+import {
+  CA_OCDE_SCHOOL_BOARDS,
+  readCaOcdeSchoolBoards,
+} from '../../../sources/state-local-rosters/ca-ocde-school-boards.ts';
+import {
+  CA_KERN_JUDGES,
+  readCaKernJudges,
+} from '../../../sources/state-local-rosters/ca-kern-judges.ts';
+import {
+  CA_VENTURA_JUDGES,
+  readCaVenturaJudges,
+} from '../../../sources/state-local-rosters/ca-ventura-judges.ts';
+import {
+  CA_SANDIEGO_COUNCIL,
+  readCaSanDiegoCouncil,
+} from '../../../sources/state-local-rosters/ca-sandiego-council.ts';
+import {
+  CA_DEM_DELEGATES,
+  readCaDemDelegates,
+} from '../../../sources/state-local-rosters/ca-dem-delegates.ts';
+import {
+  CA_CEDA_2024_WINNERS,
+  readCaCeda2024Winners,
+} from '../../../sources/state-local-rosters/ca-ceda-winners.ts';
+import {
+  CA_CFMR009_UNOPPOSED,
+  readCaCfmr009Unopposed,
+} from '../../../sources/state-local-rosters/ca-cfmr009-unopposed.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
+  [CA_COUNTY_ELECTIONS.key, (ctx) => readCaCountyElections(ctx)],
+  [CA_SANJOSE_COUNCIL.key, (ctx) => readSanJoseCouncil(ctx)],
+  [CA_BOE_OFFICERS.key, readCaBoeOfficers],
+  ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
+  [CA_SF_OFFICIALS.key, readSfOfficials],
+  [CA_LA_OFFICIALS.key, readLaCityOfficials],
+  [CA_FRESNO_COUNCIL.key, readFresnoCouncil],
+  [CA_LONGBEACH_OFFICIALS.key, readLongBeachOfficials],
+  [CA_SACRAMENTO_COUNCIL.key, readSacramentoCouncil],
+  [CA_SACRAMENTO_SUPERVISORS.key, readCaSacramentoSupervisors],
+  [CA_SANDIEGO_SUPERVISORS.key, readSanDiegoSupervisors],
+  [CA_ALAMEDA_SUPERVISORS.key, readAlamedaSupervisors],
+  [CA_RIVERSIDE_COUNCIL.key, readRiversideCouncil],
+  [CA_SFUSD_BOARD.key, readCaSfusdBoard],
+  [CA_SDUSD_BOARD.key, readCaSdusdBoard],
+  [CA_OCDE_SCHOOL_BOARDS.key, readCaOcdeSchoolBoards],
+  [CA_BART_BOARD.key, readCaBartBoard],
+  [CA_SANMATEO_JUDGES.key, readCaSanMateoJudges],
+  [CA_SANTABARBARA_JUDGES.key, readCaSantaBarbaraJudges],
+  [CA_SOLANO_JUDGES.key, readCaSolanoJudges],
+  [CA_SANTACRUZ_JUDGES.key, readCaSantaCruzJudges],
+  [CA_SONOMA_JUDGES.key, readCaSonomaJudges],
+  [CA_CDAA_ATTORNEYS.key, readCaCdaaAttorneys],
+  [CA_CAA_OFFICERS.key, readCaCaaOfficers],
+  [CA_CACTTC_COUNTY_WEBSITES.key, readCaCacttcCountyWebsites],
+  [CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readLaDemocraticCentralCommittee(ctx)],
+  [CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readSfDemocraticCentralCommittee(ctx)],
+  [
+    CA_SANTA_CLARA_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+    (ctx) => readSantaClaraDemocraticCentralCommittee(ctx),
+  ],
+  [
+    CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+    (ctx) => readSacramentoDemocraticCentralCommittee(ctx),
+  ],
+  [CA_APPELLATE_JUDGES.key, (ctx) => readCaAppellateJudges(ctx)],
+  [CA_KERN_JUDGES.key, readCaKernJudges],
+  [CA_VENTURA_JUDGES.key, readCaVenturaJudges],
+  [CA_SANDIEGO_COUNCIL.key, readCaSanDiegoCouncil],
+  [CA_OC_JUDGES.key, (ctx) => readCaOcJudges(ctx)],
+  [CA_ALAMEDA_JUDGES.key, (ctx) => readCaAlamedaJudges(ctx)],
+  [CA_FRESNO_JUDGES.key, (ctx) => readCaFresnoJudges(ctx)],
+  [CA_STANISLAUS_JUDGES.key, (ctx) => readCaStanislausJudges(ctx)],
+  [CA_MONTEREY_JUDGES.key, (ctx) => readCaMontereyJudges(ctx)],
+  [CA_MARIN_JUDGES.key, (ctx) => readCaMarinJudges(ctx)],
+  [
+    CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+    (ctx) => readCaSanDiegoDemocraticCentralCommittee(ctx),
+  ],
+  [
+    CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+    (ctx) => readCaSanMateoDemocraticCentralCommittee(ctx),
+  ],
+  [CA_GOV_JUDICIAL_APPOINTMENTS.key, (ctx) => readCaGovJudicialAppointments(ctx)],
+  [CA_DEM_DELEGATES.key, (ctx) => readCaDemDelegates(ctx)],
+  [CA_CEDA_2024_WINNERS.key, (ctx) => readCaCeda2024Winners(ctx)],
+  [CA_CFMR009_UNOPPOSED.key, (ctx) => readCaCfmr009Unopposed(ctx)],
+  [CA_LA_COUNTY_ELECTIONS.key, (ctx) => readCaLaCountyElections(ctx)],
+  ...countyLocalDirectoryReaders('CA'),
+];
+
+export const GATED_READERS: readonly string[] = [
+  ...caCountySources.map((s) => s.key),
+  CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  CA_SANTA_CLARA_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  CA_DEM_DELEGATES.key,
+];

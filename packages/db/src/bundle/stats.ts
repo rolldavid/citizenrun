@@ -1,3 +1,4 @@
+import { partsBehindOf } from '@citizenrun/shared';
 import type { BundleManifest } from '@citizenrun/shared';
 import { z } from 'zod';
 
@@ -53,6 +54,8 @@ export const BundleStatsSchema = z.object({
     .optional(),
   /** When this edition told of a list that no read has been complete of for days, by its source (match.ts). */
   lists_incomplete: z.record(z.string(), z.string()).optional(),
+  /** The states and precinct maps this edition carries from an older one for days, with the days; absent when none. */
+  parts_behind: z.record(z.string(), z.number().int()).optional(),
   /** Campaign links skipped because their `filing:` key is not yet in candidacy_filings (D-945); absent without the file. */
   pending_links: z.number().int().optional(),
   /**
@@ -94,8 +97,10 @@ export function initialStats(manifest: BundleManifest): BundleStats {
   for (const [name, dataset] of Object.entries(manifest.datasets)) {
     datasets[name] = { edition: dataset.edition, downloaded_on: dataset.downloaded_on };
   }
+  const behind = partsBehindOf(manifest.checks);
   return {
     ...emptyStats(),
+    ...(Object.keys(behind).length === 0 ? {} : { parts_behind: behind }),
     schema_version: manifest.schema_version,
     geometry_version: manifest.geometry_version,
     datasets,

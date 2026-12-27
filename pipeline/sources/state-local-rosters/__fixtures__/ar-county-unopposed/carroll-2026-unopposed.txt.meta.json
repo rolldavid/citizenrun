@@ -1,0 +1,11 @@
+{
+  "url": "https://carrollcounty.us/SiteMedia/pdfs/CountyClerk/2026Nov3NoticeOfElection.pdf",
+  "fetchedAt": "2026-12-27T04:39:00.000Z",
+  "sha256": "3da297f3d3e1f3ba1d75d91e0833374219759bdf5842f6a377cf6b5df2ff1934",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "2a9242bf68ca246c8ebb5606ffd38527cca84392cb6290da67370b217d4e9cec",
+  "transformations": [
+    "transcribed page 2 UNOPPOSED CANDIDATES section verbatim from scanned PDF image (double-verified)",
+    "omitted polling locations, ballot measures, and county clerk address/telephone details"
+  ]
+}

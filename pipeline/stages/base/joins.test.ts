@@ -4,7 +4,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { loadUnitOverrides } from '../../lib/data-files.ts';
 import { readListing } from '../../sources/census-gus.ts';
+import type { ParsedListingRow } from '../../sources/census-gus.ts';
 import { readSchoolFinance } from '../../sources/school-finance.ts';
 import { readDbfBytes } from '../../sources/tiger.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
@@ -15,9 +17,8 @@ import {
   refusedPlaceOverrides,
   unjoinedConnecticutTowns,
 } from './joins.ts';
-import { applyUnitOverrides } from './listing.ts';
 import type { JoinLayer, JoinUnit, TigerGeoids } from './joins.ts';
-import { unitKind } from './listing.ts';
+import { applyUnitOverrides, isUnitEndedOn, isUnitOverrideActive, unitKind } from './listing.ts';
 
 const JOINS = join(import.meta.dirname, '..', '..', '__fixtures__', 's01', 'joins');
 const LAYERS: readonly JoinLayer[] = [
@@ -368,5 +369,116 @@ describe('the four joins match on each pilot state fixture', () => {
     const [out] = applyUnitOverrides([row], [{ pid6: '990001', fips_place: '71550', reason: 'r' }]);
     expect(out?.fips_place).toBe('71550');
     expect(out?.unit_name).toBe('CITY OF EXAMPLE');
+  });
+
+  it('applies SC unit overrides: closes five dissolved school units, keeps Barnwell (182724) active, moves 185785 to Maine, and adds Clarendon', async () => {
+    const baseRow = (
+      pid6: string,
+      unitName: string,
+      tab: ParsedListingRow['tab'] = 'School District',
+      fipsState = '45',
+    ): ParsedListingRow => ({
+      tab,
+      pid6,
+      unit_name: unitName,
+      unit_type: null,
+      title: null,
+      city: null,
+      state: fipsState === '45' ? 'SC' : 'ME',
+      zip: null,
+      web_address: null,
+      political_code_description: null,
+      population: null,
+      population_source_year: null,
+      fips_state: fipsState,
+      fips_county: '027',
+      fips_place: null,
+      county_area_name: null,
+      active: true,
+      function_name: null,
+      school_enrollment: null,
+      enrollment_year: null,
+      school_level_description: tab === 'School District' ? '03 - ELEMENTARY AND SECONDARY' : null,
+      parent_pid6: null,
+      parent_unit_name: null,
+    });
+
+    const inputRows: ParsedListingRow[] = [
+      baseRow('182731', 'CLARENDON SCHOOL DISTRICT 1'),
+      baseRow('187473', 'CLARENDON SCHOOL DISTRICT 2'),
+      baseRow('118586', 'CLARENDON SCHOOL DISTRICT 3'),
+      baseRow('112947', 'BARNWELL SCHOOL DISTRICT 19'),
+      baseRow('182725', 'BARNWELL SCHOOL DISTRICT 29'),
+      baseRow('182724', 'BARNWELL COUNTY SCHOOL DISTRICT'),
+      baseRow('185785', 'SOUTH FREEPORT WATER DISTRICT', 'Special District', '45'),
+    ];
+    const overrides = await loadUnitOverrides();
+    const out = applyUnitOverrides(inputRows, overrides);
+    const scRows = out.filter((r) => r.fips_state === '45');
+    const meRows = out.filter((r) => r.fips_state === '23');
+
+    // Five dissolved units are dropped; Barnwell (182724) stays active; Clarendon (994527) is added.
+    expect(scRows.map((r) => [r.pid6, r.unit_name, r.active])).toEqual([
+      ['182724', 'BARNWELL COUNTY SCHOOL DISTRICT', true],
+      ['994527', 'Clarendon County School District', true],
+    ]);
+    // South Freeport Water District (185785) moved out of SC into Maine (FIPS 23).
+    expect(meRows.map((r) => [r.pid6, r.state, r.fips_state])).toEqual([['185785', 'ME', '23']]);
+  });
+
+  it('applies dated Indiana township dissolutions and mergers on their effective dates', async () => {
+    const overrides = await loadUnitOverrides();
+    const mk = (pid6: string, unit_name: string) =>
+      ({
+        pid6,
+        state: 'IN',
+        unit_name,
+        web_address: null,
+        fips_place: '00000',
+      }) as unknown as Parameters<typeof applyUnitOverrides>[0][number];
+    const townships = [
+      mk('164024', 'TOWNSHIP OF RICHLAND'), // Monroe County -> ends 2027-01-01 (Ellettsville)
+      mk('225541', 'TOWNSHIP OF DEER CREEK'), // Carroll County -> Tri-Township 2026-01-01
+      mk('163753', 'TOWNSHIP OF MADISON'), // Carroll County -> merged into 225541
+      mk('126115', 'TOWNSHIP OF TIPPECANOE'), // Carroll County -> merged into 225541
+      mk('163949', 'TOWNSHIP OF FRANKLIN'), // Johnson County -> Franklin Union Needham 2022-01-01
+      mk('163951', 'TOWNSHIP OF NEEDHAM'), // Johnson County -> merged into 163949
+      mk('163952', 'TOWNSHIP OF UNION'), // Johnson County -> merged into 163949
+      mk('163950', 'TOWNSHIP OF HENSLEY'), // Johnson County -> Southern Johnson 2026-01-01
+      mk('103959', 'TOWNSHIP OF NINEVEH'), // Johnson County -> merged into 163950
+    ];
+
+    // On December 31, 2026: Richland Township still exists; Carroll and Johnson mergers are active.
+    const onDec31 = applyUnitOverrides(townships, overrides, '2026-12-31').filter(
+      (r) => r.state === 'IN',
+    );
+    expect(onDec31.map((r) => [r.pid6, r.unit_name])).toEqual([
+      ['164024', 'TOWNSHIP OF RICHLAND'],
+      ['225541', 'Tri-Township'],
+      ['163949', 'Franklin Union Needham Township'],
+      ['163950', 'Southern Johnson Township'],
+    ]);
+
+    // On January 1, 2027: Richland Township ceases to exist; 9 listed units become 3 merged units.
+    const onJan1 = applyUnitOverrides(townships, overrides, '2027-01-01').filter(
+      (r) => r.state === 'IN',
+    );
+    expect(onJan1.map((r) => [r.pid6, r.unit_name])).toEqual([
+      ['225541', 'Tri-Township'],
+      ['163949', 'Franklin Union Needham Township'],
+      ['163950', 'Southern Johnson Township'],
+    ]);
+
+    const richland = overrides.find((o) => o.pid6 === '164024');
+    if (richland === undefined) throw new Error('missing Richland Township override');
+    expect(richland.ended_on).toBe('2027-01-01');
+    expect(richland.successor_pid6).toBe('163619');
+    expect(isUnitEndedOn(richland, '2026-12-31')).toBe(false);
+    expect(isUnitEndedOn(richland, '2027-01-01')).toBe(true);
+
+    const triTownship = overrides.find((o) => o.pid6 === '225541');
+    if (triTownship === undefined) throw new Error('missing Tri-Township override');
+    expect(isUnitOverrideActive(triTownship, '2025-12-31')).toBe(false);
+    expect(isUnitOverrideActive(triTownship, '2026-01-01')).toBe(true);
   });
 });

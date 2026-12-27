@@ -180,6 +180,24 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'wv-kan-clerk',
+    title: 'Kanawha County Clerk',
+    jurisdictionKey: 'census:540001',
+    districtKey: 'tiger:county:54039',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wv-kan-surveyor',
+    title: 'Kanawha County Surveyor',
+    jurisdictionKey: 'census:540001',
+    districtKey: 'tiger:county:54039',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'wv-kan-pros',
     title: 'Kanawha County Prosecuting Attorney',
     jurisdictionKey: 'census:540001',
@@ -212,6 +230,51 @@ const OFFICES: readonly ContestOffice[] = [
     jurisdictionKey: 'census:540100',
     districtKey: 'tiger:place:5414600',
     officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wv-char-treasurer',
+    title: 'Charleston city Treasurer',
+    jurisdictionKey: 'census:540100',
+    districtKey: 'tiger:place:5414600',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wv-char-judge',
+    title: 'Charleston city Municipal Judge',
+    jurisdictionKey: 'census:540100',
+    districtKey: 'tiger:place:5414600',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wv-char-at-large',
+    title: 'Charleston city Council At-Large',
+    jurisdictionKey: 'census:540100',
+    districtKey: 'tiger:place:5414600',
+    officeTypeId: 'city-council',
+    seats: 6,
+    placeholder: false,
+  },
+  {
+    slug: 'wv-char-ward-1',
+    title: 'Charleston city Council, Ward 1',
+    jurisdictionKey: 'census:540100',
+    districtKey: 'parent_fallback:census:540100:ward-1',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'wv-char-ward-20',
+    title: 'Charleston city Council, Ward 20',
+    jurisdictionKey: 'census:540100',
+    districtKey: 'parent_fallback:census:540100:ward-20',
+    officeTypeId: 'city-council',
     seats: 1,
     placeholder: false,
   },
@@ -272,6 +335,27 @@ describe('WV results contest map', () => {
     expect(
       resolveOffice(row('County Commissioner', { jurisdiction_text: 'Kanawha County' }), PARSE),
     ).toBe('wv-kan-comm');
+    for (const commVariant of [
+      'For County Commissioner - Eastern District',
+      'County Commisioner',
+      'County Commissioner - 6 Year Term',
+      'County Commissioner - Magisterial District 2',
+      'Commissioner of the County Commission (Unexpired Term)',
+    ]) {
+      expect(
+        resolveOffice(row(commVariant, { jurisdiction_text: 'Kanawha County' }), PARSE),
+        commVariant,
+      ).toBe('wv-kan-comm');
+    }
+    expect(
+      resolveOffice(
+        row('Clerk of the County Commission', { jurisdiction_text: 'Kanawha County' }),
+        PARSE,
+      ),
+    ).toBe('wv-kan-clerk');
+    expect(
+      resolveOffice(row('Surveyor of Lands', { jurisdiction_text: 'Kanawha County' }), PARSE),
+    ).toBe('wv-kan-surveyor');
     expect(
       resolveOffice(row('Prosecuting Attorney', { jurisdiction_text: 'Kanawha County' }), PARSE),
     ).toBe('wv-kan-pros');
@@ -283,6 +367,20 @@ describe('WV results contest map', () => {
       ),
     ).toBe('wv-kan-boe');
     expect(resolveOffice(row('City of Charleston Mayor'), PARSE)).toBe('wv-char-mayor');
+    expect(resolveOffice(row('FOR MAYOR CITY OF CHARLESTON'), PARSE)).toBe('wv-char-mayor');
+    expect(resolveOffice(row('FOR TREASURER CITY OF CHARLESTON'), PARSE)).toBe('wv-char-treasurer');
+    expect(resolveOffice(row('FOR MUNICIPAL JUDGE CITY OF CHARLESTON'), PARSE)).toBe(
+      'wv-char-judge',
+    );
+    expect(resolveOffice(row('FOR CITY COUNCIL AT LARGE CITY OF CHARLESTON'), PARSE)).toBe(
+      'wv-char-at-large',
+    );
+    expect(resolveOffice(row('FOR CITY COUNCIL WARD 1 CITY OF CHARLESTON'), PARSE)).toBe(
+      'wv-char-ward-1',
+    );
+    expect(resolveOffice(row('FOR CITY COUNCIL WARD 20 CITY OF CHARLESTON'), PARSE)).toBe(
+      'wv-char-ward-20',
+    );
     expect(
       resolveOffice(
         row('Conservation District Supervisor', { jurisdiction_text: 'Kanawha County' }),

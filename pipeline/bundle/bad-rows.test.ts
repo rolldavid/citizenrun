@@ -1,5 +1,4 @@
 // The writer from end to end, on rows that would each have stopped the edition for the country.
-import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -9,10 +8,9 @@ import {
   BOfficeSchema,
   BOfficeholderSchema,
   BPersonSchema,
-  BUNDLE_LOAD_STATUS_KEY,
-  BundleLoadStatusSchema,
   BundleManifestSchema,
   filingsReadOf,
+  partsBehindOf,
 } from '@citizenrun/shared';
 import type { BFiling, BundleManifest } from '@citizenrun/shared';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -21,11 +19,13 @@ import { runFilings } from '../filings/run.ts';
 import { readPublished, rowsSha256 } from '../filings/state-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { readAcceptedEdition, readFallbackHistory, splitEditionByState } from './fallback.ts';
+import { accept, changeEdition } from './testing/editions.ts';
+import { person } from './testing/rows.ts';
 import {
   rewriteStageOutput,
   writeZzNationOutputs,
@@ -210,58 +210,6 @@ describe('a person of a state who also holds a national office', () => {
   }, 60_000);
 });
 
-/** Changes rows of a published edition, with its manifest, as an edition of an older writer has them. */
-async function changeEdition(
-  bucket: DataBucket,
-  version: string,
-  changes: Readonly<Record<string, (rows: Rows) => Rows>>,
-): Promise<void> {
-  const manifest = await manifestOf(bucket, version);
-  const files = [...manifest.files];
-  for (const [name, change] of Object.entries(changes)) {
-    const at = files.findIndex((file) => file.name === name);
-    const file = files[at];
-    if (file === undefined) expect.fail(`no file ${name}`);
-    const key = bucketKeys.bundleFile(version, file.path);
-    const lines = gunzipSync((await bucket.getBytes(key)) ?? new Uint8Array())
-      .toString('utf8')
-      .split('\n')
-      .filter((line) => line !== '');
-    const rows = change(lines.map((line) => JSON.parse(line) as Record<string, unknown>));
-    const body = encodeNdjsonGz(rows);
-    await bucket.putBytes(key, body, 'application/gzip');
-    const sha256 = createHash('sha256').update(body).digest('hex');
-    files[at] = { ...file, sha256, bytes: body.byteLength, rows: rows.length };
-  }
-  await bucket.putJson(
-    bucketKeys.bundleFile(version, 'manifest.json'),
-    { ...manifest, files },
-    BundleManifestSchema,
-  );
-}
-
-/** Says that the loader holds the edition `version`. */
-async function accept(bucket: DataBucket, version: string): Promise<string> {
-  const checked = '2026-11-26T16:30:00.000Z';
-  await bucket.putJson(
-    BUNDLE_LOAD_STATUS_KEY,
-    {
-      checked_at: checked,
-      loads: [
-        {
-          kind: 'full',
-          latest: version,
-          status: 'loaded',
-          failed_gate: null,
-          active: { version, loaded_at: checked, rows: {} },
-        },
-      ],
-    },
-    BundleLoadStatusSchema,
-  );
-  return checked;
-}
-
 /** The writer's options with which ZZ fails and falls back to the edition `version`. */
 async function fallingBack(
   bucket: DataBucket,
@@ -380,6 +328,158 @@ describe('a state that falls back to its last accepted edition', () => {
     expect(both).toHaveLength(2);
     expect(both[1]).toContain('website with personal data');
   }, 60_000);
+
+  it('keeps a holder for sixty days after the term, then only the person, unless the row says how it ended', async () => {
+    const { bucket, deps } = await setup();
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    const own = (await rowsOf(bucket, FIRST_EDITION, 'officeholders', BOfficeholderSchema)).filter(
+      (row) => !row.office_key.endsWith('of-the-united-states'),
+    );
+    const base = own.find((row) => row.person_key === SENATOR);
+    if (base === undefined) expect.fail('no such holder');
+    const seats: Record<string, Partial<Record<'term_end' | 'until', string>>> = {
+      last: { term_end: '2026-11-26' }, // the last day in office
+      held: { term_end: '2026-09-27' },
+      ended: { term_end: '2026-09-26' },
+      left: { term_end: '2026-09-26', until: '2026-09-20' },
+    };
+    const label = (name: string) => `Fixture ${name}`;
+    // Each has this seat and no other.
+    const key = (name: string) => `fixture:${name}`;
+    await changeEdition(bucket, FIRST_EDITION, {
+      people: (rows) => [
+        ...rows,
+        ...Object.keys(seats).map((name) => ({
+          ...person(key(name), { slug: `fixture-${name}-00000001` }),
+        })),
+      ],
+      officeholders: (rows) => [
+        ...rows,
+        ...Object.entries(seats).map(([name, days]) => ({
+          ...base,
+          ...days,
+          term_ended_on: null,
+          field_meta: {},
+          source_key: `${base.office_key}|${key(name)}|${label(name)}`,
+          person_key: key(name),
+          seat_label: label(name),
+        })),
+      ],
+    });
+    const failing = await fallingBack(bucket, deps, FIRST_EDITION);
+    expect(await runBundle(await context(bucket, NEXT), RUN, failing)).toMatchObject({
+      status: 'published',
+    });
+    const after = await rowsOf(bucket, NEXT_EDITION, 'officeholders', BOfficeholderSchema);
+    const labels = after.map((row) => row.seat_label).filter((name) => name?.startsWith('Fixture'));
+    expect(labels.sort()).toEqual([label('held'), label('last'), label('left')]);
+    const { checks } = await manifestOf(bucket, NEXT_EDITION);
+    expect(checks.find((check) => check.name === 'rows_cut')?.detail).toContain(
+      'officeholders holder long past the end of the term: 1',
+    );
+    const people = await rowsOf(bucket, NEXT_EDITION, 'people', BPersonSchema);
+    const theirs = people.map((row) => row.source_key).filter((own) => own.startsWith('fixture:'));
+    expect(theirs).toEqual(expect.arrayContaining(Object.keys(seats).map(key)));
+    // The next night, built on this edition, has them by the list of the state.
+    expect((await readFallbackHistory(bucket)).states['ZZ']?.people).toEqual([key('ended')]);
+    await accept(bucket, NEXT_EDITION);
+    const next = await context(bucket, '2026-11-27T17:00:00.000Z');
+    expect(await runBundle(next, RUN, failing)).toMatchObject({ status: 'published' });
+    const later = await rowsOf(bucket, '20261127T170000Z-full', 'people', BPersonSchema);
+    expect(later.map((row) => row.source_key)).toContain(key('ended'));
+  }, 60_000);
+
+  it('raises the alarm on the third day, although a night had no edition, and forgets it once the loader has a fresh one', async () => {
+    const { bucket, deps } = await setup();
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    const failing = await fallingBack(bucket, deps, FIRST_EDITION);
+    const on = async (day: string, by: BundleDeps) => {
+      const { lines, log } = captureLogger();
+      const ctx = { ...(await context(bucket, `${day}T17:00:00.000Z`)), log };
+      expect(await runBundle(ctx, RUN, by)).toMatchObject({ status: 'published' });
+      const { checks } = await manifestOf(bucket, `${day.replaceAll('-', '')}T170000Z-full`);
+      const alarmed = lines.some(
+        (line) => line.parsed.event === 'bundle.state_fallback_streak_alarm',
+      );
+      return { behind: partsBehindOf(checks), alarmed };
+    };
+    expect(await on('2026-11-26', failing)).toEqual({ behind: {}, alarmed: false });
+    expect(await on('2026-11-28', failing)).toEqual({ behind: { ZZ: 3 }, alarmed: true });
+    const { runStage } = deps;
+    expect(await on('2026-11-29', { ...failing, runStage })).toEqual({
+      behind: {},
+      alarmed: false,
+    });
+    // The loader refuses that edition, and the app keeps the older rows: the days run on.
+    expect((await readFallbackHistory(bucket)).states).toMatchObject({
+      ZZ: { first_day: '2026-11-26', fresh_in: '20261129T170000Z-full' },
+    });
+    const again = await fallingBack(bucket, deps, FIRST_EDITION);
+    expect(await on('2026-11-30', again)).toEqual({ behind: { ZZ: 5 }, alarmed: true });
+    // It takes the next fresh one.
+    expect(await on('2026-12-01', { ...failing, runStage })).toMatchObject({ behind: {} });
+    await accept(bucket, '20261201T170000Z-full');
+    expect(await on('2026-12-02', { ...failing, runStage })).toMatchObject({ behind: {} });
+    expect((await readFallbackHistory(bucket)).states).toEqual({});
+  }, 120_000);
+
+  it('reads no row of another state from the older edition, and every person without a seat', async () => {
+    const { bucket, deps } = await setup(['Fixture Alpha One']);
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    await changeEdition(bucket, FIRST_EDITION, {
+      people: (rows) => [
+        ...rows,
+        { ...person('fixture:seatless', { slug: 'fixture-seatless-00000001' }) },
+      ],
+    });
+    const readOf = async (state: string) => {
+      const loaded = await readAcceptedEdition({ bucket }, FIRST_EDITION, new Set([state]));
+      if (!loaded.ok) expect.fail(loaded.reason);
+      const { rows, filings } = loaded.edition;
+      const other = new Set(
+        [...splitEditionByState(rows).values()].flatMap((by) => [...by.keys()]),
+      );
+      expect(rows.people.map((row) => row.source_key)).toContain('fixture:seatless');
+      return { states: [...other], holders: rows.officeholders.length, filings: filings.length };
+    };
+    const own = await readOf('ZZ');
+    const nation = await readOf('US');
+    expect(own).toMatchObject({ states: ['ZZ'], filings: 1 });
+    expect(nation).toMatchObject({ states: ['US'], filings: 0 });
+    const all = await rowsOf(bucket, FIRST_EDITION, 'officeholders', BOfficeholderSchema);
+    expect(own.holders).toBeGreaterThan(0);
+    expect(nation.holders).toBeGreaterThan(0);
+    expect(own.holders + nation.holders).toBe(all.length);
+  }, 60_000);
+
+  it('falls back a second night to an edition that had already fallen back, with the same rows', async () => {
+    const { bucket, deps } = await setup(['Fixture Alpha One']);
+    await runBundle(await context(bucket, FIRST), RUN, deps);
+    const failing = await fallingBack(bucket, deps, FIRST_EDITION);
+    expect(await runBundle(await context(bucket, NEXT), RUN, failing)).toMatchObject({
+      status: 'published',
+    });
+    await accept(bucket, NEXT_EDITION);
+    const second = await context(bucket, '2026-11-27T17:00:00.000Z');
+    expect(await runBundle(second, RUN, failing)).toMatchObject({ status: 'published' });
+    const third = '20261127T170000Z-full';
+    const { checks } = await manifestOf(bucket, third);
+    expect(checks.find((check) => check.name === 'state_fallback:ZZ')?.detail).toContain(
+      `version=${NEXT_EDITION} consecutive_days=2`,
+    );
+    expect((await readFallbackHistory(bucket)).states['ZZ']?.first_day).toBe('2026-11-26');
+    for (const [name, schema] of [
+      ['jurisdictions', BJurisdictionSchema],
+      ['offices', BOfficeSchema],
+      ['officeholders', BOfficeholderSchema],
+      ['people', BPersonSchema],
+      ['filings', BFilingSchema],
+    ] as const) {
+      const rows = await rowsOf<unknown>(bucket, FIRST_EDITION, name, schema);
+      expect(rows.length, name).toBeGreaterThan(0);
+      expect(await rowsOf<unknown>(bucket, third, name, schema), name).toEqual(rows);
+    }
+  }, 90_000);
 
   it('writes its older filings as no complete list, and lets the next filings run publish the newer', async () => {
     const { bucket, deps } = await setup(['Fixture Alpha One']);
