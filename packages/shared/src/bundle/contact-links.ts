@@ -79,15 +79,30 @@ function* ownForms(slug: string, unit: UnitWords, state: string | null): Generat
   }
 }
 
+/** Official DC Advisory Neighborhood Commission single-member district seat mailbox (`1a01@anc.dc.gov`). */
+const DC_ANC_SEAT_LOCAL = /^[1-8][a-g](?:0[1-9]|10)$/;
+
+function isDcAncSeatMailbox(local: string, domain: string, state: string | null): boolean {
+  return state?.toUpperCase() === 'DC' && domain === 'anc.dc.gov' && DC_ANC_SEAT_LOCAL.test(local);
+}
+
 /** The local part of an official mailbox without its marks and the unit's name; null when it is none. */
 export function mailboxRole(value: string, host: HostUnit, unit: UnitWords): string | null {
   const parts = /^([a-z0-9]+(?:[._-][a-z0-9]+)*)@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/.exec(
     value.toLowerCase(),
   );
-  if (parts === null || !isOwnDomain(parts[2] ?? '', host)) {
+  if (parts === null) {
     return null;
   }
-  for (const form of ownForms(squeeze(parts[1] ?? ''), unit, host.state)) {
+  const local = parts[1] ?? '';
+  const domain = parts[2] ?? '';
+  if (isDcAncSeatMailbox(local, domain, host.state)) {
+    return '';
+  }
+  if (!isOwnDomain(domain, host)) {
+    return null;
+  }
+  for (const form of ownForms(squeeze(local), unit, host.state)) {
     // "highwaydept@" is the highway desk's.
     const desk = [form, form.replace(/(?:dept|department|office)$/, '')].find((name) =>
       MAILBOX_NAMES.has(name),
@@ -97,7 +112,7 @@ export function mailboxRole(value: string, host: HostUnit, unit: UnitWords): str
     }
   }
   // The unit's name alone is its general mailbox: "townoffixture@".
-  return unitSlugs(unit).includes(squeeze(parts[1] ?? '')) ? '' : null;
+  return unitSlugs(unit).includes(squeeze(local)) ? '' : null;
 }
 
 const words = (segment: string): string =>
