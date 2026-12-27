@@ -66984,7 +66984,7 @@
       rule: null
       checked_on: 2026-12-27
   fetch_class: adapter
-  notes: Direct Matter 21233 PDF exhibit streamed in memory without querying the vendor API. robots.txt returned HTTP 403 on 2026-12-27 (absent). Strips contact columns by PDF position and retains precinct, party, and name only.
+  notes: Direct Matter 21233 PDF exhibit streamed in memory without querying the vendor API. Both robots.txt and the attachment URL returned HTTP 403 (Akamai EdgeSuite) on 2026-12-27; reader returns refused cleanly without bypassing. Strips contact columns by PDF position and retains precinct, party, and name only.
   cadence: weekly
   schedule:
     workflow: pipeline-local.yml

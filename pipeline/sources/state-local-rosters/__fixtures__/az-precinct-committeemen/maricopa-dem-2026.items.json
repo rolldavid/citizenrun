@@ -1,0 +1,526 @@
+[
+  [
+    {
+      "x": 211,
+      "y": 717,
+      "str": "Maricopa County Elections Department",
+      "width": 190
+    },
+    {
+      "x": 168,
+      "y": 703,
+      "str": "Primary Election, July 21, 2026 - ELECTIONS TO BE CANCELLED",
+      "width": 315
+    },
+    {
+      "x": 150,
+      "y": 689,
+      "str": "Democratic Precinct Committeemen Candidates by Legislative District",
+      "width": 345
+    },
+    {
+      "x": 26,
+      "y": 668,
+      "str": "Pursuant to A.R.S. §§ 16-410, 16-822(B), the election for the following Precinct Committeemen offices may be canceled and all",
+      "width": 559
+    },
+    {
+      "x": 72,
+      "y": 655,
+      "str": "candidates listed shall be appointed to their elected office for a two-year term starting on October 1, 2026.",
+      "width": 467
+    },
+    {
+      "x": 31,
+      "y": 638,
+      "str": "Party",
+      "width": 24
+    },
+    {
+      "x": 88,
+      "y": 638,
+      "str": "LD",
+      "width": 12
+    },
+    {
+      "x": 134,
+      "y": 638,
+      "str": "Prec #",
+      "width": 29
+    },
+    {
+      "x": 175,
+      "y": 638,
+      "str": "Precinct Name",
+      "width": 66
+    },
+    {
+      "x": 353,
+      "y": 638,
+      "str": "Candidate Name",
+      "width": 74
+    },
+    {
+      "x": 33,
+      "y": 624,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 624,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 624,
+      "str": "0001",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 624,
+      "str": "ACACIA",
+      "width": 35
+    },
+    {
+      "x": 353,
+      "y": 624,
+      "str": "ASHLEY, KEVIN",
+      "width": 69
+    },
+    {
+      "x": 33,
+      "y": 610,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 610,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 610,
+      "str": "0001",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 610,
+      "str": "ACACIA",
+      "width": 35
+    },
+    {
+      "x": 353,
+      "y": 610,
+      "str": "KNOX, RIVKO",
+      "width": 59
+    },
+    {
+      "x": 33,
+      "y": 596,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 596,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 596,
+      "str": "0001",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 596,
+      "str": "ACACIA",
+      "width": 35
+    },
+    {
+      "x": 353,
+      "y": 596,
+      "str": "SULKES, RACHEL",
+      "width": 77
+    },
+    {
+      "x": 19,
+      "y": 22,
+      "str": "1 of 41",
+      "width": 28
+    },
+    {
+      "x": 508,
+      "y": 22,
+      "str": "4/14/2026 10:11 AM",
+      "width": 85
+    },
+    {
+      "x": 33,
+      "y": 318,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 318,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 318,
+      "str": "0785",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 318,
+      "str": "ST FRANCIS",
+      "width": 55
+    },
+    {
+      "x": 353,
+      "y": 318,
+      "str": "MICHAEL, ABIGAIL",
+      "width": 84
+    },
+    {
+      "x": 33,
+      "y": 304,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 304,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 304,
+      "str": "0785",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 304,
+      "str": "ST FRANCIS",
+      "width": 55
+    },
+    {
+      "x": 353,
+      "y": 304,
+      "str": "MICHAEL, CLAIRE",
+      "width": 80
+    },
+    {
+      "x": 33,
+      "y": 290,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 290,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 290,
+      "str": "0785",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 290,
+      "str": "ST FRANCIS",
+      "width": 55
+    },
+    {
+      "x": 353,
+      "y": 290,
+      "str": "MICHAEL, EMILY",
+      "width": 75
+    },
+    {
+      "x": 33,
+      "y": 457,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 457,
+      "str": "9",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 457,
+      "str": "0111",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 457,
+      "str": "CARRIAGE LANE",
+      "width": 74
+    },
+    {
+      "x": 353,
+      "y": 457,
+      "str": "D'ASARO, TERESA TEE A",
+      "width": 109
+    },
+    {
+      "x": 33,
+      "y": 443,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 443,
+      "str": "9",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 443,
+      "str": "0111",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 443,
+      "str": "CARRIAGE LANE",
+      "width": 74
+    },
+    {
+      "x": 353,
+      "y": 443,
+      "str": "MARTINEZ, JACOB D.",
+      "width": 96
+    },
+    {
+      "x": 33,
+      "y": 429,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 429,
+      "str": "9",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 429,
+      "str": "0111",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 429,
+      "str": "CARRIAGE LANE",
+      "width": 74
+    },
+    {
+      "x": 353,
+      "y": 429,
+      "str": "SEPULVEDA, JACQUELINE",
+      "width": 117
+    },
+    {
+      "x": 33,
+      "y": 415,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 92,
+      "y": 415,
+      "str": "9",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 415,
+      "str": "0111",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 415,
+      "str": "CARRIAGE LANE",
+      "width": 74
+    },
+    {
+      "x": 353,
+      "y": 415,
+      "str": "SHAW, VALERY J",
+      "width": 77
+    },
+    {
+      "x": 33,
+      "y": 415,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 89,
+      "y": 415,
+      "str": "15",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 415,
+      "str": "0658",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 415,
+      "str": "PORTOBELLO",
+      "width": 62
+    },
+    {
+      "x": 353,
+      "y": 415,
+      "str": "GAUMITZ, IDA",
+      "width": 63
+    },
+    {
+      "x": 33,
+      "y": 401,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 89,
+      "y": 401,
+      "str": "15",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 401,
+      "str": "0658",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 401,
+      "str": "PORTOBELLO",
+      "width": 62
+    },
+    {
+      "x": 353,
+      "y": 401,
+      "str": "SMITH, ALAN JOSEPH",
+      "width": 100
+    },
+    {
+      "x": 33,
+      "y": 387,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 89,
+      "y": 387,
+      "str": "15",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 387,
+      "str": "0658",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 387,
+      "str": "PORTOBELLO",
+      "width": 62
+    },
+    {
+      "x": 353,
+      "y": 387,
+      "str": "SMITH, KAREN JEAN",
+      "width": 94
+    },
+    {
+      "x": 33,
+      "y": 373,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 89,
+      "y": 373,
+      "str": "15",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 373,
+      "str": "0658",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 373,
+      "str": "PORTOBELLO",
+      "width": 62
+    },
+    {
+      "x": 353,
+      "y": 373,
+      "str": "WINDES II, CHRISTOPHER \"ADAMS\" ADAM",
+      "width": 189
+    },
+    {
+      "x": 33,
+      "y": 150,
+      "str": "DEM",
+      "width": 21
+    },
+    {
+      "x": 89,
+      "y": 150,
+      "str": "23",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 150,
+      "str": "0956",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 150,
+      "str": "MORNING GLORY",
+      "width": 79
+    },
+    {
+      "x": 353,
+      "y": 150,
+      "str": "HUDSON, DEBORAH FOREMAN",
+      "width": 138
+    }
+  ]
+]
