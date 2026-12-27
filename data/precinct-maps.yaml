@@ -55,3 +55,49 @@
     2026 Voting District Boundaries layer (5,121 precincts across all 92 counties, keyed by county
     via p26_stfid because precinct names repeat across counties). Replaces all 2020 Census VTDs in
     Indiana in the same run.
+
+- state: ID
+  state_fips: '16'
+  dataset: id-nyt-2024-precincts
+  edition: '2024-11-05'
+  map_year: 2024
+  format: geojson_gz
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.geojson.gz
+  source_url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.csv.gz
+  key_field: GEOID
+  county_field: GEOID
+  county_fips_mode: prefix5
+  label_field: GEOID
+  geoid_label_delimiter: '-'
+  expected_count: 971
+  expected_counties: 44
+  replaces_2020_vtd: true
+  checked_on: '2026-12-27'
+  notes: >-
+    2024 national precinct compilation for Idaho (971 precincts across all 44 counties, matching
+    ID-precincts-with-results.csv.gz 1-to-1). Replaces 2020 Census VTDs in Idaho so renumbered
+    counties (notably Ada County, 197 precincts) match current 2024/2026 precinct labels first.
+
+- state: OH
+  state_fips: '39'
+  dataset: oh-nyt-2024-precincts
+  edition: '2024-11-05'
+  map_year: 2024
+  format: geojson_gz
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz
+  source_url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz
+  key_field: GEOID
+  county_field: GEOID
+  county_fips_mode: prefix5
+  label_field: GEOID
+  geoid_label_delimiter: '-'
+  expected_count: 8876
+  expected_counties: 88
+  allow_null_geometries: 1
+  replaces_2020_vtd: true
+  checked_on: '2026-12-27'
+  notes: >-
+    2024 national precinct compilation for Ohio (8,876 polygon precincts across all 88 counties;
+    1 additional feature 39113-RIVERSIDE-C carries null geometry in the upstream file and is skipped).
+    Replaces 2020 Census VTDs in Ohio in the same run; Franklin County keeps its county-level
+    township/ward central committee template entry.

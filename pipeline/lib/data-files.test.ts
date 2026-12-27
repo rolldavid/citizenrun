@@ -3127,6 +3127,25 @@ describe('data/precinct-maps.yaml', () => {
     expect(indiana?.expected_count).toBe(5121);
     expect(indiana?.expected_counties).toBe(92);
     expect(indiana?.replaces_2020_vtd).toBe(true);
+    const idaho = precinctMapForState(maps, 'ID');
+    expect(idaho).not.toBeNull();
+    expect(idaho?.state_fips).toBe('16');
+    expect(idaho?.dataset).toBe('id-nyt-2024-precincts');
+    expect(idaho?.format).toBe('geojson_gz');
+    expect(idaho?.geoid_label_delimiter).toBe('-');
+    expect(idaho?.expected_count).toBe(971);
+    expect(idaho?.expected_counties).toBe(44);
+    expect(idaho?.replaces_2020_vtd).toBe(true);
+    const ohio = precinctMapForState(maps, 'OH');
+    expect(ohio).not.toBeNull();
+    expect(ohio?.state_fips).toBe('39');
+    expect(ohio?.dataset).toBe('oh-nyt-2024-precincts');
+    expect(ohio?.format).toBe('geojson_gz');
+    expect(ohio?.geoid_label_delimiter).toBe('-');
+    expect(ohio?.allow_null_geometries).toBe(1);
+    expect(ohio?.expected_count).toBe(8876);
+    expect(ohio?.expected_counties).toBe(88);
+    expect(ohio?.replaces_2020_vtd).toBe(true);
     expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
   });
 

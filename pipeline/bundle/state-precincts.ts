@@ -4,8 +4,10 @@
 import type { PrecinctMapEntry } from '../lib/data-files-precinct-maps.ts';
 import {
   completeStatePrecinctMap,
+  ID_MAP,
   IN_MAP,
   MI_MAP,
+  OH_MAP,
   parseStatePrecinctKey,
   precinctMapLabel,
   STATE_PRECINCT_PREFIX,
@@ -13,8 +15,7 @@ import {
 import { vtdCounty } from '../stages/expand/precincts.ts';
 import type { Assembled } from './assemble.ts';
 
-/** Built-in default specs for Michigan and Indiana when callers omit an explicit precinct-maps register. */
-export const DEFAULT_STATE_PRECINCT_MAPS: readonly Pick<
+export type StatePrecinctMapCheckSpec = Pick<
   PrecinctMapEntry,
   | 'state'
   | 'state_fips'
@@ -23,7 +24,15 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly Pick<
   | 'counties'
   | 'replaces_2020_vtd'
   | 'lookup_hash'
->[] = [
+> & {
+  /** Parties expanded per precinct in this state's template; defaults to democratic and republican. */
+  readonly parties?: readonly string[] | undefined;
+  /** Counties whose template keeps county-level central committee offices rather than per-precinct seats. */
+  readonly excludePerPrecinctCounties?: readonly string[] | undefined;
+};
+
+/** Built-in default specs for Michigan, Indiana, Idaho, and Ohio when callers omit an explicit register. */
+export const DEFAULT_STATE_PRECINCT_MAPS: readonly StatePrecinctMapCheckSpec[] = [
   {
     state: MI_MAP.state,
     state_fips: MI_MAP.stateFips,
@@ -38,9 +47,23 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly Pick<
     expected_counties: IN_MAP.counties,
     replaces_2020_vtd: true,
   },
+  {
+    state: ID_MAP.state,
+    state_fips: ID_MAP.stateFips,
+    expected_count: ID_MAP.count,
+    expected_counties: ID_MAP.counties,
+    replaces_2020_vtd: true,
+    parties: ID_MAP.parties,
+  },
+  {
+    state: OH_MAP.state,
+    state_fips: OH_MAP.stateFips,
+    expected_count: OH_MAP.count,
+    expected_counties: OH_MAP.counties,
+    replaces_2020_vtd: true,
+    excludePerPrecinctCounties: OH_MAP.excludePerPrecinctCounties,
+  },
 ];
-
-export type StatePrecinctMapCheckSpec = (typeof DEFAULT_STATE_PRECINCT_MAPS)[number];
 
 /**
  * Verifies one state's official/reviewed precinct map in an assembled bundle:
@@ -111,6 +134,8 @@ export function checkStatePrecinctMap(
   const wanted = new Map<string, string>();
   const alternatives = new Set<string>();
   const activeCounties = new Set<string>();
+  const parties = spec.parties ?? ['democratic', 'republican'];
+  const excludedCounties = new Set(spec.excludePerPrecinctCounties ?? []);
 
   for (const district of districts) {
     const parsed = parseStatePrecinctKey(district.source_key);
@@ -125,8 +150,9 @@ export function checkStatePrecinctMap(
     ) {
       throw new Error(`Mismatched ${spec.state} precinct geometry`);
     }
+    if (excludedCounties.has(parsed.county)) continue;
     activeCounties.add(parsed.county);
-    for (const party of ['democratic', 'republican']) {
+    for (const party of parties) {
       const unit = `party:${spec.state}:${parsed.county}:${party}`;
       alternatives.add(unit);
       wanted.set(`${unit}|${district.source_key}`, label);
@@ -136,6 +162,12 @@ export function checkStatePrecinctMap(
   for (const office of offices) {
     const unit = office.jurisdiction_key;
     const county = unit.split(':')[2] ?? '';
+    if (excludedCounties.has(county)) {
+      if (office.district_key !== `county_approx:${unit}`) {
+        throw new Error(`Unexpected ${spec.state} precinct office`);
+      }
+      continue;
+    }
     if (coveredCounties !== null && !activeCounties.has(county)) continue;
     const ref = input.officeRefs.get(office.slug);
     if (

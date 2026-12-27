@@ -254,4 +254,137 @@ describe('state-precincts bundle cutover guard', () => {
     bundle.states[0]?.rows.districts.push(district('tiger:vtd:18179000001'));
     expect(() => checkStatePrecinctMap(bundle, inSpec, false)).toThrow(/Mixed 2020 VTD/);
   });
+
+  it('validates Idaho four-party cutover and Ohio Franklin County county-level exclusion', () => {
+    const idKey = 'precinct:ID:16001:2209';
+    const idSpec: StatePrecinctMapCheckSpec = {
+      state: 'ID',
+      state_fips: '16',
+      expected_count: 1,
+      expected_counties: 1,
+      replaces_2020_vtd: true,
+      parties: ['constitution', 'democratic', 'libertarian', 'republican'],
+    };
+    const idRows = emptyRows();
+    idRows.districts = [
+      district(idKey, {
+        name: precinctMapDistrictName('2209', 2024),
+        jurisdiction_key: 'state:ID',
+        level: 'special',
+      }),
+    ];
+    const idRefs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['constitution', 'democratic', 'libertarian', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:ID:16001:${party}`;
+        const slug = county ? `id-${party}-county` : `id-${party}-2209`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : idKey,
+          seats: 1,
+          partisan: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        idRows.offices.push(
+          office(slug, {
+            ...common,
+            title: county
+              ? `Ada County ${party} Party Precinct Committeeman`
+              : `Ada County ${party} Party Precinct Committeeman, Precinct 2209`,
+          }),
+        );
+        idRefs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+    }
+    const idBundle: Assembled = {
+      states: [{ state: 'ID', rows: idRows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: idRefs,
+      geometry: new Map([['ID', [geometry(idKey)]]]),
+      assets: [],
+      electorContests: [],
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+    };
+    expect(checkStatePrecinctMap(idBundle, idSpec, false)).toBe(true);
+
+    // Ohio: Trumbull (39155) expands per precinct while Franklin (39049) keeps county_approx.
+    const ohTrumbullKey = 'precinct:OH:39155:BAZETTA_TWP_B';
+    const ohFranklinKey = 'precinct:OH:39049:COLUMBUS_01_A';
+    const ohSpec: StatePrecinctMapCheckSpec = {
+      state: 'OH',
+      state_fips: '39',
+      expected_count: 2,
+      expected_counties: 2,
+      replaces_2020_vtd: true,
+      excludePerPrecinctCounties: ['39049'],
+    };
+    const ohRows = emptyRows();
+    ohRows.districts = [
+      district(ohTrumbullKey, {
+        name: precinctMapDistrictName('BAZETTA TWP B', 2024),
+        jurisdiction_key: 'state:OH',
+        level: 'special',
+      }),
+      district(ohFranklinKey, {
+        name: precinctMapDistrictName('COLUMBUS 01-A', 2024),
+        jurisdiction_key: 'state:OH',
+        level: 'special',
+      }),
+    ];
+    const ohRefs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:OH:39155:${party}`;
+        const slug = county ? `oh-39155-${party}-county` : `oh-39155-${party}-baz-b`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : ohTrumbullKey,
+          seats: 1,
+          partisan: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        ohRows.offices.push(
+          office(slug, {
+            ...common,
+            title: county
+              ? `Trumbull County ${party} Party County Central Committee Member`
+              : `Trumbull County ${party} Party County Central Committee Member, Precinct BAZETTA TWP B`,
+          }),
+        );
+        ohRefs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+      const franklinUnit = `party:OH:39049:${party}`;
+      const fSlug = `oh-39049-${party}-county`;
+      const fCommon = {
+        jurisdiction_key: franklinUnit,
+        district_key: `county_approx:${franklinUnit}`,
+        seats: 1,
+        partisan: true,
+        office_type_id: 'party-precinct-committee',
+      };
+      ohRows.offices.push(
+        office(fSlug, {
+          ...fCommon,
+          title: `Franklin County ${party} Party County Central Committee Member`,
+        }),
+      );
+      ohRefs.set(fSlug, officeRef(fSlug, { ...fCommon }));
+    }
+    const ohBundle: Assembled = {
+      states: [{ state: 'OH', rows: ohRows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: ohRefs,
+      geometry: new Map([['OH', [geometry(ohTrumbullKey), geometry(ohFranklinKey)]]]),
+      assets: [],
+      electorContests: [],
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+    };
+    expect(checkStatePrecinctMap(ohBundle, ohSpec, false)).toBe(true);
+    ohBundle.states[0]?.rows.districts.push(district('tiger:vtd:39155000001'));
+    expect(() => checkStatePrecinctMap(ohBundle, ohSpec, false)).toThrow(/Mixed 2020 VTD/);
+  });
 });

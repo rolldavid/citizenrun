@@ -1338,9 +1338,12 @@ import {
 import {
   DirectoryTelemetryCollector,
   actionableDirectoryTelemetry,
+  buildMunicipalPlaceClasses,
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  isNumberedPrecinctBatch,
+  learnPrecinctPlaceAliases,
   matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
@@ -1348,6 +1351,7 @@ import {
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
+  precinctLabelKey,
 } from './local/directory-match.ts';
 import type {
   DirectoryMatchTelemetry,
@@ -2810,6 +2814,93 @@ export function placeDirectoryRows(input: {
     list.push(office);
     officesByUnit.set(office.jurisdictionKey, list);
   }
+  const placeClasses = buildMunicipalPlaceClasses(directoryUnits);
+  const rowsByUnitName = new Map<string, DirectoryHolder[]>();
+  for (const row of input.rows) {
+    const key = row.unit_name.trim().toLowerCase();
+    const list = rowsByUnitName.get(key) ?? [];
+    list.push(row);
+    rowsByUnitName.set(key, list);
+  }
+  const partyPass2Cache = new Map<
+    string,
+    {
+      readonly allowTrailingNumericMatch: boolean;
+      readonly learnedPlaceAliases: ReadonlyMap<string, string>;
+    }
+  >();
+  const getPartyPass2 = (
+    unitKey: string,
+    unitName: string | undefined,
+    rowUnitName: string,
+    unitOffices: readonly BodyOffice[],
+  ) => {
+    const cached = partyPass2Cache.get(unitKey);
+    if (cached !== undefined) return cached;
+    const batch = new Set<DirectoryHolder>();
+    for (const r of rowsByUnitName.get(rowUnitName.trim().toLowerCase()) ?? []) batch.add(r);
+    if (unitName !== undefined) {
+      for (const r of rowsByUnitName.get(unitName.trim().toLowerCase()) ?? []) batch.add(r);
+    }
+    const officeLabels: string[] = [];
+    const officeT1Counts = new Map<string, number>();
+    for (const office of unitOffices) {
+      if (office.officeTypeId !== 'party-precinct-committee') continue;
+      const title = input.records?.get(office.slug)?.title ?? '';
+      const m = /,\s*precinct\s+(.+)$/iu.exec(title.trim());
+      if (m?.[1] !== undefined && m[1].trim() !== '') {
+        const label = m[1].trim();
+        officeLabels.push(label);
+        const k = precinctLabelKey(label);
+        if (k !== '') officeT1Counts.set(k, (officeT1Counts.get(k) ?? 0) + 1);
+      }
+    }
+    const allLabels: string[] = [];
+    const primaryMissed: DirectoryHolder[] = [];
+    for (const r of batch) {
+      if (r.name === null || r.office_title === null) continue;
+      const seat = r.seat?.trim() ?? '';
+      if (seat !== '') allLabels.push(seat);
+      if (seat !== '' && officeT1Counts.get(precinctLabelKey(seat)) === 1) continue;
+      const firstTry = matchPartyOffice({
+        officeTitle: r.office_title,
+        seat: r.seat,
+        unitName: unitName ?? r.unit_name,
+        unitOffices,
+        records: input.records,
+        placeClasses,
+      });
+      if (firstTry !== null && 'listed' in firstTry && firstTry.listed === 'seat_unknown') {
+        primaryMissed.push(r);
+      }
+    }
+    const allowTrailingNumericMatch = isNumberedPrecinctBatch(allLabels);
+    const stillMissedLabels: string[] = [];
+    for (const r of primaryMissed) {
+      if (allowTrailingNumericMatch) {
+        const retry = matchPartyOffice({
+          officeTitle: r.office_title,
+          seat: r.seat,
+          unitName: unitName ?? r.unit_name,
+          unitOffices,
+          records: input.records,
+          placeClasses,
+          allowTrailingNumericMatch: true,
+        });
+        if (retry !== null && !('listed' in retry)) continue;
+      }
+      const label = r.seat?.trim() || r.office_title?.trim() || '';
+      if (label !== '') stillMissedLabels.push(label);
+    }
+    // Strictly last: learn county abbreviations ONLY from labels the primary matcher missed.
+    const learnedPlaceAliases =
+      stillMissedLabels.length > 0 && officeLabels.length > 0
+        ? learnPrecinctPlaceAliases(stillMissedLabels, officeLabels)
+        : new Map<string, string>();
+    const result = { allowTrailingNumericMatch, learnedPlaceAliases };
+    partyPass2Cache.set(unitKey, result);
+    return result;
+  };
   const holdings: RosterHolding[] = [];
   const facts: Fact[] = [];
   const listed: ListedHolderRow[] = [];
@@ -3639,7 +3730,7 @@ export function placeDirectoryRows(input: {
             records: input.records,
           })
         : null;
-    const partyPlacement =
+    let partyPlacement: PartyOfficePlacement =
       !exact &&
       role === null &&
       !fallbackExactMatched &&
@@ -3651,8 +3742,28 @@ export function placeDirectoryRows(input: {
             unitName: unit?.name ?? row.unit_name,
             unitOffices,
             records: input.records,
+            placeClasses,
           })
         : null;
+    if (
+      partyPlacement !== null &&
+      'listed' in partyPlacement &&
+      partyPlacement.listed === 'seat_unknown'
+    ) {
+      const pass2 = getPartyPass2(unitKey, unit?.name, row.unit_name, unitOffices);
+      if (pass2.allowTrailingNumericMatch || pass2.learnedPlaceAliases.size > 0) {
+        partyPlacement = matchPartyOffice({
+          officeTitle: row.office_title,
+          seat: row.seat,
+          unitName: unit?.name ?? row.unit_name,
+          unitOffices,
+          records: input.records,
+          placeClasses,
+          allowTrailingNumericMatch: pass2.allowTrailingNumericMatch,
+          learnedPlaceAliases: pass2.learnedPlaceAliases,
+        });
+      }
+    }
     if (
       role === null &&
       !exact &&
@@ -3818,6 +3929,45 @@ export function placeDirectoryRows(input: {
                   bodyOffices,
                   unitOffices,
                 );
+    // When a county party has migrated from 2020 VTDs to a current `precinct:<ST>:` map, let
+    // legacy exact-title precinct readers fall back through the precinct matcher cleanly.
+    if (
+      'listed' in placement &&
+      kind === 'party' &&
+      exact &&
+      precinctCounty &&
+      exactCandidates.length === 0 &&
+      unitOffices.some(
+        (o) =>
+          o.officeTypeId === 'party-precinct-committee' &&
+          input.records?.get(o.slug)?.district_key?.startsWith('precinct:') === true,
+      )
+    ) {
+      let migrated = matchPartyOffice({
+        officeTitle: row.office_title,
+        seat: row.seat,
+        unitName: unit?.name ?? row.unit_name,
+        unitOffices,
+        records: input.records,
+        placeClasses,
+      });
+      if (migrated !== null && 'listed' in migrated && migrated.listed === 'seat_unknown') {
+        const pass2 = getPartyPass2(unitKey, unit?.name, row.unit_name, unitOffices);
+        if (pass2.allowTrailingNumericMatch || pass2.learnedPlaceAliases.size > 0) {
+          migrated = matchPartyOffice({
+            officeTitle: row.office_title,
+            seat: row.seat,
+            unitName: unit?.name ?? row.unit_name,
+            unitOffices,
+            records: input.records,
+            placeClasses,
+            allowTrailingNumericMatch: pass2.allowTrailingNumericMatch,
+            learnedPlaceAliases: pass2.learnedPlaceAliases,
+          });
+        }
+      }
+      if (migrated !== null) placement = migrated;
+    }
     // County/parish-labeled seats in multi-county or single-county conservation districts
     // (`Appling County`, `Catoosa County`, `Cobb County`).
     if (
@@ -3926,6 +4076,14 @@ export function placeDirectoryRows(input: {
     }
     if ('listed' in placement) {
       noteDrop(row, placement.listed);
+      if (
+        placement.listed === 'seat_unknown' &&
+        kind === 'party' &&
+        unitOffices.some((o) => o.officeTypeId === 'party-precinct-committee')
+      ) {
+        bump('precinct_label_failed');
+        telemetry.noteFailedPrecinctLabel(row.directory);
+      }
       if (placement.listed !== 'precinct_vtd_unverified') {
         const zeroTargets =
           role === null
@@ -3948,6 +4106,11 @@ export function placeDirectoryRows(input: {
     }
     if (
       row.directory === TWIN_FALLS.key &&
+      unitOffices.some(
+        (o) =>
+          o.officeTypeId === 'party-precinct-committee' &&
+          input.records?.get(o.slug)?.district_key?.startsWith('tiger:vtd:16083') === true,
+      ) &&
       twinFallsOffice(input.refs, districtKey) !== placement.slug
     ) {
       noteDrop(row, 'directory_out_of_scope');

@@ -237,4 +237,76 @@ describe('precinct-maps base reader helpers', () => {
     ]);
     expect(replaced.counters['precinct:replaced-vtd-counties']).toBe(1);
   });
+
+  it('extracts delimited GEOID labels and safe keys for Idaho and Ohio 2024 precinct maps', () => {
+    const idEntry: PrecinctMapEntry = {
+      state: 'ID',
+      state_fips: '16',
+      dataset: 'id-nyt-2024-precincts',
+      edition: '2024-11-05',
+      map_year: 2024,
+      format: 'geojson_gz',
+      url: 'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.geojson.gz',
+      source_url:
+        'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.csv.gz',
+      key_field: 'GEOID',
+      county_field: 'GEOID',
+      county_fips_mode: 'prefix5',
+      label_field: 'GEOID',
+      geoid_label_delimiter: '-',
+      expected_count: 971,
+      expected_counties: 44,
+      replaces_2020_vtd: true,
+      checked_on: '2026-12-27',
+    };
+    const ohEntry: PrecinctMapEntry = {
+      state: 'OH',
+      state_fips: '39',
+      dataset: 'oh-nyt-2024-precincts',
+      edition: '2024-11-05',
+      map_year: 2024,
+      format: 'geojson_gz',
+      url: 'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz',
+      source_url:
+        'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz',
+      key_field: 'GEOID',
+      county_field: 'GEOID',
+      county_fips_mode: 'prefix5',
+      label_field: 'GEOID',
+      geoid_label_delimiter: '-',
+      expected_count: 8876,
+      expected_counties: 88,
+      allow_null_geometries: 1,
+      replaces_2020_vtd: true,
+      checked_on: '2026-12-27',
+    };
+
+    expect(extractPrecinctIdentifier(idEntry, { GEOID: '16001-2209' })).toEqual({
+      key: 'precinct:ID:16001:2209',
+      county: '16001',
+      code: '2209',
+      label: '2209',
+    });
+    expect(extractPrecinctIdentifier(idEntry, { GEOID: '16057-01 MOSCOW' })).toEqual({
+      key: 'precinct:ID:16057:01_MOSCOW',
+      county: '16057',
+      code: '01_MOSCOW',
+      label: '01 MOSCOW',
+    });
+    expect(extractPrecinctIdentifier(ohEntry, { GEOID: '39123-BAY 1 (PCS)' })).toEqual({
+      key: 'precinct:OH:39123:BAY_1_PCS',
+      county: '39123',
+      code: 'BAY_1_PCS',
+      label: 'BAY 1 (PCS)',
+    });
+    expect(extractPrecinctIdentifier(ohEntry, { GEOID: '39155-BAZETTA TWP B' })).toEqual({
+      key: 'precinct:OH:39155:BAZETTA_TWP_B',
+      county: '39155',
+      code: 'BAZETTA_TWP_B',
+      label: 'BAZETTA TWP B',
+    });
+    // Rejects wrong-state GEOID or missing delimiter.
+    expect(extractPrecinctIdentifier(idEntry, { GEOID: '39001-BRATTON TOWNSHIP' })).toBeNull();
+    expect(extractPrecinctIdentifier(ohEntry, { GEOID: '39001BRATTON' })).toBeNull();
+  });
 });

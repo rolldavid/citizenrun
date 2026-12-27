@@ -15,8 +15,10 @@ import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts'
 import { manhattanQuota } from './nyc-precincts.ts';
 import {
   completeStatePrecinctMap,
+  ID_MAP,
   IN_MAP,
   MI_MAP,
+  OH_MAP,
   parseStatePrecinctKey,
 } from '../../sources/precinct-keys.ts';
 import { completeWashington, WA_MAP } from '../../sources/wa-precincts.ts';
@@ -224,6 +226,30 @@ export async function partyCommittees(input: {
       vtd.allActualCounties.size !== IN_MAP.counties)
   )
     throw Error('Unverified Indiana precinct map');
+  if (
+    state === 'ID' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(ID_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${ID_MAP.stateFips}`)) ||
+      !completeStatePrecinctMap(
+        { state: ID_MAP.state, expectedCount: ID_MAP.count, expectedCounties: ID_MAP.counties },
+        vtd.districts,
+      ) ||
+      vtd.allActualCounties.size !== ID_MAP.counties)
+  )
+    throw Error('Unverified Idaho precinct map');
+  if (
+    state === 'OH' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(OH_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${OH_MAP.stateFips}`)) ||
+      !completeStatePrecinctMap(
+        { state: OH_MAP.state, expectedCount: OH_MAP.count, expectedCounties: OH_MAP.counties },
+        vtd.districts,
+      ) ||
+      vtd.allActualCounties.size !== OH_MAP.counties)
+  )
+    throw Error('Unverified Ohio precinct map');
   if (vtd !== null && precinctState) {
     const currentByCounty = new Set<string>();
     const legacyByCounty = new Set<string>();

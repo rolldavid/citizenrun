@@ -3,8 +3,11 @@ import { district } from '../bundle/testing/rows.ts';
 import { vtdCounty, vtdName20 } from '../stages/expand/precincts.ts';
 import {
   completeStatePrecinctMap,
+  encodePrecinctCode,
+  idahoPrecinct,
   indianaPrecinct,
   michiganPrecinct,
+  ohioPrecinct,
   parseStatePrecinctKey,
   precinctDistrictKey,
   precinctMapDistrictName,
@@ -116,6 +119,24 @@ describe('precinct-keys (shared state precinct key scheme)', () => {
     expect(statePrecinctKey('IN', '26001', 'P1')).toBeNull();
     expect(parseStatePrecinctKey('precinct:FL:12000:A003')).toBeNull();
     expect(parseStatePrecinctKey('precinct:OH:39049:bad code')).toBeNull();
+    // Idaho (odd 001..087) and Ohio (odd 001..175) county validation and safe code encoding.
+    expect(idahoPrecinct('precinct:ID:16001:2209')).toEqual({
+      state: 'ID',
+      county: '16001',
+      code: '2209',
+    });
+    expect(idahoPrecinct('precinct:ID:16002:2209')).toBeNull();
+    expect(idahoPrecinct('precinct:ID:16089:2209')).toBeNull();
+    expect(ohioPrecinct('precinct:OH:39155:BAZETTA_TWP_B')).toEqual({
+      state: 'OH',
+      county: '39155',
+      code: 'BAZETTA_TWP_B',
+    });
+    expect(ohioPrecinct('precinct:OH:39002:BAZETTA_TWP_B')).toBeNull();
+    expect(ohioPrecinct('precinct:OH:39177:BAZETTA_TWP_B')).toBeNull();
+    expect(encodePrecinctCode('01 MOSCOW')).toBe('01_MOSCOW');
+    expect(encodePrecinctCode('BAY 1 (PCS)')).toBe('BAY_1_PCS');
+    expect(encodePrecinctCode('   ')).toBeNull();
     // Preserves existing strict validators for WA/OR/TX/NY.
     expect(parseStatePrecinctKey('precinct:WA:53063:INVALID')).toBeNull();
     expect(parseStatePrecinctKey('precinct:NY:36061:01000')).toBeNull();

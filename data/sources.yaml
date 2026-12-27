@@ -7641,6 +7641,42 @@
   fetch_class: api
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: id-nyt-2024-precincts
+  kind: dataset
+  name: Idaho 2024 precinct boundaries and labels
+  publisher: The New York Times (2024 precinct map compilation)
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.geojson.gz
+  terms_url: https://github.com/nytimes/presidential-precinct-map-2024
+  terms_read_on: 2026-12-27
+  basis: 'Publicly distributed 2024 precinct label and boundary compilation. Only county FIPS codes, precinct GEOID labels, and polygon boundaries are extracted; election vote totals are ignored.'
+  licence_spdx: null
+  attribution: The New York Times, 2024 Presidential Precinct Map (Idaho precinct labels and boundaries)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: ID
+  notes: '971 precincts across all 44 Idaho counties (1-to-1 GEOID parity with ID-precincts-with-results.csv.gz). Replaces 2020 Census VTDs in Idaho so renumbered counties such as Ada match 2024/2026 precinct labels first.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: oh-nyt-2024-precincts
+  kind: dataset
+  name: Ohio 2024 precinct boundaries and labels
+  publisher: The New York Times (2024 precinct map compilation)
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz
+  terms_url: https://github.com/nytimes/presidential-precinct-map-2024
+  terms_read_on: 2026-12-27
+  basis: 'Publicly distributed 2024 precinct label and boundary compilation built from official Ohio county precinct boundaries. Only county FIPS codes, precinct GEOID labels, and polygon boundaries are extracted; election vote totals are ignored.'
+  licence_spdx: null
+  attribution: The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: OH
+  notes: '8,876 polygon precincts across all 88 Ohio counties (1 upstream feature 39113-RIVERSIDE-C carries null geometry and is skipped). Replaces 2020 Census VTDs in Ohio; Franklin County keeps its county-level township/ward committee structure.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: wa-sos
   kind: adapter
   name: Washington candidate list (VoteWA)

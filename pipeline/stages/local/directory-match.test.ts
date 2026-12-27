@@ -25,10 +25,13 @@ import type { BodyOffice } from './bodies.ts';
 import type { DirectoryOfficeRecord } from './directory-match.ts';
 import {
   actionableDirectoryTelemetry,
+  aliasLearnerSplit,
   canonicalRowOfficerFamily,
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  isNumberedPrecinctBatch,
+  learnPrecinctPlaceAliases,
   matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
@@ -4469,5 +4472,662 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         records,
       }),
     ).toEqual({ slug: 'in-allen-aboite-i', seat: 'Aboite I' });
+  });
+
+  it('matches Idaho 2024 precincts first (Ada renumbering, Twin Falls, Latah, Gem, Bonner, numbered rural counties) without false positives', () => {
+    const adaDem: DirectoryUnitRef = {
+      source_key: 'party:ID:16001:democratic',
+      kind: 'party',
+      name: 'Ada County Democratic Party',
+      state: 'ID',
+    };
+    const twinFallsRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16083:republican',
+      kind: 'party',
+      name: 'Twin Falls County Republican Party',
+      state: 'ID',
+    };
+    const latahDem: DirectoryUnitRef = {
+      source_key: 'party:ID:16057:democratic',
+      kind: 'party',
+      name: 'Latah County Democratic Party',
+      state: 'ID',
+    };
+    const gemRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16045:republican',
+      kind: 'party',
+      name: 'Gem County Republican Party',
+      state: 'ID',
+    };
+    const bonnerRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16017:republican',
+      kind: 'party',
+      name: 'Bonner County Republican Party',
+      state: 'ID',
+    };
+    const powerRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16077:republican',
+      kind: 'party',
+      name: 'Power County Republican Party',
+      state: 'ID',
+    };
+    const nezPerceDem: DirectoryUnitRef = {
+      source_key: 'party:ID:16069:democratic',
+      kind: 'party',
+      name: 'Nez Perce County Democratic Party',
+      state: 'ID',
+    };
+    const bearLakeRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16007:republican',
+      kind: 'party',
+      name: 'Bear Lake County Republican Party',
+      state: 'ID',
+    };
+
+    const rawOffices = [
+      // Ada: both 2024 precinct:ID:16001:1401 AND legacy 2020 tiger:vtd:16001011401 present; 2024 MUST win first!
+      rowOffice('id-ada-2024-1401', {
+        jurisdiction_key: adaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16001:1401',
+        title: 'Ada County Democratic Party Precinct Committeeman, Precinct 1401',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-ada-2020-1401', {
+        jurisdiction_key: adaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:16001011401',
+        title: 'Ada County Democratic Party Precinct Committeeman, Precinct 1401',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-ada-2024-1001', {
+        jurisdiction_key: adaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16001:1001',
+        title: 'Ada County Democratic Party Precinct Committeeman, Precinct 1001',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Twin Falls 2024 short codes
+      rowOffice('id-tf-tf01', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:TF01',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct TF01',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-tf-tf02', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:TF02',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct TF02',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-tf-b1', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:B1',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct B1',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-tf-ca', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:CA',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct CA',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Latah 2024 codes
+      rowOffice('id-latah-01-moscow', {
+        jurisdiction_key: latahDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16057:01_MOSCOW',
+        title: 'Latah County Democratic Party Precinct Committeeman, Precinct 01 MOSCOW',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-latah-22-harvard', {
+        jurisdiction_key: latahDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16057:22_HARVARD',
+        title: 'Latah County Democratic Party Precinct Committeeman, Precinct 22 HARVARD',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-latah-31-cora', {
+        jurisdiction_key: latahDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16057:31_CORA',
+        title: 'Latah County Democratic Party Precinct Committeeman, Precinct 31 CORA',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Gem County 2024 labels with minor spelling differences
+      rowOffice('id-gem-03', {
+        jurisdiction_key: gemRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16045:03_BUTTERVIEW',
+        title: 'Gem County Republican Party Precinct Committeeman, Precinct 03 BUTTERVIEW',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-gem-06', {
+        jurisdiction_key: gemRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16045:06_EMMERSON',
+        title: 'Gem County Republican Party Precinct Committeeman, Precinct 06 EMMERSON',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-gem-12', {
+        jurisdiction_key: gemRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16045:12_SWEET_MOUNTOUR',
+        title: 'Gem County Republican Party Precinct Committeeman, Precinct 12 SWEET/MOUNTOUR',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Bonner 2024 labels
+      rowOffice('id-bonner-clag', {
+        jurisdiction_key: bonnerRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16017:CLAG',
+        title: 'Bonner County Republican Party Precinct Committeeman, Precinct CLAG',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-bonner-wpr', {
+        jurisdiction_key: bonnerRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16017:WEST_PRIEST_RIVER',
+        title: 'Bonner County Republican Party Precinct Committeeman, Precinct WEST PRIEST RIVER',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Power / Nez Perce / Bear Lake pure-numeric 2024 codes
+      rowOffice('id-power-001', {
+        jurisdiction_key: powerRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16077:001',
+        title: 'Power County Republican Party Precinct Committeeman, Precinct 001',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-np-31', {
+        jurisdiction_key: nezPerceDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16069:31',
+        title: 'Nez Perce County Democratic Party Precinct Committeeman, Precinct 31',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-bl-01', {
+        jurisdiction_key: bearLakeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16007:01',
+        title: 'Bear Lake County Republican Party Precinct Committeeman, Precinct 01',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const forUnit = (uk: string) =>
+      rawOffices.filter((o) => o.jurisdiction_key === uk).map(bodyOfficeOf);
+
+    // Ada: 2024 precinct wins ahead of overlapping 2020 VTD!
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 1401',
+        unitName: adaDem.name,
+        unitOffices: forUnit(adaDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-ada-2024-1401', seat: 'Precinct 1401' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 1001',
+        unitName: adaDem.name,
+        unitOffices: forUnit(adaDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-ada-2024-1001', seat: 'Precinct 1001' });
+
+    // Twin Falls explicit alias table; disagreeing numbers never match.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Twin Falls 1',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-tf-tf01', seat: 'Precinct Twin Falls 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Buhl 1',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-tf-b1', seat: 'Precinct Buhl 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Castleford',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-tf-ca', seat: 'Precinct Castleford' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Twin Falls 3',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Latah explicit alias table; MOS22 MUST NOT match 22 HARVARD.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct MOS01',
+        unitName: latahDem.name,
+        unitOffices: forUnit(latahDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-latah-01-moscow', seat: 'Precinct MOS01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct COR31',
+        unitName: latahDem.name,
+        unitOffices: forUnit(latahDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-latah-31-cora', seat: 'Precinct COR31' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct MOS22',
+        unitName: latahDem.name,
+        unitOffices: forUnit(latahDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Gem, Bonner, and Power
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 03-Butteview',
+        unitName: gemRep.name,
+        unitOffices: forUnit(gemRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-gem-03', seat: 'Precinct 03-Butteview' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 06-Emerson',
+        unitName: gemRep.name,
+        unitOffices: forUnit(gemRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-gem-06', seat: 'Precinct 06-Emerson' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 12-Sweet',
+        unitName: gemRep.name,
+        unitOffices: forUnit(gemRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-gem-12', seat: 'Precinct 12-Sweet' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Clagstone',
+        unitName: bonnerRep.name,
+        unitOffices: forUnit(bonnerRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-bonner-clag', seat: 'Precinct Clagstone' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct West Priest River Valley',
+        unitName: bonnerRep.name,
+        unitOffices: forUnit(bonnerRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-bonner-wpr', seat: 'Precinct West Priest River Valley' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct First',
+        unitName: powerRep.name,
+        unitOffices: forUnit(powerRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-power-001', seat: 'Precinct First' });
+
+    // County-wide numbered batch (Nez Perce) vs mixed unnumbered rural county (Bear Lake).
+    expect(isNumberedPrecinctBatch(['Precinct Culdesac 31', 'Precinct Gifford 30'])).toBe(true);
+    expect(
+      isNumberedPrecinctBatch(['Precinct Bailey Creek', 'Precinct Bern', 'Precinct Montpelier #1']),
+    ).toBe(false);
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Culdesac 31',
+        unitName: nezPerceDem.name,
+        unitOffices: forUnit(nezPerceDem.source_key),
+        records,
+        allowTrailingNumericMatch: true,
+      }),
+    ).toEqual({ slug: 'id-np-31', seat: 'Precinct Culdesac 31' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Montpelier #1',
+        unitName: bearLakeRep.name,
+        unitOffices: forUnit(bearLakeRep.source_key),
+        records,
+        allowTrailingNumericMatch: false,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+  });
+
+  it('matches Ohio 2024 precincts with party-word stripping, runs alias learner strictly last, and reports failed precinct labels', () => {
+    expect(aliasLearnerSplit('BAZ B')).toEqual({ place: 'BAZ', code: 'B' });
+    expect(aliasLearnerSplit('BAZETTA TWP B')).toEqual({ place: 'BAZETTA', code: 'B' });
+    expect(aliasLearnerSplit('Republican Central Committee - KET 1-A')).toEqual({
+      place: 'KET',
+      code: '1-A',
+    });
+
+    const trumbullAliases = learnPrecinctPlaceAliases(
+      ['BAZ B', 'BAZ C', 'GIR 1A', 'HUB 2C', 'HUB A', 'BLOOMF'],
+      [
+        'BAZETTA TWP B',
+        'BAZETTA TWP C',
+        'GIRARD CITY 1A',
+        'HUBBARD CITY 2C',
+        'HUBBARD TWP A',
+        'BLOOMFIELD TWP',
+      ],
+    );
+    expect(trumbullAliases.get('BAZ')).toBe('BAZETTA');
+    expect(trumbullAliases.get('GIR')).toBe('GIRARD');
+    expect(trumbullAliases.get('HUB')).toBe('HUBBARD');
+    expect(trumbullAliases.get('BLOOMF')).toBe('BLOOMFIELD');
+
+    const trumbullDem: BJurisdiction = {
+      source_key: 'party:OH:39155:democratic',
+      kind: 'party',
+      name: 'Trumbull County Democratic Party',
+      state: 'OH',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const ottawaDem: BJurisdiction = {
+      ...trumbullDem,
+      source_key: 'party:OH:39123:democratic',
+      name: 'Ottawa County Democratic Party',
+    };
+    const sanduskyRep: BJurisdiction = {
+      ...trumbullDem,
+      source_key: 'party:OH:39143:republican',
+      name: 'Sandusky County Republican Party',
+    };
+    const cuyahogaDem: BJurisdiction = {
+      ...trumbullDem,
+      source_key: 'party:OH:39035:democratic',
+      name: 'Cuyahoga County Democratic Party',
+    };
+
+    const rawOffices = [
+      rowOffice('oh-trumbull-baz-b', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:BAZETTA_TWP_B',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct BAZETTA TWP B',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-trumbull-baz-c', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:BAZETTA_TWP_C',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct BAZETTA TWP C',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-trumbull-hub-2c', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:HUBBARD_CITY_2C',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct HUBBARD CITY 2C',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-trumbull-hub-a', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:HUBBARD_TWP_A',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct HUBBARD TWP A',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-ottawa-danbury-1', {
+        jurisdiction_key: ottawaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39123:DANBURY_1_MARBLEHEAD',
+        title:
+          'Ottawa County Democratic Party County Central Committee Member, Precinct DANBURY 1 (MARBLEHEAD)',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-sandusky-gibsonburg-a', {
+        jurisdiction_key: sanduskyRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39143:GIBSONBURG_A',
+        title:
+          'Sandusky County Republican Party County Central Committee Member, Precinct GIBSONBURG A',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-cuyahoga-warrensville-5a', {
+        jurisdiction_key: cuyahogaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39035:WARRENSVILLE_HTS_-05-A',
+        title:
+          'Cuyahoga County Democratic Party County Central Committee Member, Precinct WARRENSVILLE HTS -05-A',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+
+    const placed = placeDirectoryRows({
+      rows: [
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'BAZ B',
+          holder: syntheticHolder('Avery Trumbull', 'Avery', 'Trumbull'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'BAZ B … Avery Trumbull',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'HUB 2C',
+          holder: syntheticHolder('Morgan Hubbard', 'Morgan', 'Hubbard'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'HUB 2C … Morgan Hubbard',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'HUB A',
+          holder: syntheticHolder('Casey Twp', 'Casey', 'Twp'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'HUB A … Casey Twp',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'BAZ Z',
+          holder: syntheticHolder('Quinn Unmatched', 'Quinn', 'Unmatched'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'BAZ Z … Quinn Unmatched',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-ottawa-central-committee',
+          unit: { state: 'OH', kind: null, name: ottawaDem.name, county: 'Ottawa County' },
+          officeTitle: 'County Central Committee Member',
+          seat: 'Democratic Central Committee - Danbury 1',
+          holder: syntheticHolder('Jordan Ottawa', 'Jordan', 'Ottawa'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.ottawa.oh.gov/test',
+          quote: 'Danbury 1 … Jordan Ottawa',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-sandusky-central-committee',
+          unit: { state: 'OH', kind: null, name: sanduskyRep.name, county: 'Sandusky County' },
+          officeTitle: 'County Central Committee Member',
+          seat: '(Write-In) Gibsonburg Vill A',
+          holder: syntheticHolder('Taylor Sandusky', 'Taylor', 'Sandusky'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://sanduskycountyoh.gov/test',
+          quote: 'Gibsonburg Vill A … Taylor Sandusky',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-cuyahoga-democratic-central-committee',
+          unit: { state: 'OH', kind: null, name: cuyahogaDem.name, county: 'Cuyahoga County' },
+          officeTitle: 'Democratic County Central Committee Member',
+          seat: 'Warrensville Heights-05-A',
+          holder: syntheticHolder('Riley Cuyahoga', 'Riley', 'Cuyahoga'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://app.enhancedvoting.com/test',
+          quote: 'Warrensville Heights-05-A … Riley Cuyahoga',
+          readOn: TODAY,
+        }),
+      ],
+      units: [trumbullDem, ottawaDem, sanduskyRep, cuyahogaDem],
+      offices,
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['oh-trumbull-baz-b', 'Avery Trumbull'],
+      ['oh-trumbull-hub-2c', 'Morgan Hubbard'],
+      ['oh-trumbull-hub-a', 'Casey Twp'],
+      ['oh-ottawa-danbury-1', 'Jordan Ottawa'],
+      ['oh-sandusky-gibsonburg-a', 'Taylor Sandusky'],
+      ['oh-cuyahoga-warrensville-5a', 'Riley Cuyahoga'],
+    ]);
+    // Run report explicitly counts precinct labels that still fail (`BAZ Z`).
+    expect(placed.counts['precinct_label_failed']).toBe(1);
+    const trumbullTel = placed.telemetry.find(
+      (t) => t.directory === 'oh-trumbull-central-committee',
+    );
+    expect(trumbullTel?.failedPrecinctLabels).toBe(1);
+    expect(trumbullTel?.topUnmatchedSeats).toEqual([{ value: 'BAZ Z', count: 1 }]);
   });
 });

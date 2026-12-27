@@ -102,6 +102,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Washington Secretary of State, 2026 general election precincts', url: 'https://www.sos.wa.gov/' },
   { name: 'Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts', url: 'https://services3.arcgis.com/' },
   { name: 'Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries', url: 'https://gisdata.in.gov/' },
+  { name: 'The New York Times, 2024 Presidential Precinct Map (Idaho precinct labels and boundaries)', url: 'https://int.nyt.com/' },
+  { name: 'The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)', url: 'https://int.nyt.com/' },
   { name: 'Colorado Department of Local Affairs', url: 'https://storage.googleapis.com/' },
   { name: 'Arkansas GIS Office', url: 'https://gis.arkansas.gov/' },
   { name: 'California Department of Forestry and Fire Protection; California Governor\'s Office of Emergency Services', url: 'https://services1.arcgis.com/' },
