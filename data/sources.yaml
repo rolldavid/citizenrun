@@ -65160,3 +65160,21 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-district-sites
+  kind: crawl_host
+  name: 'Colorado special district official board pages'
+  publisher: 'Colorado Title 32 special districts'
+  url: https://www.tailholtdistrict.com/board-members
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Colorado Title 32 special-district board pages published under C.R.S. 32-1-104.5(3)(a.5) and (3)(b) listing sitting directors and term expirations; public record facts only.'
+  licence_spdx: null
+  attribution: 'Individual Colorado Title 32 special districts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CO
+  fetch_class: crawl
+  notes: 'Unified reader for verified single-district and shared Colorado Title 32 special-district board pages (HTML tables, Streamline and CMS cards, and GoDaddy/freeform line sections). Excludes districts covered by dedicated adapters. Enforces district name, service kind, district number/range, county collision, staff/foundation/advisory exclusion, expired-term drop, board capacity limit, and zero-PII scrubbing. Weekly rotation with per-URL deduplication and incremental checkpoints.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

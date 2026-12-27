@@ -1357,7 +1357,9 @@ import type {
   DirectoryUnitRef,
   PartyOfficePlacement,
 } from './local/directory-match.ts';
+import { coloradoDistrictSites } from './local/co-district-sites.ts';
 import { coloradoNotices } from './local/co-notices.ts';
+import { CO_DISTRICT_SITES_SOURCE } from '../sources/state-local-rosters/co-district-sites.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
@@ -2054,6 +2056,7 @@ export type LocalRosterDeps = {
   readonly txWaterReports?: typeof readTxTceqWaterReports;
   readonly txWaterMaxDistricts?: number;
   readonly colorado?: typeof coloradoNotices;
+  readonly coloradoDistrictSites?: typeof coloradoDistrictSites;
   readonly illinois?: typeof checkIllinois;
   readonly iasb?: typeof checkIasb;
   readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
@@ -7852,6 +7855,32 @@ async function runRosters(
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
 
+  if (state === 'CO' && deps.coloradoDistrictSites) {
+    const sites = await deps.coloradoDistrictSites(
+      ctx,
+      {
+        units,
+        refs: input.refs,
+        offices: input.officeRows,
+        blocked: new Set([
+          ...duplicateKeys,
+          ...input.vacancies.map((v) => v.office_key),
+          ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+          ...holdings.map((h) => h.officeKey),
+        ]),
+      },
+      dryRun,
+    );
+    add('co_district_sites_', sites.counts);
+    appendAll(holdings, sites.holdings);
+    if (sites.counts.checked > 0)
+      record(
+        CO_DISTRICT_SITES_SOURCE,
+        { read_on: ctx.today },
+        'https://www.tailholtdistrict.com/board-members',
+      );
+  }
+
   const template = await readTemplateOutput(ctx, state);
   if (
     (state === 'WV' || state === 'CO' || state === 'OH' || state === 'KY' || state === 'AR') &&
@@ -8657,6 +8686,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
   texasWater: loadTexasWater,
   txWaterReports: readTxTceqWaterReports,
   colorado: coloradoNotices,
+  coloradoDistrictSites,
   illinois: checkIllinois,
   iasb: checkIasb,
   async judges(ctx, state) {
