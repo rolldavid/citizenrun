@@ -31,7 +31,11 @@ import type {
   BZipCentroid,
 } from '@citizenrun/shared';
 import { expiredTxChair } from '../sources/state-local-rosters/tx-precinct-scope.ts';
-import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
+import {
+  justicePeriod,
+  VT_JP_URL,
+  vtJusticeTermEndForQuote,
+} from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { annualOnlyConflicts } from './coop-assignments.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
@@ -397,9 +401,8 @@ function assembleState(
   let expired = 0;
   let expiredTexas = 0;
   if (local !== undefined) {
-    // The previous term's VT register cannot establish service in the new
+    // A previous term's VT register cannot establish service in the new
     // term, including when a state run still points to an older S09 output.
-    const currentRegister = input.state !== 'VT' || (today && justicePeriod(today));
     const localHolders = local.officeholders.filter((holder) => {
       if (!officeKeys.has(holder.office_key)) return false;
       if (
@@ -411,12 +414,15 @@ function assembleState(
         return false;
       }
       if (
-        !currentRegister &&
+        input.state === 'VT' &&
         holder.until === null &&
         holder.field_meta['person']?.source_url === VT_JP_URL
       ) {
-        expired++;
-        return false;
+        const termEnd = vtJusticeTermEndForQuote(holder.field_meta['person'].quote);
+        if (!today || !justicePeriod(today) || today > termEnd) {
+          expired++;
+          return false;
+        }
       }
       return true;
     });

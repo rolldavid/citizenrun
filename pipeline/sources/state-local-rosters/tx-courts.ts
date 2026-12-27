@@ -6,11 +6,15 @@ import { load } from 'cheerio';
 import { nameKey } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  acceptEdition,
   cleanRows,
   countsOf,
   directoryRow,
   failureOf,
   holderName,
+  isIsoDate,
+  parseMonthDayYear,
+  parseSlashDate,
   readFailure,
   words,
   type DirectoryRead,
@@ -25,8 +29,59 @@ export const txPersonnelUrl =
 const clerks = 'https://www.txcourts.gov/media/1462769/district-county-clerks.pdf';
 const officials = 'https://www.sos.texas.gov/elections/election-officials-and-officeholders';
 const REVIEWED_CLERKS_DIGEST = '2d2e19573aa1c55065315743053f4c54ba53e7fe8efca8f71bbb33dfe4fef449';
+/** Baseline OCA publication month; older PDF editions are refused. */
+export const TX_COURT_BASELINE_DATE = '2026-04-01';
 /** Constitutional county judge, county clerk, and district clerk 2023-2026 term end. */
 export const TX_COURT_TERM_END = '2026-12-31';
+
+const TX_MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+] as const;
+
+/** Extracts a printed publication/edition date from Texas OCA PDF pages when present. */
+export function extractTxEditionDate(pages: readonly Page[]): string | null {
+  for (const page of pages) {
+    for (const item of page) {
+      const iso = /\b(20\d{2}-\d{2}-\d{2})\b/u.exec(item.str)?.[1];
+      if (iso && isIsoDate(iso)) return iso;
+      const mdy =
+        /\b((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*20\d{2})\b/iu.exec(
+          item.str,
+        )?.[1];
+      if (mdy) {
+        const parsed = parseMonthDayYear(mdy);
+        if (parsed) return parsed;
+      }
+      const slash = /\b(\d{1,2}\/\d{1,2}\/20\d{2})\b/u.exec(item.str)?.[1];
+      if (slash) {
+        const parsed = parseSlashDate(slash);
+        if (parsed) return parsed;
+      }
+      const my =
+        /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})\b/iu.exec(
+          item.str,
+        );
+      if (my?.[1] && my[2]) {
+        const monthIdx = TX_MONTHS.indexOf(my[1].toLowerCase() as (typeof TX_MONTHS)[number]);
+        if (monthIdx >= 0) {
+          return `${my[2]}-${String(monthIdx + 1).padStart(2, '0')}-01`;
+        }
+      }
+    }
+  }
+  return null;
+}
 
 export function txCourtPeriod(day: string) {
   return day >= '2026-12-20';
@@ -317,7 +372,7 @@ export function txCitation(title: string, url: string) {
   if (title === 'District Clerk')
     return (
       url.startsWith(txPersonnelUrl) &&
-      /^#page=(?:[1-9]|[1-9]\d|1[0-5]\d|16[0-8])$/u.test(url.slice(txPersonnelUrl.length))
+      /^#page=[1-9]\d{0,3}$/u.test(url.slice(txPersonnelUrl.length))
     );
   if (title !== 'County Judge' && title !== 'County Clerk') return false;
   return Array.from({ length: 6 }, (_, n) => txElectedPage(title, n)).includes(url);
@@ -336,8 +391,17 @@ export async function readTexasCountyCourts(
   } catch {
     return { kind: 'format', directory, url: txPersonnelUrl };
   }
+  const personnelDate = extractTxEditionDate(personnelPages);
   const data = txPersonnel(personnelPages);
-  if (data?.counties.size !== 254) return { kind: 'format', directory, url: txPersonnelUrl };
+  if (!data) return { kind: 'format', directory, url: txPersonnelUrl };
+  const personnelCheck = acceptEdition({
+    today: ctx.today,
+    editionDate: personnelDate,
+    minEditionDate: TX_COURT_BASELINE_DATE,
+    units: data.counties,
+    expectedUnitCount: 254,
+  });
+  if (!personnelCheck.ok) return { kind: 'format', directory, url: txPersonnelUrl };
   const b = await txCourtFile(ctx, clerks);
   if (b.kind !== 'body') return b;
   let clerkPages: Page[];
@@ -346,8 +410,17 @@ export async function readTexasCountyCourts(
   } catch {
     return { kind: 'format', directory, url: clerks };
   }
+  const clerksDate = extractTxEditionDate(clerkPages);
   const names = txClerkNames(clerkPages);
-  if (names.length < 458 || names.length > 508) return { kind: 'format', directory, url: clerks };
+  const clerksCheck = acceptEdition({
+    today: ctx.today,
+    editionDate: clerksDate,
+    minEditionDate: TX_COURT_BASELINE_DATE,
+    rowCount: names.length,
+    expectedRowCount: 508,
+    maxRowDeltaRatio: 0.1,
+  });
+  if (!clerksCheck.ok || names.length > 508) return { kind: 'format', directory, url: clerks };
   const live: RecordLine[] = [];
   for (const role of ['County Judge', 'County Clerk'] as const) {
     const seen = new Set<string>();
@@ -365,7 +438,15 @@ export async function readTexasCountyCourts(
     }
   }
   const { rows, droppedContact } = cleanRows(txConfirmed(data.result, names, live, ctx.today));
-  if (!rows.length) return { kind: 'format', directory, url: txPersonnelUrl };
+  const editionCheck = acceptEdition({
+    today: ctx.today,
+    editionDate: clerksDate ?? personnelDate,
+    minEditionDate: TX_COURT_BASELINE_DATE,
+    rows,
+    minRowCount: 1,
+    knownOfficeTitles: new Set(['County Judge', 'County Clerk', 'District Clerk']),
+  });
+  if (!editionCheck.ok) return { kind: 'format', directory, url: txPersonnelUrl };
   return {
     kind: 'ok',
     directory,

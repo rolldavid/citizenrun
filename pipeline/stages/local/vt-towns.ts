@@ -1,6 +1,12 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
-import { vtBooks, vtMember, vtPeriod } from '../../sources/state-local-rosters/vt-towns.ts';
+import {
+  parseVtUpdateDate,
+  VT_TOWN_TERM_END,
+  vtBooks,
+  vtMember,
+  vtPeriod,
+} from '../../sources/state-local-rosters/vt-towns.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
@@ -136,16 +142,25 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
           (r) => r.directory === clerk.key && unitKey(r.unit_name) === unitKey(town),
         );
         const row = source[0];
+        const clerkUpdate = row?.quote.split(' … ')[0] ?? '';
+        const clerkAsOf = row?.as_of;
         if (
           source.length !== 1 ||
           !row ||
           clerkCheck === null ||
           clerkCheck.day !== day ||
           row.read_on !== day ||
-          row.as_of !== clerk.date ||
+          !clerkAsOf ||
+          clerkAsOf < clerk.date ||
+          clerkAsOf > day ||
+          parseVtUpdateDate(clerkUpdate) !== clerkAsOf ||
           row.source_url !== clerk.url ||
           row.office_title !== clerk.role ||
-          row.quote !== vtMember(clerk, row.unit_name, county, row.name ?? '', day)?.quote
+          row.quote !==
+            vtMember(clerk, row.unit_name, county, row.name ?? '', day, {
+              update: clerkUpdate,
+              asOf: clerkAsOf,
+            })?.quote
         )
           continue;
       }
@@ -153,7 +168,20 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
       if (names.has(null) || names.size !== size) continue;
       const group: RosterHolding[] = [];
       for (const r of rows) {
-        const proof = vtMember(book, town, board ? null : county, r.name ?? '', day);
+        const update = r.quote.split(' … ')[0] ?? '';
+        const asOf = r.as_of;
+        if (
+          !asOf ||
+          asOf < book.date ||
+          asOf > day ||
+          parseVtUpdateDate(update) !== asOf ||
+          (today > VT_TOWN_TERM_END && asOf <= VT_TOWN_TERM_END)
+        )
+          break;
+        const proof = vtMember(book, town, board ? null : county, r.name ?? '', day, {
+          update,
+          asOf,
+        });
         const p = proof?.holder;
         if (
           !proof ||
@@ -167,7 +195,7 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
           p.middle !== r.middle ||
           p.suffix !== r.suffix ||
           r.read_on !== day ||
-          r.as_of !== book.date ||
+          r.as_of !== asOf ||
           r.saved_at ||
           r.term_start ||
           r.term_end ||
