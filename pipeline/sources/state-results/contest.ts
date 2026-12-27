@@ -883,6 +883,25 @@ function resolveSingleResultContest(
       );
     }
   }
+  // Kentucky county recap sheets may list both a regular contest and an unexpired-term contest
+  // for the same school board or county office on the same November ballot. Keep unexpired terms
+  // as `special` so they never collide with the regular general key or inherit a full term.
+  if (
+    state === 'KY' &&
+    source?.id === 'ky-sbe-results' &&
+    SPECIAL_CONTEST_TITLE.test(tally.contestName)
+  ) {
+    const specialElection = elections.find((e) => e.kind === 'special' && e.party === null);
+    return withSeatKey(
+      {
+        officeSlug,
+        kind: 'special',
+        party: null,
+        electionKey: specialElection?.key ?? null,
+      },
+      combineSeatKey(seatLabel, shortOrVacancy),
+    );
+  }
   // Check the calendar BEFORE an unexpired/vacancy contest title flips a contest to `special`,
   // so primaries for unexpired terms keep their primary kind and party.
   const [only] = elections;

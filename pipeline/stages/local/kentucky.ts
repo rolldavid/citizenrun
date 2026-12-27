@@ -1,7 +1,16 @@
-import { namesShareKey, type BJurisdiction, type BOffice, type BResult } from '@citizenrun/shared';
+import {
+  nameKey,
+  namesShareKey,
+  type BJurisdiction,
+  type BOffice,
+  type BResult,
+} from '@citizenrun/shared';
 import { isRosterReadKept } from './roster-retention.ts';
 import { kyFact, kyHoldPeriod, kyPeriod, kySources } from '../../sources/state-local-rosters/ky.ts';
+import type { KyKacoWinnerRow } from '../../sources/state-local-rosters/ky-kaco-officials.ts';
+import { sameOfficer } from '../../sources/state-local-rosters/same-officer.ts';
 import { holderName } from '../../sources/state-local-rosters/types.ts';
+import type { DirectoryRow } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
@@ -14,6 +23,8 @@ export type KyCertifiedWinnerName = {
   readonly middle: string | null;
   readonly last: string | null;
   readonly suffix: string | null;
+  readonly full?: string | null;
+  readonly nickname?: string | null;
 };
 
 export type KyCertifiedNov2026Winners = ReadonlyMap<string, readonly KyCertifiedWinnerName[]>;
@@ -59,15 +70,33 @@ export function kyCertifiedNov2026WinnersByOffice(
         middle: parsed.middle,
         last: parsed.last,
         suffix: parsed.suffix,
+        full: parsed.full,
+        nickname: parsed.nickname,
       });
     }
   }
   return byOffice;
 }
 
+function printedNameOf(name: KyCertifiedWinnerName): string {
+  if (name.full !== undefined && name.full !== null && name.full.trim() !== '') {
+    return name.full.trim();
+  }
+  const parts = [
+    name.first,
+    name.middle,
+    name.nickname ? `"${name.nickname}"` : null,
+    name.last,
+    name.suffix,
+  ].filter((part): part is string => part !== null && part.trim() !== '');
+  return parts.join(' ');
+}
+
 /**
- * Strict first-and-last name agreement between a county association directory entry and a
- * certified election winner (rejecting relatives sharing only a surname or conflicting suffixes).
+ * Name agreement between a county association directory entry and a 2026 election winner.
+ * Uses exact key matching plus the shared spelling/nickname/leading-initial rule (`sameOfficer`)
+ * so re-elected officials with minor spelling or nickname differences are preserved while
+ * same-surname relatives and conflicting suffixes are rejected.
  */
 export function kyKacoWinnerAgrees(
   holder: KyCertifiedWinnerName,
@@ -81,19 +110,133 @@ export function kyKacoWinnerAgrees(
   ) {
     return false;
   }
-  if (!namesShareKey(holder, winner)) return false;
   if (holder.suffix !== null && winner.suffix !== null) {
     if (normNameToken(holder.suffix) !== normNameToken(winner.suffix)) return false;
   }
-  if (holder.middle !== null && winner.middle !== null) {
-    const a = normNameToken(holder.middle);
-    const b = normNameToken(winner.middle);
-    if (a !== '' && b !== '' && a !== b) {
-      const initialMatches = (a.length === 1 || b.length === 1) && a[0] === b[0];
-      if (!initialMatches) return false;
+  if (namesShareKey(holder, winner)) {
+    if (holder.middle !== null && winner.middle !== null) {
+      const a = normNameToken(holder.middle);
+      const b = normNameToken(winner.middle);
+      if (a !== '' && b !== '' && a !== b) {
+        const initialMatches = (a.length === 1 || b.length === 1) && a[0] === b[0];
+        if (!initialMatches) return false;
+      }
     }
+    return true;
   }
-  return true;
+  return sameOfficer(printedNameOf(holder), printedNameOf(winner)) !== null;
+}
+
+export type KyKacoAmbiguousPair = {
+  readonly county: string;
+  readonly officeTitle: string;
+  readonly directoryName: string;
+  readonly winnerName: string;
+};
+
+export type KyKacoReconciliation = {
+  /** Directory rows still valid pre-turnover, off-cycle, or matched as re-elected via `sameOfficer`. */
+  readonly keptDirectoryRows: readonly DirectoryRow[];
+  /** Dated 2026 winner rows active on `today` (`effective_from: 2027-01-04`, or `2026-12-07` for PVA). */
+  readonly activeDatedWinnerRows: readonly DirectoryRow[];
+  /** Re-elected directory rows preserved by exact, initial, or nickname match. */
+  readonly reelectedCount: number;
+  /** Outgoing directory rows replaced after turnover. */
+  readonly replacedCount: number;
+  /** Unproven same-surname pairs (e.g. Bourbon County) held rather than falsely merged. */
+  readonly ambiguousHolds: readonly KyKacoAmbiguousPair[];
+};
+
+/**
+ * Reconciles undated KACo county directory rows against dated 2026 KACo winners (`effective_from:
+ * '2027-01-04'` for magistrates/commissioners/row officers, `'2026-12-07'` for PVAs):
+ * - Preserves re-elected magistrates/officers with minor spelling or nickname differences via `sameOfficer`.
+ * - Emits dated 2026 winner rows (new magistrates and districted commissioners) from `effective_from` onward.
+ * - Holds unproven same-surname pairs (different given names in the same county & office) cleanly
+ *   without merging them as one person.
+ */
+export function reconcileKyKacoWinners(input: {
+  readonly today: string;
+  readonly directoryRows: readonly DirectoryRow[];
+  readonly winners: readonly KyKacoWinnerRow[];
+}): KyKacoReconciliation {
+  const winnersByGroup = new Map<string, KyKacoWinnerRow[]>();
+  for (const winner of input.winners) {
+    const key = `${winner.county.toLowerCase()}|${winner.officeTitle.toLowerCase()}`;
+    const list = winnersByGroup.get(key) ?? [];
+    list.push(winner);
+    winnersByGroup.set(key, list);
+  }
+
+  const keptDirectoryRows: DirectoryRow[] = [];
+  const ambiguousHolds: KyKacoAmbiguousPair[] = [];
+  const heldWinnerKeys = new Set<string>();
+  let reelectedCount = 0;
+  let replacedCount = 0;
+
+  for (const row of input.directoryRows) {
+    if (row.holder === null || row.officeTitle === null) continue;
+    const effectiveFrom =
+      row.officeTitle === 'Property Valuation Administrator'
+        ? KY_PVA_NEW_TERM_START
+        : KY_COUNTY_NEW_TERM_START;
+    if (input.today < effectiveFrom) {
+      keptDirectoryRows.push(row);
+      continue;
+    }
+
+    const groupKey = `${row.unit.name.toLowerCase()}|${row.officeTitle.toLowerCase()}`;
+    const groupWinners = winnersByGroup.get(groupKey);
+    if (groupWinners === undefined || groupWinners.length === 0) {
+      keptDirectoryRows.push(row);
+      continue;
+    }
+
+    const matched = groupWinners.find(
+      (w) => sameOfficer(row.holder?.full ?? '', w.holder.full) !== null,
+    );
+    if (matched !== undefined) {
+      keptDirectoryRows.push(row);
+      reelectedCount += 1;
+      continue;
+    }
+
+    const holderLast = nameKey(null, row.holder.last);
+    const sameSurname =
+      holderLast === null
+        ? undefined
+        : groupWinners.find((w) => nameKey(null, w.holder.last) === holderLast);
+    if (sameSurname !== undefined) {
+      ambiguousHolds.push({
+        county: row.unit.name,
+        officeTitle: row.officeTitle,
+        directoryName: row.holder.full,
+        winnerName: sameSurname.holder.full,
+      });
+      heldWinnerKeys.add(
+        `${groupKey}|${(sameSurname.seat ?? '').toLowerCase()}|${sameSurname.holder.full.toLowerCase()}`,
+      );
+      continue;
+    }
+
+    replacedCount += 1;
+  }
+
+  const activeDatedWinnerRows: DirectoryRow[] = [];
+  for (const winner of input.winners) {
+    if (input.today < winner.effective_from) continue;
+    const wKey = `${winner.county.toLowerCase()}|${winner.officeTitle.toLowerCase()}|${(winner.seat ?? '').toLowerCase()}|${winner.holder.full.toLowerCase()}`;
+    if (heldWinnerKeys.has(wKey)) continue;
+    activeDatedWinnerRows.push(winner.directoryRow);
+  }
+
+  return {
+    keptDirectoryRows,
+    activeDatedWinnerRows,
+    reelectedCount,
+    replacedCount,
+    ambiguousHolds,
+  };
 }
 
 /**

@@ -44,10 +44,57 @@ export const OK_SEB_COUNTY_OFFICERS: DirectorySource = {
     sentence: 'Official Oklahoma State Election Board public roster of state and county officers.',
     readOn: '2026-12-24',
   },
-  fields: ['officeTitle', 'seat', 'holder', 'party', 'selection'],
+  fields: ['officeTitle', 'seat', 'holder', 'party', 'termEnd', 'selection'],
   notes:
     'Reads sitting elected Oklahoma County Commissioners (Districts 1-3), County Clerks, Court Clerks, Sheriffs, County Treasurers, and County Assessors across all 77 counties from the official Oklahoma State Election Board roster PDF. Excludes appointed Election Board Secretaries, vacant seats, city of residence, and phone numbers.',
 };
+
+/** Last day of the 2022-2026 term for OK offices turning over on the first business day in Jan 2027 (2027-01-04). */
+export const OK_SEB_2024_ROSTER_JAN_TERM_END = '2027-01-03';
+/** Last day of the 2022-2026 term for OK County Treasurers turning over on the first Monday in July 2027 (2027-07-05). */
+export const OK_SEB_2024_ROSTER_JULY_TERM_END = '2027-07-04';
+/** Last day of the 2024-2028 term for OK offices turning over on the first business day in Jan 2029 (2029-01-02). */
+export const OK_SEB_2024_ROSTER_2029_TERM_END = '2029-01-01';
+
+/**
+ * Statutory term end date (`19 O.S. § 131(A)-(C)`) for an entry read from the 2024 Oklahoma State
+ * Election Board roster (`officer-roster-2024.pdf`):
+ * - County Commissioners (Districts 1 & 3) and County Assessors were elected in Nov 2022 and turn
+ *   over on the first business day in January 2027 (`2027-01-04`), so their term ends `2027-01-03`.
+ * - County Treasurers were elected in Nov 2022 and turn over on the first Monday in July 2027
+ *   (`2027-07-05`), so their term ends `2027-07-04`.
+ * - County Clerks, Court Clerks, Sheriffs, and County Commissioners (District 2) were elected in
+ *   Nov 2024 and serve through `2029-01-01` (new terms begin `2029-01-02`).
+ * Returns null if `sourceUrl` explicitly names a different roster edition year.
+ */
+export function okSeb2024RosterTermEnd(
+  officeTitle: string,
+  seat: string | null,
+  sourceUrl: string = OK_SEB_ROSTER_PDF_URL,
+): string | null {
+  const yearMatch = /officer-roster-(20\d{2})\.pdf/iu.exec(sourceUrl);
+  if (yearMatch?.[1] !== undefined && yearMatch[1] !== '2024') {
+    return null;
+  }
+  if (
+    officeTitle === 'County Assessor' ||
+    (officeTitle === 'County Commissioner' && (seat === 'District 1' || seat === 'District 3'))
+  ) {
+    return OK_SEB_2024_ROSTER_JAN_TERM_END;
+  }
+  if (officeTitle === 'County Treasurer') {
+    return OK_SEB_2024_ROSTER_JULY_TERM_END;
+  }
+  if (
+    officeTitle === 'County Clerk' ||
+    officeTitle === 'Court Clerk' ||
+    officeTitle === 'Sheriff' ||
+    (officeTitle === 'County Commissioner' && seat === 'District 2')
+  ) {
+    return OK_SEB_2024_ROSTER_2029_TERM_END;
+  }
+  return null;
+}
 
 const MAX_BYTES = 5_000_000;
 const IsoDateSchema = z.iso.date();
@@ -238,6 +285,7 @@ export function parseOkSebCountyOfficersText(
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
 
+    const termEnd = okSeb2024RosterTermEnd(officeTitle, seat, source.sourceUrl);
     const quote = `${currentCounty} — ${officeTitle}${seat ? `, ${seat}` : ''}: ${holder.full}${parsedVal.party ? ` (${parsedVal.party})` : ''}`;
     rows.push(
       directoryRow({
@@ -247,6 +295,7 @@ export function parseOkSebCountyOfficersText(
         seat,
         holder,
         party: parsedVal.party,
+        termEnd,
         selection: 'elected',
         sourceUrl: source.sourceUrl,
         quote,

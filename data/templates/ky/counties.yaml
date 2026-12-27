@@ -572,7 +572,7 @@ government_types:
       - key: 'county-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(Bath|Boone|Boyd|Campbell|Daviess|Graves|Greenup|Johnson|Kenton|Marshall|Mason|McCracken|Montgomery|Pike) County$'
+          name_pattern: '^(Bath|Boone|Boyd|Campbell|Daviess|Graves|Greenup|Johnson|Kenton|Marshall|Mason|McCracken|Montgomery) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Commissioner, {label}'
@@ -661,6 +661,168 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
             quote: 'a person shall have been a bona fide resident of the district he proposes to represent for at least one (1) year immediately preceding the election'
             citation: 'KRS 67.060(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pike-county-magistrates'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Pike County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Pike.pdf'
+            quote: 'Magistrate districts 1 to 6 elected at the November 3, 2026 general election for terms beginning January 4, 2027.'
+            citation: 'Ky. Const. sec. 142 (Pike County 2026 General Election Recap Sheet)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 6
+          source_url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Pike.pdf'
+          quote: 'Magistrate districts 1 to 6 elected at the November 3, 2026 general election for terms beginning January 4, 2027.'
+          citation: 'Ky. Const. sec. 142 (Pike County 2026 General Election Recap Sheet)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24061'
+            quote: 'For county purposes the fiscal court of each county shall levy an ad valorem tax on all property subject to county taxation.'
+            citation: 'KRS 68.090(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23687'
+            quote: '(b) As needed, cause the construction, operation, and maintenance of all county buildings and other structures, grounds, roads and other property;'
+            citation: 'KRS 67.080(2)(b)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23687'
+            quote: '(d) Provide for the incarceration of prisoners according to the provisions of KRS Chapter 441.'
+            citation: 'KRS 67.080(2)(d)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43614'
+            quote: 'Except as provided in subsections (5) and (6) of this section, the fiscal court of each county shall fix the reasonable compensation of every county officer and employee except the officers named in KRS 64.535 and the county attorney and jailer.'
+            citation: 'KRS 64.530(1)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58142'
+            quote: '(k) Planning, zoning, and subdivision control according to the provisions of KRS Chapter 100;'
+            citation: 'KRS 67.083(3)(k)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58142'
+            quote: '(d) Provision of hospitals, ambulance service, programs for the health and welfare of the aging and juveniles, and other public health facilities and services;'
+            citation: 'KRS 67.083(3)(d)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-justice-of-the-peace'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Bath|Boone|Boyd|Campbell|Daviess|Graves|Greenup|Johnson|Kenton|Marshall|Mason|McCracken|Montgomery) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+            quote: 'There shall be elected in each justice’s district a Justice of the Peace and a Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+            citation: 'Ky. Const. sec. 99, 142'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'There shall be elected in each justice’s district a Justice of the Peace and a Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99, 142'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1879,6 +2041,340 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'jefferson-county-judge-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Louisville/Jefferson County metro government$'
+          population_min: null
+          population_max: null
+        title: 'Jefferson County Judge/Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+            quote: 'there shall be elected in each county a Judge of the County Court, a County Court Clerk, a County Attorney, Sheriff, Jailer, Coroner, Surveyor and Assessor'
+            citation: 'Ky. Const. sec. 99'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'there shall be elected in each county a Judge of the County Court, a County Court Clerk, a County Attorney, Sheriff, Jailer, Coroner, Surveyor and Assessor'
+          citation: 'Ky. Const. sec. 99'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_partisan'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-commissioner-a'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Louisville/Jefferson County metro government$'
+          population_min: null
+          population_max: null
+        title: 'Jefferson County Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+            citation: 'KRS 67.060(1)'
+          label_pattern: 'District A'
+        body_size:
+          value: 3
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+          citation: 'KRS 67.060(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        schedule: 'ky_county_partisan'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'No person is eligible to be a county commissioner unless he is at least twenty-four (24) years of age and has been for two (2) years next preceding his election a resident of the county and a citizen of Kentucky.'
+            citation: 'KRS 67.060(6)'
+          - kind: 'residency'
+            value: 'resident of the county 2 years and of the commissioner district 1 year before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'a person shall have been a bona fide resident of the district he proposes to represent for at least one (1) year immediately preceding the election'
+            citation: 'KRS 67.060(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-commissioner-b'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Louisville/Jefferson County metro government$'
+          population_min: null
+          population_max: null
+        title: 'Jefferson County Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+            citation: 'KRS 67.060(1)'
+          label_pattern: 'District B'
+        body_size:
+          value: 3
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+          citation: 'KRS 67.060(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        schedule: 'ky_county_partisan'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'No person is eligible to be a county commissioner unless he is at least twenty-four (24) years of age and has been for two (2) years next preceding his election a resident of the county and a citizen of Kentucky.'
+            citation: 'KRS 67.060(6)'
+          - kind: 'residency'
+            value: 'resident of the county 2 years and of the commissioner district 1 year before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'a person shall have been a bona fide resident of the district he proposes to represent for at least one (1) year immediately preceding the election'
+            citation: 'KRS 67.060(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-commissioner-c'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Louisville/Jefferson County metro government$'
+          population_min: null
+          population_max: null
+        title: 'Jefferson County Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+            citation: 'KRS 67.060(1)'
+          label_pattern: 'District C'
+        body_size:
+          value: 3
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+          citation: 'KRS 67.060(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        schedule: 'ky_county_partisan'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'No person is eligible to be a county commissioner unless he is at least twenty-four (24) years of age and has been for two (2) years next preceding his election a resident of the county and a citizen of Kentucky.'
+            citation: 'KRS 67.060(6)'
+          - kind: 'residency'
+            value: 'resident of the county 2 years and of the commissioner district 1 year before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'a person shall have been a bona fide resident of the district he proposes to represent for at least one (1) year immediately preceding the election'
+            citation: 'KRS 67.060(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-justice-of-the-peace'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Louisville/Jefferson County metro government$'
+          population_min: null
+          population_max: null
+        title: 'Jefferson County Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+            quote: 'There shall be elected in each justice’s district a Justice of the Peace and a Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+            citation: 'Ky. Const. sec. 99, 142'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'There shall be elected in each justice’s district a Justice of the Peace and a Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99, 142'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'fayette-county-clerk'
         office_type: 'county-clerk'
         applies_to:
@@ -2413,6 +2909,208 @@ government_types:
             source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
             quote: 'Additional Requirement: must receive a passing grade of 70% or more on a written examination prepared and administered by the Administrative Office of the Courts.'
             citation: 'State Board of Elections, Qualifications & Filing Fees: Circuit Court Clerk'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fayette-county-judge-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Lexington-Fayette urban county$'
+          population_min: null
+          population_max: null
+        title: 'Fayette County Judge/Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+            quote: 'there shall be elected in each county a Judge of the County Court, a County Court Clerk, a County Attorney, Sheriff, Jailer, Coroner, Surveyor and Assessor'
+            citation: 'Ky. Const. sec. 99'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'there shall be elected in each county a Judge of the County Court, a County Court Clerk, a County Attorney, Sheriff, Jailer, Coroner, Surveyor and Assessor'
+          citation: 'Ky. Const. sec. 99'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_partisan'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fayette-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Lexington-Fayette urban county$'
+          population_min: null
+          population_max: null
+        title: 'Fayette County Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+            citation: 'KRS 67.060(1)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'there shall be elected by the voters of the entire county three (3) commissioners, one (1) from each district who, with the county judge/executive, shall constitute the fiscal court.'
+          citation: 'KRS 67.060(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+          quote: 'Commissioners elected under this section shall take the oath of office and enter upon the discharge of their duties on the first Monday in January after their election, and shall serve for terms of four (4) years'
+          citation: 'KRS 67.060(5)'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'No person is eligible to be a county commissioner unless he is at least twenty-four (24) years of age and has been for two (2) years next preceding his election a resident of the county and a citizen of Kentucky.'
+            citation: 'KRS 67.060(6)'
+          - kind: 'residency'
+            value: 'resident of the county 2 years and of the commissioner district 1 year before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43617'
+            quote: 'a person shall have been a bona fide resident of the district he proposes to represent for at least one (1) year immediately preceding the election'
+            citation: 'KRS 67.060(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fayette-justice-of-the-peace'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Lexington-Fayette urban county$'
+          population_min: null
+          population_max: null
+        title: 'Fayette County Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+            quote: 'There shall be elected in each justice’s district a Justice of the Peace and a Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+            citation: 'Ky. Const. sec. 99, 142'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'There shall be elected in each justice’s district a Justice of the Peace and a Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99, 142'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: 'who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors.'
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100 (State Board of Elections, Qualifications & Filing Fees)'
         job_restrictions: []
         district: null
         wikidata_position: null

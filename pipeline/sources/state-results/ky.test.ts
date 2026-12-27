@@ -7,6 +7,7 @@ import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
+import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { runStateResults } from './index.ts';
 import {
@@ -14,6 +15,7 @@ import {
   SOURCE_IDS,
   aggregateKyDateExports,
   extractKyRecapDate,
+  joinKyAtLargeSchoolBoardTallies,
   kyPrimaryDay,
   kyYearPageUrl,
   mergeMultiCountyKyCityTallies,
@@ -914,7 +916,7 @@ describe('ky-sbe-results', () => {
   });
 
   it('matches only the requested year in recap menus, refuses wrong-date recap sheets, and strips trailing dashes from titles', async () => {
-    expect(SOURCE.parserVersion).toBe(3);
+    expect(SOURCE.parserVersion).toBe(4);
 
     const fullMenuWithout2026 = `<!doctype html>
 <html><body>
@@ -1680,5 +1682,563 @@ describe('ky-sbe-results', () => {
       ['ky-campbell-county-clerk', 'Campbell Clerk Winner'],
       ['ky-campbell-county-sheriff', 'Campbell Sheriff Winner'],
     ]);
+  });
+
+  it('aggregates precinct-by-precinct school board sheets across 2024 and 2026 for Allen, Mercer, Harlan, Carter, Metcalfe, and Ohio counties and preserves unexpired-term boundaries', () => {
+    expect(SOURCE.backfillListedDates).toBe(true);
+
+    // Multi-precinct sheet (simulating 62-226 page precinct reports) for Carter, Metcalfe, and Ohio
+    // plus Allen, Mercer (+ Burgin Independent), and Harlan (+ Harlan Independent).
+    const makePrecinctSheet = (
+      county: string,
+      dateLine: string,
+      contestsByPrecinct: readonly (readonly {
+        readonly precinct: string;
+        readonly heading: string;
+        readonly voteFor: number;
+        readonly rows: readonly string[];
+      }[])[],
+    ) => {
+      const pages: string[][] = [];
+      for (const pageItems of contestsByPrecinct) {
+        const lines = [
+          'COMMONWEALTH OF KENTUCKY',
+          `OFFICIAL RECAPITULATION - ${county.toUpperCase()} COUNTY, KENTUCKY`,
+          `GENERAL ELECTION HELD ON ${dateLine}`,
+        ];
+        for (const item of pageItems) {
+          lines.push(item.precinct);
+          lines.push(item.heading);
+          lines.push(`Vote For ${String(item.voteFor)}`);
+          lines.push(...item.rows);
+          lines.push('Total Votes Cast 100');
+        }
+        pages.push(lines);
+      }
+      return pages;
+    };
+
+    // Carter County 2024 (Divisions 1, 2, 3) repeated across two precincts with precinct code headers
+    const carter2024 = parseKyRecapLines(
+      makePrecinctSheet('Carter', 'TUESDAY, NOVEMBER 5, 2024', [
+        [
+          {
+            precinct: 'A101 - GRAYSON NORTH',
+            heading: 'MEMBER BOARD of EDUCATION 1st Educational District',
+            voteFor: 1,
+            rows: ['Carter One Winner 120 80 200', 'Carter One Runnerup 90 60 150'],
+          },
+          {
+            precinct: 'A102 - GRAYSON SOUTH',
+            heading: 'MEMBER BOARD of EDUCATION 2nd Educational District',
+            voteFor: 1,
+            rows: ['Carter Two Winner 140 60 200'],
+          },
+          {
+            precinct: 'A103 - OLIVE HILL',
+            heading: 'MEMBER BOARD of EDUCATION 3rd Educational District',
+            voteFor: 1,
+            rows: ['Carter Three Winner 180 70 250'],
+          },
+        ],
+        [
+          {
+            precinct: 'B101 - EAST CARTER',
+            heading: 'MEMBER BOARD OF EDUCATION - 1st Educational District',
+            voteFor: 1,
+            rows: ['Carter One Winner 110 40 150', 'Carter One Runnerup 100 30 130'],
+          },
+        ],
+      ]),
+      { date: '2024-11-05', county: 'Carter' },
+    );
+    expect(carter2024.official).toBe(true);
+    const carterDiv1 = carter2024.tallies.find((t) =>
+      /1st Educational District/iu.test(t.contestName),
+    );
+    expect(carterDiv1?.candidates).toEqual([
+      { name: 'Carter One Runnerup', partyText: null, votes: 280, writeIn: false },
+      { name: 'Carter One Winner', partyText: null, votes: 350, writeIn: false },
+    ]);
+
+    // Carter County 2026 (Divisions 4 & 5) completes all 5 seats across 2024 + 2026.
+    const carter2026 = parseKyRecapLines(
+      makePrecinctSheet('Carter', 'TUESDAY, NOVEMBER 3, 2026', [
+        [
+          {
+            precinct: 'PCT 201',
+            heading: 'MEMBER BOARD of EDUCATION 4th Educational District',
+            voteFor: 1,
+            rows: ['Carter Four Winner 210 90 300'],
+          },
+          {
+            precinct: 'PCT 202',
+            heading: 'MEMBER BOARD of EDUCATION 5th Educational District',
+            voteFor: 1,
+            rows: ['Carter Five Winner 190 110 300'],
+          },
+        ],
+      ]),
+      { date: '2026-11-03', county: 'Carter' },
+    );
+    expect(carter2024.tallies.length + carter2026.tallies.length).toBe(5);
+
+    // Metcalfe and Ohio Counties: 2024 + 2026 sheets together cover all 5 divisions each.
+    const metcalfe2024 = parseKyRecapLines(
+      makePrecinctSheet('Metcalfe', 'TUESDAY, NOVEMBER 5, 2024', [
+        [
+          {
+            precinct: 'A101 - EDMONTON',
+            heading: 'MEMBER BOARD of EDUCATION 1st Educational District',
+            voteFor: 1,
+            rows: ['Metcalfe One 300'],
+          },
+          {
+            precinct: 'A102 - SUMMER SHADE',
+            heading: 'MEMBER BOARD of EDUCATION 3rd Educational District',
+            voteFor: 1,
+            rows: ['Metcalfe Three 280'],
+          },
+        ],
+      ]),
+      { date: '2024-11-05', county: 'Metcalfe' },
+    );
+    const metcalfe2026 = parseKyRecapLines(
+      makePrecinctSheet('Metcalfe', 'TUESDAY, NOVEMBER 3, 2026', [
+        [
+          {
+            precinct: 'A101 - EDMONTON',
+            heading: 'MEMBER BOARD of EDUCATION 2nd Educational District',
+            voteFor: 1,
+            rows: ['Metcalfe Two 310'],
+          },
+          {
+            precinct: 'A103 - SULPHUR WELL',
+            heading: 'MEMBER BOARD of EDUCATION 4th Educational District',
+            voteFor: 1,
+            rows: ['Metcalfe Four 275'],
+          },
+          {
+            precinct: 'A104 - WISDOM',
+            heading: 'MEMBER BOARD of EDUCATION 5th Educational District',
+            voteFor: 1,
+            rows: ['Metcalfe Five 260'],
+          },
+        ],
+      ]),
+      { date: '2026-11-03', county: 'Metcalfe' },
+    );
+    expect(metcalfe2024.tallies.length + metcalfe2026.tallies.length).toBe(5);
+
+    const ohio2024 = parseKyRecapLines(
+      makePrecinctSheet('Ohio', 'TUESDAY, NOVEMBER 5, 2024', [
+        [
+          {
+            precinct: 'B101 - HARTFORD',
+            heading: 'MEMBER BOARD of EDUCATION 1st Educational District',
+            voteFor: 1,
+            rows: ['Ohio One 410'],
+          },
+          {
+            precinct: 'B102 - BEAVER DAM',
+            heading: 'MEMBER BOARD of EDUCATION 4th Educational District',
+            voteFor: 1,
+            rows: ['Ohio Four 390'],
+          },
+        ],
+      ]),
+      { date: '2024-11-05', county: 'Ohio' },
+    );
+    const ohio2026 = parseKyRecapLines(
+      makePrecinctSheet('Ohio', 'TUESDAY, NOVEMBER 3, 2026', [
+        [
+          {
+            precinct: 'B101 - HARTFORD',
+            heading: 'MEMBER BOARD of EDUCATION 2nd Educational District',
+            voteFor: 1,
+            rows: ['Ohio Two 420'],
+          },
+          {
+            precinct: 'B103 - FORDSVILLE',
+            heading: 'MEMBER BOARD of EDUCATION 3rd Educational District',
+            voteFor: 1,
+            rows: ['Ohio Three 380'],
+          },
+          {
+            precinct: 'B104 - CENTERTON',
+            heading: 'MEMBER BOARD of EDUCATION 5th Educational District',
+            voteFor: 1,
+            rows: ['Ohio Five 360'],
+          },
+        ],
+      ]),
+      { date: '2026-11-03', county: 'Ohio' },
+    );
+    expect(ohio2024.tallies.length + ohio2026.tallies.length).toBe(5);
+
+    // Allen, Mercer (+ Burgin Independent), Harlan (+ Harlan Independent): 25 school seats total.
+    const allen2024 = parseKyRecapLines(
+      makePrecinctSheet('Allen', 'TUESDAY, NOVEMBER 5, 2024', [
+        [
+          {
+            precinct: 'A101 - SCOTTSVILLE',
+            heading: 'MEMBER BOARD of EDUCATION 1st Educational District',
+            voteFor: 1,
+            rows: ['Allen One 510'],
+          },
+          {
+            precinct: 'A102 - HALFWAY',
+            heading: 'MEMBER BOARD of EDUCATION 2nd Educational District',
+            voteFor: 1,
+            rows: ['Allen Two 490'],
+          },
+          {
+            precinct: 'A103 - ADOLPHUS',
+            heading: 'MEMBER BOARD of EDUCATION 3rd Educational District',
+            voteFor: 1,
+            rows: ['Allen Three 470'],
+          },
+        ],
+      ]),
+      { date: '2024-11-05', county: 'Allen' },
+    );
+    const allen2026 = parseKyRecapLines(
+      makePrecinctSheet('Allen', 'TUESDAY, NOVEMBER 3, 2026', [
+        [
+          {
+            precinct: 'A104 - HOLLAND',
+            heading: 'MEMBER BOARD of EDUCATION 4th Educational District',
+            voteFor: 1,
+            rows: ['Allen Four 530'],
+          },
+          {
+            precinct: 'A105 - GAINESVILLE',
+            heading: 'MEMBER BOARD of EDUCATION 5th Educational District',
+            voteFor: 1,
+            rows: ['Allen Five 520'],
+          },
+        ],
+      ]),
+      { date: '2026-11-03', county: 'Allen' },
+    );
+
+    const mercer2024 = parseKyRecapLines(
+      makePrecinctSheet('Mercer', 'TUESDAY, NOVEMBER 5, 2024', [
+        [
+          {
+            precinct: 'A101 - HARRODSBURG',
+            heading: 'MEMBER BOARD of EDUCATION 1st Educational District',
+            voteFor: 1,
+            rows: ['Mercer One 410'],
+          },
+          {
+            precinct: 'A102 - SALVISA',
+            heading: 'MEMBER BOARD of EDUCATION 2nd Educational District',
+            voteFor: 1,
+            rows: ['Mercer Two 390'],
+          },
+          {
+            precinct: 'A103 - BURGIN',
+            heading: 'MEMBER BOARD OF EDUCATION BURGIN INDEPENDENT',
+            voteFor: 2,
+            rows: ['Burgin A 310', 'Burgin B 290', 'Burgin Runner 120'],
+          },
+        ],
+      ]),
+      { date: '2024-11-05', county: 'Mercer' },
+    );
+    const mercer2026 = parseKyRecapLines(
+      makePrecinctSheet('Mercer', 'TUESDAY, NOVEMBER 3, 2026', [
+        [
+          {
+            precinct: 'A104 - CORNISHVILLE',
+            heading: 'MEMBER BOARD of EDUCATION 3rd Educational District',
+            voteFor: 1,
+            rows: ['Mercer Three 405'],
+          },
+          {
+            precinct: 'A105 - MCLEAN',
+            heading: 'MEMBER BOARD of EDUCATION 4th Educational District',
+            voteFor: 1,
+            rows: ['Mercer Four 395'],
+          },
+          {
+            precinct: 'A106 - ROSE HILL',
+            heading: 'MEMBER BOARD of EDUCATION 5th Educational District',
+            voteFor: 1,
+            rows: ['Mercer Five 385'],
+          },
+          {
+            precinct: 'A103 - BURGIN',
+            heading: 'MEMBER BOARD OF EDUCATION BURGIN INDEPENDENT',
+            voteFor: 3,
+            rows: ['Burgin C 340', 'Burgin D 320', 'Burgin E 300', 'Burgin RunnerTwo 95'],
+          },
+        ],
+      ]),
+      { date: '2026-11-03', county: 'Mercer' },
+    );
+
+    const harlan2024 = parseKyRecapLines(
+      makePrecinctSheet('Harlan', 'TUESDAY, NOVEMBER 5, 2024', [
+        [
+          {
+            precinct: 'C101 - HARLAN',
+            heading: 'MEMBER BOARD of EDUCATION 1st Educational District',
+            voteFor: 1,
+            rows: ['Harlan One 420'],
+          },
+          {
+            precinct: 'C102 - EVARTS',
+            heading: 'MEMBER BOARD of EDUCATION 2nd Educational District',
+            voteFor: 1,
+            rows: ['Harlan Two 410'],
+          },
+          {
+            precinct: 'C101 - HARLAN',
+            heading: 'MEMBER BOARD OF EDUCATION HARLAN INDEPENDENT',
+            voteFor: 2,
+            rows: ['Harlan Ind A 350', 'Harlan Ind B 330'],
+          },
+        ],
+      ]),
+      { date: '2024-11-05', county: 'Harlan' },
+    );
+    const harlan2026 = parseKyRecapLines(
+      makePrecinctSheet('Harlan', 'TUESDAY, NOVEMBER 3, 2026', [
+        [
+          {
+            precinct: 'C103 - CUMBERLAND',
+            heading: 'MEMBER BOARD of EDUCATION 3rd Educational District',
+            voteFor: 1,
+            rows: ['Harlan Three 430'],
+          },
+          {
+            precinct: 'C104 - LOYALL',
+            heading: 'MEMBER BOARD of EDUCATION 4th Educational District',
+            voteFor: 1,
+            rows: ['Harlan Four 415'],
+          },
+          {
+            precinct: 'C105 - BENHAM',
+            heading: 'MEMBER BOARD of EDUCATION 5th Educational District',
+            voteFor: 1,
+            rows: ['Harlan Five 400'],
+          },
+          {
+            precinct: 'C101 - HARLAN',
+            heading: 'MEMBER BOARD OF EDUCATION HARLAN INDEPENDENT',
+            voteFor: 3,
+            rows: ['Harlan Ind C 370', 'Harlan Ind D 360', 'Harlan Ind E 340'],
+          },
+          {
+            precinct: 'C101 - HARLAN',
+            heading: 'MEMBER BOARD OF EDUCATION HARLAN INDEPENDENT (UNEXPIRED TERM)',
+            voteFor: 1,
+            rows: ['Harlan Ind Unexpired 325', 'Harlan Ind Runner 110'],
+          },
+        ],
+      ]),
+      { date: '2026-11-03', county: 'Harlan' },
+    );
+
+    // Join 2024 + 2026 at-large boards: Burgin Independent (3 + 2 = 5) and Harlan Independent (with unexpired boundary).
+    const burgin2024Tally = mercer2024.tallies.find((t) => /BURGIN/iu.test(t.contestName));
+    const burgin2026Tally = mercer2026.tallies.find((t) => /BURGIN/iu.test(t.contestName));
+    if (burgin2024Tally === undefined || burgin2026Tally === undefined) {
+      throw new Error('expected Burgin Independent tallies');
+    }
+    const burginJoined = joinKyAtLargeSchoolBoardTallies([
+      { electionDate: '2024-11-05', tally: burgin2024Tally },
+      { electionDate: '2026-11-03', tally: burgin2026Tally },
+    ]);
+    expect(burginJoined).toHaveLength(5);
+    expect(burginJoined.map((m) => [m.name, m.termStart, m.termEnd, m.unexpired])).toEqual([
+      ['Burgin C', '2027-01-04', '2031-01-05', false],
+      ['Burgin D', '2027-01-04', '2031-01-05', false],
+      ['Burgin E', '2027-01-04', '2031-01-05', false],
+      ['Burgin A', '2025-01-06', '2028-12-31', false],
+      ['Burgin B', '2025-01-06', '2028-12-31', false],
+    ]);
+
+    // Unexpired term on Harlan Independent ends with the old 2024 term (`2028-12-31`), NOT 2031!
+    const harlanInd2024 = harlan2024.tallies.find((t) =>
+      /HARLAN INDEPENDENT/iu.test(t.contestName),
+    );
+    const harlanInd2026Reg = harlan2026.tallies.find(
+      (t) => /HARLAN INDEPENDENT/iu.test(t.contestName) && !/UNEXPIRED/iu.test(t.contestName),
+    );
+    const harlanInd2026Unexp = harlan2026.tallies.find((t) => /UNEXPIRED/iu.test(t.contestName));
+    if (
+      harlanInd2024 === undefined ||
+      harlanInd2026Reg === undefined ||
+      harlanInd2026Unexp === undefined
+    ) {
+      throw new Error('expected Harlan Independent tallies');
+    }
+
+    const harlanJoined = joinKyAtLargeSchoolBoardTallies([
+      { electionDate: '2026-11-03', tally: harlanInd2026Reg },
+      { electionDate: '2026-11-03', tally: harlanInd2026Unexp },
+      { electionDate: '2024-11-05', tally: harlanInd2024 },
+    ]);
+    expect(harlanJoined).toHaveLength(5);
+    const unexpiredMember = harlanJoined.find((m) => m.name === 'Harlan Ind Unexpired');
+    expect(unexpiredMember).toEqual({
+      name: 'Harlan Ind Unexpired',
+      votes: 325,
+      writeIn: false,
+      electionDate: '2026-11-03',
+      unexpired: true,
+      termStart: '2027-01-04',
+      termEnd: '2028-12-31',
+    });
+
+    // Verify Allen (5) + Mercer (5 + 5) + Harlan (5 + 5) = 25 school seats placed across 2024 + 2026,
+    // and unexpired contest resolves as `special` rather than colliding with `general`.
+    const parseContext: ParseContext = {
+      state: 'KY',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00Z',
+      jurisdictions: [
+        {
+          key: 'census:210201',
+          kind: 'school_district',
+          name: 'Allen County School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:210202',
+          kind: 'school_district',
+          name: 'Mercer County School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:210203',
+          kind: 'school_district',
+          name: 'Burgin Independent School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:210204',
+          kind: 'school_district',
+          name: 'Harlan County School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:210205',
+          kind: 'school_district',
+          name: 'Harlan Independent School District',
+          parentKey: null,
+        },
+      ],
+      districts: [],
+      offices: [
+        ...(
+          [
+            ['allen', 'Allen County School District', 'census:210201'],
+            ['mercer', 'Mercer County School District', 'census:210202'],
+            ['harlan', 'Harlan County School District', 'census:210204'],
+          ] as const
+        ).flatMap(([prefix, name, key]) =>
+          [1, 2, 3, 4, 5].map((div) => ({
+            slug: `ky-${prefix}-sb-${String(div)}`,
+            title: `${name} Board of Education Member, Division ${String(div)}`,
+            jurisdictionKey: key,
+            districtKey: `parent_fallback:${key}:division-${String(div)}`,
+            officeTypeId: 'school-board',
+            seats: 1,
+            placeholder: false,
+          })),
+        ),
+        {
+          slug: 'ky-burgin-ind-sb',
+          title: 'Burgin Independent School District Board of Education',
+          jurisdictionKey: 'census:210203',
+          districtKey: 'census:210203',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-harlan-ind-sb',
+          title: 'Harlan Independent School District Board of Education',
+          jurisdictionKey: 'census:210205',
+          districtKey: 'census:210205',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'ky-harlan-ind-sb|2026-11-03|general|',
+          officeSlug: 'ky-harlan-ind-sb',
+          date: '2026-11-03',
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+
+    const resolvedReg = resolveResultContest(
+      'KY',
+      harlanInd2026Reg,
+      '2026-11-03',
+      'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Harlan.pdf',
+      parseContext,
+      SOURCE,
+    );
+    const resolvedUnexp = resolveResultContest(
+      'KY',
+      harlanInd2026Unexp,
+      '2026-11-03',
+      'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Harlan.pdf',
+      parseContext,
+      SOURCE,
+    );
+    expect(resolvedReg).toEqual({
+      officeSlug: 'ky-harlan-ind-sb',
+      kind: 'general',
+      party: null,
+      electionKey: 'ky-harlan-ind-sb|2026-11-03|general|',
+    });
+    expect(resolvedUnexp).toEqual({
+      officeSlug: 'ky-harlan-ind-sb',
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+
+    // Count placed seats across Allen (5) + Mercer (5 + 5) + Harlan (5 + 5) = 25 seats.
+    const allTallies: readonly {
+      readonly date: string;
+      readonly tally: (typeof allen2024.tallies)[number];
+    }[] = [
+      ...allen2024.tallies.map((tally) => ({ date: '2024-11-05', tally })),
+      ...allen2026.tallies.map((tally) => ({ date: '2026-11-03', tally })),
+      ...mercer2024.tallies.map((tally) => ({ date: '2024-11-05', tally })),
+      ...mercer2026.tallies.map((tally) => ({ date: '2026-11-03', tally })),
+      ...harlan2024.tallies.map((tally) => ({ date: '2024-11-05', tally })),
+      ...harlan2026.tallies
+        .filter((t) => !/UNEXPIRED/iu.test(t.contestName))
+        .map((tally) => ({ date: '2026-11-03', tally })),
+    ];
+    let placedSeats = 0;
+    for (const { date, tally } of allTallies) {
+      const resolved = resolveResultContest(
+        'KY',
+        tally,
+        date,
+        `https://elect.ky.gov/results/2020-2029/${date.slice(0, 4)}ElectionReports/GeneralRecaps/${tally.jurisdictionText ?? 'County'}.pdf`,
+        parseContext,
+        SOURCE,
+      );
+      expect(resolved, tally.contestName).not.toBeNull();
+      placedSeats += tally.magnitude ?? 1;
+    }
+    expect(placedSeats).toBe(25);
   });
 });
