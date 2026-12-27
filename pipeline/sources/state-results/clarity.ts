@@ -92,7 +92,7 @@ export const ClarityElectionSchema = z.strictObject({
 export type ClarityElection = z.infer<typeof ClarityElectionSchema>;
 
 /** `/<ST>/<election id>/` for a statewide site, `/<ST>/<County>/<election id>/` for a county site. */
-const SITE_PATH = /^\/([A-Z]{2})\/(?:([A-Za-z][A-Za-z0-9_.-]{0,60})\/)?(\d{1,9})\/$/u;
+const SITE_PATH = /^\/([A-Z]{2})\/(?:([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/)?(\d{1,9})\/$/u;
 
 function sitePath(siteUrl: string): RegExpExecArray | null {
   let url: URL;
@@ -129,11 +129,11 @@ export function clarityCountyFromUrl(url: string): string | null {
     return null;
   }
   if (!isClarityHost(parsed.hostname)) return null;
-  const match = /^\/[A-Z]{2}\/([A-Za-z][A-Za-z0-9_.-]{0,60})\/\d{1,9}(?:\/|$)/u.exec(
+  const match = /^\/[A-Z]{2}\/([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/\d{1,9}(?:\/|$)/u.exec(
     parsed.pathname,
   );
   if (match === null) return null;
-  const county = (match[1] ?? '').replaceAll('_', ' ').trim();
+  const county = (match[1] ?? '').replaceAll('%27', "'").replaceAll('_', ' ').trim();
   return county === '' ? null : county;
 }
 
@@ -529,7 +529,7 @@ function stateOfCode(code: string | undefined): StateCode | null {
 
 /** `/<ST>/<County>/<election id>/<version>/(reports/detailxml.zip|json/.../summary.json|json/sum.json)`: a county site's stored export. */
 const COUNTY_EXPORT_PATH =
-  /^\/([A-Z]{2})\/[A-Za-z][A-Za-z0-9_.-]{0,60}\/\d{1,9}\/\d{1,12}\/(?:reports\/detailxml\.zip|json\/(?:en\/summary|sum)\.json)$/u;
+  /^\/([A-Z]{2})\/[A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60}\/\d{1,9}\/\d{1,12}\/(?:reports\/detailxml\.zip|json\/(?:en\/summary|sum)\.json)$/u;
 
 /** The state a stored county export's URL names (its site's path); null for any other URL. */
 export function clarityExportState(url: string): StateCode | null {
@@ -778,7 +778,9 @@ export function enhancedVotingSource(
     // The answer's own official flag says whether it is certified; no label is read.
     certifiedLabel: null,
     severalPerDate: true,
-    parserVersion: 2,
+    backfillListedDates: true,
+    // 3: treat aggregate write-in labels such as "Scattering" with isQualifiedWriteIn as writeInTotal.
+    parserVersion: 3,
 
     async listDates(): Promise<readonly string[] | null> {
       return [...new Set((await listed()).map(({ entry }) => entry.election_date))].sort();

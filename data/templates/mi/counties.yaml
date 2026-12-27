@@ -533,7 +533,15 @@ government_types:
           quote: 'The CEO shall be elected at large on a partisan basis for a 4 year term.'
           citation: 'Wayne County Charter § 9.111(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+          quote: 'The terms of office of county officers shall begin on the first day of January next succeeding their election, except as otherwise provided by law.'
+          citation: 'Mich. Const. art. XI, sec. 2'
         schedule: 'mi_county_partisan'
         track_set: 'mi_county_partisan'
         partisan:
@@ -598,7 +606,15 @@ government_types:
           quote: 'A county executive who is a qualified elector in the county shall be elected on a partisan basis for a term of 4 years concurrent with the term of the county prosecuting attorney, county clerk, county register of deeds, county treasurer, county sheriff, elected county auditors, and county drain commissioner.'
           citation: 'MCL 45.559(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+          quote: 'The terms of office of county officers shall begin on the first day of January next succeeding their election, except as otherwise provided by law.'
+          citation: 'Mich. Const. art. XI, sec. 2'
         schedule: 'mi_county_partisan'
         track_set: 'mi_county_partisan'
         partisan:
@@ -663,7 +679,15 @@ government_types:
           quote: 'The Executive shall be elected at large on a partisan basis for a 4 -year term.'
           citation: 'Macomb County Charter § 3.2'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+          quote: 'The terms of office of county officers shall begin on the first day of January next succeeding their election, except as otherwise provided by law.'
+          citation: 'Mich. Const. art. XI, sec. 2'
         schedule: 'mi_county_partisan'
         track_set: 'mi_county_partisan'
         partisan:
@@ -823,7 +847,10 @@ government_types:
         roster_url: null
       - key: 'county-treasurer'
         office_type: 'county-treasurer'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!(?:Wayne|Oakland) County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: 'at_large'
@@ -850,7 +877,88 @@ government_types:
           quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
           citation: 'Mich. Const. 1963, art. VII, § 4'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'shall begin on January 1 next following the election, and continues until a successor is elected and qualified, except that in counties having a population of 1,000,000 or more the term of office of the county treasurer shall begin on July 1 next following the election.'
+          citation: 'MCL 168.203'
+        schedule: 'mi_county_partisan'
+        track_set: 'mi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
+          quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
+          citation: 'MCL 168.192'
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            quote: 'the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
+            citation: 'MCL 129.91(1) (the investment officer is the treasurer or other person designated by statute or charter)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23'
+            quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
+            citation: 'MCL 168.23(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified elector of the county by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-191'
+            quote: 'A person is not eligible to the office of county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor, or coroner if the person is not a registered and qualified elector of the county in which election is sought by the filing deadline.'
+            citation: 'MCL 168.191'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'wayne-oakland-county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Wayne|Oakland) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+            quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+            citation: 'MCL 168.200(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-200'
+          quote: 'A county clerk, a county treasurer, a register of deeds, a prosecuting attorney, a sheriff, a drain commissioner, and a surveyor shall be elected at the 2000 general November election and every fourth year after that.'
+          citation: 'MCL 168.200(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VII-4'
+          quote: 'There shall be elected for four-year terms in each organized county a sheriff, a county clerk, a county treasurer, a register of deeds and a prosecuting attorney, whose duties and powers shall be provided by law.'
+          citation: 'Mich. Const. 1963, art. VII, § 4'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203'
+          quote: 'except that in counties having a population of 1,000,000 or more the term of office of the county treasurer shall begin on July 1 next following the election.'
+          citation: 'MCL 168.203'
         schedule: 'mi_county_partisan'
         track_set: 'mi_county_partisan'
         partisan:

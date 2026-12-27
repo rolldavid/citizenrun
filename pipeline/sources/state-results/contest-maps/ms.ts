@@ -68,11 +68,28 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|d|r|l|np)\))+$/u;
 const PLACE_TAIL =
-  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:position \d+|pos\.? \d+|place [1-9]|unexpired term|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
+  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:position \d+|pos\.? \d+|place (?:[1-9]|one|two|three|four|five|six)|unexpired term|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
+
+const PLACE_NUMBER_WORDS: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+};
+
+function extractPlaceNumber(raw: string): number | null {
+  const m = /\bplace\s+(?<p>[1-9]|one|two|three|four|five|six)\b/iu.exec(raw);
+  const val = m?.groups?.['p']?.toLowerCase();
+  if (!val) return null;
+  return PLACE_NUMBER_WORDS[val] ?? Number(val);
+}
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\bsub-district\b/gu, 'subdistrict')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
@@ -80,6 +97,10 @@ function cleanHeading(raw: string): string {
     .replace(PARTY_TAIL, '')
     .replace(PLACE_TAIL, '')
     .replace(PARTY_TAIL, '')
+    .replace(
+      /\b(?:place|position|pos\.?)\s+(?:[1-9]|one|two|three|four|five|six)\s+(?=subdistrict\b)/gu,
+      '',
+    )
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
     .trim();
 }
@@ -419,7 +440,7 @@ export const MS_RESULTS_CONTEST_RULES: readonly MsResultsContestRule[] = [
   {
     id: 'court-of-appeals',
     test: rx(
-      String.raw`(?:judge of the )?(?:mississippi )?court of appeals(?: judge)?(?: of mississippi)?(?: district (?<n>[1-5])| (?<ord>[1-5](?:st|nd|rd|th)|first|second|third|fourth|fifth) district)?`,
+      String.raw`(?:judge (?:of the )?)?(?:mississippi )?court of appeals(?: judge)?(?: of mississippi)?(?: (?:district|dist\.?) (?<n>[1-5])| (?<ord>[1-5](?:st|nd|rd|th)|first|second|third|fourth|fifth) district)?`,
     ),
     resolve: (m, row, parse) => {
       const raw = m.groups?.['n'] || m.groups?.['ord'] || '';
@@ -447,20 +468,20 @@ export const MS_RESULTS_CONTEST_RULES: readonly MsResultsContestRule[] = [
   {
     id: 'circuit-court',
     test: rx(
-      String.raw`(?:judge of the )?(?:(?<ord1>[a-z0-9-]+) )?circuit(?: court)?(?: judge| district)?(?: (?:district|dist) (?<n>\d{1,2})| (?<ord2>[a-z0-9-]+) (?:circuit )?(?:court )?district)?(?: subdistrict (?<sub>\d{1,2}-\d{1,2}))?`,
+      String.raw`(?:judge (?:of the )?)?(?:(?<ord1>[a-z0-9-]+) )?circuit(?: court)?(?: judge| district)?(?: (?:district|dist\.?) (?<n>\d{1,2})| (?<ord2>[a-z0-9-]+) (?:judicial |circuit )?(?:court )?district)?(?: subdistrict (?<sub>\d{1,2}-\d{1,2}|\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const sub = m.groups?.['sub'] ?? '';
+      const rawSub = m.groups?.['sub'] ?? '';
       const raw = m.groups?.['n'] || m.groups?.['ord1'] || m.groups?.['ord2'] || '';
-      const dist =
-        sub !== ''
-          ? Number(sub.split('-')[0])
-          : raw !== ''
-            ? parseOrdOrNum(raw)
-            : readNumber(m, row);
+      const dist = rawSub.includes('-')
+        ? Number(rawSub.split('-')[0])
+        : raw !== ''
+          ? parseOrdOrNum(raw)
+          : readNumber(m, row);
       if (dist === null || !Number.isSafeInteger(dist) || dist < 1 || dist > 22) return null;
       const ordWord = NUM_TO_ORDINAL[dist];
       if (ordWord === undefined) return null;
+      const sub = rawSub === '' ? '' : rawSub.includes('-') ? rawSub : `${String(dist)}-${rawSub}`;
       if (sub !== '') {
         return pickOne(
           parse.offices.filter(
@@ -493,20 +514,20 @@ export const MS_RESULTS_CONTEST_RULES: readonly MsResultsContestRule[] = [
   {
     id: 'chancery-court',
     test: rx(
-      String.raw`(?:chancellor(?: of the)? |judge of the )?(?:(?<ord1>[a-z0-9-]+) )?chancery(?: court)?(?: judge| district)?(?: (?:district|dist) (?<n>\d{1,2})| (?<ord2>[a-z0-9-]+) (?:chancery )?(?:court )?district)?(?: subdistrict (?<sub>\d{1,2}-\d{1,2}))?`,
+      String.raw`(?:chancellor(?: of the)? |judge (?:of the )?)?(?:(?<ord1>[a-z0-9-]+) )?chancery(?: court)?(?: judge| district)?(?: (?:district|dist\.?) (?<n>\d{1,2})| (?<ord2>[a-z0-9-]+) (?:judicial |chancery )?(?:court )?district)?(?: subdistrict (?<sub>\d{1,2}-\d{1,2}|\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const sub = m.groups?.['sub'] ?? '';
+      const rawSub = m.groups?.['sub'] ?? '';
       const raw = m.groups?.['n'] || m.groups?.['ord1'] || m.groups?.['ord2'] || '';
-      const dist =
-        sub !== ''
-          ? Number(sub.split('-')[0])
-          : raw !== ''
-            ? parseOrdOrNum(raw)
-            : readNumber(m, row);
+      const dist = rawSub.includes('-')
+        ? Number(rawSub.split('-')[0])
+        : raw !== ''
+          ? parseOrdOrNum(raw)
+          : readNumber(m, row);
       if (dist === null || !Number.isSafeInteger(dist) || dist < 1 || dist > 20) return null;
       const ordWord = NUM_TO_ORDINAL[dist];
       if (ordWord === undefined) return null;
+      const sub = rawSub === '' ? '' : rawSub.includes('-') ? rawSub : `${String(dist)}-${rawSub}`;
       if (sub !== '') {
         return pickOne(
           parse.offices.filter(
@@ -523,6 +544,29 @@ export const MS_RESULTS_CONTEST_RULES: readonly MsResultsContestRule[] = [
       }
       const key = `county_union:MS:court-chancery-district-${String(dist)}`;
       const expected = `chancellor of the ${ordWord} chancery court district`;
+      const place = extractPlaceNumber(row.office_text);
+      if (place === 3) {
+        const placeThree = parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === STATE_KEY &&
+            office.officeTypeId === 'trial-judge' &&
+            normaliseOfficeText(office.title) === `${expected}, place three`,
+        );
+        if (placeThree.length === 1 && placeThree[0] !== undefined) {
+          return placeThree[0].slug;
+        }
+      }
+      const exactTitle = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === STATE_KEY &&
+          office.officeTypeId === 'trial-judge' &&
+          normaliseOfficeText(office.title) === expected,
+      );
+      if (exactTitle.length === 1 && exactTitle[0] !== undefined) {
+        return exactTitle[0].slug;
+      }
       return pickOne(
         parse.offices.filter(
           (office) =>

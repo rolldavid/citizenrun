@@ -31,6 +31,8 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'census:390005', kind: 'county', name: 'Jefferson County', parentKey: null },
   { key: 'census:390100', kind: 'city', name: 'Columbus city', parentKey: null },
   { key: 'census:390101', kind: 'city', name: 'Cleveland city', parentKey: null },
+  { key: 'census:390102', kind: 'city', name: 'Minerva village', parentKey: null },
+  { key: 'census:390200', kind: 'township', name: 'Bath township', parentKey: null },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -268,6 +270,42 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'oh-minerva-mayor',
+    title: 'Minerva village Mayor',
+    jurisdictionKey: 'census:390102',
+    districtKey: 'census:390102',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-minerva-council',
+    title: 'Minerva village Council',
+    jurisdictionKey: 'census:390102',
+    districtKey: 'census:390102',
+    officeTypeId: 'city-council',
+    seats: 6,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-bath-twp-trustee',
+    title: 'Bath township Board of Trustees',
+    jurisdictionKey: 'census:390200',
+    districtKey: 'census:390200',
+    officeTypeId: 'township-board',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-bath-twp-fo',
+    title: 'Bath township Fiscal Officer',
+    jurisdictionKey: 'census:390200',
+    districtKey: 'census:390200',
+    officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -433,5 +471,37 @@ describe('OH results contest map', () => {
       expect(resolveOffice(row(label), PARSE), label).toBeNull();
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'PA' })).toBeNull();
+  });
+
+  it('resolves Ohio village mayor, village council, Member of Council, township trustee, and township fiscal officer headings', () => {
+    expect(resolveOffice(row('Mayor - Village of Minerva (Vote for 1)'), PARSE)).toBe(
+      'oh-minerva-mayor',
+    );
+    expect(resolveOffice(row('Village of Minerva Mayor'), PARSE)).toBe('oh-minerva-mayor');
+    expect(resolveOffice(row('Member of Council - Village of Minerva (Vote for 4)'), PARSE)).toBe(
+      'oh-minerva-council',
+    );
+    expect(resolveOffice(row('Minerva Village Council At-Large'), PARSE)).toBe(
+      'oh-minerva-council',
+    );
+    expect(resolveOffice(row('Member of Council Ward 11 - City of Cleveland'), PARSE)).toBe(
+      'oh-clev-w11',
+    );
+    expect(resolveOffice(row('Bath Township Trustee (Vote for 2)'), PARSE)).toBe(
+      'oh-bath-twp-trustee',
+    );
+    expect(resolveOffice(row('Township Trustee - Bath Township FTC 01/01/2024'), PARSE)).toBe(
+      'oh-bath-twp-trustee',
+    );
+    expect(resolveOffice(row('Trustee - Bath Twp.'), PARSE)).toBe('oh-bath-twp-trustee');
+    expect(
+      resolveOffice(
+        row('Bath Township Fiscal Officer', { jurisdiction_text: 'Summit County' }),
+        PARSE,
+      ),
+    ).toBe('oh-bath-twp-fo');
+    expect(resolveOffice(row('Township Fiscal Officer - Bath Township'), PARSE)).toBe(
+      'oh-bath-twp-fo',
+    );
   });
 });

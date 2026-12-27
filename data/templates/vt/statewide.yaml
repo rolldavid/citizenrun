@@ -45,11 +45,11 @@ statewide:
       value:
         kind: 'on_or_after'
         month: 1
-        from_day: 3
-        weekday: 'wed'
+        from_day: 4
+        weekday: 'thu'
         year_offset: 1
       source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
-      quote: 'The General Assembly shall meet biennially on the first Wednesday next after the first Monday of January'
+      quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
       citation: 'Vt. Const. ch. II, §§ 7, 49'
     schedule: 'vt_primary_general'
     track_set: 'vt_partisan'
@@ -151,11 +151,11 @@ statewide:
       value:
         kind: 'on_or_after'
         month: 1
-        from_day: 3
-        weekday: 'wed'
+        from_day: 4
+        weekday: 'thu'
         year_offset: 1
       source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
-      quote: 'The General Assembly shall meet biennially on the first Wednesday next after the first Monday of January'
+      quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
       citation: 'Vt. Const. ch. II, §§ 7, 49'
     schedule: 'vt_primary_general'
     track_set: 'vt_partisan'
@@ -288,11 +288,11 @@ statewide:
       value:
         kind: 'on_or_after'
         month: 1
-        from_day: 3
-        weekday: 'wed'
+        from_day: 4
+        weekday: 'thu'
         year_offset: 1
       source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
-      quote: 'The General Assembly shall meet biennially on the first Wednesday next after the first Monday of January'
+      quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
       citation: 'Vt. Const. ch. II, §§ 7, 49'
     schedule: 'vt_primary_general'
     track_set: 'vt_partisan'

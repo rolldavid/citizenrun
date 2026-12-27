@@ -214,6 +214,201 @@ export function parseWaCountyCourtHtml(
   return { rows, unread };
 }
 
+export const WA_SUPERIOR_COURT_SEAT_COUNTS: Readonly<Record<string, number>> = Object.freeze({
+  King: 58,
+  Pierce: 24,
+  Snohomish: 17,
+  Spokane: 13,
+  Clark: 12,
+  Thurston: 9,
+  Yakima: 9,
+  Kitsap: 8,
+  'Benton and Franklin': 7,
+  Cowlitz: 5,
+  Skagit: 5,
+  Whatcom: 5,
+  Chelan: 4,
+  Clallam: 3,
+  'Ferry, Pend Oreille and Stevens': 3,
+  Grant: 3,
+  'Grays Harbor': 3,
+  Lewis: 3,
+  Mason: 3,
+  Island: 2,
+  Kittitas: 2,
+  Okanogan: 2,
+  'Walla Walla': 2,
+  Adams: 1,
+  'Asotin, Columbia and Garfield': 1,
+  Douglas: 1,
+  Jefferson: 1,
+  'Klickitat and Skamania': 1,
+  Lincoln: 1,
+  'Pacific and Wahkiakum': 1,
+  'San Juan': 1,
+  Whitman: 1,
+});
+
+export type WaBenchJudgePosition = {
+  readonly county: string;
+  readonly position: number;
+  readonly holderFull: string;
+};
+
+const SUPERIOR_ANNEX_HEADER_RE =
+  /^(?:Superior Court|King County Superior Court|Maleng Regional Justice Center|Family Law(?:\s+Annex)?|Juvenile Court(?:\s+Annex)?)\b/iu;
+
+const PDF_JUDGE_LINE_RE = /^(.+?),\s*((?:Presiding\s+|Chief\s+|Assistant\s+Presiding\s+)?Judge)$/u;
+
+function canonicalSuperiorDistrictName(county: string): string {
+  const c = words(county).replace(/\s+County$/iu, '');
+  if (c === 'Benton' || c === 'Franklin') return 'Benton and Franklin';
+  if (c === 'Ferry' || c === 'Pend Oreille' || c === 'Stevens') {
+    return 'Ferry, Pend Oreille and Stevens';
+  }
+  if (c === 'Asotin' || c === 'Columbia' || c === 'Garfield') {
+    return 'Asotin, Columbia and Garfield';
+  }
+  if (c === 'Klickitat' || c === 'Skamania') return 'Klickitat and Skamania';
+  if (c === 'Pacific' || c === 'Wahkiakum') return 'Pacific and Wahkiakum';
+  return c;
+}
+
+/**
+ * Parses multi-seat Superior Court judges (including King County's three directory sections: main
+ * courthouse, Maleng Regional Justice Center, and Family/Juvenile annex) and joins them against
+ * known position numbers from the state race list (`positionByJudgeName`).
+ *
+ * Excludes appointed Commissioners, Administrators, and Pro Tem entries, and deduplicates
+ * multi-county shared benches (such as Benton and Franklin).
+ */
+export function parseWaSuperiorBenchWithPositions(
+  htmlOrText: string,
+  county: string,
+  options: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly positionByJudgeName: ReadonlyMap<string, number>;
+  },
+): readonly DirectoryRow[] {
+  if (!IsoDateSchema.safeParse(options.readOn).success) return [];
+  const districtName = canonicalSuperiorDistrictName(county);
+  const maxSeats = WA_SUPERIOR_COURT_SEAT_COUNTS[districtName] ?? 0;
+  if (maxSeats <= 0) return [];
+
+  const extracted: { readonly rawLine: string; readonly name: string; readonly role: string }[] =
+    [];
+
+  if (/<tr\b/iu.test(htmlOrText)) {
+    const $ = load(htmlOrText);
+    let inSuperior = false;
+    $('tr').each((_, tr) => {
+      const el = $(tr);
+      if (el.hasClass('bgheader')) {
+        const heading = words(el.text());
+        inSuperior = SUPERIOR_ANNEX_HEADER_RE.test(heading);
+        return;
+      }
+      if (!inSuperior) return;
+      const firstCell = words(el.children('td').first().text());
+      const m = JUDGE_CELL_RE.exec(firstCell);
+      if (m !== null) {
+        extracted.push({
+          rawLine: firstCell,
+          name: words(m[1] ?? ''),
+          role: words(m[2] ?? 'Judge'),
+        });
+      }
+    });
+  } else {
+    let inSuperior = false;
+    for (const rawLine of htmlOrText.split(/\r?\n/u)) {
+      const line = words(rawLine);
+      if (line === '') continue;
+      if (SUPERIOR_ANNEX_HEADER_RE.test(line)) {
+        inSuperior = true;
+        continue;
+      }
+      if (/^(?:District Court|Municipal Court|County Clerk|Juvenile Department)\b/iu.test(line)) {
+        inSuperior = false;
+        continue;
+      }
+      if (!inSuperior) continue;
+      const m = PDF_JUDGE_LINE_RE.exec(line);
+      if (m !== null) {
+        extracted.push({
+          rawLine: line,
+          name: words(m[1] ?? ''),
+          role: words(m[2] ?? 'Judge'),
+        });
+      }
+    }
+  }
+
+  const rows: DirectoryRow[] = [];
+  const seenNames = new Set<string>();
+  const seenPositions = new Set<number>();
+
+  for (const item of extracted) {
+    if (isBlockedJudgeText(item.name) || isBlockedJudgeText(item.role)) continue;
+    const holder = parseJudgeName(item.name);
+    if (holder === null) continue;
+    const normKey = holder.full.toLowerCase();
+    if (seenNames.has(normKey)) continue;
+    seenNames.add(normKey);
+
+    const position = options.positionByJudgeName.get(normKey);
+    const labelBase = districtName.includes(' and ')
+      ? `${districtName} Counties`
+      : `${districtName} County`;
+
+    if (maxSeats === 1) {
+      const officeTitle = `Superior Court Judge, ${labelBase}`;
+      rows.push(
+        directoryRow({
+          directory: WA_COURTS.key,
+          unit: { state: 'WA', name: 'Washington', kind: null, county: null },
+          officeTitle,
+          holder,
+          role: item.role,
+          selection: 'elected',
+          sourceUrl: options.sourceUrl,
+          quote: `${officeTitle} | ${item.rawLine}`,
+          readOn: options.readOn,
+        }),
+      );
+      continue;
+    }
+
+    if (
+      position === undefined ||
+      position < 1 ||
+      position > maxSeats ||
+      seenPositions.has(position)
+    ) {
+      continue;
+    }
+    seenPositions.add(position);
+    const officeTitle = `Superior Court Judge, ${labelBase}, Position ${String(position)}`;
+    rows.push(
+      directoryRow({
+        directory: WA_COURTS.key,
+        unit: { state: 'WA', name: 'Washington', kind: null, county: null },
+        officeTitle,
+        seat: `Position ${String(position)}`,
+        holder,
+        role: item.role,
+        selection: 'elected',
+        sourceUrl: options.sourceUrl,
+        quote: `${officeTitle} | ${item.rawLine}`,
+        readOn: options.readOn,
+      }),
+    );
+  }
+
+  return rows;
+}
+
 /** Reads all 39 Washington county court directory pages through the fetcher. */
 export async function readWaCourts(ctx: RunContext): Promise<DirectoryRead> {
   const directory = WA_COURTS.key;

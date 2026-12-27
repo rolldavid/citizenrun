@@ -170,6 +170,72 @@ function partiesOf(year: number): readonly string[] {
 /** Template keys whose election years no cited source gives: no contest (D-923). */
 const NO_CYCLE: ReadonlySet<string> = new Set(['county-executive', 'county-legislative-body']);
 
+/**
+ * Election cycle (first election year and term spacing) for each individual seat of Utah's seven
+ * optional-plan county councils and commissions (Cache, Grand, Morgan, Salt Lake, Summit, Tooele,
+ * Wasatch). Seats elected in 2024 vote next in 2028; seats elected in 2026 vote next in 2030;
+ * Salt Lake County's three at-large council seats serve six-year terms (B in 2028, C in 2030, A in
+ * 2032); Cache County Logan Seat 2 held a two-year unexpired-term race in 2026 and returns to its
+ * regular four-year cycle in 2028.
+ */
+type SeatCycle = { readonly first: number; readonly every: number };
+const BOARD_SEAT_CYCLES: ReadonlyMap<string, SeatCycle> = new Map([
+  // Cache County Council (7 seats, 4-year terms)
+  ['cache-council-logan-1', { first: 2024, every: 4 }],
+  ['cache-council-logan-2', { first: 2024, every: 4 }],
+  ['cache-council-logan-3', { first: 2026, every: 4 }],
+  ['cache-council-north', { first: 2024, every: 4 }],
+  ['cache-council-northeast', { first: 2026, every: 4 }],
+  ['cache-council-south', { first: 2024, every: 4 }],
+  ['cache-council-southeast', { first: 2026, every: 4 }],
+  // Grand County Commission districts 1-5 (4-year terms; 2 at-large seats elect 1 every even year)
+  ['grand-commission-district-1', { first: 2024, every: 4 }],
+  ['grand-commission-district-2', { first: 2024, every: 4 }],
+  ['grand-commission-district-3', { first: 2024, every: 4 }],
+  ['grand-commission-district-4', { first: 2026, every: 4 }],
+  ['grand-commission-district-5', { first: 2026, every: 4 }],
+  // Morgan County Commission (5 seats, 4-year terms)
+  ['morgan-commission-at-large-a', { first: 2026, every: 4 }],
+  ['morgan-commission-at-large-b', { first: 2026, every: 4 }],
+  ['morgan-commission-district-1', { first: 2024, every: 4 }],
+  ['morgan-commission-district-2', { first: 2024, every: 4 }],
+  ['morgan-commission-district-3', { first: 2024, every: 4 }],
+  // Salt Lake County Council (3 at-large seats with 6-year terms, 6 district seats with 4-year terms)
+  ['salt-lake-council-at-large-a', { first: 2026, every: 6 }],
+  ['salt-lake-council-at-large-b', { first: 2022, every: 6 }],
+  ['salt-lake-council-at-large-c', { first: 2024, every: 6 }],
+  ['salt-lake-council-district-1', { first: 2026, every: 4 }],
+  ['salt-lake-council-district-2', { first: 2024, every: 4 }],
+  ['salt-lake-council-district-3', { first: 2026, every: 4 }],
+  ['salt-lake-council-district-4', { first: 2024, every: 4 }],
+  ['salt-lake-council-district-5', { first: 2026, every: 4 }],
+  ['salt-lake-council-district-6', { first: 2024, every: 4 }],
+  // Summit County Council (5 districts, 4-year terms)
+  ['summit-council-district-1', { first: 2024, every: 4 }],
+  ['summit-council-district-2', { first: 2024, every: 4 }],
+  ['summit-council-district-3', { first: 2024, every: 4 }],
+  ['summit-council-district-4', { first: 2026, every: 4 }],
+  ['summit-council-district-5', { first: 2026, every: 4 }],
+  // Tooele County Council (5 districts, 4-year terms)
+  ['tooele-council-district-1', { first: 2024, every: 4 }],
+  ['tooele-council-district-2', { first: 2026, every: 4 }],
+  ['tooele-council-district-3', { first: 2024, every: 4 }],
+  ['tooele-council-district-4', { first: 2024, every: 4 }],
+  ['tooele-council-district-5', { first: 2026, every: 4 }],
+  // Wasatch County Council (Seats A-G, 4-year terms)
+  ['wasatch-council-seat-a', { first: 2026, every: 4 }],
+  ['wasatch-council-seat-b', { first: 2024, every: 4 }],
+  ['wasatch-council-seat-c', { first: 2026, every: 4 }],
+  ['wasatch-council-seat-d', { first: 2024, every: 4 }],
+  ['wasatch-council-seat-e', { first: 2024, every: 4 }],
+  ['wasatch-council-seat-f', { first: 2026, every: 4 }],
+  ['wasatch-council-seat-g', { first: 2024, every: 4 }],
+]);
+
+function inSeatCycle(cycle: SeatCycle, year: number): boolean {
+  return (((year - cycle.first) % cycle.every) + cycle.every) % cycle.every === 0;
+}
+
 /** A key with no cited years is elected only in its derived cycle's years (D-942). */
 function inDerivedCycle(office: OfficeRef, year: number): boolean {
   const cycle = cycleOf(office, undefined);
@@ -202,6 +268,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   assertKnown(office.schedule, 'schedule');
   if (year % 2 !== 0 || (NO_CYCLE.has(office.templateKey) && !inDerivedCycle(office, year))) {
+    return [];
+  }
+  const seatCycle = BOARD_SEAT_CYCLES.get(office.templateKey);
+  if (seatCycle !== undefined && !inSeatCycle(seatCycle, year)) {
     return [];
   }
   const primary = primaryDate(year);

@@ -19,11 +19,11 @@ import { pdfItems, type PdfItem } from './va.ts';
 
 /** Kentucky county attorneys, county clerks, and county judge/executives 2023-2026 term end (Ky. Const. § 99). */
 export const KY_COUNTY_TERM_END = '2027-01-03';
-export const kyPeriod = (day: string) => day >= '2026-12-20' && day <= KY_COUNTY_TERM_END;
-/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+export const kyPeriod = (day: string) => day >= '2026-12-20';
+/** Active term window plus the 60-day post-term-end hold window for undated or pre-turnover rows. */
 export function kyHoldPeriod(day: string, holdDays = 60): boolean {
-  if (kyPeriod(day)) return true;
   if (day < '2026-12-20') return false;
+  if (day <= KY_COUNTY_TERM_END) return true;
   const elapsed =
     (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${KY_COUNTY_TERM_END}T00:00:00.000Z`)) /
     86_400_000;

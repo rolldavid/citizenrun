@@ -18,6 +18,8 @@ import {
   costMicroUsd,
   estimateExtractionTokens,
   estimateSecondPassTokens,
+  isAiPool,
+  isNotFoundError,
   monthState,
   parseExtraction,
   parseSecondPass,
@@ -26,6 +28,7 @@ import {
 import type {
   AiBatchResult,
   AiClient,
+  AiKeySlot,
   AiUsage,
   ExtractionField,
   ExtractionPage,
@@ -33,7 +36,7 @@ import type {
   LedgerObject,
   ReserveEntry,
 } from '@citizenrun/ai';
-import { newId, StateCodeSchema } from '@citizenrun/shared';
+import { IsoInstantSchema, newId, StateCodeSchema } from '@citizenrun/shared';
 import { fileGroups } from './parallel-files.ts';
 import { z } from 'zod';
 import type { Logger } from '@citizenrun/shared';
@@ -86,6 +89,7 @@ import {
   writeLedgerObject,
   writeMonthTotal,
 } from './ledger.ts';
+import { maybeClearStoppedAfterCollect } from './pool-state.ts';
 import { combineEntries, logUnionMismatches, queueKey, readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry, QueueRef, QueueUnionMismatchSample } from './queue.ts';
 import { mergeIncoming } from './queue.ts';
@@ -120,6 +124,7 @@ export type CollectDeps = {
 export type CollectReport = {
   readonly ended: number;
   readonly open: number;
+  readonly unknownBatches: number;
   readonly items: number;
   readonly settledMicroUsd: number;
   readonly requeued: number;
@@ -432,10 +437,31 @@ async function nextRetryAttempt(
   return Math.min(10, (previous.attempt ?? 1) + 1);
 }
 
+/** Any open marker (regular or summary) for reading `created_at` of an unknown batch. */
+const AnyOpenMarkerCreatedAtSchema = z.looseObject({ created_at: IsoInstantSchema });
+
+/** Ledger line of a manifest (used when settling an expired unknown batch at full reserved amount). */
+function manifestLedgerLine(manifest: CollectManifest): LedgerLine {
+  switch (manifest.purpose) {
+    case 'summaries':
+      return 'summaries';
+    case 'donors':
+      return 'donors';
+    case 'labels':
+      return 'labels';
+    case 'minutes':
+      return 'minutes';
+    case 'extract':
+    case 'calibration':
+      return manifest.model === ESCALATION_MODEL ? 'escalation' : 'pages';
+  }
+}
+
 /** The ledger of the months collect reads and writes: objects, reservations and sessions. */
 class CollectLedger {
   readonly #ctx: RunContext;
   readonly #cap: number;
+  readonly #slotOfBatch: (batchId: string) => AiKeySlot | null;
   readonly #objects = new Map<string, readonly LedgerObject[]>();
   readonly #sessions = new Map<string, LedgerSession>();
   readonly #flushSeq = new Map<string, number>();
@@ -443,9 +469,14 @@ class CollectLedger {
   readonly #reservations = new Map<string, FoundReservation>();
   settledMicroUsd = 0;
 
-  constructor(ctx: RunContext, budgetUsd: number) {
+  constructor(
+    ctx: RunContext,
+    budgetUsd: number,
+    slotOfBatch: (batchId: string) => AiKeySlot | null = () => null,
+  ) {
     this.#ctx = ctx;
     this.#cap = shareMicroUsd(budgetUsd);
+    this.#slotOfBatch = slotOfBatch;
   }
 
   async load(month: string): Promise<readonly LedgerObject[]> {
@@ -472,9 +503,30 @@ class CollectLedger {
     return objects;
   }
 
-  /** The reservation of a batch item in the loaded months; an open one before a settled one. */
+  /**
+   * The reservation of a batch item in the loaded months; an open one before a settled one.
+   * Falls back to an open pre-booking (`batch_id: null`) matching `customId` for adopted orphans.
+   */
   find(batchId: string, customId: string): FoundReservation | null {
-    return this.#reservations.get(JSON.stringify([batchId, customId])) ?? null;
+    const exact = this.#reservations.get(JSON.stringify([batchId, customId]));
+    if (exact !== undefined) return exact;
+    const preBooked = this.#reservations.get(JSON.stringify([null, customId]));
+    return preBooked !== undefined && !preBooked.settled ? preBooked : null;
+  }
+
+  /** All still-open reservations in loaded months whose `batch_id` matches `batchId`. */
+  openForBatch(batchId: string): FoundReservation[] {
+    const out: FoundReservation[] = [];
+    for (const res of this.#reservations.values()) {
+      if (
+        res.entry.batch_id === batchId &&
+        !res.settled &&
+        !this.#settledNow.has(res.entry.reservation_id)
+      ) {
+        out.push(res);
+      }
+    }
+    return out;
   }
 
   async session(month: string): Promise<LedgerSession> {
@@ -500,7 +552,7 @@ class CollectLedger {
   /**
    * Settles the item's reservation in its month, once: a reservation with a settle entry is left
    * alone; an item with none gets the manifest's reservation, in the manifest's month, first. The
-   * settle goes to the reservation's line; a missing reservation is recorded on `line`.
+   * settle goes to the reservation's line and key; a missing reservation is recorded on `line`.
    */
   async settle(
     manifest: Pick<CollectManifest, 'created_at'>,
@@ -521,20 +573,24 @@ class CollectLedger {
     let reservationId: string;
     let reservedLine: LedgerLine = line;
     let settledModel = model;
+    let settledKey: AiKeySlot | undefined;
     if (found === null) {
       month = manifestMonth;
+      settledKey = this.#slotOfBatch(batchId) ?? undefined;
       reservationId = (await this.session(month)).recordReserve(
         item.custom_id,
         batchId,
         item.reserved_micro_usd,
         line,
         model,
+        settledKey,
       );
     } else {
       month = found.month;
       reservationId = found.entry.reservation_id;
       reservedLine = found.entry.line;
       settledModel = model ?? found.entry.model;
+      settledKey = found.entry.key;
     }
     if (this.#settledNow.has(reservationId)) {
       return;
@@ -545,8 +601,23 @@ class CollectLedger {
       { microUsd, usage },
       reservedLine,
       settledModel,
+      settledKey,
     );
     this.settledMicroUsd += microUsd;
+  }
+
+  /** Settles a directly found open reservation at its full reserved amount (expired unknown batch). */
+  async settleOpenAtFull(res: FoundReservation): Promise<void> {
+    if (res.settled || this.#settledNow.has(res.entry.reservation_id)) return;
+    this.#settledNow.add(res.entry.reservation_id);
+    (await this.session(res.month)).settle(
+      res.entry.reservation_id,
+      { microUsd: res.entry.micro_usd, usage: ZERO_USAGE },
+      res.entry.line,
+      res.entry.model,
+      res.entry.key,
+    );
+    this.settledMicroUsd += res.entry.micro_usd;
   }
 
   /** Writes pending ledger objects for the current batch and resets sessions for the next batch. */
@@ -984,7 +1055,11 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   await mergeIncoming(bucket, log);
   const orphans = await adoptOrphans(ctx, ai);
 
-  const ledger = new CollectLedger(ctx, deps.budgetUsd);
+  const ledger = new CollectLedger(
+    ctx,
+    deps.budgetUsd,
+    isAiPool(ai) ? (batchId) => ai.slotOfBatch(batchId) : () => null,
+  );
   const thisMonth = ledgerMonth(ctx.now);
   const lastMonth = ledgerMonth(
     new Date(Date.UTC(ctx.now.getUTCFullYear(), ctx.now.getUTCMonth() - 1, 1)),
@@ -1018,6 +1093,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   const touched = new Set<string>();
   let ended = 0;
   let open = 0;
+  let unknownBatches = 0;
   let items = 0;
   let requeued = 0;
   let passB = 0;
@@ -1082,7 +1158,48 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
       open += openMarkers.length - index;
       break;
     }
-    const info = await ai.retrieveBatch(batchId);
+    let info: Awaited<ReturnType<AiClient['retrieveBatch']>>;
+    try {
+      info = await ai.retrieveBatch(batchId);
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        unknownBatches += 1;
+        const marker = await bucket.getJson(
+          bucketKeys.aiBatchOpen(batchId),
+          AnyOpenMarkerCreatedAtSchema,
+        );
+        const manifest = await readAnyManifest(bucket, bucketKeys.aiBatchManifest(batchId));
+        const createdAt = marker?.created_at ?? manifest?.created_at ?? null;
+        const ageMs = createdAt === null ? 0 : ctx.now.getTime() - Date.parse(createdAt);
+        const ageDays = Math.floor(ageMs / MS_PER_DAY);
+        if (createdAt !== null && ageMs > ORPHAN_BATCH_MAX_DAYS * MS_PER_DAY) {
+          log.warn('ai_collect.batch_expired_unknown', { batchId, ageDays });
+          if (manifest !== null) {
+            const line = manifestLedgerLine(manifest);
+            for (const item of manifest.items) {
+              await ledger.settle(
+                manifest,
+                batchId,
+                item,
+                ZERO_USAGE,
+                item.reserved_micro_usd,
+                line,
+                manifest.model,
+              );
+            }
+          }
+          for (const res of ledger.openForBatch(batchId)) {
+            await ledger.settleOpenAtFull(res);
+          }
+          await checkpointBatch(batchId);
+          continue;
+        }
+        log.warn('ai_collect.batch_unknown', { batchId, ageDays });
+        open += 1;
+        continue;
+      }
+      throw error;
+    }
     if (info.status !== 'ended') {
       open += 1;
       continue;
@@ -1288,9 +1405,12 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     }
   }
 
+  await maybeClearStoppedAfterCollect(ctx, ai, thisMonth, deps.budgetUsd);
+
   const report: CollectReport = {
     ended,
     open,
+    unknownBatches,
     items,
     settledMicroUsd: ledger.settledMicroUsd,
     requeued,
@@ -1303,6 +1423,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   log.info('ai_collect.done', {
     ended,
     open,
+    unknownBatches,
     items,
     settledMicroUsd: report.settledMicroUsd,
     requeued,

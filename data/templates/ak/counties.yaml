@@ -54,7 +54,18 @@ government_types:
           source_url: 'https://matsu.gov/assembly'
           quote: 'The Matanuska-Susitna Borough Assembly is comprised of seven members elected from districts for staggered four-year terms for no more than two consecutive full terms.'
           citation: 'Matanuska-Susitna Borough, Assembly'
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_matsu'
         track_set: 'ak_county_matsu'
         partisan: null
@@ -141,7 +152,18 @@ government_types:
           quote: 'The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
           citation: 'AS 29.20.230(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_matsu'
         track_set: 'ak_county_matsu'
         partisan: null
@@ -198,7 +220,18 @@ government_types:
           quote: 'Each member is elected at-large to serve three-year staggered terms.'
           citation: 'Fairbanks North Star Borough, Borough Assembly'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_regular'
         track_set: 'ak_county_regular'
         partisan:
@@ -294,7 +327,18 @@ government_types:
           quote: 'The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
           citation: 'AS 29.20.230(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_regular'
         track_set: 'ak_county_regular'
         partisan: null
@@ -435,7 +479,18 @@ government_types:
           source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
           quote: 'A person who has served on the assembly for three consecutive terms may not be reelected to the assembly until one full term has intervened.'
           citation: 'Anchorage Municipal Charter, § 4.02(e)'
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_anchorage'
         track_set: 'ak_county_anchorage'
         partisan: null
@@ -540,7 +595,18 @@ government_types:
           source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
           quote: 'A person who has served as mayor for two consecutive terms may not be re-elected to that office until one full term has intervened.'
           citation: 'Anchorage Municipal Charter, § 5.01(d)'
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_anchorage'
         track_set: 'ak_county_anchorage'
         partisan: null
@@ -611,7 +677,18 @@ government_types:
           source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
           quote: 'Assemblymembers may only serve three consecutive terms without taking a minimum of a one-year break before running again.'
           citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_regular'
         track_set: 'ak_county_regular'
         partisan: null
@@ -707,7 +784,18 @@ government_types:
           quote: 'The Mayor’s seat will be open for a full three-year term.'
           citation: 'City and Borough of Juneau, 2024 Municipal Election Candidate Filing Period Opens July 12'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_county_regular'
         track_set: 'ak_county_regular'
         partisan: null

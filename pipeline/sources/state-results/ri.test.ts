@@ -621,7 +621,8 @@ describe('ri-boe-results Enhanced Voting portal', () => {
       }
     }
 
-    // Glocester tie at the 3rd seat cutoff is skipped cleanly as a tie.
+    // Glocester tie at the 3rd seat cutoff seats the two clear winners above the tie and holds
+    // the tied 3rd-place candidates without a margin.
     const glocester = find(tallies, 'School Committee');
     const glocesterResult = tallyToResult({
       tally: glocester,
@@ -636,7 +637,14 @@ describe('ri-boe-results Enhanced Voting portal', () => {
       sourceUrl: riElectionDataUrl('2026StatewideGeneralElection'),
       checkedAt: '2026-12-26T00:00:00.000Z',
     });
-    expect(glocesterResult).toEqual({ skipped: 'tie' });
+    expect('skipped' in glocesterResult).toBe(false);
+    if (!('skipped' in glocesterResult)) {
+      expect(glocesterResult.margin_votes).toBeNull();
+      expect(glocesterResult.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+        'Heidi Marie Andrews',
+        'Brian J. Kelly',
+      ]);
+    }
 
     // Foster Town Council: aggregate write-in leads, never emitted as a named candidate.
     const foster = tallies.find(

@@ -136,12 +136,14 @@ describe('DC Advisory Neighborhood Commissioners', () => {
     expect(readAncProfile(roster('3/4G', profile('34g').seats), p, today)).toBeNull();
   });
 
-  it('stops at the term boundary even when the HTML is unchanged', () => {
+  it('continues reading profiles past the January 2 term start while rejecting pre-period reads', () => {
     const p = profile('1a');
     const html = roster('1A', p.seats);
+    expect(readAncProfile(html, p, '2026-12-17')).toBeNull();
     expect(readAncProfile(html, p, '2026-12-31')).toHaveLength(10);
     expect(readAncProfile(html, p, '2027-01-01')).toHaveLength(10);
-    expect(readAncProfile(html, p, '2027-01-02')).toBeNull();
+    expect(readAncProfile(html, p, '2027-01-02')).toHaveLength(10);
+    expect(readAncProfile(html, p, '2027-01-10')).toHaveLength(10);
   });
   it('requires an exact district, date, source, city and single-seat record even for cached rows', () => {
     const p = profile('1a');
@@ -210,12 +212,17 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       { ...input, records: new Map([[office.slug, { ...record, placeholder: true }]]) },
       { ...input, offices: [{ ...office, seats: 2 }] },
       { ...input, today: '2026-12-26' },
-      { ...input, today: '2027-01-04', rows: [{ ...row, read_on: '2027-01-03' }] },
+      {
+        ...input,
+        today: '2027-03-03',
+        checkedAt: '2027-03-03T12:00:00.000Z',
+        rows: [{ ...row, first_seen_on: '2026-12-20', read_on: '2027-03-02' }],
+      },
     ])
       expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
 
-    // Past 1 January, saved rows read during the 2025-2026 term stay held cleanly (even when
-    // read more than 7 days before 1 January) until the incoming term's roster arrives.
+    // Past 1 January, both saved Dec rows and fresh Jan 2-10 reads stay held cleanly with
+    // termEndedOn: '2027-01-01' through day 60 (2027-03-02) and expire on day 61 (2027-03-03).
     const heldAfterJan1 = placeDirectoryRows({
       ...input,
       today: '2027-01-05',
@@ -227,9 +234,43 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       seatLabel: '1A01',
       termEndedOn: '2027-01-01',
     });
+    const currentNewJan4 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T12:00:00.000Z',
+      rows: [{ ...row, read_on: '2027-01-03' }],
+    });
+    expect(currentNewJan4.holdings).toHaveLength(1);
+    expect(currentNewJan4.holdings[0]?.termEndedOn).toBeUndefined();
+    const freshJan4 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T12:00:00.000Z',
+      rows: [{ ...row, first_seen_on: '2026-12-20', read_on: '2027-01-03' }],
+    });
+    expect(freshJan4.holdings).toHaveLength(1);
+    expect(freshJan4.holdings[0]).toMatchObject({
+      officeKey: 'anc-seat',
+      seatLabel: '1A01',
+      termEndedOn: '2027-01-01',
+    });
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2027-03-02',
+        checkedAt: '2027-03-02T12:00:00.000Z',
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-01');
+    expect(
+      placeDirectoryRows({
+        ...input,
+        today: '2027-03-03',
+        checkedAt: '2027-03-03T12:00:00.000Z',
+      }).holdings,
+    ).toHaveLength(0);
   });
 
-  it('strips trailing Chairperson / Vice Chairperson roles and defers instead of returning not_found after 1 January', async () => {
+  it('strips trailing Chairperson / Vice Chairperson roles and keeps fetching profiles after January 1', async () => {
     const p = profile('1a');
     const html = roster('1A', p.seats, [
       'Avery Sample Chairperson',
@@ -245,8 +286,7 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       role: 'Vice Chairperson',
     });
 
-    const ctx = { today: '2027-01-02' } as RunContext;
-    const read = await readAncDirectory(ctx);
-    expect(read).toEqual({ kind: 'deferred', directory: 'dc-oanc' });
+    const prePeriod = await readAncDirectory({ today: '2026-12-17' } as RunContext);
+    expect(prePeriod).toEqual({ kind: 'deferred', directory: 'dc-oanc' });
   });
 });

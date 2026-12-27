@@ -1,7 +1,7 @@
 // Arizona's school and education boards fragment (D-950): checked alone, merged into the fragment
 // template with the family's rules part, its entries read against A.R.S. 15-393, 15-421, 15-424,
-// 15-427, 15-1441 and 15-1442 and Const. art. 5, § 1 and art. 12, § 3, and expanded over the
-// captured units of Greenlee, Maricopa and Pima counties (Blue Elementary, Kyrene Elementary,
+// 15-427, 15-448, 15-1441 and 15-1442 and Const. art. 5, § 1 and art. 12, § 3, and expanded over
+// the captured units of Greenlee, Maricopa and Pima counties (Blue Elementary, Kyrene Elementary,
 // Tempe Union High School, Mesa Unified, the East Valley Institute of Technology, the Maricopa
 // County Regional School District, the Maricopa and Pima community college districts, and the
 // Greenlee and Maricopa county superintendents of schools). Only this family's entries are
@@ -210,7 +210,7 @@ describe('AZ school and education boards', () => {
     }
   });
 
-  it('school boards by statute: three members, five for a union high school district', async () => {
+  it('school boards by statute: three members, five for union high and unified districts', async () => {
     const dependent =
       '^(?!.*(Accommodation|Regional School District|Regional Special Services|Special Services|Special Education Program))';
     expect(
@@ -259,13 +259,14 @@ describe('AZ school and education boards', () => {
           true,
         ],
       ],
+      // 15-448(E): five members for unified school districts; 15-424(B): four years.
       [
         [
           'unified-school-district',
           'unified-school-board',
           'school-board',
           'at_large',
-          3,
+          5,
           null,
           null,
           dependent,
@@ -412,10 +413,9 @@ describe('AZ school and education boards', () => {
         'tiger:scsd:0408340',
       ],
     ]);
-    // Mesa's board is on the statute's default: a five-member board is a local exception left to
-    // notices.
+    // Unified school districts have five governing board members under A.R.S. § 15-448(E).
     expect(unitOffices(MESA)).toEqual([
-      ['Mesa Unified District Governing Board', 'school-board', 3, false, 'tiger:unsd:0404970'],
+      ['Mesa Unified District Governing Board', 'school-board', 5, false, 'tiger:unsd:0404970'],
     ]);
     expect(unitOffices(BLUE)).toEqual([
       ['Blue Elementary District Governing Board', 'school-board', 3, false, 'tiger:elsd:0401230'],

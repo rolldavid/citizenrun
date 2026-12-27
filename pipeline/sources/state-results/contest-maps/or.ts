@@ -58,15 +58,23 @@ const NUM_TO_ORDINAL: Readonly<Record<number, string>> = Object.fromEntries(
 const REJECT_PATTERN =
   /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|measure \d|ballot (?:measure|question)|constitutional amendment|referendum|precinct committeeperson)\b|^president$/u;
 
+/** Mount Angel Rural Fire Protection District dissolves December 31, 2026; never seat its board. */
+const MOUNT_ANGEL_RFPD_REJECT =
+  /\b(?:mount|mt\.?)\s+angel\b.*\b(?:rural\s+fire|fire(?:\s+protection)?(?:\s+district)?|rfpd|rfd)\b/u;
+
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|independent|pacific green|working families|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|independent|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|d|r|l|np)\))+$/u;
 const POSITION_TAIL =
-  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:position \d+|pos\.? \d+|zone \d+|subdistrict \d+|at[- ]large|\d+[- ]?(?:year|yr\.?) term|full term|unexpired term|special(?: election)?|to fill (?:a )?vacancy|vote for (?:not more than |up to )?\d+)\)?)+$/u;
+  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:position \d+|pos\.? \d+|zone \d+|subdistrict \d+|seat \d+|at[- ]large|\d+[- ]?(?:year|yr\.?) term|full term|unexpired term|short term|special(?: election)?|to fill (?:a )?vacancy|vote for (?:not more than |up to )?\d+)\)?)+$/u;
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
+    .replace(
+      /\b(position|pos\.?|zone|subdistrict|seat)\s+([1-9])([24])\s*-?\s*(year|yr\.?)\s+term\b/gu,
+      '$1 $2, $3 $4 term',
+    )
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
@@ -245,7 +253,18 @@ function foldSpecialName(name: string): string {
     .replace(/\brfd\b/gu, 'rural fire district')
     .replace(/\bswcd\b/gu, 'soil and water conservation district')
     .replace(/\bdwsd\b/gu, 'domestic water supply district')
-    .replace(/\b(?:director|commissioner|board|member|trustee)s?\b/gu, '')
+    .replace(/\besd\b/gu, 'education service district')
+    .replace(/\bsch\.?\s*dist\.?\b/gu, 'school district')
+    .replace(/\bschl\.?\s*dist\.?\b/gu, 'school district')
+    .replace(/\bsd\b/gu, 'school district')
+    .replace(/\bcomm\.?\s*coll\.?\b/gu, 'community college')
+    .replace(/\bhosp\.?\b/gu, 'hospital')
+    .replace(/\brec\.?\b/gu, 'recreation')
+    .replace(/\b(?:no\.?|#)\s*(\d+[a-z]?)\b/gu, '$1')
+    .replace(
+      /\b(?:board\s+of\s+(?:directors|commissioners|education|trustees)|director|commissioner|board|member|trustee)s?\b/gu,
+      '',
+    )
     .replace(/[^a-z0-9 ]+/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim();
@@ -480,7 +499,7 @@ export const OR_RESULTS_CONTEST_RULES: readonly OrResultsContestRule[] = [
   },
   {
     id: 'special-district',
-    test: /\b(?:district|pud|rfpd|rfd|swcd|dwsd|authority|transit|college)\b/u,
+    test: /\b(?:district|pud|rfpd|rfd|swcd|dwsd|esd|sd|sch\.?\s*dist\.?|school|authority|transit|college|port|fire|water|hospital|health|library|recreation|sanitary|cemetery)\b/u,
     resolve: (_m, row, parse) => {
       const wanted = foldSpecialName(cleanHeading(row.office_text));
       if (wanted === '') return null;
@@ -491,13 +510,23 @@ export const OR_RESULTS_CONTEST_RULES: readonly OrResultsContestRule[] = [
       );
       const [unit] = units;
       if (units.length !== 1 || unit === undefined) return null;
-      return pickOne(
-        parse.offices.filter(
-          (office) => !office.placeholder && office.jurisdictionKey === unit.key,
-        ),
-        row,
-        parse,
+      const unitOffices = parse.offices.filter(
+        (office) => !office.placeholder && office.jurisdictionKey === unit.key,
       );
+      const seatSource = row.district_text ?? row.office_text;
+      const seatMatch = /\b(position|pos\.?|zone|subdistrict|seat)\s+(\d{1,2})\b/iu.exec(
+        normaliseOfficeText(seatSource).replace(
+          /\b(position|pos\.?|zone|subdistrict|seat)\s+([1-9])([24])\s*-?\s*(year|yr\.?)\s+term\b/gu,
+          '$1 $2, $3 $4 term',
+        ),
+      );
+      if (seatMatch?.[1] !== undefined && seatMatch[2] !== undefined) {
+        const label = seatMatch[1].startsWith('pos') ? 'position' : seatMatch[1];
+        const num = Number(seatMatch[2]);
+        const bySeat = unitOffices.filter((office) => seatMatches(office, unit.key, label, num));
+        if (bySeat.length > 0) return pickOne(bySeat, row, parse);
+      }
+      return pickOne(unitOffices, row, parse);
     },
   },
 ];
@@ -505,7 +534,7 @@ export const OR_RESULTS_CONTEST_RULES: readonly OrResultsContestRule[] = [
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   if (parse.state !== 'OR') return null;
   const raw = normaliseOfficeText(row.office_text);
-  if (raw === '' || REJECT_PATTERN.test(raw)) return null;
+  if (raw === '' || REJECT_PATTERN.test(raw) || MOUNT_ANGEL_RFPD_REJECT.test(raw)) return null;
   const text = cleanHeading(row.office_text);
   for (const rule of OR_RESULTS_CONTEST_RULES) {
     const match = rule.test.exec(text);

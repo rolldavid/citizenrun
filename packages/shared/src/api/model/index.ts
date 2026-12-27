@@ -676,6 +676,7 @@ export * from './raceOutsideMoneyCounted.ts';
 export * from './raceOutsideMoneyOppose.ts';
 export * from './raceOutsideMoneyStatus.ts';
 export * from './raceOutsideMoneySupport.ts';
+export * from './readyUploadBody.ts';
 export * from './readyzResponse.ts';
 export * from './readyzResponseDb.ts';
 export * from './readyzResponseWorker.ts';

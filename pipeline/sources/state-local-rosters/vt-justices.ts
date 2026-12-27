@@ -152,7 +152,10 @@ export function justiceGroups(pages: readonly Page[], day: string) {
   };
 }
 
-export async function readVtJustices(ctx: RunContext): Promise<DirectoryRead> {
+export async function readVtJustices(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   const directory = VT_JP,
     url = VT_JP_URL;
   if (!justicePeriod(ctx.today)) return { kind: 'not_found', directory, url };
@@ -184,9 +187,13 @@ export async function readVtJustices(ctx: RunContext): Promise<DirectoryRead> {
       directory,
       review: 'verify_term_legend_highlights_and_census_scope',
     });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(bytes);
+  } catch {
     return invalid;
   }
-  const pages = await pdfItems(bytes);
   if (pages.length !== 43) return invalid;
   const form = justiceGroups(pages, ctx.today);
   if (!form?.rows.length || form.towns !== 248 || form.printed !== 1898) return invalid;

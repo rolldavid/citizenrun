@@ -1,4 +1,4 @@
-import { createEnqueue, createFlagReader, posts } from '@citizenrun/db';
+import { createEnqueue, createFlagReader, decidePost, posts } from '@citizenrun/db';
 import type { PostRow } from '@citizenrun/db';
 import {
   captureLogs,
@@ -23,7 +23,6 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { decidePost } from '../../lib/media/decide-post.ts';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
 import { listAllObjects } from '../../lib/storage.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';

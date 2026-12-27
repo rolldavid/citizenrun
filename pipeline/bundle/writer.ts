@@ -143,6 +143,7 @@ import {
   previousPrecincts,
   previousStateHolderCounts,
   readFieldReportMerge,
+  stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './merge.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
@@ -1186,16 +1187,19 @@ export async function runBundle(
   if (opts.kind === 'full') {
     const previousHolders = await previousStateHolderCounts(ctx, { loads: acceptedLoads });
     const bundleFunnel = summarizeBundleDirectoryFunnel({
-      states: states.map((state) => ({
-        state: state.state,
-        offices: state.rows.offices,
-        officeholders: state.rows.officeholders,
-        directoryFunnel: stateInputs.get(state.state)?.local?.directory_funnel ?? [],
-      })),
+      states: states
+        .filter((state) => !fallenBackStates.has(state.state))
+        .map((state) => ({
+          state: state.state,
+          offices: state.rows.offices,
+          officeholders: state.rows.officeholders,
+          directoryFunnel: stateInputs.get(state.state)?.local?.directory_funnel ?? [],
+        })),
       rampDroppedOffices: ramped.droppedOffices,
       previousHolders,
     });
     emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
+    checks.push(...stateHolderDropAlarmChecks(bundleFunnel));
   }
   const ms = states.find((state) => state.state === 'MS')?.rows;
   const uploadable = distributableForms(

@@ -73,6 +73,8 @@ import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
+import { resolveOhCounty } from './oh-county-results.ts';
+import { resolveOrCounty } from './or-county.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
@@ -234,7 +236,209 @@ export function contestRow(
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
 /** A contest title that marks a special election even on a regular ballot date. */
-const SPECIAL_CONTEST_TITLE = /\b(?:unexpired|partial\s+term|special\s+election\s+for)\b/iu;
+const SPECIAL_CONTEST_TITLE =
+  /\b(?:unexpired|partial\s+term|special\s+election\s+for|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
+
+const ORDINAL_ONES: Readonly<Record<string, number>> = {
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+  eighth: 8,
+  ninth: 9,
+};
+
+const ORDINAL_TEENS: Readonly<Record<string, number>> = {
+  tenth: 10,
+  eleventh: 11,
+  twelfth: 12,
+  thirteenth: 13,
+  fourteenth: 14,
+  fifteenth: 15,
+  sixteenth: 16,
+  seventeenth: 17,
+  eighteenth: 18,
+  nineteenth: 19,
+};
+
+const ORDINAL_TENS: Readonly<Record<string, number>> = {
+  twentieth: 20,
+  thirtieth: 30,
+  fortieth: 40,
+  fiftieth: 50,
+  sixtieth: 60,
+  seventieth: 70,
+  eightieth: 80,
+  ninetieth: 90,
+};
+
+const CARDINAL_TENS: Readonly<Record<string, number>> = {
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+};
+
+const ORDINAL_WORD_PATTERN =
+  /\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)\b/giu;
+
+function ordinalWordToNumber(raw: string): number | null {
+  const lower = raw.trim().toLowerCase();
+  if (lower in ORDINAL_ONES) return ORDINAL_ONES[lower] ?? null;
+  if (lower in ORDINAL_TEENS) return ORDINAL_TEENS[lower] ?? null;
+  if (lower in ORDINAL_TENS) return ORDINAL_TENS[lower] ?? null;
+  const parts = lower.split(/[\s-]+/u);
+  if (parts.length === 2) {
+    const tens = CARDINAL_TENS[parts[0] ?? ''];
+    const ones = ORDINAL_ONES[parts[1] ?? ''];
+    if (tens !== undefined && ones !== undefined) return tens + ones;
+  }
+  return null;
+}
+
+function numericOrdinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${String(n)}th`;
+  switch (n % 10) {
+    case 1:
+      return `${String(n)}st`;
+    case 2:
+      return `${String(n)}nd`;
+    case 3:
+      return `${String(n)}rd`;
+    default:
+      return `${String(n)}th`;
+  }
+}
+
+const DISTRICT_QUALIFIER =
+  '(?:congressional|legislative|senatorial|senate|house|representative|assembly|delegate)';
+
+const ORDINAL_DISTRICT_RE = new RegExp(
+  `\\b0*(\\d{1,3})(?:st|nd|rd|th)\\s+(?:(${DISTRICT_QUALIFIER})\\s+)?district\\b`,
+  'giu',
+);
+
+const LEADING_DISTRICT_RE = new RegExp(
+  `^((?:${DISTRICT_QUALIFIER}\\s+)?district\\s+0*\\d{1,3})\\s*(?:[-,:]+\\s*|\\s+)(.+)$`,
+  'iu',
+);
+
+const TRAILING_POSITION_RE = /^(?<role>.+?)(?:,\s*|\s+)(?<pos>(?:pos(?:ition)?\.?)\s*\d{1,2})$/iu;
+
+/**
+ * Generates normalized heading variants for statewide contest maps without mutating the original:
+ * drops a leading `For `, strips `No.`/`#` and separator dashes, converts ordinal words and
+ * numeric ordinals (`Eighth`, `43rd`) into `District N` / `Nth` forms, and places a leading
+ * district clause after the office title.
+ */
+export function contestHeadingVariants(heading: string): readonly string[] {
+  const original = heading.trim();
+  if (original === '') return [];
+  const seen = new Set<string>([original]);
+  const out: string[] = [];
+  const add = (candidate: string): void => {
+    const cleaned = candidate.replace(/\s+/gu, ' ').trim();
+    if (cleaned !== '' && !seen.has(cleaned)) {
+      seen.add(cleaned);
+      out.push(cleaned);
+    }
+  };
+
+  const base = original.replace(/\s+/gu, ' ').replace(/[\u2013\u2014]/gu, '-');
+  const seeds = [base];
+  const withoutFor = base.replace(/^for\s+/iu, '');
+  if (withoutFor !== base) seeds.push(withoutFor);
+
+  for (const seed of seeds) {
+    const noNumberSign = seed.replace(
+      /\b(district|dist\.?|position|pos\.?|ward|seat|circuit|precinct)\s*(?:no\.?\s*|#\s*)(\d{1,3})\b/giu,
+      '$1 $2',
+    );
+    const dashSpaced = noNumberSign.replace(/\s*-\s*/gu, ' ');
+    const dashComma = noNumberSign.replace(/\s*-\s*/gu, ', ');
+
+    const forms = new Set<string>([seed, noNumberSign, dashSpaced, dashComma]);
+    for (const form of [...forms]) {
+      const withDigitsOrd = form.replace(ORDINAL_WORD_PATTERN, (match) => {
+        const n = ordinalWordToNumber(match);
+        return n === null ? match : numericOrdinal(n);
+      });
+      forms.add(withDigitsOrd);
+    }
+
+    for (const form of [...forms]) {
+      const districtNumbered = form.replace(
+        ORDINAL_DISTRICT_RE,
+        (_match, num: string, qualifier?: string) =>
+          qualifier !== undefined && qualifier !== ''
+            ? `${qualifier} District ${String(Number(num))}`
+            : `District ${String(Number(num))}`,
+      );
+      forms.add(districtNumbered);
+    }
+
+    for (const form of [...forms]) {
+      add(form);
+      const leading = LEADING_DISTRICT_RE.exec(form);
+      if (leading !== null) {
+        const distPart = (leading[1] ?? '').trim();
+        const rest = (leading[2] ?? '').trim();
+        if (distPart !== '' && rest !== '') {
+          const posMatch = TRAILING_POSITION_RE.exec(rest);
+          if (posMatch?.groups?.['role'] && posMatch.groups['pos']) {
+            add(`${posMatch.groups['role'].trim()}, ${distPart}, ${posMatch.groups['pos'].trim()}`);
+            add(`${posMatch.groups['role'].trim()} ${distPart} ${posMatch.groups['pos'].trim()}`);
+          }
+          add(`${rest}, ${distPart}`);
+          add(`${rest} ${distPart}`);
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Resolves a tally through `map`: tries the raw heading first, then each variant from
+ * `contestHeadingVariants`. Accepts a variant result only when every variant that places an office
+ * agrees on the same office slug.
+ */
+export function resolveWithHeadingVariants(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  map: (row: AllowedFilingRow, parse: ParseContext) => string | null,
+): string | null {
+  const direct = map(contestRow(state, tally, electionDate, sourceUrl), parse);
+  if (direct !== null) return direct;
+  const variants = contestHeadingVariants(tally.contestName);
+  if (variants.length === 0) return null;
+  let agreed: string | null = null;
+  for (const variant of variants) {
+    const placed = map(
+      contestRow(state, { ...tally, contestName: variant }, electionDate, sourceUrl),
+      parse,
+    );
+    if (placed === null) continue;
+    if (agreed === null) {
+      agreed = placed;
+    } else if (agreed !== placed) {
+      return null;
+    }
+  }
+  return agreed;
+}
 
 /** Runoff phrasing including hyphenated and spaced forms (`Runoff`, `Run-Off`, `Run Off`, `Second Primary`). */
 const RUNOFF_LABEL = /\b(?:run[\s-]?off|second\s+primary)\b/iu;
@@ -391,6 +595,16 @@ export function kindFromDate(state: ResultsState, electionDate: string): Electio
     if (even && electionDate === addDaysIso(novDay, -77)) return 'primary';
     return null;
   }
+  if (state === 'OR') {
+    // ORS 255.335(1): regular district election on the third Tuesday in May of odd-numbered years.
+    if (!even && electionDate === nthWeekdayOfMonth(year, 5, 2, 3)) return 'general';
+    return null;
+  }
+  if (state === 'OH') {
+    // Ohio R.C. 3501.01(A): general election on the first Tuesday after the first Monday in November each year.
+    if (electionDate === novDay) return 'general';
+    return null;
+  }
   if (state === 'IL') {
     // 10 ILCS 5/2A-1.1(b): odd-year consolidated election on the first Tuesday in April.
     if (!even && electionDate === nthWeekdayOfMonth(year, 4, 2, 1)) return 'general';
@@ -468,6 +682,15 @@ export function kindFromSource(
   }
   // 1. Contest title: an unexpired/partial term or explicit special election title beats the ballot date.
   if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+    return 'special';
+  }
+  // Nebraska's unicameral Legislature has 4-year regular terms (Neb. Const. art. III, § 7);
+  // a 2-year legislative term on the ballot fills an unexpired vacancy rather than a full term.
+  if (
+    state === 'NE' &&
+    /\b(?:legislature|state\s+senat(?:or|e))\b/iu.test(tally.contestName) &&
+    /\b(?:2|two)[- ]?year\s+term\b/iu.test(tally.contestName)
+  ) {
     return 'special';
   }
   // Washington's and Alaska's exports name no election: the August date is the state's top-two or
@@ -608,7 +831,7 @@ function officeOf(
       const map = CONTEST_MAPS[state];
       return map === undefined
         ? null
-        : map(contestRow(state, tally, electionDate, sourceUrl), parse);
+        : resolveWithHeadingVariants(state, tally, electionDate, sourceUrl, parse, map);
     }
     case 'inventory': {
       if (source === undefined) return null;
@@ -687,7 +910,7 @@ function officeOf(
       }
       const map = CONTEST_MAPS[state];
       if (map === undefined) return null;
-      const mapped = map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      const mapped = resolveWithHeadingVariants(state, tally, electionDate, sourceUrl, parse, map);
       if (mapped === null) return null;
       if (
         source.id === 'ky-sbe-results' &&
@@ -701,6 +924,99 @@ function officeOf(
     default:
       return assertNever(resolver);
   }
+}
+
+/**
+ * Resolves single-county Montana `CTYALL` results through the MT contest map while enforcing
+ * strict county containment (never placing statewide, legislative, or multi-county district court
+ * contests from a single county's partial returns).
+ */
+function resolveMtCountyContest(
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+  inventory: InventoryResolveContext | null,
+): ResolvedResultContest | null {
+  if (
+    parse.state !== 'MT' ||
+    source.severalPerDate !== true ||
+    source.resolver !== 'inventory' ||
+    electionDate > parse.today ||
+    tally.jurisdictionText === null
+  ) {
+    return null;
+  }
+  const foldedCounty = foldUnitName(tally.jurisdictionText, COUNTY_STRIP_WORDS);
+  if (foldedCounty === '') return null;
+  const countyMatches = parse.jurisdictions.filter(
+    (unit) =>
+      unit.kind === 'county' && foldUnitName(unit.name, COUNTY_STRIP_WORDS) === foldedCounty,
+  );
+  const countyUnit = countyMatches.length === 1 ? countyMatches[0] : undefined;
+  const bsbUnit =
+    foldedCounty === 'silver bow'
+      ? parse.jurisdictions.find((unit) => foldUnitName(unit.name, []) === 'butte-silver bow')
+      : undefined;
+  const adlUnit =
+    foldedCounty === 'deer lodge'
+      ? parse.jurisdictions.find((unit) => foldUnitName(unit.name, []) === 'anaconda-deer lodge')
+      : undefined;
+  if (countyUnit === undefined && bsbUnit === undefined && adlUnit === undefined) {
+    return null;
+  }
+  const officeSlug = resolveMt(contestRow('MT', tally, electionDate, sourceUrl), parse);
+  if (officeSlug === null) return null;
+  const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+  if (office === undefined || office.jurisdictionKey === 'state:MT') {
+    return null;
+  }
+  const directMatch =
+    (countyUnit !== undefined && office.jurisdictionKey === countyUnit.key) ||
+    (bsbUnit !== undefined && office.jurisdictionKey === bsbUnit.key) ||
+    (adlUnit !== undefined && office.jurisdictionKey === adlUnit.key);
+  if (!directMatch) {
+    if (inventory === null) return null;
+    const countyFips = siteCountyFips(tally.jurisdictionText, inventory.units);
+    if (countyFips === null) return null;
+    const unit = inventory.units.find((u) => u.key === office.jurisdictionKey && u.active);
+    if (
+      unit === undefined ||
+      unit.countyGeoids.length !== 1 ||
+      unit.countyGeoids[0] !== countyFips
+    ) {
+      return null;
+    }
+  }
+  const party = contestPartyOf('MT', tally.partyText);
+  const elections = parse.elections.filter(
+    (election) => election.officeSlug === officeSlug && election.date === electionDate,
+  );
+  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+    const special = elections.find((e) => e.kind === 'special' && e.party === null);
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: special?.key ?? null,
+    };
+  }
+  const [only] = elections;
+  const chosen =
+    elections.length === 1 ? only : elections.find((election) => election.party === party);
+  if (chosen !== undefined) {
+    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+  }
+  const kind = kindFromSource('MT', tally, electionDate, parse, source.id);
+  if (kind === null) return null;
+  const partyKind = kind === 'primary' || kind === 'primary_runoff';
+  return {
+    officeSlug,
+    kind,
+    party: partyKind ? party : null,
+    electionKey: null,
+  };
 }
 
 /**
@@ -719,6 +1035,9 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)) {
     return null;
+  }
+  if (source?.id === 'mt-county-results' && state === 'MT') {
+    return resolveMtCountyContest(tally, electionDate, sourceUrl, parse, source, inventory);
   }
   if (source && (state === 'CO' || state === 'CT' || state === 'RI')) {
     const primary = districtPrimary(state, tally, electionDate, sourceUrl, parse, source);
@@ -757,8 +1076,12 @@ export function resolveResultContest(
   if (southern !== undefined) return southern;
   const legislative = resolveLegislativeContest(state, tally, electionDate, parse, source);
   if (legislative !== undefined) return legislative;
-  if (source?.id === 'ct-sots-results' || source?.id === 'ri-boe-results') {
-    const expected = source.id === 'ct-sots-results' ? 'CT' : 'RI';
+  if (
+    source?.id === 'ct-sots-results' ||
+    source?.id === 'ct-ctems-results' ||
+    source?.id === 'ri-boe-results'
+  ) {
+    const expected = source.id === 'ri-boe-results' ? 'RI' : 'CT';
     if (state !== expected || parse.state !== state || source.severalPerDate === true) return null;
     const resolved =
       expected === 'CT'
@@ -791,6 +1114,22 @@ export function resolveResultContest(
     inventory
   )
     return resolveCaCounty(tally, electionDate, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'OR' &&
+    source?.id === 'or-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveOrCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'OH' &&
+    source?.id === 'oh-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveOhCounty(tally, electionDate, sourceUrl, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;
@@ -829,13 +1168,22 @@ export function resolveResultContest(
       return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
     }
   }
-  if (source?.id === 'ks-local-results' && SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
-    const specialElections = elections.filter((e) => e.kind === 'special' && e.party === null);
+  const isMnSpecialPrimary =
+    state === 'MN' &&
+    ((tally.electionLabel !== null && /\bspecial\s+primary\b/iu.test(tally.electionLabel)) ||
+      /\bspecial\s+primary\b/iu.test(tally.contestName));
+  // Keep a vacancy/unexpired contest distinct from the regular general on the same ballot date
+  // so neither collides on the general result key or inherits a full-term general election key.
+  if (SPECIAL_CONTEST_TITLE.test(tally.contestName) && party === null && !isMnSpecialPrimary) {
+    const specialElections = elections.filter(
+      (election) => election.kind === 'special' && election.party === null,
+    );
+    const chosenSpecial = specialElections.length === 1 ? specialElections[0] : undefined;
     return {
       officeSlug,
       kind: 'special',
       party: null,
-      electionKey: specialElections.length === 1 ? (specialElections[0]?.key ?? null) : null,
+      electionKey: chosenSpecial?.key ?? null,
     };
   }
   const [only] = elections;

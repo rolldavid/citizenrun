@@ -1,6 +1,7 @@
 // The template validator: the shape of PIPE-template-schema and the eleven rules beyond it. Every
 // error carries the YAML path and a fixed message; only rule 10's district-label messages name the
 // label they refuse, as PIPE-template-schema writes them.
+import { kebab } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
 import { followsPaySchedule } from '../pay/appropriations.ts';
@@ -233,7 +234,13 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
       errors.push(...unknownSeatCountEntryErrors(path, entry, scope));
       continue;
     }
-    const { arrangement, count, district_count: districtCount, label_pattern: label } = entry.seats;
+    const {
+      arrangement,
+      count,
+      district_count: districtCount,
+      label_pattern: label,
+      district_labels: explicitLabels,
+    } = entry.seats;
     if ((arrangement === 'at_large' || arrangement === 'mixed') && count === null) {
       errors.push({ path: `${path}.seats.count`, message: `${arrangement} needs count` });
     }
@@ -243,11 +250,35 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
         message: `${arrangement} needs district_count`,
       });
     }
-    if ((arrangement === 'by_district' || arrangement === 'mixed') && label === null) {
+    if (
+      (arrangement === 'by_district' || arrangement === 'mixed') &&
+      label === null &&
+      explicitLabels === undefined
+    ) {
       errors.push({
         path: `${path}.seats.label_pattern`,
         message: `${arrangement} needs label_pattern`,
       });
+    }
+    if (explicitLabels !== undefined) {
+      if (districtCount !== null && explicitLabels.length !== districtCount.value) {
+        errors.push({
+          path: `${path}.seats.district_labels`,
+          message: 'district_labels length must equal district_count',
+        });
+      }
+      const seenLabels = new Set<string>();
+      for (const item of explicitLabels) {
+        const key = kebab(typeof item === 'string' ? item : item.label);
+        if (key === '' || seenLabels.has(key)) {
+          errors.push({
+            path: `${path}.seats.district_labels`,
+            message: 'district_labels must have unique non-empty labels',
+          });
+          break;
+        }
+        seenLabels.add(key);
+      }
     }
   }
   for (const { path, entry } of offices) {

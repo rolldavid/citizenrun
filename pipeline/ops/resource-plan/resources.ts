@@ -59,6 +59,7 @@ export const KEY_RESOURCES: Readonly<Record<ProviderKey, string>> = {
   FEC_API_KEY: 'fec-api-key',
   CORPUS_LAW_KEY: 'corpus-law-ledger',
   ANTHROPIC_API_KEY: 'ai-ledger',
+  ANTHROPIC_API_KEY_2: 'ai-ledger',
 };
 
 export function publishResource(kind: PublishKind): string {

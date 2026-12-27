@@ -250,6 +250,43 @@ describe('loadEnv', () => {
     expect(message).not.toContain(value);
   });
 
+  it('ANTHROPIC_API_KEY_2, AI_KEY_1_BUDGET_USD, AI_KEY_2_BUDGET_USD, and AI_KEY_ORDER are optional and validated', () => {
+    const { log, lines } = captureLogger();
+    const unset = loadEnv(BASE, log);
+    expect(unset.ANTHROPIC_API_KEY_2).toBeNull();
+    expect(unset.AI_KEY_1_BUDGET_USD).toBeNull();
+    expect(unset.AI_KEY_2_BUDGET_USD).toBeNull();
+    expect(unset.AI_KEY_ORDER).toBeUndefined();
+    expect(missingLines(lines, 'ANTHROPIC_API_KEY_2')).toEqual([]);
+
+    const both = loadEnv(
+      {
+        ...BASE,
+        ANTHROPIC_API_KEY: 'fixture-api-key-1',
+        ANTHROPIC_API_KEY_2: 'fixture-api-key-2',
+        AI_KEY_1_BUDGET_USD: '0',
+        AI_KEY_2_BUDGET_USD: '185.5',
+        AI_KEY_ORDER: '2,1',
+      },
+      log,
+    );
+    expect(both.ANTHROPIC_API_KEY_2).toBe('fixture-api-key-2');
+    expect(both.AI_KEY_1_BUDGET_USD).toBe(0);
+    expect(both.AI_KEY_2_BUDGET_USD).toBe(185.5);
+    expect(both.AI_KEY_ORDER).toEqual([2, 1]);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-api-key-2');
+
+    expect(envErrorMessage(() => loadEnv({ ...BASE, AI_KEY_1_BUDGET_USD: '501' }, log))).toContain(
+      'AI_KEY_1_BUDGET_USD',
+    );
+    expect(envErrorMessage(() => loadEnv({ ...BASE, AI_KEY_2_BUDGET_USD: '-1' }, log))).toContain(
+      'AI_KEY_2_BUDGET_USD',
+    );
+    expect(envErrorMessage(() => loadEnv({ ...BASE, AI_KEY_ORDER: '3,1' }, log))).toContain(
+      'AI_KEY_ORDER',
+    );
+  });
+
   it('AI_BUDGET_USD parses 500, 72, 42 and 41.5', () => {
     const { log } = captureLogger();
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '500' }, log).AI_BUDGET_USD).toBe(500);

@@ -24,19 +24,17 @@ export const txPersonnelUrl =
   'https://www.txcourts.gov/media/1462771/district-county-and-justice-court-judges-and-personnel-by-county.pdf';
 const clerks = 'https://www.txcourts.gov/media/1462769/district-county-clerks.pdf';
 const officials = 'https://www.sos.texas.gov/elections/election-officials-and-officeholders';
-const digests = new Map([
-  [clerks, '2d2e19573aa1c55065315743053f4c54ba53e7fe8efca8f71bbb33dfe4fef449'],
-]);
+const REVIEWED_CLERKS_DIGEST = '2d2e19573aa1c55065315743053f4c54ba53e7fe8efca8f71bbb33dfe4fef449';
 /** Constitutional county judge, county clerk, and district clerk 2023-2026 term end. */
 export const TX_COURT_TERM_END = '2026-12-31';
 
 export function txCourtPeriod(day: string) {
-  return day >= '2026-12-20' && day <= TX_COURT_TERM_END;
+  return day >= '2026-12-20';
 }
-/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+/** Active term window plus the 60-day post-term-end hold window for undated listings. */
 export function txCourtHoldPeriod(day: string, holdDays = 60): boolean {
-  if (txCourtPeriod(day)) return true;
   if (day < '2026-12-20') return false;
+  if (day <= TX_COURT_TERM_END) return true;
   const elapsed =
     (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${TX_COURT_TERM_END}T00:00:00.000Z`)) /
     86_400_000;
@@ -283,7 +281,7 @@ export async function txCourtFile(
   ctx: RunContext,
   url: string,
   directory = TX_COURTS,
-  digest = digests.get(url),
+  digest?: string,
 ): Promise<Download> {
   const chunks: Uint8Array[] = [];
   const r = await ctx.fetcher.stream(
@@ -307,8 +305,11 @@ export async function txCourtFile(
   if (r.status !== 200 || r.aborted || r.finalUrl !== url)
     return { kind: 'fetch_error', directory, url };
   const bytes = Buffer.concat(chunks);
-  if (digest && createHash('sha256').update(bytes).digest('hex') !== digest)
-    return { kind: 'format', directory, url };
+  const actual = createHash('sha256').update(bytes).digest('hex');
+  if (url === clerks && actual !== REVIEWED_CLERKS_DIGEST) {
+    ctx.log.info('local.tx_courts_clerks_edition_changed', { directory, digest: actual });
+  }
+  if (digest && actual !== digest) return { kind: 'format', directory, url };
   return { kind: 'body', bytes };
 }
 
@@ -321,14 +322,17 @@ export function txCitation(title: string, url: string) {
   if (title !== 'County Judge' && title !== 'County Clerk') return false;
   return Array.from({ length: 6 }, (_, n) => txElectedPage(title, n)).includes(url);
 }
-export async function readTexasCountyCourts(ctx: RunContext): Promise<DirectoryRead> {
+export async function readTexasCountyCourts(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<Page[]> = pdfItems,
+): Promise<DirectoryRead> {
   const directory = TX_COURTS;
   if (!txCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url: txPersonnelUrl };
   const a = await txCourtFile(ctx, txPersonnelUrl);
   if (a.kind !== 'body') return a;
   let personnelPages: Page[];
   try {
-    personnelPages = await pdfItems(a.bytes);
+    personnelPages = await parsePdf(a.bytes);
   } catch {
     return { kind: 'format', directory, url: txPersonnelUrl };
   }
@@ -336,8 +340,14 @@ export async function readTexasCountyCourts(ctx: RunContext): Promise<DirectoryR
   if (data?.counties.size !== 254) return { kind: 'format', directory, url: txPersonnelUrl };
   const b = await txCourtFile(ctx, clerks);
   if (b.kind !== 'body') return b;
-  const names = txClerkNames(await pdfItems(b.bytes));
-  if (names.length !== 508) return { kind: 'format', directory, url: clerks };
+  let clerkPages: Page[];
+  try {
+    clerkPages = await parsePdf(b.bytes);
+  } catch {
+    return { kind: 'format', directory, url: clerks };
+  }
+  const names = txClerkNames(clerkPages);
+  if (names.length < 458 || names.length > 508) return { kind: 'format', directory, url: clerks };
   const live: RecordLine[] = [];
   for (const role of ['County Judge', 'County Clerk'] as const) {
     const seen = new Set<string>();

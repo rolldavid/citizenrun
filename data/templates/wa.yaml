@@ -887,6 +887,468 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: king-county-district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^King County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 25
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: King County District Court lists 25 elected judge positions across its five electoral divisions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (King County District Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 25
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: King County District Court lists 25 elected judge positions across its five electoral divisions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (King County District Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: RCW 3.66.060(1)
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: snohomish-county-district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Snohomish County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: Snohomish County District Court lists 9 elected judge positions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (Snohomish County District Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 9
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: Snohomish County District Court lists 9 elected judge positions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (Snohomish County District Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: RCW 3.66.060(1)
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: pierce-county-district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Pierce County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: Pierce County District Court lists 8 elected judge positions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (Pierce County District Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 8
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: Pierce County District Court lists 8 elected judge positions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (Pierce County District Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: RCW 3.66.060(1)
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: clark-county-district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Clark County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: Clark County District Court lists 6 elected judge positions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (Clark County District Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 6
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: Clark County District Court lists 6 elected judge positions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (Clark County District Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: RCW 3.66.060(1)
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: clallam-county-district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Clallam County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 2
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: Clallam County District Court lists 2 elected judge positions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (Clallam County District Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 2
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: Clallam County District Court lists 2 elected judge positions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (Clallam County District Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: RCW 3.66.060(1)
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: whatcom-county-district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Whatcom County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 2
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: Whatcom County District Court lists 2 elected judge positions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (Whatcom County District Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 2
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: Whatcom County District Court lists 2 elected judge positions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (Whatcom County District Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: RCW 3.66.060(1)
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-juan-county-district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^San Juan County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: San Juan County District Court lists 1 elected judge position on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (San Juan County District Court)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: San Juan County District Court lists 1 elected judge position on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (San Juan County District Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection
+          citation: RCW 3.34.070
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+            quote: 'The district court shall have jurisdiction: (1) Concurrent with the superior court of all misdemeanors and gross misdemeanors committed in their respective counties and of all violations of city ordinances. It shall in no event impose a greater punishment than a fine of five thousand dollars, or imprisonment for one year in the county or city jail as the case may be, or both such fine and imprisonment, unless otherwise expressly provided by statute.'
+            citation: RCW 3.66.060(1)
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 23292400
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+          quote: (e) Full-time judges of the district court. . . . $232,924 (4) The salary for a part-time district court judge shall be the proportion of full-time work for which the position is authorized, multiplied by the salary for a full-time district court judge.
+          citation: RCW 43.03.012(3)(e), (4) (effective July 1, 2026; part-time judges paid county-authorized fraction of $232,924)
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: charter-county-council
         office_type: county-commission
         applies_to:
@@ -945,6 +1407,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1001,6 +1472,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1052,6 +1532,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1108,6 +1597,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1159,6 +1657,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1210,6 +1717,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -1271,6 +1787,15 @@ government_types:
           quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
           citation: RCW 36.16.020
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280'
+          quote: 'the term commences immediately after December 31st following the election'
+          citation: 'RCW 29A.60.280(2)'
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan: null
@@ -2260,6 +2785,370 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: seattle-municipal-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Seattle city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: Seattle Municipal Court lists 7 elected judge positions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (Seattle Municipal Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 7
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: Seattle Municipal Court lists 7 elected judge positions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (Seattle Municipal Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.150
+          quote: The municipal judges shall be elected at the general election to be held in November, 1958, and every four years thereafter, for a term of four years
+          citation: RCW 35.20.150
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.150
+          quote: The judges shall take office on the second Monday in January following their election.
+          citation: RCW 35.20.150
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.030
+            quote: The municipal court shall have jurisdiction to try violations of all city ordinances and all other actions brought to enforce or recover license penalties or forfeitures declared or given by any such ordinances.
+            citation: RCW 35.20.030
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tacoma-municipal-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Tacoma city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+            quote: Tacoma Municipal Court lists 3 elected judge positions on the 2026 scheduled ballot.
+            citation: Washington Secretary of State, Scheduled Races 2026 (Tacoma Municipal Court)
+          label_pattern: Position {n}
+        body_size:
+          value: 3
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2026
+          quote: Tacoma Municipal Court lists 3 elected judge positions on the 2026 scheduled ballot.
+          citation: Washington Secretary of State, Scheduled Races 2026 (Tacoma Municipal Court)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.050
+          quote: A municipal judge shall serve a term of four years.
+          citation: RCW 3.50.050
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.020
+            quote: The municipal court shall have exclusive original jurisdiction over traffic infractions arising under city ordinances and exclusive original criminal jurisdiction of all violations of city ordinances duly adopted by the city
+            citation: RCW 3.50.020
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: spokane-municipal-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Spokane city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://my.spokanecity.org/opendata/charter/article-02/
+            quote: The elective offices of the City shall be the mayor, council president, six council members, and three judges of the Spokane Municipal Court.
+            citation: Spokane City Charter, Article II, Section 5
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://my.spokanecity.org/opendata/charter/article-02/
+          quote: The elective offices of the City shall be the mayor, council president, six council members, and three judges of the Spokane Municipal Court.
+          citation: Spokane City Charter, Article II, Section 5
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.050
+          quote: A municipal judge shall serve a term of four years.
+          citation: RCW 3.50.050
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.020
+            quote: The municipal court shall have exclusive original jurisdiction over traffic infractions arising under city ordinances and exclusive original criminal jurisdiction of all violations of city ordinances duly adopted by the city
+            citation: RCW 3.50.020
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-judge-two-seat
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(?:Auburn|Bellingham|Everett|Federal Way|Kent|Marysville|Renton|Yakima) city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2029
+            quote: Municipal court lists 2 elected judge positions scheduled for the 2029 odd-year general election.
+            citation: Washington Secretary of State, Scheduled Races 2029 (RCW 3.50.050)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2029
+          quote: Municipal court lists 2 elected judge positions scheduled for the 2029 odd-year general election.
+          citation: Washington Secretary of State, Scheduled Races 2029 (RCW 3.50.050)
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.050
+          quote: A municipal judge shall serve a term of four years.
+          citation: RCW 3.50.050
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.020
+            quote: The municipal court shall have exclusive original jurisdiction over traffic infractions arising under city ordinances and exclusive original criminal jurisdiction of all violations of city ordinances duly adopted by the city
+            citation: RCW 3.50.020
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-judge-one-seat
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(?:Bremerton|Edmonds|Kirkland|Lynnwood|Olympia|Puyallup) city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2029
+            quote: Municipal court lists 1 elected judge position scheduled for the 2029 odd-year general election.
+            citation: Washington Secretary of State, Scheduled Races 2029 (RCW 3.50.050)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2029
+          quote: Municipal court lists 1 elected judge position scheduled for the 2029 odd-year general election.
+          citation: Washington Secretary of State, Scheduled Races 2029 (RCW 3.50.050)
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.050
+          quote: A municipal judge shall serve a term of four years.
+          citation: RCW 3.50.050
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.50.020
+            quote: The municipal court shall have exclusive original jurisdiction over traffic infractions arising under city ordinances and exclusive original criminal jurisdiction of all violations of city ordinances duly adopted by the city
+            citation: RCW 3.50.020
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tacoma-civil-service-board
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Tacoma city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Civil Service Board Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2029
+            quote: City of Tacoma Civil Service Board lists 3 elected citizen positions on the scheduled municipal ballot.
+            citation: Tacoma City Charter, Article VI, Section 6.12; Washington Secretary of State Scheduled Races
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2029
+          quote: Three members of the Tacoma Civil Service Board are elected by the voters for staggered six-year terms.
+          citation: Tacoma City Charter, Article VI, Section 6.12
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://voter.votewa.gov/ScheduledRaces.aspx?y=2029
+          quote: One elected Tacoma Civil Service Board seat appears on each biennial odd-year municipal ballot.
+          citation: Tacoma City Charter, Article VI, Section 6.12
   - key: school-district
     kind: school_district
     unit_type_codes: null
@@ -2744,6 +3633,95 @@ statewide:
         citation: RCW 43.10.010
     job_restrictions: []
     district: null
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-king
+    office_type: trial-judge
+    applies_to: null
+    title: Superior Court Judge, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 58
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: in the county of King there shall be no more than fifty-eight judges of the superior court
+        citation: RCW 2.08.061
+      label_pattern: King County, Position {n}
+    body_size:
+      value: 58
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: in the county of King there shall be no more than fifty-eight judges of the superior court
+      citation: RCW 2.08.061
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election
+      citation: RCW 2.08.070
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election
+      citation: RCW 2.08.070
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+      citation: RCW 29A.52.231
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.
+        citation: RCW 9.94A.500(1)
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.
+        citation: RCW 59.12.050
+    pay:
+      kind: salary
+      amount_cents: 24463100
+      period: year
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: RCW 43.03.012(3)(d)
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: admitted to practice law in the courts of record of Washington
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.
+        citation: Wash. Const. art. IV, sec. 17
+      - kind: registered_voter
+        value: elector of the county or judicial district
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+        citation: RCW 42.04.020
+      - kind: other
+        value: citizen of the United States and of Washington
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+        citation: RCW 42.04.020
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: may not practice law in any court of Washington while in office
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: No judge of a court of record shall practice law in any court of this state during his continuance in office.
+        citation: Wash. Const. art. IV, sec. 19
+    district:
+      county_union: wa-superior-court-king
     wikidata_position: null
     roster_url: null
   - key: superior-court-spokane
@@ -5696,6 +6674,13 @@ federal:
     schedule: wa_state_general
     track_set: wa_filing_week
 county_sets:
+  - id: wa-superior-court-king
+    name: Superior Court of King County
+    counties:
+      - '53033'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: in the county of King there shall be no more than fifty-eight judges of the superior court
+    citation: RCW 2.08.061
   - id: wa-superior-court-spokane
     name: Superior Court of Spokane County
     counties:
@@ -6378,7 +7363,17 @@ special_districts:
     offices:
       - key: port-commissioner
         office_type: special-district-other
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:114811
+            - census:136287
+            - census:158973
+            - census:159140
+            - census:159164
+            - census:207362
         title: '{jurisdiction} Commissioner, {label}'
         seats:
           arrangement: by_district
@@ -6391,6 +7386,144 @@ special_districts:
           label_pattern: District {n}
         body_size:
           value: 3
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.12&full=true
+          quote: The powers of the port district shall be exercised through a port commission consisting of three or, when permitted by this title, five members.
+          citation: RCW 53.12.010
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.36.020
+            quote: A district may raise revenue by levy of an annual tax not to exceed forty-five cents per thousand dollars of assessed value against the assessed valuation of the taxable property in such port district for general port purposes
+            citation: RCW 53.36.020
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the county, district, municipality or other subdivision of the office
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+          - kind: other
+            value: citizen of the United States and of Washington
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: port-commissioner-five-position
+        office_type: special-district-other
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:136287
+            - census:158973
+            - census:159140
+            - census:159164
+            - census:207362
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.12&full=true
+            quote: The powers of the port district shall be exercised through a port commission consisting of three or, when permitted by this title, five members.
+            citation: RCW 53.12.010
+          label_pattern: Position {n}
+        body_size:
+          value: 5
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.12&full=true
+          quote: The powers of the port district shall be exercised through a port commission consisting of three or, when permitted by this title, five members.
+          citation: RCW 53.12.010
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.36.020
+            quote: A district may raise revenue by levy of an annual tax not to exceed forty-five cents per thousand dollars of assessed value against the assessed valuation of the taxable property in such port district for general port purposes
+            citation: RCW 53.36.020
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the county, district, municipality or other subdivision of the office
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+          - kind: other
+            value: citizen of the United States and of Washington
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: port-commissioner-five-district
+        office_type: special-district-other
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:114811
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.12&full=true
+            quote: The powers of the port district shall be exercised through a port commission consisting of three or, when permitted by this title, five members.
+            citation: RCW 53.12.010
+          label_pattern: District {n}
+        body_size:
+          value: 5
           source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.12&full=true
           quote: The powers of the port district shall be exercised through a port commission consisting of three or, when permitted by this title, five members.
           citation: RCW 53.12.010
@@ -6813,7 +7946,6 @@ special_districts:
         - census:136284
         - census:136289
         - census:136290
-        - census:136325
         - census:136340
         - census:140705
         - census:140736
@@ -6858,6 +7990,96 @@ special_districts:
         - census:237175
         - census:240188
     offices: []
+  - key: diking-flood-elected-district
+    enabling_statute:
+      value: Title 85 / Chapter 86.15 RCW (diking and flood control districts elected on the general ballot)
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
+      quote: Each special district shall be governed by a three-member governing body.
+      citation: RCW 85.38.070
+    elected:
+      value: true
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
+      quote: Special district elections shall be held in odd-numbered years.
+      citation: RCW 85.38.070
+    classifier:
+      function_names:
+        - 51 - DRAINAGE
+        - 63 - FLOOD CONTROL
+      name_patterns:
+        - ^lexington flood control zone district$
+        - ^wahkiakum county (?:consolidated )?diking district (?:no\.?\s*)?[15]$
+        - ^grays river flood control district$
+        - ^grays river habitat enhancement district$
+      extra_unit_keys:
+        - census:136324
+        - census:136325
+    offices:
+      - key: diking-flood-commissioner
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
+            quote: Each special district shall be governed by a three-member governing body.
+            citation: RCW 85.38.070
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
+          quote: Each special district shall be governed by a three-member governing body.
+          citation: RCW 85.38.070
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
+          quote: Governing body members shall serve staggered six-year terms of office.
+          citation: RCW 85.38.070
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the county, district, municipality or other subdivision of the office
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+          - kind: other
+            value: citizen of the United States and of Washington
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=85.38&full=true
+          quote: Governing body members shall serve staggered six-year terms of office.
+          citation: RCW 85.38.070
   - key: irrigation-diking-or-drainage-district
     enabling_statute:
       value: RCW 85.38.105; 87.03 (irrigation, diking or drainage district)

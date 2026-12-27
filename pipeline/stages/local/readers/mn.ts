@@ -51,6 +51,14 @@ import {
   MN_PENSION_BOARDS,
   readMnPensionBoards,
 } from '../../../sources/state-local-rosters/mn-pension-boards.ts';
+import {
+  MN_PAPER_TOWN_NOTICES,
+  readMnPaperTownNotices,
+} from '../../../sources/state-local-rosters/mn-paper-town-notices.ts';
+import {
+  MN_TOWN_BOARD_PAGES,
+  readMnTownBoardPages,
+} from '../../../sources/state-local-rosters/mn-town-board-pages.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -79,6 +87,8 @@ export const READERS: readonly DirectoryReader[] = [
           : {}),
       }),
   ],
+  [MN_PAPER_TOWN_NOTICES.key, readMnPaperTownNotices],
+  [MN_TOWN_BOARD_PAGES.key, (ctx) => readMnTownBoardPages(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...mnTownships.map((s) => s.key)];

@@ -14,6 +14,7 @@ import {
   parseMtCountyHtml,
   parseMtElectionDate,
   parseMtHtml,
+  splitMtJoinedCountyTitle,
 } from './mt.ts';
 import { ResultsFormatError } from './types.ts';
 
@@ -236,5 +237,53 @@ describe('mt-results', () => {
     );
     expect(parsedStored).toHaveLength(1);
     expect(parsedStored?.[0]?.jurisdictionText).toBe('Yellowstone County');
+  });
+
+  it('splits joined Montana county office headings while preserving Clerk & Recorder and dropping Election Administrator', () => {
+    expect(splitMtJoinedCountyTitle('SHERIFF/CORONER')).toEqual(['SHERIFF', 'CORONER']);
+    expect(splitMtJoinedCountyTitle('COUNTY TREASURER & SUPT OF SCHOOLS')).toEqual([
+      'COUNTY TREASURER',
+      'SUPT OF SCHOOLS',
+    ]);
+    expect(
+      splitMtJoinedCountyTitle('COUNTY CLERK AND RECORDER/ASSESSOR/ELECTION ADMINISTRATOR'),
+    ).toEqual(['COUNTY CLERK AND RECORDER', 'ASSESSOR']);
+    expect(
+      splitMtJoinedCountyTitle('COUNTY CLERK & RECORDER/SURVEYOR/AUDITOR/PUBLIC ADMINISTRATOR'),
+    ).toEqual(['COUNTY CLERK & RECORDER', 'SURVEYOR', 'AUDITOR', 'PUBLIC ADMINISTRATOR']);
+    expect(
+      splitMtJoinedCountyTitle('CLERK & RECORDER/ ELECTION ADMINISTRATOR/ CLERK OF DISTRICT COURT'),
+    ).toEqual(['CLERK & RECORDER', 'CLERK OF DISTRICT COURT']);
+    expect(splitMtJoinedCountyTitle('SHERIFF/CORONER (UNEXPIRED TERM)')).toEqual([
+      'SHERIFF (UNEXPIRED TERM)',
+      'CORONER (UNEXPIRED TERM)',
+    ]);
+    expect(splitMtJoinedCountyTitle('CLERK & RECORDER')).toEqual(['CLERK & RECORDER']);
+
+    const joinedHtml = `<!DOCTYPE html>
+<html lang="en">
+<body>
+  <input type="hidden" id="hidElectionType" value="General" />
+  <input type="hidden" id="hidElectionDate" value="11/3/2026" />
+  <div class="header-title"><h1>2026</h1><h2>General Election - November 3, 2026</h2></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>COUNTY CLERK &amp; RECORDER/SURVEYOR/AUDITOR/PUBLIC ADMINISTRATOR</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>CANDIDATE JOINT</h1><h2>Republican</h2></div><div class="col display-results-box-f"><h1>14,200</h1></div></div>
+</body>
+</html>`;
+    const tallies = parseMtCountyHtml(joinedHtml, 'Lake County');
+    expect(tallies.map((t) => t.contestName)).toEqual([
+      'AUDITOR',
+      'COUNTY CLERK & RECORDER',
+      'PUBLIC ADMINISTRATOR',
+      'SURVEYOR',
+    ]);
+    for (const tally of tallies) {
+      expect(tally.jurisdictionText).toBe('Lake County');
+      expect(tally.jointContestKey).toBe(
+        'COUNTY CLERK & RECORDER/SURVEYOR/AUDITOR/PUBLIC ADMINISTRATOR',
+      );
+      expect(tally.candidates[0]?.name).toBe('CANDIDATE JOINT');
+    }
+    expect(mtCountyResults.parserVersion).toBe(2);
   });
 });

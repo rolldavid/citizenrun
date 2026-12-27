@@ -526,17 +526,26 @@ describe('Maryland statute pass, county', () => {
       expect(start.source_url, key).toBe(section('c5', '7'));
       expect(termStartDate(start.value, 2026), key).toBe('2027-01-04');
     }
-    // The other county offices' terms begin on dates the charters, the public local laws or "the
-    // time of his election" set, none of which the rule expresses.
+    // Md. Const. art. XVII, sec. 4: constitutional county row officers qualify within the
+    // post-election window through December 31; charter councils and executives stay unset here.
+    const mdWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 8 },
+      not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+    };
+    for (const key of [
+      'county-sheriff',
+      'county-clerk-of-circuit-court',
+      'county-register-of-wills',
+    ]) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(mdWindow);
+    }
     for (const key of [
       'montgomery-council-at-large',
       'harford-council',
       'calvert-commissioners-at-large',
       'montgomery-county-executive',
       'calvert-county-treasurer',
-      'county-sheriff',
-      'county-clerk-of-circuit-court',
-      'county-register-of-wills',
     ]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }

@@ -265,6 +265,92 @@ export async function writeStopped(
   );
 }
 
+/** Removes `pipeline-stopped.json` when any key in the pool has room again. */
+export async function clearStopped(bucket: DataBucket, month: string): Promise<void> {
+  const key = bucketKeys.aiLedgerStopped(month);
+  if ((await bucket.head(key)) !== null) {
+    await bucket.delete([key]);
+  }
+}
+
+/** `ai-ledger/<month>/key-<n>-resting.json`: when, why, and next daily run retry time. */
+export const KeyRestReasonSchema = z.enum([
+  'workspace_limit',
+  'organization_limit',
+  'tier_limit',
+  'credit_balance',
+  'auth_error',
+]);
+export const KeyRestingSchema = z.strictObject({
+  key: z.union([z.literal(1), z.literal(2)]),
+  at: IsoInstantSchema,
+  reason: KeyRestReasonSchema,
+  next_try: IsoInstantSchema,
+});
+export type KeyResting = z.infer<typeof KeyRestingSchema>;
+
+export async function readKeyResting(
+  bucket: DataBucket,
+  month: string,
+  key: 1 | 2,
+): Promise<KeyResting | null> {
+  return bucket.getJson(bucketKeys.aiKeyResting(month, key), KeyRestingSchema);
+}
+
+export async function writeKeyResting(
+  bucket: DataBucket,
+  month: string,
+  resting: KeyResting,
+): Promise<void> {
+  await bucket.putJson(bucketKeys.aiKeyResting(month, resting.key), resting, KeyRestingSchema);
+}
+
+export async function clearKeyResting(
+  bucket: DataBucket,
+  month: string,
+  key: 1 | 2,
+): Promise<void> {
+  const objectKey = bucketKeys.aiKeyResting(month, key);
+  if ((await bucket.head(objectKey)) !== null) {
+    await bucket.delete([objectKey]);
+  }
+}
+
+/** `ai-ledger/<month>/pool-alerts.json`: deduplicates operator alerts to once per month. */
+export const PoolAlertsSchema = z.strictObject({
+  key_1_80_percent: IsoInstantSchema.optional(),
+  key_2_80_percent: IsoInstantSchema.optional(),
+  failover_to_key_2: IsoInstantSchema.optional(),
+  all_keys_exhausted: IsoInstantSchema.optional(),
+  key_1_auth_error: IsoInstantSchema.optional(),
+  key_2_auth_error: IsoInstantSchema.optional(),
+});
+export type PoolAlerts = z.infer<typeof PoolAlertsSchema>;
+export type PoolAlertId = keyof PoolAlerts;
+
+export async function readPoolAlerts(bucket: DataBucket, month: string): Promise<PoolAlerts> {
+  return (await bucket.getJson(bucketKeys.aiPoolAlerts(month), PoolAlertsSchema)) ?? {};
+}
+
+/**
+ * Records an alert for the month if not yet sent. Returns true when newly recorded (caller should
+ * emit the alert once), false when already sent earlier this month.
+ */
+export async function recordPoolAlert(
+  bucket: DataBucket,
+  month: string,
+  alertId: PoolAlertId,
+  now: Date,
+): Promise<boolean> {
+  const existing = await readPoolAlerts(bucket, month);
+  if (existing[alertId] !== undefined) {
+    return false;
+  }
+  const updated: PoolAlerts = { ...existing, [alertId]: now.toISOString() };
+  await bucket.putJson(bucketKeys.aiPoolAlerts(month), updated, PoolAlertsSchema);
+  return true;
+}
+
 /** `labels-stopped.json`: the `labels` sub-cap refused a reservation; only label submissions stop (PC12B-55). */
 export const LabelsStoppedSchema = z.strictObject({
   at: IsoInstantSchema,

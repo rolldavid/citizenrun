@@ -1,6 +1,7 @@
 // Verified state-level statutory and constitutional rules loaded from `data/state-rules/<st>.yaml`.
-// Covers vacancy appointment authority, ties and recounts, recall signature thresholds, sore-loser
-// laws, campaign-fund childcare allowances, write-in filing rules, and resign-to-run provisions.
+// Covers vacancy appointment authority, statutory holdover, ties and recounts, recall signature
+// thresholds, sore-loser laws, campaign-fund childcare allowances, write-in filing rules, and
+// resign-to-run provisions.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { IsoDateSchema, SafeUrlSchema, StateCodeSchema } from '@citizenrun/shared';
@@ -10,6 +11,7 @@ import { parseYamlWith } from './yaml.ts';
 
 export const STATE_RULE_FIELDS = [
   'childcare_from_campaign_funds',
+  'holdover',
   'recall_signatures',
   'recount_rule',
   'resign_to_run',

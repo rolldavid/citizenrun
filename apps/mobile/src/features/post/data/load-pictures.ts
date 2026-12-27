@@ -1,6 +1,15 @@
-import type { getPost } from '@citizenrun/shared/api';
-
-type Post = Pick<Awaited<ReturnType<typeof getPost>>, 'media'>;
+type Picture = { url: string };
+/** What is read of a post, as either of the two shapes a request answers has it. */
+type Post = {
+  media: readonly {
+    display: {
+      kind: 'image' | 'video';
+      url: string;
+      poster: Picture | null;
+      thumb: Picture | null;
+    } | null;
+  }[];
+};
 
 /** How long a new post waits for its first picture before it is shown without it. */
 const PICTURE_WAIT_MS = 1500;

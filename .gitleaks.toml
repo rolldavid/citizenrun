@@ -99,6 +99,17 @@ paths = [
 
 
 [[allowlists]]
+description = "Environment variable name for the second Anthropic API key"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexes = [
+  '''^(?:env\.)?ANTHROPIC_API_KEY_2$''',
+]
+paths = [
+  '''^(?:pipeline|packages|apps|scripts|\.railway)/''',
+]
+
+[[allowlists]]
 description = "Minified code of the web build that reads like a key, such as s.key,l=R.routes.map"
 targetRules = ["generic-api-key"]
 condition = "AND"

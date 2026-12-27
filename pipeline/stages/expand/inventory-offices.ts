@@ -24,6 +24,7 @@ export type InventoryUnitOffice = {
   /** True for the office of a template `placeholder: true` entry (step 2). */
   readonly fromPlaceholderEntry: boolean;
   readonly slug: string;
+  readonly title?: string;
   readonly identity?: string;
   /** Template properties inherited when a template `placeholder: true` office is replaced. */
   readonly templateKey?: string | null;
@@ -164,6 +165,51 @@ const WHOLE_BOARD_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'coop-board',
 ]);
 
+/** Mixed office types where several distinct elected offices share one type id on the same unit. */
+const MIXED_ROLE_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-row-other',
+  'city-officer',
+  'township-officer',
+  'statewide-executive-other',
+  'special-district-other',
+]);
+
+/** Role words of a title (removing jurisdiction prefix and trailing `, Seat` label) for mixed-type checks. */
+function roleWordsOf(title: string, unitName: string): string {
+  const withoutSeat = title.split(',')[0] ?? title;
+  const fold = (s: string) => kebab(s).replaceAll('-', ' ').trim();
+  let norm = fold(withoutSeat);
+  const unit = fold(unitName);
+  if (unit !== '' && norm.startsWith(`${unit} `)) {
+    norm = norm.slice(unit.length + 1).trim();
+  }
+  return norm;
+}
+
+/** Whether any existing office on the unit already serves this inventory row. */
+function isRowServed(
+  row: InventoryRow,
+  unitName: string,
+  existing: readonly InventoryUnitOffice[],
+): boolean {
+  const sameType = existing.filter((o) => o.officeTypeId === row.office_type_id);
+  if (sameType.length === 0) return false;
+  if (!MIXED_ROLE_OFFICE_TYPES.has(row.office_type_id)) return true;
+  // For mixed office types (e.g. county-row-other holding Coroner and Constable on one parish),
+  // compare titles so a Coroner office never suppresses Constable offices of the same type.
+  const rowRole = roleWordsOf(row.title, unitName);
+  if (rowRole === '') return true;
+  return sameType.some((office) => {
+    if (office.title === undefined) return true;
+    const officeRole = roleWordsOf(office.title, unitName);
+    return (
+      officeRole === rowRole ||
+      officeRole.endsWith(` ${rowRole}`) ||
+      rowRole.endsWith(` ${officeRole}`)
+    );
+  });
+}
+
 /** The rows of each unit that step 3a turns into offices, and the placeholders they replace. */
 function chooseRows(input: InventoryOfficesInput): {
   readonly chosen: readonly {
@@ -239,7 +285,6 @@ function chooseRows(input: InventoryOfficesInput): {
       list.push(row);
       rowsByType.set(row.office_type_id, list);
     }
-    const served = new Set(existing.map((o) => o.officeTypeId));
     const replacedTypes = new Set<string>();
     for (const row of rows) {
       const entry = entryByType.get(row.office_type_id);
@@ -250,7 +295,7 @@ function chooseRows(input: InventoryOfficesInput): {
         }
         chosen.push({ row, unit, replacedEntry: entry });
         replacedTypes.add(row.office_type_id);
-      } else if (!served.has(row.office_type_id)) {
+      } else if (!isRowServed(row, unit.name, existing)) {
         chosen.push({ row, unit, replacedEntry: null });
       }
     }

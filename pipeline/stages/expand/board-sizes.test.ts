@@ -88,6 +88,15 @@ describe('verified board sizes', () => {
     expect(
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
+    // Tooele County, Utah operates a five-member county council (Districts 1-5), not three.
+    expect(
+      file.sizes.find(
+        (r) =>
+          r.state === 'UT' &&
+          r.unit_key === 'census:176441' &&
+          r.office_type_id === 'county-commission',
+      )?.seats,
+    ).toBe(5);
     expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
@@ -911,5 +920,475 @@ describe('verified board sizes', () => {
       ['nc-tiny-mayor', 1, 1],
       ['nc-tiny-council', 1, 1],
     ]);
+  });
+
+  it('loads 68 Texas Special District Local Laws Code board sizes and graduates placeholder offices cleanly', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const txSpecial = file.sizes.filter(
+      (row) => row.state === 'TX' && row.office_type_id === 'special-district-other',
+    );
+    expect(txSpecial).toHaveLength(68);
+    for (const row of txSpecial) {
+      expect(row.basis).toBe('statute_fixed');
+      expect(row.grade).toBe('A');
+      expect(row.seats).toBeGreaterThanOrEqual(5);
+      expect(row.seats).toBeLessThanOrEqual(9);
+      const src = file.sources[row.source];
+      expect(src).toBeDefined();
+      expect(src?.url).toMatch(
+        /^https:\/\/tcss\.legis\.texas\.gov\/resources\/SD\/htm\/SD\.\d+\.htm$/u,
+      );
+      expect(src?.quote).toBeTruthy();
+    }
+
+    // Held overfull/mixed/appointed districts must not be loaded as statutory elected sizes.
+    const txUnits = new Set(txSpecial.map((row) => row.unit_key));
+    for (const heldUnit of [
+      'census:195172', // Frio Hospital District (9 filed names on 7 seats)
+      'census:140337', // Mesquite Groundwater Conservation District (8 filed names on 5 seats)
+      'census:158009', // Knox County Hospital District (mixed appointed/elected)
+      'census:205520', // Port Mansfield Public Utility District (appointed)
+    ]) {
+      expect(txUnits.has(heldUnit), heldUnit).toBe(false);
+    }
+
+    const txData = verifiedBoardSizesForState(file, 'TX');
+    const out = applyVerifiedBoardSizes({
+      data: txData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'tx-angleton-danbury-hospital-district',
+          slug: 'tx-angleton-danbury-hospital-district',
+          jurisdiction_key: 'census:157191',
+          district_key: 'census:157191',
+          office_type_id: 'special-district-other',
+          title: 'Angleton-Danbury Hospital District Board',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'tx-ballinger-memorial-hospital-district',
+          slug: 'tx-ballinger-memorial-hospital-district',
+          jurisdiction_key: 'census:140514',
+          district_key: 'census:140514',
+          office_type_id: 'special-district-other',
+          title: 'Ballinger Memorial Hospital District Board',
+          placeholder: true,
+        }),
+        sampleOffice({
+          source_key: 'tx-driftwood-conservation-district',
+          slug: 'tx-driftwood-conservation-district',
+          jurisdiction_key: 'census:249239',
+          district_key: 'census:249239',
+          office_type_id: 'special-district-other',
+          title: 'Driftwood Conservation District Board',
+          placeholder: true,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'tx-angleton-danbury-hospital-district',
+          jurisdiction_key: 'census:157191',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-other',
+        }),
+        sampleRef({
+          slug: 'tx-ballinger-memorial-hospital-district',
+          jurisdiction_key: 'census:140514',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-other',
+        }),
+        sampleRef({
+          slug: 'tx-driftwood-conservation-district',
+          jurisdiction_key: 'census:249239',
+          jurisdiction_kind: 'special_district',
+          office_type_id: 'special-district-other',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(3);
+    expect(out.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      ['tx-angleton-danbury-hospital-district', false, 9, 9],
+      ['tx-ballinger-memorial-hospital-district', false, 7, 7],
+      ['tx-driftwood-conservation-district', false, 5, 5],
+    ]);
+    const angleton = out.offices.find((o) => o.slug === 'tx-angleton-danbury-hospital-district');
+    expect(angleton?.field_meta['seats']?.source_url).toBe(
+      'https://tcss.legis.texas.gov/resources/SD/htm/SD.1002.htm',
+    );
+    expect(angleton?.field_meta['seats']?.quote).toContain('nine persons elected');
+  });
+
+  it('loads WA districts and five-seat ports from wa-districts-ports.yaml, upgrades defaults upward, and removes non-directly-elected fire authorities', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const wa = verifiedBoardSizesForState(file, 'WA');
+
+    // All six five-seat ports (including Port of Seattle) have 5 seats.
+    for (const unitKey of [
+      'census:158973', // Port of Seattle
+      'census:159140', // Port of Tacoma
+      'census:159164', // Port of Orcas
+      'census:136287', // Port of Anacortes
+      'census:207362', // Port of Edmonds
+      'census:114811', // Port of Olympia
+    ]) {
+      expect(wa.sizes.get(`${unitKey}|special-district-other`)?.seats, unitKey).toBe(5);
+    }
+
+    // Held conflicting fire districts and ended districts are never loaded.
+    for (const heldKey of [
+      'census:158899', // Grays Harbor FPD 6 (text says 3 vs number 5)
+      'census:136201', // Jefferson FPD 1 (text says 6 vs number 5)
+      'census:158960', // King FPD 40 (cut from 5 to 3)
+      'census:159050', // Cowlitz-Lewis FPD 20 (text says 3 vs number 6)
+      'census:205616', // Mason FPD 18 (text says 3 vs ballot Position 4)
+      'census:136279', // Pierce FPD 18 (merged 2026-01-01)
+      'census:202785', // Pierce FPD 21 (merged 2026-01-01)
+    ]) {
+      expect(wa.sizes.has(`${heldKey}|fire-district-board`), heldKey).toBe(false);
+    }
+
+    // replaces_default upgrades a 3-seat default upward to 5, and remove_sized removes appointed fire authorities.
+    const out = applyVerifiedBoardSizes({
+      data: wa,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'wa-central-pierce-fire-and-rescue-commissioner',
+          slug: 'wa-central-pierce-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:140727',
+          office_type_id: 'fire-district-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'wa-eastside-fire-and-rescue-commissioner',
+          slug: 'wa-eastside-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:158953',
+          office_type_id: 'fire-district-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'wa-central-pierce-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:140727',
+          office_type_id: 'fire-district-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'wa-eastside-fire-and-rescue-commissioner',
+          jurisdiction_key: 'census:158953',
+          office_type_id: 'fire-district-board',
+          seats: 3,
+          body_size: 3,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(1);
+    expect(out.removed).toBe(1);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
+      ['wa-central-pierce-fire-and-rescue-commissioner', 5, 5],
+    ]);
+    expect(out.removedSlugs.has('wa-eastside-fire-and-rescue-commissioner')).toBe(true);
+  });
+
+  it('loads Minnesota five-seat township board overrides and targeted appointed officer removals', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const mn = verifiedBoardSizesForState(file, 'MN');
+
+    // Castle Rock and Eureka each have 5-seat township boards overriding the 3-seat statutory default.
+    for (const unitKey of ['census:106996', 'census:167892']) {
+      const entry = mn.sizes.get(`${unitKey}|township-board`);
+      expect(entry?.seats, unitKey).toBe(5);
+      expect(entry?.replacesDefault, unitKey).toBe(true);
+    }
+
+    // All 8 verified appointed MN township clerk/treasurer offices are registered with template_key.
+    const expectedRemovals: readonly (readonly [string, string])[] = [
+      ['census:129053', 'town-clerk'], // Bridgewater Clerk
+      ['census:129054', 'town-clerk'], // Forest Clerk
+      ['census:168349', 'town-clerk'], // Northfield Clerk
+      ['census:129056', 'town-clerk'], // Webster Clerk
+      ['census:129054', 'town-treasurer'], // Forest Treasurer
+      ['census:168550', 'town-treasurer'], // Monticello Treasurer
+      ['census:128849', 'town-clerk'], // Franconia Clerk
+      ['census:202010', 'town-clerk'], // Amador Clerk
+    ];
+    for (const [unitKey, templateKey] of expectedRemovals) {
+      const removal = mn.removals.get(`${unitKey}|township-officer|${templateKey}`);
+      expect(removal?.reason, `${unitKey}|${templateKey}`).toBe('appointed_not_elected');
+    }
+
+    // Apply onto expanded MN township offices: Castle Rock & Eureka upgrade 3 -> 5 seats;
+    // Bridgewater Clerk is removed while Bridgewater's elected Treasurer stays; Forest Clerk &
+    // Treasurer are both removed while Forest's 3-seat Board of Supervisors stays.
+    const out = applyVerifiedBoardSizes({
+      data: mn,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'mn-castle-rock-board',
+          slug: 'mn-castle-rock-board',
+          jurisdiction_key: 'census:106996',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'mn-eureka-board',
+          slug: 'mn-eureka-board',
+          jurisdiction_key: 'census:167892',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'mn-bridgewater-clerk',
+          slug: 'mn-bridgewater-clerk',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'mn-bridgewater-treasurer',
+          slug: 'mn-bridgewater-treasurer',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'mn-forest-board',
+          slug: 'mn-forest-board',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleOffice({
+          source_key: 'mn-forest-clerk',
+          slug: 'mn-forest-clerk',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'mn-forest-treasurer',
+          slug: 'mn-forest-treasurer',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'mn-castle-rock-board',
+          template_key: 'town-supervisors',
+          jurisdiction_key: 'census:106996',
+          office_type_id: 'township-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'mn-eureka-board',
+          template_key: 'town-supervisors',
+          jurisdiction_key: 'census:167892',
+          office_type_id: 'township-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'mn-bridgewater-clerk',
+          template_key: 'town-clerk',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'mn-bridgewater-treasurer',
+          template_key: 'town-treasurer',
+          jurisdiction_key: 'census:129053',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'mn-forest-board',
+          template_key: 'town-supervisors',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-board',
+          seats: 3,
+          body_size: 3,
+        }),
+        sampleRef({
+          slug: 'mn-forest-clerk',
+          template_key: 'town-clerk',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'mn-forest-treasurer',
+          template_key: 'town-treasurer',
+          jurisdiction_key: 'census:129054',
+          office_type_id: 'township-officer',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(2);
+    expect(out.removed).toBe(3);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
+      ['mn-castle-rock-board', 5, 5],
+      ['mn-eureka-board', 5, 5],
+      ['mn-bridgewater-treasurer', 1, 1],
+      ['mn-forest-board', 3, 3],
+    ]);
+    expect(out.officeRefs.map((r) => [r.slug, r.seats, r.body_size])).toEqual([
+      ['mn-castle-rock-board', 5, 5],
+      ['mn-eureka-board', 5, 5],
+      ['mn-bridgewater-treasurer', 1, 1],
+      ['mn-forest-board', 3, 3],
+    ]);
+  });
+
+  it('loads verified California special-district, school-board, and county-education sizes and supports replaces_default', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ca = verifiedBoardSizesForState(file, 'CA');
+
+    // Verified California special districts (fire protection, rec & park, water, library)
+    expect(ca.sizes.get('census:143238|special-district-other')?.seats).toBe(5); // Weaverville Fire
+    expect(ca.sizes.get('census:218290|special-district-other')?.seats).toBe(9); // Coffee Creek Fire
+    expect(ca.sizes.get('census:204028|special-district-other')?.seats).toBe(7); // Southern Marin Fire
+    expect(ca.sizes.get('census:205887|special-district-other')?.seats).toBe(3); // Independence Fire
+    expect(ca.sizes.get('census:201443|special-district-other')?.seats).toBe(7); // Santa Clara Valley Water
+    expect(ca.sizes.get('census:142006|special-district-other')?.seats).toBe(5); // Del Norte County Library
+
+    // Verified California county boards of education, superintendents, and 7-seat unified school boards
+    expect(ca.sizes.get('census:123083|school-board')?.seats).toBe(7); // Alameda County BOE
+    expect(ca.sizes.get('census:123083|school-superintendent')?.seats).toBe(1);
+    expect(ca.sizes.get('census:101250|school-board')).toMatchObject({
+      seats: 7,
+      replacesDefault: true,
+    }); // Los Angeles Unified
+    expect(ca.sizes.get('census:178377|school-board')).toMatchObject({
+      seats: 7,
+      replacesDefault: true,
+    }); // Stockton Unified
+    // Supplementary replaces_default rows replace generic base statute_strong_default rows.
+    expect(ca.sizes.get('census:210109|school-board')).toMatchObject({
+      seats: 7,
+      replacesDefault: true,
+    }); // Exeter Unified
+    expect(ca.sizes.get('census:116006|school-board')).toMatchObject({
+      seats: 7,
+      replacesDefault: true,
+    }); // Woodlake Unified
+
+    // Appointed Los Angeles County Board of Education is removed; held/excluded boards are absent.
+    expect(ca.removals.get('census:123085|school-board')?.reason).toBe('appointed_not_elected');
+    expect(ca.sizes.has('census:205853|special-district-other')).toBe(false); // Gasquet Fire held
+    expect(ca.sizes.has('census:210091|school-board')).toBe(false); // Shasta Union High is 5
+    expect(ca.sizes.has('census:194736|school-board')).toBe(false); // Atascadero held
+
+    // replaces_default upgrades a 5-seat template school board to 7 seats while leaving
+    // normal non-override entries unable to alter already-sized template offices.
+    const merged = mergeVerifiedBoardSizesFiles(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012',
+          },
+        ],
+        sizes: [
+          {
+            state: 'CA',
+            unit_key: 'census:210109',
+            office_type_id: 'school-board',
+            seats: 5,
+            basis: 'statute_strong_default',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      [
+        {
+          schema_version: 1,
+          sources: [
+            {
+              url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf',
+            },
+          ],
+          sizes: [
+            {
+              state: 'CA',
+              unit_key: 'census:210109',
+              office_type_id: 'school-board',
+              seats: 7,
+              basis: 'official_source',
+              source: 0,
+              replaces_default: true,
+              grade: 'A',
+            },
+          ],
+          removals: [],
+        },
+      ],
+    );
+    const out = applyVerifiedBoardSizes({
+      data: verifiedBoardSizesForState(merged, 'CA'),
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ca-exeter-unified-school-district-governing-board-member',
+          slug: 'ca-exeter-unified-school-district-governing-board-member',
+          jurisdiction_key: 'census:210109',
+          office_type_id: 'school-board',
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ca-exeter-unified-school-district-governing-board-member',
+          jurisdiction_key: 'census:210109',
+          office_type_id: 'school-board',
+          seats: 5,
+          body_size: 5,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(7);
+    expect(out.offices[0]?.body_size).toBe(7);
+    expect(out.officeRefs[0]?.seats).toBe(7);
   });
 });

@@ -1588,6 +1588,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://law.onecle.com/california/government/36503.html'
+          quote: 'City officers holding elective city office shall hold office for their prescribed terms from the date of the installation of officers following adoption by the council of the official canvass of their election'
+          citation: 'Cal. Gov. Code 36503; Elec. Code 10263'
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -1639,6 +1653,20 @@ government_types:
           quote: The City Treasurer is elected by the citizens of South Gate every 4 years.
           citation: City of South Gate, City Treasurer
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://law.onecle.com/california/government/36503.html'
+          quote: 'City officers holding elective city office shall hold office for their prescribed terms from the date of the installation of officers following adoption by the council of the official canvass of their election'
+          citation: 'Cal. Gov. Code 36503; Elec. Code 10263'
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -1679,6 +1707,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://law.onecle.com/california/government/36503.html'
+          quote: 'City officers holding elective city office shall hold office for their prescribed terms from the date of the installation of officers following adoption by the council of the official canvass of their election'
+          citation: 'Cal. Gov. Code 36503; Elec. Code 10263'
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
