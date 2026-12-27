@@ -40,7 +40,7 @@ describe('J-db.size-check', () => {
     expect(await peekQueue('ops.alert')).toEqual([]);
     expect(checkedLines().at(-1)).toMatchObject({
       bytes: 14_999_999_999,
-      pct: 14_999_999_999 / 50_000_000_000,
+      pct: 14_999_999_999 / 100_000_000_000,
     });
   });
 
@@ -50,9 +50,9 @@ describe('J-db.size-check', () => {
     expect((await runJob(job, {})).outcome).toBe('completed');
     const first = await peekQueue('ops.alert');
     expect(first.map((alert) => ({ data: alert.data, key: alert.singletonKey }))).toEqual([
-      { data: { kind: 'db_size_high', values: { gb: 15, pct: '30%' } }, key: 'db_size_high' },
+      { data: { kind: 'db_size_high', values: { gb: 15, pct: '15%' } }, key: 'db_size_high' },
     ]);
-    expect(checkedLines().at(-1)).toMatchObject({ bytes: 15_000_000_000, pct: 0.3 });
+    expect(checkedLines().at(-1)).toMatchObject({ bytes: 15_000_000_000, pct: 0.15 });
 
     // A second run the same day is throttled.
     expect((await runJob(job, {})).outcome).toBe('completed');
@@ -65,7 +65,7 @@ describe('J-db.size-check', () => {
     expect(result.outcome).toBe('completed');
     const alerts = await peekQueue('ops.alert');
     expect(alerts.map((alert) => alert.data)).toEqual([
-      { kind: 'db_size_high', values: { gb: 15, pct: '30%' } },
+      { kind: 'db_size_high', values: { gb: 15, pct: '15%' } },
     ]);
   });
 
@@ -73,7 +73,7 @@ describe('J-db.size-check', () => {
     const result = await runJob(createDbSizeCheckJob(fakeReader(17_349_000_000, 0)), {});
     expect(result.outcome).toBe('completed');
     expect((await peekQueue('ops.alert')).map((alert) => alert.data)).toEqual([
-      { kind: 'db_size_high', values: { gb: 17.3, pct: '35%' } },
+      { kind: 'db_size_high', values: { gb: 17.3, pct: '17%' } },
     ]);
   });
 
