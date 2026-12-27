@@ -39,6 +39,7 @@ import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
+import { listRowOf } from '../stages/local/later-vote-rows.ts';
 import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
@@ -595,6 +596,21 @@ function assembleState(
         !heldOfficesWithUnreplacedSourced.has(holder.office_key),
     );
     derivedSuperseded = inBundle.length - candidates.length - appliedDerivedKeys.size;
+    // A winner stage 10 compared with an older list sits beside the members that list keeps, while
+    // the board has seats for all of them.
+    for (const [officeKey, derivedCohort] of derivedByOffice) {
+      const compared = derivedCohort.filter(
+        (derived) => listRowOf(derived) !== null && !appliedDerivedKeys.has(derived.source_key),
+      );
+      if (compared.length === 0 || !heldOfficesWithUnreplacedSourced.has(officeKey)) continue;
+      const sitting = currentSourcedByOffice.get(officeKey) ?? [];
+      const beside = compared.filter(
+        (derived) => !sitting.some((sourced) => samePerson(sourced, derived)),
+      );
+      if (sitting.length + beside.length > (officeByKey.get(officeKey)?.seats ?? 1)) continue;
+      candidates.push(...beside);
+      derivedSuperseded -= beside.length;
+    }
     // A cached result may describe more winners than the latest office has
     // seats. Keep the election result intact and withhold the entire cohort.
     const byOffice = new Map<string, Set<string>>();
