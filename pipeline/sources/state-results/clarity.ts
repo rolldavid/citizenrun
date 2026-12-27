@@ -696,7 +696,7 @@ export function claritySource(
 
 /** `<origin>/results/public/api/elections/<client>/<election>/data`: the client of a stored answer. */
 const DATA_URL_CLIENT =
-  /^\/results\/public\/api\/elections\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/([A-Za-z0-9_-]{1,121})\/data$/u;
+  /^\/results\/public\/api\/elections\/([A-Za-z0-9][A-Za-z0-9.-]{1,79})\/([A-Za-z0-9_-]{1,121})\/data$/u;
 
 /**
  * The stored file of a site's answer: its county (`state` for a statewide site), client and

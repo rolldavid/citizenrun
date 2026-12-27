@@ -1307,4 +1307,62 @@ describe('a results source that serves several states', () => {
     // Dutchess is unofficial on Enhanced Voting and must not be registered.
     expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
   });
+
+  it('registers verified official MI Enhanced Voting elections including St. Joseph County while excluding unofficial files', async () => {
+    const list = await loadClarityElections();
+    const mi = list.filter((entry) => entry.state === 'MI');
+    expect(
+      mi.some(
+        (entry) =>
+          entry.county_fips === '26149' &&
+          entry.site_url ===
+            'https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/11052024',
+      ),
+    ).toBe(true);
+    // Unofficial Michigan Enhanced Voting files (isOfficialResults === false) stay excluded.
+    const unofficialUrls = [
+      'https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November_3_2026_General_Election',
+      'https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/NovemberGeneral11052024',
+      'https://app.enhancedvoting.com/results/public/branch-county-mi/elections/2024generalelection',
+      'https://app.enhancedvoting.com/results/public/clare-county-mi/elections/2026_General_ClareCounty_Results',
+      'https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/NovemberElection11032026',
+      'https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/general11052024',
+      'https://app.enhancedvoting.com/results/public/leelanau-county-mi/elections/November2024General',
+    ];
+    for (const url of unofficialUrls) {
+      expect(
+        mi.some((entry) => entry.site_url === url),
+        url,
+      ).toBe(false);
+    }
+    const miSource = enhancedVotingSource('MI');
+    const unofficialPayload = Buffer.from(
+      JSON.stringify({
+        jurisdiction: { name: [{ languageId: 'en', text: 'Branch County' }] },
+        election: {
+          name: [{ languageId: 'en', text: '2024 November General Election' }],
+          electionDate: '2024-11-05',
+          isOfficialResults: false,
+        },
+        ballotItems: [],
+      }),
+      'utf8',
+    );
+    expect(
+      await miSource.certifiedStored?.(
+        {
+          date: '2024-11-05',
+          url: 'https://app.enhancedvoting.com/results/public/api/elections/branch-county-mi/2024generalelection/data',
+          objectKey:
+            'datasets/enhanced-voting-20241105/2026-12-27/26023-branch-county-mi-2024generalelection-data.json',
+          fetchedAt: '2026-12-27T12:00:00.000Z',
+          sha256: '0'.repeat(64),
+          etag: null,
+          lastModified: null,
+          bytes: unofficialPayload.length,
+        },
+        unofficialPayload,
+      ),
+    ).toBe(false);
+  });
 });

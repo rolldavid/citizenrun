@@ -680,12 +680,12 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'township-office',
     test: rx(
-      String.raw`(?:(?<twp>[a-z .'-]+?) township (?<role>trustee|board|assessor|constable)(?: members?)?|township (?<role2>trustee|board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) township)?)(?: (?<county>[a-z .'-]+?) county)?`,
+      String.raw`(?:(?<countyLead>[a-z .'-]+?) county )?(?:(?<twp>[a-z .'-]+?) township (?<role>trustee|board|assessor|constable)(?: members?)?|township (?<role2>trustee|board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) township)?)(?: (?<county>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
       const twp = inTownship(
         m.groups?.['twp'] || m.groups?.['twp2'] || '',
-        m.groups?.['county'] ?? '',
+        m.groups?.['county'] || m.groups?.['countyLead'] || '',
         row,
         parse,
       );

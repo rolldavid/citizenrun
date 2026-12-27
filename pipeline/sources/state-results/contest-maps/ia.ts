@@ -24,10 +24,15 @@ export type IaResultsContestRule = {
 
 /** Optional trailing party marker in Clarity primary exports (` - Democratic`, ` - Democratic Party`, ` (REP)`). */
 const PARTY_TAIL = String.raw`(?: (?:- )?(?:(?:democratic|republican|libertarian)(?: party)?|dem|rep|lib)| \((?:dem|rep|lib|democratic|republican|libertarian)\))?`;
-/** Optional vacancy marker on single-seat county or legislative contests (`To Fill a Vacancy`). */
-const VACANCY_TAIL = String.raw`(?: (?:- )?to fill (?:a |the )?vacancy)?`;
+/** Optional vacancy marker on single-seat county, city, school, or legislative contests (`To Fill a Vacancy`, `- To Fill Vacancy`). */
+const VACANCY_TAIL = String.raw`(?:(?:\s*-\s*|\s+)to fill (?:a |the )?vacan(?:cy|cncy|cny))?`;
+/** Optional trailing term-length suffix printed on some city and school contests (`2-year`, `4-year Term`). */
+const TERM_TAIL = String.raw`(?: \d{1,2}[- ]year(?: term)?)?`;
 /** Separator between an office title and a district/ward label (` `, `, `, ` - `). */
 const SEP = String.raw`(?:, | - | )`;
+/** Non-office ballot measure headings that must never resolve to an office. */
+const IA_MEASURE_RE =
+  /\b(?:public measure|constitutional amendment|referendum|proposition|question)\b/u;
 
 function rx(source: string): RegExp {
   return new RegExp(`^${source}$`, 'u');
@@ -136,6 +141,7 @@ function iaCounty(
 function iaCity(raw: string, parse: ParseContext): ContestJurisdiction | null {
   const norm = normaliseOfficeText(raw)
     .replace(/^city of /u, '')
+    .replace(/\s*-\s*$/u, '')
     .replace(/ city$/u, '')
     .trim();
   if (norm === '') return null;
@@ -143,7 +149,18 @@ function iaCity(raw: string, parse: ParseContext): ContestJurisdiction | null {
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (found.length === 1) return found[0] ?? null;
+  if (found.length === 0) {
+    const dotless = norm.replace(/\./gu, '');
+    const dotlessNames = new Set([dotless, `${dotless} city`]);
+    const relaxed = parse.jurisdictions.filter(
+      (unit) =>
+        unit.kind === 'city' &&
+        dotlessNames.has(normaliseOfficeText(unit.name).replace(/\./gu, '')),
+    );
+    if (relaxed.length === 1) return relaxed[0] ?? null;
+  }
+  return null;
 }
 
 const IA_SCHOOL_SPELLING_ALIASES: Readonly<Record<string, string>> = {
@@ -425,7 +442,7 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
   {
     id: 'school-director',
     test: rx(
-      `(?<district>.+?) school director (?:(?<atlarge>at[- ]large)|district 0*(?<n>\\d{1,2})(?: ?[a-z])?(?: at[- ]large)?|(?<area>.+?))${VACANCY_TAIL}${PARTY_TAIL}`,
+      `(?<district>.+?) school director${VACANCY_TAIL} (?:(?<atlarge>at[- ]large)|district 0*(?<n>\\d{1,2})(?: ?[a-z])?(?: at[- ]large)?|(?<area>.+?))${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
       const district = iaSchoolDistrict(group(m, 'district'), parse);
@@ -489,7 +506,9 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
   },
   {
     id: 'municipal-mayor',
-    test: rx(`(?:(?:(?<city>.+?) )?mayor|mayor - (?<city2>.+?))${VACANCY_TAIL}${PARTY_TAIL}`),
+    test: rx(
+      `(?:(?:(?<city>.+?)(?: - | ))?mayor|mayor - (?<city2>.+?))${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
     resolve: (m, row, parse) => {
       const cityName = group(m, 'city') || group(m, 'city2') || (row.jurisdiction_text ?? '');
       const city = iaCity(cityName, parse);
@@ -509,7 +528,7 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
   {
     id: 'municipal-council',
     test: rx(
-      `(?:(?<city>.+?) )?(?:city )?council(?: member|person)?(?:${SEP}(?:(?<atlarge>at[- ]large)|ward 0*(?<ward>\\d{1,2})))?${VACANCY_TAIL}${PARTY_TAIL}`,
+      `(?:(?<city>.+?)(?: - | ))?(?:city )?council(?: member|person)?${VACANCY_TAIL}(?:(?:, | - |-| )(?:(?<atlarge>at[- ]large)|ward 0*(?<ward>\\d{1,2})))?${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
       const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
@@ -518,19 +537,37 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
       const cityTitle = normaliseOfficeText(city.name);
       const ward = group(m, 'ward');
       const atLarge = group(m, 'atlarge') !== '';
-      const expectedTitle =
-        ward !== ''
-          ? `${cityTitle} council, ward ${String(Number(ward))}`
-          : atLarge
-            ? `${cityTitle} council, at large`
-            : `${cityTitle} council`;
+      const councilOffices = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === city.key &&
+          office.officeTypeId === 'city-council',
+      );
+      if (ward !== '') {
+        const expectedTitle = `${cityTitle} council, ward ${String(Number(ward))}`;
+        return pickOne(
+          councilOffices.filter((office) => normaliseOfficeText(office.title) === expectedTitle),
+          row,
+          parse,
+        );
+      }
+      if (atLarge) {
+        const explicitAtLarge = pickOne(
+          councilOffices.filter(
+            (office) => normaliseOfficeText(office.title) === `${cityTitle} council, at large`,
+          ),
+          row,
+          parse,
+        );
+        if (explicitAtLarge !== null) return explicitAtLarge;
+        const hasWardSeats = councilOffices.some((office) =>
+          /,\s*(?:ward|district)\s+\d+$/u.test(normaliseOfficeText(office.title)),
+        );
+        if (hasWardSeats) return null;
+      }
       return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === city.key &&
-            office.officeTypeId === 'city-council' &&
-            normaliseOfficeText(office.title) === expectedTitle,
+        councilOffices.filter(
+          (office) => normaliseOfficeText(office.title) === `${cityTitle} council`,
         ),
         row,
         parse,
@@ -544,6 +581,7 @@ export function iaResultsRuleOf(
   contestName: string,
 ): { rule: IaResultsContestRule; match: RegExpExecArray } | null {
   const text = normaliseOfficeText(contestName);
+  if (IA_MEASURE_RE.test(text)) return null;
   for (const rule of IA_RESULTS_CONTEST_RULES) {
     const match = rule.test.exec(text);
     if (match !== null) return { rule, match };

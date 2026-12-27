@@ -118,7 +118,26 @@ describe('Enhanced Voting sites', () => {
       state: 'PA',
       place: 'washington-county',
     });
+    expect(parseEnhancedVotingClient('st.-joseph-county-mi')).toEqual({
+      state: 'MI',
+      place: 'st.-joseph-county',
+    });
+    expect(
+      enhancedVotingSite(
+        'https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/11052024',
+      ),
+    ).toEqual({
+      siteUrl:
+        'https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/11052024',
+      key: 'st.-joseph-county-mi/11052024',
+      origin: 'https://app.enhancedvoting.com',
+      client: 'st.-joseph-county-mi',
+      election: '11052024',
+      state: 'MI',
+      place: 'st.-joseph-county',
+    });
     expect(parseEnhancedVotingClient('notastate')).toBeNull();
+    expect(parseEnhancedVotingClient('st..-joseph-county-mi')).toBeNull();
   });
 
   it('refuses paths that are not an election site', () => {
