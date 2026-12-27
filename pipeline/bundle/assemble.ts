@@ -244,7 +244,18 @@ export function combineRows(
   return out;
 }
 
+function hasHighCodeUnit(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) >= 0xd800) return true;
+  }
+  return false;
+}
+
 function byteOrder(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!hasHighCodeUnit(a) && !hasHighCodeUnit(b)) {
+    return a < b ? -1 : 1;
+  }
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
 
@@ -801,9 +812,10 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
   const nation = inputs.nation ?? null;
   if (nation !== null) {
     const built = assembleState(nation, activity);
-    const statePeople = new Set(
-      states.flatMap((state) => state.rows.people.map((person) => person.source_key)),
-    );
+    const statePeople = new Set<string>();
+    for (const state of states) {
+      for (const person of state.rows.people) statePeople.add(person.source_key);
+    }
     const merged = mergeElectorContests(nation.electorContests, nation.electorResults.rows);
     electorContests = merged.rows;
     const counts: ElectorCounts = {
