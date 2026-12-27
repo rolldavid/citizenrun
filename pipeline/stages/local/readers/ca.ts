@@ -41,6 +41,27 @@ import {
   readCaSanMateoDemocraticCentralCommittee,
 } from '../../../sources/state-local-rosters/ca-party-batch17.ts';
 import {
+  CA_ALAMEDA_CENTRAL_COMMITTEE,
+  CA_COUNTY_CENTRAL_COMMITTEE_SOURCES,
+  CA_KERN_DEMOCRATIC_CENTRAL_COMMITTEE,
+  CA_ORANGE_DEMOCRATIC_CENTRAL_COMMITTEE,
+  CA_ORANGE_REPUBLICAN_CENTRAL_COMMITTEE,
+  CA_PARTY_PAGE_CONFIGS,
+  CA_RIVERSIDE_CENTRAL_COMMITTEE,
+  CA_SAN_BERNARDINO_CENTRAL_COMMITTEE,
+  CA_SAN_DIEGO_REPUBLICAN_CENTRAL_COMMITTEE,
+  CA_VENTURA_REPUBLICAN_CENTRAL_COMMITTEE,
+  readCaAlamedaCentralCommittee,
+  readCaKernDemocraticCentralCommittee,
+  readCaOrangeDemocraticCentralCommittee,
+  readCaOrangeRepublicanCentralCommittee,
+  readCaPartyPage,
+  readCaRiversideCentralCommittee,
+  readCaSanBernardinoCentralCommittee,
+  readCaSanDiegoRepublicanCentralCommittee,
+  readCaVenturaRepublicanCentralCommittee,
+} from '../../../sources/state-local-rosters/ca-party-county-committees.ts';
+import {
   CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE,
   readLaDemocraticCentralCommittee,
   CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE,
@@ -227,6 +248,30 @@ export const READERS: readonly DirectoryReader[] = [
     CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
     (ctx) => readCaSanMateoDemocraticCentralCommittee(ctx),
   ],
+  ...CA_PARTY_PAGE_CONFIGS.map((cfg): DirectoryReader => [
+    cfg.key,
+    (ctx) => readCaPartyPage(ctx, cfg),
+  ]),
+  [
+    CA_ORANGE_REPUBLICAN_CENTRAL_COMMITTEE.key,
+    (ctx) => readCaOrangeRepublicanCentralCommittee(ctx),
+  ],
+  [
+    CA_ORANGE_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+    (ctx) => readCaOrangeDemocraticCentralCommittee(ctx),
+  ],
+  [CA_RIVERSIDE_CENTRAL_COMMITTEE.key, (ctx) => readCaRiversideCentralCommittee(ctx)],
+  [CA_ALAMEDA_CENTRAL_COMMITTEE.key, (ctx) => readCaAlamedaCentralCommittee(ctx)],
+  [CA_SAN_BERNARDINO_CENTRAL_COMMITTEE.key, (ctx) => readCaSanBernardinoCentralCommittee(ctx)],
+  [
+    CA_SAN_DIEGO_REPUBLICAN_CENTRAL_COMMITTEE.key,
+    (ctx) => readCaSanDiegoRepublicanCentralCommittee(ctx),
+  ],
+  [
+    CA_VENTURA_REPUBLICAN_CENTRAL_COMMITTEE.key,
+    (ctx) => readCaVenturaRepublicanCentralCommittee(ctx),
+  ],
+  [CA_KERN_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readCaKernDemocraticCentralCommittee(ctx)],
   [CA_GOV_JUDICIAL_APPOINTMENTS.key, (ctx) => readCaGovJudicialAppointments(ctx)],
   [CA_DEM_DELEGATES.key, (ctx) => readCaDemDelegates(ctx)],
   [CA_CEDA_2024_WINNERS.key, (ctx) => readCaCeda2024Winners(ctx)],
@@ -243,5 +288,6 @@ export const GATED_READERS: readonly string[] = [
   CA_SACRAMENTO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
   CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
   CA_SAN_MATEO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
+  ...CA_COUNTY_CENTRAL_COMMITTEE_SOURCES.map((s) => s.key),
   CA_DEM_DELEGATES.key,
 ];

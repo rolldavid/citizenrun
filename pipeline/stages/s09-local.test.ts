@@ -92,6 +92,7 @@ import {
   LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
   LOCAL_ROSTERS,
   LOCAL_TERM_END_HOLD_DAYS,
+  PARTY_COMMITTEE_PLACEHOLDER_MAX_SEATS,
   PARTY_PRECINCT_MAX_PER_DISTRICT,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
@@ -109,6 +110,7 @@ import {
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
+  partyCommitteePlaceholderLimit,
   placeDirectoryRows,
   refreshLocalCharters,
   rosterPageHoldings,
@@ -10051,5 +10053,132 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       derived: [],
     });
     expect(emptyOfficeMerged.officeholders).toHaveLength(2);
+  });
+
+  it('allows up to 250 sitting members on unsized party-committee offices while keeping party-precinct-committee at the strict 45-seat cap', () => {
+    expect(PARTY_COMMITTEE_PLACEHOLDER_MAX_SEATS).toBe(250);
+
+    // County central committee (party-committee) receives the 250 limit.
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'Orange County Republican Party County Central Committee Member',
+        districtKey: 'tiger:county:06059',
+        isPartyChair: false,
+      }),
+    ).toBe(250);
+
+    // party-precinct-committee, precinct titles, VTD offices, party chairs, and public boards MUST stay null (45-seat cap).
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-precinct-committee',
+        title: 'Maricopa County Democratic Party Precinct Committeeman',
+        districtKey: 'county_approx:party:AZ:04013:democratic',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'County Party Precinct Committee Member',
+        districtKey: 'tiger:county:06059',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'County Central Committee Member',
+        districtKey: 'tiger:vtd:06059001',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'County Party Chair',
+        districtKey: 'tiger:county:06059',
+        isPartyChair: true,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'city-council',
+        title: 'City Council Member',
+        districtKey: 'tiger:place:0600001',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+
+    const committeeOkSlug = 'ca-sample-county-republican-party-county-central-committee-member';
+    const committeeOverSlug = 'ca-overfull-county-republican-party-county-central-committee-member';
+    const precinctSlug = 'az-sample-county-democratic-party-precinct-committeeman';
+
+    const buildHoldings = (officeKey: string, directory: string, count: number): RosterHolding[] =>
+      Array.from({ length: count }, (_, idx) => ({
+        kind: 'directory',
+        directory,
+        officeKey,
+        name: `Member${String(idx + 1)} Sample${String(idx + 1)}`,
+        first: `Member${String(idx + 1)}`,
+        middle: null,
+        last: `Sample${String(idx + 1)}`,
+        suffix: null,
+        seatLabel: `District ${String((idx % 5) + 1)}`,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://ocgop.org/leadership/',
+          quote: `Member${String(idx + 1)} Sample${String(idx + 1)}`,
+          confidence: 'medium',
+          checked_at: DAY_1,
+        },
+        sinceProof: null,
+        termEndProof: null,
+      }));
+
+    const placeholderMaxSeats = new Map<string, number>();
+    const committeeLimit = partyCommitteePlaceholderLimit({
+      officeTypeId: 'party-committee',
+      title: 'Sample County Republican Party County Central Committee Member',
+      districtKey: 'tiger:county:06059',
+      isPartyChair: false,
+    });
+    const precinctLimit = partyCommitteePlaceholderLimit({
+      officeTypeId: 'party-precinct-committee',
+      title: 'Sample County Democratic Party Precinct Committeeman',
+      districtKey: 'county_approx:party:AZ:04013:democratic',
+      isPartyChair: false,
+    });
+    if (committeeLimit !== null) {
+      placeholderMaxSeats.set(committeeOkSlug, committeeLimit);
+      placeholderMaxSeats.set(committeeOverSlug, committeeLimit);
+    }
+    if (precinctLimit !== null) {
+      placeholderMaxSeats.set(precinctSlug, precinctLimit);
+    }
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        ...buildHoldings(committeeOkSlug, 'ca-orange-republican-central-committee', 250),
+        ...buildHoldings(committeeOverSlug, 'ca-orange-republican-central-committee', 251),
+        ...buildHoldings(precinctSlug, 'az-maricopa-precinct-committeemen', 46),
+      ],
+      seats: new Map([
+        [committeeOkSlug, 1],
+        [committeeOverSlug, 1],
+        [precinctSlug, 1],
+      ]),
+      placeholderBodies: new Set([committeeOkSlug, committeeOverSlug, precinctSlug]),
+      placeholderMaxSeats,
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === committeeOkSlug)).toHaveLength(250);
+    expect(merged.officeholders.filter((h) => h.office_key === committeeOverSlug)).toHaveLength(0);
+    expect(merged.officeholders.filter((h) => h.office_key === precinctSlug)).toHaveLength(0);
   });
 });

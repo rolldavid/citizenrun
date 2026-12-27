@@ -739,6 +739,10 @@ import {
   caPartyBatch17Period,
 } from '../sources/state-local-rosters/ca-party-batch17.ts';
 import {
+  CA_COUNTY_CENTRAL_COMMITTEE_SOURCES,
+  caCountyCentralCommitteePeriod,
+} from '../sources/state-local-rosters/ca-party-county-committees.ts';
+import {
   MI_PARTY_BATCH16_SOURCES,
   miPartyBatch16Period,
 } from '../sources/state-local-rosters/mi-party-batch16.ts';
@@ -2909,6 +2913,32 @@ const PLACEHOLDER_PARTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'party-committee',
 ]);
 
+/** Upper bound on sitting members accepted onto an unsized `party-committee` office (never `party-precinct-committee`). */
+export const PARTY_COMMITTEE_PLACEHOLDER_MAX_SEATS = 250;
+
+/**
+ * Returns the unsized-placeholder holder limit for a party office, or `null` when the office
+ * keeps `PLACEHOLDER_BODY_MAX_SEATS` (45). Applies strictly to non-chair, non-VTD `party-committee`
+ * offices (e.g. county central committees); `party-precinct-committee` offices and titles naming
+ * a precinct keep the strict 45-seat guard.
+ */
+export function partyCommitteePlaceholderLimit(input: {
+  readonly officeTypeId: string;
+  readonly title: string;
+  readonly districtKey: string;
+  readonly isPartyChair: boolean;
+}): number | null {
+  if (
+    input.officeTypeId !== 'party-committee' ||
+    input.isPartyChair ||
+    input.districtKey.startsWith('tiger:vtd:') ||
+    /\bprecinct\b/iu.test(input.title)
+  ) {
+    return null;
+  }
+  return PARTY_COMMITTEE_PLACEHOLDER_MAX_SEATS;
+}
+
 const GRADUATED_SUBDIVISION_SEAT =
   /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?|super)\s+)*(?:District|Dist\.?|Ward|Wd\.?|Zone|Area|Division|Div\.?|Sub-?dist(?:rict)?\.?|Precinct|Pct\.?|Section|Sect\.?|Sec\.?|Beat|Region)\s+(?:No\.?\s*|Number\s*|#\s*)?([1-9]\d{0,2}|[A-Z])(?:\s*,\s*(?:Position|Pos\.?|Seat|Place|Pl\.?|Post)\s+([1-9]\d{0,1}))?$/iu;
 
@@ -4545,6 +4575,7 @@ export function placeDirectoryRows(input: {
       MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      CA_COUNTY_CENTRAL_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
       AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
       CA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
       IL_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
@@ -4757,6 +4788,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    CA_COUNTY_CENTRAL_COMMITTEE_SOURCES.some((s) => s.key === row.directory) ||
     AZ_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
     CA_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
     IL_PARTY_BATCH14_SOURCES.some((s) => s.key === row.directory) ||
@@ -7546,6 +7578,15 @@ async function runRosters(
         if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
           placeholderPageBodies.add(office.slug);
         }
+        const partyLimit = partyCommitteePlaceholderLimit({
+          officeTypeId: office.officeTypeId,
+          title: row.title,
+          districtKey: row.district_key,
+          isPartyChair,
+        });
+        if (partyLimit !== null) {
+          placeholderMaxSeats.set(office.slug, partyLimit);
+        }
       } else if (!isPartyChair) {
         const officerLimit = unsizedMultiSeatOfficerLimit(
           office.officeTypeId,
@@ -8317,6 +8358,11 @@ async function runRosters(
         (state === 'CA' &&
           caPartyBatch17Period(ctx.today) &&
           CA_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'CA' &&
+          caCountyCentralCommitteePeriod(ctx.today) &&
+          CA_COUNTY_CENTRAL_COMMITTEE_SOURCES.some(
+            (s) => stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'PA' &&
           paBatch3Period(ctx.today) &&
           PA_PARTY_BATCH3_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
