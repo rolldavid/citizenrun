@@ -155,6 +155,8 @@ export const post = {
   },
   upload: {
     progress: 'Uploading {{current}} of {{total}}',
+    // The files are there, and the server is getting the post ready for the feed.
+    finishing: 'Finishing your post',
     discard: 'Discard post',
     // Opens a refused post in the studio again.
     edit: 'Edit',

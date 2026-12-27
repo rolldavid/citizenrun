@@ -22,11 +22,19 @@ export type ContestTally = {
     readonly partyText: string | null;
     readonly votes: number;
     readonly writeIn: boolean;
-    readonly isWinner?: boolean;
+    readonly isWinner?: boolean | undefined;
   }[]; // summed over precincts and voting modes; writeIn true for a named write-in candidate
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
   readonly retentionCandidate?: string | null | undefined;
+  /** True when the contest is a verified unopposed winner with no published vote total. */
+  readonly unopposedNoVotes?: boolean | undefined;
+  /** Original joined ballot heading when one multi-post contest is expanded into separate office tallies. */
+  readonly jointContestKey?: string | null | undefined;
+  /** Official certified winner names (e.g. RCV final round or certified write-in) that beat the first-round count. */
+  readonly certifiedWinners?: readonly string[] | undefined;
+  /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
+  readonly holdWinner?: boolean | undefined;
 };
 
 export type StoredExport = {
@@ -49,6 +57,7 @@ export type ResultsSourceId =
   | 'mn-sos-results'
   | 'ne-sos-results'
   | 'co-sos-results'
+  | 'county-archive-official'
   | 'fl-dos-results'
   | 'wi-wec-results'
   | 'oh-sos-results'
@@ -71,11 +80,16 @@ export type ResultsSourceId =
   | 'al-sos-results'
   | 'ar-results'
   | 'az-sos-results'
+  | 'ct-ctems-results'
   | 'ct-sots-results'
   | 'de-sos-results'
   | 'ga-sos-results'
   | 'hi-oe-results'
   | 'id-results'
+  | 'il-county-results'
+  | 'il-electionstats-results'
+  | 'il-platinum-results'
+  | 'il-regional-enr'
   | 'il-sbe-results'
   | 'in-results'
   | 'ma-sos-results'
@@ -85,6 +99,7 @@ export type ResultsSourceId =
   | 'md-sbe-results-np'
   | 'mi-sos-results'
   | 'mo-sos-results'
+  | 'ms-sos-results'
   | 'nd-results'
   | 'nd-enr-results'
   | 'nh-sos-results'
@@ -93,6 +108,7 @@ export type ResultsSourceId =
   | 'nv-sos-results'
   | 'nv-clark-results'
   | 'ok-sos-results'
+  | 'openelections-county-officers'
   | 'or-sos-results'
   | 'ri-boe-results'
   | 'sc-results'
@@ -100,9 +116,11 @@ export type ResultsSourceId =
   | 'sd-sos-results-leg'
   | 'tn-sos-results'
   | 'tx-sos-results'
+  | 'tx-sos-unopposed'
   | 'tx-tlc-results'
   | 'ut-ltgov-results'
   | 'vt-sos-results'
+  | 'wi-county-canvass'
   | 'wi-dane-results'
   | 'wv-sos-results'
   | 'wy-sos-results'
@@ -138,10 +156,17 @@ export interface StateResultsSource {
   readonly severalPerDate?: boolean;
   /** True when each export holds a single county's slice (guards multi-county shared districts). */
   readonly countyScoped?: boolean;
+  /**
+   * Allows falling back to the office's full seat count when an export prints no vote-for count
+   * (e.g., counties whose summary PDFs omit Vote For or whose ElectionStats contests print 0
+   * ballots). Accepts a boolean or a per-tally predicate so fallback stays scoped to affected
+   * counties.
+   */
+  readonly allowOfficeSizeFallback?: boolean | ((tally: ContestTally) => boolean);
   /** True for newly registered sources that should backfill listed past dates a few per run. */
   readonly backfillListedDates?: boolean;
   /** For a known set of independent files, resume partial dates even after the due window. */
-  expectedExportUrls?(date: string): readonly string[];
+  expectedExportUrls?: ((date: string) => readonly string[]) | undefined;
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */

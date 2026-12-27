@@ -123,15 +123,15 @@ function countyOffices(from: PilotRun, key: string): Row[] {
 
 /**
  * The offices every county gets from the fragment, worked by hand from its entries: the county
- * judge, the six officers of art. 7, secs. 19 and 46, the county clerk's placeholder seat (each
- * county may elect one, Amendment 41 as amended by Amendment 95, and no source read names which),
- * and one justice of the peace for each quorum court district.
+ * judge, the seven county officers of art. 7, secs. 19 and 46 (including the single-seat county
+ * clerk confirmed across all 75 Arkansas counties), and one justice of the peace for each quorum
+ * court district.
  */
 function expectedOffices(county: string, districts: number): Row[] {
   const rows: Row[] = [
     [`${county} Assessor`, 'county-assessor', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
-    [`${county} Clerk`, 'county-clerk', 1, true],
+    [`${county} Clerk`, 'county-clerk', 1, false],
     [`${county} Constable`, 'county-row-other', 1, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Judge`, 'county-executive', 1, false],
@@ -250,11 +250,10 @@ describe('Arkansas counties fragment', () => {
     ]);
     expect(arCountiesPart.trackSets).toEqual([AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR]);
     expect(whole.template.county_pay).toBe('local');
-    // One placeholder entry, the county clerk's. Constables use seat_count_known: false so each
-    // county expands an office for township constables whose count varies locally.
-    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([
-      'county-clerk',
-    ]);
+    // No placeholder county entries remain: county clerks have a verified single seat across all
+    // 75 counties, and constables use seat_count_known: false so each county expands an office for
+    // township constables whose count varies locally.
+    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -457,7 +456,7 @@ describe('Arkansas counties fragment', () => {
     ).toEqual([['nonpartisan', '2025-11-03', '2025-11-12', '2025-07-20', '2025-09-18', null]]);
   });
 
-  it('the county clerk is the only placeholder office of a county', () => {
+  it('every county clerk expands as a single-seat non-placeholder office', () => {
     for (const [from, key, county] of [
       [run, PULASKI_COUNTY, 'Pulaski County'],
       [run, CRAIGHEAD_COUNTY, 'Craighead County'],
@@ -470,7 +469,14 @@ describe('Arkansas counties fragment', () => {
           .filter((o) => o.placeholder)
           .map((o) => [o.title, o.office_type_id, o.seats]),
         key,
-      ).toEqual([[`${county} Clerk`, 'county-clerk', 1]]);
+      ).toEqual([]);
+      const clerk = officeByTitle(from, key, `${county} Clerk`);
+      expect([clerk.office_type_id, clerk.seats, clerk.body_size, clerk.placeholder], key).toEqual([
+        'county-clerk',
+        1,
+        1,
+        false,
+      ]);
     }
   });
 });
@@ -659,15 +665,28 @@ describe('Arkansas statute pass, county', () => {
     expect(mergedEntry('sheriff').powers[0]?.citation).toBe(
       'Ark. Code § 14-14-1301(a)(5)(B)(i) (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)',
     );
-    // The county clerk's statute power is on its placeholder entry (7-5-401(a)); a placeholder
-    // office expands no power row (PIPE-expand step 2).
+    // The county clerk's statute power (Ark. Code § 7-5-401(a)) now expands onto every county clerk.
     expect(mergedEntry('county-clerk').powers.map((p): PowerRow => [p.power, p.relevance])).toEqual(
       [['election-administration', 2]],
     );
     expect(mergedEntry('county-clerk').powers[0]?.quote).toBe(
       'The county clerk shall be the custodian of the absentee ballots and early voting ballots for any early voting conducted by the county clerk.',
     );
-    expect(powersOf(merged, PULASKI_COUNTY, 'Pulaski County Clerk')).toEqual([]);
+    expect(
+      powersOf(merged, PULASKI_COUNTY, 'Pulaski County Clerk').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'election-administration',
+        2,
+        'The county clerk shall be the custodian of the absentee ballots and early voting ballots for any early voting conducted by the county clerk.',
+        ELC,
+      ],
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -748,7 +767,9 @@ describe('Arkansas statute pass, county', () => {
       year_offset: 1,
     });
     expect(assessorStart?.citation).toBe('Ark. Code 14-15-201; 21-1-102');
-    // No other county officer's, justice's or prosecuting attorney's term start is loaded here.
+    // Ark. Code 21-1-102(a)(1): county officers, justices of the peace, and prosecuting attorneys
+    // begin on January 1 following their election.
+    const jan1After = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
     for (const key of [
       'county-judge',
       'sheriff',
@@ -760,7 +781,7 @@ describe('Arkansas statute pass, county', () => {
       ...JUSTICES,
       'prosecuting-attorney-district-6',
     ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      expect(mergedEntry(key).term_start?.value, key).toEqual(jan1After);
     }
   });
 });

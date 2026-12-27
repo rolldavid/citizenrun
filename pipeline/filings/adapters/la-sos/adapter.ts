@@ -23,7 +23,7 @@ import type {
   RawSnapshot,
 } from '../../types.ts';
 import { resolveOffice } from './contest-map.ts';
-import { resolveLaElection } from './elections.ts';
+import { laLabelDate, resolveLaElection } from './elections.ts';
 import {
   LA_HOST,
   LA_LIST_URL,
@@ -147,12 +147,20 @@ function readRecord(record: readonly string[], parse: ParseContext): Read | null
       throw error;
     }
   }
-  const party = laParty(cell(record, COLUMN.party));
-  const first = resolveLaElection(label, null, party, parse);
-  if (first === null) {
+  const rawParty = laParty(cell(record, COLUMN.party));
+  const date = laLabelDate(label);
+  if (date === null) {
     return null;
   }
   const district = cell(record, COLUMN.district);
+  // Closed-primary labels carry " - Democratic Party" / " - Republican Party"; use that party
+  // for election selection when the candidate row's party column is blank.
+  const closedPrimaryMatch =
+    /(?:^|\s*-\s*|\s+)(democratic|republican|libertarian|green|independent)\s+party$/iu.exec(
+      district,
+    );
+  const party =
+    rawParty ?? (closedPrimaryMatch?.[1] === undefined ? null : laParty(closedPrimaryMatch[1]));
   const draft: AllowedFilingRow = {
     name,
     ...nameParts(name, LA_SOS_NAME_FORMAT),
@@ -162,11 +170,14 @@ function readRecord(record: readonly string[], parse: ParseContext): Read | null
     party,
     filed_on: isoDate(cell(record, COLUMN.filed)),
     status,
-    election_date: first.date,
+    election_date: date,
     source_url: LA_LIST_URL,
   };
   const officeHint = resolveOffice(draft, parse);
-  const election = resolveLaElection(label, officeHint, party, parse) ?? first;
+  const election = resolveLaElection(label, officeHint, party, parse);
+  if (election === null) {
+    return null;
+  }
   return {
     row: { ...draft, election_date: election.date },
     electionKind: election.kind,

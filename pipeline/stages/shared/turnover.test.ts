@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { TermStartRule } from '../../templates/schema.ts';
 import {
+  IN_STATUTORY_HOLDOVER_OFFICE_TYPES,
   UNCONFIRMED_HOLDOVER_DAYS,
   addCalendarDays,
   effectiveEvidenceDate,
   evaluateTurnoverFreshness,
   latestTermStartOnOrBefore,
+  statutoryHoldoverPolicy,
 } from './turnover.ts';
 
 const JAN_1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
@@ -188,5 +190,111 @@ describe('turnover freshness and undated-page hold', () => {
         reviewDate: '2027-03-01',
       }),
     ).toEqual({ status: 'expired', reason: 'review_date_passed' });
+  });
+
+  it('scopes statutory holdover to Indiana local/county offices and excludes MI/NJ townships and IN legislators', () => {
+    for (const officeType of [
+      'township-officer',
+      'township-board',
+      'city-council',
+      'city-officer',
+      'school-board',
+      'county-commission',
+      'county-executive',
+    ]) {
+      expect(IN_STATUTORY_HOLDOVER_OFFICE_TYPES.has(officeType)).toBe(true);
+      const policy = statutoryHoldoverPolicy('IN', officeType);
+      expect(policy.mode).toBe('hold_until_successor');
+    }
+
+    // Ind. Const. art. 15, § 3 explicitly excludes General Assembly members; federal/party offices also excluded.
+    expect(statutoryHoldoverPolicy('IN', 'state-house')).toEqual({ mode: 'default' });
+    expect(statutoryHoldoverPolicy('IN', 'state-senate')).toEqual({ mode: 'default' });
+    expect(statutoryHoldoverPolicy('IN', 'us-house')).toEqual({ mode: 'default' });
+    expect(statutoryHoldoverPolicy('IN', 'party-precinct-committee')).toEqual({ mode: 'default' });
+
+    // Michigan and New Jersey townships have explicit statutory bars against holdover past term end.
+    expect(statutoryHoldoverPolicy('MI', 'township-officer')).toEqual({
+      mode: 'no_holdover',
+      citation: 'MCL 168.362',
+    });
+    expect(statutoryHoldoverPolicy('MI', 'township-board')).toEqual({
+      mode: 'no_holdover',
+      citation: 'MCL 168.362',
+    });
+    expect(statutoryHoldoverPolicy('NJ', 'township-board')).toEqual({
+      mode: 'no_holdover',
+      citation: 'N.J.S.A. 40A:63',
+    });
+    expect(statutoryHoldoverPolicy('NJ', 'township-officer')).toEqual({
+      mode: 'no_holdover',
+      citation: 'N.J.S.A. 40A:63',
+    });
+  });
+
+  it('applies Indiana statutory holdover only when certified results confirm no successor, never when unloaded, and never for MI/NJ townships', () => {
+    const inTownship = statutoryHoldoverPolicy('IN', 'township-officer');
+    const miTownship = statutoryHoldoverPolicy('MI', 'township-officer');
+    const njTownship = statutoryHoldoverPolicy('NJ', 'township-board');
+
+    // Indiana township officer with certified 2026 file showing no winner stays held on Jan 2 and past 90 days.
+    for (const today of ['2027-01-02', '2027-04-15']) {
+      expect(
+        evaluateTurnoverFreshness({
+          today,
+          termStartedOn: '2027-01-01',
+          evidenceDate: '2026-12-31',
+          hasBaselineComparison: true,
+          hasCertifiedWinner: false,
+          holdoverPolicy: inTownship,
+          noSuccessorCertified: true,
+        }),
+      ).toEqual({
+        status: 'hold_statutory',
+        reason: 'statutory_holdover_no_successor',
+        citation: 'Ind. Const. art. 15, § 3; IC 3-13-10-6.5; IC 36-6-4-2',
+      });
+    }
+
+    // Never apply statutory holdover when results are not loaded yet (noSuccessorCertified is false).
+    expect(
+      evaluateTurnoverFreshness({
+        today: '2027-04-15',
+        termStartedOn: '2027-01-01',
+        evidenceDate: '2026-12-31',
+        hasBaselineComparison: true,
+        hasCertifiedWinner: false,
+        holdoverPolicy: inTownship,
+        noSuccessorCertified: false,
+      }),
+    ).toEqual({ status: 'expired', reason: 'hold_window_elapsed' });
+
+    // A certified winner always supersedes the sitting Indiana officer.
+    expect(
+      evaluateTurnoverFreshness({
+        today: '2027-01-02',
+        termStartedOn: '2027-01-01',
+        evidenceDate: '2026-12-31',
+        hasBaselineComparison: true,
+        hasCertifiedWinner: true,
+        holdoverPolicy: inTownship,
+        noSuccessorCertified: false,
+      }),
+    ).toEqual({ status: 'superseded_by_winner', reason: 'stale_unchanged_page' });
+
+    // Michigan and New Jersey townships expire immediately on Jan 2 with no holdover stay.
+    for (const policy of [miTownship, njTownship]) {
+      expect(
+        evaluateTurnoverFreshness({
+          today: '2027-01-02',
+          termStartedOn: '2027-01-01',
+          evidenceDate: '2026-12-31',
+          hasBaselineComparison: true,
+          hasCertifiedWinner: false,
+          holdoverPolicy: policy,
+          noSuccessorCertified: true,
+        }),
+      ).toEqual({ status: 'expired', reason: 'statutory_no_holdover' });
+    }
   });
 });

@@ -8,6 +8,7 @@ import {
   MONTANA_CANDIDATES,
   TRACER_RESULTS,
   VOTEWA_SCHEDULED_RACES,
+  VOTEWA_SCHEDULED_RACES_YEARS,
   aspnetListRecipe,
   findExportTarget,
 } from './aspnet.ts';
@@ -66,28 +67,50 @@ describe('the ASP.NET export recipes', () => {
     expect(findExportTarget('<form><input name="a" value="Search" /></form>')).toBeNull();
   });
 
-  it('VoteWA scheduled races over HTTP: one postback, the list at its raw/filings key with a sidecar', async () => {
+  it('VoteWA scheduled races over HTTP: one postback per year (2026-2032), posting each year hidden fields with a sidecar', async () => {
     const { ctx, bucket, fetcher, manifest } = collectContext({
       now: AT,
       state: 'WA',
-      handler: (req) =>
-        req.method === 'POST'
+      handler: (req) => {
+        const year = new URL(req.url).searchParams.get('y') ?? 'none';
+        return req.method === 'POST'
           ? { status: 200, body: EXPORT, contentType: 'text/csv; charset=utf-8;' }
-          : { status: 200, body: PAGE, contentType: 'text/html; charset=utf-8' },
+          : {
+              status: 200,
+              body: PAGE.replace('id="__VIEWSTATE" value="', `id="__VIEWSTATE" value="Y${year}-`),
+              contentType: 'text/html; charset=utf-8',
+            };
+      },
     });
     const outcome = await aspnetListRecipe(VOTEWA_SCHEDULED_RACES, http).run(ctx);
-    const key = 'raw/filings/WA/2026-12-09/wa-scheduled-races/200000Z.csv';
-    expect(outcome).toMatchObject({ result: 'saved', files: [{ key, via: 'http' }], rows: null });
-    expect(fetcher.requests.map((req) => req.method)).toEqual(['GET', 'GET', 'POST']);
-    const post = new URLSearchParams(
-      Buffer.from(fetcher.requests[2]?.body ?? new Uint8Array()).toString('utf8'),
-    );
-    expect(post.get('__EVENTTARGET')).toBe(TARGET);
-    expect(await bucket.getBytes(key)).toEqual(EXPORT);
-    const sidecar = await bucket.getJson(key.replace(/\.csv$/u, '.json'), FilingSidecarSchema);
-    expect(sidecar).toMatchObject({ url: VOTEWA_SCHEDULED_RACES.pageUrl, status: 200 });
+    const expectedFiles = VOTEWA_SCHEDULED_RACES_YEARS.map((year) => ({
+      key: `raw/filings/WA/2026-12-09/wa-scheduled-races/200000Z-${String(year)}.csv`,
+      via: 'http',
+    }));
+    expect(outcome).toMatchObject({ result: 'saved', files: expectedFiles, rows: null });
+    expect(fetcher.requests).toHaveLength(VOTEWA_SCHEDULED_RACES_YEARS.length * 2);
+    for (let i = 0; i < VOTEWA_SCHEDULED_RACES_YEARS.length; i += 1) {
+      const year = VOTEWA_SCHEDULED_RACES_YEARS[i];
+      const getReq = fetcher.requests[i * 2];
+      const postReq = fetcher.requests[i * 2 + 1];
+      expect(getReq?.method).toBe('GET');
+      expect(getReq?.url).toBe(`https://voter.votewa.gov/ScheduledRaces.aspx?y=${String(year)}`);
+      expect(postReq?.method).toBe('POST');
+      const post = new URLSearchParams(
+        Buffer.from(postReq?.body ?? new Uint8Array()).toString('utf8'),
+      );
+      expect(post.get('__EVENTTARGET')).toBe(TARGET);
+      expect(post.get('__VIEWSTATE')).toMatch(new RegExp(`^Y${String(year)}-`));
+      const key = `raw/filings/WA/2026-12-09/wa-scheduled-races/200000Z-${String(year)}.csv`;
+      expect(await bucket.getBytes(key)).toEqual(EXPORT);
+      const sidecar = await bucket.getJson(key.replace(/\.csv$/u, '.json'), FilingSidecarSchema);
+      expect(sidecar).toMatchObject({
+        url: `https://voter.votewa.gov/ScheduledRaces.aspx?y=${String(year)}`,
+        status: 200,
+      });
+    }
     expect(await keysUnder(bucket, 'cache/')).toEqual([]);
-    expect(manifest.rows).toMatchObject([{ source_id: 'wa-scheduled-races', via: 'http', key }]);
+    expect(manifest.rows).toHaveLength(VOTEWA_SCHEDULED_RACES_YEARS.length);
   });
 
   it('a challenge to the page is reported as a challenge, and nothing is stored', async () => {

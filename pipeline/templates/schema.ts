@@ -235,11 +235,35 @@ export const OfficeEntrySchema = z.strictObject({
       label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
       // D-965: members each district elects, only with arrangement 'by_district'; absent: 1
       per_district: z.int().min(1).max(10).optional(),
+      // Explicit district/ward labels for non-contiguous or uniquely named districts.
+      district_labels: z
+        .array(
+          z.union([
+            text(80),
+            z.strictObject({
+              label: text(80),
+              seats: z.int().min(1).max(10),
+            }),
+          ]),
+        )
+        .min(1)
+        .max(60)
+        .optional(),
     })
     .refine((seats) => seats.per_district === undefined || seats.arrangement === 'by_district', {
       path: ['per_district'],
       message: 'per_district belongs to a by_district office',
-    }),
+    })
+    .refine(
+      (seats) =>
+        seats.district_labels === undefined ||
+        seats.arrangement === 'by_district' ||
+        seats.arrangement === 'mixed',
+      {
+        path: ['district_labels'],
+        message: 'district_labels belongs to a by_district or mixed office',
+      },
+    ),
   body_size: cited(z.int().min(1)).nullable(),
   stagger: z.array(StaggerGroupSchema).max(6), // empty: every seat is elected together; a by_district office carries no group (PIPE-expand step 10)
   term_years: cited(z.number().positive().max(15)).nullable(),
@@ -302,7 +326,7 @@ export const GovernmentTypeSchema = z.strictObject({
   school_levels: z.array(text(100)).nullable(), // narrows by SCHOOL_LEVEL_DESCRIPTION
   name_pattern: z.string().max(300).optional(), // narrows by unit name (case-insensitive regex)
   elected: cited(z.boolean()), // false: no offices and no placeholder
-  offices: z.array(OfficeEntrySchema).max(120), // PIPE-template-schema: 120 (40 before)
+  offices: z.array(OfficeEntrySchema).max(250), // PIPE-template-schema: 250 (120 before)
 });
 
 export const SpecialDistrictBlockSchema = z.strictObject({

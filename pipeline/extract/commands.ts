@@ -70,9 +70,9 @@ type AllDeps = AiCommandDeps &
   Partial<DonorCommandDeps> &
   Partial<SummaryCommandDeps>;
 
-/** Logs `ai.skipped` once and returns true when the key is not set (D-562). */
+/** Logs `ai.skipped` once and returns true when no AI key is set (D-562). */
 export function skipWithoutKey(ctx: RunContext, command: string): boolean {
-  if (ctx.env.ANTHROPIC_API_KEY !== null) {
+  if (ctx.env.ANTHROPIC_API_KEY !== null || (ctx.env.ANTHROPIC_API_KEY_2 ?? null) !== null) {
     return false;
   }
   ctx.log.warn('ai.skipped', { command, reason: 'no_key' });

@@ -112,13 +112,15 @@ describe('la-officials', () => {
       'Council Member,Metro District  4,Taylor,Landry,,100 Main St,Baton Rouge,LA,70801,225-555-0110,Democrat,Black,Female,12/31/2028,EAST BATON ROUGE ',
       "Police Juror,District  2,Casey 'Bud',Guidry,,200 River Rd,Crowley,LA,70526,337-555-0111,Republican,White,Male,01/09/2028,ACADIA ",
       "Police Juror,District  3,'Pat',Daigle,,201 River Rd,Crowley,LA,70526,337-555-0114,Republican,White,Male,01/09/2028,ACADIA ",
+      'Police Juror,District  5,"""Chris""",Boudreaux,,202 River Rd,Crowley,LA,70526,337-555-0115,Republican,White,Male,01/09/2028,ACADIA ',
+      "Police Juror,District  6,O'Neal,Hebert,,203 River Rd,Crowley,LA,70526,337-555-0116,Democrat,White,Male,01/09/2028,ACADIA ",
       'Police Juror,District  4,Riley,Broussard,,300 Lake Rd,Cameron,LA,70631,337-555-0112,No Party,White,Male,01/09/2028,CAMERON ',
       'Police Juror,District  4,Quinn,Fontenot,,301 Lake Rd,Cameron,LA,70631,337-555-0113,No Party,White,Female,01/09/2028,CAMERON ',
     ].join('\n');
 
     const parsedBody = parseLaOfficeCsv(endpointById('245_0'), bodyCsv, '2026-12-22');
     // Preserves distinct co-sitting members sharing a label (e.g., Cameron Parish District 4).
-    expect(parsedBody?.rows).toHaveLength(5);
+    expect(parsedBody?.rows).toHaveLength(7);
     expect(parsedBody?.rows[0]).toMatchObject({
       unit: { state: 'LA', name: 'Baton Rouge', kind: 'city', county: 'East Baton Rouge' },
       officeTitle: 'Metropolitan Council Member',
@@ -131,6 +133,22 @@ describe('la-officials', () => {
       bodyName: 'Police Jury',
       seat: 'District 2',
       holder: { full: "Casey 'Bud' Guidry", first: 'Casey', last: 'Guidry', nickname: 'Bud' },
+    });
+    // Leading quotes wrapping a first name are stripped in full, while middle nicknames and internal apostrophes stay intact.
+    expect(parsedBody?.rows[2]?.holder).toMatchObject({
+      full: 'Pat Daigle',
+      first: 'Pat',
+      last: 'Daigle',
+    });
+    expect(parsedBody?.rows[3]?.holder).toMatchObject({
+      full: 'Chris Boudreaux',
+      first: 'Chris',
+      last: 'Boudreaux',
+    });
+    expect(parsedBody?.rows[4]?.holder).toMatchObject({
+      full: "O'Neal Hebert",
+      first: "O'Neal",
+      last: 'Hebert',
     });
 
     const schoolCsv = [
@@ -272,6 +290,145 @@ describe('la-officials', () => {
       expect(result.counts.holders).toBe(1);
       expect(result.counts.droppedContact).toBe(0);
     }
+  });
+
+  it('parses justices of the peace and constables with plural titles, normalized ward labels, consolidated parishes, 2-seat wards, and sitting/incoming dedup', () => {
+    const jpCsv = [
+      CSV_HEADER,
+      // Plural title + 2-seat ward: both sitting incumbents share 2026-12-31 -> keep both.
+      'Justice(s) of the Peace,Justice of the Peace District 3,Alex,Fontenot,,10 Oak St,Benton,LA,71006,318-555-0101,Republican,White,Male,12/31/2026,BOSSIER ',
+      'Justice(s) of the Peace,Justice of the Peace District 3,Blair,Landry,,11 Oak St,Benton,LA,71006,318-555-0102,Republican,White,Female,12/31/2026,BOSSIER ',
+      // Sitting + incoming for same seat: keep sitting on Dec 26, incoming on Jan 1.
+      'Justice of the Peace,Justice of the Peace District 5A,Casey,Old,,20 Main St,Vidalia,LA,71373,318-555-0103,Democrat,Black,Male,12/31/2026,CONCORDIA ',
+      'Justice of the Peace,Justice of the Peace District 5A,Devon,Winner,,21 Main St,Vidalia,LA,71373,318-555-0104,Democrat,Black,Female,12/31/2032,CONCORDIA ',
+      // Unusual labels & consolidated parishes:
+      'Justice of the Peace,1st Justice Court,Ellis,Boudreaux,,30 Bay St,Gonzales,LA,70737,225-555-0105,Republican,White,Male,12/31/2026,ASCENSION ',
+      'Justice of the Peace,1st Justice of the Peace Ward,Fran,Hebert,,31 Bay St,Napoleonville,LA,70390,985-555-0106,Democrat,White,Female,12/31/2026,ASSUMPTION ',
+      'Justice of the Peace,"JOP Ward 2, District 1",Gale,Guidry,,32 Bay St,Baton Rouge,LA,70801,225-555-0107,Republican,White,Male,12/31/2026,EAST BATON ROUGE ',
+      'Justice of the Peace,Justice of the Peace Ward 1,Hal,Trahan,,33 Bay St,Houma,LA,70360,985-555-0108,Republican,White,Male,12/31/2026,TERREBONNE ',
+      'Justice of the Peace,Justice of the Peace Parishwide,Iris,Daigle,,34 Bay St,St. Francisville,LA,70775,225-555-0109,No Party,White,Female,12/31/2026,WEST FELICIANA ',
+    ].join('\n');
+
+    const dec26 = parseLaOfficeCsv(endpointById('265_0'), jpCsv, '2026-12-26');
+    expect(dec26?.rows).toHaveLength(8);
+    expect(dec26?.rows.filter((r) => r.unit.name === 'Bossier Parish')).toHaveLength(2);
+    expect(dec26?.rows.find((r) => r.unit.name === 'Concordia Parish')?.holder?.full).toBe(
+      'Casey Old',
+    );
+    expect(dec26?.rows.find((r) => r.unit.name === 'Ascension Parish')?.seat).toBe('District 1');
+    expect(dec26?.rows.find((r) => r.unit.name === 'Assumption Parish')?.seat).toBe('Ward 1');
+    expect(dec26?.rows.find((r) => r.unit.name === 'Baton Rouge')).toMatchObject({
+      unit: { state: 'LA', name: 'Baton Rouge', kind: 'city', county: 'East Baton Rouge' },
+      officeTitle: 'Justice of the Peace',
+      seat: 'Ward 2, District 1',
+    });
+    expect(dec26?.rows.find((r) => r.unit.name === 'Houma')).toMatchObject({
+      unit: { state: 'LA', name: 'Houma', kind: 'city', county: 'Terrebonne' },
+      seat: 'Ward 1',
+    });
+    expect(dec26?.rows.find((r) => r.unit.name === 'West Feliciana Parish')?.seat).toBeNull();
+
+    // On Jan 1, 2027, incoming winner replaces sitting Concordia incumbent and keeps 2032-12-31 termEnd.
+    const jan01 = parseLaOfficeCsv(endpointById('265_0'), jpCsv, '2027-01-01');
+    const concordiaJan = jan01?.rows.find((r) => r.unit.name === 'Concordia Parish');
+    expect(concordiaJan?.holder?.full).toBe('Devon Winner');
+    expect(concordiaJan?.termEnd).toBe('2032-12-31');
+
+    // Constables: plural title, Rapides/Caddo/Sabine/Madison/Orleans labels, undated appointee.
+    const conCsv = [
+      CSV_HEADER,
+      'Constable(s),Justice of the Peace District 6,Jude,Comeaux,,40 Elm St,Opelousas,LA,70570,337-555-0110,Democrat,Black,Male,12/31/2026,ST. LANDRY ',
+      'Constable,"Justice of the Peace Ward 7, 2nd Just. Crt.",Kaye,Thibodeaux,,41 Elm St,Alexandria,LA,71301,318-555-0111,Republican,White,Female,12/31/2026,RAPIDES ',
+      'Constable,"Justice of the Peace Ward 3, Mooringsport D.",Lane,Broussard,,42 Elm St,Shreveport,LA,71101,318-555-0112,Republican,White,Male,12/31/2026,CADDO ',
+      'Constable,Justice of the Peace & Constable District 2,Mona,Dupuis,,43 Elm St,Many,LA,71449,318-555-0113,Republican,White,Female,12/31/2026,SABINE ',
+      'Constable,Justice of the Peace Districts 1 & 3,Noel,Gauthier,,44 Elm St,Tallulah,LA,71282,318-555-0114,Democrat,Black,Male,12/31/2026,MADISON ',
+      'Constable,"1st City Court, City of New Orleans",Otis,LeBlanc,,45 Elm St,New Orleans,LA,70112,504-555-0115,Democrat,Black,Male,12/31/2026,ORLEANS ',
+      'Constable,Justice of the Peace District 4,Pat,Appointed,,46 Elm St,DeRidder,LA,70634,337-555-0116,Republican,White,Male,,BEAUREGARD ',
+    ].join('\n');
+    const parsedCon = parseLaOfficeCsv(endpointById('267_0'), conCsv, '2026-12-26');
+    expect(parsedCon?.rows).toHaveLength(7);
+    expect(parsedCon?.rows.find((r) => r.unit.name === 'Rapides Parish')?.seat).toBe(
+      'Ward 7, District 2',
+    );
+    expect(parsedCon?.rows.find((r) => r.unit.name === 'Caddo Parish')?.seat).toBe(
+      'Ward 3, Mooringsport District',
+    );
+    expect(parsedCon?.rows.find((r) => r.unit.name === 'Sabine Parish')?.seat).toBe('District 2');
+    expect(parsedCon?.rows.find((r) => r.unit.name === 'Madison Parish')?.seat).toBe(
+      'Districts 1 and 3',
+    );
+    expect(parsedCon?.rows.find((r) => r.unit.name === 'New Orleans')?.seat).toBe('1st City Court');
+    expect(parsedCon?.rows.find((r) => r.unit.name === 'Beauregard Parish')).toMatchObject({
+      seat: 'District 4',
+      termEnd: null,
+      selection: 'appointed',
+    });
+  });
+
+  it('holds four-year term ends later than 2031-01-15 without dropping the officeholder', () => {
+    const csv = [
+      CSV_HEADER,
+      // Suspect late four-year end (e.g. 2034) -> hold termEnd to null, keep person.
+      'Council Member,District 2,Quinn,Arceneaux,,50 Main St,Gonzales,LA,70737,225-555-0120,Republican,White,Male,12/31/2034,ASCENSION ',
+      // Valid four-year end on 2031-01-15 -> keep date.
+      'Council Member,District 3,Riley,Babin,,51 Main St,Gonzales,LA,70737,225-555-0121,Republican,White,Female,01/15/2031,ASCENSION ',
+    ].join('\n');
+
+    const parsed = parseLaOfficeCsv(endpointById('245_0'), csv, '2026-12-26');
+    expect(parsed?.heldTermEnd).toBe(1);
+    expect(parsed?.rows).toHaveLength(2);
+    const held = parsed?.rows.find((r) => r.seat === 'District 2');
+    expect(held?.holder?.full).toBe('Quinn Arceneaux');
+    expect(held?.termEnd).toBeNull();
+    expect(held?.quote).not.toContain('12/31/2034');
+    expect(parsed?.rows.find((r) => r.seat === 'District 3')?.termEnd).toBe('2031-01-15');
+  });
+
+  it('parses city court judges, city marshals, city court clerks, parish/juvenile/family judges, and Greater Lafourche Port Commission', () => {
+    const cityJudgeCsv = [
+      CSV_HEADER,
+      'City Judge,"City Court, Division A, City of Lake Charles",Sam,Benoit,,60 Oak,Lake Charles,LA,70601,337-555-0130,Republican,White,Male,12/31/2026,CALCASIEU ',
+      '"City Judge, City Court","Elec. Dist. 1, Div. A, City of Shreveport",Tess,Claiborne,,61 Oak,Shreveport,LA,71101,318-555-0131,Democrat,Black,Female,12/31/2026,BOSSIER & CADDO ',
+    ].join('\n');
+    const parsedJudges = parseLaOfficeCsv(endpointById('250_0'), cityJudgeCsv, '2026-12-26');
+    expect(parsedJudges?.rows).toHaveLength(2);
+    expect(parsedJudges?.rows[0]).toMatchObject({
+      unit: { name: 'Lake Charles', kind: 'city', county: 'Calcasieu' },
+      officeTitle: 'City Judge',
+      seat: 'Division A',
+    });
+    expect(parsedJudges?.rows[1]).toMatchObject({
+      unit: { name: 'Shreveport', kind: 'city', county: 'Bossier' },
+      officeTitle: 'City Judge',
+      seat: 'Election District 1, Division A',
+    });
+
+    const familyCsv = [
+      CSV_HEADER,
+      '"Judge, Family Court","Election Section 3, Division D",Uma,Delacroix,,62 Oak,Baton Rouge,LA,70801,225-555-0132,Democrat,Black,Female,12/31/2026,EAST BATON ROUGE ',
+    ].join('\n');
+    const parsedFam = parseLaOfficeCsv(endpointById('220_0'), familyCsv, '2026-12-26');
+    expect(parsedFam?.rows[0]).toMatchObject({
+      unit: { name: 'Baton Rouge', kind: 'city', county: 'East Baton Rouge' },
+      officeTitle: 'Family Court Judge',
+      seat: 'Election Section 3, Division D',
+    });
+
+    const portCsv = [
+      CSV_HEADER,
+      'Member,"Greater Lafourche Port Commission, Div. A",Vic,Gisclair,,63 Oak,Galliano,LA,70354,985-555-0133,Republican,White,Male,12/31/2030,LAFOURCHE ',
+    ].join('\n');
+    const parsedPort = parseLaOfficeCsv(endpointById('260_0'), portCsv, '2026-12-26');
+    expect(parsedPort?.rows[0]).toMatchObject({
+      unit: {
+        name: 'Greater Lafourche Port Commission',
+        kind: 'special_district',
+        county: 'Lafourche',
+      },
+      officeTitle: 'Port Commissioner',
+      seat: 'Division A',
+      termEnd: '2030-12-31',
+    });
   });
 
   it('keeps undated appointed rows and parses Justice of the Peace and Constable exports', () => {

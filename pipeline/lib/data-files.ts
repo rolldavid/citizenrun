@@ -38,6 +38,19 @@ import {
   loadScreenKeywords,
   validateRecordsDir,
 } from './data-files-records.ts';
+import {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+} from './county-combined-offices.ts';
+import type {
+  CountyCombinedOfficeFamily,
+  CountyCombinedOfficeIndex,
+  CountyCombinedOfficeRow,
+} from './county-combined-offices.ts';
 import { DONOR_CATEGORIES_FILE, DonorCategoriesFileSchema } from './data-files-categories.ts';
 import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-files-funding.ts';
 import type { StateDonorsFile } from './data-files-funding.ts';
@@ -669,6 +682,77 @@ export const StatewideWikidataFileSchema = z.strictObject({
 });
 export type StatewideWikidataFile = z.infer<typeof StatewideWikidataFileSchema>;
 
+const WIKIDATA_QID = /^Q\d+$/u;
+
+export const GovernorTermEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    position_id: z.string().regex(WIKIDATA_QID, 'not a Wikidata position Q-id'),
+    person_id: z.string().regex(WIKIDATA_QID, 'not a Wikidata person Q-id'),
+    since: IsoDateSchema,
+    until: IsoDateSchema.nullable(),
+    until_as_printed: IsoDateSchema.nullable().optional(),
+    agrees_with_openstates: z.enum(['yes', 'not in that file', 'start not found']),
+  })
+  .refine((entry) => entry.until === null || entry.since < entry.until, {
+    message: 'since must precede until',
+    path: ['until'],
+  });
+export type GovernorTermEntry = z.infer<typeof GovernorTermEntrySchema>;
+
+export const GovernorTermsFileSchema = z
+  .strictObject({
+    schema_version: z.literal(1),
+    entries: z.array(GovernorTermEntrySchema).min(1).max(2000),
+  })
+  .superRefine((file, ctx) => {
+    const byState = new Map<string, { index: number; entry: GovernorTermEntry }[]>();
+    const seen = new Set<string>();
+    file.entries.forEach((entry, index) => {
+      const key = `${entry.state}|${entry.person_id}|${entry.since}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['entries', index, 'since'],
+          message: 'duplicate governor term entry',
+        });
+      }
+      seen.add(key);
+      const list = byState.get(entry.state) ?? [];
+      list.push({ index, entry });
+      byState.set(entry.state, list);
+    });
+    for (const items of byState.values()) {
+      const openEnded = items.filter(({ entry }) => entry.until === null);
+      if (openEnded.length > 1) {
+        const extra = openEnded[1];
+        if (extra !== undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['entries', extra.index, 'until'],
+            message: 'a state may have at most one open-ended governor term',
+          });
+        }
+      }
+      const ordered = [...items].sort((a, b) =>
+        a.entry.since < b.entry.since ? -1 : a.entry.since > b.entry.since ? 1 : 0,
+      );
+      for (let i = 1; i < ordered.length; i += 1) {
+        const prev = ordered[i - 1];
+        const curr = ordered[i];
+        if (prev === undefined || curr === undefined) continue;
+        if (prev.entry.until === null || prev.entry.until > curr.entry.since) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['entries', curr.index, 'since'],
+            message: 'governor terms in one state must not overlap',
+          });
+        }
+      }
+    }
+  });
+export type GovernorTermsFile = z.infer<typeof GovernorTermsFileSchema>;
+
 export const BoundarySourceSchema = z
   .strictObject({
     key: RegisterIdSchema,
@@ -837,11 +921,27 @@ export const UnitOverrideSchema = z
     pid6: z.string().regex(/^\d{6}$/, 'not a six-digit PID6'),
     website: SafeUrlSchema.optional(),
     name: text(200).optional(),
+    // Two-digit FIPS state code when the listing assigns a unit to the wrong state.
+    fips_state: z
+      .string()
+      .regex(/^\d{2}$/, 'not a two-digit FIPS state code')
+      .optional(),
+    // Three-digit FIPS county code for an added unit or county correction.
+    fips_county: z
+      .string()
+      .regex(/^\d{3}$/, 'not a three-digit FIPS county code')
+      .optional(),
     // The unit's place code in the TIGER vintage in use, where the listing has an older one (D-887).
     fips_place: z
       .string()
       .regex(/^\d{5}$/, 'not a five-digit FIPS place code')
       .optional(),
+    tab: z
+      .enum(['General Purpose', 'Special District', 'School District', 'DEP School Dist'])
+      .optional(),
+    county_area_name: text(200).optional(),
+    school_level_description: text(200).optional(),
+    add: z.literal(true).optional(),
     exclude: z.literal(true).optional(),
     reason: text(500),
   })
@@ -849,9 +949,21 @@ export const UnitOverrideSchema = z
     (row) =>
       row.website !== undefined ||
       row.name !== undefined ||
+      row.fips_state !== undefined ||
       row.fips_place !== undefined ||
+      row.add !== undefined ||
       row.exclude !== undefined,
-    'an override sets website, name, fips_place or exclude',
+    'an override sets website, name, fips_state, fips_place, add or exclude',
+  )
+  .refine(
+    (row) => !(row.add === true && row.exclude === true),
+    'an override cannot set both add and exclude',
+  )
+  .refine(
+    (row) =>
+      row.add !== true ||
+      (row.name !== undefined && row.fips_state !== undefined && row.tab !== undefined),
+    'an added unit override requires name, fips_state and tab',
   );
 export type UnitOverride = z.infer<typeof UnitOverrideSchema>;
 
@@ -1319,6 +1431,7 @@ export const REGISTER_FILES = Object.freeze({
   sources: { file: 'sources.yaml', schema: SourcesFileSchema },
   photoTerms: { file: 'photo_terms.yaml', schema: z.array(PhotoTermsEntrySchema).max(5000) },
   statewideWikidata: { file: 'statewide-wikidata.yaml', schema: StatewideWikidataFileSchema },
+  governorTerms: { file: 'governor-terms.yaml', schema: GovernorTermsFileSchema },
   boundarySources: {
     file: 'boundary_sources.yaml',
     schema: z.array(BoundarySourceSchema).max(5000),
@@ -1432,6 +1545,10 @@ export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoT
 
 export function loadStatewideWikidata(dir: string = dataDir()): Promise<StatewideWikidataFile> {
   return load(dir, REGISTER_FILES.statewideWikidata.file, REGISTER_FILES.statewideWikidata.schema);
+}
+
+export function loadGovernorTerms(dir: string = dataDir()): Promise<GovernorTermsFile> {
+  return load(dir, REGISTER_FILES.governorTerms.file, REGISTER_FILES.governorTerms.schema);
 }
 
 export function loadBoundarySources(dir: string = dataDir()): Promise<readonly BoundarySource[]> {
@@ -2478,6 +2595,152 @@ export type {
   TermLimitRuleEntry,
   TermLimitsFile,
 } from './data-files-term-limits.ts';
+// --- data/county-local-directories.yaml ---
+
+export const COUNTY_LOCAL_DIRECTORIES_FILE = 'county-local-directories.yaml';
+
+export const COUNTY_DIRECTORY_SHAPES = [
+  'table',
+  'voter_report',
+  'block',
+  'inline',
+  'place_blocks',
+  'staff_cards',
+] as const;
+export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
+
+export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf'] as const;
+export type CountyDirectoryFormat = (typeof COUNTY_DIRECTORY_FORMATS)[number];
+
+export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line', 'none'] as const;
+export type CountyTermDateOrder = (typeof COUNTY_TERM_DATE_ORDERS)[number];
+
+export const COUNTY_DIRECTORY_UNIT_KINDS = [
+  'city',
+  'town',
+  'village',
+  'township',
+  'borough',
+  'municipality',
+  'school_district',
+  'special_district',
+] as const;
+export type CountyDirectoryUnitKind = (typeof COUNTY_DIRECTORY_UNIT_KINDS)[number];
+
+export const CountyDirectoryEditionLinkRuleSchema = z
+  .strictObject({
+    href_pattern: text(300)
+      .refine((pattern) => compiles(pattern), 'not a regular expression')
+      .nullable(),
+    text_pattern: text(300)
+      .refine((pattern) => compiles(pattern), 'not a regular expression')
+      .nullable()
+      .default(null),
+    direct_url: SafeUrlSchema,
+    pick: z.enum(['newest_year', 'direct']).default('newest_year'),
+  })
+  .superRefine((rule, ctx) => {
+    if (rule.pick === 'newest_year' && rule.href_pattern === null && rule.text_pattern === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['href_pattern'],
+        message: 'newest_year edition discovery needs href_pattern or text_pattern',
+      });
+    }
+  });
+export type CountyDirectoryEditionLinkRule = z.infer<typeof CountyDirectoryEditionLinkRuleSchema>;
+
+const PartialEditionDateSchema = z
+  .string()
+  .regex(
+    /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/,
+    'not YYYY, YYYY-MM, or YYYY-MM-DD',
+  );
+
+export const CountyBoardDistrictConfigSchema = z.strictObject({
+  expected_districts: z.int().min(1).max(100),
+  term_end: PartialEditionDateSchema.nullable().default(null),
+});
+export type CountyBoardDistrictConfig = z.infer<typeof CountyBoardDistrictConfigSchema>;
+
+export const CountyLocalDirectoryEntrySchema = z
+  .strictObject({
+    directory: RegisterIdSchema,
+    state: StateCodeSchema,
+    county: text(120),
+    county_geoid: GeoidCountySchema,
+    publisher: text(200),
+    landing_url: SafeUrlSchema,
+    edition_link: CountyDirectoryEditionLinkRuleSchema,
+    format: z.enum(COUNTY_DIRECTORY_FORMATS),
+    shape: z.enum(COUNTY_DIRECTORY_SHAPES),
+    term_date_order: z.enum(COUNTY_TERM_DATE_ORDERS),
+    skip_words: z.array(text(120)).max(200).default([]),
+    expected_refresh_by: IsoDateSchema,
+    turnover_hold_on: IsoDateSchema.nullable().default(null),
+    edition_date: PartialEditionDateSchema.nullable().default(null),
+    last_election_date: IsoDateSchema.nullable().default(null),
+    effective_from: IsoDateSchema.nullable().default(null),
+    expected_kinds: z.array(z.enum(COUNTY_DIRECTORY_UNIT_KINDS)).min(1).max(8),
+    county_board: CountyBoardDistrictConfigSchema.nullable().default(null),
+    column_split: z.boolean().default(false),
+    name_order: z.enum(['first_last', 'last_first']).default('first_last'),
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    const prefix = `${entry.state.toLowerCase()}-`;
+    if (!entry.directory.startsWith(prefix)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['directory'],
+        message: `directory key must start with ${prefix}`,
+      });
+    }
+  });
+export type CountyLocalDirectoryEntry = z.infer<typeof CountyLocalDirectoryEntrySchema>;
+
+export const CountyLocalDirectoriesFileSchema = z
+  .array(CountyLocalDirectoryEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.directory)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'directory'],
+          message: 'duplicate county local directory key',
+        });
+      }
+      seen.add(row.directory);
+    });
+  });
+export type CountyLocalDirectoriesFile = z.infer<typeof CountyLocalDirectoriesFileSchema>;
+
+/** Loads `<dir>/county-local-directories.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadCountyLocalDirectories(
+  dir: string = dataDir(),
+): Promise<readonly CountyLocalDirectoryEntry[]> {
+  const path = join(dir, COUNTY_LOCAL_DIRECTORIES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, CountyLocalDirectoriesFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Synchronous loader for `<dir>/county-local-directories.yaml`, used to build state reader tables. */
+export function loadCountyLocalDirectoriesSync(
+  dir: string = dataDir(),
+): readonly CountyLocalDirectoryEntry[] {
+  const path = join(dir, COUNTY_LOCAL_DIRECTORIES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = readFileSync(path, 'utf8');
+  const rows = parseYamlWith(raw, dataFileLabel(path), CountyLocalDirectoriesFileSchema);
+  return deepFreeze(rows);
+}
 
 // --- the start of every command ---
 
@@ -2487,6 +2750,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     sources: loadSources,
     photoTerms: loadPhotoTerms,
     statewideWikidata: loadStatewideWikidata,
+    governorTerms: loadGovernorTerms,
     boundarySources: loadBoundarySources,
     registries: loadRegistries,
     coopEinOverrides: loadCoopEinOverrides,
@@ -2521,11 +2785,23 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
     executiveActionIssues: loadExecutiveActionIssues,
     bundleWithholds: loadBundleWithholds,
+    countyCombinedOffices: loadCountyCombinedOffices,
     specialElections: loadSpecialElections,
     wholeUnitDistricts: loadWholeUnitDistricts,
     winnerHolds: loadWinnerHolds,
     termLimits: validateTermLimitsDir,
+    countyLocalDirectories: loadCountyLocalDirectories,
   });
+
+export {
+  COUNTY_COMBINED_OFFICES_FILE,
+  CountyCombinedOfficeRowSchema,
+  buildCountyCombinedOfficeIndex,
+  loadCountyCombinedOffices,
+  loadCountyCombinedOfficesSync,
+  parseCountyCombinedOfficesCsv,
+};
+export type { CountyCombinedOfficeFamily, CountyCombinedOfficeIndex, CountyCombinedOfficeRow };
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
 export async function validateDataFiles(dir: string = dataDir()): Promise<void> {

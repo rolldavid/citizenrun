@@ -47,6 +47,9 @@ const PRIMARY_DETAIL_XML =
   '<Contest key="250" text="GOVERNOR - LBN" voteFor="1" isQuestion="false">\r\n' +
   '<Choice key="3" text="NO CANDIDATE FILED" party="LBN" totalVotes="0" />\r\n' +
   '</Contest>\r\n' +
+  '<Contest key="999" text="BALLOTS CAST" voteFor="1" isQuestion="false">\r\n' +
+  '<Choice key="9" text="TOTAL" party="" totalVotes="310000" />\r\n' +
+  '</Contest>\r\n' +
   '</ElectionResult>\r\n';
 
 describe('West Virginia official results reader', () => {

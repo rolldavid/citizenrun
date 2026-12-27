@@ -17,6 +17,8 @@ import {
   wvProsecutorLinks,
   prosecutorUrl,
   wvRegister,
+  wvCommissionerRegister,
+  reconcileWvCommissioners,
   wvSheriffRows,
   wvTaxRows,
   WV_REGISTER,
@@ -287,4 +289,54 @@ it('uses only registered public pages in memory and stops a shared host after a 
     'fetch_error',
   ]);
   expect(calls).toEqual([WV_REGISTER]);
+});
+
+it('parses the multi-seat county commissioner register and ends 2020-class terms on 2026-12-31 while holding unexpired counties', () => {
+  const commHtml =
+    '<h3>Index &gt; 2025 &gt; County Commissioner</h3><table><tr><th>Name</th><th>County</th><th>Title</th></tr>' +
+    wvPages
+      .flatMap((p) => {
+        const seats = p.county === 'Berkeley' || p.county === 'Jefferson' ? 5 : 3;
+        return Array.from({ length: seats }, (_, idx) => {
+          const person = `Commissioner ${p.county} ${['One', 'Two', 'Three', 'Four', 'Five'][idx] ?? 'Extra'}`;
+          return (
+            '<tr><td><a>' +
+            person +
+            '</a></td><td><a href="/elections/Officials/?Year=2025&amp;County=' +
+            p.county +
+            '">' +
+            p.county +
+            '</a></td><td>County Commissioner</td></tr>'
+          );
+        });
+      })
+      .join('') +
+    '</table>';
+  const parsed = wvCommissionerRegister(commHtml);
+  expect(parsed?.size).toBe(55);
+  const totalSeats = [...(parsed?.values() ?? [])].reduce((sum, list) => sum + list.length, 0);
+  expect(totalSeats).toBe(169);
+
+  const reconciled = reconcileWvCommissioners({
+    register: new Map([
+      ['Kanawha', ['Alpha One', 'Beta Two', 'Gamma Three']],
+      ['Fayette', ['Delta Four', 'Epsilon Five', 'Zeta Six']],
+    ]),
+    candidates2024: new Map([
+      ['Kanawha', ['Alpha One']],
+      ['Fayette', ['Delta Four']],
+    ]),
+    candidates2022: new Map([
+      ['Kanawha', ['Beta Two']],
+      ['Fayette', ['Epsilon Five']],
+    ]),
+  });
+  expect(reconciled).toEqual([
+    { county: 'Kanawha', name: 'Alpha One', status: 'active_2030', termEnd: '2030-12-31' },
+    { county: 'Kanawha', name: 'Beta Two', status: 'active_2028', termEnd: '2028-12-31' },
+    { county: 'Kanawha', name: 'Gamma Three', status: 'ended_2026', termEnd: '2026-12-31' },
+    { county: 'Fayette', name: 'Delta Four', status: 'held_unexpired', termEnd: null },
+    { county: 'Fayette', name: 'Epsilon Five', status: 'held_unexpired', termEnd: null },
+    { county: 'Fayette', name: 'Zeta Six', status: 'ended_2026', termEnd: '2026-12-31' },
+  ]);
 });

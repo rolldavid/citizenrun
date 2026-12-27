@@ -5,3 +5,33 @@
 - pid6: '195851'
   fips_place: '19365'
   reason: The listing gives FIPS place 19370, which TIGER 2026 does not have; TIGER 2026 has the unit's place as GEOID 2519365 (Easthampton city).
+# South Carolina school district consolidations: close five dissolved units while keeping Barnwell
+# County School District (census:182724) active, add Clarendon County School District, and place
+# South Freeport Water District (census:185785) in Maine.
+- pid6: '182731'
+  exclude: true
+  reason: Dissolved South Carolina school district superseded by countywide district consolidation.
+- pid6: '187473'
+  exclude: true
+  reason: Dissolved South Carolina school district superseded by countywide district consolidation.
+- pid6: '118586'
+  exclude: true
+  reason: Dissolved South Carolina school district superseded by countywide district consolidation.
+- pid6: '112947'
+  exclude: true
+  reason: Dissolved South Carolina school district superseded by countywide district consolidation.
+- pid6: '182725'
+  exclude: true
+  reason: Dissolved South Carolina school district superseded by countywide district consolidation.
+- pid6: '185785'
+  fips_state: '23'
+  reason: South Freeport Water District is in Maine (FIPS state 23), not South Carolina.
+- pid6: '994527'
+  add: true
+  tab: School District
+  name: Clarendon County School District
+  fips_state: '45'
+  fips_county: '027'
+  county_area_name: Clarendon
+  school_level_description: 03 - ELEMENTARY AND SECONDARY
+  reason: Clarendon County School District consolidated the former Clarendon districts into a nine-member countywide district under South Carolina Act 234 of 2024 (S. 738).

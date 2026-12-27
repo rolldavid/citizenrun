@@ -287,18 +287,21 @@ export function twinFallsOffice(
 }
 
 async function unpack(bytes: Buffer) {
-  if (createHash('sha256').update(bytes).digest('hex') !== digest) return null;
-  const zip = await yauzl.fromBufferPromise(bytes, { lazyEntries: true });
   try {
-    let xml: string | null = null;
-    for await (const entry of zip.eachEntry()) {
-      if (entry.fileName !== 'word/document.xml') continue;
-      if (xml !== null || entry.uncompressedSize > 500000) return null;
-      xml = await text(await zip.openReadStreamPromise(entry));
+    const zip = await yauzl.fromBufferPromise(bytes, { lazyEntries: true });
+    try {
+      let xml: string | null = null;
+      for await (const entry of zip.eachEntry()) {
+        if (entry.fileName !== 'word/document.xml') continue;
+        if (xml !== null || entry.uncompressedSize > 500000) return null;
+        xml = await text(await zip.openReadStreamPromise(entry));
+      }
+      return xml;
+    } finally {
+      zip.close();
     }
-    return xml;
-  } finally {
-    zip.close();
+  } catch {
+    return null;
   }
 }
 async function read(ctx: RunContext, url: string) {
@@ -332,6 +335,10 @@ export async function readTwinFalls(ctx: RunContext): Promise<DirectoryRead> {
   if (!twinFallsListing(html.toString('utf8'))) return { kind: 'format', directory, url: page };
   const bytes = await read(ctx, report);
   if (!Buffer.isBuffer(bytes)) return bytes;
+  const actualDigest = createHash('sha256').update(bytes).digest('hex');
+  if (actualDigest !== digest) {
+    ctx.log.info('local.id_twin_falls_edition_changed', { directory, digest: actualDigest });
+  }
   const xml = await unpack(bytes);
   const rows = xml && twinFallsRows(xml, ctx.today);
   if (!rows) return { kind: 'format', directory, url: report };

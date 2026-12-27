@@ -7,7 +7,42 @@ import { filingParty } from '../../filings/status-map.ts';
 import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts';
 import { parseSeatCountFromTitle } from './read.ts';
 import { isJointGovernorTicketContest, splitJointGovernorTally } from './ticket-split.ts';
-import type { ContestTally } from './types.ts';
+import type { ContestTally, ResultsState } from './types.ts';
+
+/** Arkansas local office types that require a strict majority (>50%) in a November general election or go to a December runoff (Ark. Code § 7-5-106). */
+const AR_LOCAL_MAJORITY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-executive',
+  'sheriff',
+  'county-clerk',
+  'county-assessor',
+  'county-treasurer',
+  'county-commission',
+  'county-row-other',
+  'township-officer',
+  'mayor',
+  'city-council',
+  'city-officer',
+]);
+
+/**
+ * True when a contest requires a strict majority (>50% of votes cast) to name an outright winner
+ * rather than advancing to a runoff. Currently covers Arkansas county, township, and municipal
+ * November general elections (Ark. Code § 7-5-106).
+ */
+export function requiresMajorityWinner(
+  state: ResultsState,
+  electionDate: string,
+  kind: ElectionKind,
+  officeTypeId: string | undefined,
+): boolean {
+  return (
+    state === 'AR' &&
+    kind === 'general' &&
+    electionDate.slice(5, 7) === '11' &&
+    officeTypeId !== undefined &&
+    AR_LOCAL_MAJORITY_OFFICE_TYPES.has(officeTypeId)
+  );
+}
 
 /** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
 const EXPORT_NON_VOTE_LINE = /^(?:rejected|invalid) write[- ]?ins?$/iu;
@@ -53,8 +88,117 @@ export function resultSourceKey(
 const PARTY_KINDS: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runoff']);
 
 /** Contest headings that identify one specific seat on a multi-member board (never board-wide). */
-const SINGLE_SEAT_CONTEST_TITLE =
-  /\b(?:term\s+commencing|unexpired\s+term|full\s+term\s+commencing)\b/iu;
+const SINGLE_SEAT_TERM_TITLE =
+  /\b(?:(?:full\s+)?term\s+commencing|unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?\s+term|(?:partial|short)\s+term|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
+
+/** Uppercase statutory term abbreviations printed on single-seat contests (case-sensitive so place names like "Ute" never match). */
+const SINGLE_SEAT_TERM_ABBREV = /\b(?:FTC|UTE|TFV)\b/u;
+
+/** Numbered or word-numbered single-seat slot labels (`Seat 1`, `Place 4`, `Pl 6`, `Position 2`, `Ward 3`, `3rd Ward`). */
+const SINGLE_SEAT_SLOT_NUMBER =
+  /\b(?:(?:seat|place|pl\.?|position|pos\.?|post|chair|slot|ward)\s*(?:#|no\.?\s*)?(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)|\d{1,2}(?:st|nd|rd|th)\s+ward)\b/iu;
+
+/** Lettered single-seat slot labels (`Seat A`, `Ward B`, `Position C`), requiring an uppercase letter. */
+const SINGLE_SEAT_SLOT_LETTER =
+  /\b(?:[Ss][Ee][Aa][Tt]|[Pp][Ll][Aa][Cc][Ee]|[Pp][Ll]\.?|[Pp][Oo][Ss][Ii][Tt][Ii][Oo][Nn]|[Pp][Oo][Ss]\.?|[Pp][Oo][Ss][Tt]|[Cc][Hh][Aa][Ii][Rr]|[Ss][Ll][Oo][Tt]|[Ww][Aa][Rr][Dd])\s+[A-Z]\b/u;
+
+/** Maximum ratio of contest votes to the unit's busiest single-seat contest to infer a single seat. */
+export const SINGLE_SEAT_VOTE_RATIO_MAX = 1.1;
+
+/** Stagger group schedule entry from stage 4 office metadata (`(year - first) mod every === 0`). */
+export type StaggerScheduleGroup = {
+  readonly seats: number;
+  readonly every: number;
+  readonly first: number;
+};
+
+/** Municipal office types subject to city majority-runoff rules when 3+ candidates run for 1 seat. */
+const CITY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'mayor',
+  'city-council',
+  'city-officer',
+]);
+
+/** States where single-seat city general elections require >50% of votes when 3+ candidates run. */
+export const CITY_MAJORITY_RUNOFF_STATES: ReadonlySet<string> = new Set(['TX', 'GA', 'LA', 'MS']);
+
+/**
+ * Specific municipalities outside `CITY_MAJORITY_RUNOFF_STATES` whose charters require a majority
+ * runoff in single-seat general elections, keyed by state code to lowercase city slug prefixes.
+ */
+export const CITY_MAJORITY_RUNOFF_CITIES: Readonly<Record<string, readonly string[]>> =
+  Object.freeze({
+    TN: ['collierville'],
+  });
+
+const NON_CITY_SLUG_HINT =
+  /\b(?:county|state|us|federal|school|isd|usd|cisd|water|fire|hospital|park|transit|soil|port|township|parish)\b/u;
+const CITY_SLUG_HINT = /\b(?:city|town|village|mayor|council|alderman|aldermen)\b/u;
+
+function mod(a: number, n: number): number {
+  return ((a % n) + n) % n;
+}
+
+/** True when a contest heading explicitly names one specific seat or single-seat term. */
+export function namesSingleSeatInTitle(contestName: string): boolean {
+  return (
+    SINGLE_SEAT_TERM_TITLE.test(contestName) ||
+    SINGLE_SEAT_TERM_ABBREV.test(contestName) ||
+    SINGLE_SEAT_SLOT_NUMBER.test(contestName) ||
+    SINGLE_SEAT_SLOT_LETTER.test(contestName)
+  );
+}
+
+/** Total votes cast in a tally across named candidates and aggregate write-ins. */
+export function tallyTotalVotes(tally: Pick<ContestTally, 'candidates' | 'writeInTotal'>): number {
+  return tally.candidates.reduce((sum, candidate) => sum + candidate.votes, 0) + tally.writeInTotal;
+}
+
+/**
+ * True when an office belongs to a city/municipality governed by the single-seat majority runoff
+ * rule (broad state rules in TX, GA, LA, MS or listed runoff cities such as Collierville, TN).
+ * Arkansas keeps its own 40%-with-20-point municipal runoff rule in holder derivation.
+ */
+export function isCityMajorityRunoffOffice(
+  officeSlug: string,
+  officeTypeId?: string | null,
+): boolean {
+  if (officeSlug.length < 4 || officeSlug[2] !== '-') return false;
+  const state = officeSlug.slice(0, 2).toUpperCase();
+  const isCityOffice =
+    officeTypeId !== undefined && officeTypeId !== null
+      ? CITY_RUNOFF_OFFICE_TYPES.has(officeTypeId)
+      : (() => {
+          const normalized = officeSlug.slice(3).replaceAll('-', ' ');
+          return CITY_SLUG_HINT.test(normalized) && !NON_CITY_SLUG_HINT.test(normalized);
+        })();
+  if (!isCityOffice) return false;
+  if (CITY_MAJORITY_RUNOFF_STATES.has(state)) return true;
+  const cities = CITY_MAJORITY_RUNOFF_CITIES[state];
+  if (cities === undefined || cities.length === 0) return false;
+  const rest = officeSlug.slice(3).toLowerCase();
+  return cities.some((city) => rest === city || rest.startsWith(`${city}-`));
+}
+
+/**
+ * True when a single-seat city general contest with 3+ named candidates failed to produce a strict
+ * majority (>50% of votes cast) and must wait for a runoff before any candidate is marked winner.
+ */
+export function requiresCityRunoffMajority(input: {
+  readonly officeSlug: string;
+  readonly officeTypeId?: string | null | undefined;
+  readonly kind: ElectionKind;
+  readonly winnerLimit: number;
+  readonly namedCandidateCount: number;
+  readonly leaderVotes: number | null;
+  readonly totalVotes: number;
+}): boolean {
+  if (input.kind !== 'general' || input.winnerLimit !== 1) return false;
+  if (!isCityMajorityRunoffOffice(input.officeSlug, input.officeTypeId)) return false;
+  if (input.namedCandidateCount < 3) return false;
+  if (input.leaderVotes === null || input.totalVotes <= 0) return true;
+  return input.leaderVotes * 2 <= input.totalVotes;
+}
 
 export type ParsedContestTerm = {
   readonly kind: 'full' | 'short';
@@ -138,51 +282,179 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
 }
 
 /**
- * Resolves how many seats a contest fills, without guessing on multi-seat boards:
+ * Resolves how many seats a contest fills, capping the result at `officeSeats` whenever the
+ * office size is known so no contest can ever seat more winners than the office has:
  * 1. Positive `tally.magnitude` read from the export's vote-for field
  * 2. Seat count embedded in the contest title
- * 3. Explicit single-seat term qualifier in the contest title (`Term Commencing`, `Unexpired Term`)
- * 4. `seatsUpNext` from expanded schedule metadata
- * 5. Full office seat count ONLY when the office has exactly 1 seat
+ * 3. Explicit single-seat term or slot qualifier in the contest title (`Term Commencing`,
+ *    `Unexpired Term`, `Seat A`, `Place 6`, `Position 2`, `Ward 3`)
+ * 4. Matching stagger group for `electionDate` (keeping `seatsUpNext` when all groups are equal,
+ *    or returning `null` when groups differ and none fits `electionDate`); or `seatsUpNext` for
+ *    non-staggered offices
+ * 5. Full office seat count ONLY when the office has a known 1 seat (not an unsized or placeholder
+ *    stand-in), or when `allowOfficeSizeFallback` is explicitly enabled for a whole-board export
+ * 6. Vote ratio against the busiest known single-seat contest of the same unit on the same ballot:
+ *    returns 1 when contest votes are at most 1.1x that benchmark, else `null`
  * Otherwise returns `null` so no candidate is falsely marked as a winner.
  */
 export function resolveContestMagnitude(input: {
-  readonly tally: Pick<ContestTally, 'contestName' | 'magnitude'>;
+  readonly tally: Pick<ContestTally, 'contestName' | 'magnitude'> & {
+    readonly candidates?: ContestTally['candidates'];
+    readonly writeInTotal?: number;
+  };
   readonly seatsUpNext: number | null | undefined;
   readonly officeSeats: number | null | undefined;
+  readonly electionDate?: string | null | undefined;
+  readonly stagger?: readonly StaggerScheduleGroup[] | null | undefined;
+  readonly seatCountKnown?: boolean | undefined;
+  readonly officePlaceholder?: boolean | undefined;
+  readonly contestTotalVotes?: number | null | undefined;
+  readonly unitSingleSeatMaxVotes?: number | null | undefined;
+  readonly allowOfficeSizeFallback?: boolean | undefined;
 }): number | null {
+  const officeCap =
+    input.officeSeats !== null &&
+    input.officeSeats !== undefined &&
+    Number.isInteger(input.officeSeats) &&
+    input.officeSeats >= 1
+      ? input.officeSeats
+      : null;
+  const clamp = (n: number): number => (officeCap !== null ? Math.min(n, officeCap) : n);
+
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
-    return input.tally.magnitude;
+    return clamp(input.tally.magnitude);
   }
   const fromTitle = parseSeatCountFromTitle(input.tally.contestName);
   if (fromTitle !== null && fromTitle >= 1) {
-    return fromTitle;
+    return clamp(fromTitle);
   }
-  if (SINGLE_SEAT_CONTEST_TITLE.test(input.tally.contestName)) {
+  if (namesSingleSeatInTitle(input.tally.contestName)) {
     return 1;
+  }
+  const stagger = input.stagger ?? [];
+  if (stagger.length > 0) {
+    const year =
+      input.electionDate !== undefined && input.electionDate !== null
+        ? Number(input.electionDate.slice(0, 4))
+        : NaN;
+    if (Number.isInteger(year)) {
+      const matching = stagger.filter((g) => g.every >= 1 && mod(year - g.first, g.every) === 0);
+      if (matching.length > 0) {
+        const sum = matching.reduce((total, g) => total + g.seats, 0);
+        if (sum >= 1) return sum;
+      }
+    }
+    const firstSeats = stagger[0]?.seats;
+    const allEqual = firstSeats !== undefined && stagger.every((g) => g.seats === firstSeats);
+    if (allEqual) {
+      if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
+        return input.seatsUpNext;
+      }
+      if (firstSeats >= 1) {
+        return firstSeats;
+      }
+    }
+    return null;
   }
   if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
-    return input.seatsUpNext;
+    return clamp(input.seatsUpNext);
   }
-  if (input.officeSeats === 1) {
+  if (officeCap === 1 && input.seatCountKnown !== false && input.officePlaceholder !== true) {
     return 1;
   }
+  const contestVotes =
+    input.contestTotalVotes !== undefined && input.contestTotalVotes !== null
+      ? input.contestTotalVotes
+      : input.tally.candidates !== undefined && input.tally.writeInTotal !== undefined
+        ? tallyTotalVotes({
+            candidates: input.tally.candidates,
+            writeInTotal: input.tally.writeInTotal,
+          })
+        : null;
+  const unitRefVotes = input.unitSingleSeatMaxVotes ?? null;
+  if (
+    contestVotes !== null &&
+    contestVotes > 0 &&
+    unitRefVotes !== null &&
+    unitRefVotes > 0 &&
+    contestVotes * 10 <= unitRefVotes * 11
+  ) {
+    return 1;
+  }
+  if (input.allowOfficeSizeFallback === true && officeCap !== null) {
+    return officeCap;
+  }
   return null;
+}
+
+/** Non-municipal South Dakota office slug markers excluded from the city runoff guard. */
+const SD_NON_CITY_SLUG =
+  /(?:^sd-(?:us-|gov|lt-|lieutenant-|sec|secretary-|ag|attorney-general|aud|state-auditor|treas|state-treasurer|lands|school-and-public-lands|puc|public-utilities|sen-|state-senate|house-|state-house|sc-|supreme-court|circ-|circuit-court)|school|county|township|conservation|water|fire|sanitary|ambulance)/iu;
+
+/** South Dakota municipal office slug markers subject to the unverified city runoff guard. */
+const SD_CITY_OFFICE_SLUG =
+  /(?:^|-)(?:mayor|city-council|council|alderman|ward|city-commission|commissioner|trustee)(?:-|$)/iu;
+
+function normaliseWinnerName(name: string): string {
+  return name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+}
+
+/**
+ * True when an office slug identifies a South Dakota city mayor or council contest (never a school
+ * board, county, legislative, or statewide contest).
+ */
+export function isSdCityOfficeSlug(officeSlug: string): boolean {
+  if (!officeSlug.startsWith('sd-')) return false;
+  if (SD_NON_CITY_SLUG.test(officeSlug)) return false;
+  return SD_CITY_OFFICE_SLUG.test(officeSlug);
+}
+
+/**
+ * True when a South Dakota city general contest had 3 or more candidates and the leader failed to
+ * win a strict majority (>50%) of votes cast, requiring a hold until the city's runoff rule is
+ * verified (SDCL 9-13-25; Sioux Falls Code 38.010). School board contests need no majority.
+ */
+export function requiresSdCityRunoffHold(input: {
+  readonly officeSlug: string;
+  readonly kind: ElectionKind;
+  readonly magnitude: number | null;
+  readonly candidates: readonly { readonly votes: number; readonly writeIn: boolean }[];
+  readonly totalVotes: number;
+}): boolean {
+  if (!isSdCityOfficeSlug(input.officeSlug)) return false;
+  if (input.kind !== 'general') return false;
+  if (input.magnitude !== null && input.magnitude !== 1) return false;
+  const ballotCandidates = input.candidates.filter((candidate) => !candidate.writeIn);
+  if (ballotCandidates.length < 3) return false;
+  if (input.totalVotes <= 0) return true;
+  const leaderVotes = ballotCandidates.reduce(
+    (max, candidate) => Math.max(max, candidate.votes),
+    0,
+  );
+  return leaderVotes * 2 <= input.totalVotes;
 }
 
 export function tallyToResult(input: {
   readonly tally: ContestTally;
   readonly officeSlug: string;
+  readonly officeTypeId?: string | null | undefined;
   readonly electionDate: string;
   readonly kind: ElectionKind;
   readonly party: string | null;
   readonly magnitude: number | null;
+  readonly officeSeats?: number | null | undefined;
   readonly electionKey: string | null;
   readonly turnoutClass: TurnoutClass;
   readonly certified: boolean;
   readonly sourceUrl: string;
   readonly checkedAt: string;
-}): BResult | { readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' } {
+  /** When true on a single-seat contest, a winner must exceed 50% of total votes cast; otherwise no winner is marked. */
+  readonly requireMajority?: boolean;
+}):
+  | BResult
+  | {
+      readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' | 'unopposed_invalid';
+    } {
   let effectiveTally = input.tally;
   if (isJointGovernorTicketContest(input.tally.contestName)) {
     const split = splitJointGovernorTally(input.tally);
@@ -200,19 +472,80 @@ export function tallyToResult(input: {
       }
     }
   }
-  const magnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  const rawMagnitude = input.magnitude !== null && input.magnitude >= 1 ? input.magnitude : null;
+  const maxSeats =
+    input.officeSeats !== null &&
+    input.officeSeats !== undefined &&
+    Number.isInteger(input.officeSeats) &&
+    input.officeSeats >= 1
+      ? input.officeSeats
+      : null;
+  const magnitude =
+    rawMagnitude === null
+      ? null
+      : maxSeats !== null
+        ? Math.min(rawMagnitude, maxSeats)
+        : rawMagnitude;
+  if (effectiveTally.unopposedNoVotes === true) {
+    if (
+      magnitude === null ||
+      effectiveTally.writeInTotal > 0 ||
+      effectiveTally.candidates.length === 0 ||
+      effectiveTally.candidates.length > magnitude ||
+      effectiveTally.candidates.length > MAX_CANDIDATES ||
+      effectiveTally.candidates.some((c) => c.writeIn || c.votes !== 0 || c.isWinner !== true)
+    ) {
+      return { skipped: 'unopposed_invalid' };
+    }
+    const party = PARTY_KINDS.has(input.kind) ? input.party : null;
+    const winners = effectiveTally.candidates
+      .map((candidate) => ({
+        name: candidate.name,
+        party: filingParty(candidate.partyText),
+        votes: 0,
+        winner: true,
+      }))
+      .sort((a, b) => byteOrder(a.name, b.name));
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      contested: false,
+      candidates: winners,
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
+  }
   const order = effectiveTally.candidates
     .map((candidate) => ({
       name: candidate.name,
       party: filingParty(candidate.partyText),
       votes: candidate.votes,
       writeIn: candidate.writeIn,
+      isWinner: candidate.isWinner,
     }))
     .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
   const party = PARTY_KINDS.has(input.kind) ? input.party : null;
   const total =
     order.reduce((sum, candidate) => sum + candidate.votes, 0) + effectiveTally.writeInTotal;
-  if (magnitude === null) {
+  const holdWinner =
+    effectiveTally.holdWinner === true ||
+    requiresSdCityRunoffHold({
+      officeSlug: input.officeSlug,
+      kind: input.kind,
+      magnitude,
+      candidates: order,
+      totalVotes: total,
+    });
+  if (magnitude === null || holdWinner) {
     const listed = order
       .filter((candidate) => !candidate.writeIn)
       .map((candidate) => ({
@@ -242,6 +575,164 @@ export function tallyToResult(input: {
       checked_at: input.checkedAt,
     });
   }
+
+  // In Minnesota nonpartisan primaries (Minn. Stat. 205.065, subd. 5; 205A.03, subd. 4; 204D.10,
+  // subd. 3), twice the number of seats advance to the November general election.
+  const isMnNonpartisanPrimary =
+    input.officeSlug.startsWith('mn-') && input.kind === 'primary' && party === null;
+  const winnerLimit = isMnNonpartisanPrimary ? magnitude * 2 : magnitude;
+  const namedCandidateCount = order.filter((candidate) => !candidate.writeIn).length;
+
+  // Official certified winners (such as RCV final-round winners or certified write-in winners)
+  // beat the first-round vote count.
+  const certifiedWinnerKeys = new Set(
+    (effectiveTally.certifiedWinners ?? []).map(normaliseWinnerName).filter((k) => k !== ''),
+  );
+  if (certifiedWinnerKeys.size > 0) {
+    const winningIndices = new Set<number>();
+    for (const [index, candidate] of order.entries()) {
+      if (certifiedWinnerKeys.has(normaliseWinnerName(candidate.name))) {
+        winningIndices.add(index);
+      }
+    }
+    if (winningIndices.size > 0) {
+      const listed = order
+        .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
+        .filter((candidate) => !candidate.writeIn || candidate.winner);
+      if (listed.length > MAX_CANDIDATES) {
+        return { skipped: 'too_many_candidates' };
+      }
+      const winnerVoteCounts = listed
+        .filter((candidate) => candidate.winner && candidate.votes > 0)
+        .map((candidate) => candidate.votes);
+      const lowestWinnerVotes = winnerVoteCounts.length > 0 ? Math.min(...winnerVoteCounts) : null;
+      return BResultSchema.parse({
+        source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+        office_key: input.officeSlug,
+        election_key: input.electionKey,
+        election_date: input.electionDate,
+        kind: input.kind,
+        party,
+        turnout_class: input.turnoutClass,
+        total_votes: total,
+        winner_votes: lowestWinnerVotes,
+        margin_votes: null,
+        contested: namedCandidateCount > winnerLimit,
+        candidates: listed.map((candidate) => ({
+          name: candidate.name,
+          party: candidate.party,
+          votes: candidate.votes,
+          winner: candidate.winner,
+        })),
+        certified: input.certified,
+        source_url: input.sourceUrl,
+        checked_at: input.checkedAt,
+      });
+    }
+  }
+
+  // City majority-runoff guard: in runoff states (TX, GA, LA, MS) and listed runoff cities
+  // (e.g. Collierville, TN), a single-seat city general with 3+ candidates whose leader failed to
+  // clear 50% waits for the runoff before any candidate is marked winner.
+  if (
+    requiresCityRunoffMajority({
+      officeSlug: input.officeSlug,
+      officeTypeId: input.officeTypeId,
+      kind: input.kind,
+      winnerLimit,
+      namedCandidateCount,
+      leaderVotes: order[0]?.votes ?? null,
+      totalVotes: total,
+    })
+  ) {
+    const listed = order
+      .filter((candidate) => !candidate.writeIn)
+      .map((candidate) => ({
+        name: candidate.name,
+        party: candidate.party,
+        votes: candidate.votes,
+        winner: false,
+      }));
+    if (listed.length > MAX_CANDIDATES) {
+      return { skipped: 'too_many_candidates' };
+    }
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: total,
+      winner_votes: null,
+      margin_votes: null,
+      contested: namedCandidateCount > winnerLimit,
+      candidates: listed,
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
+  }
+
+  // Trust explicit winner marks from the file when the count of marked winners equals the seats to
+  // fill (for example, an official canvass resolving a tiebreaker).
+  const markedIndices: number[] = [];
+  for (let i = 0; i < order.length; i += 1) {
+    if (order[i]?.isWinner === true) {
+      markedIndices.push(i);
+    }
+  }
+  if (
+    markedIndices.length === winnerLimit &&
+    markedIndices.every((index) => (order[index]?.votes ?? 0) > 0)
+  ) {
+    const winningIndices = new Set(markedIndices);
+    const listed = order
+      .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
+      .filter((candidate) => !candidate.writeIn || candidate.winner);
+    if (listed.length > MAX_CANDIDATES) {
+      return { skipped: 'too_many_candidates' };
+    }
+    const winnerVotesList = markedIndices.map((index) => order[index]?.votes ?? 0);
+    const lowestWinnerVotes = Math.min(...winnerVotesList);
+    const losingVotes: number[] = [];
+    for (let i = 0; i < order.length; i += 1) {
+      if (!winningIndices.has(i)) {
+        const votes = order[i]?.votes;
+        if (votes !== undefined) losingVotes.push(votes);
+      }
+    }
+    if (effectiveTally.writeInTotal > 0) {
+      losingVotes.push(effectiveTally.writeInTotal);
+    }
+    const highestLoserVotes = losingVotes.length > 0 ? Math.max(...losingVotes) : null;
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: total,
+      winner_votes: lowestWinnerVotes,
+      margin_votes:
+        highestLoserVotes === null || lowestWinnerVotes < highestLoserVotes
+          ? null
+          : lowestWinnerVotes - highestLoserVotes,
+      contested: namedCandidateCount > winnerLimit,
+      candidates: listed.map((candidate) => ({
+        name: candidate.name,
+        party: candidate.party,
+        votes: candidate.votes,
+        winner: candidate.winner,
+      })),
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
+  }
   type RankedEntry =
     | {
         readonly kind: 'candidate';
@@ -257,8 +748,9 @@ export function tallyToResult(input: {
     index,
     name: candidate.name,
   }));
-  if (input.tally.writeInTotal > 0) {
-    ranked.push({ kind: 'aggregate_writein', votes: input.tally.writeInTotal });
+  const writeInTotal = effectiveTally.writeInTotal;
+  if (writeInTotal > 0) {
+    ranked.push({ kind: 'aggregate_writein', votes: writeInTotal });
   }
   ranked.sort((a, b) => {
     if (b.votes !== a.votes) return b.votes - a.votes;
@@ -268,26 +760,158 @@ export function tallyToResult(input: {
     return 0;
   });
 
-  // In Minnesota nonpartisan primaries (Minn. Stat. 205.065, subd. 5; 205A.03, subd. 4; 204D.10,
-  // subd. 3), twice the number of seats advance to the November general election.
-  const isMnNonpartisanPrimary =
-    input.officeSlug.startsWith('mn-') && input.kind === 'primary' && party === null;
-  const winnerLimit = isMnNonpartisanPrimary ? magnitude * 2 : magnitude;
+  // Connecticut Registrars of Voters (Conn. Gen. Stat. § 9-190): each municipality elects two
+  // registrars from distinct political parties, and each major party (Democratic and Republican)
+  // retains a registrar even when a minor-party candidate finishes ahead of it.
+  const isCtRegistrarGeneral =
+    input.officeSlug.startsWith('ct-registrar-of-voters-') &&
+    input.kind === 'general' &&
+    magnitude === 2;
+
+  if (isCtRegistrarGeneral) {
+    const positive = ranked.filter((entry) => entry.votes > 0);
+    const partyOf = (entry: RankedEntry): string | null =>
+      entry.kind === 'candidate' ? (order[entry.index]?.party ?? null) : null;
+    const winningIndices = new Set<number>();
+    let writeInWonSeat = false;
+
+    const first = positive[0];
+    if (first !== undefined) {
+      const tiedFirst = positive.filter((e) => e.votes === first.votes);
+      if (tiedFirst.length > 2) {
+        return { skipped: 'tie' };
+      }
+      if (tiedFirst.length === 2) {
+        const [firstTied, secondTied] = tiedFirst;
+        if (firstTied === undefined || secondTied === undefined) {
+          return { skipped: 'tie' };
+        }
+        const p0 = partyOf(firstTied);
+        const p1 = partyOf(secondTied);
+        if (p0 !== null && p0 === p1) {
+          return { skipped: 'tie' };
+        }
+        for (const entry of tiedFirst) {
+          if (entry.kind === 'aggregate_writein') writeInWonSeat = true;
+          else winningIndices.add(entry.index);
+        }
+      } else {
+        if (first.kind === 'aggregate_writein') writeInWonSeat = true;
+        else winningIndices.add(first.index);
+        const firstParty = partyOf(first);
+        const distinctPool = positive
+          .slice(1)
+          .filter((entry) => firstParty === null || partyOf(entry) !== firstParty);
+        const second = distinctPool[0];
+        if (second !== undefined) {
+          const tiedSecond = distinctPool.filter((e) => e.votes === second.votes);
+          if (tiedSecond.length > 1) {
+            return { skipped: 'tie' };
+          }
+          if (second.kind === 'aggregate_writein') writeInWonSeat = true;
+          else winningIndices.add(second.index);
+        }
+      }
+
+      // Conn. Gen. Stat. § 9-190 proviso: if a major party (Democratic or Republican) fielded a
+      // candidate with votes and was displaced by a third-party candidate, that major party's
+      // highest vote-getter is also elected.
+      const electedParties = new Set<string>();
+      for (const idx of winningIndices) {
+        const p = order[idx]?.party;
+        if (p !== null && p !== undefined) electedParties.add(p);
+      }
+      for (const majorParty of ['democratic', 'republican'] as const) {
+        if (electedParties.has(majorParty)) continue;
+        const partyCandidates = positive.filter(
+          (entry): entry is Extract<RankedEntry, { kind: 'candidate' }> =>
+            entry.kind === 'candidate' && order[entry.index]?.party === majorParty,
+        );
+        const best = partyCandidates[0];
+        if (best === undefined) continue;
+        if (partyCandidates.filter((c) => c.votes === best.votes).length > 1) {
+          return { skipped: 'tie' };
+        }
+        winningIndices.add(best.index);
+      }
+    }
+
+    const listed = order
+      .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
+      .filter((candidate) => !candidate.writeIn || candidate.winner);
+    if (listed.length > MAX_CANDIDATES) {
+      return { skipped: 'too_many_candidates' };
+    }
+    const winners = order.filter((_, i) => winningIndices.has(i));
+    const losers = order.filter((_, i) => !winningIndices.has(i));
+    const lowestWinner = winners[winners.length - 1];
+    const highestLoser = losers[0];
+    return BResultSchema.parse({
+      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      office_key: input.officeSlug,
+      election_key: input.electionKey,
+      election_date: input.electionDate,
+      kind: input.kind,
+      party,
+      turnout_class: input.turnoutClass,
+      total_votes: total,
+      winner_votes: lowestWinner?.votes ?? null,
+      margin_votes:
+        lowestWinner === undefined ||
+        highestLoser === undefined ||
+        writeInWonSeat ||
+        lowestWinner.votes < highestLoser.votes
+          ? null
+          : lowestWinner.votes - highestLoser.votes,
+      contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
+      candidates: listed.map((candidate) => ({
+        name: candidate.name,
+        party: candidate.party,
+        votes: candidate.votes,
+        winner: candidate.winner,
+      })),
+      certified: input.certified,
+      source_url: input.sourceUrl,
+      checked_at: input.checkedAt,
+    });
+  }
 
   const last = ranked[winnerLimit - 1];
   const next = ranked[winnerLimit];
-  if (last !== undefined && next !== undefined && last.votes === next.votes) {
+  const hasCutoffTie = last !== undefined && next !== undefined && last.votes === next.votes;
+  const topSlice = hasCutoffTie
+    ? ranked.slice(0, winnerLimit).filter((entry) => entry.votes > last.votes)
+    : ranked.slice(0, winnerLimit);
+  if (hasCutoffTie && topSlice.length === 0) {
     return { skipped: 'tie' };
   }
-  const topSlice = ranked.slice(0, winnerLimit);
+
+  const needsMajority = input.requireMajority === true && magnitude === 1;
+  const topEntry = topSlice[0];
+  const lacksMajority =
+    needsMajority && (topEntry === undefined || total <= 0 || topEntry.votes * 2 <= total);
   const winningIndices = new Set<number>();
-  let writeInWonSeat = false;
-  for (const entry of topSlice) {
-    if (entry.kind === 'aggregate_writein') {
-      writeInWonSeat = true;
-    } else if (entry.votes > 0) {
-      winningIndices.add(entry.index);
+  let writeInHeldSeat = false;
+  if (!lacksMajority) {
+    let namedRank = 0;
+    for (const entry of topSlice) {
+      if (entry.kind === 'aggregate_writein') {
+        writeInHeldSeat = true;
+        continue;
+      }
+      const displacedByWriteIns =
+        writeInTotal > 0 &&
+        (entry.votes <= 0 || namedRank + Math.floor(writeInTotal / entry.votes) >= winnerLimit);
+      namedRank += 1;
+      if (displacedByWriteIns) {
+        writeInHeldSeat = true;
+      } else if (entry.votes > 0) {
+        winningIndices.add(entry.index);
+      }
     }
+  }
+  if (hasCutoffTie && !lacksMajority && winningIndices.size === 0) {
+    return { skipped: 'tie' };
   }
   const listed = order
     .map((candidate, i) => ({ ...candidate, winner: winningIndices.has(i) }))
@@ -297,7 +921,7 @@ export function tallyToResult(input: {
   }
   const namedWinners = topSlice.filter(
     (entry): entry is Extract<RankedEntry, { kind: 'candidate' }> =>
-      entry.kind === 'candidate' && entry.votes > 0,
+      entry.kind === 'candidate' && winningIndices.has(entry.index),
   );
   const lowestNamedWinner = namedWinners[namedWinners.length - 1];
   return BResultSchema.parse({
@@ -311,10 +935,10 @@ export function tallyToResult(input: {
     total_votes: total,
     winner_votes: lowestNamedWinner?.votes ?? null,
     margin_votes:
-      lowestNamedWinner === undefined || next === undefined || writeInWonSeat
+      lowestNamedWinner === undefined || next === undefined || writeInHeldSeat || hasCutoffTie
         ? null
         : lowestNamedWinner.votes - next.votes,
-    contested: order.filter((candidate) => !candidate.writeIn).length > winnerLimit,
+    contested: namedCandidateCount > winnerLimit,
     candidates: listed.map((candidate) => ({
       name: candidate.name,
       party: candidate.party,

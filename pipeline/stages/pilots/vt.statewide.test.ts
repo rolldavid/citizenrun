@@ -615,8 +615,8 @@ describe('Vermont statute pass, statewide', () => {
     expect(govStart?.value).toEqual({
       kind: 'on_or_after',
       month: 1,
-      from_day: 3,
-      weekday: 'wed',
+      from_day: 4,
+      weekday: 'thu',
       year_offset: 1,
     });
     expect(fragment.template.statewide.find((e) => e.key === 'governor')?.roster_url).toBe(

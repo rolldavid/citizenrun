@@ -84,7 +84,7 @@ export function withoutMoSosCountyRows(read: DirectoryRead): DirectoryRead {
 }
 
 export const READERS: readonly DirectoryReader[] = [
-  [MO_MANUAL.key, readMissouriManual],
+  [MO_MANUAL.key, (ctx) => readMissouriManual(ctx)],
   [MO_DPS_SHERIFFS.key, readMoDpsSheriffs],
   [MO_STLOUIS_OFFICIALS.key, readStLouisOfficials],
   [MO_JACKSON_OFFICIALS.key, readJacksonOfficials],

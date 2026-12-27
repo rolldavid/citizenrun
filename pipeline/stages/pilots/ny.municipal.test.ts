@@ -538,9 +538,9 @@ describe('New York municipal family', () => {
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Supervisor').slug)).toEqual(twoYear);
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Clerk').slug)).toEqual(twoYear);
     // Town councils hold their transitional 2027 election under L. 2023, ch. 741, § 5 (22 June
-    // primary, 2 November general) alongside § 80's even years (2026 and 2028).
+    // primary, 2 November general) for seats won in 2023 and vote in 2028 for seats won in 2025,
+    // with no regular four-year council vote in 2026.
     expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Council').slug)).toEqual([
-      ...partisanYear('2026-06-23', '2026-11-03'),
       ...partisanYear('2027-06-22', '2027-11-02'),
       ...partisanYear('2028-06-27', '2028-11-07'),
     ]);
@@ -952,4 +952,82 @@ describe('New York statute pass, municipal', () => {
       ['Dryden town Superintendent of Highways', 1, false],
     ]);
   });
+
+  it('applies filed NY town local laws for four-year terms and effective-dated appointed offices', async () => {
+    const baseUnits = await loadPilotUnits(UNITS);
+    const drydenJ = baseUnits.jurisdictions.find((j) => j.source_key === DRYDEN_TOWN);
+    const drydenD = baseUnits.districts.find((d) => d.jurisdiction_key === DRYDEN_TOWN);
+    const drydenL = baseUnits.listing.find((l) => l.pid6 === '131444');
+    if (drydenJ === undefined || drydenD === undefined || drydenL === undefined) {
+      throw new Error('missing dryden pilot unit');
+    }
+    const drydenG = baseUnits.geometry.find((g) => g.source_key === drydenD.source_key);
+    if (drydenG === undefined) throw new Error('missing dryden pilot geometry');
+    const townClone = (pid6: string, name: string, cousub: string) => {
+      const key = `census:${pid6}`;
+      const dKey = `tiger:cousub:${cousub}`;
+      return {
+        jurisdiction: { ...drydenJ, source_key: key, census_id: pid6, name },
+        district: { ...drydenD, source_key: dKey, jurisdiction_key: key, name },
+        geometry: { ...drydenG, source_key: dKey },
+        listing: { ...drydenL, pid6, name },
+      };
+    };
+    const western = townClone('170911', 'Western town', '3606580258');
+    const santaClara = townClone('131355', 'Santa Clara town', '3603365189');
+    const customUnits = {
+      ...baseUnits,
+      jurisdictions: [...baseUnits.jurisdictions, western.jurisdiction, santaClara.jurisdiction],
+      districts: [...baseUnits.districts, western.district, santaClara.district],
+      geometry: [...baseUnits.geometry, western.geometry, santaClara.geometry],
+      listing: [...baseUnits.listing, western.listing, santaClara.listing],
+    };
+    const dec2026 = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: customUnits,
+      today: '2026-12-26',
+      now: new Date('2026-12-26T12:00:00.000Z'),
+    });
+    const jan2027 = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: customUnits,
+      today: '2027-01-01',
+      now: new Date('2027-01-01T12:00:00.000Z'),
+    });
+
+    // Western town Supervisor has a filed 4-year term starting with the 2026 election.
+    const westernSup = officesOf(dec2026, 'census:170911').find(
+      (o) => o.title === 'Western town Supervisor',
+    );
+    expect(westernSup?.term_years).toBe(4);
+    expect(westernSup?.field_meta['term_years']?.rule_citation).toBe(
+      'Town of Western Local Law No. 2 of 2026',
+    );
+    expect(
+      electionsOf(dec2026, westernSup?.slug ?? '')
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date),
+    ).toEqual(['2026-11-03', '2030-11-05']);
+
+    // Santa Clara town Clerk stays in the bundle on 2027-01-01 (keeping the office and holder),
+    // clears its two-year elective term only on the law's effective date, and emits no 2026+ votes.
+    const santaClerkBefore = officesOf(dec2026, 'census:131355').find(
+      (o) => o.title === 'Santa Clara town Clerk',
+    );
+    const santaClerkOnDay = officesOf(jan2027, 'census:131355').find(
+      (o) => o.title === 'Santa Clara town Clerk',
+    );
+    expect(santaClerkBefore?.term_years).toBe(2);
+    expect(santaClerkOnDay).toBeDefined();
+    expect(santaClerkOnDay?.term_years).toBeNull();
+    expect(santaClerkOnDay?.seats_up_next).toBeNull();
+    expect(santaClerkOnDay?.field_meta['term_years']).toBeUndefined();
+    expect(
+      electionsOf(jan2027, santaClerkOnDay?.slug ?? '')
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date),
+    ).toEqual([]);
+  }, 120_000);
 });

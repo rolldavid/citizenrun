@@ -266,6 +266,34 @@ const laContext: ParseContext = {
       'census:300001',
     ),
     office(
+      'la-acadia-jp-ward-2',
+      'Acadia Parish Justice of the Peace, Ward 2',
+      'justice-of-the-peace',
+      'census:127793',
+      'parent_fallback:census:127793:ward-2',
+    ),
+    office(
+      'la-acadia-constable-ward-2',
+      'Acadia Parish Constable, Ward 2',
+      'county-row-other',
+      'census:127793',
+      'parent_fallback:census:127793:ward-2',
+    ),
+    office(
+      'la-ebr-jp-ward-2-district-1',
+      'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+      'justice-of-the-peace',
+      'census:166054',
+      'parent_fallback:census:166054:ward-2-district-1',
+    ),
+    office(
+      'la-tallulah-city-judge',
+      'Tallulah City Judge',
+      'trial-judge',
+      'census:208195',
+      'tiger:place:2274690',
+    ),
+    office(
       'la-st-tammany-jp-ward-3',
       'St. Tammany Parish Justice of the Peace, Ward 3',
       'trial-judge',
@@ -278,13 +306,6 @@ const laContext: ParseContext = {
       'county-row-other',
       'census:204591',
       'parent_fallback:census:204591:ward-3',
-    ),
-    office(
-      'la-tallulah-city-judge-main',
-      'Tallulah City Court Judge',
-      'trial-judge',
-      'census:208195',
-      'tiger:place:2274690',
     ),
     office(
       'la-tallulah-mayor',
@@ -461,24 +482,24 @@ describe('Louisiana results contest map', () => {
       },
       {
         rule: 'justice-of-the-peace',
-        office: 'Justice of the Peace',
-        district: 'Justice of the Peace Ward 3',
-        jurisdiction: 'St. Tammany',
-        slug: 'la-st-tammany-jp-ward-3',
+        office: 'Justice(s) of the Peace',
+        district: 'Justice of the Peace Ward 2 (2 to be elected)',
+        jurisdiction: 'Acadia',
+        slug: 'la-acadia-jp-ward-2',
       },
       {
         rule: 'constable',
-        office: 'Constable',
-        district: 'Justice of the Peace Ward 3',
-        jurisdiction: 'St. Tammany',
-        slug: 'la-st-tammany-constable-ward-3',
+        office: 'Constable(s)',
+        district: 'Justice of the Peace Ward 2',
+        jurisdiction: 'Acadia',
+        slug: 'la-acadia-constable-ward-2',
       },
       {
         rule: 'city-court',
         office: 'City Judge',
-        district: 'City of Tallulah',
+        district: 'City Court, City of Tallulah',
         jurisdiction: 'City of Tallulah',
-        slug: 'la-tallulah-city-judge-main',
+        slug: 'la-tallulah-city-judge',
       },
       {
         rule: 'municipal',
@@ -497,10 +518,16 @@ describe('Louisiana results contest map', () => {
   });
 
   it('places consolidated city-parish offices, spelling variants, and judicial divisions', () => {
-    // Consolidated parishes host parish row offices on the consolidated city jurisdiction.
+    // Consolidated parishes host parish row offices and justice-of-the-peace wards on the city unit.
     expect(resolveOffice(row('Sheriff', null, 'East Baton Rouge'), laContext)).toBe(
       'la-ebr-sheriff',
     );
+    expect(
+      resolveOffice(
+        row('Justice of the Peace', 'JOP Ward 2, District 1', 'East Baton Rouge'),
+        laContext,
+      ),
+    ).toBe('la-ebr-jp-ward-2-district-1');
     expect(resolveOffice(row('Assessor', null, 'Lafayette'), laContext)).toBe(
       'la-lafayette-assessor',
     );
@@ -613,20 +640,6 @@ describe('Louisiana results contest map', () => {
       offices: [
         ...laContext.offices,
         office(
-          'la-acadia-jp-ward-2',
-          'Acadia Parish Justice of the Peace, Ward 2',
-          'trial-judge',
-          'census:127793',
-          'parent_fallback:census:127793:ward-2',
-        ),
-        office(
-          'la-acadia-constable-ward-2',
-          'Acadia Parish Constable, Ward 2',
-          'county-row-other',
-          'census:127793',
-          'parent_fallback:census:127793:ward-2',
-        ),
-        office(
           'la-tallulah-marshal',
           'Tallulah Marshal',
           'city-officer',
@@ -650,8 +663,17 @@ describe('Louisiana results contest map', () => {
       'la-acadia-constable-ward-2',
     );
     expect(resolveOffice(row('City Judge', 'City of Tallulah', 'City of Tallulah'), extended)).toBe(
-      'la-tallulah-city-judge-main',
+      'la-tallulah-city-judge',
     );
+    expect(
+      resolveOffice(
+        row('Justice of the Peace', 'Justice of the Peace Ward 3', 'St. Tammany'),
+        extended,
+      ),
+    ).toBe('la-st-tammany-jp-ward-3');
+    expect(
+      resolveOffice(row('Constable', 'Justice of the Peace Ward 3', 'St. Tammany'), extended),
+    ).toBe('la-st-tammany-constable-ward-3');
     expect(resolveOffice(row('Marshal', 'City of Tallulah', 'City of Tallulah'), extended)).toBe(
       'la-tallulah-marshal',
     );

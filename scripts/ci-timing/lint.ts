@@ -21,8 +21,11 @@ export const CONCURRENCY = 2;
 /** Per-worker V8 heap cap applied to parallel ESLint workers, overriding any larger job-level setting. */
 export const WORKER_HEAP = '--max-old-space-size=6144';
 
-/** V8 heap cap for the wide `root` ESLint bucket, which runs solo after parallel workers finish. */
+/** V8 heap cap for a wide ESLint bucket, which runs solo after parallel workers finish. */
 export const SOLO_HEAP = '--max-old-space-size=10240';
+
+/** The buckets whose types need more than `WORKER_HEAP` when nothing of them is cached. */
+export const SOLO_SLUGS: ReadonlySet<string> = new Set(['root', 'apps-api-apps-worker']);
 
 /** Metadata file stored inside the cache folder recording the commit SHA that populated it. */
 export const CACHE_META_FILE = 'cache-meta.json';
@@ -518,18 +521,18 @@ export async function runLintSteps(options: {
         cwd: root,
         env:
           step.kind === 'eslint'
-            ? eslintWorkerEnv(env, step.slug === 'root' ? SOLO_HEAP : WORKER_HEAP)
+            ? eslintWorkerEnv(env, SOLO_SLUGS.has(step.slug) ? SOLO_HEAP : WORKER_HEAP)
             : env,
       }));
 
-  // Run Prettier first alongside the bounded ESLint buckets; run the wide `root` bucket solo
-  // afterward so it can use SOLO_HEAP without competing with a second ESLint worker.
+  // Run Prettier first alongside the bounded ESLint buckets; run the wide buckets solo
+  // afterward so each can use SOLO_HEAP without competing with a second ESLint worker.
   const parallelQueue: LintStep[] = [
     ...steps.filter((step) => step.kind === 'prettier'),
-    ...steps.filter((step) => step.kind === 'eslint' && step.slug !== 'root'),
+    ...steps.filter((step) => step.kind === 'eslint' && !SOLO_SLUGS.has(step.slug)),
   ];
   const soloQueue: LintStep[] = steps.filter(
-    (step) => step.kind === 'eslint' && step.slug === 'root',
+    (step) => step.kind === 'eslint' && SOLO_SLUGS.has(step.slug),
   );
   let failed = 0;
   const runOne = async (step: LintStep): Promise<void> => {

@@ -1,9 +1,11 @@
 import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
+  MN_MARCH_2026_CLERK_TERM_END,
   STATUTORY_NOTICE_PORTALS,
   classifyStatutoryNotice,
   extractGaQualifyingFeeNotice,
+  extractMnPaperTownNoticeClerks,
   extractNyFireDistrictNotice,
   extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
@@ -421,5 +423,54 @@ describe('extractStatutoryNoticeOfficials', () => {
       nonSeatMeasureExcluded: false,
       electionDateText: 'January 12, 2027',
     });
+  });
+
+  it('extracts Minnesota paper township clerks while holding pre-2026-03-10 notices', () => {
+    const allowed = new Map([
+      ['barsness', { town: 'Barsness', censusKey: 'census:168305' }],
+      ['gillford', { town: 'Gillford', censusKey: 'census:129112' }],
+      ['pepin', { town: 'Pepin', censusKey: 'census:107192' }],
+    ]);
+
+    const res = extractMnPaperTownNoticeClerks([
+      {
+        county: 'Pope',
+        allowedTowns: allowed,
+        title: 'Barsness Township Notice',
+        body: 'Notice printed before election. Old Clerk, Clerk.',
+        publishedDate: '2026-03-02',
+        url: 'https://pctribune.com/barsness',
+      },
+      {
+        county: 'Wabasha',
+        allowedTowns: allowed,
+        title: 'Gillford Township Notice',
+        body: 'Notice of filing. Call 651-555-0100. Mary Peterson, Clerk.',
+        publishedDate: '2026-12-24',
+        url: 'https://www.lakecitygraphic.com/public-notices/township-notices-december-24-2026-edition',
+      },
+      {
+        county: 'Wabasha',
+        allowedTowns: allowed,
+        title: 'Pepin Township Notice',
+        body: 'Notice of filing. Clerk: Daniel Olson.',
+        publishedDate: '2026-12-17',
+        url: 'https://www.lakecitygraphic.com/public-notices/township-notices-december-17-2026-issue',
+      },
+    ]);
+
+    expect(res.held).toEqual([
+      {
+        town: 'Barsness',
+        county: 'Pope',
+        publishedDate: '2026-03-02',
+        reason: 'printed_before_march_2026_election',
+      },
+    ]);
+    expect(res.records.map((r) => [r.town, r.name, r.termEnd])).toEqual([
+      ['Gillford', 'Mary Peterson', MN_MARCH_2026_CLERK_TERM_END],
+      ['Pepin', 'Daniel Olson', MN_MARCH_2026_CLERK_TERM_END],
+    ]);
+    expect(res.records.every((r) => !looksPersonal(r.quote))).toBe(true);
   });
 });

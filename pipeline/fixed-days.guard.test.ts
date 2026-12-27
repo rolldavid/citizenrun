@@ -41,12 +41,12 @@ describe('fixed-days 14-day guard', () => {
     const today = guardToday();
     const result = await evaluateFixedDaysGuard({ today });
     expect(result.unacknowledged, formatFixedDaysReport(result)).toEqual([]);
-    // Verify all three finders actively scanned when running on the late-December baseline.
+    // Verify line and function finders actively scan on the late-December baseline (reader
+    // stop dates for early January were removed so no live reader goes silent in this window).
     const baseline = await evaluateFixedDaysGuard({ today: '2026-12-27' });
     expect(baseline.unacknowledged, formatFixedDaysReport(baseline)).toEqual([]);
     expect(baseline.acknowledged.some((f) => f.finder === 'line')).toBe(true);
     expect(baseline.acknowledged.some((f) => f.finder === 'function')).toBe(true);
-    expect(baseline.acknowledged.some((f) => f.finder === 'reader')).toBe(true);
   }, 30_000);
 
   it('fails 14 days before an unreviewed typed date in source lines, passes at 15 days and once registered', async () => {

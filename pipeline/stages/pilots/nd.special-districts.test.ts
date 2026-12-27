@@ -476,6 +476,16 @@ describe('North Dakota statute pass, special-district', () => {
       year_offset: 1,
     });
     expect(supervisors?.term_start?.citation).toBe('N.D.C.C. § 44-01-03');
+    const [garrison] = entriesOf('garrison-diversion-conservancy-district');
+    expect(garrison?.term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    if (garrison?.term_start) {
+      expect(termStartDate(garrison.term_start.value, 2026)).toBe('2027-01-01');
+    }
   });
 
   it('school and district pay and ceilings', () => {

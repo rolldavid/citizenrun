@@ -1129,6 +1129,9 @@ sources:
   - url: https://districtry.com/il/county-board/dupage.html
   - url: https://districtry.com/il/county-board/madison.html
   - url: https://electionresultsfiles.sos.mn.gov/20251104/local.txt
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf
+    quote: Charles City At Large ( Special Election in Nov 26 ) 1 1 District One 1 1 District Two 1 1 District Three 1 1
+  - url: https://tooeleco.gov/council/council_members.php
   - url: https://electionresults.iowa.gov/IA/
     quote: 'Iowa Secretary of State odd-year Clarity election summaries (2023 and 2025): regular-cycle school board director seats summing to seven under Iowa Code 277.23(1).'
   - url: https://electionresultsfiles.sos.mn.gov/20261103/sdrace.txt
@@ -3209,7 +3212,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2-6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -6626,7 +6629,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2 and 7 on ballot'
     grade: A
     replaces_default: true
@@ -16007,7 +16010,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 800
+    source: 802
     derived_from: 'Nassau County 2026 Elected Officials List; Town of North Hempstead page and 2024 audit (6 council members)'
     grade: A
   - state: NY
@@ -17947,7 +17950,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 800
+    source: 802
     derived_from: 'Nassau County 2026 Elected Officials List; Town of Hempstead council districts map (6 districts)'
     arrangement: district
     grade: A
@@ -17956,7 +17959,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 800
+    source: 802
     derived_from: 'Nassau County 2026 Elected Officials List; Town of Oyster Bay elected officials page (6 council members)'
     grade: A
   - state: NY
@@ -25964,7 +25967,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: charter_or_official_record
-    source: 815
+    source: 817
     arrangement: district
     grade: A
   - state: UT
@@ -25972,7 +25975,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: charter_or_official_record
-    source: 814
+    source: 816
     grade: A
   - state: VA
     unit_key: census:114505
@@ -113091,7 +113094,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 801
+    source: 803
     derived_from: 'FY2025 audit report: four district commissioners, two at-large commissioners, and mayor'
     arrangement: mixed
     grade: A
@@ -117859,7 +117862,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: charter_or_official_record
-    source: 812
+    source: 814
     derived_from: 'own page and charter: six City Councilors (Positions 1 to 6) plus a separately elected Mayor (Position 7); previous count of 7 included the mayor'
     grade: A
   - state: OR
@@ -121614,7 +121617,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: charter_or_official_record
-    source: 813
+    source: 815
     arrangement: mixed
     grade: A
   - state: UT
@@ -125304,19 +125307,20 @@ sizes:
   - state: UT
     unit_key: census:176441
     office_type_id: county-commission
-    seats: 3
-    basis: official_source
-    source: 667
-    derived_from: 'county association count of 2015 plus the 1992 census: 3 in both; right in 153 of 162 counties with a newer source'
-    grade: B
+    seats: 5
+    basis: charter_or_official_record
+    source: 784
+    derived_from: 'own page and 2024/2026 Utah general election ballots: five County Council members representing Districts 1 through 5'
+    grade: A
   - state: VA
     unit_key: census:191744
     office_type_id: county-commission
-    seats: 3
+    seats: 4
     basis: official_source
-    source: 667
-    derived_from: 'county association count of 2015 plus the 1992 census: 3 in both; right in 153 of 162 counties with a newer source'
-    grade: B
+    source: 783
+    derived_from: 'Virginia Department of Elections County Board of Supervisors schedule (Rev 4/20/26) and November 2026 special election: At Large plus Districts One, Two, and Three (4 seats)'
+    arrangement: mixed
+    grade: A
   - state: VA
     unit_key: census:202738
     office_type_id: county-commission
@@ -137247,7 +137251,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Cedar Falls'
     grade: A
     replaces_default: true
@@ -137256,7 +137260,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Manson Northwest Webster'
     grade: A
     replaces_default: true
@@ -137265,7 +137269,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Mason City'
     grade: A
     replaces_default: true
@@ -137274,7 +137278,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Calamus-Wheatland'
     grade: A
     replaces_default: true
@@ -137283,7 +137287,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Oelwein'
     grade: A
     replaces_default: true
@@ -137292,7 +137296,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for AGWSR'
     grade: A
     replaces_default: true
@@ -137301,7 +137305,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Pekin'
     grade: A
     replaces_default: true
@@ -137310,7 +137314,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for North Linn'
     grade: A
     replaces_default: true
@@ -137319,7 +137323,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Marshalltown'
     grade: A
     replaces_default: true
@@ -137328,7 +137332,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Ruthven-Ayrshire'
     grade: A
     replaces_default: true
@@ -137337,7 +137341,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Ankeny'
     grade: A
     replaces_default: true
@@ -137346,7 +137350,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Johnston'
     grade: A
     replaces_default: true
@@ -137355,7 +137359,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Mid-Prairie'
     grade: A
     replaces_default: true
@@ -137364,7 +137368,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Sioux City'
     grade: A
     replaces_default: true
@@ -137373,7 +137377,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for South Central Calhoun'
     grade: A
     replaces_default: true
@@ -137382,7 +137386,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for IKM-Manning'
     grade: A
     replaces_default: true
@@ -137391,7 +137395,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Central'
     grade: A
     replaces_default: true
@@ -137400,7 +137404,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Clinton'
     grade: A
     replaces_default: true
@@ -137409,7 +137413,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Dubuque'
     grade: A
     replaces_default: true
@@ -137418,7 +137422,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for BCLUW'
     grade: A
     replaces_default: true
@@ -137427,7 +137431,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Eldora-New Providence'
     grade: A
     replaces_default: true
@@ -137436,7 +137440,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Boyer Valley'
     grade: A
     replaces_default: true
@@ -137445,7 +137449,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Easton Valley'
     grade: A
     replaces_default: true
@@ -137454,7 +137458,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for College Community'
     grade: A
     replaces_default: true
@@ -137463,7 +137467,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for St. Ansgar'
     grade: A
     replaces_default: true
@@ -137472,7 +137476,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Emmetsburg'
     grade: A
     replaces_default: true
@@ -137481,7 +137485,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Le Mars'
     grade: A
     replaces_default: true
@@ -137490,7 +137494,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Pocahontas Area'
     grade: A
     replaces_default: true
@@ -137499,7 +137503,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Saydel'
     grade: A
     replaces_default: true
@@ -137508,7 +137512,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Council Bluffs'
     grade: A
     replaces_default: true
@@ -137517,7 +137521,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Brooklyn-Guernsey-Malcom'
     grade: A
     replaces_default: true
@@ -137526,7 +137530,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for OABCIG'
     grade: A
     replaces_default: true
@@ -137535,7 +137539,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for North Scott'
     grade: A
     replaces_default: true
@@ -137544,7 +137548,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Harlan'
     grade: A
     replaces_default: true
@@ -137553,7 +137557,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Eddyville-Blakesburg-Fremont'
     grade: A
     replaces_default: true
@@ -137562,7 +137566,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Washington'
     grade: A
     replaces_default: true
@@ -137571,7 +137575,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Centerville'
     grade: A
     replaces_default: true
@@ -137580,7 +137584,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Exira-Elk Horn-Kimballton'
     grade: A
     replaces_default: true
@@ -137589,7 +137593,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Benton'
     grade: A
     replaces_default: true
@@ -137598,7 +137602,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Griswold'
     grade: A
     replaces_default: true
@@ -137607,7 +137611,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Clayton Ridge'
     grade: A
     replaces_default: true
@@ -137616,7 +137620,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for MFL MarMac'
     grade: A
     replaces_default: true
@@ -137625,7 +137629,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Dallas Center-Grimes'
     grade: A
     replaces_default: true
@@ -137634,7 +137638,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Burlington'
     grade: A
     replaces_default: true
@@ -137643,7 +137647,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for West Central Valley'
     grade: A
     replaces_default: true
@@ -137652,7 +137656,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Hubbard-Radcliffe'
     grade: A
     replaces_default: true
@@ -137661,7 +137665,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Newton'
     grade: A
     replaces_default: true
@@ -137670,7 +137674,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Fairfield'
     grade: A
     replaces_default: true
@@ -137679,7 +137683,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Anamosa'
     grade: A
     replaces_default: true
@@ -137688,7 +137692,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Sigourney'
     grade: A
     replaces_default: true
@@ -137697,7 +137701,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for North Kossuth'
     grade: A
     replaces_default: true
@@ -137706,7 +137710,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for George-Little Rock'
     grade: A
     replaces_default: true
@@ -137715,7 +137719,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Oskaloosa'
     grade: A
     replaces_default: true
@@ -137724,7 +137728,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: "Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for South O'Brien"
     grade: A
     replaces_default: true
@@ -137733,7 +137737,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for West Bend-Mallard'
     grade: A
     replaces_default: true
@@ -137742,7 +137746,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Urbandale'
     grade: A
     replaces_default: true
@@ -137751,7 +137755,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for AHSTW'
     grade: A
     replaces_default: true
@@ -137760,7 +137764,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Riverside'
     grade: A
     replaces_default: true
@@ -137769,7 +137773,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Davenport'
     grade: A
     replaces_default: true
@@ -137778,7 +137782,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Pleasant Valley'
     grade: A
     replaces_default: true
@@ -137787,7 +137791,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Colo-Nesco'
     grade: A
     replaces_default: true
@@ -137796,7 +137800,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Union'
     grade: A
     replaces_default: true
@@ -137805,7 +137809,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for North Tama'
     grade: A
     replaces_default: true
@@ -137814,7 +137818,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Van Buren County'
     grade: A
     replaces_default: true
@@ -137823,7 +137827,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Ottumwa'
     grade: A
     replaces_default: true
@@ -137832,7 +137836,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Highland'
     grade: A
     replaces_default: true
@@ -137841,7 +137845,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Belmond-Klemme'
     grade: A
     replaces_default: true
@@ -137850,7 +137854,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Davis County'
     grade: A
     replaces_default: true
@@ -137859,7 +137863,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Lewis Central'
     grade: A
     replaces_default: true
@@ -137868,7 +137872,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Coon Rapids-Bayard'
     grade: A
     replaces_default: true
@@ -137877,7 +137881,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Camanche'
     grade: A
     replaces_default: true
@@ -137886,7 +137890,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Keokuk'
     grade: A
     replaces_default: true
@@ -137895,7 +137899,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for West Des Moines'
     grade: A
     replaces_default: true
@@ -137904,7 +137908,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Bettendorf'
     grade: A
     replaces_default: true
@@ -137913,7 +137917,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Waterloo'
     grade: A
     replaces_default: true
@@ -137922,7 +137926,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Iowa City'
     grade: A
     replaces_default: true
@@ -137931,7 +137935,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Woodbury Central'
     grade: A
     replaces_default: true
@@ -137940,7 +137944,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Jesup'
     grade: A
     replaces_default: true
@@ -137949,7 +137953,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Waukee'
     grade: A
     replaces_default: true
@@ -137958,7 +137962,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Woodward-Granger'
     grade: A
     replaces_default: true
@@ -137967,7 +137971,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Mediapolis'
     grade: A
     replaces_default: true
@@ -137976,7 +137980,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for West Hancock'
     grade: A
     replaces_default: true
@@ -137985,7 +137989,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Cedar Rapids'
     grade: A
     replaces_default: true
@@ -137994,7 +137998,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Linn-Mar'
     grade: A
     replaces_default: true
@@ -138003,7 +138007,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for West Marshall'
     grade: A
     replaces_default: true
@@ -138012,7 +138016,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Indianola'
     grade: A
     replaces_default: true
@@ -138021,7 +138025,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Southeast Valley'
     grade: A
     replaces_default: true
@@ -138030,7 +138034,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Galva-Holstein'
     grade: A
     replaces_default: true
@@ -138039,7 +138043,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Midland'
     grade: A
     replaces_default: true
@@ -138048,7 +138052,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Algona'
     grade: A
     replaces_default: true
@@ -138057,7 +138061,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for GMG'
     grade: A
     replaces_default: true
@@ -138066,7 +138070,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Muscatine'
     grade: A
     replaces_default: true
@@ -138075,7 +138079,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Akron-Westfield'
     grade: A
     replaces_default: true
@@ -138084,7 +138088,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Ames'
     grade: A
     replaces_default: true
@@ -138093,7 +138097,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Gladbrook-Reinbeck'
     grade: A
     replaces_default: true
@@ -138102,7 +138106,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Fort Dodge'
     grade: A
     replaces_default: true
@@ -138111,7 +138115,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 783
+    source: 785
     derived_from: 'Iowa Secretary of State Clarity odd-year school elections (2023 and 2025): 7 regular director seats for Southeast Polk'
     grade: A
     replaces_default: true
@@ -138120,7 +138124,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for McGregor Public School District (ISD #4)'
     grade: A
     replaces_default: true
@@ -138129,7 +138133,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Barnesville Public School District (ISD #146)'
     grade: A
     replaces_default: true
@@ -138138,7 +138142,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Hawley Public School District (ISD #150)'
     grade: A
     replaces_default: true
@@ -138147,7 +138151,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Ulen-Hitterdal Public School District (ISD #914)'
     grade: A
     replaces_default: true
@@ -138156,7 +138160,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Pequot Lakes Public Schools (ISD #186)'
     grade: A
     replaces_default: true
@@ -138165,7 +138169,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Eden Prairie Public School District (ISD #272)'
     grade: A
     replaces_default: true
@@ -138174,7 +138178,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Caledonia Public School District (ISD #299)'
     grade: A
     replaces_default: true
@@ -138183,7 +138187,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Laporte Public School District (ISD #306)'
     grade: A
     replaces_default: true
@@ -138192,7 +138196,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for LeRoy-Ostrander Public Schools (ISD #499)'
     grade: A
     replaces_default: true
@@ -138201,7 +138205,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Byron Public School District (ISD #531)'
     grade: A
     replaces_default: true
@@ -138210,7 +138214,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Perham-Dent Public School District (ISD #549)'
     grade: A
     replaces_default: true
@@ -138219,7 +138223,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Mounds View Public School District (ISD #621)'
     grade: A
     replaces_default: true
@@ -138228,7 +138232,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Wabasso Public School District (ISD #640)'
     grade: A
     replaces_default: true
@@ -138237,7 +138241,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Faribault Public School District (ISD #656)'
     grade: A
     replaces_default: true
@@ -138246,7 +138250,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Northfield Public School District (ISD #659)'
     grade: A
     replaces_default: true
@@ -138255,7 +138259,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Hills-Beaver Creek School District (ISD #671)'
     grade: A
     replaces_default: true
@@ -138264,7 +138268,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Jordan Public School District (ISD #717)'
     grade: A
     replaces_default: true
@@ -138273,7 +138277,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Albany Public School District (ISD #745)'
     grade: A
     replaces_default: true
@@ -138282,7 +138286,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Melrose Public School District (ISD #740)'
     grade: A
     replaces_default: true
@@ -138291,7 +138295,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Blooming Prairie Public School District (ISD #756)'
     grade: A
     replaces_default: true
@@ -138300,7 +138304,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Janesville-Waldorf-Pemberton (ISD #2835)'
     grade: A
     replaces_default: true
@@ -138309,7 +138313,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for South Washington County School District (ISD #833)'
     grade: A
     replaces_default: true
@@ -138318,7 +138322,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Lake Crystal-Wellcome Memorial (ISD #2071)'
     grade: A
     replaces_default: true
@@ -138327,7 +138331,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Springfield Public School District (ISD #85)'
     grade: A
     replaces_default: true
@@ -138336,7 +138340,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Cass Lake-Bena Public Schools (ISD #115)'
     grade: A
     replaces_default: true
@@ -138345,7 +138349,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Walker-Hackensack-Akeley School District (ISD #113)'
     grade: A
     replaces_default: true
@@ -138354,7 +138358,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Bagley Public School District (ISD #162)'
     grade: A
     replaces_default: true
@@ -138363,7 +138367,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Westbrook-Walnut Grove Schools (ISD #2898)'
     grade: A
     replaces_default: true
@@ -138372,7 +138376,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Windom Public School District (ISD #177)'
     grade: A
     replaces_default: true
@@ -138381,7 +138385,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Burnsville-Eagan-Savage School District (ISD #191)'
     grade: A
     replaces_default: true
@@ -138390,7 +138394,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Hastings Public School District (ISD #200)'
     grade: A
     replaces_default: true
@@ -138399,7 +138403,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Rosemount-Apple Valley-Eagan (ISD #196)'
     grade: A
     replaces_default: true
@@ -138408,7 +138412,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Inver Grove Heights Schools (ISD #199)'
     grade: A
     replaces_default: true
@@ -138417,7 +138421,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Kasson-Mantorville School District (ISD #204)'
     grade: A
     replaces_default: true
@@ -138426,7 +138430,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Blue Earth Area Public Schools (ISD #2860)'
     grade: A
     replaces_default: true
@@ -138435,7 +138439,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Fillmore Central (ISD #2198)'
     grade: A
     replaces_default: true
@@ -138444,7 +138448,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Bloomington Public School District (ISD #271)'
     grade: A
     replaces_default: true
@@ -138453,7 +138457,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Robbinsdale Public School District (ISD #281)'
     grade: A
     replaces_default: true
@@ -138462,7 +138466,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for La Crescent-Hokah School District (ISD #300)'
     grade: A
     replaces_default: true
@@ -138471,7 +138475,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Cambridge-Isanti Public School District (ISD #911)'
     grade: A
     replaces_default: true
@@ -138480,7 +138484,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Stephen-Argyle Central Schools (ISD #2856)'
     grade: A
     replaces_default: true
@@ -138489,7 +138493,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Martin County West School District (ISD #2448)'
     grade: A
     replaces_default: true
@@ -138498,7 +138502,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for St. Peter Public School District (ISD #508)'
     grade: A
     replaces_default: true
@@ -138507,7 +138511,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Dover-Eyota Public School District (ISD #533)'
     grade: A
     replaces_default: true
@@ -138516,7 +138520,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for East Central School District (ISD #2580)'
     grade: A
     replaces_default: true
@@ -138525,7 +138529,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Pipestone Area School District (ISD #2689)'
     grade: A
     replaces_default: true
@@ -138534,7 +138538,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for North St. Paul-Maplewood-Oakdale School District (ISD #622)'
     grade: A
     replaces_default: true
@@ -138543,7 +138547,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Mountain Iron-Buhl School District (ISD #712)'
     grade: A
     replaces_default: true
@@ -138552,7 +138556,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for St. Cloud Public School District (ISD #742)'
     grade: A
     replaces_default: true
@@ -138561,7 +138565,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Medford Public School District (ISD #763)'
     grade: A
     replaces_default: true
@@ -138570,7 +138574,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Owatonna Public School District (ISD #761)'
     grade: A
     replaces_default: true
@@ -138579,7 +138583,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Kerkhoven-Murdock-Sunburg (ISD #775)'
     grade: A
     replaces_default: true
@@ -138588,7 +138592,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Lake City Public School District (ISD #813)'
     grade: A
     replaces_default: true
@@ -138597,7 +138601,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Sebeka Public School District (ISD #820)'
     grade: A
     replaces_default: true
@@ -138606,7 +138610,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for NRHEG School District (ISD #2168)'
     grade: A
     replaces_default: true
@@ -138615,7 +138619,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Stillwater Area Public School District (ISD #834)'
     grade: A
     replaces_default: true
@@ -138624,7 +138628,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Lewiston-Altura Public School District (ISD #857)'
     grade: A
     replaces_default: true
@@ -138633,7 +138637,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for St. Francis Area Schools (ISD #15)'
     grade: A
     replaces_default: true
@@ -138642,7 +138646,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Waterville-Elysian-Morristown Public School District (ISD #2143)'
     grade: A
     replaces_default: true
@@ -138651,7 +138655,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Waubun-Ogema-White Earth Public Schools (ISD #435)'
     grade: A
     replaces_default: true
@@ -138660,7 +138664,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for New York Mills Public School District (ISD #553)'
     grade: A
     replaces_default: true
@@ -138669,7 +138673,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for West Central Area (ISD #2342)'
     grade: A
     replaces_default: true
@@ -138678,7 +138682,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Tri-County School District (ISD #2358)'
     grade: A
     replaces_default: true
@@ -138687,7 +138691,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Warren-Alvarado-Oslo School District (ISD #2176)'
     grade: A
     replaces_default: true
@@ -138696,7 +138700,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for A.C.G.C. Public School District (ISD #2396)'
     grade: A
     replaces_default: true
@@ -138705,7 +138709,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Redwood Area School District (ISD #2897)'
     grade: A
     replaces_default: true
@@ -138714,7 +138718,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Howard Lake-Waverly-Winsted (ISD #2687)'
     grade: A
     replaces_default: true
@@ -138723,7 +138727,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Spring Lake Park Public Schools (ISD #16)'
     grade: A
     replaces_default: true
@@ -138732,7 +138736,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Sauk Rapids-Rice Public Schools (ISD #47)'
     grade: A
     replaces_default: true
@@ -138741,7 +138745,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Maple River School District (ISD #2135)'
     grade: A
     replaces_default: true
@@ -138750,7 +138754,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for New Ulm Public School District (ISD #88)'
     grade: A
     replaces_default: true
@@ -138759,7 +138763,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Eastern Carver County Public Schools (ISD #112)'
     grade: A
     replaces_default: true
@@ -138768,7 +138772,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Watertown-Mayer Public School District (ISD #111)'
     grade: A
     replaces_default: true
@@ -138777,7 +138781,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Pine River-Backus Public School District (ISD #2174)'
     grade: A
     replaces_default: true
@@ -138786,7 +138790,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Dilworth-Glyndon-Felton (ISD #2164)'
     grade: A
     replaces_default: true
@@ -138795,7 +138799,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Clearbrook-Gonvick School District (ISD #2311)'
     grade: A
     replaces_default: true
@@ -138804,7 +138808,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Lakeville Public School District (ISD #194)'
     grade: A
     replaces_default: true
@@ -138813,7 +138817,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for South St. Paul Public School District (SSD #6)'
     grade: A
     replaces_default: true
@@ -138822,7 +138826,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for West St. Paul-Mendota Heights-Eagan (ISD #197)'
     grade: A
     replaces_default: true
@@ -138831,7 +138835,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Triton School District (ISD #2125)'
     grade: A
     replaces_default: true
@@ -138840,7 +138844,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Hayfield Public School District (ISD #203)'
     grade: A
     replaces_default: true
@@ -138849,7 +138853,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Alexandria Public School District (ISD #206)'
     grade: A
     replaces_default: true
@@ -138858,7 +138862,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Mabel-Canton Public School District (ISD #238)'
     grade: A
     replaces_default: true
@@ -138867,7 +138871,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Kingsland Public School District (ISD #2137)'
     grade: A
     replaces_default: true
@@ -138876,7 +138880,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Albert Lea Public School District (ISD #241)'
     grade: A
     replaces_default: true
@@ -138885,7 +138889,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Kenyon-Wanamingo School District (ISD #2172)'
     grade: A
     replaces_default: true
@@ -138894,7 +138898,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Red Wing Public School District (ISD #256)'
     grade: A
     replaces_default: true
@@ -138903,7 +138907,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Hopkins Public School District (ISD #270)'
     grade: A
     replaces_default: true
@@ -138912,7 +138916,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Minnetonka Public School District (ISD #276)'
     grade: A
     replaces_default: true
@@ -138921,7 +138925,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Westonka Public School District (ISD #277)'
     grade: A
     replaces_default: true
@@ -138930,7 +138934,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for St. Louis Park Public School District (ISD #283)'
     grade: A
     replaces_default: true
@@ -138939,7 +138943,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Houston Public School District (ISD #294)'
     grade: A
     replaces_default: true
@@ -138948,7 +138952,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Braham Public School District (ISD #314)'
     grade: A
     replaces_default: true
@@ -138957,7 +138961,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for New London-Spicer School District (ISD #345)'
     grade: A
     replaces_default: true
@@ -138966,7 +138970,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Willmar Public School District (ISD #347)'
     grade: A
     replaces_default: true
@@ -138975,7 +138979,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Dawson-Boyd Public School District (ISD #378)'
     grade: A
     replaces_default: true
@@ -138984,7 +138988,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Lake Superior Public School District (ISD #381)'
     grade: A
     replaces_default: true
@@ -138993,7 +138997,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Le Sueur-Henderson School District (ISD #2397)'
     grade: A
     replaces_default: true
@@ -139002,7 +139006,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Lakeview School District (ISD #2167)'
     grade: A
     replaces_default: true
@@ -139011,7 +139015,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Minneota Public School District (ISD #414)'
     grade: A
     replaces_default: true
@@ -139020,7 +139024,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Marshall County Central Schools (ISD #441)'
     grade: A
     replaces_default: true
@@ -139029,7 +139033,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Milaca Public School District (ISD #912)'
     grade: A
     replaces_default: true
@@ -139038,7 +139042,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Austin Public School District (ISD #492)'
     grade: A
     replaces_default: true
@@ -139047,7 +139051,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Adrian Public School District (ISD #511)'
     grade: A
     replaces_default: true
@@ -139056,7 +139060,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Rochester Public School District (ISD #535)'
     grade: A
     replaces_default: true
@@ -139065,7 +139069,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Stewartville Public School District (ISD #534)'
     grade: A
     replaces_default: true
@@ -139074,7 +139078,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Pine City Public School District (ISD #578)'
     grade: A
     replaces_default: true
@@ -139083,7 +139087,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Fertile-Beltrami School District (ISD #599)'
     grade: A
     replaces_default: true
@@ -139092,7 +139096,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Win-E-Mac School District (ISD #2609)'
     grade: A
     replaces_default: true
@@ -139101,7 +139105,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Minnewaska School District (ISD #2149)'
     grade: A
     replaces_default: true
@@ -139110,7 +139114,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for White Bear Lake School District (ISD #624)'
     grade: A
     replaces_default: true
@@ -139119,7 +139123,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Red Lake Falls Public School District (ISD #630)'
     grade: A
     replaces_default: true
@@ -139128,7 +139132,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Cedar Mountain School District (ISD #2754)'
     grade: A
     replaces_default: true
@@ -139137,7 +139141,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Bird Island-Olivia-Lake Lillian Public School District (ISD #2534)'
     grade: A
     replaces_default: true
@@ -139146,7 +139150,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Renville County West School District (ISD #2890)'
     grade: A
     replaces_default: true
@@ -139155,7 +139159,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Greenbush-Middle River School District (ISD #2683)'
     grade: A
     replaces_default: true
@@ -139164,7 +139168,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Proctor Public School District (ISD #704)'
     grade: A
     replaces_default: true
@@ -139173,7 +139177,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for St. Louis County School District (ISD #2142)'
     grade: A
     replaces_default: true
@@ -139182,7 +139186,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for New Prague Area Schools (ISD #721)'
     grade: A
     replaces_default: true
@@ -139191,7 +139195,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Shakopee Public School District (ISD #720)'
     grade: A
     replaces_default: true
@@ -139200,7 +139204,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Elk River School District (ISD #728)'
     grade: A
     replaces_default: true
@@ -139209,7 +139213,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Sauk Centre Public School District (ISD #743)'
     grade: A
     replaces_default: true
@@ -139218,7 +139222,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Belgrade-Brooten-Elrosa Public School District (ISD #2364)'
     grade: A
     replaces_default: true
@@ -139227,7 +139231,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Benson Public School District (ISD #777)'
     grade: A
     replaces_default: true
@@ -139236,7 +139240,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Bertha-Hewitt Public School District (ISD #786)'
     grade: A
     replaces_default: true
@@ -139245,7 +139249,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Browerville Public School District (ISD #787)'
     grade: A
     replaces_default: true
@@ -139254,7 +139258,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Long Prairie-Grey Eagle School District (ISD #2753)'
     grade: A
     replaces_default: true
@@ -139263,7 +139267,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Plainview-Elgin-Millville (ISD #2899)'
     grade: A
     replaces_default: true
@@ -139272,7 +139276,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Wabasha-Kellogg Public School District (ISD #811)'
     grade: A
     replaces_default: true
@@ -139281,7 +139285,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Madelia Public School District (ISD #837)'
     grade: A
     replaces_default: true
@@ -139290,7 +139294,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Winona Area Public School District (ISD #861)'
     grade: A
     replaces_default: true
@@ -139299,7 +139303,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Delano Public School District (ISD #879)'
     grade: A
     replaces_default: true
@@ -139308,7 +139312,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Yellow Medicine East (ISD #2190)'
     grade: A
     replaces_default: true
@@ -139317,7 +139321,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Clinton-Graceville-Beardsley (ISD #2888)'
     grade: A
     replaces_default: true
@@ -139326,7 +139330,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Lake Park Audubon School District (ISD #2889)'
     grade: A
     replaces_default: true
@@ -139335,7 +139339,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Northland Community Schools (ISD #118)'
     grade: A
     replaces_default: true
@@ -139344,7 +139348,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Alden-Conger Public School District (ISD #242)'
     grade: A
     replaces_default: true
@@ -139353,7 +139357,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Fosston Public School District (ISD #601)'
     grade: A
     replaces_default: true
@@ -139362,7 +139366,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for St. Paul Public School District (ISD #625)'
     grade: A
     replaces_default: true
@@ -139371,7 +139375,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Jackson County Central School District (ISD #2895)'
     grade: A
     replaces_default: true
@@ -139380,7 +139384,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Aitkin Public School District (ISD #1)'
     grade: A
     replaces_default: true
@@ -139389,7 +139393,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Frazee-Vergas Public School District (ISD #23)'
     grade: A
     replaces_default: true
@@ -139398,7 +139402,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Sleepy Eye Public School District (ISD #84)'
     grade: A
     replaces_default: true
@@ -139407,7 +139411,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Central Public School District (ISD #108)'
     grade: A
     replaces_default: true
@@ -139416,7 +139420,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Rushford-Peterson Public Schools (ISD #239)'
     grade: A
     replaces_default: true
@@ -139425,7 +139429,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Ashby Public School District (ISD #261)'
     grade: A
     replaces_default: true
@@ -139434,7 +139438,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Edina Public School District (ISD #273)'
     grade: A
     replaces_default: true
@@ -139443,7 +139447,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Wayzata Public School District (ISD #284)'
     grade: A
     replaces_default: true
@@ -139452,7 +139456,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Princeton Public School District (ISD #477)'
     grade: A
     replaces_default: true
@@ -139461,7 +139465,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Fulda Public School District (ISD #505)'
     grade: A
     replaces_default: true
@@ -139470,7 +139474,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Worthington Public School District (ISD #518)'
     grade: A
     replaces_default: true
@@ -139479,7 +139483,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Luverne Public School District (ISD #2184)'
     grade: A
     replaces_default: true
@@ -139488,7 +139492,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Duluth Public School District (ISD #709)'
     grade: A
     replaces_default: true
@@ -139497,7 +139501,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Prior Lake-Savage Area Schools (ISD #719)'
     grade: A
     replaces_default: true
@@ -139506,7 +139510,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Forest Lake Public School District (ISD #831)'
     grade: A
     replaces_default: true
@@ -139515,7 +139519,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Buffalo-Hanover-Montrose Public Schools (ISD #877)'
     grade: A
     replaces_default: true
@@ -139524,7 +139528,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Maple Lake Public School District (ISD #881)'
     grade: A
     replaces_default: true
@@ -139533,7 +139537,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Foley Public School District (ISD #51)'
     grade: A
     replaces_default: true
@@ -139542,7 +139546,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Red Lake Public School District (ISD #38)'
     grade: A
     replaces_default: true
@@ -139551,7 +139555,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Mankato Public School District (ISD #77)'
     grade: A
     replaces_default: true
@@ -139560,7 +139564,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Barnum Public School District (ISD #91)'
     grade: A
     replaces_default: true
@@ -139569,7 +139573,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Kittson Central School District (ISD #2171)'
     grade: A
     replaces_default: true
@@ -139578,7 +139582,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Eden Valley-Watkins School District (ISD #463)'
     grade: A
     replaces_default: true
@@ -139587,7 +139591,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Parkers Prairie Public School District (ISD #547)'
     grade: A
     replaces_default: true
@@ -139596,7 +139600,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 785
+    source: 787
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (odd-year 2023 and 2025): 7 seats for Hinckley-Finlayson School District (ISD #2165)'
     grade: A
     replaces_default: true
@@ -139605,7 +139609,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Climax-Shelly Public Schools (ISD #592)'
     grade: A
     replaces_default: true
@@ -139614,7 +139618,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Paynesville Public School District (ISD #741)'
     grade: A
     replaces_default: true
@@ -139623,7 +139627,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Waseca Public School District (ISD #829)'
     grade: A
     replaces_default: true
@@ -139632,7 +139636,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Butterfield-Odin Public School District (ISD #836)'
     grade: A
     replaces_default: true
@@ -139641,7 +139645,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for St. Charles Public School District (ISD #858)'
     grade: A
     replaces_default: true
@@ -139650,7 +139654,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Waconia Public School District (ISD #110)'
     grade: A
     replaces_default: true
@@ -139659,7 +139663,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Moorhead Public School District (ISD #152)'
     grade: A
     replaces_default: true
@@ -139668,7 +139672,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Red Rock Central School District (ISD #2884)'
     grade: A
     replaces_default: true
@@ -139677,7 +139681,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Tri-City United School District (ISD #2905)'
     grade: A
     replaces_default: true
@@ -139686,7 +139690,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Breckenridge Public School District (ISD #846)'
     grade: A
     replaces_default: true
@@ -139695,7 +139699,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Pine Island Public School District (ISD #255)'
     grade: A
     replaces_default: true
@@ -139704,7 +139708,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for RTR Public Schools (ISD #2902)'
     grade: A
     replaces_default: true
@@ -139713,7 +139717,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Morris Area Public Schools (ISD #2769)'
     grade: A
     replaces_default: true
@@ -139722,7 +139726,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Brandon-Evansville Public Schools (ISD #2908)'
     grade: A
     replaces_default: true
@@ -139731,7 +139735,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 3, 2026: 4): 7 seats for Rock Ridge Public Schools (ISD #2909)'
     grade: A
     replaces_default: true
@@ -139740,7 +139744,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 784
+    source: 786
     derived_from: 'Minnesota SOS sdrace.txt two regular cycles (2024: 4, 2026: 3): 7 seats for Ada-Borup-West Public Schools (ISD #2910)'
     grade: A
     replaces_default: true
@@ -139749,7 +139753,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -139758,7 +139762,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 792
+    source: 794
     derived_from: 'Clovis Unified board page lists 7 members; corroborated by trustee area 6 on 2022 and 2024 state ballots'
     grade: A
     replaces_default: true
@@ -139767,7 +139771,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1, 3-5, 7 on ballot'
     grade: A
     replaces_default: true
@@ -139776,7 +139780,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -139785,7 +139789,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 4 and 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -139794,7 +139798,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1, 2, 4-7 on ballot'
     grade: A
     replaces_default: true
@@ -139803,7 +139807,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-5 and 7 on ballot'
     grade: A
     replaces_default: true
@@ -139812,7 +139816,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 788
+    source: 790
     derived_from: 'San Francisco Unified official Board of Education page states seven elected members'
     grade: A
     replaces_default: true
@@ -139821,7 +139825,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -139830,7 +139834,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 790
+    source: 792
     derived_from: 'Pajaro Valley Unified official Board of Trustees page lists 7 trustee areas (I-VII)'
     grade: A
     replaces_default: true
@@ -139839,7 +139843,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 794
+    source: 796
     derived_from: 'Vacaville Unified board page lists trustee areas 1-7; corroborated by 2022 and 2024 state ballot areas 1, 4, 7'
     grade: A
     replaces_default: true
@@ -139848,7 +139852,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 787
+    source: 789
     derived_from: 'California Secretary of State 2022 school-district election book: trustee area 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -139857,7 +139861,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 797
+    source: 799
     derived_from: 'Yuba City Unified official Governing Board page lists 7 elected members'
     grade: A
     replaces_default: true
@@ -139866,7 +139870,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee area 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -139875,7 +139879,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-4 and 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -139884,7 +139888,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2, 4, 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -139893,7 +139897,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 791
+    source: 793
     derived_from: 'Klamath-Trinity Joint Unified Board of Trustees consists of 7 trustee areas (1-7)'
     grade: A
     replaces_default: true
@@ -139902,7 +139906,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2-7 on ballot'
     grade: A
     replaces_default: true
@@ -139911,7 +139915,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 795
+    source: 797
     derived_from: 'Downey Unified official Board of Education page lists 7 trustee-area board members'
     grade: A
     replaces_default: true
@@ -139920,7 +139924,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1, 3, 7 on ballot'
     grade: A
     replaces_default: true
@@ -139929,7 +139933,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-4 and 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -139938,7 +139942,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 798
+    source: 800
     derived_from: 'Ukiah Unified official board page lists 7 elected members'
     grade: A
     replaces_default: true
@@ -139947,7 +139951,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 789
+    source: 791
     derived_from: 'Twin Rivers Unified official board page lists 7 trustee-area board members'
     grade: A
     replaces_default: true
@@ -139956,7 +139960,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2-7 on ballot'
     grade: A
     replaces_default: true
@@ -139965,7 +139969,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -139974,7 +139978,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1, 2, 4, 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -139983,7 +139987,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee area 7 on ballot'
     grade: A
     replaces_default: true
@@ -139992,7 +139996,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 793
+    source: 795
     derived_from: 'Porterville Unified board page lists 7 members; corroborated by trustee area 6 on 2022 and 2024 state ballots'
     grade: A
     replaces_default: true
@@ -140001,7 +140005,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee area 6 on ballot (California law permits 5 or 7)'
     grade: A
     replaces_default: true
@@ -140010,7 +140014,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -140019,7 +140023,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 799
+    source: 801
     derived_from: 'Washington Unified official board page lists 7 elected members'
     grade: A
     replaces_default: true
@@ -140028,7 +140032,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -140037,7 +140041,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1, 5, 6, 7 on ballot'
     grade: A
     replaces_default: true
@@ -140046,7 +140050,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 4 and 7 on ballot'
     grade: A
     replaces_default: true
@@ -140055,7 +140059,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -140064,7 +140068,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2, 6, 7 on ballot'
     grade: A
     replaces_default: true
@@ -140073,7 +140077,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 5-7 on ballot'
     grade: A
     replaces_default: true
@@ -140082,7 +140086,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: charter_or_official_record
-    source: 796
+    source: 798
     derived_from: 'Tracy Unified official Board of Education page states 7 trustee areas; 4 full-term winners elected in 2022'
     grade: A
     replaces_default: true
@@ -140091,7 +140095,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1, 2, 6, 7 on ballot'
     grade: A
     replaces_default: true
@@ -140100,7 +140104,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1-7 on ballot'
     grade: A
     replaces_default: true
@@ -140109,7 +140113,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2 and 7 on ballot'
     grade: A
     replaces_default: true
@@ -140118,7 +140122,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 1, 3-5, 7 on ballot'
     grade: A
     replaces_default: true
@@ -140127,7 +140131,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: official_source
-    source: 786
+    source: 788
     derived_from: 'California Secretary of State school-district election books (2022 and 2024): trustee areas 2-5 and 7 on ballot'
     grade: A
     replaces_default: true
@@ -140136,7 +140140,7 @@ sizes:
     office_type_id: city-council
     seats: 9
     basis: official_source
-    source: 802
+    source: 804
     derived_from: 'Franklin County Board of Elections elected officials roster and FY2025 audit: nine council members'
     arrangement: district
     grade: A
@@ -140145,7 +140149,7 @@ sizes:
     office_type_id: city-council
     seats: 26
     basis: official_source
-    source: 803
+    source: 805
     derived_from: 'City council districts map layer (26 districts) and FY2025 audit'
     arrangement: district
     grade: A
@@ -140154,7 +140158,7 @@ sizes:
     office_type_id: city-council
     seats: 12
     basis: official_source
-    source: 804
+    source: 806
     derived_from: 'City meeting portal (13 members including mayor) and city districts map (6 districts and 6 at-large council seats)'
     arrangement: mixed
     grade: A
@@ -140163,7 +140167,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 805
+    source: 807
     derived_from: 'City council page: districts 1 to 6 and separately elected mayor'
     arrangement: district
     grade: A
@@ -140172,7 +140176,7 @@ sizes:
     office_type_id: city-council
     seats: 10
     basis: official_source
-    source: 806
+    source: 808
     derived_from: 'City board of directors page: wards 1 to 7 and at-large positions 8 to 10'
     arrangement: mixed
     grade: A
@@ -140181,7 +140185,7 @@ sizes:
     office_type_id: city-council
     seats: 12
     basis: official_source
-    source: 807
+    source: 809
     derived_from: 'FY2025 audit report: ten ward alderpersons and two at-large alderpersons'
     arrangement: mixed
     grade: A
@@ -140190,7 +140194,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 808
+    source: 810
     derived_from: 'City commission districts map (6 districts) and Broward League of Cities December 2026 directory (7 members including mayor)'
     arrangement: mixed
     grade: A
@@ -140199,7 +140203,7 @@ sizes:
     office_type_id: city-council
     seats: 8
     basis: official_source
-    source: 809
+    source: 811
     derived_from: 'City council page and meeting portal: eight at-large council members'
     arrangement: at_large
     grade: A
@@ -140208,7 +140212,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 810
+    source: 812
     derived_from: 'Broward League of Cities December 2026 directory: 5 commission seats including mayor'
     grade: B
   - state: ID
@@ -140216,14 +140220,14 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 811
+    source: 813
     derived_from: 'City council districts map layer (seats 1 to 6) and Ada County November 2025 election results'
   - state: UT
     unit_key: census:176519
     office_type_id: city-council
     seats: 5
     basis: charter_or_official_record
-    source: 816
+    source: 818
     derived_from: 'own page lists five Council Members and a separately elected Mayor; Utah 2023 and 2025 general election results agree (2 and 3 seats)'
     grade: A
   - state: UT
@@ -140231,7 +140235,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
     grade: B
   - state: UT
@@ -140239,7 +140243,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
     grade: B
   - state: UT
@@ -140247,7 +140251,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
     grade: B
   - state: UT
@@ -140255,7 +140259,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
     grade: B
   - state: UT
@@ -140263,7 +140267,7 @@ sizes:
     office_type_id: city-council
     seats: 4
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): four town council seats plus mayor'
     grade: B
   - state: UT
@@ -140271,7 +140275,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): seven city council seats (four districts and three at-large)'
     arrangement: mixed
     grade: B
@@ -140280,7 +140284,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (Districts 1 to 5)'
     arrangement: district
     grade: A
@@ -140289,7 +140293,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (Districts 1 to 5)'
     arrangement: district
     grade: B
@@ -140298,7 +140302,7 @@ sizes:
     office_type_id: city-council
     seats: 4
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): four city council seats (Districts 1 to 4)'
     arrangement: district
     grade: B
@@ -140307,7 +140311,7 @@ sizes:
     office_type_id: city-council
     seats: 6
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): six city council seats (four districts and two at-large)'
     arrangement: mixed
     grade: B
@@ -140316,7 +140320,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): seven city council seats (five districts and two at-large)'
     arrangement: mixed
     grade: B
@@ -140325,7 +140329,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): seven city council seats (Districts 1 to 7)'
     arrangement: district
     grade: A
@@ -140334,7 +140338,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (staggered 2 and 3)'
     grade: B
   - state: UT
@@ -140342,7 +140346,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): seven city council seats (five districts and two citywide)'
     arrangement: mixed
     grade: B
@@ -140351,7 +140355,7 @@ sizes:
     office_type_id: city-council
     seats: 7
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): seven city council seats (four wards and three at-large)'
     arrangement: mixed
     grade: B
@@ -140360,7 +140364,7 @@ sizes:
     office_type_id: city-council
     seats: 4
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): four town council seats plus mayor'
     grade: B
   - state: UT
@@ -140368,7 +140372,7 @@ sizes:
     office_type_id: city-council
     seats: 5
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): five city council seats (Seats 1 to 5)'
     grade: A
   - state: UT
@@ -140376,7 +140380,7 @@ sizes:
     office_type_id: city-council
     seats: 4
     basis: official_source
-    source: 817
+    source: 819
     derived_from: 'Utah general election results (2023 and 2025): four town council seats plus mayor'
     grade: B
   - state: UT
@@ -140384,7 +140388,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: statute_fixed
-    source: 818
+    source: 820
     arrangement: district
     grade: A
   - state: UT
@@ -140392,7 +140396,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: statute_fixed
-    source: 818
+    source: 820
     arrangement: district
     grade: A
   - state: UT
@@ -140400,7 +140404,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: statute_fixed
-    source: 818
+    source: 820
     arrangement: district
     grade: A
   - state: UT
@@ -140408,7 +140412,7 @@ sizes:
     office_type_id: school-board
     seats: 7
     basis: statute_fixed
-    source: 818
+    source: 820
     arrangement: district
     grade: A
   - state: MI

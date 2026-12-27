@@ -147,6 +147,8 @@ function tigerSeat(
 
 function countyBase(name: string): string {
   const norm = normaliseOfficeText(name)
+    .replace(/\bst\.?\s+/gu, 'st ')
+    .replace(/\bsaint\s+/gu, 'st ')
     .replace(/\s+count(?:y|ies)$/u, '')
     .trim();
   return norm === 'county' ? '' : norm;
@@ -204,6 +206,10 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   comptroller: { type: 'county-row-other', suffix: 'comptroller' },
   sheriff: { type: 'sheriff', suffix: 'sheriff' },
   'clerk of circuit court': { type: 'county-row-other', suffix: 'clerk of circuit court' },
+  'clerk of circuit courts': { type: 'county-row-other', suffix: 'clerk of circuit court' },
+  'clerk of the circuit court': { type: 'county-row-other', suffix: 'clerk of circuit court' },
+  'clerk of courts': { type: 'county-row-other', suffix: 'clerk of circuit court' },
+  'clerk of court': { type: 'county-row-other', suffix: 'clerk of circuit court' },
   coroner: { type: 'county-row-other', suffix: 'coroner' },
   clerk: { type: 'county-clerk', suffix: 'clerk' },
   treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
@@ -349,10 +355,10 @@ export const WI_RESULTS_CONTEST_RULES: readonly WiResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>clerk of circuit court|register of deeds|district attorney|executive|comptroller|sheriff|coroner|clerk|treasurer|surveyor)`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>clerk of (?:the )?(?:circuit )?courts?|register of deeds|district attorney|executive|comptroller|sheriff|coroner|clerk|treasurer|surveyor)(?: (?<county2>[a-z .]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
-      const county = wiCounty(m.groups?.['county'] ?? '', row, parse);
+      const county = wiCounty(m.groups?.['county'] || m.groups?.['county2'] || '', row, parse);
       const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
       if (county === null || role === undefined) return null;
       const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;

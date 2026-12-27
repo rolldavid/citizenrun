@@ -45,8 +45,8 @@ statewide:
       value:
         kind: 'on_or_after'
         month: 1
-        from_day: 2
-        weekday: 'wed'
+        from_day: 3
+        weekday: 'thu'
         year_offset: 1
       source_url: 'https://www.nh.gov/glance/state-constitution'
       quote: 'the secretary shall lay the same before the senate and house of representatives, on the first Wednesday following the first Tuesday of January to be by them examined, and in case of an election by a plurality of votes through the state, the choice shall be by them declared and published.'

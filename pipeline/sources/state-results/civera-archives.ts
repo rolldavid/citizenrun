@@ -46,6 +46,7 @@ export type CiveraParseOptions = {
   readonly date?: string | undefined;
   readonly yearFrom?: number | undefined;
   readonly yearTo?: number | undefined;
+  readonly excludePrimaries?: boolean | undefined;
 };
 
 const DEFAULT_HISTORY_FROM = '2022-01-01';
@@ -941,7 +942,7 @@ const V1_NUMBER_WORDS: Readonly<Record<string, number>> = Object.freeze({
   twelve: 12,
 });
 
-/** Extracts the contest seat count from ElectionStats v1 text (`"ran for 3 seats"`, `"ran for 1 seat"`, `"Vote for Two"`). */
+/** Extracts the contest seat count from ElectionStats v1 text (`"ran for 3 seats"`, `"ran for 1 seat"`, `"ran unopposed"`, `"Vote for Two"`). */
 export function parseCiveraV1SeatCount(text: string): number | null {
   const ranMatch = RAN_FOR_SEATS_RE.exec(text);
   const raw = ranMatch?.groups?.['count']?.toLowerCase();
@@ -952,7 +953,10 @@ export function parseCiveraV1SeatCount(text: string): number | null {
     }
     return V1_NUMBER_WORDS[raw] ?? null;
   }
-  return parseVoteFor(text);
+  const voteFor = parseVoteFor(text);
+  if (voteFor !== null) return voteFor;
+  if (/\bran\s+unopposed\b/iu.test(text)) return 1;
+  return null;
 }
 
 const V1_WRITE_IN_MARKER = /\(Write-?In\)/iu;
@@ -988,8 +992,12 @@ export function parseCiveraV1Html(
   const table = $('table#search_results_table');
   const contestRows =
     table.length > 0
-      ? table.find('> tbody > tr.election_item, > tbody > tr.contest_item').toArray()
-      : $('.election_item, .contest_item').toArray();
+      ? table
+          .find(
+            '> tbody > tr.election_item, > tbody > tr.contest_item, > tbody > tr[id^="contest-id-"]',
+          )
+          .toArray()
+      : $('.election_item, .contest_item, tr[id^="contest-id-"]').toArray();
 
   if (contestRows.length === 0) {
     throw new ResultsFormatError(sourceId, 'the v1 search page contains no contest items');
@@ -1002,47 +1010,101 @@ export function parseCiveraV1Html(
     const isTableRow = itemEl.tagName.toLowerCase() === 'tr';
 
     let rowYearStr = '';
+    let rowDateIso: string | null = null;
     let office = '';
     let districtRaw = '';
     let stage = '';
     let rowContextText = '';
+    let summaryText = '';
     let candRows: ReturnType<typeof $> = $('');
 
     if (isTableRow) {
+      const thYear =
+        item.children('th.year').first().length > 0
+          ? item.children('th.year').first()
+          : item.children('th').first();
       const cells = item.children('td');
-      rowYearStr = cleanCell(cells.eq(0).text());
-      office = cleanCell(cells.eq(1).text()).replace(/\s+/gu, ' ');
-      districtRaw = cleanCell(cells.eq(2).text()).replace(/\s+/gu, ' ');
-      stage = cleanCell(cells.eq(3).text()).replace(/\s+/gu, ' ');
       rowContextText = cleanCell(item.text()).replace(/\s+/gu, ' ');
-      candRows = cells.eq(4).find('table.candidates > tbody > tr');
-      if (candRows.length === 0) {
-        candRows = item.find('table.candidates tr');
+      summaryText = cleanCell(item.find('summary').first().text()).replace(/\s+/gu, ' ');
+
+      if (thYear.length > 0) {
+        const dataSort = cleanCell(thYear.attr('data-sort'));
+        const sortDate = /^(\d{4})(\d{2})(\d{2})/u.exec(dataSort);
+        if (sortDate?.[1] !== undefined && sortDate[2] !== undefined && sortDate[3] !== undefined) {
+          rowDateIso = `${sortDate[1]}-${sortDate[2]}-${sortDate[3]}`;
+        }
+        rowYearStr = cleanCell(thYear.text()) || (rowDateIso ?? '');
+        stage = cleanCell(
+          item.children('td.stage, td.election-type').first().text() || cells.eq(0).text(),
+        ).replace(/\s+/gu, ' ');
+        office = cleanCell(item.children('td.office').first().text() || cells.eq(1).text()).replace(
+          /\s+/gu,
+          ' ',
+        );
+        districtRaw = cleanCell(
+          item.children('td.division, td.district').first().text() || cells.eq(2).text(),
+        ).replace(/\s+/gu, ' ');
+        candRows = item.find('table.candidates > tbody > tr');
+        if (candRows.length === 0) {
+          candRows = item.find('table.candidates tr');
+        }
+        if (candRows.length === 0) {
+          candRows = item.find('tr[class*="candidate-id-"]');
+        }
+      } else {
+        rowYearStr = cleanCell(cells.eq(0).text());
+        office = cleanCell(cells.eq(1).text()).replace(/\s+/gu, ' ');
+        districtRaw = cleanCell(cells.eq(2).text()).replace(/\s+/gu, ' ');
+        stage = cleanCell(cells.eq(3).text()).replace(/\s+/gu, ' ');
+        candRows = cells.eq(4).find('table.candidates > tbody > tr');
+        if (candRows.length === 0) {
+          candRows = item.find('table.candidates tr');
+        }
       }
     } else {
       rowContextText = cleanCell(item.text()).replace(/\s+/gu, ' ');
+      summaryText = cleanCell(item.find('summary').first().text()).replace(/\s+/gu, ' ');
+      const sortAttr = cleanCell(item.find('[data-sort]').first().attr('data-sort'));
+      const sortDate = /^(\d{4})(\d{2})(\d{2})/u.exec(sortAttr);
+      if (sortDate?.[1] !== undefined && sortDate[2] !== undefined && sortDate[3] !== undefined) {
+        rowDateIso = `${sortDate[1]}-${sortDate[2]}-${sortDate[3]}`;
+      }
       rowYearStr = cleanCell(item.find('.year, .election-date, .date').first().text());
       office = cleanCell(item.find('.office, .contest-name, h2, h3').first().text()).replace(
         /\s+/gu,
         ' ',
       );
-      districtRaw = cleanCell(item.find('.district').first().text()).replace(/\s+/gu, ' ');
+      districtRaw = cleanCell(item.find('.division, .district').first().text()).replace(
+        /\s+/gu,
+        ' ',
+      );
       stage = cleanCell(item.find('.stage, .election-type').first().text()).replace(/\s+/gu, ' ');
       candRows = item.find('table.candidates tbody tr, table tbody tr');
     }
 
     if (office === '' || V1_BALLOT_QUESTION_RE.test(office)) continue;
 
+    if (options?.excludePrimaries === true && /\bprimary\b/iu.test(stage)) continue;
+
     const yearMatch = /\b(20\d{2})\b/u.exec(rowYearStr || rowContextText);
-    const year = yearMatch?.[1] !== undefined ? Number(yearMatch[1]) : null;
+    const year =
+      rowDateIso !== null
+        ? Number(rowDateIso.slice(0, 4))
+        : yearMatch?.[1] !== undefined
+          ? Number(yearMatch[1])
+          : null;
     if (options?.date !== undefined) {
-      const wantYear = Number(options.date.slice(0, 4));
-      if (year !== null && year !== wantYear) continue;
+      if (rowDateIso !== null) {
+        if (rowDateIso !== options.date) continue;
+      } else {
+        const wantYear = Number(options.date.slice(0, 4));
+        if (year !== null && year !== wantYear) continue;
+      }
     }
     if (options?.yearFrom !== undefined && (year === null || year < options.yearFrom)) continue;
     if (options?.yearTo !== undefined && (year === null || year > options.yearTo)) continue;
 
-    const magnitude = parseCiveraV1SeatCount(rowContextText);
+    const magnitude = parseCiveraV1SeatCount(summaryText || rowContextText);
     const primaryMatch = V1_PRIMARY_STAGE.exec(stage);
     const districtText =
       districtRaw === '' || /^(?:statewide|countywide|at[- ]large)$/iu.test(districtRaw)

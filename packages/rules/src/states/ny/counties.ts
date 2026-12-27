@@ -143,6 +143,7 @@ const COUNTYWIDE_KEYS: ReadonlySet<string> = new Set([
   'county-treasurer-1',
   'county-treasurer-2',
   'county-executive',
+  'county-comptroller',
 ]);
 
 function designatingSignersOf(office: OfficeRef): Computed<SignatureRule> | null {
@@ -374,7 +375,7 @@ export function evenYearActElects(cycle: KeyCycleLike, year: number): boolean {
   if (!Number.isInteger(cycle.every) || cycle.every < 1 || !Number.isInteger(year)) {
     return false;
   }
-  if (year < EVEN_YEAR_FROM) {
+  if (year < EVEN_YEAR_FROM || cycle.every === 1) {
     return inCycle(cycle, year);
   }
   // The cycle's last year before 2025, then step forward under the act.
@@ -449,6 +450,7 @@ const COUNTY_OFFICES = new Map([
   ['county-treasurer-1', 'county-treasurer'],
   ['county-treasurer-2', 'county-treasurer'],
   ['county-executive', 'county-executive'],
+  ['county-comptroller', 'county-row-other'],
   ['county-legislature', 'county-commission'],
 ]);
 
@@ -685,6 +687,7 @@ export const NY_COUNTY_RUN_PLAN_TYPES = [
   'district-attorney',
   'county-clerk',
   'county-treasurer',
+  'county-row-other',
 ] as const;
 
 const FILER_TRACKS: ReadonlySet<TrackKind> = new Set(['party_primary', 'independent']);

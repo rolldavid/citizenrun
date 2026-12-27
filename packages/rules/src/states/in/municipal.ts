@@ -254,7 +254,7 @@ function townContests(office: OfficeRef, year: number): readonly ContestOut[] {
   return primaryAndGeneral(year, novemberElectionDay(year), MUNICIPAL_ELECTION, LARGE_TOWN_PRIMARY);
 }
 
-/** Marion County's township boards (seven members) are next elected in 2028. */
+/** Marion County's township boards (five members under IC 36-6-6-2(b)) are next elected in 2028. */
 function isMarionBoard(office: OfficeRef): boolean {
   return office.officeTypeId === 'township-board' && office.countyGeoid === MARION_COUNTY;
 }

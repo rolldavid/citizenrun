@@ -22,11 +22,13 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { electionWindow } from '../../stages/shared/contests.ts';
-import { resolveContestMagnitude, tallyToResult } from './aggregate.ts';
+import { requiresMajorityWinner, resolveContestMagnitude, tallyToResult } from './aggregate.ts';
+import type { StaggerScheduleGroup } from './aggregate.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
+import { aggregateMultiCountyContests } from './multi-county.ts';
 import { fetchPage, withZip } from './read.ts';
 import { expandJointGovernorTallies } from './ticket-split.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
@@ -128,21 +130,40 @@ async function labelSeen(
   }
 }
 
-const OfficeSeatsFields = z.object({ slug: z.string(), seats_up_next: z.int().nullable() });
+const OfficeSeatsFields = z.object({
+  slug: z.string(),
+  seats_up_next: z.int().nullable(),
+  seats_known: z.boolean().optional(),
+  seat_count_known: z.boolean().optional(),
+});
+const OfficeRefScheduleFields = z.object({
+  slug: z.string(),
+  stagger: z
+    .array(
+      z.object({
+        seats: z.int().min(1),
+        every: z.int().min(1),
+        first: z.int(),
+      }),
+    )
+    .optional(),
+  seat_count_known: z.boolean().optional(),
+});
 const ElectionClassFields = z.object({ source_key: z.string(), turnout_class: TurnoutClassSchema });
 
-/** Rows of one s04-expand file of the state, or none when its output is absent or incomplete. */
-async function expandRows<T>(
+/** Rows of one stage file of the state, or none when its output is absent or incomplete. */
+async function stageRows<T>(
   ctx: RunContext,
+  stage: 's02-known' | 's04-expand',
   state: string,
   name: string,
   schema: z.ZodType<T>,
 ): Promise<T[]> {
   try {
-    const meta = await readStageMeta(ctx.bucket, 's04-expand', state);
+    const meta = await readStageMeta(ctx.bucket, stage, state);
     if (meta === null || !meta.files.some((file) => file.name === name)) return [];
     const rows: T[] = [];
-    for await (const row of readStageRows(ctx.bucket, 's04-expand', state, name, schema)) {
+    for await (const row of readStageRows(ctx.bucket, stage, state, name, schema)) {
       rows.push(row);
     }
     return rows;
@@ -208,6 +229,8 @@ function historyRows(input: {
   readonly parse: ParseContext;
   readonly inventory: InventoryResolveContext | null;
   readonly seatsUpNext: ReadonlyMap<string, number | null>;
+  readonly stagger: ReadonlyMap<string, readonly StaggerScheduleGroup[]>;
+  readonly seatCountKnown: ReadonlyMap<string, boolean>;
   readonly turnout: ReadonlyMap<string, TurnoutClass>;
   readonly certified: (electionKey: string | null, stored: StoredExport) => boolean;
   readonly counts: Counts;
@@ -246,13 +269,36 @@ function historyRows(input: {
     }
   }
   const top = concurrentTopOffice(seen);
+  const partition = aggregateMultiCountyContests({
+    source,
+    date,
+    entries: resolved,
+    offices,
+    units: input.inventory?.units ?? [],
+  });
+  counts.unmapped += partition.withheldCount;
+
   const rows: BResult[] = [];
-  for (const { stored, tally, contest } of resolved) {
+  const emitHistoryRow = (
+    tally: ContestTally,
+    contest: ResolvedResultContest,
+    certified: boolean,
+    sourceUrl: string,
+  ): void => {
     const office = offices.get(contest.officeSlug);
+    const allowOfficeSizeFallback =
+      typeof source.allowOfficeSizeFallback === 'function'
+        ? source.allowOfficeSizeFallback(tally)
+        : source.allowOfficeSizeFallback === true;
     const magnitude = resolveContestMagnitude({
       tally,
       seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      electionDate: date,
+      stagger: input.stagger.get(contest.officeSlug),
+      seatCountKnown: input.seatCountKnown.get(contest.officeSlug),
+      officePlaceholder: office?.placeholder,
+      allowOfficeSizeFallback,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);
@@ -271,31 +317,52 @@ function historyRows(input: {
     }
     if (turnoutClass === null) {
       counts.unmapped += 1;
-      continue;
+      return;
     }
     const built = tallyToResult({
       tally,
       officeSlug: contest.officeSlug,
+      officeTypeId: office?.officeTypeId ?? null,
       electionDate: date,
       kind: contest.kind,
       party: contest.party,
       magnitude,
+      officeSeats: office?.seats,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified:
-        (!fromOwnerSave(stored) || reviewedFor(source, date, stored)) &&
-        input.certified(contest.electionKey, stored),
-      sourceUrl: stored.url,
+      certified,
+      sourceUrl,
       checkedAt: input.ctx.now.toISOString(),
+      requireMajority: requiresMajorityWinner(state, date, contest.kind, office?.officeTypeId),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
       else if (built.skipped === 'too_many_candidates') counts.tooMany += 1;
       else counts.unmapped += 1;
-      continue;
+      return;
     }
     counts.mapped += 1;
     rows.push(built);
+  };
+
+  for (const group of partition.combined) {
+    const [first] = group.entries;
+    if (first === undefined) continue;
+    const allCertified = group.entries.every(
+      (e) =>
+        (!fromOwnerSave(e.stored) || reviewedFor(source, date, e.stored)) &&
+        input.certified(e.contest.electionKey, e.stored),
+    );
+    emitHistoryRow(group.tally, group.contest, allCertified, first.stored.url);
+  }
+  for (const { stored, tally, contest } of partition.ordinary) {
+    emitHistoryRow(
+      tally,
+      contest,
+      (!fromOwnerSave(stored) || reviewedFor(source, date, stored)) &&
+        input.certified(contest.electionKey, stored),
+      stored.url,
+    );
   }
   // Rows that share a source key cannot be told apart (an unexpired term beside the regular seat,
   // or one office's contest in several county sites' exports): none of them is kept, as on the
@@ -483,17 +550,31 @@ export async function runHistory(
     }
   }
   const labelled = labelledExports.size > 0;
-  const seatsUpNext = new Map(
-    (await expandRows(ctx, source.state, 'offices', OfficeSeatsFields)).map((row) => [
-      row.slug,
-      row.seats_up_next,
-    ]),
-  );
+  const officeRows = await stageRows(ctx, 's04-expand', source.state, 'offices', OfficeSeatsFields);
+  const seatsUpNext = new Map(officeRows.map((row) => [row.slug, row.seats_up_next]));
+  const refRows = [
+    ...(await stageRows(ctx, 's02-known', source.state, 'office_refs', OfficeRefScheduleFields)),
+    ...(await stageRows(ctx, 's04-expand', source.state, 'office_refs', OfficeRefScheduleFields)),
+  ];
+  const stagger = new Map<string, readonly StaggerScheduleGroup[]>();
+  const seatCountKnown = new Map<string, boolean>();
+  for (const row of officeRows) {
+    if (row.seats_known === false || row.seat_count_known === false) {
+      seatCountKnown.set(row.slug, false);
+    }
+  }
+  for (const ref of refRows) {
+    if (ref.stagger !== undefined && ref.stagger.length > 0) {
+      stagger.set(ref.slug, ref.stagger);
+    }
+    if (ref.seat_count_known === false) {
+      seatCountKnown.set(ref.slug, false);
+    }
+  }
   const turnout = new Map(
-    (await expandRows(ctx, source.state, 'elections', ElectionClassFields)).map((row) => [
-      row.source_key,
-      row.turnout_class,
-    ]),
+    (await stageRows(ctx, 's04-expand', source.state, 'elections', ElectionClassFields)).map(
+      (row) => [row.source_key, row.turnout_class],
+    ),
   );
   const rows = historyRows({
     ctx,
@@ -503,6 +584,8 @@ export async function runHistory(
     parse: parseContext,
     inventory: options.inventory ?? null,
     seatsUpNext,
+    stagger,
+    seatCountKnown,
     turnout,
     certified: (electionKey, item) => {
       const certifiedOn =

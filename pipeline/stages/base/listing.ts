@@ -6,6 +6,7 @@ import type { Readable } from 'node:stream';
 import { z } from 'zod';
 import type { UnitOverride } from '../../lib/data-files.ts';
 import { repoRoot } from '../../lib/paths.ts';
+import { PIPELINE_STATES } from '../../lib/states.ts';
 import { ListingHeaderError, readListing } from '../../sources/census-gus.ts';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
 
@@ -227,17 +228,24 @@ export async function readCheckedListing(
   return { rows: check.passed ? rows : null, check };
 }
 
+const STATE_CODE_BY_FIPS: ReadonlyMap<string, string> = new Map(
+  PIPELINE_STATES.map((entry) => [entry.fips, entry.code]),
+);
+
 /**
- * Applies data/unit-overrides.yaml by PID6: `exclude` drops the unit; `name`, `website` and
- * `fips_place` replace (D-887; the stage refuses a place code TIGER does not have).
+ * Applies data/unit-overrides.yaml by PID6: `exclude` drops the unit; `name`, `website`,
+ * `fips_state`, `fips_county` and `fips_place` replace (D-887; the stage refuses a place code
+ * TIGER does not have); `add` inserts a unit absent from the Census listing.
  */
 export function applyUnitOverrides(
   rows: readonly ParsedListingRow[],
   overrides: readonly UnitOverride[],
 ): ParsedListingRow[] {
   const byPid6 = new Map(overrides.map((row) => [row.pid6, row]));
+  const seen = new Set<string>();
   const out: ParsedListingRow[] = [];
   for (const row of rows) {
+    seen.add(row.pid6);
     const override = byPid6.get(row.pid6);
     if (override === undefined) {
       out.push(row);
@@ -246,11 +254,58 @@ export function applyUnitOverrides(
     if (override.exclude === true) {
       continue;
     }
+    const nextFipsState = override.fips_state ?? row.fips_state;
+    const nextState =
+      override.fips_state !== undefined
+        ? (STATE_CODE_BY_FIPS.get(override.fips_state) ?? row.state)
+        : row.state;
     out.push({
       ...row,
       unit_name: override.name ?? row.unit_name,
       web_address: override.website ?? row.web_address,
+      state: nextState,
+      fips_state: nextFipsState,
+      fips_county: override.fips_county ?? row.fips_county,
       fips_place: override.fips_place ?? row.fips_place,
+      county_area_name: override.county_area_name ?? row.county_area_name,
+      school_level_description: override.school_level_description ?? row.school_level_description,
+    });
+  }
+  for (const override of overrides) {
+    if (override.add !== true || seen.has(override.pid6)) {
+      continue;
+    }
+    if (
+      override.tab === undefined ||
+      override.name === undefined ||
+      override.fips_state === undefined
+    ) {
+      continue;
+    }
+    out.push({
+      tab: override.tab,
+      pid6: override.pid6,
+      unit_name: override.name,
+      unit_type: null,
+      title: null,
+      city: null,
+      state: STATE_CODE_BY_FIPS.get(override.fips_state) ?? null,
+      zip: null,
+      web_address: override.website ?? null,
+      political_code_description: null,
+      population: null,
+      population_source_year: null,
+      fips_state: override.fips_state,
+      fips_county: override.fips_county ?? null,
+      fips_place: override.fips_place ?? null,
+      county_area_name: override.county_area_name ?? null,
+      active: true,
+      function_name: null,
+      school_enrollment: null,
+      enrollment_year: null,
+      school_level_description: override.school_level_description ?? null,
+      parent_pid6: null,
+      parent_unit_name: null,
     });
   }
   return out;

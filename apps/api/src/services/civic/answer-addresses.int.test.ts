@@ -1,6 +1,7 @@
 import {
   campaignLinks,
   contactPoints,
+  officePayYears,
   districtRegistrations,
   electorContests,
   financeReportDeadlines,
@@ -181,6 +182,16 @@ async function world(): Promise<World> {
     sourcePage: `${SITE}/desk`,
     checkedAt: '2026-12-20',
     confirmation: 'confirmed',
+  });
+  await db.insert(officePayYears).values({
+    officeId,
+    year: 2025,
+    period: 'year',
+    amountCents: 4_800_000,
+    basis: 'statute',
+    sourceUrl: `${SITE}/pay-2025`,
+    quote: 'The salary is $48,000.',
+    checkedAt: CHECKED_AT,
   });
   await db.insert(financeReportDeadlines).values({
     id: newId(),

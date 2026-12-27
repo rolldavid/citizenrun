@@ -277,10 +277,26 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "pipeline/sources/munibit-directory.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "New York statutory December 31 town and village rollover boundary."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-local-rosters/ar.ts",
       "state": "AR",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ar.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/in-audit-officials.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Indiana audit term-end boundary for offices turning over January 1, 2027."
     },
     {
       "finder": "line",
@@ -329,6 +345,22 @@
       "state": "TX",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/tx-courts.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/tx-jp.ts",
+      "state": "TX",
+      "status": "law",
+      "notes": "Texas Justice of the Peace four-year term end December 31, 2026."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/wv-officers.ts",
+      "state": "WV",
+      "status": "law",
+      "notes": "West Virginia county officer term end December 31, 2026."
     },
     {
       "finder": "line",
@@ -509,6 +541,14 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "packages/rules/src/states/ny/town-laws.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "New York statutory January 1 town office term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "packages/rules/src/states/oh/base.ts",
       "state": "OH",
       "status": "law",
@@ -637,6 +677,38 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/az-maricopa-newly-elected-boards.ts",
+      "state": "AZ",
+      "status": "law",
+      "notes": "Arizona statutory January 1 school and district board term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/az-mohave-school-boards.ts",
+      "state": "AZ",
+      "status": "law",
+      "notes": "Arizona statutory minimum term-end filter for active Mohave school board members."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/dc-anc.ts",
+      "state": "DC",
+      "status": "law",
+      "notes": "District of Columbia Advisory Neighborhood Commission term boundary."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/in-gateway-bonds.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Indiana post-2026 surety bond cycle start date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "pipeline/sources/state-local-rosters/la-judges.ts",
       "state": "LA",
       "status": "review",
@@ -653,10 +725,34 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/nd-ndaco-commissioners.ts",
+      "state": "ND",
+      "status": "law",
+      "notes": "North Dakota county officer January 2027 handover date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/nj-dca-fds.ts",
+      "state": "NJ",
+      "status": "law",
+      "notes": "New Jersey municipal reorganization and turnover boundary January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "pipeline/sources/state-local-rosters/sc-ec-winners.ts",
       "state": "SC",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sc-ec-winners.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-jp.ts",
+      "state": "TX",
+      "status": "law",
+      "notes": "Texas Justice of the Peace new term start January 1, 2027."
     },
     {
       "finder": "line",
@@ -673,6 +769,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/expand/offices.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/local/roster-retention.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "New York Clinton and Warren county 2027 edition effective date."
     },
     {
       "finder": "line",
@@ -1501,6 +1605,14 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "target": "pipeline/records/daily/parsers/incoming-members.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory January 4, 2027 legislative session term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "pipeline/sources/state-local-rosters/ca-county.ts",
       "state": "CA",
       "status": "review",
@@ -1517,10 +1629,42 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/nv-clark-elected.ts",
+      "state": "NV",
+      "status": "law",
+      "notes": "Nevada county and municipal statutory term start first Monday of January 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/nv-douglas-gids.ts",
+      "state": "NV",
+      "status": "law",
+      "notes": "Nevada general improvement district statutory term start (first Monday in January 2027 under NRS 318.095)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/nv-ethics-acknowledgments.ts",
+      "state": "NV",
+      "status": "law",
+      "notes": "Nevada ethics acknowledgment default 2026 term start January 4, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "pipeline/sources/state-local-rosters/wi-circuit-pdf.ts",
       "state": "WI",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/wi-circuit-pdf.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-results/wi-county-canvass.ts",
+      "state": "WI",
+      "status": "law",
+      "notes": "Wisconsin county officer statutory term start first Monday of January 2027."
     },
     {
       "finder": "line",
@@ -1652,6 +1796,22 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/nv-clark-elected.ts",
+      "state": "NV",
+      "status": "law",
+      "notes": "Nevada school board statutory term start first Tuesday of January 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/nv-ethics-acknowledgments.ts",
+      "state": "NV",
+      "status": "review",
+      "notes": "Nevada ethics acknowledgment seasonal watch window starting January 5, 2027."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-06",
       "target": "packages/rules/src/states/in/municipal.ts",
       "state": "IN",
@@ -1675,6 +1835,22 @@
       "notes": "Reviewed hardcoded date in pipeline/pay/new-hampshire-county.ts (2027-01-06)."
     },
     {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "pipeline/records/daily/parsers/incoming-members.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory January 6, 2027 legislative session term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "pipeline/sources/state-local-rosters/nh-sos-county-roster.ts",
+      "state": "NH",
+      "status": "law",
+      "notes": "New Hampshire county officer statutory term start first Wednesday of January 2027."
+    },
+    {
       "finder": "reader",
       "day": "2027-01-06",
       "target": "ct-sots-registrars",
@@ -1689,6 +1865,14 @@
       "state": "US",
       "status": "expected",
       "notes": "Expected end of empty candidate list grace period."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-08",
+      "target": "pipeline/sources/state-local-rosters/nj-dca-fds.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Ocean County ArcGIS post-reorganization minimum edit date threshold."
     },
     {
       "finder": "line",
@@ -2257,14 +2441,6 @@
       "state": "FL",
       "status": "review",
       "notes": "Florida community development district expansion cutoff."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "target": "pipeline/sources/state-local-rosters/nv-douglas-gids.ts",
-      "state": "NV",
-      "status": "law",
-      "notes": "Nevada general improvement district statutory term start (first Monday in January 2027 under NRS 318.095)."
     },
     {
       "finder": "line",

@@ -124,6 +124,12 @@ describe('rate-limit policies', () => {
       'uploads.create': [
         { subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' },
       ],
+      'uploads.ready': [
+        { subject: 'user', action: 'uploads_ready', limit: 30, window: '1m', store: 'db' },
+      ],
+      'uploads.discard': [
+        { subject: 'user', action: 'uploads_discard', limit: 30, window: '1m', store: 'db' },
+      ],
       'me.pushToken': [
         { subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' },
       ],

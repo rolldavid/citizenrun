@@ -96,6 +96,7 @@ export const FUNDING_NEVER_USED: readonly NeverUsedRule[] = [
       'money.earmarked',
       'money.earmarked_no_count',
       'money.earmarked_small',
+      'money.earmarked_withheld',
       'money.under_earmarked',
       'money.jfc_line',
       'money.earmark_median_house',

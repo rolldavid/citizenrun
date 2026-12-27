@@ -1,6 +1,6 @@
+import { HAMMING_NEAR, isExactBlocked, isNearBlocked } from '@citizenrun/db';
 import { getTestDb, insertMediaHashBlock, sha256Hex } from '@citizenrun/db/testing';
 import { describe, expect, it } from 'vitest';
-import { HAMMING_NEAR, isExactBlocked, isNearBlocked } from './blocklist.ts';
 
 // The hash block-list of D-353 against the test database.
 
