@@ -1023,19 +1023,21 @@ export function unitOffices(
     }
     if (entry.seat_count_known === false) {
       // Skip the unsized statutory entry when a more specific sized entry applies for the same type.
-      // For generic multi-office bucket types (county-row-other, city-officer, township-officer),
-      // distinct officers share one office_type, so only a sized entry with the same title supersedes it.
-      const isBucketOfficerType =
+      // For generic multi-office bucket types (county-row-other, city-officer, township-officer)
+      // and township boards with distinct titled offices (e.g. Supervisor alongside Trustees),
+      // only a sized entry with the same title supersedes an unsized statutory entry.
+      const isMultiTitleType =
         entry.office_type === 'county-row-other' ||
         entry.office_type === 'city-officer' ||
-        entry.office_type === 'township-officer';
+        entry.office_type === 'township-officer' ||
+        entry.office_type === 'township-board';
       const servedBySized = applying.some(
         (other) =>
           other.entry !== entry &&
           other.entry.office_type === entry.office_type &&
           other.entry.placeholder !== true &&
           other.entry.seat_count_known !== false &&
-          (!isBucketOfficerType || other.entry.title === entry.title),
+          (!isMultiTitleType || other.entry.title === entry.title),
       );
       if (servedBySized) {
         continue;

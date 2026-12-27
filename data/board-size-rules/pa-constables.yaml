@@ -1,0 +1,2952 @@
+# Verified Pennsylvania municipal constable seat counts under 44 Pa.C.S. §§ 7112-7114
+# cross-checked against the 2020 Census Pennsylvania VTD/ward reference file and county
+# certified election returns. Only grade A and B municipalities are loaded; unresolved
+# multi-district municipalities remain unsized.
+schema_version: 1
+sources:
+  - url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/44/00.071.012.000..HTM
+    quote: 'The qualified voters of every ward in cities of the second and third classes shall vote for and elect a properly qualified person for constable in each of said wards.'
+  - url: https://www2.census.gov/geo/docs/reference/codes2020/vtd/st42_pa_vtd2020.txt
+    quote: null
+sizes:
+  - state: PA
+    unit_key: census:111865
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Clairton municipality: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:111880
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'North Braddock borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111886
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Tarentum borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111890
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Ford City borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111893
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Parker city: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111894
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Baden borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111895
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Conway borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111897
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'New Brighton borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111900
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Birdsboro borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111902
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Hamburg borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111906
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'West Reading borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111908
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Tyrone borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111910
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Towanda borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111913
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'New Britain borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111922
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Cresson borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111924
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Gallitzin borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111927
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Lilly borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111935
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Snow Shoe borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111939
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Knox borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111945
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Woodcock borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111947
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Middletown borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111981
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Dickson City borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111982
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Olyphant borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:111991
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'New Castle city: 8 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112000
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Conyngham borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112001
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Forty Fort borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112002
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Larksville borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112003
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Pittston city: 4 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112007
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Hughesville borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112009
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Muncy borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112010
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Williamsport city: 13 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112012
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Farrell city: 2 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112017
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Bridgeport borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:112020
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'North Wales borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:112026
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Hellertown borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112028
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Wilson borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112042
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Palo Alto borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112043
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 7
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Pottsville city: 7 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112044
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Tremont borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112051
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Thompson borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112053
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Lewisburg borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112058
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Charleroi borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112064
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Arnold city: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112075
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'West Newton borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112077
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Murrysville municipality: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:112084
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Windsor borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112106
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Hopewell township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; corrected: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:112222
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Lower Macungie township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; corrected: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133463
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Brackenridge borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133465
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Duquesne city: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133466
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Etna borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133467
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Homestead borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133470
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 32
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Pittsburgh city: 32 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133481
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Beaver borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133485
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Monaca borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133489
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Hopewell borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133491
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Woodbury borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133492
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Fleetwood borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133493
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Sinking Spring borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133495
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Hollidaysburg borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (one for each ward; corrected: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133496
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Rome borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133497
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sayre borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133499
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Morrisville borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133502
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Connoquenessing borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133510
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Patton borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133512
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Summerhill borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133517
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Howard borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133519
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'State College borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133527
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Beech Creek borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133528
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Benton borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133537
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Clifton Heights borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133544
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Erie city: 6 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133553
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Jefferson borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133554
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Waynesburg borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133566
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Jermyn borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133570
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Elizabethtown borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133575
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Cornwall borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133577
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Fountain Hill borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133578
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Avoca borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133579
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Dallas borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (ward numbers have a gap; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133582
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Nanticoke city: 6 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133583
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Swoyersville borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133585
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Montoursville borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133586
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Sharpsville borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133587
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Hermitage city: 2 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133594
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Nazareth borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133597
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Kulpmont borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133599
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Northumberland borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133600
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Sunbury city: 6 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133603
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Coudersport borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133617
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Liberty borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133622
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Centerville borough: 6 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133633
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 8
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Greensburg city: 8 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133634
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Jeannette city: 6 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133635
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Ligonier borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133639
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Vandergrift borough: 6 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133643
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Dover borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:133655
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Mount Lebanon municipality: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:133795
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Waverly township: 1 elected constable under 44 Pa.C.S. 7112-7114 (township: no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:133818
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Hanover township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: township wards; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139779
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Langhorne borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139782
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Slippery Rock borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139792
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Blairsville borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139799
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Nescopeck borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139800
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'West Wyoming borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139801
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Kane borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139804
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Laporte borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139806
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Sugar Grove borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139810
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Hanover borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:139811
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Shrewsbury borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173746
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Gettysburg borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173747
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Littlestown borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173750
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Avalon borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173752
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 9
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Bethel Park municipality: 9 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:173753
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Braddock borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173759
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Crafton borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173761
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'East Pittsburgh borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173774
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Springdale borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173783
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Franklin Park borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173789
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Kittanning borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173794
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Aliquippa city: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173795
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Ambridge borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173796
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Beaver Falls city: 6 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173805
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Economy borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173806
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Ohioville borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173811
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Boyertown borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173812
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Kenhorst borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173813
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Kutztown borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173814
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Laureldale borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173817
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Shillington borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173823
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Wyomissing borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173825
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 14
+    basis: official_source
+    source: 0
+    derived_from: 'Altoona city: 14 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173827
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Martinsburg borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173830
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Athens borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173831
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Burlington borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173832
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Monroe borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173833
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Troy borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173834
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Wyalusing borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173845
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Fairview borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173873
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Bellefonte borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173875
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Philipsburg borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173879
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Honey Brook borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173892
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Clearfield borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173901
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Lock Haven city: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173904
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Berwick borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173905
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Bloomsburg town: 1 elected constable under 44 Pa.C.S. 7112-7114 (one for each ward; corrected: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173914
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Titusville city: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173915
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Venango borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173918
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'New Cumberland borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173921
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Halifax borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173922
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 15
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Harrisburg city: 15 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173926
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Steelton borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173941
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 9
+    basis: statute_fixed
+    source: 1
+    derived_from: 'St. Marys city: 9 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173946
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Girard borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173947
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'McKean borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173954
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Dunbar borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173960
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 7
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Uniontown city: 7 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173971
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Huntingdon borough: 6 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173979
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Indiana borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173985
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Punxsutawney borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173989
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Archbald borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173990
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Blakely borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173993
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Mayfield borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173995
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Old Forge borough: 6 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173996
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Taylor borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:173998
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Jessup borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174002
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Marietta borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174007
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ellwood City borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174012
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 10
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Lebanon city: 10 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174013
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Myerstown borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174014
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Palmyra borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174015
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 19
+    basis: official_source
+    source: 0
+    derived_from: 'Allentown city: 19 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174016
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Catasauqua borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174017
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Coplay borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174018
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Emmaus borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174019
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Slatington borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174020
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Ashley borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174022
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Duryea borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174023
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Edwardsville borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174024
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Exeter borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174025
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 11
+    basis: official_source
+    source: 0
+    derived_from: 'Hazleton city: 11 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174027
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Kingston borough: 8 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174033
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'West Hazleton borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174042
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Greenville borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174043
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Grove City borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174046
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Sandy Lake borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174047
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Sharon city: 4 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174056
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Stroudsburg borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174058
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Conshohocken borough: 7 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:174060
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Jenkintown borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:174062
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Pottstown borough: 7 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:174068
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Northampton borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174073
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Milton borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174077
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Watsontown borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174081
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Liverpool borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174085
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Milford borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174086
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Galeton borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174087
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Oswayo borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174099
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Addison borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174104
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Paint borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174106
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Somerset borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174111
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Great Bend borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174114
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Montrose borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174115
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Oakland borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174120
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Tioga borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174121
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Wellsboro borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174122
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Westfield borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174127
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Sugarcreek borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174131
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Donora borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174140
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'West Brownsville borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174146
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Donegal borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174151
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 6
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Latrobe borough: 6 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174152
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Monessen city: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174161
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Lower Burrell city: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174164
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Factoryville borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174165
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Nicholson borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174200
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 9
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Penn Hills municipality: 9 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:174220
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Harmony township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174223
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Rochester township: 2 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174238
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Colebrookdale township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; corrected: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174239
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Cumru township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174248
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Muhlenberg township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174551
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Annville township: 1 elected constable under 44 Pa.C.S. 7112-7114 (township: no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:174562
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Salisbury township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: township wards; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174572
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Newport township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: township wards; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174574
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Plains township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: township wards; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174653
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Coal township: 1 elected constable under 44 Pa.C.S. 7112-7114 (township: township wards; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:174776
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'East Bethlehem township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: township wards; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:187230
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Briar Creek borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:187241
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Tionesta borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:187242
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Mount Union borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:187262
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Hatfield borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:187263
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Bangor borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:187279
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 7
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Irwin borough: 7 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:187281
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Scottdale borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:191331
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Turtle Creek borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:191332
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Darlington borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:191335
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Canton borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:191340
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Burnside borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:191348
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Plymouth borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (two places of one name in the county; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:191350
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Ambler borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:191355
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Franklin city: 2 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:191359
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Wrightsville borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:192218
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Throop borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:192219
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'New Milford borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:193977
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Carlisle borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:193978
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Waterford borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:193980
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Wyoming borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:193985
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'California borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:193986
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Monongahela city: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194868
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Bellevue borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194870
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Carroll Valley borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194872
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Dupont borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194875
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Manchester borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194879
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Pen Argyl borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194880
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 19
+    basis: official_source
+    source: 0
+    derived_from: 'Reading city: 19 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194881
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Souderton borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:194885
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 7
+    basis: statute_fixed
+    source: 1
+    derived_from: 'West Chester borough: 7 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194892
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Catawissa borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194895
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Mechanicsburg borough: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194897
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'South Williamsport borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:194898
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Wilkinsburg borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:202472
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Meadville city: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:202474
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Lititz borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:205255
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Coraopolis borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:205259
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Roaring Spring borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:205261
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 5
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Coatesville city: 5 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:205268
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'West Pittston borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209220
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'McKees Rocks borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209221
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 7
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Monroeville municipality: 7 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:209223
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Sewickley borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209227
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Midland borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209247
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Corry city: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209249
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Homer City borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209252
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Strasburg borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209253
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'South New Castle CDP: 1 elected constable under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209257
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Jersey Shore borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209259
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Eldred borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209261
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Lansdale borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (no wards: one; corrected: council wards in the county results of 2023 and 2025).'
+    arrangement: at_large
+    grade: B
+  - state: PA
+    unit_key: census:209265
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'North Catasauqua borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209267
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Ulysses borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209281
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Canonsburg borough: 3 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209286
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Meshoppen borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209299
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Vanport township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209302
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Patterson township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209382
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'South Whitehall township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; corrected: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:209384
+    office_type_id: county-row-other
+    template_key: township-constable
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Whitehall township: 2 elected constables under 44 Pa.C.S. 7112-7114 (township: no wards: one; new: constable contests of 2021, vote for two).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:211838
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Mercer borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:211840
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'New Eagle borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:212097
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Clarks Summit borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:212243
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Moosic borough: 4 elected constables under 44 Pa.C.S. 7112-7114 (name not in the district list; new: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:212247
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Windber borough: 1 elected constable under 44 Pa.C.S. 7112-7114 (no wards: one; confirmed: constable contests of 2021).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:213139
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 12
+    basis: statute_fixed
+    source: 1
+    derived_from: 'McKeesport city: 12 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+  - state: PA
+    unit_key: census:225841
+    office_type_id: county-row-other
+    template_key: city-constable
+    seats: 2
+    basis: statute_fixed
+    source: 1
+    derived_from: 'Carnegie borough: 2 elected constables under 44 Pa.C.S. 7112-7114 (one for each ward; kept: rule only).'
+    arrangement: at_large
+    grade: A
+removals: []

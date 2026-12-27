@@ -1278,6 +1278,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-vilas-towns',
     'wi-wcca-clerks',
     'wi-appeals-judges',
+    'wi-ethics-municipal-judges',
     'wi-republican-executive-committee',
     'wi-democratic-officers',
     'wi-democratic-congressional-chairs',
