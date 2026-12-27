@@ -93,6 +93,10 @@ import {
   readLancasterDemocraticStateCommittee,
 } from '../../../sources/state-local-rosters/pa-party-batch3.ts';
 import {
+  PA_STATE_COMMITTEE,
+  readPaStateCommittee,
+} from '../../../sources/state-local-rosters/pa-state-committee.ts';
+import {
   PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS,
   readDelawareDemocraticLocalChairs,
   PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS,
@@ -181,6 +185,7 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_PACD_CONSERVATION_WEBSITES.key, readPaPacdConservationWebsites],
   [PA_LANCASTER_REPUBLICAN_COMMITTEE.key, readLancasterRepublicanCommittee],
   [PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key, readChesterDemocraticStateCommittee],
+  [PA_STATE_COMMITTEE.key, readPaStateCommittee],
   [PA_ALLEGHENY_REPUBLICAN_LOCAL_CHAIRS.key, readAlleghenyRepublicanLocalChairs],
   [PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS.key, (ctx) => readDelawareDemocraticLocalChairs(ctx)],
   [PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS.key, (ctx) => readDelawareRepublicanLocalLeaders(ctx)],
@@ -229,6 +234,7 @@ export const GATED_READERS: readonly string[] = [
   PA_DCED_OFFICIALS.key,
   PA_LANCASTER_REPUBLICAN_COMMITTEE.key,
   PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key,
+  PA_STATE_COMMITTEE.key,
   PA_DELAWARE_DEMOCRATIC_LOCAL_CHAIRS.key,
   PA_DELAWARE_REPUBLICAN_LOCAL_LEADERS.key,
   PA_ALLEGHENY_REPUBLICAN_COMMITTEE.key,

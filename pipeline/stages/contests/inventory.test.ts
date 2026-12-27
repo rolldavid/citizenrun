@@ -298,6 +298,70 @@ describe('buildInventory', () => {
       'ZZ|census:900010|city-council|district-1',
       'ZZ|census:900010|city-council|seat-1',
     ]);
+
+    // County board seats across years (`DISTRICT 1..6` and `DISTRICT 01..06` + at-large) produce
+    // 7 distinct seats with zero padded-zero duplicates, while District 10 stays apart from 1 and
+    // Ward 4 stays apart from District 4.
+    const countyRule: LocalContestRule = {
+      state: 'ZZ',
+      source: 'medsl',
+      office_pattern: '^FIXTURE COUNTY BOARD OF COMMISSIONERS$',
+      office_type_id: 'county-commission',
+      unit_kind: 'county',
+      unit_from: 'county',
+      strip_words: ['county'],
+      district_from: 'district',
+      title: 'Board of Commissioners',
+    };
+    const countyUnits = unitIndex(
+      [jurisdiction('900001', 'county', 'Fixture County')],
+      new Map([['900001', { fips_state: '99', fips_county: '001' }]]),
+    );
+    const countyBoard = buildInventory(
+      [
+        group({
+          officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+          districtText: 'AT-LARGE',
+          electionDate: '2024-11-05',
+        }),
+        ...[1, 2, 3, 4, 5, 6].flatMap((n) => [
+          group({
+            officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+            districtText: `DISTRICT ${String(n)}`,
+            electionDate: '2016-11-08',
+          }),
+          group({
+            officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+            districtText: `DISTRICT 0${String(n)}`,
+            electionDate: '2024-11-05',
+          }),
+        ]),
+        group({
+          officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+          districtText: 'DISTRICT 10',
+          electionDate: '2024-11-05',
+        }),
+        group({
+          officeText: 'FIXTURE COUNTY BOARD OF COMMISSIONERS',
+          districtText: 'WARD 04',
+          electionDate: '2024-11-05',
+        }),
+      ],
+      [countyRule],
+      countyUnits,
+      'ZZ',
+    );
+    expect(countyBoard.rows.map((r) => r.key)).toEqual([
+      'ZZ|census:900001|county-commission|all',
+      'ZZ|census:900001|county-commission|district-1',
+      'ZZ|census:900001|county-commission|district-10',
+      'ZZ|census:900001|county-commission|district-2',
+      'ZZ|census:900001|county-commission|district-3',
+      'ZZ|census:900001|county-commission|district-4',
+      'ZZ|census:900001|county-commission|district-5',
+      'ZZ|census:900001|county-commission|district-6',
+      'ZZ|census:900001|county-commission|ward-4',
+    ]);
   });
 });
 

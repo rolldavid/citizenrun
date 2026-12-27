@@ -1,3 +1,4 @@
+import { nameKey } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
@@ -923,5 +924,375 @@ describe('readVirginiaElectionWinners end-to-end', () => {
       jurisdictionId: JID,
       elections: [],
     });
+  });
+});
+
+describe('rest-of-term unexpired dates for one-seat odd-year offices', () => {
+  it('preserves the running odd-year full-term end date when a one-seat office re-votes in 2024 or 2026 without "Special", while excluding Norfolk, Newport News, and multi-seat labels', () => {
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          // 4-year county officer 2023 -> 2026 (unlabeled rest-of-term ending 2027-12-31)
+          row(
+            'BLAND COUNTY',
+            'BLAND COUNTY',
+            'Commissioner of Revenue (Bland County)',
+            'Cindy A. Wright',
+          ),
+          // 8-year clerk 2023 -> 2026 (unlabeled rest-of-term ending 2031-12-31)
+          row(
+            'BOTETOURT COUNTY',
+            'BOTETOURT COUNTY',
+            'Clerk of Court (Botetourt County)',
+            'Tommy L. Moore',
+          ),
+          // 4-year county board 2023 -> 2026 (Chairman At Large ending 2027-12-31)
+          row(
+            'FREDERICK COUNTY',
+            'FREDERICK COUNTY',
+            'Chairman, At Large Board of Supervisors (Frederick County)',
+            'Josh E. Ludwig',
+          ),
+          // Joint city/county constitutional officer 2023 -> 2024 (ending 2027-12-31)
+          row(
+            '',
+            'Emporia City, Greensville County',
+            "Commonwealth's Attorney (Emporia City, Greensville County)",
+            'Patricia T. Watson',
+          ),
+          // 2023 Write-In full term followed by 2024 and 2026 unexpired elections (ending 2027-12-31)
+          row(
+            'MECKLENBURG COUNTY',
+            'DISTRICT 4',
+            'Member School Board (District 4)',
+            'Write-In',
+            1,
+            'Write-In',
+          ),
+          // Multi-seat Newport News South District (excluded: staggered two-class)
+          row(
+            'NEWPORT NEWS CITY',
+            'SOUTH DISTRICT',
+            'Member School Board (South District)',
+            'Lisa R. Surles-Law',
+          ),
+        ]),
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          row(
+            '',
+            'Emporia City, Greensville County',
+            "Commonwealth's Attorney (Emporia City, Greensville County)",
+            'Eric A. Gregory',
+          ),
+          row(
+            'MECKLENBURG COUNTY',
+            'DISTRICT 4',
+            'Member School Board (District 4)',
+            'Travis Wright',
+          ),
+          row(
+            'NEWPORT NEWS CITY',
+            'SOUTH DISTRICT',
+            'Member School Board (South District)',
+            'Maritsa A. Alger',
+          ),
+        ]),
+        makeFile('2025-November-General', '2025-11-04', [
+          // 2025 full term -> 2026 unexpired election (ending 2029-12-31)
+          row(
+            'ROCKBRIDGE COUNTY',
+            'WALKERS CREEK DISTRICT',
+            'Member Board of Supervisors (Walkers Creek District)',
+            'Jay E. Lewis',
+          ),
+          row(
+            'ISLE OF WIGHT COUNTY',
+            'DISTRICT 5',
+            'Member School Board (District 5)',
+            'Denise N. Tynes',
+          ),
+          // Norfolk Ward 3 (explicitly excluded: 2026 is a full term ending 2030-12-31)
+          row('NORFOLK CITY', 'WARD 3', 'Member School Board (Ward 3)', 'Old Ward Member'),
+        ]),
+        makeFile('2026-November-General', '2026-11-03', [
+          row(
+            'BLAND COUNTY',
+            'BLAND COUNTY',
+            'Commissioner of Revenue (Bland County)',
+            'New Revenue Officer',
+          ),
+          row(
+            'BOTETOURT COUNTY',
+            'BOTETOURT COUNTY',
+            'Clerk of Court (Botetourt County)',
+            'New Circuit Clerk',
+          ),
+          row(
+            'FREDERICK COUNTY',
+            'FREDERICK COUNTY',
+            'Chairman, At Large Board of Supervisors (Frederick County)',
+            'New County Chair',
+          ),
+          row(
+            'MECKLENBURG COUNTY',
+            'DISTRICT 4',
+            'Member School Board (District 4)',
+            'T. Justin Rose',
+          ),
+          row(
+            'ROCKBRIDGE COUNTY',
+            'WALKERS CREEK DISTRICT',
+            'Member Board of Supervisors (Walkers Creek District)',
+            'New Walkers Supervisor',
+          ),
+          row(
+            'ISLE OF WIGHT COUNTY',
+            'DISTRICT 5',
+            'Member School Board (District 5)',
+            'New District Five Member',
+          ),
+          row('NORFOLK CITY', 'WARD 3', 'Member School Board (Ward 3)', 'Jodi M. Slaughter'),
+          row(
+            'NEWPORT NEWS CITY',
+            'SOUTH DISTRICT',
+            'Member School Board (South District)',
+            'Terri L. Best',
+          ),
+        ]),
+      ],
+    });
+
+    // 2023 -> 2026 4-year rest-of-term ends 2027-12-31 (not 2030-12-31).
+    expect(findRows(out.rows, 'Bland', 'Commissioner of the Revenue', 'county')).toEqual([
+      expect.objectContaining({
+        holder: expect.objectContaining({ full: 'New Revenue Officer' }),
+        termStart: '2026-11-03',
+        termEnd: '2027-12-31',
+      }),
+    ]);
+    // 2023 -> 2026 8-year Clerk of Court rest-of-term ends 2031-12-31 (not 2034-12-31).
+    expect(findRows(out.rows, 'Botetourt', 'Clerk of the Circuit Court', 'county')).toEqual([
+      expect.objectContaining({
+        holder: expect.objectContaining({ full: 'New Circuit Clerk' }),
+        termStart: '2026-11-03',
+        termEnd: '2031-12-31',
+      }),
+    ]);
+    // 2023 -> 2026 Chairman At Large ends 2027-12-31.
+    expect(findRows(out.rows, 'Frederick', 'Board of Supervisors', 'county')).toEqual([
+      expect.objectContaining({
+        seat: 'Chairman',
+        holder: expect.objectContaining({ full: 'New County Chair' }),
+        termEnd: '2027-12-31',
+      }),
+    ]);
+    // Joint Emporia City / Greensville County 2023 -> 2024 ends 2027-12-31 (not 2028-12-31).
+    expect(findRows(out.rows, 'Emporia', "Commonwealth's Attorney", 'city')[0]?.termEnd).toBe(
+      '2027-12-31',
+    );
+    expect(findRows(out.rows, 'Greensville', "Commonwealth's Attorney", 'county')[0]?.termEnd).toBe(
+      '2027-12-31',
+    );
+    // Mecklenburg District 4 (2023 Write-In -> 2024 -> 2026) ends 2027-12-31.
+    expect(
+      findRows(out.rows, 'Mecklenburg County Public Schools', 'School Board', 'school_district'),
+    ).toEqual([
+      expect.objectContaining({
+        seat: 'District 4',
+        holder: expect.objectContaining({ full: 'T. Justin Rose' }),
+        termEnd: '2027-12-31',
+      }),
+    ]);
+    // 2025 -> 2026 4-year rest-of-term ends 2029-12-31 (not 2030-12-31).
+    expect(findRows(out.rows, 'Rockbridge', 'Board of Supervisors', 'county')[0]?.termEnd).toBe(
+      '2029-12-31',
+    );
+    expect(
+      findRows(
+        out.rows,
+        'Isle of Wight County Public Schools',
+        'School Board',
+        'school_district',
+      )[0]?.termEnd,
+    ).toBe('2029-12-31');
+
+    // Norfolk and Newport News are excluded and retain their full-term end dates.
+    expect(
+      findRows(out.rows, 'Norfolk City Public Schools', 'School Board', 'school_district'),
+    ).toEqual([
+      expect.objectContaining({
+        seat: 'Ward 3',
+        holder: expect.objectContaining({ full: 'Jodi M. Slaughter' }),
+        termEnd: '2030-12-31',
+      }),
+    ]);
+    expect(
+      findRows(out.rows, 'Newport News City Public Schools', 'School Board', 'school_district')
+        .map((r) => [r.holder?.full, r.termEnd])
+        .sort(),
+    ).toEqual([
+      ['Maritsa A. Alger', '2028-12-31'],
+      ['Terri L. Best', '2030-12-31'],
+    ]);
+  });
+});
+
+describe('over-capacity special-election boards and vacated-class holdback', () => {
+  it('holds the vacated prior class when a Nov 2026 special winner would push a staggered council over capacity, keeping the newest class, special winner, and any confirmed prior names', () => {
+    const generalFiles = [
+      makeFile('2024NovemberGeneral', '2024-11-05', [
+        row(
+          'ACCOMACK COUNTY',
+          'ONANCOCK',
+          'Member Town Council (Town of Onancock)',
+          'Lisa W. Fiege',
+          3,
+        ),
+        row(
+          'ACCOMACK COUNTY',
+          'ONANCOCK',
+          'Member Town Council (Town of Onancock)',
+          'Maphis M. Oswald',
+          3,
+        ),
+        row(
+          'ACCOMACK COUNTY',
+          'ONANCOCK',
+          'Member Town Council (Town of Onancock)',
+          'Omar S. Grubb',
+          3,
+        ),
+        // Single-class 6-seat council with a later special election (Toms Brook)
+        row(
+          'SHENANDOAH COUNTY',
+          'TOMS BROOK',
+          'Member Town Council (Toms Brook)',
+          'Alice Alpha',
+          6,
+        ),
+        row('SHENANDOAH COUNTY', 'TOMS BROOK', 'Member Town Council (Toms Brook)', 'Bob Beta', 6),
+        row(
+          'SHENANDOAH COUNTY',
+          'TOMS BROOK',
+          'Member Town Council (Toms Brook)',
+          'Carol Gamma',
+          6,
+        ),
+        row('SHENANDOAH COUNTY', 'TOMS BROOK', 'Member Town Council (Toms Brook)', 'Dan Delta', 6),
+        row(
+          'SHENANDOAH COUNTY',
+          'TOMS BROOK',
+          'Member Town Council (Toms Brook)',
+          'Eve Epsilon',
+          6,
+        ),
+        row('SHENANDOAH COUNTY', 'TOMS BROOK', 'Member Town Council (Toms Brook)', 'Frank Zeta', 6),
+        // 4-seat full-turnover 2-year town council (Ivor)
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Frank Cook', 4),
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Clifton Carr', 4),
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Megan Demsko', 4),
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Roland Britt', 4),
+      ]),
+      makeFile('2025-November-General', '2025-11-04', [
+        row(
+          'SHENANDOAH COUNTY',
+          'TOMS BROOK',
+          'Member Town Council - Special (Toms Brook)',
+          'Tony E. Stillwell',
+          1,
+        ),
+      ]),
+      makeFile('2026-November-General', '2026-11-03', [
+        row(
+          'ACCOMACK COUNTY',
+          'ONANCOCK',
+          'Member Town Council (Town of Onancock)',
+          'Ann M. Quigley',
+          3,
+        ),
+        row(
+          'ACCOMACK COUNTY',
+          'ONANCOCK',
+          'Member Town Council (Town of Onancock)',
+          'Ashley G. Pettit',
+          3,
+        ),
+        row(
+          'ACCOMACK COUNTY',
+          'ONANCOCK',
+          'Member Town Council (Town of Onancock)',
+          'Cynthia W. Holdren',
+          3,
+        ),
+        row(
+          'ACCOMACK COUNTY',
+          'ONANCOCK',
+          'Member Town Council - Special (Town of Onancock)',
+          'K. C. "Kasey" Grier',
+          1,
+        ),
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Frank Cook', 4),
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Brett Menne', 4),
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Megan Demsko', 4),
+        row('SOUTHAMPTON COUNTY', 'IVOR', 'Member Town Council (Town of Ivor)', 'Roland Britt', 4),
+      ]),
+    ];
+
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles,
+    });
+
+    // Onancock (6 seats): 2024 class (3) is held; 2026 regular (3) + 2026 special (1) = 4 <= 6.
+    const onancock = findRows(out.rows, 'Onancock', 'Town Council', 'town');
+    expect(onancock).toHaveLength(4);
+    expect(onancock.map((r) => [r.holder?.full, r.termEnd]).sort()).toEqual([
+      ['Ann M. Quigley', '2030-12-31'],
+      ['Ashley G. Pettit', '2030-12-31'],
+      ['Cynthia W. Holdren', '2030-12-31'],
+      ['K. C. "Kasey" Grier', '2028-12-31'],
+    ]);
+
+    // Toms Brook (6 seats): single 2024 class (6) is held; 2025 special winner stands (1 <= 6).
+    const tomsBrook = findRows(out.rows, 'Toms Brook', 'Town Council', 'town');
+    expect(tomsBrook).toHaveLength(1);
+    expect(tomsBrook[0]?.holder?.full).toBe('Tony E. Stillwell');
+
+    // Ivor (4 seats, 2-year full turnover): emits only the 4 winners from 2026, never 5.
+    const ivor = findRows(out.rows, 'Ivor', 'Town Council', 'town');
+    expect(ivor).toHaveLength(4);
+    expect(ivor.map((r) => r.holder?.full).sort()).toEqual([
+      'Brett Menne',
+      'Frank Cook',
+      'Megan Demsko',
+      'Roland Britt',
+    ]);
+
+    // When another current list confirms two of Onancock's 2024 members, those confirmed members
+    // are kept alongside the 2026 regular class + special winner up to the 6-seat cap (6 <= 6).
+    const confirmedKeys = new Set(
+      [nameKey('Lisa', 'Fiege'), nameKey('Maphis', 'Oswald')].filter(
+        (key): key is string => key !== null,
+      ),
+    );
+    const withConfirmed = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      confirmedHolderKeys: confirmedKeys,
+      generalFiles,
+    });
+    const onancockConfirmed = findRows(withConfirmed.rows, 'Onancock', 'Town Council', 'town');
+    expect(onancockConfirmed).toHaveLength(6);
+    expect(onancockConfirmed.map((r) => r.holder?.full).sort()).toEqual([
+      'Ann M. Quigley',
+      'Ashley G. Pettit',
+      'Cynthia W. Holdren',
+      'K. C. "Kasey" Grier',
+      'Lisa W. Fiege',
+      'Maphis M. Oswald',
+    ]);
   });
 });

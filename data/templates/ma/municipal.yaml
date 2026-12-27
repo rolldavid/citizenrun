@@ -308,8 +308,10 @@ government_types:
         title: '{jurisdiction} City Council, At Large'
         seats:
           arrangement: at_large
+          # Charter § 2-2(b): the mayor is one of the six councilors at large, modeled separately
+          # as worcester-mayor (1 seat), leaving 5 other at-large seats plus 5 district seats = 11.
           count:
-            value: 6
+            value: 5
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
             quote: Six of these members, to be known as councilors at-large, shall be nominated and elected by and from the voters at large.
             citation: Worcester City Charter § 2-1(a)

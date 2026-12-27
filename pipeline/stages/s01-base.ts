@@ -22,12 +22,15 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
 import {
   loadBoundarySources,
+  loadPrecinctMaps,
   loadPrecinctRollout,
   loadRegistries,
   loadUnitOverrides,
+  precinctMapForState,
 } from '../lib/data-files.ts';
 import type {
   BoundarySource,
+  PrecinctMapEntry,
   PrecinctRolloutRow,
   RegistryEntry,
   UnitOverride,
@@ -163,6 +166,7 @@ import {
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
 import { withNycPrecincts } from './base/nyc-precincts.ts';
+import { readPrecinctMapLayer, replaceCountyVtds } from './base/precinct-maps.ts';
 import { readTexasLayer } from './base/tx-precincts.ts';
 import { readWashingtonLayer } from './base/wa-precincts.ts';
 import { readOregonLayers } from './base/or-precincts.ts';
@@ -279,6 +283,7 @@ type RunInputs = {
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
   rollout?: Promise<readonly PrecinctRolloutRow[]>;
+  precinctMaps?: Promise<readonly PrecinctMapEntry[]>;
 };
 
 const runInputs = new WeakMap<RunContext, RunInputs>();
@@ -588,6 +593,7 @@ export async function votingDistrictLayer(
     readonly mask: MultiPolygonCoords;
     readonly blocksKey: string;
     readonly plFileUrl: string;
+    readonly precinctMaps?: readonly PrecinctMapEntry[] | undefined;
   },
   opts: VotingDistrictOptions = {},
 ): Promise<VotingDistrictLayer | null> {
@@ -601,6 +607,14 @@ export async function votingDistrictLayer(
   // The county map has its own codes, no TIGER block join or VEST comparison.
   if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);
   if (state === 'WA' && input.stateFips === '53') return readWashingtonLayer(ctx, input.mask);
+  const precinctMap =
+    input.precinctMaps !== undefined ? precinctMapForState(input.precinctMaps, state) : null;
+  if (precinctMap !== null && precinctMap.state_fips !== input.stateFips) {
+    throw Error(`Inconsistent ${state} precinct map state FIPS`);
+  }
+  if (precinctMap !== null && precinctMap.counties === undefined && precinctMap.replaces_2020_vtd) {
+    return readPrecinctMapLayer(ctx, precinctMap, input.mask);
+  }
   const files = await ensureVtdEdition(ctx, state);
   if (files === null) {
     ctx.log.warn('vtd.no_file', { state });
@@ -712,6 +726,10 @@ export async function votingDistrictLayer(
     vest: compared.status,
   });
   const layer = { districts, geometry, counties, counters, check, used };
+  if (precinctMap !== null && precinctMap.replaces_2020_vtd) {
+    const mapLayer = await readPrecinctMapLayer(ctx, precinctMap, input.mask);
+    return replaceCountyVtds(layer, mapLayer);
+  }
   return state === 'NY' && input.stateFips === '36'
     ? withNycPrecincts(ctx, layer, input.mask)
     : layer;
@@ -1120,12 +1138,14 @@ export async function runState(
 
   // Voting districts of a rollout state, compared with VEST after their geometry (PIPE-precincts).
   const rollout = await once(ctx, 'rollout', () => loadPrecinctRollout());
+  const precinctMaps = await once(ctx, 'precinctMaps', () => loadPrecinctMaps());
   const precincts = await votingDistrictLayer(ctx, state, {
     rollout: new Set(rollout.map((row) => row.state)),
     stateFips: fips,
     mask,
     blocksKey,
     plFileUrl,
+    precinctMaps,
   });
   if (precincts !== null) {
     for (const [name, value] of Object.entries(precincts.counters)) coverage.set(name, value);

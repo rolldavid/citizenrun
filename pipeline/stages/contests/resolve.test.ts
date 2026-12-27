@@ -4,6 +4,7 @@ import { ncDistrictText } from '../../filings/adapters/nc-sbe/contest-map.ts';
 import type { ContestGroup } from './inventory.ts';
 import {
   contestTitleWordMismatch,
+  foldSeatLabel,
   foldUnitName,
   inventoryKey,
   inventoryOfficeSlug,
@@ -929,6 +930,84 @@ describe('resolveInventoryContest', () => {
     expect(
       inventoryOfficeSlug('ZZ|census:900010|city-council|seat-3', [labelledOffice]),
     ).toBeNull();
+    // Padded and unpadded contest office keys of the same seat kind resolve to one office,
+    // while distinct numbers (1 vs 10) and distinct kinds (ward vs district) stay apart.
+    const paddedCountySeat = office({
+      slug: 'nc-mecklenburg-county-board-of-commissioners-district-04',
+      identity: 'contest:NC|census:370119|county-commission|district-04',
+      jurisdiction_key: 'census:370119',
+      office_type_id: 'county-commission',
+      district_key: 'parent_fallback:census:370119:district-04',
+    });
+    const districtOne = office({
+      slug: 'nc-mecklenburg-county-board-of-commissioners-district-1',
+      identity: 'contest:NC|census:370119|county-commission|district-1',
+      jurisdiction_key: 'census:370119',
+      office_type_id: 'county-commission',
+      district_key: 'parent_fallback:census:370119:district-1',
+    });
+    expect(
+      inventoryOfficeSlug('NC|census:370119|county-commission|district-4', [
+        paddedCountySeat,
+        districtOne,
+      ]),
+    ).toBe('nc-mecklenburg-county-board-of-commissioners-district-04');
+    expect(
+      inventoryOfficeSlug('NC|census:370119|county-commission|ward-4', [
+        paddedCountySeat,
+        districtOne,
+      ]),
+    ).toBeNull();
+    expect(
+      inventoryOfficeSlug('NC|census:370119|county-commission|district-10', [
+        paddedCountySeat,
+        districtOne,
+      ]),
+    ).toBeNull();
+  });
+
+  it('folds leading zeros in seat labels across councils and county boards while keeping District 1/10 and Ward 4/District 4 apart', async () => {
+    expect(foldSeatLabel('District 04')).toBe('DISTRICT 4');
+    expect(foldSeatLabel('District 4')).toBe('DISTRICT 4');
+    expect(foldSeatLabel('Ward 02')).toBe('WARD 2');
+    expect(foldSeatLabel('Seat 03')).toBe('SEAT 3');
+    expect(foldSeatLabel('District 01A')).toBe('DISTRICT 1A');
+    expect(foldSeatLabel('District 01 Seat 02')).toBe('DISTRICT 1 SEAT 2');
+    expect(foldSeatLabel('District 10')).toBe('DISTRICT 10');
+    expect(foldSeatLabel('District 10')).not.toBe(foldSeatLabel('District 1'));
+    expect(foldSeatLabel('Ward 4')).not.toBe(foldSeatLabel('District 4'));
+
+    const ncRules = await loadLocalContestRules();
+    const ncUnits = unitIndex([
+      { ...jurisdiction('370119', 'county', 'Mecklenburg County'), state: 'NC' },
+      { ...jurisdiction('370201', 'city', 'Fayetteville city'), state: 'NC' },
+    ]);
+    const placeNc = (contestTitle: string) =>
+      placeGroup(
+        group({
+          source: 'nc-enrs',
+          officeText: contestTitle,
+          districtText: ncDistrictText(contestTitle),
+          countyFips: null,
+        }),
+        ncRules,
+        ncUnits,
+        'NC',
+      );
+    // County board: DISTRICT 04 and DISTRICT 4 collapse into one canonical key.
+    expect(placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 04')).toEqual(
+      placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 4'),
+    );
+    expect(placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 01')).not.toEqual(
+      placeNc('MECKLENBURG COUNTY BOARD OF COMMISSIONERS DISTRICT 10'),
+    );
+    // City council: DISTRICT 04 and DISTRICT 4 collapse, while WARD 4 stays apart from DISTRICT 4.
+    expect(placeNc('CITY OF FAYETTEVILLE CITY COUNCIL DISTRICT 04')).toEqual(
+      placeNc('CITY OF FAYETTEVILLE CITY COUNCIL DISTRICT 4'),
+    );
+    expect(placeNc('CITY OF FAYETTEVILLE CITY COUNCIL WARD 04')).not.toEqual(
+      placeNc('CITY OF FAYETTEVILLE CITY COUNCIL DISTRICT 04'),
+    );
   });
 
   it('falls through to a later rule only on unit_not_found, never on unit_ambiguous or label_unreadable', () => {
@@ -1114,5 +1193,101 @@ describe('resolveInventoryContest', () => {
       },
     });
     expect(reported).toHaveLength(1);
+  });
+
+  it('refuses a namesake district in another county on a county-scoped result file unless the district crosses the county line', () => {
+    const orRule = rule({
+      state: 'OR',
+      source: 'or-county-results',
+      office_pattern: '^(?<unit>.+?) DIRECTOR$',
+      office_type_id: 'fire-district-board',
+      unit_kind: 'special_district',
+      unit_from: 'unit',
+      strip_words: [],
+      district_from: 'none',
+      title: 'Director',
+    });
+    const orUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:410001',
+        kind: 'county',
+        name: 'Columbia County',
+        folded: foldUnitName('Columbia County', []),
+        countyGeoids: ['41009'],
+        active: true,
+      },
+      {
+        key: 'census:410002',
+        kind: 'county',
+        name: 'Wasco County',
+        folded: foldUnitName('Wasco County', []),
+        countyGeoids: ['41065'],
+        active: true,
+      },
+      {
+        key: 'census:410500',
+        kind: 'special_district',
+        name: 'Columbia Rural Fire Protection District',
+        folded: foldUnitName('Columbia Rural Fire Protection District', []),
+        countyGeoids: ['41065'],
+        active: true,
+      },
+      {
+        key: 'census:410501',
+        kind: 'special_district',
+        name: 'Borderline Rural Fire Protection District',
+        folded: foldUnitName('Borderline Rural Fire Protection District', []),
+        countyGeoids: ['41009', '41065'],
+        active: true,
+      },
+    ];
+
+    // Columbia County (41009) file must NOT match Wasco County's (41065) namesake fire district.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'COLUMBIA RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Columbia County',
+          countyFips: '41009',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ reason: 'unit_not_found' });
+
+    // Wasco County (41065) file matches its own district normally.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'COLUMBIA RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Wasco County',
+          countyFips: '41065',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ unitKey: 'census:410500' });
+
+    // A cross-county district (41009 + 41065) IS accepted from either participating county.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'BORDERLINE RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Columbia County',
+          countyFips: '41009',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ unitKey: 'census:410501' });
   });
 });

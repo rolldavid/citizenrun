@@ -172,6 +172,7 @@ describe('Missouri special districts', () => {
       ['fire-protection-district', true],
       ['ste-genevieve-county-fire-protection-district', true],
       ['ste-genevieve-city-fire-protection-district', true],
+      ['kansas-city-main-street-rail-tdd', true],
     ]);
   });
 

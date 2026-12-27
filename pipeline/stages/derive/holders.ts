@@ -3,6 +3,8 @@
 // replaces a stale sourced holder only when a cited term-start rule exists, handover has arrived,
 // the sourced term ended, and the sourced evidence predates handover. Pure.
 import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
+import { alSeatTermYearsForOffice } from '../../sources/state-results/al-seats-and-cycles.ts';
+import { mnCityTermYearsForOffice } from '../../sources/state-results/mn-city-terms.ts';
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
@@ -232,6 +234,16 @@ export function requiresArkansasLocalRunoff(
   if (winners.length !== 1) return false;
   const top = winners[0];
   if (top === undefined) return false;
+  // Off-ballot unopposed Arkansas declarations carry contested: false, total_votes: null,
+  // and a single winning candidate with 0 votes (no ballot line under Ark. Code § 7-5-207).
+  if (
+    result.contested === false &&
+    result.total_votes === null &&
+    candidates.length === 1 &&
+    candidates.every((candidate) => candidate.votes === 0)
+  ) {
+    return false;
+  }
   const totalVotes =
     result.total_votes ?? candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
   if (totalVotes <= 0) return true;
@@ -1284,17 +1296,34 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           office.seats === 1
             ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
             : null;
-        const effectiveTermYears = mnCharterTermYears(
+        const mnTermYears = mnCityTermYearsForOffice(
           {
             state: officeState,
-            jurisdictionKey: office.jurisdiction_key,
+            slug: office.slug,
             districtKey: office.district_key,
+            officeTypeId: office.office_type_id,
+          },
+          mnCharterTermYears(
+            {
+              state: officeState,
+              jurisdictionKey: office.jurisdiction_key,
+              districtKey: office.district_key,
+              officeTypeId: office.office_type_id,
+              title: office.title,
+              slug: office.slug,
+            },
+            cycleYearOf(candidateResult, electing),
+            office.term_years,
+          ),
+        );
+        const effectiveTermYears = alSeatTermYearsForOffice(
+          {
+            state: officeState,
             officeTypeId: office.office_type_id,
             title: office.title,
             slug: office.slug,
           },
-          cycleYearOf(candidateResult, electing),
-          office.term_years,
+          mnTermYears,
         );
         const isGaUnopposedPrimary = gaUnopposedPrimaryKeys.has(candidateResult.source_key);
         let claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
@@ -1379,7 +1408,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             candidateResult,
             electing,
             rule,
-            office.term_years,
+            effectiveTermYears,
             nextRegularElectionDate,
           );
           if (expired !== null && input.today >= expired.end) {

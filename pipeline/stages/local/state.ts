@@ -536,6 +536,23 @@ export const StoredDirectoriesSchema = z.strictObject({
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
   // Per-district last-checked dates for rolling-batch Texas water district reports.
   tx_water_checked_on: z.record(z.string(), IsoDateSchema).optional(),
+  // Old-to-new name-key transitions returned by directory readers that normalize surname-first names.
+  person_key_changes: z
+    .record(
+      z.string(),
+      z
+        .array(
+          z.strictObject({
+            person_id: Text(100),
+            old_name: Text(300),
+            new_name: Text(300),
+            old_name_key: Text(200),
+            new_name_key: Text(200),
+          }),
+        )
+        .max(50_000),
+    )
+    .optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),
   outcomes: z.record(z.string(), z.string().max(40)),
 });

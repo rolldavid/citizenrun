@@ -37,14 +37,17 @@ const CANDIDATE_NAME_RE = new RegExp(
 
 const LAST_FIRST_RE = /^([A-Z][\w’'-]+), ([A-Z][\w.]+(?: [A-Z]\.?)?)$/u;
 const CONTACT_OR_UI_LINE_RE =
-  /@|\[email|^\(?\d{3}\)?[ .-]\d{3}|^(?:email|send|phone|call|view|read|bio|contact|click)\b/iu;
+  /@|\[email|^\(?\d{3}\)?[ .-]\d{3}|^(?:email|send|phone|call|cell|fax|home|address|view|read|bio|contact|click)\b|^[A-Z][A-Za-z .'-]{1,40},\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/iu;
 const DISQUALIFYING_PAGE_RE =
   /\b(?:former|previous|past|historical|archived?|emerit(?:us|a)|vacan\w*|open seat|parent teacher|pta|pto|foundation|booster|alumni|student (?:board |school board )?(?:member|representative)s?|subcommittee)\b/iu;
 const TERM_LINE_RE = /\b(?:term\s+(?:ends?|expires?|expiration)|expires?)\b/iu;
-const UNKNOWN_TERM_RE = /\b(?:unknown|tbd|n\/a|none|pending)\b/iu;
+const UNKNOWN_TERM_RE = /\b(?:unknown|tbd|tba|n\/a|none|pending)\b/iu;
 const VICE_CHAIR_OR_PRESIDENT_RE = /\bvice[- ]?(?:president|chair(?:man|woman|person)?)\b/iu;
 const EMAIL_OR_CONTACT_NAME_RE = /^(?:e-?mail|contact)\s+(.+)$/iu;
 const FOUR_DIGIT_YEAR_RE = /\b(19\d{2}|20\d{2})\b/gu;
+const SCHOOL_YEAR_SPAN_RE = /\b(20\d{2})\s*[-–—/]\s*(?:(20\d{2})|(\d{2}))\b/gu;
+const NON_MEMBER_STAFF_ROLE_RE =
+  /^(?:appointed )?(?:board secretary(?:[- /]treasurer)?|secretary to the board|recording secretary|board treasurer(?:[- /]secretary)?|bookkeeper|superintendent)$/iu;
 
 const STOP_WORDS: ReadonlySet<string> = new Set(
   (
@@ -58,7 +61,7 @@ const STOP_WORDS: ReadonlySet<string> = new Set(
     'area zone ward position seat send message bio biography download photo click here meet council ' +
     'services administration resources welcome strategic plan budget finance video live stream ' +
     'township parent student students director directors represents currently vacant monday tuesday ' +
-    "wednesday thursday friday assistant executive superintendent's liaison regular special"
+    "wednesday thursday friday assistant executive superintendent's liaison regular special tbd tba bookkeeper"
   ).split(' '),
 );
 
@@ -164,8 +167,23 @@ function isPrimaryChairOrPresident(roleLine: string): boolean {
   );
 }
 
-function hasPastYear(text: string, todayYear: number): boolean {
-  for (const match of text.matchAll(FOUR_DIGIT_YEAR_RE)) {
+function hasPastYear(text: string, todayYear: number, todayMonth: number | null = null): boolean {
+  const activeSchoolStart =
+    todayMonth !== null ? (todayMonth >= 7 ? todayYear : todayYear - 1) : todayYear;
+  for (const match of text.matchAll(SCHOOL_YEAR_SPAN_RE)) {
+    const start = Number(match[1]);
+    const endYear = match[2] ? Number(match[2]) : Math.floor(start / 100) * 100 + Number(match[3]);
+    if (endYear === start + 1 && start < activeSchoolStart) return true;
+  }
+  const withoutActiveSchoolYear = text.replace(
+    SCHOOL_YEAR_SPAN_RE,
+    (full, y1: string, y2Full?: string, y2Short?: string) => {
+      const start = Number(y1);
+      const endYear = y2Full ? Number(y2Full) : Math.floor(start / 100) * 100 + Number(y2Short);
+      return endYear === start + 1 && start === activeSchoolStart ? ' ' : full;
+    },
+  );
+  for (const match of withoutActiveSchoolYear.matchAll(FOUR_DIGIT_YEAR_RE)) {
     const year = Number(match[1]);
     if (year < todayYear) return true;
   }
@@ -233,6 +251,10 @@ export function parseSchoolBoardLines(
     opts.today !== undefined && /^\d{4}-\d{2}-\d{2}$/u.test(opts.today)
       ? Number(opts.today.slice(0, 4))
       : null;
+  const todayMonth =
+    opts.today !== undefined && /^\d{4}-\d{2}-\d{2}$/u.test(opts.today)
+      ? Number(opts.today.slice(5, 7))
+      : null;
 
   const headingTexts = $('title, h1, h2, h3, h4, h5, h6')
     .toArray()
@@ -242,7 +264,7 @@ export function parseSchoolBoardLines(
     if (DISQUALIFYING_PAGE_RE.test(headingText)) {
       return { status: 'mixed_page', members: [] };
     }
-    if (todayYear !== null && hasPastYear(headingText, todayYear)) {
+    if (todayYear !== null && hasPastYear(headingText, todayYear, todayMonth)) {
       return { status: 'mixed_page', members: [] };
     }
   }
@@ -256,7 +278,7 @@ export function parseSchoolBoardLines(
       if (UNKNOWN_TERM_RE.test(rawLine) || !/\b20\d{2}\b/u.test(rawLine)) {
         return { status: 'mixed_page', members: [] };
       }
-      if (todayYear !== null && hasPastYear(rawLine, todayYear)) {
+      if (todayYear !== null && hasPastYear(rawLine, todayYear, todayMonth)) {
         return { status: 'mixed_page', members: [] };
       }
     }
@@ -366,7 +388,7 @@ export function parseSchoolBoardLines(
     if (todayYear !== null) {
       for (let i = 0; i < bestOffsetMinIdx; i += 1) {
         const introLine = lines[i];
-        if (introLine !== undefined && hasPastYear(introLine, todayYear)) {
+        if (introLine !== undefined && hasPastYear(introLine, todayYear, todayMonth)) {
           return { status: 'mixed_page', members: [] };
         }
       }
@@ -427,19 +449,29 @@ export function parseSchoolBoardLines(
     return { status: 'mixed_page', members: [] };
   }
 
-  const presidents = members.filter((m) => isPrimaryChairOrPresident(m.roleLine));
-  const vicePresidents = members.filter((m) => VICE_CHAIR_OR_PRESIDENT_RE.test(m.roleLine));
-  if (members.length > 13 || presidents.length > 1 || vicePresidents.length > 1) {
+  // On 7-seat boards that also list an appointed non-member board secretary/treasurer
+  // (8 names for 7 seats under Missouri RSMo 162.301), exclude the trailing non-member staff line.
+  const filteredMembers =
+    members.length === 8 &&
+    members.filter((m) => NON_MEMBER_STAFF_ROLE_RE.test(m.roleLine)).length === 1
+      ? members.filter((m) => !NON_MEMBER_STAFF_ROLE_RE.test(m.roleLine))
+      : members;
+
+  const presidents = filteredMembers.filter((m) => isPrimaryChairOrPresident(m.roleLine));
+  const vicePresidents = filteredMembers.filter((m) => VICE_CHAIR_OR_PRESIDENT_RE.test(m.roleLine));
+  if (filteredMembers.length > 13 || presidents.length > 1 || vicePresidents.length > 1) {
     return { status: 'mixed_page', members: [] };
   }
 
-  const boardRoleMatches = members.filter((m) =>
+  const boardRoleMatches = filteredMembers.filter((m) =>
     /\b(?:trustee|member|director|area|district)\b/iu.test(m.roleLine),
   ).length;
   const status: SchoolBoardLineStatus =
     presidents.length === 1 || boardRoleMatches >= 3 ? 'ok' : 'no_head';
 
-  return status === 'ok' ? { status, members, mode } : { status, members };
+  return status === 'ok'
+    ? { status, members: filteredMembers, mode }
+    : { status, members: filteredMembers };
 }
 
 /**

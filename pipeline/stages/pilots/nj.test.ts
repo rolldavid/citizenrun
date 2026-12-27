@@ -233,8 +233,8 @@ describe('New Jersey, the merged template', () => {
     expect(template.notes).toContain('nj_senate');
     expect(template.government_types.map((g) => [g.key, g.kind, g.offices.length])).toEqual([
       ['county', 'county', 21],
-      ['city', 'city', 14],
-      ['township', 'township', 1],
+      ['city', 'city', 18],
+      ['township', 'township', 3],
       ['type-i-appointed-school-district', 'school_district', 0],
       ['school-district', 'school_district', 2],
     ]);
@@ -401,19 +401,12 @@ describe('New Jersey, the merged template', () => {
       warren('Surrogate', 'county-row-other'),
     ]);
 
-    // Municipal: a city on the city default (the mayor, one member at large and three members in
-    // each of two wards), a borough (the mayor and six members at large), a town (the mayor and two
-    // members in each of four wards), the two cited exceptions on their charters only, Princeton on
-    // the governing-body placeholder entry and a township on the committee placeholder entry.
+    // Municipal: Newark and Weehawken vote in May nonpartisan elections (40:45-7); East Newark is a
+    // partisan borough (mayor and six members at large); Kearny is a partisan town (mayor and two
+    // members in each of four wards); Jersey City (Nov nonpartisan) and Paterson (May nonpartisan)
+    // take their charters; Princeton takes the governing-body placeholder.
     expect(rows(capture('municipal'), NEWARK)).toEqual([
-      ['Newark city Council Member at Large', 'city-council', 1, false, 'tiger:place:3451000'],
-      ...[1, 2].map((n): Row => [
-        `Newark city Council Member, Ward ${String(n)}`,
-        'city-council',
-        3,
-        false,
-        `parent_fallback:${NEWARK}:ward-${String(n)}`,
-      ]),
+      ['Newark city Governing Body', 'city-council', 1, false, 'tiger:place:3451000'],
       ['Newark city Mayor', 'mayor', 1, false, 'tiger:place:3451000'],
     ]);
     expect(rows(capture('municipal'), EAST_NEWARK)).toEqual([
@@ -450,13 +443,7 @@ describe('New Jersey, the merged template', () => {
       ['Princeton Governing Body', 'city-council', 1, false, 'tiger:place:3460900'],
     ]);
     expect(rows(capture('municipal'), WEEHAWKEN)).toEqual([
-      [
-        'Weehawken township Township Committee',
-        'township-board',
-        1,
-        false,
-        'tiger:cousub:3401777930',
-      ],
+      ['Weehawken township Governing Body', 'township-board', 1, false, 'tiger:cousub:3401777930'],
     ]);
 
     // Schools: a board of nine on the elected-board default (N.J.S.A. 18A:12-11), and a county
@@ -602,9 +589,16 @@ describe('New Jersey, the merged template', () => {
     expect(elections(capture('municipal'), EAST_NEWARK, 'East Newark borough Council')).toEqual(
       everyYear,
     );
-    expect(
-      elections(capture('municipal'), WEEHAWKEN, 'Weehawken township Township Committee'),
-    ).toEqual(everyYear);
+    // Weehawken votes in May nonpartisan municipal elections (N.J.S.A. 40:45-7, 40:45-8), with no
+    // June partisan primary.
+    expect(elections(capture('municipal'), WEEHAWKEN, 'Weehawken township Governing Body')).toEqual(
+      [
+        ['2026-05-12', 'general', null, [['nonpartisan', null, '2026-02-26']]],
+        ['2027-05-11', 'general', null, [['nonpartisan', null, '2027-02-25']]],
+        ['2028-05-09', 'general', null, [['nonpartisan', null, '2028-02-24']]],
+        ['2029-05-08', 'general', null, [['nonpartisan', null, '2029-02-22']]],
+      ],
+    );
     // The offices whose year no entry carries have no election (D-923): the county officers, the
     // executives, the mayors and the councils by ward.
     for (const title of [
@@ -763,11 +757,12 @@ describe('New Jersey statute pass, merged', () => {
     expect(council.find((r) => r[0] === 'property-tax-levy')?.[3]).toBe(
       LIS('37993/39582', 'document-frameset'),
     );
-    // The township committee has seat_count_known: false and expands its statutory powers.
+    // The nonpartisan township governing body has seat_count_known: false and expands the general
+    // governing body's statutory powers.
     const committee = officeByTitle(
       capture('municipal'),
       WEEHAWKEN,
-      'Weehawken township Township Committee',
+      'Weehawken township Governing Body',
     );
     expect(
       capture('municipal')
@@ -776,7 +771,6 @@ describe('New Jersey statute pass, merged', () => {
     ).toEqual([
       ['local-transport-funding', 2],
       ['police-jail-budget', 2],
-      ['property-tax-levy', 3],
       ['public-employee-bargaining', 2],
       ['rent-tenant-rules', 2],
       ['tax-abatements', 3],

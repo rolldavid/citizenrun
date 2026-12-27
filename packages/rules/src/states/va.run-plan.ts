@@ -11,16 +11,23 @@ import type { RunPlanTable } from './run-plan-table.ts';
 
 const STATE = 'VA';
 const CODE = 'https://law.lis.virginia.gov/vacode/title24.2';
+const LOCAL_2027_BULLETIN =
+  'https://www.elections.virginia.gov/media/candidatesandpacs/2027-candidate-bulletins/2027-11-02-Local-Office-Gen-Bulletin.pdf';
 
 // The newest cited texts and when they took effect (D-330). Va. Code §§ 24.2-520 and 24.2-521 as
 // 2024 Acts cc. 169, 264 and 498 left them, effective July 1, 2024 under Va. Const. art. IV, § 13
 // (laws of a regular session "shall take effect on the first day of July following the adjournment
 // of the session"). Va. Code § 24.2-948.6 (2025 Acts cc. 535, 537), whose effective
 // date the Department of Elections' "2025 Changes to Virginia's Election Laws" gives as
-// "Effective date: July 1, 2026".
+// "Effective date: July 1, 2026". From January 1, 2027 (2026 Acts SB 126, SB 530, HB 835),
+// Statements of Economic Interests must be filed electronically through the Ethics Council Online
+// Filing System (exempting localities with population <= 3,500 and incumbents who already filed),
+// and primary deadlines extend by five days when an incumbent does not qualify.
 const NOMINATION_FROM: IsoDate = '2024-07-01';
 const NOMINATION_TO: IsoDate = '2026-06-30';
 const CAMPAIGN_FUNDS_FROM: IsoDate = '2026-07-01';
+const CAMPAIGN_FUNDS_TO: IsoDate = '2026-12-31';
+const BULLETIN_2027_FROM: IsoDate = '2027-01-01';
 
 const FEDERAL = ['us-senate', 'us-house'];
 
@@ -81,6 +88,19 @@ const STATEMENT_OF_ORGANIZATION = note(
   'chapter9.3/section24.2-947.1',
   'Va. Code § 24.2-947.1(A)',
 );
+const ELECTRONIC_SOEI_2027: Note = {
+  quote:
+    'The SOEI must be filed electronically through the Ethics Council Online Filing System. Paper versions of the SOEI will not be accepted. Candidates not required to file an SOEI as part of the ballot access process: Incumbents (officeholders seeking reelection to the office they currently hold) who filed an SOEI for this year pursuant to Va. Code § 30.110. Candidates for member of the governing body or elected school board of any county, city, or town with a population of 3,500 persons or less.',
+  sourceUrl: LOCAL_2027_BULLETIN,
+  ruleCitation:
+    'Va. Code §§ 24.2-502, 24.2-503 (2026 SB 530; 2027 Local Office Candidate Bulletin)',
+};
+const PRIMARY_2027_EXTENSION: Note = {
+  quote:
+    'In accordance with Va. Code § 24.2-522, should the incumbent member of a local governing body, mayor, or constitutional officer not qualify for ballot access for the primary by the primary filing deadline, the deadline for the incumbent’s office only is extended by five (5) days for all other primary candidates for that office. (2026 General Assembly enabling legislation SB126)',
+  sourceUrl: LOCAL_2027_BULLETIN,
+  ruleCitation: 'Va. Code § 24.2-522(A) (2026 SB 126; 2027 Local Office Candidate Bulletin)',
+};
 
 const DEPENDENT_CARE: RunPlanTemplate['campaignFundsChildcare'] = {
   allowed: true,
@@ -148,8 +168,8 @@ function federal(route: Route): RunPlanTable[number]['versions'] {
   ];
 }
 
-/** State and local offices: the statement of organization, and dependent care from July 1, 2026. */
-function stateAndLocal(route: Route): RunPlanTable[number]['versions'] {
+/** State and local offices: the statement of organization, dependent care from July 1, 2026, and 2027 bulletin rules. */
+function stateAndLocal(route: Route, route2027: Route = route): RunPlanTable[number]['versions'] {
   return [
     {
       validFrom: NOMINATION_FROM,
@@ -158,8 +178,13 @@ function stateAndLocal(route: Route): RunPlanTable[number]['versions'] {
     },
     {
       validFrom: CAMPAIGN_FUNDS_FROM,
-      validTo: null,
+      validTo: CAMPAIGN_FUNDS_TO,
       rule: template(CAMPAIGN_FUNDS_FROM, route, true, DEPENDENT_CARE),
+    },
+    {
+      validFrom: BULLETIN_2027_FROM,
+      validTo: null,
+      rule: template(BULLETIN_2027_FROM, route2027, true, DEPENDENT_CARE),
     },
   ];
 }
@@ -174,6 +199,17 @@ const PRIMARY: Route = {
   },
   petitionAtFiling: true,
 };
+const PRIMARY_2027: Route = {
+  notes: {
+    check_eligibility: ELECTRONIC_SOEI_2027,
+    choose_ballot_line: PARTY_METHOD,
+    collect_signatures: PRIMARY_PETITION,
+    prepare_declaration: PRIMARY_DECLARATION,
+    pay_filing_fee: PRIMARY_FEE,
+    file_paperwork: PRIMARY_2027_EXTENSION,
+  },
+  petitionAtFiling: true,
+};
 const PETITION: Route = {
   notes: {
     choose_ballot_line: PRIMARY_BAR,
@@ -182,8 +218,24 @@ const PETITION: Route = {
   },
   petitionAtFiling: true,
 };
+const PETITION_2027: Route = {
+  notes: {
+    check_eligibility: ELECTRONIC_SOEI_2027,
+    choose_ballot_line: PRIMARY_BAR,
+    collect_signatures: PETITION_WITH_DECLARATION,
+    prepare_declaration: DECLARATION_WITNESSES,
+  },
+  petitionAtFiling: true,
+};
 const ANY: Route = {
   notes: { prepare_declaration: STATEMENT_OF_QUALIFICATION },
+  petitionAtFiling: false,
+};
+const ANY_2027: Route = {
+  notes: {
+    check_eligibility: ELECTRONIC_SOEI_2027,
+    prepare_declaration: STATEMENT_OF_QUALIFICATION,
+  },
   petitionAtFiling: false,
 };
 
@@ -196,10 +248,14 @@ export const VA_RUN_PLANS: RunPlanTable = [
   { officeTypes: FEDERAL, tracks: 'all', versions: federal(ANY) },
   // A party's primary candidates (§§ 24.2-520 to 24.2-523); a party may nominate by another method
   // (§ 24.2-509), whose deadline the party's own process sets.
-  { officeTypes: 'all', tracks: ['party_primary'], versions: stateAndLocal(PRIMARY) },
+  { officeTypes: 'all', tracks: ['party_primary'], versions: stateAndLocal(PRIMARY, PRIMARY_2027) },
   // Every filer who is not a party's nominee, independent or for a nonpartisan office
   // (§§ 24.2-505 to 24.2-507).
-  { officeTypes: 'all', tracks: ['independent', 'nonpartisan'], versions: stateAndLocal(PETITION) },
+  {
+    officeTypes: 'all',
+    tracks: ['independent', 'nonpartisan'],
+    versions: stateAndLocal(PETITION, PETITION_2027),
+  },
   // Scoring's track-null call and any other.
-  { officeTypes: 'all', tracks: 'all', versions: stateAndLocal(ANY) },
+  { officeTypes: 'all', tracks: 'all', versions: stateAndLocal(ANY, ANY_2027) },
 ];

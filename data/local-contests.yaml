@@ -3743,6 +3743,65 @@
   district_from: none
   title: 'Probate Judge'
   match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^Sheriff$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: "^State's Attorney$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: "State's Attorney"
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^High Bailiff$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'High Bailiff'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^(?:Probate Judge|Judge of Probate)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: district
+  strip_words: [probate district, county, district]
+  district_from: none
+  title: 'Probate Judge'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^Assistant Judges?$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: district
+  strip_words: [county]
+  district_from: none
+  title: 'Assistant Judge'
+  match_title: true
+- state: VT
+  source: vt-sos-open-results
+  office_pattern: '^Justice of the Peace(?: - 2 Years)?$'
+  office_type_id: trial-judge
+  unit_kind: township
+  unit_from: district
+  strip_words: [town]
+  district_from: none
+  title: 'Justice of the peace'
 
 # --- AL (MEDSL: county commissions named in the office string; district holds the seat) ---
 - state: AL
@@ -4710,6 +4769,72 @@
   strip_words: []
   district_from: none
   title: 'Attorney'
+
+# --- KS (university archive local results: cities, unified school districts, community colleges, special districts) ---
+- state: KS
+  source: ks-local-results
+  office_pattern: '^(?<unit>.+) - Mayor(?: \(Unexpired\))?$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: []
+  district_from: none
+  title: 'Mayor'
+- state: KS
+  source: ks-local-results
+  office_pattern: '^(?<unit>.+) - City Council(?: \(Unexpired\))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: []
+  district_from: district
+  title: 'City Council'
+- state: KS
+  source: ks-local-results
+  office_pattern: '^(?<unit>.+) - City Treasurer(?: \(Unexpired\))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: KS
+  source: ks-local-results
+  office_pattern: '^USD (?<usd>\d{3})(?: \([^)]*\))? - Board of Education(?: \(Unexpired\))?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: usd
+  strip_words: []
+  district_from: district
+  title: 'Board of Education'
+- state: KS
+  source: ks-local-results
+  office_pattern: '^(?<unit>.+Community (?:Junior )?College) - Board of Trustees(?: \(Unexpired\))?$'
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [district]
+  district_from: district
+  title: 'Board of Trustees'
+- state: KS
+  source: ks-local-results
+  office_pattern: '^(?<unit>.+) - Water District Board(?: \(Unexpired\))?$'
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: []
+  district_from: district
+  title: 'Board Member'
+- state: KS
+  source: ks-local-results
+  office_pattern: '^(?<unit>.+) - Special District Board(?: \(Unexpired\))?$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: []
+  district_from: district
+  title: 'Board'
 
 # --- MI (MEDSL: county commissions, county row offices, and executive) ---
 - state: MI

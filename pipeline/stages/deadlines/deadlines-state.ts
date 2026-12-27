@@ -139,13 +139,14 @@ export function draftDeadlines(input: DeadlinesInput): {
       continue;
     }
     const specialEntry =
-      stateSpecials.length > 0 ? findSpecialEntryForElection(election, stateSpecials) : null;
+      stateSpecials.length > 0 ? findSpecialEntryForElection(election, stateSpecials, ref) : null;
     if (specialEntry !== null) {
       const built = buildSpecialFilingTracks({
         state: input.state,
         entries: [specialEntry],
         elections: [election],
         existingTrackKeys: trackKeys,
+        refs: [ref],
       });
       for (const track of built.tracks) {
         trackKeys.add(track.source_key);

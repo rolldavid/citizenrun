@@ -90,8 +90,10 @@ describe('the filing adapter registry', () => {
       .filter((entry) => entry.id.startsWith('tx-') && entry.adapter !== 'none')
       .map((entry) => entry.id);
     const expected = new Set([
+      'ak-apoc-registrations',
       'ak-elections',
       'ca-sos',
+      'co-denver-candidates',
       'co-sos',
       'co-tracer-candidates',
       'dc-boe-anc',
@@ -178,10 +180,11 @@ describe('the filing adapter registry', () => {
     expect(registered).toEqual([...NOTICE_IDS]);
     expect(registered).toEqual([...registered].sort());
     expect(CRAWL_NOTICE_ADAPTERS.map((adapter) => adapter.id)).toEqual([...NOTICE_IDS]);
-    // Each sits at its sorted place among the others: Arizona after Alaska's list, Florida's after
+    // Each sits at its sorted place among the others: Arizona after Alaska's lists, Florida's after
     // its list, Wisconsin before West Virginia.
-    expect(ids[0]).toBe('ak-elections');
-    expect(ids[1]).toBe('az-notices');
+    expect(ids[0]).toBe('ak-apoc-registrations');
+    expect(ids[1]).toBe('ak-elections');
+    expect(ids[2]).toBe('az-notices');
     expect(ids.indexOf('fl-notices')).toBe(ids.indexOf('fl-elections') + 1);
     expect(ids.indexOf('ca-notices')).toBe(ids.indexOf('ca-sos') - 1);
     expect(ids.indexOf('nj-notices')).toBe(ids.indexOf('nj-sos') - 1);
@@ -316,6 +319,7 @@ describe('the filing adapter registry', () => {
       'tx-sos': 'fragmented',
       'tn-sos': 'fragmented',
       'ut-ltgov': 'fragmented',
+      'co-denver-candidates': 'single_file',
       'co-sos': 'single_file',
       'co-tracer-candidates': 'single_file',
       'ne-sos': 'single_file',
@@ -337,6 +341,7 @@ describe('the filing adapter registry', () => {
       'nd-sos': 'fragmented',
       'fl-elections': 'fragmented',
       'ks-sos': 'fragmented',
+      'ak-apoc-registrations': 'single_file',
       'ak-elections': 'fragmented',
       'vt-sos': 'fragmented',
       'vt-sos-primary-election': 'fragmented',
@@ -438,6 +443,7 @@ describe('the filing adapter registry', () => {
 describe('the finance registration sources', () => {
   it('are registered adapters of their states', () => {
     expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual([
+      'ak-apoc-registrations',
       'co-tracer-candidates',
       'tx-finance',
       'wa-finance',

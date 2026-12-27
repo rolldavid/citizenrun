@@ -65,15 +65,16 @@ import {
   verifiedBoardSizesForState,
 } from './expand/board-sizes.ts';
 import type { StateVerifiedBoardSizes } from './expand/board-sizes.ts';
+import { applyVerifiedTermLengths, loadVerifiedTermLengths } from './expand/term-lengths.ts';
 import {
   CHARTER_EXPAND_COUNTS,
   applyBodyPagePlaceholders,
   applyCharterOffices,
 } from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
-import { coDolaInactiveUnits } from './expand/co-dola-inactive.ts';
+import { coDolaUnitStatus } from './expand/co-dola-inactive.ts';
 import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
-import { texasWaterAssignments } from './expand/tx-water.ts';
+import { texasWaterAssignments, txWaterReactivatedUnits } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
 import { buildSpecialElections } from './expand/special-elections.ts';
@@ -696,6 +697,7 @@ async function applyDerivedCycles(
     readonly rules: StateRules | null;
     readonly newestRetrievedOn: string | null;
     readonly results?: readonly BResult[] | null;
+    readonly rebuildElections?: boolean;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -770,11 +772,11 @@ async function applyDerivedCycles(
   const withConflicts = [...output.conflicts, ...merged.conflicts];
   const withCycle = (ref: OfficeRefRow): OfficeRefRow => ({
     ...ref,
-    derived_cycle: cycles.get(ref.slug) ?? null,
+    derived_cycle: cycles.get(ref.slug) ?? ref.derived_cycle ?? null,
   });
   const officeRefs = output.officeRefs.map(withCycle);
   counts.derived_cycle_offices = cycles.size;
-  if (cycles.size === 0 && heldCycles.size === 0) {
+  if (cycles.size === 0 && heldCycles.size === 0 && frame.rebuildElections !== true) {
     return {
       output: { ...output, officeRefs, conflicts: withConflicts },
       counts,
@@ -904,19 +906,27 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         fallbacks,
         listing,
       );
-      const water = state === 'TX' ? await texasWaterAssignments(ctx, planned, template) : null;
-      const coInactive = state === 'CO' ? await coDolaInactiveUnits(ctx, planned) : null;
-      const waEnded = state === 'WA' ? await waSaoEndedUnits(ctx, planned) : null;
+      const txReactivated = state === 'TX' ? await txWaterReactivatedUnits(ctx, planned) : null;
+      const preWaterUnits = txReactivated?.size
+        ? planned.map((u) => (txReactivated.has(u.key) ? { ...u, censusActive: true } : u))
+        : planned;
+      const water =
+        state === 'TX' ? await texasWaterAssignments(ctx, preWaterUnits, template) : null;
+      const coStatus = state === 'CO' ? await coDolaUnitStatus(ctx, preWaterUnits) : null;
+      const waEnded = state === 'WA' ? await waSaoEndedUnits(ctx, preWaterUnits) : null;
       const units =
-        water?.size || coInactive?.size || waEnded?.size
-          ? planned.map((u) => {
+        water?.size || coStatus?.inactive.size || coStatus?.reactivated.size || waEnded?.size
+          ? preWaterUnits.map((u) => {
               const match = water?.get(u.key);
-              const inactive = coInactive?.has(u.key) === true || waEnded?.has(u.key) === true;
+              const inactive =
+                coStatus?.inactive.has(u.key) === true || waEnded?.has(u.key) === true;
+              const reactivated = coStatus?.reactivated.has(u.key) === true;
               if (match) return { ...u, txWater: match };
               if (inactive) return { ...u, censusActive: false };
+              if (reactivated) return { ...u, censusActive: true };
               return u;
             })
-          : planned;
+          : preWaterUnits;
       const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
@@ -994,7 +1004,11 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           wholeUnitVoters.add(`${row.jurisdiction_key}|${row.office_type}`);
         }
       }
-      const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
+      const [verifiedBoardSizesFile, verifiedTermLengths] = await Promise.all([
+        loadVerifiedBoardSizes(),
+        loadVerifiedTermLengths(state),
+      ]);
+      const verifiedBoardSizes = verifiedBoardSizesForState(verifiedBoardSizesFile, state);
       // Steps 2 to 3a. `listed`: ballot offices whose slugs step 2 gives to no other office.
       const expandWith = async (listed: readonly string[]) => {
         const slugTransfers: OfficeSlugTransfer[] = [];
@@ -1100,6 +1114,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         officeRefs: chartered.output.officeRefs,
         officePowers: chartered.output.officePowers,
         checkedAt: ctx.now.toISOString(),
+        today: ctx.today,
         electedMayorUnits,
       });
       const afterBoardSizes: ExpandOutput =
@@ -1130,24 +1145,46 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
                     ),
             };
+      const termLengths = applyVerifiedTermLengths({
+        data: verifiedTermLengths,
+        offices: afterBoardSizes.offices,
+        officeRefs: afterBoardSizes.officeRefs,
+        checkedAt: ctx.now.toISOString(),
+      });
+      const afterTermLengths: ExpandOutput =
+        termLengths.termed === 0 && termLengths.scheduled === 0
+          ? afterBoardSizes
+          : {
+              ...afterBoardSizes,
+              offices: termLengths.offices,
+              officeRefs: termLengths.officeRefs,
+            };
+      if (termLengths.termed > 0 || termLengths.scheduled > 0) {
+        ctx.log.info('expand.term_lengths', {
+          state,
+          termed: termLengths.termed,
+          scheduled: termLengths.scheduled,
+        });
+      }
       const graduatedPowers = attachGraduatedPowers({
         state,
         template,
-        offices: afterBoardSizes.offices,
-        officeRefs: afterBoardSizes.officeRefs,
-        officePowers: afterBoardSizes.officePowers,
+        offices: afterTermLengths.offices,
+        officeRefs: afterTermLengths.officeRefs,
+        officePowers: afterTermLengths.officePowers,
         relevanceDefaults,
       });
       const withGraduatedPowers: ExpandOutput =
         graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
-          ? afterBoardSizes
-          : { ...afterBoardSizes, officePowers: graduatedPowers.officePowers };
+          ? afterTermLengths
+          : { ...afterTermLengths, officePowers: graduatedPowers.officePowers };
       // Before step 8: the result-derived cycles (D-942 O-A).
       const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
         results: stateResults,
+        rebuildElections: termLengths.termed > 0 || termLengths.scheduled > 0,
       });
       const specialEntries = mergeLaSpecialEntries(await loadSpecialElections(), state);
       const specials = buildSpecialElections({
@@ -1174,7 +1211,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           state,
           matched: specials.matched,
           unmatched: specials.unmatched,
+          unmatchedIds: specials.unmatchedIds,
           added: specials.elections.length,
+          attachedToExisting: specials.attachedToExisting,
           skippedDuplicate: specials.skippedDuplicate,
         });
       }
@@ -1291,6 +1330,19 @@ export function makeS04Expand(deps: S04Deps): StageModule {
             detail: CYCLE_SOURCES_COUNTS.map(
               (name) => `${name}=${String(sourceCounts[name] ?? 0)}`,
             ).join(' '),
+          },
+          {
+            name: 'special_elections',
+            passed: specials.unmatched === 0,
+            detail: [
+              `matched=${String(specials.matched)}`,
+              `unmatched=${String(specials.unmatched)}`,
+              `added=${String(specials.elections.length)}`,
+              `attached=${String(specials.attachedToExisting)}`,
+              ...(specials.unmatchedIds.length > 0
+                ? [`unmatched_ids=${specials.unmatchedIds.slice(0, 10).join(',')}`]
+                : []),
+            ].join(' '),
           },
         ],
         datasets: blockSums !== null && pl !== undefined ? { [PL_DATASET]: pl } : {},

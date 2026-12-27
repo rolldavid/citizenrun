@@ -234,16 +234,13 @@ describe('Ohio municipal family', () => {
     // 50,979 people: two more wards at 25,000 and one at 40,000, so seven wards.
     expect(rows(CUYAHOGA_FALLS_CITY)).toEqual(statutoryCity('Cuyahoga Falls city', 7));
     // 189,664 people: a charter city, whose council R.C. 731.01 does not set. No source read gives
-    // its seats, so the council is the placeholder entry's one office; the statutory wards and
-    // members at large are not made.
+    // its seats, so the council is the placeholder entry's one office; the statutory wards,
+    // members at large, and non-elected statutory officers (president of council, auditor,
+    // treasurer, director of law) are not made.
     expect(rows(AKRON_CITY)).toEqual(
       sorted([
         ['Akron city Mayor', 'mayor', 1, false],
         ['Akron city Council', 'city-council', 1, true],
-        ['Akron city President of Council', 'city-officer', 1, false],
-        ['Akron city Auditor', 'city-officer', 1, false],
-        ['Akron city Treasurer', 'city-officer', 1, false],
-        ['Akron city Director of Law', 'city-officer', 1, false],
       ]),
     );
     // A township: three trustees and the fiscal officer, a township officer (R.C. 507.01).

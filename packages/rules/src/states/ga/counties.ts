@@ -209,6 +209,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (year % 2 !== 0) {
     return [];
   }
+  // Ga. L. 2026, HB 1587 abolishes the elected Cobb County surveyor effective January 1, 2029.
+  if (office.templateKey === 'cobb-surveyor' && year >= 2028) {
+    return [];
+  }
   const primary = generalPrimary(year);
   if (nonpartisanYear(office.schedule, year)) {
     // 21-2-140(d): with the general primary, no prior primary; a runoff 28 days later (21-2-501).

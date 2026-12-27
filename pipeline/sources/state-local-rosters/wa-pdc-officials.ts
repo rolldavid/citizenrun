@@ -98,8 +98,55 @@ type LocalOfficeSpec = {
   readonly bodyName: string | null;
   readonly singleSeat: boolean;
   readonly termYears: number | null;
+  /** Minimum statutory term length when exact term varies by district kind or size (4 or 6 years). */
+  readonly minTermYears?: number;
   readonly allowedKinds: readonly DirectoryUnitKind[];
 };
+
+/**
+ * Countywide Washington port districts in counties with population >= 100,000, whose commissioners
+ * serve mandatory four-year terms under RCW 53.12.172(1) (King, Pierce, Thurston, Whatcom).
+ * Other WA port districts may hold either four- or six-year terms under RCW 53.12.172 / 53.12.175.
+ */
+const WA_COUNTYWIDE_LARGE_PORTS: ReadonlySet<string> = new Set([
+  'port of seattle',
+  'port of tacoma',
+  'port of olympia',
+  'port of bellingham',
+]);
+
+const WA_METROPOLITAN_PARK_RE = /\bmetro(?:politan)?\s+parks?\b/iu;
+const WA_PARK_AND_RECREATION_RE =
+  /\bparks?\s*(?:&|and)\s*rec(?:reation)?\b|\bpark\s+rec\b|\bprd\b/iu;
+
+/**
+ * Resolves the statutory term length for a Washington PDC local office and jurisdiction:
+ * - Countywide ports with population >= 100,000 (RCW 53.12.172): 4 years; other/unknown ports: null.
+ * - Metropolitan park districts (RCW 35.61.050): 6 years; park & recreation districts (RCW 36.69.090):
+ *   4 years; unknown park district kind: null.
+ * - All other listed offices: the fixed statutory term from `WA_LOCAL_ELECTED_OFFICES`.
+ */
+export function waPdcTermYears(rawOffice: string, rawJurisdiction: string): number | null {
+  const officeKey = words(rawOffice).toUpperCase();
+  const spec = WA_LOCAL_ELECTED_OFFICES[officeKey];
+  if (spec === undefined) return null;
+  const jurisdiction = words(rawJurisdiction)
+    .replace(/\s*\*+$/u, '')
+    .trim();
+
+  if (officeKey === 'PORT COMMISSIONER') {
+    const normalized = jurisdiction.toLowerCase();
+    return WA_COUNTYWIDE_LARGE_PORTS.has(normalized) ? 4 : null;
+  }
+
+  if (officeKey === 'PARK & RECREATION COMMISSIONER') {
+    if (WA_METROPOLITAN_PARK_RE.test(jurisdiction)) return 6;
+    if (WA_PARK_AND_RECREATION_RE.test(jurisdiction)) return 4;
+    return null;
+  }
+
+  return spec.termYears;
+}
 
 /**
  * Explicit allowlist of Washington local elected offices in WA PDC F-1 `offices` and `3h9x-7bvm`.
@@ -224,7 +271,8 @@ export const WA_LOCAL_ELECTED_OFFICES: Readonly<Record<string, LocalOfficeSpec>>
     officeTitle: 'Port Commissioner',
     bodyName: 'Port Commission',
     singleSeat: false,
-    termYears: 6,
+    termYears: null,
+    minTermYears: 4,
     allowedKinds: ['special_district'],
   },
   'PUBLIC UTILITY COMMISSIONER': {
@@ -252,7 +300,8 @@ export const WA_LOCAL_ELECTED_OFFICES: Readonly<Record<string, LocalOfficeSpec>>
     officeTitle: 'Park & Recreation Commissioner',
     bodyName: 'Board of Commissioners',
     singleSeat: false,
-    termYears: 6,
+    termYears: null,
+    minTermYears: 4,
     allowedKinds: ['special_district'],
   },
   'CEMETERY COMMISSIONER': {
@@ -864,8 +913,8 @@ type ParsedWinner = {
   readonly electionDate: string | null;
   readonly generalElectionStatus: string;
   readonly termStart: string;
-  readonly termEnd: string;
-  readonly termYears: number;
+  readonly termEnd: string | null;
+  readonly termYears: number | null;
   readonly sourceUrl: string;
   readonly asOf: string | null;
 };
@@ -926,14 +975,19 @@ function extractSummaryIndexes(
       continue;
     }
     const spec = WA_LOCAL_ELECTED_OFFICES[words(candidate.office).toUpperCase()];
-    if (spec === undefined || spec.termYears === null) continue;
+    if (spec === undefined) continue;
+    const termYears = waPdcTermYears(candidate.office, candidate.jurisdiction);
+    const activeWindowYears = termYears ?? spec.minTermYears ?? null;
+    if (activeWindowYears === null) continue;
     const unit = parseWaJurisdiction(candidate.jurisdiction, spec.allowedKinds);
     if (unit === null) continue;
 
     const termStart = `${String(candidate.electionYear + 1)}-01-01`;
-    const termEnd = `${String(candidate.electionYear + spec.termYears)}-12-31`;
-    // Keep only winners whose statutory term is currently active on `readOn`.
-    if (termStart > readOn || termEnd < readOn) continue;
+    const activeThrough = `${String(candidate.electionYear + activeWindowYears)}-12-31`;
+    // Keep only winners guaranteed to be within their statutory term on `readOn`.
+    if (termStart > readOn || activeThrough < readOn) continue;
+    const termEnd =
+      termYears === null ? null : `${String(candidate.electionYear + termYears)}-12-31`;
 
     const seat = parseWaSeat(candidate.position);
     const seatKey = canonicalWaSeatKey(seat);
@@ -957,7 +1011,7 @@ function extractSummaryIndexes(
       generalElectionStatus: candidate.generalElectionStatus ?? 'Won',
       termStart,
       termEnd,
-      termYears: spec.termYears,
+      termYears,
       sourceUrl: statementUrlOf(candidate.url, WA_PDC_SUMMARY_SOURCE_PAGE),
       asOf,
     };
@@ -1568,5 +1622,6 @@ export async function readWaPdcOfficials(ctx: RunContext): Promise<DirectoryRead
     refused: [],
     failed: [],
     unreadLines: [...parsed.unread],
+    ...(parsed.keyChanges.length > 0 ? { personKeyChanges: parsed.keyChanges } : {}),
   };
 }

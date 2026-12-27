@@ -1,8 +1,8 @@
 {
   "kind": "derived",
-  "sha256": "00c84ec95463e3dd488869b5301c26644ca472e0bf356b0cd6b7af1f79d9fbfd",
+  "sha256": "b058d70e1ec1eda99cd137d56b64a44fc199fbc4b03f37c147a582e0dceff096",
   "contentType": "application/json",
-  "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, and IA) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
+  "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
     {
       "dataset": "nc-enrs",
@@ -51,10 +51,6 @@
     {
       "dataset": "census-gus",
       "edition": "2026"
-    },
-    {
-      "dataset": "ia-clarity-results",
-      "edition": "2024-2026"
     }
   ],
   "tool": {

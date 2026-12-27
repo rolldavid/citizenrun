@@ -1,0 +1,106 @@
+# Verified Vermont school board sizes from official school district board member pages.
+# Covers ten Census-keyed Vermont school districts (99 seats; Stowe School District's five
+# seats are read alongside Elmore-Morristown on the shared Lamoille South board page for
+# 104 verified seats across eleven boards).
+schema_version: 1
+sources:
+  - url: https://mtnviews.org/school-board-members
+    quote: 'Mountain Views Unified Union School District board roster lists eighteen elected directors.'
+  - url: https://www.kingdomeast.org/school-board
+    quote: 'Kingdom East Unified Union School District board roster lists fifteen elected directors.'
+  - url: https://www.mmuusd.org/school_board/board_members
+    quote: 'Mount Mansfield Unified Union School District 401 board roster lists fifteen elected directors.'
+  - url: https://www.bsdvt.org/school-board/members/
+    quote: 'Burlington School District Board of School Commissioners lists twelve elected ward and district seats.'
+  - url: https://www.svsu.org/
+    quote: 'Southwest Vermont Supervisory Union board pages list eleven directors for Mount Anthony UHSD 14 and eight directors for Southwest Vermont Union Elementary School District 87.'
+  - url: https://www.lamoillesouth.org/lamoille-south-board
+    quote: 'Lamoille South Supervisory Union board page lists five directors for Elmore-Morristown Unified Union School District 90 and five directors for Stowe School District.'
+  - url: https://www.csdvt.org/district/schoolboard/members.php
+    quote: 'Colchester School District Board of Education lists five elected school directors (excluding non-voting student representative).'
+  - url: https://www.hsdvt.com/page/school-board
+    quote: 'Hartford School District Board of School Directors lists five elected school directors.'
+  - url: https://www.stjsd.org/en-US/school-board
+    quote: 'St. Johnsbury School District School Board lists five elected school directors.'
+sizes:
+  - state: VT
+    unit_key: census:247510
+    office_type_id: school-board
+    seats: 18
+    basis: official_source
+    source: 0
+    derived_from: 'Mountain Views Unified Union School District board member page (18 seats)'
+    grade: A
+  - state: VT
+    unit_key: census:247501
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 1
+    derived_from: 'Kingdom East Unified Union School District board member page (15 seats)'
+    grade: A
+  - state: VT
+    unit_key: census:114467
+    office_type_id: school-board
+    seats: 15
+    basis: official_source
+    source: 2
+    derived_from: 'Mount Mansfield Unified Union School District 401 board member page (15 seats)'
+    grade: A
+  - state: VT
+    unit_key: census:118907
+    office_type_id: school-board
+    seats: 12
+    basis: official_source
+    source: 3
+    derived_from: 'Burlington School District Board of School Commissioners page (12 seats)'
+    grade: A
+  - state: VT
+    unit_key: census:118900
+    office_type_id: school-board
+    seats: 11
+    basis: official_source
+    source: 4
+    derived_from: 'Mount Anthony UHSD 14 board member page (11 seats)'
+    grade: A
+  - state: VT
+    unit_key: census:248828
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 4
+    derived_from: 'Southwest Vermont Union Elementary School District 87 board member page (8 seats)'
+    grade: A
+  - state: VT
+    unit_key: census:249462
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from: 'Elmore-Morristown Unified Union School District 90 board member page (5 seats)'
+    grade: A
+  - state: VT
+    unit_key: census:213218
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'Colchester School District Board of Education page (5 elected seats under 16 V.S.A. § 423(b))'
+    grade: A
+  - state: VT
+    unit_key: census:183337
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Hartford School District Board of School Directors page (5 elected seats under 16 V.S.A. § 423(b))'
+    grade: A
+  - state: VT
+    unit_key: census:183228
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 8
+    derived_from: 'St. Johnsbury School District School Board page (5 elected seats under 16 V.S.A. § 423(b))'
+    grade: A
+removals: []

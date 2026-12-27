@@ -55,6 +55,10 @@ import {
   readMdPrinceGeorgesCouncil,
 } from '../../../sources/state-local-rosters/md-princegeorges-council.ts';
 import {
+  MD_FRIENDSHIP_HEIGHTS_COUNCIL,
+  readFriendshipHeightsCouncil,
+} from '../../../sources/state-local-rosters/md-friendship-heights.ts';
+import {
   MD_MANUAL_DEMOCRATIC_CENTRAL_COMMITTEES,
   readMdManualDemocraticCentralCommittees,
   MD_MANUAL_REPUBLICAN_CENTRAL_COMMITTEES,
@@ -76,6 +80,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MD_BALTIMORE_GOP_PARTY.key, readBaltimoreRepublicanCommittee],
   [MD_WORCESTER_DEM_PARTY.key, readWorcesterDemocraticCommittee],
   [MD_PRINCEGEORGES_COUNCIL.key, readMdPrinceGeorgesCouncil],
+  [MD_FRIENDSHIP_HEIGHTS_COUNCIL.key, readFriendshipHeightsCouncil],
   [MD_MONTGOMERY_SCHOOL_BOARD.key, readMdMontgomerySchoolBoard],
   [MD_MSA_CIRCUIT_JUDGES.key, (ctx) => readMdMsaCircuitJudges(ctx)],
   [MD_MSA_COURT_OFFICERS.key, (ctx) => readMdMsaCourtOfficers(ctx)],

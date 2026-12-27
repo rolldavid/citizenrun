@@ -2,6 +2,8 @@ import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   SC_DNR,
+  isActiveScDnrTermEnd,
+  isScDnrTwoSeatCohort,
   scDistricts,
   scDnrFact,
   scDnrPeriod,
@@ -42,12 +44,23 @@ export function scDnrSeats(input: {
   }
   const offices = input.refs.filter((r) => r.office_type_id === 'soil-water-conservation-board');
   for (const d of scDistricts) {
-    const members = rows.filter((row) => row.source_url === d.url || row.unit_name === d.heading);
+    const allMembers = rows.filter(
+      (row) => row.source_url === d.url || row.unit_name === d.heading,
+    );
+    if (
+      !allMembers.length ||
+      allMembers.length > 3 ||
+      allMembers.some((m) => !m.term_end || !isActiveScDnrTermEnd(m.term_end, day))
+    )
+      continue;
+    const members = allMembers.filter(
+      (m) => m.term_end !== null && isActiveScDnrTermEnd(m.term_end, today),
+    );
     if (
       !members.length ||
       members.length > 3 ||
-      members.filter((m) => m.term_end === '2027-01-31').length > 2 ||
-      members.filter((m) => m.term_end === '2029-01-31').length > 1
+      members.filter((m) => m.term_end !== null && isScDnrTwoSeatCohort(m.term_end)).length > 2 ||
+      members.filter((m) => m.term_end !== null && !isScDnrTwoSeatCohort(m.term_end)).length > 1
     )
       continue;
     const candidates = offices.filter((r) => r.county_geoid === d.fips);

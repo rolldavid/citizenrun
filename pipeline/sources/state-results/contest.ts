@@ -751,6 +751,7 @@ export function inventoryGroup(
     districtText: tally.districtText,
     jurisdictionText: tally.jurisdictionText,
     countyFips,
+    ...(isCountyScopedSource(source) ? { countyScoped: true } : {}),
   };
 }
 
@@ -803,6 +804,28 @@ function inCounty(key: string, county: string, units: InventoryResolveContext['u
   }
   const unitKey = parseInventoryKey(key)?.unitKey;
   const unit = unitKey === undefined ? undefined : byKey.get(unitKey);
+  return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
+}
+
+/**
+ * False when `officeSlug` belongs to a unit whose `countyGeoids` excludes the reporting `county`.
+ * Permits districts that cross the county line (i.e. `countyGeoids` includes `county`) and units
+ * lacking county metadata.
+ */
+export function officeInCounty(
+  officeSlug: string,
+  county: string,
+  parse: ParseContext,
+  units: InventoryResolveContext['units'],
+): boolean {
+  const office = parse.offices.find((o) => o.slug === officeSlug);
+  if (office === undefined) return true;
+  let byKey = unitsByKey.get(units);
+  if (byKey === undefined) {
+    byKey = new Map(units.map((unit) => [unit.key, unit]));
+    unitsByKey.set(units, byKey);
+  }
+  const unit = byKey.get(office.jurisdictionKey);
   return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
 }
 
@@ -1025,6 +1048,37 @@ function resolveMtCountyContest(
  * map); an `inventory` source needs `inventory`, and places nothing without it.
  */
 export function resolveResultContest(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source?: ResultContestSource,
+  inventory: InventoryResolveContext | null = null,
+): ResolvedResultContest | null {
+  const resolved = resolveResultContestUnchecked(
+    state,
+    tally,
+    electionDate,
+    sourceUrl,
+    parse,
+    source,
+    inventory,
+  );
+  if (resolved === null) return null;
+  if (source !== undefined && isCountyScopedSource(source) && inventory !== null) {
+    const reportingCounty = siteCountyFips(tally.jurisdictionText, inventory.units);
+    if (
+      reportingCounty !== null &&
+      !officeInCounty(resolved.officeSlug, reportingCounty, parse, inventory.units)
+    ) {
+      return null;
+    }
+  }
+  return resolved;
+}
+
+function resolveResultContestUnchecked(
   state: ResultsState,
   tally: ContestTally,
   electionDate: string,

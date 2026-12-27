@@ -146,6 +146,10 @@ import {
   FL_LEE_DEMOCRATIC_COMMITTEE,
   readLeeDemocraticCommittee,
 } from '../../../sources/state-local-rosters/fl-party-batch2.ts';
+import {
+  FL_DOS_ELECTED,
+  readFlDosElected,
+} from '../../../sources/state-local-rosters/fl-dos-elected.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -186,6 +190,7 @@ export const READERS: readonly DirectoryReader[] = [
   [FL_FAC_COUNTIES.key, (ctx) => readFlFacCounties(ctx)],
   [FL_SPECIAL_DISTRICT_NOTICES.key, (ctx) => readFlSpecialDistrictNotices(ctx)],
   [FL_ETHICS_DISTRICTS.key, (ctx) => readFlEthicsSpecialDistricts(ctx)],
+  [FL_DOS_ELECTED.key, (ctx) => readFlDosElected(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
