@@ -1357,6 +1357,8 @@ import type {
 import { coloradoNotices } from './local/co-notices.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
+import { buildOverfullRosterHold } from './local/overfull-hold.ts';
+import type { OverfullRosterHold } from './local/overfull-hold.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, BodyWinnerKey, StoredBodyPage } from './local/bodies.ts';
 import {
@@ -4386,11 +4388,15 @@ export function rosterPageHoldings(
   placeholderBodies?: ReadonlySet<string>,
 ): {
   readonly holdings: readonly RosterHolding[];
+  readonly listed: readonly ListedHolderRow[];
+  readonly overfullHolds: readonly OverfullRosterHold[];
   readonly capacity: readonly CapacityCheck[];
   readonly zeroYields: readonly RosterZeroYield[];
   readonly counts: Record<string, number>;
 } {
   const capacity: CapacityCheck[] = [];
+  const listed: ListedHolderRow[] = [];
+  const overfullHolds: OverfullRosterHold[] = [];
   const counts: Record<string, number> = { roster_page_ambiguous: 0, roster_page_skipped: 0 };
   const byOffice = new Map<string, Map<string, HolderRow>>();
   const rowsByPage = new Map<string, Map<string, Map<string, HolderRow>>>();
@@ -4470,6 +4476,34 @@ export function rosterPageHoldings(
       }
       if (selected === null) {
         counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
+        let heldCount = 0;
+        for (const row of names.values()) {
+          const cleanedName = row.name.trim().replace(/\s+/g, ' ');
+          if (cleanedName === '') continue;
+          listed.push({
+            source: 'roster_page',
+            unit_key: ref.jurisdiction_key,
+            office_key: officeKey,
+            name: cleanedName,
+            seat_label: row.seat_label ?? null,
+            reason: 'over_seats',
+            source_url: row.url,
+          });
+          heldCount += 1;
+        }
+        if (heldCount > 0) {
+          counts['roster_page_overfull_held'] = (counts['roster_page_overfull_held'] ?? 0) + 1;
+          overfullHolds.push(
+            buildOverfullRosterHold({
+              officeKey,
+              seats: ref.seats,
+              listedCount: names.size,
+              heldCount,
+              stage: 'roster_page',
+              sourceKinds: ['roster_page'],
+            }),
+          );
+        }
         continue;
       }
       chosenRows = selected;
@@ -4512,7 +4546,7 @@ export function rosterPageHoldings(
     });
     counts['roster_page_zero_yield'] = (counts['roster_page_zero_yield'] ?? 0) + 1;
   }
-  return { holdings, counts, capacity, zeroYields };
+  return { holdings, listed, overfullHolds, counts, capacity, zeroYields };
 }
 
 /** A results-derived current holder's name on an office, as a second source (PIPE-confidence). */
@@ -4551,6 +4585,7 @@ export type RosterMergeOutput = {
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
   readonly listed: readonly ListedHolderRow[];
+  readonly overfullHolds: readonly OverfullRosterHold[];
   readonly partyConflicts?: readonly ConflictRow[];
   readonly counts: Readonly<Record<string, number>>;
 };
@@ -5297,6 +5332,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   // Record the capacity decision before removing any overfull office's rejected holders.
   const pagePlaceholderSet = input.placeholderPageBodies ?? input.placeholderBodies;
   const attempts: Attempt[] = [];
+  const overfullHolds: OverfullRosterHold[] = [];
   const resolvedClashOffices = new Set<string>();
   const compareLists = (a: OfficeList, b: OfficeList): number =>
     b.maxDate.localeCompare(a.maxDate) ||
@@ -5837,6 +5873,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }
       }
     }
+    let heldForOffice = 0;
+    const heldSourceKinds: string[] = [];
     for (const [key, { kind }] of keys) {
       const row = rows.get(key);
       if (row === undefined) continue;
@@ -5870,7 +5908,22 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           reason: 'over_seats',
           source_url: url,
         });
+        heldForOffice += 1;
+        heldSourceKinds.push(kind);
       }
+    }
+    if (rejected && heldForOffice > 0) {
+      bump('roster_over_seats_held_offices');
+      overfullHolds.push(
+        buildOverfullRosterHold({
+          officeKey: office,
+          seats,
+          listedCount: totalCurrent,
+          heldCount: heldForOffice,
+          stage: 'roster_merge',
+          sourceKinds: heldSourceKinds,
+        }),
+      );
     }
   }
 
@@ -5906,6 +5959,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     officeholders,
     attempts,
     listed,
+    overfullHolds,
     partyConflicts,
     counts,
   };
@@ -7706,6 +7760,18 @@ async function runRosters(
     placeholderPageBodies,
   );
   add('', pages.counts);
+  appendAll(listed, pages.listed);
+  for (const hold of pages.overfullHolds) {
+    ctx.log.warn('local.overfull_roster_hold', {
+      state,
+      office: hold.officeKey,
+      seats: hold.seats,
+      listed: hold.listedCount,
+      held: hold.heldCount,
+      stage: hold.stage,
+      line: hold.line,
+    });
+  }
   appendAll(
     holdings,
     pages.holdings.filter((h) => {
@@ -8285,6 +8351,17 @@ async function runRosters(
   });
   add('', merged.counts);
   appendAll(listed, merged.listed);
+  for (const hold of merged.overfullHolds) {
+    ctx.log.warn('local.overfull_roster_hold', {
+      state,
+      office: hold.officeKey,
+      seats: hold.seats,
+      listed: hold.listedCount,
+      held: hold.heldCount,
+      stage: hold.stage,
+      line: hold.line,
+    });
+  }
 
   // Charters (paced: the pass reads only the charters due, within its call budget).
   const charters = await refreshCharterState(ctx, state, deps, dryRun, (pass) => {
