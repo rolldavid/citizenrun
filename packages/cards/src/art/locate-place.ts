@@ -12,8 +12,8 @@ export type LocatedPlace = {
   state: string;
   width: number;
   height: number;
-  /** The state is a chain of small islands, which are lost on a pale ground without a line round them. */
-  islands: boolean;
+  /** How small the islands of a state of islands are drawn: they are lost without a line round them. */
+  islands: 'small' | 'tiny' | null;
 } & (
   | /** The whole state. */
     { kind: 'whole' }
@@ -37,8 +37,8 @@ const WHOLE_SHARE = { alone: 0.95, numbered: 0.99 } as const;
 const NUMBERED =
   /\d|\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|[a-z]+teenth|[a-z]+tieth|one|two|three|four|five|six|seven|eight|nine|ten)\b/iu;
 const AT_LARGE = /\bat[\s-]large\b/iu;
-/** The land of a state of small islands is under this share of the box they lie in. */
-const ISLANDS_SHARE = 0.15;
+/** The land of a state of small islands, and of tiny ones, is under this share of the box they lie in. */
+const ISLANDS_SHARE = { small: 0.15, tiny: 0.06 } as const;
 /**
  * A district is marked, not drawn, when a square as large as its largest piece has a side under this
  * share of the state's longer side: in the smallest picture, 64 points, it would be a speck.
@@ -100,7 +100,9 @@ function frameOf(
 ): Pick<LocatedPlace, 'state' | 'width' | 'height' | 'islands'> {
   const [west, south, east, north] = bbox;
   const box = ((east - west) * (north - south)) / SQUARE_KM;
-  return { state, ...outlineViewBox(bbox), islands: area < box * ISLANDS_SHARE };
+  const land = area / box;
+  const islands = land < ISLANDS_SHARE.tiny ? 'tiny' : land < ISLANDS_SHARE.small ? 'small' : null;
+  return { state, ...outlineViewBox(bbox), islands };
 }
 
 const longerSide = ([minX, minY, maxX, maxY]: Outline['bbox']): number =>

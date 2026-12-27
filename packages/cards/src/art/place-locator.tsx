@@ -31,10 +31,17 @@ const PIN = { head: 0.09, rise: 1.55, hole: 0.38, edge: 1.3, side: 0.76, shoulde
 /** A whole state, which is all of the strong color, is drawn a little smaller. */
 const WHOLE_SIZE = 0.86;
 /**
- * The line round small islands, as a share of the shorter side of the box. Round a whole state it is
- * of the state's own gradient, and wider: the smallest of them would be lost without it.
+ * The line round small islands, as a share of the shorter side of the box: thin beside a district or
+ * a pin. Where the state stands alone it is all there is to see, so the line is wider, and the most
+ * round the tiniest; a wide one would run the islands of Hawaii together.
  */
-const LINE = { part: 0.012, whole: 0.04 } as const;
+const LINE = { beside: 0.012, small: 0.02, tiny: 0.04 } as const;
+
+function lineOf({ islands, kind }: LocatedPlace): number {
+  if (islands === null) return 0;
+  return kind === 'whole' || kind === 'state' ? LINE[islands] : LINE.beside;
+}
+
 /** The state at its full size, and the smaller sizes that make room for a pin at its edge. */
 const SIZES = [1, 0.94, 0.88, 0.82, 0.76, 0.7] as const;
 
@@ -50,7 +57,7 @@ export type LocatorLayout = {
 /** The state as large as its box holds it, whole, with its pin whole too, in the middle or as near it as the pin lets it. */
 export function layoutLocator(place: LocatedPlace, box: LocatorBox): LocatorLayout {
   // The line round islands lies half outside them.
-  const edge = place.islands ? LINE.part * Math.min(box.width, box.height) : 0;
+  const edge = lineOf(place) * Math.min(box.width, box.height);
   const full = Math.min((box.width - edge) / place.width, (box.height - edge) / place.height);
   const centered = (scale: number): LocatorLayout => ({
     x: box.x + (box.width - place.width * scale) / 2,
@@ -133,11 +140,15 @@ export function PlaceLocator(props: PlaceLocatorProps): JSX.Element {
   if (path === null) return <>{fallback}</>;
   const { x, y, scale, pin } = layoutLocator(place, box);
   const whole = place.kind === 'whole';
-  const shorter = Math.min(box.width, box.height);
-  const [stroke, width] = whole ? [paintOf(gradientId), LINE.whole] : [colors.line, LINE.part];
-  const line = place.islands
-    ? { stroke, strokeWidth: round1((width * shorter) / scale), strokeLinejoin: 'round' as const }
-    : {};
+  const width = lineOf(place) * Math.min(box.width, box.height);
+  const line =
+    width === 0
+      ? {}
+      : {
+          stroke: whole ? paintOf(gradientId) : colors.line,
+          strokeWidth: round1(width / scale),
+          strokeLinejoin: 'round' as const,
+        };
   return (
     <>
       {whole ? (
