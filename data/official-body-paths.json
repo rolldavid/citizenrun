@@ -4375,7 +4375,15 @@
       "Ahmeek village",
       "https://www.ahmeekvillage.org/board-members/"
     ],
+    ["MI", "census:166808", "city", "Akron village", "https://akronvillage.org/council"],
     ["MI", "census:166790", "city", "Algonac city", "https://www.cityofalgonac.org/CityCouncil"],
+    [
+      "MI",
+      "census:166619",
+      "city",
+      "Allegan city",
+      "https://www.cityofallegan.org/government/city_council/index.php"
+    ],
     [
       "MI",
       "census:208332",
@@ -4390,6 +4398,7 @@
       "Almont village",
       "https://www.almontmichigan.gov/government/village-council/"
     ],
+    ["MI", "census:190480", "city", "Ann Arbor city", "https://www.a2gov.org/city-council/"],
     [
       "MI",
       "census:194328",
@@ -4399,12 +4408,55 @@
     ],
     [
       "MI",
+      "census:128307",
+      "city",
+      "Armada village",
+      "https://www.villageofarmada.org/departments/village_council/members.php"
+    ],
+    [
+      "MI",
       "census:128370",
       "township",
       "Arvon township",
       "https://arvontownship.org/township-board/"
     ],
+    [
+      "MI",
+      "census:193491",
+      "city",
+      "Ashley village",
+      "https://www.ashleyvillage.net/government/village-council/"
+    ],
     ["MI", "census:128266", "city", "Auburn city", "https://auburnmi.gov/city-commission/"],
+    [
+      "MI",
+      "census:204661",
+      "city",
+      "Augusta village",
+      "https://www.villageofaugusta.org/village-council/"
+    ],
+    [
+      "MI",
+      "census:106339",
+      "city",
+      "Bad Axe city",
+      "https://www.cityofbadaxe.com/index.php/government/mayor-city-council"
+    ],
+    [
+      "MI",
+      "census:128265",
+      "city",
+      "Baraga village",
+      "https://villageofbaraga.com/council-members/"
+    ],
+    [
+      "MI",
+      "census:166634",
+      "city",
+      "Baroda village",
+      "https://barodavillage.org/government/village-council"
+    ],
+    ["MI", "census:166669", "city", "Beaverton city", "https://beavertonmi.org/city-council/"],
     ["MI", "census:128295", "city", "Belding city", "https://belding.mi.us/mayor_council.php"],
     [
       "MI",
@@ -4422,10 +4474,24 @@
     ],
     [
       "MI",
+      "census:204652",
+      "city",
+      "Benzonia village",
+      "https://www.villagebenzonia.com/village-council.html"
+    ],
+    [
+      "MI",
       "census:204653",
       "city",
       "Berrien Springs village",
       "https://www.villageofberriensprings.com/village-council/"
+    ],
+    [
+      "MI",
+      "census:193494",
+      "city",
+      "Beverly Hills village",
+      "https://www.villagebeverlyhills.com/government/council/index.php"
     ],
     [
       "MI",
@@ -4443,10 +4509,38 @@
     ],
     [
       "MI",
+      "census:208313",
+      "city",
+      "Bingham Farms village",
+      "https://www.binghamfarms.org/government/village_council/index.php"
+    ],
+    [
+      "MI",
       "census:208422",
       "township",
       "Birch Run township",
       "https://www.birchruntwp.com/township-board-of-trustees"
+    ],
+    [
+      "MI",
+      "census:204670",
+      "city",
+      "Birch Run village",
+      "https://www.villageofbirchrun.com/village-council/"
+    ],
+    [
+      "MI",
+      "census:166723",
+      "city",
+      "Blissfield village",
+      "https://blissfieldmichigan.gov/village-council/"
+    ],
+    [
+      "MI",
+      "census:211742",
+      "city",
+      "Bloomfield Hills city",
+      "https://www.bloomfieldhills.gov/251/Mayor-City-Commission"
     ],
     [
       "MI",
@@ -4465,11 +4559,26 @@
     ["MI", "census:106577", "township", "Brady township", "https://bradytownship.org/trustees"],
     [
       "MI",
+      "census:166672",
+      "city",
+      "Breckenridge village",
+      "https://www.breckenridgemi.com/government/village-council/"
+    ],
+    [
+      "MI",
+      "census:128305",
+      "city",
+      "Brighton city",
+      "https://www.brightoncitymi.gov/government/city_council/index.php"
+    ],
+    [
+      "MI",
       "census:203279",
       "school_district",
       "Britton Deerfield School District",
       "https://www.bdschools.us/board-of-education/"
     ],
+    ["MI", "census:128304", "city", "Britton village", "https://www.villageofbritton.org/council"],
     [
       "MI",
       "census:201918",
@@ -4486,10 +4595,33 @@
     ],
     [
       "MI",
+      "census:166798",
+      "city",
+      "Brown City city",
+      "https://www.cityofbrowncity.net/1195/City-Council"
+    ],
+    [
+      "MI",
+      "census:193489",
+      "city",
+      "Buchanan city",
+      "https://www.cityofbuchanan.com/citycommission/page/commission-members"
+    ],
+    ["MI", "census:166806", "city", "Byron village", "https://byronmi.com/council/"],
+    ["MI", "census:166831", "city", "Cadillac city", "https://cadillac-mi.net/122/City-Council"],
+    [
+      "MI",
       "census:166706",
       "city",
       "Caledonia village",
       "https://www.villageofcaledonia.org/about/officials/"
+    ],
+    [
+      "MI",
+      "census:166679",
+      "city",
+      "Calumet village",
+      "https://www.villageofcalumet.com/village-council.html"
     ],
     [
       "MI",
@@ -4498,7 +4630,42 @@
       "Camden-Frontier School District",
       "https://www.camdenfrontier.org/board-of-education"
     ],
+    [
+      "MI",
+      "census:204671",
+      "city",
+      "Capac village",
+      "https://www.villageofcapac.com/council-members"
+    ],
     ["MI", "census:128318", "city", "Carleton village", "https://carletonmi.us/village-officials/"],
+    [
+      "MI",
+      "census:212037",
+      "city",
+      "Caro city",
+      "https://www.carocity.net/government/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:106375",
+      "city",
+      "Carson City city",
+      "https://carsoncitymi.com/city-government/council-members/"
+    ],
+    [
+      "MI",
+      "census:128341",
+      "city",
+      "Cass City village",
+      "https://www.casscity.org/index.php/government/village-council/"
+    ],
+    [
+      "MI",
+      "census:166647",
+      "city",
+      "Cassopolis village",
+      "https://www.cassopolis-mi.us/government/village_council.php"
+    ],
     [
       "MI",
       "census:188314",
@@ -4508,10 +4675,31 @@
     ],
     [
       "MI",
+      "census:128280",
+      "city",
+      "Charlotte city",
+      "https://www.charlottemi.gov/176/City-Council"
+    ],
+    [
+      "MI",
       "census:167087",
       "township",
       "Chase township",
       "https://chasetownship.org/board-members/"
+    ],
+    [
+      "MI",
+      "census:166815",
+      "city",
+      "Chelsea city",
+      "https://city-chelsea.org/government/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:208320",
+      "city",
+      "Chesaning village",
+      "https://www.villageofchesaning.org/departments/village_government/village_council/index.php"
     ],
     [
       "MI",
@@ -4527,12 +4715,28 @@
       "Chippewa Valley Schools",
       "https://www.chippewavalleyschools.org/our-district/board-of-education/"
     ],
+    ["MI", "census:166655", "city", "Clare city", "https://cityofclare.gov/mayor-city-commission/"],
+    [
+      "MI",
+      "census:208314",
+      "city",
+      "Clawson city",
+      "https://www.cityofclawson.com/your_community/city_council/index.php"
+    ],
+    ["MI", "census:166704", "city", "Climax village", "https://www.villageofclimax.org/council"],
     [
       "MI",
       "census:201980",
       "school_district",
       "Climax-Scotts Community School District",
       "https://www.csschools.net/ourdistrict/boardofeducation/"
+    ],
+    [
+      "MI",
+      "census:194779",
+      "city",
+      "Clinton village",
+      "https://www.villageofclinton.org/government/village_council/index.php"
     ],
     [
       "MI",
@@ -4543,11 +4747,27 @@
     ],
     [
       "MI",
+      "census:193492",
+      "city",
+      "Concord village",
+      "https://villageofconcord.com/village-council/"
+    ],
+    [
+      "MI",
+      "census:208318",
+      "city",
+      "Coopersville city",
+      "https://cityofcoopersville.com/government/city-council/"
+    ],
+    [
+      "MI",
       "census:116962",
       "school_district",
       "Coopersville Public School District",
       "https://coopersvillebroncos.org/our-district/board-of-education/"
     ],
+    ["MI", "census:212225", "city", "Croswell city", "https://croswellmi.gov/city-council/"],
+    ["MI", "census:166698", "city", "Crystal Falls city", "https://crystalfalls.org/city-council"],
     ["MI", "census:166834", "township", "Curtis township", "https://curtistownship.com/officials"],
     [
       "MI",
@@ -4586,10 +4806,31 @@
     ],
     [
       "MI",
+      "census:166812",
+      "city",
+      "Decatur village",
+      "https://www.decaturmi.org/government/village_council/index.php"
+    ],
+    [
+      "MI",
+      "census:185919",
+      "city",
+      "Deckerville village",
+      "https://deckerville.us/village-council/"
+    ],
+    [
+      "MI",
       "census:208330",
       "city",
       "Dexter city",
       "https://dextermi.gov/government/city_council_directory.php"
+    ],
+    [
+      "MI",
+      "census:166661",
+      "city",
+      "Dimondale village",
+      "https://www.villageofdimondale.org/council"
     ],
     [
       "MI",
@@ -4608,10 +4849,31 @@
     ],
     [
       "MI",
+      "census:204656",
+      "city",
+      "East Jordan city",
+      "https://www.eastjordancity.org/government/elected_officials.php"
+    ],
+    [
+      "MI",
       "census:166689",
       "city",
       "East Lansing city",
       "https://www.cityofeastlansing.com/996/Meet-the-Council"
+    ],
+    [
+      "MI",
+      "census:190470",
+      "city",
+      "Eaton Rapids city",
+      "https://www.cityofeatonrapids.gov/government/city-council/"
+    ],
+    [
+      "MI",
+      "census:166818",
+      "city",
+      "Ecorse city",
+      "https://www.ecorsemi.gov/government/city_council.php"
     ],
     [
       "MI",
@@ -4622,11 +4884,20 @@
     ],
     [
       "MI",
+      "census:166683",
+      "city",
+      "Elkton village",
+      "https://villageofelkton.com/index.php/government/village-council"
+    ],
+    [
+      "MI",
       "census:116894",
       "school_district",
       "Elm River Township School District",
       "https://www.elmriver.school/board-of-education/"
     ],
+    ["MI", "census:166657", "city", "Elsie village", "https://elsie.org/council/"],
+    ["MI", "census:194774", "city", "Essexville city", "https://essexville.org/city-council/"],
     [
       "MI",
       "census:204668",
@@ -4643,12 +4914,49 @@
     ],
     [
       "MI",
+      "census:106404",
+      "city",
+      "Fairgrove village",
+      "https://villageoffairgrove.org/village-council/"
+    ],
+    [
+      "MI",
+      "census:194784",
+      "city",
+      "Farmington city",
+      "https://www.farmgov.com/government/city-council/"
+    ],
+    ["MI", "census:166775", "city", "Farmington Hills city", "https://www.fhgov.com/citycouncil/"],
+    [
+      "MI",
       "census:128273",
       "city",
       "Farwell village",
       "https://villageoffarwellmi.gov/home/departments-village-council/"
     ],
+    [
+      "MI",
+      "census:128348",
+      "city",
+      "Flat Rock city",
+      "https://www.flatrockmi.org/government/council_members.php"
+    ],
+    ["MI", "census:166666", "city", "Flint city", "https://www.cityofflint.com/city-council/"],
     ["MI", "census:201950", "township", "Flynn township", "https://flynntownship.org/officials"],
+    [
+      "MI",
+      "census:166726",
+      "city",
+      "Fowlerville village",
+      "https://www.fowlerville.org/departments/village_council/index.php"
+    ],
+    [
+      "MI",
+      "census:194913",
+      "city",
+      "Frankenmuth city",
+      "https://www.frankenmuthcity.com/government/mayor___city_council.php"
+    ],
     [
       "MI",
       "census:166632",
@@ -4672,6 +4980,20 @@
     ],
     [
       "MI",
+      "census:208282",
+      "city",
+      "Freeport village",
+      "https://freeportmichigan.org/village-council/"
+    ],
+    [
+      "MI",
+      "census:166757",
+      "city",
+      "Fremont city",
+      "https://www.cityoffremont.net/312/Mayor-City-Council"
+    ],
+    [
+      "MI",
       "census:128285",
       "city",
       "Gaines village",
@@ -4679,10 +5001,24 @@
     ],
     [
       "MI",
+      "census:106348",
+      "city",
+      "Galesburg city",
+      "https://www.galesburgcity.org/residents/elected_officials.php"
+    ],
+    [
+      "MI",
       "census:166819",
       "city",
       "Garden City city",
       "https://www.gardencitymi.org/256/Mayor-City-Council"
+    ],
+    [
+      "MI",
+      "census:166781",
+      "city",
+      "Gaylord city",
+      "https://cityofgaylord.com/city-government/city-council/"
     ],
     [
       "MI",
@@ -4700,6 +5036,13 @@
     ],
     [
       "MI",
+      "census:106330",
+      "city",
+      "Gladwin city",
+      "https://www.gladwin.org/government/city_mayor___city_council/index.php"
+    ],
+    [
+      "MI",
       "census:179898",
       "school_district",
       "Godfrey-Lee Public Schools",
@@ -4711,6 +5054,13 @@
       "township",
       "Goodland township",
       "https://www.goodlandtownship.org/township-officials.html"
+    ],
+    [
+      "MI",
+      "census:166638",
+      "city",
+      "Grand Beach village",
+      "https://www.grandbeach.org/village-council"
     ],
     [
       "MI",
@@ -4728,10 +5078,38 @@
     ],
     [
       "MI",
+      "census:185901",
+      "city",
+      "Grand Rapids city",
+      "https://www.grandrapidsmi.gov/government/city-officials/"
+    ],
+    [
+      "MI",
+      "census:106379",
+      "city",
+      "Grant city",
+      "https://www.cityofgrantmi.com/publicofficials/citycommission.html"
+    ],
+    [
+      "MI",
       "census:106347",
       "city",
       "Grass Lake village",
       "https://www.villageofgrasslake.com/village-council"
+    ],
+    [
+      "MI",
+      "census:166750",
+      "city",
+      "Greenville city",
+      "https://www.greenvillemi.org/government/boards___commissions/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:166820",
+      "city",
+      "Grosse Pointe city",
+      "https://www.grossepointecity.org/government/council/index.php"
     ],
     [
       "MI",
@@ -4740,6 +5118,7 @@
       "Grosse Pointe Farms city",
       "https://www.grossepointefarms.org/government/city_council/index.php"
     ],
+    ["MI", "census:194790", "city", "Grosse Pointe Woods city", "https://www.gpwmi.us/citycouncil"],
     [
       "MI",
       "census:193497",
@@ -4756,6 +5135,13 @@
     ],
     [
       "MI",
+      "census:194778",
+      "city",
+      "Hancock city",
+      "https://www.cityofhancock.com/info-council.php"
+    ],
+    [
+      "MI",
       "census:190472",
       "city",
       "Harbor Beach city",
@@ -4768,6 +5154,14 @@
       "Harper Creek Community Schools",
       "https://www.harpercreek.net/board-of-education/meet-the-board/"
     ],
+    ["MI", "census:128330", "city", "Hart city", "https://www.cityofhart.org/city-council"],
+    [
+      "MI",
+      "census:166760",
+      "city",
+      "Hazel Park city",
+      "https://www.hazelpark.org/visitors/mayor_and_council.php"
+    ],
     [
       "MI",
       "census:166854",
@@ -4777,10 +5171,31 @@
     ],
     [
       "MI",
+      "census:225799",
+      "city",
+      "Highland Park city",
+      "https://highlandparkmi.gov/government/city-council/"
+    ],
+    [
+      "MI",
+      "census:166674",
+      "city",
+      "Hillsdale city",
+      "https://www.cityofhillsdale.org/citycouncil"
+    ],
+    [
+      "MI",
       "census:166783",
       "city",
       "Holland city",
       "https://www.cityofholland.com/377/Mayor-City-Council"
+    ],
+    [
+      "MI",
+      "census:208315",
+      "city",
+      "Holly village",
+      "https://www.hollyvillage.org/index.php/government/village-council"
     ],
     [
       "MI",
@@ -4805,11 +5220,33 @@
     ],
     [
       "MI",
+      "census:194794",
+      "city",
+      "Houghton city",
+      "https://www.cityofhoughton.com/city-council/"
+    ],
+    [
+      "MI",
+      "census:128320",
+      "city",
+      "Howard City village",
+      "https://www.howardcity.org/village-council"
+    ],
+    [
+      "MI",
       "census:116924",
       "school_district",
       "Howell Public Schools",
       "https://www.howellschools.com/services/board_of_education/meet_the_board"
     ],
+    [
+      "MI",
+      "census:166694",
+      "city",
+      "Hubbardston village",
+      "https://www.villageofhubbardston.gov/departments/village-council"
+    ],
+    ["MI", "census:208303", "city", "Hudson city", "https://www.ci.hudson.mi.us/city-council"],
     [
       "MI",
       "census:106458",
@@ -4833,11 +5270,33 @@
     ],
     [
       "MI",
+      "census:166761",
+      "city",
+      "Huntington Woods city",
+      "https://www.ci.huntington-woods.mi.us/government/city_commission/index.php"
+    ],
+    [
+      "MI",
+      "census:166718",
+      "city",
+      "Imlay City city",
+      "https://www.imlaycity.org/authorities-boards-commissions/city-commission/"
+    ],
+    [
+      "MI",
+      "census:225800",
+      "city",
+      "Inkster city",
+      "https://www.cityofinkstermi.gov/368/City-Council"
+    ],
+    [
+      "MI",
       "census:128278",
       "city",
       "Iron Mountain city",
       "https://www.ironmountainmi.gov/42/City-Council"
     ],
+    ["MI", "census:196258", "city", "Iron River city", "https://ironriver.org/city-council/"],
     [
       "MI",
       "census:194776",
@@ -4845,7 +5304,22 @@
       "Ironwood city",
       "https://ironwoodmi.gov/government/boards-and-committees/"
     ],
+    [
+      "MI",
+      "census:166738",
+      "city",
+      "Ishpeming city",
+      "https://ishpemingcity.org/city-council-2/city-council/"
+    ],
+    ["MI", "census:208294", "city", "Ithaca city", "https://www.ithacami.com/government/council/"],
     ["MI", "census:166675", "city", "Jonesville city", "https://jonesvillemi.gov/city-council/"],
+    [
+      "MI",
+      "census:106363",
+      "city",
+      "Kaleva village",
+      "https://www.villageofkaleva.com/village-council"
+    ],
     [
       "MI",
       "census:106447",
@@ -4855,10 +5329,24 @@
     ],
     [
       "MI",
+      "census:106382",
+      "city",
+      "Keego Harbor city",
+      "https://www.keegoharbor.org/government/city_council/index.php"
+    ],
+    [
+      "MI",
       "census:179899",
       "school_district",
       "Kelloggsville Public Schools",
       "https://www.kvilleps.org/about-us/boe/"
+    ],
+    [
+      "MI",
+      "census:166709",
+      "city",
+      "Kent City village",
+      "https://www.kentcitymi.org/government/village_council.php"
     ],
     [
       "MI",
@@ -4876,10 +5364,52 @@
     ],
     [
       "MI",
+      "census:106334",
+      "city",
+      "Kingsley village",
+      "https://www.villageofkingsley.com/village-government/village-council/"
+    ],
+    [
+      "MI",
       "census:179915",
       "school_district",
       "L'Anse Creuse Public Schools",
       "https://www.lc-ps.org/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:166629",
+      "city",
+      "L'Anse village",
+      "https://villageoflanse.org/government/village_council.php"
+    ],
+    [
+      "MI",
+      "census:208324",
+      "city",
+      "Laingsburg city",
+      "https://www.laingsburg.us/council-members/"
+    ],
+    [
+      "MI",
+      "census:128317",
+      "city",
+      "Lake City city",
+      "https://cityoflakecity.com/mayor-city-council/"
+    ],
+    [
+      "MI",
+      "census:208298",
+      "city",
+      "Lake Isabella village",
+      "https://www.lakeisabellami.org/your_government/village_council/index.php"
+    ],
+    [
+      "MI",
+      "census:166695",
+      "city",
+      "Lake Odessa village",
+      "https://www.lakeodessa.org/villagecouncil"
     ],
     [
       "MI",
@@ -4890,10 +5420,33 @@
     ],
     [
       "MI",
+      "census:106376",
+      "city",
+      "Lakeview village",
+      "https://villageoflakeviewmi.gov/village-council/"
+    ],
+    ["MI", "census:166690", "city", "Lansing city", "https://www.lansingmi.gov/council-members"],
+    [
+      "MI",
+      "census:201922",
+      "city",
+      "Lapeer city",
+      "https://www.ci.lapeer.mi.us/meet_your_mayor_and_city_commission.php"
+    ],
+    [
+      "MI",
       "census:208316",
       "city",
       "Lathrup Village city",
       "https://www.lathrupvillage.org/page/government-city-council"
+    ],
+    ["MI", "census:166680", "city", "Laurium village", "https://www.laurium.net/council"],
+    [
+      "MI",
+      "census:166813",
+      "city",
+      "Lawrence village",
+      "https://www.lawrencemi.org/council-members"
     ],
     [
       "MI",
@@ -4901,6 +5454,13 @@
       "township",
       "Leighton township",
       "https://leightontownship.org/officials/"
+    ],
+    [
+      "MI",
+      "census:128340",
+      "city",
+      "Lennon village",
+      "https://www.villageoflennon.org/index.php/about-us/village-officials"
     ],
     ["MI", "census:106342", "city", "Leslie city", "https://www.cityofleslie.org/213/City-Council"],
     [
@@ -4912,10 +5472,25 @@
     ],
     [
       "MI",
+      "census:128350",
+      "city",
+      "Lincoln Park city",
+      "https://www.citylp.com/162/Elected-Officials"
+    ],
+    ["MI", "census:166667", "city", "Linden city", "https://www.lindenmi.us/city-council"],
+    [
+      "MI",
       "census:166676",
       "city",
       "Litchfield city",
       "https://cityoflitchfield.org/city-council/"
+    ],
+    [
+      "MI",
+      "census:166710",
+      "city",
+      "Lowell city",
+      "https://www.ci.lowell.mi.us/government/city_council/mayor_and_council_members.php"
     ],
     [
       "MI",
@@ -4926,10 +5501,60 @@
     ],
     [
       "MI",
+      "census:212035",
+      "city",
+      "Ludington city",
+      "https://www.ludington.mi.us/290/Mayor-City-Council"
+    ],
+    [
+      "MI",
+      "census:190477",
+      "city",
+      "Luna Pier city",
+      "https://www.cityoflunapier.com/city-council/"
+    ],
+    [
+      "MI",
+      "census:106356",
+      "city",
+      "Mackinac Island city",
+      "https://www.cityofmi.org/city-council"
+    ],
+    [
+      "MI",
       "census:106657",
       "school_district",
       "Mackinaw City Public Schools",
       "https://mackcity.k12.mi.us/our-district/school-board/"
+    ],
+    [
+      "MI",
+      "census:166653",
+      "city",
+      "Mackinaw City village",
+      "https://www.mackinawcity.org/government/village-council"
+    ],
+    [
+      "MI",
+      "census:193496",
+      "city",
+      "Manchester city",
+      "https://www.city-manchester.org/1200/City-Council"
+    ],
+    ["MI", "census:194780", "city", "Manistee city", "https://www.manisteemi.gov/88/City-Council"],
+    [
+      "MI",
+      "census:166804",
+      "city",
+      "Manistique city",
+      "https://www.cityofmanistique.org/government/city_council.php"
+    ],
+    [
+      "MI",
+      "census:166650",
+      "city",
+      "Marcellus village",
+      "https://villageofmarcellus.org/village-council/"
     ],
     [
       "MI",
@@ -4944,6 +5569,28 @@
       "city",
       "Marion village",
       "https://marionmichigan.org/government/village_council.php"
+    ],
+    [
+      "MI",
+      "census:128337",
+      "city",
+      "Marlette city",
+      "https://www.cityofmarlette.gov/boards-commissions-etc/city-council/"
+    ],
+    ["MI", "census:128311", "city", "Marquette city", "https://marquettemi.gov/citycommission/"],
+    [
+      "MI",
+      "census:166646",
+      "city",
+      "Marshall city",
+      "https://www.cityofmarshall.com/240/City-Council"
+    ],
+    [
+      "MI",
+      "census:128294",
+      "city",
+      "Mason city",
+      "https://www.mason.mi.us/your_government/mayor_and_city_council/index.php"
     ],
     [
       "MI",
@@ -4969,6 +5616,13 @@
     ],
     [
       "MI",
+      "census:128313",
+      "city",
+      "Mecosta village",
+      "https://villageofmecosta.org/home-2/council/"
+    ],
+    [
+      "MI",
       "census:208389",
       "township",
       "Medina township",
@@ -4981,6 +5635,13 @@
       "school_district",
       "Michigan Center School District",
       "https://www.mccardinals.org/board/index"
+    ],
+    [
+      "MI",
+      "census:190466",
+      "city",
+      "Middleville village",
+      "https://villageofmiddleville.org/government-area/village-council-elected-officials/"
     ],
     [
       "MI",
@@ -4998,10 +5659,38 @@
     ],
     [
       "MI",
+      "census:106383",
+      "city",
+      "Milford village",
+      "https://www.villageofmilford.org/government/council/index.php"
+    ],
+    [
+      "MI",
+      "census:166811",
+      "city",
+      "Millington village",
+      "https://millingtonvillage.org/index.php/services/village-council"
+    ],
+    [
+      "MI",
       "census:179960",
       "school_district",
       "Mio-AuSable Schools",
       "https://www.miok12.net/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:106329",
+      "city",
+      "Montrose city",
+      "https://www.cityofmontrose.us/government/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:166742",
+      "city",
+      "Morley village",
+      "https://villageofmorleymi.gov/village-council/"
     ],
     ["MI", "census:166807", "city", "Morrice village", "https://morrice.mi.us/village-council/"],
     [
@@ -5010,6 +5699,14 @@
       "city",
       "Mount Morris city",
       "https://cityofmtmorris.org/city-council/"
+    ],
+    ["MI", "census:225264", "city", "Muir village", "https://villageofmuirmi.gov/village-council/"],
+    [
+      "MI",
+      "census:128281",
+      "city",
+      "Mulliken village",
+      "https://villageofmulliken.org/board-members/"
     ],
     [
       "MI",
@@ -5025,6 +5722,7 @@
       "Munising city",
       "https://cityofmunising.org/about-the-city-commission/"
     ],
+    ["MI", "census:166630", "city", "Nashville village", "https://nashvillemi.us/village-council/"],
     [
       "MI",
       "census:166730",
@@ -5048,6 +5746,13 @@
     ],
     [
       "MI",
+      "census:166720",
+      "city",
+      "North Branch village",
+      "https://www.northbranchvillage.org/mayor_city_council.php"
+    ],
+    [
+      "MI",
       "census:179929",
       "school_district",
       "North Central Area Schools",
@@ -5063,17 +5768,78 @@
     ],
     [
       "MI",
+      "census:106387",
+      "city",
+      "Novi city",
+      "https://www.cityofnovi.org/government/city-council/"
+    ],
+    [
+      "MI",
       "census:167080",
       "township",
       "Oakfield township",
       "https://www.oakfieldtwp.org/elected-officials"
     ],
+    ["MI", "census:128282", "city", "Olivet city", "https://cityofolivet.org/city-council/"],
     [
       "MI",
       "census:106431",
       "township",
       "Onota township",
       "https://www.onotatownship.org/township-board"
+    ],
+    [
+      "MI",
+      "census:212036",
+      "city",
+      "Ontonagon village",
+      "https://www.villageofontonagon.org/village-council/"
+    ],
+    [
+      "MI",
+      "census:166765",
+      "city",
+      "Orchard Lake Village city",
+      "https://cityoforchardlake.com/nav/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:166766",
+      "city",
+      "Ortonville village",
+      "https://www.ortonvillevillage.com/government/village_council.php"
+    ],
+    ["MI", "census:128263", "city", "Otsego city", "https://www.cityofotsego.org/city-commission/"],
+    ["MI", "census:166658", "city", "Ovid city", "https://ovidmi.org/nav/city_council/index.php"],
+    [
+      "MI",
+      "census:201924",
+      "city",
+      "Owosso city",
+      "https://ci.owosso.mi.us/Government/City-Council"
+    ],
+    [
+      "MI",
+      "census:128327",
+      "city",
+      "Oxford village",
+      "https://www.thevillageofoxford.org/boards___commissions/village_council.php"
+    ],
+    ["MI", "census:208301", "city", "Parchment city", "https://parchment.org/commission/"],
+    ["MI", "census:128345", "city", "Paw Paw village", "https://www.pawpaw.net/government/council"],
+    [
+      "MI",
+      "census:166777",
+      "city",
+      "Pentwater village",
+      "https://pentwatervillage.org/village-council-and-president.php"
+    ],
+    [
+      "MI",
+      "census:128288",
+      "city",
+      "Perrinton village",
+      "https://www.villageofperrinton.com/city-council"
     ],
     ["MI", "census:208325", "city", "Perry city", "https://perry.mi.us/officials/city-officials/"],
     [
@@ -5113,10 +5879,24 @@
     ],
     [
       "MI",
+      "census:194785",
+      "city",
+      "Pleasant Ridge city",
+      "https://cityofpleasantridge.org/government/mayor-commission/"
+    ],
+    [
+      "MI",
       "census:106423",
       "city",
       "Plymouth city",
       "https://www.plymouthmi.gov/government/city_commission"
+    ],
+    [
+      "MI",
+      "census:128328",
+      "city",
+      "Pontiac city",
+      "https://www.pontiacmi.gov/government/city_council/index.php"
     ],
     [
       "MI",
@@ -5125,6 +5905,29 @@
       "Port Hope village",
       "https://porthopemich.com/index.php/village-council/"
     ],
+    [
+      "MI",
+      "census:166792",
+      "city",
+      "Port Huron city",
+      "https://www.porthuron.org/government/city_council.php"
+    ],
+    [
+      "MI",
+      "census:194914",
+      "city",
+      "Portland city",
+      "https://www.portland-michigan.org/190/Mayor-City-Council"
+    ],
+    ["MI", "census:106325", "city", "Potterville city", "https://pottervillemi.org/city-council/"],
+    [
+      "MI",
+      "census:166642",
+      "city",
+      "Quincy village",
+      "https://www.quincy-mi.org/2197/Village-Council"
+    ],
+    ["MI", "census:166677", "city", "Reading city", "https://reading.mi.us/city-council/"],
     [
       "MI",
       "census:210428",
@@ -5138,6 +5941,13 @@
       "city",
       "Reed City city",
       "https://reedcity.org/mayor-and-city-council.php"
+    ],
+    [
+      "MI",
+      "census:128342",
+      "city",
+      "Reese village",
+      "https://villageofreese.gov/government/council"
     ],
     [
       "MI",
@@ -5159,6 +5969,20 @@
       "city",
       "River Rouge city",
       "https://cityofriverrouge.net/pages/departments/city-council.php"
+    ],
+    [
+      "MI",
+      "census:106385",
+      "city",
+      "Rochester city",
+      "https://www.rochestermi.org/138/City-Council"
+    ],
+    [
+      "MI",
+      "census:166770",
+      "city",
+      "Rochester Hills city",
+      "https://www.rochesterhills.org/government/city_council/council_members.php"
     ],
     [
       "MI",
@@ -5190,6 +6014,20 @@
     ],
     [
       "MI",
+      "census:106394",
+      "city",
+      "Roscommon village",
+      "https://www.roscommonvillage.com/departments_boards/council/index.php"
+    ],
+    [
+      "MI",
+      "census:166778",
+      "city",
+      "Rothbury village",
+      "https://villageofrothbury.org/village-council.php"
+    ],
+    [
+      "MI",
       "census:106411",
       "city",
       "Saline city",
@@ -5212,6 +6050,13 @@
     ["MI", "census:166687", "city", "Sebewaing village", "https://sebewaingmi.gov/village-council"],
     [
       "MI",
+      "census:204667",
+      "city",
+      "Shelby village",
+      "https://shelbyvillage.com/government/village-council/"
+    ],
+    [
+      "MI",
       "census:166701",
       "city",
       "Shepherd village",
@@ -5226,10 +6071,24 @@
     ],
     [
       "MI",
+      "census:166768",
+      "city",
+      "South Lyon city",
+      "https://www.southlyonmi.org/government/city_council/index.php"
+    ],
+    [
+      "MI",
       "census:213029",
       "school_district",
       "South Lyon Community Schools",
       "https://www.slcs.us/board_of_education/board_members/index.php"
+    ],
+    [
+      "MI",
+      "census:166681",
+      "city",
+      "South Range village",
+      "https://www.southrange.com/government-council.php"
     ],
     [
       "MI",
@@ -5238,8 +6097,29 @@
       "South Rockwood village",
       "https://www.villageofsouthrockwoodmi.com/government/village_officials/index.php"
     ],
+    [
+      "MI",
+      "census:128355",
+      "city",
+      "Southgate city",
+      "https://www.southgatemi.gov/government/city_council/index.php"
+    ],
     ["MI", "census:166712", "city", "Sparta village", "https://spartami.org/village-council.php"],
     ["MI", "census:167252", "township", "Spring Lake township", "https://springlaketwp.org/board"],
+    [
+      "MI",
+      "census:106393",
+      "city",
+      "Spring Lake village",
+      "https://www.springlakevillage.org/227/Village-Council"
+    ],
+    [
+      "MI",
+      "census:201919",
+      "city",
+      "Springfield city",
+      "https://www.springfieldmich.com/government/city_council/index.php"
+    ],
     [
       "MI",
       "census:166868",
@@ -5257,10 +6137,45 @@
     ["MI", "census:166793", "city", "St. Clair city", "https://cityofstclairmi.gov/city-council/"],
     [
       "MI",
+      "census:166733",
+      "city",
+      "St. Clair Shores city",
+      "https://www.scsmi.net/167/City-Council"
+    ],
+    [
+      "MI",
+      "census:208306",
+      "city",
+      "St. Ignace city",
+      "https://www.cityofstignace.com/1210/Mayor-Council"
+    ],
+    [
+      "MI",
+      "census:190469",
+      "city",
+      "St. Johns city",
+      "https://www.cityofstjohnsmi.com/234/Mayor-City-Commission"
+    ],
+    [
+      "MI",
+      "census:106335",
+      "city",
+      "St. Louis city",
+      "https://www.stlouismi.com/government/boards-commissions/city-council/"
+    ],
+    [
+      "MI",
       "census:167047",
       "township",
       "Stambaugh township",
       "https://stambaughtownship.org/township-board/"
+    ],
+    [
+      "MI",
+      "census:166753",
+      "city",
+      "Stanton city",
+      "https://stantononline.com/government/mayor-commission/"
     ],
     [
       "MI",
@@ -5272,10 +6187,38 @@
     ["MI", "census:194782", "city", "Stephenson city", "https://stephenson-mi.org/city-officials/"],
     [
       "MI",
+      "census:166769",
+      "city",
+      "Sylvan Lake city",
+      "https://www.sylvanlake.org/government/our_government/city_council.php"
+    ],
+    [
+      "MI",
+      "census:190473",
+      "city",
+      "Tawas City city",
+      "https://tawascity.org/departments-2/mayor-city-council/"
+    ],
+    [
+      "MI",
+      "census:166829",
+      "city",
+      "Taylor city",
+      "https://www.cityoftaylor.com/749/Elected-Officials"
+    ],
+    [
+      "MI",
       "census:166892",
       "township",
       "Three Oaks township",
       "https://www.threeoakstownship.org/township-board/"
+    ],
+    [
+      "MI",
+      "census:190467",
+      "city",
+      "Three Oaks village",
+      "https://www.threeoaksvillage.org/government/boards___commissions/village_council.php"
     ],
     [
       "MI",
@@ -5286,12 +6229,33 @@
     ],
     [
       "MI",
+      "census:106318",
+      "city",
+      "Union City village",
+      "https://www.visitunioncity.com/2163/Village-Council"
+    ],
+    [
+      "MI",
+      "census:106405",
+      "city",
+      "Unionville village",
+      "https://unionvillemi.us/village-council"
+    ],
+    [
+      "MI",
       "census:201923",
       "city",
       "Utica city",
       "https://cityofutica.org/government/city_council/index.php"
     ],
     ["MI", "census:204675", "township", "Valley township", "https://valleytwp.org/boards.htm"],
+    [
+      "MI",
+      "census:208326",
+      "city",
+      "Vernon village",
+      "https://www.villageofvernon.org/government/village_council/index.php"
+    ],
     [
       "MI",
       "census:106694",
@@ -5322,6 +6286,20 @@
     ],
     [
       "MI",
+      "census:106386",
+      "city",
+      "Walled Lake city",
+      "https://walledlake.us/index.php/city-government/city-council"
+    ],
+    [
+      "MI",
+      "census:128309",
+      "city",
+      "Warren city",
+      "https://www.cityofwarren.org/government/city-council/city-council-members/"
+    ],
+    [
+      "MI",
       "census:210442",
       "school_district",
       "Warren Consolidated Schools",
@@ -5336,6 +6314,14 @@
     ],
     [
       "MI",
+      "census:128264",
+      "city",
+      "Wayland city",
+      "https://www.cityofwayland.org/government-area/city-council/"
+    ],
+    ["MI", "census:128354", "city", "Wayne city", "https://www.cityofwayne.com/221/City-Council"],
+    [
+      "MI",
       "census:201990",
       "school_district",
       "Wayne-Westland Community School District",
@@ -5347,6 +6333,13 @@
       "school_district",
       "Webberville Community Schools",
       "https://www.webbervilleschools.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:166692",
+      "city",
+      "Webberville village",
+      "https://webbervillemi.com/village-council/"
     ],
     [
       "MI",
@@ -5385,6 +6378,34 @@
     ],
     [
       "MI",
+      "census:128275",
+      "city",
+      "Westphalia village",
+      "https://www.westphaliami.com/village-council"
+    ],
+    [
+      "MI",
+      "census:106343",
+      "city",
+      "Williamston city",
+      "https://williamstonmi.gov/city-council-members/"
+    ],
+    [
+      "MI",
+      "census:166771",
+      "city",
+      "Wolverine Lake village",
+      "https://www.wolverinelake.com/government/village_council/index.php"
+    ],
+    [
+      "MI",
+      "census:208283",
+      "city",
+      "Woodland village",
+      "https://villageofwoodlandmi.gov/village-council/"
+    ],
+    [
+      "MI",
       "census:180003",
       "school_district",
       "Wyandotte City School District",
@@ -5392,10 +6413,24 @@
     ],
     [
       "MI",
+      "census:128335",
+      "city",
+      "Yale city",
+      "https://www.yalemi.us/nav/administration/elected_officials.php"
+    ],
+    [
+      "MI",
       "census:167094",
       "township",
       "Yates township",
       "https://yatestownship.com/board-members/"
+    ],
+    [
+      "MI",
+      "census:208331",
+      "city",
+      "Ypsilanti city",
+      "https://cityofypsilanti.com/323/Elected-Officials"
     ],
     [
       "MI",
@@ -10560,7 +11595,36 @@
       "Abbotsford School District",
       "https://www.abbotsford.k12.wi.us/district/board-of-education.cfm"
     ],
+    [
+      "WI",
+      "census:202835",
+      "township",
+      "Adams town",
+      "https://www.adamstownshipwi.com/board-members"
+    ],
+    [
+      "WI",
+      "census:202863",
+      "school_district",
+      "Adams-Friendship Area School District",
+      "https://www.afasd.net/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:119103",
+      "school_district",
+      "Albany School District",
+      "https://www.albany.k12.wi.us/district/board-members.cfm"
+    ],
+    ["WI", "census:136681", "township", "Albany town", "https://townofalbanywi.com/officials/"],
     ["WI", "census:140791", "township", "Albion town", "https://townofalbionwi.com/town-board/"],
+    [
+      "WI",
+      "census:183531",
+      "school_district",
+      "Algoma School District",
+      "https://www.algomawolves.org/district/school-board.cfm"
+    ],
     ["WI", "census:184070", "township", "Algoma town", "https://townofalgomawi.gov/town-boards/"],
     [
       "WI",
@@ -10571,13 +11635,64 @@
     ],
     [
       "WI",
+      "census:183539",
+      "school_district",
+      "Antigo School District",
+      "https://www.antigo.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:183534",
+      "school_district",
+      "Argyle School District",
+      "https://www.argyle.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
       "census:177448",
       "township",
       "Armstrong Creek town",
       "https://www.armstrongcreek.org/town-board/"
     ],
+    [
+      "WI",
+      "census:115464",
+      "school_district",
+      "Arrowhead Union High School District",
+      "https://www.arrowheadschools.org/about/school_board.cfm"
+    ],
     ["WI", "census:140799", "township", "Ashford town", "https://townofashford.com/town-board/"],
+    [
+      "WI",
+      "census:191856",
+      "township",
+      "Ashippun town",
+      "https://townofashippun.org/elected-official-list/"
+    ],
     ["WI", "census:177136", "city", "Augusta city", "https://www.cityofaugusta.org/city-council/"],
+    [
+      "WI",
+      "census:188080",
+      "school_district",
+      "Augusta School District",
+      "https://www.augusta.k12.wi.us/district/school-board.cfm"
+    ],
+    ["WI", "census:136810", "township", "Aurora town", "https://townaurora.com/officials.php"],
+    [
+      "WI",
+      "census:191876",
+      "township",
+      "Baldwin town",
+      "https://www.townofbaldwinstcroix.com/government/town-board/"
+    ],
+    ["WI", "census:177519", "township", "Bangor town", "https://townofbangor.com/town-officials/"],
+    [
+      "WI",
+      "census:177168",
+      "city",
+      "Bangor village",
+      "https://villageofbangorwi.gov/village-president-council"
+    ],
     [
       "WI",
       "census:225754",
@@ -10587,18 +11702,127 @@
     ],
     [
       "WI",
+      "census:188077",
+      "school_district",
+      "Barron Area School District",
+      "https://www.barron.k12.wi.us/district/school_board.cfm"
+    ],
+    ["WI", "census:177714", "township", "Bass Lake town", "https://www.basslakewi.gov/board.html"],
+    [
+      "WI",
       "census:225863",
       "city",
       "Bear Creek village",
       "https://villageofbearcreek.net/village-board/"
     ],
+    [
+      "WI",
+      "census:177124",
+      "city",
+      "Beaver Dam city",
+      "https://www.ci.beaverdam.wi.gov/356/Mayor-Common-Council"
+    ],
+    [
+      "WI",
+      "census:183495",
+      "school_district",
+      "Belleville School District",
+      "https://www.belleville.k12.wi.us/school-board-home"
+    ],
+    [
+      "WI",
+      "census:202871",
+      "school_district",
+      "Belmont Community School District",
+      "https://www.belmont.k12.wi.us/district/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:188037",
+      "township",
+      "Belmont town",
+      "https://www.townofbelmont.wi.gov/government/town-board"
+    ],
+    ["WI", "census:194229", "city", "Beloit city", "https://www.beloitwi.gov/council"],
+    [
+      "WI",
+      "census:177673",
+      "township",
+      "Beloit town",
+      "https://www.townofbeloitwi.gov/1194/Town-Board"
+    ],
+    [
+      "WI",
+      "census:203890",
+      "school_district",
+      "Beloit Turner School District",
+      "https://www.turnerschools.org/district/board_of_education/school_board_members"
+    ],
+    [
+      "WI",
+      "census:183535",
+      "school_district",
+      "Benton School District",
+      "https://www.benton.k12.wi.us/district/board_education.cfm"
+    ],
     ["WI", "census:177171", "city", "Benton village", "https://www.bentonwi.us/village-board/"],
+    ["WI", "census:136546", "city", "Berlin city", "https://cityofberlin.net/city-council/"],
+    ["WI", "census:136716", "township", "Berlin town", "https://townberlinmcwi.gov/officials.php"],
+    [
+      "WI",
+      "census:202872",
+      "school_district",
+      "Black Hawk School District",
+      "https://www.blackhawk.k12.wi.us/board-of-education/"
+    ],
     [
       "WI",
       "census:177818",
       "township",
       "Black Wolf town",
       "https://townofblackwolf.com/departments/town-board/"
+    ],
+    [
+      "WI",
+      "census:183590",
+      "school_district",
+      "Blair-Taylor School District",
+      "https://www.btsd.k12.wi.us/district/board-of-education-.cfm"
+    ],
+    [
+      "WI",
+      "census:177172",
+      "city",
+      "Blanchardville village",
+      "https://blanchardvillewi.gov/boards/village-board/"
+    ],
+    [
+      "WI",
+      "census:177809",
+      "township",
+      "Bloomfield town",
+      "https://townofbloomfield.wi.gov/officials.php"
+    ],
+    [
+      "WI",
+      "census:177387",
+      "township",
+      "Blooming Grove town",
+      "https://www.blmgrove.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:177388",
+      "township",
+      "Blue Mounds town",
+      "https://tn.bluemounds.wi.gov/officials.php"
+    ],
+    [
+      "WI",
+      "census:136527",
+      "city",
+      "Blue Mounds village",
+      "https://bluemoundsvillage.com/village-board-of-trustees"
     ],
     [
       "WI",
@@ -10610,12 +11834,56 @@
     ["WI", "census:177508", "township", "Brighton town", "https://www.brightonwi.org/town-board"],
     [
       "WI",
+      "census:211236",
+      "city",
+      "Brodhead city",
+      "https://www.cityofbrodheadwi.gov/government/departments/elected_officials.php"
+    ],
+    [
+      "WI",
+      "census:119104",
+      "school_district",
+      "Brodhead School District",
+      "https://www.brodhead.k12.wi.us/district/board.cfm"
+    ],
+    ["WI", "census:136683", "township", "Brooklyn town", "https://tn.brooklyn.wi.gov/town-board/"],
+    [
+      "WI",
+      "census:209880",
+      "township",
+      "Brooklyn town",
+      "https://www.townofbrooklyn.org/town-board/"
+    ],
+    [
+      "WI",
       "census:177150",
       "city",
       "Brooklyn village",
       "https://www.brooklynwi.gov/village-board-members/"
     ],
+    [
+      "WI",
+      "census:184072",
+      "city",
+      "Brown Deer village",
+      "https://www.browndeerwi.org/331/Village-Board"
+    ],
+    [
+      "WI",
+      "census:203891",
+      "school_district",
+      "Bruce School District",
+      "https://www.bruce.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:177662",
+      "township",
+      "Burlington town",
+      "https://townofburlingtonwi.gov/town-board/"
+    ],
     ["WI", "census:177400", "township", "Burnett town", "https://townofburnett.com/town-board/"],
+    ["WI", "census:225755", "township", "Burns town", "https://www.townofburnswi.com/town-board"],
     [
       "WI",
       "census:209868",
@@ -10625,10 +11893,90 @@
     ],
     [
       "WI",
+      "census:115113",
+      "city",
+      "Cascade village",
+      "https://villageofcascadewi.gov/village-officials/"
+    ],
+    [
+      "WI",
       "census:188084",
       "school_district",
       "Cashton School District",
       "https://www.cashton.k12.wi.us/district/school-board.cfm"
+    ],
+    ["WI", "census:136717", "township", "Cassel town", "https://townofcasselwi.gov/townboard.htm"],
+    [
+      "WI",
+      "census:183514",
+      "school_district",
+      "Cassville School District",
+      "https://www.cassvillesd.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:140800",
+      "township",
+      "Caswell town",
+      "https://www.townofcaswellwi.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:119131",
+      "school_district",
+      "Cedarburg School District",
+      "https://www.cedarburg.k12.wi.us/school-board/"
+    ],
+    [
+      "WI",
+      "census:188044",
+      "township",
+      "Center town",
+      "https://centerwi.gov/departments/town-board/"
+    ],
+    [
+      "WI",
+      "census:188054",
+      "township",
+      "Chelsea town",
+      "https://www.townofchelsea.wi.gov/town-board"
+    ],
+    [
+      "WI",
+      "census:115420",
+      "school_district",
+      "Chetek-Weyerhaeuser Area School District",
+      "https://www.cwasd.k12.wi.us/district/board-of-education-member-information.cfm"
+    ],
+    [
+      "WI",
+      "census:115166",
+      "township",
+      "Christiana town",
+      "https://www.tn.christiana.wi.gov/town-board/"
+    ],
+    ["WI", "census:205691", "township", "Clarno town", "https://townofclarno.com/town-official/"],
+    [
+      "WI",
+      "census:183571",
+      "school_district",
+      "Clinton Community School District",
+      "https://www.clinton.k12.wi.us/school-board-members"
+    ],
+    ["WI", "census:136649", "township", "Clyman town", "https://townofclymanwi.gov/town-board/"],
+    [
+      "WI",
+      "census:119079",
+      "school_district",
+      "Cochrane-Fountain City School District",
+      "https://www.cfc.k12.wi.us/district/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:119084",
+      "school_district",
+      "Colby School District",
+      "https://www.colby.k12.wi.us/district/board-of-education.cfm"
     ],
     [
       "WI",
@@ -10646,10 +11994,77 @@
     ],
     [
       "WI",
+      "census:177810",
+      "township",
+      "Coloma town",
+      "https://townofcolomawi.com/government/elected-officials/"
+    ],
+    [
+      "WI",
       "census:177201",
       "city",
       "Combined Locks village",
       "https://www.combinedlocks.wi.gov/village-board/"
+    ],
+    [
+      "WI",
+      "census:177390",
+      "township",
+      "Cottage Grove town",
+      "https://www.tn.cottagegrove.wi.gov/town-board/"
+    ],
+    [
+      "WI",
+      "census:188624",
+      "school_district",
+      "Crandon School District",
+      "https://www.sdofcrandon.com/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:211140",
+      "school_district",
+      "Cumberland School District",
+      "https://www.cumberland.k12.wi.us/school-board"
+    ],
+    ["WI", "census:188001", "city", "Dane village", "https://villageofdane.org/village-board/"],
+    [
+      "WI",
+      "census:177173",
+      "city",
+      "Darlington city",
+      "https://www.darlingtonwi.org/city-council/"
+    ],
+    ["WI", "census:202836", "township", "Decatur town", "https://townofdecaturwi.gov/town-board/"],
+    [
+      "WI",
+      "census:209776",
+      "city",
+      "DeForest village",
+      "https://www.deforestwi.gov/158/Village-Board"
+    ],
+    [
+      "WI",
+      "census:183500",
+      "school_district",
+      "Dodgeland School District",
+      "https://www.dodgeland.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:188081",
+      "school_district",
+      "Dodgeville School District",
+      "https://www.dodgevilleschools.org/district/school-board.cfm"
+    ],
+    ["WI", "census:136773", "township", "Draper town", "https://townofdraperwi.gov/town-board/"],
+    ["WI", "census:211487", "township", "Dunkirk town", "https://www.townofdunkirk.com/town-board"],
+    [
+      "WI",
+      "census:140811",
+      "township",
+      "Eau Galle town",
+      "https://townofeaugallewi.gov/town-officials/"
     ],
     [
       "WI",
@@ -10669,10 +12084,60 @@
     ["WI", "census:115175", "township", "Elba town", "https://www.townofelba.com/town-officials/"],
     [
       "WI",
+      "census:203879",
+      "school_district",
+      "Elcho School District",
+      "https://www.elchoschool.org/district/board-of-education.cfm"
+    ],
+    ["WI", "census:136718", "township", "Elderon town", "https://townofelderonwi.com/town-board/"],
+    [
+      "WI",
+      "census:177438",
+      "township",
+      "Eldorado town",
+      "https://www.townofeldorado.com/officials.php"
+    ],
+    [
+      "WI",
       "census:183505",
       "school_district",
       "Elk Mound Area School District",
       "https://www.elkmound.k12.wi.us/district/boardofeducation.cfm"
+    ],
+    [
+      "WI",
+      "census:183583",
+      "school_district",
+      "Elkhart Lake-Glenbeulah School District",
+      "https://www.goresorters.com/board-of-education/"
+    ],
+    [
+      "WI",
+      "census:177218",
+      "city",
+      "Elmwood Park village",
+      "https://www.elmwoodparkwi.gov/1197/Board-of-Trustees"
+    ],
+    [
+      "WI",
+      "census:136764",
+      "township",
+      "Emerald town",
+      "https://www.townofemeraldwi.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:184089",
+      "township",
+      "Empire town",
+      "https://www.townofempire.org/government/town-officials/"
+    ],
+    [
+      "WI",
+      "census:119140",
+      "school_district",
+      "Evansville Community School District",
+      "https://www.ecsdnet.org/board-of-education/members.cfm"
     ],
     ["WI", "census:177467", "township", "Exeter town", "https://townofexeter-wi.gov/town-board/"],
     [
@@ -10682,12 +12147,20 @@
       "Fairwater village",
       "https://villageoffairwater.com/board-of-trustees/"
     ],
+    ["WI", "census:209876", "township", "Fence town", "https://townoffence.com/town-board.htm"],
     [
       "WI",
       "census:177433",
       "township",
       "Fern town",
       "https://www.fernwisconsin.com/town-board.html"
+    ],
+    [
+      "WI",
+      "census:211180",
+      "school_district",
+      "Flambeau School District",
+      "https://www.flambeau.k12.wi.us/district/board.cfm"
     ],
     [
       "WI",
@@ -10698,10 +12171,39 @@
     ],
     [
       "WI",
+      "census:191859",
+      "township",
+      "Fond du Lac town",
+      "https://www.townoffdl.com/town-board/"
+    ],
+    [
+      "WI",
       "census:245200",
       "city",
       "Fox Crossing village",
       "https://foxcrossingwi.gov/government/village-board/"
+    ],
+    ["WI", "census:194239", "township", "Fox Lake town", "https://townoffoxlake.org/town-board/"],
+    [
+      "WI",
+      "census:115085",
+      "city",
+      "Fox Point village",
+      "https://www.villageoffoxpoint.com/393/Village-Board"
+    ],
+    [
+      "WI",
+      "census:177557",
+      "township",
+      "Frankfort town",
+      "https://www.frankfort-marathon.com/town-board"
+    ],
+    [
+      "WI",
+      "census:136561",
+      "city",
+      "Franklin city",
+      "https://www.franklinwi.gov/Departments/Elected-Officials/Common-Council.htm"
     ],
     [
       "WI",
@@ -10726,10 +12228,33 @@
     ],
     [
       "WI",
+      "census:177675",
+      "township",
+      "Fulton town",
+      "https://www.townoffulton.wi.gov/town-board/"
+    ],
+    [
+      "WI",
       "census:183588",
       "school_district",
       "Gilman School District",
       "https://www.gilman.k12.wi.us/school-board-home"
+    ],
+    ["WI", "census:212988", "city", "Gilman village", "https://gilmanwi.gov/list-of-officials"],
+    [
+      "WI",
+      "census:183480",
+      "school_district",
+      "Gilmanton School District",
+      "https://www.ghs.k12.wi.us/district/board-of-education.cfm"
+    ],
+    ["WI", "census:177246", "city", "Glenbeulah village", "https://glenbeulahwi.gov/officials.php"],
+    [
+      "WI",
+      "census:177187",
+      "city",
+      "Glendale city",
+      "https://www.glendalewi.gov/154/Mayor-Common-Council"
     ],
     [
       "WI",
@@ -10740,10 +12265,81 @@
     ],
     [
       "WI",
+      "census:203885",
+      "school_district",
+      "Glendale-River Hills School District",
+      "https://www.glendale.k12.wi.us/school-board"
+    ],
+    [
+      "WI",
       "census:115284",
       "township",
       "Goodrich town",
       "https://goodrich-wi.proudcity.com/town-board"
+    ],
+    [
+      "WI",
+      "census:183562",
+      "school_district",
+      "Grafton School District",
+      "https://www.grafton.k12.wi.us/board/index.cfm"
+    ],
+    ["WI", "census:136659", "township", "Grant town", "https://townofgrant-dunn.com/town-board/"],
+    [
+      "WI",
+      "census:183488",
+      "school_district",
+      "Granton Area School District",
+      "https://www.granton.k12.wi.us/district/school-board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:119106",
+      "school_district",
+      "Green Lake School District",
+      "https://www.greenlakeschool.com/district/BoardofEducation.cfm"
+    ],
+    [
+      "WI",
+      "census:177733",
+      "township",
+      "Greenbush town",
+      "https://www.townofgreenbushwi.com/government/town-board/"
+    ],
+    [
+      "WI",
+      "census:177188",
+      "city",
+      "Greendale village",
+      "https://www.greendale.org/government/board_of_trustees/index.php"
+    ],
+    [
+      "WI",
+      "census:177194",
+      "city",
+      "Greenfield city",
+      "https://www.ci.greenfield.wi.us/699/My-Elected-Officials"
+    ],
+    [
+      "WI",
+      "census:202875",
+      "school_district",
+      "Greenfield School District",
+      "https://www.greenfield.k12.wi.us/district/school_board.cfm"
+    ],
+    [
+      "WI",
+      "census:136786",
+      "township",
+      "Greenwood town",
+      "https://www.townshipofgreenwood.com/boardmembers.html"
+    ],
+    [
+      "WI",
+      "census:136719",
+      "township",
+      "Hamburg town",
+      "https://townofhamburgmcwi.gov/officials.php"
     ],
     [
       "WI",
@@ -10754,13 +12350,63 @@
     ],
     [
       "WI",
+      "census:177746",
+      "township",
+      "Hammel town",
+      "https://www.townofhammel.com/townboard.html"
+    ],
+    [
+      "WI",
+      "census:177697",
+      "township",
+      "Hammond town",
+      "https://www.townofhammond.com/government/town-board/"
+    ],
+    [
+      "WI",
+      "census:177560",
+      "township",
+      "Harrison town",
+      "https://townofharrisonmcwi.gov/town-officials/"
+    ],
+    [
+      "WI",
+      "census:211189",
+      "school_district",
+      "Hartford Union High School District",
+      "https://www.huhs.org/about/boe.cfm"
+    ],
+    [
+      "WI",
       "census:202880",
       "school_district",
       "Hartland-Lakeside Joint No. 3 School District",
       "https://www.hartlake.org/board/board-members.cfm"
     ],
+    ["WI", "census:205672", "city", "Hayward city", "https://cityofhaywardwi.gov/council-members/"],
     ["WI", "census:115281", "township", "Herman town", "https://townherman.com/town-officials/"],
     ["WI", "census:136650", "township", "Herman town", "https://townofherman-wi.gov/town-board/"],
+    [
+      "WI",
+      "census:177561",
+      "township",
+      "Hewitt town",
+      "https://townofhewitt.wi.gov/town-officials"
+    ],
+    [
+      "WI",
+      "census:119082",
+      "school_district",
+      "Hilbert School District",
+      "https://www.hilbertk12.org/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:115212",
+      "township",
+      "Holland town",
+      "https://www.townofhollandwi.gov/government/town-board/"
+    ],
     [
       "WI",
       "census:191879",
@@ -10770,10 +12416,32 @@
     ],
     [
       "WI",
+      "census:202840",
+      "township",
+      "Holton town",
+      "https://www.townofholton.wi.gov/town-board/"
+    ],
+    [
+      "WI",
       "census:249464",
       "school_district",
       "Holy Hill Area School District",
       "https://www.hhasd.org/school-board-home"
+    ],
+    ["WI", "census:194216", "city", "Horicon city", "https://www.horiconwi.gov/172/Common-Council"],
+    [
+      "WI",
+      "census:183498",
+      "school_district",
+      "Horicon School District",
+      "https://www.horicon.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:194257",
+      "township",
+      "Hortonia town",
+      "https://www.townofhortonia.org/town-board"
     ],
     [
       "WI",
@@ -10784,10 +12452,70 @@
     ],
     [
       "WI",
+      "census:119147",
+      "school_district",
+      "Howards Grove School District",
+      "https://www.hgtigers.org/board-of-education/"
+    ],
+    [
+      "WI",
+      "census:115114",
+      "city",
+      "Howards Grove village",
+      "https://www.howardsgrovewi.gov/319/Village-Board"
+    ],
+    [
+      "WI",
       "census:225283",
       "township",
       "Hubbard town",
       "https://www.townofhubbard.com/town-board/"
+    ],
+    ["WI", "census:177156", "city", "Hurley city", "https://cityofhurleywi.org/city-council/"],
+    [
+      "WI",
+      "census:203896",
+      "school_district",
+      "Independence School District",
+      "https://www.indps.k12.wi.us/district/dist_boe.cfm"
+    ],
+    [
+      "WI",
+      "census:177468",
+      "township",
+      "Jefferson town",
+      "https://jeffersontown-greenwi.gov/officials"
+    ],
+    [
+      "WI",
+      "census:177562",
+      "township",
+      "Johnson town",
+      "https://www.townofjohnson.org/government/town-board/"
+    ],
+    [
+      "WI",
+      "census:177676",
+      "township",
+      "Johnstown town",
+      "https://johnstownrockcowi.gov/town-officials"
+    ],
+    ["WI", "census:136682", "township", "Jordan town", "https://townofjordan.com/town-board/"],
+    [
+      "WI",
+      "census:183518",
+      "school_district",
+      "Juda School District",
+      "https://www.judaschool.com/district/school-board.cfm"
+    ],
+    ["WI", "census:136566", "city", "Kaukauna city", "https://kaukauna.gov/common-council/"],
+    ["WI", "census:177619", "township", "Kaukauna town", "https://townofkaukauna.com/town-board"],
+    [
+      "WI",
+      "census:183558",
+      "school_district",
+      "Kimberly Area School District",
+      "https://www.kimberly.k12.wi.us/departments/boe"
     ],
     [
       "WI",
@@ -10796,7 +12524,29 @@
       "Kimberly village",
       "https://www.vokimberlywi.gov/government/village-board-of-trustees/"
     ],
+    [
+      "WI",
+      "census:136547",
+      "city",
+      "Kingston village",
+      "https://kingstonvillagewi.com/village-officials/"
+    ],
+    [
+      "WI",
+      "census:177699",
+      "township",
+      "Kinnickinnic town",
+      "https://www.kinnickinnictwp.org/town-board/"
+    ],
     ["WI", "census:177563", "township", "Knowlton town", "https://townofknowltonwi.us/town-board/"],
+    [
+      "WI",
+      "census:183584",
+      "school_district",
+      "Kohler School District",
+      "https://www.kohlerpublicschools.org/departments/board-of-education/"
+    ],
+    ["WI", "census:205673", "city", "Kohler village", "https://kohlervillagewi.gov/village-board/"],
     [
       "WI",
       "census:213843",
@@ -10818,6 +12568,45 @@
       "Lancaster Community School District",
       "https://www.lancastersd.k12.wi.us/district/school-board.cfm"
     ],
+    ["WI", "census:136651", "township", "Lebanon town", "https://lebanondodgewi.gov/town-board/"],
+    [
+      "WI",
+      "census:136774",
+      "township",
+      "Lenroot town",
+      "https://townoflenroot.net/government/town-officials/"
+    ],
+    ["WI", "census:115305", "township", "Leon town", "https://www.townleon.com/officials.php"],
+    ["WI", "census:115259", "township", "Lima town", "https://townoflimarockwi.com/town-board/"],
+    ["WI", "census:177734", "township", "Lima town", "https://townlima.com/officials.php"],
+    [
+      "WI",
+      "census:177450",
+      "township",
+      "Lincoln town",
+      "https://townoflincolnforestwi.gov/officials.php"
+    ],
+    [
+      "WI",
+      "census:211184",
+      "school_district",
+      "Linn Joint No. 4 School District",
+      "https://www.traverschool.org/school-board.html"
+    ],
+    [
+      "WI",
+      "census:177434",
+      "township",
+      "Long Lake town",
+      "https://www.townoflonglake-wi.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:211621",
+      "school_district",
+      "Luck School District",
+      "https://www.lucksd.k12.wi.us/district/Board.cfm"
+    ],
     [
       "WI",
       "census:177735",
@@ -10825,13 +12614,208 @@
       "Lyndon town",
       "https://lyndonshebcowi.gov/departments/town-officers/"
     ],
+    [
+      "WI",
+      "census:188032",
+      "township",
+      "Mackford town",
+      "https://townofmackfordwi.gov/government/town-board/"
+    ],
+    ["WI", "census:209777", "city", "Madison city", "https://www.cityofmadison.com/council"],
+    ["WI", "census:115260", "township", "Magnolia town", "https://magnoliawi.gov/town-board/"],
+    [
+      "WI",
+      "census:244878",
+      "city",
+      "Maine village",
+      "https://villageofmaine.org/village-officials/"
+    ],
+    [
+      "WI",
+      "census:203881",
+      "school_district",
+      "Manitowoc School District",
+      "https://www.manitowocpublicschools.org/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:136529",
+      "city",
+      "Maple Bluff village",
+      "https://www.villageofmaplebluff.com/1200/Village-Board"
+    ],
+    [
+      "WI",
+      "census:188629",
+      "school_district",
+      "Maple Dale-Indian Hill School District",
+      "https://www.mapledale.k12.wi.us/board/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:119095",
+      "school_district",
+      "Maple School District",
+      "https://www.nw-tigers.org/division/school-board-administration"
+    ],
+    [
+      "WI",
+      "census:183542",
+      "school_district",
+      "Marathon City School District",
+      "https://www.marathon.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:209804",
+      "city",
+      "Marathon City village",
+      "https://www.marathoncitywi.gov/government/board-of-trustees/"
+    ],
+    [
+      "WI",
+      "census:211146",
+      "school_district",
+      "Marshall School District",
+      "https://www.marshallschools.org/board/index.cfm"
+    ],
+    ["WI", "census:177121", "city", "Marshall village", "https://www.marshall-wi.com/villageboard"],
+    [
+      "WI",
+      "census:177441",
+      "township",
+      "Marshfield town",
+      "https://townmarshfield.com/officials.php"
+    ],
+    [
+      "WI",
+      "census:183524",
+      "school_district",
+      "Mauston School District",
+      "https://www.maustonschools.org/district/district-boardofeducation.cfm"
+    ],
+    [
+      "WI",
+      "census:115059",
+      "city",
+      "Mayville city",
+      "https://www.mayvillecity.com/186/Elected-Officials"
+    ],
+    [
+      "WI",
+      "census:183589",
+      "school_district",
+      "Medford Area School District",
+      "https://www.medford.k12.wi.us/district/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:202864",
+      "school_district",
+      "Mellen School District",
+      "https://www.mellendiggers.org/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:211156",
+      "school_district",
+      "Melrose-Mindoro School District",
+      "https://www.mel-min.k12.wi.us/district/boardofeducation.cfm"
+    ],
+    [
+      "WI",
+      "census:115125",
+      "city",
+      "Menasha city",
+      "https://www.menashawi.gov/residents/government/common_council/index.php"
+    ],
+    [
+      "WI",
+      "census:212863",
+      "school_district",
+      "Menasha School District",
+      "https://www.mjsd.k12.wi.us/district/board.cfm"
+    ],
+    [
+      "WI",
+      "census:183563",
+      "school_district",
+      "Mequon-Thiensville School District",
+      "https://www.mtsd.k12.wi.us/board-of-education-home"
+    ],
     ["WI", "census:136709", "township", "Merrill town", "https://townofmerrillwi.gov/town-board/"],
+    [
+      "WI",
+      "census:183574",
+      "school_district",
+      "Milton School District",
+      "https://www.milton.k12.wi.us/district/board-of-education/board-members/"
+    ],
+    [
+      "WI",
+      "census:136562",
+      "city",
+      "Milwaukee city",
+      "https://city.milwaukee.gov/commoncouncil/council-members"
+    ],
+    [
+      "WI",
+      "census:115447",
+      "school_district",
+      "Minocqua Joint No. 1 School District",
+      "https://www.mhlt.org/district/board-of-education.cfm"
+    ],
+    ["WI", "census:209778", "city", "Monona city", "https://www.mymonona.com/127/City-Council"],
+    [
+      "WI",
+      "census:184094",
+      "city",
+      "Monroe city",
+      "https://www.cityofmonroe.org/government/city_council/index.php"
+    ],
+    [
+      "WI",
+      "census:211154",
+      "school_district",
+      "Monroe School District",
+      "https://www.monroeschools.com/school-board-2"
+    ],
+    [
+      "WI",
+      "census:136545",
+      "city",
+      "Monticello village",
+      "https://vi.monticello.wi.us/village-board/"
+    ],
+    [
+      "WI",
+      "census:177812",
+      "township",
+      "Mount Morris town",
+      "https://townofmountmorris.wi.gov/town-board/"
+    ],
+    [
+      "WI",
+      "census:177469",
+      "township",
+      "Mount Pleasant town",
+      "https://townofmtpleasantwi.gov/town-board/"
+    ],
     [
       "WI",
       "census:119160",
       "school_district",
       "Muskego-Norway School District",
       "https://www.muskegonorway.org/about/boe_meettheboard.cfm"
+    ],
+    ["WI", "census:136607", "city", "Neenah city", "https://www.ci.neenah.wi.us/common-council/"],
+    ["WI", "census:115307", "township", "Neenah town", "https://www.townofneenah.com/town-board/"],
+    [
+      "WI",
+      "census:183489",
+      "school_district",
+      "Neillsville School District",
+      "https://www.neillsville.k12.wi.us/district/board-members.cfm"
     ],
     ["WI", "census:191884", "township", "Nekimi town", "https://townofnekimi.com/town-board/"],
     [
@@ -10843,10 +12827,52 @@
     ],
     [
       "WI",
+      "census:209782",
+      "city",
+      "Neosho village",
+      "https://villageofneosho.org/elected-officials/"
+    ],
+    [
+      "WI",
+      "census:115467",
+      "school_district",
+      "New Berlin School District",
+      "https://www.nbexcellence.org/district/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:177423",
+      "township",
+      "New Haven town",
+      "https://townofnewhavendunnwi.gov/town-board/"
+    ],
+    [
+      "WI",
+      "census:188634",
+      "school_district",
+      "New London School District",
+      "https://www.newlondon.k12.wi.us/district/boardofeducation.cfm"
+    ],
+    [
+      "WI",
+      "census:136585",
+      "city",
+      "New Richmond city",
+      "https://www.newrichmondwi.gov/government/mayor_and_city_council.php"
+    ],
+    [
+      "WI",
       "census:115457",
       "school_district",
       "New Richmond School District",
       "https://www.newrichmond.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:202874",
+      "school_district",
+      "Niagara School District",
+      "https://www.niagara.k12.wi.us/district/school-board.cfm"
     ],
     [
       "WI",
@@ -10864,10 +12890,45 @@
     ],
     [
       "WI",
+      "census:183605",
+      "school_district",
+      "North Lake School District",
+      "https://northlakeschool.org/district/school-board/"
+    ],
+    [
+      "WI",
       "census:119151",
       "school_district",
       "North Lakeland School District",
       "https://www.northlakelandschool.com/about/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:119130",
+      "school_district",
+      "Northern Ozaukee School District",
+      "https://nosd.edu/our-district/school-board/"
+    ],
+    [
+      "WI",
+      "census:177196",
+      "city",
+      "Norwalk village",
+      "https://norwalkwi.gov/village-officials-directories/"
+    ],
+    [
+      "WI",
+      "census:202833",
+      "township",
+      "Oakfield town",
+      "https://www.townofoakfield.org/town-board/"
+    ],
+    [
+      "WI",
+      "census:183607",
+      "school_district",
+      "Oconomowoc Area School District",
+      "https://www.oasd.k12.wi.us/district/school-board.cfm"
     ],
     [
       "WI",
@@ -10878,18 +12939,127 @@
     ],
     [
       "WI",
+      "census:177169",
+      "city",
+      "Onalaska city",
+      "https://www.onalaskawi.gov/government/city_officials.php"
+    ],
+    ["WI", "census:225756", "township", "Oneida town", "https://www.townofoneida.org/town-board"],
+    [
+      "WI",
       "census:188632",
       "school_district",
       "Oostburg School District",
       "https://www.oostburg.k12.wi.us/school-board"
     ],
+    ["WI", "census:115170", "township", "Oregon town", "https://townoforegonwi.gov/town-board/"],
+    [
+      "WI",
+      "census:183567",
+      "school_district",
+      "Osceola School District",
+      "https://www.osceola.k12.wi.us/district/school-board-members.cfm"
+    ],
+    ["WI", "census:177288", "city", "Oshkosh city", "https://www.oshkoshwi.gov/CityCouncil/"],
+    [
+      "WI",
+      "census:177822",
+      "township",
+      "Oshkosh town",
+      "https://townofoshkosh.com/town-board-members/"
+    ],
     ["WI", "census:202821", "city", "Osseo city", "https://www.cityofosseo.us/city-council/"],
+    [
+      "WI",
+      "census:211143",
+      "school_district",
+      "Owen-Withee School District",
+      "https://www.owen-withee.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:177165",
+      "city",
+      "Paddock Lake village",
+      "https://www.paddocklake.net/1207/Village-Board"
+    ],
+    [
+      "WI",
+      "census:183491",
+      "school_district",
+      "Pardeeville Area School District",
+      "https://www.pasdwi.org/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:203878",
+      "school_district",
+      "Paris Joint No. 1 School District",
+      "https://www.paris.k12.wi.us/school-board/"
+    ],
     [
       "WI",
       "census:209901",
       "township",
       "Pensaukee town",
       "https://townofpensaukee.org/town-board/"
+    ],
+    ["WI", "census:136788", "township", "Pershing town", "https://townofpershingwi.com/the-board/"],
+    [
+      "WI",
+      "census:183546",
+      "school_district",
+      "Peshtigo School District",
+      "https://www.peshtigo.k12.wi.us/district/board.cfm"
+    ],
+    [
+      "WI",
+      "census:202881",
+      "school_district",
+      "Pewaukee School District",
+      "https://www.pewaukeeschools.org/boe-members"
+    ],
+    [
+      "WI",
+      "census:119152",
+      "school_district",
+      "Phelps School District",
+      "https://www.phelps.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:202883",
+      "school_district",
+      "Pittsville School District",
+      "https://www.pittsville.k12.wi.us/district/dist_board.cfm"
+    ],
+    [
+      "WI",
+      "census:177396",
+      "township",
+      "Pleasant Springs town",
+      "https://tn.pleasantsprings.wi.gov/townboard/default.asp"
+    ],
+    [
+      "WI",
+      "census:183565",
+      "school_district",
+      "Plum City School District",
+      "https://www.plumcity.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:177247",
+      "city",
+      "Plymouth city",
+      "https://www.plymouthwi.gov/1214/Common-Council"
+    ],
+    [
+      "WI",
+      "census:183618",
+      "school_district",
+      "Port Edwards School District",
+      "https://www.pesd.org/district/board.cfm"
     ],
     [
       "WI",
@@ -10905,6 +13075,13 @@
       "township",
       "Portland town",
       "https://www.townofportlandmc.com/town-board"
+    ],
+    [
+      "WI",
+      "census:177815",
+      "township",
+      "Poy Sippi town",
+      "https://tn.poysippi.wi.gov/officials.php"
     ],
     [
       "WI",
@@ -10929,10 +13106,25 @@
     ],
     [
       "WI",
+      "census:115451",
+      "school_district",
+      "Prescott School District",
+      "https://www.prescott.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
       "census:177755",
       "township",
       "Preston town",
       "https://www.townofprestontremplo.com/government/town-board/"
+    ],
+    ["WI", "census:136548", "city", "Princeton city", "https://www.cityofprincetonwi.com/council"],
+    [
+      "WI",
+      "census:211155",
+      "school_district",
+      "Princeton School District",
+      "https://www.princetonschooldistrict.org/district/school-board.cfm"
     ],
     [
       "WI",
@@ -10947,6 +13139,41 @@
       "city",
       "Randolph village",
       "https://www.randolphwis.com/boards-and-commissions.aspx"
+    ],
+    [
+      "WI",
+      "census:115454",
+      "school_district",
+      "Raymond No. 14 School District",
+      "https://raymond.k12.wi.us/en-US/school-board-2804f544/board-members-09de666e"
+    ],
+    [
+      "WI",
+      "census:177424",
+      "township",
+      "Red Cedar town",
+      "https://townofredcedarwi.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:177286",
+      "city",
+      "Redgranite village",
+      "https://vl.redgranite.wi.gov/officials.php"
+    ],
+    [
+      "WI",
+      "census:183541",
+      "school_district",
+      "Reedsville School District",
+      "https://www.reedsville.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:136531",
+      "city",
+      "Reeseville village",
+      "https://www.vi.reeseville.wi.gov/village-officials/"
     ],
     ["WI", "census:177737", "township", "Rhine town", "https://townrhine.com/town-officials/"],
     [
@@ -10963,6 +13190,70 @@
       "Rib Mountain village",
       "https://www.ribmountainwi.gov/government/board_of_supervisors/index.php"
     ],
+    [
+      "WI",
+      "census:211178",
+      "school_district",
+      "Richland School District",
+      "https://www.richland.k12.wi.us/about/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:211191",
+      "school_district",
+      "Richmond School District",
+      "https://www.richmond.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:115270",
+      "township",
+      "Richmond town",
+      "https://townofrichmondwi.gov/town-board/"
+    ],
+    [
+      "WI",
+      "census:119088",
+      "school_district",
+      "Rio Community School District",
+      "https://www.rio.k12.wi.us/district/board-of-education"
+    ],
+    [
+      "WI",
+      "census:119097",
+      "school_district",
+      "Ripon Area School District",
+      "https://www.ripon.k12.wi.us/board/members.cfm"
+    ],
+    ["WI", "census:177444", "township", "Ripon town", "https://www.townofripon.com/town-board/"],
+    [
+      "WI",
+      "census:183517",
+      "school_district",
+      "River Ridge School District",
+      "https://www.rrsd.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:211493",
+      "school_district",
+      "River Valley School District",
+      "https://www.rvschools.org/school-board-home"
+    ],
+    [
+      "WI",
+      "census:119101",
+      "school_district",
+      "Riverdale School District",
+      "https://www.riverdale.k12.wi.us/district/boe.cfm"
+    ],
+    [
+      "WI",
+      "census:209824",
+      "city",
+      "Roberts village",
+      "https://robertswisconsin.com/village-board/"
+    ],
     ["WI", "census:205667", "city", "Rochester village", "https://rochesterwi.gov/village-board/"],
     [
       "WI",
@@ -10973,10 +13264,38 @@
     ],
     [
       "WI",
+      "census:136559",
+      "city",
+      "Rothschild village",
+      "https://rothschildwi.com/government/village_board.php"
+    ],
+    [
+      "WI",
+      "census:213099",
+      "school_district",
+      "Royall School District",
+      "https://www.royall.k12.wi.us/district/school_board.cfm"
+    ],
+    [
+      "WI",
+      "census:140794",
+      "township",
+      "Rutland town",
+      "https://www.town.rutland.wi.us/town-board/"
+    ],
+    [
+      "WI",
       "census:136813",
       "township",
       "Saxeville town",
       "https://townofsaxeville.com/town-officials"
+    ],
+    [
+      "WI",
+      "census:115193",
+      "township",
+      "Seneca town",
+      "https://townofsenecagreenlakeco.com/officials/"
     ],
     [
       "WI",
@@ -10994,10 +13313,38 @@
     ],
     [
       "WI",
+      "census:119158",
+      "school_district",
+      "Shell Lake School District",
+      "https://www.shelllake.k12.wi.us/board/index.cfm"
+    ],
+    [
+      "WI",
+      "census:209872",
+      "township",
+      "Sheridan town",
+      "https://www.sheridantownship.org/town-board/"
+    ],
+    [
+      "WI",
+      "census:115181",
+      "township",
+      "Sherman town",
+      "https://www.townofshermandunn.com/government/town-board/"
+    ],
+    [
+      "WI",
       "census:136567",
       "city",
       "Shiocton village",
       "https://www.shiocton.org/village-trustees-committees/"
+    ],
+    [
+      "WI",
+      "census:177190",
+      "city",
+      "Shorewood village",
+      "https://villageofshorewood.org/198/Village-Board"
     ],
     [
       "WI",
@@ -11008,13 +13355,203 @@
     ],
     [
       "WI",
+      "census:115463",
+      "school_district",
+      "Slinger School District",
+      "https://www.slinger.k12.wi.us/district/school-board-information.cfm"
+    ],
+    [
+      "WI",
+      "census:183502",
+      "school_district",
+      "Solon Springs School District",
+      "https://www.solonk12.net/district/administration-school-board.cfm"
+    ],
+    [
+      "WI",
       "census:177702",
       "township",
       "Somerset town",
       "https://townofsomersetwi.com/town-board/"
     ],
+    [
+      "WI",
+      "census:225870",
+      "city",
+      "Somerset village",
+      "https://villageofsomerset.us/village-board/"
+    ],
+    [
+      "WI",
+      "census:177191",
+      "city",
+      "South Milwaukee city",
+      "https://www.southmilwaukee.gov/240/Mayor-Common-Council"
+    ],
+    [
+      "WI",
+      "census:188009",
+      "city",
+      "South Wayne village",
+      "https://villageofsouthwayne.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:188623",
+      "school_district",
+      "Southern Door County School District",
+      "https://www.southerndoor.k12.wi.us/district/board_of_education"
+    ],
+    [
+      "WI",
+      "census:183515",
+      "school_district",
+      "Southwestern Wisconsin School District",
+      "https://www.swsd.k12.wi.us/About/board-of-education.cfm"
+    ],
+    ["WI", "census:191868", "township", "Sparta town", "https://www.townsparta.com/officials.php"],
+    [
+      "WI",
+      "census:119117",
+      "school_district",
+      "Spencer School District",
+      "https://www.spencer.k12.wi.us/boe"
+    ],
+    [
+      "WI",
+      "census:194225",
+      "city",
+      "Spencer village",
+      "https://villageofspencerwi.gov/village-board-of-trustees/"
+    ],
+    [
+      "WI",
+      "census:183599",
+      "school_district",
+      "Spooner Area School District",
+      "https://www.spooner.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:209882",
+      "township",
+      "Spring Grove town",
+      "https://www.townofspringgrove.com/officials"
+    ],
+    [
+      "WI",
+      "census:183566",
+      "school_district",
+      "Spring Valley School District",
+      "https://www.springvalley.k12.wi.us/board-members"
+    ],
+    [
+      "WI",
+      "census:209914",
+      "township",
+      "Spring Valley town",
+      "https://townofspringvalley.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:115172",
+      "township",
+      "Springfield town",
+      "https://www.town.springfield.wi.us/town-board/"
+    ],
+    [
+      "WI",
+      "census:177816",
+      "township",
+      "Springwater town",
+      "https://www.townofspringwater.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:183568",
+      "school_district",
+      "St. Croix Falls School District",
+      "https://www.scf.k12.wi.us/district/schoolboard.cfm"
+    ],
+    [
+      "WI",
+      "census:177701",
+      "township",
+      "St. Joseph town",
+      "https://townofstjoseph.com/departments/town-board/"
+    ],
+    [
+      "WI",
+      "census:115426",
+      "school_district",
+      "Stanley-Boyd Area School District",
+      "https://www.stanleyboyd.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:140797",
+      "township",
+      "Stanton town",
+      "https://www.townofstanton.org/government/town-board/"
+    ],
+    [
+      "WI",
+      "census:136767",
+      "township",
+      "Star Prairie town",
+      "https://townofstarprairiewi.gov/town-board/"
+    ],
+    [
+      "WI",
+      "census:194231",
+      "city",
+      "Star Prairie village",
+      "https://villageofstarprairie.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:209898",
+      "township",
+      "Stettin town",
+      "https://www.townofstettin.org/town-officials/"
+    ],
     ["WI", "census:115242", "township", "Stiles town", "https://townofstiles.org/town-board/"],
+    [
+      "WI",
+      "census:183483",
+      "school_district",
+      "Stockbridge School District",
+      "https://www.stockbridge.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:115465",
+      "school_district",
+      "Stone Bank School District",
+      "https://www.stonebank.k12.wi.us/district/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:209779",
+      "city",
+      "Stoughton city",
+      "https://www.cityofstoughton.com/253/City-Council"
+    ],
     ["WI", "census:205662", "city", "Stratford village", "https://stratfordwi.gov/trustees"],
+    [
+      "WI",
+      "census:183501",
+      "school_district",
+      "Sturgeon Bay School District",
+      "https://www.sturbay.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:177123",
+      "city",
+      "Sun Prairie city",
+      "https://cityofsunprairie.com/801/City-Council-Members"
+    ],
     [
       "WI",
       "census:183503",
@@ -11032,11 +13569,34 @@
     ["WI", "census:202850", "township", "Taft town", "https://townoftaftwi.com/town-board/"],
     [
       "WI",
+      "census:209783",
+      "city",
+      "Theresa village",
+      "https://villageoftheresa.com/departments/village-board/"
+    ],
+    [
+      "WI",
       "census:119086",
       "school_district",
       "Thorp School District",
       "https://www.thorp.k12.wi.us/district/board-members.cfm"
     ],
+    [
+      "WI",
+      "census:177426",
+      "township",
+      "Tiffany town",
+      "https://www.tiffanywitownhall.com/elected-officials.html"
+    ],
+    [
+      "WI",
+      "census:136945",
+      "school_district",
+      "Tigerton School District",
+      "https://www.tigerton.k12.wi.us/school-board-members"
+    ],
+    ["WI", "census:205666", "city", "Tomah city", "https://www.tomahwi.gov/citycouncil"],
+    ["WI", "census:177593", "township", "Tomah town", "https://townoftomah.wi.gov/town-board"],
     ["WI", "census:209799", "city", "Tomahawk city", "https://www.cityoftomahawkwi.com/council"],
     [
       "WI",
@@ -11054,10 +13614,76 @@
     ],
     [
       "WI",
+      "census:211160",
+      "school_district",
+      "Trevor-Wilmot Consolidated School District",
+      "https://www.trevorwilmotschool.net/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:194222",
+      "city",
+      "Twin Lakes village",
+      "https://www.twinlakeswi.gov/1200/Elected-Officials"
+    ],
+    [
+      "WI",
       "census:211161",
       "school_district",
       "Valders Area School District",
       "https://www.valders.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:177621",
+      "township",
+      "Vandenbroek town",
+      "https://vandenbroekwi.gov/town-board-1"
+    ],
+    [
+      "WI",
+      "census:209780",
+      "city",
+      "Verona city",
+      "https://www.veronawi.gov/341/Elected-Officials"
+    ],
+    ["WI", "census:177398", "township", "Vienna town", "https://viennawi.gov/town-board/"],
+    ["WI", "census:177451", "township", "Wabeno town", "https://wabeno.org/town-board/"],
+    ["WI", "census:177704", "township", "Warren town", "https://townofwarrensccwi.gov/town-board/"],
+    [
+      "WI",
+      "census:205668",
+      "city",
+      "Waterford village",
+      "https://waterfordwi.gov/171/Village-Board-of-Trustees"
+    ],
+    [
+      "WI",
+      "census:115468",
+      "school_district",
+      "Waupaca School District",
+      "https://www.waupaca.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:194217",
+      "city",
+      "Waupun city",
+      "https://www.cityofwaupunwi.gov/1205/Common-Council"
+    ],
+    [
+      "WI",
+      "census:177445",
+      "township",
+      "Waupun town",
+      "https://www.townofwaupun.com/town-officials/"
+    ],
+    [
+      "WI",
+      "census:211164",
+      "school_district",
+      "Wausaukee School District",
+      "https://www.wausaukee.k12.wi.us/board-of-education/board-of-education.cfm"
     ],
     [
       "WI",
@@ -11068,10 +13694,24 @@
     ],
     [
       "WI",
+      "census:203869",
+      "school_district",
+      "Wauzeka-Steuben School District",
+      "https://www.wauzeka.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
       "census:183477",
       "school_district",
       "West De Pere School District",
       "https://www.wdpsd.com/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:177193",
+      "city",
+      "West Milwaukee village",
+      "https://www.westmilwaukee.org/gov/elected-officials/president/"
     ],
     [
       "WI",
@@ -11089,6 +13729,49 @@
     ],
     [
       "WI",
+      "census:183538",
+      "school_district",
+      "White Lake School District",
+      "https://www.whitelake.k12.wi.us/school-board"
+    ],
+    [
+      "WI",
+      "census:205665",
+      "city",
+      "Whitefish Bay village",
+      "https://www.wfbvillage.gov/165/Village-Board"
+    ],
+    [
+      "WI",
+      "census:177287",
+      "city",
+      "Wild Rose village",
+      "https://www.villageofwildrose.com/village-board-of-trustees/"
+    ],
+    [
+      "WI",
+      "census:183596",
+      "school_district",
+      "Williams Bay School District",
+      "https://www.williamsbayschools.org/board-of-education"
+    ],
+    ["WI", "census:136785", "township", "Wilson town", "https://townwilson.com/town-board/"],
+    [
+      "WI",
+      "census:194267",
+      "township",
+      "Winchester town",
+      "https://townofwinchesterwi.gov/town-board/"
+    ],
+    [
+      "WI",
+      "census:115099",
+      "city",
+      "Wind Point village",
+      "https://www.windpoint.org/government/village_board.php"
+    ],
+    [
+      "WI",
       "census:205725",
       "school_district",
       "Winneconne Community School District",
@@ -11100,6 +13783,59 @@
       "township",
       "Winneconne town",
       "https://townofwinneconne.gov/town-officials/"
+    ],
+    [
+      "WI",
+      "census:177289",
+      "city",
+      "Winneconne village",
+      "https://www.winneconnewi.gov/government/board_of_trustees.php"
+    ],
+    ["WI", "census:136776", "township", "Winter town", "https://www.townofwinter.com/town-board/"],
+    ["WI", "census:115215", "township", "Wiota town", "https://www.townofwiota.com/town-board"],
+    [
+      "WI",
+      "census:211194",
+      "school_district",
+      "Wisconsin Rapids School District",
+      "https://www.wrps.org/district/meet-the-school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:119146",
+      "school_district",
+      "Wittenberg-Birnamwood School District",
+      "https://www.wittbirn.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:115309",
+      "township",
+      "Wolf River town",
+      "https://www.townofwolfriver.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:211159",
+      "school_district",
+      "Wonewoc-Union Center School District",
+      "https://www.wc.k12.wi.us/district/school-board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:119077",
+      "school_district",
+      "Wrightstown Community School District",
+      "https://www.wrightstown.k12.wi.us/board"
+    ],
+    ["WI", "census:115174", "township", "York town", "https://www.townofyorkwi.com/town-board/"],
+    ["WI", "census:177471", "township", "York town", "https://townofyork.org/town-board/"],
+    [
+      "WI",
+      "census:211177",
+      "school_district",
+      "Yorkville Joint No. 2 School District",
+      "https://www.yorkville.k12.wi.us/district/school-board-members.cfm"
     ],
     [
       "WY",
