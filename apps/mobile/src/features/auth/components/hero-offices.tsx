@@ -3,10 +3,12 @@ import {
   ThumbnailCanvas,
   buildOfficeThumb,
   canvasColorsFrom,
+  clipText,
   illustrationFor,
   runAgainstAltText,
 } from '@citizenrun/cards';
-import type { RunAgainstData } from '@citizenrun/cards';
+import type { RunAgainstData, ThumbModel } from '@citizenrun/cards';
+import { typeRoles } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
@@ -21,17 +23,45 @@ import { Text } from '@/ui/components/text';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { color, issue, radius, space } from '@/ui/tokens';
+import {
+  OFFICE_FAMILY_TINT,
+  OFFICE_ILLUSTRATION_FAMILY,
+  color,
+  issue,
+  radius,
+  space,
+} from '@/ui/tokens';
 
-import { HERO_PICTURES, PICTURE_GAP, PICTURE_RATIO, heroPictureWidth } from './auth-layout';
+import {
+  HERO_PICTURES,
+  PICTURE_GAP,
+  PLATE_GAP,
+  PLATE_INSET,
+  PLATE_PICTURE_MIN,
+  plateWords,
+} from './auth-layout';
+import type { BandTile } from './auth-layout';
 import { AUTH_NAMESPACES } from './auth-translation';
 
-const ROW: ViewStyle = { flexDirection: 'row', gap: PICTURE_GAP };
+const ROW: ViewStyle = { flexDirection: 'row' };
 const TILE: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 /** The drawings that fill the row where fewer offices close soon, each over the kind of office it is of. */
 const DRAWINGS = ['school-board', 'city-council', 'sheriff'] as const;
 /** A drawing's side as a share of its plate's width. */
 const DRAWING_SHARE = 0.6;
+const PLATE_DRAWING_SHARE = 0.72;
+/** A tile a third of a phone wide has the smaller corners of a row. */
+const SMALL_PLATE: ViewStyle = {
+  borderRadius: radius.row,
+  overflow: 'hidden',
+  backgroundColor: color.light.surface,
+};
+const PLATE_PICTURE: ViewStyle = { flex: 1, alignItems: 'center', justifyContent: 'center' };
+const PLATE_TEXT: ViewStyle = { padding: PLATE_INSET };
+/** Titles stand on one line across the row, and so do figures; a row of names alone has them in the middle. */
+const APART: ViewStyle = { justifyContent: 'space-between' };
+const MIDDLE: ViewStyle = { justifyContent: 'center' };
+const TITLE = { face: 'label', size: typeRoles.meta.size } as const;
 const PLATE: ViewStyle = {
   ...TILE,
   alignItems: 'center',
@@ -54,17 +84,95 @@ function dataOf(office: OfficeSummary): RunAgainstData {
   return { office, featuredPerson: office.featuredOfficeholder, lastResult: null };
 }
 
+type Figure = Extract<ThumbModel, { kind: 'office' }>['figure'];
+
+/**
+ * An office on a phone, where a tile is a third of the band: its drawing over its title and its
+ * strongest figure, in the app's own text, because a canvas this narrow sets its words too small.
+ */
+function OfficePlate({
+  id,
+  title,
+  figure,
+  inFigures,
+  tile,
+}: {
+  id: string;
+  title: string;
+  figure: Figure;
+  /** Whether any of the three has a figure: their words are then all as high. */
+  inFigures: boolean;
+  tile: BandTile;
+}): JSX.Element {
+  const family = OFFICE_ILLUSTRATION_FAMILY[id];
+  const ground = color.light[family === undefined ? 'tintBlue' : OFFICE_FAMILY_TINT[family]];
+  const scale = Math.max(useBreakpoint().fontScale, useTheme().textScale);
+  const words = plateWords(inFigures, scale);
+  const picture = Math.max(PLATE_PICTURE_MIN, tile.height - words);
+  const side = Math.round(Math.min(picture - 2 * space.x2, tile.width * PLATE_DRAWING_SHARE));
+  // A word longer than its line is cut with a mark, and never broken in two.
+  const measure = (tile.width - 2 * PLATE_INSET) / scale;
+  const whole = title
+    .split(' ')
+    .map((word) => clipText(word, TITLE, measure))
+    .join(' ');
+  return (
+    <View style={[SMALL_PLATE, { width: tile.width, height: tile.height }]}>
+      <View style={[PLATE_PICTURE, { backgroundColor: ground }]}>
+        <OfficeArtSvg id={id} size={side} roles={{ ...PLATE_ROLES, paper: ground }} />
+      </View>
+      <View style={[PLATE_TEXT, { height: words }, inFigures ? APART : MIDDLE]}>
+        <Text role="meta" tone="heroInk" numberOfLines={2}>
+          {whole}
+        </Text>
+        {figure === null ? null : (
+          <View>
+            <Text role="bodyStrong" tone="heroInk" numberOfLines={1}>
+              {figure.before === null ? figure.value : `${figure.before} ${figure.value}`}
+            </Text>
+            {figure.after === null ? null : (
+              <Text role="meta" tone="heroInk" numberOfLines={1}>
+                {figure.after}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
 /** A kind of office as its drawing: a picture that says nothing a reader needs. */
-function DrawnOffice({ id, width }: { id: (typeof DRAWINGS)[number]; width: number }): JSX.Element {
+function DrawnOffice({
+  id,
+  inFigures,
+  tile,
+}: {
+  id: (typeof DRAWINGS)[number];
+  inFigures: boolean;
+  tile: BandTile;
+}): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const names = {
     'school-board': t('auth:hero.offices.schoolBoard'),
     'city-council': t('auth:hero.offices.cityCouncil'),
     sheriff: t('auth:hero.offices.sheriff'),
   };
+  const { width, height } = tile;
+  if (tile.kind === 'plate') {
+    return (
+      <View
+        aria-hidden={true}
+        accessibilityElementsHidden={true}
+        importantForAccessibility="no-hide-descendants"
+      >
+        <OfficePlate id={id} title={names[id]} figure={null} inFigures={inFigures} tile={tile} />
+      </View>
+    );
+  }
   return (
     <View
-      style={[PLATE, { width, height: width * PICTURE_RATIO }]}
+      style={[PLATE, { width, height }]}
       aria-hidden={true}
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
@@ -78,18 +186,24 @@ function DrawnOffice({ id, width }: { id: (typeof DRAWINGS)[number]; width: numb
 }
 
 /**
- * Three offices under the words of the sign-in half: the real ones whose filing closes soon, as the
+ * The three offices of the sign-in hero, beside the step or over it: the real ones whose filing closes soon, as the
  * grid draws them, and a drawing in each place no office came for, so the row is never thin. They are
  * pictures and not links: a person who is signing up is not led away from it, and the first Tab
  * reaches the step.
  */
-export function HeroOffices({ offices }: { offices: readonly OfficeSummary[] }): JSX.Element {
+export function HeroOffices({
+  offices,
+  tile: box,
+}: {
+  offices: readonly OfficeSummary[];
+  /** The size of each, and how it is drawn. */
+  tile: BandTile;
+}): JSX.Element {
   const { t, i18n } = useTranslation(['cards', 'common']);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
   const words = t as unknown as TFunction;
   const theme = useTheme();
   const now = useNow();
-  const layout = useBreakpoint();
   // The words of a tile are measured with the app's own fonts.
   const ready = useFontsReady();
   // Drawn clear first, so the fade has somewhere to come from.
@@ -116,7 +230,6 @@ export function HeroOffices({ offices }: { offices: readonly OfficeSummary[] }):
       Math.max(0, HERO_PICTURES - offices.length),
     );
   }, [offices]);
-  const width = heroPictureWidth(layout.width / 2);
   const locale = i18n.language;
   const tiles = useMemo(
     () =>
@@ -125,6 +238,7 @@ export function HeroOffices({ offices }: { offices: readonly OfficeSummary[] }):
             const ctx = { locale, now };
             return {
               id: office.id,
+              drawing: illustrationFor(office.officeTypeId),
               model: buildOfficeThumb(dataOf(office), words, ctx),
               alt: runAgainstAltText(dataOf(office), words, ctx),
             };
@@ -132,20 +246,39 @@ export function HeroOffices({ offices }: { offices: readonly OfficeSummary[] }):
         : [],
     [ready, offices, words, locale, now],
   );
+  const inFigures = tiles.some((tile) => tile.model.figure !== null);
   return (
-    <Animated.View style={[ROW, fade]}>
+    <Animated.View style={[ROW, { gap: box.kind === 'canvas' ? PICTURE_GAP : PLATE_GAP }, fade]}>
       {tiles.map((tile) => (
-        <View key={tile.id} style={TILE} accessible={true} role="img" aria-label={tile.alt}>
+        <View
+          key={tile.id}
+          style={box.kind === 'canvas' ? TILE : null}
+          accessible={true}
+          role="img"
+          aria-label={tile.alt}
+        >
           <View
             aria-hidden={true}
             accessibilityElementsHidden={true}
             importantForAccessibility="no-hide-descendants"
           >
-            <ThumbnailCanvas model={tile.model} colors={colors} width={width} />
+            {box.kind === 'canvas' ? (
+              <ThumbnailCanvas model={tile.model} colors={colors} width={box.width} />
+            ) : (
+              <OfficePlate
+                id={tile.drawing}
+                title={tile.model.title}
+                figure={tile.model.figure}
+                inFigures={inFigures}
+                tile={box}
+              />
+            )}
           </View>
         </View>
       ))}
-      {ready ? drawings.map((id) => <DrawnOffice key={id} id={id} width={width} />) : null}
+      {ready
+        ? drawings.map((id) => <DrawnOffice key={id} id={id} inFigures={inFigures} tile={box} />)
+        : null}
     </Animated.View>
   );
 }

@@ -254,4 +254,100 @@ describe('AuthHalves', () => {
     expect(screen.queryByTestId('auth.hero-half')).toBeNull();
     expect(stub.requests).toEqual([]);
   });
+
+  describe('the band over the form of the first screen', () => {
+    const SPARE = 'auth.hero-spare';
+    const landingReads = (): number =>
+      stub.requests.filter((request) => request.path === '/v1/landing').length;
+    /** What the form leaves the band, as the phone lays it out. */
+    const leave = (height: number): void => {
+      const handler: unknown = Reflect.get(screen.getByTestId(SPARE), '__reactLayoutHandler');
+      if (typeof handler !== 'function') throw new Error('the band reports no layout');
+      act(() => {
+        Reflect.apply(handler, screen.getByTestId(SPARE), [
+          { nativeEvent: { layout: { x: 0, y: 0, width: 318, height } } },
+        ]);
+      });
+    };
+    const first = (onBack: (() => void) | null = null): JSX.Element => (
+      <AuthScreen
+        first={true}
+        step={null}
+        onBack={onBack}
+        title="first"
+        offline={false}
+        action={null}
+        testID="step-first"
+      >
+        <input data-testid="typed" />
+      </AuthScreen>
+    );
+    const office = (): HTMLElement | null =>
+      within(screen.getByTestId(SPARE)).queryByRole('img', {
+        name: (name) => name.includes(OFFICE.title),
+      });
+
+    beforeEach(() => {
+      queryClient.get().clear();
+      stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, HIGHLIGHTS) }]);
+    });
+
+    it('asks for no office and draws none where the form needs the height', () => {
+      draw(first());
+      leave(24);
+      expect(landingReads()).toBe(0);
+      expect(screen.getByTestId(SPARE).childElementCount).toBe(0);
+    });
+
+    it('shows the real ones first and a drawing in each place left, once there is room', async () => {
+      draw(first());
+      leave(260);
+      await waitFor(() => {
+        expect(office()).toBeTruthy();
+      });
+      const row = screen.getByTestId(SPARE);
+      expect(row.textContent).toContain(OFFICE.title);
+      expect(row.textContent).toContain('School board');
+      expect(row.textContent).toContain('City council');
+      expect(row.textContent).not.toContain('Sheriff');
+      expect(within(row).queryAllByRole('link')).toEqual([]);
+    });
+
+    it('they fade where they stand when a keyboard takes the room, and the field stays', async () => {
+      draw(first());
+      const typed = screen.getByTestId<HTMLInputElement>('typed');
+      leave(260);
+      await waitFor(() => {
+        expect(office()).toBeTruthy();
+      });
+      const row = screen.getByTestId(SPARE).firstElementChild;
+      typed.focus();
+      leave(24);
+      // Still drawn, on its way out, and no longer read out.
+      expect(screen.getByTestId(SPARE).firstElementChild).toBe(row);
+      expect(row?.getAttribute('aria-hidden')).toBe('true');
+      expect(document.activeElement).toBe(typed);
+      leave(260);
+      expect(row?.getAttribute('aria-hidden')).not.toBe('true');
+      expect(screen.getByTestId('typed')).toBe(typed);
+      expect(landingReads()).toBe(1);
+    });
+
+    it('a person who came from a page has the form alone', () => {
+      draw(first(() => undefined));
+      expect(screen.queryByTestId('auth.hero-band')).toBeNull();
+      expect(landingReads()).toBe(0);
+    });
+
+    it('a window that turns keeps the form', () => {
+      const view = draw(first());
+      const typed = screen.getByTestId('typed');
+      act(() => {
+        setViewport(1180, 820);
+      });
+      view.rerender(inGroup(first()));
+      expect(screen.queryByTestId('auth.hero-band')).toBeNull();
+      expect(screen.getByTestId('typed')).toBe(typed);
+    });
+  });
 });

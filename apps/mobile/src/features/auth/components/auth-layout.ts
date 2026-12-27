@@ -1,6 +1,6 @@
 import { typeRoles } from '@citizenrun/shared';
 
-import { size, space } from '@/ui/tokens';
+import { size, space, textScale } from '@/ui/tokens';
 
 /** The five steps of sign-up; the account is the first, and signing in is a part of it. */
 export type SignUpStep = 1 | 2 | 3 | 4 | 5;
@@ -49,4 +49,57 @@ export function heroColumnWidth(halfWidth: number): number {
 export function heroPictureWidth(halfWidth: number): number {
   const room = heroColumnWidth(halfWidth) - (HERO_PICTURES - 1) * PICTURE_GAP;
   return Math.max(0, Math.floor(room / HERO_PICTURES));
+}
+
+/** The least room over and under the tiles of the band, between the lockup and the words. */
+const BAND_GAP = space.x4;
+/** A canvas narrower than a grid's cell sets its words too small to read. */
+const LEAST_CANVAS = size.canvasMinCell;
+/** On a phone the tiles stand nearer the band's edges than its words, and nearer each other. */
+export const BAND_SIDE = space.x6;
+export const PLATE_SIDE = space.x3;
+export const PLATE_GAP = space.x2;
+/** The room inside a plate's edges, round its words. */
+export const PLATE_INSET = space.x2;
+/** The words of a plate: two lines of a title, and with a figure that and what it counts. */
+export function plateWords(withFigure: boolean, scale: number): number {
+  const lines = (withFigure ? 3 : 2) * typeRoles.meta.lineHeight;
+  const figure = withFigure ? typeRoles.bodyStrong.lineHeight : 0;
+  return Math.ceil((lines + figure) * scale) + 2 * PLATE_INSET;
+}
+export const PLATE_PICTURE_MIN = 2 * space.x8;
+/** A plate is at most this much taller than it is wide. */
+const PLATE_RATIO_MAX = 1.6;
+
+/** One of the three offices in the band: a plate on a phone, a canvas on a tablet. */
+export type BandTile = { kind: 'plate' | 'canvas'; width: number; height: number };
+
+/**
+ * The tiles for the room the band has to spare, `width` by `height` between its words' edges; null
+ * where they do not fit whole, so none is ever cut. A phone at a large text size gives its room to
+ * the form.
+ */
+export function bandTile(
+  width: number,
+  height: number,
+  compact: boolean,
+  scale: number,
+): BandTile | null {
+  const room = Math.floor(height) - 2 * BAND_GAP;
+  if (compact) {
+    const least = PLATE_PICTURE_MIN + plateWords(true, scale);
+    const row = width + 2 * (BAND_SIDE - PLATE_SIDE);
+    const across = Math.floor((row - (HERO_PICTURES - 1) * PLATE_GAP) / HERO_PICTURES);
+    if (scale >= textScale.tightFrom || room < least) return null;
+    return {
+      kind: 'plate',
+      width: across,
+      height: Math.max(least, Math.min(room, Math.round(across * PLATE_RATIO_MAX))),
+    };
+  }
+  const across = Math.floor((width - (HERO_PICTURES - 1) * PICTURE_GAP) / HERO_PICTURES);
+  const canvas = Math.min(across, Math.floor(room / PICTURE_RATIO));
+  return canvas < LEAST_CANVAS
+    ? null
+    : { kind: 'canvas', width: canvas, height: Math.round(canvas * PICTURE_RATIO) };
 }
