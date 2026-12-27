@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   TX_STATUTORY,
@@ -245,6 +246,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_MONTGOMERY_TAX_DISTRICTS.key, (ctx) => readTxMontgomeryTaxDistricts(ctx)],
   [TX_CENSUS_DISTRICT_SITES.key, (ctx) => readTxCensusDistrictSites(ctx)],
   ...countyLocalDirectoryReaders('TX'),
+  civicPatchVerifiedReader('TX'),
 ];
 
 export const GATED_READERS: readonly string[] = [

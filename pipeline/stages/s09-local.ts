@@ -1562,6 +1562,7 @@ import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage
 import { appendAll } from '../lib/arrays.ts';
 import { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './local/readers/index.ts';
 import type { LocalBrowser } from './local/readers/index.ts';
+import { isCivicPatchVerifiedDirectory } from '../sources/state-local-rosters/civicpatch-verified.ts';
 export { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './local/readers/index.ts';
 export type { LocalBrowser } from './local/readers/index.ts';
 export { withoutMoSosCountyRows } from './local/readers/mo.ts';
@@ -4660,7 +4661,7 @@ export function placeDirectoryRows(input: {
                 ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
                 : proof,
             }),
-        website: null,
+        website: row.person_website ?? null,
         ...(row.role ? { role: row.role } : {}),
         ...(row.office_title ? { officeTitle: row.office_title } : {}),
         ...(placedAsMayorFallback ? { placedAsMayorFallback: true as const } : {}),
@@ -4822,6 +4823,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     meeting_schedule: row.meetingSchedule,
     unit_site: row.unitSite,
     body_page: row.bodyPage,
+    ...(row.personWebsite ? { person_website: row.personWebsite } : {}),
     source_url: row.sourceUrl,
     quote: row.quote,
     read_on: row.readOn,
@@ -5946,7 +5948,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
     holding.directory !== undefined &&
-    FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
+    (FALLBACK_ONLY_DIRECTORIES.has(holding.directory) ||
+      isCivicPatchVerifiedDirectory(holding.directory));
   for (const row of input.holdings) {
     if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);

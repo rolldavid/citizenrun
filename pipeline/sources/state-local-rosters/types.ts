@@ -100,6 +100,8 @@ export type DirectoryRow = {
   readonly bodyPage: string | null;
   /** The office's own page (https), such as a county auditor's page. */
   readonly officePage: string | null;
+  /** A single person's own verified non-social contact/profile page (https), when unique. */
+  readonly personWebsite?: string | null;
   /** The page or file the row was read from (https). */
   readonly sourceUrl: string;
   /** The exact text the row's values came from. */
@@ -222,6 +224,7 @@ export function rowCarriesContact(row: DirectoryRow): boolean {
     return true;
   }
   if (row.holder !== null && looksPersonal(row.holder.full)) return true;
+  if (row.personWebsite != null && looksPersonal(row.personWebsite)) return true;
   return [row.unit.name, row.unit.county].some((v) => v !== null && looksPersonal(v));
 }
 
