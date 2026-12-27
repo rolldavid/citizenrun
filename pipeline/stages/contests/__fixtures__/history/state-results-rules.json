@@ -960,6 +960,174 @@
       "jurisdiction_text": "Polk County",
       "county_fips": "19153",
       "key": "IA|census:190901|soil-water-conservation-board|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Goessel - Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "20115",
+      "key": "KS|census:940120|mayor|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Park - Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Gove County",
+      "county_fips": "20063",
+      "key": "KS|census:940121|mayor|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Park City - Mayor",
+      "district_text": null,
+      "jurisdiction_text": "Sedgwick County",
+      "county_fips": "20173",
+      "key": "KS|census:940122|mayor|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Goessel - City Council",
+      "district_text": null,
+      "jurisdiction_text": "Marion County",
+      "county_fips": "20115",
+      "key": "KS|census:940120|city-council|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2023,
+      "office_text": "Overland Park - City Council",
+      "district_text": "Ward 1",
+      "jurisdiction_text": "Johnson County",
+      "county_fips": "20091",
+      "key": "KS|census:940123|city-council|ward-1"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Phillipsburg - City Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Phillips County",
+      "county_fips": "20147",
+      "key": "KS|census:940124|city-officer|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "USD 411 (Goessel) - Board of Education",
+      "district_text": null,
+      "jurisdiction_text": null,
+      "key": "KS|census:940125|school-board|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2023,
+      "office_text": "USD 512 (Shawnee Mission) - Board of Education",
+      "district_text": "Position 2",
+      "jurisdiction_text": null,
+      "key": "KS|census:940126|school-board|position-2"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Johnson County Community College - Board of Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Johnson County",
+      "county_fips": "20091",
+      "key": "KS|census:940127|community-college-board|all"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Water District 1 of Johnson County - Water District Board",
+      "district_text": "Position 3",
+      "jurisdiction_text": "Johnson County",
+      "county_fips": "20091",
+      "key": "KS|census:940128|water-district-board|position-3"
+    },
+    {
+      "state": "KS",
+      "source": "ks-local-results",
+      "year": 2025,
+      "office_text": "Bucklin Hospital District - Special District Board",
+      "district_text": null,
+      "jurisdiction_text": "Ford County",
+      "county_fips": "20057",
+      "key": "KS|census:940129|special-district-other|all"
+    },
+    {
+      "state": "VT",
+      "source": "vt-sos-open-results",
+      "year": 2026,
+      "office_text": "Sheriff",
+      "district_text": "Addison",
+      "jurisdiction_text": "Addison",
+      "county_fips": "50001",
+      "key": "VT|census:950100|sheriff|all"
+    },
+    {
+      "state": "VT",
+      "source": "vt-sos-open-results",
+      "year": 2026,
+      "office_text": "State's Attorney",
+      "district_text": "Addison",
+      "jurisdiction_text": "Addison",
+      "county_fips": "50001",
+      "key": "VT|census:950100|district-attorney|all"
+    },
+    {
+      "state": "VT",
+      "source": "vt-sos-open-results",
+      "year": 2026,
+      "office_text": "High Bailiff",
+      "district_text": "Addison",
+      "jurisdiction_text": "Addison",
+      "county_fips": "50001",
+      "key": "VT|census:950100|county-row-other|all"
+    },
+    {
+      "state": "VT",
+      "source": "vt-sos-open-results",
+      "year": 2026,
+      "office_text": "Probate Judge",
+      "district_text": "Addison",
+      "jurisdiction_text": "Addison",
+      "county_fips": "50001",
+      "key": "VT|census:950100|trial-judge|all"
+    },
+    {
+      "state": "VT",
+      "source": "vt-sos-open-results",
+      "year": 2026,
+      "office_text": "Assistant Judge",
+      "district_text": "Addison",
+      "jurisdiction_text": "Addison",
+      "county_fips": "50001",
+      "key": "VT|census:950100|trial-judge|all"
+    },
+    {
+      "state": "VT",
+      "source": "vt-sos-open-results",
+      "year": 2026,
+      "office_text": "Justice of the Peace",
+      "district_text": "Orwell town",
+      "jurisdiction_text": "Orwell town",
+      "county_fips": "50001",
+      "key": "VT|census:950101|trial-judge|all"
     }
   ],
   "unplaced": [
@@ -1321,6 +1489,114 @@
       "name": "Polk County Soil and Water Conservation District",
       "county_geoids": [
         "19153"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940120",
+      "kind": "city",
+      "name": "Goessel city",
+      "county_geoids": [
+        "20115"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940121",
+      "kind": "city",
+      "name": "Park city",
+      "county_geoids": [
+        "20063"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940122",
+      "kind": "city",
+      "name": "Park City city",
+      "county_geoids": [
+        "20173"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940123",
+      "kind": "city",
+      "name": "Overland Park city",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940124",
+      "kind": "city",
+      "name": "Phillipsburg city",
+      "county_geoids": [
+        "20147"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940125",
+      "kind": "school_district",
+      "name": "Goessel Unified School District 411",
+      "county_geoids": [
+        "20115"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940126",
+      "kind": "school_district",
+      "name": "Shawnee Mission Public Schools",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940127",
+      "kind": "school_district",
+      "name": "Johnson County Community College District",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940128",
+      "kind": "special_district",
+      "name": "Water District 1 of Johnson County",
+      "county_geoids": [
+        "20091"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:940129",
+      "kind": "special_district",
+      "name": "Bucklin Hospital District",
+      "county_geoids": [
+        "20057"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950100",
+      "kind": "county",
+      "name": "Addison County",
+      "county_geoids": [
+        "50001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950101",
+      "kind": "township",
+      "name": "Orwell town",
+      "county_geoids": [
+        "50001"
       ],
       "active": true
     }

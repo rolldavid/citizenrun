@@ -1,8 +1,9 @@
 # The states admitted to precinct party seats, in rollout order: each elects party committee seats by
 # precinct on the primary ballot. Ordered by projected offices, smallest first: the actual 2020 voting
 # districts in counties with no pseudo voting district, times the template's parties (ties by state).
-# Idaho's adapter resolves the active form and holds ambiguous precinct labels. Keep Texas out
-# until a replay can place precinct filings without losing existing links or guessing the party.
+# Idaho's adapter resolves the active form and holds ambiguous precinct labels.
+# Texas uses the 151 counties in the reviewed 2026 primary precinct map (6,284 precincts); the
+# remaining 103 counties keep their county-level offices until their precinct maps are reviewed.
 # Oregon uses 110 official Multnomah County precincts from October 2026. There is no Oregon
 # TIGER VTD file. Other counties keep their existing county-level offices.
 - state: OR
@@ -19,3 +20,4 @@
 - state: OH
 - state: PA
 - state: NY
+- state: TX

@@ -82,6 +82,7 @@ import { ilElectionStatsResults } from './il-electionstats.ts';
 import { ilPlatinumResults, ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
+import { SOURCE as ksLocalResults } from './ks-local-2023-2025.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { ksOpenElectionsCountyResults } from './openelections-county-officers.ts';
 import { SOURCE as kySbeResults } from './ky.ts';
@@ -134,6 +135,7 @@ import type { ResultsState, StateResultsSource, StoredExport } from './types.ts'
 import { SOURCE as utLtgovResults } from './ut.ts';
 import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
+import { vtOpenResults } from './vt-open-results.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
 import { wiCountyCanvassResults } from './wi-county-canvass.ts';
@@ -201,7 +203,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     ilPlatinumResults,
   ],
   IN: [inResults],
-  KS: [ksSosResults, ksOpenElectionsCountyResults],
+  KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
   KY: [kySbeResults],
   LA: [laResults],
   MA: [maSosResults],
@@ -231,7 +233,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   TX: [txSosResults, txTlcResults, txSosUnopposedResults],
   UT: [utLtgovResults],
   VA: [vaResults],
-  VT: [vtSosResults],
+  VT: [vtSosResults, vtOpenResults],
   WA: [waResults],
   WI: [wiWecResults, wiDaneCountyResults, wiCountyCanvassResults],
   WV: [wvSosResults],
@@ -879,6 +881,7 @@ function rowsOfDate(input: {
   );
 
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
+    input.source.uncertifiedCopy !== true &&
     (!fromOwnerSave(item.stored) || reviewedFor(input.source, date, item.stored)) &&
     certifiedOf({
       today: ctx.today,

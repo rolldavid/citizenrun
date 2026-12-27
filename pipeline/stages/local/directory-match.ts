@@ -1527,6 +1527,20 @@ export function townshipBodyOfficeTypes(
   return ['township-board'];
 }
 
+/**
+ * Specialized municipal/county boards and commissions whose members are often titled "Commissioner"
+ * or "Trustee" but must never be placed on a city council, select board, or county commission.
+ */
+const GENERAL_PURPOSE_SPECIALIZED_BOARD_WORDS =
+  /\b(?:parks?|cemeter(?:y|ies)|water|sewer|wastewater|light|electric|utilit(?:y|ies)|housing|redevelopment|conservation|trust\s+funds?|recreation|playground|finance|public\s+works|dpw|harbor|waterway|airport|parking|transit|hospital|veterans|historic(?:al)?|cultural|community\s+preservation|open\s+space|retirement|pension|sinking\s+fund|memorial|endowment|scholarship|cable|energy|forestry|shade\s+tree|solid\s+waste|sanitation|assessors?|fire\s+(?:commission|board|district)|police\s+(?:commission|board))\b/iu;
+
+/**
+ * In Massachusetts cities and towns, ONLY Select Board / Board of Selectmen / Town Council /
+ * City Council / Board of Aldermen posts belong on the municipal governing body.
+ */
+const MA_MUNICIPAL_GOVERNING_BODY_WORDS =
+  /\b(?:select\s?board|board\s+of\s+selectm[ae]n|select(?:m[ae]n|wom[ae]n|persons?)|(?:city|town|common)\s+council|council(?:member|man|woman|person|lor|or)?s?|board\s+of\s+alder(?:m[ae]n|wom[ae]n|persons?)|alder(?:m[ae]n|wom[ae]n|persons?))\b/iu;
+
 const VICE_MAYOR = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/iu;
 
 const MAYOR_AND_BODY =
@@ -1610,6 +1624,19 @@ export function classifyDirectoryRole(
   const named = `${title} ${body}`;
   if (ALWAYS_OTHER_BODY_WORDS.test(named)) return null;
   if (unitKind !== 'special_district' && GENERAL_UNIT_OTHER_BODY_WORDS.test(named)) return null;
+  if (
+    (unitKind === 'city' || unitKind === 'township' || unitKind === 'county') &&
+    GENERAL_PURPOSE_SPECIALIZED_BOARD_WORDS.test(named)
+  ) {
+    return null;
+  }
+  // In Massachusetts cities and towns, never classify bare "Commissioner", "Trustee", or
+  // specialized town boards onto the Select Board or City/Town Council.
+  if (unitState === 'MA' && (unitKind === 'city' || unitKind === 'township')) {
+    return MA_MUNICIPAL_GOVERNING_BODY_WORDS.test(named) || VICE_MAYOR.test(title)
+      ? 'member'
+      : null;
+  }
   if (unitKind === 'township' && DEPUTY_OR_ASSISTANT_BODY_ROLE.test(title)) {
     return null;
   }

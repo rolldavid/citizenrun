@@ -448,6 +448,7 @@ export async function statesCertified(
   stored: StoredExport,
   raw: Uint8Array,
 ): Promise<boolean> {
+  if (source.uncertifiedCopy === true) return false;
   if (source.certifiedStored !== undefined) return source.certifiedStored(stored, raw);
   const label = certifiedLabelOf(source, stored);
   if (label === null || label === '') return false;

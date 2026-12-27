@@ -552,6 +552,12 @@ describe('the registered sources', () => {
     for (const state of [...CLARITY_COUNTY_STATES, ...ENHANCED_VOTING_STATES]) {
       expect(RESULTS_STATES).toContain(state);
     }
+    expect(STATE_RESULTS_SOURCES.KS?.map((s) => s.id)).toEqual([
+      'ks-sos-results',
+      'ks-local-results',
+      'openelections-county-officers',
+      'county-archive-official',
+    ]);
     expect(STATE_RESULTS_SOURCES.NY?.map((s) => s.id)).toEqual([
       'ny-sboe-results',
       'ny-nyc-boe-results',
@@ -566,6 +572,7 @@ describe('the registered sources', () => {
           s.id === 'il-regional-enr' ||
           s.id === 'il-electionstats-results' ||
           s.id === 'il-platinum-results' ||
+          s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
           s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||

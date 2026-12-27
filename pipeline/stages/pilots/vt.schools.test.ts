@@ -166,6 +166,8 @@ describe('VT school and education boards', () => {
       ['town-school-directors-c', false, 3],
       ['town-school-directors-australian-a', false, 3],
       ['town-school-directors-australian-b', false, 3],
+      ['town-school-directors-five-floor', false, 5],
+      ['town-school-directors-five-australian', false, 5],
       ['south-burlington-school-directors', false, 7],
       ['rutland-city-school-commissioners', false, 11],
       ['city-school-board', true, null],
@@ -187,15 +189,16 @@ describe('VT school and education boards', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // A town school district: three directors (16 V.S.A. § 423(a)), whatever its method.
-    for (const [key, name] of [
-      [HARTFORD, 'Hartford'],
-      [SPRINGFIELD, 'Springfield'],
-      [COLCHESTER, 'Colchester'],
-      [HARTLAND, 'Hartland'],
+    // Town school districts: three directors by default (16 V.S.A. § 423(a)), or five when
+    // expanded by voter action under § 423(b) (Colchester, Hartford, St. Johnsbury).
+    for (const [key, name, seats] of [
+      [HARTFORD, 'Hartford', 5],
+      [SPRINGFIELD, 'Springfield', 3],
+      [COLCHESTER, 'Colchester', 5],
+      [HARTLAND, 'Hartland', 3],
     ] as const) {
       expect(own(key), name).toEqual([
-        ['school-board', `${name} School District Board of School Directors`, 3, false],
+        ['school-board', `${name} School District Board of School Directors`, seats, false],
       ]);
     }
     expect(own(SOUTH_BURLINGTON)).toEqual([
@@ -324,9 +327,11 @@ describe('VT school and education boards', () => {
     expect(Object.fromEntries(counts)).toEqual({
       'town-school-directors-a': 12,
       'town-school-directors-b': 12,
-      'town-school-directors-c': 8,
+      'town-school-directors-c': 7,
       'town-school-directors-australian-a': 10,
-      'town-school-directors-australian-b': 9,
+      'town-school-directors-australian-b': 7,
+      'town-school-directors-five-floor': 1,
+      'town-school-directors-five-australian': 2,
       'south-burlington-school-directors': 1,
       'rutland-city-school-commissioners': 1,
       'city-school-board': 3,
@@ -390,6 +395,8 @@ describe('Vermont statute pass, school', () => {
     'town-school-directors-c',
     'town-school-directors-australian-a',
     'town-school-directors-australian-b',
+    'town-school-directors-five-floor',
+    'town-school-directors-five-australian',
   ];
 
   let merged: PilotRun;

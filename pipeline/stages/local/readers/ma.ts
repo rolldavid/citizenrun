@@ -16,6 +16,10 @@ import {
   readMaDlsOfficials,
 } from '../../../sources/state-local-rosters/ma-dls-officials.ts';
 import {
+  MA_TOWN_BOARDS,
+  readMaTownBoards,
+} from '../../../sources/state-local-rosters/ma-town-boards.ts';
+import {
   MA_MACD_CONSERVATION_WEBSITES,
   readMaMacdConservationWebsites,
 } from '../../../sources/state-local-rosters/ma-macd-conservation-websites.ts';
@@ -40,6 +44,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MA_REPUBLICAN_STATE_COMMITTEE.key, readMassGopStateCommittee],
   [MA_DEMOCRATIC_STATE_COMMITTEE.key, readMassDemsStateCommittee],
   [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
+  [MA_TOWN_BOARDS.key, (ctx) => readMaTownBoards(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [];

@@ -5051,4 +5051,146 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ).toBeNull();
     }
   });
+
+  it('keeps Massachusetts park, cemetery, water, light, library, housing, conservation, and trust fund boards off the Select Board', () => {
+    const nonGoverningCases: readonly {
+      readonly office_title: string;
+      readonly body_name: string | null;
+    }[] = [
+      { office_title: 'Park Commissioner', body_name: 'Park Commission' },
+      { office_title: 'Cemetery Commissioner', body_name: 'Cemetery Commission' },
+      { office_title: 'Water Commissioner', body_name: 'Water Commission' },
+      { office_title: 'Sewer Commissioner', body_name: 'Water and Sewer Commission' },
+      { office_title: 'Light Commissioner', body_name: 'Municipal Light Board' },
+      { office_title: 'Electric Light Board Commissioner', body_name: 'Electric Light Board' },
+      { office_title: 'Library Trustee', body_name: 'Library Trustees' },
+      { office_title: 'Housing Authority Member', body_name: 'Housing Authority' },
+      { office_title: 'Conservation Commissioner', body_name: 'Conservation Commission' },
+      { office_title: 'Commissioner of Trust Funds', body_name: 'Commissioners of Trust Funds' },
+      { office_title: 'Trust Fund Trustee', body_name: 'Trust Fund Commissioners' },
+      { office_title: 'Recreation Commissioner', body_name: 'Recreation Commission' },
+      { office_title: 'Board of Health Commissioner', body_name: 'Board of Health' },
+      { office_title: 'Planning Board Member', body_name: 'Planning Board' },
+      { office_title: 'Commissioner', body_name: null },
+      { office_title: 'Trustee', body_name: null },
+    ];
+    for (const c of nonGoverningCases) {
+      expect(
+        classifyDirectoryRole({ ...c, role: null }, 'township', 'MA'),
+        `${c.office_title} / ${c.body_name ?? ''}`,
+      ).toBeNull();
+      expect(
+        classifyDirectoryRole({ ...c, role: null }, 'city', 'MA'),
+        `city ${c.office_title}`,
+      ).toBeNull();
+    }
+
+    for (const gov of [
+      { office_title: 'Select Board Member', body_name: 'Select Board', kind: 'township' as const },
+      { office_title: 'Selectman', body_name: 'Board of Selectmen', kind: 'township' as const },
+      { office_title: 'Selectboard', body_name: null, kind: 'township' as const },
+      { office_title: 'Town Councilor', body_name: 'Town Council', kind: 'township' as const },
+      { office_title: 'City Councilor', body_name: 'City Council', kind: 'city' as const },
+      { office_title: 'Alderman', body_name: 'Board of Aldermen', kind: 'city' as const },
+    ]) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: gov.office_title, body_name: gov.body_name, role: null },
+          gov.kind,
+          'MA',
+        ),
+        gov.office_title,
+      ).toBe('member');
+    }
+
+    // Full placement check: Park/Cemetery/Water/Light/Trust Fund rows must NEVER land on Acushnet's
+    // Select Board and must NEVER write their small board size onto the Select Board.
+    const acushnet = rowJurisdiction('census:250001', {
+      name: 'Acushnet town',
+      kind: 'township',
+      state: 'MA',
+    });
+    const selectBoardOffice = rowOffice('ma-acushnet-town-select-board', {
+      jurisdiction_key: acushnet.source_key,
+      office_type_id: 'township-board',
+      title: 'Acushnet town Select Board',
+      seats: 5,
+      body_size: 5,
+    });
+    const selectBoardBody = bodyOfficeOf(selectBoardOffice);
+    const selectBoardRef = officeRef(selectBoardOffice.slug, {
+      jurisdiction_key: acushnet.source_key,
+      office_type_id: 'township-board',
+      seats: 5,
+      body_size: 5,
+    });
+
+    const rows = [
+      holderFrom({
+        directory: 'ma-town-boards',
+        unit: { state: 'MA', name: 'Acushnet', kind: 'town', county: null },
+        officeTitle: 'Select Board Member',
+        bodyName: 'Select Board',
+        holder: syntheticHolder('Alice Select', 'Alice', 'Select'),
+        bodySize: 5,
+        selection: 'elected',
+        sourceUrl: 'https://www.acushnet.ma.us/select-board',
+        quote: 'Acushnet | Select Board | Alice Select',
+        readOn: TODAY,
+      }),
+      holderFrom({
+        directory: 'ma-town-boards',
+        unit: { state: 'MA', name: 'Acushnet', kind: 'town', county: null },
+        officeTitle: 'Park Commissioner',
+        bodyName: 'Park Commission',
+        holder: syntheticHolder('Bob Park', 'Bob', 'Park'),
+        bodySize: 3,
+        selection: 'elected',
+        sourceUrl: 'https://www.acushnet.ma.us/park-commission',
+        quote: 'Acushnet | Park Commission | Bob Park',
+        readOn: TODAY,
+      }),
+      holderFrom({
+        directory: 'ma-town-boards',
+        unit: { state: 'MA', name: 'Acushnet', kind: 'town', county: null },
+        officeTitle: 'Cemetery Trustee',
+        bodyName: 'Cemetery Commission',
+        holder: syntheticHolder('Cara Cemetery', 'Cara', 'Cemetery'),
+        bodySize: 3,
+        selection: 'elected',
+        sourceUrl: 'https://www.acushnet.ma.us/cemetery',
+        quote: 'Acushnet | Cemetery Commission | Cara Cemetery',
+        readOn: TODAY,
+      }),
+      holderFrom({
+        directory: 'ma-town-boards',
+        unit: { state: 'MA', name: 'Acushnet', kind: 'town', county: null },
+        officeTitle: 'Commissioner',
+        bodyName: 'Commissioners of Trust Funds',
+        holder: syntheticHolder('Dana Trust', 'Dana', 'Trust'),
+        bodySize: 3,
+        selection: 'elected',
+        sourceUrl: 'https://www.acushnet.ma.us/trust-funds',
+        quote: 'Acushnet | Commissioners of Trust Funds | Dana Trust',
+        readOn: TODAY,
+      }),
+    ];
+
+    const placed = placeDirectoryRows({
+      rows,
+      units: [acushnet],
+      offices: [selectBoardBody],
+      refs: [selectBoardRef],
+      records: new Map([[selectBoardOffice.slug, selectBoardOffice]]),
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [selectBoardOffice.slug, 'Alice Select'],
+    ]);
+    const bodySizeFacts = placed.facts.filter(
+      (f) => f.key === selectBoardOffice.slug && f.field === 'body_size',
+    );
+    expect(bodySizeFacts.map((f) => f.value)).toEqual([5]);
+  });
 });

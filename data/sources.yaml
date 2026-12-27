@@ -66336,3 +66336,333 @@
     {
       none: 'Joined against the opt-in Oklahoma State Election Board filing extract when district board pages are supplied.',
     }
+- id: mn-pension-boards
+  kind: crawl_host
+  name: 'Minnesota Public Pension Boards Member-Elected Trustees'
+  publisher: 'Minnesota PERA, MSRS, and TRA'
+  url: https://www.mnpera.org/board-trustees/board-members
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public board-member and trustee-election pages of the Minnesota Public Employees Retirement Association, Minnesota State Retirement System, and Teachers Retirement Association published under Minn. Stat. Ch. 352, 353, and 354.'
+  licence_spdx: null
+  attribution: 'Minnesota PERA, MSRS, and TRA'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MN
+  hosts: [www.mnpera.org, www.mnretire.gov, minnesotatra.org]
+  fetch_class: adapter
+  notes: 'Reads the 17 member-elected trustees of PERA (5), MSRS (7), and TRA (5), excluding governor-appointed and ex-officio members, noting member-only voting, and enforcing Minn. Stat. 353.03 post-January-31 PERA vacancy rules.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dos-elected
+  kind: crawl_host
+  name: 'Florida Division of Elections Elected Candidate Reference List'
+  publisher: 'Florida Division of Elections'
+  url: https://dos.elections.myflorida.com/candidates/extractCanList.asp
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-26
+  basis: 'Official public Florida Division of Elections Candidate Tracking System TSV extract; civic reference use dropping all personal contact columns strictly in memory.'
+  licence_spdx: null
+  attribution: 'Florida Division of Elections'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: FL
+  hosts: [dos.elections.myflorida.com]
+  fetch_class: adapter
+  notes: 'Posts extractCanList.asp (office=All, status=ELE, cantype=ALL) for 2022, 2024, and 2026 general elections. Marks every record explicitly as elected per the state list (not certified), strips address, phone, email, and voter ID columns in memory, emits local rows only when a jurisdiction county code is populated, and extracts circuit judges by circuit and group.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: open-data-works-minutes-index
+  kind: dataset
+  name: 'Open Data Works Local Government Minutes Index'
+  publisher: 'Open Data Works'
+  url: https://opendataworks.org/data/latest/odw-meetings-csv.zip
+  terms_url: https://opendataworks.org/data
+  terms_read_on: 2026-12-26
+  basis: 'Published openly by Open Data Works under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: US
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads the Open Data Works meetings pack (odw-meetings.csv and odw-meeting-pages.csv) gated by manifest content_sha256 to seed local governing-body minutes indexes and extract roll-call members present across two consecutive meetings with verbatim quote verification and contact stripping.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: minutes, cron: '17 16 * * *' }
+
+- id: ks-local-results
+  kind: adapter
+  name: Kansas local election results (2023 and 2025 university archive copy)
+  publisher: Insight Kansas Election Lab, Wichita State University
+  url: https://www.ike-lab.com/complete_elex_20251104_citycouncil.html
+  terms_url: https://www.ike-lab.com/about.html
+  terms_read_on: 2026-12-25
+  basis: Public Kansas local election results compiled by the Insight Kansas Election Lab at Wichita State University and published under Creative Commons Attribution 4.0 (CC BY 4.0). Loaded explicitly as a university archive copy and never as a state-certified canvass.
+  licence_spdx: CC-BY-4.0
+  attribution: Insight Kansas Election Lab, Wichita State University (CC BY 4.0)
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [www.ike-lab.com]
+  results_host: true
+  state: KS
+  notes: 'University archive copy (not certified) of November 2023, November 2024 even-year, and November 2025 Kansas local election returns covering mayors, city councils, unified school districts, community colleges, and special districts across category HTML pages. Every loaded row stays uncertified (certified: false, certifiedStated: false). Vote values of -2 denote suppressed small counts and fail closed; aggregate write-in lines are never seated as candidates.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Kansas local election results university archive copy', every_days: 365 }
+
+- id: vt-sos-open-results
+  kind: dataset
+  name: Vermont Secretary of State open election results feed
+  publisher: Vermont Secretary of State, Elections Division
+  url: https://static.electionresults.vermont.gov/elections/elections.json
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-26
+  basis: Official public election results published as static JSON files by the Vermont Secretary of State; state portal policies do not restrict automated collection or reuse of public election records.
+  licence_spdx: null
+  attribution: Vermont Secretary of State, Elections Division
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts: [static.electionresults.vermont.gov]
+  results_host: true
+  state: VT
+  fetch_class: adapter
+  notes: 'Static JSON election index and per-office shards (federal, statewide, senate, house, county, town). Drops County Wide, District Wide, and STATE WIDE summary rows before summing town votes; skips ballot questions; retains town Justice of the Peace winners only where explicitly marked.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Vermont Secretary of State official election results feed', every_days: 365 }
+
+- id: vt-sos-nov-2026-winners
+  kind: crawl_host
+  name: 'Vermont 2026 General Election Winners (County Officers & Justices of the Peace)'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://static.electionresults.vermont.gov/elections/68d61e96-1d28-4210-8c1d-8e90512ae105.json
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-26
+  basis: 'Public election results and candidate listing records published by the Vermont Secretary of State; state portal policies do not restrict automated collection or reuse of office facts.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VT
+  hosts: [static.electionresults.vermont.gov, outside.vermont.gov]
+  fetch_class: adapter
+  notes: 'Seats November 3, 2026 Vermont county officers and Justices of the Peace starting strictly on February 1, 2027 (two-year terms for Justices of the Peace and High Bailiffs, four-year terms for Sheriffs, State Attorneys, Assistant Judges, and Probate Judges). Drops County Wide and District Wide summary rows before summing county votes; reads only Contest, District Name, Name On Ballot, and Party from Sheet 1 of the candidate workbook for unopposed towns, and emits zero names in contested towns without a result.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-school-boards
+  kind: crawl_host
+  name: 'Vermont School District Board Member Pages'
+  publisher: 'Vermont Local School Districts'
+  url: https://www.mmuusd.org/school_board/board_members
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public school district board member pages across eleven Vermont school districts; no site terms restrict automated reading of elected board rosters.'
+  licence_spdx: null
+  attribution: 'Vermont Local School Districts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VT
+  hosts:
+    [
+      mtnviews.org,
+      www.kingdomeast.org,
+      www.mmuusd.org,
+      www.bsdvt.org,
+      www.svsu.org,
+      www.csdvt.org,
+      www.hsdvt.com,
+      www.stjsd.org,
+      www.lamoillesouth.org,
+    ]
+  fetch_class: adapter
+  notes: 'Reads eleven Vermont school district board member pages (104 verified seats). Extracts director name, town or ward seat, officer role, and term expiration year while dropping student representatives, staff, and supervisory union boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-precinct-chairs
+  kind: crawl_host
+  name: 'Texas Secretary of State County and Precinct Chairs Report'
+  publisher: 'Texas Secretary of State'
+  url: https://emr.sos.texas.gov/cpc-filings/cpc-contact-report.aspx
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official statutory county and precinct chair report published by the Texas Secretary of State under Texas Election Code §§ 172.118 and 171.024(e), populated by county party chairs. Site disclaimer states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [emr.sos.texas.gov]
+  fetch_class: adapter
+  notes: 'Reads the statewide precinct chairs table (grdPC) via one ASP.NET WebForms POST (rblParty=0, btnPC=+) for the 151 counties in the reviewed 2026 primary precinct map. Keeps only County, Party, Precinct #, and Chair Name (zero PII); drops TEST, STATE PARTY, blank-party, non-numeric, and conflicting duplicate rows; never combined with a county party directory for the same county and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civic-data
+  kind: dataset
+  credit: false
+  name: Civic-Data municipal officeholder and post archive
+  publisher: CivicMirror
+  url: https://codeload.github.com/CivicMirror/Civic-Data/tar.gz/HEAD
+  terms_url: https://github.com/CivicMirror/Civic-Data/blob/HEAD/LICENSE
+  terms_read_on: 2026-12-27
+  basis: The repository is published under CC0-1.0. Used strictly as a lead index (name, post, candidate town page URL, and term-end year); no person is published from the archive without live verification on the municipality's own official page.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: codeload.github.com has no robots.txt (404). Tarball is fetched with conditional caching (ETag/Last-Modified) and parsed strictly on allowlisted public fields; person contact, addresses, image, and candidacy fields are dropped at parse.
+  hosts: [codeload.github.com, github.com]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: id'
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: name'
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: website'
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: site_intelligence.officials_directory_url'
+    - 'data/us/<st>/organizations/<tier>/*.yaml: id'
+    - 'data/us/<st>/organizations/<tier>/*.yaml: name'
+    - 'data/us/<st>/organizations/<tier>/*.yaml: jurisdiction_id'
+    - 'data/us/<st>/posts/<tier>/*.yaml: id'
+    - 'data/us/<st>/posts/<tier>/*.yaml: organization_id'
+    - 'data/us/<st>/posts/<tier>/*.yaml: title'
+    - 'data/us/<st>/posts/<tier>/*.yaml: seats'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: person_id'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: organization_id'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: post_id'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: role'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: seat'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: start'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: end'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: how_seated'
+    - 'data/us/<st>/people/<tier>/*.yaml: id'
+    - 'data/us/<st>/people/<tier>/*.yaml: name'
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-town-boards
+  kind: crawl_host
+  name: Massachusetts Municipal Town Board Pages
+  publisher: Massachusetts Cities and Towns
+  url: https://github.com/CivicMirror/Civic-Data/tree/main/data/us/ma
+  terms_url: null
+  terms_read_on: null
+  basis: Public municipal board and elected official pages published on each Massachusetts city or town's own official website. Candidate page URLs discovered via civic-data leads are fetched strictly in memory through the fetcher respecting robots.txt and denied-host rules, and a name is published only when verified beside its post on the town's own page.
+  licence_spdx: null
+  attribution: Massachusetts Cities and Towns
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  fetch_class: crawl
+  notes: 'URL pattern: per Massachusetts municipality, official town board and elected-official pages discovered from civic-data leads. Streams HTML and text-layer PDF pages strictly in memory (`transientStream: true`), drops all contact fields, records scanned PDFs, script shells, and refused hosts in structured diagnostics without publishing unverified leads, and distinguishes printed vs election-cycle-derived term-end years.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-rscc
+  kind: crawl_host
+  name: 'Louisiana Republican State Central Committee (RSCC)'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=062_1
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-27
+  basis: 'Public office facts from the Elected Officials register for Louisiana Republican State Central Committee seats (party posts, not public seats). The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=062_1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Elected Officials, Office tab, Export to CSV (officeId=062_1). Streamed transiently in memory; address, city, state, zip, phone, race, and gender columns are never read. Rows with an empty party cell keep party null.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-rpec-district
+  kind: crawl_host
+  name: 'Louisiana Republican parish executive committee district members'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=066_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-27
+  basis: 'Public office facts from the Elected Officials register for Louisiana Republican Parish Executive Committee district seats (party posts, not public seats). The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=066_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Elected Officials, Office tab, Export to CSV (officeId=066_0). Streamed transiently in memory; address, city, state, zip, phone, race, and gender columns are never read. Rows with an empty party cell keep party null.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-dpec-district
+  kind: crawl_host
+  name: 'Louisiana Democratic parish executive committee district members'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=056_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-27
+  basis: 'Public office facts from the Elected Officials register for Louisiana Democratic Parish Executive Committee district seats (party posts, not public seats). The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=056_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Elected Officials, Office tab, Export to CSV (officeId=056_0). Streamed transiently in memory; address, city, state, zip, phone, race, and gender columns are never read. Rows with an empty party cell keep party null.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-dem-delegates
+  kind: crawl_host
+  name: 'California Democratic Party — ADEM Delegates and Executive Board'
+  publisher: California Democratic Party
+  url: https://cadem.org/wp-content/uploads/2025/03/2025-ADEM-Results_Tie-Breaker-Results.pdf
+  terms_url: https://cadem.org/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official California Democratic Party Assembly District Election Meetings (ADEM) results PDF naming 14 delegates and 1 Executive Board member per Assembly District (party posts, not public seats); privacy policy imposes no restriction on reading published election results.'
+  licence_spdx: null
+  attribution: California Democratic Party
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [cadem.org]
+  robots_decisions:
+    - {
+        url: 'https://cadem.org/wp-content/uploads/2025/03/2025-ADEM-Results_Tie-Breaker-Results.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads filled green background boxes behind candidate text from the PDF graphics operator list (columns 1-2 for delegates, column 3 for Executive Board), preserves dual Delegate + Executive Board winners, excludes yellow losing ties, and expires after the February 2027 vote.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
