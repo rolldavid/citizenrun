@@ -1,4 +1,4 @@
-import { ERROR_CODES, NONCE_TTL_MS } from '@citizenrun/shared';
+import { ERROR_CODES, NONCE_TTL_MS, size } from '@citizenrun/shared';
 import type { ErrorCode, NonceResult, SessionInfo } from '@citizenrun/shared';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
@@ -14,6 +14,7 @@ import type {
   GoogleSignInButtonProps,
   GoogleSignInResult,
   ProviderAvailability,
+  ProviderRoom,
 } from '@/platform/auth';
 
 import {
@@ -316,6 +317,8 @@ export function useProviders(options: ProvidersOptions): {
   appleButton: ComponentType<ScreenButtonProps> | null;
   googleButton: ComponentType<ScreenButtonProps> | null;
   drawn: boolean;
+  /** The room the buttons may need, known at the first drawing and the same for the whole visit. */
+  room: ProviderRoom;
   /** True once the device has answered that it offers neither. */
   none: boolean;
   busy: boolean;
@@ -326,6 +329,7 @@ export function useProviders(options: ProvidersOptions): {
   // Both are bound together, by the server's first answer; one that has been drawn stays.
   const { subscribe, isBound } = controller.apple;
   const drawn = useSyncExternalStore(subscribe, isBound, isBound);
+  const [room] = useState(() => auth.room(size.target));
   const online = useIsOnline();
   const { enabled, disabled } = options;
 
@@ -358,6 +362,7 @@ export function useProviders(options: ProvidersOptions): {
     appleButton: availability?.apple === true ? controller.apple.Button : null,
     googleButton: availability?.google === true ? controller.google.Button : null,
     drawn,
+    room,
     none: availability !== null && !availability.apple && !availability.google,
     busy,
   };

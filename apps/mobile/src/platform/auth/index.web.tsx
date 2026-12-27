@@ -72,6 +72,8 @@ const GOOGLE_BUTTON_WORDING = 'continue_with';
 
 const scripts = new Map<string, Promise<boolean>>();
 let availability: Promise<ProviderAvailability> | null = null;
+/** prepare()'s answer; null until it has come. */
+let answer: ProviderAvailability | null = null;
 
 /** Adds one async script per source, once; true on load, false on error or after the timeout. */
 function loadScript(src: string): Promise<boolean> {
@@ -107,7 +109,8 @@ async function computeAvailability(): Promise<ProviderAvailability> {
     env.appleServicesId === null ? Promise.resolve(false) : loadScript(APPLE_SCRIPT),
     env.googleWebClientId === null ? Promise.resolve(false) : loadScript(GOOGLE_SCRIPT),
   ]);
-  return { apple, google };
+  answer = { apple, google };
+  return answer;
 }
 
 function domNode(ref: ComponentRef<typeof View> | null): HTMLElement | null {
@@ -303,6 +306,14 @@ export const auth: Auth = {
   prepare: () => {
     availability ??= computeAvailability();
     return availability;
+  },
+  room: (height) => {
+    const env = getAppEnv();
+    const { apple, google } = answer ?? {
+      apple: env.appleServicesId !== null,
+      google: env.googleWebClientId !== null,
+    };
+    return { apple: apple ? height : 0, google: google ? height : 0 };
   },
   AppleSignInButton,
   GoogleSignInButton,
