@@ -22,7 +22,6 @@ import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { rule, space } from '@/ui/tokens';
 
 /** How many issues stand on the step before "Show all". */
@@ -44,7 +43,6 @@ const LIMIT: ViewStyle = { marginTop: space.x3 };
  */
 export function OnboardingIssuesScreenView({ vm }: { vm: OnboardingIssuesViewModel }): JSX.Element {
   const { t } = useTranslation(STEP_NAMESPACES);
-  const columns = useBreakpoint().breakpoint === 'compact' ? 2 : 3;
   const { selection, limitHit, onToggle, onToggleStar, onLimit, picks } = useIssueSelection(
     vm.status === 'ready' ? vm.data : null,
   );
@@ -69,7 +67,7 @@ export function OnboardingIssuesScreenView({ vm }: { vm: OnboardingIssuesViewMod
   const controlOf = (): JSX.Element => {
     switch (vm.status) {
       case 'loading':
-        return <IssuesSkeleton columns={columns} rows={FIRST_ISSUES / columns} />;
+        return <IssuesSkeleton rows={FIRST_ISSUES / 2} />;
       case 'ready': {
         const { data } = vm;
         // A pick saved before is never out of sight.
@@ -88,7 +86,6 @@ export function OnboardingIssuesScreenView({ vm }: { vm: OnboardingIssuesViewMod
               onToggle={onToggle}
               onToggleStar={onToggleStar}
               onLimit={onLimit}
-              columns={columns}
               // The button that showed them is gone, so the focus goes on to the first of the rest.
               focusedId={all ? (data.issues[FIRST_ISSUES]?.id ?? null) : null}
               more={
@@ -167,7 +164,6 @@ export function OnboardingIssuesScreenView({ vm }: { vm: OnboardingIssuesViewMod
       offline={vm.status === 'ready' && vm.stale}
       notice={notice}
       action={actionOf()}
-      width="wide"
       testID="onboarding.issues"
     >
       {controlOf()}

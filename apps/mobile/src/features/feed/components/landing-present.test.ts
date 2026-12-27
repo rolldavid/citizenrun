@@ -1,5 +1,4 @@
 import { runAgainstAltText } from '@citizenrun/cards';
-import type { RunAgainstModel } from '@citizenrun/cards';
 import { createI18n, sentenceRuns } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -63,12 +62,12 @@ describe('presentPromise', () => {
     ]);
     // No source is recorded for its pay, so none is claimed.
     expect(promise.source).toEqual([
-      { text: 'That one is County Treasurer in Fixture County, ZZ.', tag: null },
+      { text: 'That is County Treasurer, Fixture County, ZZ.', tag: null },
     ]);
     expect(promise.sourcesPath).toBeNull();
   });
 
-  it('keeps the last two words of the way to its sources on one line', () => {
+  it('keeps the way to its sources on one line', () => {
     const proof = {
       sourceUrl: 'https://example.test/pay',
       sourceLabel: null,
@@ -79,7 +78,7 @@ describe('presentPromise', () => {
     } as unknown as NonNullable<OfficeSummary['fieldMeta']['payAnnualCents']>;
     const office = { ...TREASURER, fieldMeta: { payAnnualCents: proof, filingDeadline: proof } };
     const link = presentPromise(office, t, 'en').source?.find((run) => run.tag !== null);
-    expect(link?.text).toBe('See its pay and deadline\u00a0sources');
+    expect(link?.text).toBe('See\u00a0pay\u00a0and\u00a0deadline\u00a0sources');
   });
 
   it('leaves out the clause of each part that is not known', () => {
@@ -143,10 +142,16 @@ describe('presentPromise', () => {
 });
 
 describe('presentLandingCard', () => {
-  it('leads with the days left to file, then the level and the place', () => {
-    const { line, place } = presentLandingCard(TREASURER, t, ctx);
+  it('leads with the days left to file, then the level and the state, and the canvas has the place', () => {
+    const { model, alt, line, place } = presentLandingCard(TREASURER, t, ctx);
     expect(line).toBe('Filing closes in 12 days');
-    expect(place).toBe(`County office · ${TREASURER.jurisdiction.name}, ZZ`);
+    // A state the catalog names is said by its name, and another by its letters.
+    expect(place).toBe('County office · ZZ');
+    expect(presentLandingCard({ ...TREASURER, state: 'WI' }, t, ctx).place).toBe(
+      'County office · Wisconsin',
+    );
+    expect(model).toMatchObject({ top: { place: TREASURER.jurisdiction.name } });
+    expect(alt).toContain(`${TREASURER.jurisdiction.name}, ZZ`);
   });
 
   it('says today on the last day, and where filing stands on any other', () => {
@@ -158,14 +163,12 @@ describe('presentLandingCard', () => {
     expect(presentLandingCard({ ...TREASURER, ...unknown }, t, ctx).line).toMatch(/not known yet/);
   });
 
-  it('draws the run-against page with no photo and no sticker, named by its alt text', () => {
+  it('draws the run-against canvas with no photo and no sticker, named by its alt text', () => {
     const open: OfficeSummary = { ...TREASURER, openSeat: 'vacant' };
-    const { page } = presentLandingCard(open, t, ctx);
-    const model = page.model as RunAgainstModel;
-    expect(page.template).toBe('run_against');
+    const { model, alt } = presentLandingCard(open, t, ctx);
     expect(model.top.sticker).toBeNull();
     expect(model.top.photoHref).toBeNull();
-    expect(page.alt).toBe(
+    expect(alt).toBe(
       runAgainstAltText({ office: open, featuredPerson: null, lastResult: null }, t, ctx),
     );
   });

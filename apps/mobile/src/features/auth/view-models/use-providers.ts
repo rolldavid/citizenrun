@@ -316,6 +316,8 @@ export function useProviders(options: ProvidersOptions): {
   appleButton: ComponentType<ScreenButtonProps> | null;
   googleButton: ComponentType<ScreenButtonProps> | null;
   drawn: boolean;
+  /** True once the device has answered that it offers neither. */
+  none: boolean;
   busy: boolean;
 } {
   const [busy, setBusy] = useState(false);
@@ -356,6 +358,7 @@ export function useProviders(options: ProvidersOptions): {
     appleButton: availability?.apple === true ? controller.apple.Button : null,
     googleButton: availability?.google === true ? controller.google.Button : null,
     drawn,
+    none: availability !== null && !availability.apple && !availability.google,
     busy,
   };
 }

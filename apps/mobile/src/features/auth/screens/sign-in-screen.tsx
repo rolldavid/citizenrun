@@ -1,9 +1,9 @@
 import { assertNever } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextInputInstance, ViewStyle } from 'react-native';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
 import { AuthScreen, WholeWindow } from '@/features/auth/components/auth-screen';
@@ -40,7 +40,7 @@ type StageProps = { vm: SignInViewModel };
 
 const TEST_ID = 'auth.sign-in';
 const OR: ViewStyle = { marginVertical: space.x3 };
-const LEGAL: ViewStyle = { marginTop: space.x6 };
+const LEGAL: ViewStyle = { marginTop: space.x4, alignItems: 'center' };
 const EMAIL_ACTION: ViewStyle = { marginTop: space.x4 };
 
 /** What every stage gives the frame: the step bar comes with the account a new person makes. */
@@ -60,21 +60,28 @@ function Or(): JSX.Element {
   );
 }
 
+type MethodsStageProps = StageProps & {
+  /** What is typed in the email field. */
+  address: string;
+  onChangeAddress: (address: string) => void;
+};
+
 /**
  * `methods`: the first screen of sign-in and of sign-up. The email field and its button, which
  * always work, then the providers' own buttons where they are offered, and one small line that names
  * the terms and the privacy policy. A provider chosen in the sign-up prompt comes first and has the
- * focus: its own button is what its rules let start it. The address typed lives here and goes when
- * the stage does.
+ * focus: its own button is what its rules let start it.
  */
-function MethodsStage({ vm }: StageProps): JSX.Element {
+function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const { breakpoint } = useBreakpoint();
-  const [value, setValue] = useState('');
   // Sent on as something that is no address, and not changed since.
   const [refused, setRefused] = useState(false);
   const { email, chosenMethod, appleButton, googleButton, providersDrawn } = vm;
   const offered = appleButton !== null || googleButton !== null;
+  // "or" stands between two ways in, so it waits for the second to be there.
+  const [secondDrawn, setSecondDrawn] = useState(true);
+  const or = providersDrawn && secondDrawn ? <Or /> : null;
   const lead =
     (chosenMethod === 'apple' && appleButton !== null) ||
     (chosenMethod === 'google' && googleButton !== null)
@@ -82,26 +89,35 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
       : null;
   const notice = vm.notice === null ? null : signInNoticeText(vm.notice, t);
 
+  // An address that is all this screen asks for is typed without a press on its field. Under the
+  // hero's band, where the app has just been opened, the field waits.
+  const fieldRef = useRef<TextInputInstance>(null);
+  const asksOnlyEmail = vm.onlyEmail && vm.canLeave;
+  useEffect(() => {
+    if (asksOnlyEmail) fieldRef.current?.focus();
+  }, [asksOnlyEmail]);
+
   const submit = (): void => {
     if (vm.offline || vm.providersBusy || email.status === 'sending') return;
-    if (!isEmailAddress(value)) {
+    if (!isEmailAddress(address)) {
       setRefused(true);
       return;
     }
-    email.onSubmit(value.trim());
+    email.onSubmit(address.trim());
   };
 
   const field = (
     <EmailField
-      value={value}
+      value={address}
       onChangeText={(typed) => {
-        setValue(typed);
+        onChangeAddress(typed);
         setRefused(false);
       }}
       onSubmit={submit}
       errorCode={email.errorCode}
       retryAfterSeconds={email.retryAfterSeconds}
       notAnAddress={refused}
+      ref={fieldRef}
       // On a phone a keyboard would cover the other ways in, so it waits to be asked for there.
       autoFocus={lead === null && (chosenMethod !== null || breakpoint !== 'compact')}
       testID="auth.email-field"
@@ -126,7 +142,6 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
   const frame = {
     ...frameOf(vm),
     first: true,
-    width: 'signIn',
     onBack: vm.canLeave ? vm.onBack : null,
     title: t('auth:methods.title'),
     body: t('auth:methods.body'),
@@ -142,7 +157,7 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
         action={null}
         otherWay={
           <>
-            {providersDrawn ? <Or /> : null}
+            {or}
             {field}
             <View style={EMAIL_ACTION}>
               <Button
@@ -167,6 +182,7 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
           appleButton={lead === 'apple' ? appleButton : null}
           googleButton={lead === 'google' ? googleButton : null}
           takesFocus={true}
+          onDrawn={setSecondDrawn}
         />
       </AuthScreen>
     );
@@ -178,8 +194,12 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
       otherWay={
         offered ? (
           <>
-            {providersDrawn ? <Or /> : null}
-            <ProviderButtons appleButton={appleButton} googleButton={googleButton} />
+            {or}
+            <ProviderButtons
+              appleButton={appleButton}
+              googleButton={googleButton}
+              onDrawn={setSecondDrawn}
+            />
           </>
         ) : null
       }
@@ -343,11 +363,16 @@ function AgreementsStage({ vm, agreements }: AgreementsStageProps): JSX.Element 
   );
 }
 
-/** One stage at a time; a stage whose own part of the view-model is missing asks nothing. */
+/**
+ * One stage at a time; a stage whose own part of the view-model is missing asks nothing. The address
+ * typed lives here, so the way back from the code finds it in its field. It is in memory alone and
+ * goes when the person leaves the screen, or is told that they may not go on.
+ */
 function Stage({ vm }: StageProps): JSX.Element {
+  const [address, setAddress] = useState('');
   switch (vm.stage) {
     case 'methods':
-      return <MethodsStage vm={vm} />;
+      return <MethodsStage vm={vm} address={address} onChangeAddress={setAddress} />;
     case 'code':
       return vm.code === null ? <WaitingStage vm={vm} /> : <CodeStage vm={vm} code={vm.code} />;
     case 'checkingAge':

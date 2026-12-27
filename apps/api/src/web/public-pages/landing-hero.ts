@@ -1,7 +1,13 @@
 // The landing page's first view as the server writes it (E-WEB-05): the lockup, the ways in, the
 // headline and the sentence about the featured office, so a visitor reads the page before the app
 // has started. The app draws the same words in the same places and removes this block.
-import { MARK_BESIDE_NAME, markFor, WORDMARK } from '@citizenrun/cards';
+import {
+  buildLandingCardModel,
+  landingCardSteps,
+  MARK_BESIDE_NAME,
+  markFor,
+  WORDMARK,
+} from '@citizenrun/cards';
 import { isIssueId, landingPromise, size } from '@citizenrun/shared';
 import type { IssueNamer, OfficeSummary } from '@citizenrun/shared';
 import { escapeHtml } from '../escape.ts';
@@ -31,11 +37,13 @@ const issueName: IssueNamer = (id, t) =>
 /**
  * The `#os-hero` block of `/`, about the featured office, or about no office when there is none.
  * `signIn` is where both ways in lead: the sign-in page, with where the visitor was going.
+ * The office's card is an empty box of the height the app gives it, so nothing moves when it is drawn.
  */
 export function landingHero(
   featured: OfficeSummary | null,
   signIn: `/${string}`,
   ctx: PageContext,
+  now = new Date(),
 ): string {
   const { t, appName } = ctx;
   const promise = landingPromise(featured, t, 'en', issueName);
@@ -46,6 +54,9 @@ export function landingHero(
     .join('');
   const way = (name: string, href: string, label: string): string =>
     `<a class="os-landing__${name}" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
+  const steps = landingCardSteps(
+    featured === null ? null : buildLandingCardModel(featured, t, { locale: 'en', now }),
+  );
   const { source, sourcesPath } = promise;
   const said = (source ?? [])
     .map(({ text, tag }) =>
@@ -66,6 +77,7 @@ export function landingHero(
     `<h1 class="os-landing__title">${escapeHtml(t('feed:landing.title'))}</h1>` +
     `<p class="os-landing__lead">${sentence}</p>` +
     (source === null ? '' : `<p class="os-landing__source">${said}</p>`) +
-    '<div class="os-landing__room"></div></div><div class="os-landing__card"></div></div></div></div>'
+    '<div class="os-landing__room"></div></div>' +
+    `<div class="os-landing__card os-landing__card--${String(steps)}"></div></div></div></div>`
   );
 }
