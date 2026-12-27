@@ -572,6 +572,39 @@ describe('stage 4', () => {
     ).toBe(4);
   });
 
+  it("a board's held vote stays while another part, or none, decides its next vote", async () => {
+    const { bucket } = await getTestBucket('data');
+    await seed(bucket);
+    const board = 'zz-fixture-fire-district-board-of-fire-commissioners';
+    const url = 'https://example.test/zz/results/odd-general';
+    const part = (date: string, winners: number) =>
+      zzResult(board, date, url, {
+        candidates: Array.from({ length: winners }, (_, i) => ({
+          name: `Fixture Member ${String(i + 1)}`,
+          party: null,
+          votes: 900 - i,
+          winner: true,
+        })),
+      });
+    const generals = async (results: readonly BResult[]) => {
+      for (const module of [writer('s07-results', { results }), expand]) {
+        expect((await runStage(module, context(bucket), ['ZZ'], { dryRun: false })).exitCode).toBe(
+          0,
+        );
+      }
+      return (await rows(bucket, S04_FILES.elections, BElectionSchema))
+        .filter((e) => e.office_key === board)
+        .map((e) => [e.election_date, e.field_meta['election_date']?.derived?.inputs[0]]);
+    };
+    // Two of the three seats voted in 2021 and again on 2025-11-04, not certified yet.
+    const held = ['2025-11-04', `${board}|2021-11-02|general|`];
+    expect(await generals([part('2021-11-02', 2)])).toEqual([held]);
+    expect(await generals([part('2021-11-02', 2), part('2023-11-07', 1)])).toEqual([
+      held,
+      ['2027-11-02', `${board}|2023-11-07|general|`],
+    ]);
+  });
+
   it('an office the contest inventory makes takes the pay join', async () => {
     const { bucket } = await getTestBucket('data');
     await seed(bucket);

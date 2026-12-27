@@ -149,11 +149,19 @@ describe('Wisconsin circuit clerks', () => {
     }).holdings;
     expect(heldJan4).toHaveLength(1);
     expect(heldJan4[0]?.termEndedOn).toBe('2027-01-03');
-    const freshJan6 = placeDirectoryRows({
+    const currentNewJan6 = placeDirectoryRows({
       ...input,
       today: '2027-01-06',
       checkedAt: '2027-01-06T12:00:00.000Z',
       rows: [{ ...row, read_on: '2027-01-06' }],
+    }).holdings;
+    expect(currentNewJan6).toHaveLength(1);
+    expect(currentNewJan6[0]?.termEndedOn).toBeUndefined();
+    const freshJan6 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-06',
+      checkedAt: '2027-01-06T12:00:00.000Z',
+      rows: [{ ...row, first_seen_on: '2027-01-03', read_on: '2027-01-06' }],
     }).holdings;
     expect(freshJan6).toHaveLength(1);
     expect(freshJan6[0]?.termEndedOn).toBe('2027-01-03');
@@ -162,7 +170,7 @@ describe('Wisconsin circuit clerks', () => {
         ...input,
         today: '2027-03-05',
         checkedAt: '2027-03-05T12:00:00.000Z',
-        rows: [{ ...row, read_on: '2027-03-05' }],
+        rows: [{ ...row, first_seen_on: '2027-01-03', read_on: '2027-03-05' }],
       }).holdings,
     ).toEqual([]);
     expect(

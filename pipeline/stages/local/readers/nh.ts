@@ -16,6 +16,10 @@ import {
   readNhConcordCouncil,
 } from '../../../sources/state-local-rosters/nh-concord-council.ts';
 import {
+  NH_SOS_COUNTY_ROSTER,
+  readNhSosCountyRoster,
+} from '../../../sources/state-local-rosters/nh-sos-county-roster.ts';
+import {
   NH_NHACD_CONSERVATION_WEBSITES,
   readNhNhacdConservationWebsites,
 } from '../../../sources/state-local-rosters/nh-nhacd-conservation-websites.ts';
@@ -26,6 +30,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NH_NHDEEDS_REGISTERS.key, readNhNhdeedsRegisters],
   [NH_CONCORD_COUNCIL.key, readNhConcordCouncil],
   [NH_DEMOCRATIC_OFFICERS.key, (ctx) => readNhDemocraticOfficers(ctx)],
+  [NH_SOS_COUNTY_ROSTER.key, (ctx) => readNhSosCountyRoster(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [NH_DEMOCRATIC_OFFICERS.key];

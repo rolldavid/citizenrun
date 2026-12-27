@@ -43,11 +43,18 @@ const IsoDateSchema = z.iso.date();
 
 const COUNTY_HEADING_RE = /^([A-Z][A-Za-z.\s]+?)\s+County$/u;
 const STOP_SECTION_RE =
-  /^(?:Clerk['’]s\s+Office|Small\s+Claims|City\s+Court|Town\s+Court|Probation|Court\s+Administration)/iu;
+  /^(?:Clerk['’]s\s+Office|Small\s+Claims|City\s+Court|Town\s+Court|Probation|Court\s+Administration)|\b(?:City|Town)\s+Court$/iu;
 const COURT_HEADING_RE =
-  /^(Circuit\s+Court|Superior\s+Court|Probate\s+Court)(?:\s*(?:#|No\.?\s*)(\d+))?(?:\s*[-–—]\s*(.+))?$/iu;
+  /^(Circuit\s+Court|Superior\s+Court|Probate\s+Court)(?:\s*(?:(?:#|No\.?\s*)(\d+)|(II|III|IV|V|VI)))?(?:\s*[-–—]\s*(.+?))?(?:\s*\([^)]+\))?$/iu;
+const ROMAN_TO_ARABIC: Readonly<Record<string, string>> = {
+  II: '2',
+  III: '3',
+  IV: '4',
+  V: '5',
+  VI: '6',
+};
 const JUDGE_LINE_RE =
-  /^Hon\.\s+(.+?)(?:,\s*(?:Chief\s+|Senior\s+|Presiding\s+)?Judge(?:\s*[-–—(].*)?)?$/iu;
+  /^Hon\.\s+(.+?)(?:(?:,\s*|(?<=\w{2})\.\s+)(?:Chief\s+|Senior\s+|Presiding\s+)?Judge(?:\s*[-–—(].*)?)?$/iu;
 const JOINT_CIRCUIT_TITLE: Readonly<Record<string, string>> = {
   Dearborn: 'Judge, Dearborn and Ohio Circuit Court',
   Ohio: 'Judge, Dearborn and Ohio Circuit Court',
@@ -64,18 +71,22 @@ export function inCourtOfficeTitle(
     return `Judge, ${countyBase} Probate Court`;
   }
   if (courtKind === 'Circuit Court') {
-    if (courtNumber !== null) {
-      return `Judge, ${countyBase} Circuit Court No. ${courtNumber}`;
+    if (courtNumber === null || (courtNumber === '1' && JOINT_CIRCUIT_TITLE[countyBase])) {
+      return JOINT_CIRCUIT_TITLE[countyBase] ?? `Judge, ${countyBase} Circuit Court`;
     }
-    return JOINT_CIRCUIT_TITLE[countyBase] ?? `Judge, ${countyBase} Circuit Court`;
+    return `Judge, ${countyBase} Circuit Court No. ${courtNumber}`;
   }
   if (countyBase === 'Lake' && divisionSuffix !== null) {
-    const divNorm = words(divisionSuffix)
-      .replace(/\s*#\s*(\d+)/u, ' $1')
-      .replace(/\bDiv\.?\s*/iu, 'Division ');
+    const divNorm = words(
+      divisionSuffix
+        .replace(/\bDiv\.(?=\s|\d|$)/iu, 'Division ')
+        .replace(/\bDiv(?=\s|$)/iu, 'Division ')
+        .replace(/\s*(?:#|No\.?\s*)(\d+)/iu, ' $1'),
+    );
     const divMatch = /^(Civil|Criminal|County)\s+Division(?:\s+(\d+))?$/iu.exec(divNorm);
     if (divMatch?.[1] && divMatch[2]) {
-      return `Judge, Lake Superior Court, ${divMatch[1]} Division ${divMatch[2]}`;
+      const kind = divMatch[1].charAt(0).toUpperCase() + divMatch[1].slice(1).toLowerCase();
+      return `Judge, Lake Superior Court, ${kind} Division ${divMatch[2]}`;
     }
     if (/^Juvenile\s+Division$/iu.test(divNorm)) {
       return 'Judge, Lake Superior Court, Juvenile Division';
@@ -117,13 +128,21 @@ export function parseInCourtsPages(
         continue;
       }
 
+      const nextLine = rawLines[i + 1] ?? '';
       const countyMatch = COUNTY_HEADING_RE.exec(line);
+      const bareCounty =
+        countyMatch === null &&
+        /^Clerk['’]s\s+Office$/iu.test(nextLine) &&
+        /^[A-Z][A-Za-z.\s]+$/u.test(line)
+          ? line
+          : null;
+      const countyName = countyMatch?.[1] ?? bareCounty;
       if (
-        countyMatch?.[1] &&
+        countyName &&
         !/\d/.test(line) &&
         !/Courthouse|Building|Annex|Center|Justice/i.test(line)
       ) {
-        currentCounty = words(countyMatch[1]);
+        currentCounty = words(countyName);
         currentOfficeTitle = null;
         continue;
       }
@@ -131,6 +150,15 @@ export function parseInCourtsPages(
       if (STOP_SECTION_RE.test(line)) {
         currentOfficeTitle = null;
         continue;
+      }
+
+      if (currentCounty !== null && /^Circuit\s+Court\s*\/$/iu.test(line)) {
+        const pairedSuperior = /^Superior\s+Court\s*(?:#|No\.?\s*)(\d+)$/iu.exec(nextLine);
+        if (pairedSuperior?.[1]) {
+          currentOfficeTitle = `Judge, ${currentCounty} Circuit Court and ${currentCounty} Superior Court No. ${pairedSuperior[1]}`;
+          i += 1;
+          continue;
+        }
       }
 
       const courtMatch = COURT_HEADING_RE.exec(line);
@@ -143,10 +171,11 @@ export function parseInCourtsPages(
           : rawKind.startsWith('probate')
             ? 'Probate Court'
             : 'Superior Court';
-        const num = courtMatch[2] ?? null;
-        let suffix = courtMatch[3] ? words(courtMatch[3]) : null;
+        const num =
+          courtMatch[2] ??
+          (courtMatch[3] ? (ROMAN_TO_ARABIC[courtMatch[3].toUpperCase()] ?? null) : null);
+        let suffix = courtMatch[4] ? words(courtMatch[4]) : null;
         // Handle wrapped "Division" line right after "Superior Court - Family Relations".
-        const nextLine = rawLines[i + 1] ?? '';
         if (suffix !== null && /^(?:Division(?:\s*#?\d+)?|\d+)$/iu.test(nextLine)) {
           suffix = words(`${suffix} ${nextLine}`);
           i += 1;

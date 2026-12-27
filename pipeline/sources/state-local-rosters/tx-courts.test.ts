@@ -218,13 +218,23 @@ it('requires the active county, matching FIPS boundary, title, source and capaci
   const heldJan1 = placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings;
   expect(heldJan1).toHaveLength(3);
   expect(heldJan1.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
-  // Fresh reads on Jan 1-10 remain held under the 60-day term hold and expire on Mar 2.
+  // Incumbents first seen before handover remain held on Jan 5 and expire on Mar 2;
+  // newly sworn officers first appearing after Dec 31 are seated as current on Jan 5.
   const jan5Rows = txConfirmed(courts().personnel, courts().index, current(), '2027-01-05')
     .map(directoryHolderOf)
     .filter((r) => r !== null);
-  const heldJan5 = placeDirectoryRows({
+  const currentNewJan5 = placeDirectoryRows({
     ...m,
     rows: jan5Rows,
+    today: '2027-01-05',
+    checkedAt: '2027-01-05T15:00:00.000Z',
+  }).holdings;
+  expect(currentNewJan5).toHaveLength(3);
+  expect(currentNewJan5.every((h) => h.termEndedOn === undefined)).toBe(true);
+  const priorIncumbentJan5Rows = jan5Rows.map((r) => ({ ...r, first_seen_on: '2026-12-28' }));
+  const heldJan5 = placeDirectoryRows({
+    ...m,
+    rows: priorIncumbentJan5Rows,
     today: '2027-01-05',
     checkedAt: '2027-01-05T15:00:00.000Z',
   }).holdings;
@@ -233,7 +243,7 @@ it('requires the active county, matching FIPS boundary, title, source and capaci
   expect(
     placeDirectoryRows({
       ...m,
-      rows: jan5Rows,
+      rows: priorIncumbentJan5Rows,
       today: '2027-03-02',
       checkedAt: '2027-03-02T15:00:00.000Z',
     }).holdings,

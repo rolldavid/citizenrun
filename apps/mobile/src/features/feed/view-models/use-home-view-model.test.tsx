@@ -479,15 +479,35 @@ it.each(['live', 'held', 'failed'] as const)(
       { method: 'GET', path: '/v1/feed', reply: json(200, page) },
     ]);
     const hook = mount();
-    expect(hook.data().ownNewPosts[0]?.post.status).toBe('processing');
+    // It is in the row at the top, and not in the feed, until the server has finished it.
+    expect(hook.data().ownNewPosts).toEqual([]);
+    expect(hook.data().upload).toMatchObject({ status: 'finishing' });
     act(hook.data().onRefresh);
     await waitFor(() => {
       expect(hook.data().ownNewPosts[0]?.post.status).toBe(status);
     });
+    expect(hook.data().upload).toBeNull();
     expect(stub.requests.filter((r) => r.path === path)).toHaveLength(1);
     expect(reads().map((r) => r.query)).toEqual([{ refresh: '1' }]);
   },
 );
+
+it('a post that is being finished can be discarded, which asks first', () => {
+  const pending = fixtureFeedPost(88, { status: 'processing' });
+  vi.spyOn(postUpload, 'recentPostIds').mockReturnValue([pending.id]);
+  queryClient
+    .get()
+    .setQueryData(getGetPostQueryKey(pending.id), pending, { updatedAt: Date.now() + 1000 });
+  stub.use([
+    { method: 'GET', path: '/v1/posts/' + pending.id, reply: json(200, pending) },
+    { method: 'GET', path: '/v1/feed', reply: json(200, page) },
+  ]);
+  const hook = mount();
+  const row = hook.data().upload;
+  if (row?.status !== 'finishing') throw new Error('expected the row of a post being finished');
+  act(row.onDiscard);
+  expect(hook.data().deletePost).toMatchObject({ postId: pending.id, status: 'idle' });
+});
 
 it('keeps every post of this session on top, newest first', async () => {
   const [second, first] = [fixtureFeedPost(89), fixtureFeedPost(88)];

@@ -39,7 +39,6 @@ import {
   NJ_DOE_SCHOOL_ETHICS,
   readNjDoeSchoolEthics,
 } from '../../../sources/state-local-rosters/nj-doe-school-ethics.ts';
-import { NJ_DCA_FDS, readNjDcaFds } from '../../../sources/state-local-rosters/nj-dca-fds.ts';
 import {
   NJ_JERSEYCITY_COUNCIL,
   readJerseyCityCouncil,
@@ -100,7 +99,6 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_OCEAN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjOceanDemocraticCommittee(ctx)],
   [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
   [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
-  [NJ_DCA_FDS.key, (ctx) => readNjDcaFds(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -13,6 +13,10 @@ import {
   readMsBiloxiCouncil,
 } from '../../../sources/state-local-rosters/ms-biloxi-council.ts';
 import {
+  MS_MML_TOWN_PAGES,
+  readMsMmlTownPages,
+} from '../../../sources/state-local-rosters/ms-mml-town-pages.ts';
+import {
   MS_MSCHCA_CHANCERY_CLERKS,
   readMsMschcaChanceryClerks,
 } from '../../../sources/state-local-rosters/ms-mschca-chancery-clerks.ts';
@@ -23,6 +27,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MS_MSA_SHERIFFS.key, readMsMsaSheriffs],
   [MS_JACKSON_COUNCIL.key, readMsJacksonCouncil],
   [MS_BILOXI_COUNCIL.key, readMsBiloxiCouncil],
+  [MS_MML_TOWN_PAGES.key, (ctx) => readMsMmlTownPages(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [MS_DIRECTORY.key];

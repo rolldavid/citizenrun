@@ -8,6 +8,8 @@ import type { ReportControl } from '@/ui/present/present-funding';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
+import { CampaignMoney } from './campaign-money';
+import type { CampaignMoneyProps } from './campaign-money';
 import { FactTile } from './fact-tile';
 import { FactTiles } from './fact-tiles';
 import { WordSpace } from './fact-row';
@@ -79,6 +81,8 @@ export type FundingPeriodProps = {
   coverageLink?: SourceLineProps | null;
   /** Small donors, gifts, the average and the median. */
   gifts?: GiftFiguresProps | null;
+  /** What the campaign spent and had left, and the person's own money in it. */
+  campaign?: CampaignMoneyProps | null;
   /** The way to every campaign on record, under the amounts the period leads with. */
   historyLink?: { label: string; onPress: () => void; testID: string } | null;
   /** What others spent for and against the person: never part of the figures above it. */
@@ -90,6 +94,8 @@ export type FundingPeriodProps = {
   outsideGroups?: FundingPeriodProps['groups'];
   /** The filings the period's figures were read from. */
   source?: SourceLineProps | null;
+  /** That the reports' own summary pages state the same total, with their page. */
+  agrees?: SourceLineProps | null;
   /** Where the period's money comes from, drawn as given under the totals; nothing without it. */
   sources?: ReactElement | null;
   /**
@@ -482,7 +488,8 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
 
 /**
  * C-FundingPeriod: one two-year period of a person's funding. It leads with what was raised and
- * where it came from, each amount in number type with its sentence; then the other totals as
+ * where it came from, each amount in number type with its sentence; then what the campaign did with
+ * it; then the other totals as
  * sentences in the order given, then its groups: a heading, a card for each row, the one line a
  * group may carry, and "Show all" with its paging. A period that is not covered draws its one line
  * with its page and no such group. Where the money comes from stands under the totals, as it is
@@ -497,10 +504,12 @@ export function FundingPeriod({
   coverageLabel = null,
   coverageLink = null,
   gifts = null,
+  campaign = null,
   historyLink = null,
   outside = null,
   outsideGroups = [],
   source = null,
+  agrees = null,
   sources,
   scopeGroups,
   groups,
@@ -524,7 +533,7 @@ export function FundingPeriod({
         <Button variant="quiet" size="sm" {...historyLink} />
       </View>
     );
-  const leads = figures !== null || gifts !== null;
+  const leads = figures !== null || gifts !== null || campaign !== null;
   const details = shown.map((group) => <FundingGroup key={group.id} group={group} />);
   return (
     <View style={PERIOD} testID={testID}>
@@ -533,7 +542,13 @@ export function FundingPeriod({
           {figures === null ? null : <Figures figures={figures} />}
           {toHistory}
           {gifts === null ? null : <GiftFigures {...gifts} />}
-          {source === null ? null : <SourceLine {...source} />}
+          {campaign === null ? null : <CampaignMoney {...campaign} />}
+          {source === null && agrees === null ? null : (
+            <View>
+              {source === null ? null : <SourceLine {...source} />}
+              {agrees === null ? null : <SourceLine {...agrees} />}
+            </View>
+          )}
         </View>
       )}
       {totals.length === 0 ? null : (

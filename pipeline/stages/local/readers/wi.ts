@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   WI_CIRCUIT_CLERKS,
   readWisconsinCircuitClerks,
@@ -79,6 +80,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readStatePartyBatch19(ctx, 'wi-democratic-congressional-chairs'),
   ],
   ...WI_BATCH23_READERS,
+  ...countyLocalDirectoryReaders('WI'),
 ];
 
 export const GATED_READERS: readonly string[] = [

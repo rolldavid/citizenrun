@@ -216,7 +216,7 @@ describe('DC Advisory Neighborhood Commissioners', () => {
         ...input,
         today: '2027-03-03',
         checkedAt: '2027-03-03T12:00:00.000Z',
-        rows: [{ ...row, read_on: '2027-03-02' }],
+        rows: [{ ...row, first_seen_on: '2026-12-20', read_on: '2027-03-02' }],
       },
     ])
       expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
@@ -234,11 +234,19 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       seatLabel: '1A01',
       termEndedOn: '2027-01-01',
     });
-    const freshJan4 = placeDirectoryRows({
+    const currentNewJan4 = placeDirectoryRows({
       ...input,
       today: '2027-01-04',
       checkedAt: '2027-01-04T12:00:00.000Z',
       rows: [{ ...row, read_on: '2027-01-03' }],
+    });
+    expect(currentNewJan4.holdings).toHaveLength(1);
+    expect(currentNewJan4.holdings[0]?.termEndedOn).toBeUndefined();
+    const freshJan4 = placeDirectoryRows({
+      ...input,
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T12:00:00.000Z',
+      rows: [{ ...row, first_seen_on: '2026-12-20', read_on: '2027-01-03' }],
     });
     expect(freshJan4.holdings).toHaveLength(1);
     expect(freshJan4.holdings[0]).toMatchObject({

@@ -31,6 +31,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+const prefetch = vi.hoisted(() => vi.fn<(url: string) => Promise<boolean>>());
+vi.mock('expo-image', () => ({ Image: { prefetch } }));
+
 let stub: ApiStub;
 
 function postOf(id: string, status: PostView['status']): PostView {
@@ -117,6 +120,7 @@ beforeEach(() => {
   // A frozen clock: a post the upload writes after Home mounts is written in the same instant.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
+  prefetch.mockReset().mockResolvedValue(true);
   stub = installApiStub([]);
   configureTestApiClient();
   postUpload.resetForTests();
@@ -130,7 +134,7 @@ afterEach(() => {
 });
 
 describe('the own recent posts', () => {
-  it('a new post appears first and stays processing until refreshed', async () => {
+  it('a new post appears first, as E-POST-01 answered it', async () => {
     const hook = renderHookWithClient(() => useOwnRecentPosts());
     expect(hook.result.current.posts).toEqual([]);
 
@@ -157,6 +161,52 @@ describe('the own recent posts', () => {
       `/v1/posts/${second}`,
       `/v1/posts/${first}`,
     ]);
+  });
+
+  it('a post is read again until the server has finished it, and then no more', async () => {
+    const hook = renderHookWithClient(() => useOwnRecentPosts());
+    const id = await createPost();
+    routes((_, index) => json(200, postOf(id, index < 2 ? 'processing' : 'live')));
+    await waitFor(
+      () => {
+        expect(hook.result.current.posts[0]?.status).toBe('live');
+      },
+      { timeout: 4000 },
+    );
+    expect(reads()).toHaveLength(3);
+    // Its first picture was loaded before it was shown.
+    expect(prefetch).toHaveBeenCalledTimes(1);
+    expect(prefetch).toHaveBeenCalledWith(postOf(id, 'live').media[0]?.display.url);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(reads()).toHaveLength(3);
+  });
+
+  it.each(['held', 'failed'] as const)(
+    'a post that became %s is not asked after',
+    async (status) => {
+      const hook = renderHookWithClient(() => useOwnRecentPosts());
+      const id = await createPost();
+      routes(() => json(200, postOf(id, status)));
+      await waitFor(() => {
+        expect(hook.result.current.posts[0]?.status).toBe(status);
+      });
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(reads()).toHaveLength(1);
+      expect(prefetch).not.toHaveBeenCalled();
+    },
+  );
+
+  it('a picture that does not load holds the post back only for a moment', async () => {
+    prefetch.mockReturnValue(new Promise<boolean>(() => undefined));
+    const hook = renderHookWithClient(() => useOwnRecentPosts());
+    const id = await createPost();
+    routes(() => json(200, postOf(id, 'live')));
+    await waitFor(
+      () => {
+        expect(hook.result.current.posts[0]?.status).toBe('live');
+      },
+      { timeout: 4000 },
+    );
   });
 
   it('reads the posts again when Home mounts', async () => {

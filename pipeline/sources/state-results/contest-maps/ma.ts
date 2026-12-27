@@ -148,7 +148,9 @@ function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): numb
     return Number.isSafeInteger(n) && n >= 1 ? n : null;
   }
   if (row.district_text === null) return null;
-  const norm = normaliseOfficeText(row.district_text);
+  const norm = normaliseOfficeText(row.district_text)
+    .replace(/\s+(?:district|dist)$/u, '')
+    .trim();
   if (norm in ORDINAL_NUM_MAP) return ORDINAL_NUM_MAP[norm] ?? null;
   const parsed =
     /^(?:(?:congressional |councillor |council |school )?(?:district|dist|ward) )?0*(\d{1,2})(?:st|nd|rd|th)?$/u.exec(
@@ -176,9 +178,23 @@ function statewideByTitle(officeTypeId: string, title: string) {
 
 function countyBase(name: string): string {
   const norm = normaliseOfficeText(name)
+    .replace(/\s*\(?(?:to fill (?:a )?vacancy|unexpired term)\)?$/u, '')
     .replace(/\s+county$/u, '')
     .trim();
   return norm === 'county' ? '' : norm;
+}
+
+function rowCountyBase(named: string, row: AllowedFilingRow): string {
+  return (
+    countyBase(named) ||
+    countyBase(row.jurisdiction_text ?? '') ||
+    countyBase(row.district_text ?? '')
+  );
+}
+
+function isSuffolkOrBlank(row: AllowedFilingRow): boolean {
+  const county = rowCountyBase('', row);
+  return county === '' || county === 'suffolk';
 }
 
 function maCounty(
@@ -186,8 +202,7 @@ function maCounty(
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
-  const fromNamed = countyBase(named);
-  const wanted = fromNamed !== '' ? fromNamed : countyBase(row.jurisdiction_text ?? '');
+  const wanted = rowCountyBase(named, row);
   if (wanted === '') return null;
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'county' && countyBase(unit.name) === wanted,
@@ -345,7 +360,7 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
   {
     id: 'governors-council',
     test: rx(
-      String.raw`(?:governor'?s )?councill?or(?: (?:district|dist) (?<n>[1-8])| (?<ord>[1-8](?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth)(?: district)?)?`,
+      String.raw`(?:governor'?s councill?(?:or)?|councill?or)(?: (?:district|dist) (?<n>[1-8])| (?<ord>[1-8](?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth)(?: district)?)?`,
     ),
     resolve: (m, row, parse) => {
       const ordRaw = (m.groups?.['ord'] ?? '').replace(/^([1-8])(?:st|nd|rd|th)$/u, '$1');
@@ -423,11 +438,11 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
   {
     id: 'county-sheriff',
     test: rx(
-      String.raw`(?:(?<county1>[a-z .'-]+?) county )?sheriff(?: (?<county2>[a-z .'-]+?) county)?`,
+      String.raw`(?:(?<county1>[a-z .'-]+?) county )?(?:county )?sheriff(?: (?<county2>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
       const named = m.groups?.['county1'] || m.groups?.['county2'] || '';
-      const base = countyBase(named !== '' ? named : (row.jurisdiction_text ?? ''));
+      const base = rowCountyBase(named, row);
       if (base === '') return null;
       return statewideByTitle('sheriff', `${base} county sheriff`)(m, row, parse);
     },
@@ -435,11 +450,11 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
   {
     id: 'register-of-probate',
     test: rx(
-      String.raw`(?:(?<county1>[a-z .'-]+?) county )?register of probate(?: (?<county2>[a-z .'-]+?) county)?`,
+      String.raw`(?:(?<county1>[a-z .'-]+?) county )?register of probate(?: (?:and|&) insolvency)?(?: (?<county2>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
       const named = m.groups?.['county1'] || m.groups?.['county2'] || '';
-      const base = countyBase(named !== '' ? named : (row.jurisdiction_text ?? ''));
+      const base = rowCountyBase(named, row);
       if (base === '') return null;
       return statewideByTitle('county-row-other', `${base} county register of probate`)(
         m,
@@ -449,13 +464,50 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
     },
   },
   {
+    id: 'suffolk-clerk-sjc',
+    test: rx('clerk of (?:the )?supreme judicial court(?: (?:for )?suffolk(?: county)?)?'),
+    resolve: (m, row, parse) => {
+      if (!isSuffolkOrBlank(row)) return null;
+      return statewideByTitle(
+        'county-row-other',
+        'clerk of the supreme judicial court for suffolk county',
+      )(m, row, parse);
+    },
+  },
+  {
+    id: 'suffolk-clerk-superior-civil',
+    test: rx(
+      'clerk of (?:the )?superior(?: civil court| court(?: (?:for )?\\(?civil(?: business)?\\)?))(?: (?:for )?suffolk(?: county)?)?',
+    ),
+    resolve: (m, row, parse) => {
+      if (!isSuffolkOrBlank(row)) return null;
+      return statewideByTitle(
+        'county-row-other',
+        'clerk of the superior court for civil business, suffolk county',
+      )(m, row, parse);
+    },
+  },
+  {
+    id: 'suffolk-clerk-superior-criminal',
+    test: rx(
+      'clerk of (?:the )?superior(?: criminal court| court(?: (?:for )?\\(?criminal(?: business)?\\)?))(?: (?:for )?suffolk(?: county)?)?',
+    ),
+    resolve: (m, row, parse) => {
+      if (!isSuffolkOrBlank(row)) return null;
+      return statewideByTitle(
+        'county-row-other',
+        'clerk of the superior court for criminal business, suffolk county',
+      )(m, row, parse);
+    },
+  },
+  {
     id: 'clerk-of-courts',
     test: rx(
-      String.raw`(?:(?<county1>[a-z .'-]+?) county )?clerk of (?:the )?courts(?: (?<county2>[a-z .'-]+?) county)?`,
+      String.raw`(?:(?<county1>[a-z .'-]+?) county )?clerk of (?:the )?courts?(?: (?<county2>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
       const named = m.groups?.['county1'] || m.groups?.['county2'] || '';
-      const base = countyBase(named !== '' ? named : (row.jurisdiction_text ?? ''));
+      const base = rowCountyBase(named, row);
       if (base === '') return null;
       return statewideByTitle('county-row-other', `${base} county clerk of courts`)(m, row, parse);
     },
@@ -468,9 +520,11 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
     resolve: (m, row, parse) => {
       const distRaw = (m.groups?.['dist'] ?? '').trim() || (row.district_text ?? '');
       if (distRaw !== '') {
-        const cleanDist = normaliseOfficeText(distRaw)
+        const stripped = normaliseOfficeText(distRaw)
+          .replace(/\s*\(?(?:to fill (?:a )?vacancy|unexpired term)\)?$/u, '')
           .replace(/ district$/u, '')
           .trim();
+        const cleanDist = stripped === 'fall river' ? 'bristol fall river' : stripped;
         const districted = statewideByTitle(
           'county-row-other',
           `register of deeds, ${cleanDist} district`,
@@ -478,7 +532,7 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
         if (districted !== null) return districted;
       }
       const named = m.groups?.['county'] ?? '';
-      const base = countyBase(named !== '' ? named : (row.jurisdiction_text ?? ''));
+      const base = rowCountyBase(named, row);
       if (base === '') return null;
       const statewideMatch = statewideByTitle(
         'county-row-other',
@@ -502,7 +556,7 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
   },
   {
     id: 'county-commissioner',
-    test: rx(String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:regional )?commissioner`),
+    test: rx(String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:regional )?commissioners?`),
     resolve: (m, row, parse) => {
       const county = maCounty(m.groups?.['county'] ?? '', row, parse);
       if (county === null) return null;
@@ -511,7 +565,8 @@ export const MA_RESULTS_CONTEST_RULES: readonly MaResultsContestRule[] = [
           (office) =>
             !office.placeholder &&
             office.jurisdictionKey === county.key &&
-            office.officeTypeId === 'county-commission',
+            office.officeTypeId === 'county-commission' &&
+            /\bcommissioner\b/u.test(normaliseOfficeText(office.title)),
         ),
         row,
         parse,
