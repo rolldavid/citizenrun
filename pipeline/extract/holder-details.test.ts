@@ -462,6 +462,9 @@ describe('contactFreeQuote', () => {
       ['Town Clerk Avery Quill | P.O. Box 77 | Fixtureville', 'Avery Quill'],
       ['Call 555-010-0199 to reach Avery Quill', 'Avery Quill'],
       ['avery.quill@fixture.example.test Avery Quill', 'Avery Quill'],
+      // A page without a blank in front of the number, and an excerpt that ends inside an address.
+      ['Avery Quill, First Ward Alderperson555-010-0199 Council', 'Avery Quill'],
+      ['Trustee Avery Quill aquill@fixture.t', 'Avery Quill'],
     ] as const;
     for (const [quote, kept] of cases) {
       expect(contactFreeQuote(quote, name), quote).toBe(kept);
