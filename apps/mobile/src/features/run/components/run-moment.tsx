@@ -12,6 +12,7 @@ import { deadlineDate, officeRowClosing, officeRowPlace } from '@/ui/present';
 import { useRunMomentActions } from '../view-models/use-run-moment-actions';
 
 import { errorSentence, useRunPresent } from './run-plan-parts';
+import { keepNumber } from './keep-number';
 import { presentRunLimit } from './present-run-limit';
 import type { PresentCtx } from './present-run-plan';
 
@@ -30,16 +31,20 @@ function closesOf(
 
 function failureOf(
   step: Moment['step'],
-  again: boolean,
+  { again, dropsOnly }: { again: boolean; dropsOnly: boolean },
   t: TFunction,
 ): RunQuestionProps['failure'] {
   if (step.at !== 'failed') {
     return null;
   }
-  return {
-    text: step.reason === 'offline' ? t('run:question.offline') : errorSentence(step.reason, t),
-    again,
-  };
+  if (step.reason === 'offline') {
+    return { text: t('run:question.offline'), again };
+  }
+  if (step.reason === 'lost') {
+    // Of more runs than may be, the press only drops one.
+    return { text: dropsOnly ? t('run:limit.lost') : t('run:question.lost'), again };
+  }
+  return { text: errorSentence(step.reason, t), again };
 }
 
 /**
@@ -53,7 +58,7 @@ export function RunMoment({ moment, open }: { moment: Moment; open: boolean }): 
   const { ask, step, chosen } = moment;
   const actions = useRunMomentActions(moment);
   const { office } = ask;
-  const title = office.title;
+  const title = keepNumber(office.title);
   const place = officeRowPlace(office, t);
   const illustration = illustrationFor(office.officeTypeId);
   const celebrates = step.at === 'celebrating';
@@ -64,7 +69,8 @@ export function RunMoment({ moment, open }: { moment: Moment; open: boolean }): 
         office={{ title, place, closes: closesOf(ask, t, ctx), illustration }}
         // It leaves as it stood when the answer came.
         busy={step.at === 'sending' || celebrates}
-        failure={failureOf(step, actions.again, t)}
+        slow={actions.slow}
+        failure={failureOf(step, actions, t)}
         last={actions.last}
         limit={
           actions.toDrop === null

@@ -5,6 +5,7 @@ import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { t } from './helpers/catalog.ts';
 import { readCode } from './helpers/mailbox.ts';
+import { sayYes } from './helpers/nudges.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 
@@ -85,7 +86,7 @@ test('Run, pressed by a visitor, is asked once when they have signed up', async 
   await expect(question).toBeVisible();
   await expect(question).toContainText(title);
   await expectNoA11yViolations(page);
-  await page.getByTestId(run.questionPart.id('yes')).click();
+  await sayYes(page);
   await expect(page.getByTestId(run.celebration)).toContainText(title);
 
   // The run plan of that office opens, and nothing else says what was done.

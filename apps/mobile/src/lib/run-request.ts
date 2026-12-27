@@ -16,12 +16,15 @@ export type RunAsk = {
   onRan: (() => void) | null;
 };
 
-/** `opening`: the person's runs are read, and nothing is drawn yet. */
+/**
+ * `opening`: the person's runs are read, and nothing is drawn yet. Of the reasons, `offline` sent
+ * nothing, and `lost` sent the request and cannot tell what became of it.
+ */
 export type RunStep =
   | { at: 'opening' }
   | { at: 'asking' }
   | { at: 'sending' }
-  | { at: 'failed'; reason: ErrorCode | 'offline' }
+  | { at: 'failed'; reason: ErrorCode | 'offline' | 'lost' }
   | { at: 'celebrating' };
 
 export type RunMoment = {

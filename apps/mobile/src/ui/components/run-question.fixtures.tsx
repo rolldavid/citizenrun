@@ -57,6 +57,7 @@ const QUESTION = {
     illustration: 'county-treasurer',
   },
   busy: false,
+  slow: false,
   failure: null,
   last: false,
   limit: null,
@@ -79,6 +80,12 @@ export const STATES = {
     testID: 'gallery.run-question-long-office',
   },
   waiting: { ...QUESTION, busy: true, testID: 'gallery.run-question-waiting' },
+  waitingLong: {
+    ...QUESTION,
+    busy: true,
+    slow: true,
+    testID: 'gallery.run-question-waiting-long',
+  },
   failed: {
     ...QUESTION,
     failure: { text: 'Something went wrong on our side. Try again.', again: true },
@@ -108,6 +115,12 @@ export const STATES = {
     limit: CHOSEN,
     busy: true,
     testID: 'gallery.run-question-limit-waiting',
+  },
+  limitRefused: {
+    ...QUESTION,
+    limit: CHOSEN,
+    failure: { text: "You've reached today's limit for this. Try again later.", again: false },
+    testID: 'gallery.run-question-limit-refused',
   },
   limitFailed: {
     ...QUESTION,

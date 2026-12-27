@@ -256,8 +256,8 @@ describe('confirmRun', () => {
     runRoute({ kind: 'network_error' });
     const asked = ask();
     await yes(asked);
-    expect(runMoment()?.step).toEqual({ at: 'failed', reason: 'unavailable' });
-    expect(canTryAgain('unavailable')).toBe(true);
+    expect(runMoment()?.step).toEqual({ at: 'failed', reason: 'lost' });
+    expect(canTryAgain('lost')).toBe(true);
 
     runRoute(json(201, DETAIL));
     await yes(asked);

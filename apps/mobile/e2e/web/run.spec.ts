@@ -34,6 +34,7 @@ import {
   nudge,
   pressRun,
   pressRunAndSayYes,
+  sayYes,
   withdrawInPlace,
   withdrawRun,
 } from './helpers/nudges.ts';
@@ -483,7 +484,7 @@ test('with three runs open, Run offers to drop one and starts the new one', asyn
     await expectNoA11yViolations(page);
     await page.getByTestId(run.questionPart.id(`row-${dropped.id}`)).click();
     await expect(page.getByTestId(run.questionPart.id('ends'))).toContainText(dropped.office.title);
-    await page.getByTestId(run.questionPart.id('yes')).click();
+    await sayYes(page);
     await expect(page.getByTestId(run.celebration)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/office/${wanted.slug}/run$`));
     await expect(page.getByTestId(run.sheet)).toBeVisible();

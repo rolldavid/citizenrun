@@ -20,6 +20,7 @@ import { useAnnouncer } from '@/ui/use-announcer';
 import { usePresence } from './dialog';
 import { GradientSurface } from './gradient-surface';
 import { Pressable } from './pressable';
+import { DEAF_MS } from './run-press';
 import { Text } from './text';
 
 export type RunCelebrationProps = {
@@ -113,9 +114,6 @@ const SHAPES: readonly Shape[] = Array.from({ length: SHAPE_COUNT }, (_, index) 
   };
 });
 
-/** A press this soon after the yes is still that press; the window of the question has then left too. */
-const DEAF_MS = motion.duration.sheet + motion.duration.fade;
-
 function ShapeOnItsWay({
   shape,
   clock,
@@ -166,6 +164,7 @@ export function RunCelebration({
   useEffect(() => {
     if (!open) return undefined;
     playHaptic('success');
+    // The window of the question has left by then too.
     const listens = setTimeout(() => {
       setHears(true);
       // Said once the window of the question is gone, which hides all that is behind it.

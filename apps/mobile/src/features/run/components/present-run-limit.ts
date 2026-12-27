@@ -5,17 +5,23 @@ import type { DeclarationView, TFunction } from '@citizenrun/shared';
 import type { RunLimitProps, RunLimitRow } from '@/ui/components/run-limit';
 import { deadlineDate, officeRowClosing, officeRowPlace } from '@/ui/present';
 
+import { keepNumber } from './keep-number';
 import type { PresentCtx } from './present-run-plan';
 
 // After every date: the runs with none.
 const LAST = '~';
+
+/** Null too where the answer is of a server that did not send the date yet. */
+function electionDateOf(run: Partial<Pick<DeclarationView, 'electionDate'>>): string | null {
+  return run.electionDate ?? null;
+}
 
 /** The date of a run that says most about dropping it, and where the run stands among the others. */
 function dateOf(run: DeclarationView, t: TFunction, ctx: PresentCtx): { text: string; at: string } {
   const { office } = run;
   const zone = office.jurisdiction.timezone;
   const words = (date: string): string => deadlineDate(date, zone, ctx);
-  const own = run.electionDate;
+  const own = electionDateOf(run);
   if (own !== null && daysUntil(own, zone, ctx.now) < 0) {
     return { text: t('run:limit.over', { date: words(own) }), at: own };
   }
@@ -48,7 +54,7 @@ function endsOf(run: DeclarationView | undefined, t: TFunction): string {
   if (run === undefined) {
     return t('run:limit.ends');
   }
-  const office = run.office.title;
+  const office = keepNumber(run.office.title);
   const ends = run.publicListed
     ? t('run:limit.endsPublic', { office })
     : t('run:limit.endsPrivate', { office });
@@ -70,7 +76,7 @@ export function presentRunLimit(
       const date = dateOf(run, t, ctx);
       const row: RunLimitRow = {
         id: run.id,
-        title: run.office.title,
+        title: keepNumber(run.office.title),
         place: officeRowPlace(run.office, t),
         illustration: illustrationFor(run.office.officeTypeId),
         date: date.text,
@@ -82,7 +88,7 @@ export function presentRunLimit(
     .map(({ row }) => row);
   const dropped = runs.find((run) => run.id === chosen);
   const over = runs.length > LIMITS.openRunsAtOnce;
-  const name = dropped?.office.title ?? '';
+  const name = keepNumber(dropped?.office.title ?? '');
   return {
     title: t('run:limit.title', { count: runs.length }),
     body: over

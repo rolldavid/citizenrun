@@ -253,6 +253,7 @@ export const run = {
     no: 'Not now',
     close: 'Close',
     offline: 'No connection. Nothing was started.',
+    lost: "No connection. We don't know yet if your run started. Try again.",
     last: 'This will be your third. Three at a time is the most.',
   },
   // In the place of the question, for someone who runs for as many offices as one account may.
@@ -275,6 +276,7 @@ export const run = {
     choose: 'Choose one to drop',
     yes: 'Drop {{office}} and run',
     drop: 'Drop {{office}}',
+    lost: "No connection. We don't know yet if it was dropped. Try again.",
     ends: 'The plan of the one you drop is closed and its reminders stop.',
     endsPrivate: 'Your plan for {{office}} is closed and its reminders stop.',
     endsPublic:

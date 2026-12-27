@@ -22,6 +22,7 @@ import { askWithRuns, endRun, runMoment, stepRun } from '@/lib/run-request';
 import type { RunAsk, RunStep } from '@/lib/run-request';
 import { getSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode } from '@/lib/view-models/query';
+import type { ApiFailure } from '@/lib/view-models/query';
 
 import { forgetDeclaration } from './forget-declaration';
 
@@ -100,33 +101,111 @@ export function atRunLimit(runs: readonly DeclarationView[] | null): boolean {
   return runs !== null && runs.length >= LIMITS.openRunsAtOnce;
 }
 
+/** The person's open run for the office that is asked about, where the runs hold one. */
+function runOfAsk(
+  ask: RunAsk,
+  runs: readonly DeclarationView[] | null,
+): DeclarationView | undefined {
+  return runs?.find((run) => run.office.id === ask.office.id);
+}
+
+/** Every place the office is cached in reads Running, and the lists of the person's runs are read again. */
+function markRunning(ask: RunAsk, declarationId: string, client: QueryClient): void {
+  const { id } = ask.office;
+  patchOfficeViewerEverywhere(client, id, { running: true, declarationId });
+  applyFeedPatch(client, { entity: 'office', id, running: true });
+  void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
+  void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
+}
+
+/** The person runs for the office already, from another device: nothing is asked, and the plan opens. */
+function showPlanInstead(ask: RunAsk, run: DeclarationView, client: QueryClient): void {
+  markRunning(ask, run.id, client);
+  if (endRun(ask) && ask.openPlan) {
+    navigateTo(planHref(ask));
+  }
+}
+
 /** Opens the question of a press, or the choice of a run to drop, once it is known which. */
 export async function openRun(ask: RunAsk, client: QueryClient): Promise<void> {
   const runs = await knownRuns(client);
   const now = runMoment();
-  if (now?.ask === ask && now.step.at === 'opening') {
-    askWithRuns(ask, runs);
+  if (now?.ask !== ask || now.step.at !== 'opening') {
+    return;
   }
+  const own = runOfAsk(ask, runs);
+  if (own === undefined) {
+    askWithRuns(ask, runs);
+  } else {
+    showPlanInstead(ask, own, client);
+  }
+}
+
+/** Says a failure in the question, or by a toast where its page was left while it waited. */
+function sayFailure(ask: RunAsk, reason: FailureReason): void {
+  if (!stepRun(ask, { at: 'failed', reason })) {
+    reportActionFailure(reason === 'offline' || reason === 'lost' ? 'unavailable' : reason);
+  }
+}
+
+/** True where the request may have done its work all the same: no answer came, or the server broke. */
+function mayHaveWorked(failure: ApiFailure): boolean {
+  return failure.kind !== 'api' || failure.status >= 500;
+}
+
+/** What to say of a request that may have worked, once the runs were read again. */
+function reasonOf(failure: ApiFailure, runs: readonly DeclarationView[] | null): FailureReason {
+  return failure.kind !== 'api' && runs === null ? 'lost' : failureCode(failure);
 }
 
 /**
  * Drops one of more runs than an account may have today, as runs from before the limit can be. The
- * choice stays open with the ones that are left.
+ * choice stays open with the ones that are left. The runs are read first: a run is dropped only to
+ * make room for an office the person does not run for yet.
  */
-async function dropOne(ask: RunAsk, run: DeclarationView, client: QueryClient): Promise<void> {
+async function dropOne(
+  ask: RunAsk,
+  run: DeclarationView,
+  client: QueryClient,
+  stillThem: () => boolean,
+): Promise<void> {
+  const isIt = (other: DeclarationView): boolean => other.id === run.id;
+  const before = await readRuns(client);
+  if (!stillThem()) {
+    endRun(ask);
+    return;
+  }
+  if (before === null) {
+    sayFailure(ask, onlineManager.isOnline() ? 'unavailable' : 'offline');
+    return;
+  }
+  const own = runOfAsk(ask, before);
+  if (own !== undefined) {
+    showPlanInstead(ask, own, client);
+    return;
+  }
+  if (!before.some(isIt) || before.length <= LIMITS.openRunsAtOnce) {
+    askWithRuns(ask, before);
+    return;
+  }
+
   const sent = await attempt(() => withdrawDeclaration(run.id));
   const code = sent.ok ? null : failureCode(sent.failure);
-  if (code === null || code === 'not_found') {
-    const left = runMoment()?.runs?.filter((other) => other.id !== run.id) ?? null;
-    askWithRuns(ask, left);
+  const after = sent.ok || !mayHaveWorked(sent.failure) ? null : await readRuns(client);
+  if (!stillThem()) {
+    endRun(ask);
+    return;
+  }
+  if (code === null || code === 'not_found' || (after !== null && !after.some(isIt))) {
+    askWithRuns(ask, after ?? before.filter((other) => !isIt(other)));
     await forgetDeclaration(client, officeOf(run));
     return;
   }
   if (SILENT_CODES.has(code)) {
     endRun(ask);
-  } else if (!stepRun(ask, { at: 'failed', reason: onlineManager.isOnline() ? code : 'offline' })) {
-    reportActionFailure(code);
+    return;
   }
+  sayFailure(ask, sent.ok ? code : reasonOf(sent.failure, after));
 }
 
 function officeOf(run: DeclarationView): Parameters<typeof forgetDeclaration>[1] {
@@ -144,9 +223,27 @@ async function forgetDropped(run: DeclarationView, client: QueryClient): Promise
   }
 }
 
+/** The run stands: everything says so, and it is celebrated. */
+function started(
+  ask: RunAsk,
+  declarationId: string,
+  dropped: DeclarationView | undefined,
+  client: QueryClient,
+): void {
+  markRunning(ask, declarationId, client);
+  if (dropped !== undefined) {
+    void forgetDropped(dropped, client);
+  }
+  ask.onRan?.();
+  if (!stepRun(ask, { at: 'celebrating' })) {
+    requestNudge('after_run', planHref(ask));
+  }
+}
+
 /**
  * The yes. Not optimistic: nothing reads Running before the server has answered. Two quick presses
- * send one request, because the first one moves the ask on at once.
+ * send one request, because the first one moves the ask on at once. Where no answer comes the runs
+ * say what became of it.
  */
 export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void> {
   const now = runMoment();
@@ -164,70 +261,69 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
     return;
   }
   stepRun(ask, { at: 'sending' });
-  if (dropped !== undefined && runs !== null && runs.length > LIMITS.openRunsAtOnce) {
-    await dropOne(ask, dropped, client);
-    return;
-  }
-  const { office } = ask;
   const cache = client.getQueryCache();
   // The record of who is here: another one after the answer is another person.
   const person = cache.find({ queryKey: getGetMeQueryKey() });
+  const stillThem = (): boolean =>
+    getSessionPresence() === 'present' &&
+    (person === undefined || cache.find({ queryKey: getGetMeQueryKey() }) === person);
+  if (dropped !== undefined && runs !== null && runs.length > LIMITS.openRunsAtOnce) {
+    await dropOne(ask, dropped, client, stillThem);
+    return;
+  }
+  const { office } = ask;
   // No ballot line: it is chosen in the plan. An empty body still: the client sends a JSON content
   // type, and the API reads no body under it as a malformed request.
   const sent = await attempt(() =>
     runForOffice(office.id, dropped === undefined ? {} : { insteadOf: dropped.id }),
   );
-  if (
-    getSessionPresence() !== 'present' ||
-    (person !== undefined && cache.find({ queryKey: getGetMeQueryKey() }) !== person)
-  ) {
+  if (!stillThem()) {
     endRun(ask);
     return;
   }
-
-  if (!sent.ok) {
-    const code = failureCode(sent.failure);
-    // More runs than this device knew of, or the one to drop is gone: the choice is made again.
-    if (code === 'run_limit_reached' || (code === 'not_found' && dropped !== undefined)) {
-      const left = await readRuns(client);
-      const gone = left !== null && !left.some((run) => run.id === dropped?.id);
-      if (
-        (atRunLimit(left) && (code === 'run_limit_reached' || gone)) ||
-        (code === 'not_found' && gone)
-      ) {
-        askWithRuns(ask, left);
-        return;
-      }
-    }
-    if (REFRESHING_CODES.has(code)) {
-      void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(office.slug) });
-    }
-    if (SILENT_CODES.has(code)) {
-      endRun(ask);
-      return;
-    }
-    const reason = onlineManager.isOnline() ? code : 'offline';
-    // The page of the question was left while it waited: a toast says it where the person is now.
-    if (!stepRun(ask, { at: 'failed', reason })) {
-      reportActionFailure(code);
-    }
+  if (sent.ok) {
+    // A 201, or the 200 of the declaration that was open already.
+    const { declaration } = sent.value;
+    client.setQueryData(getGetDeclarationQueryKey(declaration.id), sent.value);
+    started(ask, declaration.id, dropped, client);
     return;
   }
 
-  // A 201, or the 200 of the declaration that was open already.
-  const { declaration } = sent.value;
-  client.setQueryData(getGetDeclarationQueryKey(declaration.id), sent.value);
-  patchOfficeViewerEverywhere(client, office.id, { running: true, declarationId: declaration.id });
-  applyFeedPatch(client, { entity: 'office', id: office.id, running: true });
-  void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
-  void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
-  if (dropped !== undefined) {
-    void forgetDropped(dropped, client);
+  const code = failureCode(sent.failure);
+  const unsure = mayHaveWorked(sent.failure);
+  // More runs than this device knew of, or the one to drop is gone.
+  const moved = code === 'run_limit_reached' || (code === 'not_found' && dropped !== undefined);
+  const left = unsure || moved ? await readRuns(client) : null;
+  if (!stillThem()) {
+    endRun(ask);
+    return;
   }
-  ask.onRan?.();
-  if (!stepRun(ask, { at: 'celebrating' })) {
-    requestNudge('after_run', planHref(ask));
+  const own = runOfAsk(ask, left);
+  if (own !== undefined) {
+    if (unsure) {
+      started(ask, own.id, dropped, client);
+    } else {
+      showPlanInstead(ask, own, client);
+    }
+    return;
   }
+  const gone = left !== null && !left.some((run) => run.id === dropped?.id);
+  if (
+    (code === 'run_limit_reached' && atRunLimit(left)) ||
+    (code === 'not_found' && moved && gone)
+  ) {
+    // The choice is made again, or the question comes back where there is room now.
+    askWithRuns(ask, left);
+    return;
+  }
+  if (REFRESHING_CODES.has(code)) {
+    void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(office.slug) });
+  }
+  if (SILENT_CODES.has(code)) {
+    endRun(ask);
+    return;
+  }
+  sayFailure(ask, reasonOf(sent.failure, left));
 }
 
 /** Not now: nothing was sent. While the server is being asked the question cannot be left this way. */
@@ -235,6 +331,19 @@ export function declineRun(ask: RunAsk): void {
   if (runMoment()?.step.at !== 'sending') {
     endRun(ask);
   }
+}
+
+/**
+ * Closed while the server still had not answered after a long wait. The request goes on: its answer
+ * is taken in when it comes, and until then the next press reads the runs and the office anew.
+ */
+export function stopWaiting(ask: RunAsk, client: QueryClient): void {
+  if (!endRun(ask)) {
+    return;
+  }
+  void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
+  void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
+  void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(ask.office.slug) });
 }
 
 /** The celebration is over, by its time or by a press: the plan opens, or shows where it stands. */

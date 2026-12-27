@@ -13,6 +13,7 @@ import { Notice } from './notice';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
 import { useRadioKeys } from './radio-keys';
+import { NoHeldKey } from './run-press';
 import { Text } from './text';
 
 /** One office the person runs for, as it is chosen to be dropped. */
@@ -213,7 +214,9 @@ export function RunLimitAnswers({
   failure,
   yes,
   ready,
+  canAnswer,
   busy,
+  slow,
   onYes,
   onClose,
   testID,
@@ -223,41 +226,48 @@ export function RunLimitAnswers({
   yes: string;
   /** False until a row is chosen. */
   ready: boolean;
+  /** False where the server refused for good: only the way out is left. */
+  canAnswer: boolean;
   busy: boolean;
+  slow: boolean;
   onYes: () => void;
   onClose: () => void;
   testID: string;
 }): JSX.Element {
   const { t } = useTranslation('run');
   return (
-    <View style={ANSWERS}>
-      <View aria-live="polite" testID={`${testID}-ends`}>
-        <Text role="caption" tone="secondary">
-          {ends}
-        </Text>
+    <NoHeldKey>
+      <View style={ANSWERS}>
+        <View aria-live="polite" testID={`${testID}-ends`}>
+          <Text role="caption" tone="secondary">
+            {ends}
+          </Text>
+        </View>
+        {failure === null ? null : (
+          <Notice kind="error" text={failure} testID={`${testID}-failure`} />
+        )}
+        {canAnswer ? (
+          <Button
+            variant="run"
+            size="lg"
+            fullWidth={true}
+            label={ready ? yes : t('limit.choose')}
+            disabled={!ready}
+            busy={busy}
+            testID={`${testID}-yes`}
+            onPress={onYes}
+          />
+        ) : null}
+        <Button
+          variant="quiet"
+          size="lg"
+          fullWidth={true}
+          label={canAnswer && !busy ? t('question.no') : t('question.close')}
+          disabled={busy && !slow}
+          testID={`${testID}-no`}
+          onPress={onClose}
+        />
       </View>
-      {failure === null ? null : (
-        <Notice kind="error" text={failure} testID={`${testID}-failure`} />
-      )}
-      <Button
-        variant="run"
-        size="lg"
-        fullWidth={true}
-        label={ready ? yes : t('limit.choose')}
-        disabled={!ready}
-        busy={busy}
-        testID={`${testID}-yes`}
-        onPress={onYes}
-      />
-      <Button
-        variant="quiet"
-        size="lg"
-        fullWidth={true}
-        label={t('question.no')}
-        disabled={busy}
-        testID={`${testID}-no`}
-        onPress={onClose}
-      />
-    </View>
+    </NoHeldKey>
   );
 }

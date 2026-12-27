@@ -13,7 +13,7 @@ import { useRunOffice } from '@/features/office';
 import { RunHost } from '@/features/run/root';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
-import { resetRunMoment, runMoment } from '@/lib/run-request';
+import { askToRun, resetRunMoment, runMoment } from '@/lib/run-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
   fixtureDeclarationDetail,
@@ -27,6 +27,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { finishSignIn } from '@/test/run';
 import { Button } from '@/ui/components/button';
+import { DEAF_MS } from '@/ui/components/run-press';
 import { ToastHost } from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 
@@ -161,7 +162,7 @@ async function pressRun(): Promise<void> {
   screen.getByTestId('page.run').focus();
   fireEvent.click(screen.getByTestId('page.run'));
   await pass();
-  await pass(motion.duration.sheet);
+  await pass(DEAF_MS);
 }
 
 async function press(testID: string): Promise<void> {
@@ -286,6 +287,7 @@ describe('three offices already', () => {
   });
 
   it('a failure stays in place, the old runs stand, and the same press tries again', async () => {
+    // No answer came, and the runs say that nothing was done.
     runReply = () => ({ kind: 'network_error' });
     mount();
     await pressRun();
@@ -388,7 +390,10 @@ describe('around the limit', () => {
       {
         method: 'DELETE',
         path: `/v1/declarations/${fourth.id}`,
-        reply: { kind: 'empty', status: 204 },
+        reply: () => {
+          mine = THREE;
+          return { kind: 'empty', status: 204 };
+        },
       },
     ];
     useRoutes();
@@ -398,7 +403,6 @@ describe('around the limit', () => {
     expect(words()).toContain('drop 2 of them, one at a time');
     await press(rowOf(fourth));
     expect(yes().textContent).toBe('Drop County Assessor');
-    mine = THREE;
     await press('run.question-yes');
     expect(sent('POST', RUN_PATH)).toEqual([]);
     expect(words()).toContain("You're running for 3 offices");
@@ -440,5 +444,225 @@ describe('around the limit', () => {
     await pass(motion.duration.sheet);
     expect(words()).toContain("You're running for 3 offices");
     expect(runMoment()?.step.at).toBe('asking');
+  });
+});
+
+/** The person's own run for the office of the page. */
+const HERE: DeclarationView = { ...DETAIL.declaration, office: OFFICE };
+const failureText = (): string => screen.queryByTestId('run.question-failure')?.textContent ?? '';
+const deleted = (): number => stub.requests.filter((request) => request.method === 'DELETE').length;
+
+describe('an answer that never came', () => {
+  it.each([
+    ['a swap', THREE],
+    ['a plain start', []],
+  ])('goes on as a success after %s the server did', async (_name, open) => {
+    mine = open;
+    runReply = () => {
+      mine = [HERE, ...open.filter((run) => run !== LATER)];
+      return { kind: 'network_error' };
+    };
+    mount();
+    await pressRun();
+    if (open.length > 0) await press(rowOf(LATER));
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH)).toHaveLength(1);
+    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+    expect(calendarFake.calls).toHaveLength(open.length > 0 ? 1 : 0);
+    await pass(motion.duration.celebrationHold);
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+  });
+
+  it('reads the runs too where the server broke', async () => {
+    mine = [];
+    runReply = () => {
+      mine = [HERE];
+      return apiError(500, 'internal');
+    };
+    mount();
+    await pressRun();
+    await press('run.question-yes');
+    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+  });
+
+  it('says that nobody knows yet where the runs cannot be read, and tries again', async () => {
+    mine = [];
+    runReply = () => {
+      mineReply = () => ({ kind: 'network_error' });
+      return { kind: 'network_error' };
+    };
+    mount();
+    await pressRun();
+    await press('run.question-yes');
+    expect(failureText()).toBe("No connection. We don't know yet if your run started. Try again.");
+    runReply = () => json(200, DETAIL);
+    await press('run.question-yes');
+    expect(screen.queryByTestId('run.celebration')).not.toBeNull();
+  });
+
+  it('counts a drop whose answer was lost by what the runs say', async () => {
+    const fourth = runOf(4, 'County Assessor');
+    mine = [...THREE, fourth];
+    more = [
+      {
+        method: 'DELETE',
+        path: `/v1/declarations/${fourth.id}`,
+        reply: () => {
+          mine = THREE;
+          return { kind: 'network_error' };
+        },
+      },
+    ];
+    useRoutes();
+    mount();
+    await pressRun();
+    await press(rowOf(fourth));
+    await press('run.question-yes');
+    expect(failureText()).toBe('');
+    expect(words()).toContain("You're running for 3 offices");
+  });
+});
+
+describe('an office run for already, from another device', () => {
+  it.each([
+    ['one', [HERE]],
+    ['three', [HERE, LATER, UNKNOWN]],
+    ['four', [HERE, LATER, UNKNOWN, OVER]],
+  ])('opens its plan with %s open, and asks and drops nothing', async (_name, open) => {
+    const client = queryClient.get();
+    client.setQueryData(getGetOfficeQueryKey(OFFICE.slug), OFFICE);
+    mine = open;
+    mount();
+    await pressRun();
+    expect(sheet()).toBeNull();
+    expect(runMoment()).toBeNull();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    expect(client.getQueryData<OfficeSummary>(getGetOfficeQueryKey(OFFICE.slug))?.viewer).toEqual(
+      expect.objectContaining({ running: true, declarationId: HERE.id }),
+    );
+    expect(sent('POST', RUN_PATH)).toEqual([]);
+    expect(deleted()).toBe(0);
+  });
+
+  it('drops nothing where the run began after the choice opened', async () => {
+    const fourth = runOf(4, 'County Assessor');
+    mine = [...THREE, fourth];
+    mount();
+    await pressRun();
+    await press(rowOf(fourth));
+    mine = [HERE, ...THREE, fourth];
+    await press('run.question-yes');
+    expect(deleted()).toBe(0);
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    expect(sheet()).toBeNull();
+  });
+});
+
+describe('the presses round the question', () => {
+  it('a server that does not send the election day yet breaks nothing', async () => {
+    mine = THREE.map((run) => {
+      const older: Partial<DeclarationView> = { ...run };
+      delete older.electionDate;
+      return older as DeclarationView;
+    });
+    mount();
+    await pressRun();
+    expect(rows()).toHaveLength(3);
+    expect(words()).toContain('Election date not known yet');
+  });
+
+  it('the second click of a double click neither closes the question nor says yes', async () => {
+    mine = [];
+    mount();
+    fireEvent.click(screen.getByTestId('page.run'));
+    await pass();
+    await pass(DEAF_MS - 100);
+    fireEvent.click(screen.getByTestId('run.question-scrim'));
+    fireEvent.click(yes());
+    fireEvent.click(screen.getByTestId('run.question-no'));
+    await pass();
+    expect(sheet()).not.toBeNull();
+    expect(sent('POST', RUN_PATH)).toEqual([]);
+    await pass(100);
+    await press('run.question-yes');
+    expect(sent('POST', RUN_PATH)).toHaveLength(1);
+  });
+
+  it.each([
+    ['the question', []],
+    ['the choice', THREE],
+  ])('a key held down since Run presses no button of %s', async (_name, open) => {
+    mine = open;
+    mount();
+    await pressRun();
+    if (open.length > 0) await press(rowOf(LATER));
+    // False: the browser is told not to press the button.
+    expect(fireEvent.keyDown(yes(), { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(yes(), { key: 'Tab', repeat: true })).toBe(true);
+    expect(fireEvent.keyDown(yes(), { key: 'Enter' })).toBe(true);
+  });
+
+  it('a refusal for good leaves only the way out, until another row is chosen', async () => {
+    runReply = () => apiError(429, 'daily_limit_reached');
+    mount();
+    await pressRun();
+    await press(rowOf(LATER));
+    await press('run.question-yes');
+    expect(failureText()).toContain("today's limit");
+    expect(screen.queryByTestId('run.question-yes')).toBeNull();
+    expect(screen.getByTestId('run.question-no').textContent).toBe('Close');
+    await press('run.question-no');
+    expect(sheet()).toBeNull();
+  });
+
+  it('can be closed after a long wait, and the next press reads what became of it', async () => {
+    mine = [];
+    runReply = () => ({ kind: 'hang' });
+    mount();
+    await pressRun();
+    await press('run.question-yes');
+    const no = (): HTMLElement => screen.getByTestId('run.question-no');
+    await pass(9_000);
+    expect(no().getAttribute('aria-disabled')).toBe('true');
+    expect(screen.queryByTestId('run.question-scrim')).toBeNull();
+    await pass(1_000);
+    expect(no().textContent).toBe('Close');
+    await press('run.question-no');
+    expect(sheet()).toBeNull();
+
+    mine = [HERE];
+    await pressRun();
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    expect(sent('POST', RUN_PATH)).toHaveLength(1);
+  });
+
+  it('an ask made on the way to its page goes when the person ends up elsewhere', async () => {
+    mine = [];
+    act(() => {
+      setRoute('/sign-in');
+    });
+    mount();
+    act(() => {
+      askToRun({ office: OFFICE, path: PAGE, openPlan: true, onRan: null });
+    });
+    await pass();
+    expect(runMoment()).not.toBeNull();
+    act(() => {
+      setRoute('/explore');
+    });
+    await pass();
+    expect(runMoment()).toBeNull();
+    act(() => {
+      setRoute(PAGE);
+    });
+    await pass(DEAF_MS);
+    expect(sheet()).toBeNull();
+  });
+
+  it('keeps a number on the line of the word before it', async () => {
+    mine = [runOf(5, 'School Board Member, District 2'), LATER, UNKNOWN];
+    mount();
+    await pressRun();
+    expect(words()).toContain('School Board Member, District\u00a02');
   });
 });

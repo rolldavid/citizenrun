@@ -97,6 +97,7 @@ async function sendHelp(userId: string, client: QueryClient): Promise<Outcome> {
  * already asks nothing: its plan opens.
  */
 async function askAboutRun(slug: string, path: Href, client: QueryClient): Promise<Outcome> {
+  const from = currentPath();
   const read = await attempt(() => getOffice(slug));
   if (!read.ok) {
     return { ok: false, code: failureCode(read.failure) };
@@ -104,6 +105,11 @@ async function askAboutRun(slug: string, path: Href, client: QueryClient): Promi
   // The answer to the visitor said "not running" of everything; each screen reads it again.
   void client.invalidateQueries();
   if (getSessionPresence() !== 'present') {
+    return { ok: true, opens: null };
+  }
+  // They went somewhere else meanwhile: nothing opens over that page, nor when they come back later.
+  const here = currentPath();
+  if (here !== path && here !== from) {
     return { ok: true, opens: null };
   }
   const office = read.value;

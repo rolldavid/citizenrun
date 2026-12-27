@@ -27,6 +27,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { finishSignIn } from '@/test/run';
 import { Button } from '@/ui/components/button';
+import { DEAF_MS } from '@/ui/components/run-press';
 import { ToastHost } from '@/ui/components/toast';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -127,7 +128,7 @@ async function pressRun(): Promise<void> {
   screen.getByTestId('page.run').focus();
   fireEvent.click(screen.getByTestId('page.run'));
   // Two frames: the question is laid out, then it is there and the focus is on its yes.
-  await pass(motion.duration.sheet);
+  await pass(DEAF_MS);
 }
 
 /** The same test from the start, on a new page. */
@@ -231,7 +232,9 @@ describe('the question', () => {
     mount();
     await pressRun();
     await sayYes();
-    expect(screen.getByTestId('run.question-failure').textContent).toContain("isn't available");
+    expect(screen.getByTestId('run.question-failure').textContent).toContain(
+      "We don't know yet if your run started. Try again.",
+    );
     expect(yes().textContent).toBe('Try again');
     expect(document.activeElement).toBe(yes());
     expect(celebration()).toBeNull();
@@ -324,7 +327,7 @@ describe('a visitor', () => {
     });
     routerCalls.length = 0;
     await finishSignIn();
-    await pass(motion.duration.sheet);
+    await pass(DEAF_MS);
     expect(question()).not.toBeNull();
     expect(sent()).toBe(0);
     expect(routerCalls).toEqual([]);

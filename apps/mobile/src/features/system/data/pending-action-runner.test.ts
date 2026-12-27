@@ -122,6 +122,21 @@ describe('runPendingAction', () => {
       expect(routerCalls).toEqual([{ op: 'push', path: `${page}/run` }]);
     });
 
+    it('asks nothing when the person has gone to another page meanwhile', async () => {
+      answer(
+        read,
+        () => {
+          trackCurrentPath('/explore');
+          return json(200, office);
+        },
+        'GET',
+      );
+      await press({ kind: 'run', ...OFFICE }, page);
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([]);
+      expect(pendingActionResult()).toBeNull();
+    });
+
     it('asks nothing where running is closed', async () => {
       answer(read, json(200, { ...office, filingStatus: 'closed' }), 'GET');
       await press({ kind: 'run', ...OFFICE }, page);

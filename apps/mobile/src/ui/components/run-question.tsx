@@ -11,6 +11,7 @@ import { Button } from './button';
 import { Icon } from './icon';
 import { Notice } from './notice';
 import { OfficeTile } from './office-tile';
+import { NoHeldKey, useHears } from './run-press';
 import { RunLimit, RunLimitAnswers } from './run-limit';
 import type { RunLimitProps } from './run-limit';
 import { Sheet } from './sheet';
@@ -32,6 +33,8 @@ export type RunQuestionProps = {
   };
   /** The server is being asked: the yes shows the wait, and nothing closes the question. */
   busy: boolean;
+  /** The wait is long: the question can be closed, and what was sent goes on. */
+  slow: boolean;
   /** What went wrong, in one sentence; `again` where the same press can still succeed. */
   failure: { text: string; again: boolean } | null;
   /** True where one more run makes as many as an account may have: said in one quiet line. */
@@ -65,6 +68,7 @@ export function RunQuestion({
   onYes,
   office,
   busy,
+  slow,
   failure,
   last,
   limit,
@@ -75,6 +79,15 @@ export function RunQuestion({
   const failed = failure !== null;
   const limited = limit !== null;
   const canAnswer = failure === null || failure.again;
+  const held = busy && !slow;
+  // The second click of a double click on Run meets the question that the first one opened.
+  const hears = useHears(open);
+  const say = (): void => {
+    if (hears) onYes();
+  };
+  const close = (): void => {
+    if (hears) onClose();
+  };
 
   // Again after a failure: the button that waited could not hold the focus.
   useEffect(() => {
@@ -95,20 +108,22 @@ export function RunQuestion({
     return (
       <Sheet
         open={open}
-        onClose={onClose}
+        onClose={close}
         label={limit.title}
         dialogWidth={size.signUpDialog}
-        dismissible={!busy}
+        dismissible={!held}
         testID={testID}
         footer={
           <RunLimitAnswers
             ends={ends}
             failure={failure?.text ?? null}
             yes={words}
-            ready={limit.chosen !== null && canAnswer}
+            ready={limit.chosen !== null}
+            canAnswer={canAnswer}
             busy={busy}
-            onYes={onYes}
-            onClose={onClose}
+            slow={slow}
+            onYes={say}
+            onClose={close}
             testID={testID}
           />
         }
@@ -127,40 +142,42 @@ export function RunQuestion({
   return (
     <Sheet
       open={open}
-      onClose={onClose}
+      onClose={close}
       label={t('question.title')}
       dialogWidth={size.signUpDialog}
-      dismissible={!busy}
+      dismissible={!held}
       testID={testID}
       footer={
-        <View style={FOOT}>
-          {failure === null ? null : (
-            <Notice kind="error" text={failure.text} testID={`${testID}-failure`} />
-          )}
-          <View style={ANSWERS}>
-            {canAnswer ? (
+        <NoHeldKey>
+          <View style={FOOT}>
+            {failure === null ? null : (
+              <Notice kind="error" text={failure.text} testID={`${testID}-failure`} />
+            )}
+            <View style={ANSWERS}>
+              {canAnswer ? (
+                <Button
+                  ref={yes}
+                  variant="run"
+                  size="lg"
+                  fullWidth={true}
+                  label={failed ? t('question.again') : t('question.yes')}
+                  busy={busy}
+                  testID={`${testID}-yes`}
+                  onPress={say}
+                />
+              ) : null}
               <Button
-                ref={yes}
-                variant="run"
+                variant="quiet"
                 size="lg"
                 fullWidth={true}
-                label={failed ? t('question.again') : t('question.yes')}
-                busy={busy}
-                testID={`${testID}-yes`}
-                onPress={onYes}
+                label={canAnswer && !busy ? t('question.no') : t('question.close')}
+                disabled={held}
+                testID={`${testID}-no`}
+                onPress={close}
               />
-            ) : null}
-            <Button
-              variant="quiet"
-              size="lg"
-              fullWidth={true}
-              label={canAnswer ? t('question.no') : t('question.close')}
-              disabled={busy}
-              testID={`${testID}-no`}
-              onPress={onClose}
-            />
+            </View>
           </View>
-        </View>
+        </NoHeldKey>
       }
     >
       <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>

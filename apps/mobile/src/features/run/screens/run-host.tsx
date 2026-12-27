@@ -61,7 +61,13 @@ export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | nu
   if (ask !== null && here && arrived !== ask) {
     setArrived(ask);
   }
-  const left = ask !== null && ((arrived === ask && !here) || !present);
+  // Or the person was on the way to it and went somewhere else.
+  const [asked, setAsked] = useState<{ ask: RunMoment['ask']; path: string } | null>(null);
+  if (ask !== null && asked?.ask !== ask) {
+    setAsked({ ask, path });
+  }
+  const elsewhere = asked !== null && asked.ask === ask && asked.path !== path;
+  const left = ask !== null && ((!here && (arrived === ask || elsewhere)) || !present);
   useEffect(() => {
     if (!left) return;
     if (parts === null) endRun(ask);
