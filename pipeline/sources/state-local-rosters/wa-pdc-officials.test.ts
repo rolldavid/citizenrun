@@ -22,6 +22,7 @@ import {
   waPdcFilingWindow,
   waPdcOfficialsUrl,
   waPdcRowOfficeTitle,
+  waPdcTermYears,
 } from './wa-pdc-officials.ts';
 
 const NOW = new Date('2026-12-21T16:00:00.000Z');
@@ -935,15 +936,15 @@ describe('readWaPdcOfficials', () => {
         candidate_committee_status: 'Candidate declared',
       },
       {
-        id: 'ca-2021-302',
+        id: 'ca-2023-302',
         person_id: 'P-302',
         filer_name: 'Alex Portmember',
         office: 'PORT COMMISSIONER',
         jurisdiction: 'PORT OF CEDAR BAY',
         jurisdiction_type: 'Local',
         position: '2',
-        election_year: '2021',
-        election_date: '2021-11-02T00:00:00.000',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
         general_election_status: 'Won Unopposed',
         candidate_committee_status: 'Candidate declared',
       },
@@ -963,11 +964,194 @@ describe('readWaPdcOfficials', () => {
       counts: { documents: 2, rows: 2, holders: 2, droppedContact: 0, unread: 0 },
     });
     if (read.kind === 'ok') {
-      expect(read.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.electionYears])).toEqual([
-        ['Port of Cedar Bay', 'Position 2', 'Alex Portmember', [2021]],
-        ['Sample Fire Prot Dist 01', 'Position 1', 'Sam A Example', [2021]],
+      expect(
+        read.rows.map((r) => [
+          r.unit.name,
+          r.seat,
+          r.holder?.full,
+          r.electionYears,
+          r.termEnd,
+          r.termYears,
+        ]),
+      ).toEqual([
+        ['Port of Cedar Bay', 'Position 2', 'Alex Portmember', [2023], null, null],
+        ['Sample Fire Prot Dist 01', 'Position 1', 'Sam A Example', [2021], '2027-12-31', 6],
       ]);
       expect(read.rows[0]?.sourceUrl).toBe(WA_PDC_SUMMARY_SOURCE_PAGE);
+      expect(read.personKeyChanges).toEqual([
+        {
+          personId: 'P-301',
+          oldName: 'EXAMPLE SAM A',
+          newName: 'Sam A Example',
+          oldNameKey: 'example a',
+          newNameKey: 'sam example',
+        },
+      ]);
     }
+  });
+
+  it('applies 4-year terms to large countywide ports and park & recreation districts, 6-year terms to metropolitan park districts, and null when unknown', () => {
+    expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF SEATTLE')).toBe(4);
+    expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF TACOMA')).toBe(4);
+    expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF OLYMPIA')).toBe(4);
+    expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF BELLINGHAM')).toBe(4);
+    expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF VANCOUVER')).toBeNull();
+    expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF CEDAR BAY')).toBeNull();
+
+    expect(waPdcTermYears('PARK & RECREATION COMMISSIONER', 'SAMPLE PARK & REC DIST 1')).toBe(4);
+    expect(
+      waPdcTermYears('PARK & RECREATION COMMISSIONER', 'SAN JUAN ISLAND PARK AND RECREATION DIST'),
+    ).toBe(4);
+    expect(
+      waPdcTermYears(
+        'PARK & RECREATION COMMISSIONER',
+        'BAINBRIDGE ISLAND METROPOLITAN PARK & RECREATION DIST',
+      ),
+    ).toBe(6);
+    expect(waPdcTermYears('PARK & RECREATION COMMISSIONER', 'METRO PARKS TACOMA')).toBe(6);
+    expect(waPdcTermYears('PARK & RECREATION COMMISSIONER', 'SAMPLE PARK DIST 1')).toBeNull();
+
+    const summaryRows = [
+      // Port of Seattle 2023 winner -> 4-year term ending 2027-12-31 (not 2029-12-31).
+      {
+        id: 'ca-2023-seattle-port',
+        person_id: 'P-801',
+        filer_name: 'Morgan Harbor',
+        office: 'PORT COMMISSIONER',
+        jurisdiction: 'PORT OF SEATTLE',
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Port of Seattle 2021 winner -> expired 2025-12-31, must NOT stand on 2026-12-21.
+      {
+        id: 'ca-2021-seattle-port',
+        person_id: 'P-802',
+        filer_name: 'Past Harbor',
+        office: 'PORT COMMISSIONER',
+        jurisdiction: 'PORT OF SEATTLE',
+        jurisdiction_type: 'Local',
+        position: '2',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Non-countywide/unknown port 2023 winner -> termEnd null, termYears null.
+      {
+        id: 'ca-2023-other-port',
+        person_id: 'P-803',
+        filer_name: 'Taylor Dock',
+        office: 'PORT COMMISSIONER',
+        jurisdiction: 'PORT OF VANCOUVER',
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Park & Recreation district 2021 winner -> 4-year term ended 2025-12-31, must NOT stand.
+      {
+        id: 'ca-2021-park-rec',
+        person_id: 'P-804',
+        filer_name: 'Former Parkrec',
+        office: 'PARK & RECREATION COMMISSIONER',
+        jurisdiction: 'ISLAND PARK & RECREATION DISTRICT',
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Park & Recreation district 2023 winner -> 4-year term ending 2027-12-31.
+      {
+        id: 'ca-2023-park-rec',
+        person_id: 'P-805',
+        filer_name: 'Jordan Trail',
+        office: 'PARK & RECREATION COMMISSIONER',
+        jurisdiction: 'ISLAND PARK & RECREATION DISTRICT',
+        jurisdiction_type: 'Local',
+        position: '2',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Metropolitan park district 2021 winner -> 6-year term ending 2027-12-31, still active.
+      {
+        id: 'ca-2021-metro-park',
+        person_id: 'P-806',
+        filer_name: 'Casey Metro',
+        office: 'PARK & RECREATION COMMISSIONER',
+        jurisdiction: 'SI VIEW METROPOLITAN PARK DISTRICT',
+        jurisdiction_type: 'Local',
+        position: '3',
+        election_year: '2021',
+        election_date: '2021-11-02T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Unknown park district kind 2023 winner -> termEnd null, termYears null.
+      {
+        id: 'ca-2023-unknown-park',
+        person_id: 'P-807',
+        filer_name: 'Riley Meadow',
+        office: 'PARK & RECREATION COMMISSIONER',
+        jurisdiction: 'SAMPLE PARK DISTRICT 1',
+        jurisdiction_type: 'Local',
+        position: '1',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+    ];
+
+    const parsed = parseWaPdcOfficials([], { readOn: TODAY, summaryRows });
+    expect(parsed).not.toBeNull();
+    expect(
+      parsed?.rows.map((r) => ({
+        unit: r.unit.name,
+        holder: r.holder?.full,
+        termEnd: r.termEnd,
+        termYears: r.termYears,
+      })),
+    ).toEqual([
+      {
+        unit: 'Island Park & Recreation District',
+        holder: 'Jordan Trail',
+        termEnd: '2027-12-31',
+        termYears: 4,
+      },
+      {
+        unit: 'Port of Seattle',
+        holder: 'Morgan Harbor',
+        termEnd: '2027-12-31',
+        termYears: 4,
+      },
+      {
+        unit: 'Port of Vancouver',
+        holder: 'Taylor Dock',
+        termEnd: null,
+        termYears: null,
+      },
+      {
+        unit: 'Sample Park District 1',
+        holder: 'Riley Meadow',
+        termEnd: null,
+        termYears: null,
+      },
+      {
+        unit: 'Si View Metropolitan Park District',
+        holder: 'Casey Metro',
+        termEnd: '2027-12-31',
+        termYears: 6,
+      },
+    ]);
   });
 });

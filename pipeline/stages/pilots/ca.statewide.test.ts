@@ -190,9 +190,24 @@ describe('CA statewide family', () => {
       ['state-senate', 3],
       ['state-house', 6],
     ]);
-    expect(legislature.map((entry) => ({ ...entry, term_limit_terms: null }))).toEqual(
-      single.legislature,
-    );
+    // California State Senate even districts vote in 2026 (2026->2030); odd districts voted in 2024 (2024->2028).
+    expect(
+      legislature.find((entry) => entry.office_type === 'state-senate')?.district_groups,
+    ).toEqual([
+      { group: 'A', districts: 'odd', every: 4, first: 2024 },
+      { group: 'B', districts: 'even', every: 4, first: 2026 },
+    ]);
+    expect(
+      legislature.map((entry) => ({
+        ...entry,
+        term_limit_terms: null,
+        district_groups:
+          entry.office_type === 'state-senate'
+            ? (single.legislature.find((s) => s.office_type === 'state-senate')?.district_groups ??
+              entry.district_groups)
+            : entry.district_groups,
+      })),
+    ).toEqual(single.legislature);
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
     expect(own['calendar_pages']).toEqual(single.calendar_pages);

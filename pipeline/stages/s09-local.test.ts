@@ -2,14 +2,23 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  BElectionSchema,
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BResultSchema,
   nameKey,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import {
+  ensurePageIndexSnapshot,
+  readPageIndexSnapshot,
+  writePageIndex,
+} from '../crawlers/page-index.ts';
+import type { PageIndexRow } from '../extract/stage6-files.ts';
 import type { FetchRequest } from '../lib/fetch/types.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
@@ -79,9 +88,11 @@ import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
   LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+  LOCAL_ROSTERS,
   LOCAL_TERM_END_HOLD_DAYS,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
+  buildRecentTermStarts,
   directoryHolderOf,
   directoryRole,
   directoryUnit,
@@ -7987,5 +7998,393 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       'Morgan Reid',
     ]);
     expect(tceqDistrictReportUrl('10001')).toContain('districtnumber=10001');
+  });
+
+  it('wires computeRecentTermStart and the Dec 31 prior page index in stage 9 so unchanged undated town pages are held back after handover', async () => {
+    const bucket = createMemoryBucket();
+    const townKey = 'census:279999';
+    const councilSlug = 'mn-fixturetown-city-council';
+    const townSite = 'https://www.fixturetown.example.gov/';
+    const councilUrl = 'https://www.fixturetown.example.gov/council';
+    const htmlOld =
+      '<main><h1>City Council</h1><table><tr><th>Name</th><th>Title</th></tr><tr><td>Alice Adams</td><td>Council Member</td></tr></table></main>';
+    const htmlNew =
+      '<main><h1>City Council</h1><table><tr><th>Name</th><th>Title</th></tr><tr><td>Bob Baker</td><td>Council Member</td></tr></table></main>';
+    const shaOld = createHash('sha256').update(htmlOld).digest('hex');
+    const shaNew = createHash('sha256').update(htmlNew).digest('hex');
+    await bucket.putBytes(
+      bucketKeys.rawCache(shaOld, 'html'),
+      Buffer.from(htmlOld, 'utf8'),
+      'text/html',
+    );
+    await bucket.putBytes(
+      bucketKeys.rawCache(shaNew, 'html'),
+      Buffer.from(htmlNew, 'utf8'),
+      'text/html',
+    );
+
+    const townUnit = rowJurisdiction(townKey, {
+      state: 'MN',
+      kind: 'city',
+      name: 'Fixturetown',
+    });
+    const councilOffice = rowOffice(councilSlug, {
+      jurisdiction_key: townKey,
+      office_type_id: 'city-council',
+      title: 'Fixturetown City Council Member',
+      seats: 5,
+      placeholder: false,
+    });
+    const councilRef = officeRef(councilSlug, {
+      jurisdiction_key: townKey,
+      jurisdiction_kind: 'city',
+      office_type_id: 'city-council',
+      seats: 5,
+      term_start: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+    });
+    const townBody: GoverningBodyRow = {
+      unit_key: townKey,
+      name: 'Fixturetown City Council',
+      office_type_ids: ['city-council'],
+      site: townSite,
+      pages: [{ url: councilUrl, role: 'members', page_kind: 'roster' }],
+      found_via: 'unit_website',
+      checked_at: '2026-12-31T06:00:00.000Z',
+    };
+
+    const novElection = BElectionSchema.parse({
+      source_key: `election:${councilSlug}:2026-11-03:general`,
+      office_key: councilSlug,
+      election_date: '2026-11-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      elects_outright: true,
+      deadline_conflict: null,
+      field_meta: {},
+    });
+
+    await writeStageOutput(bucket, 's01-base', 'MN', {
+      jurisdictions: [townUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'MN', {
+      offices: [councilOffice],
+      [OFFICE_REFS_FILE]: [councilRef],
+      elections: [novElection],
+    });
+
+    const dec31Row: PageIndexRow = {
+      url: councilUrl,
+      host: 'www.fixturetown.example.gov',
+      jurisdiction_key: townKey,
+      kind: 'html',
+      status: 200,
+      etag: null,
+      last_modified: null,
+      raw_sha256: shaOld,
+      text_sha256: shaOld,
+      fetched_at: '2026-12-31T06:00:00.000Z',
+      checked_at: '2026-12-31T06:00:00.000Z',
+      selected: true,
+      reason: 'body',
+    };
+    await writePageIndex(bucket, 'MN', [dec31Row]);
+    await ensurePageIndexSnapshot(bucket, '2026-12-31', 'MN');
+
+    const makeStage = () =>
+      makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          refreshDays: ROSTER_REFRESH_DAYS,
+          directories: () => Promise.resolve([]),
+          bodies: async (ctx, st) => {
+            const out = await LOCAL_ROSTERS.bodies(ctx, st);
+            // Provide our fixture body alongside the real readPriorPageIndex + readBodyPages path.
+            const realBodies = out.bodies.length > 0 ? out.bodies : [townBody];
+            const priorSnap = await readPageIndexSnapshot(ctx.bucket, '2026-12-31', st);
+            const { readBodyPages } = await import('./local/bodies.ts');
+            return {
+              bodies: realBodies,
+              pages: await readBodyPages(
+                ctx,
+                st,
+                realBodies,
+                priorSnap.size > 0 ? { priorIndex: priorSnap } : undefined,
+              ),
+            };
+          },
+        },
+      });
+
+    // Verify pure buildRecentTermStarts before vs after handover.
+    expect(
+      buildRecentTermStarts({
+        offices: [councilOffice],
+        refs: [councilRef],
+        template: null,
+        elections: [novElection],
+        results: [],
+        today: '2026-12-31',
+      }).size,
+    ).toBe(0);
+    const afterHandoverStarts = buildRecentTermStarts({
+      offices: [councilOffice],
+      refs: [councilRef],
+      template: null,
+      elections: [novElection],
+      results: [],
+      today: '2027-01-05',
+    });
+    expect(afterHandoverStarts.get(councilSlug)).toEqual({
+      electionDate: '2026-11-03',
+      termStartsOn: '2027-01-01',
+      enforcedOn: '2027-01-01',
+    });
+
+    // 1. On Jan 5, 2027 with the exact same HTML hash as Dec 31: unchanged undated page is HELD BACK!
+    await writePageIndex(bucket, 'MN', [
+      {
+        ...dec31Row,
+        fetched_at: '2027-01-05T06:00:00.000Z',
+        checked_at: '2027-01-05T06:00:00.000Z',
+      },
+    ]);
+    const ctxJan5Unchanged = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2027-01-05T12:00:00.000Z' },
+    );
+    expect(
+      (await runStage(makeStage(), ctxJan5Unchanged, ['MN'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema, 'MN')).toEqual([]);
+    const heldListed = await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'MN');
+    expect(heldListed).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'Alice Adams',
+          reason: 'awaiting_page_update',
+        }),
+      ]),
+    );
+
+    // 2. When certified stage 7 results confirm Alice Adams won on Nov 3, she IS seated even on an unchanged page.
+    await writeStageOutput(bucket, 's07-results', 'MN', {
+      results: [
+        BResultSchema.parse({
+          source_key: `result:${councilSlug}:2026-11-03:general`,
+          office_key: councilSlug,
+          election_key: novElection.source_key,
+          election_date: '2026-11-03',
+          kind: 'general',
+          party: null,
+          turnout_class: 'midterm_general',
+          total_votes: 820,
+          winner_votes: 512,
+          margin_votes: 204,
+          contested: true,
+          certified: true,
+          source_url: 'https://electionresults.sos.mn.gov/20261103',
+          checked_at: '2026-12-01T12:00:00.000Z',
+          candidates: [
+            { name: 'Alice Adams', party: null, votes: 512, winner: true },
+            { name: 'Chris Candidate', party: null, votes: 308, winner: false },
+          ],
+        }),
+      ],
+    });
+    expect(
+      (await runStage(makeStage(), ctxJan5Unchanged, ['MN'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    expect((await rows(bucket, 'people', BPersonSchema, 'MN')).map((p) => p.name)).toEqual([
+      'Alice Adams',
+    ]);
+
+    // 3. Without certified results, once the page HTML hash changes after Jan 1, the new member IS seated.
+    await writeStageOutput(bucket, 's07-results', 'MN', { results: [] });
+    await writePageIndex(bucket, 'MN', [
+      {
+        ...dec31Row,
+        raw_sha256: shaNew,
+        text_sha256: shaNew,
+        fetched_at: '2027-01-06T06:00:00.000Z',
+        checked_at: '2027-01-06T06:00:00.000Z',
+      },
+    ]);
+    const ctxJan6Changed = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2027-01-06T12:00:00.000Z' },
+    );
+    expect((await runStage(makeStage(), ctxJan6Changed, ['MN'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect((await rows(bucket, 'people', BPersonSchema, 'MN')).map((p) => p.name)).toEqual([
+      'Bob Baker',
+    ]);
+  });
+
+  it('wires WA PDC personKeyChanges through stage 9 via joinWaPdcPersonKeys so turned Last, First people keep their existing key and slug', async () => {
+    const bucket = createMemoryBucket();
+    const cityKey = 'census:539999';
+    const councilSlug = 'wa-fixtureville-city-council-position-2';
+    const cityUnit = rowJurisdiction(cityKey, {
+      state: 'WA',
+      kind: 'city',
+      name: 'Fixtureville',
+    });
+    const councilOffice = rowOffice(councilSlug, {
+      jurisdiction_key: cityKey,
+      office_type_id: 'city-council',
+      title: 'Fixtureville City Council Member, Position 2',
+      seats: 1,
+      placeholder: false,
+    });
+    const councilRef = officeRef(councilSlug, {
+      jurisdiction_key: cityKey,
+      jurisdiction_kind: 'city',
+      office_type_id: 'city-council',
+      seats: 1,
+    });
+    await writeStageOutput(bucket, 's01-base', 'WA', {
+      jurisdictions: [cityUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'WA', {
+      offices: [councilOffice],
+      [OFFICE_REFS_FILE]: [councilRef],
+    });
+
+    // Seed prior run's person stored under the reversed name key (`parshley e`).
+    const oldPersonKey = `roster:${councilSlug}:parshley e`;
+    const oldSlug = 'parshley-dorothy-e';
+    await writeStageOutput(bucket, 's09-local', 'WA', {
+      people: [
+        BPersonSchema.parse({
+          source_key: oldPersonKey,
+          slug: oldSlug,
+          name: 'PARSHLEY DOROTHY E',
+          first_name: 'PARSHLEY',
+          middle_name: 'DOROTHY',
+          last_name: 'E',
+          suffix: null,
+          party: null,
+          photo: null,
+          website: null,
+          roster_only: false,
+          origin: { created_by: 'bundle', key: oldPersonKey, datasets: ['crawl'] },
+        }),
+      ],
+      officeholders: [
+        BOfficeholderSchema.parse({
+          source_key: `${councilSlug}|${oldPersonKey}|`,
+          office_key: councilSlug,
+          person_key: oldPersonKey,
+          seat_label: 'Position 2',
+          since: null,
+          until: null,
+          term_end: null,
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: {
+            person: {
+              source_url:
+                'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+              quote: 'F-1 #500001',
+              confidence: 'medium',
+              checked_at: '2026-12-20T00:00:00.000Z',
+            },
+          },
+        }),
+      ],
+    });
+
+    const waPdcRead: DirectoryRead = {
+      kind: 'ok',
+      directory: WA_PDC_OFFICIALS.key,
+      rows: [
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Fixtureville', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 2',
+          holder: {
+            full: 'Dorothy E Parshley',
+            first: 'Dorothy',
+            middle: 'E',
+            last: 'Parshley',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+          quote:
+            'F-1 #500001 | City Council Member | Fixtureville | Position 2 | Dorothy E Parshley',
+          readOn: '2026-12-27',
+        }),
+      ],
+      counts: { documents: 2, rows: 1, holders: 1, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+      personKeyChanges: [
+        {
+          personId: 'P-501',
+          oldName: 'PARSHLEY DOROTHY E',
+          newName: 'Dorothy E Parshley',
+          oldNameKey: 'parshley e',
+          newNameKey: 'dorothy parshley',
+        },
+      ],
+    };
+
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-27T12:00:00.000Z' },
+    );
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        refreshDays: ROSTER_REFRESH_DAYS,
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: () => Promise.resolve([waPdcRead]),
+      },
+    });
+    expect((await runStage(stage, ctx, ['WA'], { dryRun: false })).exitCode).toBe(0);
+
+    const outPeople = await rows(bucket, 'people', BPersonSchema, 'WA');
+    expect(outPeople).toHaveLength(1);
+    expect(outPeople[0]).toMatchObject({
+      source_key: oldPersonKey,
+      slug: oldSlug,
+      name: 'Dorothy E Parshley',
+      first_name: 'Dorothy',
+      last_name: 'Parshley',
+    });
+
+    const outHolders = await rows(bucket, 'officeholders', BOfficeholderSchema, 'WA');
+    expect(outHolders).toHaveLength(1);
+    expect(outHolders[0]?.person_key).toBe(oldPersonKey);
+
+    // Persisted in StoredDirectories so cached runs retain the person key joins.
+    const storedDirs = await readRosterState(ctx, 'WA', 'directories', StoredDirectoriesSchema);
+    expect(storedDirs?.payload.person_key_changes?.[WA_PDC_OFFICIALS.key]).toEqual([
+      {
+        person_id: 'P-501',
+        old_name: 'PARSHLEY DOROTHY E',
+        new_name: 'Dorothy E Parshley',
+        old_name_key: 'parshley e',
+        new_name_key: 'dorothy parshley',
+      },
+    ]);
   });
 });
