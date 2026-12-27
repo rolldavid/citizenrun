@@ -547,6 +547,7 @@ describe('two keys', () => {
     options: { keyOrder?: readonly (1 | 2)[]; timeoutMs?: number } = {},
   ) {
     const rests: ScreenKeyRest[] = [];
+    const rejected: (1 | 2)[] = [];
     const sleeps: number[] = [];
     const clock = { ms: 1_000_000 };
     const client = createScreeningClient({
@@ -563,9 +564,12 @@ describe('two keys', () => {
       onKeyRest: (rest) => {
         rests.push(rest);
       },
+      onKeyRejected: (key) => {
+        rejected.push(key);
+      },
     });
     const screen = () => client.screenText(COMMENT, { signal: signal() });
-    return { client, rests, sleeps, clock, screen };
+    return { client, rests, rejected, sleeps, clock, screen };
   }
 
   /** The keys asked, in order, as 1 and 2. */
@@ -618,12 +622,11 @@ describe('two keys', () => {
     expect(rests).toEqual([{ key: 2, reason: 'credit_balance' }]);
   });
 
-  it('a timeout, a rate limit, a server error and a rejected key never change the key', async () => {
+  it('a timeout, a rate limit, a server error and a bad request never change the key', async () => {
     const cases = [
       { files: ['screen-429.json', 'screen-429.json'], failure: 'http_4xx' },
       { files: ['screen-500.json', 'screen-500.json'], failure: 'http_5xx' },
       { files: ['screen-400.json'], failure: 'http_4xx' },
-      { files: ['screen-401.json'], failure: 'http_4xx' },
     ];
     for (const { files, failure } of cases) {
       const fetch = fakeFetchFrom(files);
@@ -638,6 +641,55 @@ describe('two keys', () => {
     expect(failureOf(await screen())).toEqual({ status: 'error', failure: 'timeout' });
     expect(hanging.keys).toEqual([FIXTURE_KEY, FIXTURE_KEY]);
     expect(rests).toEqual([]);
+  });
+
+  it('a rejected key hands the call to the other key and rests', async () => {
+    for (const file of ['screen-401.json', 'screen-403.json']) {
+      const fetch = fakeFetchFrom([file, 'screen-allow.json']);
+      const { screen, rests, rejected, sleeps } = twoKeys(fetch);
+      expect((await screen()).status, file).toBe('ok');
+      expect(asked(fetch), file).toEqual([1, 2]);
+      expect(rests, file).toEqual([{ key: 1, reason: 'auth_error' }]);
+      expect(rejected, file).toEqual([1]);
+      expect(sleeps, file).toEqual([]);
+    }
+  });
+
+  it('a dead second key asked first costs one request an hour', async () => {
+    const allow = 'screen-allow.json';
+    const fetch = fakeFetchFrom(['screen-401.json', allow, allow, allow]);
+    const { screen, rests } = twoKeys(fetch, { keyOrder: [2, 1] });
+    for (let call = 0; call < 3; call += 1) {
+      expect((await screen()).status).toBe('ok');
+    }
+    expect(asked(fetch)).toEqual([2, 1, 1, 1]);
+    expect(rests).toEqual([{ key: 2, reason: 'auth_error' }]);
+  });
+
+  it('with both keys rejected the answer is an error and one key is still asked', async () => {
+    const dead = 'screen-401.json';
+    const fetch = fakeFetchFrom([dead, dead, dead, 'screen-allow.json']);
+    const { screen, rests, rejected } = twoKeys(fetch);
+    expect(failureOf(await screen())).toEqual({ status: 'error', failure: 'http_4xx' });
+    expect(failureOf(await screen())).toEqual({ status: 'error', failure: 'http_4xx' });
+    expect(asked(fetch)).toEqual([1, 2, 2]);
+    expect(rests).toEqual([{ key: 1, reason: 'auth_error' }]);
+    expect(rejected).toEqual([1, 2, 2]);
+    // A rejection that passes is over at the next call.
+    expect((await screen()).status).toBe('ok');
+    expect(asked(fetch)).toEqual([1, 2, 2, 2]);
+  });
+
+  it('a 403 while the other key rests puts no second key to rest', async () => {
+    const allow = 'screen-allow.json';
+    const fetch = fakeFetchFrom(['screen-credit-balance.json', allow, 'screen-403.json', allow]);
+    const { screen, rests, rejected } = twoKeys(fetch);
+    expect((await screen()).status).toBe('ok');
+    expect(failureOf(await screen())).toEqual({ status: 'error', failure: 'http_4xx' });
+    expect((await screen()).status).toBe('ok');
+    expect(asked(fetch)).toEqual([1, 2, 2, 2]);
+    expect(rests).toEqual([{ key: 1, reason: 'credit_balance' }]);
+    expect(rejected).toEqual([2]);
   });
 
   it('the other key is asked once, whatever it answers', async () => {
@@ -719,12 +771,15 @@ describe('two keys', () => {
 
   it('without a second key nothing rests and the answers stay as they were', async () => {
     const rests: ScreenKeyRest[] = [];
+    const rejected: (1 | 2)[] = [];
     for (const [file, expected] of [
       ['screen-workspace-limit.json', NO_MONEY],
       ['screen-organization-limit.json', { status: 'error', failure: 'http_4xx' }],
       ['screen-tier-limit.json', { status: 'error', failure: 'http_4xx' }],
       ['screen-credit-balance.json', { status: 'error', failure: 'http_4xx' }],
       ['screen-billing.json', { status: 'error', failure: 'http_4xx' }],
+      ['screen-401.json', { status: 'error', failure: 'http_4xx' }],
+      ['screen-403.json', { status: 'error', failure: 'http_4xx' }],
     ] as const) {
       const fetch = fakeFetchFrom([file, 'screen-allow.json']);
       const client = createScreeningClient({
@@ -735,6 +790,9 @@ describe('two keys', () => {
         onKeyRest: (rest) => {
           rests.push(rest);
         },
+        onKeyRejected: (key) => {
+          rejected.push(key);
+        },
       });
       expect(await client.screenText(COMMENT, { signal: signal() }), file).toMatchObject(expected);
       // The next call asks again at once.
@@ -742,6 +800,7 @@ describe('two keys', () => {
       expect(asked(fetch), file).toEqual([1, 1]);
     }
     expect(rests).toEqual([]);
+    expect(rejected).toEqual([]);
   });
 
   it('an empty second key is refused', () => {

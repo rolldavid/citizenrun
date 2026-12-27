@@ -9,7 +9,7 @@ import { ModeratedTextKindSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { costMicroUsd, reservationMicroUsd, type AiUsage } from '../pricing.ts';
 import { AI_EFFORT, AI_MODEL, CACHE_CONTROL } from './config.ts';
-import { classifyProviderError, UsageLimitError } from './errors.ts';
+import { classifyProviderError, isAuthFailure, UsageLimitError } from './errors.ts';
 import type { AiKeySlot } from './ledger.ts';
 import { parseJsonOutput, toOutcome } from './messages.ts';
 import { restReasonFromScope } from './pool.ts';
@@ -26,7 +26,7 @@ export const SCREEN_TIMEOUT_MS = 10_000; // D-288, CTL-37
 /** At most one retry inside the call. */
 export const SCREEN_MAX_RETRIES = 1; // D-288
 export const SCREEN_RETRY_DELAY_MS = 1_000; // D-288
-/** How long a key refused for money is not asked again, in this process (D-1155). */
+/** How long a key that was refused is not asked again, in this process (D-1155). */
 export const SCREEN_KEY_REST_MS = 3_600_000;
 /** The verdict's reason is cut to this many code points. */
 export const SCREEN_REASON_MAX = 200; // D-288
@@ -100,7 +100,7 @@ export type ScreeningClient = {
   screenPhoto(input: ScreenPhotoInput, options: { signal: AbortSignal }): Promise<ScreenResult>;
 };
 
-/** A key was refused for money and rests; it names the key as 1 or 2, never a value. */
+/** A key was refused and rests; it names the key as 1 or 2, never a value. */
 export type ScreenKeyRest = { readonly key: AiKeySlot; readonly reason: KeyRestReason };
 
 export type ScreeningClientOptions = {
@@ -112,6 +112,8 @@ export type ScreeningClientOptions = {
   keyOrder?: readonly AiKeySlot[];
   /** Called each time a key starts to rest; only with a second key. */
   onKeyRest?: (rest: ScreenKeyRest) => void;
+  /** Called each time the provider rejects a key (401 or 403); only with a second key. */
+  onKeyRejected?: (key: AiKeySlot) => void;
   /** The clock of the rest, in milliseconds; tests inject one. */
   now?: () => number;
   userAgent: string;
@@ -289,10 +291,11 @@ type ScreenKey = { readonly slot: AiKeySlot; readonly sdk: Anthropic };
  * The screening client. The SDK makes no retry of its own (maxRetries 0): it would retry a tier
  * 429; this client makes D-288's one retry for what classifyProviderError marks retryable.
  *
- * With a second key (D-1155), a key refused for money rests for an hour and the other one is asked
- * once, in the same call and within what is left of the attempt's time. Nothing else changes the
- * key: not a timeout, a rate limit, a server error or a rejected key. With no key left the answer
- * is the one of a reached workspace limit.
+ * With a second key (D-1155), a key that is refused for money or rejected (401, 403) rests for an
+ * hour and the other one is asked once, in the same call and within what is left of the attempt's
+ * time. Nothing else changes the key: not a timeout, a rate limit or a server error. With no key
+ * left, a refusal for money answers as a reached workspace limit; a rejected key then does not
+ * rest and answers as any other 4xx, so a passing 403 never puts both keys to rest.
  */
 export function createScreeningClient(options: ScreeningClientOptions): ScreeningClient {
   if (options.apiKey === '') {
@@ -322,14 +325,14 @@ export function createScreeningClient(options: ScreeningClientOptions): Screenin
   // Until when each key rests; kept by this client, so by one process.
   const restsUntil = new Map<AiKeySlot, number>();
 
-  /** The first key in the order that does not rest, or null. */
-  function awakeKey(): ScreenKey | null {
-    return keys.find((key) => (restsUntil.get(key.slot) ?? 0) <= now()) ?? null;
+  /** The first key in the order that does not rest, leaving out `except`, or null. */
+  function awakeKey(except: ScreenKey | null = null): ScreenKey | null {
+    return keys.find((key) => key !== except && (restsUntil.get(key.slot) ?? 0) <= now()) ?? null;
   }
 
-  function rest(key: ScreenKey, limit: UsageLimitError): void {
+  function rest(key: ScreenKey, reason: KeyRestReason): void {
     restsUntil.set(key.slot, now() + SCREEN_KEY_REST_MS);
-    options.onKeyRest?.({ key: key.slot, reason: restReasonFromScope(limit.scope) });
+    options.onKeyRest?.({ key: key.slot, reason });
   }
 
   function params(content: UserContent): Anthropic.Messages.MessageCreateParamsNonStreaming {
@@ -388,12 +391,21 @@ export function createScreeningClient(options: ScreeningClientOptions): Screenin
           throw new ScreenAbortedError();
         }
         const classified = classifyProviderError(err);
-        if (classified instanceof UsageLimitError && keys.length > 1) {
-          // Refused for money: nothing was answered or billed, so the other key takes the call.
-          rest(key, classified);
-          const other = refusedAttemptAt === null ? awakeKey() : null;
-          if (other === null) {
-            return noAnswer('budget', 'workspace_limit', null);
+        const rejected = isAuthFailure(classified);
+        if (keys.length > 1 && (rejected || classified instanceof UsageLimitError)) {
+          // Nothing was answered or billed, so the other key takes the call, once.
+          const other: ScreenKey | null = refusedAttemptAt === null ? awakeKey(key) : null;
+          if (rejected) {
+            options.onKeyRejected?.(key.slot);
+            if (other === null) {
+              return noAnswer('error', 'http_4xx', null);
+            }
+            rest(key, 'auth_error');
+          } else {
+            rest(key, restReasonFromScope(classified.scope));
+            if (other === null) {
+              return noAnswer('budget', 'workspace_limit', null);
+            }
           }
           key = other;
           refusedAttemptAt = attemptAt;

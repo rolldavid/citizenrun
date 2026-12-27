@@ -2271,10 +2271,11 @@ async function setWhereAbsent(
   worker: VariableList,
   name: 'AI_BUDGET_USD' | 'AI_KEY_ORDER',
   value: string,
+  condition = '',
 ): Promise<boolean> {
   if (ctx.args.dryRun) {
     // A dry run does not read Railway's variables, so it cannot say which case it is.
-    out.line('skip', `dry-run: ${name} on worker is set only where it is absent`);
+    out.line('skip', `dry-run: ${name} on worker is set only where it is absent${condition}`);
     return true;
   }
   if (worker.has(name)) {
@@ -2346,9 +2347,15 @@ async function stepOwnerValues(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (!(await setWhereAbsent(ctx, out, worker, 'AI_BUDGET_USD', budget))) {
     return;
   }
-  // The order means something only with a second key.
-  if (ctx.inputs.ANTHROPIC_SCREENING_API_KEY_2 !== undefined || worker.has('ANTHROPIC_API_KEY_2')) {
-    await setWhereAbsent(ctx, out, worker, 'AI_KEY_ORDER', WORKER_AI_KEY_ORDER);
+  // The order means something only with a second key, which may be on Railway alone: a dry run
+  // cannot see that and states the condition.
+  if (
+    ctx.args.dryRun ||
+    ctx.inputs.ANTHROPIC_SCREENING_API_KEY_2 !== undefined ||
+    worker.has('ANTHROPIC_API_KEY_2')
+  ) {
+    const condition = ' and a second key is there';
+    await setWhereAbsent(ctx, out, worker, 'AI_KEY_ORDER', WORKER_AI_KEY_ORDER, condition);
   }
 }
 

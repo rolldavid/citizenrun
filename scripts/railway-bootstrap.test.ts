@@ -4079,6 +4079,10 @@ describe('two keys and the budgets', { timeout: 60_000 }, () => {
     expect(kept.lines).toContain(
       'owner-values skip dry-run: AI_BUDGET_USD on worker is set only where it is absent',
     );
+    // The inputs file holds no second key here; Railway may.
+    expect(kept.lines).toContain(
+      'owner-values skip dry-run: AI_KEY_ORDER on worker is set only where it is absent and a second key is there',
+    );
     // It asked GitHub for names, never for a value.
     const reads = kept.calls.map(joined).filter((call) => call.startsWith('gh variable '));
     expect(reads).toEqual(['gh variable list --env staging --json name']);
