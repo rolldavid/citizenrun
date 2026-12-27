@@ -78,6 +78,7 @@ export const baseline: Linter.Config[] = [
       'vitest.env.ts',
       'pipeline/cli.ts',
       'packages/shared/src/log/logger.ts',
+      'apps/mobile/web-build/router-header.js',
     ],
     rules: { 'no-console': 'error' },
   },

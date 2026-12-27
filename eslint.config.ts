@@ -94,4 +94,8 @@ export default defineConfig([
       globals: { __dirname: 'readonly', __filename: 'readonly', process: 'readonly' },
     },
   },
+  {
+    files: ['apps/mobile/web-build/*.js'],
+    languageOptions: { globals: { console: 'readonly' } },
+  },
 ]);

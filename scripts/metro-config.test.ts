@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { LEFT_OUT_NAMES } from './eslint/left-out-names.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // apps/mobile/metro.config.cjs resolves the `locales` re-export of zod's entry modules to a module
@@ -37,6 +38,7 @@ const SHARED = join(repoRoot(), 'packages/shared/src');
 const ROOT_ENTRY = '@citizenrun/shared';
 const ROOT_INDEX: Resolution = { type: 'sourceFile', filePath: join(SHARED, 'index.app.ts') };
 const CARDS = join(repoRoot(), 'packages/cards/src');
+const RULES = join(repoRoot(), 'packages/rules/src');
 const FEATURES = join(APP, 'src/features');
 const WEB_BUILD = join(APP, 'web-build');
 const { LEFT_OUT, REPLACED } = fromApp('./web-build/left-out.cjs') as {
@@ -54,13 +56,16 @@ function valueNames(index: string): string[] {
   );
 }
 
-/** The app's own modules, as text: its tests are not built, so what they import is left out. */
+/** The modules of a folder, as text: tests are not built, so what they import is left out. */
+function sourcesIn(folder: string): string[] {
+  return readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+    .map((file) => readFileSync(join(folder, file), 'utf8'));
+}
+
+/** The app's own modules. */
 function appSources(): string[] {
-  return ['app', 'src'].flatMap((folder) =>
-    readdirSync(join(APP, folder), { recursive: true, encoding: 'utf8' })
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-      .map((file) => readFileSync(join(APP, folder, file), 'utf8')),
-  );
+  return ['app', 'src'].flatMap((folder) => sourcesIn(join(APP, folder)));
 }
 
 /** The values those modules import by name from an entry, or export again. */
@@ -380,13 +385,10 @@ describe('what the web build leaves out', () => {
     }
   });
 
-  it('is nothing the app or its cards import', () => {
+  it('is nothing the app or a package it bundles imports', () => {
     const gone = new Set([...LEFT_OUT, ...Object.keys(REPLACED)].map(installed));
-    const cards = readdirSync(CARDS, { recursive: true, encoding: 'utf8' })
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-      .map((file) => readFileSync(join(CARDS, file), 'utf8'));
-    const sources = [...appSources(), ...cards];
-    const entries: [string, string][] = [
+    const sources = [...appSources(), ...[CARDS, SHARED, RULES].flatMap(sourcesIn)];
+    const entries: [keyof typeof LEFT_OUT_NAMES, string][] = [
       ['react-native-reanimated', join(REANIMATED, 'lib/module/index.js')],
       [
         'react-native-svg',
@@ -394,7 +396,7 @@ describe('what the web build leaves out', () => {
       ],
     ];
     for (const [entry, index] of entries) {
-      const text = readFileSync(index, 'utf8');
+      const text = readFileSync(index, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       const passedOn = [
         ...text.matchAll(/^(?:import|export) \{([^}]*)\} from ['"](\.[^'"]+)['"]/gm),
       ];
@@ -405,7 +407,8 @@ describe('what the web build leaves out', () => {
         .flatMap(([, clause = '']) => clause.replace(/\/\/.*$/gm, '').split(','))
         .map((name) => name.trim())
         .filter((name) => name !== '');
-      expect(names.length, entry).toBeGreaterThan(5);
+      // The lint row that refuses these names, and a namespace that holds them, reads this list.
+      expect(names.sort(), entry).toEqual([...LEFT_OUT_NAMES[entry]].sort());
       const imported = importedNames(sources, entry);
       expect(imported.length, entry).toBeGreaterThan(5);
       expect(
@@ -414,7 +417,7 @@ describe('what the web build leaves out', () => {
       ).toEqual([]);
     }
     const members =
-      /\bAnimated\.(?:FlatList|SectionList)\b|\b(?:from|to)JSONSchema\b|\bz\.(?:compile|memoizer|core)\b|\bStack\.Toolbar\b|\bLink\.(?:Preview|Menu)\b/;
+      /\bAnimated\.(?:FlatList|SectionList)\b|\b(?:from|to)JSONSchema\b|~standard|\bz\.(?:compile|memoizer|core)\b|\bStack\.Toolbar\b|\bLink\.(?:Preview|Menu)\b/;
     expect(sources.filter((source) => members.test(source))).toEqual([]);
   });
 
@@ -432,6 +435,16 @@ describe('what the web build leaves out', () => {
       expect(text.slice(index, index + 300), file).toContain('headerShown: false');
     }
     expect(appSources().filter((source) => source.includes('headerShown: true'))).toEqual([]);
+  });
+
+  it('says so when a header is drawn all the same', async () => {
+    const { Header } = (await import(join(WEB_BUILD, 'router-header.js'))) as {
+      Header: () => null;
+    };
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(Header()).toBeNull();
+    expect(errors).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('headerShown'));
+    errors.mockRestore();
   });
 
   it('fits the installed worklets: the check the web build does not run passes', () => {
