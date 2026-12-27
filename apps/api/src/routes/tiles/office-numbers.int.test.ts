@@ -42,7 +42,7 @@ import type { DecodedFeature } from '../../services/tiles/testing/decode-tile.ts
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 
-// E-TILE-01 against E-MAP-03: the number of a state, a county and a city below zoom 13 is the total
+// E-TILE-01 against E-TILE-10: the number of a state, a county and a city below zoom 13 is the total
 // that opens with it, for every filter the tiles can answer (D-1158, D-1087).
 
 const VERSION = 't0abcdef0001';
