@@ -16,8 +16,10 @@ import { useProviderAppearance } from './use-provider-appearance';
 export type ProviderButtonsProps = Pick<SignInViewModel, 'appleButton' | 'googleButton'> & {
   /** Default false. True: the way in the person already chose, which has the focus as it opens. */
   takesFocus?: boolean;
-  /** Default the sign-in panel's: the widest the place around them is. */
+  /** Default the sign-in column's: the widest the place they stand in is. */
   within?: number;
+  /** Hears whether a button stands in the place kept for them: a provider's own may draw late or never. */
+  onDrawn?: (drawn: boolean) => void;
 };
 
 // The providers cap how wide their buttons are drawn, so they stand in the middle of the panel.
@@ -65,12 +67,13 @@ export function ProviderButtons({
   appleButton: AppleButton,
   googleButton: GoogleButton,
   takesFocus = false,
-  within = size.authPanel,
+  within = size.authButtonMax,
+  onDrawn,
 }: ProviderButtonsProps): JSX.Element | null {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const layout = useBreakpoint();
   // The width the column will take, until it is measured.
-  const expected = Math.max(0, Math.min(layout.width, within) - 2 * layout.gutter);
+  const expected = Math.max(0, Math.min(layout.width - 2 * layout.gutter, within));
   const [measured, setMeasured] = useState<number | null>(null);
   const appearance = useProviderAppearance(measured ?? expected);
   if (AppleButton === null && GoogleButton === null) {
@@ -98,7 +101,9 @@ export function ProviderButtons({
     <View
       style={COLUMN}
       onLayout={(event) => {
-        setMeasured(event.nativeEvent.layout.width);
+        const { width, height } = event.nativeEvent.layout;
+        setMeasured(width);
+        onDrawn?.(height > space.x3);
       }}
     >
       {takesFocus ? (
