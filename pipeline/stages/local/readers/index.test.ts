@@ -690,6 +690,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ms-jackson-council',
     'ms-biloxi-council',
     'ms-mml-town-pages',
+    'ms-levee-boards',
   ],
   MT: [
     'mt-courts-district-clerks',

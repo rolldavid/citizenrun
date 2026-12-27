@@ -5177,11 +5177,18 @@ government_types:
     offices:
       - key: justice-court-judge
         office_type: justice-of-the-peace
-        applies_to: null
+        applies_to:
+          name_pattern: ^(Adams|Alcorn|Amite|Attala|Benton|Calhoun|Carroll|Chickasaw|Choctaw|Claiborne|Clarke|Clay|Coahoma|Copiah|Covington|Franklin|George|Greene|Grenada|Holmes|Humphreys|Issaquena|Itawamba|Jasper|Jefferson|Jefferson Davis|Kemper|Lawrence|Leake|Lincoln) County$
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Justice Court Judge'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 2
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf
+            quote: 2026 Mississippi State and County Directory lists two justice court judge districts for each of these sixty counties.
+            citation: Miss. Code Ann. § 9-11-2; 2026 Mississippi State and County Directory
           district_count: null
           label_pattern: null
         body_size: null
@@ -5224,7 +5231,230 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+      - key: justice-court-judge-2b
+        office_type: justice-of-the-peace
+        applies_to:
+          name_pattern: ^(Marion|Marshall|Montgomery|Neshoba|Newton|Noxubee|Panola|Perry|Pontotoc|Prentiss|Quitman|Scott|Sharkey|Simpson|Smith|Stone|Sunflower|Tallahatchie|Tate|Tippah|Tishomingo|Tunica|Union|Walthall|Wayne|Webster|Wilkinson|Winston|Yalobusha|Yazoo) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf
+            quote: 2026 Mississippi State and County Directory lists two justice court judge districts for each of these sixty counties.
+            citation: Miss. Code Ann. § 9-11-2; 2026 Mississippi State and County Directory
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.
+          citation: Miss. Code Ann. § 23-15-193
+        term_limit_terms: null
+        schedule: ms_court_justice
+        track_set: ms_court_nonpartisan
+        partisan:
+          value: false
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: The board of supervisors shall establish single member election districts in the county for the nonpartisan election of each of the justice court judges
+          citation: Miss. Code Ann. § 9-11-2(2)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+            quote: 'The justice court shall have jurisdiction concurrent with the circuit court over all crimes whereof the punishment prescribed does not extend beyond a fine and imprisonment in the county jail;'
+            citation: 'Miss. Const. art. 6, § 171'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the county for at least two years before the general election
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+          - kind: other
+            value: a high school graduate or its equivalent, with the training course of law completed within six months of the start of the term
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: justice-court-judge-3
+        office_type: justice-of-the-peace
+        applies_to:
+          name_pattern: ^(Bolivar|Hancock|Jones|Lafayette|Lamar|Leflore|Lowndes|Monroe|Oktibbeha|Pearl River|Pike|Warren|Washington) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf
+            quote: 2026 Mississippi State and County Directory lists three justice court judge districts for each of these thirteen counties.
+            citation: Miss. Code Ann. § 9-11-2; 2026 Mississippi State and County Directory
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.
+          citation: Miss. Code Ann. § 23-15-193
+        term_limit_terms: null
+        schedule: ms_court_justice
+        track_set: ms_court_nonpartisan
+        partisan:
+          value: false
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: The board of supervisors shall establish single member election districts in the county for the nonpartisan election of each of the justice court judges
+          citation: Miss. Code Ann. § 9-11-2(2)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+            quote: 'The justice court shall have jurisdiction concurrent with the circuit court over all crimes whereof the punishment prescribed does not extend beyond a fine and imprisonment in the county jail;'
+            citation: 'Miss. Const. art. 6, § 171'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the county for at least two years before the general election
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+          - kind: other
+            value: a high school graduate or its equivalent, with the training course of law completed within six months of the start of the term
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: justice-court-judge-4
+        office_type: justice-of-the-peace
+        applies_to:
+          name_pattern: ^(Forrest|Jackson|Lauderdale|Lee|Madison|Rankin) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf
+            quote: 2026 Mississippi State and County Directory lists four justice court judge districts for each of these six counties.
+            citation: Miss. Code Ann. § 9-11-2; 2026 Mississippi State and County Directory
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.
+          citation: Miss. Code Ann. § 23-15-193
+        term_limit_terms: null
+        schedule: ms_court_justice
+        track_set: ms_court_nonpartisan
+        partisan:
+          value: false
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: The board of supervisors shall establish single member election districts in the county for the nonpartisan election of each of the justice court judges
+          citation: Miss. Code Ann. § 9-11-2(2)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+            quote: 'The justice court shall have jurisdiction concurrent with the circuit court over all crimes whereof the punishment prescribed does not extend beyond a fine and imprisonment in the county jail;'
+            citation: 'Miss. Const. art. 6, § 171'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the county for at least two years before the general election
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+          - kind: other
+            value: a high school graduate or its equivalent, with the training course of law completed within six months of the start of the term
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: justice-court-judge-5
+        office_type: justice-of-the-peace
+        applies_to:
+          name_pattern: ^(DeSoto|Harrison|Hinds) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf
+            quote: 2026 Mississippi State and County Directory lists five justice court judge districts for each of these three counties.
+            citation: Miss. Code Ann. § 9-11-2; 2026 Mississippi State and County Directory
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.
+          citation: Miss. Code Ann. § 23-15-193
+        term_limit_terms: null
+        schedule: ms_court_justice
+        track_set: ms_court_nonpartisan
+        partisan:
+          value: false
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: The board of supervisors shall establish single member election districts in the county for the nonpartisan election of each of the justice court judges
+          citation: Miss. Code Ann. § 9-11-2(2)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+            quote: 'The justice court shall have jurisdiction concurrent with the circuit court over all crimes whereof the punishment prescribed does not extend beyond a fine and imprisonment in the county jail;'
+            citation: 'Miss. Const. art. 6, § 171'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the county for at least two years before the general election
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+          - kind: other
+            value: a high school graduate or its equivalent, with the training course of law completed within six months of the start of the term
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: county-court-judge
         office_type: trial-judge
         applies_to:
