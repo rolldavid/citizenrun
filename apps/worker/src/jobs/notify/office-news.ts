@@ -110,6 +110,14 @@ export async function readCertifiedResults(
           select e.office_id, e.election_date, e.kind, e.party, e.seat
           from results e left join recent on recent.id = e.id
           where e.certified and recent.id is null
+          union all   -- or certified until this load, whose contest has a row for each seat now
+          select (c.before ->> 'office_id')::uuid, (c.before ->> 'election_date')::date,
+                 c.before ->> 'kind', c.before ->> 'party', c.before ->> 'seat'
+          from bundle_changes c
+          where c.table_name = 'results' and c.op = 'delete'
+            and c.id >= ${firstResultChange(input.bundleId)}
+            and c.before -> 'certified' = 'true'::jsonb
+            and (c.row_key ->> 'id')::uuid not in (select id from recent)
         ),
         covered as materialized (
           select distinct eo.state, et.level

@@ -31,6 +31,7 @@ import {
 import { refreshPowerSearch } from './power-search.ts';
 import { markRefusedContactPoints } from './contact-points.ts';
 import { dropTakenDownContactPoints } from './contact-takedown.ts';
+import { countSeatlessKept, seatlessGivesWay } from './result-changeover.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
 import { applyTakedowns } from './takedown.ts';
 import type { FullFile } from './tables.ts';
@@ -687,10 +688,11 @@ async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
+/** Returns the contests that have a row without a seat beside those of its seats (result-changeover.ts). */
+async function resultsStep(tx: Tx, bound: Bound, bundleId: string): Promise<number> {
   const { b } = bound;
   // The office and election ids: the staged row's, else the live row's of that source_key. A
-  // result is upserted and never removed by a load (T-results). The seat is read from the key.
+  // result the bundle leaves out stays on file (T-results). The seat is read from the key.
   // index: bundle_rows_key; offices_source_key_key; elections_source_key_key
   const source = sql`select s.id, ${stagedColumns('results', {
     office_id: sql`coalesce(so.id, lo.id)`,
@@ -715,6 +717,14 @@ async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
       lastChecked: sql`true`,
     }),
   );
+  // The one result a load takes away: a contest that now has a row for each of its seats. No table
+  // names a result by its id, and the id is made of the key, so the row cannot become a seat's.
+  const { ctes, where } = seatlessGivesWay(bundleId);
+  await run(
+    tx,
+    recordDeleted(bound, 'results', 't', sql`delete from results t where ${where}`, sql`${ctes},`),
+  );
+  return countSeatlessKept(tx, bundleId);
 }
 
 /** The track columns L-headline-deadline reads. */
@@ -1383,7 +1393,10 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   await headlineStep(tx, bound);
   if (has('results')) {
-    await resultsStep(tx, bound);
+    const kept = await resultsStep(tx, bound, ctx.bundleId);
+    if (kept > 0) {
+      ctx.progress?.('results_without_seat_kept', { contests: kept });
+    }
   }
   if (
     has('people') ||

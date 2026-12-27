@@ -54,6 +54,7 @@ async function resultBundle(
     kind?: 'general' | 'primary';
     electionId?: string;
     seat?: string;
+    sourceKey?: string;
   } = {},
 ): Promise<{ bundleId: string; sourceKey: string }> {
   const bundle = await insertDataBundle(db);
@@ -64,6 +65,7 @@ async function resultBundle(
     electionDate: ELECTION_DATE,
     kind,
     seat: options.seat ?? null,
+    ...(options.sourceKey === undefined ? {} : { sourceKey: options.sourceKey }),
     certified: options.certified ?? true,
     candidates: [...entries],
     sourceUrl: RESULTS_URL,
@@ -155,6 +157,38 @@ describe('closeFromResults', () => {
     );
     expect(await closeFromResults(db, short.bundleId, { now: NOW, today: TODAY })).toBe(1);
     expect((await statusOf(both))?.status).toBe('lost');
+  });
+
+  it('a contest that comes back by seat closes nothing twice and asks about no name again', async () => {
+    const winner = await candidate('Jane Winner');
+    const entries: Entry[] = [
+      { name: 'Jane Winner', party: null, votes: 900, winner: true },
+      { name: 'Zed Nobody', party: null, votes: 12, winner: false },
+    ];
+    const ended = await insertDeclaration(db, {
+      officeId: zz.officeId,
+      electionId: zz.electionId,
+    });
+    const before = await resultBundle(entries, { sourceKey: 'fixture-board|2026-11-03|general|' });
+    await closeFromResults(db, before.bundleId, { now: NOW, today: TODAY });
+    const read = () =>
+      db.execute(
+        sql`select (select count(*)::int from unmatched_filings) as asked,
+                   (select ended_at from declarations where id = ${ended.id}::uuid) as ended,
+                   (select jsonb_array_length(status_history) from candidacies
+                    where id = ${winner}::uuid) as steps`,
+        'objects',
+      );
+    const first = await read();
+    expect(first).toMatchObject([{ asked: 1, steps: 1 }]);
+    await db.execute(sql`delete from results where source_key = ${before.sourceKey}`);
+    const after = await resultBundle(entries, {
+      sourceKey: `${before.sourceKey}|ward-1`,
+      seat: 'ward-1',
+    });
+    const later = new Date('2027-01-16T18:00:00Z');
+    expect(await closeFromResults(db, after.bundleId, { now: later, today: TODAY })).toBe(0);
+    expect(await read()).toEqual(first);
   });
 
   it('an unofficial result changes nothing', async () => {

@@ -28,6 +28,7 @@ import {
   insertResult,
   insertUser,
 } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -330,6 +331,34 @@ describe('office_news: certified results', () => {
     await certified(officeId, { seat: 'ward-3' }, later.id);
     await run(later.at, later.id);
     expect(await told()).toEqual(['result_certified']);
+  });
+
+  it('a certified result that comes back by seat is no news, and one that was not certified is', async () => {
+    const db = getTestDb();
+    for (const [certifiedBefore, news] of [
+      [true, 0],
+      [false, 1],
+    ] as const) {
+      const { officeId, fan } = await resultScene();
+      await insertBundleChange(db, {
+        bundleId,
+        tableName: 'results',
+        rowKey: { id: newId() },
+        op: 'delete',
+        before: {
+          office_id: officeId,
+          election_date: ELECTION_DAY,
+          kind: 'general',
+          party: null,
+          seat: null,
+          certified: certifiedBefore,
+        },
+      });
+      await certified(officeId, { seat: 'ward-1' });
+      await certified(officeId, { seat: 'ward-2' });
+      await run();
+      expect((await rows()).filter((row) => row.userId === fan)).toHaveLength(news);
+    }
   });
 
   it('another seat voted on nearby is news, and the same one under another day is not', async () => {

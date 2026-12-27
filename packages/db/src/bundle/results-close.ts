@@ -177,11 +177,14 @@ async function closeOne(
       kind: result.kind,
       source_url: result.source_url,
     };
+    // A contest whose key gained a seat asks no second time about a name it asked about before.
+    const seatless = `result|${result.source_key.split('|').slice(0, 4).join('|')}|${entry.name}`;
     // index: unmatched_filings_filing_key_key
     const inserted = await tx.execute<{ id: string }>(
       sql`insert into unmatched_filings (id, filing_key, kind, source, state, raw)
-          values (${id}::uuid, ${filingKey}, 'result', 'results', ${result.state},
-                  ${JSON.stringify(raw)}::jsonb)
+          select ${id}::uuid, ${filingKey}, 'result', 'results', ${result.state},
+                 ${JSON.stringify(raw)}::jsonb
+          where not exists (select 1 from unmatched_filings u where u.filing_key = ${seatless})
           on conflict do nothing
           returning id`,
       'objects',

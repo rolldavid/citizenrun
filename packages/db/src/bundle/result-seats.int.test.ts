@@ -1,7 +1,8 @@
+import { createLogger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { getTestDb, loadFixture, zzBundle, zzGeometry } from '../testing/index.ts';
+import { captureLogs, getTestDb, loadFixture, zzBundle, zzGeometry } from '../testing/index.ts';
 import type { FixtureRows } from '../testing/index.ts';
 import { revertBundle } from './revert.ts';
 
@@ -52,6 +53,7 @@ function contest(model: Row, seat: string | null, winner: string, change: Row = 
 }
 
 async function load(step: number, files: FixtureRows, results: readonly Row[]) {
+  const before = captureLogs().lines.length;
   const loaded = await loadFixture(
     getTestDb(),
     {
@@ -59,14 +61,21 @@ async function load(step: number, files: FixtureRows, results: readonly Row[]) {
       files: structuredClone({ ...files, results: [...(files.results as Row[]), ...results] }),
       geometry: zzGeometry(),
     },
-    { now: TIMES[step] ?? new Date() },
+    {
+      now: TIMES[step] ?? new Date(),
+      log: createLogger({ service: 'worker', level: 'info', sink: captureLogs().sink }),
+    },
   );
   expect(loaded.result.status).toBe('loaded');
+  const kept = captureLogs()
+    .lines.slice(before)
+    .filter((line) => line.parsed.step === 'results_without_seat_kept')
+    .map((line) => line.parsed.contests);
   const changes = await query<{ op: string; before: unknown }>(
     sql`select op, before from bundle_changes
         where bundle_id = ${loaded.bundleId}::uuid and table_name = 'results' order by id`,
   );
-  return { bundleId: loaded.bundleId, changes };
+  return { bundleId: loaded.bundleId, changes, kept };
 }
 
 const stored = (office: string) =>
@@ -123,5 +132,125 @@ describe('two contests of one office on one day', () => {
       ['ward-1', 'Fern Okafor'],
       ['ward-2', 'Teo Reyes'],
     ]);
+  });
+});
+
+describe('a contest on file without a seat that comes back by seat', () => {
+  const entry = (name: string, votes: number, winner = false) => ({
+    name,
+    party: null,
+    votes,
+    winner,
+  });
+  const seats = (rows: { seat: string | null }[]) => rows.map((row) => row.seat);
+
+  it('gives way in the same load, once, and a revert brings it back', async () => {
+    const { files, model, office } = base();
+    const old = contest(model, null, 'Fern Okafor');
+    const next = [contest(model, 'ward-1', 'FERN OKAFOR'), contest(model, 'ward-2', 'Teo Reyes')];
+    await load(0, files, [old]);
+    const changed = await load(1, files, next);
+    expect(seats(await stored(office))).toEqual(['ward-1', 'ward-2']);
+    expect(changed.changes.map(({ op }) => op).sort()).toEqual(['delete', 'insert', 'insert']);
+    expect(changed.changes.find(({ op }) => op === 'delete')?.before).toMatchObject({
+      source_key: old.source_key,
+      winner_votes: 600,
+      seat: null,
+    });
+    expect(changed.kept).toEqual([]);
+    expect((await load(2, files, next)).changes).toEqual([]);
+    await revertBundle(getTestDb(), changed.bundleId, TIMES[3] ?? new Date());
+    expect(await stored(office)).toEqual([{ seat: null, votes: 600, winner: 'Fern Okafor' }]);
+  });
+
+  it('gives way as well where the edition carries it beside its seats, in every load', async () => {
+    const { files, model, office } = base();
+    // One row of both wards, as a source that knows no wards writes it.
+    const both = contest(model, null, 'Fern Okafor', {
+      candidates: [entry('Fern Okafor', 601, true), entry('Teo Reyes', 600)],
+    });
+    const next = [
+      both,
+      contest(model, 'ward-1', 'Fern Okafor'),
+      contest(model, 'ward-2', 'Teo Reyes'),
+    ];
+    await load(0, files, [both]);
+    await load(1, files, next);
+    expect(seats(await stored(office))).toEqual(['ward-1', 'ward-2']);
+    expect((await load(2, files, next)).changes).toEqual([]);
+  });
+
+  it('stays as the full term beside a short term, also with the same people on both ballots', async () => {
+    const { files, model, office } = base();
+    const people = (fern: number, teo: number) => ({
+      candidates: [entry('Fern Okafor', fern, true), entry('Teo Reyes', teo)],
+    });
+    const full = contest(model, null, 'Fern Okafor', people(600, 400));
+    const short = contest(model, 'short-term', 'Fern Okafor', people(590, 410));
+    await load(0, files, [full]);
+    expect((await load(1, files, [full, short])).kept).toEqual([]);
+    expect(seats(await stored(office))).toEqual([null, 'short-term']);
+    // The next edition has lost the full term: nothing says that the short term was it.
+    await load(2, files, [short]);
+    expect(seats(await stored(office))).toEqual([null, 'short-term']);
+  });
+
+  it('gives way to a short term with the same votes', async () => {
+    const { files, model, office } = base();
+    await load(0, files, [contest(model, null, 'Fern Okafor')]);
+    await load(1, files, [contest(model, 'short-term', 'Fern Okafor')]);
+    expect(seats(await stored(office))).toEqual(['short-term']);
+  });
+
+  it('stays, and is counted, where a candidate stands for no named seat', async () => {
+    const { files, model, office } = base();
+    const old = contest(model, null, 'Ada Lund');
+    await load(0, files, [old]);
+    for (const [step, rows] of [
+      [1, [contest(model, 'ward-1', 'Fern Okafor')]],
+      [2, [old, contest(model, 'ward-1', 'Fern Okafor')]],
+    ] as const) {
+      expect((await load(step, files, rows)).kept).toEqual([1]);
+      expect(seats(await stored(office))).toEqual([null, 'ward-1']);
+    }
+  });
+
+  it('certified, it stays until the seats are', async () => {
+    const { files, model, office } = base();
+    const seat = (certified: boolean) => [contest(model, 'ward-1', 'Fern Okafor', { certified })];
+    await load(0, files, [contest(model, null, 'Fern Okafor')]);
+    expect((await load(1, files, seat(false))).kept).toEqual([1]);
+    expect(seats(await stored(office))).toEqual([null, 'ward-1']);
+    expect((await load(2, files, seat(true))).kept).toEqual([]);
+    expect(seats(await stored(office))).toEqual(['ward-1']);
+  });
+
+  it('a retention with no names gives way to the seat with its numbers', async () => {
+    const { files, model, office } = base();
+    const kept = (yes: number) => ({
+      kind: 'retention',
+      winner_votes: null,
+      margin_votes: null,
+      contested: null,
+      candidates: null,
+      yes_votes: yes,
+      no_votes: 1000 - yes,
+      retained: true,
+    });
+    await load(0, files, [contest(model, null, '', kept(700))]);
+    await load(1, files, [contest(model, 'seat-1', '', kept(650))]);
+    expect(seats(await stored(office))).toEqual([null, 'seat-1']);
+    await load(2, files, [
+      contest(model, 'seat-1', '', kept(650)),
+      contest(model, 'seat-2', '', kept(700)),
+    ]);
+    expect(seats(await stored(office))).toEqual(['seat-1', 'seat-2']);
+  });
+
+  it('a contest that loses its seat again keeps both rows', async () => {
+    const { files, model, office } = base();
+    await load(0, files, [contest(model, 'ward-1', 'Fern Okafor')]);
+    await load(1, files, [contest(model, null, 'Fern Okafor')]);
+    expect(seats(await stored(office))).toEqual([null, 'ward-1']);
   });
 });
