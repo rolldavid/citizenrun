@@ -1173,6 +1173,10 @@ import {
   AZ_MARICOPA_JUSTICES,
   isAzMaricopaJusticesTermRefreshDue,
 } from '../sources/state-local-rosters/az-maricopa-justices.ts';
+import {
+  WI_MUNICIPAL_JUDGES,
+  isWiMunicipalJudgesDailyRefreshDue,
+} from '../sources/state-local-rosters/wi-municipal-judges.ts';
 import { AZ_MARICOPA_SCHOOL_BOARDS } from '../sources/state-local-rosters/az-maricopa-school-boards.ts';
 import { AZ_MOHAVE_SCHOOL_BOARDS } from '../sources/state-local-rosters/az-mohave-school-boards.ts';
 import {
@@ -7197,6 +7201,13 @@ async function runRosters(
     const checked = stored?.payload.attempted_at?.[AZ_MARICOPA_JUSTICES.key] ?? stored?.read_at;
     return isAzMaricopaJusticesTermRefreshDue(checked, ctx.today);
   };
+  const wiMunicipalJudgesDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (state !== 'WI') return false;
+    const status = stored?.payload.outcomes[WI_MUNICIPAL_JUDGES.key];
+    if (status === undefined || status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[WI_MUNICIPAL_JUDGES.key] ?? stored?.read_at;
+    return isWiMunicipalJudgesDailyRefreshDue(checked, ctx.today);
+  };
   const directories = await refreshed(
     ctx,
     state,
@@ -7605,6 +7616,7 @@ async function runRosters(
           )) ||
         txWaterDailyDue(stored) ||
         azMaricopaJusticesDue(stored) ||
+        wiMunicipalJudgesDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -7627,6 +7639,7 @@ async function runRosters(
       if (manualAvailable) skip.delete(MO_MANUAL.key);
       if (txWaterDailyDue(stored)) skip.delete(TX_TCEQ_WATER_REPORTS.key);
       if (azMaricopaJusticesDue(stored)) skip.delete(AZ_MARICOPA_JUSTICES.key);
+      if (wiMunicipalJudgesDue(stored)) skip.delete(WI_MUNICIPAL_JUDGES.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);

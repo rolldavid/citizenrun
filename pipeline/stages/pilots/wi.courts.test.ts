@@ -123,16 +123,41 @@ describe('Wisconsin courts fragment', () => {
     });
     expect(validated.ok ? [] : validated.errors).toEqual([]);
     // Every entry of the fragment is a court on the part's schedule and track set.
-    expect(fragment.template.government_types.flatMap((t) => t.offices)).not.toContainEqual(
-      expect.objectContaining({ office_type: 'trial-judge' }),
-    );
+    const localCourts = fragment.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((e) => COURT_TYPES.has(e.office_type));
+    // Municipal judge entries for cities/villages, Milwaukee's three branches, and towns.
+    expect(localCourts.map((e) => e.key)).toEqual([
+      'municipal-judge-city',
+      'municipal-judge-milwaukee-branch-1',
+      'municipal-judge-milwaukee-branch-2',
+      'municipal-judge-milwaukee-branch-3',
+      'municipal-judge-town',
+    ]);
     const courts = fragment.template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
-    // One supreme court, four appeals districts and 69 circuits.
-    expect(courts).toHaveLength(74);
-    for (const entry of courts) {
+    // One supreme court, four appeals districts, 69 circuits, and 70 joint municipal courts.
+    expect(courts).toHaveLength(144);
+    for (const entry of [...courts, ...localCourts]) {
       expect(entry.schedule, entry.key).toBe(WI_COURT_SPRING);
       expect(wiCourtsPart.trackSets, entry.key).toContain(entry.track_set);
       expect(entry.retention, entry.key).toBeNull();
+    }
+    // Municipal judges serve 4-year nonpartisan terms commencing May 1 (Wis. Stat. 755.02).
+    const jointMuni = courts.filter((e) => e.key.startsWith('municipal-judge-joint-'));
+    expect(jointMuni).toHaveLength(70);
+    for (const entry of [...jointMuni, ...localCourts]) {
+      expect(entry.term_years?.value, entry.key).toBe(4);
+      expect(entry.partisan?.value, entry.key).toBe(false);
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 5,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
+      expect(
+        entry.term_start === null ? null : termStartDate(entry.term_start.value, 2027),
+        entry.key,
+      ).toBe('2027-05-01');
     }
     // And each id of the part is named by an entry of the fragment.
     for (const id of wiCourtsPart.schedules) {
@@ -279,6 +304,14 @@ describe('Wisconsin courts fragment', () => {
         false,
         'tiger:state:55',
       ],
+      [
+        'Municipal Judge, North Shore Municipal Court',
+        'trial-judge',
+        1,
+        4,
+        false,
+        'county_union:WI:court-circuit-milwaukee',
+      ],
     ]);
     // The family writes no county entry: the counties carry no court office.
     for (const county of [CLARK_COUNTY, MILWAUKEE_COUNTY, PEPIN_COUNTY, ST_CROIX_COUNTY]) {
@@ -308,7 +341,7 @@ describe('Wisconsin courts fragment', () => {
 
   it('appellate judgeships stay undated while staggered circuits carry their spring election cycles', () => {
     const offices = courtOffices(STATE_KEY);
-    expect(offices).toHaveLength(8);
+    expect(offices).toHaveLength(9);
     const byTitle = new Map(offices.map((o) => [o.title, o]));
     for (const title of [
       'Justice of the Wisconsin Supreme Court',

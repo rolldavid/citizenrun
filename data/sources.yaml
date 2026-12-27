@@ -44028,6 +44028,32 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-ethics-municipal-judges
+  kind: crawl_host
+  name: 'Wisconsin Ethics Commission: Municipal Judge SEI Filing Status'
+  publisher: 'Wisconsin Ethics Commission'
+  url: https://ethics.wi.gov/Documents/Municipal%20Judge%20SEI%20Filing%20Status.xlsx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin Ethics Commission Statement of Economic Interests filing status workbook for Wisconsin municipal judges. Reads only Filer Name, SEI Filing Date, Incumbent/Challenger code, and Post Description; seats unambiguous incumbents only and never seats challengers as holders.'
+  licence_spdx: null
+  attribution: 'Wisconsin Ethics Commission'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  hosts: [ethics.wi.gov]
+  robots_decisions:
+    - {
+        url: 'https://ethics.wi.gov/Documents/Municipal%20Judge%20SEI%20Filing%20Status.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt on ethics.wi.gov answered 404 (all paths allowed) and the SEI workbook returned HTTP 200 with 221 rows across 210 elected municipal courts. Refreshed daily January 2-12 around Wisconsin spring filing deadlines and weekly thereafter.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ut-courts-judges
   kind: crawl_host
   name: 'Utah State Courts: Appellate, District, Juvenile, and Business & Chancery Judges'

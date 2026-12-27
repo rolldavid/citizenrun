@@ -1076,6 +1076,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://electionstats.state.ma.us/elections/search/year_from:2024/year_to:2024/office_id:521',
     'https://elliscountygop.org/precincts',
     'https://enr.elections.virginia.gov/results/public/api/jurisdictions/virginia',
+    'https://ethics.wi.gov/Documents/Municipal%20Judge%20SEI%20Filing%20Status.xlsx',
     'https://eurekatownshipmi.gov/board-of-trustees/',
     'https://fairfieldtwplenaweemi.gov/boards-commissions/',
     'https://fbcgop.org/precinct-chairs-fbcgop/',

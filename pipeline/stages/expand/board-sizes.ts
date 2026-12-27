@@ -31,7 +31,9 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
   state: StateCodeSchema,
   unit_key: SourceKeySchema,
   office_type_id: RefIdSchema,
+  template_key: RefIdSchema.optional(),
   seats: z.int().min(1).max(100),
+  body_size: z.int().min(1).max(100).optional(),
   basis: z.enum([
     'statute_fixed',
     'statute_strong_default',
@@ -73,7 +75,9 @@ export type VerifiedBoardSizeEntry = {
   readonly state: string;
   readonly unitKey: string;
   readonly officeTypeId: string;
+  readonly templateKey?: string | undefined;
   readonly seats: number;
+  readonly bodySize?: number | undefined;
   readonly basis: z.infer<typeof VerifiedBoardSizeRowSchema>['basis'];
   readonly sourceUrl: string;
   readonly quote: string | null;
@@ -139,7 +143,11 @@ export function mergeVerifiedBoardSizesFiles(
   for (let i = 0; i < sizes.length; i += 1) {
     const row = sizes[i];
     if (row !== undefined) {
-      seenSizeIndex.set(`${row.state}|${row.unit_key}|${row.office_type_id}`, i);
+      const k =
+        row.template_key !== undefined
+          ? `${row.state}|${row.unit_key}|${row.office_type_id}|${row.template_key}`
+          : `${row.state}|${row.unit_key}|${row.office_type_id}`;
+      seenSizeIndex.set(k, i);
     }
   }
   const removals = [...base.removals];
@@ -162,7 +170,10 @@ export function mergeVerifiedBoardSizesFiles(
       remap.push(idx);
     }
     for (const row of file.sizes) {
-      const key = `${row.state}|${row.unit_key}|${row.office_type_id}`;
+      const key =
+        row.template_key !== undefined
+          ? `${row.state}|${row.unit_key}|${row.office_type_id}|${row.template_key}`
+          : `${row.state}|${row.unit_key}|${row.office_type_id}`;
       const mapped = remap[row.source];
       if (mapped === undefined) {
         throw new Error(
@@ -230,7 +241,7 @@ export function loadVerifiedBoardSizes(root: string = repoRoot()): Promise<Verif
   return promise;
 }
 
-/** Builds per-state lookup maps keyed by `${unit_key}|${office_type_id}`. */
+/** Builds per-state lookup maps keyed by `${unit_key}|${office_type_id}` (or with `|${template_key}`). */
 export function verifiedBoardSizesForState(
   file: VerifiedBoardSizesFile,
   state: string,
@@ -240,11 +251,17 @@ export function verifiedBoardSizesForState(
     if (row.state !== state) continue;
     const src = file.sources[row.source];
     if (src === undefined) continue;
-    sizes.set(`${row.unit_key}|${row.office_type_id}`, {
+    const sizeKey =
+      row.template_key !== undefined
+        ? `${row.unit_key}|${row.office_type_id}|${row.template_key}`
+        : `${row.unit_key}|${row.office_type_id}`;
+    sizes.set(sizeKey, {
       state: row.state,
       unitKey: row.unit_key,
       officeTypeId: row.office_type_id,
+      ...(row.template_key !== undefined ? { templateKey: row.template_key } : {}),
       seats: row.seats,
+      ...(row.body_size !== undefined ? { bodySize: row.body_size } : {}),
       basis: row.basis,
       sourceUrl: src.url,
       quote: src.quote ?? null,
@@ -387,9 +404,15 @@ export function applyVerifiedBoardSizes(
   const updatedBySlug = new Map<string, BOffice>();
   const nextOffices: BOffice[] = [];
   const officesByUnitType = new Map<string, number>();
+  const officesByUnitTypeTemplate = new Map<string, number>();
   for (const office of input.offices) {
     const key = `${office.jurisdiction_key}|${office.office_type_id}`;
     officesByUnitType.set(key, (officesByUnitType.get(key) ?? 0) + 1);
+    const tKey = refTemplateKeyBySlug.get(office.slug) ?? null;
+    if (tKey !== null) {
+      const fullKey = `${key}|${tKey}`;
+      officesByUnitTypeTemplate.set(fullKey, (officesByUnitTypeTemplate.get(fullKey) ?? 0) + 1);
+    }
   }
   let sized = 0;
   let skippedMayorOverlap = 0;
@@ -416,15 +439,21 @@ export function applyVerifiedBoardSizes(
       removedSlugs.add(office.slug);
       continue;
     }
-    const entry = input.data.sizes.get(key);
-    const singleOfType = (officesByUnitType.get(key) ?? 0) === 1;
+    const targetedEntry =
+      templateKey !== null ? input.data.sizes.get(`${key}|${templateKey}`) : undefined;
+    const entry = targetedEntry ?? input.data.sizes.get(key);
+    const singleOfType =
+      targetedEntry !== undefined && templateKey !== null
+        ? (officesByUnitTypeTemplate.get(`${key}|${templateKey}`) ?? 0) === 1
+        : (officesByUnitType.get(key) ?? 0) === 1;
     const singleUnsized = unsized && singleOfType;
     const shouldReplacesDefault =
       !unsized &&
       singleOfType &&
       entry !== undefined &&
       entry.replacesDefault === true &&
-      office.seats !== entry.seats;
+      (office.seats !== entry.seats ||
+        (entry.bodySize !== undefined && office.body_size !== entry.bodySize));
     const shouldAdjustForElectedMayor =
       !unsized &&
       entry !== undefined &&
@@ -451,12 +480,14 @@ export function applyVerifiedBoardSizes(
           : shouldAdjustForElectedMayor || shouldReplacesDefault
             ? entry.seats
             : effectiveVerifiedBoardSize(entry, hasElectedMayor);
+      const targetBodySize = targetSeats === null ? null : (entry?.bodySize ?? targetSeats);
       if (
         entry !== undefined &&
         targetSeats !== null &&
+        targetBodySize !== null &&
         checkSeats({
           seats: targetSeats,
-          body_size: targetSeats,
+          body_size: targetBodySize,
           seats_up_next: office.seats_up_next,
         }) === null
       ) {
@@ -473,7 +504,7 @@ export function applyVerifiedBoardSizes(
           ...rest,
           placeholder: false,
           seats: targetSeats,
-          body_size: targetSeats,
+          body_size: targetBodySize,
           field_meta: {
             ...office.field_meta,
             seats: meta,
