@@ -54,7 +54,9 @@ export function MeasuredRow({
       pointerEvents="box-none"
       testID={testID}
       onLayout={(event: LayoutChangeEvent) => {
-        onHeight(event.nativeEvent.layout.height);
+        // Under another page the web takes the whole screen out of the layout: it keeps its height.
+        const { height } = event.nativeEvent.layout;
+        if (height > 0) onHeight(height);
       }}
       {...(onFocus === undefined ? {} : { onFocus })}
     >

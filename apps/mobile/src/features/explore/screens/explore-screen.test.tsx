@@ -17,6 +17,8 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type * as ToastModule from '@/ui/components/toast';
+import { TopFoldContext } from '@/ui/shells/top-fold';
+import type { TopFold } from '@/ui/shells/top-fold';
 
 import * as mapLoader from '../components/explore-map-loader';
 import { sheetHeight } from '../components/explore-map-pane';
@@ -828,6 +830,26 @@ describe('ExploreScreenView', () => {
       mapAt(MEDIUM[0]);
       drag(0, -200);
       expect(movedBy(EXPLORE_TEST_IDS.level)).toBe('nowhere');
+    });
+
+    it('lies under the bars from the first loading block on, so nothing moves when it is ready', () => {
+      const under = (vm: ExploreViewModel, viewport: readonly [number, number]): boolean => {
+        const hold = vi.fn<TopFold['hold']>(() => () => undefined);
+        cleanup();
+        setViewport(viewport[0], viewport[1]);
+        renderWithProviders(
+          <TopFoldContext.Provider value={{ room: 96, stays: 0, away: 0, hold, fold: vi.fn() }}>
+            <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+              <ExploreScreenView vm={vm} />
+            </NowOverrideContext.Provider>
+          </TopFoldContext.Provider>,
+        );
+        return hold.mock.calls.length > 0;
+      };
+      for (const vm of [fixtures.exploreLoading, fixtures.exploreGrid, fixtures.exploreMap]) {
+        expect(under(vm, COMPACT), vm.status).toBe(true);
+        expect(under(vm, MEDIUM), vm.status).toBe(false);
+      }
     });
 
     it('the list lies under its rows, and starts below them', () => {
