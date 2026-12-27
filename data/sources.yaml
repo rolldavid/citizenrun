@@ -62984,25 +62984,6 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
-- id: open-data-works-minutes-index
-  kind: dataset
-  name: 'Open Data Works Local Government Minutes Index'
-  publisher: 'Open Data Works'
-  url: https://opendataworks.org/data/latest/odw-meetings-csv.zip
-  terms_url: https://opendataworks.org/data
-  terms_read_on: 2026-12-26
-  basis: 'Published openly by Open Data Works under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.'
-  licence_spdx: CC-BY-4.0
-  attribution: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0'
-  robots_checked_on: 2026-12-26
-  ci_status: unknown
-  state: US
-  fetch_class: dataset
-  credit: false
-  notes: 'Reads the Open Data Works meetings pack (odw-meetings.csv and odw-meeting-pages.csv) gated by manifest content_sha256 to seed local governing-body minutes indexes and extract roll-call members present across two consecutive meetings with verbatim quote verification and contact stripping.'
-  cadence: daily
-  schedule: { workflow: pipeline-records.yml, job: minutes, cron: '17 16 * * *' }
-
 - id: pr-oce
   kind: crawl_host
   name: 'Puerto Rico Office of the Election Comptroller Published Donor Search'
@@ -64129,4 +64110,115 @@
   fetch_class: adapter
   notes: 'Posts extractCanList.asp (office=All, status=ELE, cantype=ALL) for 2022, 2024, and 2026 general elections. Marks every record explicitly as elected per the state list (not certified), strips address, phone, email, and voter ID columns in memory, emits local rows only when a jurisdiction county code is populated, and extracts circuit judges by circuit and group.'
   cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: open-data-works-minutes-index
+  kind: dataset
+  name: 'Open Data Works Local Government Minutes Index'
+  publisher: 'Open Data Works'
+  url: https://opendataworks.org/data/latest/odw-meetings-csv.zip
+  terms_url: https://opendataworks.org/data
+  terms_read_on: 2026-12-26
+  basis: 'Published openly by Open Data Works under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: US
+  fetch_class: dataset
+  credit: false
+  notes: 'Reads the Open Data Works meetings pack (odw-meetings.csv and odw-meeting-pages.csv) gated by manifest content_sha256 to seed local governing-body minutes indexes and extract roll-call members present across two consecutive meetings with verbatim quote verification and contact stripping.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: minutes, cron: '17 16 * * *' }
+
+- id: ks-local-results
+  kind: adapter
+  name: Kansas local election results (2023 and 2025 university archive copy)
+  publisher: Insight Kansas Election Lab, Wichita State University
+  url: https://www.ike-lab.com/complete_elex_20251104_citycouncil.html
+  terms_url: https://www.ike-lab.com/about.html
+  terms_read_on: 2026-12-25
+  basis: Public Kansas local election results compiled by the Insight Kansas Election Lab at Wichita State University and published under Creative Commons Attribution 4.0 (CC BY 4.0). Loaded explicitly as a university archive copy and never as a state-certified canvass.
+  licence_spdx: CC-BY-4.0
+  attribution: Insight Kansas Election Lab, Wichita State University (CC BY 4.0)
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [www.ike-lab.com]
+  results_host: true
+  state: KS
+  notes: 'University archive copy (not certified) of November 2023, November 2024 even-year, and November 2025 Kansas local election returns covering mayors, city councils, unified school districts, community colleges, and special districts across category HTML pages. Every loaded row stays uncertified (certified: false, certifiedStated: false). Vote values of -2 denote suppressed small counts and fail closed; aggregate write-in lines are never seated as candidates.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Kansas local election results university archive copy', every_days: 365 }
+
+- id: vt-sos-open-results
+  kind: dataset
+  name: Vermont Secretary of State open election results feed
+  publisher: Vermont Secretary of State, Elections Division
+  url: https://static.electionresults.vermont.gov/elections/elections.json
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-26
+  basis: Official public election results published as static JSON files by the Vermont Secretary of State; state portal policies do not restrict automated collection or reuse of public election records.
+  licence_spdx: null
+  attribution: Vermont Secretary of State, Elections Division
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts: [static.electionresults.vermont.gov]
+  results_host: true
+  state: VT
+  fetch_class: adapter
+  notes: 'Static JSON election index and per-office shards (federal, statewide, senate, house, county, town). Drops County Wide, District Wide, and STATE WIDE summary rows before summing town votes; skips ballot questions; retains town Justice of the Peace winners only where explicitly marked.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Vermont Secretary of State official election results feed', every_days: 365 }
+
+- id: vt-sos-nov-2026-winners
+  kind: crawl_host
+  name: 'Vermont 2026 General Election Winners (County Officers & Justices of the Peace)'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://static.electionresults.vermont.gov/elections/68d61e96-1d28-4210-8c1d-8e90512ae105.json
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-26
+  basis: 'Public election results and candidate listing records published by the Vermont Secretary of State; state portal policies do not restrict automated collection or reuse of office facts.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VT
+  hosts: [static.electionresults.vermont.gov, outside.vermont.gov]
+  fetch_class: adapter
+  notes: 'Seats November 3, 2026 Vermont county officers and Justices of the Peace starting strictly on February 1, 2027 (two-year terms for Justices of the Peace and High Bailiffs, four-year terms for Sheriffs, State Attorneys, Assistant Judges, and Probate Judges). Drops County Wide and District Wide summary rows before summing county votes; reads only Contest, District Name, Name On Ballot, and Party from Sheet 1 of the candidate workbook for unopposed towns, and emits zero names in contested towns without a result.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-school-boards
+  kind: crawl_host
+  name: 'Vermont School District Board Member Pages'
+  publisher: 'Vermont Local School Districts'
+  url: https://www.mmuusd.org/school_board/board_members
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public school district board member pages across eleven Vermont school districts; no site terms restrict automated reading of elected board rosters.'
+  licence_spdx: null
+  attribution: 'Vermont Local School Districts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: VT
+  hosts:
+    [
+      mtnviews.org,
+      www.kingdomeast.org,
+      www.mmuusd.org,
+      www.bsdvt.org,
+      www.svsu.org,
+      www.csdvt.org,
+      www.hsdvt.com,
+      www.stjsd.org,
+      www.lamoillesouth.org,
+    ]
+  fetch_class: adapter
+  notes: 'Reads eleven Vermont school district board member pages (104 verified seats). Extracts director name, town or ward seat, officer role, and term expiration year while dropping student representatives, staff, and supervisory union boards.'
+  cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

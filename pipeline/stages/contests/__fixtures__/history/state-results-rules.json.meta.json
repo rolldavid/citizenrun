@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "f279aa1b253e26bb11b5b90f75cf56a0ec6941277416de5aba68cd36c9b51117",
+  "sha256": "47f207999455d186f8e39f7c95905a985b08cf952863a8cc16c991fcb1531017",
   "contentType": "application/json",
   "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, NM, and KS) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
@@ -54,6 +54,10 @@
     },
     {
       "dataset": "census-gus",
+      "edition": "2026"
+    },
+    {
+      "dataset": "vt-sos-open-results",
       "edition": "2026"
     }
   ],

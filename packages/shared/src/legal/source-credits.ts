@@ -194,4 +194,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'State of Vermont', url: 'https://data.vermont.gov/' },
   { name: 'Maine Secretary of State', url: 'https://www.maine.gov/' },
   { name: 'Michigan Department of State, Bureau of Elections', url: 'https://mi-boe.entellitrak.com/' },
+  { name: 'Vermont Secretary of State, Elections Division', url: 'https://static.electionresults.vermont.gov/' },
 ] as const;

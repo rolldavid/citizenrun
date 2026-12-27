@@ -116,6 +116,7 @@ import type { ResultsState, StateResultsSource, StoredExport } from './types.ts'
 import { SOURCE as utLtgovResults } from './ut.ts';
 import { vaResults } from './va.ts';
 import { SOURCE as vtSosResults } from './vt.ts';
+import { vtOpenResults } from './vt-open-results.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
 import { wiDaneCountyResults } from './dane-county-wi.ts';
@@ -202,7 +203,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   TX: [txSosResults, txTlcResults],
   UT: [utLtgovResults],
   VA: [vaResults],
-  VT: [vtSosResults],
+  VT: [vtSosResults, vtOpenResults],
   WA: [waResults],
   WI: [wiWecResults, wiDaneCountyResults],
   WV: [wvSosResults],
