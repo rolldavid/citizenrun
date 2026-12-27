@@ -179,8 +179,20 @@ describe('ky-sbe-results', () => {
       ],
       writeInTotal: 0,
       countyVotes: [
-        { county: 'County One', ballot: [1200, 900], writeIn: [12] },
-        { county: 'County Two', ballot: [2300, 2100], writeIn: [8] },
+        {
+          county: 'County One',
+          candidates: [
+            { name: 'Fixture ALPHA', votes: 1200 },
+            { name: 'Fixture BETA', votes: 900 },
+          ],
+        },
+        {
+          county: 'County Two',
+          candidates: [
+            { name: 'Fixture ALPHA', votes: 2300 },
+            { name: 'Fixture BETA', votes: 2100 },
+          ],
+        },
       ],
     });
 

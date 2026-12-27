@@ -6,7 +6,12 @@ import type { PipelineEnv } from '../../env.ts';
 import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { SOURCE, parseKyRecapLines } from './ky.ts';
+import {
+  KY_LEAVES_OUT_DISAGREEING_SHEETS,
+  SOURCE,
+  aggregateKyDateExports,
+  parseKyRecapLines,
+} from './ky.ts';
 import { ExportSidecarSchema, exportKey, listStoredExports, readDateTallies } from './store.ts';
 
 const DATE = '2026-11-03';
@@ -27,9 +32,10 @@ async function pdf(pages: readonly (readonly Text[])[]): Promise<Uint8Array> {
 function certified(
   office: string,
   district: string | null,
-  rows: Readonly<Record<string, readonly [number, number, number]>>,
+  rows: Readonly<Record<string, readonly number[]>>,
+  names: readonly string[] = ['Robin SAMPLE', 'Dana EXAMPLE', 'Lee PRACTICE'],
 ): readonly (readonly Text[])[] {
-  const columns = [300, 420, 540];
+  const columns = [300, 420, 540].slice(0, names.length);
   const cells = (label: string, votes: readonly number[], y: number): Text[] => [
     { x: 150, y, text: label },
     ...votes.map((v, i) => ({ x: columns[i] ?? 0, y, text: printed(v) })),
@@ -47,16 +53,12 @@ function certified(
       { x: 584, y: 547, text: '2026 General Election Results' },
       { x: 330, y: 489, text: office },
       ...(district === null ? [] : [{ x: 330, y: 475, text: district }]),
-      ...['Republican Party', 'Democratic Party', 'Write-In'].map((text, i) => ({
-        x: columns[i] ?? 0,
+      ...columns.map((x, i) => ({
+        x,
         y: 453,
-        text,
+        text: ['Republican Party', 'Democratic Party', 'Write-In'][i] ?? '',
       })),
-      ...['Robin SAMPLE', 'Dana EXAMPLE', 'Lee PRACTICE'].map((text, i) => ({
-        x: columns[i] ?? 0,
-        y: 430,
-        text,
-      })),
+      ...columns.map((x, i) => ({ x, y: 430, text: names[i] ?? '' })),
       ...all.flatMap(([county, votes], i) => cells(county, votes, 400 - 15 * i)),
       ...cells('Total Votes', sums, 400 - 15 * all.length),
     ],
@@ -110,6 +112,7 @@ async function resultsOf(
     readonly day: string;
     readonly pages: readonly (readonly Text[])[];
   }[],
+  leavesOut?: boolean,
 ) {
   const bucket = createMemoryBucket();
   for (const { file, day, pages } of files) {
@@ -146,18 +149,27 @@ async function resultsOf(
       await listStoredExports(ctx, SOURCE),
     );
     expect(failed).toEqual([]);
-    used = (SOURCE.aggregateDateExports?.(read, { log: ctx.log }) ?? []).flatMap((item) =>
+    logger.lines.length = 0;
+    const results =
+      leavesOut === undefined
+        ? (SOURCE.aggregateDateExports?.(read, { log: ctx.log }) ?? [])
+        : aggregateKyDateExports(read, { log: ctx.log, leavesOut });
+    used = results.flatMap((item) =>
       item.tallies
         .filter((tally) => tally.contestName === 'COUNTY CLERK')
         .map((tally) => tally.jurisdictionText ?? '?'),
     );
   }
   const logged = (event: string) =>
-    logger.lines.filter(({ raw }) => raw.includes(event)).map(({ raw }) => raw);
+    logger.lines
+      .filter(({ raw }) => raw.includes(`"${event}"`))
+      .map(({ raw }) => JSON.parse(raw) as Readonly<Record<string, unknown>>);
   return {
     used: used.sort(),
     disagrees: logged('results_export.county_disagrees'),
     unchecked: logged('results_export.county_unchecked'),
+    compared: logged('results_export.county_compared'),
+    split: logged('results_export.certification_split'),
   };
 }
 
@@ -207,27 +219,133 @@ describe("a Kentucky county's sheet beside the state's certification", () => {
     expect(unchecked).toEqual([]);
   });
 
-  it('is left out with all its races when one of them has other votes', async () => {
-    const { used, disagrees } = await resultsOf([
+  it('is only reported when it has other votes, until the sheets are to be left out', async () => {
+    expect(KY_LEAVES_OUT_DISAGREEING_SHEETS).toBe(false);
+    const files = [
       CERTIFICATION,
-      recap('Kenton', senate(1200, 900), house(1100, 940), clerk),
-      recap('Mccracken', senate(800, 700), clerk),
-    ]);
-    expect(used).toEqual(['Mccracken']);
+      recap('Kenton', senate(1200, 900), house(1100, 500), clerk),
+      recap('Mccracken', senate(800, 690), clerk),
+    ];
+    for (const leavesOut of [undefined, false, true]) {
+      const { used, disagrees, compared } = await resultsOf(files, leavesOut);
+      expect(used).toEqual(leavesOut === true ? ['Mccracken'] : ['Kenton', 'Mccracken']);
+      expect(disagrees).toMatchObject([
+        {
+          county: 'Kenton',
+          contest: 'U.S. REPRESENTATIVE - 3rd CD District 3',
+          certified: 2050,
+          sheet: 1600,
+          difference: 450,
+        },
+        {
+          county: 'Mccracken',
+          contest: 'U.S. SENATOR',
+          certified: 1500,
+          sheet: 1490,
+          difference: 10,
+        },
+      ]);
+      expect(compared).toMatchObject([
+        {
+          county: 'Kenton',
+          compared: 2,
+          not_compared: 1,
+          over_tolerance: true,
+          left_out: leavesOut === true,
+        },
+        {
+          county: 'Mccracken',
+          compared: 1,
+          not_compared: 1,
+          over_tolerance: false,
+          left_out: false,
+        },
+      ]);
+    }
+  });
+
+  it.each([
+    ['one race is off by 5%', senate(1095, 900), house(1100, 950), false],
+    ['two races are off by more than 1% and 25 votes', senate(1170, 900), house(1100, 920), true],
+    ['the second race is off by 25 votes', senate(1170, 900), house(1100, 925), false],
+    ['the second race is off by less than 1%', senate(1170, 900), house(1100, 950), false],
+    ['one race is off by 10%', senate(990, 900), house(1100, 950), false],
+    ['one race is off by more than 10%', senate(989, 900), house(1100, 950), true],
+    ['votes of one candidate stand with the other', senate(900, 1200), house(1100, 950), true],
+    ['a district is printed with 0', senate(1200, 900), house(0, 0), false],
+    ['a candidate who withdrew is printed with 0', senate(1200, 0), house(1100, 950), false],
+  ])('over the tolerance or not: %s', async (_, first, second, leftOut) => {
+    const { used, compared } = await resultsOf(
+      [CERTIFICATION, recap('Kenton', first, second, clerk)],
+      true,
+    );
+    expect(used).toEqual(leftOut ? [] : ['Kenton']);
+    expect(compared).toMatchObject([{ over_tolerance: leftOut, left_out: leftOut }]);
+  });
+
+  it('does not count a few votes in a small county as far off', async () => {
+    const { used, disagrees } = await resultsOf(
+      [CERTIFICATION, recap('Bath', senate(50, 45), house(51, 70), clerk)],
+      true,
+    );
+    expect(used).toEqual(['Bath']);
     expect(disagrees).toHaveLength(2);
-    expect(disagrees[1]).toContain('Kenton');
-    expect(disagrees[1]).toContain('U.S. REPRESENTATIVE - 3rd CD District 3');
+  });
+
+  it('is compared candidate by candidate with a table that stands on two pages by its columns', async () => {
+    const [cover = [], first = []] = certified(
+      'United States Senator',
+      null,
+      { Kenton: [1200, 900], Bath: [50, 60] },
+      ['Robin SAMPLE', 'Dana EXAMPLE'],
+    );
+    const rest = { Kenton: [300, 200], Bath: [5, 6] };
+    const names = ['Kim TESTER', 'Pat DRILL'];
+    const next = certified('United States Senator', null, rest, names)[1] ?? [];
+    const isTitle = ({ text }: Text) => text === 'United States Senator';
+    const isTotal = ({ y }: Text) => y === 370;
+    const wide = recap(
+      'Kenton',
+      contest('U.S. SENATOR', {
+        'REP Robin SAMPLE': 1200,
+        'DEM Dana EXAMPLE': 900,
+        'IND Kim TESTER': 300,
+        'LIB Pat DRILL': 200,
+      }),
+      clerk,
+    );
+    for (const pages of [
+      [cover, first, next],
+      // The sums stand under the last columns only, and the title over the first.
+      [cover, first.filter((text) => !isTotal(text)), next.filter((text) => !isTitle(text))],
+    ]) {
+      const { used, disagrees, compared, split } = await resultsOf(
+        [{ ...CERTIFICATION, pages }, wide, recap('Bath', senate(50, 60), clerk)],
+        true,
+      );
+      expect(used).toEqual(['Bath', 'Kenton']);
+      expect(disagrees).toEqual([]);
+      expect(compared).toMatchObject([{ compared: 1 }, { compared: 1 }]);
+      expect(split).toMatchObject([{ tables: 1 }]);
+    }
+    // The candidates of both pages are compared.
+    const fewer = recap('Kenton', contest('U.S. SENATOR', { 'IND Kim TESTER': 30 }), clerk);
+    const { used } = await resultsOf(
+      [{ ...CERTIFICATION, pages: [cover, first, next] }, fewer],
+      true,
+    );
+    expect(used).toEqual([]);
   });
 
   it('is used as before, and counted, when nothing certified is stored or nothing can be compared', async () => {
-    const wrong = recap('Kenton', senate(1, 2), clerk);
-    const without = await resultsOf([wrong]);
+    const without = await resultsOf([recap('Kenton', senate(1, 2), clerk)], true);
     expect(without.used).toEqual(['Kenton']);
     expect(without.disagrees).toEqual([]);
-    expect(without.unchecked[0]).toMatch(/"certification":false.*"sheets":1/u);
-    const nothing = await resultsOf([CERTIFICATION, recap('Kenton', clerk)]);
+    expect(without.unchecked).toMatchObject([{ certification: false, sheets: 1 }]);
+    const nothing = await resultsOf([CERTIFICATION, recap('Kenton', clerk)], true);
     expect(nothing.used).toEqual(['Kenton']);
-    expect(nothing.unchecked[0]).toMatch(/"certification":true.*"sheets":1/u);
+    expect(nothing.unchecked).toMatchObject([{ certification: true, sheets: 1 }]);
+    expect(nothing.compared).toMatchObject([{ compared: 0, not_compared: 1 }]);
   });
 });
 
@@ -322,14 +440,173 @@ describe('the pages of a Kentucky precinct sheet', () => {
     // The day is written in a way the reader does not know.
     const split = read([
       page(['3 Nov 26', 'LATONIA #2'], precinctContest(CLERK, { 'REP Kim TESTER': 40 })),
-      page(['3 Nov 26', 'ELSMERE'], precinctContest(CLERK, { 'REP Kim TESTER': 5 })),
-      page([DAY, 'A101'], precinctContest('CITY OF A MAYOR', { 'Pat DRILL': 5 })),
-      page([DAY, 'A101'], precinctContest('CITY OF B MAYOR', { 'Lee EXAMPLE': 5 })),
+      page([DAY, 'A101'], precinctContest(CLERK, { 'REP Kim TESTER': 5 })),
+      // One name in two races of one city.
+      page([DAY, 'A101'], precinctContest('MAYOR CITY OF ELSMERE', { 'Pat DRILL': 5 })),
+      page([DAY, 'A101'], precinctContest('CITY COUNCIL CITY OF ELSMERE', { 'Pat DRILL': 6 })),
     ]);
     const clerks = split.filter((tally) => tally.contest.includes(CLERK));
     expect(clerks).toHaveLength(2);
     expect(clerks.every((tally) => tally.leftOut)).toBe(true);
     expect(split.filter((tally) => tally.leftOut !== true)).toHaveLength(2);
+  });
+});
+
+describe('the layouts of single counties', () => {
+  /** A page without the words "Precinct Summary": the day, the precinct, then the races. */
+  const plain = (...lines: readonly string[]) => [
+    'OFFICIAL RESULTS',
+    '2026 General Election',
+    ...lines,
+  ];
+  const race = (title: string, rows: Readonly<Record<string, number>>, sum?: number) =>
+    precinctContest(title, rows, sum);
+  const CORONER = 'CORONER';
+  const COUNCIL = 'CITY COUNCIL City of Elsmere\nCity of Elsmere';
+
+  it.each([
+    ['the day alone', DAY],
+    ['the county before the day', 'KENTON November 3, 2026 Kenton County, Kentucky'],
+  ])('count a precinct with a code and a name under %s', (_, day) => {
+    const precinct = (name: string, coroner: number, council: number) =>
+      plain(
+        day,
+        name,
+        ...race(CORONER, { 'REP Kim TESTER': coroner }),
+        ...race('SHERIFF', { 'DEM Pat DRILL': 9 }),
+        // The next page of the precinct starts with the other race.
+        day,
+        name,
+        ...race(COUNCIL, { 'Lee EXAMPLE': council }),
+      );
+    expect(
+      read([
+        precinct('A101 Upper Ward', 40, 7),
+        precinct('A102 Court Street/Trimble Branch', 5, 8),
+        precinct('D104 West Elsmere_Mayde', 6, 9),
+      ]),
+    ).toEqual([
+      { contest: 'CITY COUNCIL City of Elsmere City of Elsmere', votes: { 'Lee EXAMPLE': 24 } },
+      { contest: CORONER, votes: { 'Kim TESTER': 51 } },
+      { contest: 'SHERIFF', votes: { 'Pat DRILL': 27 } },
+    ]);
+  });
+
+  it('count a race whose title stands in one line with the precinct', () => {
+    expect(
+      read([
+        plain(DAY, ...race('A101 Upper Ward CORONER', { 'REP Kim TESTER': 40 })),
+        plain(DAY, ...race('A102 Lower Ward CORONER', { 'REP Kim TESTER': 5 })),
+      ]),
+    ).toEqual([{ contest: CORONER, votes: { 'Kim TESTER': 45 } }]);
+  });
+
+  it('leave out the whole race when a part of it stands under no title or under an unknown one', () => {
+    const whole = plain(DAY, 'A101 Upper Ward', ...race(CORONER, { 'REP Kim TESTER': 40 }));
+    const others = race('SHERIFF', { 'DEM Pat DRILL': 9 });
+    const untitled = read([
+      whole,
+      plain(DAY, 'A102 Lower Ward', 'REP Kim TESTER 5 4 0 0 1 0', ...others),
+    ]);
+    expect(untitled).toEqual([
+      { contest: CORONER, votes: { 'Kim TESTER': 40 }, leftOut: true },
+      { contest: 'SHERIFF', votes: { 'Pat DRILL': 9 } },
+    ]);
+    const unknown = read([
+      whole,
+      plain(DAY, ...race('A102 Lower Ward Leichenbeschauer', { 'REP Kim TESTER': 5 }), ...others),
+    ]);
+    expect(unknown.filter((tally) => tally.leftOut).map((tally) => tally.contest)).toEqual([
+      'A102 Lower Ward Leichenbeschauer',
+      CORONER,
+    ]);
+  });
+
+  it('take no row of a question on the ballot for a race', () => {
+    const row = (name: string) => `${name} 10 83.33% 12 85.71% 93 67.88% 396 73.61% 511 72.90%`;
+    const sheet = (...before: readonly string[]) =>
+      read([
+        [
+          'GENERAL ELECTION HELD ON',
+          'OFFICIAL BALLOT FOR FAYETTE COUNTY',
+          '11/3/2026',
+          'SHERIFF - (Vote for One)',
+          row('Pat DRILL DEM'),
+          ...before,
+          'Are you in favor of the invented question?',
+          row('YES'),
+          row('NO'),
+          'CORONER - (Vote for One)',
+          row('Kim TESTER REP'),
+        ],
+      ]);
+    const races = [
+      { contest: CORONER, votes: { 'Kim TESTER': 511 } },
+      { contest: 'SHERIFF', votes: { 'Pat DRILL': 511 } },
+    ];
+    expect(sheet(row('Cast Votes:'), 'CONSTITUTIONAL AMENDMENT 1 - (Vote for One)')).toEqual(races);
+    expect(sheet(row('Cast Votes:'))).toEqual(races);
+    expect(sheet()).toEqual(races);
+  });
+
+  it('take no line of the heading over the columns for a race or a candidate', () => {
+    const head = [
+      'TOTAL Election Absentee Absentee Early Early Early',
+      'Excused Unexcuse Day',
+      'Day d 3 Day 2',
+    ];
+    expect(
+      read([
+        plain(
+          DAY,
+          'A101 Upper Ward',
+          ...[CORONER, 'SHERIFF'].flatMap((title) => [
+            title,
+            'Vote For 1',
+            ...head,
+            'REP Kim TESTER 21 6 5 4 3 2 1',
+            'Total Votes Cast 21 6 5 4 3 2 1',
+          ]),
+          'JAILER',
+          'Vote For 1',
+          ...head,
+        ),
+      ]),
+    ).toEqual([
+      { contest: CORONER, votes: { 'Kim TESTER': 21 } },
+      { contest: 'SHERIFF', votes: { 'Kim TESTER': 21 } },
+    ]);
+  });
+
+  it('leave out only the race whose title comes with two numbers of seats', () => {
+    const one = race('CITY COUNCIL', { 'Lee EXAMPLE': 7 });
+    const two = one.map((line) => line.replace('Vote For 1', 'Vote For 2'));
+    const { tallies } = parseKyRecapLines(
+      [plain(DAY, ...one, ...two, ...race('SHERIFF', { 'DEM Pat DRILL': 9 }))],
+      { date: DATE, county: 'Kenton' },
+    );
+    expect(tallies).toMatchObject([
+      {
+        contestName: 'CITY COUNCIL',
+        totalsDisagree: true,
+        disagreement: { row: 'Vote For', column: 'seats', printed: 2, added: 1 },
+      },
+      { contestName: 'SHERIFF' },
+    ]);
+    expect(tallies[1]).not.toHaveProperty('totalsDisagree');
+  });
+
+  it('name the printed sum that the candidates do not add up to', () => {
+    const { tallies } = parseKyRecapLines(
+      [plain(DAY, ...race(CORONER, { 'REP Kim TESTER': 40 }, 45))],
+      { date: DATE, county: 'Kenton' },
+    );
+    expect(tallies[0]?.disagreement).toEqual({
+      row: 'votes cast',
+      column: 'total',
+      printed: 45,
+      added: 40,
+    });
   });
 });
 
@@ -364,5 +641,55 @@ describe('the name of a write-in candidate', () => {
         { contest: 'SHERIFF', votes: { 'Pat DRILL': 40 } },
       ]);
     }
+  });
+
+  it('is whole in a sheet without percentages', () => {
+    const sheet = (...rows: readonly string[]) =>
+      page(
+        [DAY, 'A107'],
+        [
+          'CITY COMMISSIONER',
+          'Vote For 3',
+          'TOTAL Election Mail Walk-in Walk-in Provision',
+          'Day Excuse Early al',
+          'Kim TESTER 90 80 0 0 10 0',
+          ...rows,
+        ],
+        precinctContest('SHERIFF', { 'DEM Pat DRILL': 40 }),
+        ['MEMBER BOARD OF EDUCATION', 'FIFTH DISTRICT', 'Vote For 1', 'Lee SAMPLE 7 7 0 0 0 0'],
+      );
+    const writeIns = [
+      'Write-In Totals 9 9 0 0 0 0',
+      'Write-In: Dana 4 4 0 0 0 0',
+      'EXAMPLE',
+      'Write-In: Robin F. 3 3 0 0 0 0',
+      'Sample-Clerk',
+      'Write-In: Lee PRACTICE 1 1 0 0 0 0',
+      'Not Assigned 1 1 0 0 0 0',
+    ];
+    const votes = {
+      'Kim TESTER': 90,
+      'Dana EXAMPLE (write-in)': 4,
+      'Robin F. Sample-Clerk (write-in)': 3,
+      'Lee PRACTICE (write-in)': 1,
+    };
+    const others = [
+      { contest: 'MEMBER BOARD OF EDUCATION FIFTH DISTRICT', votes: { 'Lee SAMPLE': 7 } },
+      { contest: 'SHERIFF', votes: { 'Pat DRILL': 40 } },
+    ];
+    expect(read([sheet(...writeIns, 'Total Votes Cast 90 80 0 0 10 0')])).toEqual([
+      { contest: 'CITY COMMISSIONER', votes },
+      ...others,
+    ]);
+    // The next race follows the last write-in at once; its title is no name.
+    const last = page(
+      [DAY, 'A107'],
+      ['CITY COMMISSIONER', 'Vote For 3', 'Write-In: Lee PRACTICE 1 1 0 0 0 0'],
+      ['MEMBER BOARD OF EDUCATION', 'FIFTH DISTRICT', 'Vote For 1', 'Lee SAMPLE 7 7 0 0 0 0'],
+    );
+    expect(read([last])).toEqual([
+      { contest: 'CITY COMMISSIONER', votes: { 'Lee PRACTICE (write-in)': 1 } },
+      others[0],
+    ]);
   });
 });

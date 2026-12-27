@@ -60,12 +60,21 @@ const ContestTallySchema = z.strictObject({
   ),
   writeInTotal: z.int().min(0),
   totalsDisagree: z.boolean().optional(),
+  disagreement: z
+    .strictObject({
+      row: z.string().min(1).max(300),
+      column: z.string().min(1).max(40),
+      printed: z.int().min(0),
+      added: z.int().min(0),
+    })
+    .optional(),
   countyVotes: z
     .array(
       z.strictObject({
         county: z.string().min(1).max(200),
-        ballot: z.array(z.int().min(0)),
-        writeIn: z.array(z.int().min(0)),
+        candidates: z.array(
+          z.strictObject({ name: z.string().min(1).max(300), votes: z.int().min(0) }),
+        ),
       }),
     )
     .optional(),
@@ -494,12 +503,16 @@ function agreeing(
 ): readonly ContestTally[] {
   const leftOut = tallies.filter((tally) => tally.totalsDisagree === true);
   if (leftOut.length === 0) return tallies;
+  const first = leftOut.find((tally) => tally.disagreement !== undefined);
   ctx.log.warn('results_export.totals_disagree', {
     source: source.id,
     date: stored.date,
     file: stored.objectKey,
     left_out: leftOut.length,
     contests: leftOut.slice(0, 20).map((tally) => tally.contestName),
+    ...(first === undefined
+      ? {}
+      : { first: { contest: first.contestName, ...first.disagreement } }),
   });
   return tallies.filter((tally) => tally.totalsDisagree !== true);
 }
