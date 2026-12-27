@@ -146,6 +146,30 @@ export function kyKacoRowAcceptedAfterTurnover(input: {
   return winners.some((winner) => kyKacoWinnerAgrees(input.holder, winner));
 }
 
+/**
+ * Officers of Jefferson County (Louisville) who did not win on 3 November 2026. Their term ends when
+ * the winners take office on the first Monday in January (Ky. Const. sec. 99). The directory prints
+ * no date, so from that day a row that still names them is an old one, also while the county's
+ * certified result is not on file. Winners read on 2026-12-26:
+ * https://kaco.org/county-information/county-election-center/county-election-results/
+ */
+const KY_REPLACED_OFFICERS: Readonly<Record<string, KyCertifiedWinnerName>> = Object.freeze({
+  'Jefferson County|Sheriff': { first: 'David', middle: null, last: 'James', suffix: null },
+  'Jefferson County|Attorney': { first: 'Mike', middle: null, last: "O'Connell", suffix: null },
+});
+
+/** True when a county association row still names an officer whose elected successor has begun. */
+export function kyKacoNamesReplacedOfficer(
+  county: string,
+  role: string | null,
+  holder: KyCertifiedWinnerName,
+  today: string,
+): boolean {
+  if (role === null || today < KY_COUNTY_NEW_TERM_START) return false;
+  const replaced = KY_REPLACED_OFFICERS[`${county}|${role}`];
+  return replaced !== undefined && kyKacoWinnerAgrees(holder, replaced);
+}
+
 const sources = new Map<string, (typeof kySources)[number]>(kySources.map((s) => [s.key, s]));
 export function kentuckySeats(input: {
   readonly today: string;

@@ -233,33 +233,8 @@ export function kyCommonwealthAttorneyTitle(countyName: string): string | null {
 /** Counties merged with their city: the unit's offices keep the county's own titles. */
 const KY_MERGED_UNIT_COUNTY: Readonly<Record<string, string>> = Object.freeze({
   'Lexington-Fayette urban county': 'Fayette County',
+  'Louisville/Jefferson County metro government': 'Jefferson County',
 });
-
-/**
- * Fayette County officers whose term ends when the winners of 2026 take office on the first Monday
- * in January (Ky. Const. sec. 99). The list prints no date, so from that day it cannot show whether
- * it names the old officer or the new one. The circuit court clerk serves from 2025 for six years.
- * The property valuation administrator's new term began on 7 December 2026 (KRS 132.370); the
- * official results of 3 November 2026 elect the person the list names, read on 2026-12-26:
- * https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Fayette.pdf
- */
-const FAYETTE_TERM_OVER_ON = '2027-01-04';
-const FAYETTE_TERM_ROLES: ReadonlySet<string> = new Set([
-  'Sheriff',
-  'Clerk',
-  'Attorney',
-  'Coroner',
-]);
-
-/** True when a KACo row may name an officer of a merged county whose term is over. */
-export function kyKacoTermOver(county: string, role: string | null, today: string): boolean {
-  return (
-    county === 'Fayette County' &&
-    role !== null &&
-    FAYETTE_TERM_ROLES.has(role) &&
-    today >= FAYETTE_TERM_OVER_ON
-  );
-}
 
 /** Maps a KACo Kentucky county official row to its canonical template office title. */
 export function kyKacoOfficialTitle(unit: string, role: string): string | null {

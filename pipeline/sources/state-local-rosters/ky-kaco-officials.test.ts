@@ -114,7 +114,7 @@ describe('Kentucky KACo officials adapter', () => {
     expect(parsed?.unread).toEqual([]);
   });
 
-  it('places the officers of Fayette County on the merged unit until their term is over', async () => {
+  it('places the officers of Fayette County on the merged unit, also after the new term began', async () => {
     const captured = await loadPilotUnits(
       join(repoRoot(), 'pipeline/stages/pilots/__fixtures__/ky/counties/consolidated'),
     );
@@ -171,12 +171,9 @@ describe('Kentucky KACo officials adapter', () => {
         .holdings.map((h) => h.officeKey)
         .sort();
     expect(placed('2026-12-26')).toEqual(offices.map((o) => o.slug).sort());
+    // All four whose term ends on the first Monday in January were elected again.
     expect(placed('2027-01-03')).toHaveLength(6);
-    // The list prints no date: from the first Monday in January it may still name the old officers.
-    expect(placed('2027-01-04')).toEqual([
-      'ky-fayette-circuit-court-clerk',
-      'ky-fayette-property-valuation-administrator',
-    ]);
+    expect(placed('2027-01-04')).toEqual(offices.map((o) => o.slug).sort());
   });
 
   it('reads via fetcher and reports refused on 403', async () => {

@@ -200,6 +200,7 @@ import {
   KY_PVA_NEW_TERM_START,
   kentuckySeats,
   kyCertifiedNov2026WinnersByOffice,
+  kyKacoNamesReplacedOfficer,
   kyKacoRowAcceptedAfterTurnover,
   type KyCertifiedNov2026Winners,
 } from './local/kentucky.ts';
@@ -1106,7 +1107,6 @@ import {
   KY_KACO_OFFICIALS,
   kyCommonwealthAttorneyTitle,
   kyKacoOfficialTitle,
-  kyKacoTermOver,
 } from '../sources/state-local-rosters/ky-kaco-officials.ts';
 import {
   NC_NCARD_REGISTERS,
@@ -4069,7 +4069,7 @@ export function placeDirectoryRows(input: {
     }
     if (
       row.directory === KY_KACO_OFFICIALS.key &&
-      kyKacoTermOver(row.unit_name, row.office_title, input.today)
+      kyKacoNamesReplacedOfficer(row.unit_name, row.office_title, row, input.today)
     ) {
       noteDrop(row, 'not_current');
       continue;

@@ -266,3 +266,152 @@ describe('a merged city-county whose list still names the predecessor', () => {
     });
   }, 60_000);
 });
+
+describe('Louisville and Fayette around the first Monday in January 2027', () => {
+  let kentucky: PilotRun;
+  beforeAll(async () => {
+    kentucky = await expanded('KY', kyRules);
+  }, 60_000);
+
+  type Names = Readonly<Record<string, string>>;
+  type Votes = Readonly<Record<string, readonly string[]>>;
+  type County = {
+    readonly unit: string;
+    readonly county: string;
+    readonly listed: Names;
+    readonly votes: Votes;
+    readonly sitting: Names;
+  };
+  const NO_RESULTS: Votes = {};
+
+  // The directory's cards of 26 December 2026 and the winners of 3 November 2026.
+  const LOUISVILLE: County = {
+    unit: 'census:165866',
+    county: 'Jefferson County',
+    listed: {
+      'County Attorney': "Mike O'Connell",
+      'County Clerk': 'David Yates',
+      'County Coroner': 'Jo-Ann Farmer',
+      'County Jailer': 'Jerry Collins',
+      'County Judge/Executive': 'Queenie Averette',
+      'County PVA': 'Colleen Younger',
+      'County Sheriff': 'David James',
+      'Circuit Court Clerk': 'David Nicholson',
+    },
+    votes: {
+      'Jefferson County Attorney': ['Sarah Martin'],
+      'Jefferson County Clerk': ['David Yates'],
+      'Jefferson County Coroner': ['Jo-Ann Farmer'],
+      'Jefferson County Property Valuation Administrator': ['Colleen Younger'],
+      'Jefferson County Sheriff': ['Stephen Yancey'],
+    },
+    sitting: {
+      'Jefferson County Attorney': "Mike O'Connell (list, no day)",
+      'Jefferson County Circuit Court Clerk': 'David Nicholson (list, no day)',
+      'Jefferson County Clerk': 'David Yates (list, no day)',
+      'Jefferson County Coroner': 'Jo-Ann Farmer (list, no day)',
+      'Jefferson County Property Valuation Administrator': 'Colleen Younger (list, no day)',
+      'Jefferson County Sheriff': 'David James (list, no day)',
+    },
+  };
+  const FAYETTE: County = {
+    unit: 'census:165831',
+    county: 'Fayette County',
+    listed: {
+      'County Attorney': 'Angela Evans',
+      'County Clerk': 'Susan Lamb',
+      'County Coroner': 'Gary Ginn',
+      'County Jailer': 'Steve Haney',
+      'County Judge/Executive': 'Mary Diane Hanna',
+      'County PVA': "David O'Neill",
+      'County Sheriff': 'Kathy Witt',
+      'Circuit Court Clerk': 'Vincent Riggs',
+    },
+    votes: {
+      'Fayette County Attorney': ['Angela Evans'],
+      'Fayette County Clerk': ['Susan Lamb'],
+      'Fayette County Coroner': ['Gary Ginn'],
+      'Fayette County Property Valuation Administrator': ['David Oneill'],
+      'Fayette County Sheriff': ['Kathy H. Witt'],
+    },
+    sitting: {
+      'Fayette County Attorney': 'Angela Evans (list, no day)',
+      'Fayette County Circuit Court Clerk': 'Vincent Riggs (list, no day)',
+      'Fayette County Clerk': 'Susan Lamb (list, no day)',
+      'Fayette County Coroner': 'Gary Ginn (list, no day)',
+      'Fayette County Property Valuation Administrator': "David O'Neill (list, no day)",
+      'Fayette County Sheriff': 'Kathy Witt (list, no day)',
+    },
+  };
+  const nightsOf = async (county: County, votes: Votes) => {
+    const { night } = await government({
+      state: 'KY',
+      run: kentucky,
+      unit: county.unit,
+      directory: 'ky-kaco-officials',
+      votes,
+    });
+    return async (day: string, changed: Names = {}) =>
+      (await night(day, kacoRows(county.county, day, { ...county.listed, ...changed }))).shown;
+  };
+
+  it.each(['2026-12-28', '2027-01-02', '2027-01-03'])(
+    'shows the sitting officers on %s, with and without the results on file',
+    async (day) => {
+      for (const county of [LOUISVILLE, FAYETTE]) {
+        for (const votes of [county.votes, NO_RESULTS]) {
+          expect(await (await nightsOf(county, votes))(day)).toEqual(county.sitting);
+        }
+      }
+    },
+    60_000,
+  );
+
+  it('changes the attorney and the sheriff of Louisville on 4 January, and nobody else', async () => {
+    const louisville = await nightsOf(LOUISVILLE, LOUISVILLE.votes);
+    expect(await louisville('2027-01-02')).toEqual(LOUISVILLE.sitting);
+    const changed = {
+      ...LOUISVILLE.sitting,
+      'Jefferson County Attorney': 'Sarah Martin (vote, 2027-01-04)',
+      'Jefferson County Sheriff': 'Stephen Yancey (vote, 2027-01-04)',
+    };
+    expect(await louisville('2027-01-04')).toEqual(changed);
+    expect(await louisville('2027-02-20')).toEqual(changed);
+    // The list follows: the same people, from the same day.
+    expect(
+      await louisville('2027-02-21', {
+        'County Attorney': 'Sarah Martin',
+        'County Sheriff': 'Stephen Yancey',
+      }),
+    ).toEqual({
+      ...LOUISVILLE.sitting,
+      'Jefferson County Attorney': 'Sarah Martin (list, 2027-01-04)',
+      'Jefferson County Sheriff': 'Stephen Yancey (list, 2027-01-04)',
+    });
+  }, 60_000);
+
+  it('names nobody there from 4 January while no result is on file, until the list follows', async () => {
+    const louisville = await nightsOf(LOUISVILLE, NO_RESULTS);
+    expect(await louisville('2027-01-02')).toEqual(LOUISVILLE.sitting);
+    const others = Object.fromEntries(
+      Object.entries(LOUISVILLE.sitting).filter(
+        ([title]) => !/ (?:Attorney|Sheriff)$/u.test(title),
+      ),
+    );
+    expect(Object.keys(others)).toHaveLength(4);
+    expect(await louisville('2027-01-04')).toEqual(others);
+    expect(await louisville('2027-01-12', { 'County Sheriff': 'Stephen Yancey' })).toEqual({
+      ...others,
+      'Jefferson County Sheriff': 'Stephen Yancey (list, no day)',
+    });
+  }, 60_000);
+
+  it('keeps every officer of Fayette on 4 January, with and without the results on file', async () => {
+    for (const votes of [FAYETTE.votes, NO_RESULTS]) {
+      const fayette = await nightsOf(FAYETTE, votes);
+      for (const day of ['2027-01-02', '2027-01-04', '2027-02-20']) {
+        expect(await fayette(day), day).toEqual(FAYETTE.sitting);
+      }
+    }
+  }, 60_000);
+});
