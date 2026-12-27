@@ -1309,6 +1309,8 @@ describe('UnitOverrideSchema', () => {
       fips_state: '45',
       fips_county: '027',
     });
+    // Tanana City School District (census:100232) closed July 1, 2024 and merged into Yukon-Koyukuk.
+    expect(byPid6.get('100232')?.exclude).toBe(true);
   });
 });
 

@@ -2084,4 +2084,195 @@ describe('verified board sizes', () => {
       expect(sizeOf('UT', unitKey, 'school-board'), unitKey).toBe(7);
     }
   });
+  it('loads verified Alaska school board, borough assembly, and home-rule city sizes with citations', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ak = verifiedBoardSizesForState(file, 'AK');
+
+    // Eight Alaska school boards with statutory/ordinance sizes of 7 or 11 seats.
+    const sevenSeatSchools = [
+      'census:100209', // Ketchikan Gateway Borough School District
+      'census:115646', // Haines Borough School District
+      'census:115649', // North Slope Borough School District
+      'census:115650', // Denali Borough School District
+      'census:119215', // Aleutians East Borough School District
+      'census:183694', // Valdez City School District
+      'census:207417', // Lake and Peninsula Borough School District
+    ];
+    for (const unitKey of sevenSeatSchools) {
+      const entry = ak.sizes.get(`${unitKey}|school-board`);
+      expect(entry, unitKey).toMatchObject({
+        seats: 7,
+        replacesDefault: true,
+      });
+      expect(entry?.sourceUrl, unitKey).toContain('maps.commerce.alaska.gov');
+      expect(entry?.quote, unitKey).toBeTruthy();
+    }
+    expect(ak.sizes.get('census:115647|school-board')).toMatchObject({
+      seats: 11,
+      replacesDefault: true,
+    });
+    // Kenai Peninsula Borough School District graduates from blank placeholder to 9 seats.
+    expect(ak.sizes.get('census:160212|school-board')).toMatchObject({
+      seats: 9,
+      grade: 'A',
+    });
+    // Yukon-Koyukuk School District keeps its 9-seat template count (never stale 7-seat polygon).
+    expect(ak.sizes.has('census:226329|school-board')).toBe(false);
+
+    // Six Alaska boroughs (North Slope upgraded from stale 7 to 11; Denali 7 from borough page).
+    expect(ak.sizes.get('census:211265|county-commission')).toMatchObject({
+      seats: 11,
+      replacesDefault: true,
+    });
+    expect(ak.sizes.get('census:137157|county-commission')?.seats).toBe(11);
+    expect(ak.sizes.get('census:122699|county-commission')?.seats).toBe(7);
+    expect(ak.sizes.get('census:122699|county-commission')?.sourceUrl).toContain(
+      'denaliborough.org',
+    );
+    expect(ak.sizes.get('census:213917|county-commission')?.seats).toBe(6);
+    expect(ak.sizes.get('census:219910|county-commission')?.seats).toBe(6);
+    expect(ak.sizes.get('census:239781|city-council')?.seats).toBe(6);
+    // Kodiak Island and Lake and Peninsula assemblies remain 7 seats (never downgraded to 6).
+    expect(ak.sizes.get('census:193065|county-commission')?.seats).toBe(7);
+    expect(ak.sizes.get('census:207526|county-commission')?.seats).toBe(7);
+    // Four home-rule cities (Valdez, Seward, Palmer, Kenai) carry 6 council seats.
+    for (const unitKey of ['census:122726', 'census:189580', 'census:193066', 'census:194907']) {
+      expect(ak.sizes.get(`${unitKey}|city-council`)?.seats, unitKey).toBe(6);
+    }
+
+    // Applying AK sizes graduates Kenai Peninsula School District and upgrades North Slope Assembly.
+    const out = applyVerifiedBoardSizes({
+      data: ak,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ak-kenai-peninsula-borough-school-district',
+          slug: 'ak-kenai-peninsula-borough-school-district',
+          jurisdiction_key: 'census:160212',
+          office_type_id: 'school-board',
+          title: 'Kenai Peninsula Borough School District',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'ak-north-slope-borough-assembly',
+          slug: 'ak-north-slope-borough-assembly',
+          jurisdiction_key: 'census:211265',
+          office_type_id: 'county-commission',
+          title: 'North Slope Borough Assembly',
+          placeholder: false,
+          seats: 7,
+          body_size: 7,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ak-kenai-peninsula-borough-school-district',
+          jurisdiction_key: 'census:160212',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'ak-north-slope-borough-assembly',
+          jurisdiction_key: 'census:211265',
+          office_type_id: 'county-commission',
+          seats: 7,
+          body_size: 7,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(2);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size, o.placeholder])).toEqual([
+      ['ak-kenai-peninsula-borough-school-district', 9, 9, false],
+      ['ak-north-slope-borough-assembly', 11, 11, false],
+    ]);
+  });
+
+  it('loads the 77 checked Maine RSU/MSAD school boards and excludes Great Salt Bay and held WI/SD boards', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const me = verifiedBoardSizesForState(file, 'ME');
+    const meSchoolEntries = [...me.sizes.values()].filter((e) => e.officeTypeId === 'school-board');
+    expect(meSchoolEntries).toHaveLength(77);
+    expect(meSchoolEntries.reduce((sum, e) => sum + e.seats, 0)).toBe(840);
+    // RSU 70 / MSAD 70 carries 13 seats (including Linneus's 3 directors), never the unchecked 10.
+    expect(me.sizes.get('census:179713|school-board')?.seats).toBe(13);
+    expect(me.sizes.get('census:179713|school-board')?.sourceUrl).toBe(
+      'https://www.maine.gov/doe/schools/structure/sau-organization-costsharing/rsu',
+    );
+    expect(me.sizes.get('census:179713|school-board')?.quote).toBeTruthy();
+    // Spot-check key Maine RSU/MSAD pilot units.
+    expect(me.sizes.get('census:224164|school-board')?.seats).toBe(9); // RSU 02
+    expect(me.sizes.get('census:179722|school-board')?.seats).toBe(12); // RSU 11/MSAD 11
+    expect(me.sizes.get('census:210404|school-board')?.seats).toBe(11); // RSU 53/MSAD 53
+    expect(me.sizes.get('census:221819|school-board')?.seats).toBe(7); // RSU 01 - LKRSU
+    expect(me.sizes.get('census:116760|school-board')?.seats).toBe(23); // RSU 54/MSAD 54
+
+    // Great Salt Bay CSD (replaced by RSU 48) MUST NOT be loaded with seven seats.
+    expect(me.sizes.has('census:116752|school-board')).toBe(false);
+
+    // Held Wisconsin and South Dakota boards MUST remain absent (Westby, Chester, Madison, Menomonie).
+    const wi = verifiedBoardSizesForState(file, 'WI');
+    const sd = verifiedBoardSizesForState(file, 'SD');
+    expect(wi.sizes.has('census:183593|school-board')).toBe(false); // Westby Area
+    expect(sd.sizes.has('census:210936|school-board')).toBe(false); // Chester Area 39-1
+    expect(sd.sizes.has('census:203706|school-board')).toBe(false); // Madison Central 39-2
+    expect(wi.sizes.has('census:203871|school-board')).toBe(false); // Madison Metropolitan
+    expect(wi.sizes.has('census:203874|school-board')).toBe(false); // Menomonie Area
+
+    // Applying ME sizes graduates unsized seat_count_known: false offices for RSU 70 and SAD 11.
+    const out = applyVerifiedBoardSizes({
+      data: me,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'me-sad-70-board-of-directors',
+          slug: 'me-sad-70-board-of-directors',
+          jurisdiction_key: 'census:179713',
+          office_type_id: 'school-board',
+          title: 'School Administrative District 70 Board of Directors',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'me-sad-11-board-of-directors',
+          slug: 'me-sad-11-board-of-directors',
+          jurisdiction_key: 'census:179722',
+          office_type_id: 'school-board',
+          title: 'School Administrative District 11 Board of Directors',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'me-sad-70-board-of-directors',
+          jurisdiction_key: 'census:179713',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'me-sad-11-board-of-directors',
+          jurisdiction_key: 'census:179722',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(2);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size, o.placeholder])).toEqual([
+      ['me-sad-70-board-of-directors', 13, 13, false],
+      ['me-sad-11-board-of-directors', 12, 12, false],
+    ]);
+  });
+
 });
