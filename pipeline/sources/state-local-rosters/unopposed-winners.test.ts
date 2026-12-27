@@ -9,6 +9,7 @@ import {
   parseFlUnopposedCsv,
   parseLaUnopposedCsv,
   parseSanDiegoUnopposedCsv,
+  parseSloSufficientCandidatesNotice,
   scrubPiiText,
   stripPiiRecord,
 } from './unopposed-winners.ts';
@@ -141,6 +142,142 @@ describe('Path A — Explicit Source Status Flag', () => {
       'elena.ramirez@example.test',
       '10948273',
     ]);
+  });
+
+  it('parses real CFMR009 clerk PDF layout for San Joaquin, Tehama, and San Luis Obispo while stripping all PII', () => {
+    const sjFixture = [
+      'November 3 2026 General Election - 11/3/2026',
+      'Contests: 2519 to 7753 -',
+      'Candidate List',
+      'Qualified Candidates Only',
+      'All Qualified Dates',
+      'Contest',
+      'San Joaquin Delta CCD Trustee Area 3 On Ballot: No2533 Vote For: 1',
+      'JANET RIVERAQualified 1 Candidate Stmt Filed? Yes - 7/31/2026',
+      'Delta College Trustee',
+      'Res: 1200 Maple St, Stockton CA 95202 Mail: PO Box 44 Main: (209) 555-0199',
+      'Email: jrivera@example.test',
+      'example.orgWebsite:',
+      'San Joaquin Delta CCD Trustee Area 4 On Ballot: Yes2534 Vote For: 1',
+      'CHARLES R. JENNINGSQualified 1 Candidate Stmt Filed? No',
+      'TONY SHAHQualified 2 Candidate Stmt Filed? Yes - 7/15/2026',
+      'Lockeford Community Services District On Ballot: No4100 Vote For: 3',
+      'CARLOS MENDEZQualified 1 Candidate Stmt Filed? No',
+      'Res: Do Not Release Res Addr Mail: Do Not Release Mail Addr',
+    ].join('\n');
+
+    const sj = parseCaCfmr009Report(sjFixture, {
+      jurisdiction: 'San Joaquin County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://www.sjgov.org/cfmr009.pdf',
+    });
+
+    expect(sj.strippedPiiCount).toBeGreaterThanOrEqual(4);
+    expect(sj.winners.map((w) => [w.officeTitle, w.seat, w.candidateName, w.magnitude])).toEqual([
+      ['San Joaquin Delta CCD Trustee Area 3', 'Trustee Area 3', 'JANET RIVERA', 1],
+      ['Lockeford Community Services District', null, 'CARLOS MENDEZ', 3],
+    ]);
+    expect(sj.vacancies).toHaveLength(1);
+    expect(sj.vacancies[0]).toMatchObject({
+      officeTitle: 'Lockeford Community Services District',
+      magnitude: 3,
+      qualifiedCount: 1,
+      unfilledSeats: 2,
+      reason: 'underfilled_unopposed',
+    });
+    assertZeroPiiOutput(sj, [
+      '1200 Maple St',
+      'PO Box 44',
+      '(209) 555-0199',
+      'jrivera@example.test',
+      'example.org',
+    ]);
+
+    const tehamaFixture = [
+      'November 3 2026 General Election - 11/3/2026',
+      'Contest',
+      'Antelope School District Governing Board Member On Ballot: No3010 Vote For: 3',
+      'MARIA TORRESQualified 1 Candidate Stmt Filed? No',
+      'KEVIN BROOKSQualified 2 Candidate Stmt Filed? No',
+      'Email: kbrooks@example.test',
+      'Corning Union Elementary Governing Board Member On Ballot: No3020 Vote For: 3',
+      'ONE FILERQualified 1 Candidate Stmt Filed? No',
+      'TWO FILERQualified 2 Candidate Stmt Filed? No',
+      'THREE FILERQualified 3 Candidate Stmt Filed? No',
+      'FOUR FILERQualified 4 Candidate Stmt Filed? No',
+    ].join('\n');
+
+    const tehama = parseCaCfmr009Report(tehamaFixture, {
+      jurisdiction: 'Tehama County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://www.tehama.gov/cfmr009.pdf',
+    });
+    expect(tehama.winners.map((w) => w.candidateName)).toEqual(['MARIA TORRES', 'KEVIN BROOKS']);
+    expect(tehama.rejected).toHaveLength(1);
+    expect(tehama.rejected[0]?.reason).toBe('contested_exceeds_magnitude');
+    assertZeroPiiOutput(tehama, ['kbrooks@example.test']);
+
+    const slo2024Fixture = [
+      'November 5 2024 General Election - 11/5/2024',
+      'Contest',
+      'San Luis Obispo County Board of Education GOVERNING BOARD MEMBER TA1 On Ballot: No3611 Vote For: 1',
+      'Diane A WardQualified 1 Candidate Stmt Filed? No',
+      'Res: Not Authorized to Release Mail: PO Box 3242',
+      'Paso Robles CA 93447',
+      'Email: dward@example.test',
+    ].join('\n');
+
+    const slo2024 = parseCaCfmr009Report(slo2024Fixture, {
+      jurisdiction: 'San Luis Obispo County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://www.slocounty.ca.gov/cfmr009-2024.pdf',
+    });
+    expect(slo2024.winners).toHaveLength(1);
+    expect(slo2024.winners[0]).toMatchObject({
+      candidateName: 'Diane A Ward',
+      seat: 'Trustee Area 1',
+      statusFlag: 'On Ballot: No',
+    });
+    assertZeroPiiOutput(slo2024, ['PO Box 3242', 'Paso Robles CA 93447', 'dward@example.test']);
+  });
+
+  it('parses San Luis Obispo Elections Code 10515 notice (sufficient candidates vs unfilled vacancies)', () => {
+    const sloNotice = [
+      'COUNTY OF SAN LUIS OBISPO',
+      'OFFICES WITH SUFFICIENT CANDIDATES - For the following office(s), the number of qualified',
+      'candidates does not exceed the number of positions to be filled:',
+      'COMMUNITY SERVICES DISTRICTS',
+      'HERITAGE RANCH COMMUNITY SERVICES DISTRICT DIRECTOR – MICHAEL CAMOU, BILL BARKER,',
+      'JR.',
+      'SCHOOL DISTRICTS',
+      'SAN LUIS OBISPO COUNTY BOARD OF EDUCATION, GOVERNING BOARD MEMBER – TRUSTEE AREA 2',
+      '– KATHRYN MADONNA',
+      'OFFICES WITH NO CANDIDATE OR AN INSUFFICIENT NUMBER OF CANDIDATES',
+      'COMMUNITY SERVICES DISTRICTS',
+      'AVILA BEACH COMMUNITY SERVICES DISTRICT DIRECTOR – NO CANDIDATES FILED / 3 REMAINING',
+      'OFFICES OPEN',
+    ].join('\n');
+
+    const parsed = parseSloSufficientCandidatesNotice(sloNotice, {
+      jurisdiction: 'San Luis Obispo County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://www.slocounty.ca.gov/slo-2026.pdf',
+    });
+    expect(parsed.winners.map((w) => [w.officeTitle, w.seat, w.candidateName])).toEqual([
+      ['HERITAGE RANCH COMMUNITY SERVICES DISTRICT DIRECTOR', null, 'MICHAEL CAMOU'],
+      ['HERITAGE RANCH COMMUNITY SERVICES DISTRICT DIRECTOR', null, 'BILL BARKER, JR.'],
+      [
+        'SAN LUIS OBISPO COUNTY BOARD OF EDUCATION, GOVERNING BOARD MEMBER – TRUSTEE AREA 2',
+        'TRUSTEE AREA 2',
+        'KATHRYN MADONNA',
+      ],
+    ]);
+    expect(parsed.vacancies).toHaveLength(1);
+    expect(parsed.vacancies[0]).toMatchObject({
+      officeTitle: 'AVILA BEACH COMMUNITY SERVICES DISTRICT DIRECTOR',
+      unfilledSeats: 3,
+      reason: 'no_qualified_candidates',
+    });
   });
 
   it('parses CA CFMR009 CSV export while stripping PII columns', () => {
