@@ -38,15 +38,18 @@ export type OfficeCardProps = {
   actions: Extract<ActionRowProps, { kind: 'office' }>;
   ease: Omit<MeterProps, 'form' | 'testID'> | null;
   impact: Omit<MeterProps, 'form' | 'testID'> | null;
-  /** The closing line, with the caution sentence. */
-  closingLine: string;
+  /**
+   * The closing line, with the caution sentence. Null where the canvas states the closing date: the
+   * caution then ends the cost line.
+   */
+  closingLine: string | null;
   /**
    * What winning took and takes, as one line of clauses (D-943, D-948): the last result, the votes
    * to win, the holder's money and record where they are sent, and the way onto the ballot. Null
    * leaves the row out.
    */
   winLine: string | null;
-  /** Null when neither the fee nor the cost is known and nothing can be said. */
+  /** What it costs, and the caution where no closing line says it. Null when nothing can be said. */
   costLine: string | null;
   source: Omit<SourceLinkProps, 'testID'>;
   /** The line over a shared office, above the header. */
@@ -60,9 +63,26 @@ export type OfficeCardProps = {
 
 type MeterInput = NonNullable<OfficeCardProps['ease']>;
 
-// Two equal tiles side by side, under the action row.
-const METERS: ViewStyle = { flexDirection: 'row', columnGap: space.x2 };
+// Two equal tiles side by side, clear of the buttons over them and of the glow under Run.
+const METERS: ViewStyle = {
+  flexDirection: 'row',
+  columnGap: space.x2,
+  marginTop: space.x2,
+  marginBottom: space.x1,
+};
 const METER: ViewStyle = { flex: 1, minWidth: 0 };
+
+// The row's target reaches past its line, over the room the meta block keeps round it.
+const SOURCE: ViewStyle = { marginTop: -space.x1, marginBottom: -space.x3 };
+
+/** The source row at the foot of an office's card: one line high to the eye, a whole target to a finger. */
+export function CardSource(props: SourceLinkProps): JSX.Element {
+  return (
+    <View style={SOURCE}>
+      <SourceLink {...props} />
+    </View>
+  );
+}
 
 /** The two meters of the row; null when the card has none. Scores arrive for both together. */
 function metersOf(
@@ -100,8 +120,8 @@ export type OfficeMetaProps = Pick<
 
 /**
  * The meta rows of an office, wherever a card shows one: the two meters side by side, the closing
- * line, the win line where there is one, the cost line and the source row, which is always
- * there. For the cards alone: it is not in `@/ui`.
+ * line where the canvas does not state the date, the win line where there is one, the cost line and
+ * the source row, which is always there. For the cards alone: it is not in `@/ui`.
  */
 export function OfficeMeta({
   ease,
@@ -136,7 +156,9 @@ export function OfficeMeta({
           </View>
         </View>
       )}
-      <DeadlineLine variant="card" text={closingLine} testID={`${testID}-closing`} />
+      {closingLine === null ? null : (
+        <DeadlineLine variant="card" text={closingLine} testID={`${testID}-closing`} />
+      )}
       {winLine === null ? null : (
         // A fact line in the cost line's role: no tag, no color of its own. It wraps, so a figure
         // is never cut with an ellipsis.
@@ -149,7 +171,7 @@ export function OfficeMeta({
           {costLine}
         </Text>
       )}
-      <SourceLink {...source} testID={`${testID}-source`} />
+      <CardSource {...source} testID={`${testID}-source`} />
     </>
   );
 }

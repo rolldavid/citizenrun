@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { JSX, RefObject } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
@@ -7,6 +7,7 @@ import { useFocusOnMount } from '@/ui/focus';
 import { space } from '@/ui/tokens';
 
 import { EvidenceButton } from './evidence-button';
+import { FigureCard } from './figure-head';
 import { PartyTallies } from './party-tallies';
 import type { PartyTalliesProps } from './party-tallies';
 import { Tag } from './tag';
@@ -47,6 +48,10 @@ export type VoteRowProps = {
   underReview: string | null;
   /** Reached by a deep link: focus moves here once. */
   focused: boolean;
+  /** The row stands on a card of its own; left out, it stands on the ground it is given. */
+  card?: boolean;
+  /** What belongs to the row under its receipt: the way to its topic. */
+  foot?: ReactNode;
   testID: string;
 };
 
@@ -95,8 +100,8 @@ function Context({
  * the vote in words, at one weight for every option, with the line under it that says a vote is
  * worked out from the result, the counts and the result, how each party voted, where the vote was read
  * when it comes from a body's own record or its minutes, and what the measure would do and whether
- * the vote is counted where a body's votes are counted. The receipt row, the row's only target,
- * opens the detail. A vote has no color, no mark and no tag; the one tag a row may hold says a roll
+ * the vote is counted where a body's votes are counted. The receipt row opens the
+ * detail, and is the row's only target but for a `foot` the caller gives it. A vote has no color, no mark and no tag; the one tag a row may hold says a roll
  * call's result is not known yet. A held vote keeps what it was on and shows the notice in the
  * vote's place; a held measure keeps the vote and shows the notice in place of what its label said.
  */
@@ -118,6 +123,8 @@ export function VoteRow({
   receipt,
   underReview,
   focused,
+  card = false,
+  foot = null,
   testID,
 }: VoteRowProps): JSX.Element {
   const group = useRef<ViewInstance>(null);
@@ -153,16 +160,8 @@ export function VoteRow({
     ...(held ? [underReview] : []),
   ].join(' ');
 
-  return (
-    <View
-      ref={group}
-      role="group"
-      aria-label={said}
-      style={focused ? [ROW, FOCUS_TARGET] : ROW}
-      testID={testID}
-      {...(focused ? { tabIndex: -1 as const } : {})}
-    >
-      {focused ? <FocusMover target={group} /> : null}
+  const lines = (
+    <>
       <Text role="label" numberOfLines={MEASURE_LINES} accessibilityLabel={measure}>
         {measure}
       </Text>
@@ -227,6 +226,21 @@ export function VoteRow({
         </View>
       ) : null}
       {receipt === null ? null : <EvidenceButton receipt={receipt} testID={`${testID}-receipt`} />}
+      {foot}
+    </>
+  );
+  const room = card ? null : ROW;
+  return (
+    <View
+      ref={group}
+      role="group"
+      aria-label={said}
+      style={focused ? [room, FOCUS_TARGET] : room}
+      testID={testID}
+      {...(focused ? { tabIndex: -1 as const } : {})}
+    >
+      {focused ? <FocusMover target={group} /> : null}
+      {card ? <FigureCard>{lines}</FigureCard> : lines}
     </View>
   );
 }

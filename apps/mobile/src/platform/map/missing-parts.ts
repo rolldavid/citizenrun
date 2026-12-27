@@ -26,6 +26,14 @@ export type MissingParts = {
    * the base map's, takes nothing of the caller's away and does not count.
    */
   count: (view: PartsView) => number;
+  /**
+   * The tiles of these views that failed, of every source but the caller's own (`own`): where the base
+   * map has no ground. A source that failed as a whole has none anywhere.
+   */
+  bare: <T extends TileId>(
+    own: ReadonlySet<string>,
+    wanted: (sourceId: string) => { tiles: readonly T[]; maxzoom: number },
+  ) => readonly T[];
   clear: () => void;
 };
 
@@ -96,6 +104,13 @@ export function createMissingParts(): MissingParts {
         }
       }
       return missing;
+    },
+    bare(own, wanted) {
+      return [...parts.values()].flatMap(({ sourceId, tile }) => {
+        if (sourceId === null || own.has(sourceId)) return [];
+        const { tiles, maxzoom } = wanted(sourceId);
+        return tile === null ? tiles : tiles.filter((each) => holds(each, tile, maxzoom));
+      });
     },
     clear() {
       parts.clear();

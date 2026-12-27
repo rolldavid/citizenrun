@@ -3,9 +3,10 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
-import { mediaGridLayout } from './media-grid-layout';
+import { atWindowEdges, mediaGridLayout } from './media-grid-layout';
 import { Skeleton } from './skeleton';
 
 /** The rows of skeletons the grid draws while it loads. */
@@ -20,12 +21,15 @@ export function GridSkeletons({
   narrow,
   gap,
   square,
+  flush,
 }: {
   columns: number;
   cellWidth: number;
   narrow: boolean;
   gap: number;
   square: boolean;
+  /** The tiles touch the window's edges, so their corners are square. */
+  flush: boolean;
 }): JSX.Element {
   const slot: ViewStyle = { paddingHorizontal: gap / 2, paddingBottom: gap };
   if (narrow) {
@@ -46,7 +50,7 @@ export function GridSkeletons({
           {square ? (
             <Skeleton shape="block" width={cellWidth} height={cellWidth} />
           ) : (
-            <Skeleton shape="cell" width={cellWidth} />
+            <Skeleton shape="cell" width={cellWidth} flush={flush} />
           )}
         </View>
       ))}
@@ -67,8 +71,10 @@ export function MediaGridLoading({
   gap: 'pip' | 'x2';
   testID: string;
 }): JSX.Element {
+  const layout = useBreakpoint();
   const [width, setWidth] = useState<number | null>(null);
   const gap = gapName === 'pip' ? space.pip : space.x2;
+  const flush = width !== null && atWindowEdges(layout, width);
   const grid = width === null ? null : mediaGridLayout({ width, columns, gap });
   return (
     <View
@@ -87,6 +93,7 @@ export function MediaGridLoading({
             narrow={grid.narrow}
             gap={gap}
             square={false}
+            flush={flush}
           />
         </View>
       )}

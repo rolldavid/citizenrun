@@ -20,49 +20,77 @@ import { space } from '@/ui/tokens';
 
 import { CandidacyTimeline } from './candidacy-timeline';
 import { PERSON_TEST_IDS } from './person-test-ids';
+import { PersonWhere } from './person-where';
 import { presentSeat, presentSeatSource } from './present-person';
-import type { PersonFact, PresentCtx, PresentedSeat, SeatSource } from './present-person';
+import type { PersonFacts, PresentCtx, PresentedSeat, SeatSource } from './present-person';
 
 const SECTION: ViewStyle = { paddingTop: space.x6 };
+const MISSING: ViewStyle = { marginTop: space.x3 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
+// A lone tile and the lines beside it; on a narrow column the lines go under it.
+const BESIDE: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.x4,
+  rowGap: space.x2,
+};
+const MISSING_BESIDE: ViewStyle = { flexShrink: 1 };
 // The offices held, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };
 
 /**
  * The Facts group: the dated, sourced facts of a holder or a candidate as tiles, two to a row. A
- * tile with a footing is one target that opens it. Nothing is drawn for a person with no facts.
+ * tile with a footing is one target that opens it. What no source gives stands under them, quietly
+ * and together. Nothing is drawn for a person with no facts.
  */
-function PersonFacts({
+function PersonFactsGroup({
   facts,
   label,
   onOpen,
 }: {
-  facts: readonly PersonFact[];
+  facts: PersonFacts;
   label: string;
   onOpen: (proof: FieldProofProps) => void;
 }): JSX.Element | null {
-  if (facts.length === 0) {
+  const { known, missing } = facts;
+  // One tile with the quiet lines beside it is as wide as its words; else tiles share the row.
+  const lone = known.length === 1 && missing.length > 0;
+  if (known.length === 0 && missing.length === 0) {
     return null;
   }
   return (
     <View style={SECTION} testID={DEPTH_TEST_IDS.personFacts}>
       <SectionHeader label={label} />
-      <FactTiles>
-        {facts.map(({ id, proof, ...tile }) => (
-          <FactTile
-            key={id}
-            {...tile}
-            proof={proof}
-            {...(proof === null
-              ? {}
-              : {
-                  onPress: () => {
-                    onOpen(proof);
-                  },
-                })}
-          />
-        ))}
-      </FactTiles>
+      <View style={lone ? BESIDE : null}>
+        {known.length === 0 ? null : (
+          <FactTiles>
+            {known.map(({ id, proof, ...tile }) => (
+              <FactTile
+                key={id}
+                {...tile}
+                proof={proof}
+                {...(proof === null
+                  ? {}
+                  : {
+                      onPress: () => {
+                        onOpen(proof);
+                      },
+                    })}
+              />
+            ))}
+          </FactTiles>
+        )}
+        {missing.length === 0 ? null : (
+          <View style={known.length === 0 ? null : lone ? MISSING_BESIDE : MISSING}>
+            {missing.map(({ id, text, testID }) => (
+              <Text key={id} role="caption" tone="secondary" testID={testID}>
+                {text}
+              </Text>
+            ))}
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -134,7 +162,9 @@ function SeatRow({
 
 export type PersonFilingsProps = {
   data: PersonReadyData;
-  facts: readonly PersonFact[];
+  facts: PersonFacts;
+  /** The column beside the tabs shows where the office is. */
+  placeBeside: boolean;
   /** What the footings of the seats bind their actions to. */
   bind: FieldProofBind;
   /** Opens the footing of a fact. */
@@ -145,12 +175,13 @@ export type PersonFilingsProps = {
 
 /**
  * What public records say of the person: the name as its source prints it where the page writes it
- * another way, the filing timeline, the facts with their footings and the offices held. The dates of
- * the office held now stand once, in the facts.
+ * another way, the filing timeline, the facts with their footings, the offices held and where the office
+ * the page is about is. The dates of the office held now stand once, in the facts.
  */
 export function PersonFilings({
   data,
   facts,
+  placeBeside,
   bind,
   onOpenProof,
   t,
@@ -159,7 +190,7 @@ export function PersonFilings({
   const { person, seats } = data;
   const nameAsFiled = sentOrNull(person.nameAsFiled);
   // The facts give the dates of the first office held now, each with its footing.
-  const told = facts.some(({ id }) => id === 'since' || id === 'termEnds')
+  const told = facts.known.some(({ id }) => id === 'since' || id === 'termEnds')
     ? seats.findIndex(({ seat }) => seat.current)
     : -1;
   return (
@@ -175,7 +206,7 @@ export function PersonFilings({
         </View>
       )}
       <CandidacyTimeline data={data} t={t} ctx={ctx} />
-      <PersonFacts facts={facts} label={t('profile:section.facts')} onOpen={onOpenProof} />
+      <PersonFactsGroup facts={facts} label={t('profile:section.facts')} onOpen={onOpenProof} />
       <View style={SECTION}>
         <SectionHeader label={t('profile:person.seats')} />
         {seats.length === 0 ? (
@@ -198,6 +229,12 @@ export function PersonFilings({
           </View>
         )}
       </View>
+      {data.where === null || placeBeside ? null : (
+        <View style={SECTION}>
+          <SectionHeader label={t('office:section.whereOffice')} />
+          <PersonWhere where={data.where} t={t} />
+        </View>
+      )}
     </View>
   );
 }

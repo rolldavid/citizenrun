@@ -139,6 +139,7 @@ const GROUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> =
     ['HOLT, PRESTON MR.', 'Mr. Preston Holt'],
     ['HOLT, RENEE ANN DR', 'Dr Renee Ann Holt'],
     ['HOLT, RENEE MRS', 'Mrs Renee Holt'],
+    ['HOLT, PRESTON MR', 'Mr Preston Holt'],
     ['HOLT, RENEE ANN MS.', 'Ms. Renee Ann Holt'],
     ['HOLT, PRESTON P DR. JR.', 'Dr. Preston P Holt Jr.'],
     ['HOLT JR, PRESTON P MR.', 'Mr. Preston P Holt Jr'],

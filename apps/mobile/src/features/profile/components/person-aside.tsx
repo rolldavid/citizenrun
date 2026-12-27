@@ -6,8 +6,6 @@ import type { ViewStyle } from 'react-native';
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { Button } from '@/ui/components/button';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
-import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { space } from '@/ui/tokens';
 
@@ -16,21 +14,23 @@ import { PersonPositionsGroup } from './person-positions';
 import { PersonSupportLinks } from './person-support';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import { PersonWhere } from './person-where';
-import { presentPersonOrigin } from './present-person';
 import type { PersonSupport, PresentCtx } from './present-person';
 
 const STACK: ViewStyle = { gap: space.x3 };
 const UNDER_TABS: ViewStyle = { ...STACK, paddingTop: space.x8 };
 
+// The button's words stand in from its edge: they start on the column's own.
+const CLAIM: ViewStyle = { alignItems: 'flex-start', marginLeft: -space.x2 };
+
 export type PersonAsideProps = {
   data: PersonReadyData;
   support: PersonSupport | null;
+  /** It is the column beside the tabs; else it stands under them. */
+  column: boolean;
   /** Record or Funding is on the screen: the page does not offer the claim beside it. */
   besideMoney: boolean;
   /** Filings is on the screen: it names the office itself, with its dates. */
   besideFilings: boolean;
-  /** The posts over it are still on their way, and the page is laid out again when they come. */
-  settling: boolean;
   /** Shown from the cache with no connection: a claim cannot be made. */
   stale: boolean;
   /** What the footing of the office held binds its actions to. */
@@ -41,58 +41,76 @@ export type PersonAsideProps = {
   ctx: PresentCtx;
 };
 
+/** Whether the page offers the viewer to claim it. */
+function offersClaim({ person, claim }: PersonReadyData, besideMoney: boolean): boolean {
+  return claim !== null && claim.status === 'none' && person.retiredAt === null && !besideMoney;
+}
+
 /**
- * What stands beside a person's tabs at expanded, and under them elsewhere: where the office is, at
- * expanded the office as a row with the source of who holds it and where the page came from, the campaign's
- * links with their source, and where the person stands on the viewer's issues. "Claim this profile"
- * is one quiet button under the words that say the page is a public record.
+ * Whether the page has a column beside it at expanded: the map of the office's place makes one, and so
+ * do the campaign's links and the viewer's issues. The one quiet button of a claim makes none: the
+ * page is then one column, laid out as on a phone.
+ */
+export function hasPersonColumn(data: PersonReadyData, support: PersonSupport | null): boolean {
+  return (
+    data.where !== null ||
+    support !== null ||
+    (data.positions !== null && data.person.retiredAt === null)
+  );
+}
+
+/** Whether anything stands in the column, or under the tabs, where the place of the office does not. */
+export function hasPersonAside(
+  data: PersonReadyData,
+  support: PersonSupport | null,
+  besideMoney: boolean,
+  column: boolean,
+): boolean {
+  return column
+    ? hasPersonColumn(data, support)
+    : support !== null ||
+        offersClaim(data, besideMoney) ||
+        (data.positions !== null && data.person.retiredAt === null);
+}
+
+/**
+ * What stands beside a person's tabs in a column, and under them elsewhere: in the column the office
+ * as a row with the source of who holds it and, on every tab, the map of where it is; the campaign's
+ * links with their source, "Claim this profile" as one quiet button, and where the person stands on
+ * the viewer's issues. The filings name the office themselves, so beside them it is not said again.
  */
 export function PersonAside({
   data,
   support,
+  column,
   besideMoney,
   besideFilings,
-  settling,
   stale,
   bind,
   onOpenProof,
   t,
   ctx,
 }: PersonAsideProps): JSX.Element {
-  const expanded = useBreakpoint().breakpoint === 'expanded';
   const { person, claim } = data;
-  // Elsewhere the header says it, where it is read first.
-  const origin = expanded ? presentPersonOrigin(data, t) : null;
-  const claims =
-    claim !== null && claim.status === 'none' && person.retiredAt === null && !besideMoney;
+  const claims = offersClaim(data, besideMoney);
   return (
-    <View style={expanded ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
-      <PersonWhere where={data.where} still={settling} t={t} />
-      {/* Elsewhere the office stands above what the tab shows. */}
-      {expanded ? (
-        <PersonOffice
-          data={data}
-          besideFilings={besideFilings}
-          bind={bind}
-          onOpenProof={onOpenProof}
-          t={t}
-          ctx={ctx}
-        />
+    <View style={column ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
+      {/* Elsewhere the office stands above what the tab shows, and the map of it in the filings. */}
+      {column && !besideFilings ? (
+        <PersonOffice data={data} bind={bind} onOpenProof={onOpenProof} t={t} ctx={ctx} />
       ) : null}
+      {column ? <PersonWhere where={data.where} t={t} /> : null}
       {support === null ? null : <PersonSupportLinks support={support} />}
-      {origin === null ? null : (
-        <Text role="caption" tone="secondary" testID={PERSON_TEST_IDS.unclaimedNote}>
-          {origin}
-        </Text>
-      )}
-      {claims ? (
-        <Button
-          variant="quiet"
-          label={stale ? t('common:states.offlineAction') : t('profile:person.claim')}
-          disabled={stale}
-          onPress={claim.onOpen}
-          testID={PERSON_TEST_IDS.claim}
-        />
+      {claims && claim !== null ? (
+        <View style={CLAIM}>
+          <Button
+            variant="quiet"
+            label={stale ? t('common:states.offlineAction') : t('profile:person.claim')}
+            disabled={stale}
+            onPress={claim.onOpen}
+            testID={PERSON_TEST_IDS.claim}
+          />
+        </View>
       ) : null}
       {/* Another person's page starts with every summary closed. */}
       <PersonPositionsGroup key={`positions:${person.id}`} data={data} t={t} ctx={ctx} />

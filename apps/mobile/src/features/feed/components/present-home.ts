@@ -1,6 +1,6 @@
 import { illustrationFor } from '@citizenrun/cards';
-import type { CardContext } from '@citizenrun/cards';
-import { filingWindowState } from '@citizenrun/shared';
+import type { CanvasPage, CardContext } from '@citizenrun/cards';
+import { filingWindowState, formatDate } from '@citizenrun/shared';
 import type {
   FeedItem,
   FeedReasonView,
@@ -79,6 +79,34 @@ export function currentOfficeEntry(entry: OfficeEntry, now: Date): OfficeEntry {
   }
   const office = { ...entry.office, filingStatus: 'closed' as const };
   return { ...entry, office, actions: { ...entry.actions, ...runStateFor(office, true) } };
+}
+
+/** The forms a canvas writes a closing date in. */
+const CLOSING_FORMS = ['weekdayShort', 'weekdayMedium', 'medium', 'short'] as const;
+
+/**
+ * What an office's canvas says of its closing: the countdown says the date with its hour, any other
+ * canvas the date where one of its tiles has it, and null where none does.
+ */
+export function canvasCloses(
+  page: Pick<CanvasPage, 'template' | 'model'>,
+  office: OfficeSummary,
+  locale: string,
+): 'date' | 'dateAndTime' | null {
+  const due = office.filingDeadline;
+  if (due === null) return null;
+  const forms = CLOSING_FORMS.map((form) => formatDate(due.date, locale, form));
+  const says = (line: string | null): boolean =>
+    line !== null && forms.some((date) => line.includes(date));
+  const { model } = page;
+  if ('closes' in model) return says(model.closes) ? 'dateAndTime' : null;
+  const lines: (string | null)[] = [];
+  if ('facts' in model) lines.push(...model.facts.map((fact) => fact.dateLine));
+  if ('big' in model) lines.push(model.big.caption);
+  if ('bottom' in model && model.bottom.kind === 'facts') {
+    lines.push(...model.bottom.facts.map((fact) => fact.dateLine));
+  }
+  return lines.some(says) ? 'date' : null;
 }
 
 /** True for an item drawn as a poster, which counts as a gradient surface of the screen. */

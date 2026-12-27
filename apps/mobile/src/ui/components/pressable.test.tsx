@@ -667,6 +667,17 @@ describe('Pressable', () => {
     expect(forced.style.borderRadius).toBe('16px');
     expect(drawState('focused', { theme: 'dark' }).style.outlineColor).toBe(written('#A48BFF'));
 
+    // At the window's edge the whole ring stands inside the control.
+    cleanup();
+    renderWithProviders(
+      <InteractionPreview state={{ focused: true }}>
+        <Pressable role="button" label="At the edge" ringInside={true} testID="probe.edge" />
+      </InteractionPreview>,
+    );
+    const atEdge = screen.getByTestId('probe.edge');
+    expect(atEdge.style.outlineWidth).toBe('3px');
+    expect(atEdge.style.outlineOffset).toBe('-3px');
+
     // Real focus draws the same ring, and it goes with the focus.
     const element = drawState('idle');
     expect(element.style.outlineStyle).toBe('');

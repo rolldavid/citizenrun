@@ -51,6 +51,10 @@ function ClosedComposer({ composer }: { composer: Composer }): JSX.Element {
   );
 }
 
+function always(): boolean {
+  return true;
+}
+
 /**
  * The composer of an open thread. What is typed is held here, seeded once from the draft, and
  * handed to the view-model as it changes; a send clears it. Send waits for a photo that is still
@@ -59,14 +63,18 @@ function ClosedComposer({ composer }: { composer: Composer }): JSX.Element {
  */
 function OpenComposer({
   composer,
+  readyFor,
   onSent,
 }: {
   composer: Composer;
+  readyFor: string | null;
   onSent: () => void;
 }): JSX.Element {
   const { t, locale } = useInboxT();
   const now = useNow();
   const [value, setValue] = useState(composer.draft);
+  // As the thread opened: a window that changes its width moves the focus nowhere.
+  const [takes] = useState(readyFor !== null);
   const { attachment, sharing } = composer;
 
   const length = Array.from(value.trim()).length;
@@ -121,7 +129,12 @@ function OpenComposer({
         composer.onDraftChange('');
         onSent();
       }}
-      placeholder={t('messages:composer.placeholder')}
+      placeholder={
+        readyFor === null
+          ? t('messages:composer.placeholder')
+          : t('messages:composer.placeholderTo', { name: readyFor })
+      }
+      takeFocus={takes ? always : null}
       maxLength={MESSAGE_BODY_MAX_CODE_POINTS}
       canSend={canSend}
       {...(composer.canAttachPhoto ? { onPickImage: composer.onPickPhoto } : {})}
@@ -139,10 +152,16 @@ function OpenComposer({
 export function ThreadComposer({
   composer,
   stale,
+  readyFor,
   onSent,
 }: {
   composer: Composer;
   stale: boolean;
+  /**
+   * Whom the thread is with, where its field takes the focus as the thread opens; null where it waits
+   * for a press.
+   */
+  readyFor: string | null;
   onSent: () => void;
 }): JSX.Element {
   switch (composer.mode) {
@@ -151,6 +170,6 @@ export function ThreadComposer({
     case 'closed':
       return <ClosedComposer composer={composer} />;
     case 'open':
-      return <OpenComposer composer={composer} onSent={onSent} />;
+      return <OpenComposer composer={composer} readyFor={readyFor} onSent={onSent} />;
   }
 }

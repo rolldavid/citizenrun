@@ -2,7 +2,7 @@
 // state, tokens and strings in, PM-map's layer specs out. Every color, width and pin size comes from
 // the theme's map tokens; every transition is declared once per layer and depends only on reduced
 // motion (D-053, D-203, D-524).
-import { MAP_ANCHORS, MAP_FONTS, OVERLAY_SOURCE_ID } from '@citizenrun/shared';
+import { BASE_SOURCE_ID, MAP_ANCHORS, MAP_FONTS, OVERLAY_SOURCE_ID } from '@citizenrun/shared';
 import type { MapThemeTokens } from '@citizenrun/shared';
 
 import type { MapLayerSpec, StyleExpression, StyleTransition, StyleValue } from '@/platform/map';
@@ -273,30 +273,46 @@ export function buildRevealLayers(
   ];
 }
 
+/** The state a district lies in, and whether the district is all of it. */
+export type DistrictState = { code: string; whole: boolean };
+
 /**
- * One district on its own map. Without `colors` it is cut out of a veil by the line of a selection;
- * with them it is filled and lined in the color of its level.
+ * One district on its own map: a light tint of the brand inside a clear edge of it, and the names of
+ * the places in it and round it where this tile version has them (`sources`). Nothing is laid over
+ * what lies outside it, so that the towns, roads and water beside it can be read; the base map's lines
+ * of states are drawn quieter there, so that the district's edge is the one strong line. With no pins
+ * to step aside for, every name stands on its own place or not at all. The state the district lies in
+ * is not named: its name is large, stands in the middle of the state and would cover the district.
+ * Round a whole state no name stands on the edge.
  */
 export function buildDistrictMapLayers(
   tokens: MapThemeTokens,
-  colors: { fill: string; line: string } | null = null,
+  levels: MapLevelTokens,
+  sources: readonly string[],
+  state: DistrictState,
 ): MapLayerSpec[] {
   const filter: StyleExpression = ['==', ['get', 'kind'], 'district'];
   const layout = { 'line-join': 'miter' } as const;
+  const names = labelLayers({ chosen: null, selectedDistrict: null }, { tokens, levels, sources });
+  const elsewhere: StyleExpression = [
+    'any',
+    ['!=', ['get', 'kind'], 'state'],
+    ['!=', ['get', 'st'], state.code],
+  ];
+  const states = (id: string, color: string, width: number): MapLayerSpec =>
+    layer(id, 'line', BASE_SOURCE_ID, 'boundary', ANCHOR_LINE, {
+      minzoom: 3,
+      filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
+      layout: ROUND_LINE,
+      paint: { 'line-color': color, 'line-width': width },
+    });
   return [
-    ...buildMaskLayers(tokens),
-    layer('cr-dmap-veil', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
-      filter: ['==', ['get', 'kind'], 'veil'],
-      paint: { 'fill-color': tokens.mask, 'fill-opacity': tokens.veil },
+    states('cr-dmap-states-casing', tokens.lineCasing, tokens.dims.selectionLine),
+    states('cr-dmap-states', tokens.labelSecondary, tokens.dims.faintLine),
+    layer('cr-dmap-fill', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
+      filter,
+      paint: { 'fill-color': tokens.place, 'fill-opacity': tokens.tint },
     }),
-    ...(colors === null
-      ? []
-      : [
-          layer('cr-dmap-fill', 'fill', OVERLAY_SOURCE_ID, null, ANCHOR_FILL, {
-            filter,
-            paint: { 'fill-color': colors.fill, 'fill-opacity': tokens.dim },
-          }),
-        ]),
     layer('cr-dmap-casing', 'line', OVERLAY_SOURCE_ID, null, ANCHOR_LINE, {
       filter,
       layout,
@@ -306,10 +322,35 @@ export function buildDistrictMapLayers(
       filter,
       layout,
       paint: {
-        'line-color': colors?.line ?? tokens.selection,
+        'line-color': tokens.place,
         'line-width': tokens.dims.selectionLine,
       },
     }),
+    ...names.map((name) => ({
+      ...name,
+      filter: name.filter === null ? elsewhere : ['all', name.filter, elsewhere],
+      layout: { ...name.layout, 'text-variable-anchor': ['center'], 'text-radial-offset': 0 },
+    })),
+    // Unseen marks along the edge, close together. They are placed first, and a name that would lie
+    // on one of them finds no room.
+    ...(state.whole && names.length > 0
+      ? [
+          layer('cr-dmap-line-room', 'symbol', OVERLAY_SOURCE_ID, null, ANCHOR_TOP, {
+            filter,
+            layout: {
+              'symbol-placement': 'line',
+              'symbol-spacing': tokens.dims.labelSize,
+              // Of the first glyphs of the font, which every name asks for anyway.
+              'text-field': '·',
+              'text-font': [MAP_FONTS.regular],
+              'text-size': tokens.dims.labelSize,
+              'text-allow-overlap': true,
+              'text-ignore-placement': false,
+            },
+            paint: { 'text-opacity': 0 },
+          }),
+        ]
+      : []),
   ];
 }
 
@@ -317,7 +358,7 @@ function visibility(visible: boolean): 'visible' | 'none' {
   return visible ? 'visible' : 'none';
 }
 
-function has(deps: MapLayerDeps, source: string): boolean {
+function has(deps: Pick<MapLayerDeps, 'sources'>, source: string): boolean {
   return deps.sources.includes(source);
 }
 
@@ -659,7 +700,10 @@ export function labelDrawn(style: LabelStyle, chosen: MapLevel | null): boolean 
  * very point its name has: the name then stands under, over or beside the pin. The selected
  * district's name is left to the overlay, which sets it one size up.
  */
-function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
+function labelLayers(
+  state: Pick<MapLayerState, 'chosen' | 'selectedDistrict'>,
+  deps: Pick<MapLayerDeps, 'tokens' | 'levels' | 'sources'>,
+): MapLayerSpec[] {
   if (!has(deps, LABELS_SOURCE)) return [];
   const T = deps.tokens;
   const D = T.dims;

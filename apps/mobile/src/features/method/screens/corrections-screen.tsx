@@ -10,6 +10,7 @@ import type { LabelChangeRowProps } from '@/ui/components/label-change-row';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { Screen } from '@/ui/components/screen';
+import { RowsCard } from '@/ui/components/rows-card';
 import { Text } from '@/ui/components/text';
 import { presentCorrection } from '@/ui/present/present-corrections';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -33,6 +34,8 @@ const ITEM_TEST_ID = 'corrections.item';
 const FILL: ViewStyle = { flex: 1 };
 const HEADER: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x2 };
 const NONE: ViewStyle = { paddingBottom: space.x8 };
+// Each change stands on a card of its own: space keeps two apart.
+const ITEM: ViewStyle = { paddingBottom: space.x3 };
 
 function keyOf(entry: Entry): string {
   return entry.id;
@@ -103,12 +106,13 @@ function Log({ vm }: LogProps): JSX.Element {
         items={entries}
         keyOf={keyOf}
         renderItem={(entry, index) => (
-          <View style={gutter}>
-            <LabelChangeRow {...entry.row} testID={`${ITEM_TEST_ID}-${String(index)}`} />
+          <View style={[gutter, ITEM]}>
+            <RowsCard>
+              <LabelChangeRow {...entry.row} testID={`${ITEM_TEST_ID}-${String(index)}`} />
+            </RowsCard>
           </View>
         )}
         header={header}
-        separator="soft"
         loadingShape="plainRow"
         status={vm === null ? 'loading' : vm.data.items.status}
         {...(header === null ? {} : { empty: header })}

@@ -10,20 +10,21 @@ import { ChecklistStep } from '@/ui/components/checklist-step';
 import type { ChecklistStepProps } from '@/ui/components/checklist-step';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { GroupCard } from '@/ui/components/group-card';
+import { Icon } from '@/ui/components/icon';
 import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
-import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
+import { Pressable } from '@/ui/components/pressable';
 import { Progress } from '@/ui/components/progress';
-import { RowIcon } from '@/ui/components/row-icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
+import { WordSpace } from '@/ui/components/word-space';
 import { deadlineConflictText, sourceDomain } from '@/ui/present';
-import { space } from '@/ui/tokens';
+import { radius, space } from '@/ui/tokens';
 
 import { FormRow } from './paperwork-block';
-import { stepBody, stepDeadline, stepTestId, stepTitle } from './present-run-plan';
+import { planDeadline, stepBody, stepDeadline, stepTestId, stepTitle } from './present-run-plan';
 import { passFocusOn, SHEET_SCROLL_CONTENT, useSheetScroll } from './run-plan-parts';
 import type { BlockProps, WriteState } from './run-plan-parts';
 import { SheetSource } from './source-row';
@@ -32,6 +33,9 @@ import { stepForms } from './step-forms';
 const DETENTS = ['content', 'full'] as const;
 
 const PART: ViewStyle = { marginTop: space.x3 };
+const NEXT: ViewStyle = { marginTop: space.x4 };
+const NEXT_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
+const NEXT_WORDS: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
 const CHECKLIST_PROGRESS: ViewStyle = { marginBottom: space.x3 };
 const FILTER: ViewStyle = { alignSelf: 'flex-end', marginTop: space.x1 };
 const SUMMARY: ViewStyle = { gap: space.x2, marginBottom: space.x3 };
@@ -101,10 +105,13 @@ export function useChecklist(plan: RunPlan): Checklist {
 
 type StepsProps = BlockProps & WriteState & { checklist: Checklist };
 
-/** Keep notices and the route chooser first when the next action is uncertain. */
-export function NextStep({ data, t, writable, checklist }: StepsProps): JSX.Element | null {
+/**
+ * What to do now, the first thing on the plan: the next step by its name and its date, on a card that
+ * opens it. Nothing where the next action is uncertain: the notices and the route chooser lead then.
+ */
+export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX.Element | null {
   const { plan } = data;
-  const { current, steps, done, open } = checklist;
+  const { current, open } = checklist;
   if (
     !writable ||
     !current ||
@@ -118,19 +125,50 @@ export function NextStep({ data, t, writable, checklist }: StepsProps): JSX.Elem
   ) {
     return null;
   }
+  const title = stepTitle(current.id, t, plan.ballotLine);
+  const deadline = stepDeadline(current, t, ctx);
+  // The card under this one counts the days to the day filing closes: they are not counted twice.
+  const closes = planDeadline(data)?.window.closesOn ?? null;
+  const due =
+    deadline !== null && current.deadline?.date === closes
+      ? { ...deadline, flagLabel: null }
+      : deadline;
   return (
-    <View style={PART}>
-      <ListRow
-        form="floating"
-        leading={<RowIcon name="arrow" />}
-        title={stepTitle(current.id, t, plan.ballotLine)}
-        subtitle={t('run:steps.next', { done, total: steps.length })}
-        trailing={{ kind: 'chevron' }}
+    <View style={NEXT}>
+      <Pressable
+        role="button"
+        label={[
+          t('run:steps.next'),
+          title,
+          ...(due === null ? [] : [[due.flagLabel, due.text].filter(Boolean).join(' ')]),
+        ].join('. ')}
+        feedback="move"
+        hover="none"
+        radius={radius.card}
         onPress={() => {
           open(current.id);
         }}
         testID="run.next-step"
-      />
+      >
+        <GroupCard>
+          <View style={NEXT_ROW}>
+            <View style={NEXT_WORDS}>
+              <Text role="eyebrow" tone="brand">
+                {t('run:steps.next')}
+              </Text>
+              <WordSpace />
+              <Text role="heading">{title}</Text>
+              {due === null ? null : (
+                <>
+                  <WordSpace />
+                  <DeadlineLine variant="row" {...due} />
+                </>
+              )}
+            </View>
+            <Icon name="chevronRight" size="medium" tone="secondary" />
+          </View>
+        </GroupCard>
+      </Pressable>
     </View>
   );
 }

@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import { OWN_PROFILE_TABS } from '../view-models/own-profile.build';
@@ -23,8 +24,9 @@ function ignore(): void {
  * all on the one pulse.
  */
 export function OwnProfileLoading(): JSX.Element {
+  const compact = useBreakpoint().breakpoint === 'compact';
   return (
-    <View style={ROOT}>
+    <View style={compact ? null : ROOT}>
       <HeaderLoading avatar="profile" />
       <View style={TABS}>
         <OwnProfileTabs tabs={OWN_PROFILE_TABS} active="posts" onChange={ignore} />

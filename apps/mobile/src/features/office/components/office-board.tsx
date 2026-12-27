@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { SectionHeader } from '@/ui/components/section-header';
 
 import { FactGrid } from './office-facts';
-import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { presentBoard } from './present-office';
@@ -24,7 +23,6 @@ export function OfficeBoard({ data, t, ctx }: OfficeBlockProps): JSX.Element | n
     <View>
       <SectionHeader label={t('office:section.board')} />
       <FactGrid rows={rows} />
-      <UnknownLine data={data} t={t} section="board" />
     </View>
   );
 }

@@ -36,7 +36,7 @@ export type ExploreGridProps = {
   ctx: CardContext;
   /** How many tiles stand in a row. */
   columns: 2 | 3 | 4 | 5;
-  /** 'edge': from edge to edge with a pip between the tiles, on the narrowest phones. 'column': a step apart. */
+  /** 'edge': from edge to edge with a pip between the tiles, on narrow phones. 'column': a step apart. */
   form: 'edge' | 'column';
 };
 
@@ -45,13 +45,13 @@ const RESTORE_KEY = '/explore#grid';
 
 const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
 const LIST_END: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
-/** A phone's grid runs to the screen's edges; a sentence in its place does not. */
+/** A sentence in the grid's place keeps clear of the grid's sides. */
 const NOTHING: ViewStyle = { paddingHorizontal: space.x4 };
 const LIST_END_BUTTON: ViewStyle = { paddingTop: space.x2 };
 
 /** What stands in a cell until the app's faces have loaded: a canvas is never drawn in a fallback face. */
-function CellWait({ width }: { width: number }): JSX.Element {
-  return <Skeleton shape="cell" width={width} />;
+function CellWait({ width, flush }: { width: number; flush: boolean }): JSX.Element {
+  return <Skeleton shape="cell" width={width} flush={flush} />;
 }
 
 /** The way in for a person with no account, from a limit they have reached. */
@@ -262,7 +262,7 @@ export function ExploreGrid({
   // And one that keeps each candidate's cell.
   const presentCandidate = useMemo(() => candidateCellPresenter(t, ctx, colors), [t, ctx, colors]);
   const cells = useMemo(() => {
-    const wait: ReactElement<{ width: number }> = <CellWait width={0} />;
+    const wait: ReactElement<{ width: number }> = <CellWait width={0} flush={edge} />;
     return grid.items.flatMap((cell: ExploreCell): MediaGridProps['cells'][number][] => {
       switch (cell.kind) {
         case 'office': {
@@ -280,7 +280,7 @@ export function ExploreGrid({
           return assertNever(cell);
       }
     });
-  }, [grid.items, present, presentCandidate, t, fontsReady]);
+  }, [grid.items, present, presentCandidate, t, fontsReady, edge]);
 
   const header = <GridHeader data={data} edge={edge} />;
   // The day's reading is done: trying again helps no one, so the grid ends where it stands.

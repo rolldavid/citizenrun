@@ -129,7 +129,7 @@ const gl = vi.hoisted(() => {
 
     /** The tiles of the view, whatever the source. */
     coveringTiles(): { canonical: unknown }[] {
-      return this.wanted.map((canonical) => ({ canonical }));
+      return this.wanted.map((canonical) => ({ canonical, wrap: 0 }));
     }
 
     isMoving(): boolean {
@@ -731,6 +731,31 @@ describe('the web map surface', () => {
     fire(glMap, 'moveend');
     fire(glMap, 'render');
     expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
+  });
+
+  it('says where the base map has no ground, and draws a frame for a view that ends on a failure', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const ref = createRef<MapHandle>();
+    const { glMap } = await mount(map, surfaceProps({ onSettled, handleRef: ref }));
+    glMap.wanted = [
+      { z: 1, x: 0, y: 0 },
+      { z: 1, x: 1, y: 0 },
+    ];
+    fire(glMap, 'style.load');
+    expect(ref.current?.bareGround()).toEqual([]);
+    glMap.calls.length = 0;
+    fire(glMap, 'error', {
+      sourceId: 'openmaptiles',
+      tile: { tileID: { canonical: { z: 1, x: 1, y: 0 } } },
+      error: { status: 404 },
+    });
+    expect(glMap.calls).toContainEqual(['triggerRepaint']);
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    const [bounds, ...others] = ref.current?.bareGround() ?? [];
+    expect(others).toEqual([]);
+    expect(bounds?.map((degrees) => Math.round(degrees))).toEqual([0, 0, 180, 85]);
   });
 
   it('something is missing where a layer or a source could not be put on the map, or nobody can say', async () => {

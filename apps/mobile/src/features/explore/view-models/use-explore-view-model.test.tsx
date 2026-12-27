@@ -44,6 +44,7 @@ import type { MapSelection, MapViewport, OfficeMapHandle } from '../map/office-m
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
+  ExploreSearch,
   ExploreCell,
   ExploreMapSheet,
   ExplorePlaceGroup,
@@ -761,6 +762,72 @@ describe('useExploreViewModel', () => {
     release();
     await until(() => dataOf(hook).search.status === 'ready');
     expect(dataOf(hook).search.offices).toHaveLength(1);
+  });
+
+  it('says which text its rows answer, and none while a part of the answer is on its way', async () => {
+    const stubbed = globalThis.fetch;
+    const gates: Partial<Record<'search' | 'places', () => void>> = {};
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      const url = new URL(input);
+      const slow =
+        url.searchParams.get('q') === 'ward'
+          ? 'search'
+          : url.pathname === '/v1/geo/autocomplete' &&
+              typeof init?.body === 'string' &&
+              init.body.includes('ward')
+            ? 'places'
+            : null;
+      if (slow !== null) {
+        await new Promise<void>((resolve) => {
+          gates[slow] = resolve;
+        });
+      }
+      return stubbed(input, init);
+    });
+    useRoutes({
+      'GET /v1/search': () => json(200, searchResult(null)),
+      'POST /v1/geo/autocomplete': () =>
+        json(200, { items: [RALEIGH], nextCursor: null, attribution: null }),
+    });
+    const hook = await loaded();
+    const search = (): ExploreSearch => dataOf(hook).search;
+    act(() => {
+      search().onQueryChange('wa ');
+    });
+    expect(search().answeredText).toBeNull();
+    // Two letters ask for no place, so the offices are the whole answer.
+    await until(() => search().status === 'ready');
+    expect(search().answeredText).toBe('wa');
+
+    act(() => {
+      search().onQueryChange('ward');
+    });
+    await tick(300);
+    // The rows of the text before stay in view and belong to no text that Enter could open.
+    expect(search().status).toBe('ready');
+    expect(search().offices).toHaveLength(1);
+    expect(search().answeredText).toBeNull();
+    gates.search?.();
+    await tick(50);
+    expect(search().status).toBe('ready');
+    expect(search().answeredText).toBeNull();
+    gates.places?.();
+    await until(() => search().answeredText === 'ward');
+    expect(search().places).toHaveLength(1);
+
+    // Places that fail leave the offices as the answer.
+    vi.stubGlobal('fetch', stubbed);
+    useRoutes({
+      'GET /v1/search': () => json(200, searchResult(null)),
+      'POST /v1/geo/autocomplete': apiError(503, 'unavailable'),
+    });
+    act(() => {
+      search().onQueryChange('wards');
+    });
+    await tick(300);
+    await until(() => search().answeredText === 'wards');
+    expect(search().places).toEqual([]);
+    expect(search().offices).toHaveLength(1);
   });
 
   it('asks for places from three characters after 250 ms', async () => {

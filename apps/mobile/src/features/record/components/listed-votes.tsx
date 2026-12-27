@@ -9,15 +9,13 @@ import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import { presentVoteRow, presentVoteRowDetail } from '@/ui/present/present-record';
 import { reportControl } from '@/ui/present/present-report-sheet';
-import { size, space } from '@/ui/tokens';
+import { size } from '@/ui/tokens';
 
 import type { RecordReportFlow } from '../view-models/shared.types';
 
 import { afterClosing } from './after-closing';
 import { useRecordWords } from './record-words';
 
-// The topic belongs to the vote over it: it takes back the space the row leaves at its foot.
-const TOPIC: ViewStyle = { marginTop: -space.x3 };
 const TOPIC_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const TOPIC_LINE = { role: 'caption', tone: 'secondary' } as const;
 
@@ -34,9 +32,11 @@ export function useListedVotes(input: {
   report: RecordReportFlow;
   offline: boolean;
   onOpenLink: (url: string) => void;
+  /** Each row on a card of its own, for a list that stands on the page itself. */
+  cards?: boolean;
   testIDs: { row: string; topic: string; detail: string };
 }): { row: (index: number) => JSX.Element; detail: JSX.Element | null; dropped: number } {
-  const { rows, focused = null, report, offline, onOpenLink, testIDs } = input;
+  const { rows, focused = null, report, offline, onOpenLink, cards = false, testIDs } = input;
   const { t, record: recordT, report: reportT, ctx } = useRecordWords();
   const [open, setOpen] = useState<{ key: string; shown: boolean } | null>(null);
   const close = (): void => {
@@ -74,10 +74,11 @@ export function useListedVotes(input: {
       return props === undefined || href === undefined ? (
         <View />
       ) : (
-        <View>
-          <VoteRow {...props} />
-          {topic === null ? null : (
-            <View style={TOPIC}>
+        <VoteRow
+          {...props}
+          card={cards}
+          foot={
+            topic === null ? null : (
               <Link
                 href={href}
                 row={TOPIC_LINK}
@@ -86,9 +87,9 @@ export function useListedVotes(input: {
               >
                 {t('record:ui.allVotes.topic', { topic: topic.name })}
               </Link>
-            </View>
-          )}
-        </View>
+            )
+          }
+        />
       );
     },
     detail:

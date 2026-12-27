@@ -1,4 +1,4 @@
-import { formatMoney } from '../i18n/format/money.ts';
+import { formatMoney, formatWholeMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import type { ImpactLevel } from '../scoring/impact-level.ts';
 
@@ -64,7 +64,7 @@ function payLine(
   assertNotNegative(amountCents);
   switch (period) {
     case 'year': {
-      const amount = formatMoney(amountCents, locale);
+      const amount = formatWholeMoney(amountCents, locale);
       if (pay.benefits !== null && pay.benefits.length > 0) {
         return about
           ? t('cards:deal.payYearBenefits_about', { amount })
@@ -75,19 +75,19 @@ function payLine(
         : t('cards:deal.payYear', { amount });
     }
     case 'month': {
-      const amount = formatMoney(amountCents, locale);
+      const amount = formatWholeMoney(amountCents, locale);
       return about
         ? t('cards:deal.payMonth_about', { amount })
         : t('cards:deal.payMonth', { amount });
     }
     case 'meeting': {
-      const amount = formatMoney(amountCents, locale);
+      const amount = formatWholeMoney(amountCents, locale);
       return about
         ? t('cards:deal.payMeeting_about', { amount })
         : t('cards:deal.payMeeting', { amount });
     }
     case 'day': {
-      const amount = formatMoney(amountCents, locale);
+      const amount = formatWholeMoney(amountCents, locale);
       return about ? t('cards:deal.payDay_about', { amount }) : t('cards:deal.payDay', { amount });
     }
     case null:

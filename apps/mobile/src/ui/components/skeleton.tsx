@@ -19,6 +19,8 @@ export type SkeletonProps = {
   height?: number;
   /** Of a 'line'. Default 1. */
   lines?: number;
+  /** Of a 'cell': square corners, for a tile that touches the window's edge. */
+  flush?: boolean;
   /** Look only. 'hero': on a gradient surface, in both themes. Default 'page'. */
   tone?: 'page' | 'hero';
 };
@@ -92,6 +94,7 @@ export function Skeleton({
   width,
   height = size.listRowMin,
   lines = 1,
+  flush = false,
   tone = 'page',
 }: SkeletonProps): JSX.Element {
   const theme = useTheme();
@@ -117,8 +120,9 @@ export function Skeleton({
       case 'line':
         return <View style={LINES}>{bars(paragraph(lines))}</View>;
       case 'canvas':
-      case 'cell':
         return block(CANVAS);
+      case 'cell':
+        return block(flush ? { ...CANVAS, borderRadius: radius.none } : CANVAS);
       case 'card':
         return (
           <View

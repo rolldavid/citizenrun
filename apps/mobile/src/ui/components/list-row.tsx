@@ -67,6 +67,12 @@ export type ListRowProps = {
  */
 export const RowNameContext = createContext<string | null>(null);
 
+/**
+ * True: the row card right under it stands on the quiet fill it has under a pointer, because it is
+ * the one a key opens. Its own parts see none.
+ */
+export const RowTintContext = createContext(false);
+
 /** The words of a node that is a string, or one element around a string; null for anything else. */
 function wordsOfNode(node: ReactNode): string | null {
   if (typeof node === 'string') {
@@ -211,7 +217,8 @@ function ListRowParts({
   destructive = false,
   testID,
   given,
-}: ListRowProps & { given: string | null }): JSX.Element {
+  tinted,
+}: ListRowProps & { given: string | null; tinted: boolean }): JSX.Element {
   const theme = useTheme();
   const { t, i18n } = useTranslation('common');
   // A row card that draws an avatar over its target moves as one with it when pressed.
@@ -239,7 +246,7 @@ function ListRowParts({
       ? {
           backgroundColor: pressed
             ? theme.color.pressedBg
-            : hovered
+            : hovered || tinted
               ? theme.color.hoverBg
               : theme.color.surface,
         }
@@ -380,7 +387,7 @@ function ListRowParts({
           >
             {({ hovered, pressed }) => (
               <View style={[LINK_LINE, { minHeight: least - space.x2 * 2 }]}>
-                {body(hovered || pressed, room)}
+                {body(hovered || pressed || tinted, room)}
                 {dot === null ? null : <View style={TAIL}>{dot}</View>}
               </View>
             )}
@@ -437,7 +444,7 @@ function ListRowParts({
         <>
           {movedFromOutside ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}
           <View style={[frame, groundOf(hovered, pressed)]}>
-            {body(hovered || pressed, room)}
+            {body(hovered || pressed || tinted, room)}
             {tail}
           </View>
         </>
@@ -477,9 +484,12 @@ function ListRowParts({
  */
 export function ListRow(props: ListRowProps): JSX.Element {
   const given = useContext(RowNameContext);
+  const tinted = useContext(RowTintContext);
   return (
     <RowNameContext.Provider value={null}>
-      <ListRowParts {...props} given={given} />
+      <RowTintContext.Provider value={false}>
+        <ListRowParts {...props} given={given} tinted={tinted} />
+      </RowTintContext.Provider>
     </RowNameContext.Provider>
   );
 }

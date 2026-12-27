@@ -22,6 +22,7 @@ import { CarouselPagerButtons, useHoverOrFocusWithin } from './carousel-pager';
 import { useListItemFocus } from './list';
 import { SCROLL_SETTLE_MS } from './list-video';
 import { MediaBoxContext, MediaImage, MediaTapLayer } from './media-tap-layer';
+import { isSquare } from './photo-shape';
 import { Text } from './text';
 
 export type MediaCarouselProps = {
@@ -46,8 +47,6 @@ type Item = MediaCarouselProps['items'][number];
 type Box = { width: number; height: number };
 /** 4:5, the shape of the shared box. */
 const BOX_RATIO = 4 / 5;
-/** How far a photo's sides may differ, as a share of its width, and still be square. */
-const SQUARE_TOLERANCE = 0.01;
 
 // The pager buttons stand outside the box, so the box is not cut to its edges.
 const ROOT: ViewStyle = { width: '100%', aspectRatio: BOX_RATIO, overflow: 'visible' };
@@ -65,14 +64,6 @@ const COUNTER: ViewStyle = {
   paddingHorizontal: space.x2,
   borderRadius: radius.small,
 };
-
-/** True for a square photo: its sides are known and equal within 1%. */
-function isSquare(item: Item): boolean {
-  if (item.width === null || item.height === null || item.width <= 0) {
-    return false;
-  }
-  return Math.abs(item.width - item.height) / item.width <= SQUARE_TOLERANCE;
-}
 
 function clampPage(page: number, count: number): number {
   return Math.min(Math.max(Math.round(page), 0), Math.max(count - 1, 0));
@@ -98,8 +89,9 @@ function Page({
   const theme = useTheme();
   const reduced = useReducedMotion();
   const flat = averageColor(item.blurhash) ?? theme.color.well;
-  const square = isSquare(item);
-  const { corner = radius.none } = useContext(MediaBoxContext);
+  const { corner = radius.none, ratio = BOX_RATIO } = useContext(MediaBoxContext);
+  // In a square box a square photo fills it as any other photo fills its own.
+  const square = isSquare(item) && ratio !== 1;
   const cut = box === null && corner > 0 ? { borderRadius: corner } : null;
   return (
     <View style={[box ?? FILL, { backgroundColor: square ? theme.color.well : flat }, cut]}>
@@ -149,7 +141,13 @@ export function MediaCarousel({
   const jumpAnimated = useCarouselJumpAnimated();
   // In a card each page is a link, which takes focus. Anywhere else nothing inside the pager
   // does, so the pager itself is the stop a keyboard reaches, and the arrow keys page it.
-  const { href, corner = radius.none, pagers = 'outside', onPage } = useContext(MediaBoxContext);
+  const {
+    href,
+    corner = radius.none,
+    pagers = 'outside',
+    ratio = BOX_RATIO,
+    onPage,
+  } = useContext(MediaBoxContext);
   const pagerIsStop = href === null;
   const scroller = useRef<ScrollViewInstance>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -175,6 +173,10 @@ export function MediaCarousel({
     setInCell(true);
   }
   const latestPage = useRef(page);
+  // Another post in a recycled cell may stand in a box of another shape and the same width.
+  if (box !== null && box.height !== box.width / ratio) {
+    setBox({ width: box.width, height: box.width / ratio });
+  }
   const width = box?.width ?? null;
 
   useEffect(() => {
@@ -291,7 +293,7 @@ export function MediaCarousel({
     setBox((before) =>
       before !== null && before.width === measured
         ? before
-        : { width: measured, height: measured / BOX_RATIO },
+        : { width: measured, height: measured / ratio },
     );
   };
 
@@ -302,7 +304,7 @@ export function MediaCarousel({
     <View
       style={[
         ROOT,
-        { backgroundColor: theme.color.well },
+        { aspectRatio: ratio, backgroundColor: theme.color.well },
         corner > 0 ? { borderRadius: corner } : null,
       ]}
       testID={testID}
