@@ -131,6 +131,8 @@ export type HostUnit = {
   readonly countyWebsite: string | null;
   /** The .gov name registered to that county (county_gov_site, D-1140); absent or null for none. */
   readonly countyGovSite?: string | null;
+  /** The website of its state; absent or null for none on file. */
+  readonly stateWebsite?: string | null;
 };
 
 /** The registered .gov name of the unit's county; any other address there proves nothing. */

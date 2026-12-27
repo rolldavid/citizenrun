@@ -36,6 +36,7 @@ export default defineConfig([
     'packages/cards/src/generated/**',
     'packages/shared/src/legal/source-credits.ts',
     'packages/shared/src/freshness/source-cadences.ts',
+    'packages/db/src/bundle/source-hosts.ts',
     'apps/api/openapi.json',
     'apps/api/assets/**',
     'plans/**',

@@ -197,6 +197,34 @@ describe('unnamedSeats', () => {
     }
   });
 
+  it('gives no reason on a board whose seats the sitting and the elected fill', async () => {
+    const { db } = testApp.deps;
+    const office = await insertOffice(db, {
+      seats: 5,
+      bodySize: 5,
+      termYears: '4',
+      unnamedSeats: [answer({ reason: 'tie', as_of: '2026-11-17' })],
+    });
+    for (const name of ['Ada One', 'Bea Two']) {
+      const person = await insertPerson(db, { name });
+      await insertOfficeholder(db, { officeId: office.id, personId: person.id });
+    }
+    const elect = (names: string[], electionDate: string) =>
+      insertResult(db, {
+        officeId: office.id,
+        electionDate,
+        kind: 'general',
+        turnoutClass: 'midterm_general',
+        candidates: names.map((name) => ({ name, party: null, votes: 90, winner: true })),
+        certified: true,
+      });
+    // One of them was elected again, and counts once.
+    await elect(['ONE, ADA', 'Cy Three', 'Dee Four'], '2026-11-03');
+    expect((await read(office.id)).unnamedSeats).toMatchObject([{ reason: 'tie' }]);
+    await elect(['Eve Five'], '2024-11-05');
+    expect(await read(office.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 3 });
+  });
+
   it('a vacancy ends with a regular vote on file whose result is not', async () => {
     const { db } = testApp.deps;
     const office = await insertOffice(db, {
@@ -227,8 +255,9 @@ describe('unnamedSeats', () => {
     const said = async () => (await read(office.id)).unnamedSeats?.map((each) => each.seatLabel);
     await holds('Ada One', 'Second Ward', '2024-01-02');
     expect(await said()).toEqual(['WARD 4']);
+    // Somebody without a label may have Ward 4: a seat is empty, and nobody says which.
     await holds('Bea Two', null, '2024-01-02');
-    expect(await said()).toEqual(['WARD 4']);
+    expect(await said()).toEqual([null]);
     await holds('Cy Three', null, '2026-12-10');
     expect(await read(office.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 2 });
   });

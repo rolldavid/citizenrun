@@ -9,6 +9,7 @@ packages/shared/src/api
 packages/shared/src/brand.ts
 packages/shared/src/legal/source-credits.ts
 packages/shared/src/freshness/source-cadences.ts
+packages/db/src/bundle/source-hosts.ts
 packages/cards/src/generated
 packages/cards/src/font-metrics.json
 packages/db/migrations

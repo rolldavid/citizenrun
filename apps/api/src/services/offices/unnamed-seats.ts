@@ -3,9 +3,8 @@ import type { Db, SeatFactRow } from '@citizenrun/db';
 import {
   BUnnamedSeatSchema,
   addressOf,
-  compareSeats,
   isUnnamedSeatReason,
-  reasonStands,
+  judgeUnnamedSeats,
 } from '@citizenrun/shared';
 import type { OfficeDetail, OfficeSummary, UnnamedSeatReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -20,7 +19,7 @@ export type UnnamedSeatsInput = {
   termYears: number | null;
   today: string;
   /** The holders the page lists. */
-  holders: ReadonlyArray<{ person: { id: string }; seatLabel: string | null }>;
+  holders: ReadonlyArray<{ person: { id: string } }>;
   /** What is on file of the seats now (loadSeatFacts). */
   facts: SeatFactRow;
   /** The offices the answers name, by key; one that is gone is missing. */
@@ -45,8 +44,8 @@ export async function loadSeatFacts(
 }
 
 /**
- * The stored answers that still hold: they fit beside the holders the page lists, and nothing newer
- * than their proof is known of the seat, for a result can arrive long after the load that checked them.
+ * The stored answers that still hold beside the holders the page lists and what is on file of the
+ * office (judgeUnnamedSeats): a result can arrive long after the load that checked them.
  * An answer whose reason this build has no words for is left out. `onInvalid` hears once of answers
  * that do not parse. Nothing is said of an ended government's seats.
  */
@@ -55,53 +54,50 @@ export function unnamedSeatsOf(input: UnnamedSeatsInput, onInvalid: () => void):
   if (!Array.isArray(stored) || office.endedOn !== null) {
     return null;
   }
-  const known = {
-    ...facts,
-    oneSeat: office.seatsKnown && office.seats === 1,
-    termYears: input.termYears,
-    today: input.today,
-  };
-  let room = office.seatsKnown
-    ? office.seats - new Set(holders.map(({ person }) => person.id)).size
-    : Number.POSITIVE_INFINITY;
-  const labels = holders.map((holder) => holder.seatLabel);
-  const answers: NonNullable<UnnamedSeats> = [];
-  let invalid = false;
-  for (const item of stored as unknown[]) {
-    const parsed = BUnnamedSeatSchema.safeParse(item);
-    if (!parsed.success) {
-      invalid = true;
-      continue;
-    }
-    const { seat_label: seatLabel, seats, reason, other_office_key: otherKey } = parsed.data;
-    if (
-      !isUnnamedSeatReason(reason) ||
-      seats > room ||
-      holders.some((holder) => compareSeats(seatLabel, holder.seatLabel, labels) === 'same') ||
-      !reasonStands(parsed.data, known)
-    ) {
-      continue;
-    }
-    room -= seats;
-    const { sourceUrl, sourceWithheld = false } = addressOf(parsed.data.source_url);
-    answers.push({
-      seatLabel,
-      seats,
-      reason,
-      asOf: parsed.data.as_of,
-      since: parsed.data.since,
-      otherOffice: otherKey === null ? null : (input.otherOffices?.[otherKey] ?? null),
-      sourceUrl,
-      sourceWithheld: sourceWithheld || parsed.data.source_url === null,
-      publisher: parsed.data.publisher ?? null,
-      quote: parsed.data.quote,
-      confidence: parsed.data.confidence,
-      checkedAt: parsed.data.checked_at,
-    });
-  }
-  if (invalid) {
+  const listed = new Set(holders.map(({ person }) => person.id));
+  const parsed = (stored as unknown[]).map((item) => BUnnamedSeatSchema.safeParse(item));
+  if (parsed.some(({ success }) => !success)) {
     onInvalid();
   }
+  const known = parsed.flatMap(({ data }) =>
+    data !== undefined && isUnnamedSeatReason(data.reason)
+      ? [{ ...data, reason: data.reason }]
+      : [],
+  );
+  const verdicts = judgeUnnamedSeats(known, {
+    ...facts,
+    seats: office.seatsKnown ? office.seats : null,
+    termYears: input.termYears,
+    today: input.today,
+    holders: facts.holders.map((holder) => ({
+      ...holder,
+      open: holder.open || listed.has(holder.personId ?? ''),
+    })),
+  });
+  const answers = known.flatMap((item, at): NonNullable<UnnamedSeats> => {
+    const verdict = verdicts[at];
+    if (verdict?.is !== 'stands') {
+      return [];
+    }
+    const { sourceUrl, sourceWithheld = false } = addressOf(item.source_url);
+    const otherKey = item.other_office_key;
+    return [
+      {
+        seatLabel: verdict.seatLabel,
+        seats: item.seats,
+        reason: item.reason,
+        asOf: item.as_of,
+        since: item.since,
+        otherOffice: otherKey === null ? null : (input.otherOffices?.[otherKey] ?? null),
+        sourceUrl,
+        sourceWithheld: sourceWithheld || item.source_url === null,
+        publisher: item.publisher ?? null,
+        quote: item.quote,
+        confidence: item.confidence,
+        checkedAt: item.checked_at,
+      },
+    ];
+  });
   return answers.length === 0 ? null : answers;
 }
 

@@ -11,6 +11,7 @@
 packages/shared/src/api/** linguist-generated=true
 packages/shared/src/brand.ts linguist-generated=true
 packages/shared/src/legal/source-credits.ts linguist-generated=true
+packages/db/src/bundle/source-hosts.ts linguist-generated=true
 packages/cards/src/generated/** linguist-generated=true
 packages/cards/src/font-metrics.json linguist-generated=true
 apps/api/openapi.json linguist-generated=true

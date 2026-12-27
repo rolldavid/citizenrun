@@ -7,7 +7,7 @@ import type { SQL } from 'drizzle-orm';
 
 /** The three lists as one row has them; of nothing on file each is empty. */
 export type SeatFactRow = {
-  holders: (SeatHolderFact & { personKey: string })[];
+  holders: (SeatHolderFact & { personKey: string; personId?: string })[];
   results: SeatResultFact[];
   votes: SeatVoteFact[];
 };
@@ -46,8 +46,9 @@ export function liveSeatFactsSql(officeId: SQL): SQL {
   // index: officeholders_office, people_pkey; results_contest_key; elections_contest_key
   return sql`${listOf(
     sql`jsonb_build_object(
-          'personKey', p.source_key, 'seatLabel', oh.seat_label, 'since', oh.since::text,
+          'personKey', p.source_key, 'personId', p.id, 'name', p.name, 'seatLabel', oh.seat_label, 'since', oh.since::text,
           'listedOn', oh.field_meta -> 'person' ->> 'stated_on',
+          'until', coalesce(oh.until, oh.term_ended_on)::text,
           'open', oh.until is null and oh.term_ended_on is null)`,
     sql`officeholders oh join people p on p.id = oh.person_id where oh.office_id = ${officeId}`,
   )} as holders,

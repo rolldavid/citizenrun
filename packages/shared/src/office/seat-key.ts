@@ -177,6 +177,18 @@ function readSeat(label: string): SeatPart | 'at-large' | null {
   return seatPartOf(withoutAtLarge) ?? (isAtLarge ? 'at-large' : null);
 }
 
+/** The words that say whose seat it is and not which: "Council District 3" is District 3. */
+const BODY_WORDS =
+  /^(?:(?:the|of|for|city|town|township|village|borough|county|parish|school|public|metro|council|board|commission|assembly|court|education|trustees|supervisors|commissioners|directors|councilman|councilwoman|councilmember|councillor|councilor|council-?member|commissioner|supervisor|supervisorial|trustee|director|alderman|alderwoman|alderperson|member|magisterial|electoral|election|voting)\s+)+(?=\S)/i;
+const DOTTED_KIND = new RegExp(`\\b(${Object.keys(SEAT_KIND_ALIAS).join('|')})\\.\\s*`, 'gi');
+
+/**
+ * A label as it is compared. The crawler's key reads neither the point of "Dist. 3" nor the words before
+ * a seat; "North District 3" keeps its first word, for there can be a South one.
+ */
+const comparable = (label: string): string =>
+  label.trim().replace(/\s+/gu, ' ').replace(DOTTED_KIND, '$1 ').replace(BODY_WORDS, '').trim();
+
 /** The number a lone letter may stand for: "Ward V"; null for any other key. */
 const numeralOf = (part: SeatPart): string | null =>
   NUMERAL_KINDS.has(part.kind) ? (ROMAN_LETTERS[part.id] ?? null) : null;
@@ -209,9 +221,16 @@ export function seatKey(label: string, office?: readonly (string | null)[]): str
   return numeral === null || hasLetters(part.kind, office ?? []) ? part.id : numeral;
 }
 
+/** The key of a label in a comparison, which reads more ways to write one than the crawler may. */
+const comparedKey = (label: string, office?: readonly (string | null)[]): string | null =>
+  seatKey(
+    comparable(label),
+    office?.map((each) => (each === null ? null : comparable(each))),
+  );
+
 /** A label for a list of the seats already named: its key, or its words where no key can be read. */
 export function seatIdentity(label: string, office?: readonly (string | null)[]): string {
-  return seatKey(label, office) ?? label.trim().toLowerCase().replace(/\s+/gu, ' ');
+  return comparedKey(label, office) ?? label.trim().toLowerCase().replace(/\s+/gu, ' ');
 }
 
 /**
@@ -232,10 +251,17 @@ export function compareSeats(
   if (one === other) {
     return one === 'at-large' ? 'unknown' : 'same';
   }
-  const isUnread = seatKey(a, labels) === null || seatKey(b, labels) === null;
+  const isUnread = comparedKey(a, labels) === null || comparedKey(b, labels) === null;
   // "Post V" beside "Post 5": a numeral or a letter, and nothing of the office tells which.
   const mayBeOne = ROMAN_LETTERS[one] === other || ROMAN_LETTERS[other] === one;
-  return isUnread || (mayBeOne && !hasLetters('', labels)) ? 'unknown' : 'other';
+  return isUnread ||
+    (mayBeOne &&
+      !hasLetters(
+        '',
+        labels.map((each) => each && comparable(each)),
+      ))
+    ? 'unknown'
+    : 'other';
 }
 
 /** The label of a result's stored seat name, to compare: `ward-2` is `ward 2`; null for `short-term`. */

@@ -1,4 +1,11 @@
-import { OFFICIAL_HOST, SHARED_HOSTS, isWithin, sharedHostOf, sourceOf } from './contact-hosts.ts';
+import {
+  OFFICIAL_HOST,
+  SHARED_HOSTS,
+  siteOf,
+  isWithin,
+  sharedHostOf,
+  sourceOf,
+} from './contact-hosts.ts';
 import type { HostUnit } from './contact-hosts.ts';
 import { plainText } from './contact-text.ts';
 import { isKnownWord } from './known-words.ts';
@@ -12,8 +19,7 @@ import { isKnownWord } from './known-words.ts';
 const PUBLISHERS: readonly string[] = `clarityelections.com enr-scvotes.org electionreporting.com
   enhancedvoting.com municode.com amlegal.com ecode360.com codepublishing.com generalcode.com
   qcode.us sterlingcodifiers.com legistar.com granicus.com boarddocs.com civicclerk.com civicweb.net
-  novusagenda.com iqm2.com primegov.com justia.com oyez.org gosbd.org voterfocus.com arcgis.com
-  wyoleg.gov`
+  novusagenda.com iqm2.com primegov.com justia.com oyez.org gosbd.org voterfocus.com arcgis.com`
   .trim()
   .split(/\s+/);
 
@@ -125,7 +131,41 @@ function isNamelessLabel(label: string, own: ReadonlySet<string>, state: string 
 
 const HOST_TOPS = /\.(?:gov|mil|com|org|net|edu|info|us|example)$/;
 
-/** Whether no part of a host can name a person: "whitcomb.wrencounty.gov" can. */
+/** Whether no part of a host's name before `known` can name a person: "whitcomb.legistar.com" can. */
+const isNamelessBefore = (
+  host: string,
+  known: string,
+  own: ReadonlySet<string>,
+  state: string | null,
+): boolean =>
+  host === known ||
+  (host.endsWith(`.${known}`) &&
+    host
+      .slice(0, -known.length - 1)
+      .split('.')
+      .every((label) => isNamelessLabel(label, own, state)));
+
+/**
+ * The host on file that a host is or lies under with nothing before it that can name a person: the site
+ * of the office's government, its county or its state, a publisher, or a host of `registry`. Null for none.
+ */
+function knownHostOf(
+  host: string,
+  own: ReadonlySet<string>,
+  unit: HostUnit,
+  registry: ReadonlySet<string>,
+): string | null {
+  const sites = [unit.website, unit.countyWebsite, unit.countyGovSite, unit.stateWebsite]
+    .map((website) => siteOf(website ?? null)?.host)
+    .filter((site) => site !== undefined);
+  const labels = host.split('.');
+  const ends = labels.map((_, at) => labels.slice(at).join('.'));
+  const isOnFile = (end: string): boolean =>
+    sites.includes(end) || PUBLISHERS.includes(end) || registry.has(end);
+  return ends.find((end) => isOnFile(end) && isNamelessBefore(host, end, own, unit.state)) ?? null;
+}
+
+/** Whether no part of any other host can name a person: "whitcomb.wrencounty.gov" can. */
 function isNamelessHost(host: string, own: ReadonlySet<string>, state: string | null): boolean {
   const known = [...PUBLISHERS, ...SHARED_HOSTS].find((name) => isWithin(host, name));
   const said = known === undefined ? host.replace(HOST_TOPS, '') : host.slice(0, -known.length);
@@ -142,24 +182,29 @@ export type NamelessSource = {
   publisher: string | null;
 };
 
-/** What of an answer's source can be shown. `own` are the words of the office and its places. */
+/**
+ * What of an answer's source can be shown. `own` are the words of the office and its places, `registry`
+ * the hosts of the source registry, without `www.`.
+ */
 export function namelessSource(
   address: string,
   own: ReadonlySet<string>,
   unit: HostUnit,
+  registry: ReadonlySet<string> = new Set(),
 ): NamelessSource {
   const url = new URL(address);
-  const host = url.hostname.toLowerCase();
-  if (url.username !== '' || url.password !== '' || !isNamelessHost(host, own, unit.state)) {
+  const host = url.hostname.toLowerCase().replace(/^www\d?\./, '');
+  const known = knownHostOf(host, own, unit, registry);
+  const isNamelessSite = known !== null || isNamelessHost(host, own, unit.state);
+  if (url.username !== '' || url.password !== '' || !isNamelessSite) {
     return { url: null, publisher: null };
   }
   const shared = sharedHostOf(host);
-  if (shared !== null) {
+  if (known === null && shared !== null) {
     return { url: null, publisher: shared };
   }
-  const publisher = PUBLISHERS.find((name) => isWithin(host, name));
   const isKnownSite =
-    publisher !== undefined ||
+    known !== null ||
     OFFICIAL_HOST.test(host) ||
     sourceOf(url, unit) !== null ||
     isNamedForPlace(host, own, unit.state);
@@ -181,5 +226,5 @@ export function namelessSource(
   );
   return isNameless
     ? { url: address, publisher: null }
-    : { url: null, publisher: publisher ?? host.replace(/^www\d?\./, '') };
+    : { url: null, publisher: PUBLISHERS.find((name) => isWithin(host, name)) ?? host };
 }

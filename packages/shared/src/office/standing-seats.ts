@@ -2,20 +2,31 @@ import type { BUnnamedSeat } from '../bundle/unnamed-seats.ts';
 import { DATED_UNNAMED_SEAT_REASONS } from '../constants/unnamed-seats.ts';
 import type { UnnamedSeatReason } from '../constants/unnamed-seats.ts';
 import { lastDayOf } from '../freshness/part-day.ts';
+import { nameKey, namesShareKey } from '../names/name-key.ts';
+import { parseName } from '../names/parse.ts';
 import type { ElectionKind } from '../scoring/turnout-class.ts';
 import { namesNoPerson } from './no-person.ts';
 import { compareSeats, resultSeatLabel } from './seat-key.ts';
 
-// Why a seat has no name is true on the day of its proof. A newer fact about the seat ends it: somebody
-// was elected or sits there now. The API asks at every read, for results arrive without an edition; the
-// loader asks the same of what it stages.
+// Which reasons why a seat has no name still hold beside what is on file of its office. Four rules, and
+// every doubt ends a reason: the seat is then one whose holder is not known.
+//   Room    a reason needs a seat that no sitting holder and no named winner in term fills.
+//   Seats   a label nobody can compare with the open holders' labels is no label.
+//   Days    what came after the proof ends it.
+//   Votes   a reason about one vote ends with a named winner of that vote or a later one.
+// The API asks at every read, for results arrive without an edition; the loader asks the same of what
+// it stages.
 
 /** Somebody who holds or held a seat of the office. */
 export type SeatHolderFact = {
+  /** As the page names them; null where no name is on file. */
+  name: string | null;
   seatLabel: string | null;
   since: string | null;
   /** The day of the list the holder stands on; a list without a day says nothing. */
   listedOn: string | null;
+  /** The day they left; null for whoever sits, or where the day is not known. */
+  until: string | null;
   /** Holds the seat now, as far as the page or the edition lists them. */
   open: boolean;
 };
@@ -37,43 +48,43 @@ export type SeatResultFact = {
 export type SeatVoteFact = { electionDate: string; kind: ElectionKind };
 
 export type SeatFacts = {
-  /** The office has one seat, so every fact is about it. */
-  oneSeat: boolean;
+  /** How many seats the office has; null where it is not known. */
+  seats: number | null;
   termYears: number | null;
   today: string;
-  holders: readonly SeatHolderFact[];
+  /** One entry for each person and seat. */
+  holders: readonly (SeatHolderFact & { personKey: string })[];
   results: readonly SeatResultFact[];
   votes: readonly SeatVoteFact[];
 };
 
-/** The reasons about one election, which end with its named winner and with the next regular one of the seat. */
-const OF_ONE_ELECTION: ReadonlySet<string> = new Set<UnnamedSeatReason>([
+type Asked = Pick<BUnnamedSeat, 'seat_label' | 'seats' | 'reason' | 'as_of' | 'checked_at'>;
+
+export type SeatVerdict = {
+  /** `no_room`: the seats are filled. `outlived`: something newer than the proof is known. */
+  is: 'stands' | 'no_room' | 'outlived';
+  /** The seat the answer speaks of; null where it has no label that can be told from the holders'. */
+  seatLabel: string | null;
+};
+
+/** The reasons about one vote. */
+const OF_ONE_VOTE: ReadonlySet<string> = new Set<UnnamedSeatReason>([
   'too_few_filed',
   'elected_not_named',
   'tie',
 ]);
 /** The other reasons that are true of a day; those that a law proves have no such end. */
-const WITH_A_DAY: ReadonlySet<string> = new Set(
-  DATED_UNNAMED_SEAT_REASONS.filter((reason) => !OF_ONE_ELECTION.has(reason)),
+const OF_A_DAY: ReadonlySet<string> = new Set(
+  DATED_UNNAMED_SEAT_REASONS.filter((reason) => !OF_ONE_VOTE.has(reason)),
 );
 /** The longest time between the last day to file and the vote: a proof so near before a vote is of that one. */
 const FILING_LEAD_DAYS = 200;
-/** A winner whose first day is not known takes the seat within so many days of the vote. */
-const FIRST_DAY_WITHIN_DAYS = 100;
-/** The term of an office that states none, after which its next regular vote has passed. */
+/** The longest time between a vote and the paper that proves its result, or its winner's first day. */
+const AFTER_VOTE_DAYS = 100;
+/** The term of an office that states none, where a longer one is the doubt: winners may still sit. */
+const LONGEST_USUAL_TERM_YEARS = 6;
+/** The same where a shorter one is: the next vote for the seat may have passed. */
 const SHORTEST_TERM_YEARS = 2;
-
-type Order = 'before' | 'same_day' | 'after' | 'unordered';
-
-/** How `day` lies to `proof`; either can be a year or a month alone. */
-function orderOf(day: string, proof: string): Order {
-  const length = Math.min(day.length, proof.length);
-  const [a, b] = [day.slice(0, length), proof.slice(0, length)];
-  if (a !== b) {
-    return a > b ? 'after' : 'before';
-  }
-  return length === 10 ? 'same_day' : 'unordered';
-}
 
 /** A whole day moved by some days or months. */
 function moved(day: string, by: { days?: number; months?: number }): string {
@@ -82,162 +93,222 @@ function moved(day: string, by: { days?: number; months?: number }): string {
   return at.toISOString().slice(0, 10);
 }
 
-/** Whether a vote lies so shortly before a day that its winners may have taken their seats after it. */
-const isNear = ({ electionDate }: SeatResultFact, day: string): boolean =>
-  electionDate <= day && moved(electionDate, { days: FIRST_DAY_WITHIN_DAYS }) >= day;
+/** The first day a year, a month or a day may mean: a proof counts from there. */
+const firstDayOf = (partDay: string): string => `${partDay}-01-01`.slice(0, 10);
 
-type Asked = Pick<BUnnamedSeat, 'seat_label' | 'reason' | 'as_of' | 'checked_at'>;
+const isPrimary = ({ kind }: { kind: ElectionKind }): boolean =>
+  kind === 'primary' || kind === 'primary_runoff';
 
-/** Whether nothing newer than its proof is known of the seat an answer speaks of. A doubt ends it. */
-export function reasonStands(answer: Asked, facts: SeatFacts): boolean {
-  const { seat_label: label, reason } = answer;
-  const proof = answer.as_of ?? answer.checked_at.slice(0, 10);
-  const labels = [
-    ...facts.holders.map(({ seatLabel }) => seatLabel),
-    ...facts.results.map(({ seat }) => resultSeatLabel(seat)),
-  ];
-  const seatOf = (other: string | null): 'same' | 'other' | 'unknown' =>
-    facts.oneSeat ? 'same' : compareSeats(label, other, labels);
-  /** Whether a fact of that day about that seat ends the answer. */
-  const ends = (day: string, seat: 'same' | 'other' | 'unknown'): boolean => {
-    const order = orderOf(day, proof);
-    return (
-      seat !== 'other' &&
-      (order === 'after' || order === 'unordered' || (order === 'same_day' && seat === 'same'))
-    );
-  };
+/** A primary fills a seat only where no vote of the office follows it. */
+const decides = (vote: SeatVoteFact, votes: readonly SeatVoteFact[]): boolean =>
+  !isPrimary(vote) ||
+  !votes.some(
+    (next) =>
+      !isPrimary(next) &&
+      next.electionDate > vote.electionDate &&
+      next.electionDate <= moved(vote.electionDate, { days: FILING_LEAD_DAYS }),
+  );
 
-  const isOfOneVote = OF_ONE_ELECTION.has(reason);
-  const own = isOfOneVote ? voteOf(reason, proof, facts) : (lastDayOf(proof) ?? proof);
-  const isPerson = ({ winners }: SeatResultFact): boolean =>
-    winners.some((name) => !namesNoPerson(name));
-
-  const term = Math.round((facts.termYears ?? SHORTEST_TERM_YEARS) * 12);
-  // A regular vote inside the term is of the other seats of a staggered board, unless its result says
-  // that it was of this one.
-  const isOwnTurn = (day: string): boolean =>
-    facts.oneSeat ||
-    facts.termYears === null ||
-    day >= moved(own, { months: term, days: -FIRST_DAY_WITHIN_DAYS });
-  const isOfOthersInTerm = ({ kind, electionDate }: SeatResultFact): boolean =>
-    label === null && kind === 'general' && electionDate > own && !isOwnTurn(electionDate);
-
-  let newcomers = 0; // since the proof, to a seat nobody knows
-  for (const holder of facts.holders) {
-    const seat = seatOf(holder.seatLabel);
-    const day = holder.since ?? holder.listedOn;
-    const isNewer = day !== null && ends(day, seat);
-    // Nobody knows which seat a holder without a label took, nor when: a named seat is not said empty.
-    const isDoubt = day === null && holder.open && label !== null && seat === 'unknown';
-    if ((seat === 'same' && (holder.open || isNewer)) || isDoubt) {
-      return false;
-    }
-    newcomers += isNewer ? 1 : 0;
-  }
-  // The other seats of a board were won in the vote the answer is about, or in one since: their winners
-  // sit by now.
-  const elected =
-    isOfOneVote && label === null
-      ? new Set(
-          facts.results
-            .filter((each) => isNear(each, own) || isOfOthersInTerm(each))
-            .flatMap(({ winners }) => winners.filter((name) => !namesNoPerson(name))),
-        ).size
-      : 0;
-  if (newcomers > elected) {
-    return false;
-  }
-
-  if (reason === 'not_elected' && (facts.votes.length > 0 || facts.results.length > 0)) {
-    return false;
-  }
-
-  const seatOfResult = (result: SeatResultFact) => seatOf(resultSeatLabel(result.seat));
-  const isWon = facts.results.some((result) => {
-    const { electionDate, takesOfficeOn: began } = result;
-    const seat = seatOfResult(result);
-    if (seat === 'other') {
-      return false;
-    }
-    if (isOfOneVote) {
-      if (electionDate > own) {
-        return (result.isWon || result.winners.length > 0) && !isOfOthersInTerm(result);
-      }
-      // Somebody is named for the seat after all, whatever their first day is. A line of write-ins won
-      // the vote the answer is about: that is why nobody is named. And of a board without labels a
-      // named winner of that vote has another seat.
-      return (
-        isPerson(result) &&
-        (seat === 'same' || label !== null) &&
-        (isNear(result, own) ||
-          isNear(result, lastDayOf(proof) ?? proof) ||
-          ends(electionDate, seat))
-      );
-    }
-    if (electionDate <= own ? !isPerson(result) : !result.isWon && result.winners.length === 0) {
-      return false;
-    }
-    if (ends(electionDate, seat)) {
-      return true;
-    }
-    return began === null
-      ? isNear(result, own) // Nothing says whether the winner sat before the proof or took the seat after it.
-      : began <= facts.today && ends(began, seat);
-  });
-  if (isWon) {
-    return false;
-  }
-
-  if (!isOfOneVote) {
-    // Of a vote whose result is not known: the seat was filled for a new term, by whom nobody knows.
-    return !(
-      WITH_A_DAY.has(reason) &&
-      regularDays(facts).some(
-        (day) => day > own && day < facts.today && seatOfVote(day) !== 'other',
-      )
-    );
-  }
-  const isOver =
-    regularDays(facts).some((day) => {
-      const seat = seatOfVote(day);
-      return (
-        day > own &&
-        day <= facts.today &&
-        (seat === 'same' || (seat === 'unknown' && isOwnTurn(day)))
-      );
-    }) || moved(own, { months: term }) <= facts.today;
-  return !isOver;
-
-  /** The seat a vote was for, as far as its results say. */
-  function seatOfVote(day: string): 'same' | 'other' | 'unknown' {
-    const seats = facts.results
-      .filter((result) => result.electionDate === day)
-      .map((result) => seatOfResult(result));
-    if (seats.includes('same')) {
-      return 'same';
-    }
-    return seats.length > 0 && seats.every((seat) => seat === 'other') ? 'other' : 'unknown';
-  }
+/** Whether two names may be one person's: the same words, or one last name and a first name that begins the other. */
+function samePersonName(a: string, b: string): boolean {
+  const wordsOf = (name: string) => (nameKey(name, null) ?? '').split(' ').sort().join(' ');
+  const [one, other] = [parseName(a), parseName(b)];
+  const [x, y] = [nameKey(one.first, null), nameKey(other.first, null)];
+  const isOneLast = nameKey(null, one.last) === nameKey(null, other.last) && one.last !== null;
+  return (
+    wordsOf(a) === wordsOf(b) ||
+    namesShareKey(one, other) ||
+    (isOneLast && x !== null && y !== null && (x.startsWith(y) || y.startsWith(x)))
+  );
 }
 
-/** The days of the office's regular votes on file, the oldest first. */
-function regularDays(facts: SeatFacts): string[] {
-  const days = [...facts.votes, ...facts.results]
-    .filter(({ kind }) => kind === 'general')
-    .map(({ electionDate }) => electionDate);
-  return [...new Set(days)].sort();
+const peopleOf = ({ winners }: SeatResultFact): string[] =>
+  winners.filter((name) => !namesNoPerson(name));
+
+/** Whether the term somebody won in a vote has not ended, as far as anybody can tell. */
+function isInTerm(result: SeatResultFact, facts: SeatFacts): boolean {
+  const { electionDate, takesOfficeOn } = result;
+  const months = Math.round((facts.termYears ?? LONGEST_USUAL_TERM_YEARS) * 12);
+  return (
+    moved(takesOfficeOn ?? moved(electionDate, { days: AFTER_VOTE_DAYS }), { months }) > facts.today
+  );
 }
 
 /**
- * The day of the vote an answer is about, or of its proof. Too few people filed for a vote that was
- * still to come where the proof lies shortly before one.
+ * Room: the seats that neither somebody who holds one now nor a named winner in term fills, each person
+ * once. A winner may take the seat of somebody who still sits: the room is then smaller than it is.
  */
-function voteOf(reason: string, proof: string, facts: SeatFacts): string {
-  const next =
-    reason === 'too_few_filed' && proof.length === 10
-      ? regularDays(facts).find((vote) => vote >= proof)
-      : undefined;
-  return next !== undefined && next <= moved(proof, { days: FILING_LEAD_DAYS })
-    ? next
-    : (lastDayOf(proof) ?? proof);
+function roomOf(facts: SeatFacts, results: readonly SeatResultFact[]): number {
+  const sitting = new Map(
+    facts.holders.filter(({ open }) => open).map(({ personKey, name }) => [personKey, name]),
+  );
+  const named = [...sitting.values()].filter((name) => name !== null);
+  let coming = 0;
+  for (const result of results) {
+    if (!isInTerm(result, facts)) {
+      continue;
+    }
+    for (const winner of peopleOf(result)) {
+      const hasLeft = facts.holders.some(
+        ({ open, until, name }) =>
+          !open &&
+          until !== null &&
+          until > result.electionDate &&
+          name !== null &&
+          samePersonName(name, winner),
+      );
+      if (!hasLeft && !named.some((name) => samePersonName(name, winner))) {
+        named.push(winner);
+        coming += 1;
+      }
+    }
+  }
+  if (facts.seats === null) {
+    // Nothing can be counted: a winner who is no holder may have the seat.
+    return coming > 0 ? 0 : Number.POSITIVE_INFINITY;
+  }
+  return facts.seats - sitting.size - coming;
+}
+
+/** Which answers of an office stand, in their order. Those with a label take the room first. */
+export function judgeUnnamedSeats(answers: readonly Asked[], facts: SeatFacts): SeatVerdict[] {
+  const votes = [...facts.votes, ...facts.results].filter((vote, _, all) => decides(vote, all));
+  const results = facts.results.filter((result) => decides(result, votes));
+  const labels = [
+    ...answers.map((answer) => answer.seat_label),
+    ...facts.holders.map(({ seatLabel }) => seatLabel),
+    ...facts.results.map(({ seat }) => resultSeatLabel(seat)),
+  ];
+  const open = facts.holders.filter((holder) => holder.open);
+  const verdicts = answers.map((answer): SeatVerdict => {
+    const beside = open.map(({ seatLabel }) => compareSeats(answer.seat_label, seatLabel, labels));
+    const seatLabel = beside.includes('unknown') ? null : answer.seat_label;
+    if (beside.includes('same')) {
+      return { is: 'no_room', seatLabel };
+    }
+    const asked = { answer, seatLabel, labels, facts, results, votes };
+    return { is: isOutlived(asked) ? 'outlived' : 'stands', seatLabel };
+  });
+  let room = roomOf(facts, results);
+  for (const isLabelled of [true, false]) {
+    verdicts.forEach((verdict, at) => {
+      if (verdict.is !== 'stands' || (verdict.seatLabel !== null) !== isLabelled) {
+        return;
+      }
+      const seats = answers[at]?.seats ?? 1;
+      if (seats > room) {
+        verdict.is = 'no_room';
+      } else {
+        room -= seats;
+      }
+    });
+  }
+  return verdicts;
+}
+
+/** Whether something newer than its proof is known of the seat an answer speaks of. */
+function isOutlived(asked: {
+  answer: Asked;
+  seatLabel: string | null;
+  labels: readonly (string | null)[];
+  facts: SeatFacts;
+  results: readonly SeatResultFact[];
+  votes: readonly SeatVoteFact[];
+}): boolean {
+  const { answer, seatLabel, labels, facts, results, votes } = asked;
+  const { reason } = answer;
+  const proof = answer.as_of ?? answer.checked_at.slice(0, 10);
+  const from = firstDayOf(proof);
+  const seatOf = (other: string | null): 'same' | 'other' | 'unknown' =>
+    facts.seats === 1 ? 'same' : compareSeats(seatLabel, other, labels);
+  const seatOfResult = ({ seat }: SeatResultFact) => seatOf(resultSeatLabel(seat));
+  const isOfOneVote = OF_ONE_VOTE.has(reason);
+
+  const isTaken = facts.holders.some((holder) => {
+    const day = holder.since ?? holder.listedOn;
+    const seat = seatOf(holder.seatLabel);
+    // Beside a reason about one vote the others of the board came too: the room says whether one is left.
+    const isOfSeat = seat === 'same' || (seat === 'unknown' && !isOfOneVote);
+    return day !== null && isOfSeat && (lastDayOf(day) ?? day) > from;
+  });
+  if (isTaken || (reason === 'not_elected' && facts.votes.length + facts.results.length > 0)) {
+    return true;
+  }
+
+  if (!isOfOneVote) {
+    const isWon = results.some(
+      (result) =>
+        result.electionDate > from &&
+        (result.isWon || result.winners.length > 0) &&
+        seatOfResult(result) !== 'other',
+    );
+    const isVoted = votes.some(
+      ({ kind, electionDate: day }) =>
+        // A primary names who runs; with a winner of the seat it is among the results above.
+        !isPrimary({ kind }) &&
+        day > from &&
+        day < facts.today &&
+        seatOfVote(day, results, seatOfResult) !== 'other',
+    );
+    return isWon || (OF_A_DAY.has(reason) && isVoted);
+  }
+
+  const vote = voteOf(reason, proof, votes);
+  const isNamed = results.some((result) => {
+    const seat = seatOfResult(result);
+    // A named winner of a board without labels may have another seat: the room decides.
+    const isOfSeat = seat === 'same' || (seat === 'unknown' && seatLabel !== null);
+    return result.electionDate >= vote && peopleOf(result).length > 0 && isOfSeat;
+  });
+  // The vote after it, which the reason says nothing of. One inside the term is of the other seats of a
+  // staggered board, unless its result names this one.
+  const term = Math.round((facts.termYears ?? SHORTEST_TERM_YEARS) * 12);
+  const turn = moved(vote, { months: term, days: -AFTER_VOTE_DAYS });
+  const isOver =
+    moved(vote, { months: term }) <= facts.today ||
+    votes.some(
+      ({ kind, electionDate: day }) =>
+        kind === 'general' &&
+        day > vote &&
+        day <= facts.today &&
+        (seatOfVote(day, results, seatOfResult) === 'same' ||
+          facts.seats === 1 ||
+          (day >= turn && seatOfVote(day, results, seatOfResult) !== 'other')),
+    );
+  return isNamed || isOver;
+}
+
+/** The seat a vote was for, as far as its results say. */
+function seatOfVote(
+  day: string,
+  results: readonly SeatResultFact[],
+  seatOfResult: (result: SeatResultFact) => 'same' | 'other' | 'unknown',
+): 'same' | 'other' | 'unknown' {
+  const seats = results.filter((result) => result.electionDate === day).map(seatOfResult);
+  if (seats.includes('same')) {
+    return 'same';
+  }
+  return seats.length > 0 && seats.every((seat) => seat === 'other') ? 'other' : 'unknown';
+}
+
+/**
+ * The day of the vote a reason is about: one on the day or in the month of its proof; for too few names
+ * the regular vote ahead; else the last vote shortly before. With none on file it is the proof's day.
+ */
+function voteOf(reason: string, proof: string, votes: readonly SeatVoteFact[]): string {
+  const [first, last] = [firstDayOf(proof), lastDayOf(proof) ?? proof];
+  const daysOf = (all: readonly SeatVoteFact[]): string[] =>
+    all.map(({ electionDate }) => electionDate).sort();
+  const days = daysOf(votes);
+  const ahead = daysOf(votes.filter(({ kind }) => kind === 'general')).find((day) => day > last);
+  return (
+    days.find((day) => day >= first && day <= last) ??
+    (reason === 'too_few_filed' &&
+    ahead !== undefined &&
+    ahead <= moved(last, { days: FILING_LEAD_DAYS })
+      ? ahead
+      : undefined) ??
+    days.filter((day) => day < first && moved(day, { days: AFTER_VOTE_DAYS }) >= first).at(-1) ??
+    first
+  );
 }

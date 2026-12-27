@@ -142,6 +142,28 @@ describe('unnamed_seats_fit', () => {
     expect(await stored(office.slug)).toEqual([{ ...named, quote: null }, own, none]);
   });
 
+  it('links the site its government has in the edition, and nobody below it', async () => {
+    const { files, office } = world();
+    const place = (files.jurisdictions ?? []).find(
+      (row) => row.source_key === office.jurisdiction_key,
+    );
+    if (place === undefined) {
+      throw new Error('The office has a government.');
+    }
+    place.website = 'https://www.haldensite.example/';
+    office.seats_known = false;
+    office.seats = 1;
+    const [own, below] = ['www', 'whitcomb'].map((name) =>
+      answer({ source_url: `https://${name}.haldensite.example/minutes` }),
+    );
+    office.unnamed_seats = [own, below];
+    await loadFixture(getTestDb(), input(0, files, UNNAMED_SEATS_REVISION), { now: NOW });
+    expect(await stored(office.slug)).toEqual([
+      own,
+      { ...below, source_url: null, publisher: null },
+    ]);
+  });
+
   it('leaves out an answer that a newer holder, result or vote outlived, staged or live', async () => {
     const db = getTestDb();
     const { files, office, holder } = world();
@@ -262,14 +284,18 @@ describe('unnamed_seats_fit', () => {
 
 describe('fittingAnswers', () => {
   type Office = Parameters<typeof fittingAnswers>[0];
+  let people = 0;
   const holder = (seatLabel: string | null, since = '2025-01-06') => ({
+    personKey: `person-${String((people += 1))}`,
+    name: null,
     seatLabel,
     since,
     listedOn: null,
+    until: null,
     open: true,
   });
   const FACTS: Office['facts'] = {
-    oneSeat: false,
+    seats: 3,
     termYears: 4,
     today: '2027-01-15',
     holders: [holder('Ward 1'), holder('Ward 3')],
@@ -277,9 +303,6 @@ describe('fittingAnswers', () => {
     votes: [],
   };
   const OFFICE: Office = {
-    seats: 3,
-    seats_known: true,
-    holders: 2,
     facts: FACTS,
     names: [],
     words: namedWords(['Council Member', 'Wren County']),
@@ -291,8 +314,8 @@ describe('fittingAnswers', () => {
 
   it('counts the room beside the holders, only where the number of seats is known', () => {
     expect(fit({}).kept).toHaveLength(1);
-    expect(fit({ holders: 3 })).toEqual({ kept: [], leftOut: { no_room: 1 } });
-    expect(fit({ holders: 5, seats_known: false }).kept).toHaveLength(1);
+    expect(fit({ facts: { ...FACTS, seats: 2 } })).toEqual({ kept: [], leftOut: { no_room: 1 } });
+    expect(fit({ facts: { ...FACTS, seats: null } }).kept).toHaveLength(1);
   });
 
   it('a seat somebody holds has no answer, however its label is written', () => {
@@ -326,9 +349,9 @@ describe('fittingAnswers', () => {
       winners: ['Fern Okafor'],
       isWon: true,
     };
-    const one = { ...FACTS, oneSeat: true, holders: [], results: [named] };
+    const one = { ...FACTS, seats: 1, holders: [], results: [named] };
     for (const reason of ['tie', 'elected_not_named', 'too_few_filed']) {
-      expect(fit({ facts: one, holders: 0, seats: 1, answers: of(answer({ reason })) })).toEqual({
+      expect(fit({ facts: one, answers: of(answer({ reason })) })).toEqual({
         kept: [],
         leftOut: { outlived: 1 },
       });
@@ -358,7 +381,7 @@ describe('fittingAnswers', () => {
       answer({ source_url: 'https://www.dalewhitcomb.example/news' }),
       answer({ source_url: 'https://whitcomb.legistar.com/Calendar.aspx' }),
     );
-    expect(fit({ answers, seats: 9 })).toEqual({
+    expect(fit({ answers, facts: { ...FACTS, seats: 9 } })).toEqual({
       kept: [
         answer(),
         answer({ source_url: null, publisher: 'facebook.com' }),

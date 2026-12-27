@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadSources } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
 import { sourceCadences } from './source-cadences.ts';
+import { sourceHostNames } from './write-source-credits.ts';
 
 const DAILY = { workflow: 'fixture.yml', job: 'fixture', cron: '17 6 * * *' };
 const URL_OF = 'https://example.test/fixture-list';
@@ -62,5 +63,15 @@ describe('sourceCadences', () => {
       SOURCE_CADENCES,
       'packages/shared/src/freshness/source-cadences.ts is behind data/sources.yaml: run pnpm gen:credits',
     ).toEqual(sourceCadences(sources));
+  });
+});
+
+describe('sourceHostNames', () => {
+  it('has each host once without its www, from the address and the listed hosts', () => {
+    const sources = [
+      { url: 'https://www.wren.example/results', hosts: ['data.wren.example'] },
+      { url: 'https://WREN.example/other' },
+    ];
+    expect(sourceHostNames(sources)).toEqual(['data.wren.example', 'wren.example']);
   });
 });
