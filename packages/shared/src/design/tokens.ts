@@ -591,6 +591,7 @@ export const size = {
   heroOverlap: 22, // how far tiles ride up over a hero's lower edge
   confidencePips: 3,
   burstShape: 4, // each of the four shapes that leave a like
+  celebrationShape: 14, // the side of a shape that leaves the Run celebration
   repostBlock: 28, // the brand block behind the repost icon when reposted
   bubbleMaxShare: 0.78, // a message bubble's widest share of the thread
   shareCardMaxShare: 0.86, // a shared-item card's widest share of the thread

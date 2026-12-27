@@ -241,6 +241,27 @@ export const run = {
     body: 'Your plan is closed and any public listing is removed. You can tap Run again later.',
     confirm: 'Stop running',
   },
+  // Asked on every press on Run, before anything is sent.
+  question: {
+    title: 'Run for this office?',
+    closes: 'Filing closes {{date}}',
+    plan: 'You get a run plan with the dates, forms and costs.',
+    private: 'Only you see it, unless you make it public.',
+    yours: 'You file with the election office yourself. You can stop at any time.',
+    yes: "Yes, I'm running",
+    again: 'Try again',
+    no: 'Not now',
+    close: 'Close',
+    offline: 'No connection. Nothing was started.',
+  },
+  // Shown once, after the server has said yes.
+  celebration: {
+    title: "You're running.",
+    opens: 'Your run plan opens next.',
+    ready: 'Your run plan is ready.',
+    said: "You're running for {{office}}.",
+    close: 'Go on',
+  },
   notRunning: {
     title: 'You have not tapped Run for this office.',
     office: 'Back to the office',
