@@ -7,10 +7,12 @@ import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen } from '@/ui/components/screen';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import { useActivityList } from '../components/activity-list-loader';
 import { ActivityLoading } from '../components/activity-loading';
+import { ActivityTitle } from '../components/activity-title';
 import { errorSentence, useActivityT } from '../components/use-activity-t';
 import type { ActivityViewModel } from '../view-models/activity.types';
 import { useActivityViewModel } from '../view-models/use-activity-view-model';
@@ -23,6 +25,7 @@ export function ActivityScreenView({ vm }: { vm: ActivityViewModel }): JSX.Eleme
   const { t } = useActivityT();
   // What draws the rows arrives on demand: the loading rows keep their place until then.
   const shown = drawnState(vm, useActivityList());
+  const compact = useBreakpoint().breakpoint === 'compact';
 
   const content = (): JSX.Element => {
     switch (shown.status) {
@@ -67,14 +70,16 @@ export function ActivityScreenView({ vm }: { vm: ActivityViewModel }): JSX.Eleme
   };
 
   return (
-    // PC6B-26: a page in the column at every breakpoint, under its own bar. The list scrolls itself.
+    // PC6B-26: a page at every breakpoint, as wide as a profile: on a phone under its own bar, and
+    // from medium up under a title at the edge of its rows. The list scrolls itself.
     <Screen
-      width="column"
-      appBar={{ variant: 'screen', title: t('activity:title'), onBack: null }}
+      width="profile"
+      appBar={compact ? { variant: 'screen', title: t('activity:title'), onBack: null } : null}
       scroll={shown.status !== 'ready'}
       offline={shown.status === 'ready' && shown.vm.stale}
       testID="activity.screen"
     >
+      {shown.status === 'ready' ? null : <ActivityTitle />}
       {content()}
     </Screen>
   );

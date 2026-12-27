@@ -18,6 +18,7 @@ import { space } from '@/ui/tokens';
 import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
 
 import { ActivityPushNotice } from './activity-push-notice';
+import { ActivityTitle } from './activity-title';
 import { ClaimActionButton } from './claim-action-button';
 import { dayLabel } from './day-label';
 import { presentActivityRow } from './present-activity-row';
@@ -167,10 +168,16 @@ export function ActivityList({ vm }: { vm: ReadyActivity }): JSX.Element {
         loadingShape="row"
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.
         status={none ? 'ready' : data.list.status}
-        header={<View style={[TOP, cell]}>{notice}</View>}
+        header={
+          <View style={cell}>
+            <ActivityTitle />
+            <View style={TOP}>{notice}</View>
+          </View>
+        }
         empty={
-          <View style={[TOP, cell]}>
-            {notice}
+          <View style={cell}>
+            <ActivityTitle />
+            <View style={TOP}>{notice}</View>
             <View style={EMPTY}>
               <EmptyState
                 kind="empty"

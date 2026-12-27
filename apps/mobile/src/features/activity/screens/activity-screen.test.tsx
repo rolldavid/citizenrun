@@ -1018,7 +1018,7 @@ describe('ActivityScreenView', () => {
     }
   });
 
-  it('keeps its app bar title at every width', () => {
+  it('has its title once at every width, over its rows', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       draw(fixtures.activityMixed, viewport);
       const headings = screen.getAllByRole('heading', { level: 1 });
@@ -1028,13 +1028,22 @@ describe('ActivityScreenView', () => {
       ).toEqual([t('activity:title')]);
       // A tab's root has no way back, at any width.
       expect(screen.queryByTestId('shell.app-bar-back'), String(viewport[0])).toBeNull();
+      // From medium up it stands at the head of the list and scrolls away with it.
+      expect(
+        screen.getByTestId('activity.list').contains(headings[0] ?? null),
+        String(viewport[0]),
+      ).toBe(viewport !== COMPACT);
+    }
+    for (const vm of [fixtures.activityLoading, fixtures.activityEmpty, fixtures.activityError]) {
+      draw(vm, EXPANDED);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('activity:title'));
     }
   });
 
   it('one column at every width', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       draw(fixtures.activityPinned, viewport);
-      // The same page: the bar's title, the list, the notices and the days.
+      // The same page: the title, the list, the notices and the days.
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
       expect(screen.getByTestId('activity.list')).toBeDefined();
       expect(rows()).toHaveLength(9);
