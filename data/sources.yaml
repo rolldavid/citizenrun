@@ -66246,3 +66246,22 @@
   hosts: [www.dcboe.org, dcboe.org]
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: wi-leg-members
+  kind: crawl_host
+  name: 'Wisconsin Legislature session member directories and opening journals'
+  publisher: 'Wisconsin State Legislature'
+  url: https://docs.legis.wisconsin.gov/2027/legislators/assembly
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wisconsin State Legislature member directory pages (/2027/legislators/assembly and /2027/legislators/senate) and first-day opening journals (/2027/related/journals/{assembly,senate}/20270104); keeps only member name, chamber, district, party, and term start while discarding all Capitol office, phone, fax, email, voting address, town, and staff fields on read.'
+  licence_spdx: null
+  attribution: 'Wisconsin State Legislature'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WI
+  hosts: [docs.legis.wisconsin.gov]
+  fetch_class: adapter
+  notes: 'Live-checked 2026-12-27: docs.legis.wisconsin.gov/robots.txt (200) disallows only /frame, /scroll/, /feed/, /doc/feed/, /breadcrumbs/, /preferences, /search, and one LRB report PDF; /2027/legislators/* and /2027/related/journals/* are allowed. /2027/legislators/{assembly,senate} return 404 until the session opens on 2027-01-04; structure verified live against /2025/legislators/assembly (99 districts), /2025/legislators/senate (33 districts; 17 odd districts turn over in 2027 while 16 even districts hold over), and the 2025-01-06 opening journals (HTML + two-column PDF fallback).'
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }

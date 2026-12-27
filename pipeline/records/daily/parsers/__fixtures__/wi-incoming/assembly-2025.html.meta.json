@@ -1,0 +1,12 @@
+{
+  "url": "https://docs.legis.wisconsin.gov/2025/legislators/assembly",
+  "fetchedAt": "2026-12-27T06:36:00.000Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "51f4905bcfc1f20f1366f4315ddc48344b5818cfcccbe39095db9a049e4f2523",
+  "transformations": [
+    "kept only the district member cards and their primary name, party, district, and details spans",
+    "removed page chrome, portrait img tags, and all office, telephone, fax, email, voting_address, and staff spans",
+    "wrote each CRLF line ending as LF, the repository line ending"
+  ],
+  "sha256": "d31229160eb88b7bca85c72d8d1966ae2bd9ff4ad267f8cb52d46f3707a990a1"
+}
