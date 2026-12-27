@@ -1,7 +1,9 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { captureLogger } from '../../testing/capture-log.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { createRunContext } from '../../lib/runner.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   MT_CARTER_SCHOOLS,
   MT_CARTER_SCHOOLS_URL,
@@ -20,6 +22,7 @@ function makePage(lines: readonly string[]): PdfItem[] {
   return lines.map((str, idx) => ({
     x: 72,
     y: 740 - idx * 14,
+    width: 0,
     str,
   }));
 }
@@ -31,7 +34,15 @@ function makeFakeFetcher(body: string, status = 200): Fetcher {
     async stream(req, consume) {
       const encoder = new TextEncoder();
       const chunks = [encoder.encode(body)];
-      const result = await consume(Readable.from(chunks));
+      const bytes = Buffer.byteLength(body);
+      const result = await consume(Readable.from(chunks), {
+        status,
+        contentType: 'text/html',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes,
+      });
       return {
         kind: 'streamed',
         finalUrl: req.url,
@@ -39,7 +50,7 @@ function makeFakeFetcher(body: string, status = 200): Fetcher {
         contentType: 'text/html',
         etag: null,
         lastModified: null,
-        bytes: Buffer.byteLength(body),
+        bytes,
         aborted: result === 'abort',
       };
     },
@@ -328,8 +339,9 @@ describe('Montana Missoula County and Carter County school directories', () => {
         isCi: false,
       },
       now: new Date('2026-12-26T12:00:00Z'),
-      bucket: {} as never,
+      bucket: createMemoryBucket(),
       fetcher: makeFakeFetcher(html),
+      log: captureLogger().log,
     });
 
     const read = await readMtCarterSchools(ctx);

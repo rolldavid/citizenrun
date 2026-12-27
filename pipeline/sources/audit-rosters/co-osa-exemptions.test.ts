@@ -28,7 +28,7 @@ describe('Colorado OSA audit exemption forms adapter', () => {
     expect(chunks[1]).toHaveLength(CO_OSA_MAX_BATCH_SIZE);
     expect(chunks[2]).toHaveLength(5);
 
-    const url2025 = buildCoOsaSearchUrl({ fiscalYear: 2025, localGovIds: chunks[0] });
+    const url2025 = buildCoOsaSearchUrl({ fiscalYear: 2025, localGovIds: chunks[0] ?? [] });
     expect(url2025).not.toBeNull();
     expect(url2025).toContain('q%5Bsub_type_eq%5D=0');
     expect(url2025).toContain('q%5Byear_eq%5D=2025');

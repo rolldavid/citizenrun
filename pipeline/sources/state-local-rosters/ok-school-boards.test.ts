@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FetchRequest, FetchResult } from '../../lib/fetch/types.ts';
+import type { FetchRequest, StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   OK_SCHOOL_BOARDS,
@@ -56,13 +56,13 @@ function makeFakeRunContext(
       async stream(
         req: FetchRequest,
         consume: (body: AsyncIterable<Uint8Array>) => Promise<'done' | 'abort'>,
-      ): Promise<FetchResult> {
+      ): Promise<StreamResult> {
         const entry = responses.get(req.url);
         if (entry === undefined) {
-          return { kind: 'http_error', status: 404, url: req.url, finalUrl: req.url };
+          return { kind: 'error', status: 404, reason: 'http_status' };
         }
         if (entry.status === 403) {
-          return { kind: 'challenge', status: 403, url: req.url, finalUrl: req.url };
+          return { kind: 'challenge', status: 403 };
         }
         const bytes = new TextEncoder().encode(entry.body);
         const iterable: AsyncIterable<Uint8Array> = {
@@ -83,7 +83,6 @@ function makeFakeRunContext(
         return {
           kind: 'streamed',
           status: entry.status,
-          url: req.url,
           finalUrl: req.url,
           aborted: false,
           bytes: bytes.byteLength,
@@ -660,8 +659,8 @@ describe('ok-school-boards', () => {
       filings,
     );
 
-    expect(read.kind).toBe('ok_partly_refused');
-    if (read.kind !== 'ok_partly_refused') throw new Error('expected ok_partly_refused');
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') throw new Error('expected ok');
     expect(read.refused).toEqual([botUrl]);
     expect(read.rows).toHaveLength(3);
     expect(read.rows.every((r) => !rowCarriesContact(r))).toBe(true);

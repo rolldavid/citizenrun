@@ -135,7 +135,14 @@ describe('South Dakota county auditors and registers of deeds reader wiring', ()
         const stream = (async function* () {
           yield await Promise.resolve(rodPdf);
         })();
-        const result = await consume(stream);
+        const result = await consume(stream, {
+          status: 200,
+          contentType: 'application/pdf',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: rodPdf.byteLength,
+        });
         return {
           kind: 'streamed',
           finalUrl: req.url,

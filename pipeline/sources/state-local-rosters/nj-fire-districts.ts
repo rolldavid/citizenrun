@@ -963,7 +963,7 @@ export async function parseCumberlandFireWorkbook(
   opts: { readonly electionDate: string; readonly sourceUrl: string },
 ): Promise<{ readonly official: boolean; readonly winners: readonly NjFireWinner[] }> {
   const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(Buffer.from(xlsxBytes));
+  await wb.xlsx.load(Uint8Array.from(xlsxBytes).buffer);
   const sheets: SheetGrid[] = wb.worksheets.map((ws) => {
     const rows: string[][] = [];
     ws.eachRow({ includeEmpty: false }, (row) => {

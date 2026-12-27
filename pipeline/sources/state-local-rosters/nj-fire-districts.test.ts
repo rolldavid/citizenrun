@@ -25,6 +25,7 @@ function makePage(lines: readonly string[]): PdfItem[] {
   return lines.map((str, idx) => ({
     x: 50,
     y: 740 - idx * 14,
+    width: 0,
     str,
   }));
 }

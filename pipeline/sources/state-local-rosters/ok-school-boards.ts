@@ -46,13 +46,7 @@ import {
   holderName,
   words,
 } from './types.ts';
-import type {
-  DirectoryRead,
-  DirectoryRow,
-  DirectorySource,
-  FetchFailure,
-  HolderName,
-} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource, HolderName } from './types.ts';
 import { containsPii, scrubPiiText } from './unopposed-winners.ts';
 
 export const SOURCE_IDS = ['ok-school-boards'] as const;
@@ -1223,7 +1217,7 @@ export async function readOkSchoolBoards(
   const contests = extractOkSchoolContests(filingsRaw, { asOf: ctx.today });
   const rows: DirectoryRow[] = [];
   const refused: string[] = [];
-  const failed: FetchFailure[] = [];
+  const failed: string[] = [];
   let pagesRead = 0;
   let droppedContact = 0;
   let unread = 0;
@@ -1251,12 +1245,12 @@ export async function readOkSchoolBoards(
       if (failure.kind === 'refused' || streamed.kind === 'challenge') {
         refused.push(target.url);
       } else {
-        failed.push(failure);
+        failed.push(target.url);
       }
       continue;
     }
     if (streamed.aborted || streamed.status !== 200) {
-      failed.push({ kind: 'fetch_error', url: streamed.finalUrl });
+      failed.push(streamed.finalUrl);
       continue;
     }
 
@@ -1299,7 +1293,7 @@ export async function readOkSchoolBoards(
   const totalDropped = droppedContact + cleaned.droppedContact;
 
   return {
-    kind: refused.length > 0 && cleaned.rows.length > 0 ? 'ok_partly_refused' : 'ok',
+    kind: 'ok',
     directory,
     rows: cleaned.rows,
     counts: countsOf(cleaned.rows, pagesRead, totalDropped, unread),
