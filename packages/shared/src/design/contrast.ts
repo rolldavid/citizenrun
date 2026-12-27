@@ -223,6 +223,7 @@ export const MARK_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['artEnd', 'surface'],
   ['artEnd', 'bg'],
   ['artEnd', 'artTint'],
+  ['onTintBlue', 'placeTint'], // a district against its state
   ['artEnd', 'track'], // the far end of gradient.meter on its track
   ['rule', 'bg'], // field and selection-control outlines, unlit confidence dots
   ['rule', 'surface'],
@@ -285,6 +286,8 @@ export const REPORTED_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['tintViolet', 'surface'],
   ['artTint', 'surface'],
   ['artTint', 'bg'],
+  ['placeTint', 'tintBlue'],
+  ['placeTint', 'tintViolet'],
   ['brand', 'well'],
   ['accent', 'well'],
   ['danger', 'accent'],
