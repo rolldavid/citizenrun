@@ -32,6 +32,7 @@ const RESULT: ResultView = {
   electionDate: '2024-11-05',
   kind: 'general',
   party: null,
+  seat: null,
   turnoutClass: 'midterm_general',
   totalVotes: null,
   turnoutPct: null,

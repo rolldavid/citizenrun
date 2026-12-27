@@ -749,7 +749,7 @@ export const filingTracks = pgTable(
 export type FilingTrackRow = typeof filingTracks.$inferSelect;
 export type NewFilingTrackRow = typeof filingTracks.$inferInsert;
 
-/** Past results per office, date, stage and party (T-results). Rows are never removed by a load. */
+/** Past results per office, date, stage, party and seat (T-results). A load removes a row only where its contest comes back seat by seat. */
 export const results = pgTable(
   'results',
   {
@@ -760,6 +760,8 @@ export const results = pgTable(
     electionDate: date('election_date', { mode: 'string' }).notNull(),
     kind: text('kind').notNull(),
     party: text('party'),
+    /** The seat of a board that filled more than one in contests of their own that day; else null. */
+    seat: text('seat'),
     turnoutClass: text('turnout_class').notNull(),
     totalVotes: integer('total_votes'),
     winnerVotes: integer('winner_votes'),
@@ -789,7 +791,7 @@ export const results = pgTable(
     }).onDelete('set null'),
     unique('results_source_key_key').on(table.sourceKey),
     unique('results_contest_key')
-      .on(table.officeId, table.electionDate, table.kind, table.party)
+      .on(table.officeId, table.electionDate, table.kind, table.party, table.seat)
       .nullsNotDistinct(),
     check(
       'results_kind_check',

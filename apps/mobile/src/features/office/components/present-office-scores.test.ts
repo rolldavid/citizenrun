@@ -34,6 +34,7 @@ vi.mock('./office-result-people', () => ({ OfficeResultPeople: (): null => null 
 vi.mock('./office-result-year', () => ({
   OfficeResultYear: (): null => null,
   OfficeResultWords: (): null => null,
+  OfficeResultSeat: (): null => null,
 }));
 
 // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
@@ -223,6 +224,62 @@ describe('past results', () => {
     expect(row?.cells.winner).toEqual({ text: null, about: false });
     expect(row?.cells.margin).toEqual({ text: null, about: false });
     expect(row?.cells.votes).toEqual({ text: null, about: false });
+  });
+
+  it('a seat of a board stands under the year in plain words, and an unknown name not at all', () => {
+    const [newest] = OFFICE.results;
+    if (newest === undefined) {
+      throw new Error('the fixture has no result');
+    }
+    const seatOf = (seat: string | null) => {
+      const page = resultsPage();
+      const office = officeWith({ results: [{ ...newest, seat }] });
+      const row = presentResults(office, t, ctx, page)?.rows[0];
+      const year = row?.cells.year;
+      row?.onPress?.();
+      const body = page.openProof.mock.calls[0]?.[0].body;
+      return {
+        year: isValidElement(year) ? year.props : year,
+        sheet: isValidElement<{ seat?: string }>(body) ? body.props.seat : undefined,
+      };
+    };
+    for (const [seat, words] of [
+      ['ward-1', 'Ward 1'],
+      ['district-3', 'District 3'],
+      ['seat-b', 'Seat B'],
+      ['position-2', 'Position 2'],
+      ['place-4', 'Place 4'],
+      ['post-5', 'Post 5'],
+      ['at-large', 'At large'],
+      ['short-term', 'Short term'],
+      ['seat-2-short-term', 'Seat 2, short term'],
+    ] as const) {
+      expect(seatOf(seat)).toEqual({
+        year: { year: '2024 general', seat: words, unofficial: null },
+        sheet: words,
+      });
+    }
+    for (const seat of [null, 'chancellor', 'seat-2-year']) {
+      expect(seatOf(seat)).toEqual({
+        year: { text: '2024 general', about: false },
+        sheet: undefined,
+      });
+    }
+  });
+
+  it('a vote to keep the holder of one seat says the seat in its sheet too', () => {
+    const [vote] = dataOf(fixtures.officeRetention).office.results;
+    if (vote === undefined) {
+      throw new Error('the fixture has no result');
+    }
+    const bodyOf = (seat: string | null) => {
+      const page = resultsPage();
+      const office = officeWith({ results: [{ ...vote, seat }] });
+      presentResults(office, t, ctx, page)?.rows[0]?.onPress?.();
+      return page.openProof.mock.calls[0]?.[0].body;
+    };
+    expect(bodyOf(null)).toBeNull();
+    expect(bodyOf('seat-1')).toMatchObject({ props: { seat: 'Seat 1' } });
   });
 
   it('an office with no result loaded has no table', () => {

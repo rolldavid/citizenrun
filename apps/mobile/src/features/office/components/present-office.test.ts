@@ -87,6 +87,7 @@ vi.mock('./office-result-people', () => ({ OfficeResultPeople: (): null => null 
 vi.mock('./office-result-year', () => ({
   OfficeResultYear: (): null => null,
   OfficeResultWords: (): null => null,
+  OfficeResultSeat: (): null => null,
 }));
 
 // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
@@ -1506,6 +1507,24 @@ describe('the office in depth', () => {
     expect(lineOf(first.electionDate, '2022-11-08')).toBe(
       'Turnout is not known yet for 2024 general and 2022 general.',
     );
+    // And two seats of one day by their seats; one nobody has words for is not said twice.
+    const seated = (...seats: string[]) =>
+      presentTurnoutNotKnown(
+        {
+          ...DEPTH.office,
+          results: [
+            first,
+            ...seats.map((seat) => ({ ...first, id: seat, seat, electionDate: '2022-11-08' })),
+          ],
+        },
+        t,
+        ctx,
+        { ...DEPTH.depth, results: DEPTH.depth.results.slice(0, 1) },
+      );
+    expect(seated('ward-1', 'ward-2')).toBe(
+      'Turnout is not known yet for 2022 general (Ward 1) and 2022 general (Ward 2).',
+    );
+    expect(seated('chancellor', 'berkeley')).toBe('Turnout is not known yet for 2022 general.');
     expect(lineOf('2022-11-08', '2020-11-03', '2018-11-06', '2016-11-08')).toBe(
       'Turnout is not known yet for 4 of these 5 results.',
     );
@@ -2482,6 +2501,33 @@ describe('the office in depth', () => {
     expect(
       presentIncoming({ ...office, incomingWinners: noPage }, t, ctx, page)?.source,
     ).toBeNull();
+  });
+
+  it('winners of the general and of the runoff each keep their first day and their page', () => {
+    const { office } = dataOf(fixtures.officeIncomingRunoff);
+    const page = pageActions();
+    const rows = presentIncoming(office, t, ctx, page);
+    expect(rows?.people.map(({ name, line, testID }) => [name, line, testID])).toEqual([
+      ['Teodoro Reyes Jr.', 'Elected, start of term not known yet', 'office.incoming-1'],
+      ['Fern Okafor', 'Elected, term begins on Jan 5, 2027', 'office.incoming-2'],
+    ]);
+    expect(rows?.source?.text).toBe('runoff.example.test. Checked Nov 9.');
+    rows?.source?.onPress();
+    expect(page.openProof).toHaveBeenCalledWith(
+      expect.objectContaining({
+        value: 'Teodoro Reyes Jr., Fern Okafor',
+        sources: [
+          expect.objectContaining({
+            url: 'https://runoff.example.test/fixture-wren-2026',
+            value: 'Teodoro Reyes Jr.',
+          }),
+          expect.objectContaining({
+            url: 'https://results.example.test/fixture-wren-2026',
+            value: 'Fern Okafor',
+          }),
+        ],
+      }),
+    );
   });
 
   it('a term end that is past is never said as ahead, by the calendar of the office', () => {

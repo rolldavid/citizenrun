@@ -159,17 +159,31 @@ function votesRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
   });
 }
 
+/** The results of each of the newest election days, newest first: a board can fill two seats on one day. */
+function newestDays(results: readonly ScoringResult[], days: number): ScoringResult[][] {
+  const byDay = new Map<string, ScoringResult[]>();
+  for (const result of results) {
+    byDay.set(result.electionDate, [...(byDay.get(result.electionDate) ?? []), result]);
+  }
+  return [...byDay.values()].slice(0, days);
+}
+
+/** Whether anybody had an opponent in the contests of one day, the certified ones when any is; null when one that would decide it is not known. */
+function contestedOn(day: readonly ScoringResult[]): boolean | null {
+  const kept = day.some((r) => r.certified) ? day.filter((r) => r.certified) : day;
+  if (kept.some((r) => r.contested === true)) {
+    return true;
+  }
+  return kept.every((r) => r.contested === false) ? false : null;
+}
+
 function uncontestedRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
-  const cycles = input.stageResults.slice(0, UNCONTESTED_CYCLES);
-  const newest = cycles[0];
-  if (
-    newest === undefined ||
-    cycles.length < UNCONTESTED_CYCLES ||
-    cycles.some((r) => r.contested === null)
-  ) {
+  const cycles = newestDays(input.stageResults, UNCONTESTED_CYCLES).map(contestedOn);
+  const newest = input.stageResults[0];
+  if (newest === undefined || cycles.length < UNCONTESTED_CYCLES || cycles.includes(null)) {
     return unknownRow('uncontested');
   }
-  const value = cycles.filter((r) => r.contested === false).length / UNCONTESTED_CYCLES;
+  const value = cycles.filter((contested) => contested === false).length / UNCONTESTED_CYCLES;
   return knownRow('uncontested', value, weights.weights.uncontested * value, {
     sourceUrl: newest.sourceUrl,
     checkedAt: newest.checkedAt,

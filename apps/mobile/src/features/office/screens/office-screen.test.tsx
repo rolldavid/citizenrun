@@ -2770,6 +2770,41 @@ describe('the office in depth', () => {
     ).toEqual([newest.sourceUrl]);
   });
 
+  it(
+    'two seats of one day are told apart in the list and in the sheet',
+    { timeout: 60_000 },
+    () => {
+      const [first] = dataOf(fixtures.officeResultSeats).office.results;
+      for (const theme of ['light', 'dark'] as const) {
+        for (const viewport of [
+          [360, 740],
+          [430, 932],
+          [820, 1180],
+          [1440, 900],
+        ] as const) {
+          cleanup();
+          setViewport(viewport[0], viewport[1]);
+          draw(fixtures.officeResultSeats, { theme });
+          const table = screen.getByTestId('office.results');
+          expect(
+            within(table)
+              .getAllByTestId('office.result-seat')
+              .map((seat) => seat.textContent),
+          ).toEqual(['Ward 1', 'Ward 2', 'Position 3, short term']);
+          expect(table.textContent).not.toMatch(/ward-|chancellor/iu);
+          fireEvent.click(screen.getByTestId(`office.results-${first?.id ?? ''}`));
+          const sheet = screen.getByTestId('office.proof-sheet');
+          expect(within(sheet).getByTestId('office.result-sheet-seat').textContent).toBe('Ward 1');
+          expect(within(sheet).getAllByTestId('office.result-people-row')).toHaveLength(2);
+        }
+      }
+      // An office whose results name no seat has no such line.
+      cleanup();
+      draw(fixtures.officeReady);
+      expect(screen.queryByTestId('office.result-seat')).toBeNull();
+    },
+  );
+
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officePresident);

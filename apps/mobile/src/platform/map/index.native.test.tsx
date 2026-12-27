@@ -2,7 +2,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { createElement, createRef, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import type { ViewProps } from 'react-native';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { cameraForBounds } from './camera-ops';
 import type * as NativeIndex from './index.native';
@@ -763,7 +763,11 @@ describe('the phone map surface', () => {
   });
 
   it('on iOS a passive preview is drawn in a plain view', async () => {
-    vi.resetModules(); // the frame is chosen as the module loads
+    // The frame is chosen as the module loads, so the next test loads its own.
+    vi.resetModules();
+    onTestFinished(() => {
+      vi.resetModules();
+    });
     lib.platform.OS = 'ios';
     const map = await load();
     render(<map.Surface {...surfaceProps({ focusable: false })} />);

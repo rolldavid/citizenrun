@@ -94,7 +94,7 @@ export async function readCertifiedResults(
           group by 1
         ),
         fresh as materialized (
-          select r.office_id, r.election_date, r.kind, r.party, o.state, ot.level
+          select r.office_id, r.election_date, r.kind, r.party, r.seat, o.state, ot.level
           from recent
           join results r on r.id = recent.id and r.certified and r.source_url is not null
           join offices o on o.id = r.office_id and o.retired_at is null
@@ -107,9 +107,17 @@ export async function readCertifiedResults(
             and not ${officeIsNew(input.bundleId, sql`o.id`)}
         ),
         standing as materialized (   -- certified before this load; joined once, never per office
-          select e.office_id, e.election_date, e.kind, e.party
+          select e.office_id, e.election_date, e.kind, e.party, e.seat
           from results e left join recent on recent.id = e.id
           where e.certified and recent.id is null
+          union all   -- or certified until this load, whose contest has a row for each seat now
+          select (c.before ->> 'office_id')::uuid, (c.before ->> 'election_date')::date,
+                 c.before ->> 'kind', c.before ->> 'party', c.before ->> 'seat'
+          from bundle_changes c
+          where c.table_name = 'results' and c.op = 'delete'
+            and c.id >= ${firstResultChange(input.bundleId)}
+            and c.before -> 'certified' = 'true'::jsonb
+            and (c.row_key ->> 'id')::uuid not in (select id from recent)
         ),
         covered as materialized (
           select distinct eo.state, et.level
@@ -123,6 +131,7 @@ export async function readCertifiedResults(
           join standing s on s.office_id = f.office_id
           where s.election_date = f.election_date
              or (s.kind = f.kind and s.party is not distinct from f.party
+                 and (s.seat is null or f.seat is null or s.seat = f.seat)
                  and abs(f.election_date - s.election_date) <= ${NEWS_MAX_AGE_DAYS}::int)
         )
         select distinct f.office_id, f.election_date::text as election_date

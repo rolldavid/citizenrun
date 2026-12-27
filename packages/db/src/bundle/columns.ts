@@ -322,6 +322,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['election_date', 'date'],
     ['kind', 'text'],
     ['party', 'text'],
+    ['seat', 'text'],
     ['turnout_class', 'text'],
     ['total_votes', 'int'],
     ['winner_votes', 'int'],
