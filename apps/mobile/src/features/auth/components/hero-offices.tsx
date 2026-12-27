@@ -1,7 +1,9 @@
 import {
+  OfficeArtSvg,
   ThumbnailCanvas,
   buildOfficeThumb,
   canvasColorsFrom,
+  illustrationFor,
   runAgainstAltText,
 } from '@citizenrun/cards';
 import type { RunAgainstData } from '@citizenrun/cards';
@@ -15,31 +17,73 @@ import Animated from 'react-native-reanimated';
 
 import { useNow } from '@/lib/now';
 import { useFontsReady } from '@/ui/fonts';
+import { Text } from '@/ui/components/text';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { color, issue, radius, space } from '@/ui/tokens';
 
-import { heroTileWidth } from './auth-hero';
+import { HERO_PICTURES, PICTURE_GAP, PICTURE_RATIO, heroPictureWidth } from './auth-layout';
+import { AUTH_NAMESPACES } from './auth-translation';
 
-const ROW: ViewStyle = { flexDirection: 'row', gap: space.x3 };
+const ROW: ViewStyle = { flexDirection: 'row', gap: PICTURE_GAP };
 const TILE: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
+/** The drawings that fill the row where fewer offices close soon, each over the kind of office it is of. */
+const DRAWINGS = ['school-board', 'city-council', 'sheriff'] as const;
+/** A drawing's side as a share of its plate's width. */
+const DRAWING_SHARE = 0.6;
+const PLATE: ViewStyle = {
+  ...TILE,
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: space.x3,
+  padding: space.x3,
+  backgroundColor: color.light.surface,
+};
+// A drawing on a gradient stands on a white plate, in its light colors in both themes.
+const PLATE_ROLES = {
+  ink: color.light.artStart,
+  paper: color.light.surface,
+  tone: color.light.artTint,
+  spot: color.light.accent,
+  body: [color.light.artStart, color.light.artEnd],
+} as const;
 
 function dataOf(office: OfficeSummary): RunAgainstData {
   // An office that comes from a list has no stage result with it.
   return { office, featuredPerson: office.featuredOfficeholder, lastResult: null };
 }
 
+/** A kind of office as its drawing: a picture that says nothing a reader needs. */
+function DrawnOffice({ id, width }: { id: (typeof DRAWINGS)[number]; width: number }): JSX.Element {
+  const { t } = useTranslation(AUTH_NAMESPACES);
+  const names = {
+    'school-board': t('auth:hero.offices.schoolBoard'),
+    'city-council': t('auth:hero.offices.cityCouncil'),
+    sheriff: t('auth:hero.offices.sheriff'),
+  };
+  return (
+    <View
+      style={[PLATE, { width, height: width * PICTURE_RATIO }]}
+      aria-hidden={true}
+      accessibilityElementsHidden={true}
+      importantForAccessibility="no-hide-descendants"
+    >
+      <OfficeArtSvg id={id} size={Math.round(width * DRAWING_SHARE)} roles={PLATE_ROLES} />
+      <Text role="label" tone="heroInk" align="center">
+        {names[id]}
+      </Text>
+    </View>
+  );
+}
+
 /**
- * Real offices whose filing closes soon, as the grid draws them, in the foot of the sign-in
- * half. They are pictures and not links: a person who is signing up is not led away from it, and
- * the first Tab reaches the step. Nothing stands in for an office that did not come.
+ * Three offices under the words of the sign-in half: the real ones whose filing closes soon, as the
+ * grid draws them, and a drawing in each place no office came for, so the row is never thin. They are
+ * pictures and not links: a person who is signing up is not led away from it, and the first Tab
+ * reaches the step.
  */
-export function HeroOffices({
-  offices,
-}: {
-  offices: readonly OfficeSummary[];
-}): JSX.Element | null {
+export function HeroOffices({ offices }: { offices: readonly OfficeSummary[] }): JSX.Element {
   const { t, i18n } = useTranslation(['cards', 'common']);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
   const words = t as unknown as TFunction;
@@ -64,7 +108,15 @@ export function HeroOffices({
     () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
     [theme],
   );
-  const width = heroTileWidth(layout.width / 2);
+  // No kind of office is there twice: a drawing of one that a real tile shows gives its place up.
+  const drawings = useMemo(() => {
+    const shown = new Set(offices.map((office) => illustrationFor(office.officeTypeId)));
+    return DRAWINGS.filter((id) => !shown.has(id)).slice(
+      0,
+      Math.max(0, HERO_PICTURES - offices.length),
+    );
+  }, [offices]);
+  const width = heroPictureWidth(layout.width / 2);
   const locale = i18n.language;
   const tiles = useMemo(
     () =>
@@ -80,9 +132,6 @@ export function HeroOffices({
         : [],
     [ready, offices, words, locale, now],
   );
-  if (tiles.length === 0) {
-    return null;
-  }
   return (
     <Animated.View style={[ROW, fade]}>
       {tiles.map((tile) => (
@@ -96,6 +145,7 @@ export function HeroOffices({
           </View>
         </View>
       ))}
+      {ready ? drawings.map((id) => <DrawnOffice key={id} id={id} width={width} />) : null}
     </Animated.View>
   );
 }

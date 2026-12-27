@@ -22,8 +22,6 @@ export type IssuesControlProps = {
   onToggle: (issueId: string) => void;
   onToggleStar: (issueId: string) => void;
   onLimit: (limit: 'selected' | 'starred') => void;
-  /** Default 2: how many chips stand in a row. */
-  columns?: 2 | 3;
   /** The chip the focus moves to once, when it is named. */
   focusedId?: string | null;
   /** What stands under the chips: the way to the rest of them. */
@@ -31,6 +29,8 @@ export type IssuesControlProps = {
   testID: string;
 };
 
+/** Two chips to a row, in the column every step has. */
+const COLUMNS = 2;
 const PRIVACY: ViewStyle = { marginTop: space.x4 };
 
 /**
@@ -46,7 +46,6 @@ export function IssuesControl({
   onToggle,
   onToggleStar,
   onLimit,
-  columns = 2,
   focusedId = null,
   more,
   testID,
@@ -68,7 +67,7 @@ export function IssuesControl({
         onToggle={onToggle}
         onToggleStar={onToggleStar}
         onLimit={onLimit}
-        columns={columns}
+        columns={COLUMNS}
         focusedId={focusedId}
         testID={testID}
       />
