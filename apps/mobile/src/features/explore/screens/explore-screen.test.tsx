@@ -717,8 +717,12 @@ describe('ExploreScreenView', () => {
   });
 
   it('lets the sheet of a place rise so far that the map keeps its share of the window', () => {
-    // A phone of 740: 45 of 100 stay the map's, under the level bar.
-    expect(740 - 158 - 62 - sheetHeight(740 - 158, 740)).toBe(0.45 * 740);
+    // A phone of 844: 45 of 100 stay the map's, under the level bar.
+    expect(844 - 158 - 62 - sheetHeight(844 - 158, 844)).toBeCloseTo(0.45 * 844, 0);
+    // Lower phones: the sheet still shows its heading and one whole office.
+    expect(sheetHeight(740 - 158, 740)).toBe(212);
+    expect(sheetHeight(664 - 158, 664)).toBe(212);
+    expect(sheetHeight(640 - 158, 640)).toBe(212);
     // A high window: half of the box, and a very low one: enough for the place's name.
     expect(sheetHeight(1000, 1100)).toBe(443);
     expect(sheetHeight(700, 700)).toBe(323);
