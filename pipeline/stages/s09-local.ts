@@ -1460,7 +1460,12 @@ import {
   trackListNames,
 } from './local/later-vote.ts';
 import type { ListDay, ListReading } from './local/later-vote.ts';
-import { ListNamesRowSchema, OLDER_THAN_VOTE, TERM_OVER } from './local/later-vote-rows.ts';
+import {
+  ListNamesRowSchema,
+  OLDER_THAN_VOTE,
+  REPLACED,
+  TERM_OVER,
+} from './local/later-vote-rows.ts';
 import type { LaterVoteRow, ListDayRow, ListNamesRow } from './local/later-vote-rows.ts';
 import { rowsBefore, shownBefore } from './local/crawled-winners.ts';
 import { nameParts, samePersonName } from './derive/moved-seats.ts';
@@ -4067,8 +4072,8 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'not_current');
       continue;
     }
-    // A row whose term ended a short time ago is dropped once its office is known, so that stage 10
-    // does not name an older winner there.
+    // A row whose term ended a short time ago is dropped once its office is known: stage 10 compares
+    // the older winners of the office with the names dropped there.
     let termOver = false;
     const endedLately = (termEnd: string | null): boolean =>
       evaluateLocalTermHold(termEnd, input.today).status === 'held';
@@ -4465,7 +4470,7 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const [placedSlug, listedName] = [placement.slug, row.name];
-    const dropTermOver = (): void => {
+    const dropTermOver = (reason = TERM_OVER): void => {
       noteDrop(row, 'not_current');
       listed.push({
         source: 'directory',
@@ -4473,7 +4478,7 @@ export function placeDirectoryRows(input: {
         office_key: placedSlug,
         name: listedName,
         seat_label: row.seat,
-        reason: TERM_OVER,
+        reason,
         source_url: row.source_url,
       });
     };
@@ -4491,8 +4496,11 @@ export function placeDirectoryRows(input: {
             .filter((o) => o.officeTypeId === 'county-commission' && o.slug !== placement.slug)
             .map((o) => o.slug)
         : undefined;
+      if (kyKacoNamesReplacedOfficer(row.unit_name, row.office_title, row.name, input.today)) {
+        dropTermOver(REPLACED);
+        continue;
+      }
       if (
-        kyKacoNamesReplacedOfficer(row.unit_name, row.office_title, row.name, input.today) ||
         !kyKacoRowAcceptedAfterTurnover({
           today: input.today,
           officeSlug: placement.slug,

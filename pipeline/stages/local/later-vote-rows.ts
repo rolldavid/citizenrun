@@ -46,6 +46,8 @@ export type LaterVoteRow = z.infer<typeof LaterVoteRowSchema>;
 
 /** Reason in `listed_holders`: the term of the officer a list still names is over. */
 export const TERM_OVER = 'term_over';
+/** Reason in `listed_holders`: somebody else was elected in the officer's place and has begun. */
+export const REPLACED = 'replaced';
 /** Reason in `listed_holders`: the office was voted on after the day of the list. */
 export const OLDER_THAN_VOTE = 'older_than_vote';
 

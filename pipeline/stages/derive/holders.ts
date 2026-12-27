@@ -27,6 +27,7 @@ import type {
 } from '@citizenrun/shared';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { listedNameParts, namedBefore } from '../local/same-on-list.ts';
 import { movedSeats, nameParts } from './moved-seats.ts';
 import type { SeatWin } from './moved-seats.ts';
 import { idahoRegister, idahoWinners } from '../../sources/id-precincts.ts';
@@ -144,8 +145,11 @@ export type HoldersInput = {
   readonly jurisdictionNames?: ReadonlyMap<string, string>;
   /** Offices explicitly reported as vacant by a current source. */
   readonly vacantOffices?: ReadonlySet<string>;
-  /** Offices whose list only names officers of an ended term: no older winner is held there. */
-  readonly endedOffices?: ReadonlySet<string>;
+  /** Offices whose list names an officer somebody else has replaced: no older winner is held there. */
+  readonly replacedOffices?: ReadonlySet<string>;
+  /** By office, the names a list still prints after their term: an older winner is held beside a
+   * full list only when it names him. */
+  readonly endedNames?: ReadonlyMap<string, readonly string[]>;
   /** Offices covered by a complete current roster read without a holder for the seat. */
   readonly fullRosterOffices?: ReadonlySet<string>;
   /**
@@ -1435,6 +1439,20 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const seatedCohorts: SeatedCohort[] = [];
     const rule = input.termStarts?.get(office.slug) ?? null;
     const holdoverPolicy = statutoryHoldoverPolicy(officeState, office.office_type_id);
+    // A list that fills the office and does not name an older winner shows that he left it early.
+    const endedNames: NameParts[] = [];
+    for (const written of input.endedNames?.get(office.slug) ?? []) {
+      const parts = listedNameParts(written);
+      if (!namedBefore(parts, [parts], endedNames)) endedNames.push(parts);
+    }
+    const stillListed = (winner: Winner, result: BResult): boolean =>
+      endedNames.length === 0 ||
+      endedNames.length + sourced.length < office.seats ||
+      namedBefore(
+        nameParts(winner.name),
+        resultWinners(result).map((other) => nameParts(other.name)),
+        endedNames,
+      );
     let electingResults: readonly BResult[] = [];
     let gaUnopposedPrimaryKeys: ReadonlySet<string> = new Set();
 
@@ -1665,7 +1683,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               unmarkedLeaderYears.size === 0 &&
               noWinnerElapsed <= DERIVED_TURNOVER_HOLD_DAYS;
             if (
-              input.endedOffices?.has(office.slug) !== true &&
+              input.replacedOffices?.has(office.slug) !== true &&
               (waitingForPending || statutoryHoldoverCitation !== null || withinNoWinnerHold)
             ) {
               heldCandidates.push({
@@ -1700,6 +1718,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             const addedKeys = new Set<string>();
             let addedCount = 0;
             for (const winner of resultWinners(held.result)) {
+              if (!stillListed(winner, held.result)) continue;
               const key = winnerKey(winner);
               if (key !== null) {
                 if (currentKeys.has(key) || addedKeys.has(key)) continue;
@@ -1789,6 +1808,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     for (const cohort of seatedCohorts) {
       const cohortWinners = resultWinners(cohort.result);
       for (const winner of cohortWinners) {
+        if (cohort.heldTermEndedOn !== undefined && !stillListed(winner, cohort.result)) {
+          bump(counts, 'derived_not_on_list');
+          continue;
+        }
         const key = winnerKey(winner);
         if (movedTo(office.slug, cohort.result.election_date, nameParts(winner.name)) !== null) {
           bump(counts, 'derived_moved_seat');

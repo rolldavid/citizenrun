@@ -1,10 +1,11 @@
-// The county officers of merged city-counties on the nights around the first day of a new term,
-// through stages 9b and 10: the captured units, the offices their state templates give them, the
-// lists as their readers write them, and the certified votes of 3 November 2026.
+// The county officers of merged city-counties, and the boards of California schools, on the nights
+// around the first day of a new term, through stages 9b and 10: the captured units, the offices
+// their state templates give them, the lists as their readers write them, and certified votes.
 import { join } from 'node:path';
 import type { BOffice } from '@citizenrun/shared';
 import { BOfficeholderSchema, BPersonSchema } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { caRules } from '@citizenrun/rules/states/ca';
 import { gaRules } from '@citizenrun/rules/states/ga';
 import { kyRules } from '@citizenrun/rules/states/ky';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -15,6 +16,7 @@ import {
   KY_KACO_PAGE_URL,
   parseKyKacoOfficialsHtml,
 } from '../../sources/state-local-rosters/ky-kaco-officials.ts';
+import { directoryRow, holderName } from '../../sources/state-local-rosters/types.ts';
 import type { DirectoryRow } from '../../sources/state-local-rosters/types.ts';
 import { writeStageOutput } from '../../testing/filings.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
@@ -29,16 +31,20 @@ import { repoRoot } from '../shared/repo.ts';
 import { discovery } from './zz-local.fixtures.ts';
 
 const VOTE = '2026-11-03';
+const VOTE_BETWEEN = '2024-11-05';
 const VOTE_BEFORE = '2022-11-08';
 
-/** The captured merged governments of a state and the offices of its whole template. */
-async function expanded(state: 'GA' | 'KY', rules: StateRules): Promise<PilotRun> {
+type State = 'CA' | 'GA' | 'KY';
+const CAPTURED = { CA: 'schools', GA: 'counties/consolidated', KY: 'counties/consolidated' };
+
+/** The captured units of a state and the offices of its whole template. */
+async function expanded(state: State, rules: StateRules): Promise<PilotRun> {
   const code = state.toLowerCase();
   return runPilotExpansion({
     templatePath: join(repoRoot(), 'data', 'templates', code),
     rules,
     units: await loadPilotUnits(
-      join(repoRoot(), 'pipeline/stages/pilots/__fixtures__', code, 'counties/consolidated'),
+      join(repoRoot(), 'pipeline/stages/pilots/__fixtures__', code, CAPTURED[state]),
     ),
     today: '2026-01-15',
     now: new Date('2026-01-15T12:00:00.000Z'),
@@ -46,24 +52,30 @@ async function expanded(state: 'GA' | 'KY', rules: StateRules): Promise<PilotRun
 }
 
 /**
- * One merged government over several nights. `votes` gives the candidates of 3 November 2026 by
+ * One government over several nights. `votes` gives the candidates of 3 November 2026 by
  * office title, the winner first; an office without an entry has no result on file. `before` does
- * the same for 8 November 2022. `termStart` stands in for the first day the template cites, null
+ * the same for 8 November 2022 and `between` for 5 November 2024; `winners` is how many of them were
+ * elected, and `seats` changes the size of every office. `termStart` stands in for the first day the template cites, null
  * for a template that cites none.
  */
 async function government(input: {
-  readonly state: 'GA' | 'KY';
+  readonly state: State;
   readonly run: PilotRun;
   readonly unit: string;
   readonly directory: string;
   readonly votes: Readonly<Record<string, readonly string[]>>;
   readonly before?: Readonly<Record<string, readonly string[]>>;
+  readonly between?: Readonly<Record<string, readonly string[]>>;
+  readonly winners?: number;
+  readonly seats?: number;
   readonly termStart?: TermStartRule | null;
 }) {
   const { state, run, unit } = input;
   const before: Readonly<Record<string, readonly string[]>> = input.before ?? {};
   const bucket = createMemoryBucket();
-  const offices = officesOf(run, unit);
+  const offices = officesOf(run, unit).map((office) =>
+    input.seats === undefined ? office : { ...office, seats: input.seats },
+  );
   const byTitle = new Map(offices.map((office) => [office.title, office]));
   const officeOf = (title: string): BOffice => {
     const office = byTitle.get(title);
@@ -76,12 +88,7 @@ async function government(input: {
     .map((ref) => (input.termStart === undefined ? ref : { ...ref, term_start: input.termStart }));
   const jurisdictions = (
     await loadPilotUnits(
-      join(
-        repoRoot(),
-        'pipeline/stages/pilots/__fixtures__',
-        state.toLowerCase(),
-        'counties/consolidated',
-      ),
+      join(repoRoot(), 'pipeline/stages/pilots/__fixtures__', state.toLowerCase(), CAPTURED[state]),
     )
   ).jurisdictions.filter((row) => row.source_key === unit);
   await writeStageOutput(bucket, 's01-base', state, { jurisdictions });
@@ -90,6 +97,7 @@ async function government(input: {
     results: (
       [
         [VOTE, input.votes],
+        [VOTE_BETWEEN, input.between ?? {}],
         [VOTE_BEFORE, before],
       ] as const
     ).flatMap(([day, votes]) =>
@@ -99,7 +107,7 @@ async function government(input: {
             name,
             party: null,
             votes: 900 - i,
-            winner: i === 0,
+            winner: i < (input.winners ?? 1),
           })),
         }),
       ),
@@ -465,6 +473,102 @@ describe('Louisville and Fayette around the first Monday in January 2027', () =>
       for (const day of ['2027-01-02', '2027-01-04', '2027-02-20']) {
         expect(await fayette(day), day).toEqual(FAYETTE.sitting);
       }
+    }
+  }, 60_000);
+});
+
+describe('a California school board whose list was made before the terms of 11 December 2026', () => {
+  let california: PilotRun;
+  beforeAll(async () => {
+    california = await expanded('CA', caRules);
+  }, 60_000);
+
+  const BOARD = 'Kern High School District Governing Board Member';
+  const NIGHTS = ['2026-12-27', '2027-01-01', '2027-01-02', '2027-01-04', '2027-01-15'];
+  /** The county's list of July 2026, which prints no term. */
+  const list = (day: string, names: readonly string[]) =>
+    names.map((name) =>
+      directoryRow({
+        directory: 'ca-fixture-county-list',
+        unit: {
+          state: 'CA',
+          name: 'Kern High School District',
+          kind: 'school_district',
+          county: null,
+        },
+        officeTitle: 'Trustee',
+        bodyName: 'Board of Trustees',
+        holder: holderName(name),
+        sourceUrl: 'https://elections.fixture.ca.gov/list',
+        quote: `${name}, Trustee`,
+        readOn: day,
+        asOf: '2026-07-07',
+      }),
+    );
+  const board = (seats: number, before: readonly string[], between: readonly string[] = []) =>
+    government({
+      state: 'CA',
+      run: california,
+      unit: 'census:202955',
+      directory: 'ca-fixture-county-list',
+      votes: {},
+      before: { [BOARD]: before },
+      between: between.length === 0 ? {} : { [BOARD]: between },
+      winners: 3,
+      seats,
+    });
+  const names = (shown: Readonly<Record<string, string>>) =>
+    (shown[BOARD] ?? '')
+      .split(' + ')
+      .map((line) => line.replace(/ \(.*$/u, ''))
+      .filter((name) => name !== '')
+      .sort();
+
+  it('keeps the winner of 2022 in a single seat, whom nobody ran against, while the list names him', async () => {
+    const { night } = await board(1, ['Alex Pine']);
+    for (const day of NIGHTS) {
+      const { shown, held } = await night(day, list(day, ['Alexander Pine']));
+      expect(names(shown), day).toEqual(['Alex Pine']);
+      expect(held, day).toEqual(['Alexander Pine: term_over']);
+    }
+  }, 60_000);
+
+  it('keeps all five members of a board', async () => {
+    const elected = ['Alex Pine', 'Blair Oak', 'Casey Cedar'];
+    const { night } = await board(5, elected, ['Devon Birch', 'Elena Maple']);
+    for (const day of NIGHTS) {
+      const { shown } = await night(day, list(day, [...elected, 'Devon Birch', 'Elena Maple']));
+      expect(names(shown), day).toEqual([...elected, 'Devon Birch', 'Elena Maple']);
+    }
+  }, 60_000);
+
+  it('keeps the other members and does not bring back the winner an appointee followed', async () => {
+    const { night } = await board(
+      5,
+      ['Alex Pine', 'Blair Oak', 'Casey Cedar'],
+      ['Devon Birch', 'Elena Maple'],
+    );
+    const now = ['Alex Pine', 'Blair Oak', 'Frank Willow', 'Devon Birch', 'Elena Maple'];
+    for (const day of NIGHTS) {
+      const { shown } = await night(day, list(day, now));
+      expect(names(shown), day).toEqual(['Alex Pine', 'Blair Oak', 'Devon Birch', 'Elena Maple']);
+    }
+    // A list of some members only says nothing about the others.
+    const { shown } = await night('2027-01-04', list('2027-01-04', ['Alex Pine', 'Devon Birch']));
+    expect(names(shown)).toEqual([
+      'Alex Pine',
+      'Blair Oak',
+      'Casey Cedar',
+      'Devon Birch',
+      'Elena Maple',
+    ]);
+  }, 60_000);
+
+  it('leaves the single seat of an appointee empty', async () => {
+    const { night } = await board(1, ['Alex Pine']);
+    for (const day of NIGHTS) {
+      const { shown } = await night(day, list(day, ['Frank Willow']));
+      expect(names(shown), day).toEqual([]);
     }
   }, 60_000);
 });

@@ -82,6 +82,7 @@ import {
   ListDayRowSchema,
   ListedNameSchema,
   OLDER_THAN_VOTE,
+  REPLACED,
   TERM_OVER,
 } from './local/later-vote-rows.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
@@ -500,23 +501,26 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           S09_LOCAL_FILES.laterVotes,
           LaterVoteRowSchema,
         )) ?? [];
-      // The offices where a list still named somebody whose term is over: stage 9b holds the name
-      // back, and an older winner is not the holder either.
-      const endedOffices = new Set(
-        (
-          (await loadStageRows(
-            ctx,
-            's09-local',
-            state,
-            S09_LOCAL_FILES.listedHolders,
-            ListedNameSchema,
-          )) ?? []
-        ).flatMap((row) =>
-          row.office_key !== null && (row.reason === TERM_OVER || row.reason === OLDER_THAN_VOTE)
-            ? [row.office_key]
-            : [],
-        ),
-      );
+      // The names stage 9b holds back: of officers whom others replaced, and of officers whose term
+      // is only over, who are often the older winners themselves.
+      const replacedOffices = new Set<string>();
+      const endedNames = new Map<string, string[]>();
+      for (const row of (await loadStageRows(
+        ctx,
+        's09-local',
+        state,
+        S09_LOCAL_FILES.listedHolders,
+        ListedNameSchema,
+      )) ?? []) {
+        if (row.office_key === null) continue;
+        if (row.reason === REPLACED || row.reason === OLDER_THAN_VOTE) {
+          replacedOffices.add(row.office_key);
+        } else if (row.reason === TERM_OVER) {
+          const names = endedNames.get(row.office_key) ?? [];
+          names.push(row.name);
+          endedNames.set(row.office_key, names);
+        }
+      }
 
       // Step 1: derived holders.
       const holdersInput: HoldersInput = {
@@ -535,7 +539,8 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           ? { vacantOffices: preparedChanges.vacantOffices }
           : {}),
         fullRosterOffices,
-        ...(endedOffices.size > 0 ? { endedOffices } : {}),
+        ...(replacedOffices.size > 0 ? { replacedOffices } : {}),
+        ...(endedNames.size > 0 ? { endedNames } : {}),
         ...(baselineHolderNames !== null && baselineHolderNames.size > 0
           ? { baselineHolderNames }
           : {}),
