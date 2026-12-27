@@ -573,6 +573,7 @@ describe('the registered sources', () => {
           s.id === 'il-electionstats-results' ||
           s.id === 'il-platinum-results' ||
           s.id === 'ky-sbe-results' ||
+          s.id === 'me-sos-results' ||
           s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||
           s.id === 'nh-sos-results' ||

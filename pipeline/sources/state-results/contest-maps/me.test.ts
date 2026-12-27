@@ -229,6 +229,15 @@ describe('ME results contest map', () => {
     expect(resolveOffice(row('Aroostook County Register of Deeds Northern District'), PARSE)).toBe(
       'me-aroostook-deeds-n',
     );
+    expect(
+      resolveOffice(
+        row('Register of Deeds', {
+          jurisdiction_text: 'Aroostook County',
+          district_text: 'North',
+        }),
+        PARSE,
+      ),
+    ).toBe('me-aroostook-deeds-n');
     expect(resolveOffice(row('Aroostook County Finance Committee Subdivision 3'), PARSE)).toBe(
       'me-aroostook-fin-3',
     );
