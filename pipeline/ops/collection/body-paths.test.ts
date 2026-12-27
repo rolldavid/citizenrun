@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { activeDirectoryPaths, directoryIndex, directoryPath } from '../../lib/body-paths.ts';
+import { dataDir } from '../../lib/paths.ts';
 import { pathFinder } from './body-paths.ts';
 
 const site = 'https://town.example.gov/';
@@ -137,7 +140,61 @@ describe('navigation paths for active government sites', () => {
       }),
     ).toThrow();
   });
-  it('excludes off-role and individual links', () => {
+  it('supports school_district and special_district units under the same unique-host gate', () => {
+    const school = {
+      state: 'NY',
+      source_key: 'census:181459',
+      kind: 'school_district' as const,
+      name: 'Albany City School District',
+      census_active: true,
+      website: 'https://www.albanyschools.org/',
+    };
+    const fire = {
+      state: 'NY',
+      source_key: 'census:253332',
+      kind: 'special_district' as const,
+      name: 'Albion Joint Fire District',
+      census_active: true,
+      website: 'https://albionjointfdny.gov/',
+    };
+    const index = directoryIndex({
+      revision,
+      paths: [
+        [school.state, school.source_key, school.kind, school.name, school.website + 'boe'],
+        [
+          fire.state,
+          fire.source_key,
+          fire.kind,
+          fire.name,
+          fire.website + 'board-of-fire-commissioners/',
+        ],
+      ],
+    });
+    const active = activeDirectoryPaths('NY', [school, fire], index);
+    expect(active.get(school.source_key)).toBe('https://www.albanyschools.org/boe');
+    expect(active.get(fire.source_key)).toBe(
+      'https://albionjointfdny.gov/board-of-fire-commissioners/',
+    );
+    expect(activeDirectoryPaths('NY', [{ ...fire, kind: 'township' }], index).size).toBe(0);
+    expect(
+      activeDirectoryPaths('NY', [{ ...fire, website: 'https://other-fire.example.gov/' }], index)
+        .size,
+    ).toBe(0);
+  });
+  it('accepts verified governing-body, school-board and fire-district paths and excludes off-role or third-party links', () => {
+    for (const ok of [
+      site + 'government/select-board',
+      site + 'board-of-selectman/',
+      site + 'MayorandCouncil.aspx',
+      'https://www.albanyschools.org/boe',
+      'https://www.adirondackcsd.org/board-of-education/index',
+      'https://www.msad52.org/en-US/school-board-b66d934e',
+      'https://albionjointfdny.gov/board-of-fire-commissioners/',
+      'https://www.bedfordhillsfiredistrict.gov/content/commissioners/',
+      'https://avonnyfd.gov/fire-district/',
+    ])
+      expect(directoryPath(ok), ok).toBe(true);
+
     for (const s of [
       site,
       site + 'government',
@@ -145,11 +202,35 @@ describe('navigation paths for active government sites', () => {
       site + 'council/minutes',
       site + 'council/Jane-Doe',
       site + 'council/staff',
+      site + 'council/former-members',
+      site + 'district-personnel/',
+      site + 'copy-of-ladies-auxiliary',
       site + 'government/boards/2026',
+      site + 'school_committee/members_2018-2019',
       url + '#later',
       url + '?login=1',
       url.replace('https', 'http'),
+      'https://town.example.gov:8443/government/select-board',
+      'https://www.facebook.com/city-council',
+      'https://sites.google.com/site/example/board-of-education',
+      'https://en.wikipedia.org/wiki/City_Council',
+      'https://ballotpedia.org/City_Council',
+      'https://www.lwv.org/elected-officials',
+      'https://example.weebly.com/board-of-trustees',
+      'https://example.wixsite.com/town/select-board',
     ])
       expect(directoryPath(s), s).toBe(false);
+  });
+  it('validates every entry in data/official-body-paths.json without invalid URLs, duplicate units or shared hosts', () => {
+    const raw = JSON.parse(readFileSync(join(dataDir(), 'official-body-paths.json'), 'utf8'));
+    const index = directoryIndex(raw);
+    expect(index.size).toBeGreaterThanOrEqual(1200);
+    expect(index.get('NY:census:253332')?.[4]).toBe(
+      'https://albionjointfdny.gov/board-of-fire-commissioners/',
+    );
+    expect(index.get('NY:census:181459')?.[4]).toBe('https://www.albanyschools.org/boe');
+    expect(index.get('IL:census:207883')?.[4]).toBe(
+      'https://www.wheelingtownship.com/Elected-Officials',
+    );
   });
 });

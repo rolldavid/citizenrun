@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { z } from 'zod';
-import { hostOf, rosterPath } from './data-files-officers.ts';
+import { personalMatch } from '../crawl/registry-schema.ts';
+import { hostOf, isScreenedOfficialUrl } from './data-files-officers.ts';
 import { dataDir } from './paths.ts';
 import { DataFileError } from './yaml.ts';
 
@@ -12,28 +13,45 @@ export type DirectoryUnit = Pick<
   BJurisdiction,
   'source_key' | 'state' | 'name' | 'kind' | 'census_active' | 'website'
 >;
-// Exclude contacts, profiles, staff and documents even if encountered as a majority source.
+
+const DIRECTORY_EXCLUDED_TOKEN =
+  /^(?:contacts?|biographies|bios|staff|clerk|treasurer|minutes|agendas?|news|events?|calendars?|former|past|prior|previous|archive|archived|history|historical|candidates?|jobs?|careers?|employment|login|signin|search|policies|policy|bylaws?|forms?|bids?|auxiliary|ladies|inquiry|personnel|employees?|teacherpage|student|youth|planning|zoning|parks?|recreation|ethics|advisory|appeals?|adjustment|housing|cemetery|health|tax|assessor|assessors|police|budget|finance|payroll|permits?|licensing|elections?|voting|voter|ballot|polls?|precinct|profiles?|copy|appointed|civicalerts|cityclerk|townclerk|meeting|meetings|manager|management|chiefs?|company)$/u;
+
+const DIRECTORY_ROLE_TOKEN =
+  /^(?:aldermen|alderman|alderpersons|alderwomen|alderwoman|borough|boards?|boardoftrustees|boardmembers|boardofeducation|boardofcommissioners|boardofdirectors|boardofselectmen|boardofsupervisors|boardofaldermen|boe|bos|citycouncil|citycommission|citycommissioners|cityalderman|commissioners?|commission|committees?|council|councilmembers|councilors|councillors|directors|elected|electedofficials|firecommissioners|firedistrict|governing|leadership|mayors?|mayorcouncil|mayorandcouncil|members?|officers?|officials?|schoolboard|schoolcommittee|select|selectboard|selectmen|selectman|selectmens|selectpersons|selectwomen|supervisors|townboard|towncouncil|towncommission|townofficers|townofficials|townselectmen|townshipboard|trustees|villageboard|villagecouncil)$/u;
+
+const DIRECTORY_ALLOWED_TOKEN =
+  /^(?:about|administration|alderman|aldermen|alderpersons|alderwoman|alderwomen|and|asp|aspx|board|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofeducation|boardofselectmen|boardofsupervisors|boardoftrustees|boards|bodies|body|boe|borough|bos|cfm|city|cityalderman|citycommission|citycommissioners|citycouncil|commission|commissioner|commissioners|commissions|committee|committees|common|community|content|council|councilmembers|councillors|councilors|county|current|department|departments|dept|directory|directors|district|districtpage|education|elected|electedofficials|en|fire|firecommissioners|firedistrict|governing|government|govt|hall|home|htm|html|index|info|information|jsp|leadership|local|m|mayor|mayorandcouncil|mayorcouncil|mayors|meet|member|members|municipal|node|of|office|officer|officers|offices|official|officials|our|overview|p|page|pages|php|president|public|residents|school|schoolboard|schoolcommittee|schools|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|services|supervisor|supervisors|the|town|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|township|townshipboard|trustee|trustees|twp|us|village|villageboard|villagecouncil|your|\d{1,5}|[0-9a-f]{8})$/u;
+
+// Exclude contacts, profiles, staff, historical pages and documents even if encountered as a majority source.
 export function directoryPath(raw: string) {
-  if (!rosterPath(raw)) return false;
-  const parts = new URL(raw).pathname.toLowerCase().split(/[./_-]+/u);
+  if (!isScreenedOfficialUrl(raw)) return false;
+  const pathname = new URL(raw).pathname;
+  if (pathname === '/' || /20[0-9][0-9]/u.test(pathname)) return false;
+  const parts = pathname
+    .toLowerCase()
+    .split(/[./_-]+/u)
+    .filter(Boolean);
+  if (parts.length === 0) return false;
+  if (parts.some((t) => DIRECTORY_EXCLUDED_TOKEN.test(t) || !DIRECTORY_ALLOWED_TOKEN.test(t))) {
+    return false;
+  }
   return (
-    !parts.some((t) => /^(?:contacts?|biographies|staff|clerk|treasurer)$/u.test(t)) &&
-    parts.some((t) =>
-      /^(?:aldermen|alderpersons|borough|boards?|boardoftrustees|boardmembers|citycouncil|commissioners?|commission|committees?|council|councilmembers|directors|elected|electedofficials|governing|leadership|mayors?|members?|officials?|select|selectboard|selectmen|supervisors|towncouncil|townshipboard|trustees)$/u.test(
-        t,
-      ),
-    )
+    parts.some((t) => DIRECTORY_ROLE_TOKEN.test(t)) ||
+    (parts.includes('fire') && parts.includes('district'))
   );
 }
 
 const path = z.tuple([
   z.string().regex(/^[A-Z]{2}$/u),
   z.string().regex(/^census:\d+$/u),
-  z.enum(['city', 'township', 'county']),
+  z.enum(['city', 'township', 'county', 'school_district', 'special_district']),
   z
     .string()
+    .min(2)
     .max(100)
-    .regex(/^[\p{L}.'’ -]+$/u),
+    .regex(/^[\p{L}\d.'’() -]+$/u)
+    .refine((s) => !personalMatch(s)),
   z.string().max(320).refine(directoryPath),
 ]);
 export type DirectoryPath = z.infer<typeof path>;
