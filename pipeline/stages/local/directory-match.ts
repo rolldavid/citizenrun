@@ -1924,10 +1924,24 @@ export type CanonicalRowOfficerFamily =
   | 'town_justice'
   | 'village_justice'
   | 'local_justice'
-  | 'county_judge';
+  | 'county_judge'
+  | 'assistant_judge';
 
 const NON_PRINCIPAL_OFFICER =
   /\b(?:deputy|assistant|asst\.?|associate|under-?sheriff|undersheriff|chief\s+deputy|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu;
+
+const NON_PRINCIPAL_OFFICER_STRICT =
+  /\b(?:deputy|associate|under-?sheriff|undersheriff|chief\s+deputy|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu;
+
+/** Principal constitutional elected county Assistant Judge (e.g., Vermont, Vt. Const. ch. II, § 50). */
+const PRINCIPAL_ASSISTANT_JUDGE = /^(?:county\s+)?assistant\s+judges?$/iu;
+
+function isNonPrincipalOfficerTitle(rawTitle: string, unitName?: string): boolean {
+  if (!NON_PRINCIPAL_OFFICER.test(rawTitle)) return false;
+  if (NON_PRINCIPAL_OFFICER_STRICT.test(rawTitle)) return true;
+  const stripped = stripJurisdictionFromOfficeTitle(rawTitle, unitName);
+  return !PRINCIPAL_ASSISTANT_JUDGE.test(stripped);
+}
 
 const NON_PRINCIPAL_HOLDER_MARK =
   /\(\s*(?:acting|interim|associate|pro\s+tem)\b|\b(?:acting|interim|pro\s+tem)\b\s*[,)]|^\s*(?:acting|interim|pro\s+tem)\b/iu;
@@ -2011,10 +2025,12 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   county_judge: new Set(['trial-judge']),
+  assistant_judge: new Set(['trial-judge']),
 };
 
 /** Canonical elected officer families that legitimately sit on multi-seat boards or offices. */
 const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set([
+  'assistant_judge',
   'board_of_assessment_appeals',
   'board_of_finance',
   'city_judge',
@@ -2299,6 +2315,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [/^village\s+(?:court\s+)?(?:justices?|judge)$/u, 'village_justice'],
   [/^justices?$/u, 'local_justice'],
   [/^(?:county\s+(?:court\s+)?judge|judge\s+of\s+(?:the\s+)?county\s+court)$/u, 'county_judge'],
+  [/^(?:county\s+)?assistant\s+judges?$/u, 'assistant_judge'],
   [/^(?:city\s+(?:court\s+)?judge|judge\s+of\s+(?:the\s+)?city\s+court)$/u, 'city_judge'],
 ];
 
@@ -2307,7 +2324,7 @@ export function canonicalRowOfficerFamily(
   rawTitle: string,
   officeTypeId?: string,
 ): CanonicalRowOfficerFamily | null {
-  if (NON_PRINCIPAL_OFFICER.test(rawTitle)) return null;
+  if (isNonPrincipalOfficerTitle(rawTitle)) return null;
   const cleaned = cleanRolePhrase(rawTitle);
   if (cleaned === '') return null;
   // State-specific short titles that are unambiguous only when paired with their office type.
@@ -2411,7 +2428,7 @@ function classifyRowOfficerTitle(
   unitName: string | undefined,
   officeTypeId?: string,
 ): CanonicalRowOfficerFamily | null {
-  if (NON_PRINCIPAL_OFFICER.test(rawTitle)) return null;
+  if (isNonPrincipalOfficerTitle(rawTitle, unitName)) return null;
   const stripped = stripJurisdictionFromOfficeTitle(rawTitle, unitName);
   const fullCleaned = cleanRolePhrase(rawTitle);
   if (stripped === 'justice' || stripped === 'justices') {
@@ -2586,7 +2603,7 @@ export function matchCanonicalRowOfficer(input: {
   readonly role?: string | null | undefined;
 }): CanonicalRowPlacement {
   if (input.officeTitle === null || input.records === undefined) return null;
-  if (NON_PRINCIPAL_OFFICER.test(input.officeTitle)) return null;
+  if (isNonPrincipalOfficerTitle(input.officeTitle, input.unitName)) return null;
   if (
     input.role !== undefined &&
     input.role !== null &&
@@ -2861,7 +2878,7 @@ export function matchCanonicalRowOfficers(input: {
   readonly combinedOffices?: CountyCombinedOfficeIndex | undefined;
 }): CanonicalRowMatches {
   if (input.officeTitle === null || input.records === undefined) return null;
-  if (NON_PRINCIPAL_OFFICER.test(input.officeTitle)) return null;
+  if (isNonPrincipalOfficerTitle(input.officeTitle, input.unitName)) return null;
   if (
     input.role !== undefined &&
     input.role !== null &&

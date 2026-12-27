@@ -1,0 +1,10 @@
+{
+  "url": "https://www.csdvt.org/district/schoolboard/members.php",
+  "fetchedAt": "2026-12-27T12:11:30.000Z",
+  "sha256": "92f41fe845977278f4423d23fbfd63a6d53a95f94ef978aa9ad96b89dbd6b5f9",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "9e714a56f4140401f218bd58506e86be01b821a70c6fdc4e4db2505ce23d10fa",
+  "transformations": [
+    "redacted emails, mailto/tel links, phone numbers, and street addresses; removed script, style, svg, and non-board chrome; normalized CRLF to LF"
+  ]
+}
