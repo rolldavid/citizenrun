@@ -3666,9 +3666,10 @@ export function extractPdfTextLines(
 
     for (const row of page) {
       const sorted = [...row].sort((a, b) => a.x - b.x);
-      const crossesGutter = sorted.some(
-        (it) => it.width > 0 && it.x < cutX && it.x + it.width > cutX,
-      );
+      const crossesGutter = sorted.some((it) => {
+        const w = it.width ?? 0;
+        return w > 0 && it.x < cutX && it.x + w > cutX;
+      });
       if (crossesGutter) {
         const full = words(sorted.map((it) => it.str).join(' '));
         if (full !== '') {
