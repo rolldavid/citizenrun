@@ -192,6 +192,13 @@ describe('navigation paths for active government sites', () => {
       'https://albionjointfdny.gov/board-of-fire-commissioners/',
       'https://www.bedfordhillsfiredistrict.gov/content/commissioners/',
       'https://avonnyfd.gov/fire-district/',
+      'https://www.hartdistrict.org/apps/pages/governing-board-members',
+      'https://www.guhsdaz.org/governingboard',
+      'https://www.chaffey.edu/leadership/governingboard.php',
+      'https://www.cccd.edu/boardoftrustees/meetourtrustees.html',
+      'https://berkeleyca.gov/your-government/city-council/council-roster',
+      'https://www.lphs.org/boardofed',
+      'https://lakeconservation.org/who-we-are/board-of-supervisors/',
     ])
       expect(directoryPath(ok), ok).toBe(true);
 
@@ -205,6 +212,9 @@ describe('navigation paths for active government sites', () => {
       site + 'council/former-members',
       site + 'district-personnel/',
       site + 'copy-of-ladies-auxiliary',
+      site + 'employees/home/',
+      site + 'i-am-a/faculty-staff/',
+      site + 'city-council/directory-listing/josef-edwards',
       site + 'government/boards/2026',
       site + 'school_committee/members_2018-2019',
       url + '#later',
@@ -224,7 +234,7 @@ describe('navigation paths for active government sites', () => {
   it('validates every entry in data/official-body-paths.json without invalid URLs, duplicate units or shared hosts', () => {
     const raw = JSON.parse(readFileSync(join(dataDir(), 'official-body-paths.json'), 'utf8'));
     const index = directoryIndex(raw);
-    expect(index.size).toBeGreaterThanOrEqual(1200);
+    expect(index.size).toBeGreaterThanOrEqual(1850);
     expect(index.get('NY:census:253332')?.[4]).toBe(
       'https://albionjointfdny.gov/board-of-fire-commissioners/',
     );
@@ -232,5 +242,26 @@ describe('navigation paths for active government sites', () => {
     expect(index.get('IL:census:207883')?.[4]).toBe(
       'https://www.wheelingtownship.com/Elected-Officials',
     );
+    expect(index.get('IL:census:125659')?.[4]).toBe(
+      'https://www.oswego.lib.il.us/about-us/board-of-trustees',
+    );
+    expect(index.get('MI:census:116964')?.[4]).toBe('https://www.ghaps.org/district/board-of-ed/');
+    expect(index.get('CA:census:123092')?.[4]).toBe(
+      'https://berkeleyca.gov/your-government/city-council/council-roster',
+    );
+    expect(index.get('CA:census:202968')?.[4]).toBe(
+      'https://www.hartdistrict.org/apps/pages/governing-board-members',
+    );
+    expect(index.get('CA:census:178140')?.[4]).toBe(
+      'https://www.butte.edu/about/leadership/board-of-trustees/',
+    );
+    expect(index.get('OR:census:133442')?.[4]).toBe('https://www.pcc.edu/board/members/');
+    // Excluded wrong-state, shared-consortium, appointed, and empty/dead entries stay absent.
+    expect(index.has('MI:census:179917')).toBe(false);
+    expect(index.has('OH:census:118166')).toBe(false);
+    expect(index.has('OH:census:210786')).toBe(false);
+    expect(index.has('OH:census:237486')).toBe(false);
+    expect(index.has('WA:census:209723')).toBe(false);
+    expect(index.has('CO:census:123743')).toBe(false);
   });
 });

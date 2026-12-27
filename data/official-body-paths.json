@@ -1,20 +1,780 @@
 {
   "revision": "a13ede51a10ab86340e12235b244a8d2e16a7fa0",
   "paths": [
+    [
+      "AK",
+      "census:227454",
+      "school_district",
+      "Aleutian Region School District",
+      "https://www.aleutregion.org/members"
+    ],
+    [
+      "AK",
+      "census:226865",
+      "school_district",
+      "Kuspuk School District",
+      "https://www.kuspuk.org/district/school-board"
+    ],
+    [
+      "AZ",
+      "census:209972",
+      "school_district",
+      "Ajo Unified District",
+      "https://www.ajoschools.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:209964",
+      "school_district",
+      "Arlington Elementary District",
+      "https://arlingtonelem.org/school-board/"
+    ],
+    [
+      "AZ",
+      "census:209960",
+      "school_district",
+      "Bisbee Unified District",
+      "https://www.busd.k12.az.us/meet-the-board-members"
+    ],
+    [
+      "AZ",
+      "census:100303",
+      "school_district",
+      "Concho Elementary District",
+      "https://conchoschool.net/governing-board/"
+    ],
+    [
+      "AZ",
+      "census:177947",
+      "school_district",
+      "Glendale Union High School District",
+      "https://www.guhsdaz.org/governingboard"
+    ],
+    [
+      "AZ",
+      "census:183741",
+      "school_district",
+      "Graham County Community College Dist (eastern Arizona College)",
+      "https://eac.edu/about/district-governing-board/"
+    ],
+    [
+      "AZ",
+      "census:177949",
+      "school_district",
+      "Laveen Elementary District",
+      "https://laveenschools.org/governing-board/"
+    ],
+    [
+      "AZ",
+      "census:115671",
+      "school_district",
+      "Mobile Elementary District",
+      "https://www.mobileesd.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:209970",
+      "school_district",
+      "Mohave Community College",
+      "https://www.mohave.edu/about/board/"
+    ],
+    [
+      "AZ",
+      "census:177971",
+      "school_district",
+      "Northland Pioneer College",
+      "https://www.npc.edu/our_board_members"
+    ],
+    [
+      "AZ",
+      "census:115676",
+      "school_district",
+      "Queen Creek Unified District",
+      "https://www.qcusd.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:177934",
+      "school_district",
+      "Vernon Elementary District",
+      "https://vernon.k12.az.us/en-US/governing-board-bfc911db"
+    ],
+    [
+      "AZ",
+      "census:115703",
+      "school_district",
+      "Wenden Elementary District",
+      "https://www.wendenk8.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:188126",
+      "school_district",
+      "Willcox Unified District",
+      "https://www.wusd13.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:177997",
+      "school_district",
+      "Yuma Elementary District",
+      "https://www.yuma.org/governing-board"
+    ],
+    [
+      "CA",
+      "census:178261",
+      "school_district",
+      "ABC Unified School District",
+      "https://www.abcusd.us/apps/pages/BoardMembers"
+    ],
+    [
+      "CA",
+      "census:161196",
+      "city",
+      "Agoura Hills city",
+      "https://www.agourahillscity.gov/government/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:183819",
+      "city",
+      "Albany city",
+      "https://www.albanyca.gov/Government/City-Council"
+    ],
     ["CA", "census:100673", "city", "Alhambra city", "https://www.alhambraca.gov/297/City-Council"],
+    [
+      "CA",
+      "census:178399",
+      "school_district",
+      "Allan Hancock Joint Community College District",
+      "https://www.hancockcollege.edu/board/index.php"
+    ],
+    [
+      "CA",
+      "census:178260",
+      "school_district",
+      "Antelope Valley Community College District",
+      "https://www.avc.edu/board-trustees"
+    ],
+    [
+      "CA",
+      "census:123108",
+      "city",
+      "Arcadia city",
+      "https://www.arcadiaca.gov/government/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:218108",
+      "school_district",
+      "Arena Union Elementary/point Arena Jt Union High School District",
+      "https://pointarenaschools.org/school-board/"
+    ],
+    ["CA", "census:123156", "city", "Atherton town", "https://www.athertonca.gov/135/City-Council"],
     ["CA", "census:161162", "city", "Avalon city", "https://cityofavalon.gov/216/City-Council"],
+    ["CA", "census:161161", "city", "Avenal city", "https://cityofavenal.gov/164/City-Council"],
+    ["CA", "census:161163", "city", "Azusa city", "https://azusaca.gov/72/City-Council-Members"],
+    [
+      "CA",
+      "census:194470",
+      "school_district",
+      "Ballard Elementary School District",
+      "https://ballardschool.org/board-members/"
+    ],
+    [
+      "CA",
+      "census:115915",
+      "school_district",
+      "Bear Valley Unified School District",
+      "https://www.bearvalleyusd.org/board-members"
+    ],
+    [
+      "CA",
+      "census:203970",
+      "city",
+      "Bell city",
+      "https://www.cityofbell.gov/City-Hall/City-Council"
+    ],
+    [
+      "CA",
+      "census:161187",
+      "city",
+      "Bellflower city",
+      "https://bellflower.ca.gov/government/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:115936",
+      "school_district",
+      "Belmont-Redwood Shores Elementary School District",
+      "https://www.brssd.org/board-of-trustees"
+    ],
+    [
+      "CA",
+      "census:123092",
+      "city",
+      "Berkeley city",
+      "https://berkeleyca.gov/your-government/city-council/council-roster"
+    ],
+    [
+      "CA",
+      "census:115944",
+      "school_district",
+      "Berryessa Union Elementary School District",
+      "https://www.berryessa.k12.ca.us/OUR-DISTRICT/Board-of-Trustees/Board-Member-Information/index.html"
+    ],
+    [
+      "CA",
+      "census:123105",
+      "city",
+      "Bishop city",
+      "https://cityofbishop.ca.gov/government/city_council/city_council.php"
+    ],
+    [
+      "CA",
+      "census:204105",
+      "school_district",
+      "Bonita Unified School District",
+      "https://do.bonita.k12.ca.us/Board-of-Education/Meet-The-Board-of-Education/index.html"
+    ],
+    [
+      "CA",
+      "census:123116",
+      "city",
+      "Bradbury city",
+      "https://www.bradburyca.gov/government/city_council/index.php"
+    ],
+    ["CA", "census:161269", "city", "Brisbane city", "https://www.brisbaneca.gov/525/City-Council"],
+    [
+      "CA",
+      "census:115989",
+      "school_district",
+      "Brittan Elementary School District",
+      "https://www.brittan.k12.ca.us/School-Board/index.html"
+    ],
+    [
+      "CA",
+      "census:178140",
+      "school_district",
+      "Butte-glenn Community College District",
+      "https://www.butte.edu/about/leadership/board-of-trustees/"
+    ],
+    [
+      "CA",
+      "census:178417",
+      "school_district",
+      "Cabrillo Community College District",
+      "https://www.cabrillo.edu/governing-board/"
+    ],
+    ["CA", "census:211210", "city", "Calimesa city", "https://www.calimesa.gov/162/City-Council"],
+    [
+      "CA",
+      "census:161213",
+      "city",
+      "Calistoga city",
+      "https://www.calistogaca.gov/Government/City-Council"
+    ],
+    [
+      "CA",
+      "census:123166",
+      "city",
+      "Camarillo city",
+      "https://www.cityofcamarillo.org/departments/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:184543",
+      "school_district",
+      "Camino Union Elementary School District",
+      "https://www.caminoschool.org/en-US/school-board-28140891"
+    ],
     ["CA", "census:123158", "city", "Campbell city", "https://www.campbellca.gov/189/City-Council"],
+    [
+      "CA",
+      "census:203002",
+      "school_district",
+      "Campbell Union High School District",
+      "https://www.cuhsd.org/apps/pages/BoardofTrustees"
+    ],
+    ["CA", "census:161237", "city", "Canyon Lake city", "https://www.canyonlakeca.gov/citycouncil"],
+    [
+      "CA",
+      "census:207603",
+      "city",
+      "Capitola city",
+      "https://www.cityofcapitola.gov/165/Current-City-Council-Members"
+    ],
+    [
+      "CA",
+      "census:100741",
+      "city",
+      "Carpinteria city",
+      "https://carpinteriaca.gov/city-hall/citycouncil/"
+    ],
+    [
+      "CA",
+      "census:183833",
+      "city",
+      "Carson city",
+      "https://carsonca.gov/government/elected_officials/district_3.php"
+    ],
+    [
+      "CA",
+      "census:161168",
+      "city",
+      "Cerritos city",
+      "https://www.cerritos.gov/city-government/city-council/"
+    ],
+    [
+      "CA",
+      "census:210069",
+      "school_district",
+      "Chaffey Community College District",
+      "https://www.chaffey.edu/leadership/governingboard.php"
+    ],
+    [
+      "CA",
+      "census:189720",
+      "school_district",
+      "Chico Unified School District",
+      "https://www.chicousd.org/Board-of-Education/Board-Members/index.html"
+    ],
     ["CA", "census:161243", "city", "Chino city", "https://www.cityofchino.org/369/City-Council"],
+    [
+      "CA",
+      "census:161200",
+      "city",
+      "Chowchilla city",
+      "https://www.cityofchowchilla.org/193/City-Council"
+    ],
+    [
+      "CA",
+      "census:189637",
+      "city",
+      "Claremont city",
+      "https://www.claremontca.gov/Government/City-Council"
+    ],
+    [
+      "CA",
+      "census:203966",
+      "city",
+      "Clovis city",
+      "https://www.clovisca.gov/government/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:101223",
+      "school_district",
+      "Clovis Unified School District",
+      "https://www.cusd.com/about-the-board"
+    ],
+    [
+      "CA",
+      "census:123692",
+      "school_district",
+      "Coast Community College District",
+      "https://www.cccd.edu/boardoftrustees/meetourtrustees.html"
+    ],
+    [
+      "CA",
+      "census:178433",
+      "school_district",
+      "College of the Siskiyous",
+      "https://www.siskiyous.edu/board/"
+    ],
     ["CA", "census:161244", "city", "Colton city", "https://www.coltonca.gov/118/City-Council"],
+    [
+      "CA",
+      "census:161191",
+      "city",
+      "Commerce city",
+      "https://www.commerceca.gov/city-hall/mayor-city-council"
+    ],
+    [
+      "CA",
+      "census:184547",
+      "school_district",
+      "Compton Community College District",
+      "https://www.compton.edu/district/board-of-trustees/index.aspx"
+    ],
+    [
+      "CA",
+      "census:225764",
+      "city",
+      "Corcoran city",
+      "https://cityofcorcoran.ca.gov/government/mayor___city_council.php"
+    ],
+    [
+      "CA",
+      "census:115992",
+      "school_district",
+      "Corning Union High School District",
+      "https://www.cuhsdistrict.org/Board-of-Trustees/Board-Members/index.html"
+    ],
+    [
+      "CA",
+      "census:207593",
+      "city",
+      "Corona city",
+      "https://www.coronaca.gov/about-us/mayor-city-council"
+    ],
+    [
+      "CA",
+      "census:210063",
+      "school_district",
+      "Corona-Norco Unified School District",
+      "https://www.cnusd.k12.ca.us/about_us/board_of_education"
+    ],
+    [
+      "CA",
+      "census:100695",
+      "city",
+      "Corte Madera town",
+      "https://www.cortemadera.gov/140/Town-Council"
+    ],
+    [
+      "CA",
+      "census:100752",
+      "city",
+      "Cotati city",
+      "https://www.cotaticity.gov/1559/Meet-the-City-Council"
+    ],
+    [
+      "CA",
+      "census:123119",
+      "city",
+      "Cudahy city",
+      "https://www.cityofcudahyca.gov/173/City-Council"
+    ],
+    [
+      "CA",
+      "census:100677",
+      "city",
+      "Culver City city",
+      "https://www.culvercity.gov/City-Hall/City-Council"
+    ],
+    [
+      "CA",
+      "census:194464",
+      "city",
+      "Cypress city",
+      "https://www.cypressca.org/government/city-council"
+    ],
     ["CA", "census:123151", "city", "Del Mar city", "https://www.delmar.ca.us/142/City-Council"],
+    [
+      "CA",
+      "census:115919",
+      "school_district",
+      "Del Mar Union Elementary School District",
+      "https://www.dmusd.org/Board-of-Trustees/Governing-Board-of-Trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:178327",
+      "school_district",
+      "Desert Center Unified School District",
+      "https://www.dcusd.us/en-US/school-board-94f2b050"
+    ],
+    [
+      "CA",
+      "census:204108",
+      "school_district",
+      "Desert Community College District",
+      "https://www.collegeofthedesert.edu/community/board-of-trustees/default.php"
+    ],
+    ["CA", "census:123161", "city", "Dixon city", "https://www.cityofdixonca.gov/citycouncil"],
+    [
+      "CA",
+      "census:178435",
+      "school_district",
+      "Dixon Unified School District",
+      "https://www.dixonusd.org/governing-board/"
+    ],
+    ["CA", "census:194910", "city", "Dos Palos city", "https://dospalos.gov/government/council"],
+    [
+      "CA",
+      "census:178231",
+      "school_district",
+      "Downey Unified School District",
+      "https://web.dusd.net/board-of-education/"
+    ],
+    [
+      "CA",
+      "census:161188",
+      "city",
+      "Duarte city",
+      "https://www.cityofduarte.ca.gov/government/mayor-city-council"
+    ],
     ["CA", "census:207578", "city", "Dublin city", "https://dublin.ca.gov/71/Mayor-City-Council"],
+    [
+      "CA",
+      "census:183842",
+      "city",
+      "El Cajon city",
+      "https://www.elcajon.gov/your-government/elected-officials/city-council"
+    ],
+    ["CA", "census:100656", "city", "El Cerrito city", "https://elcerrito.gov/113/City-Council"],
+    [
+      "CA",
+      "census:123109",
+      "city",
+      "El Segundo city",
+      "https://www.elsegundo.gov/our-city/city-council-elected-officials"
+    ],
+    [
+      "CA",
+      "census:200728",
+      "city",
+      "Elk Grove city",
+      "https://elkgrove.gov/city-government/city-council"
+    ],
+    [
+      "CA",
+      "census:161150",
+      "city",
+      "Eureka city",
+      "https://www.eurekaca.gov/345/Meet-the-Mayor-Council"
+    ],
+    [
+      "CA",
+      "census:161294",
+      "city",
+      "Exeter city",
+      "https://cityofexeter.ca.gov/city-council/city-councilmembers/"
+    ],
+    [
+      "CA",
+      "census:161202",
+      "city",
+      "Fairfax town",
+      "https://townoffairfaxca.gov/departments/town-council/"
+    ],
+    [
+      "CA",
+      "census:178361",
+      "school_district",
+      "Fallbrook Union High School District",
+      "https://www.fuhsd.net/district/board-of-trustees"
+    ],
+    [
+      "CA",
+      "census:178325",
+      "school_district",
+      "Feather River Community College District",
+      "https://www.frc.edu/administration/board-of-trustees"
+    ],
+    [
+      "CA",
+      "census:137592",
+      "school_district",
+      "Ferndale Unified School District",
+      "https://www.ferndalek12.org/board-members"
+    ],
+    [
+      "CA",
+      "census:183857",
+      "city",
+      "Fillmore city",
+      "https://www.fillmoreca.gov/254/Mayor-City-Council"
+    ],
+    ["CA", "census:161141", "city", "Firebaugh city", "https://firebaugh.org/city-council/"],
+    [
+      "CA",
+      "census:161207",
+      "city",
+      "Fort Bragg city",
+      "https://www.fortbraggca.gov/government/city_council/index.php"
+    ],
+    ["CA", "census:203978", "city", "Fort Jones city", "https://fortjonesca.org/town-council/"],
+    [
+      "CA",
+      "census:161226",
+      "city",
+      "Fountain Valley city",
+      "https://fountainvalley.gov/156/City-Council"
+    ],
+    [
+      "CA",
+      "census:178132",
+      "school_district",
+      "Fremont Unified School District",
+      "https://fremontunified.org/about/board/board-of-education-members/"
+    ],
+    [
+      "CA",
+      "census:210089",
+      "school_district",
+      "French Gulch-Whiskeytown Elementary School District",
+      "https://www.frenchgulchschool.com/board"
+    ],
+    [
+      "CA",
+      "census:178181",
+      "school_district",
+      "Freshwater Elementary School District",
+      "https://www.freshwatersd.org/about-us/school-board/"
+    ],
+    [
+      "CA",
+      "census:211211",
+      "city",
+      "Galt city",
+      "https://www.cityofgalt.org/government/city-council-62"
+    ],
+    [
+      "CA",
+      "census:115895",
+      "school_district",
+      "Garden Grove Unified School District",
+      "https://www.ggusd.us/board/members"
+    ],
     ["CA", "census:183861", "city", "Gardena city", "https://cityofgardena.org/elected-officials/"],
+    [
+      "CA",
+      "census:189725",
+      "school_district",
+      "Gerber Union Elementary School District",
+      "https://www.gerberschool.org/Board-of-Trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:115854",
+      "school_district",
+      "Glendale Unified School District",
+      "https://www.gusd.net/board"
+    ],
+    [
+      "CA",
+      "census:161171",
+      "city",
+      "Glendora city",
+      "https://www.cityofglendora.gov/City-Hall/City-Council"
+    ],
+    [
+      "CA",
+      "census:178395",
+      "school_district",
+      "Goleta Union Elementary School District",
+      "https://www.gusd.us/board"
+    ],
+    [
+      "CA",
+      "census:161211",
+      "city",
+      "Gonzales city",
+      "https://gonzalesca.gov/government/city-government/city-council-members"
+    ],
+    [
+      "CA",
+      "census:183835",
+      "city",
+      "Grass Valley city",
+      "https://www.grassvalleyca.gov/city-council"
+    ],
+    [
+      "CA",
+      "census:193113",
+      "city",
+      "Greenfield city",
+      "https://www.greenfieldca.gov/281/City-Council"
+    ],
+    [
+      "CA",
+      "census:178199",
+      "school_district",
+      "Greenfield Union School District",
+      "https://www.gfusd.net/apps/pages/Board_of_Trustees"
+    ],
+    [
+      "CA",
+      "census:210013",
+      "school_district",
+      "Gridley Unified School District",
+      "https://www.gusd.org/Our-District/Board-of-Trustees/Board-Members/index.html"
+    ],
+    [
+      "CA",
+      "census:204110",
+      "school_district",
+      "Grossmont Cuyamaca Community College District",
+      "https://www.gcccd.edu/governing-board/index.php"
+    ],
+    [
+      "CA",
+      "census:202990",
+      "school_district",
+      "Grossmont Union High School District",
+      "https://www.guhsd.net/Governing-Board/index.html"
+    ],
+    [
+      "CA",
+      "census:203975",
+      "city",
+      "Guadalupe city",
+      "https://cityofguadalupe.org/elected-officials/"
+    ],
+    [
+      "CA",
+      "census:161268",
+      "city",
+      "Half Moon Bay city",
+      "https://www.halfmoonbay.gov/235/City-Council"
+    ],
+    ["CA", "census:123139", "city", "Hemet city", "https://www.hemetca.gov/65/Mayor-City-Council"],
+    [
+      "CA",
+      "census:123097",
+      "city",
+      "Hercules city",
+      "https://www.herculesca.gov/government/city-council"
+    ],
+    ["CA", "census:161197", "city", "Hidden Hills city", "https://hiddenhills.gov/city-council/"],
+    [
+      "CA",
+      "census:202999",
+      "school_district",
+      "Hope Elementary School District",
+      "https://www.hopesdk6.org/board-members"
+    ],
+    [
+      "CA",
+      "census:210115",
+      "school_district",
+      "Hueneme Elementary School District",
+      "https://www.huensd.k12.ca.us/board-of-education-home"
+    ],
+    ["CA", "census:123163", "city", "Hughson city", "https://www.cityofhughsonca.gov/City-Council"],
+    ["CA", "census:211216", "city", "Huntington Park city", "https://hpca.gov/56/City-Council"],
+    ["CA", "census:100665", "city", "Huron city", "https://huronca.gov/city-council/"],
+    [
+      "CA",
+      "census:178421",
+      "school_district",
+      "Igo, Ono, Platina Union Elementary School District",
+      "https://igo.reddingschools.net/district_information/school_board"
+    ],
     [
       "CA",
       "census:123110",
       "city",
       "Inglewood city",
       "https://www.cityofinglewood.org/624/City-Council"
+    ],
+    ["CA", "census:189635", "city", "Ione city", "https://www.ione.ca.gov/city-council"],
+    ["CA", "census:161229", "city", "Irvine city", "https://cityofirvine.gov/city-council"],
+    [
+      "CA",
+      "census:211219",
+      "city",
+      "Irwindale city",
+      "https://www.irwindaleca.gov/132/City-Council"
+    ],
+    [
+      "CA",
+      "census:178220",
+      "school_district",
+      "Janesville Union Elementary School District",
+      "https://www.janesvilleschool.org/District/Board-of-Trustees/index.html"
     ],
     [
       "CA",
@@ -23,13 +783,45 @@
       "Jurupa Valley city",
       "https://www.jurupavalley.org/215/City-Council"
     ],
+    ["CA", "census:161143", "city", "Kerman city", "https://www.cityofkerman.gov/245/City-Council"],
+    [
+      "CA",
+      "census:210031",
+      "school_district",
+      "Kern Community College District",
+      "https://www.kccd.edu/board-trustees/index.html"
+    ],
     ["CA", "census:189639", "city", "King City city", "https://www.kingcity.com/448/City-Council"],
+    ["CA", "census:161219", "city", "La Habra city", "https://www.lahabraca.gov/153/City-Council"],
+    [
+      "CA",
+      "census:161192",
+      "city",
+      "La Mirada city",
+      "https://www.lamirada.gov/city_hall/city_council.php"
+    ],
+    ["CA", "census:123132", "city", "La Palma city", "https://www.lapalmaca.gov/66/City-Council"],
+    ["CA", "census:123111", "city", "La Verne city", "https://www.laverneca.gov/351/City-Council"],
+    [
+      "CA",
+      "census:161224",
+      "city",
+      "Laguna Hills city",
+      "https://www.lagunahillsca.gov/129/City-Council"
+    ],
     [
       "CA",
       "census:183838",
       "city",
       "Laguna Niguel city",
       "https://www.cityoflagunaniguel.org/396/Mayor-City-Council"
+    ],
+    [
+      "CA",
+      "census:203972",
+      "city",
+      "Laguna Woods city",
+      "https://www.lagunawoods.gov/city-council/"
     ],
     [
       "CA",
@@ -40,10 +832,66 @@
     ],
     [
       "CA",
+      "census:123675",
+      "school_district",
+      "Lake Tahoe Community College District",
+      "https://www.ltcc.edu/about/board-of-trustees/index.php"
+    ],
+    [
+      "CA",
+      "census:183827",
+      "city",
+      "Lakewood city",
+      "https://www.lakewoodca.gov/Government/Council-Members"
+    ],
+    [
+      "CA",
+      "census:201474",
+      "school_district",
+      "Lamont Elementary School District",
+      "https://www.lamontschooldistrict.org/board-of-trustees"
+    ],
+    [
+      "CA",
+      "census:201476",
+      "school_district",
+      "Lancaster Elementary School District",
+      "https://www.lancsd.org/Board-of-Trustees/Meet-the-Board/index.html"
+    ],
+    [
+      "CA",
+      "census:201490",
+      "school_district",
+      "Las Lomitas Elementary School District",
+      "https://www.llesd.org/Board/Our-Board/"
+    ],
+    [
+      "CA",
       "census:203981",
       "city",
       "Lindsay city",
       "https://www.lindsay.ca.us/citycouncil/page/city-council"
+    ],
+    [
+      "CA",
+      "census:161124",
+      "city",
+      "Livermore city",
+      "https://www.livermoreca.gov/government/city-council"
+    ],
+    [
+      "CA",
+      "census:161209",
+      "city",
+      "Livingston city",
+      "https://www.cityoflivingston.org/citycouncil/page/elected-officials"
+    ],
+    [
+      "CA",
+      "census:210085",
+      "school_district",
+      "Lompoc Unified School District",
+      "https://www.lusd.org/meet-the-board"
     ],
     [
       "CA",
@@ -52,6 +900,58 @@
       "Los Altos Hills town",
       "https://losaltoshills.ca.gov/346/Meet-your-Mayor-and-City-Councilmembers"
     ],
+    ["CA", "census:161175", "city", "Lynwood city", "https://www.lynwoodca.gov/191/City-Council"],
+    [
+      "CA",
+      "census:207588",
+      "city",
+      "Mammoth Lakes town",
+      "https://www.townofmammothlakes.ca.gov/82/Town-Council"
+    ],
+    [
+      "CA",
+      "census:137080",
+      "school_district",
+      "Marin Community College District",
+      "https://www1.marin.edu/board-trustees"
+    ],
+    ["CA", "census:207590", "city", "Marina city", "https://cityofmarina.org/71/City-Council"],
+    [
+      "CA",
+      "census:210025",
+      "school_district",
+      "McCabe Union Elementary School District",
+      "https://www.muesd.net/Board-of-Education/Governing-Board-of-Trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:178185",
+      "school_district",
+      "McKinleyville Union Elementary School District",
+      "https://www.nohum.org/apps/pages/school-board"
+    ],
+    [
+      "CA",
+      "census:210049",
+      "school_district",
+      "Mendocino Unified School District",
+      "https://www.mendocinousd.org/District/1205-School-Board.html"
+    ],
+    [
+      "CA",
+      "census:201480",
+      "school_district",
+      "Mendocino-lake Community College District",
+      "https://www.mendocino.edu/board"
+    ],
+    ["CA", "census:222204", "city", "Menifee city", "https://www.menifee.ca.gov/89/City-Council"],
+    [
+      "CA",
+      "census:123123",
+      "city",
+      "Mill Valley city",
+      "https://www.cityofmillvalley.gov/159/City-Council"
+    ],
     [
       "CA",
       "census:203974",
@@ -59,13 +959,294 @@
       "Millbrae city",
       "https://www.ci.millbrae.ca.us/380/City-Council"
     ],
+    ["CA", "census:211982", "city", "Milpitas city", "https://www.milpitas.gov/512/City-Council"],
+    [
+      "CA",
+      "census:178373",
+      "school_district",
+      "Mira Costa Community College District",
+      "https://www.miracosta.edu/office-of-the-president/board-of-trustees/index.html"
+    ],
+    ["CA", "census:203979", "city", "Montague city", "https://cityofmontagueca.gov/city-council"],
+    [
+      "CA",
+      "census:178295",
+      "school_district",
+      "Monterey Peninsula Unified School District",
+      "https://www.mpusd.net/board-members-home"
+    ],
+    [
+      "CA",
+      "census:115801",
+      "school_district",
+      "Moraga Elementary School District",
+      "https://www.moraga.k12.ca.us/About-Us/Board/Governing-Board/index.html"
+    ],
     ["CA", "census:100661", "city", "Moraga town", "https://www.moraga.ca.us/230/Town-Council"],
+    [
+      "CA",
+      "census:161238",
+      "city",
+      "Moreno Valley city",
+      "https://www.moval.gov/city_council/index.html"
+    ],
+    [
+      "CA",
+      "census:100734",
+      "city",
+      "Morro Bay city",
+      "https://www.morrobayca.gov/267/Mayor-City-Council"
+    ],
+    [
+      "CA",
+      "census:178332",
+      "school_district",
+      "Mount San Jacinto Community College District",
+      "https://msjc.edu/boardoftrustees/"
+    ],
+    ["CA", "census:193117", "city", "Mount Shasta city", "https://www.mtshastaca.gov/city-council"],
+    [
+      "CA",
+      "census:210055",
+      "school_district",
+      "Napa Valley Community College District",
+      "https://www.napavalley.edu/about/board-of-trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:161215",
+      "city",
+      "Nevada City city",
+      "https://ca-nevadacity.civicplus.com/248/City-Council"
+    ],
+    [
+      "CA",
+      "census:184434",
+      "city",
+      "Newark city",
+      "https://www.newarkca.gov/departments/city-council"
+    ],
+    ["CA", "census:161289", "city", "Newman city", "https://cityofnewman.gov/elected-officials/"],
+    [
+      "CA",
+      "census:210090",
+      "school_district",
+      "North Cow Creek Elementary School District",
+      "https://www.northcowcreek.org/board"
+    ],
+    [
+      "CA",
+      "census:123124",
+      "city",
+      "Novato city",
+      "https://www.novato.gov/government/city-council"
+    ],
+    [
+      "CA",
+      "census:178465",
+      "school_district",
+      "Nuestro Elementary School District",
+      "https://www.nuestroschool.org/District/Board/index.html"
+    ],
+    ["CA", "census:196025", "city", "Oakley city", "https://www.oakleyca.gov/276/City-Council"],
+    [
+      "CA",
+      "census:101207",
+      "school_district",
+      "Ohlone Community College District",
+      "https://www.ohlone.edu/board"
+    ],
+    [
+      "CA",
+      "census:161246",
+      "city",
+      "Ontario city",
+      "https://www.ontarioca.gov/government/city-council"
+    ],
+    ["CA", "census:123099", "city", "Orinda city", "https://www.cityoforinda.gov/221/City-Council"],
+    [
+      "CA",
+      "census:207589",
+      "city",
+      "Pacific Grove city",
+      "https://www.cityofpacificgrove.gov/our_city/city_council_/index.php"
+    ],
+    [
+      "CA",
+      "census:101272",
+      "school_district",
+      "Pacific Grove Unified School District",
+      "https://www.pgusd.org/Our-District/Leadership/Board/index.html"
+    ],
+    [
+      "CA",
+      "census:101319",
+      "school_district",
+      "Pajaro Valley Joint Unified School District",
+      "https://www.pvusd.net/District/Board/index.html"
+    ],
+    [
+      "CA",
+      "census:101209",
+      "school_district",
+      "Palermo Union Elementary School District",
+      "https://www.palermoschools.org/Board-of-Trustees/Board-of-Trustees/Board-of-Trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:183832",
+      "city",
+      "Palmdale city",
+      "https://www.cityofpalmdaleca.gov/304/City-Council"
+    ],
+    [
+      "CA",
+      "census:178333",
+      "school_district",
+      "Palo Verde Community College District",
+      "https://www.paloverde.edu/board/index.html"
+    ],
+    [
+      "CA",
+      "census:178244",
+      "school_district",
+      "Pasadena Area Community College District",
+      "https://pasadena.edu/about/board-of-trustees/members/"
+    ],
+    [
+      "CA",
+      "census:100753",
+      "city",
+      "Patterson city",
+      "https://www.pattersonca.gov/133/Mayor-City-Council"
+    ],
+    [
+      "CA",
+      "census:137611",
+      "school_district",
+      "Petaluma City Schools",
+      "https://petalumacityschools.org/our-district/board-of-education"
+    ],
+    [
+      "CA",
+      "census:161134",
+      "city",
+      "Pinole city",
+      "https://www.pinole.gov/city-government/city-council/city-council-members/"
+    ],
+    [
+      "CA",
+      "census:101211",
+      "school_district",
+      "Pioneer Union Elementary School District",
+      "https://www.puesd.org/School-Board/index.html"
+    ],
+    [
+      "CA",
+      "census:178148",
+      "school_district",
+      "Pittsburg Unified School District",
+      "https://pittsburgusd.net/Our-District/Board-of-Trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:115901",
+      "school_district",
+      "Placer Union High School District",
+      "https://www.puhsd.k12.ca.us/board-of-trustees-home"
+    ],
+    [
+      "CA",
+      "census:178466",
+      "school_district",
+      "Pleasant Grove Joint Union Elementary School District",
+      "https://www.pgroveschool.org/School-Board/index.html"
+    ],
+    [
+      "CA",
+      "census:161126",
+      "city",
+      "Pleasanton city",
+      "https://www.cityofpleasantonca.gov/our-government/mayor-city-council/"
+    ],
+    ["CA", "census:161129", "city", "Plymouth city", "https://cityofplymouth.org/city-council/"],
+    [
+      "CA",
+      "census:194290",
+      "school_district",
+      "Potter Valley Community Unified School District",
+      "https://www.pottervalleyschools.us/school-board"
+    ],
     [
       "CA",
       "census:184452",
       "city",
       "Rancho Palos Verdes city",
       "https://rpvca.gov/168/City-Council"
+    ],
+    ["CA", "census:100723", "city", "Redlands city", "https://www.redlands.gov/city-council/"],
+    [
+      "CA",
+      "census:100688",
+      "city",
+      "Redondo Beach city",
+      "https://redondo.gov/government/mayor_and_city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:210105",
+      "school_district",
+      "Reeds Creek Elementary School District",
+      "https://www.reedscreek.org/Board-of-Trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:115846",
+      "school_district",
+      "Richmond Elementary School District",
+      "https://www.richmondelementary.com/District/Board-of-Trustees/index.html"
+    ],
+    [
+      "CA",
+      "census:123120",
+      "city",
+      "Rosemead city",
+      "https://rosemeadca.gov/city_hall/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:123137",
+      "city",
+      "Roseville city",
+      "https://www.roseville.ca.gov/administration/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:178323",
+      "school_district",
+      "Roseville City Elementary School District",
+      "https://www.rcsdk8.org/board-members"
+    ],
+    [
+      "CA",
+      "census:161212",
+      "city",
+      "Salinas city",
+      "https://www.cityofsalinas.org/Your-Government/About-City-Government/Mayor-and-City-Council"
+    ],
+    [
+      "CA",
+      "census:161204",
+      "city",
+      "San Anselmo town",
+      "https://www.sananselmo.gov/88/Town-Council"
+    ],
+    [
+      "CA",
+      "census:193115",
+      "city",
+      "San Bernardino city",
+      "https://www.sanbernardino.gov/694/City-Council"
     ],
     [
       "CA",
@@ -76,10 +1257,173 @@
     ],
     [
       "CA",
+      "census:123134",
+      "city",
+      "San Clemente city",
+      "https://www.sanclemente.gov/159/City-Council"
+    ],
+    [
+      "CA",
+      "census:210076",
+      "school_district",
+      "San Diego City Unified School District",
+      "https://www.sandiegounified.org/about/board_of_education"
+    ],
+    [
+      "CA",
       "census:161193",
       "city",
       "San Dimas city",
       "https://www.sandimasca.gov/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:211218",
+      "city",
+      "San Fernando city",
+      "https://www.sanfernando.gov/Your-Government/City-Council"
+    ],
+    [
+      "CA",
+      "census:210082",
+      "school_district",
+      "San Luis Obispo County Community College District",
+      "https://www.cuesta.edu/about/boardtrustees/index.html"
+    ],
+    [
+      "CA",
+      "census:161257",
+      "city",
+      "San Marcos city",
+      "https://www.sanmarcosca.gov/City-Government/City-Council"
+    ],
+    [
+      "CA",
+      "census:115923",
+      "school_district",
+      "San Marcos Unified School District",
+      "https://www.smusd.org/governing-board-home"
+    ],
+    [
+      "CA",
+      "census:161181",
+      "city",
+      "San Marino city",
+      "https://sanmarinoca.gov/government/mayor___city_council_/index.php"
+    ],
+    [
+      "CA",
+      "census:101309",
+      "school_district",
+      "San Mateo County Community College District",
+      "https://smccd.edu/boardoftrustees/members.php"
+    ],
+    [
+      "CA",
+      "census:178193",
+      "school_district",
+      "San Pasqual Valley Unified School District",
+      "https://www.spvusd.org/School-Board/index.html"
+    ],
+    [
+      "CA",
+      "census:184544",
+      "school_district",
+      "Sanger Unified School District",
+      "https://www.sanger.k12.ca.us/board/"
+    ],
+    ["CA", "census:137232", "city", "Santa Clarita city", "https://santaclarita.gov/city-council"],
+    [
+      "CA",
+      "census:201479",
+      "school_district",
+      "Santa Clarita Community College District",
+      "https://www.canyons.edu/administration/board/"
+    ],
+    [
+      "CA",
+      "census:183849",
+      "city",
+      "Santa Cruz city",
+      "https://www.santacruzca.gov/Government/City-Council"
+    ],
+    [
+      "CA",
+      "census:183831",
+      "city",
+      "Santa Fe Springs city",
+      "https://www.santafesprings.gov/191/Council-Members"
+    ],
+    [
+      "CA",
+      "census:161273",
+      "city",
+      "Santa Maria city",
+      "https://www.cityofsantamaria.org/services/departments/mayor-city-council"
+    ],
+    [
+      "CA",
+      "census:123152",
+      "city",
+      "Santee city",
+      "https://www.cityofsanteeca.gov/departments/mayor-city-council"
+    ],
+    [
+      "CA",
+      "census:161205",
+      "city",
+      "Sausalito city",
+      "https://www.sausalito.gov/city-government/city-council"
+    ],
+    [
+      "CA",
+      "census:161282",
+      "city",
+      "Scotts Valley city",
+      "https://www.scottsvalley.gov/249/City-Council"
+    ],
+    [
+      "CA",
+      "census:207609",
+      "city",
+      "Sebastopol city",
+      "https://www.cityofsebastopol.gov/your-government/mayor-council/"
+    ],
+    ["CA", "census:123106", "city", "Shafter city", "https://www.shafterca.gov/25/Mayor-Council"],
+    [
+      "CA",
+      "census:123160",
+      "city",
+      "Shasta Lake city",
+      "https://www.cityofshastalake.gov/319/City-Council"
+    ],
+    [
+      "CA",
+      "census:210091",
+      "school_district",
+      "Shasta Union High School District",
+      "https://www.suhsd.net/Board/"
+    ],
+    [
+      "CA",
+      "census:201483",
+      "school_district",
+      "Sierra Joint Community College District",
+      "https://www.sierracollege.edu/administration/board-of-trustees/"
+    ],
+    [
+      "CA",
+      "census:183864",
+      "city",
+      "Solana Beach city",
+      "https://cityofsolanabeach.ca.gov/en/government/city-council"
+    ],
+    [
+      "CA",
+      "census:183860",
+      "city",
+      "Soledad city",
+      "https://www.cityofsoledad.gov/government/city_council.php"
     ],
     [
       "CA",
@@ -90,10 +1434,349 @@
     ],
     [
       "CA",
+      "census:123701",
+      "school_district",
+      "Sonoma County Junior College District",
+      "https://trustees.santarosa.edu/Trustees"
+    ],
+    [
+      "CA",
+      "census:101350",
+      "school_district",
+      "Sonora Elementary School District",
+      "https://www.sesk12.org/district/board/"
+    ],
+    [
+      "CA",
+      "census:189638",
+      "city",
+      "South El Monte city",
+      "https://www.cityofsouthelmonte.org/211/City-Council"
+    ],
+    [
+      "CA",
+      "census:183823",
+      "city",
+      "South Lake Tahoe city",
+      "https://www.cityofslt.gov/80/City-Council"
+    ],
+    [
+      "CA",
+      "census:123693",
+      "school_district",
+      "South Orange County Community College District",
+      "https://www.socccd.edu/board-trustees/meet-trustees"
+    ],
+    [
+      "CA",
+      "census:193116",
+      "city",
+      "South San Francisco city",
+      "https://www.ssfca.gov/Government/City-Council-Representatives"
+    ],
+    [
+      "CA",
+      "census:210054",
+      "school_district",
+      "Spreckels Union Elementary School District",
+      "https://www.spreckelsdistrict.org/board-members"
+    ],
+    [
+      "CA",
+      "census:207591",
+      "city",
+      "St. Helena city",
+      "https://www.cityofsthelena.gov/364/City-Council"
+    ],
+    [
+      "CA",
+      "census:178302",
+      "school_district",
+      "St. Helena Unified School District",
+      "https://www.sthelenaunified.org/board"
+    ],
+    [
+      "CA",
+      "census:161223",
+      "city",
+      "Stanton city",
+      "https://www.stantonca.gov/government/city_council.php"
+    ],
+    [
+      "CA",
+      "census:211214",
+      "city",
+      "Stockton city",
+      "https://www.stocktonca.gov/government/city_council/district_2.php"
+    ],
+    [
+      "CA",
+      "census:178176",
+      "school_district",
+      "Stony Creek Joint Unified School District",
+      "https://www.scjusd.org/board-of-trustees-home"
+    ],
+    [
+      "CA",
+      "census:116011",
+      "school_district",
+      "Summerville Union High School District",
+      "https://www.summbears.net/district/board-of-education/"
+    ],
+    [
+      "CA",
+      "census:213243",
+      "city",
+      "Susanville city",
+      "https://www.cityofsusanville.gov/160/City-Council"
+    ],
+    [
+      "CA",
+      "census:123095",
+      "city",
+      "Sutter Creek city",
+      "https://www.cityofsuttercreek.org/city-council"
+    ],
+    [
+      "CA",
+      "census:178457",
+      "school_district",
+      "Sylvan Union Elementary School District",
+      "https://www.sylvan.k12.ca.us/school-board/index"
+    ],
+    [
+      "CA",
       "census:193111",
       "city",
       "Temple City city",
       "https://www.templecityca.gov/116/City-Council"
+    ],
+    [
+      "CA",
+      "census:178139",
+      "school_district",
+      "Thermalito Union School District",
+      "https://www.thermalito.org/ourboard"
+    ],
+    [
+      "CA",
+      "census:225766",
+      "city",
+      "Tracy city",
+      "https://www.cityoftracy.org/Government/City-Council"
+    ],
+    [
+      "CA",
+      "census:161216",
+      "city",
+      "Truckee town",
+      "https://www.townoftruckee.gov/275/Town-Council"
+    ],
+    [
+      "CA",
+      "census:178337",
+      "school_district",
+      "Twin Rivers Unified School District",
+      "https://www.trusd.net/Our-District/Board/index.html"
+    ],
+    [
+      "CA",
+      "census:183859",
+      "city",
+      "Union City city",
+      "https://www.unioncityca.gov/202/Mayor-City-Council"
+    ],
+    [
+      "CA",
+      "census:115970",
+      "school_district",
+      "Vacaville Unified School District",
+      "https://www.vacavilleusd.org/board/school_board_members"
+    ],
+    [
+      "CA",
+      "census:202982",
+      "school_district",
+      "Val Verde Unified School District",
+      "https://www.valverde.edu/en-US/board-of-education-db67c858"
+    ],
+    [
+      "CA",
+      "census:123113",
+      "city",
+      "Vernon city",
+      "https://www.cityofvernonca.gov/government/city-council"
+    ],
+    [
+      "CA",
+      "census:161252",
+      "city",
+      "Victorville city",
+      "https://www.victorvilleca.gov/Government/City-Council"
+    ],
+    [
+      "CA",
+      "census:183821",
+      "city",
+      "Walnut Creek city",
+      "https://www.walnutcreekca.gov/government/meet-your-government/city-council"
+    ],
+    ["CA", "census:123107", "city", "Wasco city", "https://www.cityofwasco.org/223/City-Council"],
+    [
+      "CA",
+      "census:188148",
+      "school_district",
+      "Washington Unified School District",
+      "https://www.washingtonunified.org/district/board/"
+    ],
+    [
+      "CA",
+      "census:210119",
+      "school_district",
+      "Washington Unified School District",
+      "https://www.wusd.k12.ca.us/Board/index.html"
+    ],
+    [
+      "CA",
+      "census:183850",
+      "city",
+      "Watsonville city",
+      "https://www.watsonville.gov/183/Mayor-City-Council"
+    ],
+    [
+      "CA",
+      "census:100689",
+      "city",
+      "West Covina city",
+      "https://www.westcovina.gov/172/Mayor-City-Council"
+    ],
+    [
+      "CA",
+      "census:123679",
+      "school_district",
+      "West Hills Community College District",
+      "https://westhillscollege.com/district/administration/board-of-trustees/trustees.php"
+    ],
+    [
+      "CA",
+      "census:123698",
+      "school_district",
+      "West Valley-mission Community College District",
+      "https://www.wvm.edu/board/trustees/"
+    ],
+    [
+      "CA",
+      "census:101246",
+      "school_district",
+      "Westwood Unified School District",
+      "https://www.westwoodusd.org/School-Board/index.html"
+    ],
+    ["CA", "census:222205", "city", "Wildomar city", "https://www.wildomar.gov/250/City-Council"],
+    [
+      "CA",
+      "census:202968",
+      "school_district",
+      "William S. Hart Union High School District",
+      "https://www.hartdistrict.org/apps/pages/governing-board-members"
+    ],
+    [
+      "CA",
+      "census:161208",
+      "city",
+      "Willits city",
+      "https://www.cityofwillits.org/162/City-Council"
+    ],
+    [
+      "CA",
+      "census:161288",
+      "city",
+      "Windsor town",
+      "https://www.townofwindsor.ca.gov/58/Town-Council"
+    ],
+    [
+      "CA",
+      "census:123167",
+      "city",
+      "Woodland city",
+      "https://www.cityofwoodland.gov/608/City-Council"
+    ],
+    [
+      "CA",
+      "census:178384",
+      "school_district",
+      "Woodside Elementary School District",
+      "https://www.woodsideschool.us/District/School-Board/index.html"
+    ],
+    ["CA", "census:183846", "city", "Woodside town", "https://www.woodsideca.gov/244/Town-Council"],
+    [
+      "CA",
+      "census:178453",
+      "school_district",
+      "Yosemite Community College District",
+      "https://www.yosemite.edu/trustees/boardmembers.html"
+    ],
+    [
+      "CA",
+      "census:115991",
+      "school_district",
+      "Yuba City Unified School District",
+      "https://www.ycusd.org/District/GOVERNING-BOARD/index.html"
+    ],
+    [
+      "CA",
+      "census:123705",
+      "school_district",
+      "Yuba Community College District",
+      "https://www.yccd.edu/board/"
+    ],
+    [
+      "CO",
+      "census:210136",
+      "school_district",
+      "Aims Community College",
+      "https://www.aims.edu/departments/office-president/board-trustees"
+    ],
+    [
+      "CO",
+      "census:123760",
+      "city",
+      "Akron town",
+      "https://townofakron.colorado.gov/government/board-of-trustees"
+    ],
+    [
+      "CO",
+      "census:225518",
+      "city",
+      "Castle Pines city",
+      "https://www.castlepinesco.gov/city-services/mayor-and-city-council/meet-city-council"
+    ],
+    [
+      "CO",
+      "census:123757",
+      "city",
+      "Center town",
+      "https://townofcenter.colorado.gov/town-government/town-board-of-trustees"
+    ],
+    [
+      "CO",
+      "census:178521",
+      "school_district",
+      "Clear Creek School District RE-1",
+      "https://ccsdre1.org/en-US/board-of-education-a88c5902"
+    ],
+    [
+      "CO",
+      "census:137088",
+      "school_district",
+      "Colorado Mountain College",
+      "https://coloradomtn.edu/about-us/board-of-trustees/members/"
+    ],
+    [
+      "CO",
+      "census:201503",
+      "city",
+      "Del Norte town",
+      "https://www.delnortecolorado.com/town-board"
     ],
     [
       "CO",
@@ -102,6 +1785,171 @@
       "Eagle town",
       "https://www.townofeagle.org/80/Town-Board-of-Trustees"
     ],
+    [
+      "CO",
+      "census:123735",
+      "city",
+      "Florence city",
+      "https://www.cityofflorenceco.gov/city-council"
+    ],
+    [
+      "CO",
+      "census:161427",
+      "city",
+      "Fort Lupton city",
+      "https://www.fortluptonco.gov/133/City-Council"
+    ],
+    [
+      "CO",
+      "census:161371",
+      "city",
+      "Gunnison city",
+      "https://www.gunnisonco.gov/government/city_council/index.php"
+    ],
+    ["CO", "census:161409", "city", "Hayden town", "https://haydencolorado.com/town-council"],
+    [
+      "CO",
+      "census:193125",
+      "city",
+      "Holyoke city",
+      "https://www.cityofholyoke-co.gov/government/city_council.php"
+    ],
+    [
+      "CO",
+      "census:178537",
+      "school_district",
+      "Huerfano School District RE-1",
+      "https://huerfano.k12.co.us/en-US/board-members-fb1ec9fc"
+    ],
+    [
+      "CO",
+      "census:194466",
+      "city",
+      "La Junta city",
+      "https://www.lajuntacolorado.org/city-boards/city-council"
+    ],
+    [
+      "CO",
+      "census:123724",
+      "city",
+      "Lafayette city",
+      "https://www.lafayetteco.gov/247/City-Council"
+    ],
+    [
+      "CO",
+      "census:101669",
+      "school_district",
+      "Lake County School District R-1",
+      "https://www.lakecountyschools.net/board-of-education/"
+    ],
+    [
+      "CO",
+      "census:161336",
+      "city",
+      "Las Animas city",
+      "https://cityoflasanimasco.gov/pages/city-council"
+    ],
+    [
+      "CO",
+      "census:194471",
+      "school_district",
+      "Las Animas School District RE-1",
+      "https://www.la-schools.com/school-board-home"
+    ],
+    [
+      "CO",
+      "census:194651",
+      "city",
+      "Longmont city",
+      "https://longmontcolorado.gov/government/mayor-city-council-members"
+    ],
+    [
+      "CO",
+      "census:194652",
+      "city",
+      "Loveland city",
+      "https://www.lovgov.org/city-government/city-council/council-members"
+    ],
+    [
+      "CO",
+      "census:211294",
+      "school_district",
+      "Miami-Yoder School District 60-JT",
+      "https://miamiyoder.com/school-board/"
+    ],
+    [
+      "CO",
+      "census:207636",
+      "city",
+      "Milliken town",
+      "https://www.millikenco.gov/222/Town-Board-of-Trustees"
+    ],
+    [
+      "CO",
+      "census:101675",
+      "school_district",
+      "Moffat County School District RE-1",
+      "https://www.moffatsd.org/board-of-education/index"
+    ],
+    [
+      "CO",
+      "census:184579",
+      "city",
+      "Nederland town",
+      "https://townofnederland.colorado.gov/board-of-trustees"
+    ],
+    [
+      "CO",
+      "census:207628",
+      "city",
+      "Palisade town",
+      "https://palisade.colorado.gov/board-of-trustees"
+    ],
+    [
+      "CO",
+      "census:207637",
+      "city",
+      "Platteville town",
+      "https://platteville.colorado.gov/mayor-and-board-of-trustees"
+    ],
+    ["CO", "census:194654", "city", "Pueblo city", "https://www.pueblo.us/585/Council-Members"],
+    [
+      "CO",
+      "census:123753",
+      "city",
+      "Rocky Ford city",
+      "https://www.cityofrockyfordco.gov/city-council-members"
+    ],
+    [
+      "CO",
+      "census:116019",
+      "school_district",
+      "St. Vrain Valley School District RE 1J",
+      "https://www.svvsd.org/about/board-of-education/"
+    ],
+    [
+      "CO",
+      "census:161328",
+      "city",
+      "Thornton city",
+      "https://www.thorntonco.gov/government/mayor-council"
+    ],
+    [
+      "CO",
+      "census:207632",
+      "city",
+      "Wiggins town",
+      "https://townofwiggins.colorado.gov/government/board-of-trustees"
+    ],
+    [
+      "CO",
+      "census:116055",
+      "school_district",
+      "Windsor School District RE-4",
+      "https://weldre4.org/en-US/school-board-515476df"
+    ],
+    ["CO", "census:123765", "city", "Wray city", "https://www.cityofwray.org/148/City-Council"],
+    ["CO", "census:193129", "city", "Yuma city", "https://cityofyuma.colorado.gov/city-council"],
     [
       "CT",
       "census:124142",
@@ -206,6 +2054,13 @@
     ],
     [
       "IA",
+      "census:203145",
+      "school_district",
+      "Jesup Community School District",
+      "https://jesup.k12.ia.us/about-our-district/board-of-education/members/"
+    ],
+    [
+      "IA",
       "census:164468",
       "city",
       "Keokuk city",
@@ -221,18 +2076,135 @@
     ],
     [
       "IA",
+      "census:185433",
+      "school_district",
+      "Nashua-Plainfield Community School District",
+      "https://www.nashua-plainfield.k12.ia.us/school-board/"
+    ],
+    [
+      "IA",
       "census:204465",
       "city",
       "Nora Springs city",
       "https://www.citynorasprings.com/city-officials.html"
     ],
+    [
+      "IA",
+      "census:179488",
+      "school_district",
+      "Union Community School District",
+      "https://www.union.k12.ia.us/district/board-of-education/"
+    ],
     ["IA", "census:164354", "city", "Welton city", "https://cityofwelton.org/mayor-council"],
+    [
+      "IA",
+      "census:203162",
+      "school_district",
+      "West Hancock Community School District",
+      "https://whancock.org/school-board/"
+    ],
     [
       "IA",
       "census:104401",
       "city",
       "Westwood city",
       "https://www.westwoodia.com/mayor-and-council-members.html"
+    ],
+    [
+      "ID",
+      "census:201589",
+      "city",
+      "Ammon city",
+      "https://cityofammon.us/departments/administration/city-council"
+    ],
+    ["ID", "census:204241", "city", "Arimo city", "https://arimo.id.gov/city-council-members"],
+    ["ID", "census:102382", "city", "Bellevue city", "https://bellevueidaho.gov/mayor-and-council"],
+    [
+      "ID",
+      "census:227777",
+      "school_district",
+      "College of Eastern Idaho",
+      "https://www.cei.edu/board-trustees"
+    ],
+    [
+      "ID",
+      "census:210191",
+      "school_district",
+      "College of Southern Idaho",
+      "https://www.csi.edu/about/administration/board-of-trustees/default.aspx"
+    ],
+    [
+      "ID",
+      "census:204244",
+      "city",
+      "Dover city",
+      "https://cityofdover.id.gov/city-government/city-council"
+    ],
+    ["ID", "census:184869", "city", "Grand View city", "https://www.grandview.id/council"],
+    ["ID", "census:162106", "city", "Homedale city", "https://cityofhomedale.org/city-council"],
+    [
+      "ID",
+      "census:162093",
+      "city",
+      "Juliaetta city",
+      "https://cityofjuliaetta.com/city-hall/city-leadership"
+    ],
+    ["ID", "census:124675", "city", "Kellogg city", "https://kellogg.id.gov/mayor-and-council"],
+    ["ID", "census:162053", "city", "Kootenai city", "https://cityofkootenai.org/city-officials"],
+    ["ID", "census:102375", "city", "Kuna city", "https://kunacity.id.gov/209/City-Council"],
+    ["ID", "census:102395", "city", "Menan city", "https://www.cityofmenan.org/city-officials.php"],
+    [
+      "ID",
+      "census:223625",
+      "school_district",
+      "Mountain View School District 244",
+      "https://www.sd244.org/board-of-trustees-home"
+    ],
+    [
+      "ID",
+      "census:124660",
+      "city",
+      "Newdale city",
+      "https://www.cityofnewdale.org/mayor-and-council"
+    ],
+    ["ID", "census:211996", "city", "Paul city", "https://cityofpaul.org/mayor-and-council"],
+    ["ID", "census:102377", "city", "Pocatello city", "https://pocatello.gov/287/City-Council"],
+    [
+      "ID",
+      "census:162089",
+      "city",
+      "Post Falls city",
+      "https://www.postfalls.gov/159/City-Council"
+    ],
+    [
+      "ID",
+      "census:184895",
+      "school_district",
+      "Potlatch School District 285",
+      "https://www.psd285.org/board-of-trustees"
+    ],
+    ["ID", "census:162082", "city", "Rigby city", "https://cityofrigby.gov/mayor-and-city-council"],
+    ["ID", "census:102385", "city", "Ucon city", "https://www.cityofucon.us/city-council"],
+    [
+      "ID",
+      "census:162114",
+      "city",
+      "Victor city",
+      "https://www.victoridaho.gov/boards-commissions-committees/city-council"
+    ],
+    [
+      "IL",
+      "census:125543",
+      "special_district",
+      "Addison Park District",
+      "https://addisonparks.org/meet-the-commissioners/"
+    ],
+    [
+      "IL",
+      "census:125885",
+      "special_district",
+      "Ashley Public Library District",
+      "https://ashleypubliclibrary.org/board-of-trustees/"
     ],
     [
       "IL",
@@ -257,10 +2229,87 @@
     ],
     [
       "IL",
+      "census:206376",
+      "special_district",
+      "Barrington Public Library District",
+      "https://www.balibrary.org/board-of-trustees"
+    ],
+    [
+      "IL",
+      "census:145730",
+      "special_district",
+      "Bartlett Public Library District",
+      "https://www.bartlettlibrary.org/about/board-of-trustees"
+    ],
+    [
+      "IL",
+      "census:103652",
+      "school_district",
+      "Batavia Unit School District 101",
+      "https://www.bps101.net/board/board-members/"
+    ],
+    [
+      "IL",
+      "census:198424",
+      "special_district",
+      "Bement Public Library District",
+      "https://www.bementpubliclibrary.net/board-members"
+    ],
+    [
+      "IL",
+      "census:145655",
+      "special_district",
+      "Burbank Park District",
+      "https://www.burbankparkdistrict.org/about-us/board-of-commissioners/"
+    ],
+    [
+      "IL",
+      "census:125705",
+      "special_district",
+      "Bushnell Park District",
+      "https://bushnellpark.org/information/board-of-directors"
+    ],
+    [
+      "IL",
+      "census:137988",
+      "special_district",
+      "Byron Park District",
+      "https://www.byronparks.org/board-of-commissioners"
+    ],
+    [
+      "IL",
+      "census:188225",
+      "school_district",
+      "Carbon Cliff-Barstow School District 36",
+      "https://www.ccb36.com/schoolboardmembers"
+    ],
+    [
+      "IL",
+      "census:224642",
+      "special_district",
+      "Carlock Public Library District",
+      "https://www.carlocklibrary.com/our-trustees"
+    ],
+    [
+      "IL",
       "census:162404",
       "city",
       "Carpentersville village",
       "https://www.cville.org/336/Board-of-Trustees"
+    ],
+    [
+      "IL",
+      "census:178770",
+      "school_district",
+      "Central Community High School District 71",
+      "https://www.centralcougars.org/district_information/school_board/school_board_members"
+    ],
+    [
+      "IL",
+      "census:145465",
+      "special_district",
+      "Champaign Park District",
+      "https://champaignparks.org/board-information/"
     ],
     [
       "IL",
@@ -271,18 +2320,67 @@
     ],
     [
       "IL",
+      "census:178784",
+      "school_district",
+      "Cicero School District 99",
+      "https://www.cicd99.edu/schoolboard"
+    ],
+    [
+      "IL",
+      "census:137915",
+      "special_district",
+      "Clayton Public Library District",
+      "https://www.claytonpubliclibrary.org/board-of-directors"
+    ],
+    [
+      "IL",
       "census:163156",
       "township",
       "Collinsville township",
       "https://collinsvilletownship.org/township_officials.html"
     ],
+    [
+      "IL",
+      "census:203084",
+      "school_district",
+      "Colona School District 190",
+      "https://www.csd190.org/school-board/members"
+    ],
+    [
+      "IL",
+      "census:179097",
+      "school_district",
+      "Creston Community Consolidated School District 161",
+      "https://crestonschool.org/board"
+    ],
     ["IL", "census:102740", "city", "Earlville city", "https://earlvilleil.org/mayor-council"],
+    [
+      "IL",
+      "census:103434",
+      "special_district",
+      "East Alton Public Library District",
+      "https://www.eastaltonlibrary.org/board-of-trustees-1"
+    ],
     [
       "IL",
       "census:162530",
       "city",
       "Easton village",
       "https://www.villageofeaston.com/village-board.html"
+    ],
+    [
+      "IL",
+      "census:103282",
+      "special_district",
+      "Effingham Park District",
+      "https://effinghamparkdistrict.org/about-us/board/"
+    ],
+    [
+      "IL",
+      "census:146227",
+      "special_district",
+      "Ela Area Public Library District",
+      "https://www.eapl.org/board-of-trustees"
     ],
     [
       "IL",
@@ -300,6 +2398,13 @@
     ],
     [
       "IL",
+      "census:178937",
+      "school_district",
+      "Farrington Community Consolidated School District 99",
+      "https://www.farrington99.net/board-of-education/"
+    ],
+    [
+      "IL",
       "census:124870",
       "city",
       "Fisher village",
@@ -307,10 +2412,38 @@
     ],
     [
       "IL",
+      "census:146201",
+      "special_district",
+      "Foss Park District",
+      "https://fosspark-district.org/board-of-commissioners/"
+    ],
+    [
+      "IL",
+      "census:146231",
+      "special_district",
+      "Fox Lake Public Library District",
+      "https://www.fllib.org/board"
+    ],
+    [
+      "IL",
+      "census:125678",
+      "special_district",
+      "Fremont Public Library District",
+      "https://fremontlibrary.org/board-1863"
+    ],
+    [
+      "IL",
       "census:162203",
       "city",
       "Gifford village",
       "https://villageofgifford.com/government/public-officials/"
+    ],
+    [
+      "IL",
+      "census:206375",
+      "special_district",
+      "Grandwood Park District",
+      "https://www.grandwoodpark.net/about/board-of-commissioners/"
     ],
     [
       "IL",
@@ -328,6 +2461,13 @@
     ],
     [
       "IL",
+      "census:116287",
+      "school_district",
+      "Grass Lake School District 36",
+      "https://www.gls36.org/boe/"
+    ],
+    [
+      "IL",
       "census:162427",
       "city",
       "Grayslake village",
@@ -342,10 +2482,38 @@
     ],
     [
       "IL",
+      "census:116425",
+      "school_district",
+      "Harlem Unit School District 122",
+      "https://www.harlem122.org/district/school-board"
+    ],
+    [
+      "IL",
       "census:162617",
       "city",
       "Harrisburg city",
       "https://www.harrisburgillinois.com/city-council"
+    ],
+    [
+      "IL",
+      "census:146694",
+      "special_district",
+      "Harrisburg Township Park District",
+      "https://www.harrisburgpark.net/board-of-commissioners"
+    ],
+    [
+      "IL",
+      "census:103433",
+      "special_district",
+      "Hartford Public Library District",
+      "https://www.hartfordpubliclibrarydistrict.org/board-of-trustees"
+    ],
+    [
+      "IL",
+      "census:146479",
+      "special_district",
+      "Havana Public Library District",
+      "https://www.havanalibrary.org/board-of-trustees"
     ],
     ["IL", "census:102875", "city", "Herrin city", "https://www.cityofherrin.com/citycouncil"],
     [
@@ -354,6 +2522,20 @@
       "city",
       "Hickory Hills city",
       "https://hickoryhillsil.org/city-government/city-council/"
+    ],
+    [
+      "IL",
+      "census:145668",
+      "special_district",
+      "Hodgkins Park District",
+      "https://hodgkinspark.org/board-of-commissioners"
+    ],
+    [
+      "IL",
+      "census:185227",
+      "school_district",
+      "Hononegah Community High School District 207",
+      "https://www.hononegah.org/school-board-home-home"
     ],
     [
       "IL",
@@ -371,10 +2553,38 @@
     ],
     [
       "IL",
+      "census:210216",
+      "school_district",
+      "Lake Park Community High School District 108",
+      "https://www.lphs.org/boardofed"
+    ],
+    [
+      "IL",
+      "census:103380",
+      "special_district",
+      "Lake Villa Public Library District",
+      "https://www.lvdl.org/about/board"
+    ],
+    [
+      "IL",
       "census:163047",
       "township",
       "Lake Villa township",
       "https://lakevillatownship.org/elected-officials/"
+    ],
+    [
+      "IL",
+      "census:103668",
+      "school_district",
+      "LaSalle Elementary School District 122",
+      "https://www.lasalleschools.net/board-of-education/board-members"
+    ],
+    [
+      "IL",
+      "census:146256",
+      "special_district",
+      "Lawrence Public Library District",
+      "https://lawpubliclibrary.org/board"
     ],
     [
       "IL",
@@ -413,10 +2623,24 @@
     ],
     [
       "IL",
+      "census:179211",
+      "school_district",
+      "Lockport School District 91",
+      "https://www.d91.net/school-board.html"
+    ],
+    [
+      "IL",
       "census:194697",
       "city",
       "Lombard village",
       "https://www.villageoflombard.org/207/Village-President-Board-of-Trustees"
+    ],
+    [
+      "IL",
+      "census:103675",
+      "school_district",
+      "Macomb Community Unit School District 185",
+      "https://www.macomb185.org/73/Board-of-Education"
     ],
     [
       "IL",
@@ -427,10 +2651,24 @@
     ],
     [
       "IL",
+      "census:125482",
+      "special_district",
+      "Maywood Public Library District",
+      "https://www.maywoodlibrary.org/board"
+    ],
+    [
+      "IL",
       "census:162255",
       "city",
       "Maywood village",
       "https://www.maywood-il.gov/government/village_council.php"
+    ],
+    [
+      "IL",
+      "census:179091",
+      "school_district",
+      "Mercer County School District 404",
+      "https://www.mercerschools.org/board-of-education"
     ],
     [
       "IL",
@@ -448,10 +2686,24 @@
     ],
     [
       "IL",
+      "census:178804",
+      "school_district",
+      "Morton Grove School District 70",
+      "https://www.mgsd70.org/board-of-education/index"
+    ],
+    [
+      "IL",
       "census:124890",
       "city",
       "Morton Grove village",
       "https://mortongroveil.org/government/board-of-trustees/"
+    ],
+    [
+      "IL",
+      "census:125941",
+      "school_district",
+      "Neoga Community Unit School District 3",
+      "https://www.neoga.k12.il.us/board-of-education-home"
     ],
     [
       "IL",
@@ -462,10 +2714,31 @@
     ],
     [
       "IL",
+      "census:116194",
+      "school_district",
+      "Niles Elementary School District 71",
+      "https://www.niles71.org/boe"
+    ],
+    [
+      "IL",
       "census:124968",
       "city",
       "North Chicago city",
       "https://www.northchicago.org/government/city_council/index.php"
+    ],
+    [
+      "IL",
+      "census:103205",
+      "special_district",
+      "North Palos Fire Protection District",
+      "https://northpalosfpd.org/administration/trustees/"
+    ],
+    [
+      "IL",
+      "census:125659",
+      "special_district",
+      "Oswego Public Library District",
+      "https://www.oswego.lib.il.us/about-us/board-of-trustees"
     ],
     [
       "IL",
@@ -491,6 +2764,55 @@
     ],
     [
       "IL",
+      "census:116356",
+      "school_district",
+      "Pleasant Valley School District 62",
+      "https://www.pv62.com/board-members.html"
+    ],
+    [
+      "IL",
+      "census:179090",
+      "school_district",
+      "Porta Community Unit School District 202",
+      "https://www.porta202.org/board-members"
+    ],
+    [
+      "IL",
+      "census:213164",
+      "school_district",
+      "Prairie Hill Community Consolidated School District 133",
+      "https://www.prairiehill.org/district-information/school-board"
+    ],
+    [
+      "IL",
+      "census:103558",
+      "special_district",
+      "Prophetstown Park District",
+      "https://prophetstownparkdistrict.com/board"
+    ],
+    [
+      "IL",
+      "census:210192",
+      "school_district",
+      "Quincy School District 172",
+      "https://www.qps.org/school-board/board-members/"
+    ],
+    [
+      "IL",
+      "census:145705",
+      "special_district",
+      "Robbins Park District",
+      "https://www.robbinsparkdistrict.org/board-of-commissioners.html"
+    ],
+    [
+      "IL",
+      "census:206379",
+      "special_district",
+      "Round Lake Area Park District",
+      "https://www.rlapd.org/board-of-commissioners"
+    ],
+    [
+      "IL",
       "census:194719",
       "city",
       "Round Lake Beach village",
@@ -512,6 +2834,27 @@
     ],
     [
       "IL",
+      "census:146502",
+      "special_district",
+      "Sherrard Public Library District",
+      "https://sherrardlibrary.org/board-of-trustees.html"
+    ],
+    [
+      "IL",
+      "census:116255",
+      "school_district",
+      "Southeastern Community Unit School District 337",
+      "https://www.southeastern337.com/district/board_of_education/board_members"
+    ],
+    [
+      "IL",
+      "census:185217",
+      "school_district",
+      "St. Charles Community Unit School District 303",
+      "https://district.d303.org/board/"
+    ],
+    [
+      "IL",
       "census:194945",
       "township",
       "St. Charles township",
@@ -526,6 +2869,34 @@
     ],
     [
       "IL",
+      "census:179215",
+      "school_district",
+      "Union School District 81",
+      "https://www.union81.com/board-of-education/"
+    ],
+    [
+      "IL",
+      "census:145499",
+      "special_district",
+      "Urbana Park District",
+      "https://www.urbanaparks.org/board-of-commissioners"
+    ],
+    [
+      "IL",
+      "census:103595",
+      "school_district",
+      "Urbana School District 116",
+      "https://www.usd116.org/board-of-education-home"
+    ],
+    [
+      "IL",
+      "census:146230",
+      "special_district",
+      "Vernon Area Public Library District",
+      "https://www.vapld.info/board-of-trustees.html"
+    ],
+    [
+      "IL",
       "census:162194",
       "city",
       "Walnut village",
@@ -533,10 +2904,31 @@
     ],
     [
       "IL",
+      "census:206373",
+      "special_district",
+      "Waukegan Park District",
+      "https://www.waukeganparks.org/about/board-of-commissioners/"
+    ],
+    [
+      "IL",
       "census:162326",
       "city",
       "West City village",
       "https://www.villageofwestcity.com/board-members"
+    ],
+    [
+      "IL",
+      "census:211321",
+      "school_district",
+      "West Lincoln-Broadwell Elementary School District 92",
+      "https://www.wlb92.org/board_of_edu/board_members"
+    ],
+    [
+      "IL",
+      "census:116205",
+      "school_district",
+      "Wheeling Community Consolidated School District 21",
+      "https://ccsd21.org/board-of-education/board-members/"
     ],
     [
       "IL",
@@ -597,6 +2989,13 @@
     ["IN", "census:163439", "county", "LaGrange County", "https://www.lagrangecounty.org/council/"],
     [
       "IN",
+      "census:185356",
+      "school_district",
+      "Manchester Community Schools",
+      "https://mcs.k12.in.us/en-US/school-board-cf443e52"
+    ],
+    [
+      "IN",
       "census:103812",
       "city",
       "Medora town",
@@ -618,10 +3017,45 @@
     ],
     [
       "IN",
+      "census:179255",
+      "school_district",
+      "New Albany-Floyd County Consolidated Schools",
+      "https://nafcs.org/en-US/board-members-34443ada"
+    ],
+    [
+      "IN",
+      "census:104283",
+      "school_district",
+      "Prairie Heights Community School Corporation",
+      "https://www.ph.k12.in.us/school-board"
+    ],
+    [
+      "IN",
       "census:211709",
       "city",
       "Roachdale town",
       "https://www.townofroachdale.org/town-council"
+    ],
+    [
+      "IN",
+      "census:179302",
+      "school_district",
+      "Speedway School Town",
+      "https://www.speedwayschools.org/boardoftrustees"
+    ],
+    [
+      "IN",
+      "census:179338",
+      "school_district",
+      "Steuben County Metropolitan School District",
+      "https://www.msdsteuben.k12.in.us/board"
+    ],
+    [
+      "IN",
+      "census:179284",
+      "school_district",
+      "Warsaw Community Schools",
+      "https://www.warsaw.k12.in.us/schoolboard"
     ],
     [
       "IN",
@@ -1958,6 +4392,13 @@
     ],
     [
       "MI",
+      "census:194328",
+      "school_district",
+      "Armada Area Schools",
+      "https://www.armadaschools.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
       "census:128370",
       "township",
       "Arvon township",
@@ -1971,6 +4412,13 @@
       "city",
       "Belleville city",
       "https://bellevilleonthelake.com/city-council"
+    ],
+    [
+      "MI",
+      "census:203260",
+      "school_district",
+      "Benzie County Central School",
+      "https://benzieschools.net/board-of-education/"
     ],
     [
       "MI",
@@ -2017,6 +4465,13 @@
     ["MI", "census:106577", "township", "Brady township", "https://bradytownship.org/trustees"],
     [
       "MI",
+      "census:203279",
+      "school_district",
+      "Britton Deerfield School District",
+      "https://www.bdschools.us/board-of-education/"
+    ],
+    [
+      "MI",
       "census:201918",
       "city",
       "Bronson city",
@@ -2036,7 +4491,21 @@
       "Caledonia village",
       "https://www.villageofcaledonia.org/about/officials/"
     ],
+    [
+      "MI",
+      "census:210427",
+      "school_district",
+      "Camden-Frontier School District",
+      "https://www.camdenfrontier.org/board-of-education"
+    ],
     ["MI", "census:128318", "city", "Carleton village", "https://carletonmi.us/village-officials/"],
+    [
+      "MI",
+      "census:188314",
+      "school_district",
+      "Center Line Public Schools",
+      "https://www.clps.org/apps/pages/MeettheBoard"
+    ],
     [
       "MI",
       "census:167087",
@@ -2053,10 +4522,31 @@
     ],
     [
       "MI",
+      "census:179914",
+      "school_district",
+      "Chippewa Valley Schools",
+      "https://www.chippewavalleyschools.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:201980",
+      "school_district",
+      "Climax-Scotts Community School District",
+      "https://www.csschools.net/ourdistrict/boardofeducation/"
+    ],
+    [
+      "MI",
       "census:106490",
       "township",
       "Colfax township",
       "https://www.colfaxtwp-huron.com/township-board"
+    ],
+    [
+      "MI",
+      "census:116962",
+      "school_district",
+      "Coopersville Public School District",
+      "https://coopersvillebroncos.org/our-district/board-of-education/"
     ],
     ["MI", "census:166834", "township", "Curtis township", "https://curtistownship.com/officials"],
     [
@@ -2068,10 +4558,24 @@
     ],
     [
       "MI",
+      "census:116902",
+      "school_district",
+      "Dansville Schools",
+      "https://www.dansville.org/board-of-education/"
+    ],
+    [
+      "MI",
       "census:128284",
       "city",
       "Davison city",
       "https://www.cityofdavisonmi.gov/319/City-Council"
+    ],
+    [
+      "MI",
+      "census:116987",
+      "school_district",
+      "Dearborn City School District",
+      "https://dearbornschools.org/district/board-of-education/"
     ],
     [
       "MI",
@@ -2086,6 +4590,13 @@
       "city",
       "Dexter city",
       "https://dextermi.gov/government/city_council_directory.php"
+    ],
+    [
+      "MI",
+      "census:116895",
+      "school_district",
+      "Dollar Bay-Tamarack City Area Schools",
+      "https://www.dbschools.us/board-of-education"
     ],
     ["MI", "census:128262", "city", "Douglas city", "https://www.douglasmi.gov/1286/City-Council"],
     [
@@ -2111,10 +4622,24 @@
     ],
     [
       "MI",
+      "census:116894",
+      "school_district",
+      "Elm River Township School District",
+      "https://www.elmriver.school/board-of-education/"
+    ],
+    [
+      "MI",
       "census:204668",
       "city",
       "Evart city",
       "https://www.evart.org/city_government/city_council_and_mayor.php"
+    ],
+    [
+      "MI",
+      "census:210452",
+      "school_district",
+      "Evart Public Schools",
+      "https://evartps.org/our-district/board-member-directory/"
     ],
     [
       "MI",
@@ -2130,6 +4655,13 @@
       "city",
       "Frankfort city",
       "https://www.frankfortmich.com/government/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:179805",
+      "school_district",
+      "Frankfort-Elberta Area Schools",
+      "https://www.frankfort.k12.mi.us/home/board-of-education"
     ],
     [
       "MI",
@@ -2168,6 +4700,13 @@
     ],
     [
       "MI",
+      "census:179898",
+      "school_district",
+      "Godfrey-Lee Public Schools",
+      "https://www.godfrey-lee.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
       "census:208384",
       "township",
       "Goodland township",
@@ -2179,6 +4718,13 @@
       "city",
       "Grand Blanc city",
       "https://www.cityofgrandblancmi.gov/our_residents/city_departments/council/council_members.php"
+    ],
+    [
+      "MI",
+      "census:116964",
+      "school_district",
+      "Grand Haven Area Public Schools",
+      "https://www.ghaps.org/district/board-of-ed/"
     ],
     [
       "MI",
@@ -2217,6 +4763,13 @@
     ],
     [
       "MI",
+      "census:210418",
+      "school_district",
+      "Harper Creek Community Schools",
+      "https://www.harpercreek.net/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
       "census:166854",
       "township",
       "Helena township",
@@ -2231,10 +4784,31 @@
     ],
     [
       "MI",
+      "census:212813",
+      "school_district",
+      "Holt Public Schools",
+      "https://www.hpsk12.net/board-of-education/meet-our-board-members/"
+    ],
+    [
+      "MI",
       "census:167195",
       "township",
       "Holton township",
       "https://holtontownship.com/government/elected-officials/"
+    ],
+    [
+      "MI",
+      "census:106641",
+      "school_district",
+      "Hopkins Public Schools",
+      "https://hpsvikings.org/our-district/boe/"
+    ],
+    [
+      "MI",
+      "census:116924",
+      "school_district",
+      "Howell Public Schools",
+      "https://www.howellschools.com/services/board_of_education/meet_the_board"
     ],
     [
       "MI",
@@ -2249,6 +4823,13 @@
       "city",
       "Hudsonville city",
       "https://www.hudsonville.org/directory/city_commission.php"
+    ],
+    [
+      "MI",
+      "census:179962",
+      "school_district",
+      "Hudsonville Public School District",
+      "https://www.hudsonvillepublicschools.org/boe/boardofed"
     ],
     [
       "MI",
@@ -2274,6 +4855,13 @@
     ],
     [
       "MI",
+      "census:179899",
+      "school_district",
+      "Kelloggsville Public Schools",
+      "https://www.kvilleps.org/about-us/boe/"
+    ],
+    [
+      "MI",
       "census:166713",
       "city",
       "Kentwood city",
@@ -2285,6 +4873,13 @@
       "city",
       "Kingsford city",
       "https://www.kingsfordmi.gov/166/City-Council"
+    ],
+    [
+      "MI",
+      "census:179915",
+      "school_district",
+      "L'Anse Creuse Public Schools",
+      "https://www.lc-ps.org/board-of-education/"
     ],
     [
       "MI",
@@ -2310,10 +4905,31 @@
     ["MI", "census:106342", "city", "Leslie city", "https://www.cityofleslie.org/213/City-Council"],
     [
       "MI",
+      "census:211358",
+      "school_district",
+      "Leslie Public Schools",
+      "https://www.lesliek12.net/board-of-education/"
+    ],
+    [
+      "MI",
       "census:166676",
       "city",
       "Litchfield city",
       "https://cityoflitchfield.org/city-council/"
+    ],
+    [
+      "MI",
+      "census:116941",
+      "school_district",
+      "Ludington Area School District",
+      "https://www.lasd.net/school-board/"
+    ],
+    [
+      "MI",
+      "census:106657",
+      "school_district",
+      "Mackinaw City Public Schools",
+      "https://mackcity.k12.mi.us/our-district/school-board/"
     ],
     [
       "MI",
@@ -2328,6 +4944,20 @@
       "city",
       "Marion village",
       "https://marionmichigan.org/government/village_council.php"
+    ],
+    [
+      "MI",
+      "census:213181",
+      "school_district",
+      "Mason Consolidated Schools",
+      "https://eriemason.k12.mi.us/board-of-education"
+    ],
+    [
+      "MI",
+      "census:116940",
+      "school_district",
+      "Mason County Eastern District",
+      "https://www.mceschools.com/school-board"
     ],
     ["MI", "census:185910", "city", "Maybee village", "https://maybeevillage.com/village-council/"],
     [
@@ -2347,6 +4977,13 @@
     ["MI", "census:166788", "city", "Merrill village", "https://www.merrillvillage.com/officials/"],
     [
       "MI",
+      "census:211359",
+      "school_district",
+      "Michigan Center School District",
+      "https://www.mccardinals.org/board/index"
+    ],
+    [
+      "MI",
       "census:128316",
       "city",
       "Midland city",
@@ -2358,6 +4995,13 @@
       "city",
       "Milan city",
       "https://www.milanmi.gov/city_hall/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:179960",
+      "school_district",
+      "Mio-AuSable Schools",
+      "https://www.miok12.net/board-of-education/"
     ],
     ["MI", "census:166807", "city", "Morrice village", "https://morrice.mi.us/village-council/"],
     [
@@ -2401,6 +5045,13 @@
       "city",
       "Niles city",
       "https://www.nilesmi.org/government/city_council/elected_officials.php"
+    ],
+    [
+      "MI",
+      "census:179929",
+      "school_district",
+      "North Central Area Schools",
+      "https://ncajets.org/district/board-of-education/"
     ],
     ["MI", "census:166756", "city", "Norton Shores city", "https://nortonshores.org/officials"],
     [
@@ -2476,6 +5127,13 @@
     ],
     [
       "MI",
+      "census:210428",
+      "school_district",
+      "Reading Community Schools",
+      "https://www.readingrangers.org/about-us/board-of-education/"
+    ],
+    [
+      "MI",
       "census:128332",
       "city",
       "Reed City city",
@@ -2508,6 +5166,13 @@
       "city",
       "Rockford city",
       "https://www.rockford.mi.us/city_hall/government/city_council/council_members.php"
+    ],
+    [
+      "MI",
+      "census:179892",
+      "school_district",
+      "Rockford Public Schools",
+      "https://www.rockfordschools.org/our-district/board-of-education/meet-the-board/"
     ],
     [
       "MI",
@@ -2558,6 +5223,13 @@
       "city",
       "South Haven city",
       "https://www.southhavenmi.gov/government/city_council.php"
+    ],
+    [
+      "MI",
+      "census:213029",
+      "school_district",
+      "South Lyon Community Schools",
+      "https://www.slcs.us/board_of_education/board_members/index.php"
     ],
     [
       "MI",
@@ -2622,6 +5294,20 @@
     ["MI", "census:204675", "township", "Valley township", "https://valleytwp.org/boards.htm"],
     [
       "MI",
+      "census:106694",
+      "school_district",
+      "Vestaburg Community Schools",
+      "https://www.vcs-k12.net/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:210435",
+      "school_district",
+      "Vicksburg Community Schools",
+      "https://www.vicksburgschools.org/our-district/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
       "census:213144",
       "city",
       "Vicksburg village",
@@ -2636,10 +5322,45 @@
     ],
     [
       "MI",
+      "census:210442",
+      "school_district",
+      "Warren Consolidated Schools",
+      "https://www.wcskids.com/board_of_education"
+    ],
+    [
+      "MI",
+      "census:179955",
+      "school_district",
+      "Waterford School District",
+      "https://www.waterford.k12.mi.us/our-district/administration-departments/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:201990",
+      "school_district",
+      "Wayne-Westland Community School District",
+      "https://www.wwcsd.net/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179875",
+      "school_district",
+      "Webberville Community Schools",
+      "https://www.webbervilleschools.org/district/board-of-education/"
+    ],
+    [
+      "MI",
       "census:167333",
       "township",
       "Webster township",
       "https://www.twp.webster.mi.us/government/boards___commissions/board_of_trustees.php"
+    ],
+    [
+      "MI",
+      "census:179925",
+      "school_district",
+      "Wells Township School District",
+      "https://wellstownshipschool.org/school-board/"
     ],
     [
       "MI",
@@ -2650,6 +5371,13 @@
     ],
     [
       "MI",
+      "census:211546",
+      "school_district",
+      "West Ottawa Public School District",
+      "https://www.westottawa.net/board-of-education/"
+    ],
+    [
+      "MI",
       "census:128356",
       "city",
       "Westland city",
@@ -2657,10 +5385,24 @@
     ],
     [
       "MI",
+      "census:180003",
+      "school_district",
+      "Wyandotte City School District",
+      "https://www.wyandotte.org/district/board-of-education/"
+    ],
+    [
+      "MI",
       "census:167094",
       "township",
       "Yates township",
       "https://yatestownship.com/board-members/"
+    ],
+    [
+      "MI",
+      "census:116965",
+      "school_district",
+      "Zeeland Public Schools",
+      "https://www.zps.org/about-us/board-of-education/"
     ],
     [
       "MN",
@@ -2809,10 +5551,101 @@
     ],
     [
       "MO",
+      "census:194342",
+      "school_district",
+      "Bevier C-4 School District",
+      "https://www.bevierschools.com/school-board"
+    ],
+    [
+      "MO",
+      "census:117251",
+      "school_district",
+      "Branson R-IV School District",
+      "https://www.branson.k12.mo.us/district/school_board"
+    ],
+    [
+      "MO",
+      "census:203346",
+      "school_district",
+      "Cameron R-I School District",
+      "https://www.cameron.k12.mo.us/board-members"
+    ],
+    [
+      "MO",
       "census:168730",
       "county",
       "Clark County",
       "https://clarkcountymo.org/county-offices/county-commission/"
+    ],
+    [
+      "MO",
+      "census:180367",
+      "school_district",
+      "Climax Springs R-IV School District",
+      "https://www.cspringsr4.org/board"
+    ],
+    [
+      "MO",
+      "census:150961",
+      "special_district",
+      "Creve Coeur Fire Protection District",
+      "https://www.crevecoeurfire.org/board-of-directors"
+    ],
+    [
+      "MO",
+      "census:180471",
+      "school_district",
+      "Doniphan R-I School District",
+      "https://www.doniphanr1.k12.mo.us/district/school_board/board_members"
+    ],
+    [
+      "MO",
+      "census:180501",
+      "school_district",
+      "Forsyth R-III School District",
+      "https://forsythpanthers.org/school-board/"
+    ],
+    [
+      "MO",
+      "census:117239",
+      "school_district",
+      "Gilliam C-4 School District",
+      "https://www.gilliamschools.com/board-of-education.html"
+    ],
+    [
+      "MO",
+      "census:192698",
+      "special_district",
+      "Golden Valley Memorial Hospital District",
+      "https://www.gvmh.org/leadership/"
+    ],
+    [
+      "MO",
+      "census:180464",
+      "school_district",
+      "Halfway R-III School District",
+      "https://www.halfwayschools.org/school-board.html"
+    ],
+    [
+      "MO",
+      "census:186337",
+      "school_district",
+      "Hartville R-II School District",
+      "https://www.hartville.k12.mo.us/our-district/board-of-education"
+    ],
+    [
+      "MO",
+      "census:202097",
+      "school_district",
+      "Henry County R-I School District",
+      "https://www.henrycountyr1.k12.mo.us/boardofeducation"
+    ],
+    [
+      "MO",
+      "census:180352",
+      "school_district",
+      "Hume R-VIII School District",
+      "https://www.humer8.k12.mo.us/school-board-information"
     ],
     [
       "MO",
@@ -2830,10 +5663,45 @@
     ],
     [
       "MO",
+      "census:117171",
+      "school_district",
+      "Oak Hill R-I School District",
+      "https://district.oakhillr1.k12.mo.us/home/board-of-education"
+    ],
+    [
+      "MO",
+      "census:129839",
+      "special_district",
+      "Odessa Fire Protection District",
+      "https://www.odessafiredistrict.org/district-board-members"
+    ],
+    [
+      "MO",
+      "census:180445",
+      "school_district",
+      "Paris R-II School District",
+      "https://www.pariscoyotes.com/district/board-of-education"
+    ],
+    [
+      "MO",
+      "census:203372",
+      "school_district",
+      "Renick R-V School District",
+      "https://www.renick.k12.mo.us/board-of-education"
+    ],
+    [
+      "MO",
       "census:168770",
       "county",
       "Scotland County",
       "https://www.scotlandcountymo.org/elected-officials"
+    ],
+    [
+      "MO",
+      "census:210513",
+      "school_district",
+      "Senath-Hornersville C-8 School District",
+      "https://www.shslions.org/school-board.html"
     ],
     [
       "MO",
@@ -2844,6 +5712,13 @@
     ],
     [
       "MO",
+      "census:211552",
+      "school_district",
+      "Sparta R-III School District",
+      "https://www.sparta.k12.mo.us/board-of-education-homepage"
+    ],
+    [
+      "MO",
       "census:212058",
       "city",
       "St. Joseph city",
@@ -2851,10 +5726,52 @@
     ],
     [
       "MO",
+      "census:150530",
+      "special_district",
+      "Union Fire Protection District",
+      "https://www.unionfd.org/board-members"
+    ],
+    [
+      "MO",
+      "census:150648",
+      "special_district",
+      "Valle Ambulance District",
+      "https://valleems.org/board-of-directors.html"
+    ],
+    [
+      "MO",
       "census:168775",
       "county",
       "Washington County",
       "https://www.washingtoncountymo.us/county-commissioners/"
+    ],
+    [
+      "MO",
+      "census:203360",
+      "school_district",
+      "Winfield R-IV School District",
+      "https://www.winfield.k12.mo.us/school-board"
+    ],
+    [
+      "MO",
+      "census:180509",
+      "school_district",
+      "Worth County R-III School District",
+      "https://www.wc.k12.mo.us/boe"
+    ],
+    [
+      "MT",
+      "census:139011",
+      "school_district",
+      "Flathead Valley Cmnty College",
+      "https://www.fvcc.edu/about/board-administration/administration"
+    ],
+    [
+      "MT",
+      "census:204883",
+      "school_district",
+      "Miles Community College",
+      "https://www.milescc.edu/AboutUs/Board/"
     ],
     [
       "NC",
@@ -3451,17 +6368,17 @@
     ],
     [
       "NJ",
-      "census:181220",
-      "school_district",
-      "Egg Harbor Township School District",
-      "https://www.eht.k12.nj.us/board-members"
-    ],
-    [
-      "NJ",
       "census:170252",
       "township",
       "Egg Harbor township",
       "https://www.ehtnj.gov/government/elected_officials/index.php"
+    ],
+    [
+      "NJ",
+      "census:181220",
+      "school_district",
+      "Egg Harbor Township School District",
+      "https://www.eht.k12.nj.us/board-members"
     ],
     ["NJ", "census:184022", "township", "Ewing township", "https://ewingnj.org/our-council"],
     [
@@ -3933,18 +6850,104 @@
     ],
     [
       "NM",
+      "census:109441",
+      "school_district",
+      "Albuquerque Public Schools",
+      "https://www.aps.edu/about-us/board"
+    ],
+    [
+      "NM",
+      "census:131027",
+      "city",
+      "Angel Fire village",
+      "https://www.angelfirenm.gov/193/Mayor-Council"
+    ],
+    ["NM", "census:131030", "city", "Bayard city", "https://www.cityofbayardnm.gov/citycouncil"],
+    [
+      "NM",
+      "census:184187",
+      "city",
+      "Bloomfield city",
+      "https://www.bloomfieldnm.gov/mayor-and-city-council"
+    ],
+    [
+      "NM",
+      "census:117774",
+      "school_district",
+      "Bloomfield Municipal Schools",
+      "https://www.bsin.k12.nm.us/about_us/school_board"
+    ],
+    [
+      "NM",
+      "census:131034",
+      "city",
+      "Chama village",
+      "https://www.villageofchama.com/village-council"
+    ],
+    [
+      "NM",
+      "census:208790",
+      "city",
+      "Cimarron village",
+      "https://www.villageofcimarron.net/villagecouncil.html"
+    ],
+    [
+      "NM",
+      "census:131032",
+      "city",
+      "Cloudcroft village",
+      "https://www.cloudcroftvillage.com/village-council/"
+    ],
+    [
+      "NM",
       "census:170381",
       "city",
       "Eagle Nest village",
       "https://www.eaglenest.org/departments/elected_officials.php"
     ],
+    [
+      "NM",
+      "census:117771",
+      "school_district",
+      "Elida Municipal Schools",
+      "https://www.elidaschools.net/school-board-2"
+    ],
+    ["NM", "census:170406", "city", "Farmington city", "https://farmingtonnm.gov/141/City-Council"],
+    [
+      "NM",
+      "census:131041",
+      "city",
+      "Grants city",
+      "https://www.grantsnm.gov/Government/City-Council"
+    ],
     ["NM", "census:131031", "city", "Hobbs city", "https://www.hobbsnm.gov/commission.html"],
+    [
+      "NM",
+      "census:244807",
+      "city",
+      "Kirtland town",
+      "https://kirtlandnm.org/_page/town_council.php"
+    ],
     [
       "NM",
       "census:170379",
       "city",
       "Los Ranchos de Albuquerque village",
       "https://www.losranchosnm.gov/board-of-trustees"
+    ],
+    [
+      "NM",
+      "census:139353",
+      "school_district",
+      "Luna Community College",
+      "https://luna.edu/about/board_of_trustees/index.php"
+    ],
+    [
+      "NM",
+      "census:109447",
+      "school_district",
+      "Melrose Public Schools",
+      "https://www.melroseschools.org/schoolboard"
     ],
     [
       "NM",
@@ -3955,6 +6958,35 @@
     ],
     [
       "NM",
+      "census:170410",
+      "city",
+      "Moriarty city",
+      "https://www.moriartynm.org/info/city-council"
+    ],
+    [
+      "NM",
+      "census:137111",
+      "school_district",
+      "New Mexico Junior College",
+      "https://www.nmjc.edu/about/board/index.aspx"
+    ],
+    [
+      "NM",
+      "census:203462",
+      "school_district",
+      "Pecos Independent Schools",
+      "https://www.pecos.k12.nm.us/school-board"
+    ],
+    [
+      "NM",
+      "census:170401",
+      "city",
+      "Portales city",
+      "https://www.portalesnm.gov/government/city_council/index.php"
+    ],
+    ["NM", "census:131038", "city", "Red River town", "https://www.redrivernm.gov/town-council"],
+    [
+      "NM",
       "census:186596",
       "city",
       "Ruidoso village",
@@ -3962,10 +6994,31 @@
     ],
     [
       "NM",
+      "census:117768",
+      "school_district",
+      "San Jon Municipal Schools",
+      "https://www.sanjonschools.com/school-board-members"
+    ],
+    [
+      "NM",
       "census:131028",
       "city",
       "Sunland Park city",
       "https://www.sunlandpark-nm.gov/government/elected-officials/"
+    ],
+    [
+      "NM",
+      "census:208789",
+      "city",
+      "Tijeras village",
+      "https://www.tijerasnm.gov/village-council/"
+    ],
+    [
+      "NM",
+      "census:170395",
+      "city",
+      "Wagon Mound village",
+      "https://www.wagonmound.org/mayorandcouncil"
     ],
     [
       "NY",
@@ -4329,13 +7382,6 @@
     ],
     [
       "NY",
-      "census:186686",
-      "township",
-      "DeWitt town",
-      "https://www.dewittny.gov/government/town_board/index.php"
-    ],
-    [
-      "NY",
       "census:153269",
       "special_district",
       "Deer Park Fire District 14",
@@ -4347,6 +7393,13 @@
       "school_district",
       "Deposit Central School District",
       "https://www.depositcsd.org/BoardofEducation.aspx"
+    ],
+    [
+      "NY",
+      "census:186686",
+      "township",
+      "DeWitt town",
+      "https://www.dewittny.gov/government/town_board/index.php"
     ],
     [
       "NY",
@@ -5581,17 +8634,17 @@
     ],
     [
       "NY",
-      "census:117867",
-      "school_district",
-      "Utica City School District",
-      "https://www.uticaschools.org/board-of-education/board-members"
-    ],
-    [
-      "NY",
       "census:194800",
       "city",
       "Utica city",
       "https://www.cityofutica.com/government/common-council/common-council-members/index"
+    ],
+    [
+      "NY",
+      "census:117867",
+      "school_district",
+      "Utica City School District",
+      "https://www.uticaschools.org/board-of-education/board-members"
     ],
     [
       "NY",
@@ -5757,10 +8810,38 @@
     ],
     [
       "OH",
+      "census:111235",
+      "school_district",
+      "Clyde-Green Springs Exempted Village School District",
+      "https://clyde.k12.oh.us/board-of-education/"
+    ],
+    [
+      "OH",
+      "census:182003",
+      "school_district",
+      "Columbia Local School District",
+      "https://www.columbia.k12.oh.us/BoardofEducation.aspx"
+    ],
+    [
+      "OH",
+      "census:118154",
+      "school_district",
+      "Dayton City School District",
+      "https://dps.k12.oh.us/meet-the-board/"
+    ],
+    [
+      "OH",
       "census:110902",
       "township",
       "Delhi township",
       "https://www.delhi.oh.us/284/Board-of-Trustees"
+    ],
+    [
+      "OH",
+      "census:203589",
+      "school_district",
+      "Fairbanks Local School District",
+      "https://www.fairbanks.k12.oh.us/board-of-education"
     ],
     [
       "OH",
@@ -5771,10 +8852,45 @@
     ],
     [
       "OH",
+      "census:182062",
+      "school_district",
+      "Field Local School District",
+      "https://www.fieldlocalschools.org/board-of-education/index"
+    ],
+    [
+      "OH",
+      "census:118101",
+      "school_district",
+      "Forest Hills Local School District",
+      "https://www.foresthills.edu/board-of-education/"
+    ],
+    [
+      "OH",
+      "census:203578",
+      "school_district",
+      "Franklin Local School District",
+      "https://www.franklinlocalschools.org/about-us/school-board/board-members/"
+    ],
+    [
+      "OH",
+      "census:118206",
+      "school_district",
+      "Girard City School District",
+      "https://www.girardcityschools.org/school-board"
+    ],
+    [
+      "OH",
       "census:172639",
       "city",
       "Gnadenhutten village",
       "https://villageofgnadenhutten.org/village-council/"
+    ],
+    [
+      "OH",
+      "census:154095",
+      "special_district",
+      "Greene Soil and Water Conservation District",
+      "https://www.greeneswcd.org/board-members"
     ],
     [
       "OH",
@@ -5806,6 +8922,20 @@
     ],
     [
       "OH",
+      "census:154142",
+      "special_district",
+      "Lake County Soil and Water Conservation District",
+      "https://lakeconservation.org/who-we-are/board-of-supervisors/"
+    ],
+    [
+      "OH",
+      "census:111121",
+      "school_district",
+      "Lima City School District",
+      "https://www.limacityschools.org/schoolboard"
+    ],
+    [
+      "OH",
       "census:172404",
       "city",
       "Lockbourne village",
@@ -5824,6 +8954,20 @@
       "township",
       "Margaretta township",
       "https://www.margarettatwp.org/elected-officials"
+    ],
+    [
+      "OH",
+      "census:118104",
+      "school_district",
+      "Mariemont City School District",
+      "https://www.mariemontschools.org/BoardofEducation.aspx"
+    ],
+    [
+      "OH",
+      "census:111201",
+      "school_district",
+      "Maumee City School District",
+      "https://www.maumee.k12.oh.us/board_of_education/index.php"
     ],
     [
       "OH",
@@ -5848,6 +8992,13 @@
     ],
     [
       "OH",
+      "census:111176",
+      "school_district",
+      "North College Hill City School District",
+      "https://www.nchcityschools.org/board-of-education/index"
+    ],
+    [
+      "OH",
       "census:110929",
       "township",
       "Perry township",
@@ -5862,19 +9013,71 @@
     ],
     [
       "OH",
+      "census:118145",
+      "school_district",
+      "Ridgedale Local School District",
+      "https://www.ridgedale.k12.oh.us/board-of-education"
+    ],
+    [
+      "OH",
       "census:173164",
       "township",
       "Shalersville township",
       "https://www.shalersvilletwp.com/township-officials"
     ],
+    [
+      "OH",
+      "census:203580",
+      "school_district",
+      "Shelby City School District",
+      "https://shelbyk12.org/district/board-of-education/"
+    ],
     ["OH", "census:110725", "city", "Solon city", "https://www.solonohio.gov/594/Council-Members"],
     ["OH", "census:194854", "city", "South Euclid city", "https://southeuclid.gov/citycouncil/"],
+    [
+      "OH",
+      "census:118105",
+      "school_district",
+      "Southwest Local School District",
+      "https://www.southwestschools.org/departments/board-of-education/members/"
+    ],
+    [
+      "OH",
+      "census:210766",
+      "school_district",
+      "Sylvania City School District",
+      "https://www.sylvania.k12.oh.us/BoardofEducation.aspx"
+    ],
+    [
+      "OH",
+      "census:182011",
+      "school_district",
+      "Toledo City School District",
+      "https://www.tps.org/board_of_education"
+    ],
     [
       "OH",
       "census:172861",
       "township",
       "Washington township",
       "https://wtwpdublinoh.gov/government/township-trustees/"
+    ],
+    ["OR", "census:173669", "city", "Albany city", "https://albanyoregon.gov/council"],
+    [
+      "OR",
+      "census:187147",
+      "city",
+      "Amity city",
+      "https://www.amityoregon.gov/government/mayor-council/"
+    ],
+    ["OR", "census:205213", "city", "Astoria city", "https://www.astoria.gov/City_Council.aspx"],
+    ["OR", "census:193960", "city", "Bend city", "https://bendoregon.gov/city-council/"],
+    [
+      "OR",
+      "census:133445",
+      "school_district",
+      "Blue Mountain Community College District",
+      "https://bluecc.edu/board-of-education/"
     ],
     [
       "OR",
@@ -5883,7 +9086,22 @@
       "Columbia County",
       "https://www.columbiacountyor.gov/elected-officials"
     ],
+    [
+      "OR",
+      "census:210862",
+      "school_district",
+      "Columbia Gorge Community College District",
+      "https://www.cgcc.edu/board-of-education"
+    ],
+    [
+      "OR",
+      "census:133208",
+      "city",
+      "Coos Bay city",
+      "https://www.coosbayor.gov/government/city-council"
+    ],
     ["OR", "census:173702", "city", "Dufur city", "https://cityofdufur.org/pages/city-council"],
+    ["OR", "census:133224", "city", "Dunes City city", "https://www.dunescity.gov/city-council"],
     [
       "OR",
       "census:202430",
@@ -5891,13 +9109,62 @@
       "Florence city",
       "https://www.ci.florence.or.us/166/City-Council"
     ],
+    ["OR", "census:173689", "city", "Garibaldi city", "https://garibaldi.gov/city-council/"],
+    ["OR", "census:184237", "city", "Heppner city", "https://cityofheppner.org/city-council/"],
+    ["OR", "census:173684", "city", "Ione city", "https://cityofioneoregon.gov/city-council/"],
+    ["OR", "census:211429", "city", "Irrigon city", "https://ci.irrigon.or.us/city-council/"],
+    ["OR", "census:202432", "city", "Jefferson city", "https://jeffersonoregon.org/city-council/"],
     ["OR", "census:173701", "city", "Joseph city", "https://josephoregon.org/pages/city-council"],
+    ["OR", "census:202433", "city", "Keizer city", "https://www.keizeror.gov/164/City-Council"],
+    [
+      "OR",
+      "census:205254",
+      "school_district",
+      "Klamath Comm College District",
+      "https://www.klamathcc.edu/en-US/about/board-of-education/"
+    ],
+    ["OR", "census:209215", "city", "Lafayette city", "https://lafayetteoregon.gov/mayor_council"],
+    [
+      "OR",
+      "census:133221",
+      "city",
+      "Lakeview town",
+      "https://townoflakeview.org/town-council-mayor/"
+    ],
+    [
+      "OR",
+      "census:173670",
+      "city",
+      "Lebanon city",
+      "https://www.lebanonoregon.gov/366/Mayor-City-Council"
+    ],
+    [
+      "OR",
+      "census:184243",
+      "city",
+      "Lincoln City city",
+      "https://www.lincolncityor.gov/government/city-council"
+    ],
+    [
+      "OR",
+      "census:205743",
+      "school_district",
+      "Linn-benton Cmty College",
+      "https://www.linnbenton.edu/about/board/index.php"
+    ],
     [
       "OR",
       "census:205220",
       "city",
       "Manzanita city",
       "https://ci.manzanita.or.us/council-commission-committee-directory/"
+    ],
+    [
+      "OR",
+      "census:191291",
+      "city",
+      "Medford city",
+      "https://www.medfordoregon.gov/Government/Mayor-City-Council"
     ],
     [
       "OR",
@@ -5908,6 +9175,35 @@
     ],
     [
       "OR",
+      "census:209188",
+      "city",
+      "Milwaukie city",
+      "https://www.milwaukieoregon.gov/government/city_council/index.php"
+    ],
+    [
+      "OR",
+      "census:173640",
+      "city",
+      "North Bend city",
+      "https://www.northbendoregon.gov/21039/City-Council"
+    ],
+    [
+      "OR",
+      "census:111623",
+      "city",
+      "North Plains city",
+      "https://northplains.gov/government/city_council/members/index.php"
+    ],
+    ["OR", "census:111604", "city", "Phoenix city", "https://www.phoenixoregon.gov/city-council/"],
+    [
+      "OR",
+      "census:133442",
+      "school_district",
+      "Portland Cmty College",
+      "https://www.pcc.edu/board/members/"
+    ],
+    [
+      "OR",
       "census:173642",
       "city",
       "Prineville city",
@@ -5915,10 +9211,54 @@
     ],
     [
       "OR",
+      "census:173644",
+      "city",
+      "Redmond city",
+      "https://www.redmondoregon.gov/government/city-council/city-council"
+    ],
+    [
+      "OR",
+      "census:173649",
+      "city",
+      "Roseburg city",
+      "https://roseburgor.gov/your-government/mayor-council"
+    ],
+    [
+      "OR",
       "census:191290",
       "city",
       "Seaside city",
       "https://www.cityofseaside.us/295/City-Council"
+    ],
+    ["OR", "census:173703", "city", "Shaniko city", "https://cityofshaniko.gov/city-council"],
+    [
+      "OR",
+      "census:111794",
+      "school_district",
+      "Southwestern Oregon Community College",
+      "https://www.socc.edu/board-of-education/"
+    ],
+    [
+      "OR",
+      "census:173665",
+      "city",
+      "Springfield city",
+      "https://www.springfield-or.gov/city/mayor-and-city-council/council/"
+    ],
+    ["OR", "census:111588", "city", "Sumpter city", "https://cityofsumpteror.com/council"],
+    [
+      "OR",
+      "census:173672",
+      "city",
+      "Sweet Home city",
+      "https://www.sweethomeor.gov/1196/City-Council"
+    ],
+    [
+      "OR",
+      "census:173704",
+      "city",
+      "The Dalles city",
+      "https://www.thedalles.gov/government/city_council/index.php"
     ],
     [
       "OR",
@@ -5934,6 +9274,22 @@
       "Union city",
       "https://www.cityofunionor.gov/pages/city-council"
     ],
+    [
+      "OR",
+      "census:202431",
+      "city",
+      "Waldport city",
+      "https://www.waldportoregon.gov/1204/City-Council"
+    ],
+    [
+      "OR",
+      "census:173633",
+      "city",
+      "Wilsonville city",
+      "https://www.wilsonvilleoregon.gov/1509/Mayor-and-City-Council"
+    ],
+    ["OR", "census:209217", "city", "Yamhill city", "https://cityofyamhill.org/city-council-2/"],
+    ["OR", "census:133213", "city", "Yoncalla city", "https://www.cityofyoncalla.org/officials"],
     [
       "PA",
       "census:188534",
@@ -6606,6 +9962,41 @@
       "Wolfforth city",
       "https://www.wolfforthtx.us/government/city_council.php"
     ],
+    [
+      "UT",
+      "census:224777",
+      "school_district",
+      "Canyons School District",
+      "https://www.canyonsdistrict.org/leadership/board/"
+    ],
+    [
+      "UT",
+      "census:187827",
+      "school_district",
+      "Granite School District",
+      "https://www.graniteschools.org/board/"
+    ],
+    [
+      "UT",
+      "census:211615",
+      "school_district",
+      "Jordan School District",
+      "https://jordandistrict.org/board/"
+    ],
+    [
+      "UT",
+      "census:211088",
+      "school_district",
+      "Salt Lake City School District",
+      "https://www.slcschools.org/board-of-education-home"
+    ],
+    [
+      "UT",
+      "census:188588",
+      "school_district",
+      "Wasatch School District",
+      "https://wasatch.edu/board-of-education/"
+    ],
     ["VT", "census:135969", "township", "Andover town", "https://www.andovervt.org/selectboard"],
     [
       "VT",
@@ -6957,6 +10348,14 @@
       "Bainbridge Island city",
       "https://bainbridgewa.gov/217/City-Council"
     ],
+    ["WA", "census:176890", "city", "Blaine city", "https://www.ci.blaine.wa.us/327/City-Council"],
+    [
+      "WA",
+      "census:202758",
+      "city",
+      "Bonney Lake city",
+      "https://www.bonneylake.gov/220/City-Council"
+    ],
     [
       "WA",
       "census:136125",
@@ -6978,6 +10377,7 @@
       "Cathlamet town",
       "https://www.townofcathlamet.com/elected-officials-1"
     ],
+    ["WA", "census:136103", "city", "Chelan city", "https://www.cityofchelan.gov/206/City-Council"],
     [
       "WA",
       "census:176881",
@@ -6985,6 +10385,7 @@
       "Chewelah city",
       "https://www.cityofchewelah.org/1290/City-Council"
     ],
+    ["WA", "census:176848", "city", "Cle Elum city", "https://cleelum.gov/city-council"],
     [
       "WA",
       "census:114606",
@@ -7008,10 +10409,46 @@
     ],
     [
       "WA",
+      "census:209722",
+      "city",
+      "East Wenatchee city",
+      "https://www.eastwenatcheewa.gov/249/City-Council"
+    ],
+    [
+      "WA",
       "census:209741",
       "city",
       "Edmonds city",
       "https://edmondswa.gov/government/city_council"
+    ],
+    [
+      "WA",
+      "census:209718",
+      "city",
+      "Entiat city",
+      "https://www.entiatwa.us/your_government/city_council_directory.php"
+    ],
+    ["WA", "census:176870", "city", "Fife city", "https://www.fifewa.gov/170/City-Council"],
+    [
+      "WA",
+      "census:176849",
+      "city",
+      "Goldendale city",
+      "https://www.ci.goldendale.wa.us/your-government/city-council"
+    ],
+    [
+      "WA",
+      "census:136119",
+      "city",
+      "Harrington city",
+      "https://www.harrington.city/about/government/city-council/"
+    ],
+    [
+      "WA",
+      "census:209729",
+      "city",
+      "Kenmore city",
+      "https://www.kenmorewa.gov/government/city-council"
     ],
     [
       "WA",
@@ -7028,12 +10465,48 @@
       "Lake Stevens city",
       "https://www.lakestevenswa.gov/320/Council-Members"
     ],
+    ["WA", "census:114616", "city", "Mansfield town", "https://townofmansfield.net/council"],
+    ["WA", "census:205597", "city", "Monroe city", "https://www.monroewa.gov/66/City-Council"],
+    ["WA", "census:212137", "city", "Mukilteo city", "https://mukilteowa.gov/316/City-Council"],
     ["WA", "census:114636", "city", "Napavine city", "https://www.cityofnapavine.com/citycouncil"],
     ["WA", "census:209727", "city", "North Bend city", "https://northbendwa.gov/74/City-Council"],
     ["WA", "census:114622", "city", "Oak Harbor city", "https://oakharbor.gov/466/City-Council"],
+    ["WA", "census:136113", "city", "Poulsbo city", "https://poulsbo.gov/meet-the-council/"],
     ["WA", "census:114612", "city", "Prosser city", "https://cityofprosser.com/council"],
+    [
+      "WA",
+      "census:136102",
+      "city",
+      "Richland city",
+      "https://www.richlandwa.gov/government/city-leadership/city-council"
+    ],
     ["WA", "census:205586", "city", "Rock Island city", "https://www.rockislandwa.gov/citycouncil"],
     ["WA", "census:114645", "city", "Rockford town", "https://rockfordwa.com/mayor-council.html"],
+    [
+      "WA",
+      "census:176845",
+      "city",
+      "Sammamish city",
+      "https://www.sammamish.us/government/city-council"
+    ],
+    [
+      "WA",
+      "census:202759",
+      "city",
+      "Sedro-Woolley city",
+      "https://www.sedro-woolley.gov/governing_bodies/city_council/index.php"
+    ],
+    ["WA", "census:209751", "city", "Selah city", "https://selahwa.gov/167/City-Council"],
+    [
+      "WA",
+      "census:184256",
+      "city",
+      "Snohomish city",
+      "https://www.snohomishwa.gov/823/City-Council"
+    ],
+    ["WA", "census:205587", "city", "Soap Lake city", "https://www.soaplakewa.gov/city-council"],
+    ["WA", "census:209732", "city", "South Cle Elum town", "https://southcleelum.org/town-council"],
+    ["WA", "census:136131", "city", "Stanwood city", "https://stanwoodwa.org/266/City-Council"],
     [
       "WA",
       "census:209739",
@@ -7041,6 +10514,9 @@
       "Steilacoom town",
       "https://townofsteilacoom.org/170/Mayor-Town-Council"
     ],
+    ["WA", "census:187887", "city", "Sumner city", "https://sumnerwa.gov/council"],
+    ["WA", "census:194190", "city", "Tonasket city", "https://www.tonasketwa.gov/citycouncil"],
+    ["WA", "census:176901", "city", "Toppenish city", "https://www.toppenish.gov/city-council"],
     [
       "WA",
       "census:176857",
@@ -7050,13 +10526,49 @@
     ],
     [
       "WA",
+      "census:209749",
+      "city",
+      "Uniontown town",
+      "https://uniontownwa.org/town-hall/mayor-town-council/"
+    ],
+    [
+      "WA",
+      "census:209733",
+      "city",
+      "White Salmon city",
+      "https://www.whitesalmonwa.gov/citycouncil"
+    ],
+    [
+      "WA",
+      "census:136118",
+      "city",
+      "Winlock city",
+      "https://www.cityofwinlock.com/172/City-Council"
+    ],
+    ["WA", "census:176902", "city", "Yakima city", "https://www.yakimawa.gov/council"],
+    [
+      "WA",
       "census:194194",
       "city",
       "Yelm city",
       "https://ci.yelm.wa.us/government/city_council/index.php"
     ],
+    [
+      "WI",
+      "census:115427",
+      "school_district",
+      "Abbotsford School District",
+      "https://www.abbotsford.k12.wi.us/district/board-of-education.cfm"
+    ],
     ["WI", "census:140791", "township", "Albion town", "https://townofalbionwi.com/town-board/"],
     ["WI", "census:184070", "township", "Algoma town", "https://townofalgomawi.gov/town-boards/"],
+    [
+      "WI",
+      "census:211172",
+      "school_district",
+      "Amery School District",
+      "https://www.amerysd.k12.wi.us/district/dist_boardofeducation.cfm"
+    ],
     [
       "WI",
       "census:177448",
@@ -7088,6 +10600,13 @@
       "Black Wolf town",
       "https://townofblackwolf.com/departments/town-board/"
     ],
+    [
+      "WI",
+      "census:203877",
+      "school_district",
+      "Brighton No. 1 School District",
+      "https://www.brightonschool.net/school-board"
+    ],
     ["WI", "census:177508", "township", "Brighton town", "https://www.brightonwi.org/town-board"],
     [
       "WI",
@@ -7103,6 +10622,20 @@
       "township",
       "Calamus town",
       "https://www.townofcalamus.com/directory-of-officers/"
+    ],
+    [
+      "WI",
+      "census:188084",
+      "school_district",
+      "Cashton School District",
+      "https://www.cashton.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
+      "census:119119",
+      "school_district",
+      "Coleman School District",
+      "https://www.coleman.k12.wi.us/en-US/school-board-822c7233"
     ],
     [
       "WI",
@@ -7125,8 +10658,22 @@
       "Eau Galle town",
       "https://www.townofeaugalle.com/town-board/"
     ],
+    [
+      "WI",
+      "census:188627",
+      "school_district",
+      "Edgar School District",
+      "https://www.edgar.k12.wi.us/district/board-of-education.cfm"
+    ],
     ["WI", "census:209803", "city", "Edgar village", "https://www.vil.edgar.wi.us/trustees"],
     ["WI", "census:115175", "township", "Elba town", "https://www.townofelba.com/town-officials/"],
+    [
+      "WI",
+      "census:183505",
+      "school_district",
+      "Elk Mound Area School District",
+      "https://www.elkmound.k12.wi.us/district/boardofeducation.cfm"
+    ],
     ["WI", "census:177467", "township", "Exeter town", "https://townofexeter-wi.gov/town-board/"],
     [
       "WI",
@@ -7158,10 +10705,31 @@
     ],
     [
       "WI",
+      "census:213224",
+      "school_district",
+      "Frederic School District",
+      "https://www.frederic.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:115448",
+      "school_district",
+      "Freedom Area School District",
+      "https://www.freedomschools.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
       "census:177440",
       "township",
       "Friendship town",
       "https://www.townfriendship.com/town-officials/"
+    ],
+    [
+      "WI",
+      "census:183588",
+      "school_district",
+      "Gilman School District",
+      "https://www.gilman.k12.wi.us/school-board-home"
     ],
     [
       "WI",
@@ -7184,6 +10752,13 @@
       "Hamilton town",
       "https://www.townofhamiltonwi.org/government/town-board/"
     ],
+    [
+      "WI",
+      "census:202880",
+      "school_district",
+      "Hartland-Lakeside Joint No. 3 School District",
+      "https://www.hartlake.org/board/board-members.cfm"
+    ],
     ["WI", "census:115281", "township", "Herman town", "https://townherman.com/town-officials/"],
     ["WI", "census:136650", "township", "Herman town", "https://townofherman-wi.gov/town-board/"],
     [
@@ -7192,6 +10767,13 @@
       "township",
       "Holland town",
       "https://townofholland.com/town-officials/"
+    ],
+    [
+      "WI",
+      "census:249464",
+      "school_district",
+      "Holy Hill Area School District",
+      "https://www.hhasd.org/school-board-home"
     ],
     [
       "WI",
@@ -7224,13 +10806,48 @@
     ],
     [
       "WI",
+      "census:183575",
+      "school_district",
+      "Ladysmith School District",
+      "https://www.ladysmith.k12.wi.us/district/boe.cfm"
+    ],
+    [
+      "WI",
+      "census:202867",
+      "school_district",
+      "Lancaster Community School District",
+      "https://www.lancastersd.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
       "census:177735",
       "township",
       "Lyndon town",
       "https://lyndonshebcowi.gov/departments/town-officers/"
     ],
     ["WI", "census:136709", "township", "Merrill town", "https://townofmerrillwi.gov/town-board/"],
+    [
+      "WI",
+      "census:119160",
+      "school_district",
+      "Muskego-Norway School District",
+      "https://www.muskegonorway.org/about/boe_meettheboard.cfm"
+    ],
     ["WI", "census:191884", "township", "Nekimi town", "https://townofnekimi.com/town-board/"],
+    [
+      "WI",
+      "census:203899",
+      "school_district",
+      "Nekoosa School District",
+      "https://www.nekoosa.k12.wi.us/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:115457",
+      "school_district",
+      "New Richmond School District",
+      "https://www.newrichmond.k12.wi.us/district/school-board.cfm"
+    ],
     [
       "WI",
       "census:209812",
@@ -7247,10 +10864,24 @@
     ],
     [
       "WI",
+      "census:119151",
+      "school_district",
+      "North Lakeland School District",
+      "https://www.northlakelandschool.com/about/board-of-education.cfm"
+    ],
+    [
+      "WI",
       "census:225102",
       "city",
       "Oliver village",
       "https://villageofoliver.org/village-officials/"
+    ],
+    [
+      "WI",
+      "census:188632",
+      "school_district",
+      "Oostburg School District",
+      "https://www.oostburg.k12.wi.us/school-board"
     ],
     ["WI", "census:202821", "city", "Osseo city", "https://www.cityofosseo.us/city-council/"],
     [
@@ -7259,6 +10890,13 @@
       "township",
       "Pensaukee town",
       "https://townofpensaukee.org/town-board/"
+    ],
+    [
+      "WI",
+      "census:119089",
+      "school_district",
+      "Portage Community School District",
+      "https://www.portage.k12.wi.us/district/school_board.cfm"
     ],
     ["WI", "census:177679", "township", "Porter town", "https://www.porterwi.com/town-board/"],
     [
@@ -7274,6 +10912,20 @@
       "township",
       "Poygan town",
       "https://www.townofpoygan.com/boards/town-board/"
+    ],
+    [
+      "WI",
+      "census:115428",
+      "school_district",
+      "Poynette School District",
+      "https://www.poynette.k12.wi.us/district/school-board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:213101",
+      "school_district",
+      "Prentice School District",
+      "https://www.prentice.k12.wi.us/board-of-education/"
     ],
     [
       "WI",
@@ -7297,6 +10949,13 @@
       "https://www.randolphwis.com/boards-and-commissions.aspx"
     ],
     ["WI", "census:177737", "township", "Rhine town", "https://townrhine.com/town-officials/"],
+    [
+      "WI",
+      "census:203895",
+      "school_district",
+      "Rib Lake School District",
+      "https://www.riblake.k12.wi.us/district/board-members.cfm"
+    ],
     [
       "WI",
       "census:209897",
@@ -7356,8 +11015,36 @@
     ],
     ["WI", "census:115242", "township", "Stiles town", "https://townofstiles.org/town-board/"],
     ["WI", "census:205662", "city", "Stratford village", "https://stratfordwi.gov/trustees"],
+    [
+      "WI",
+      "census:183503",
+      "school_district",
+      "Superior School District",
+      "https://www.superior.k12.wi.us/district/board_of_education/board_of_education_home_page/members_of_the_board"
+    ],
+    [
+      "WI",
+      "census:191899",
+      "school_district",
+      "Suring School District",
+      "https://www.suring.k12.wi.us/district/boardmembers.cfm"
+    ],
     ["WI", "census:202850", "township", "Taft town", "https://townoftaftwi.com/town-board/"],
+    [
+      "WI",
+      "census:119086",
+      "school_district",
+      "Thorp School District",
+      "https://www.thorp.k12.wi.us/district/board-members.cfm"
+    ],
     ["WI", "census:209799", "city", "Tomahawk city", "https://www.cityoftomahawkwi.com/council"],
+    [
+      "WI",
+      "census:188083",
+      "school_district",
+      "Tomahawk School District",
+      "https://www.tomahawk.k12.wi.us/district/board-members.cfm"
+    ],
     [
       "WI",
       "census:177756",
@@ -7367,10 +11054,24 @@
     ],
     [
       "WI",
+      "census:211161",
+      "school_district",
+      "Valders Area School District",
+      "https://www.valders.k12.wi.us/district/school-board.cfm"
+    ],
+    [
+      "WI",
       "census:205677",
       "city",
       "Wautoma city",
       "https://www.cityofwautoma.com/common-council/"
+    ],
+    [
+      "WI",
+      "census:183477",
+      "school_district",
+      "West De Pere School District",
+      "https://www.wdpsd.com/district/board-of-education.cfm"
     ],
     [
       "WI",
@@ -7388,10 +11089,59 @@
     ],
     [
       "WI",
+      "census:205725",
+      "school_district",
+      "Winneconne Community School District",
+      "https://www.winneconne.k12.wi.us/district/school_board/members"
+    ],
+    [
+      "WI",
       "census:209928",
       "township",
       "Winneconne town",
       "https://townofwinneconne.gov/town-officials/"
+    ],
+    [
+      "WY",
+      "census:115584",
+      "school_district",
+      "Crook County School District 1",
+      "https://www.crook1.com/schoolboard"
+    ],
+    [
+      "WY",
+      "census:211624",
+      "school_district",
+      "Fremont County School District 21",
+      "https://www.fortwashakieschool.com/board-of-education"
+    ],
+    [
+      "WY",
+      "census:119167",
+      "school_district",
+      "Laramie County School District 1",
+      "https://www.laramie1.org/board-of-trustees"
+    ],
+    [
+      "WY",
+      "census:115591",
+      "school_district",
+      "Northern Wyoming Community College District",
+      "https://www.sheridan.edu/about/board-of-trustees/"
+    ],
+    [
+      "WY",
+      "census:183628",
+      "school_district",
+      "Northwest College",
+      "https://nwc.edu/directory/board.html"
+    ],
+    [
+      "WY",
+      "census:205737",
+      "school_district",
+      "Western Wyoming Community College",
+      "https://www.westernwyoming.edu/about/overview/board-of-trustees.php"
     ]
   ]
 }

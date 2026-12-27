@@ -192,7 +192,17 @@ const ROLE_B =
   /\b(?:mayor(?: pro[- ]?tem\w*)?|(?:vice|deputy) mayor|council(?:l?or| ?member| ?man| ?woman| ?person)s?|alder(?:man|men|woman|person)s?|trustees?|supervisors?|commissioners?|select ?(?:man|men|woman|person|board)|freeholder|burgess|juror|chair(?:man|woman|person)?|president|director|board member|member|treasurer|secretary|clerk|reeve|legislator|representative|ward (?:\d+|[ivx]+|one|two|three|four|five|six)|district (?:\d+|[a-g]|one|two|three|four|five|six|seven)|seat (?:\d+|[a-z])\b|position (?:\d+|#)|place \d+|zone \d+|division \d+|subdistrict|area \d+|at[- ]large|term (?:exp|end|of|:)\w*|expires?|elected)\b/i;
 
 const STAFF_TITLE =
-  /\b(?:manager|administrator|administrative|superintendent|assistant|asst\.? (?:city|town|to)|coordinator|inspector|foreman|operator|specialist|engineer|attorney|solicitor|counsel|lawyer|auditor(?! general)|accountant|bookkeeper|chief|officer(?! of the board)|director of|executive director|general manager|principal|teacher|librarian|custodian|technician|supervisor of|deputy clerk|receptionist|planner|building official|public works|recording secretary|staff|consultant|dispatcher|marshal|constable|finance director|(?:streets?|water|sewer|electric|utility|utilities|parks?|recreation|maintenance|cemetery|office|library|it|hr|human resources) (?:supervisor|director|commissioner|department))\b/i;
+  /\b(?:manager|administrator|administrative|superintendent|assistant|asst\.? (?:city|town|to)|coordinator|inspector|foreman|operator|specialist|engineer|attorney|solicitor|counsel|lawyer|auditor(?! general)|accountant|bookkeeper|chief|ceo|cfo|coo|cio|cto|officer(?! of the board)|director of|executive director|general manager|principal|teacher|librarian|custodian|technician|supervisor of|deputy clerk|receptionist|planner|building official|public works|recording secretary|board secretary|staff|consultant|dispatcher|marshal|constable|finance director|chancellor|provost|dean|bursar|registrar|faculty|counselor|coach|cabinet|(?:board|district) liaison|ex[- ]?officio|non[- ]?voting|(?:college|campus|university|district) president|president (?:of the college|(?:&|and|\/) (?:ceo|superintendent))|(?:vice|associate|assistant) president (?:of|for)|student (?:board |school board )?(?:member|trustee|representative|liaison)|(?:streets?|water|sewer|electric|utility|utilities|parks?|recreation|maintenance|cemetery|office|library|it|hr|human resources) (?:supervisor|director|commissioner|department))\b/i;
+
+// Unambiguous staff or non-voting roles that never represent an elected seat even when the line
+// also mentions president, trustee, chair, director or member (e.g. "Superintendent / President",
+// "Vice President of Student Services", "Student Trustee", "Assistant to the Board President").
+const HARD_STAFF_ROLE =
+  /(?:to the (?:mayor|board|council|supervisor|superintendent|president)|supervisor.?s? secretary|mayor.?s? secretary|superintendent.?s? (?:secretary|office)|recording secretary|board secretary|\bsuperintendent\b|\b(?:vice |assistant |associate |building |school )?principal\b|\bprovost\b|\b(?:vice )?chancellor\b|\b(?:associate |assistant )?dean\b|\b(?:ceo|cfo|coo|cio|cto)\b|\b(?:college|campus|university) president\b|\bpresident (?:of the college|(?:&|and|\/) (?:ceo|superintendent))\b|\b(?:vice|associate|assistant) president (?:of|for)\b|\b(?:vice|associate|assistant) president,\s*(?:academic|student|business|finance|administrative|human|instruction|operations|institutional)\b|\bstudent (?:board |school board )?(?:member|trustee|representative|liaison)\b|\b(?:ex[- ]?officio|non[- ]?voting)\b|\bexecutive director\b|\bdirector of\b|\bgeneral manager\b|\bbusiness (?:manager|administrator)\b)/i;
+
+// Section headings that introduce administrative or school/college staff rather than a board.
+const STAFF_HEADING =
+  /\b(?:department heads?|departments?|administration|administrative team|management|personnel|office staff|employees|staff directory|district staff|school staff|faculty|superintendent(?:'s|’s)?(?: office)?|central office|district office|(?:executive |senior |district |school |college )?(?:cabinet|leadership team)|(?:district|senior|executive|school) leadership|executive directors?|principals?|building principals?|deans?)\b/i;
 
 const SOFT_TITLE =
   /\b(?:clerk|treasurer|secretary|assessor|collector|recorder|fiscal officer|judge|comptroller|controller|registrar|moderator)\b/i;
@@ -2568,7 +2578,8 @@ function rulePCounts(
       .slice(Math.max(0, i - 1), i + 3)
       .map((x) => x.slice(0, 300))
       .join(' ');
-    const hasRole = ROLE_B.test(window);
+    const ownRole = roleNearLine(lines, i, ownWords);
+    const hasRole = ownRole.type !== 'staff' && ROLE_B.test(window);
     for (const pair of people) {
       const key = `${pair[0]}|${pair[1]}`;
       if (!allPeople.has(key)) allPeople.set(key, i);
@@ -2639,6 +2650,7 @@ export function extractPageSignals(
   const unitNameLower = unit.name.toLowerCase();
   const ownBody = headings.some((h) => STRONG_HEADING.test(h));
   const otherBody = headings.some((h) => {
+    if (STAFF_HEADING.test(h) && !STRONG_HEADING.test(h)) return true;
     const matches = [...h.matchAll(new RegExp(OTHER_BODY.source, 'gi'))];
     if (matches.length === 0) return false;
     return !matches.some((m) => unitNameLower.includes(m[0].toLowerCase()));
@@ -2764,14 +2776,13 @@ function roleNearLine(
 
   for (const cand of candidates) {
     if (cand === '' || cand.length > 160) continue;
-    const isStaffMatch = STAFF_TITLE.test(cand);
+    const isHardStaff = HARD_STAFF_ROLE.test(cand);
+    const isStaffMatch = isHardStaff || STAFF_TITLE.test(cand);
     const isSeatMatch = SEAT_TITLE.test(cand);
     const isSoftMatch = SOFT_TITLE.test(cand);
     if (isStaffMatch || isSeatMatch || isSoftMatch) {
       const staffSpecific =
-        /(?:to the (?:mayor|board|council|supervisor)|supervisor.?s? secretary|mayor.?s? secretary|recording secretary)/i.test(
-          cand,
-        ) ||
+        isHardStaff ||
         (isStaffMatch &&
           !/\b(?:mayor|council ?(?:member|man|woman)|trustee|president|chair)\b/i.test(cand));
       return {
@@ -2802,7 +2813,9 @@ export function extractRosterRows(
     const strippedHeading = line.replace(/^#+ ?/, '');
     const headingHasPeople = extractPersons(strippedHeading, ownWords).length > 0;
     const headingHasBodyOrOther =
-      STRONG_HEADING.test(strippedHeading) || OTHER_BODY.test(strippedHeading);
+      STRONG_HEADING.test(strippedHeading) ||
+      OTHER_BODY.test(strippedHeading) ||
+      STAFF_HEADING.test(strippedHeading);
 
     if (isMarkdownHeading) {
       // Preserve enclosing section heading when each person's name is styled as its own heading.
@@ -3004,16 +3017,20 @@ function checkRightBoardBase(
 ): string | null {
   const unitLower = unit.name.toLowerCase();
   const otherHeading = row.realHeading || !signals.ownBody ? OTHER_BODY.exec(row.heading) : null;
-  if (
+  const staffHeading =
     (row.realHeading || !signals.ownBody) &&
-    /\b(?:department heads?|departments?|administration|management|personnel|office staff|employees)\b/i.test(
-      row.heading,
-    ) &&
-    !/\b(?:mayor|council|trustee|commissioner|supervisor|alder|chair|president|board)\b/i.test(
-      row.role,
-    )
-  ) {
-    return 'under a staff heading';
+    STAFF_HEADING.test(row.heading) &&
+    !STRONG_HEADING.test(row.heading);
+  if (staffHeading) {
+    const unambiguousBoardRole =
+      !HARD_STAFF_ROLE.test(row.role) &&
+      !STAFF_TITLE.test(row.role) &&
+      /\b(?:mayor|council ?(?:member|man|woman|person)s?|council(?:l)?or|alder\w+|select(?:man|woman|person|board)|commissioner|supervisor(?! of)|trustee|regent|board member|board president|board chair\w*|school board)\b/i.test(
+        row.role,
+      );
+    if (!unambiguousBoardRole) {
+      return 'under a staff heading';
+    }
   }
   if (
     otherHeading?.[0] !== undefined &&
@@ -3067,6 +3084,17 @@ export function checkRightBoard(
       !signals.ownBody &&
       !ownHeading &&
       !specificRole
+    ) {
+      return 'nothing on the page says this is the governing body';
+    }
+    if (
+      unit.kind === 'school_district' &&
+      !signals.ownBody &&
+      !ownHeading &&
+      (HARD_STAFF_ROLE.test(row.role) ||
+        !/\b(?:school board|board of education|board of trustees|board of directors|governing board|board member|trustee|regent)\b/i.test(
+          row.role,
+        ))
     ) {
       return 'nothing on the page says this is the governing body';
     }
@@ -3171,6 +3199,9 @@ export function checkMemberNotStaff(
   }
   const rolePrefix = row.role.replace(/^[# ]+|[# ]+$/g, '').slice(0, 25);
   if (
+    base !== 'staff title' &&
+    !HARD_STAFF_ROLE.test(row.role) &&
+    !STAFF_TITLE.test(row.role) &&
     STRONG_HEADING.test(row.heading) &&
     !signals.otherBody &&
     !STAFF_TITLE.test(row.line) &&
@@ -3182,15 +3213,23 @@ export function checkMemberNotStaff(
   if (
     (unit.kind === 'special_district' || unit.kind === 'school_district') &&
     ownHeading &&
+    !HARD_STAFF_ROLE.test(row.role) &&
     OFFICER_ROLE.test(row.role) &&
     !/\b(?:board secretary|recording|administrative|clerk|staff|manager|office)\b/i.test(row.role)
   ) {
     return null;
   }
-  if (row.role.includes('|') && SEAT_ROLE_STRICT.test(row.line)) {
+  if (
+    row.role.includes('|') &&
+    !HARD_STAFF_ROLE.test(row.role) &&
+    SEAT_ROLE_STRICT.test(row.line)
+  ) {
     return null;
   }
   if (
+    base !== 'staff title' &&
+    !HARD_STAFF_ROLE.test(row.role) &&
+    !STAFF_TITLE.test(row.role) &&
     !STAFF_TITLE.test(row.line) &&
     ownHeading &&
     !lineLower.includes(row.role.slice(0, 20).toLowerCase()) &&
