@@ -30,11 +30,22 @@ export const SHARED_HOSTS: ReadonlySet<string> = new Set(
     .split(/\s+/),
 );
 
-/** True for a shared host or a name below one. */
-export function isSharedHost(host: string): boolean {
+/** The shared host a name is or lies below; null for any other. */
+export function sharedHostOf(host: string): string | null {
   const labels = host.toLowerCase().split('.');
-  return labels.some((_, at) => SHARED_HOSTS.has(labels.slice(at).join('.')));
+  const names = labels.map((_, at) => labels.slice(at).join('.'));
+  return names.find((name) => SHARED_HOSTS.has(name)) ?? null;
 }
+
+/** True for a shared host or a name below one. */
+export const isSharedHost = (host: string): boolean => sharedHostOf(host) !== null;
+
+/**
+ * The hosts only a government has: .gov and .mil, and the names of the .us tree kept for governments
+ * and their schools (RFC 1480), as in ci.alder.or.us and leg.state.or.us.
+ */
+export const OFFICIAL_HOST =
+  /(?:\.(?:gov|mil)|(?:^|\.)(?:(?:ci|city|co|county|town|twp|township|village|vil|borough|boro|parish)\.[a-z0-9-]+|(?:[a-z0-9-]+\.)?(?:state|dst|cog|k12))\.[a-z]{2}\.us)$/;
 
 /** National directories of governments and schools: a fixed list, added to by review. */
 const NATIONAL_HOSTS: ReadonlySet<string> = new Set([

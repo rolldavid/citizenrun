@@ -1,4 +1,4 @@
-import { payMinimum, sentOrNull } from '@citizenrun/shared';
+import { payMinimum, saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
 import type { OfficeDetail } from '@citizenrun/shared';
 
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -190,7 +190,7 @@ function boardSection(office: OfficeDetail): OfficeSection {
 
 /** The holders. A seat known to be vacant is a fact, not a gap, and so is why a seat has no name. */
 function holdersSection(office: OfficeDetail): OfficeSection {
-  const answered = (sentOrNull(office.unnamedSeats)?.length ?? 0) > 0;
+  const answered = saysWhyUnnamed(office);
   return section('holders', [
     entry(office.officeholders.length > 0, 'officeholders', null),
     entry(

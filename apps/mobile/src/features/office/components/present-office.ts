@@ -580,6 +580,8 @@ export function plainProof(
     confidence: Confidence | null;
     /** The answer says that the source is known and its address kept back. */
     sourceWithheld?: boolean;
+    /** Whose site the source is where its address is not sent, `example.gov`. */
+    publisher?: string | null;
   },
   t: TFunction,
   ctx: CardContext,
@@ -591,7 +593,7 @@ export function plainProof(
     value: input.value,
     sources: [
       {
-        publisher: host ?? noAddressWords(input.sourceWithheld === true, t),
+        publisher: host ?? input.publisher ?? noAddressWords(input.sourceWithheld === true, t),
         url: host === null ? null : input.sourceUrl,
         quote: input.quote,
         checked:

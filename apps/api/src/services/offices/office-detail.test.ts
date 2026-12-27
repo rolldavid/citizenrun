@@ -13,6 +13,7 @@ import type {
   PersonPosition,
   PersonSummary,
   TrackRecord,
+  UnnamedSeatReason,
   WinMoneyPart,
   WinRecordPart,
 } from '@citizenrun/shared';
@@ -31,7 +32,11 @@ import type {
   OfficeRankRow,
   SeatsNotKnownInput,
 } from './office-detail.ts';
+import { answeredSeats } from './unnamed-seats.ts';
+import type { UnnamedSeats } from './unnamed-seats.ts';
 import type { WinPathRow } from './win-path.ts';
+
+type UnnamedSeat = NonNullable<UnnamedSeats>[number];
 
 // Hand-built fixture rows: ids are fixed fixture uuids, every fact a test does not set is null.
 const OFFICE_ID = '00000000-0000-7000-8000-000000000001';
@@ -1497,6 +1502,25 @@ describe('seatsWithHolderNotKnown', () => {
     expect(known({ answered: { vacant: 1, other: 0 } })).toBe(4);
     expect(known({ answered: { vacant: 2, other: 1 } })).toBe(2);
     expect(known({ answered: { vacant: 0, other: 9 } })).toBe(0);
+  });
+
+  it('a counted vacancy and a seat somebody left may be one seat', () => {
+    const five = { office: { ...BOARD.office, seats: 5, bodySize: 5 }, holders: 3, vacancies: 1 };
+    const known = (change: Partial<SeatsNotKnownInput>) =>
+      seatsWithHolderNotKnown({ ...BOARD, ...five, ...change });
+    const of = (...reasons: UnnamedSeatReason[]) =>
+      answeredSeats(reasons.map((reason) => ({ reason, seats: 1 }) as UnnamedSeat));
+    expect(known({ answered: of('moved_to_other_office') })).toBe(1);
+    expect(known({ answered: of('vacant', 'moved_to_other_office') })).toBe(0);
+    expect(known({ answered: of('held_by_other_office') })).toBe(0);
+  });
+
+  it('never says more seats than there are beside the holders and the answers', () => {
+    const part = (over: Partial<SeatsNotKnownInput>) =>
+      seatsWithHolderNotKnown({ ...BOARD, sharesBody: true, termLongOver: 4, holders: 5, ...over });
+    expect(part({})).toBe(2);
+    expect(part({ answered: { vacant: 1, other: 0 } })).toBe(1);
+    expect(part({ office: { ...BOARD.office, seatsKnown: false } })).toBe(4);
   });
 
   it('a whole body of known size: seats less holders less known vacancies', () => {

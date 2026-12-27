@@ -9,7 +9,7 @@ export { reasonLabelKey } from './reason-label.ts';
 export { holdersNotKnownText, seatsNotKnown } from './seats-known.ts';
 export { capitalized, firstSentence } from './sentence.ts';
 export { sentOrNull } from './sent-or-null.ts';
-export { formatPartDay, unnamedSeatLines } from './unnamed-seats.ts';
+export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './unnamed-seats.ts';
 export { formatUsPhone, normaliseUsPhone, usPhoneHref } from './us-phone.ts';
 export { winLineText, winPathSentences } from './win-path.ts';
 export type { DealInput } from './deal-line.ts';

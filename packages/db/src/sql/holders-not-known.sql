@@ -15,7 +15,7 @@ begin transaction read only;
 set local statement_timeout = '120s';
 with office as (
   select o.id, o.office_type_id as kind, o.state::text as state, o.seats,
-         -- A vacancy the count states and one with an answer may be the same seat.
+         -- A vacancy the count states and an answer for a seat that may be vacant may be the same seat.
          greatest(coalesce(o.vacant_seats_up_next, 0), a.vacant) as vacancies, a.vacant, a.other,
          not o.placeholder and o.seats_known as size_known,
          -- One seat is counted by itself. Several are where the office is the whole body: another
@@ -34,12 +34,14 @@ with office as (
     select (now() at time zone coalesce(j.timezone, 'America/New_York'))::date as today
   ) t
   cross join lateral (
-    -- The seats whose missing name has an answer on file.
-    select coalesce(sum((s.item ->> 'seats')::int) filter (where s.item ->> 'reason' = 'vacant'), 0)::int
-             as vacant,
-           coalesce(sum((s.item ->> 'seats')::int) filter (where s.item ->> 'reason' <> 'vacant'), 0)::int
-             as other
-    from jsonb_array_elements(coalesce(o.unnamed_seats, '[]')) as s (item)
+    -- The seats whose missing name has an answer on file: those that may be vacant, and the others.
+    -- The page also drops an answer once a newer result or holder is on file; the next load does here.
+    select coalesce(sum(s.seats) filter (where s.may_be_vacant), 0)::int as vacant,
+           coalesce(sum(s.seats) filter (where not s.may_be_vacant), 0)::int as other
+    from (select (x.item ->> 'seats')::int as seats,
+                 x.item ->> 'reason' in ('vacant', 'too_few_filed', 'moved_to_other_office',
+                                         'list_names_nobody', 'tie') as may_be_vacant
+          from jsonb_array_elements(coalesce(o.unnamed_seats, '[]')) as x (item)) s
   ) a
   where o.retired_at is null and (j.ended_on is null or j.ended_on > t.today)
 ), taken_down as (
@@ -63,6 +65,9 @@ with office as (
          coalesce(h.shown, 0) as shown,
          case when o.size_known and o.counts_its_seats
               then greatest(0, o.seats - coalesce(h.shown, 0) - o.vacancies - o.other)
+              when o.size_known
+              then greatest(0, least(coalesce(h.long_over, 0), o.seats - coalesce(h.shown, 0))
+                                 - o.vacant - o.other)
               else greatest(0, coalesce(h.long_over, 0) - o.vacant - o.other) end as not_known
   from office o
   left join holder h on h.id = o.id

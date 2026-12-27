@@ -1,16 +1,10 @@
-import { SHARED_HOSTS } from '@citizenrun/shared';
+import { OFFICIAL_HOST, SHARED_HOSTS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 // A person's own site proves nothing about the office they hold (D-1140): anybody can write there
 // that they were elected.
 
-/**
- * The hosts only a government has: .gov and .mil, and the names of the .us tree kept for governments
- * and their schools (RFC 1480), as in ci.alder.or.us and leg.state.or.us.
- */
-const OFFICIAL_HOST =
-  /(?:\.(?:gov|mil)|(?:^|\.)(?:(?:ci|city|co|county|town|twp|township|village|vil|borough|boro|parish)\.[a-z0-9-]+|(?:[a-z0-9-]+\.)?(?:state|dst|cog|k12))\.[a-z]{2}\.us)$/;
 /** The first page of a site, which stands for the whole of it. */
 const FIRST_PAGE = /^\/(?:(?:index|default|home)(?:\.\w{2,5})?)?\/?$/i;
 

@@ -224,7 +224,14 @@ export async function prepareLoad(
   );
   gates.push(personalDataGate(report));
   if (files.includes('offices')) {
-    await fitUnnamedSeats(db, bundleId, report, unchanged.names.has('officeholders'));
+    await fitUnnamedSeats(db, bundleId, report, {
+      today: localDateTimeIn(HOLD_TODAY_ZONE, now).date,
+      // A file the edition does not have, or has unchanged, is live as it was.
+      leftOut: {
+        officeholders: !files.includes('officeholders'),
+        elections: !files.includes('elections'),
+      },
+    });
   }
   gates.push(...leftOutWarnings(report));
   let assets: { gate: GateResult; assets: AssetRef[] } | null = null;

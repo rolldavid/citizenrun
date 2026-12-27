@@ -1,13 +1,7 @@
-import {
-  isCountLine,
-  looksPersonal,
-  NAME_PARTICLES,
-  nameKey,
-  namesShareKey,
-  nicknameHit,
-  parseName,
-} from '@citizenrun/shared';
+import { NAME_PARTICLES, nameKey, namesShareKey, nicknameHit, parseName } from '@citizenrun/shared';
 import type { NameParts, NicknamePairs } from '@citizenrun/shared';
+
+export { namesNoPerson } from '@citizenrun/shared';
 
 // The names of L-incoming-winners (D-1134). A result writes a name as its county does, a holder's
 // name comes from another source, and a holder who was elected again must never be announced as new:
@@ -21,12 +15,6 @@ export type PersonNames = {
   last: string | null;
   aliases: readonly string[];
 };
-
-/** Whether a winner's name is no person's (a write-in line, a yes, a count) or holds private data. */
-export function namesNoPerson(name: string): boolean {
-  const key = nameKey(name.replace(/[/_.]/gu, ' '), null);
-  return key === null || /\d/u.test(key) || isCountLine(key) || looksPersonal(name);
-}
 
 /** Two running mates on one line of a result: "Jane Roe / John Doe". */
 const TICKET = /\s*(?:\/|&|\+|;)\s*|\s+and\s+/iu;

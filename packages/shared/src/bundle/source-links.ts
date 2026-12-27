@@ -1,0 +1,135 @@
+import { OFFICIAL_HOST, isWithin, sharedHostOf, sourceOf } from './contact-hosts.ts';
+import type { HostUnit } from './contact-hosts.ts';
+import { plainText } from './contact-text.ts';
+import { isKnownWord } from './known-words.ts';
+
+// The page an answer for a seat without a name stands on (B-offices `unnamed_seats`). It is linked only
+// where neither the site nor the address can be a person's: a page of a government or of a publisher of
+// laws and results, whose path holds no word that is not known.
+
+/** The publishers of laws, minutes and results that governments use. */
+const PUBLISHERS: readonly string[] = `clarityelections.com enr-scvotes.org electionreporting.com
+  enhancedvoting.com municode.com amlegal.com ecode360.com codepublishing.com generalcode.com
+  qcode.us sterlingcodifiers.com legistar.com granicus.com boarddocs.com civicclerk.com civicweb.net
+  novusagenda.com iqm2.com primegov.com justia.com oyez.org gosbd.org voterfocus.com arcgis.com`
+  .trim()
+  .split(/\s+/);
+
+/** The words of addresses that say which page it is and never who. */
+const ADDRESS_WORDS: ReadonlySet<string> = new Set(
+  `http https www web html htm shtml xhtml asp aspx php jsp cfm pdf doc docx xls xlsx csv xml json txt rtf
+  jpg jpeg png gif tif tiff zip index default home main page pages node view viewer display download
+  downloads upload uploads media getmedia image images img asset assets static storage content contents
+  wp doc docs documents documentcenter showdocument showpublisheddocument displayfile getfile viewfile
+  archive archives adid library folder folders blob blobs dam globalassets portals public
+  site sites default sitefinity media center centers modules module mod components component option com
+  category categories tag tags item items itemid sort order offset limit query search filter keyword keywords action method func function cmd get post show open print
+  preview detail details info data dataset feed rss calendar event events news newsflash newsroom press
+  release releases announcement announcements bulletin alert alerts blog topic topics faq faqs guide
+  packet packets handout handouts transcript video audio stream clip player recording webcast
+  enr esr sovc rpt gems nov2024 results resultsummary electionresults elections electionresult voterinfo
+  mcl rcw nrs ors ocga cga ilcs revisor codified codebook toc cite cites objectname chap statute
+  statutesrules idstat txt cencode usmac transforms release law leg legis bills legislation
+  specimen wide insert canvas soe lieu specials countywide api xcode vacode faces codes display num
+  start ars chap chapt sect asec title basis mca crs krs tca rsa olls usc edn pbo twn vil gov key race races
+  layout web weblink docid dbid repo electronic pub text statutes current resources resource manual manuals
+  cumulative precinct canvass gen rov ems xml minutes combined cast casting accumulated past only up
+  returns grand stat stats app apps portal client clients files voterfiles printed page pdfs cms new
+  updated corrected amended signed scan scanned copy rev version ver summary detailed overview generals
+  gubernatorial presidential midterm consolidated municipal municipals official officials offical muncipal
+  vill twps boros unoffical pct pcts nonpartisan write ins tabulation tabulated turnout report reporting object enacted complete compress live edition reg cert included overall data statement elect
+  election local statewide cancel acclamation edit file attachments final summary officeholders returns`
+    .trim()
+    .split(/\s+/),
+);
+
+/** A number, an id or a day in an address: "5123", "eb9d7cf8-04b4-4042-b843-22adc0876220", "t1409". */
+const IDS = /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|\b(?=[a-f]*\d)[0-9a-f]{8,}\b/gi;
+
+/** The words of an address, one that was joined by its capitals taken apart: "PublicNotice_May.pdf". */
+function wordsOfAddress(text: string): string[] {
+  let read: string;
+  try {
+    read = decodeURIComponent(text.replaceAll('+', ' '));
+  } catch {
+    read = text;
+  }
+  return read
+    .replace(IDS, ' ')
+    .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+    .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
+    .split(/[^\p{L}\p{M}]+/u)
+    .filter((word) => word !== '');
+}
+
+/** The ends a government's name has in its host: "wrencountypa", "townofwrennc". */
+const HOST_ENDS =
+  `county co city town township twp village borough boro parish of the gov schools school
+  district usa us`
+    .trim()
+    .split(/\s+/);
+
+/** Whether the name of a host is its place's and nothing else: "wrencountypa.org", "townofwren.com". */
+function isNamedForPlace(host: string, own: ReadonlySet<string>, state: string | null): boolean {
+  const name = host.replace(/^www\d?\./, '').replace(/\.[a-z]+$/, '');
+  const core = [...own].filter((word) => word.length > 2 && !HOST_ENDS.includes(word));
+  const ends = [...HOST_ENDS, ...(state === null ? [] : [state.toLowerCase()])];
+  const isMadeOf = (rest: string, parts: { place: boolean; end: boolean }): boolean =>
+    rest === ''
+      ? parts.place && parts.end
+      : core.some(
+          (word) =>
+            rest.startsWith(word) && isMadeOf(rest.slice(word.length), { ...parts, place: true }),
+        ) ||
+        ends.some(
+          (word) =>
+            rest.startsWith(word) && isMadeOf(rest.slice(word.length), { ...parts, end: true }),
+        );
+  return isMadeOf(name.replaceAll('-', ''), { place: false, end: false });
+}
+
+export type NamelessSource = {
+  /** The address, or null where it can be a person's page or can name one. */
+  url: string | null;
+  /** Whose site it is where the address is null: a host that names nobody; null where it can. */
+  publisher: string | null;
+};
+
+/** What of an answer's source can be shown. `own` are the words of the office and its places. */
+export function namelessSource(
+  address: string,
+  own: ReadonlySet<string>,
+  unit: HostUnit,
+): NamelessSource {
+  const url = new URL(address);
+  const host = url.hostname.toLowerCase();
+  const shared = sharedHostOf(host);
+  if (shared !== null) {
+    return { url: null, publisher: shared };
+  }
+  const publisher = PUBLISHERS.find((name) => isWithin(host, name));
+  const isKnownSite =
+    publisher !== undefined ||
+    OFFICIAL_HOST.test(host) ||
+    sourceOf(url, unit) !== null ||
+    isNamedForPlace(host, own, unit.state);
+  if (!isKnownSite) {
+    return { url: null, publisher: null };
+  }
+  const isNameless = wordsOfAddress(`${url.pathname} ${url.search} ${url.hash}`).every(
+    (written) => {
+      const word = plainText(written).replaceAll("'", '');
+      // Two letters are a state, a part of a law or a form of address, and never a whole name.
+      return (
+        word.length < 3 ||
+        /^[ivxl]+$/.test(word) ||
+        isKnownWord(word) ||
+        own.has(word) ||
+        ADDRESS_WORDS.has(word)
+      );
+    },
+  );
+  return isNameless
+    ? { url: address, publisher: null }
+    : { url: null, publisher: publisher ?? host.replace(/^www\d?\./, '') };
+}

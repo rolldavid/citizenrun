@@ -1,99 +1,259 @@
-import type { BUnnamedSeat, LeftOut } from '@citizenrun/shared';
-import { holdsPersonName } from '@citizenrun/shared/person-names';
+import {
+  STATE_NAMES,
+  addLeftOut,
+  compareSeats,
+  namedWords,
+  namelessSource,
+  reasonStands,
+  saysNoName,
+} from '@citizenrun/shared';
+import type { BUnnamedSeat, HostUnit, LeftOut, SeatFacts } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
+import { seatOfResultKeySql } from '../sql/result-seat.ts';
+import { liveSeatFactsSql, resultFactSql } from '../sql/seat-facts.ts';
+import type { SeatFactRow } from '../sql/seat-facts.ts';
 import { recordLeftOut } from './stage.ts';
 import type { StageReport } from './stage.ts';
 import type { GateResult } from './stats.ts';
 
 // The check `unnamed_seats_fit` (PIPE-loader-gates): the answers for an office's seats without a name
-// fit beside its open holders, and no quote names one of its people. An answer that does not is left
-// out of the staged office and counted. A quote that names anybody else is withheld: its answer stands
-// with the page and the days. The check warns and never fails an edition.
+// fit beside its open holders, nothing newer than their proof is known of the seat, and no quote names
+// one of its people. An answer that does not is left out of the staged office and counted. A quote, a
+// seat's label or an address that can name anybody is withheld: its answer stands with the days. The
+// check warns and never fails an edition.
 
 const PAGE_ROWS = 5000;
 const DETAIL_MAX_CHARS = 2000; // T-data_bundles
 
-type OfficeAnswers = {
+/** A staged office with answers, and the places a text or a site of it may be named for. */
+type AskedOffice = {
   line: number;
+  office_key: string;
+  title: string;
+  seats: number;
+  seats_known: boolean;
+  term_years: number | null;
+  answers: BUnnamedSeat[];
+  place: { name: string; kind: string; state: string | null; website: string | null } | null;
+  county_gov_site: string | null;
+  county: { name: string; website: string | null } | null;
+  district: string | null;
+};
+
+/** What the answers of an office are held against. */
+export type OfficeAnswers = {
   seats: number;
   seats_known: boolean;
   answers: BUnnamedSeat[];
   /** The different people who hold a seat of the office: no last day, and no term that ran out. */
   holders: number;
-  labels: string[];
+  facts: SeatFacts;
   /** Everyone the bundle names for the office, or for the other office an answer names. */
-  names: string[];
-  /** The names of the office's government and of its district. */
-  places: string[];
+  names: readonly string[];
+  /** The words of the office's title, its government, its county, its district and its state. */
+  words: ReadonlySet<string>;
+  unit: HostUnit;
 };
 
-/** A page of the staged offices with answers, with who holds them; from the live rows where the file of the holders was left out. */
-async function page(
-  db: Db,
-  bundleId: string,
-  after: number,
-  holdersLeftOut: boolean,
-): Promise<OfficeAnswers[]> {
+/** A page of the staged offices with answers, each with its places from the edition or the live rows. */
+async function page(db: Db, bundleId: string, after: number): Promise<AskedOffice[]> {
   const b = sql`${bundleId}::uuid`;
-  const held = holdersLeftOut
-    ? sql`select o.source_key as office_key, p.source_key as person_key, p.name, h.seat_label,
-                 h.until is null and h.term_ended_on is null as open
-          from officeholders h join offices o on o.id = h.office_id join people p on p.id = h.person_id`
-    : sql`select h.data ->> 'office_key' as office_key, h.data ->> 'person_key' as person_key,
-                 coalesce(sp.data ->> 'name', p.name) as name, h.data ->> 'seat_label' as seat_label,
-                 h.data ->> 'until' is null and h.data ->> 'term_ended_on' is null as open
-          from staging.bundle_rows h
-          left join staging.bundle_rows sp on sp.bundle_id = ${b} and sp.file = 'people'
-            and sp.source_key = h.data ->> 'person_key'
-          left join people p on p.source_key = h.data ->> 'person_key'
-          where h.bundle_id = ${b} and h.file = 'officeholders'`;
-  // index: bundle_rows pkey (bundle_id, file, line); bundle_rows_key; people_source_key_key;
-  // offices_source_key_key; officeholders_office; jurisdictions_source_key_key;
-  // districts_source_key_key
-  return db.execute<OfficeAnswers>(
+  // index: bundle_rows pkey (bundle_id, file, line); bundle_rows_key; jurisdictions_source_key_key;
+  // jurisdictions_pkey; districts_source_key_key
+  return db.execute<AskedOffice>(
     sql`with asked as materialized (
           select o.line, o.source_key, o.data
           from staging.bundle_rows o
           where o.bundle_id = ${b} and o.file = 'offices' and o.line > ${after}
             and jsonb_typeof(o.data -> 'unnamed_seats') = 'array'
           order by o.line
-          limit ${PAGE_ROWS}),
-        named as materialized (
-          select a.line, a.source_key as office_key from asked a
-          union
-          select a.line, s.item ->> 'other_office_key'
-          from asked a cross join lateral jsonb_array_elements(a.data -> 'unnamed_seats') as s (item)
-          where s.item ->> 'other_office_key' is not null),
-        held as materialized (
-          select n.line, n.office_key, h.person_key, h.name, h.seat_label, h.open
-          from named n join (${held}) h on h.office_key = n.office_key),
-        by_line as (
-          select h.line,
-                 count(distinct h.person_key) filter (where h.open and a.line is not null)::int as holders,
-                 array_agg(distinct h.seat_label)
-                   filter (where h.open and a.line is not null and h.seat_label is not null) as labels,
-                 array_agg(distinct h.name) filter (where h.name is not null) as names
-          from held h left join asked a on a.line = h.line and a.source_key = h.office_key
-          group by h.line)
-        select a.line, (a.data ->> 'seats')::int as seats,
+          limit ${PAGE_ROWS})
+        select a.line, a.source_key as office_key, a.data ->> 'title' as title,
+               (a.data ->> 'seats')::int as seats,
                coalesce((a.data ->> 'seats_known')::boolean, true) as seats_known,
+               (a.data ->> 'term_years')::float8 as term_years,
                a.data -> 'unnamed_seats' as answers,
-               coalesce(l.holders, 0) as holders, coalesce(l.labels, '{}') as labels,
-               coalesce(l.names, '{}') as names,
-               array_remove(array[coalesce(sj.data ->> 'name', j.name),
-                                  coalesce(sd.data ->> 'name', d.name)], null) as places
+               case when u.name is not null then jsonb_build_object(
+                 'name', u.name, 'kind', u.kind, 'state', u.state, 'website', u.website) end as place,
+               u.county_gov_site,
+               case when c.kind = 'county' then jsonb_build_object(
+                 'name', c.name, 'website', c.website) end as county,
+               coalesce(sd.data ->> 'name', d.name) as district
         from asked a
-        left join by_line l on l.line = a.line
         left join staging.bundle_rows sj on sj.bundle_id = ${b} and sj.file = 'jurisdictions'
           and sj.source_key = a.data ->> 'jurisdiction_key'
         left join jurisdictions j on j.source_key = a.data ->> 'jurisdiction_key'
+        cross join lateral (
+          select coalesce(sj.data ->> 'name', j.name) as name,
+                 coalesce(sj.data ->> 'kind', j.kind) as kind,
+                 coalesce(sj.data ->> 'state', j.state::text) as state,
+                 coalesce(sj.data ->> 'website', j.website) as website,
+                 coalesce(sj.data ->> 'county_gov_site', j.county_gov_site) as county_gov_site) u
+        left join staging.bundle_rows sp on sp.bundle_id = ${b} and sp.file = 'jurisdictions'
+          and sp.source_key = sj.data ->> 'parent_key'
+        left join jurisdictions lsp on lsp.source_key = sj.data ->> 'parent_key'
+        left join jurisdictions lp on sj.source_key is null and lp.id = j.parent_id
+        cross join lateral (
+          select coalesce(sp.data ->> 'name', lsp.name, lp.name) as name,
+                 coalesce(sp.data ->> 'kind', lsp.kind, lp.kind) as kind,
+                 coalesce(sp.data ->> 'website', lsp.website, lp.website) as website) c
         left join staging.bundle_rows sd on sd.bundle_id = ${b} and sd.file = 'districts'
           and sd.source_key = a.data ->> 'district_key'
         left join districts d on d.source_key = a.data ->> 'district_key'
         order by a.line`,
     'objects',
   );
+}
+
+type FactRow = { office_key: string } & Record<'staged' | 'live', SeatFactRow>;
+
+/**
+ * What is known of the seats of these offices, staged and live. The staged rows of one office are found
+ * through an index: an edition has far more holders than a page of offices.
+ */
+async function factsOf(
+  db: Db,
+  bundleId: string,
+  keys: readonly string[],
+): Promise<Map<string, FactRow>> {
+  const b = sql`${bundleId}::uuid`;
+  const staged = (file: SQL, item: SQL): SQL =>
+    sql`(select coalesce(jsonb_agg(${item}), '[]'::jsonb) from staging.bundle_rows s
+         where s.bundle_id = ${b} and s.file = ${file} and s.data ->> 'office_key' = k.office_key)`;
+  const data = (column: string): SQL => sql`s.data ->> ${column}::text`;
+  // index: bundle_rows_office; offices_source_key_key; officeholders_office; people_pkey;
+  // results_contest_key; elections_contest_key
+  const rows = await db.execute<FactRow>(
+    sql`select k.office_key,
+               jsonb_build_object(
+                 'holders', ${staged(
+                   sql`'officeholders'`,
+                   sql`jsonb_build_object(
+                         'personKey', ${data('person_key')}, 'seatLabel', ${data('seat_label')},
+                         'since', ${data('since')},
+                         'listedOn', s.data -> 'field_meta' -> 'person' ->> 'stated_on',
+                         'open', ${data('until')} is null and ${data('term_ended_on')} is null)`,
+                 )},
+                 'results', ${staged(
+                   sql`'results'`,
+                   resultFactSql({
+                     electionDate: data('election_date'),
+                     takesOfficeOn: data('takes_office_on'),
+                     kind: data('kind'),
+                     party: data('party'),
+                     seat: seatOfResultKeySql(sql`s.source_key`),
+                     candidates: sql`s.data -> 'candidates'`,
+                     winnerVotes: data('winner_votes'),
+                     retained: sql`(${data('retained')})::boolean`,
+                   }),
+                 )},
+                 'votes', ${staged(
+                   sql`'elections'`,
+                   sql`jsonb_build_object('electionDate', ${data('election_date')}, 'kind', ${data('kind')})`,
+                 )}) as staged,
+               jsonb_build_object('holders', coalesce(l.holders, '[]'::jsonb),
+                                  'results', coalesce(l.results, '[]'::jsonb),
+                                  'votes', coalesce(l.votes, '[]'::jsonb)) as live
+        from unnest(${sql.param(keys)}::text[]) as k (office_key)
+        left join offices o on o.source_key = k.office_key
+        left join lateral (select ${liveSeatFactsSql(sql`o.id`)}) l on o.id is not null`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.office_key, row]));
+}
+
+/** The names of the people of these keys, from the edition or the live rows. */
+async function namesOf(
+  db: Db,
+  bundleId: string,
+  keys: readonly string[],
+): Promise<Map<string, string>> {
+  // index: bundle_rows_key; people_source_key_key
+  const rows = await db.execute<{ key: string; name: string }>(
+    sql`select k.key, coalesce(s.data ->> 'name', p.name) as name
+        from unnest(${sql.param(keys)}::text[]) as k (key)
+        left join staging.bundle_rows s on s.bundle_id = ${bundleId}::uuid and s.file = 'people'
+          and s.source_key = k.key
+        left join people p on p.source_key = k.key
+        where coalesce(s.data ->> 'name', p.name) is not null`,
+    'objects',
+  );
+  return new Map(rows.map(({ key, name }) => [key, name]));
+}
+
+/** The files of the edition this load does not stage: what they say is what is live. */
+export type LeftOutFiles = { officeholders: boolean; elections: boolean };
+
+/** The offices of a page with everything their answers are held against. */
+async function withFacts(
+  db: Db,
+  bundleId: string,
+  offices: readonly AskedOffice[],
+  input: { today: string; leftOut: LeftOutFiles },
+): Promise<(OfficeAnswers & { line: number })[]> {
+  const { today, leftOut } = input;
+  const others = offices.flatMap(({ answers }) =>
+    answers.flatMap(({ other_office_key: key }) => key ?? []),
+  );
+  const facts = await factsOf(db, bundleId, [
+    ...new Set([...offices.map(({ office_key: key }) => key), ...others]),
+  ]);
+  const holdersOf = (key: string): SeatFactRow['holders'] => {
+    const row = facts.get(key);
+    return (leftOut.officeholders ? row?.live.holders : row?.staged.holders) ?? [];
+  };
+  const names = await namesOf(db, bundleId, [
+    ...new Set([...facts.keys()].flatMap((key) => holdersOf(key).map((each) => each.personKey))),
+  ]);
+  return offices.map((office) => {
+    const { office_key: key, seats, seats_known, answers, place, county } = office;
+    const row = facts.get(key);
+    const holders = holdersOf(key);
+    // Whoever is live and not in the edition leaves with this load; the day they came is still a fact.
+    const listed = new Set(holders.map(({ personKey }) => personKey));
+    const former = (row?.live.holders ?? []).filter(({ personKey }) => !listed.has(personKey));
+    const contestOf = ({ electionDate, kind, seat }: SeatFactRow['results'][number]): string =>
+      `${electionDate}|${kind}|${seat ?? ''}`;
+    const results = row?.staged.results ?? [];
+    const contests = new Set(results.map(contestOf));
+    const arrived = (row?.live.results ?? []).filter((each) => !contests.has(contestOf(each)));
+    const people = [key, ...answers.flatMap(({ other_office_key: other }) => other ?? [])].flatMap(
+      (each) => holdersOf(each).flatMap(({ personKey }) => names.get(personKey) ?? []),
+    );
+    return {
+      line: office.line,
+      seats,
+      seats_known,
+      answers,
+      holders: new Set(holders.filter(({ open }) => open).map(({ personKey }) => personKey)).size,
+      facts: {
+        oneSeat: seats_known && seats === 1,
+        termYears: office.term_years,
+        today,
+        holders: [...holders, ...former.map((each) => ({ ...each, open: false }))],
+        results: [...results, ...arrived],
+        votes: (leftOut.elections ? row?.live.votes : row?.staged.votes) ?? [],
+      },
+      names: people,
+      words: namedWords([
+        office.title,
+        office.district,
+        place?.name ?? null,
+        county?.name ?? null,
+        STATE_NAMES[place?.state ?? ''] ?? null,
+      ]),
+      unit: {
+        name: place?.name ?? '',
+        kind: place?.kind ?? '',
+        state: place?.state ?? null,
+        website: place?.website ?? null,
+        countyWebsite: county?.website ?? null,
+        countyGovSite: office.county_gov_site,
+      },
+    };
+  });
 }
 
 const wordsOf = (text: string): string =>
@@ -119,8 +279,34 @@ function namesOneOf(text: string, names: readonly string[]): boolean {
   });
 }
 
-/** The answers of an office that stand, in their order, without a quote that names a person, and what was left out. */
-export function fittingAnswers(office: Omit<OfficeAnswers, 'line'>): {
+/** An answer without what can name a person: its quote, its seat's label, the address of its source. */
+function withoutNames(
+  answer: BUnnamedSeat,
+  office: Pick<OfficeAnswers, 'words' | 'unit'>,
+): { answer: BUnnamedSeat; leftOut: LeftOut } {
+  const leftOut: LeftOut = {};
+  const kept = { ...answer };
+  if (answer.quote !== null && !saysNoName(answer.quote, office.words)) {
+    kept.quote = null;
+    leftOut.quote_withheld = 1;
+  }
+  if (answer.seat_label !== null && !saysNoName(answer.seat_label, office.words, 'every')) {
+    kept.seat_label = null;
+    leftOut.label_withheld = 1;
+  }
+  if (answer.source_url !== null) {
+    const { url, publisher } = namelessSource(answer.source_url, office.words, office.unit);
+    if (url === null) {
+      kept.source_url = null;
+      kept.publisher = publisher;
+      leftOut.link_withheld = 1;
+    }
+  }
+  return { answer: kept, leftOut };
+}
+
+/** The answers of an office that stand, in their order, without what can name a person, and what was left out. */
+export function fittingAnswers(office: OfficeAnswers): {
   kept: BUnnamedSeat[];
   leftOut: LeftOut;
 } {
@@ -128,22 +314,25 @@ export function fittingAnswers(office: Omit<OfficeAnswers, 'line'>): {
   let room = office.seats_known ? office.seats - office.holders : Number.POSITIVE_INFINITY;
   const leftOut: LeftOut = {};
   const kept = office.answers.flatMap((answer) => {
-    const { quote } = answer;
-    if (quote !== null && namesOneOf(quote, office.names)) {
-      leftOut.names_a_person = (leftOut.names_a_person ?? 0) + 1;
+    if (answer.quote !== null && namesOneOf(answer.quote, office.names)) {
+      addLeftOut(leftOut, { names_a_person: 1 });
       return [];
     }
-    const taken = answer.seat_label !== null && office.labels.includes(answer.seat_label);
-    if (taken || answer.seats > room) {
-      leftOut.no_room = (leftOut.no_room ?? 0) + 1;
+    const isHeld = office.facts.holders.some(
+      ({ open, seatLabel }) => open && compareSeats(answer.seat_label, seatLabel) === 'same',
+    );
+    if (isHeld || answer.seats > room) {
+      addLeftOut(leftOut, { no_room: 1 });
+      return [];
+    }
+    if (!reasonStands(answer, office.facts)) {
+      addLeftOut(leftOut, { outlived: 1 });
       return [];
     }
     room -= answer.seats;
-    if (quote !== null && holdsPersonName(quote, office.places)) {
-      leftOut.quote_withheld = (leftOut.quote_withheld ?? 0) + 1;
-      return [{ ...answer, quote: null }];
-    }
-    return [answer];
+    const nameless = withoutNames(answer, office);
+    addLeftOut(leftOut, nameless.leftOut);
+    return [nameless.answer];
   });
   return { kept, leftOut };
 }
@@ -153,11 +342,12 @@ export async function fitUnnamedSeats(
   db: Db,
   bundleId: string,
   report: StageReport,
-  holdersLeftOut: boolean,
+  input: { today: string; leftOut: LeftOutFiles },
 ): Promise<void> {
   let after = 0;
   for (;;) {
-    const offices = await page(db, bundleId, after, holdersLeftOut);
+    const asked = await page(db, bundleId, after);
+    const offices = asked.length === 0 ? [] : await withFacts(db, bundleId, asked, input);
     const changed = offices.flatMap((office) => {
       const { kept, leftOut } = fittingAnswers(office);
       recordLeftOut(report, 'offices', leftOut);
@@ -174,8 +364,8 @@ export async function fitUnnamedSeats(
             where r.bundle_id = ${bundleId}::uuid and r.file = 'offices' and r.line = v.line`,
       );
     }
-    after = offices.at(-1)?.line ?? after;
-    if (offices.length < PAGE_ROWS) {
+    after = asked.at(-1)?.line ?? after;
+    if (asked.length < PAGE_ROWS) {
       return;
     }
   }

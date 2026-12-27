@@ -1,3 +1,4 @@
+import { UNNAMED_SEAT_REASONS } from '../constants/unnamed-seats.ts';
 import type { UnnamedSeatReason } from '../constants/unnamed-seats.ts';
 import { formatDate } from '../i18n/format/date.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
@@ -35,6 +36,11 @@ export function formatPartDay(
   return formatDate(day, locale, months === 'full' ? 'long' : 'medium');
 }
 
+/** Whether there are words for an answer of the office: a later server can send a reason without any. */
+export function saysWhyUnnamed(office: { unnamedSeats?: OfficeDetail['unnamedSeats'] }): boolean {
+  return (office.unnamedSeats ?? []).some(({ reason }) => UNNAMED_SEAT_REASONS.includes(reason));
+}
+
 /** The one value all of the answers share, or null. */
 function shared(
   answers: readonly Answer[],
@@ -44,11 +50,11 @@ function shared(
   return first !== undefined && rest.every((value) => value === first) ? first : null;
 }
 
-/** The words of a reason; with its day where every answer has the same. Null for a reason of a later version. */
+/** The words of a reason with the day of its proof, which its answers share. Null for a reason of a later version. */
 function reasonWords(
   reason: UnnamedSeatReason,
   answers: readonly Answer[],
-  /** The contests were for one seat each: too few for one seat is nobody. */
+  /** The contests were for one seat each: too few names for one seat is none. */
   ofOneSeat: boolean,
   t: TFunction,
   locale: string,
@@ -63,21 +69,30 @@ function reasonWords(
     case 'vacant': {
       const since = dayOf((answer) => answer.since);
       if (since !== null) {
-        return t('office:unnamed.vacantSince', { date: since });
+        return date === null || date === since
+          ? t('office:unnamed.vacantSince', { date: since })
+          : t('office:unnamed.vacantSinceOn', { since, date });
       }
       return date === null ? t('office:unnamed.vacant') : t('office:unnamed.vacantOn', { date });
     }
     case 'too_few_filed':
       if (ofOneSeat) {
         return date === null
-          ? t('office:unnamed.nobodyFiled')
-          : t('office:unnamed.nobodyFiledOn', { date });
+          ? t('office:unnamed.noneOnBallot')
+          : t('office:unnamed.noneOnBallotOn', { date });
       }
       return date === null
-        ? t('office:unnamed.tooFewFiled')
-        : t('office:unnamed.tooFewFiledOn', { date });
+        ? t('office:unnamed.fewOnBallot')
+        : t('office:unnamed.fewOnBallotOn', { date });
     case 'moved_to_other_office':
-      return office === null ? t('office:unnamed.moved') : t('office:unnamed.movedTo', { office });
+      if (date === null) {
+        return office === null
+          ? t('office:unnamed.moved')
+          : t('office:unnamed.movedTo', { office });
+      }
+      return office === null
+        ? t('office:unnamed.movedOn', { date })
+        : t('office:unnamed.movedToOn', { office, date });
     case 'list_names_nobody':
       return date === null
         ? t('office:unnamed.listEmpty')
@@ -109,8 +124,8 @@ function reasonWords(
 
 /**
  * Why seats of an office have no name, in the one wording of the app and the public pages: a line for
- * each reason, with the seats before it where it is not of all of them: "Vacant since Mar 3, 2026",
- * "2 seats: Vacant", "Ward 2: Vacant". Empty without an answer, and for an answer from a server that
+ * each reason and day of proof, with the seats before it where it is not of all of them: "Vacant since
+ * Mar 2026, as of Jun 1, 2026", "2 seats: Vacant as of Jun 1, 2026". Empty without an answer, and for an answer from a server that
  * does not send the field yet.
  */
 export function unnamedSeatLines(
@@ -126,6 +141,7 @@ export function unnamedSeatLines(
   for (const answer of office.unnamedSeats ?? []) {
     const key = JSON.stringify([
       answer.reason,
+      answer.asOf,
       answer.otherOffice?.slug ?? null,
       answer.seatLabel === null,
     ]);

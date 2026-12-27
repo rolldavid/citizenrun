@@ -46,13 +46,14 @@ export function presentUnnamedSeats(
         first.confidence,
       );
       const proofs = answers.map((answer): FieldProofProps => {
-        const { sourceUrl, sourceWithheld, quote, checkedAt } = answer;
+        const { sourceUrl, sourceWithheld, publisher, quote, checkedAt } = answer;
         return plainProof(
           {
             label: seats,
             value: reason,
             sourceUrl,
             sourceWithheld,
+            publisher,
             quote,
             checkedAt,
             confidence: least,

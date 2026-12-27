@@ -183,14 +183,17 @@ export const office = {
     vacant: 'Vacant',
     vacantOn: 'Vacant as of {{date}}',
     vacantSince: 'Vacant since {{date}}',
-    // A write-in may hold the seat: never said as vacant.
-    nobodyFiled: 'No one filed',
-    nobodyFiledOn: 'No one filed, as of {{date}}',
-    // Seats of a board without a name of their own: somebody filed, and fewer than there are seats.
-    tooFewFiled: 'Fewer people filed than there are seats',
-    tooFewFiledOn: 'Fewer people filed than there are seats, as of {{date}}',
+    vacantSinceOn: 'Vacant since {{since}}, as of {{date}}',
+    // A write-in may hold the seat, and may have had to file: only what the ballot printed is known.
+    noneOnBallot: 'No name was printed on the ballot',
+    noneOnBallotOn: 'No name was printed on the ballot, as of {{date}}',
+    // Seats of a board without a name of their own: some names, and fewer than there are seats.
+    fewOnBallot: 'The ballot had fewer names than seats',
+    fewOnBallotOn: 'The ballot had fewer names than seats, as of {{date}}',
     moved: 'The last holder moved to another office',
+    movedOn: 'The last holder moved to another office, as of {{date}}',
     movedTo: 'The last holder moved to another office: {{office}}',
+    movedToOn: 'The last holder moved to another office: {{office}}, as of {{date}}',
     listEmpty: 'The official list names no one',
     listEmptyOn: 'The official list of {{date}} names no one',
     notNamed: 'The election result does not name the winner',

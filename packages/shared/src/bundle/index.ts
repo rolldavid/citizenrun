@@ -7,6 +7,9 @@ export * from './index-files.ts';
 export * from './load-status.ts';
 export * from './part-day.ts';
 export * from './unnamed-seats.ts';
+export { namedWords, saysNoName } from './known-words.ts';
+export { namelessSource } from './source-links.ts';
+export { STATE_NAMES } from './contact-text.ts';
 export * from './left-out-items.ts';
 export * from './lanes.ts';
 export * from './field-report-export.ts';
@@ -17,7 +20,8 @@ export * from './finance-reports.ts';
 export * from './campaign-links.ts';
 export * from './committees.ts';
 export { contactPlaceKeys } from './contact-address.ts';
-export { SHARED_HOSTS } from './contact-hosts.ts';
+export { OFFICIAL_HOST, SHARED_HOSTS } from './contact-hosts.ts';
+export type { HostUnit } from './contact-hosts.ts';
 export * from './contact-points.ts';
 export {
   ATTENDANCE_PERIOD_KINDS,

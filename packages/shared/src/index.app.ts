@@ -36,7 +36,7 @@ export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
 export { holdersNotKnownText, seatsNotKnown } from './text/seats-known.ts';
 export { capitalized, firstSentence } from './text/sentence.ts';
 export { sentOrNull } from './text/sent-or-null.ts';
-export { formatPartDay, unnamedSeatLines } from './text/unnamed-seats.ts';
+export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './text/unnamed-seats.ts';
 export { lastDayOf } from './freshness/part-day.ts';
 export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export type { DealInput } from './text/deal-line.ts';

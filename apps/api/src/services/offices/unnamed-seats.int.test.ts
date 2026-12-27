@@ -1,8 +1,10 @@
 import {
+  insertElection,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertResult,
 } from '@citizenrun/db/testing';
 import { offices } from '@citizenrun/db';
 import { OfficeDetailSchema } from '@citizenrun/shared';
@@ -75,6 +77,7 @@ describe('unnamedSeats', () => {
         otherOffice: { slug: 'zz-wren-mayor', title: 'Mayor' },
         sourceUrl: PAGE,
         sourceWithheld: false,
+        publisher: null,
         quote: 'The seat remains vacant.',
         confidence: 'high',
         checkedAt: CHECKED,
@@ -110,6 +113,97 @@ describe('unnamedSeats', () => {
     expect(await read(later.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 1 });
     const none = await insertOffice(db, { seats: 1 });
     expect(await read(none.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 1 });
+  });
+
+  it('a reason yields to a newer winner, holder or vote of the seat, read when the page is', async () => {
+    const { db } = testApp.deps;
+    const at = async (stored: Partial<BUnnamedSeat>, over: Record<string, unknown> = {}) =>
+      insertOffice(db, { seats: 1, termYears: '4', unnamedSeats: [answer(stored)], ...over });
+    const won = (officeId: string, electionDate: string, name: string, over = {}) =>
+      insertResult(db, {
+        officeId,
+        electionDate,
+        kind: 'general',
+        turnoutClass: 'midterm_general',
+        candidates: [{ name, party: null, votes: 90, winner: true }],
+        certified: true,
+        ...over,
+      });
+    const said = async (id: string) => (await read(id)).unnamedSeats?.map(({ reason }) => reason);
+
+    const vacant = await at({ as_of: '2026-06-01', since: '2026-03' });
+    expect(await said(vacant.id)).toEqual(['vacant']);
+    await won(vacant.id, '2026-11-03', 'Fern Okafor', {
+      takesOfficeOn: '2026-12-01',
+      takesOfficeBasis: 'cited_term_start',
+    });
+    expect(await read(vacant.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 1 });
+
+    const called = await at({ as_of: '2026-06-01' });
+    await won(called.id, '2026-11-03', 'Fern Okafor', { certified: false });
+    expect(await said(called.id)).toBeUndefined();
+
+    const law = await at({ reason: 'not_elected', as_of: null });
+    expect(await said(law.id)).toEqual(['not_elected']);
+    await insertElection(db, {
+      officeId: law.id,
+      electionDate: '2027-03-02',
+      kind: 'special',
+      turnoutClass: 'standalone_local',
+    });
+    expect(await said(law.id)).toBeUndefined();
+
+    const nobody = await at({ reason: 'too_few_filed', as_of: '2022-11-08' }, { termYears: '6' });
+    await won(nobody.id, '2022-11-08', 'WRITE-IN');
+    expect(await said(nobody.id)).toEqual(['too_few_filed']);
+    await won(nobody.id, '2024-11-05', 'Fern Okafor');
+    expect(await said(nobody.id)).toBeUndefined();
+
+    const left = await at({ as_of: '2026-06-01' });
+    const person = await insertPerson(db, { name: 'Teo Reyes' });
+    await insertOfficeholder(db, {
+      officeId: left.id,
+      personId: person.id,
+      since: '2026-07-01',
+      until: '2026-09-01',
+    });
+    expect(await said(left.id)).toBeUndefined();
+  });
+
+  it('tells the seats of a board apart by one key, and names none empty that a new holder may have', async () => {
+    const { db } = testApp.deps;
+    const office = await insertOffice(db, {
+      seats: 5,
+      bodySize: 5,
+      unnamedSeats: [answer({ seat_label: 'WARD 2' }), answer({ seat_label: 'WARD 4' })],
+    });
+    const holds = async (name: string, seatLabel: string | null, since: string) => {
+      const person = await insertPerson(db, { name });
+      await insertOfficeholder(db, { officeId: office.id, personId: person.id, seatLabel, since });
+    };
+    const said = async () => (await read(office.id)).unnamedSeats?.map((each) => each.seatLabel);
+    await holds('Ada One', 'Ward Two', '2024-01-02');
+    expect(await said()).toEqual(['WARD 4']);
+    await holds('Bea Two', null, '2024-01-02');
+    expect(await said()).toEqual(['WARD 4']);
+    await holds('Cy Three', null, '2026-12-10');
+    expect(await read(office.id)).toMatchObject({ unnamedSeats: null, holdersNotKnown: 2 });
+  });
+
+  it('sends whose site the source is where its address was withheld', async () => {
+    const { db } = testApp.deps;
+    const office = await insertOffice(db, {
+      seats: 1,
+      unnamedSeats: [answer({ source_url: null, publisher: 'wrencounty.example', quote: null })],
+    });
+    expect((await read(office.id)).unnamedSeats).toEqual([
+      expect.objectContaining({
+        sourceUrl: null,
+        sourceWithheld: true,
+        publisher: 'wrencounty.example',
+        quote: null,
+      }),
+    ]);
   });
 
   it('says nothing of the seats of a government that ended', async () => {

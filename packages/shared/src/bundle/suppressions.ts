@@ -4,7 +4,7 @@
 /** Each table a suppression may name, with the fields allowed on it; `*` suppresses the whole row. */
 export const SUPPRESSION_PAIRS = {
   people: ['photo_key', 'website', '*'],
-  offices: ['where_to_file'],
+  offices: ['where_to_file', 'unnamed_seats'],
   candidacies: ['*'],
   officeholders: ['*'],
   contact_points: ['*'], // D-1125

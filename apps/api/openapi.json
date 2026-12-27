@@ -12934,6 +12934,12 @@
                 "sourceWithheld": {
                   "type": "boolean"
                 },
+                "publisher": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "quote": {
                   "type": [
                     "string",
@@ -12962,6 +12968,7 @@
                 "otherOffice",
                 "sourceUrl",
                 "sourceWithheld",
+                "publisher",
                 "quote",
                 "confidence",
                 "checkedAt"

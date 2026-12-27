@@ -43,10 +43,15 @@ describe('BUnnamedSeatSchema', () => {
     const law = { ...SEAT, reason: 'chosen_by_landowners', as_of: null, seats: 5 };
     expect(BUnnamedSeatSchema.safeParse(law).success).toBe(true);
     expect(BUnnamedSeatSchema.safeParse({ ...SEAT, quote: null }).success).toBe(true);
+    const withheld = { ...SEAT, source_url: null, publisher: 'wrencounty.example' };
+    expect(BUnnamedSeatSchema.safeParse(withheld).success).toBe(true);
+    expect(BUnnamedSeatSchema.safeParse({ ...withheld, publisher: null }).success).toBe(true);
   });
 
   it.each([
     ['no quote', { quote: '' }],
+    ['a site beside its address', { publisher: 'wrencounty.example' }],
+    ['an address as a site', { source_url: null, publisher: 'https://wrencounty.example' }],
     ['no day for a vacancy', { as_of: null }],
     ['a label for two seats', { seat_label: 'Ward 2', seats: 2 }],
     ['a day after it was read', { as_of: '2026-12-21' }],
@@ -72,12 +77,13 @@ describe('withoutWrongItems', () => {
         { ...SEAT, quote: '' },
         { ...SEAT, reason: 'on_leave' },
         { ...SEAT, quote: 'Write to clerk@wrencounty.example about the seat.' },
+        { ...SEAT, source_url: null },
         second,
-        second,
+        { ...SEAT, seat_label: 'WARD TWO' },
       ]),
     ).toEqual({
       kept: [SEAT, second],
-      leftOut: { not_valid: 1, unknown_reason: 1, personal_data: 1, repeated: 1 },
+      leftOut: { not_valid: 2, unknown_reason: 1, personal_data: 1, repeated: 1 },
     });
     expect(seats('soon')).toEqual({ kept: null, leftOut: { not_valid: 1 } });
     expect(seats([{ ...SEAT, reason: 'on_leave' }]).kept).toBeNull();

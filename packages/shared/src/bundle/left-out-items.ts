@@ -1,4 +1,5 @@
 import { FieldMetaRowSchema } from './common.ts';
+import { seatIdentity } from '../office/seat-key.ts';
 import { personalHits } from './personal-scan.ts';
 import { BUnnamedSeatSchema, UNNAMED_SEATS_MAX, isUnnamedSeatReason } from './unnamed-seats.ts';
 import type { BUnnamedSeat } from './unnamed-seats.ts';
@@ -8,8 +9,9 @@ import type { BUnnamedSeat } from './unnamed-seats.ts';
 // counted. The row it stands on is taken. The bundle writer can run the same function.
 
 /**
- * Why an item was left out; the last three are found by the loader's `unnamed_seats_fit`. Of
- * `quote_withheld` only the quote was: the answer stands.
+ * Why an item was left out; `names_a_person` and those after it are found by the loader's
+ * `unnamed_seats_fit`. `outlived`: something newer is known of the seat. Of the last three only the
+ * quote, the seat's label or the address of the source was withheld: the answer stands.
  */
 export type LeftOutReason =
   | 'not_valid'
@@ -19,7 +21,10 @@ export type LeftOutReason =
   | 'list_day'
   | 'names_a_person'
   | 'no_room'
-  | 'quote_withheld';
+  | 'outlived'
+  | 'quote_withheld'
+  | 'label_withheld'
+  | 'link_withheld';
 
 export type LeftOut = Partial<Record<LeftOutReason, number>>;
 
@@ -41,7 +46,9 @@ function problemOf(item: unknown): LeftOutReason | null {
   if (isRecord(item) && typeof item.reason === 'string' && !isUnnamedSeatReason(item.reason)) {
     return 'unknown_reason';
   }
-  if (!BUnnamedSeatSchema.safeParse(item).success) {
+  const read = BUnnamedSeatSchema.safeParse(item);
+  // An edition always says where an answer comes from; only the loader takes an address away.
+  if (!read.success || read.data.source_url === null) {
     return 'not_valid';
   }
   return personalHits('offices', { unnamed_seats: [item] }).length > 0 ? 'personal_data' : null;
@@ -59,7 +66,8 @@ function withSoundSeats(row: Row): { row: Row; leftOut: LeftOut } {
   const labels = new Set<string>();
   let taken = 0;
   const kept = (listed as unknown[]).filter((item) => {
-    const label = isRecord(item) && typeof item.seat_label === 'string' ? item.seat_label : null;
+    const label =
+      isRecord(item) && typeof item.seat_label === 'string' ? seatIdentity(item.seat_label) : null;
     const problem =
       problemOf(item) ??
       (label !== null && labels.has(label) ? ('repeated' as const) : null) ??

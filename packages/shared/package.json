@@ -25,8 +25,7 @@
     "./funding": "./src/funding/index.ts",
     "./slide": "./src/slide/index.ts",
     "./kinds": "./src/bundle/kinds.ts",
-    "./data-ops": "./src/data-ops/index.ts",
-    "./person-names": "./src/names/person-names.ts"
+    "./data-ops": "./src/data-ops/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

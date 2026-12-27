@@ -33,6 +33,10 @@ export * from './map/index.ts';
 export * from './run/index.ts';
 export * from './notifications/index.ts';
 export * from './office/index.ts';
+// Server and pipeline only: the app shows what the API decided.
+export * from './office/no-person.ts';
+export * from './office/seat-key.ts';
+export * from './office/standing-seats.ts';
 // Server only: the API sends the one address an office needs.
 export { VOTING_PAGES, VOTING_PAGES_NOT_FOR, votingPageOf } from './office/voting-pages.ts';
 export * from './freshness/index.ts';

@@ -1100,7 +1100,7 @@ describe('OfficeScreenView', () => {
       setViewport(viewport[0], viewport[1]);
       draw(fixtures.officeVacant);
       const line = screen.getByTestId('office.unnamed-seats-1');
-      expect(line.textContent).toContain('Vacant since Sep 30, 2026');
+      expect(line.textContent).toContain('Vacant since Sep 30, 2026, as of Nov 10, 2026');
       // A known answer is no gap.
       expect(document.body.textContent).not.toContain('who holds it');
       expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
@@ -1115,16 +1115,29 @@ describe('OfficeScreenView', () => {
     }
   });
 
-  it('an answer whose quote is withheld shows the page and the days, and no quotation marks', () => {
+  it('an answer whose quote and address are withheld shows whose site it is and the days', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeVacantNoQuote);
     fireEvent.click(screen.getByTestId('office.unnamed-seats-1'));
     const sheet = screen.getByTestId('office.proof-sheet');
-    expect(sheet.textContent).toContain('Vacant since Sep 30, 2026');
+    expect(sheet.textContent).toContain('Vacant since Sep 30, 2026, as of Nov 10, 2026');
     expect(sheet.textContent).toContain('wrencounty.example');
     expect(sheet.textContent).toContain('As of Nov 10, 2026');
     expect(sheet.textContent).toContain('Checked today');
     expect(sheet.textContent).not.toMatch(/["“”]|null/u);
+    expect(sheet.querySelectorAll('a[href]')).toHaveLength(0);
+  });
+
+  it('a reason this build has no words for opens no empty block', () => {
+    setViewport(...COMPACT);
+    const base = fixtures.officeVacant;
+    if (base.status !== 'ready') throw new Error('The fixture is ready.');
+    const [answer] = base.data.office.unnamedSeats ?? [];
+    if (answer === undefined) throw new Error('The fixture has an answer.');
+    const unnamedSeats = [{ ...answer, reason: 'on_leave' as typeof answer.reason }];
+    draw({ ...base, data: { ...base.data, office: { ...base.data.office, unnamedSeats } } });
+    expect(screen.queryByTestId('office.unnamed-seats-1')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Who holds it' })).toBeNull();
   });
 
   it('a council says which seats have no name and why, and counts the ones nobody has an answer for', () => {
@@ -1136,8 +1149,8 @@ describe('OfficeScreenView', () => {
     expect(
       screen.getAllByTestId(/^office\.unnamed-seats-/u).map((line) => line.textContent),
     ).toEqual([
-      'District 6 Vacant since Sep 30, 2026',
-      'District 7 No one filed, as of Nov 3, 2026',
+      'District 6 Vacant since Sep 30, 2026, as of Nov 10, 2026',
+      'District 7 No name was printed on the ballot, as of Nov 3, 2026',
     ]);
     expect(screen.getByTestId('office.holders-not-known').textContent).toBe(
       '1 holder not known yet',

@@ -1,4 +1,4 @@
-import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import { saysWhyUnnamed, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
@@ -434,7 +434,7 @@ export function OfficePage({
             )}
             {data.officeholders.length === 0 &&
             sentOrNull(office.incomingWinners) === null &&
-            sentOrNull(office.unnamedSeats) === null &&
+            !saysWhyUnnamed(office) &&
             (sentOrNull(office.endedOn) !== null ||
               ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
                 !seatsNotKnown(office))) ? null : (

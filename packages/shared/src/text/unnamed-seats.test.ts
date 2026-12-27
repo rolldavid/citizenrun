@@ -18,6 +18,7 @@ function answer(reason: UnnamedSeatReason, change: Partial<Answer> = {}): Answer
     otherOffice: null,
     sourceUrl: 'https://www.wrencounty.example/notice',
     sourceWithheld: false,
+    publisher: null,
     quote: 'A fixture sentence.',
     confidence: 'high',
     checkedAt: '2026-12-20T09:00:00.000Z',
@@ -41,8 +42,8 @@ describe('why a seat has no name', () => {
     const said = UNNAMED_SEAT_REASONS.map((reason) => lines(1, [answer(reason)])[0]);
     expect(said).toEqual([
       'Vacant as of Nov 5, 2024',
-      'No one filed, as of Nov 5, 2024',
-      'The last holder moved to another office',
+      'No name was printed on the ballot, as of Nov 5, 2024',
+      'The last holder moved to another office, as of Nov 5, 2024',
       'The official list of Nov 5, 2024 names no one',
       'The result of Nov 5, 2024 does not name the winner',
       'The election ended in a tie, as of Nov 5, 2024',
@@ -56,23 +57,29 @@ describe('why a seat has no name', () => {
   });
 
   it('says since when, and names the other office', () => {
-    expect(lines(1, [answer('vacant', { since: '2026-03' })])).toEqual(['Vacant since Mar 2026']);
+    const since = '2026-03';
+    expect(lines(1, [answer('vacant', { since, asOf: '2026-06-01' })])).toEqual([
+      'Vacant since Mar 2026, as of Jun 1, 2026',
+    ]);
+    expect(lines(1, [answer('vacant', { since, asOf: since })])).toEqual(['Vacant since Mar 2026']);
     const otherOffice = { slug: 'zz-mayor', title: 'Mayor, Wren' };
     expect(lines(1, [answer('held_by_other_office', { otherOffice })])).toEqual([
       'Comes with another office: Mayor, Wren',
     ]);
   });
 
-  it('says which seats it is about where that is not all of them, one line for each reason', () => {
+  it('says which seats it is about where that is not all of them, one line for each reason and day', () => {
     expect(
       lines(7, [
         answer('vacant', { seatLabel: 'Ward 2' }),
-        answer('vacant', { seatLabel: 'Ward 5', asOf: '2025' }),
+        answer('vacant', { seatLabel: 'Ward 5' }),
+        answer('vacant', { seatLabel: 'Ward 6', asOf: '2025' }),
         answer('too_few_filed', { seats: 2 }),
       ]),
     ).toEqual([
-      'Ward 2, Ward 5: Vacant',
-      '2 seats: Fewer people filed than there are seats, as of Nov 5, 2024',
+      'Ward 2, Ward 5: Vacant as of Nov 5, 2024',
+      'Ward 6: Vacant as of 2025',
+      '2 seats: The ballot had fewer names than seats, as of Nov 5, 2024',
     ]);
     expect(lines(5, [answer('chosen_by_landowners', { seats: 5 })])).toEqual([
       'Chosen by landowners, not by all voters',

@@ -67,7 +67,7 @@ import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { officeRaceOutside } from '../funding/office-race.ts';
 import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { resolveOffice } from './resolve-office.ts';
-import { answeredSeats, unnamedSeatsOf } from './unnamed-seats.ts';
+import { answeredSeats, loadSeatFacts, unnamedSeatsOf } from './unnamed-seats.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
 import { buildWinPathRecord } from './win-path-record.ts';
@@ -665,6 +665,7 @@ export async function loadOfficeDetail(
     leaving,
     [winMoney, winRecord],
     positions,
+    seatFacts,
   ] = await Promise.all([
     detailRow,
     readPowers(db, officeId),
@@ -717,6 +718,9 @@ export async function loadOfficeDetail(
     ),
     winParts,
     positionsRead,
+    detailRow.then((detail) =>
+      loadSeatFacts(db, { officeId, stored: detail?.unnamedSeats ?? null }),
+    ),
   ]);
   if (row === null) {
     return null;
@@ -743,7 +747,10 @@ export async function loadOfficeDetail(
     {
       stored: row.unnamedSeats,
       office: summary,
+      termYears: row.termYears,
+      today,
       holders: holders.officeholders,
+      facts: seatFacts,
       otherOffices: row.otherOffices,
     },
     () => {

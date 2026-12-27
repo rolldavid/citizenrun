@@ -165,6 +165,7 @@ describe('the office facts', () => {
       otherOffice: null,
       sourceUrl: null,
       sourceWithheld: false,
+      publisher: null,
       quote: 'The seat is vacant.',
       confidence: 'high' as const,
       checkedAt: '2026-11-15T09:00:00.000Z',

@@ -33,8 +33,16 @@ export const BUnnamedSeatSchema = z
     as_of: PartDaySchema.nullable(),
     since: PartDaySchema.nullable(),
     other_office_key: SlugSchema.nullable(),
-    source_url: SafeUrlSchema,
-    // Null where the words of the source hold a person's name: the page stands without them.
+    // Null only where the loader withheld it: the page can be a person's, or its address can name one.
+    source_url: SafeUrlSchema.nullable(),
+    /** Whose site the source is, `example.gov`, where its address was withheld and the site names nobody. */
+    publisher: z
+      .string()
+      .max(253)
+      .regex(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/)
+      .nullable()
+      .optional(),
+    // Null where the words of the source can hold a person's name: the source stands without them.
     quote: text(2000).nullable(),
     confidence: ConfidenceSchema,
     checked_at: IsoInstantSchema,
@@ -48,5 +56,9 @@ export const BUnnamedSeatSchema = z
   .refine(
     (s) => [s.as_of, s.since].every((day) => day === null || !startsAfter(day, s.checked_at)),
     'no day of the answer is after the day it was read',
+  )
+  .refine(
+    (s) => s.source_url === null || (s.publisher ?? null) === null,
+    'the site is stated only without its address',
   );
 export type BUnnamedSeat = z.infer<typeof BUnnamedSeatSchema>;

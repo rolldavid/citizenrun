@@ -1685,6 +1685,7 @@ describe('the migrations', () => {
     expect(staging).toEqual([
       { name: 'bundle_rows', kind: 'r', persistence: 'u' },
       { name: 'bundle_rows_key', kind: 'i', persistence: 'u' },
+      { name: 'bundle_rows_office', kind: 'i', persistence: 'u' },
       { name: 'bundle_rows_pkey', kind: 'i', persistence: 'u' },
       { name: 'district_geometry', kind: 'r', persistence: 'u' },
       { name: 'district_geometry_pkey', kind: 'i', persistence: 'u' },

@@ -27,6 +27,8 @@ export type OfficeDetailUnnamedSeatsItem = {
   sourceUrl: string | null;
   sourceWithheld: boolean;
   /** @nullable */
+  publisher: string | null;
+  /** @nullable */
   quote: string | null;
   confidence: OfficeDetailUnnamedSeatsItemConfidence;
   checkedAt: string;

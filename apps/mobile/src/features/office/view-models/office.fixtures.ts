@@ -1799,6 +1799,7 @@ const VACANT: UnnamedSeat = {
   otherOffice: null,
   sourceUrl: 'https://www.wrencounty.example/council/minutes',
   sourceWithheld: false,
+  publisher: null,
   quote: 'The Clerk reports that the seat remains vacant since September 30, 2026.',
   confidence: 'high',
   checkedAt: '2026-11-15T09:00:00.000Z',
@@ -1816,13 +1817,21 @@ export const officeVacant: OfficeViewModel = ready({
   officeholders: [],
 });
 
-/** The same, where the words of the source name somebody and are withheld. */
+/** The same, where the words and the address of the source can name somebody and are withheld. */
 export const officeVacantNoQuote: OfficeViewModel = ready({
   ...withOffice({
     officeholders: [],
     featuredOfficeholder: null,
     featuredHolderSince: null,
-    unnamedSeats: [{ ...VACANT, quote: null }],
+    unnamedSeats: [
+      {
+        ...VACANT,
+        sourceUrl: null,
+        sourceWithheld: true,
+        publisher: 'wrencounty.example',
+        quote: null,
+      },
+    ],
     entrenched: null,
   }),
   officeholders: [],

@@ -463,7 +463,7 @@ export type SeatsNotKnownInput = {
   sharesBody: boolean;
   /** The vacancies a source states (`offices.vacant_seats_up_next`); null when none does. */
   vacancies: number | null;
-  /** The seats an answer on file speaks of (answeredSeats). */
+  /** The seats an answer on file speaks of: those that may be vacant, and the others (answeredSeats). */
   answered?: { vacant: number; other: number };
   /** The different people listed as holding the office. */
   holders: number;
@@ -494,9 +494,15 @@ export function seatsWithHolderNotKnown(
   const sizeHeld =
     held.has(office.officeTypeId) || held.has(`${office.officeTypeId}:${office.state}`);
   if (office.placeholder || !office.seatsKnown || !countsItsSeats || sizeHeld) {
-    return Math.max(0, input.termLongOver - answered.vacant - answered.other);
+    const notNamed = input.termLongOver - answered.vacant - answered.other;
+    // Never more than the seats there are, where that number is known.
+    const left =
+      office.placeholder || !office.seatsKnown || sizeHeld
+        ? notNamed
+        : office.seats - input.holders - answered.vacant - answered.other;
+    return Math.max(0, Math.min(notNamed, left));
   }
-  // A vacancy the count states and one with an answer may be the same seat.
+  // A vacancy the count states and an answer for a seat that may be vacant may be of the same seat.
   const vacant = Math.max(input.vacancies ?? 0, answered.vacant);
   return Math.max(0, office.seats - input.holders - vacant - answered.other);
 }

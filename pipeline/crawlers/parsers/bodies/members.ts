@@ -8,7 +8,17 @@
 // never read, never part of a quote and never part of a member page link (D-084). Pure.
 import { load } from 'cheerio';
 import type { CheerioAPI } from 'cheerio';
-import { SOURCE_URL_MAX, looksPersonal, nameKey, parseSafeUrl } from '@citizenrun/shared';
+import {
+  AT_LARGE,
+  SEAT_KINDS,
+  SEAT_KIND_ALIAS,
+  SEAT_NUMBER_WORDS as NUMBER_WORDS,
+  SOURCE_URL_MAX,
+  looksPersonal,
+  nameKey,
+  parseSafeUrl,
+  seatKey,
+} from '@citizenrun/shared';
 import { isQuoteGrounded } from '../../../extract/grounding.ts';
 import type { TextKeys } from '../../../extract/grounding.ts';
 import { holderName, words } from '../../../sources/state-local-rosters/types.ts';
@@ -108,58 +118,10 @@ const MAYOR =
 const EXECUTIVE =
   /^(?:the\s+)?(?:hon(?:orable)?\.?\s+)?(?:(?:county|parish|borough)\s+(?:executive|mayor|president|judge(?:[- ]executive)?)|mayor[- ]president)(?:\s*(?:,|[-–—/]|of\b|\().*)?$/i;
 
-const SEAT_KINDS: ReadonlySet<string> = new Set([
-  'district',
-  'ward',
-  'position',
-  'seat',
-  'precinct',
-  'zone',
-  'area',
-  'subdistrict',
-  'division',
-  'post',
-  'place',
-  'region',
-  'group',
-]);
-const SEAT_KIND_ALIAS: Readonly<Record<string, string>> = {
-  dist: 'district',
-  div: 'division',
-  pct: 'precinct',
-  pl: 'place',
-  pos: 'position',
-  'sub-district': 'subdistrict',
-  'sub-dist': 'subdistrict',
-  subdist: 'subdistrict',
-  wd: 'ward',
-};
 const SEAT =
   /\b(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)\s*(?:no\.?|number|#|[:–—-])?\s*([0-9A-Za-z]{1,6})\b/gi;
 const ORDINAL_SEAT =
   /\b(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)\b/gi;
-const NUMBER_WORDS: readonly string[] = [
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-  'eleven',
-  'twelve',
-  'thirteen',
-  'fourteen',
-  'fifteen',
-  'sixteen',
-  'seventeen',
-  'eighteen',
-  'nineteen',
-  'twenty',
-];
 const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   '1st': '1',
   '2nd': '2',
@@ -202,28 +164,7 @@ const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
   nineteenth: '19',
   twentieth: '20',
 };
-const ROMAN_SEATS: Readonly<Record<string, string>> = {
-  ii: '2',
-  iii: '3',
-  iv: '4',
-  vi: '6',
-  vii: '7',
-  viii: '8',
-  ix: '9',
-  xi: '11',
-  xii: '12',
-  xiii: '13',
-  xiv: '14',
-  xv: '15',
-  xvi: '16',
-  xvii: '17',
-  xviii: '18',
-  xix: '19',
-  xx: '20',
-};
-const AT_LARGE = /\bat[- ]large\b/i;
-const AT_LARGE_LABEL_ONLY =
-  /^(?:at[- ]large|area[- ]?wide|city[- ]?wide|county[- ]?wide|district[- ]?wide|borough[- ]?wide|parish[- ]?wide|town[- ]?wide)$/i;
+export { seatKey };
 export const AT_LARGE_LABEL = 'At Large';
 
 function capitalised(s: string): string {
@@ -272,37 +213,6 @@ export function seatLabelOf(text: string | null): string | null {
     if (id !== null) return `Position ${id}`;
   }
   return AT_LARGE.test(text) ? AT_LARGE_LABEL : null;
-}
-
-/** The key two seat labels are compared by: the identifier, number words as digits, lower case. */
-export function seatKey(label: string): string | null {
-  const text = label.trim();
-  if (AT_LARGE_LABEL_ONLY.test(text)) return 'at-large';
-  // Strip surrounding `At-Large` qualifiers when paired with an explicit numbered/lettered seat
-  // (`At-Large Position 1`, `Post 2 At Large`, `At-Large Seat A`) so numbered at-large seats stay distinct.
-  const withoutAtLarge = AT_LARGE.test(text)
-    ? text
-        .replace(/\bat[- ]large\b/gi, ' ')
-        .replace(/^[\s,:-]+|[\s,:-]+$/g, '')
-        .replace(/\s+/g, ' ')
-    : text;
-  if (withoutAtLarge === '') return 'at-large';
-  const parts = /^(?:([a-z-]+)\s*(?:no\.?|number|#)?\s*)?([0-9a-z]{1,6})$/i.exec(withoutAtLarge);
-  if (parts === null) {
-    return AT_LARGE.test(text) ? 'at-large' : null;
-  }
-  const rawKind = (parts[1] ?? '').toLowerCase().replace(/\.$/, '');
-  const kind = rawKind === '' ? '' : (SEAT_KIND_ALIAS[rawKind] ?? rawKind);
-  if (kind !== '' && !SEAT_KINDS.has(kind)) {
-    return AT_LARGE.test(text) ? 'at-large' : null;
-  }
-  const id = (parts[2] ?? '').toLowerCase();
-  const roman = ROMAN_SEATS[id];
-  if (roman !== undefined) return roman;
-  const word = NUMBER_WORDS.indexOf(id);
-  const normal = word === -1 ? id.replace(/^0+(?=\d)/, '') : String(word + 1);
-  if (/^\d{1,3}[a-z]?$|^[a-z]$/.test(normal)) return normal;
-  return AT_LARGE.test(text) ? 'at-large' : null;
 }
 
 /** What a title makes its holder, or null when it names no seat (staff, a blank title). */

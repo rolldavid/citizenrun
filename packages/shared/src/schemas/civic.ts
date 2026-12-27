@@ -1590,8 +1590,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   holdersNotKnown: z.number().int().min(0),
   /**
    * Why seats have no name (T-offices `unnamed_seats`), each answer with its proof, where they fit
-   * beside the holders listed; null when no answer is on file. A seat with an answer is not counted
-   * in `holdersNotKnown`.
+   * beside the holders listed and nothing newer is known of the seat; null when no answer stands. A
+   * seat with an answer is not counted in `holdersNotKnown`.
    */
   unnamedSeats: z
     .array(
@@ -1607,9 +1607,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         /** The office the holder went to, or has this seat with; null where it is not on file. */
         otherOffice: z.object({ slug: z.string(), title: z.string() }).nullable(),
         sourceUrl: nullableText,
-        /** The source has an address that is not sent, as it holds personal data (D-084). */
+        /** The source has an address that is not sent, as it can name a person (D-084). */
         sourceWithheld: z.boolean(),
-        /** The words of the source; null where they hold a person's name. */
+        /** Whose site the source is, `example.gov`, where its address is not sent; null where it can name a person. */
+        publisher: nullableText,
+        /** The words of the source; null where they can hold a person's name. */
         quote: nullableText,
         confidence: ConfidenceSchema,
         checkedAt: InstantSchema,

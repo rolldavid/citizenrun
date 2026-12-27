@@ -1,4 +1,4 @@
-import { UNNAMED_SEATS_REVISION, createLogger } from '@citizenrun/shared';
+import { UNNAMED_SEATS_REVISION, createLogger, namedWords } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
@@ -142,6 +142,66 @@ describe('unnamed_seats_fit', () => {
     expect(await stored(office.slug)).toEqual([{ ...named, quote: null }, own, none]);
   });
 
+  it('leaves out an answer that a newer holder, result or vote outlived, staged or live', async () => {
+    const db = getTestDb();
+    const { files, office, holder } = world();
+    const open = (files.officeholders ?? []).filter(
+      (row) => row.office_key === office.slug && (row.until ?? null) === null,
+    );
+    for (const row of open) {
+      row.since = '2025-01-06';
+    }
+    office.seats = open.length + 1;
+    office.seats_known = true;
+    const read = (minute: number): Row =>
+      answer({ checked_at: `2027-01-14T00:0${String(minute)}:00.000Z` });
+    // A file as it was is not read again: each edition read the answer anew.
+    const load = async (minute: number): Promise<unknown> => {
+      office.unnamed_seats = [read(minute)];
+      const { result } = await loadFixture(db, input(minute, files, UNNAMED_SEATS_REVISION), {
+        now: LATER,
+      });
+      expect(result.status).toBe('loaded');
+      return result.stats.left_out_items;
+    };
+    expect(await load(0)).toBeUndefined();
+    expect(await stored(office.slug)).toEqual([read(0)]);
+
+    holder.since = '2027-01-10';
+    expect(await load(1)).toEqual({ offices: { outlived: 1 } });
+    expect(await stored(office.slug)).toBeNull();
+
+    holder.since = '2025-01-06';
+    expect(await load(2)).toBeUndefined();
+    // A result that arrived since the last edition, which no file of this one has.
+    await db.execute(
+      sql`insert into results (id, source_key, office_id, election_date, kind, turnout_class,
+                               candidates, certified)
+          select gen_random_uuid(), source_key || '|2027-01-12|special|', id, '2027-01-12', 'special',
+                 'standalone_local', '[{"name": "Fern Okafor", "party": null, "votes": 9, "winner": true}]', false
+          from offices where source_key = ${String(office.slug)}`,
+    );
+    expect(await load(3)).toEqual({ offices: { outlived: 1 } });
+  });
+
+  it('writes nothing where a takedown names the answers of an office', async () => {
+    const db = getTestDb();
+    const { files, office } = world();
+    office.seats = Number(office.seats) + 1;
+    office.unnamed_seats = [answer()];
+    await loadFixture(db, input(0, files, UNNAMED_SEATS_REVISION), { now: NOW });
+    expect(await stored(office.slug)).toEqual([answer()]);
+    await db.execute(
+      sql`insert into suppressions (id, target_table, target_key, field, reason)
+          values (gen_random_uuid(), 'offices', ${String(office.slug)}, 'unnamed_seats', 'legal')`,
+    );
+    const { result } = await loadFixture(db, input(1, files, UNNAMED_SEATS_REVISION), {
+      now: LATER,
+    });
+    expect(result.status).toBe('loaded');
+    expect(await stored(office.slug)).toBeNull();
+  });
+
   it('an edition without the field loads as before, and a revert takes the answer away', async () => {
     const db = getTestDb();
     const { files, office } = world();
@@ -201,20 +261,33 @@ describe('unnamed_seats_fit', () => {
 });
 
 describe('fittingAnswers', () => {
-  const OFFICE = {
+  type Office = Parameters<typeof fittingAnswers>[0];
+  const holder = (seatLabel: string | null, since = '2025-01-06') => ({
+    seatLabel,
+    since,
+    listedOn: null,
+    open: true,
+  });
+  const FACTS: Office['facts'] = {
+    oneSeat: false,
+    termYears: 4,
+    today: '2027-01-15',
+    holders: [holder('Ward 1'), holder('Ward 3')],
+    results: [],
+    votes: [],
+  };
+  const OFFICE: Office = {
     seats: 3,
     seats_known: true,
     holders: 2,
-    labels: ['Ward 1'],
+    facts: FACTS,
     names: [],
-    places: [],
+    words: namedWords(['Council Member', 'Wren County']),
+    unit: { name: 'Wren County', kind: 'county', state: 'ZZ', website: null, countyWebsite: null },
+    answers: [answer()] as Office['answers'],
   };
-  const fit = (change: Partial<Parameters<typeof fittingAnswers>[0]>) =>
-    fittingAnswers({
-      ...OFFICE,
-      answers: [answer()] as Parameters<typeof fittingAnswers>[0]['answers'],
-      ...change,
-    });
+  const fit = (change: Partial<Office>) => fittingAnswers({ ...OFFICE, ...change });
+  const of = (...answers: Row[]) => answers as Office['answers'];
 
   it('counts the room beside the holders, only where the number of seats is known', () => {
     expect(fit({}).kept).toHaveLength(1);
@@ -222,31 +295,56 @@ describe('fittingAnswers', () => {
     expect(fit({ holders: 5, seats_known: false }).kept).toHaveLength(1);
   });
 
-  it('a seat somebody holds has no answer', () => {
-    const answers = [answer({ seat_label: 'Ward 1' })] as Parameters<
-      typeof fittingAnswers
-    >[0]['answers'];
-    expect(fit({ answers })).toEqual({ kept: [], leftOut: { no_room: 1 } });
+  it('a seat somebody holds has no answer, however its label is written', () => {
+    for (const seat_label of ['Ward 1', 'WARD 1', 'Ward One']) {
+      expect(fit({ answers: of(answer({ seat_label })) })).toEqual({
+        kept: [],
+        leftOut: { no_room: 1 },
+      });
+    }
+    expect(fit({ answers: of(answer({ seat_label: 'Ward 2' })) }).kept).toHaveLength(1);
+  });
+
+  it('an answer that something newer outlived is left out', () => {
+    const facts = { ...FACTS, holders: [holder('Ward 1'), holder(null, '2027-01-10')] };
+    expect(fit({ facts, answers: of(answer({ seat_label: 'Ward 2' })) })).toEqual({
+      kept: [],
+      leftOut: { outlived: 1 },
+    });
   });
 
   it('withholds a quote only of an answer that stands, and takes an answer without a quote', () => {
     const quote = 'Mr. Hargrove has moved away.';
-    const answers = [answer({ quote }), answer({ quote }), answer({ quote: null })] as Parameters<
-      typeof fittingAnswers
-    >[0]['answers'];
-    expect(fit({ answers, holders: 2 })).toEqual({
+    const answers = of(answer({ quote }), answer({ quote }), answer({ quote: null }));
+    expect(fit({ answers })).toEqual({
       kept: [answer({ quote: null })],
       leftOut: { no_room: 2, quote_withheld: 1 },
     });
     expect(fit({ answers: answers.slice(2) }).leftOut).toEqual({});
   });
 
+  it('withholds a label and an address that can name somebody, and keeps the answer', () => {
+    const answers = of(
+      answer({ seat_label: "Dale Whitcomb's seat" }),
+      answer({ source_url: 'https://www.facebook.com/dale.whitcomb/posts/12345' }),
+      answer({ source_url: 'https://zz.example.gov/docs/Dale-Whitcomb-letter.pdf' }),
+      answer({ source_url: 'https://www.dalewhitcomb.example/news' }),
+    );
+    expect(fit({ answers, seats: 9 })).toEqual({
+      kept: [
+        answer(),
+        answer({ source_url: null, publisher: 'facebook.com' }),
+        answer({ source_url: null, publisher: 'zz.example.gov' }),
+        answer({ source_url: null, publisher: null }),
+      ],
+      leftOut: { label_withheld: 1, link_withheld: 3 },
+    });
+  });
+
   it('finds a person as they are written, and no word inside another', () => {
     const says = (quote: string) =>
-      fit({
-        names: ['José Q. Fixture', 'Ann Lee'],
-        answers: [answer({ quote })] as Parameters<typeof fittingAnswers>[0]['answers'],
-      }).kept.length === 0;
+      fit({ names: ['José Q. Fixture', 'Ann Lee'], answers: of(answer({ quote })) }).kept.length ===
+      0;
     expect(says('Jose Fixture resigned.')).toBe(true);
     expect(says('FIXTURE, JOSÉ resigned.')).toBe(true);
     expect(says('The annual lee side seat is vacant.')).toBe(false);
