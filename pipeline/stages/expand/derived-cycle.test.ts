@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { OfficeRefRowSchema, toRulesOfficeRef } from '../shared/office-ref.ts';
 import { derivedCycles as cyclesOf, hasMajorityWinner, ruleDateCycle } from './derived-cycle.ts';
+import { buildElections } from './elections.ts';
 
 const SLUG = 'zz-fixture-county-sheriff';
 const URL = 'https://example.test/zz/results/2024-general';
@@ -15,8 +16,8 @@ const TODAY = '2026-12-26';
 /** The cycles as of TODAY, or of the day a case names. */
 function derivedCycles(
   input: Omit<Parameters<typeof cyclesOf>[0], 'today'> & { readonly today?: string },
-): ReturnType<typeof cyclesOf> {
-  return cyclesOf({ today: TODAY, ...input });
+): ReturnType<typeof cyclesOf>['cycles'] {
+  return cyclesOf({ today: TODAY, ...input }).cycles;
 }
 
 /** A fixture result row of the sheriff's office: certified regular general unless `extra` says. */
@@ -458,21 +459,22 @@ describe('derivedCycles with electing primaries and rule dates (D-1016 A2)', () 
   });
 });
 
+/** A result that names `winners` winners and one loser. */
+const elected = (date: string, winners: number, extra: Partial<BResult> = {}) =>
+  result(date, {
+    candidates: [
+      ...Array.from({ length: winners }, (_, i) => ({
+        name: `Fixture Member ${String(i + 1)}`,
+        party: null,
+        votes: 1000 - i,
+        winner: true,
+      })),
+      { name: 'Fixture Runner', party: null, votes: 100, winner: false },
+    ],
+    ...extra,
+  });
+
 describe('the cycle of a board elected in parts', () => {
-  /** A result that names `winners` winners and one loser. */
-  const elected = (date: string, winners: number, extra: Partial<BResult> = {}) =>
-    result(date, {
-      candidates: [
-        ...Array.from({ length: winners }, (_, i) => ({
-          name: `Fixture Member ${String(i + 1)}`,
-          party: null,
-          votes: 1000 - i,
-          winner: true,
-        })),
-        { name: 'Fixture Runner', party: null, votes: 100, winner: false },
-      ],
-      ...extra,
-    });
   const board = (results: readonly BResult[], today = TODAY, extra: Partial<OfficeRefRow> = {}) =>
     derivedCycles({ refs: [ref({ seats: 5, ...extra })], results, today }).get(SLUG);
 
@@ -534,6 +536,20 @@ describe('the cycle of a board elected in parts', () => {
     expect(board(alone, TODAY, { term_years: 1 })?.first).toBe(2026);
   });
 
+  it('an earlier whole vote of the same class makes a partial newest result whole', () => {
+    const wholes = [elected('2018-11-06', 5), elected('2022-11-08', 5)];
+    expect(board([...wholes, elected('2026-11-03', 4)])).toMatchObject({
+      first: 2026,
+      result_key: `${SLUG}|2026-11-03|general|`,
+    });
+    // A whole vote of another class says nothing of this one.
+    expect(board([elected('2020-11-03', 5), elected('2026-11-03', 4)])).toBeUndefined();
+    // Elected whole once and in halves since: the half that votes next decides.
+    expect(
+      board([elected('2022-11-08', 5), elected('2024-11-05', 2), elected('2026-11-03', 3)])?.first,
+    ).toBe(2024);
+  });
+
   it('a retention question names one judge of a bench and does not move the rest', () => {
     const question = (date: string) =>
       result(date, {
@@ -576,68 +592,95 @@ describe('the cycle of a board elected in parts', () => {
   });
 });
 
-describe('the cycle of one seat with two votes inside a term', () => {
-  const seat = (dates: readonly string[], extra: Partial<OfficeRefRow> = {}) =>
-    derivedCycles({ refs: [ref(extra)], results: dates.map((date) => result(date)) }).get(SLUG);
+describe('one seat', () => {
+  it('takes its newest result, whatever other votes stand inside its term', () => {
+    const seat = (dates: readonly string[]) =>
+      cyclesOf({ refs: [ref()], results: dates.map((date) => result(date)), today: TODAY });
+    for (const dates of [
+      ['2022-11-08', '2024-11-05'],
+      ['2020-11-03', '2022-11-08', '2024-11-05'],
+      ['2018-11-06', '2022-11-08', '2024-11-05'],
+    ]) {
+      const { cycles, held } = seat(dates);
+      expect(cycles.get(SLUG)).toMatchObject({
+        first: 2024,
+        every: 4,
+        result_key: `${SLUG}|2024-11-05|general|`,
+      });
+      expect(held.size).toBe(0);
+    }
+  });
+});
 
-  it('the class an earlier result confirms decides', () => {
-    expect(seat(['2022-11-08', '2024-11-05', '2026-11-03'])).toMatchObject({
-      first: 2026,
-      result_key: `${SLUG}|2026-11-03|general|`,
-    });
-    expect(seat(['2020-11-03', '2024-11-05', '2026-11-03'])).toMatchObject({
-      first: 2024,
-      result_key: `${SLUG}|2024-11-05|general|`,
-    });
-    // A multiple of the term confirms as well.
-    expect(seat(['2016-11-08', '2024-11-05', '2026-11-03'])?.first).toBe(2024);
+describe('the elections of a board around its election day', () => {
+  const rules = rulesFor('CA');
+  const BOARD = ref({
+    seats: 5,
+    partisan: false,
+    schedule: 'ca_supervisor',
+    track_set: 'ca_local_nonpartisan',
+  });
+  /** The board's generals as stage 4 makes them on a day, with the result each is dated by. */
+  const generals = (results: readonly BResult[], today: string) => {
+    const { cycles, held } = cyclesOf({ refs: [BOARD], results, rules, state: 'CA', today });
+    return buildElections({
+      refs: [{ ref: { ...BOARD, derived_cycle: cycles.get(SLUG) ?? null }, statewide: false }],
+      rules,
+      state: 'CA',
+      today,
+      now: new Date(`${today}T12:00:00.000Z`),
+      newestRetrievedOn: null,
+      heldCycles: held,
+    })
+      .elections.filter((e) => e.kind === 'general')
+      .map((e) => [
+        e.election_date,
+        e.field_meta['election_date']?.derived?.inputs[0]?.split('|')[1],
+      ])
+      .sort();
+  };
+
+  it('the vote of a part that stands alone stays, before and after it is certified', () => {
+    const before = [elected('2022-11-08', 3)];
+    for (const today of ['2026-11-02', '2026-11-03']) {
+      expect(generals(before, today)).toContainEqual(['2026-11-03', '2022-11-08']);
+    }
+    // No class decides the next vote: the other seats may vote in 2028.
+    expect(generals(before, '2026-11-04')).toEqual([['2026-11-03', '2022-11-08']]);
+    expect(generals([...before, elected('2026-11-03', 3)], '2026-12-20')).toEqual([
+      ['2026-11-03', '2026-11-03'],
+    ]);
   });
 
-  it('none decides when both classes or none are confirmed', () => {
-    expect(seat(['2024-11-05', '2026-11-03'])).toBeUndefined();
-    expect(seat(['2020-11-03', '2022-11-08', '2024-11-05', '2026-11-03'])).toBeUndefined();
+  it('the vote of one half stays while the other half decides the next', () => {
+    const before = [elected('2022-11-08', 2), elected('2024-11-05', 3)];
+    for (const today of ['2026-11-02', '2026-11-03']) {
+      expect(generals(before, today)).toContainEqual(['2026-11-03', '2022-11-08']);
+    }
+    expect(generals(before, '2026-11-04')).toEqual([
+      ['2026-11-03', '2022-11-08'],
+      ['2028-11-07', '2024-11-05'],
+    ]);
+    expect(generals([...before, elected('2026-11-03', 2)], '2026-12-20')).toEqual([
+      ['2026-11-03', '2026-11-03'],
+      ['2028-11-07', '2024-11-05'],
+    ]);
   });
 
-  it('one class, or a term of two years, is as before', () => {
-    expect(seat(['2026-11-03'])?.first).toBe(2026);
-    expect(seat(['2022-11-08', '2026-11-03'])?.first).toBe(2026);
-    expect(seat(['2020-11-03', '2026-11-03'])?.first).toBe(2026);
-    expect(seat(['2025-11-04', '2026-11-03'], { term_years: 2 })?.first).toBe(2026);
+  it('a class that does not decide gives no vote still ahead', () => {
+    const halves = [elected('2024-11-05', 3), elected('2026-11-03', 2)];
+    expect(generals(halves, '2027-06-01')).toEqual([
+      ['2026-11-03', '2026-11-03'],
+      ['2028-11-07', '2024-11-05'],
+    ]);
   });
 
-  it('a newest retention question starts its judge’s own term', () => {
-    const retained = result('2026-11-03', {
-      kind: 'retention',
-      winner_votes: null,
-      margin_votes: null,
-      contested: null,
-      yes_votes: 700,
-      no_votes: 300,
-      retained: true,
-      candidates: null,
-    });
+  it('a board elected whole holds no vote an older class would have had', () => {
+    const results = [elected('2022-11-08', 1), elected('2024-11-05', 5)];
+    expect(generals(results, '2026-11-04')).toEqual([['2028-11-07', '2024-11-05']]);
+    // The vote a result certifies was held, and stays.
     expect(
-      derivedCycles({
-        refs: [ref({ schedule: 'zz_retention', term_years: 6 })],
-        results: [result('2024-11-05'), retained],
-      }).get(SLUG)?.first,
-    ).toBe(2026);
-  });
-
-  it('an outright primary is a vote of its class', () => {
-    const run = (dates: readonly BResult[]) =>
-      derivedCycles({
-        refs: [
-          ref({ schedule: 'ca_supervisor', track_set: 'ca_local_nonpartisan', partisan: false }),
-        ],
-        results: dates,
-        rules: rulesFor('CA'),
-        state: 'CA',
-      }).get(SLUG);
-    const primary = result('2024-03-05', { kind: 'primary' });
-    expect(run([result('2020-11-03'), primary, result('2026-11-03')])?.result_key).toBe(
-      `${SLUG}|2024-03-05|primary|`,
-    );
-    expect(run([primary, result('2026-11-03')])).toBeUndefined();
+      generals([elected('2024-11-05', 1), elected('2025-11-04', 5)], '2025-11-20'),
+    ).toContainEqual(['2024-11-05', '2024-11-05']);
   });
 });

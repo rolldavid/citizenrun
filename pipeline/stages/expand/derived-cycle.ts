@@ -318,8 +318,8 @@ function electsOutrightAnySchedule(
  * and of that kind, as one that elects outright and whose result names a majority winner.
  *
  * A reference with a schedule and a `term_years` that is a whole number is elected every
- * `term_years` from the year of the anchoring result that decides (decidingAnchor): its newest one,
- * unless that result filled a part of a board or may be a vote for the rest of a term. A judge
+ * `term_years` from the year of the anchoring result that decides: its newest one, unless that
+ * result filled a part of a board (boardCycle, which also gives the board's `held` cycles). A judge
  * retained for a term stands again when it ends, and a deciding question that did not retain its
  * judge anchors nothing (the next judge's year follows an appointment). `today` is the run's day.
  * A reference with no schedule takes `ruleDateCycle` of
@@ -337,7 +337,10 @@ export function derivedCycles(input: {
   readonly rules?: StateRules | null;
   readonly state?: string;
   readonly today: string;
-}): ReadonlyMap<string, DerivedCycleRow> {
+}): {
+  readonly cycles: ReadonlyMap<string, DerivedCycleRow>;
+  readonly held: ReadonlyMap<string, readonly HeldCycle[]>;
+} {
   const rules = input.rules ?? null;
   const state = input.state ?? '';
   const byOffice = new Map<string, BResult[]>();
@@ -351,20 +354,24 @@ export function derivedCycles(input: {
   }
   const probe = scheduleProber(rules, state);
   const cycles = new Map<string, DerivedCycleRow>();
+  const held = new Map<string, readonly HeldCycle[]>();
   for (const ref of input.refs) {
     const results = byOffice.get(ref.slug);
     if (results === undefined) {
       continue;
     }
-    const row =
+    const found =
       ref.schedule === null
-        ? unscheduledCycle(ref, results, probe)
+        ? { cycle: unscheduledCycle(ref, results, probe), held: [] }
         : scheduledCycle(ref, results, rules, state, input.today);
-    if (row !== null) {
-      cycles.set(ref.slug, row);
+    if (found.cycle !== null) {
+      cycles.set(ref.slug, found.cycle);
+    }
+    if (found.held.length > 0) {
+      held.set(ref.slug, found.held);
     }
   }
-  return cycles;
+  return { cycles, held };
 }
 
 /** Whether the scheduled office's rules give a contest on `date` in that year. */
@@ -413,6 +420,19 @@ function unknownTermSingleSeatCycle(
   }
   return cycleRow(cycle.newest, cycle.first, cycle.every);
 }
+
+/**
+ * A cycle whose votes up to the run's day stay the office's elections, whichever cycle decides its
+ * next vote; with `onlyFirst`, only those of the cycle's first year.
+ */
+export type HeldCycle = { readonly cycle: DerivedCycleRow; readonly onlyFirst: boolean };
+
+type OfficeCycles = {
+  readonly cycle: DerivedCycleRow | null;
+  readonly held: readonly HeldCycle[];
+};
+
+const NO_CYCLES: OfficeCycles = { cycle: null, held: [] };
 
 /** The last day an office votes in a year of the cycle an anchoring result starts. */
 type VoteDay = (anchor: BResult, year: number) => string;
@@ -466,81 +486,63 @@ function nextVoteYear(anchor: BResult, term: number, voteDay: VoteDay, today: st
   return year;
 }
 
-/**
- * The result that decides a board's cycle. A newest result with a winner for every seat elected
- * the whole board, and decides. Otherwise the board votes in parts, and the class that votes next
- * decides. A partial result with no other class beside it decides only once the vote half a term
- * before its next one has passed: until then the seats it did not fill may vote sooner.
- */
-function boardAnchor(
-  seats: number,
-  term: number,
-  newest: BResult,
-  classes: readonly BResult[],
-  voteDay: VoteDay,
-  today: string,
-): BResult | null {
-  const winners = (newest.candidates ?? []).filter((candidate) => candidate.winner).length;
-  if (winners >= seats) {
-    return newest;
-  }
-  if (classes.length > 1) {
-    return classes.reduce((first, other) =>
-      nextVoteYear(other, term, voteDay, today) < nextVoteYear(first, term, voteDay, today)
-        ? other
-        : first,
-    );
-  }
-  const half = Math.floor(term / 2);
-  const between = nextVoteYear(newest, term, voteDay, today) - half;
-  return half === 0 || voteDay(newest, between) < today ? newest : null;
+/** Whether the result names a winner for every seat of the board. */
+function electsWholeBoard(result: BResult, seats: number): boolean {
+  return (result.candidates ?? []).filter((candidate) => candidate.winner).length >= seats;
 }
 
-/** The shortest term within which a second vote for one seat is read as a vote for its rest. */
-const SHORT_VOTE_TERM = 3;
-
-/**
- * The result that decides a single seat's cycle. Two classes inside one term mean that one of them
- * was a vote for the rest of a term, which no result row marks: the one class that an earlier
- * result a whole number of terms before it confirms decides, and none does when no class or more
- * than one is confirmed. A retention question starts its judge's own term, so a newest one decides.
- */
-function seatAnchor(
-  term: number,
-  newest: BResult,
-  classes: readonly BResult[],
-  anchors: readonly BResult[],
-): BResult | null {
-  if (term < SHORT_VOTE_TERM || classes.length === 1 || isRetention(newest)) {
-    return newest;
-  }
-  const confirmed = classes.filter((anchor) => {
-    const year = yearOf(anchor.election_date);
-    return anchors.some((earlier) => {
-      const before = year - yearOf(earlier.election_date);
-      return before > 0 && before % term === 0;
-    });
-  });
-  const [only, second] = confirmed;
-  return only !== undefined && second === undefined ? only : null;
+/** A result that names no winner and no source gives no cycle; its class then holds none. */
+function heldCycle(anchor: BResult, term: number, onlyFirst: boolean): readonly HeldCycle[] {
+  const cycle = cycleRow(anchor, yearOf(anchor.election_date), term);
+  return cycle === null ? [] : [{ cycle, onlyFirst }];
 }
 
-/** The anchoring result (of `anchors`, newest first) that decides a scheduled office's cycle. */
-function decidingAnchor(
+/**
+ * The cycle of a board, and the cycles whose votes already held stay its elections.
+ *
+ * A newest result with a winner for every seat elected the whole board, and decides; so does one
+ * with no other class beside it whose class elected the whole board before. Otherwise the board
+ * votes in parts, and the class that votes next decides. A partial result with no other class
+ * beside it decides only once the vote half a term before its next one has passed: until then the
+ * seats it did not fill may vote sooner, and no class decides.
+ *
+ * Every class is held, also when it does not decide: the vote of a class that has just voted is
+ * certified weeks after its day. Under a newest result that elected the whole board no other class
+ * votes again, so of an older class only the vote of its own result is held.
+ *
+ * Known limit: the rule knows halves. A board in three or more classes takes the soonest vote of
+ * the classes whose results are on file; a class with no result on file may vote sooner.
+ */
+function boardCycle(
   seats: number,
   term: number,
   anchors: readonly BResult[],
+  newest: BResult,
   voteDay: VoteDay,
   today: string,
-): BResult | null {
-  const newest = anchors[0];
-  if (newest === undefined) {
-    return null;
-  }
+): OfficeCycles {
   const classes = yearClasses(newest, anchors, term);
-  return seats > 1
-    ? boardAnchor(seats, term, newest, classes, voteDay, today)
-    : seatAnchor(term, newest, classes, anchors);
+  const whole = electsWholeBoard(newest, seats);
+  const held = classes.flatMap((anchor) => heldCycle(anchor, term, whole && anchor !== newest));
+  const next = (anchor: BResult) => nextVoteYear(anchor, term, voteDay, today);
+  let decides: BResult | null = newest;
+  if (!whole && classes.length > 1) {
+    decides = classes.reduce((first, other) => (next(other) < next(first) ? other : first));
+  } else if (!whole) {
+    const newestYear = yearOf(newest.election_date);
+    const wholeBefore = anchors.some(
+      (anchor) =>
+        (newestYear - yearOf(anchor.election_date)) % term === 0 && electsWholeBoard(anchor, seats),
+    );
+    const half = Math.floor(term / 2);
+    if (!wholeBefore && half > 0 && voteDay(newest, next(newest) - half) >= today) {
+      decides = null;
+    }
+  }
+  return {
+    cycle: decides === null ? null : cycleRow(decides, yearOf(decides.election_date), term),
+    held,
+  };
 }
 
 function scheduledCycle(
@@ -549,7 +551,7 @@ function scheduledCycle(
   rules: StateRules | null,
   state: string,
   today: string,
-): DerivedCycleRow | null {
+): OfficeCycles {
   const anchors = results.filter(
     (result) =>
       isRegularGeneral(result) ||
@@ -558,14 +560,21 @@ function scheduledCycle(
   );
   const term = ref.term_years;
   if (term === null) {
-    return unknownTermSingleSeatCycle(ref, anchors, rules, state);
+    return { cycle: unknownTermSingleSeatCycle(ref, anchors, rules, state), held: [] };
   }
   if (!Number.isInteger(term) || term < 1 || term > EVERY_MAX) {
-    return null;
+    return NO_CYCLES;
+  }
+  const sorted = newestFirst(anchors);
+  const newest = sorted[0];
+  if (newest === undefined) {
+    return NO_CYCLES;
+  }
+  if (ref.seats === 1) {
+    return { cycle: cycleRow(newest, yearOf(newest.election_date), term), held: [] };
   }
   const voteDay: VoteDay = (anchor, year) => lastVoteDay(ref, state, rules, anchor, year);
-  const anchor = decidingAnchor(ref.seats, term, newestFirst(anchors), voteDay, today);
-  return anchor === null ? null : cycleRow(anchor, yearOf(anchor.election_date), term);
+  return boardCycle(ref.seats, term, sorted, newest, voteDay, today);
 }
 
 function unscheduledCycle(
