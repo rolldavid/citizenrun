@@ -438,6 +438,7 @@ export async function loadBundle(
       db,
       bundleId,
       today,
+      localDateTimeIn('UTC', opts.now).date,
       contactPointCounts(prepared),
       officesLeftOut,
     );
