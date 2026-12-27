@@ -216,7 +216,7 @@ const STEP_BAR: ViewStyle = { flex: 1 };
 /** The room over a step in one column on a phone. */
 const TOP_COMPACT = space.x3;
 /** On a tablet a step starts about where the band leaves the first one. */
-const TOP_MEDIUM = 5 * space.x12;
+const TOP_MEDIUM = 4 * space.x12 + space.x1;
 const BODY: ViewStyle = { marginTop: space.x2 };
 const WAITING: ViewStyle = { marginBottom: space.x6 };
 const CONTROL: ViewStyle = { marginTop: space.x4 };
