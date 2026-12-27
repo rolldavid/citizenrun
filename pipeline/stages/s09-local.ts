@@ -8,6 +8,11 @@
 // bodies' members and stage 6's roster holders, merges them with the Legistar and Wikidata holders
 // by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
 // state. A roster source is read again when it is due; its stored read is re-matched every day.
+import {
+  analyzeRosterAlarms,
+  formatRosterAlarmsDetail,
+  type RosterAlarmOffice,
+} from './local/roster-alarms.ts';
 import { wikidataReceipts } from './local/wikidata-retention.ts';
 import { directoryCheck, directoryDetail, directorySchedule } from './local/directory-access.ts';
 import {
@@ -1469,7 +1474,9 @@ import type {
   DirectoryUnitRef,
   PartyOfficePlacement,
 } from './local/directory-match.ts';
+import { coloradoDistrictSites } from './local/co-district-sites.ts';
 import { coloradoNotices } from './local/co-notices.ts';
+import { CO_DISTRICT_SITES_SOURCE } from '../sources/state-local-rosters/co-district-sites.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { buildOverfullRosterHold } from './local/overfull-hold.ts';
@@ -2177,6 +2184,7 @@ export type LocalRosterDeps = {
   readonly txWaterReports?: typeof readTxTceqWaterReports;
   readonly txWaterMaxDistricts?: number;
   readonly colorado?: typeof coloradoNotices;
+  readonly coloradoDistrictSites?: typeof coloradoDistrictSites;
   readonly illinois?: typeof checkIllinois;
   readonly iasb?: typeof checkIasb;
   readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
@@ -9244,6 +9252,31 @@ async function runRosters(
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
 
+  if (state === 'CO' && deps.coloradoDistrictSites) {
+    const sites = await deps.coloradoDistrictSites(
+      ctx,
+      {
+        units,
+        refs: input.refs,
+        offices: input.officeRows,
+        blocked: new Set([
+          ...duplicateKeys,
+          ...input.vacancies.map((v) => v.office_key),
+          ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+          ...holdings.map((h) => h.officeKey),
+        ]),
+      },
+      dryRun,
+    );
+    add('co_district_sites_', sites.counts);
+    appendAll(holdings, sites.holdings);
+    if (sites.counts.checked > 0)
+      record(
+        CO_DISTRICT_SITES_SOURCE,
+        { read_on: ctx.today },
+        'https://www.tailholtdistrict.com/board-members',
+      );
+  }
   if (
     (state === 'WV' || state === 'CO' || state === 'OH' || state === 'KY' || state === 'AR') &&
     directories.read &&
@@ -9756,6 +9789,67 @@ async function runRosters(
       ? new Set((await loadSlugRegistry(ctx.bucket, 'people').catch(() => new Map())).keys())
       : undefined;
 
+  const alarmUnitKinds = new Map(units.map((unit) => [unit.source_key, unit.kind]));
+  const alarmOffices = new Map<string, RosterAlarmOffice>(
+    input.officeRows.map((office) => [
+      office.slug,
+      {
+        slug: office.slug,
+        title: office.title,
+        jurisdictionKey: office.jurisdiction_key,
+        jurisdictionKind: alarmUnitKinds.get(office.jurisdiction_key) ?? '',
+        seats: seats.get(office.slug) ?? office.seats,
+        placeholder: office.placeholder,
+      },
+    ]),
+  );
+  const alarmPeopleByKey = new Map(people.map((person) => [person.source_key, person]));
+  const alarmExisting = officeholders
+    .filter((row) => row.until === null)
+    .flatMap((row) => {
+      const person = alarmPeopleByKey.get(row.person_key);
+      return person === undefined
+        ? []
+        : [
+            {
+              officeKey: row.office_key,
+              name: person.name,
+              first: person.first_name ?? null,
+              middle: person.middle_name ?? null,
+              last: person.last_name ?? null,
+            },
+          ];
+    });
+  const alarms = analyzeRosterAlarms({
+    state,
+    holdings: mergeHoldings,
+    offices: alarmOffices,
+    existingHolders: alarmExisting,
+  });
+  add('', alarms.counts);
+  checks.push({
+    name: 'roster_alarms',
+    passed: true,
+    detail: formatRosterAlarmsDetail(alarms),
+  });
+  if (alarms.twoNamesOnOneOffice.length > 0 || alarms.oneNameOnTwoOffices.length > 0) {
+    ctx.log.warn('local.roster_alarms', {
+      state,
+      ...alarms.counts,
+      twoNamesOffices: alarms.twoNamesOnOneOffice.map((f) => ({
+        office: f.officeKey,
+        joined: f.joinedTitle,
+        people: f.distinctPeople,
+        sources: f.sources,
+      })),
+      oneNameOffices: alarms.oneNameOnTwoOffices.map((f) => ({
+        jurisdiction: f.jurisdictionKey,
+        offices: f.officeKeys,
+        sources: f.sources,
+      })),
+    });
+  }
+
   const merged = mergeRosterHolders({
     people,
     officeholders,
@@ -10125,6 +10219,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
   texasWater: loadTexasWater,
   txWaterReports: readTxTceqWaterReports,
   colorado: coloradoNotices,
+  coloradoDistrictSites,
   illinois: checkIllinois,
   iasb: checkIasb,
   async judges(ctx, state) {

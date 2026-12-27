@@ -228,6 +228,12 @@ describe('Oregon counties fragment', () => {
     expect(offices.map((o) => [o.key, o.office_type, o.schedule, o.track_set])).toEqual([
       ['board-of-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_PARTISAN],
       [
+        'deschutes-county-board-of-commissioners',
+        'county-commission',
+        OR_COUNTY_COMMISSION,
+        OR_COUNTY_PARTISAN,
+      ],
+      [
         'union-county-board-of-commissioners',
         'county-commission',
         OR_COUNTY_CYCLE,
@@ -242,6 +248,9 @@ describe('Oregon counties fragment', () => {
       ['county-assessor', 'county-assessor', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
       ['county-treasurer', 'county-treasurer', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
       ['district-attorney', 'district-attorney', OR_COUNTY_DA, OR_COUNTY_NONPARTISAN],
+      ['county-surveyor', 'county-row-other', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
+      ['county-auditor', 'county-row-other', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
+      ['county-legal-counsel', 'county-row-other', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
     ]);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
       [...orCountiesPart.schedules].sort(),
@@ -257,6 +266,7 @@ describe('Oregon counties fragment', () => {
     // and the district attorney are nonpartisan.
     expect(offices.map((o) => o.partisan?.value ?? null)).toEqual([
       true,
+      true,
       false,
       null,
       true,
@@ -267,10 +277,21 @@ describe('Oregon counties fragment', () => {
       false,
       false,
       false,
+      false,
+      false,
+      null,
     ]);
-    const [board, , local, court] = offices;
-    expect([board?.body_size?.value, court?.body_size?.value]).toEqual([3, 2]);
-    expect([board?.elected_in_part?.value, court?.elected_in_part?.value]).toEqual([true, true]);
+    const [board, deschutesBoard, , local, court] = offices;
+    expect([
+      board?.body_size?.value,
+      deschutesBoard?.body_size?.value,
+      court?.body_size?.value,
+    ]).toEqual([3, 5, 2]);
+    expect([
+      board?.elected_in_part?.value,
+      deschutesBoard?.elected_in_part?.value,
+      court?.elected_in_part?.value,
+    ]).toEqual([true, true, true]);
     expect(local?.placeholder).toBe(true);
     expect(local?.seats.count).toBeNull();
     expect(template.county_sets).toEqual([]);
@@ -283,11 +304,12 @@ describe('Oregon counties fragment', () => {
     ]);
   });
 
-  it('every Oregon county gets one governing body and the charter counties no state-law officer', () => {
+  it('every Oregon county gets one governing body and its verified elected row offices', () => {
     // The family's share of the full-state check: each of the 36 county units matches exactly one
     // governing-body entry, so none is left without an office or the placeholder.
     const bodies = [
       'board-of-commissioners',
+      'deschutes-county-board-of-commissioners',
       'union-county-board-of-commissioners',
       'board-of-commissioners-local',
       'county-court-commissioners',
@@ -300,7 +322,8 @@ describe('Oregon counties fragment', () => {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     expect([...counts.entries()]).toEqual([
-      ['board-of-commissioners', 18],
+      ['board-of-commissioners', 17],
+      ['deschutes-county-board-of-commissioners', 1],
       ['union-county-board-of-commissioners', 1],
       ['board-of-commissioners-local', 10],
       ['county-court-commissioners', 7],
@@ -312,15 +335,37 @@ describe('Oregon counties fragment', () => {
       );
       expect(judges.length, name).toBe(patternOf('county-court-commissioners').test(name) ? 1 : 0);
     }
-    // The officers of ORS 204.005(1)(a) to (d) in the 27 counties without a charter.
-    for (const key of ['sheriff', 'county-clerk', 'county-assessor', 'county-treasurer']) {
+    // Sheriff is elected in all 36 counties (applies_to: null); Clerk (29), Assessor (30),
+    // Treasurer (28), Surveyor (13), Auditor (2), and Legal Counsel (1) match the Blue Book.
+    const sheriffEntry = template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'sheriff');
+    expect(sheriffEntry?.applies_to).toBeNull();
+    const expectedRowCounts: readonly [string, number][] = [
+      ['county-clerk', 29],
+      ['county-assessor', 30],
+      ['county-treasurer', 28],
+      ['county-surveyor', 13],
+      ['county-auditor', 2],
+      ['county-legal-counsel', 1],
+    ];
+    for (const [key, expectedCount] of expectedRowCounts) {
       const covered = OREGON_COUNTIES.filter((name) => patternOf(key).test(name));
-      expect(covered, key).toHaveLength(27);
-      expect(
-        covered.some((name) => CHARTER_COUNTIES.includes(name)),
-        key,
-      ).toBe(false);
+      expect(covered, key).toHaveLength(expectedCount);
     }
+    expect(CHARTER_COUNTIES.filter((name) => patternOf('county-clerk').test(name))).toEqual([
+      'Jackson County',
+      'Josephine County',
+    ]);
+    expect(CHARTER_COUNTIES.filter((name) => patternOf('county-assessor').test(name))).toEqual([
+      'Jackson County',
+      'Josephine County',
+      'Lane County',
+    ]);
+    expect(CHARTER_COUNTIES.filter((name) => patternOf('county-treasurer').test(name))).toEqual([
+      'Josephine County',
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -348,11 +393,12 @@ describe('Oregon counties fragment', () => {
         ...officers('Crook County', 'tiger:county:41013'),
         ['Crook County Court, Commissioners', 'county-commission', 2, false, 'tiger:county:41013'],
         ['Crook County Judge', 'county-executive', 1, false, 'tiger:county:41013'],
+        ['Crook County Surveyor', 'county-row-other', 1, false, 'tiger:county:41013'],
       ]),
     );
-    // The charter sets Multnomah County's board and officers: the board's placeholder, and the
-    // district attorney ORS 8.610 elects in every county.
+    // Multnomah County: charter board placeholder plus elected Auditor, District Attorney, and Sheriff.
     expect(unitOffices(MULTNOMAH)).toEqual([
+      ['Multnomah County Auditor', 'county-row-other', 1, false, 'tiger:county:41051'],
       [
         'Multnomah County Board of Commissioners',
         'county-commission',
@@ -361,6 +407,7 @@ describe('Oregon counties fragment', () => {
         'tiger:county:41051',
       ],
       ['Multnomah County District Attorney', 'district-attorney', 1, false, 'tiger:county:41051'],
+      ['Multnomah County Sheriff', 'sheriff', 1, false, 'tiger:county:41051'],
     ]);
   });
 
@@ -421,7 +468,7 @@ describe('Oregon counties fragment', () => {
 
   it('county pay is left to the county', () => {
     const offices = [MARION, HARNEY, CROOK, MULTNOMAH].flatMap((key) => officesOf(run, key));
-    expect(offices).toHaveLength(6 + 7 + 7 + 2);
+    expect(offices).toHaveLength(6 + 7 + 8 + 4);
     expect(offices.map((o) => o.pay_annual_cents).filter((pay) => pay !== null)).toEqual([]);
   });
 });

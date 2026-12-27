@@ -197,7 +197,7 @@ describe('AZ school and education boards', () => {
       ['elementary-school-district', ['01 - ELEMENTARY ONLY'], true, 1],
       ['union-high-school-district', ['02 - SECONDARY ONLY'], true, 1],
       ['unified-school-district', ['03 - ELEMENTARY AND SECONDARY'], true, 1],
-      ['community-college-district', ['04 - POST-SECONDARY'], true, 3],
+      ['community-college-district', ['04 - POST-SECONDARY'], true, 16],
       ['career-technical-education-district', ['05 - SPECIAL OR VOCATIONAL EDUCATION'], true, 1],
       ['non-operating-school-district', ['06 - NON-OPERATING'], true, 1],
     ]);
@@ -274,8 +274,8 @@ describe('AZ school and education boards', () => {
           true,
         ],
       ],
-      // 15-1441(A), (C), (I): five precincts, six-year terms; Maricopa's four-year terms and two
-      // members at large.
+      // 15-1441(A), (C), (I): five precincts, six-year terms (including 13 verified staggered
+      // precinct entries for six districts); Maricopa's four-year terms and two members at large.
       [
         [
           'community-college-district',
@@ -289,6 +289,32 @@ describe('AZ school and education boards', () => {
           6,
           false,
         ],
+        ...[
+          'college-precinct-1-2026',
+          'college-precinct-1-2028',
+          'college-precinct-1-2030',
+          'college-precinct-2-2026',
+          'college-precinct-2-2028',
+          'college-precinct-3-2026',
+          'college-precinct-3-2028',
+          'college-precinct-3-2030',
+          'college-precinct-4-2026',
+          'college-precinct-4-2030',
+          'college-precinct-5-2026',
+          'college-precinct-5-2028',
+          'college-precinct-5-2030',
+        ].map((key) => [
+          'community-college-district',
+          key,
+          'community-college-board',
+          'at_large',
+          1,
+          null,
+          null,
+          null,
+          6,
+          false,
+        ]),
         [
           'community-college-district',
           'maricopa-college-precinct-board',
@@ -359,6 +385,38 @@ describe('AZ school and education boards', () => {
         ],
       ],
     ]);
+  });
+
+  it('six Arizona community college districts carry verified six-year precinct election cycles (30 seats)', async () => {
+    const collegeType = (await own()).government_types.find(
+      (t) => t.key === 'community-college-district',
+    );
+    const offices = collegeType?.offices ?? [];
+    const expected: Readonly<Record<string, readonly number[]>> = {
+      'census:209981': [2020, 2020, 2020, 2024, 2024], // Arizona Western (2026/2032, 2026/2032, 2026/2032, 2030, 2030)
+      'census:183741': [2022, 2020, 2020, 2024, 2024], // Eastern Arizona (2028, 2026/2032, 2026/2032, 2030, 2030)
+      'census:177971': [2020, 2022, 2024, 2020, 2022], // Northland Pioneer (2026/2032, 2028, 2030, 2026/2032, 2028)
+      'census:177994': [2024, 2022, 2024, 2020, 2020], // Yavapai (2030, 2028, 2030, 2026/2032, 2026/2032)
+      'census:191941': [2020, 2022, 2022, 2020, 2020], // Coconino (2026/2032, 2028, 2028, 2026/2032, 2026/2032)
+      'census:177940': [2020, 2022, 2024, 2020, 2024], // Cochise (2026/2032, 2028, 2030, 2026/2032, 2030)
+    };
+    let totalSeats = 0;
+    for (const [unitKey, firstYears] of Object.entries(expected)) {
+      const matched = offices.filter((o) => {
+        const applies = o.applies_to as { readonly unit_keys?: readonly string[] } | null;
+        return applies?.unit_keys?.includes(unitKey) ?? false;
+      });
+      expect(matched, unitKey).toHaveLength(5);
+      const byPrecinct = matched.map((o) => {
+        const stag = o.stagger as readonly { readonly every: number; readonly first: number }[];
+        expect(stag, `${unitKey} ${o.key}`).toHaveLength(1);
+        expect(stag[0]?.every, `${unitKey} ${o.key}`).toBe(6);
+        return stag[0]?.first ?? 0;
+      });
+      expect(byPrecinct, unitKey).toEqual(firstYears);
+      totalSeats += matched.length;
+    }
+    expect(totalSeats).toBe(30);
   });
 
   it('the Superintendent of Public Instruction is a statewide entry with its position item', () => {
@@ -685,6 +743,19 @@ const BOARD_ENTRIES: readonly (readonly [string, string])[] = [
 const CTE_ENTRY = ['career-technical-education-district', 'cte-district-board'] as const;
 const COLLEGE_KEYS = [
   'college-precinct-board',
+  'college-precinct-1-2026',
+  'college-precinct-1-2028',
+  'college-precinct-1-2030',
+  'college-precinct-2-2026',
+  'college-precinct-2-2028',
+  'college-precinct-3-2026',
+  'college-precinct-3-2028',
+  'college-precinct-3-2030',
+  'college-precinct-4-2026',
+  'college-precinct-4-2030',
+  'college-precinct-5-2026',
+  'college-precinct-5-2028',
+  'college-precinct-5-2030',
   'maricopa-college-precinct-board',
   'maricopa-college-at-large-board',
 ] as const;

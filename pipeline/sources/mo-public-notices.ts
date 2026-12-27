@@ -277,11 +277,11 @@ const FILING_ELECTION_SIGNAL_RE =
   /\b(?:filing\s+(?:for|of)\s+(?:candidacy|election)|declaration(?:s)?\s+of\s+candidacy|notice\s+of\s+(?:filing|election|candidate\s+filing|annual\s+election|offices)|candidate\s+filing|municipal\s+election|general\s+municipal\s+election|school\s+board\s+election|board\s+of\s+education\s+election|file\s+for\s+(?:the\s+)?(?:office|board|position|seat)|elected\s+offices|offices?\s+(?:are\s+)?up\s+for\s+election|filing\s+dates?)\b/iu;
 
 const GARBAGE_UNIT_NAME_RE =
-  /^(?:city\s+of|town\s+of|village\s+of|at\s+the\s+\w+|r[\s-]*i+v?\s*s\.?d\.?|school\s+district|water\s+district|fire\s+district|fire\s+protection\s+district|ambulance\s+district|road\s+district|hospital\s+district|transportation\s+(?:development\s+)?district|township|county|board\s+of\s+\w+|the\s+\w+|said\s+\w+|this\s+\w+|such\s+\w+|election|annual|general|municipal)$/iu;
+  /^(?:city\s+of|town\s+of|village\s+of|at\s+the\s+\w+|r[\s-]*i+v?\s*s\.?d\.?|(?:filing\s+)?(?:public\s+)?school\s+district|(?:clean\s+)?water\s+district|fire\s+district|fire\s+protection\s+district|(?:deadline\s+for\s+)?ambulance\s+district|(?:general\s+|special\s+)?road\s+district|hospital\s+district|transportation\s+(?:development\s+)?district|township|county|board\s+of\s+\w+|the\s+\w+|said\s+\w+|this\s+\w+|such\s+\w+|election|annual|general|municipal|filing\s+will\s+not\s+occur\b.*)$/iu;
 
-const DATE_TOKEN = '(?:[A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*\\d{4})';
+const DATE_TOKEN = '(?:[A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:\\s*(?:st|nd|rd|th))?,?\\s*\\d{4})';
 const TIME_CLAUSE = '(?:\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?))';
-const WEEKDAY_OPT = '(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?';
+const WEEKDAY_OPT = '(?:(?:Mon|Tues?|Wed(?:nes)?|Thurs?|Fri|Sat(?:ur)?|Sun)(?:day)?\\.?,?\\s+)?';
 
 function collapseWhitespace(raw: string): string {
   return raw.replace(/\s+/gu, ' ').trim();
@@ -291,11 +291,12 @@ function normalizeUnitToken(raw: string): string {
   return collapseWhitespace(raw)
     .toLowerCase()
     .replace(/^(?:the\s+)?(?:city|town|village)\s+of\s+/u, '')
+    .replace(/^(?:the\s+)?school\s+district\s+of\s+/u, '')
     .replace(/^the\s+/u, '')
     .replace(/\b(?:city|town|village|township|twp\.?|county|missouri|mo)\b/gu, '')
-    .replace(/\b(?:reorganized\s+)?school\s+district\b/gu, '')
+    .replace(/\b(?:reorganized\s+|public\s+)?school\s+district\b/gu, '')
     .replace(
-      /\b(?:fire\s+protection\s+district|ambulance\s+district|(?:special\s+)?road\s+district|(?:public\s+)?water\s+supply\s+district|hospital\s+district|transportation\s+(?:development\s+)?district)\b/gu,
+      /\b(?:fire\s+(?:and\s+rescue\s+)?protection\s+district|ambulance\s+district|(?:special\s+)?road\s+district|(?:public\s+)?water\s+supply\s+dist(?:rict)?\.?|hospital\s+district|transportation\s+(?:development\s+)?district)\b/gu,
       '',
     )
     .replace(/\b(?:r[\s-]*[ivx0-9]+|c[\s-]*\d+|s\.?d\.?)\b/gu, (m) => m.replace(/\s+/gu, ''))
@@ -360,7 +361,7 @@ export function hashMoNoticeText(cleanedText: string): string {
 }
 
 function parseMonthDayYear(raw: string): string | null {
-  const m = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})\b/u.exec(raw);
+  const m = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:\s*(?:st|nd|rd|th))?,?\s*(\d{4})\b/u.exec(raw);
   if (!m?.[1] || !m[2] || !m[3]) return null;
   const month = MONTHS[m[1].toLowerCase()];
   if (!month) return null;
@@ -720,24 +721,39 @@ type CandidateMatch = {
 };
 
 const OMNIBUS_COUNTY_HEADING_RE =
-  /\b(?:county\s+of\s+[A-Z][A-Za-z.' -]{1,30}|office\s+of\s+[^,\n]{1,40},?\s+[A-Z][A-Za-z.' -]{1,25}\s+County\s+Clerk)\b/iu;
+  /\b(?:county\s+of\s+[A-Z][A-Za-z.' -]{1,30}|office\s+of\s+[^,\n]{1,40},?\s+[A-Z][A-Za-z.' -]{1,25}\s+County\s+Clerk|board\s+of\s+trustees\s+and\s+directors|following\s+political\s+subdivisions)\b/iu;
 
 function cleanExtractedUnitName(raw: string): string {
   let cleaned = collapseWhitespace(raw);
-  // Strip legal-notice boilerplate lead-ins that can precede a district or township name.
-  cleaned = cleaned
-    .replace(
-      /^.*?\b(?:notice\s+is\s+hereby\s+given\s+(?:to\s+(?:the\s+)?qualified\s+voters\s+(?:in|of)\s+|that\s+)|qualified\s+voters\s+(?:in|of)\s+|election\s+(?:of|in|for)\s+|filing\s+(?:for|of)\s+(?:election\s+of\s+)?|board\s+of\s+directors\s+(?:of|for)\s+|candidates?\s+for\s+(?:the\s+)?(?:office\s+of\s+)?(?:director\s+of\s+)?)/iu,
-      '',
-    )
-    .replace(
-      /^(?:(?:public|election|legal)\s+)?notice\s+(?:of\s+(?:filing|election|annual\s+election|candidate\s+filing)(?:\s+(?:for|of|in))?\s+)?/iu,
-      '',
-    )
-    .replace(/^(?:in\s+|for\s+|of\s+|the\s+|a\s+|an\s+)/iu, '')
-    .replace(/^(?:in\s+|for\s+|of\s+|the\s+)/iu, '')
-    .replace(/[,:;.-]+$/u, '');
-  return collapseWhitespace(cleaned);
+  // Iteratively strip legal-notice boilerplate lead-ins that precede Missouri unit names.
+  for (let pass = 0; pass < 4; pass += 1) {
+    const before = cleaned;
+    cleaned = cleaned
+      .replace(
+        /^.*?\b(?:(?:notice\s+)?is\s+here\s*by\s+given|is\s+given|given)\s+(?:to\s+(?:the\s+|all\s+)?(?:general\s+public|qualified\s+voters|patrons|residents)(?:\s+residing)?(?:\s+(?:in|of|within))?\s+|that\s+(?:an\s+election\s+will\s+be\s+held\s+(?:in|for)\s+|the\s+opening\s+file\s+date\s+for\s+)?)/iu,
+        '',
+      )
+      .replace(
+        /^.*?\b(?:(?:public|election|legal)\s+)?notice\s+(?:(?:of|for)\s+)?(?:(?:filing\s+)?deadline\s+for\s+)?(?:filing\s+(?:for|of)\s+)?(?:a\s+)?(?:declaration\s+of\s+candidacy\s+)?(?:for\s+)?(?:(?:20\d{2}\s+)?(?:annual\s+|general\s+|municipal\s+)?election\s+(?:(?:of|to|for|in)\s+)?)?/iu,
+        '',
+      )
+      .replace(
+        /^.*?\b(?:(?:20\d{2}\s+)?(?:annual\s+|general\s+|municipal\s+)?election|filing\s+deadline|to\s+elect\s+(?:the\s+)?(?:following\s+)?(?:officials?|officers?|directors?|trustees?|members?|commissioners?)|as\s+the\s+filing\s+dates?\s+for\s+(?:those\s+)?patrons|candidates?\s+must\s+file\s+in\s+person|public\s+that\s+the\s+opening\s+file\s+date|(?:one|two|three|four|six)\s+years)\s+(?:of|for|at|in|to)\s+/iu,
+        '',
+      )
+      .replace(
+        /^.*?\b(?:board\s+of\s+(?:directors?|education|trustees?)(?:\s+positions?)?|(?:office|position|seat)s?\s+of\s+(?:sub-?district\s+)?(?:directors?|trustees?|commissioners?)|(?:(?:one|two|three|four|five|six|\d+)\s+)?(?:sub-?district\s+)?(?:directors?|trustees?|commissioners?)|qualified\s+voters(?:\s+residing)?|candidates?\s+for\s+(?:the\s+)?(?:office\s+of\s+)?|declaration\s+of\s+candidacy(?:\s+for)?)\s+(?:(?:of|for)\s+sub-?district\s+(?:no\.?\s*)?#?\d+\s+)?(?:of|for|in|within)\s+/iu,
+        '',
+      )
+      .replace(
+        /^(?:declaration\s+of\s+candidacy\s+|election\s+(?:of|to|for|in)\s+|filing\s+(?:for|of)\s+|deadline\s+(?:for|of)\s+|sub-?district\s+(?:no\.?\s*)?#?\d+\s+(?:of|for)\s+|\d+\s+of\s+|in\s+|for\s+|of\s+|to\s+|at\s+|the\s+|a\s+|an\s+)/iu,
+        '',
+      )
+      .replace(/[,:;.-]+$/u, '');
+    cleaned = collapseWhitespace(cleaned);
+    if (cleaned === before) break;
+  }
+  return cleaned;
 }
 
 function findUnitCandidatesInSlice(slice: string): readonly CandidateMatch[] {
@@ -756,11 +772,11 @@ function findUnitCandidatesInSlice(slice: string): readonly CandidateMatch[] {
     },
     {
       kind: 'road',
-      re: /\b([A-Za-z0-9][A-Za-z0-9.' -]{1,50}?\s+(?:special\s+)?road\s+district)\b/giu,
+      re: /\b([A-Za-z0-9][A-Za-z0-9.' -]{1,50}?\s+(?:special\s+)?road\s+district(?:\s*(?:no\.?\s*|#)?\d+)?)\b/giu,
     },
     {
       kind: 'water',
-      re: /\b([A-Za-z0-9][A-Za-z0-9.' -]{1,50}?\s+(?:public\s+)?water\s+supply\s+district(?:\s+(?:no\.?\s*)?#?\d+)?)\b/giu,
+      re: /\b((?:[A-Za-z0-9][A-Za-z0-9.' -]{1,50}?\s+)?(?:public\s+)?water\s+supply\s+dist(?:rict)?\.?(?:\s*(?:no\.?\s*|#)?\d+)?)\b/giu,
     },
     {
       kind: 'hospital',
@@ -768,7 +784,11 @@ function findUnitCandidatesInSlice(slice: string): readonly CandidateMatch[] {
     },
     {
       kind: 'school',
-      re: /\b([A-Za-z0-9][A-Za-z0-9.' -]{1,55}?\s+(?:r-[ivx0-9]+|c-\d+|reorganized)?\s*school\s+district)\b/giu,
+      re: /\b((?:School|SCHOOL)\s+(?:District|DISTRICT)\s+(?:of|OF)\s+[A-Z][A-Za-z.'-]+(?:[ \t]+[A-Z][A-Za-z.'-]+){0,2})\b/gu,
+    },
+    {
+      kind: 'school',
+      re: /\b([A-Za-z0-9][A-Za-z0-9.' -]{1,55}?\s+(?:r-[ivx0-9]+|c-\d+|reorganized|public)?\s*school\s+district)\b/giu,
     },
     {
       kind: 'twp',
@@ -780,7 +800,11 @@ function findUnitCandidatesInSlice(slice: string): readonly CandidateMatch[] {
     },
     {
       kind: 'muni',
-      re: /\b(?:city|town|village)\s+of\s+((?:(?:St|Ste|Mt)\.\s+)?[A-Za-z][A-Za-z.' -]{1,40}?)(?=\s*(?:,|(?<!\b(?:St|Ste|Mt))\.|;|\bwill\b|\bshall\b|\bhereby\b|\bis\b|\baccepts?\b|\bfiling\b|\bgeneral\b|\bmunicipal\b|\belection\b|\bboard\b|\bmissouri\b|\bmo\b|\bbetween\b|\bon\b|\bcity\s+clerk\b|\bnotice\b|\bmonday\b|\btuesday\b|\bwednesday\b|\bthursday\b|\bfriday\b|\bbeginning\b|\n|$))/giu,
+      re: /\b(?:city|town|village)\s+of\s+((?:(?:St|Ste|Mt)\.\s+)?[A-Za-z][A-Za-z.' -]{1,40}?)(?=\s*(?:,|(?<!\b(?:St|Ste|Mt))\.|;|\bthat\b|\bwill\b|\bshall\b|\bhereby\b|\bis\b|\baccepts?\b|\bcandidate\b|\bfiling\b|\bgeneral\b|\bmunicipal\b|\belection\b|\bboard\b|\bmissouri\b|\bmo\b|\bbetween\b|\bon\b|\bcity\s+clerk\b|\bnotice\b|\bmonday\b|\btuesday\b|\bwednesday\b|\bthursday\b|\bfriday\b|\bbeginning\b|\n|$))/giu,
+    },
+    {
+      kind: 'muni',
+      re: /\b([A-Z][A-Za-z.'-]+(?:[ \t]+[A-Z][A-Za-z.'-]+){0,2})[ \t]+City[ \t]+Council\b/gu,
     },
     {
       kind: 'special',
@@ -805,7 +829,13 @@ function findUnitCandidatesInSlice(slice: string): readonly CandidateMatch[] {
       }
       const candidate = cleanExtractedUnitName(raw);
       if (candidate === '' || GARBAGE_UNIT_NAME_RE.test(candidate)) continue;
-      if (normalizeUnitToken(candidate).length < 3) continue;
+      if (normalizeUnitToken(candidate).length < 3 && entry.kind !== 'water') continue;
+      if (
+        entry.kind === 'water' &&
+        !/\d/u.test(candidate) &&
+        normalizeUnitToken(candidate).length < 3
+      )
+        continue;
       found.push({ kind: entry.kind, name: candidate, index: m.index });
     }
   }
@@ -1032,6 +1062,21 @@ function extractPlaceToFile(text: string): MoPlaceToFile | null {
   return { location, hours };
 }
 
+const NON_FILING_DATE_CONTEXT_RE =
+  /\b(?:closed|holiday|holidays|winter\s+break|christmas\s+break|spring\s+break|inclement\s+weather|will\s+not\s+occur|not\s+be\s+open|not\s+accept|no\s+filing|withdraw(?:al)?|voter\s+registration|register\s+to\s+vote|ballot\s+order)\b/iu;
+
+function isNonFilingDateContext(text: string, matchIndex: number): boolean {
+  const windowStart = Math.max(0, matchIndex - 160);
+  const prefix = text.slice(windowStart, matchIndex);
+  const lastSentenceBreak = Math.max(
+    prefix.lastIndexOf('.'),
+    prefix.lastIndexOf(';'),
+    prefix.lastIndexOf('\n'),
+  );
+  const sentencePrefix = lastSentenceBreak >= 0 ? prefix.slice(lastSentenceBreak + 1) : prefix;
+  return NON_FILING_DATE_CONTEXT_RE.test(sentencePrefix);
+}
+
 function extractDates(text: string): {
   readonly electionDate: string | null;
   readonly filingOpenDate: string | null;
@@ -1068,55 +1113,164 @@ function extractDates(text: string): {
   let filingOpenDate: string | null = null;
   let filingCloseDate: string | null = null;
 
-  // Range patterns capture both opening and closing dates in one span when printed together.
-  const rangePatterns: readonly RegExp[] = [
-    // "beginning at 8:00 a.m. on December 10, 2026, through 5:00 p.m. on January 7, 2027"
-    // "starting at 8:00 a.m., TUESDAY, DECEMBER 15, 2026, and ending at 5:00 p.m., TUESDAY, JANUARY 5, 2027"
-    // "between 8:00 a.m. Tuesday, December 15, 2026 and 5:00 p.m. Tuesday, January 5, 2027"
-    new RegExp(
-      `\\b(?:begin(?:s|ning)?|open(?:s|ing)?|start(?:s|ing)?|file\\s+between|between|from)\\s+(?:(?:on|at)\\s+)?(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})(?:[,\\s]*(?:at\\s+)?${TIME_CLAUSE})?\\s*,?\\s*(?:and\\s+(?:will\\s+)?(?:end(?:s|ing)?|close(?:s|ing)?|continue\\s+until)|through|thru|until|to|and|[-–—])\\s+(?:(?:on|at)\\s+)?(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})`,
-      'iu',
-    ),
-    // "as of 8:00 a.m.., December 15, 2026, open filing until January 26, 2027"
-    new RegExp(
-      `\\bas\\s+of\\s+(?:${TIME_CLAUSE}[.,\\s]*)?(${DATE_TOKEN})[^.;\\n]{0,40}?(?:until|through|to)\\s+${WEEKDAY_OPT}(${DATE_TOKEN})`,
-      'iu',
-    ),
-    // "filing for ... are December 15, 2026 through January 26, 2027"
-    new RegExp(
-      `\\bfiling(?:\\s+dates?|\\s+period)?[^.;\\n]{0,60}?(?:are|is|will\\s+be)(?:\\s+from)?\\s+${WEEKDAY_OPT}(${DATE_TOKEN})\\s*(?:through|thru|to|until|[-–—])\\s*${WEEKDAY_OPT}(${DATE_TOKEN})`,
-      'iu',
-    ),
-  ];
-  for (const re of rangePatterns) {
-    const m = re.exec(text);
-    if (m?.[1] && m[2]) {
-      const openParsed = parseMonthDayYear(m[1]);
-      const closeParsed = parseMonthDayYear(m[2]);
-      if (openParsed !== null && closeParsed !== null) {
-        filingOpenDate = openParsed;
-        filingCloseDate = closeParsed;
-        break;
+  // Priority 0: Side-by-side two-column table headers ("OPENING DATE FOR FILING: CLOSING DATE FOR FILING:
+  // TUESDAY, DECEMBER 15, 2026 TUESDAY, JANUARY 5, 2027").
+  const pairedHeadersRe = new RegExp(
+    `\\bopening\\s+date(?:\\s+for\\s+(?:candidate\\s+)?filing)?\\s*:\\s*closing\\s+date(?:\\s+for\\s+(?:candidate\\s+)?filing)?\\s*:\\s*(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})(?:[,\\s]*(?:at\\s+)?${TIME_CLAUSE})?\\s+(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})`,
+    'iu',
+  );
+  const pairedMatch = pairedHeadersRe.exec(text);
+  if (pairedMatch?.[1] && pairedMatch[2]) {
+    const openParsed = parseMonthDayYear(pairedMatch[1]);
+    const closeParsed = parseMonthDayYear(pairedMatch[2]);
+    if (openParsed !== null && closeParsed !== null) {
+      filingOpenDate = openParsed;
+      filingCloseDate = closeParsed;
+    }
+  }
+
+  // Priority 1: Explicit labeled filing open/close lines (e.g. "Candidate Filing Opens:",
+  // "Opening Date for Filing:", "First Day for Candidate Filing:", "Closing Date for Filing:").
+  if (filingOpenDate === null) {
+    const explicitOpenRe = new RegExp(
+      `\\b(?:(?:candidate\\s+)?filing\\s+opens?|opening\\s+date(?:\\s+for\\s+(?:candidate\\s+)?filing)?|first\\s+day\\s+(?:for|of|to)\\s+(?:candidate\\s+)?filing)\\s*:\\s*(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})`,
+      'giu',
+    );
+    for (const m of text.matchAll(explicitOpenRe)) {
+      if (isNonFilingDateContext(text, m.index)) continue;
+      if (m[1]) {
+        const parsed = parseMonthDayYear(m[1]);
+        if (parsed !== null) {
+          filingOpenDate = parsed;
+          break;
+        }
       }
     }
   }
 
-  if (filingOpenDate === null) {
-    const openRe = new RegExp(
-      `\\b(?:first\\s+day\\s+to\\s+file[^.;\\n]{0,40}?is|opening\\s+date[^.;\\n]{0,95}?is(?:\\s+${TIME_CLAUSE})?(?:\\s+on)?|beginning\\s+(?:at\\s+${TIME_CLAUSE}[.,\\s]*)?on|filing\\s+(?:for\\s+[^.;\\n]{0,30}?)?(?:will\\s+)?(?:open|begin|start)s?(?:\\s+on)?|opens?(?:\\s+at\\s+${TIME_CLAUSE})?(?:\\s+on)?)\\s*${WEEKDAY_OPT}(${DATE_TOKEN})`,
-      'iu',
+  if (filingCloseDate === null) {
+    const explicitCloseRe = new RegExp(
+      `\\b(?:(?:candidate\\s+)?filing\\s+closes?|closing\\s+date(?:\\s+for\\s+(?:candidate\\s+)?filing)?|last\\s+day\\s+(?:for|of|to)\\s+(?:candidate\\s+)?filing|(?:final\\s+)?deadline\\s+(?:for\\s+filing|to\\s+file))\\s*(?::|shall\\s+be|is)\\s*(?:at\\s+)?(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})`,
+      'giu',
     );
-    const openMatch = openRe.exec(text);
-    if (openMatch?.[1]) filingOpenDate = parseMonthDayYear(openMatch[1]);
+    for (const m of text.matchAll(explicitCloseRe)) {
+      if (isNonFilingDateContext(text, m.index)) continue;
+      if (m[1]) {
+        const parsed = parseMonthDayYear(m[1]);
+        if (parsed !== null) {
+          filingCloseDate = parsed;
+          break;
+        }
+      }
+    }
   }
 
+  // Priority 2: Range patterns capture both opening and closing dates in one span when printed
+  // together, skipping holiday closures, winter breaks, and withdrawal/registration clauses.
+  if (filingOpenDate === null || filingCloseDate === null) {
+    const rangePatterns: readonly RegExp[] = [
+      // "open from and after Tuesday, December 15th, 2026, at 8:00 a.m. and continue to be open until Tuesday, January 5th, 2027"
+      new RegExp(
+        `\\bopen\\s+from\\s+and\\s+after\\s+${WEEKDAY_OPT}(${DATE_TOKEN})[^;\\n]{0,75}?(?:continue\\s+to\\s+be\\s+open\\s+)?(?:until|through|thru)\\s+${WEEKDAY_OPT}(${DATE_TOKEN})`,
+        'giu',
+      ),
+      // "beginning at 8:00 a.m. on December 10, 2026, through 5:00 p.m. on January 7, 2027"
+      // "starting at 8:00 a.m., TUESDAY, DECEMBER 15, 2026, and ending at 5:00 p.m., TUESDAY, JANUARY 5, 2027"
+      // "opens on Tue, Dec 15, 2026, at 8 AM and closes on Tue, Jan 5, 2027, at 5 PM"
+      // "between 8:00 a.m. Tuesday, December 15, 2026 and 5:00 p.m. Tuesday, January 5, 2027"
+      new RegExp(
+        `\\b(?:begin(?:s|ning)?|open(?:s|ing)?|start(?:s|ing)?|commenc(?:e|es|ing)|file\\s+between|between|from)\\s+(?:(?:on|at)\\s+)?(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})(?:[,\\s]*(?:at\\s+)?${TIME_CLAUSE})?\\s*,?\\s*(?:and\\s+(?:will\\s+)?(?:end(?:s|ing)?|close(?:s|ing)?|continue\\s+(?:to\\s+be\\s+open\\s+)?until)|through|thru|until|to|and|[-–—])\\s+(?:(?:on|at)\\s+)?(?:${TIME_CLAUSE}[.,\\s]*(?:on\\s+)?)?${WEEKDAY_OPT}(${DATE_TOKEN})`,
+        'giu',
+      ),
+      // "commencing on December 15, 2026 between the hours of 8:00 a.m. to 5:00 p.m. until January 5, 2027"
+      new RegExp(
+        `\\b(?:commenc(?:e|es|ing)|begin(?:s|ning)?|open(?:s|ing)?)\\s+(?:on\\s+)?${WEEKDAY_OPT}(${DATE_TOKEN})[^.;\\n]{0,65}?\\b(?:until|through|thru)\\s+${WEEKDAY_OPT}(${DATE_TOKEN})`,
+        'giu',
+      ),
+      // "as of 8:00 a.m.., December 15, 2026, open filing until January 26, 2027"
+      new RegExp(
+        `\\bas\\s+of\\s+(?:${TIME_CLAUSE}[.,\\s]*)?(${DATE_TOKEN})[^.;\\n]{0,40}?(?:until|through|to)\\s+${WEEKDAY_OPT}(${DATE_TOKEN})`,
+        'giu',
+      ),
+      // "filing for ... are December 15, 2026 through January 26, 2027"
+      new RegExp(
+        `\\bfiling(?:\\s+dates?|\\s+period)?[^.;\\n]{0,60}?(?:are|is|will\\s+be)(?:\\s+from)?\\s+${WEEKDAY_OPT}(${DATE_TOKEN})\\s*(?:through|thru|to|until|[-–—])\\s*${WEEKDAY_OPT}(${DATE_TOKEN})`,
+        'giu',
+      ),
+    ];
+    for (const re of rangePatterns) {
+      let matched = false;
+      for (const m of text.matchAll(re)) {
+        if (isNonFilingDateContext(text, m.index)) continue;
+        // Guard against bare "from <DATE> through <DATE>" inside office-hours or holiday clauses
+        // when the matched text itself contains a closed/holiday marker.
+        if (NON_FILING_DATE_CONTEXT_RE.test(m[0])) continue;
+        if (m[1] && m[2]) {
+          const openParsed = parseMonthDayYear(m[1]);
+          const closeParsed = parseMonthDayYear(m[2]);
+          if (openParsed !== null && closeParsed !== null) {
+            if (filingOpenDate === null) filingOpenDate = openParsed;
+            if (filingCloseDate === null) filingCloseDate = closeParsed;
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (matched) break;
+    }
+
+    // Split holiday-break office schedules (e.g. "open for filing beginning Dec 15 through Dec 18 ...
+    // also be open for filing on Jan 4 ... and Jan 5" or "Filing will resume at 8:00 AM on Jan 5"):
+    // extend a December close to the later explicitly listed January filing date.
+    if (filingCloseDate !== null && filingCloseDate.slice(5, 7) === '12') {
+      const resumeRe =
+        /\b(?:also\s+(?:be\s+)?open\s+for\s+filing|filing\s+will\s+resume)[^\n;]{0,180}/giu;
+      for (const m of text.matchAll(resumeRe)) {
+        const segmentDates = [...m[0].matchAll(new RegExp(DATE_TOKEN, 'giu'))]
+          .map((d) => parseMonthDayYear(d[0]))
+          .filter((d): d is string => d !== null);
+        const latest = segmentDates.sort().at(-1);
+        if (latest !== undefined && latest > filingCloseDate) {
+          filingCloseDate = latest;
+        }
+      }
+    }
+  }
+
+  // Priority 3: Standalone opening date patterns (skipping holiday/non-filing contexts).
+  if (filingOpenDate === null) {
+    const openRe = new RegExp(
+      `\\b(?:first\\s+day\\s+(?:to\\s+file|of\\s+filing)[^.;\\n]{0,40}?(?:is|begins?)|opening\\s+date[^.;\\n]{0,95}?is(?:\\s+${TIME_CLAUSE})?(?:\\s+on)?|beginning\\s+(?:at\\s+${TIME_CLAUSE}[.,\\s]*)?on|filing\\s+(?:for\\s+[^.;\\n]{0,30}?)?(?:will\\s+)?(?:open|begin|start)s?(?:\\s+on)?|opens?(?:\\s+at\\s+${TIME_CLAUSE})?(?:\\s+on)?)\\s*${WEEKDAY_OPT}(${DATE_TOKEN})`,
+      'giu',
+    );
+    for (const m of text.matchAll(openRe)) {
+      if (isNonFilingDateContext(text, m.index)) continue;
+      if (m[1]) {
+        const parsed = parseMonthDayYear(m[1]);
+        if (parsed !== null) {
+          filingOpenDate = parsed;
+          break;
+        }
+      }
+    }
+  }
+
+  // Priority 4: Standalone closing date patterns (skipping withdrawal, registration, holiday clauses).
   if (filingCloseDate === null) {
     const closeRe = new RegExp(
-      `\\b(?:closing\\s+date[^.;\\n]{0,40}?is(?:\\s+${TIME_CLAUSE})?(?:\\s+on)?|filing\\s+(?:will\\s+)?(?:close|end)s?(?:\\s+(?:on|at\\s+${TIME_CLAUSE}\\s+on))?|filing\\s+will\\s+remain\\s+open\\s+(?:through|thru|until)|closes?(?:\\s+at\\s+${TIME_CLAUSE})?(?:\\s+on)?|deadline(?:\\s+to\\s+file|\\s+for\\s+filing)?(?:\\s+is)?(?:\\s+at\\s+${TIME_CLAUSE})?(?:\\s+on)?|last\\s+day\\s+to\\s+file[^.;\\n]{0,35}?(?:is|on)|no\\s+later\\s+than(?:\\s+${TIME_CLAUSE})?(?:\\s+on)?)\\s*${WEEKDAY_OPT}(${DATE_TOKEN})`,
-      'iu',
+      `\\b(?:closing\\s+date[^.;\\n]{0,40}?is(?:\\s+${TIME_CLAUSE})?(?:\\s+on)?|filing\\s+(?:will\\s+)?(?:close|end)s?(?:\\s+(?:on|at\\s+${TIME_CLAUSE}\\s+on))?|filing\\s+will\\s+remain\\s+open\\s+(?:through|thru|until)|closes?(?:\\s+at\\s+${TIME_CLAUSE})?(?:\\s+on)?|(?:final\\s+)?deadline(?:\\s+to\\s+file|\\s+for\\s+filing)?(?:\\s+(?:is|shall\\s+be))?(?:\\s+(?:at\\s+)?${TIME_CLAUSE})?(?:\\s+on)?|last\\s+day\\s+(?:to\\s+file|of\\s+filing)[^.;\\n]{0,35}?(?:is|on)|no\\s+later\\s+than(?:\\s+${TIME_CLAUSE})?(?:\\s+on)?)\\s*${WEEKDAY_OPT}(${DATE_TOKEN})`,
+      'giu',
     );
-    const closeMatch = closeRe.exec(text);
-    if (closeMatch?.[1]) filingCloseDate = parseMonthDayYear(closeMatch[1]);
+    for (const m of text.matchAll(closeRe)) {
+      if (isNonFilingDateContext(text, m.index)) continue;
+      if (m[1]) {
+        const parsed = parseMonthDayYear(m[1]);
+        if (parsed !== null) {
+          filingCloseDate = parsed;
+          break;
+        }
+      }
+    }
   }
 
   return { electionDate, filingOpenDate, filingCloseDate };
@@ -1155,7 +1309,8 @@ export function extractMoFilingNotice(
     };
   }
 
-  const { electionDate, filingOpenDate, filingCloseDate: rawCloseDate } = extractDates(cleaned);
+  const extractedDates = extractDates(cleaned);
+  const { electionDate } = extractedDates;
   if (electionDate !== null) {
     const elecYear = Number(electionDate.slice(0, 4));
     if (elecYear < opts.targetElectionYear) {
@@ -1167,6 +1322,27 @@ export function extractMoFilingNotice(
         strippedPiiCount: strippedCount,
       };
     }
+  }
+
+  // Reject chronologically impossible typo dates (e.g. a newspaper printing "December 15, 2027"
+  // or "January 5, 2025" for an April 6, 2027 election).
+  const minPlausibleFilingDate = `${String(opts.targetElectionYear - 1)}-10-01`;
+  let rawCloseDate = extractedDates.filingCloseDate;
+  if (
+    rawCloseDate !== null &&
+    (rawCloseDate < minPlausibleFilingDate ||
+      (electionDate !== null && rawCloseDate > electionDate))
+  ) {
+    rawCloseDate = null;
+  }
+  let filingOpenDate = extractedDates.filingOpenDate;
+  if (
+    filingOpenDate !== null &&
+    (filingOpenDate < minPlausibleFilingDate ||
+      (electionDate !== null && filingOpenDate > electionDate) ||
+      (rawCloseDate !== null && filingOpenDate > rawCloseDate))
+  ) {
+    filingOpenDate = null;
   }
 
   const body = extractBodyCandidate(cleaned);

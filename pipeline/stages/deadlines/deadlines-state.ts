@@ -1,6 +1,7 @@
 // The pure core of stage 5 (PIPE-deadlines): filing tracks, office headline facts and certification
 // dates for one state. Reads no clock, environment, network or bucket.
 import type { OfficeRef, StateRules } from '@citizenrun/rules';
+import type { DeSolicitationNoticeInput } from '@citizenrun/rules/states/de/charter-filing';
 import type { BElection, BFilingTrack } from '@citizenrun/shared';
 import { trackCheck } from '../../templates/rule-checks.ts';
 import type { RuleChecks } from '../../templates/rule-checks.ts';
@@ -14,6 +15,7 @@ import { OfficeRefUnscheduled, toRulesOfficeRef } from '../shared/office-ref.ts'
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { certificationRow } from './certification.ts';
 import type { CertificationRow } from './certification.ts';
+import { deMunicipalTracksFor, isDeCharterMunicipalElection } from './de-municipal.ts';
 import { headlineFacts } from './headline.ts';
 import { tracksFor } from './tracks.ts';
 
@@ -31,6 +33,7 @@ export type DeadlinesInput = {
   readonly newestRetrievedOn: string | null;
   readonly ruleChecks?: RuleChecks;
   readonly specialElections?: readonly SpecialElectionEntry[];
+  readonly deSolicitationNotices?: readonly DeSolicitationNoticeInput[];
 };
 
 export type DeadlinesCheck = {
@@ -150,6 +153,24 @@ export function draftDeadlines(input: DeadlinesInput): {
         tracks.push(track);
       }
       dropped.push(...built.implausible.map((item) => item.sourceKey));
+    }
+    if (specialEntry === null && isDeCharterMunicipalElection(input.state, ref, election)) {
+      const deResult = deMunicipalTracksFor({
+        election,
+        ref,
+        rules,
+        now: input.now,
+        newestRetrievedOn: input.newestRetrievedOn,
+        notices: input.deSolicitationNotices ?? [],
+      });
+      for (const track of deResult.kept) {
+        if (!trackKeys.has(track.source_key)) {
+          trackKeys.add(track.source_key);
+          tracks.push(track);
+        }
+      }
+      dropped.push(...deResult.implausible);
+      continue;
     }
     let office: OfficeRef;
     try {

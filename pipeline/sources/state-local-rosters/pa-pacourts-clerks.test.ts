@@ -45,7 +45,114 @@ describe('Pennsylvania Unified Judicial System court clerks adapter', () => {
     expect(paPacourtsClerkTitle('Philadelphia', 'Register of Wills')).toBe(
       'Philadelphia Register of Wills',
     );
+    expect(
+      paPacourtsClerkTitle(
+        'Mercer County',
+        "Clerk of Courts, Register of Wills and Clerk of Orphans' Court",
+      ),
+    ).toBe("Mercer County Clerk of Courts, Register of Wills and Clerk of Orphans' Court");
     expect(paPacourtsClerkTitle('Chester County', 'Director of Court Records')).toBeNull();
+  });
+
+  it('emits separate and renamed titles for all nine Pennsylvania local-law split counties', () => {
+    const protoHtml = `
+      <table><tbody>
+        <tr><td headers="county">Adams County</td><td headers="name_address"><strong>Beverly Boyd</strong></td></tr>
+        <tr><td headers="county">Carbon County</td><td headers="name_address"><strong>Kayla Semmel</strong></td></tr>
+        <tr><td headers="county">Crawford County</td><td headers="name_address"><strong>Emmy Arnett</strong></td></tr>
+        <tr><td headers="county">Greene County</td><td headers="name_address"><strong>Jennifer Maas</strong></td></tr>
+        <tr><td headers="county">McKean County</td><td headers="name_address"><strong>Vicky Madine</strong></td></tr>
+        <tr><td headers="county">Mercer County</td><td headers="name_address"><strong>Tanya Williams</strong></td></tr>
+        <tr><td headers="county">Montour County</td><td headers="name_address"><strong>Susan M. Kauwell</strong></td></tr>
+        <tr><td headers="county">Potter County</td><td headers="name_address"><strong>Ashley Gledhill</strong></td></tr>
+        <tr><td headers="county">Somerset County</td><td headers="name_address"><strong>C. Jeannie Custer</strong></td></tr>
+      </tbody></table>
+    `;
+    const clerkHtml = `
+      <table><tbody>
+        <tr><td headers="county">Adams County</td><td headers="name_address"><strong>Kelly A. Lawver</strong></td></tr>
+        <tr><td headers="county">Carbon County</td><td headers="name_address"><strong>Tyra Boni</strong></td></tr>
+        <tr><td headers="county">Crawford County</td><td headers="name_address"><strong>Patricia A. Wetherbee</strong></td></tr>
+        <tr><td headers="county">Greene County</td><td headers="name_address"><strong>Crystal Walters</strong></td></tr>
+        <tr><td headers="county">McKean County</td><td headers="name_address"><strong>Vicky Madine</strong></td></tr>
+        <tr><td headers="county">Mercer County</td><td headers="name_address"><strong>Mary Jo DePreta</strong></td></tr>
+        <tr><td headers="county">Montour County</td><td headers="name_address"><strong>Susan M. Kauwell</strong></td></tr>
+        <tr><td headers="county">Potter County</td><td headers="name_address"><strong>Ashley Gledhill</strong></td></tr>
+        <tr><td headers="county">Somerset County</td><td headers="name_address"><strong>Rose Svonavec</strong></td></tr>
+      </tbody></table>
+    `;
+    const regHtml = `
+      <table><tbody>
+        <tr><td headers="county">Adams County</td><td headers="name_address"><strong>Karen Heflin</strong></td></tr>
+        <tr><td headers="county">Carbon County</td><td headers="name_address"><strong>Jean Papay</strong></td></tr>
+        <tr><td headers="county">Crawford County</td><td headers="name_address"><strong>Beth M. Forbes</strong></td></tr>
+        <tr><td headers="county">Greene County</td><td headers="name_address"><strong>Tammy Brookover</strong></td></tr>
+        <tr><td headers="county">McKean County</td><td headers="name_address"><strong>Wendy Yaros</strong></td></tr>
+        <tr><td headers="county">Mercer County</td><td headers="name_address"><strong>Mary Jo DePreta</strong></td></tr>
+        <tr><td headers="county">Montour County</td><td headers="name_address"><strong>Michelle Hunsinger</strong></td></tr>
+        <tr><td headers="county">Potter County</td><td headers="name_address"><strong>Nicole Larsen</strong></td></tr>
+        <tr><td headers="county">Somerset County</td><td headers="name_address"><strong>Sharon Ackerman</strong></td></tr>
+      </tbody></table>
+    `;
+
+    const p = parsePaCourtsTableHtml(protoHtml, PA_PROTHONOTARIES_URL);
+    const c = parsePaCourtsTableHtml(clerkHtml, PA_CLERKS_OF_COURTS_URL);
+    const r = parsePaCourtsTableHtml(regHtml, PA_REGISTERS_OF_WILLS_URL);
+    const built = buildPaPacourtsClerkRows(
+      {
+        prothonotaries: p?.entries ?? [],
+        clerksOfCourts: c?.entries ?? [],
+        registersOfWills: r?.entries ?? [],
+      },
+      '2026-12-27',
+      null,
+    );
+    expect(built).not.toBeNull();
+    expect(built?.rows.map((row) => [row.unit.name, row.officeTitle, row.holder?.full])).toEqual([
+      ['Adams County', 'Clerk of Courts', 'Kelly A. Lawver'],
+      ['Adams County', 'Prothonotary', 'Beverly Boyd'],
+      ['Adams County', "Register of Wills and Clerk of Orphans' Court", 'Karen Heflin'],
+      ['Carbon County', 'Clerk of Courts', 'Tyra Boni'],
+      ['Carbon County', 'Prothonotary', 'Kayla Semmel'],
+      ['Carbon County', "Register of Wills and Clerk of Orphans' Court", 'Jean Papay'],
+      ['Crawford County', 'Clerk of Courts', 'Patricia A. Wetherbee'],
+      ['Crawford County', 'Prothonotary', 'Emmy Arnett'],
+      [
+        'Crawford County',
+        "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+        'Beth M. Forbes',
+      ],
+      ['Greene County', 'Clerk of Courts', 'Crystal Walters'],
+      ['Greene County', 'Prothonotary', 'Jennifer Maas'],
+      [
+        'Greene County',
+        "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+        'Tammy Brookover',
+      ],
+      ['McKean County', 'Prothonotary and Clerk of Courts', 'Vicky Madine'],
+      ['McKean County', "Register of Wills and Clerk of Orphans' Court", 'Wendy Yaros'],
+      [
+        'Mercer County',
+        "Clerk of Courts, Register of Wills and Clerk of Orphans' Court",
+        'Mary Jo DePreta',
+      ],
+      ['Mercer County', 'Prothonotary', 'Tanya Williams'],
+      ['Montour County', 'Prothonotary and Clerk of Courts', 'Susan M. Kauwell'],
+      [
+        'Montour County',
+        "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+        'Michelle Hunsinger',
+      ],
+      ['Potter County', 'Prothonotary and Clerk of Courts', 'Ashley Gledhill'],
+      [
+        'Potter County',
+        "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
+        'Nicole Larsen',
+      ],
+      ['Somerset County', 'Clerk of Courts', 'Rose Svonavec'],
+      ['Somerset County', 'Prothonotary', 'C. Jeannie Custer'],
+      ['Somerset County', "Register of Wills and Clerk of Orphans' Court", 'Sharon Ackerman'],
+    ]);
   });
 
   it('parses all three tables, applies statutory county-class titles, and drops contact fields', () => {

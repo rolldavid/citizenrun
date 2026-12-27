@@ -1019,8 +1019,9 @@ function jurisdictionKeyFromLegistarClient(
 
 /**
  * When a filer states no known office, requires a matching place/jurisdiction between the filer's
- * filed jurisdiction (or the prior roster/legistar key) and the candidate person; returns false
- * whenever no unambiguous place match can be established.
+ * filed jurisdiction (or the prior roster/legistar key) and the candidate person, and rejects
+ * conflicting places between the old person key and the filer or candidate; returns false whenever
+ * no unambiguous place match can be established.
  */
 function placeMatchesWithoutOffice(input: {
   readonly oldPersonKey: string;
@@ -1028,22 +1029,37 @@ function placeMatchesWithoutOffice(input: {
   readonly person: StatePerson;
   readonly jurisdictions: readonly JurisdictionName[];
 }): boolean {
+  const oldSlug = rosterOfficeSlug(input.oldPersonKey);
+  const oldClient = legistarClient(input.oldPersonKey);
+  const newClient = legistarClient(input.person.personKey);
+  if (oldClient !== null && newClient !== null && oldClient !== newClient) {
+    return false;
+  }
+  const oldJurisdictionKey =
+    oldSlug !== null
+      ? jurisdictionKeyFromRosterSlug(oldSlug, input.jurisdictions)
+      : oldClient !== null
+        ? jurisdictionKeyFromLegistarClient(oldClient, input.jurisdictions)
+        : null;
   const filerJurisdictionText = input.filer.jurisdictionText?.trim() ?? '';
   if (filerJurisdictionText !== '') {
     const filerJurisdictionKey = jurisdictionKeyOf(filerJurisdictionText, input.jurisdictions);
+    if (filerJurisdictionKey === null) {
+      return false;
+    }
+    if (oldJurisdictionKey !== null && oldJurisdictionKey !== filerJurisdictionKey) {
+      return false;
+    }
     return (
-      filerJurisdictionKey !== null &&
       input.person.jurisdictionKey !== undefined &&
       input.person.jurisdictionKey !== null &&
       input.person.jurisdictionKey === filerJurisdictionKey
     );
   }
-  const oldSlug = rosterOfficeSlug(input.oldPersonKey);
   if (oldSlug !== null) {
     if (oldSlug === input.person.officeKey) {
       return true;
     }
-    const oldJurisdictionKey = jurisdictionKeyFromRosterSlug(oldSlug, input.jurisdictions);
     return (
       oldJurisdictionKey !== null &&
       input.person.jurisdictionKey !== undefined &&
@@ -1051,13 +1067,10 @@ function placeMatchesWithoutOffice(input: {
       input.person.jurisdictionKey === oldJurisdictionKey
     );
   }
-  const oldClient = legistarClient(input.oldPersonKey);
   if (oldClient !== null) {
-    const newClient = legistarClient(input.person.personKey);
     if (newClient !== null) {
       return oldClient === newClient;
     }
-    const oldJurisdictionKey = jurisdictionKeyFromLegistarClient(oldClient, input.jurisdictions);
     return (
       oldJurisdictionKey !== null &&
       input.person.jurisdictionKey !== undefined &&
@@ -1097,6 +1110,7 @@ export function recoverChangedPersonLinks(input: {
   readonly links: UsedLink[];
   readonly absent: number;
   readonly recoveredTriples: ReadonlySet<string>;
+  readonly recoveredWithoutOffice: number;
 } {
   const personByKey = new Map<string, StatePerson>(input.persons.map((p) => [p.personKey, p]));
   const jurisdictions = input.jurisdictions ?? [];
@@ -1131,6 +1145,7 @@ export function recoverChangedPersonLinks(input: {
   const kept = new Map<string, UsedLink>();
   const recoveredTriples = new Set<string>();
   let absent = 0;
+  let recoveredWithoutOffice = 0;
 
   for (const link of input.links) {
     if (personByKey.has(link.personKey)) {
@@ -1183,6 +1198,9 @@ export function recoverChangedPersonLinks(input: {
     }
     const target = matches[0];
     recoveredTriples.add(tripleKey(link.personKey, link.filerId, link.cycle));
+    if (!filerHasOffice) {
+      recoveredWithoutOffice += 1;
+    }
     const nextKey = tripleKey(target.personKey, link.filerId, link.cycle);
     if (!kept.has(nextKey)) {
       kept.set(nextKey, { ...link, personKey: target.personKey });
@@ -1193,5 +1211,6 @@ export function recoverChangedPersonLinks(input: {
     links: [...kept.values()].sort(keyOrder),
     absent,
     recoveredTriples,
+    recoveredWithoutOffice,
   };
 }

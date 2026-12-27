@@ -71973,3 +71973,112 @@
   notes: 'Geary County Township Contacts PDF (created 2023-06-16, predating the November 2024 township election); held with zero names emitted until a post-election edition is published.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ia-clarity-townships
+  kind: crawl_host
+  name: 'Iowa Secretary of State — County Township Election Results'
+  publisher: 'Iowa Secretary of State'
+  url: https://electionresults.iowa.gov/IA/127077/
+  terms_url: https://results.enr.clarityelections.com/IA/
+  terms_read_on: 2026-12-27
+  basis: 'Official Iowa Clarity ENR 99-county general election summary.json exports published via participatingcounties with no terms or licence restrictions on public election results.'
+  licence_spdx: null
+  attribution: 'Iowa Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IA
+  hosts: [electionresults.iowa.gov, results.enr.clarityelections.com]
+  fetch_class: adapter
+  notes: 'Reads all 99 Iowa county Clarity summary.json files via electionsettings.json participatingcounties for the 2024 (122322) and 2026 (127077) general elections to identify elected townships and sitting township trustees and clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: co-district-sites
+  kind: crawl_host
+  name: 'Colorado special district official board pages'
+  publisher: 'Colorado Title 32 special districts'
+  url: https://www.tailholtdistrict.com/board-members
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Colorado Title 32 special-district board pages published under C.R.S. 32-1-104.5(3)(a.5) and (3)(b) listing sitting directors and term expirations; public record facts only.'
+  licence_spdx: null
+  attribution: 'Individual Colorado Title 32 special districts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CO
+  fetch_class: crawl
+  notes: 'Unified reader for verified single-district and shared Colorado Title 32 special-district board pages (HTML tables, Streamline and CMS cards, and GoDaddy/freeform line sections). Excludes districts covered by dedicated adapters. Enforces district name, service kind, district number/range, county collision, staff/foundation/advisory exclusion, expired-term drop, board capacity limit, and zero-PII scrubbing. Weekly rotation with per-URL deduplication and incremental checkpoints.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: nc-courts-judges
+  kind: crawl_host
+  name: 'North Carolina Judicial Branch Directory: Superior and District Court Judges'
+  publisher: 'North Carolina Administrative Office of the Courts'
+  url: 'https://www.nccourts.gov/judicial-directory'
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public statewide directory of sitting elected North Carolina Superior Court (group 560) and District Court (group 555) judges published by the North Carolina Administrative Office of the Courts. robots.txt allows /judicial-directory; reads only judge names and job titles, excluding appointed Special Judges and Business Court judges and dropping all phone numbers and mailing addresses at parse.'
+  licence_spdx: null
+  attribution: 'North Carolina Administrative Office of the Courts'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: 'Weekly signal of sitting elected Superior Court and District Court judges and interim appointments between elections; fails closed below 250 sitting elected judges.'
+  state: NC
+  hosts: [www.nccourts.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.nccourts.gov/judicial-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+- id: mi-manual-statewide-boards
+  kind: crawl_host
+  name: 'Michigan Manual 2025–2026, Statewide Elected Education Boards'
+  publisher: 'Michigan Legislative Service Bureau'
+  url: https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-p0540-p0582.pdf
+  terms_url: https://www.legislature.mi.gov/Home/AutomatedDataCollectionPolicy
+  terms_read_on: 2026-12-27
+  basis: 'The Legislature permits automated collection subject to a maximum of one request per second and preserving site availability.'
+  licence_spdx: null
+  attribution: 'Michigan Legislative Service Bureau, Michigan Manual 2025–2026'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MI
+  hosts: [www.legislature.mi.gov, trustees.msu.edu, bog.wayne.edu]
+  fetch_class: adapter
+  notes: 'Reads all 32 sitting members and term expiration dates across Michigan four constitutionally elected statewide education boards (State Board of Education, UM Regents, MSU Trustees, WSU Governors) from the Michigan Manual 2025–2026 PDFs, cross-checked against MSU live trustees while excluding governor-appointed universities, ex-officio officers, and member hometowns.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+- id: de-school-schedule
+  kind: crawl_host
+  name: 'Delaware Department of Elections — School Board Election Office Schedule and Results Archive'
+  publisher: 'Delaware Department of Elections'
+  url: https://elections.delaware.gov/school/schedule.html
+  terms_url: https://delaware.gov/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official Delaware Department of Elections school board election office schedule (97 seats across all 16 reorganized school districts) and certified school board election results archive with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Delaware Department of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: DE
+  hosts: [elections.delaware.gov]
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/school/schedule.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://elections.delaware.gov/school/results.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt on elections.delaware.gov disallows only /Z_TEST_Z/. Provides the 97-seat statutory election schedule and official school board election certificates reconciled against the open-data board roster with zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

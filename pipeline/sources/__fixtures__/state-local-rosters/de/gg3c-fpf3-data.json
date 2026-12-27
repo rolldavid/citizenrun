@@ -1,0 +1,50 @@
+[{"objectid":"39","name":"Colonial","nom_dist":"A","district_board_member_1":"Ronald D. Handy, Sr."}
+,{"objectid":"48","name":"Indian River","nom_dist":"3","district_board_member_1":"Leolga T. Wright","district_board_member_2":"Mark L. Steele"}
+,{"objectid":"35","name":"Red Clay","nom_dist":"D","district_board_member_1":"Jose Matthews"}
+,{"objectid":"44","name":"Colonial","nom_dist":"F","district_board_member_1":"Joseph T. Laws"}
+,{"objectid":"42","name":"Colonial","nom_dist":"D","district_board_member_1":"Christopher Piecuch, Sr."}
+,{"objectid":"40","name":"Colonial","nom_dist":"B","district_board_member_1":"Christine L. Smith"}
+,{"objectid":"34","name":"Red Clay","nom_dist":"C","district_board_member_1":"Victor J. Leonard, Sr."}
+,{"objectid":"11","name":"Christina","nom_dist":"E","district_board_member_1":"Y.F. Lou"}
+,{"objectid":"45","name":"Colonial","nom_dist":"G","district_board_member_1":"Carlos Dipres"}
+,{"objectid":"6","name":"Cape Henlopen","nom_dist":"A","district_board_member_1":"Jessica Tyndall","at_large_board_member_1":"Alison J. Myers","at_large_board_member_2":"Janis Hanwell","at_large_board_member_3":"Bill Collick"}
+,{"objectid":"9","name":"Cape Henlopen","nom_dist":"B","district_board_member_1":"Jason Bradley","at_large_board_member_1":"Alison J. Myers","at_large_board_member_2":"Janis Hanwell","at_large_board_member_3":"Bill Collick"}
+,{"objectid":"29","name":"Milford","nom_dist":"B","district_board_member_1":"Jennifer Massotti","at_large_board_member_1":"Ashlee Connell","at_large_board_member_2":"Matt Bucher","at_large_board_member_3":"Yanelle Powell"}
+,{"objectid":"30","name":"Milford","nom_dist":"C","district_board_member_1":"Cynthia McKenzie","at_large_board_member_1":"Ashlee Connell","at_large_board_member_2":"Matt Bucher","at_large_board_member_3":"Yanelle Powell"}
+,{"objectid":"24","name":"Milford","nom_dist":"A","district_board_member_1":"Victor Elzey","at_large_board_member_1":"Ashlee Connell","at_large_board_member_2":"Matt Bucher","at_large_board_member_3":"Yanelle Powell"}
+,{"objectid":"37","name":"Red Clay","nom_dist":"F","district_board_member_1":"Najma Landis"}
+,{"objectid":"47","name":"Indian River","nom_dist":"4","district_board_member_1":"Michelle F. Parsons","district_board_member_2":"Anita West-Werner"}
+,{"objectid":"7","name":"Cape Henlopen","nom_dist":"D","district_board_member_1":"Julie A. Derrick","at_large_board_member_1":"Alison J. Myers","at_large_board_member_2":"Janis Hanwell","at_large_board_member_3":"Bill Collick"}
+,{"objectid":"25","name":"Red Clay","nom_dist":"G","district_board_member_1":"Beth Twardus"}
+,{"objectid":"43","name":"Colonial","nom_dist":"E","district_board_member_1":"Keenan D. Dorsey"}
+,{"objectid":"4","name":"Brandywine","nom_dist":"C","district_board_member_1":"Ralph Ackerman"}
+,{"objectid":"16","name":"Christina","nom_dist":"G","district_board_member_1":"Donald Patton"}
+,{"objectid":"46","name":"Delmar","nom_dist":"At-Large","at_large_board_member_1":"Raymond T. Vincent","at_large_board_member_2":"Shane T. Bowden","at_large_board_member_3":"Farrah D. Morelli","at_large_board_member_4":"Dawn A. Litchford","at_large_board_member_5":"Russell R. Smart"}
+,{"objectid":"49","name":"Indian River","nom_dist":"2","district_board_member_1":"Gerald T. Peden","district_board_member_2":"Ivan D. Neal"}
+,{"objectid":"12","name":"Christina","nom_dist":"F","district_board_member_1":"Stephanie Ingram"}
+,{"objectid":"20","name":"Brandywine","nom_dist":"E","district_board_member_1":"Frank Livoy"}
+,{"objectid":"2","name":"Brandywine","nom_dist":"B","district_board_member_1":"Brian Jordan"}
+,{"objectid":"22","name":"Lake Forest","nom_dist":"At-Large","at_large_board_member_1":"Amber Rash","at_large_board_member_2":"Sarah Starkey","at_large_board_member_3":"James L. Rau","at_large_board_member_4":"Jordan McCloskey","at_large_board_member_5":"Betty A. Wyatt"}
+,{"objectid":"18","name":"Brandywine","nom_dist":"A","district_board_member_1":"Alexander Najemy"}
+,{"objectid":"50","name":"Indian River","nom_dist":"1","district_board_member_1":"Lisa Hudson Briggs","district_board_member_2":"Kelly E. Kline"}
+,{"objectid":"36","name":"Red Clay","nom_dist":"E","district_board_member_1":"Susan Sander"}
+,{"objectid":"19","name":"Brandywine","nom_dist":"G","district_board_member_1":"Jason Heller"}
+,{"objectid":"1","name":"Brandywine","nom_dist":"F","district_board_member_1":"Kimberly Stock"}
+,{"objectid":"41","name":"Colonial","nom_dist":"C","district_board_member_1":"Phila Breeding"}
+,{"objectid":"27","name":"Smyrna","nom_dist":"At-Large","at_large_board_member_1":"Aaron Weisenberger","at_large_board_member_2":"Christopher Scuse","at_large_board_member_3":"Johnathan Snow","at_large_board_member_4":"Bobbi Jo Webber","at_large_board_member_5":"Charlie Wilson"}
+,{"objectid":"31","name":"Milford","nom_dist":"D","district_board_member_1":"Scott Fitzgerald","at_large_board_member_1":"Ashlee Connell","at_large_board_member_2":"Matt Bucher","at_large_board_member_3":"Yanelle Powell"}
+,{"objectid":"33","name":"Red Clay","nom_dist":"B","district_board_member_1":"Devon Hynson"}
+,{"objectid":"23","name":"Laurel","nom_dist":"At-Large","at_large_board_member_1":"Linda Hitchens","at_large_board_member_2":"Sabrina Isler","at_large_board_member_3":"Kim Ralph","at_large_board_member_4":"Brent Nichols","at_large_board_member_5":"Jana Pugh"}
+,{"objectid":"21","name":"Indian River","nom_dist":"5","district_board_member_1":"Derek E. Cathell","district_board_member_2":"Kimberly L. Taylor"}
+,{"objectid":"15","name":"Christina","nom_dist":"B","district_board_member_1":"Monica Moriak"}
+,{"objectid":"13","name":"Christina","nom_dist":"D","district_board_member_1":"Dr. Amy Trauth"}
+,{"objectid":"5","name":"Caesar Rodney","nom_dist":"At-Large","at_large_board_member_1":"Jessica Marelli","at_large_board_member_2":"David Failing","at_large_board_member_3":"Mike Marasco","at_large_board_member_4":"Joyce Denman","at_large_board_member_5":"Nicole Hill"}
+,{"objectid":"17","name":"Appoquinimink","nom_dist":"At-Large","at_large_board_member_1":"Norm Abrams","at_large_board_member_2":"Nichelle DeWitt","at_large_board_member_3":"Richard Forsten","at_large_board_member_4":"Tashiba Graham","at_large_board_member_5":"Tim Higgins"}
+,{"objectid":"10","name":"Capital","nom_dist":"At-Large","at_large_board_member_1":"Felecia R. Duggins","at_large_board_member_2":"Sean P.M. Christiansen","at_large_board_member_3":"Vickie L. Pendleton","at_large_board_member_4":"Chanda Jackson","at_large_board_member_5":"Donna Johnson Geist"}
+,{"objectid":"8","name":"Cape Henlopen","nom_dist":"C","district_board_member_1":"Janet Maull-Martin","at_large_board_member_1":"Alison J. Myers","at_large_board_member_2":"Janis Hanwell","at_large_board_member_3":"Bill Collick"}
+,{"objectid":"38","name":"Christina","nom_dist":"A","district_board_member_1":"Celita Cherry"}
+,{"objectid":"26","name":"Seaford","nom_dist":"At-Large","at_large_board_member_1":"Kimberly Hopkins","at_large_board_member_2":"Jeffrey Benson, Jr.","at_large_board_member_3":"W. Armore Rice, Jr.","at_large_board_member_4":"Dara Laws Savage","at_large_board_member_5":"Marcus Wright"}
+,{"objectid":"28","name":"Woodbridge","nom_dist":"At-Large","at_large_board_member_1":"Rita Hovermale","at_large_board_member_2":"Jeffrey W. Allen","at_large_board_member_3":"Timothy Banks","at_large_board_member_4":"John Campbell","at_large_board_member_5":"Moirama Reardon"}
+,{"objectid":"3","name":"Brandywine","nom_dist":"D","district_board_member_1":"John Skrobot III"}
+,{"objectid":"14","name":"Christina","nom_dist":"C","district_board_member_1":"Douglas Manley"}
+,{"objectid":"32","name":"Red Clay","nom_dist":"A","district_board_member_1":"Aje' English"}]

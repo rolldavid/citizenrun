@@ -11,6 +11,7 @@ import type { ExtendedCheck } from '../templates/rule-extension.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { loadSpecialElections } from '../lib/data-files.ts';
+import { VERIFIED_DE_SOLICITATION_NOTICES_2027 } from '../sources/de-municipal-notices.ts';
 import { mergeLaSpecialEntries } from '../sources/la-proclamations.ts';
 import { CERTIFICATION_FILE } from './deadlines/certification.ts';
 import { RULES_PLAUSIBLE, draftDeadlines, placeholderSlugs } from './deadlines/deadlines-state.ts';
@@ -100,6 +101,7 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         rules: deps.rulesFor(state),
         newestRetrievedOn,
         specialElections,
+        ...(state === 'DE' ? { deSolicitationNotices: VERIFIED_DE_SOLICITATION_NOTICES_2027 } : {}),
       });
       const receipts: ExtendedCheck[] = [];
       const input: { sha256?: string } = {};

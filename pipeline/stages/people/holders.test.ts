@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { looksPersonal, personSlug } from '@citizenrun/shared';
-import type { BPerson } from '@citizenrun/shared';
+import { BResultSchema, looksPersonal, personSlug } from '@citizenrun/shared';
+import type { BPerson, BResult } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadGovernorTerms, loadParties, loadStatewideWikidata } from '../../lib/data-files.ts';
 import type { PartiesFile } from '../../lib/data-files.ts';
@@ -17,6 +17,12 @@ import type {
   MunicipalityPerson,
   MunicipalityRole,
 } from '../../sources/openstates-municipalities.ts';
+import type {
+  MichiganStatewideBoardKey,
+  MichiganStatewideBoardMember,
+} from '../../sources/state-local-rosters/mi-manual.ts';
+import { holderName } from '../../sources/state-local-rosters/types.ts';
+import type { IncomingStatewideOfficer } from '../../sources/statewide-elected-list.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { zzStatewideRef, zzTemplateOutput } from '../../__fixtures__/s09/zz-s09.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
@@ -1868,5 +1874,348 @@ describe('past governors and January 2027 handover transitions', () => {
       [`openstates:${miLeaving.id}`, '2019-01-01', null],
       ['wikidata:Q887111', '2011-01-01', '2019-01-01'],
     ]);
+  });
+});
+
+describe('Michigan four statewide education boards and incoming statewide officer handover', () => {
+  const BOARD_SPECS: readonly {
+    readonly key: MichiganStatewideBoardKey;
+    readonly slug: string;
+    readonly officeType: 'state-education-board' | 'university-regent';
+    readonly title: string;
+    readonly boardName: string;
+  }[] = [
+    {
+      key: 'state-board-of-education',
+      slug: 'mi-state-board-of-education',
+      officeType: 'state-education-board',
+      title: 'Member of the State Board of Education',
+      boardName: 'State Board of Education',
+    },
+    {
+      key: 'university-of-michigan-regents',
+      slug: 'mi-university-of-michigan-regents',
+      officeType: 'university-regent',
+      title: 'Regent of the University of Michigan',
+      boardName: 'University of Michigan Board of Regents',
+    },
+    {
+      key: 'michigan-state-university-trustees',
+      slug: 'mi-michigan-state-university-trustees',
+      officeType: 'university-regent',
+      title: 'Trustee of Michigan State University',
+      boardName: 'Michigan State University Board of Trustees',
+    },
+    {
+      key: 'wayne-state-university-governors',
+      slug: 'mi-wayne-state-university-governors',
+      officeType: 'university-regent',
+      title: 'Governor of Wayne State University',
+      boardName: 'Wayne State University Board of Governors',
+    },
+  ];
+
+  function mustHolder(name: string) {
+    const parsed = holderName(name);
+    if (!parsed) throw new Error(`bad fixture name: ${name}`);
+    return parsed;
+  }
+
+  function makeBoardMember(
+    spec: (typeof BOARD_SPECS)[number],
+    name: string,
+    termEnd: string,
+    statutoryTermEnd: string = termEnd,
+  ): MichiganStatewideBoardMember {
+    const parsed = mustHolder(name);
+    return {
+      state: 'MI',
+      templateKey: spec.key,
+      boardName: spec.boardName,
+      holder: parsed,
+      role: null,
+      party: null,
+      termEnd,
+      statutoryTermEnd,
+      sourceUrl:
+        'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-p0540-p0582.pdf#page=1',
+      quote: `${spec.boardName} — ${parsed.full}, term expires ${termEnd}`,
+      readOn: '2026-12-27',
+    };
+  }
+
+  function miBoardsTemplate(): TemplateOutput {
+    const sample = template.template.statewide[0];
+    if (!sample) throw new Error('missing sample statewide entry');
+    return {
+      ...template,
+      state: 'MI',
+      template: {
+        ...template.template,
+        state: 'MI',
+        statewide: BOARD_SPECS.map((spec) => ({
+          ...sample,
+          key: spec.key,
+          office_type: spec.officeType,
+          title: spec.title,
+          seats: {
+            ...sample.seats,
+            count: {
+              value: 8,
+              source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-5',
+              quote: 'eight members',
+              citation: 'Mich. Const. art. VIII, § 5',
+            },
+          },
+          term_years: {
+            value: 8,
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289',
+            quote: '8 years',
+            citation: 'MCL 168.289',
+          },
+          term_start: {
+            value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289',
+            quote: 'shall begin at 12 noon on January 1 next following their election',
+            citation: 'MCL 168.289',
+          },
+          wikidata_position: null,
+        })),
+      },
+    };
+  }
+
+  function miBoardRefs(): OfficeRefRow[] {
+    return BOARD_SPECS.map((spec) =>
+      OfficeRefRowSchema.parse({
+        ...zzStatewideRef(spec.key, spec.officeType),
+        slug: spec.slug,
+        identity: `state:MI|${spec.officeType}|${spec.key}`,
+        jurisdiction_key: 'state:MI',
+        district_key: 'tiger:state:26',
+        template_key: spec.key,
+        seats: 8,
+      }),
+    );
+  }
+
+  function all32FixtureMembers(): MichiganStatewideBoardMember[] {
+    const rows: MichiganStatewideBoardMember[] = [];
+    const suffixes = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta'];
+    const endDates = [
+      '2027-01-01',
+      '2027-01-01',
+      '2029-01-01',
+      '2029-01-01',
+      '2031-01-01',
+      '2031-01-01',
+      '2033-01-01',
+      '2033-01-01',
+    ];
+    for (const [bIdx, spec] of BOARD_SPECS.entries()) {
+      const boardPrefix = ['Sboe', 'Umich', 'Msu', 'Wsu'][bIdx] ?? 'Board';
+      for (let i = 0; i < 8; i += 1) {
+        const end = endDates[i] ?? '2033-01-01';
+        const printed =
+          spec.key === 'wayne-state-university-governors'
+            ? `${String(Number(end.slice(0, 4)) - 1)}-12-31`
+            : end;
+        rows.push(makeBoardMember(spec, `${boardPrefix} ${suffixes[i] ?? 'Member'}`, printed, end));
+      }
+    }
+    return rows;
+  }
+
+  function certifiedResult(
+    slug: string,
+    winners: readonly { readonly name: string; readonly party: 'democratic' | 'republican' }[],
+  ): BResult {
+    return BResultSchema.parse({
+      source_key: `${slug}|2026-11-03|general|`,
+      office_key: slug,
+      election_key: `${slug}|2026-11-03|general|`,
+      election_date: '2026-11-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      total_votes: 2_000_000,
+      winner_votes: 1_100_000,
+      margin_votes: 100_000,
+      contested: true,
+      candidates: winners.map((w) => ({
+        name: w.name,
+        party: w.party,
+        votes: 1_100_000,
+        winner: true,
+      })),
+      certified: true,
+      source_url: 'https://mvic.sos.state.mi.us/VoteHistory/Index?type=C&electionSeq=1',
+      checked_at: '2026-12-27T12:00:00.000Z',
+    });
+  }
+
+  it('seats all 32 sitting Michigan board members before Jan 1, 2027 without seating November winners early', () => {
+    const members = all32FixtureMembers();
+    const tags = ['One', 'Two', 'Three', 'Four'];
+    const certified = BOARD_SPECS.map((spec, idx) =>
+      certifiedResult(spec.slug, [
+        { name: `Certified NewFirst${tags[idx] ?? 'X'}`, party: 'democratic' },
+        { name: `Certified NewSecond${tags[idx] ?? 'X'}`, party: 'democratic' },
+      ]),
+    );
+    const incoming: IncomingStatewideOfficer[] = [
+      {
+        state: 'MI',
+        office: 'Member of the State Board of Education',
+        seat: 'Seat 1',
+        holder: mustHolder('Incoming Early'),
+        party: 'republican',
+        listedStartDate: '2027-01-01',
+        nextElectionYear: 2034,
+        sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        quote: 'MI | Member of the State Board of Education | Incoming Early',
+        readOn: '2026-12-27',
+      },
+    ];
+
+    const out = buildHolders(
+      input({
+        state: 'MI',
+        today: '2026-12-27',
+        now: new Date('2026-12-27T12:00:00.000Z'),
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+        template: miBoardsTemplate(),
+        officeRefs: miBoardRefs(),
+        executives: [],
+        wikidata: new Map(),
+        michiganBoards: members,
+        certifiedResults: certified,
+        incomingStatewide: incoming,
+      }),
+    );
+
+    expect(out.officeholders).toHaveLength(32);
+    expect(out.people).toHaveLength(32);
+    expect(out.counts.michigan_boards).toBe(32);
+    for (const spec of BOARD_SPECS) {
+      expect(out.officeholders.filter((h) => h.office_key === spec.slug)).toHaveLength(8);
+    }
+    expect(out.people.some((p) => /Certified|Incoming/i.test(p.name))).toBe(false);
+  });
+
+  it('seats the 8 certified November winners on Jan 1, 2027 and never lets second-source incoming overwrite them', () => {
+    const members = all32FixtureMembers();
+    const tags = ['One', 'Two', 'Three', 'Four'];
+    const certified = BOARD_SPECS.map((spec, idx) =>
+      certifiedResult(spec.slug, [
+        { name: `Certified WinnerFirst${tags[idx] ?? 'X'}`, party: 'democratic' },
+        { name: `Certified WinnerSecond${tags[idx] ?? 'X'}`, party: 'democratic' },
+      ]),
+    );
+    const conflictingIncoming: IncomingStatewideOfficer[] = [
+      {
+        state: 'MI',
+        office: 'Member of the State Board of Education',
+        seat: 'Seat 1',
+        holder: mustHolder('Wrong SecondSource'),
+        party: 'republican',
+        listedStartDate: '2027-01-01',
+        nextElectionYear: 2034,
+        sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        quote: 'MI | Member of the State Board of Education | Wrong SecondSource',
+        readOn: '2026-12-27',
+      },
+    ];
+
+    const out = buildHolders(
+      input({
+        state: 'MI',
+        today: '2027-01-01',
+        now: new Date('2027-01-01T12:00:00.000Z'),
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+        template: miBoardsTemplate(),
+        officeRefs: miBoardRefs(),
+        executives: [],
+        wikidata: new Map(),
+        michiganBoards: members,
+        certifiedResults: certified,
+        incomingStatewide: conflictingIncoming,
+      }),
+    );
+
+    expect(out.officeholders).toHaveLength(32);
+    for (const spec of BOARD_SPECS) {
+      const boardRows = out.officeholders.filter((h) => h.office_key === spec.slug);
+      expect(boardRows).toHaveLength(8);
+      const newRows = boardRows.filter(
+        (h) => h.since === '2027-01-01' && h.term_end === '2035-01-01',
+      );
+      expect(newRows).toHaveLength(2);
+    }
+    expect(out.people.some((p) => p.name === 'Wrong SecondSource')).toBe(false);
+    expect(out.people.filter((p) => p.name.startsWith('Certified Winner'))).toHaveLength(8);
+  });
+
+  it('fills empty turned-over Michigan seats from verified incoming list only when certified results are absent, and leaves expired seats vacant when neither exists', () => {
+    const members = all32FixtureMembers();
+    const incomingForSboe: IncomingStatewideOfficer[] = [
+      {
+        state: 'MI',
+        office: 'Member of the State Board of Education',
+        seat: 'Seat 1',
+        holder: mustHolder('Incoming One'),
+        party: 'democratic',
+        listedStartDate: '2027-01-05',
+        nextElectionYear: 2034,
+        sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        quote: 'MI | Member of the State Board of Education | Incoming One',
+        readOn: '2026-12-27',
+      },
+      {
+        state: 'MI',
+        office: 'Member of the State Board of Education',
+        seat: 'Seat 2',
+        holder: mustHolder('Incoming Two'),
+        party: 'democratic',
+        listedStartDate: '2027-01-01',
+        nextElectionYear: 2034,
+        sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        quote: 'MI | Member of the State Board of Education | Incoming Two',
+        readOn: '2026-12-27',
+      },
+    ];
+
+    const out = buildHolders(
+      input({
+        state: 'MI',
+        today: '2027-01-01',
+        now: new Date('2027-01-01T12:00:00.000Z'),
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+        template: miBoardsTemplate(),
+        officeRefs: miBoardRefs(),
+        executives: [],
+        wikidata: new Map(),
+        michiganBoards: members,
+        certifiedResults: [],
+        incomingStatewide: incomingForSboe,
+      }),
+    );
+
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mi-state-board-of-education'),
+    ).toHaveLength(8);
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mi-university-of-michigan-regents'),
+    ).toHaveLength(6);
+    expect(out.officeholders).toHaveLength(26);
+    expect(out.conflicts.some((c) => c.row_key === 'MI:state-board-of-education:seat-1')).toBe(
+      true,
+    );
   });
 });

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.elections.il.gov/Downloads/ElectionOperations/PDF/judicialofficers.pdf",
+  "fetchedAt": "2026-12-27T06:28:30.585Z",
+  "sha256": "fa8c0e10c347640123bb73b4a8d82e685ef847e27dfe1da0e7c329a72b2d8dad",
+  "contentType": "text/plain",
+  "originalSha256": "093176d2886b57ec5a4ff7b476dfa69221c6306c2bf16db2f8efc408f1df8417",
+  "transformations": [
+    "Extracted amendment date and representative Supreme, Appellate, and Circuit Court lines from PDF",
+    "Removed all courthouse/home street addresses, ZIP codes, phone numbers, and emails"
+  ]
+}

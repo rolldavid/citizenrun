@@ -813,6 +813,14 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mi-manual.ts",
+      "state": "MI",
+      "status": "law",
+      "notes": "Michigan statutory 8-year university/state board term rollover date January 1, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "pipeline/sources/state-local-rosters/mi-wi-county-books.ts",
       "state": "MI",
       "status": "law",
@@ -1525,6 +1533,14 @@
     {
       "finder": "line",
       "day": "2027-01-02",
+      "target": "pipeline/sources/de-municipal-notices.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Delaware Town of Little Creek municipal election date January 2, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
       "target": "pipeline/sources/state-local-rosters/dc-anc.ts",
       "state": "DC",
       "status": "review",
@@ -1897,6 +1913,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/pay/rhode-island.ts (2027-01-05)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/de-municipal-notices.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Delaware municipal candidate filing deadline January 5, 2027."
     },
     {
       "finder": "line",

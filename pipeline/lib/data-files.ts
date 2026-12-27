@@ -71,6 +71,7 @@ import type {
   PrecinctMapFormat,
 } from './data-files-precinct-maps.ts';
 import { validateTermLimitsDir } from './data-files-term-limits.ts';
+import { loadVoteDesk } from './data-files-vote-desk.ts';
 import {
   allSites,
   hostOf,
@@ -3056,6 +3057,45 @@ export function loadCountyDirectoryUnitAliasesSync(
   return deepFreeze(rows);
 }
 
+
+// --- data/vote-desk.yaml ---
+
+export {
+  VOTE_DESK_FILE,
+  VOTE_DESK_PAPER_KINDS,
+  VOTE_DESK_UNOPPOSED_CLASSES,
+  VOTE_DESK_VERIFICATIONS,
+  VoteDeskBodyCalendarSchema,
+  VoteDeskCalendarEntrySchema,
+  VoteDeskCalendarIdSchema,
+  VoteDeskFileSchema,
+  VoteDeskPaperEntrySchema,
+  VoteDeskPlaceCalendarSchema,
+  VoteDeskSeatShareEntrySchema,
+  VoteDeskVoteDaySchema,
+  duePapersOn,
+  evaluateMissingPaperAlarms,
+  indexVoteDesk,
+  loadVoteDesk,
+  loadVoteDeskSync,
+  planSeatDeskEntry,
+} from './data-files-vote-desk.ts';
+export type {
+  VoteDeskBodyCalendar,
+  VoteDeskCalendarEntry,
+  VoteDeskDuePaper,
+  VoteDeskFile,
+  VoteDeskIndex,
+  VoteDeskMissingPaperAlarm,
+  VoteDeskPaperEntry,
+  VoteDeskPaperKind,
+  VoteDeskPaperObservation,
+  VoteDeskPlaceCalendar,
+  VoteDeskSeatPlan,
+  VoteDeskSeatShareEntry,
+  VoteDeskUnopposedClass,
+  VoteDeskVerification,
+} from './data-files-vote-desk.ts';
 // --- data/filings/season-2027.yaml ---
 
 export const SEASON_FILINGS_FILE = join('filings', 'season-2027.yaml');
@@ -3275,6 +3315,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     precinctMaps: loadPrecinctMaps,
     countyLocalDirectories: loadCountyLocalDirectories,
     countyDirectoryUnitAliases: loadCountyDirectoryUnitAliases,
+
+    voteDesk: loadVoteDesk,
     seasonFilings: loadSeasonFilings,
     specialWatchList: loadSpecialWatchList,
   });

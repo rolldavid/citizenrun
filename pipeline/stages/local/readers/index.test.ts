@@ -416,6 +416,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ia-democratic-state-central-committee',
     'ia-democratic-county-chairs',
     'ia-clarity-school-boards',
+    'ia-clarity-townships',
   ],
   ID: [
     'id-twin-falls-committee',
@@ -748,6 +749,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nc-buncombe-democratic-committee',
     'nc-ncard-registers',
     'nc-nccda-attorneys',
+    'nc-courts-judges',
     'nc-democratic-officers',
     'nc-republican-officers',
   ],

@@ -107,6 +107,10 @@ import {
   CountyDirectoryUnitAliasesFileSchema,
   loadCountyDirectoryUnitAliases,
   loadCountyDirectoryUnitAliasesSync,
+
+  VOTE_DESK_FILE,
+  loadVoteDesk,
+  loadVoteDeskSync,
   SEASON_FILINGS_FILE,
   SeasonFilingsFileSchema,
   loadSeasonFilings,
@@ -3782,10 +3786,10 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(85);
+    expect(entries).toHaveLength(86);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(63);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(64);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });
@@ -4384,6 +4388,24 @@ describe('data/county-combined-offices.csv', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('data/vote-desk.yaml', () => {
+  it('validates the committed vote-desk tables and registers voteDesk in DATA_FILE_LOADERS', async () => {
+    const file = await loadVoteDesk();
+    expect(file).not.toBeNull();
+    expect(file?.calendars).toHaveLength(115);
+    expect(file?.calendars.filter((entry) => entry.scope === 'body_kind')).toHaveLength(40);
+    expect(file?.calendars.filter((entry) => entry.scope === 'place')).toHaveLength(75);
+    expect(file?.papers).toHaveLength(118);
+    expect(file?.seats_up).toHaveLength(70);
+    expect(file?.seats_up.filter((entry) => entry.in_spring_queue)).toHaveLength(60);
+    expect(file?.seats_up.filter((entry) => !entry.in_spring_queue)).toHaveLength(10);
+    expect(Object.isFrozen(file)).toBe(true);
+    expect(loadVoteDeskSync()).toEqual(file);
+    expect(DATA_FILE_LOADERS['voteDesk']).toBe(loadVoteDesk);
+    expect(VOTE_DESK_FILE).toBe('vote-desk.yaml');
   });
 });
 

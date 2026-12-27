@@ -2,7 +2,7 @@ import { novemberElectionDay } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
 import type { ParseContext } from '../../types.ts';
 import { fecParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
-import { resolveFecOffice } from './contest-map.ts';
+import { resolveFecOffice, resolveFecSpecialOffice } from './contest-map.ts';
 
 const NC_SENATE_2 = 'nc-north-carolina-u-s-senator-class-2';
 const NC_SENATE_3 = 'nc-north-carolina-u-s-senator-class-3';
@@ -158,5 +158,64 @@ describe('the FEC contest map', () => {
       electionKind: 'general',
       party: null,
     });
+  });
+
+  it('resolves an odd-year special election only when parse.elections dates one for that seat', () => {
+    const houseSlug = 'nc-north-carolina-u-s-representative-congressional-district-10';
+    const withSpecial: ParseContext = {
+      ...fecParseContext,
+      elections: [
+        ...fecParseContext.elections,
+        {
+          key: `${houseSlug}|2027-04-06|special|`,
+          officeSlug: houseSlug,
+          date: '2027-04-06',
+          kind: 'special',
+          party: null,
+        },
+        {
+          key: `${NC_SENATE_3}|2027-06-15|special|`,
+          officeSlug: NC_SENATE_3,
+          date: '2027-06-15',
+          kind: 'special',
+          party: null,
+        },
+      ],
+    };
+    expect(
+      resolveFecSpecialOffice(
+        { kind: 'H', state: 'NC', district: '10', cycle: 2027, party: 'democratic' },
+        withSpecial,
+      ),
+    ).toEqual({
+      officeSlug: houseSlug,
+      electionDate: '2027-04-06',
+      electionKind: 'special',
+      party: null,
+    });
+    expect(
+      resolveFecSpecialOffice(
+        { kind: 'S', state: 'NC', district: '00', cycle: 2027, party: 'republican' },
+        withSpecial,
+      ),
+    ).toEqual({
+      officeSlug: NC_SENATE_3,
+      electionDate: '2027-06-15',
+      electionKind: 'special',
+      party: null,
+    });
+    // Without a dated 2027 election, returns null instead of inventing a nonexistent general.
+    expect(
+      resolveFecSpecialOffice(
+        { kind: 'H', state: 'NC', district: '04', cycle: 2027, party: 'democratic' },
+        withSpecial,
+      ),
+    ).toBeNull();
+    expect(
+      resolveFecSpecialOffice(
+        { kind: 'S', state: 'WA', district: '00', cycle: 2027, party: 'democratic' },
+        withSpecial,
+      ),
+    ).toBeNull();
   });
 });

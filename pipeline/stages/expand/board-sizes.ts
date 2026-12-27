@@ -33,6 +33,10 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
   state: StateCodeSchema,
   unit_key: SourceKeySchema,
   office_type_id: RefIdSchema,
+  template_key: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .optional(),
   seats: z.int().min(1).max(100),
   basis: z.enum([
     'statute_fixed',
@@ -77,6 +81,7 @@ export type VerifiedBoardSizeEntry = {
   readonly state: string;
   readonly unitKey: string;
   readonly officeTypeId: string;
+  readonly templateKey?: string | undefined;
   readonly seats: number;
   readonly basis: z.infer<typeof VerifiedBoardSizeRowSchema>['basis'];
   readonly sourceUrl: string;
@@ -105,6 +110,8 @@ export type VerifiedBoardRemovalEntry = {
 
 export type StateVerifiedBoardSizes = {
   readonly sizes: ReadonlyMap<string, VerifiedBoardSizeEntry>;
+  /** Exact per-unit template-key overrides keyed by `${unit_key}|${office_type_id}|${template_key}`. */
+  readonly sizesByTemplateKey?: ReadonlyMap<string, VerifiedBoardSizeEntry> | undefined;
   readonly removals: ReadonlyMap<string, VerifiedBoardRemovalEntry>;
 };
 
@@ -117,7 +124,7 @@ function parseVerifiedBoardSizesFile(text: string, label: string): VerifiedBoard
     if (parsed.sources[row.source] === undefined) {
       throw new Error(`${label}: invalid source index ${String(row.source)}`);
     }
-    const key = `${row.state}|${row.unit_key}|${row.office_type_id}`;
+    const key = `${row.state}|${row.unit_key}|${row.office_type_id}|${row.template_key ?? ''}`;
     if (seen.has(key)) {
       throw new Error(`${label}: duplicate size row ${key}`);
     }
@@ -153,7 +160,10 @@ export function mergeVerifiedBoardSizesFiles(
   for (let i = 0; i < sizes.length; i += 1) {
     const row = sizes[i];
     if (row !== undefined) {
-      sizeIndexByKey.set(`${row.state}|${row.unit_key}|${row.office_type_id}`, i);
+      sizeIndexByKey.set(
+        `${row.state}|${row.unit_key}|${row.office_type_id}|${row.template_key ?? ''}`,
+        i,
+      );
     }
   }
   const removals = [...base.removals];
@@ -176,7 +186,7 @@ export function mergeVerifiedBoardSizesFiles(
       remap.push(idx);
     }
     for (const row of file.sizes) {
-      const key = `${row.state}|${row.unit_key}|${row.office_type_id}`;
+      const key = `${row.state}|${row.unit_key}|${row.office_type_id}|${row.template_key ?? ''}`;
       const mapped = remap[row.source];
       if (mapped === undefined) {
         throw new Error(
@@ -249,20 +259,22 @@ export function loadVerifiedBoardSizes(root: string = repoRoot()): Promise<Verif
   return promise;
 }
 
-/** Builds per-state lookup maps keyed by `${unit_key}|${office_type_id}`. */
+/** Builds per-state lookup maps keyed by `${unit_key}|${office_type_id}` (and by `template_key` when set). */
 export function verifiedBoardSizesForState(
   file: VerifiedBoardSizesFile,
   state: string,
 ): StateVerifiedBoardSizes {
   const sizes = new Map<string, VerifiedBoardSizeEntry>();
+  const sizesByTemplateKey = new Map<string, VerifiedBoardSizeEntry>();
   for (const row of file.sizes) {
     if (row.state !== state) continue;
     const src = file.sources[row.source];
     if (src === undefined) continue;
-    sizes.set(`${row.unit_key}|${row.office_type_id}`, {
+    const entry: VerifiedBoardSizeEntry = {
       state: row.state,
       unitKey: row.unit_key,
       officeTypeId: row.office_type_id,
+      ...(row.template_key !== undefined ? { templateKey: row.template_key } : {}),
       seats: row.seats,
       basis: row.basis,
       sourceUrl: src.url,
@@ -278,7 +290,12 @@ export function verifiedBoardSizesForState(
         : {}),
       ...(row.replaces_default !== undefined ? { replacesDefault: row.replaces_default } : {}),
       ...(row.effective_from !== undefined ? { effectiveFrom: row.effective_from } : {}),
-    });
+    };
+    if (row.template_key !== undefined) {
+      sizesByTemplateKey.set(`${row.unit_key}|${row.office_type_id}|${row.template_key}`, entry);
+    } else {
+      sizes.set(`${row.unit_key}|${row.office_type_id}`, entry);
+    }
   }
   const removals = new Map<string, VerifiedBoardRemovalEntry>();
   for (const row of file.removals) {
@@ -298,7 +315,7 @@ export function verifiedBoardSizesForState(
       ...(row.remove_sized !== undefined ? { removeSized: row.remove_sized } : {}),
     });
   }
-  return { sizes, removals };
+  return { sizes, sizesByTemplateKey, removals };
 }
 
 export type ApplyVerifiedBoardSizesInput = {
@@ -373,7 +390,8 @@ function isRefusedBoardChosenMayorRemoval(
 export function applyVerifiedBoardSizes(
   input: ApplyVerifiedBoardSizesInput,
 ): ApplyVerifiedBoardSizesOutput {
-  if (input.data.sizes.size === 0 && input.data.removals.size === 0) {
+  const templateSizeCount = input.data.sizesByTemplateKey?.size ?? 0;
+  if (input.data.sizes.size === 0 && templateSizeCount === 0 && input.data.removals.size === 0) {
     return {
       offices: input.offices,
       officeRefs: input.officeRefs,
@@ -446,6 +464,47 @@ export function applyVerifiedBoardSizes(
         continue;
       }
       removedSlugs.add(office.slug);
+      continue;
+    }
+    const rawTemplateEntry =
+      templateKey !== null
+        ? input.data.sizesByTemplateKey?.get(`${key}|${templateKey}`)
+        : undefined;
+    const templateEntry =
+      rawTemplateEntry !== undefined && isEffective(rawTemplateEntry.effectiveFrom)
+        ? rawTemplateEntry
+        : undefined;
+    if (
+      templateEntry !== undefined &&
+      checkSeats({
+        seats: templateEntry.seats,
+        body_size: templateEntry.seats,
+        seats_up_next: office.seats_up_next,
+      }) === null
+    ) {
+      const meta: FieldMetaRow = FieldMetaRowSchema.parse({
+        source_url: templateEntry.sourceUrl,
+        quote: templateEntry.quote,
+        confidence: templateEntry.quote === null ? 'low' : 'medium',
+        checked_at: input.checkedAt,
+      });
+      const rest = { ...office };
+      delete rest.seats_known;
+      delete rest.seat_count_known;
+      const next = BOfficeSchema.parse({
+        ...rest,
+        placeholder: false,
+        seats: templateEntry.seats,
+        body_size: templateEntry.seats,
+        field_meta: {
+          ...office.field_meta,
+          seats: meta,
+          body_size: meta,
+        },
+      });
+      updatedBySlug.set(next.slug, next);
+      nextOffices.push(next);
+      sized += 1;
       continue;
     }
     const rawEntry = input.data.sizes.get(key);
