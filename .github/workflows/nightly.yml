@@ -232,6 +232,10 @@ jobs:
             adb reverse tcp:8333 tcp:8333
           }
           reach
+          # The phone starts from a snapshot and its home screen can hang on the way. Android then puts
+          # its "not responding" message over the app in every flow: end it, and show no such message.
+          adb shell settings put global hide_error_dialogs 1
+          adb shell am force-stop com.google.android.apps.nexuslauncher
           # The app starts a screen again whose view layer failed, and the flow goes on: the run says it.
           adb logcat -G 16M && adb logcat -c
           restarts() {
