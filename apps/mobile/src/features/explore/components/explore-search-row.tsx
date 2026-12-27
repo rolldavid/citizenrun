@@ -14,6 +14,7 @@ import { ExploreChipRow } from './explore-chip-row';
 import { ExploreFilters } from './explore-filters';
 import { ExploreSort } from './explore-sort';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { firstResult, openResult } from './search-rows';
 import { useExploreT } from './use-explore-t';
 
 /** What the screen holds for its search field, whichever layout draws it. */
@@ -92,6 +93,15 @@ function ExploreSearchField({ data, field }: RowProps): JSX.Element {
       }}
       busy={search.status === 'loading' || visitor?.zip.status === 'looking'}
       onFocusChange={search.onFocusChange}
+      // A phone's keyboard has a search key in Enter's place, which only puts the keyboard away.
+      {...(breakpoint === 'compact'
+        ? {}
+        : {
+            onSubmit: () => {
+              const first = firstResult(search, field.kind);
+              if (first !== null) openResult(search, first);
+            },
+          })}
       slashShortcut={field.slashShortcut}
       autoFocus={field.autoFocus}
       testID={EXPLORE_TEST_IDS.searchField}

@@ -820,6 +820,30 @@ describe('ExploreScreenView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the first result with Enter where there is a keyboard, and of the kind that is shown', () => {
+    const onOpenOffice = vi.fn<(officeId: string) => void>();
+    const onSelectPlace = vi.fn<(placeId: string) => void>();
+    const vm = withSearch(fixtures.exploreSearch, { onOpenOffice, onSelectPlace });
+    const enter = (): void => {
+      fireEvent.keyDown(screen.getByTestId(EXPLORE_TEST_IDS.searchField), { key: 'Enter' });
+    };
+    const { places, offices } = vm.data.search;
+    draw(vm, EXPANDED);
+    enter();
+    expect(onSelectPlace).toHaveBeenCalledExactlyOnceWith(places[0]?.id);
+    // With no place among the results it is the first office.
+    draw(withSearch(vm, { places: [] }), EXPANDED);
+    enter();
+    expect(onOpenOffice).toHaveBeenCalledExactlyOnceWith(offices[0]?.office.id);
+    // A question still being asked, and a phone's own key, open nothing.
+    draw(withSearch(vm, { status: 'loading' }), EXPANDED);
+    enter();
+    draw(vm, COMPACT);
+    enter();
+    expect(onSelectPlace).toHaveBeenCalledTimes(1);
+    expect(onOpenOffice).toHaveBeenCalledTimes(1);
+  });
+
   it('accounts follow offices in search', () => {
     const onToggleFollow = vi.fn<() => void>();
     const found = fixtures.exploreSearchAccounts.data.search;
@@ -1201,12 +1225,12 @@ describe('ExploreScreenView', () => {
     expect(nameOf(apply)).toBe('Show 38 offices');
     expect(screen.getByTestId('explore.filter-where-mine')).toBeTruthy();
     expect(screen.getByTestId('explore.filter-where-state')).toBeTruthy();
-    expect(screen.getByTestId('explore.filter-min-pay-40000').textContent).toBe('$40,000');
-    expect(screen.getByTestId('explore.filter-deadline-30').textContent).toBe('30 days');
+    expect(nameOf(screen.getByTestId('explore.filter-min-pay-40000'))).toBe('$40,000');
+    expect(nameOf(screen.getByTestId('explore.filter-deadline-30'))).toBe('30 days');
     expect(within(sheet).getByRole('switch', { name: /^Fits around a job/ })).toBeTruthy();
     expect(within(sheet).queryByText('Offices with no known value are left out.')).toBeNull();
 
-    // A change is kept in the sheet and counted, and applied only by the button.
+    // A change is kept in the sheet and counted, and applied as the sheet closes.
     fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
     const pending = { ...DEFAULT_EXPLORE_FILTERS, minPayCents: 4000000 };
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith(pending);
@@ -1231,6 +1255,23 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId('explore.filter-min-pay-any').getAttribute('aria-checked')).toBe(
       'true',
     );
+  });
+
+  it('keeps what was chosen on a phone when the sheet is closed by a press outside it', () => {
+    const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    const onCloseFilters = vi.fn<() => void>();
+    draw(withData(fixtures.exploreFiltersOpen, { onApplyFilters, onCloseFilters }), COMPACT);
+    // With nothing chosen a press outside closes the sheet and applies nothing.
+    fireEvent.click(screen.getByTestId(`${EXPLORE_TEST_IDS.filter}-scrim`));
+    expect(onCloseFilters).toHaveBeenCalledTimes(1);
+    expect(onApplyFilters).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+    fireEvent.click(screen.getByTestId(`${EXPLORE_TEST_IDS.filter}-scrim`));
+    expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      minPayCents: 4000000,
+    });
+    expect(onCloseFilters).toHaveBeenCalledTimes(2);
   });
 
   it('asks a person with no location for no place', () => {
