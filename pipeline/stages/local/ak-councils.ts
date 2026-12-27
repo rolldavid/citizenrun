@@ -113,6 +113,7 @@ function validOffice(
       r.jurisdiction_kind === 'city' &&
       r.office_type_id === 'city-council' &&
       /^tiger:place:02\d{5}$/.test(r.district_key) &&
+      r.schedule !== null &&
       VALID_MUNI_SCHEDULES.has(r.schedule) &&
       r.track_set === 'ak_muni_local'
     );
@@ -129,6 +130,7 @@ function validOffice(
       r.jurisdiction_kind === 'city' &&
       r.office_type_id === 'city-council' &&
       /^tiger:place:02\d{5}$/.test(r.district_key) &&
+      r.schedule !== null &&
       VALID_MUNI_SCHEDULES.has(r.schedule) &&
       r.track_set === 'ak_muni_local'
     );

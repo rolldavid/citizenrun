@@ -493,18 +493,23 @@ describe('parse', () => {
   });
 
   it('classifies Wisconsin town caucus nominees as filed spring-election candidates', () => {
-    const wiContext = {
+    const wiContext: ParseContext = {
       ...zzNoticeContext,
       state: 'WI',
       today: '2027-01-18',
       checkedAt: '2027-01-18T15:00:00.000Z',
-      jurisdictions: [{ key: 'census:209861', name: 'Mentor town' }],
+      jurisdictions: [
+        { key: 'census:209861', kind: 'township', name: 'Mentor town', parentKey: null },
+      ],
       offices: [
         {
           slug: 'wi-mentor-town-board',
           title: 'Town Board Supervisor',
           jurisdictionKey: 'census:209861',
-          districtKey: null,
+          districtKey: 'census:209861',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
         },
       ],
       elections: [

@@ -1127,7 +1127,6 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://clintonco.illinois.gov/community/townships/',
     'https://cloudcountyks.org/Document%20Center/Elected/Clerk/Election%20Office/2026%20Election%20Info/26%20Primary%20Info/2026%20Primary%20Results.pdf',
     'https://cms2.revize.com/revize/nelsoncounty/Documents/Government/Cities%20And%20Townships/TOWNSHIP_OFFICERS_2024-2025__Website(1).pdf',
-    'https://cms4files.revize.com/marquettemi/county_government/county_directory/DirPart52026.pdf',
     'https://cms5.revize.com/revize/antrim/Antrim%20County%202026%20Directory.pdf',
     'https://cms5.revize.com/revize/barry/Public%20Information/FINAL%20DRAFT%202025%20-%202026%20Directory.pdf',
     'https://cms7files.revize.com/sweetwaterwy24/2026%20Primary%20Official%20Election%20Summary.pdf',

@@ -75,8 +75,6 @@ export type UnopposedWinnerRecord = {
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
   readonly sourceUrl: string;
-  /** Statutory term length in years when stated by a cancellation notice (e.g. 2 or 4). */
-  readonly termYears?: number | null;
   /** Statutory term end date (`YYYY-MM-DD`) computed from the election cycle and term length. */
   readonly termEnd?: string | null;
   /** Strictly PII-free provenance quote summarizing the public ballot record. */
@@ -367,7 +365,6 @@ function buildWinnerRecord(input: {
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
   readonly sourceUrl: string;
-  readonly termYears?: number | null;
   readonly termEnd?: string | null;
 }): UnopposedWinnerRecord | null {
   const safeOffice = words(input.officeTitle);

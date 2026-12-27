@@ -16,7 +16,7 @@ import type { PdfItem } from './va.ts';
 const DAY = '2026-12-27';
 
 function item(str: string, x: number, y: number): PdfItem {
-  return { str, x, y };
+  return { str, x, y, width: 0 };
 }
 
 describe('ks-party-results-batch24 (August 4, 2026 primary results PDFs)', () => {

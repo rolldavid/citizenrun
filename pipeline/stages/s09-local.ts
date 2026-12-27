@@ -4392,29 +4392,36 @@ export function placeDirectoryRows(input: {
       exact &&
       precinctCounty &&
       !texasPrecinct &&
+      !numbered &&
       exactCandidates.length === 0 &&
       unitOffices.some(
         (o) =>
           o.officeTypeId === 'party-precinct-committee' &&
-          input.records?.get(o.slug)?.district_key?.startsWith('precinct:') === true,
+          input.records?.get(o.slug)?.partisan === true &&
+          input.records.get(o.slug)?.district_key?.startsWith('precinct:') === true,
       )
     ) {
+      const migratedOffices = unitOffices.filter(
+        (o) =>
+          o.officeTypeId !== 'party-precinct-committee' ||
+          input.records?.get(o.slug)?.partisan === true,
+      );
       let migrated = matchPartyOffice({
         officeTitle: row.office_title,
         seat: row.seat,
         unitName: unit?.name ?? row.unit_name,
-        unitOffices,
+        unitOffices: migratedOffices,
         records: input.records,
         placeClasses,
       });
       if (migrated !== null && 'listed' in migrated && migrated.listed === 'seat_unknown') {
-        const pass2 = getPartyPass2(unitKey, unit?.name, row.unit_name, unitOffices);
+        const pass2 = getPartyPass2(unitKey, unit?.name, row.unit_name, migratedOffices);
         if (pass2.allowTrailingNumericMatch || pass2.learnedPlaceAliases.size > 0) {
           migrated = matchPartyOffice({
             officeTitle: row.office_title,
             seat: row.seat,
             unitName: unit?.name ?? row.unit_name,
-            unitOffices,
+            unitOffices: migratedOffices,
             records: input.records,
             placeClasses,
             allowTrailingNumericMatch: pass2.allowTrailingNumericMatch,
@@ -9544,7 +9551,8 @@ async function runRosters(
       },
       dryRun,
     );
-    add('co_notices_', notices.counts);
+    const { refusalAlarm: coRefusalAlarm, ...coNoticeNumericCounts } = notices.counts;
+    add('co_notices_', { ...coNoticeNumericCounts, refusalAlarm: coRefusalAlarm ? 1 : 0 });
     appendAll(holdings, notices.holdings);
     if (notices.facts.length > 0) {
       appendAll(facts, notices.facts);

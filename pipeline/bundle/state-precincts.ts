@@ -80,7 +80,7 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly StatePrecinctMapCheckSpec[] =
     state_fips: KS_SEDGWICK_MAP.stateFips,
     expected_count: KS_SEDGWICK_MAP.count,
     expected_counties: KS_SEDGWICK_MAP.expectedCounties,
-    counties: KS_SEDGWICK_MAP.counties,
+    counties: [...KS_SEDGWICK_MAP.counties],
     replaces_2020_vtd: true,
   },
 ];

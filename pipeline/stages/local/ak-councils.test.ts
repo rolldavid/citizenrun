@@ -1167,7 +1167,9 @@ describe('Alaska city council directory', () => {
     });
 
     expect(
-      holdings.map((h) => [h.officeKey, h.name, h.termEnd]).sort(([a], [b]) => a.localeCompare(b)),
+      holdings
+        .map((h): readonly [string, string, string | null] => [h.officeKey, h.name, h.termEnd])
+        .sort(([a], [b]) => a.localeCompare(b)),
     ).toEqual([
       ['ak-anchorage-mayor', 'Suzanne LaFrance', '2027'],
       ['ak-fairbanks-council', 'Avery North', '2028'],

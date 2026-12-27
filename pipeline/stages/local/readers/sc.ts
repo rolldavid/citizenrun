@@ -47,7 +47,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
   [SC_SCCA_CORONERS.key, readScSccaCoroners],
   [SC_SEC_WEBSITES.key, readScSecWebsites],
-  [SC_CPC_SOLICITORS.key, readScCpcSolicitors],
+  [SC_CPC_SOLICITORS.key, (ctx) => readScCpcSolicitors(ctx)],
   [SC_SCATT_OFFICERS.key, readScScattOfficers],
   [SC_SPD_ELECTED_DIRECTORY.key, (ctx) => readScSpdElectedDirectory(ctx)],
   [SC_SIC_SCHOOL_COUNCILS.key, (ctx) => readScSchoolCouncils(ctx)],

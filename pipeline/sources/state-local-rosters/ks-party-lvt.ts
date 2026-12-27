@@ -65,7 +65,7 @@ type LvtCountySpec = {
   readonly bodyPage: string;
 };
 
-const LVT_SPECS: readonly LvtCountySpec[] = [
+const LVT_SPECS = [
   {
     key: SOURCE_IDS[0],
     county: 'Douglas',
@@ -94,7 +94,7 @@ const LVT_SPECS: readonly LvtCountySpec[] = [
     url: 'https://www.livevoterturnout.com/ENR/andersonksenr/12/summary_12.xml',
     bodyPage: 'https://www.livevoterturnout.com/ENR/andersonksenr/12/en/Index_12.html',
   },
-] as const;
+] as const satisfies readonly LvtCountySpec[];
 
 function makeSource(spec: LvtCountySpec): DirectorySource {
   return {
@@ -104,7 +104,7 @@ function makeSource(spec: LvtCountySpec): DirectorySource {
     publisher: spec.publisher,
     url: spec.url,
     hosts: ['www.livevoterturnout.com'],
-    form: 'xml',
+    form: 'html',
     cadence: 'weekly',
     terms: { decision: 'no_terms_found', url: null, sentence: null, readOn: '2026-12-27' },
     fields: [...FIELDS],

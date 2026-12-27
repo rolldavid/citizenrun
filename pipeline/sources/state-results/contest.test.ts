@@ -1434,9 +1434,12 @@ describe('resolveResultContest through the contest inventory', () => {
     const emptyParse: ParseContext = {
       state: 'MI',
       today: '2026-12-01',
+      checkedAt: '2026-12-01T00:00:00.000Z',
       jurisdictions: [],
       districts: [],
       offices: [],
+      tracks: [],
+      officeholders: [],
       elections: [],
     };
     const makeTitleTally = (

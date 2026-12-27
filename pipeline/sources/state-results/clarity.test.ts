@@ -1363,7 +1363,6 @@ describe('a results source that serves several states', () => {
           sha256: '0'.repeat(64),
           etag: null,
           lastModified: null,
-          bytes: unofficialPayload.length,
         },
         unofficialPayload,
       ),

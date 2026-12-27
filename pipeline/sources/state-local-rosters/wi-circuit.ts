@@ -76,7 +76,7 @@ export function inWisconsinCircuitScope(
     readonly office_title: string | null;
     readonly source_url: string;
     readonly read_on: string;
-    readonly as_of?: string;
+    readonly as_of?: string | undefined;
     readonly seat: string | null;
   },
   today: string,

@@ -1000,7 +1000,7 @@ export function parseMcPhersonPartyPages(
         const holder = cleanPartyHolder(m[1]);
         if (!holder) continue;
         const dedupe = `${party}|${role}|${seat.toLowerCase()}|${partyPersonId(holder)}`;
-        if (seen.has(dedupe)) return;
+        if (seen.has(dedupe)) continue;
         seen.add(dedupe);
         const row = makePrecinctRow({
           directory: SOURCE_IDS[4],
