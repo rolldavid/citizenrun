@@ -5352,8 +5352,21 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   for (const row of input.officeholders) {
     if (row.until === null) noteNonCarriedSeat(row.office_key, row.seat_label);
   }
+  /**
+   * Partial election-winner lists that name only newly elected seats on a multi-seat board:
+   * they corroborate matching sitting holders and fill empty seats, but never compete as a full
+   * board list or evict sitting members from seats that were not up.
+   */
+  const PARTIAL_LIST_DIRECTORIES: ReadonlySet<string> = new Set([
+    'az-maricopa-newly-elected-boards',
+    'ny-fire-district-winners-2026',
+  ]);
+  const isPartialListHolding = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' &&
+    holding.directory !== undefined &&
+    PARTIAL_LIST_DIRECTORIES.has(holding.directory);
   for (const row of input.holdings) {
-    if (!row.carried) {
+    if (!row.carried && !isPartialListHolding(row)) {
       occupied.add(row.officeKey);
       noteNonCarriedSeat(row.officeKey, row.seatLabel);
     }
@@ -5394,7 +5407,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       ) {
         continue;
       }
-      if (found.carried && occupied.has(found.officeKey)) continue;
+      if ((found.carried && occupied.has(found.officeKey)) || isPartialListHolding(found)) continue;
       const clean = withoutContactData(found);
       if (clean === null) continue;
       if (holderNameKey(clean.first, clean.last, clean.name) !== null) {
@@ -5405,11 +5418,12 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current holdings before carried ones so multi-seat boards allocate fresh seats first
-  // and fill remaining non-vacant seats from carried rows without exceeding capacity.
+  // Process current full-list holdings before carried ones, and partial winner lists last so
+  // partial lists confirm or fill open seats without evicting sitting members on a full board.
   const orderedHoldings = [
-    ...input.holdings.filter((h) => !h.carried),
-    ...input.holdings.filter((h) => h.carried),
+    ...input.holdings.filter((h) => !h.carried && !isPartialListHolding(h)),
+    ...input.holdings.filter((h) => h.carried && !isPartialListHolding(h)),
+    ...input.holdings.filter((h) => isPartialListHolding(h)),
   ];
   for (const found of orderedHoldings) {
     if (found.carried) {
@@ -5482,14 +5496,26 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
-        recordListMember(holding.officeKey, listKey, listAuthority, {
-          sourceKey: row.source_key,
-          nameKey: key,
-          proof: holding.proof,
-        });
+        if (!isPartialListHolding(holding)) {
+          recordListMember(holding.officeKey, listKey, listAuthority, {
+            sourceKey: row.source_key,
+            nameKey: key,
+            proof: holding.proof,
+          });
+        }
       }
       bump('roster_confirmed');
       continue;
+    }
+    if (isPartialListHolding(holding)) {
+      const seat = normSeat(holding.seatLabel);
+      if (
+        currentOn(holding.officeKey).length >= (input.seats.get(holding.officeKey) ?? 1) ||
+        (seat !== null && nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true)
+      ) {
+        bump('roster_fallback_superseded');
+        continue;
+      }
     }
     const primaryMatches =
       holding.sharedPersonOfficeKey !== undefined &&
@@ -5556,11 +5582,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     );
     index(holding.officeKey, sourceKey);
     notePresidingKind(sourceKey, holding);
-    recordListMember(holding.officeKey, listKey, listAuthority, {
-      sourceKey,
-      nameKey: key,
-      proof: holding.proof,
-    });
+    if (!isPartialListHolding(holding)) {
+      recordListMember(holding.officeKey, listKey, listAuthority, {
+        sourceKey,
+        nameKey: key,
+        proof: holding.proof,
+      });
+    }
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??
