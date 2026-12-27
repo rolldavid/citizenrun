@@ -9042,7 +9042,7 @@ async function runRosters(
     if (sdFiltered.heldOffices.length > 0) {
       counts['sd_one_seat_conflicts_held'] = sdFiltered.heldOffices.length;
       counts['sd_one_seat_conflict_rows_held'] = sdFiltered.heldRows;
-      mergeHoldings = sdFiltered.holdings;
+      mergeHoldings = [...sdFiltered.holdings];
     }
   }
 
