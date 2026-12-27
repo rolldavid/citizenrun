@@ -610,7 +610,14 @@ describe('the presses round the question', () => {
     await press('run.question-yes');
     expect(failureText()).toContain("today's limit");
     expect(screen.queryByTestId('run.question-yes')).toBeNull();
+    // Nothing ends either.
+    expect(screen.getByTestId('run.question-ends').textContent).toBe('');
     expect(screen.getByTestId('run.question-no').textContent).toBe('Close');
+
+    await press(rowOf(UNKNOWN));
+    expect(failureText()).toBe('');
+    expect(yes().textContent).toContain('Drop ');
+    expect(screen.getByTestId('run.question-no').textContent).toBe('Not now');
     await press('run.question-no');
     expect(sheet()).toBeNull();
   });

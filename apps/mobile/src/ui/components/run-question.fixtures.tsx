@@ -11,7 +11,7 @@ const LIMIT = {
   rows: [
     {
       id: 'over',
-      title: 'School Board Member, District 2',
+      title: 'School Board Member, District\u00a02',
       place: 'Fixture Wren County, ZZ',
       illustration: 'school-board',
       date: 'The election was Tue, Nov 3',
@@ -27,7 +27,7 @@ const LIMIT = {
     },
     {
       id: 'none',
-      title: 'Soil and Water Conservation District Supervisor, Subdistrict 4',
+      title: 'Soil and Water Conservation District Supervisor, Subdistrict\u00a04',
       place: 'Fixture Upper Marlow and Lower Marlow Joint Conservation District, ZZ',
       illustration: null,
       date: 'Election date not known yet',
@@ -42,8 +42,8 @@ const LIMIT = {
 const CHOSEN = {
   ...LIMIT,
   chosen: 'over',
-  ends: 'Your plan for School Board Member, District 2 is closed and its reminders stop.',
-  yes: 'Drop School Board Member, District 2 and run',
+  ends: 'Your plan for School Board Member, District\u00a02 is closed and its reminders stop.',
+  yes: 'Drop School Board Member, District\u00a02 and run',
 } as const;
 
 const QUESTION = {
@@ -74,7 +74,7 @@ export const STATES = {
     ...QUESTION,
     office: {
       ...QUESTION.office,
-      title: 'Soil and Water Conservation District Supervisor, Subdistrict 4',
+      title: 'Soil and Water Conservation District Supervisor, Subdistrict\u00a04',
       place: 'Fixture Upper Marlow and Lower Marlow Joint Conservation District, ZZ',
     },
     testID: 'gallery.run-question-long-office',
@@ -100,7 +100,7 @@ export const STATES = {
     ...QUESTION,
     office: {
       ...QUESTION.office,
-      title: 'Soil and Water Conservation District Supervisor, Subdistrict 4',
+      title: 'Soil and Water Conservation District Supervisor, Subdistrict\u00a04',
       place: 'Fixture Upper Marlow and Lower Marlow Joint Conservation District, ZZ',
     },
     last: true,

@@ -239,9 +239,11 @@ export function RunLimitAnswers({
     <NoHeldKey>
       <View style={ANSWERS}>
         <View aria-live="polite" testID={`${testID}-ends`}>
-          <Text role="caption" tone="secondary">
-            {ends}
-          </Text>
+          {canAnswer ? (
+            <Text role="caption" tone="secondary">
+              {ends}
+            </Text>
+          ) : null}
         </View>
         {failure === null ? null : (
           <Notice kind="error" text={failure} testID={`${testID}-failure`} />
