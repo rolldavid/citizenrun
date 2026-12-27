@@ -144,6 +144,9 @@ export function directoryPlaceKey(name: string): string {
     .replace(/\bst\.(?=\S)/giu, 'saint ')
     .replace(/\bft\.(?=\S)/giu, 'fort ')
     .replace(/\bft\.?\s+/giu, 'fort ')
+    .replace(/\b(?:twp\.?|township)\s+township$/iu, 'township')
+    .replace(/\b(?:boro\.?|borough)\s+(?:borough|township)$/iu, 'borough')
+    .replace(/\b(?:vlg\.?|vil\.?|village)\s+(?:village|township)$/iu, 'village')
     .replace(PLACE_LEADING_QUALIFIER, '')
     .trim();
   for (let i = 0; i < 3 && PLACE_TRAILING_QUALIFIER.test(normalized); i += 1) {
@@ -236,6 +239,25 @@ function specialDistrictNumberlessStem(name: string): string {
     .split(' ')
     .filter((token) => token !== '' && !/^\d+$/u.test(token));
   return tokens.length >= 2 ? tokens.join(' ') : '';
+}
+
+const FIRE_DISTRICT_MUNICIPAL_KINDS: ReadonlySet<string> = new Set([
+  'township',
+  'borough',
+  'city',
+  'town',
+  'village',
+]);
+
+function fireDistrictKindRelaxedBag(name: string): string {
+  const tokens = specialDistrictRelaxedBag(name)
+    .split(' ')
+    .filter((token) => token !== '');
+  if (!tokens.includes('fire') || !tokens.some((token) => /^\d+[a-z]?$/u.test(token))) {
+    return '';
+  }
+  const filtered = tokens.filter((token) => !FIRE_DISTRICT_MUNICIPAL_KINDS.has(token));
+  return filtered.length >= 3 ? [...filtered].sort().join(' ') : '';
 }
 
 const SCHOOL_TOKENS: Readonly<Record<string, string>> = {
@@ -751,6 +773,18 @@ function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef
       );
       if (byRelaxed.length === 1) return byRelaxed[0]?.source_key ?? null;
       if (byRelaxed.length > 1) return null;
+
+      // Safe municipal-kind fallback for numbered fire districts (e.g. `Woodbridge Fire District No. 1`
+      // vs `Woodbridge Township FD No. 1`), preserving exact district number and county scope.
+      const fireKindBag = fireDistrictKindRelaxedBag(row.unit_name);
+      if (fireKindBag !== '') {
+        const byFireKind = scopedUnits.filter(
+          (unit) =>
+            kinds.includes(unit.kind) && fireDistrictKindRelaxedBag(unit.name) === fireKindBag,
+        );
+        if (byFireKind.length === 1) return byFireKind[0]?.source_key ?? null;
+        if (byFireKind.length > 1) return null;
+      }
 
       // Safe trailing-locality fallback when a numbered special district carries a trailing city or
       // alias (`King Co Hosp Dist 2 Kirkland` vs `King County Public Hospital District 2`) and the
