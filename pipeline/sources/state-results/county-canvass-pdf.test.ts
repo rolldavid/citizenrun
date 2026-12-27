@@ -810,5 +810,51 @@ describe('county-canvass-pdf', () => {
       expect(parsed.tallies).toEqual([]);
       expect(parsed.withheld.length).toBeGreaterThanOrEqual(1);
     });
+
+    it('treats standalone NO vote counts on retention questions as vote rows rather than contest headings and preserves magnitude on no-ballot-candidate contests', () => {
+      const lines = [
+        'Summary Results Report OFFICIAL RESULTS',
+        'RETAIN JUDGE JANE DOE',
+        'Vote For 1',
+        'TOTAL',
+        'YES 316',
+        'NO 71',
+        'Overvotes 0',
+        'Undervotes 93',
+        'Contest Totals 480',
+        'WASHAKIE CO SCHOOL DIST 2',
+        'Vote For 3',
+        'TOTAL',
+        'CST ERIN K. BLUTT 318',
+        'SHANA HARSTAD 317',
+        'JARED LYMAN 368',
+        'Write-In Totals 24',
+        'Overvotes 0',
+        'Undervotes 413',
+        'Contest Totals 1,440',
+        'EMPTY VILLAGE BOARD',
+        'Vote For 2',
+        'TOTAL',
+        'No Candidate Filed 0',
+        'Write-In Totals 15',
+        'Total Votes Cast 15',
+      ];
+      const parsed = parseCountyCanvassLines(lines, { jurisdictionText: 'Washakie County' });
+      expect(parsed.skippedBallotQuestions).toBe(1);
+      expect(parsed.withheld).toEqual([]);
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'EMPTY VILLAGE BOARD',
+        'WASHAKIE CO SCHOOL DIST 2',
+      ]);
+      const school = parsed.tallies.find((t) => t.contestName === 'WASHAKIE CO SCHOOL DIST 2');
+      expect(school?.candidates.find((c) => c.name === 'ERIN K. BLUTT')?.partyText).toBe('CON');
+      const emptyVillage = parsed.tallies.find((t) => t.contestName === 'EMPTY VILLAGE BOARD');
+      expect(emptyVillage).toMatchObject({
+        magnitude: 2,
+        candidates: [],
+        writeInTotal: 15,
+        noBallotCandidate: true,
+      });
+    });
   });
 });

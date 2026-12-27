@@ -578,6 +578,7 @@ describe('runStateResults', () => {
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
+      'wy-county-results',
       'wy-sos-results',
     ]);
   });

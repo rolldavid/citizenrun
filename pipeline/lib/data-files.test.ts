@@ -458,6 +458,7 @@ describe('the register files', () => {
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
+      'wy-county-results',
       'wy-sos-results',
     ]);
   });
@@ -859,6 +860,7 @@ describe('sourceHostRules', () => {
       'data.capitol.texas.gov',
       'data.delaware.gov',
       'detroitmi.gov',
+      'drive.google.com',
       'elect.ky.gov',
       'electionarchive.mqtco.org',
       'electionarchive.vermont.gov',
@@ -947,6 +949,7 @@ describe('sourceHostRules', () => {
       'vt2.elstats3.civera.com',
       'waynecountyil.gov',
       'wexfordcounty.org',
+      'www.albanycountywy.gov',
       'www.alpenacounty.org',
       'www.antrimcountymi.gov',
       'www.boe.ohio.gov',
@@ -958,8 +961,10 @@ describe('sourceHostRules', () => {
       'www.elections.il.gov',
       'www.enr-scvotes.org',
       'www.fnsb.gov',
+      'www.fremontcountywy.gov',
       'www.gogebic.gov',
       'www.ike-lab.com',
+      'www.johnsoncowy.gov',
       'www.kodiakak.us',
       'www.livevoterturnout.com',
       'www.mackinaccounty.net',
@@ -984,6 +989,7 @@ describe('sourceHostRules', () => {
       'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
+      'www.washakiecountywy.gov',
       'www.wrangell.com',
     ]);
   });

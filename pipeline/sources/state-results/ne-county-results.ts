@@ -3,12 +3,18 @@
 // county-results index, builds historical archive URLs for 2020, 2022, and 2024, parses county
 // HTML summary tables directly, and delegates PDF statements to the universal county canvass PDF
 // parser while preserving REP/DEM party marks and skipping unofficial or blank files.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { novemberElectionDay } from '@citizenrun/rules';
+import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import { z } from 'zod';
 import type { ParseContext } from '../../filings/types.ts';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
+import { dataDir } from '../../lib/paths.ts';
 import { FetcherUnavailableError } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { parseYamlWith } from '../../lib/yaml.ts';
 import { contestRow, kindFromSource, siteCountyFips } from './contest.ts';
 import type {
   InventoryResolveContext,
@@ -101,7 +107,7 @@ export const NE_COUNTY_INDEX_COUNTIES: readonly NeCountyIndexEntry[] = Object.fr
   { county: 'Garden County', countyFips: '31069', indexSlug: 'Garden', form2026: 'unofficial' },
   { county: 'Garfield County', countyFips: '31071', indexSlug: 'Garfield', form2026: 'pdf_scan' },
   { county: 'Gosper County', countyFips: '31073', indexSlug: 'Gosper', form2026: 'pdf_text' },
-  { county: 'Grant County', countyFips: '31075', indexSlug: 'Grant', form2026: 'pdf_text' },
+  { county: 'Grant County', countyFips: '31075', indexSlug: 'Grant', form2026: 'pdf_scan' },
   { county: 'Greeley County', countyFips: '31077', indexSlug: 'Greeley', form2026: 'pdf_scan' },
   { county: 'Hall County', countyFips: '31079', indexSlug: 'Hall', form2026: 'pdf_text' },
   { county: 'Hamilton County', countyFips: '31081', indexSlug: 'Hamilton', form2026: 'pdf_scan' },
@@ -187,6 +193,252 @@ const NE_COUNTY_BY_KEY: ReadonlyMap<string, NeCountyIndexEntry> = new Map(
     [entry.indexSlug.replace(/[^A-Za-z0-9]/gu, '').toLowerCase(), entry] as const,
   ]),
 );
+
+/** Relative path under `data/` for the Nebraska scanned canvass free scan-reader queue. */
+export const NE_SCAN_QUEUE_FILE = 'results/ne-scan-queue.yaml';
+
+export const NeScanQueueBatchSchema = z.enum(['primary', 'small_counties', 'supplemental']);
+export type NeScanQueueBatch = z.infer<typeof NeScanQueueBatchSchema>;
+
+export const NeScanQueueEntrySchema = z.strictObject({
+  state: z.literal('NE'),
+  county: z.string().min(1).max(120),
+  county_fips: z.string().regex(/^31\d{3}$/u),
+  index_slug: z.string().min(1).max(80),
+  election_date: IsoDateSchema,
+  url: SafeUrlSchema,
+  official_status: z.enum(['official', 'unofficial']),
+  batch: NeScanQueueBatchSchema,
+  exclude_from_text_parser: z.literal(true),
+});
+
+export type NeScanQueueEntry = z.infer<typeof NeScanQueueEntrySchema>;
+
+const NeScanQueueFileSchema = z.array(NeScanQueueEntrySchema);
+
+/**
+ * The 17 small Nebraska counties whose 2026 county canvass PDFs are image-only scans queued for
+ * the free scan reader (16 official scans plus Garden County, which remains unofficial on the
+ * state index and must stay uncertified until an official canvass is posted).
+ */
+export const NE_SMALL_COUNTY_SCAN_SLUGS: readonly string[] = Object.freeze([
+  'Banner',
+  'Box Butte',
+  'Brown',
+  'Chase',
+  'Deuel',
+  'Garden',
+  'Garfield',
+  'Grant',
+  'Greeley',
+  'Hitchcock',
+  'Keya Paha',
+  'Logan',
+  'Loup',
+  'McPherson',
+  'Rock',
+  'Sioux',
+  'Thomas',
+]);
+
+/** Primary 26 scanned Nebraska counties queued in the first free scan-reader set. */
+export const NE_PRIMARY_SCAN_SLUGS: readonly string[] = Object.freeze([
+  'Antelope',
+  'Boone',
+  'Burt',
+  'Cherry',
+  'Cheyenne',
+  'Colfax',
+  'Dixon',
+  'Dodge',
+  'Franklin',
+  'Furnas',
+  'Hamilton',
+  'Howard',
+  'Jefferson',
+  'Nance',
+  'Nuckolls',
+  'Pawnee',
+  'Phelps',
+  'Platte',
+  'Saline',
+  'Scotts Bluff',
+  'Seward',
+  'Sherman',
+  'Washington',
+  'Wayne',
+  'Webster',
+  'York',
+]);
+
+const NE_SCAN_SLUGS_2026: ReadonlySet<string> = new Set([
+  ...NE_PRIMARY_SCAN_SLUGS,
+  ...NE_SMALL_COUNTY_SCAN_SLUGS,
+  'Wheeler',
+]);
+
+let cachedNeScanQueue: Promise<readonly NeScanQueueEntry[]> | null = null;
+
+/** Loads and validates `data/results/ne-scan-queue.yaml` (cached per process). */
+export async function loadNeScanQueue(queuePath?: string): Promise<readonly NeScanQueueEntry[]> {
+  if (queuePath !== undefined) {
+    const raw = await readFile(queuePath, 'utf8');
+    return parseYamlWith(raw, queuePath, NeScanQueueFileSchema);
+  }
+  cachedNeScanQueue ??= readFile(join(dataDir(), NE_SCAN_QUEUE_FILE), 'utf8').then((raw) =>
+    parseYamlWith(raw, NE_SCAN_QUEUE_FILE, NeScanQueueFileSchema),
+  );
+  return cachedNeScanQueue;
+}
+
+/** True when the given Nebraska county's 2026 canvass PDF is registered on the scan-reader queue. */
+export function isNeScannedCounty2026(nameOrFips: string): boolean {
+  const entry = lookupNeCountyEntry(nameOrFips);
+  return entry !== null && NE_SCAN_SLUGS_2026.has(entry.indexSlug);
+}
+
+export type NeContestBallotDisposition =
+  'ballot_filled' | 'named_writein_winner' | 'unnamed_writein_only' | 'no_ballot_candidate';
+
+export type NeContestBallotStatus = {
+  readonly disposition: NeContestBallotDisposition;
+  readonly seats: number;
+  readonly ballotCandidateCount: number;
+  readonly openSeatsAfterBallot: number;
+  readonly countedWriteInWinners: readonly {
+    readonly name: string;
+    readonly votes: number;
+  }[];
+  readonly unresolvedOpenSeats: number;
+  readonly unnamedWriteInVotes: number;
+  readonly noBallotCandidate: boolean;
+};
+
+/**
+ * Classifies a Nebraska contest tally with respect to printed ballot candidates, counted named
+ * write-in winners, and unnamed write-in / no-candidate-on-ballot seats:
+ * - `ballot_filled`: printed candidates fill all seats.
+ * - `named_writein_winner`: fewer printed candidates than seats (or zero printed candidates), and
+ *   at least one named write-in candidate clearly wins a seat without tying or being displaced by
+ *   aggregate/unassigned write-in votes.
+ * - `unnamed_writein_only`: open seat(s) with no printed candidate filled only by unnamed or
+ *   scattered write-in votes (never fabricates a person name or promotes a losing write-in).
+ * - `no_ballot_candidate`: no printed ballot candidate and no winning write-in (zero votes or
+ *   explicit `No Candidate Filed`).
+ */
+export function classifyNeContestBallotStatus(
+  tally: Pick<ContestTally, 'candidates' | 'writeInTotal' | 'magnitude' | 'noBallotCandidate'>,
+  seatsOverride?: number | null,
+): NeContestBallotStatus {
+  const rawSeats = seatsOverride ?? tally.magnitude ?? 1;
+  const seats = Number.isInteger(rawSeats) && rawSeats >= 1 ? rawSeats : 1;
+  const ballotCandidates = tally.candidates.filter((c) => !c.writeIn);
+  const ballotCandidateCount = ballotCandidates.length;
+  const openSeatsAfterBallot = Math.max(0, seats - ballotCandidateCount);
+  const unnamedWriteInVotes = Math.max(0, tally.writeInTotal);
+  const noBallotCandidate = ballotCandidateCount === 0 || tally.noBallotCandidate === true;
+
+  if (openSeatsAfterBallot === 0) {
+    return {
+      disposition: 'ballot_filled',
+      seats,
+      ballotCandidateCount,
+      openSeatsAfterBallot: 0,
+      countedWriteInWinners: [],
+      unresolvedOpenSeats: 0,
+      unnamedWriteInVotes,
+      noBallotCandidate: false,
+    };
+  }
+
+  type RankedEntry =
+    | {
+        readonly kind: 'candidate';
+        readonly name: string;
+        readonly votes: number;
+        readonly writeIn: boolean;
+      }
+    | { readonly kind: 'aggregate_writein'; readonly votes: number };
+
+  const ranked: RankedEntry[] = tally.candidates.map((c) => ({
+    kind: 'candidate',
+    name: c.name,
+    votes: c.votes,
+    writeIn: c.writeIn,
+  }));
+  if (unnamedWriteInVotes > 0) {
+    ranked.push({ kind: 'aggregate_writein', votes: unnamedWriteInVotes });
+  }
+  ranked.sort((a, b) => {
+    if (b.votes !== a.votes) return b.votes - a.votes;
+    if (a.kind === 'aggregate_writein' && b.kind !== 'aggregate_writein') return -1;
+    if (b.kind === 'aggregate_writein' && a.kind !== 'aggregate_writein') return 1;
+    if (a.kind === 'candidate' && b.kind === 'candidate') {
+      return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    }
+    return 0;
+  });
+
+  const last = ranked[seats - 1];
+  const next = ranked[seats];
+  const hasCutoffTie = last !== undefined && next !== undefined && last.votes === next.votes;
+  const topSlice = hasCutoffTie
+    ? ranked.slice(0, seats).filter((entry) => entry.votes > last.votes)
+    : ranked.slice(0, seats);
+
+  const countedWriteInWinners: { readonly name: string; readonly votes: number }[] = [];
+  let namedWinnersCount = 0;
+  let namedRank = 0;
+  for (const entry of topSlice) {
+    if (entry.kind === 'aggregate_writein') continue;
+    const displacedByWriteIns =
+      unnamedWriteInVotes > 0 &&
+      (entry.votes <= 0 || namedRank + Math.floor(unnamedWriteInVotes / entry.votes) >= seats);
+    namedRank += 1;
+    if (!displacedByWriteIns && entry.votes > 0) {
+      namedWinnersCount += 1;
+      if (entry.writeIn) {
+        countedWriteInWinners.push({ name: entry.name, votes: entry.votes });
+      }
+    }
+  }
+
+  const unresolvedOpenSeats = Math.max(0, seats - namedWinnersCount);
+  if (countedWriteInWinners.length > 0) {
+    return {
+      disposition: 'named_writein_winner',
+      seats,
+      ballotCandidateCount,
+      openSeatsAfterBallot,
+      countedWriteInWinners,
+      unresolvedOpenSeats,
+      unnamedWriteInVotes,
+      noBallotCandidate,
+    };
+  }
+  if (unnamedWriteInVotes > 0) {
+    return {
+      disposition: 'unnamed_writein_only',
+      seats,
+      ballotCandidateCount,
+      openSeatsAfterBallot,
+      countedWriteInWinners: [],
+      unresolvedOpenSeats,
+      unnamedWriteInVotes,
+      noBallotCandidate,
+    };
+  }
+  return {
+    disposition: 'no_ballot_candidate',
+    seats,
+    ballotCandidateCount,
+    openSeatsAfterBallot,
+    countedWriteInWinners: [],
+    unresolvedOpenSeats,
+    unnamedWriteInVotes: 0,
+    noBallotCandidate,
+  };
+}
 
 export type NeElectionKind = 'general' | 'primary' | 'special';
 export type NeLinkFormat = 'pdf' | 'html';
@@ -522,6 +774,7 @@ const HTML_TOTAL_VOTES_RE = /^(?:Total\s+Votes\s+Cast|Total\s+Votes|Cast\s+Votes
 const HTML_CONTEST_TOTALS_RE = /^Contest\s+Totals?$/iu;
 const HTML_OVER_UNDER_RE =
   /^(?:Over\s*votes?|Under\s*votes?|Blanks?|Blank\s+Ballots|Times\s+Cast|Registered\s+Voters|Ballots\s+Cast)$/iu;
+const HTML_NO_CANDIDATE_FILED_RE = /^No\s+Candidate(?:s)?(?:\s+Filed)?(?:\s+On\s+Ballot)?$/iu;
 const HTML_WRITEIN_AGG_RE =
   /^(?:Write-?In\s+Totals?|Total\s+Write-?Ins?|Write-?Ins?|Write-?In\s+Votes|Not\s+Assigned|Unresolved\s+Write-?In(?:s)?|Scattered|Scattering)$/iu;
 const HTML_NAMED_WRITEIN_RE =
@@ -710,6 +963,7 @@ export function parseNeCountyHtmlSummary(
     let contestTotals: number | null = null;
     let overUnderSum = 0;
     let sawOverUnder = false;
+    let sawNoCandidateFiled = false;
     let writeInTotal = 0;
     const candidates: {
       readonly name: string;
@@ -784,6 +1038,10 @@ export function parseNeCountyHtmlSummary(
         }
         continue;
       }
+      if (HTML_NO_CANDIDATE_FILED_RE.test(label)) {
+        sawNoCandidateFiled = true;
+        continue;
+      }
       if (HTML_WRITEIN_AGG_RE.test(label)) {
         writeInTotal += votes;
         continue;
@@ -807,7 +1065,11 @@ export function parseNeCountyHtmlSummary(
       }
     }
 
-    if (rawHeading === '' || (candidates.length === 0 && writeInTotal === 0)) return;
+    if (
+      rawHeading === '' ||
+      (candidates.length === 0 && writeInTotal === 0 && !sawNoCandidateFiled)
+    )
+      return;
 
     const contestName = stripVoteForClause(rawHeading);
     const flags = extractContestFlags(rawHeading);
@@ -831,6 +1093,9 @@ export function parseNeCountyHtmlSummary(
       partyText: null,
       electionLabel,
     });
+    if (magnitude !== null && magnitude > 0) {
+      acc.magnitudes.add(magnitude);
+    }
     for (const candidate of candidates) {
       acc.add({
         choice: candidate.name,
@@ -843,7 +1108,13 @@ export function parseNeCountyHtmlSummary(
     }
     acc.writeInTotal += writeInTotal;
 
-    const tally = acc.tally(NE_COUNTY_SOURCE_ID, county || null);
+    const baseTally = acc.tally(NE_COUNTY_SOURCE_ID, county || null);
+    const hasBallotCandidate = baseTally.candidates.some((candidate) => !candidate.writeIn);
+    const tally: ContestTally =
+      !hasBallotCandidate &&
+      (sawNoCandidateFiled || baseTally.writeInTotal > 0 || baseTally.candidates.length > 0)
+        ? { ...baseTally, noBallotCandidate: true }
+        : baseTally;
     const computedTotalVotes =
       tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
 
@@ -1135,7 +1406,12 @@ export function resolveNeCounty(
   ) {
     return null;
   }
-  if (!tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)) {
+  const hasResolvableEntries =
+    tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true) ||
+    tally.candidates.some((candidate) => candidate.writeIn && candidate.votes > 0) ||
+    tally.writeInTotal > 0 ||
+    tally.noBallotCandidate === true;
+  if (!hasResolvableEntries) {
     return null;
   }
 
@@ -1333,7 +1609,7 @@ export const neCountyResults: StateResultsSource = {
   severalPerDate: true,
   countyScoped: true,
   backfillListedDates: true,
-  parserVersion: 3,
+  parserVersion: 4,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const dates = new Set<string>(NE_COUNTY_GENERAL_DATES);

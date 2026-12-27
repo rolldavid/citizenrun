@@ -62100,7 +62100,7 @@
   hosts: [countyelectionresults.nebraska.gov]
   results_host: true
   fetch_class: adapter
-  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov across 87 Nebraska counties for 2020-2026 general elections, cleans Electionware headers/footers, skips image-only scans and unofficial reports, and resolves county-scoped local contests through the Nebraska contest map.'
+  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov across 87 Nebraska counties for 2020-2026 general elections, cleans Electionware headers/footers, registers all 44 image-only scanned county PDFs on data/results/ne-scan-queue.yaml while excluding scans and unofficial reports from text-only parsing, preserves counted named write-in winners and no-candidate-on-ballot contests, and resolves county-scoped local contests through the Nebraska contest map.'
   cadence: on_publication
   publication: { name: 'Nebraska certified county election results', every_days: 730 }
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -62155,6 +62155,65 @@
   notes: 'Reads official borough and municipal election canvass PDFs for Matanuska-Susitna Borough, Fairbanks North Star Borough, Kodiak Island Borough, City of Cordova, and City and Borough of Wrangell; enforces explicit certification markers and winner sanity checks.'
   cadence: on_publication
   publication: { name: 'Alaska local certified election canvass', every_days: 365 }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: wy-county-results
+  kind: adapter
+  name: 'Wyoming County Official Election Results Text PDFs'
+  publisher: 'Wyoming County Clerks (Fremont, Johnson, Washakie, Albany)'
+  url: https://www.fremontcountywy.gov/Government/Clerk/Elections/2026%20Election%20Results/General/Gen26%20Official%20Precinct%20Summary%20Report.pdf
+  terms_url: https://www.fremontcountywy.gov/
+  terms_read_on: 2026-12-27
+  basis: 'Public official county clerk election canvass text PDFs and certified recount summaries published by Fremont, Johnson, Washakie, and Albany county clerks in Wyoming.'
+  licence_spdx: null
+  attribution: 'Wyoming County Clerks (Fremont, Johnson, Washakie, Albany)'
+  robots_checked_on: 2026-12-27
+  robots_decisions:
+    - {
+        url: 'https://www.fremontcountywy.gov/Government/Clerk/Elections/2026%20Election%20Results/General/Gen26%20Official%20Precinct%20Summary%20Report.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.johnsoncowy.gov/departments/elections',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://drive.google.com/uc?export=download&id=1vfmKkmawmREEplnTg3RVOoKKXscEWj2V',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.washakiecountywy.gov/DocumentCenter/View/309',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.albanycountywy.gov/DocumentCenter/View/8519',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  ci_status: unknown
+  state: WY
+  hosts:
+    [
+      www.fremontcountywy.gov,
+      drive.google.com,
+      www.johnsoncowy.gov,
+      www.washakiecountywy.gov,
+      www.albanycountywy.gov,
+    ]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads official text-layer county canvass PDFs directly instead of OCR scans for Fremont 2026 and Johnson 2026 (rotated landscape precinct tables verified column-by-column against Totals), Washakie 2024 (portrait precinct summary summed across precincts), and Albany 2026 second recount (DocumentCenter 8519 superseding 8518 for County Commissioner).'
+  cadence: on_publication
+  publication: { name: 'Wyoming certified county election results', every_days: 730 }
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: civera-archives

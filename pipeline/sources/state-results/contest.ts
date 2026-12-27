@@ -78,6 +78,7 @@ import { resolveNycRecap } from './nyc.ts';
 import { resolveOhCounty } from './oh-county-results.ts';
 import { resolveOrCounty } from './or-county.ts';
 import { resolvePaTownship } from './pa-township.ts';
+import { resolveWyCounty } from './wy-county-results.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
 import { resolveVaGeneral } from './contest-maps/va.ts';
@@ -1089,7 +1090,16 @@ function resolveResultContestUnchecked(
   source?: ResultContestSource,
   inventory: InventoryResolveContext | null = null,
 ): ResolvedResultContest | null {
-  if (!tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)) {
+  const allowsNeNoBallotCandidate =
+    state === 'NE' &&
+    (source?.id === 'ne-county-results' || source?.id === 'ne-sos-results') &&
+    (tally.noBallotCandidate === true ||
+      tally.writeInTotal > 0 ||
+      tally.candidates.some((candidate) => candidate.writeIn && candidate.votes > 0));
+  if (
+    !allowsNeNoBallotCandidate &&
+    !tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)
+  ) {
     return null;
   }
   if (source?.id === 'mt-county-results' && state === 'MT') {
@@ -1202,6 +1212,14 @@ function resolveResultContestUnchecked(
     inventory
   )
     return resolveOhCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'WY' &&
+    source?.id === 'wy-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveWyCounty(tally, electionDate, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;

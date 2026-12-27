@@ -7,15 +7,24 @@ import { createRunContext } from '../../lib/runner.ts';
 import { resultsDue } from '../../stages/s07-results-plan.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { tallyToResult } from './aggregate.ts';
+import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { dueElectionDates } from './due.ts';
 import { STATE_RESULTS_SOURCES, runStateResults } from './index.ts';
+import { parseNeText } from './ne.ts';
 import {
   NE_COUNTY_GENERAL_DATES,
   NE_COUNTY_INDEX_COUNTIES,
   NE_COUNTY_INDEX_URL,
+  NE_PRIMARY_SCAN_SLUGS,
+  NE_SCAN_QUEUE_FILE,
+  NE_SMALL_COUNTY_SCAN_SLUGS,
   buildNeHistoricalPdfLinks,
+  classifyNeContestBallotStatus,
   cleanNeCanvassLines,
+  isNeScannedCounty2026,
+  loadNeScanQueue,
   neCountyOfficialPdfUrl,
   neCountyResults,
   neCountySlug,
@@ -476,9 +485,10 @@ describe('ne-county-results', () => {
     );
 
     const expected2026 = neCountyResults.expectedExportUrls?.('2026-11-03') ?? [];
-    expect(expected2026.length).toBe(42);
+    expect(expected2026.length).toBe(41);
     expect(expected2026.some((u) => u.includes('Garden') || u.includes('Kimball'))).toBe(false);
     expect(expected2026.some((u) => u.includes('Antelope') || u.includes('York'))).toBe(false);
+    expect(expected2026.some((u) => u.includes('Grant') || u.includes('Banner'))).toBe(false);
     expect(expected2026.some((u) => u.includes('Red%20Willow'))).toBe(true);
     // Historical dates (2020-2024) return empty expectedExportUrls so normal 404s do not trigger
     // infinite weekly re-fetches, while NE_COUNTY_GENERAL_DATES lists all four general dates.
@@ -874,6 +884,417 @@ describe('ne-county-results', () => {
       certified: true,
       total_votes: 8579,
       candidates: [{ name: 'Avery Cole', party: 'republican', votes: 8414, winner: true }],
+    });
+  });
+
+  it('registers all 17 small-county scans on data/results/ne-scan-queue.yaml while excluding all 44 scans from text-only PDF fetching', async () => {
+    const queue = await loadNeScanQueue();
+    expect(NE_SCAN_QUEUE_FILE).toBe('results/ne-scan-queue.yaml');
+    expect(queue).toHaveLength(44);
+    expect(new Set(queue.map((entry) => entry.exclude_from_text_parser))).toEqual(new Set([true]));
+
+    const primary = queue.filter((entry) => entry.batch === 'primary');
+    const smallCounties = queue.filter((entry) => entry.batch === 'small_counties');
+    const supplemental = queue.filter((entry) => entry.batch === 'supplemental');
+    expect(primary).toHaveLength(26);
+    expect(smallCounties).toHaveLength(17);
+    expect(supplemental).toHaveLength(1);
+    expect(smallCounties.map((entry) => entry.index_slug).sort()).toEqual(
+      [...NE_SMALL_COUNTY_SCAN_SLUGS].sort(),
+    );
+    expect(primary.map((entry) => entry.index_slug).sort()).toEqual(
+      [...NE_PRIMARY_SCAN_SLUGS].sort(),
+    );
+
+    // Grant County is a verified scan and Garden County remains unofficial on the scan queue.
+    expect(smallCounties.find((entry) => entry.index_slug === 'Grant')).toMatchObject({
+      county_fips: '31075',
+      official_status: 'official',
+    });
+    expect(smallCounties.find((entry) => entry.index_slug === 'Garden')).toMatchObject({
+      county_fips: '31069',
+      official_status: 'unofficial',
+      url: 'https://countyelectionresults.nebraska.gov/election_files/Garden/2026_General_unofficial_results.pdf',
+    });
+
+    const expected2026 = new Set(neCountyResults.expectedExportUrls?.('2026-11-03') ?? []);
+    for (const entry of queue) {
+      expect(isNeScannedCounty2026(entry.county_fips), entry.county).toBe(true);
+      expect(expected2026.has(entry.url), entry.county).toBe(false);
+    }
+    expect(isNeScannedCounty2026('Adams County')).toBe(false);
+  });
+
+  it('distinguishes counted named write-in winners from unnamed write-ins and no-candidate-on-ballot contests end to end', async () => {
+    const pdf = await syntheticPdf([
+      'Summary Results Report Official Results',
+      'NE Cedar 261103 General Election_6110',
+      'November 3, 2026 Cedar County, Nebraska',
+      'County Surveyor',
+      'Vote For 1',
+      'TOTAL',
+      'Write-In Totals 47',
+      'Write-In: Pat Reed 42',
+      'Not Assigned 5',
+      'Total Votes Cast 47',
+      'Coleridge Village',
+      'Vote For 2',
+      'TOTAL',
+      'Steve Slattery 93',
+      'Write-In Totals 118',
+      'Write-In: Patsy Harlan 53',
+      'Write-In: Brent Hinspeter 38',
+      'Write-In: Jessie Jackson 4',
+      'Not Assigned 23',
+      'Total Votes Cast 211',
+      'St Helena Village',
+      'Vote For 3',
+      'TOTAL',
+      'Write-In Totals 46',
+      'Not Assigned 46',
+      'Total Votes Cast 46',
+      'Wynot Village',
+      'Vote For 1',
+      'TOTAL',
+      'Write-In Totals 449',
+      'Write-In: Josh Grummert 12',
+      'Not Assigned 437',
+      'Total Votes Cast 449',
+      'Belden Village',
+      'Vote For 2',
+      'TOTAL',
+      'No Candidate Filed 0',
+      'Total Votes Cast 0',
+    ]);
+
+    const parsed = await parseNeCountyPdfSummary(pdf, { county: 'Cedar' });
+    expect(parsed.status).toBe('ok');
+    expect(parsed.withheld).toEqual([]);
+    expect(parsed.tallies).toHaveLength(5);
+
+    const byName = new Map(parsed.tallies.map((t) => [t.contestName, t] as const));
+    const surveyor = byName.get('County Surveyor');
+    const coleridge = byName.get('Coleridge Village');
+    const stHelena = byName.get('St Helena Village');
+    const wynot = byName.get('Wynot Village');
+    const belden = byName.get('Belden Village');
+    if (!surveyor || !coleridge || !stHelena || !wynot || !belden) {
+      throw new Error('missing expected Nebraska contests');
+    }
+
+    // 1. Named write-in winner with 0 ballot candidates: Pat Reed (42) beats Not Assigned (5).
+    expect(surveyor.magnitude).toBe(1);
+    expect(surveyor.noBallotCandidate).toBe(true);
+    expect(classifyNeContestBallotStatus(surveyor)).toEqual({
+      disposition: 'named_writein_winner',
+      seats: 1,
+      ballotCandidateCount: 0,
+      openSeatsAfterBallot: 1,
+      countedWriteInWinners: [{ name: 'Pat Reed', votes: 42 }],
+      unresolvedOpenSeats: 0,
+      unnamedWriteInVotes: 5,
+      noBallotCandidate: true,
+    });
+
+    // 2. Mixed 1 ballot candidate + 1 counted named write-in winner for 2 seats.
+    expect(classifyNeContestBallotStatus(coleridge)).toEqual({
+      disposition: 'named_writein_winner',
+      seats: 2,
+      ballotCandidateCount: 1,
+      openSeatsAfterBallot: 1,
+      countedWriteInWinners: [{ name: 'Patsy Harlan', votes: 53 }],
+      unresolvedOpenSeats: 0,
+      unnamedWriteInVotes: 23,
+      noBallotCandidate: false,
+    });
+
+    // 3. Unnamed write-ins only (0 ballot candidates, magnitude preserved as 3!).
+    expect(stHelena.magnitude).toBe(3);
+    expect(stHelena.noBallotCandidate).toBe(true);
+    expect(classifyNeContestBallotStatus(stHelena)).toEqual({
+      disposition: 'unnamed_writein_only',
+      seats: 3,
+      ballotCandidateCount: 0,
+      openSeatsAfterBallot: 3,
+      countedWriteInWinners: [],
+      unresolvedOpenSeats: 3,
+      unnamedWriteInVotes: 46,
+      noBallotCandidate: true,
+    });
+
+    // 4. Losing named write-in (12) beaten by Not Assigned (437): NEVER promoted as winner!
+    expect(wynot.magnitude).toBe(1);
+    expect(wynot.noBallotCandidate).toBe(true);
+    expect(classifyNeContestBallotStatus(wynot)).toEqual({
+      disposition: 'unnamed_writein_only',
+      seats: 1,
+      ballotCandidateCount: 0,
+      openSeatsAfterBallot: 1,
+      countedWriteInWinners: [],
+      unresolvedOpenSeats: 1,
+      unnamedWriteInVotes: 437,
+      noBallotCandidate: true,
+    });
+
+    // 5. Explicit `No Candidate Filed`: never fabricates a candidate named "No Candidate Filed".
+    expect(belden.magnitude).toBe(2);
+    expect(belden.candidates).toEqual([]);
+    expect(belden.noBallotCandidate).toBe(true);
+    expect(classifyNeContestBallotStatus(belden)).toEqual({
+      disposition: 'no_ballot_candidate',
+      seats: 2,
+      ballotCandidateCount: 0,
+      openSeatsAfterBallot: 2,
+      countedWriteInWinners: [],
+      unresolvedOpenSeats: 2,
+      unnamedWriteInVotes: 0,
+      noBallotCandidate: true,
+    });
+
+    // Verify end-to-end resolution + tallyToResult emission through resolveResultContest.
+    const parse: ParseContext = {
+      state: 'NE',
+      today: '2026-12-27',
+      jurisdictions: [
+        { key: 'census:31027', kind: 'county', name: 'Cedar County', parentKey: null },
+        { key: 'census:31027c', kind: 'city', name: 'Coleridge village', parentKey: null },
+        { key: 'census:31027s', kind: 'city', name: 'St. Helena village', parentKey: null },
+        { key: 'census:31027w', kind: 'city', name: 'Wynot village', parentKey: null },
+        { key: 'census:31027b', kind: 'city', name: 'Belden village', parentKey: null },
+      ],
+      offices: [
+        {
+          slug: 'ne-cedar-surveyor',
+          title: 'Cedar County Surveyor',
+          jurisdictionKey: 'census:31027',
+          districtKey: 'census:31027',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-coleridge-village-board',
+          title: 'Coleridge Village Board of Trustees',
+          jurisdictionKey: 'census:31027c',
+          districtKey: 'census:31027c',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-st-helena-village-board',
+          title: 'St. Helena Village Board of Trustees',
+          jurisdictionKey: 'census:31027s',
+          districtKey: 'census:31027s',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-wynot-village-board',
+          title: 'Wynot Village Board of Trustees',
+          jurisdictionKey: 'census:31027w',
+          districtKey: 'census:31027w',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-belden-village-board',
+          title: 'Belden Village Board of Trustees',
+          jurisdictionKey: 'census:31027b',
+          districtKey: 'census:31027b',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+    const inventory: InventoryResolveContext = {
+      rules: [],
+      units: [
+        {
+          key: 'census:31027',
+          kind: 'county',
+          name: 'Cedar County',
+          active: true,
+          countyGeoids: ['31027'],
+        },
+        {
+          key: 'census:31027c',
+          kind: 'city',
+          name: 'Coleridge village',
+          active: true,
+          countyGeoids: ['31027'],
+        },
+        {
+          key: 'census:31027s',
+          kind: 'city',
+          name: 'St. Helena village',
+          active: true,
+          countyGeoids: ['31027'],
+        },
+        {
+          key: 'census:31027w',
+          kind: 'city',
+          name: 'Wynot village',
+          active: true,
+          countyGeoids: ['31027'],
+        },
+        {
+          key: 'census:31027b',
+          kind: 'city',
+          name: 'Belden village',
+          active: true,
+          countyGeoids: ['31027'],
+        },
+      ],
+      offices: [],
+    };
+    const srcUrl =
+      'https://countyelectionresults.nebraska.gov/election_files/Cedar/2026_General_official_results.pdf';
+
+    const resolvedSurveyor = resolveResultContest(
+      'NE',
+      surveyor,
+      '2026-11-03',
+      srcUrl,
+      parse,
+      neCountyResults,
+      inventory,
+    );
+    expect(resolvedSurveyor?.officeSlug).toBe('ne-cedar-surveyor');
+    const surveyorRow = tallyToResult({
+      tally: surveyor,
+      officeSlug: 'ne-cedar-surveyor',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: surveyor.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: srcUrl,
+      checkedAt: '2026-12-27T09:00:00.000Z',
+    });
+    expect(surveyorRow).toMatchObject({
+      total_votes: 47,
+      winner_votes: 42,
+      margin_votes: 37,
+      contested: false,
+      candidates: [{ name: 'Pat Reed', party: null, votes: 42, winner: true }],
+    });
+
+    const coleridgeRow = tallyToResult({
+      tally: coleridge,
+      officeSlug: 'ne-coleridge-village-board',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: coleridge.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: srcUrl,
+      checkedAt: '2026-12-27T09:00:00.000Z',
+    });
+    expect(coleridgeRow).toMatchObject({
+      total_votes: 211,
+      winner_votes: 53,
+      candidates: [
+        { name: 'Steve Slattery', party: null, votes: 93, winner: true },
+        { name: 'Patsy Harlan', party: null, votes: 53, winner: true },
+      ],
+    });
+
+    const resolvedWynot = resolveResultContest(
+      'NE',
+      wynot,
+      '2026-11-03',
+      srcUrl,
+      parse,
+      neCountyResults,
+      inventory,
+    );
+    expect(resolvedWynot?.officeSlug).toBe('ne-wynot-village-board');
+    const wynotRow = tallyToResult({
+      tally: wynot,
+      officeSlug: 'ne-wynot-village-board',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: wynot.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: srcUrl,
+      checkedAt: '2026-12-27T09:00:00.000Z',
+    });
+    expect(wynotRow).toMatchObject({
+      total_votes: 449,
+      winner_votes: null,
+      margin_votes: null,
+      contested: false,
+      candidates: [],
+    });
+
+    const resolvedStHelena = resolveResultContest(
+      'NE',
+      stHelena,
+      '2026-11-03',
+      srcUrl,
+      parse,
+      neCountyResults,
+      inventory,
+    );
+    expect(resolvedStHelena?.officeSlug).toBe('ne-st-helena-village-board');
+    const stHelenaRow = tallyToResult({
+      tally: stHelena,
+      officeSlug: 'ne-st-helena-village-board',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: stHelena.magnitude,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: srcUrl,
+      checkedAt: '2026-12-27T09:00:00.000Z',
+    });
+    expect(stHelenaRow).toMatchObject({
+      total_votes: 46,
+      winner_votes: null,
+      margin_votes: null,
+      contested: false,
+      candidates: [],
+    });
+
+    const resolvedBelden = resolveResultContest(
+      'NE',
+      belden,
+      '2026-11-03',
+      srcUrl,
+      parse,
+      neCountyResults,
+      inventory,
+    );
+    expect(resolvedBelden?.officeSlug).toBe('ne-belden-village-board');
+
+    // Also verify Nebraska SOS media CSV `No Candidate Filed` handling.
+    const mediaCsv = [
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting',
+      '16001,"Lower Loup NRD Subdistrict 4","NON","NRD","04",310,,6001,"No Candidate Filed",12/22/2026 2:23:15 PM,1,0,0,="12/12",',
+      '16001,"Lower Loup NRD Subdistrict 4","NON","NRD","04",310,,6002,"Write-in",12/22/2026 2:23:15 PM,1,19,1,="12/12",',
+    ].join('\n');
+    const mediaTallies = parseNeText(mediaCsv);
+    expect(mediaTallies).toHaveLength(1);
+    expect(mediaTallies[0]).toMatchObject({
+      contestName: 'Lower Loup NRD Subdistrict 4',
+      magnitude: 1,
+      candidates: [],
+      writeInTotal: 19,
+      noBallotCandidate: true,
     });
   });
 });
