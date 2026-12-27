@@ -54,6 +54,10 @@ import {
   readWiAppealsJudges,
 } from '../../../sources/state-local-rosters/wi-appeals-judges.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../../../sources/state-local-rosters/wi.ts';
+import {
+  WI_TYPE_A_SPRING_NOTICES,
+  readWiSpringNotices,
+} from '../../../sources/state-local-rosters/wi-spring-notices.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -81,6 +85,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   ...WI_BATCH23_READERS,
   ...countyLocalDirectoryReaders('WI'),
+  [WI_TYPE_A_SPRING_NOTICES.key, (ctx) => readWiSpringNotices(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -19,6 +19,7 @@ import {
   extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
   extractVacancyOrSpecialElectionNotice,
+  extractWisconsinNoncandidacyNotices,
   extractWisconsinTypeANotices,
   findStatutoryNoticePortalByUrl,
 } from './statutory-notices.ts';
@@ -31,6 +32,7 @@ import type {
   StatutoryNoticeInput,
   StatutoryNoticePortalId,
   VacancyOrSpecialElectionNotice,
+  WisconsinNoncandidacyNotice,
   WisconsinTypeANotice,
 } from './statutory-notices.ts';
 
@@ -656,6 +658,7 @@ export function parseAspxGridRows(html: string): {
 export type ProcessedNoticeBatch = {
   readonly officialExtractions: readonly ExtractStatutoryNoticeResult[];
   readonly wisconsinTypeA: readonly WisconsinTypeANotice[];
+  readonly wisconsinNoncandidacy: readonly WisconsinNoncandidacyNotice[];
   readonly nyFireDistricts: readonly NyFireDistrictNotice[];
   readonly nyVillages: readonly NyVillageNotice[];
   readonly gaQualifyingFees: readonly GaQualifyingFeeNotice[];
@@ -669,8 +672,8 @@ export type ProcessedNoticeBatch = {
 
 /**
  * Processes a batch of portal notices through `extractStatutoryNoticeOfficials` and the checked
- * specialized structured extractors (WI Type A/caucus, NY fire districts, NY villages, GA fees,
- * and vacancy/special election filters). Pure and additive: never emits deletions.
+ * specialized structured extractors (WI Type A/caucus/noncandidacy, NY fire districts, NY villages,
+ * GA fees, and vacancy/special election filters). Pure and additive: never emits deletions.
  */
 export function processPortalNoticeBatch(
   notices: readonly NormalizedPortalNotice[],
@@ -678,6 +681,7 @@ export function processPortalNoticeBatch(
 ): ProcessedNoticeBatch {
   const officialExtractions: ExtractStatutoryNoticeResult[] = [];
   const wisconsinTypeA: WisconsinTypeANotice[] = [];
+  const wisconsinNoncandidacy: WisconsinNoncandidacyNotice[] = [];
   const nyFireDistricts: NyFireDistrictNotice[] = [];
   const nyVillages: NyVillageNotice[] = [];
   const gaQualifyingFees: GaQualifyingFeeNotice[] = [];
@@ -695,6 +699,7 @@ export function processPortalNoticeBatch(
     const state = (notice.state ?? '').toUpperCase();
     if (state === 'WI') {
       wisconsinTypeA.push(...extractWisconsinTypeANotices(notice.body));
+      wisconsinNoncandidacy.push(...extractWisconsinNoncandidacyNotices(notice.body));
     }
     if (state === 'NY') {
       const fire = extractNyFireDistrictNotice(notice.body);
@@ -715,6 +720,7 @@ export function processPortalNoticeBatch(
   return {
     officialExtractions,
     wisconsinTypeA,
+    wisconsinNoncandidacy,
     nyFireDistricts,
     nyVillages,
     gaQualifyingFees,

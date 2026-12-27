@@ -71,6 +71,48 @@ describe('notice-portals', () => {
     expect(batch.counts.truncatedNotices).toBe(1);
     expect(batch.wisconsinTypeA).toHaveLength(1);
     expect(batch.wisconsinTypeA[0]?.incumbents).toEqual(['Phil Van Kampen', 'Amanda Peterson']);
+    expect(batch.wisconsinNoncandidacy).toEqual([]);
+
+    const noncandBatch = processPortalNoticeBatch(
+      [
+        {
+          portalId: 'wi-public-notices',
+          noticeId: 'wi-nc-1',
+          url: 'https://wna.eclipping.org/notice/wi-nc-1',
+          title: 'Public Notice of Noncandidacy - Village of Theresa',
+          entityName: 'Village of Theresa',
+          state: 'WI',
+          county: 'Dodge County',
+          publishedDate: '2026-12-14',
+          newspaper: 'Dodge County Pionier',
+          textTruncated: false,
+          body: `
+            PUBLIC NOTICE OF NONCANDIDACY
+            April 6, 2027 Spring Election
+            Pursuant to Wis. Stat. § 8.10(2)(am), public notice is hereby given that the Village of Theresa Clerk-Treasurer has received a Notification of Noncandidacy (Form EL-163) from the following incumbent:
+            Robin Billings – Village Trustee, received 12/4/2026
+            Updated: December 14, 2026
+            Becky Tellier, WCPC, MMC
+            Clerk-Treasurer
+          `,
+        },
+      ],
+      { lastElectionDate: '2026-04-07' },
+    );
+    expect(noncandBatch.wisconsinTypeA).toEqual([]);
+    expect(noncandBatch.wisconsinNoncandidacy).toHaveLength(1);
+    expect(noncandBatch.wisconsinNoncandidacy[0]?.filings).toEqual([
+      {
+        incumbent: 'Robin Billings',
+        office: 'Village Trustee',
+        seatLabel: null,
+        filedDate: '2026-12-04',
+        electionDate: '2027-04-06',
+        incumbentSeatedUntil: '2027-04-20',
+        seekingReelection: false,
+        raceStatus: 'open_next_election',
+      },
+    ]);
   });
 
   it('builds ASPX press-list forms using EXACT for multi-word phrases and parses GridView1 list rows only', () => {
