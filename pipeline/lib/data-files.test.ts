@@ -3961,17 +3961,24 @@ describe('data/unopposed-rules.csv', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register with 9 California and 31 Wisconsin lists', async () => {
+  it('validates the committed county local directories register with CA, WI, PA, and NJ lists', async () => {
     const entries = await loadCountyLocalDirectories();
     const ca = entries.filter((entry) => entry.state === 'CA');
     const wi = entries.filter((entry) => entry.state === 'WI');
-    expect(entries).toHaveLength(40);
+    const pa = entries.filter((entry) => entry.state === 'PA');
+    const nj = entries.filter((entry) => entry.state === 'NJ');
+    expect(entries).toHaveLength(62);
     expect(ca).toHaveLength(9);
     expect(wi).toHaveLength(31);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(40);
+    expect(pa).toHaveLength(14);
+    expect(nj).toHaveLength(8);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(62);
     expect(entries.map((entry) => entry.directory)).toContain('ca-stanislaus-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('wi-columbia-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('wi-waukesha-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('pa-lycoming-constables');
+    expect(entries.map((entry) => entry.directory)).toContain('pa-erie-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nj-ocean-school-directory');
     expect(wi.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wi.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(true);
     expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(22);

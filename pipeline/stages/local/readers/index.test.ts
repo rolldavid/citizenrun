@@ -804,6 +804,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-ocean-republican-committee',
     'nj-doe-school-ethics',
     'nj-fire-district-results',
+    ...countyLocalDirectoryReaders('NJ').map(([key]) => key),
   ],
   NM: [
     'nm-sos-county-clerks',
@@ -1091,6 +1092,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'pa-erie-court-constables',
     'pa-school-directors',
     'us-county-office-pages',
+    ...countyLocalDirectoryReaders('PA').map(([key]) => key),
   ],
   RI: [
     'ri-gov-municipal-websites',
