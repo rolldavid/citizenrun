@@ -1,0 +1,11 @@
+{
+  "url": "https://seeleywater.specialdistrict.org/board-members",
+  "fetchedAt": "2026-12-27T07:25:00.000Z",
+  "sha256": "9102b7fc52c332ad6a7710a57c8cc91889f79610b67c45bfa17498b4a1c9e015",
+  "contentType": "text/html",
+  "originalSha256": "baade36ef77b5ba57a8f511ca90216de3f1085bc233fb045c1ab5806b56913f2",
+  "transformations": [
+    "extracted main board intro article and member card articles from the live official Streamline page",
+    "removed site chrome, scripts, styles, and all contact fields (email addresses, phone numbers, and mailing addresses)"
+  ]
+}

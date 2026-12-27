@@ -252,6 +252,7 @@ export const LISTED_REASONS = [
   'no_office',
   'over_seats',
   'awaiting_page_update',
+  'unparsed_term',
 ] as const;
 export type ListedReason = (typeof LISTED_REASONS)[number];
 
@@ -549,7 +550,12 @@ export type BodyFactsOutput = {
 
 export type Placement =
   | { readonly slug: string; readonly seat: string | null }
-  | { readonly listed: Exclude<ListedReason, 'over_seats' | 'awaiting_page_update'> };
+  | {
+      readonly listed: Exclude<
+        ListedReason,
+        'over_seats' | 'awaiting_page_update' | 'unparsed_term'
+      >;
+    };
 
 // The Maryland Manual prints "Dist. 2" or "Councilmanic District 2". In a seat's
 // district key the same label can be "district-2" or "district-a". These additional
@@ -1328,6 +1334,11 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         (member.termStart !== null && after(member.termStart, input.today))
       ) {
         bump('members_not_current');
+        continue;
+      }
+      if (member.unparsedTerm === true) {
+        bump('members_unparsed_term');
+        listed.push(listedRow(body.unit_key, member, stored, 'unparsed_term'));
         continue;
       }
       let placement: Placement =

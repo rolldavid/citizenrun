@@ -365,6 +365,10 @@ export function readBodyPage(page: {
     bump('body_no_members');
     bumpCms('body_no_members');
   }
+  const unparsedTermCount = resolvedMembers.filter((m) => m.unparsedTerm === true).length;
+  if (unparsedTermCount > 0) {
+    bump('member_unparsed_term', unparsedTermCount);
+  }
   const sentences = readSentences(text, {
     compensationPage: page.role === 'compensation',
     today: page.today,
