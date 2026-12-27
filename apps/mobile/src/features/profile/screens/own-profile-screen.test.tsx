@@ -356,7 +356,7 @@ describe('OwnProfileScreenView', () => {
         }
         if (vm.status === 'ready') {
           // The handle in the bar, the header, the tabs, and one panel named by the open tab.
-          expect(screen.getByTestId('profile.settings'), name).toBeTruthy();
+          expect(screen.getAllByTestId(/^profile\.settings(-bar)?$/), name).toHaveLength(1);
           expect(screen.getByTestId('profile.header'), name).toBeTruthy();
           expect(screen.getAllByRole('tab'), name).toHaveLength(3);
           const panel = screen.getByRole('tabpanel');
@@ -378,12 +378,9 @@ describe('OwnProfileScreenView', () => {
 
   it('the app bar', () => {
     const root = draw(fixtures.ownProfileRunning);
-    // The handle stands in the bar, above the header, and is no heading. The header draws it once
-    // more under the name, so the bar's is the one outside the header.
+    // The handle stands once, in the bar above the header, and is no heading.
     const header = screen.getByTestId('profile.header');
-    const outside = screen
-      .getAllByText('@test_fixture')
-      .filter((element) => !header.contains(element));
+    const outside = screen.getAllByText('@test_fixture');
     expect(outside).toHaveLength(1);
     const handle = outside[0] as HTMLElement;
     expect(before(handle, header)).toBe(true);
@@ -404,16 +401,18 @@ describe('OwnProfileScreenView', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       draw(fixtures.ownProfilePosts, viewport);
       const name = String(viewport[0]);
-      // A labeled button in the header, and on a phone the gear of the bar over it too.
-      const settings = screen.getByTestId('profile.settings');
-      expect(settings.textContent, name).toBe(t('profile:own.settings'));
-      expect(settings.getAttribute('href'), name).toBe('/settings');
-      expect(screen.getByTestId('profile.header').contains(settings), name).toBe(true);
-      expect(screen.queryByTestId('profile.settings-bar') !== null, name).toBe(
-        viewport === COMPACT,
+      // The way into settings once: the gear of a phone's bar, or a labeled button in the header.
+      const settings = screen.getByTestId(
+        viewport === COMPACT ? 'profile.settings-bar' : 'profile.settings',
       );
-      // From medium up there is no bar, and the handle stands once, under the name.
-      expect(screen.getAllByText('@test_fixture'), name).toHaveLength(viewport === COMPACT ? 2 : 1);
+      expect(screen.getAllByTestId(/^profile\.settings(-bar)?$/), name).toEqual([settings]);
+      expect(nameOf(settings), name).toBe(t('profile:own.settings'));
+      if (viewport !== COMPACT) expect(settings.getAttribute('href'), name).toBe('/settings');
+      expect(screen.getByTestId('profile.header').contains(settings), name).toBe(
+        viewport !== COMPACT,
+      );
+      // The handle too: in the bar, and from medium up under the name.
+      expect(screen.getAllByText('@test_fixture'), name).toHaveLength(1);
     }
   });
 
@@ -426,17 +425,13 @@ describe('OwnProfileScreenView', () => {
     expect(headings[0]?.textContent).toBe('Fixture Person');
     expect(header.contains(headings[0] ?? null)).toBe(true);
     expect(within(header).getByText('Night shift, day questions.')).toBeTruthy();
-    // The way into editing the profile, as a link, then the one into settings.
+    // The way into editing the profile, as a link.
     const edit = screen.getByTestId('profile.edit');
     expect(nameOf(edit)).toBe('Edit profile');
     expect(edit.getAttribute('role')).toBe('link');
     expect(edit.getAttribute('href')).toBe('/settings/profile');
     const chip = within(header).queryAllByTestId('profile.running-chip');
-    expect(within(header).getAllByRole('link')).toEqual([
-      ...chip,
-      edit,
-      screen.getByTestId('profile.settings'),
-    ]);
+    expect(within(header).getAllByRole('link')).toEqual([...chip, edit]);
     // The counts of the public profile, each a whole phrase, over the words and the actions.
     const stats = screen.getByTestId('profile.header-stats');
     expect(stats.textContent).toBe('12 posts48 followers31 following');

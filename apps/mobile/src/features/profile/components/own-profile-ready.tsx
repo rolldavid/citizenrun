@@ -45,7 +45,7 @@ const RESTORE_RUNNING = '/profile#running';
 const RESTORE_BOOKMARKS = '/profile#bookmarks';
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-// What stands under the app bar starts a step below it.
+// With no bar over it the page starts a step under the window's edge, and that step scrolls away.
 const TOP: ViewStyle = { paddingTop: space.x4 };
 // The way to the viewer's public page stands in the middle over the tabs, close under the header.
 const CLAIMED_LINK: ViewStyle = { alignItems: 'center' };
@@ -292,9 +292,10 @@ export function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
   const { data } = vm;
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
 
+  const compact = useBreakpoint().breakpoint === 'compact';
   const { claimed } = data;
   const top = (
-    <View style={TOP}>
+    <View style={compact ? null : TOP}>
       <OwnProfileHeader
         me={data.me}
         profile={data.profile}
