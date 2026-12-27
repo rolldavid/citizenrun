@@ -8,7 +8,11 @@ import {
   TurnoutClassSchema,
 } from '../bundle/common.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
-import { CONTACT_KINDS, CONTACT_OWNER_KINDS } from '../constants/contact-points.ts';
+import {
+  CONTACT_KINDS,
+  CONTACT_OWNER_KINDS,
+  ELECTION_OFFICE_DESKS,
+} from '../constants/contact-points.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
@@ -1351,6 +1355,29 @@ export const ContactPointViewSchema = z
 
 export type ContactPointView = z.infer<typeof ContactPointViewSchema>;
 
+/**
+ * The election office a person asks about running for an office (L-election-office): that of the
+ * office's own government, else of its one county. It is whom to ask, and never said to be who takes
+ * the filing. Never a person's own number.
+ */
+export const ElectionOfficeViewSchema = z
+  .object({
+    /** The elections office of the place, or the clerk of a city or a town. */
+    desk: z.enum(ELECTION_OFFICE_DESKS),
+    /** The government the desk belongs to, by which it is named. */
+    place: z.object({ name: z.string(), kind: JurisdictionKindSchema, state: z.string() }),
+    /** As (336) 555-2368. Null only when `pageUrl` is not. */
+    phone: nullableText,
+    /** The desk's own page; never the front page of its government. */
+    pageUrl: nullableText,
+    /** The page the phone was read on; without a phone, the one its page was read on. */
+    sourceUrl: z.string(),
+    checkedOn: IsoDateSchema,
+  })
+  .meta({ id: 'ElectionOfficeView' });
+
+export type ElectionOfficeView = z.infer<typeof ElectionOfficeViewSchema>;
+
 /** A government that ended, as the page of each of its offices states it (D-1111). */
 export const EndedGovernmentSchema = z
   .object({
@@ -1412,6 +1439,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    * have none: a judge or a prosecutor (D-1110), or an office of a government that has ended (D-1111).
    */
   contactPoints: z.array(ContactPointViewSchema).nullable(),
+  /** Whom to ask about running (L-election-office); null when none is certain or on file. */
+  electionOffice: ElectionOfficeViewSchema.nullable(),
   /**
    * The official page of the office's state that says where to vote (L-voting-page). Null for a
    * national office, where the page does not tell of the office's vote, once the government has ended,
@@ -1866,6 +1895,8 @@ export const RunPlanSchema = z
      */
     governmentEndsOn: sourcedSchema(IsoDateSchema),
     whereToFile: sourcedSchema(z.string()),
+    /** Whom to ask about running, as on the office's page (L-election-office). */
+    electionOffice: ElectionOfficeViewSchema.nullable(),
     fee: sourcedSchema(z.number().int()),
     signatures: z.object({
       required: sourcedSchema(z.number().int()),

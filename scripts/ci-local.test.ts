@@ -556,8 +556,15 @@ describe('the nightly local forms', () => {
         line.includes('apps/mobile/.maestro') &&
         !line.includes('--include-tags'),
     );
-    expect(others).toHaveLength(1);
-    expect(others[0]).toContain('--exclude-tags text-scale');
+    // All of them, and after a dropped connection once more those that failed, by a list for the
+    // same folder: a flow named by its own path does not find its media files.
+    expect(others).toHaveLength(2);
+    for (const line of others) {
+      expect(line).toContain('--exclude-tags text-scale');
+      expect(line).toMatch(/ apps\/mobile\/\.maestro /);
+    }
+    expect(others[0]).not.toContain('--config');
+    expect(others[1]).toContain('--config "\\$again"');
   });
 
   it('nightly maestro-android raises the font scale before the text-scale flow', () => {

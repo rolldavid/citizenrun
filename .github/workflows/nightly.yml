@@ -232,6 +232,15 @@ jobs:
             adb reverse tcp:8333 tcp:8333
           }
           reach
+          # A dropped connection takes the tunnels with it, and then no photo uploads and no map loads:
+          # put them back as soon as the phone answers again.
+          hold() {
+            while sleep 5; do
+              adb reverse --list 2> /dev/null | grep -q 'tcp:8333' || reach > /dev/null 2>&1 || true
+            done
+          }
+          hold &
+          holder=\$!
           # The phone starts from a snapshot and its home screen can hang on the way. Android then puts
           # its "not responding" message over the app in every flow: end it, and show no such message.
           adb shell settings put global hide_error_dialogs 1
@@ -246,7 +255,7 @@ jobs:
               echo "::warning::The app's view layer failed during the flows; the device log is in maestro-screen-restarts."
             fi
           }
-          trap restarts EXIT
+          trap 'kill "\$holder" 2> /dev/null || true; restarts' EXIT
           args=(-e "APP_ID=\$(jq -r .variants.development.androidPackage brand.json)")
           args+=(-e "APP_SCHEME=\$(jq -r .variants.development.scheme brand.json)")
           args+=(-e "HELPER_EMAIL=seed_user_17@example.test")
@@ -273,10 +282,12 @@ jobs:
             # only then, the flows that failed run once more; a fault of the app fails them again.
             grep -rqs 'device offline' ~/.maestro/tests || exit 1
             echo "::warning::The emulator went offline during the flows; those that failed run once more."
-            again=(\$(sed -nE 's#^[^[]*\[Failed\] ([a-z-]+) .*#apps/mobile/.maestro/\1.yaml#p' "$RUNNER_TEMP/flows.txt"))
-            [ "\${#again[@]}" -gt 0 ] || exit 1
+            # As a list for the whole folder: a flow named by its own path does not find its media files.
+            again="$RUNNER_TEMP/flows-again.yaml"
+            { echo 'flows:'; sed -nE "s#^[^[]*\[Failed\] ([a-z-]+) .*#  - '\1.yaml'#p" "$RUNNER_TEMP/flows.txt"; } > "\$again"
+            [ "\$(wc -l < "\$again")" -gt 1 ] || exit 1
             reach
-            maestro test "\${again[@]}" "\${args[@]}"
+            maestro test --config "\$again" --exclude-tags text-scale apps/mobile/.maestro "\${args[@]}"
           fi
           # The text-scale flow alone, at 130 per cent, from the folder its screenshots land in; the
           # emulator ends with the job, so nothing puts the scale back.

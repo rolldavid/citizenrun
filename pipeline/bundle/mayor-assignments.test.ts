@@ -77,6 +77,24 @@ describe('single-seat mayor assignments', () => {
     expect(assemble(input).states[0]?.rows.officeholders).toHaveLength(2);
     expect(mayorAssignments({ ...config, officeholders: [expected] }).omitted.size).toBe(0);
   });
+  it('joins a mayor whose first day comes from the certified vote', () => {
+    const p = person('result:' + key + ':fixture person');
+    const started = proof({
+      ...localProof,
+      derived: { rule: 'result_winner', inputs: [key + '|2026-11-03|general|'] },
+    });
+    const listed = holder(key, p.source_key, {
+      since: '2026-12-01',
+      field_meta: { person: localProof, since: started },
+    });
+    const join = (row: typeof listed) =>
+      mayorAssignments({ ...config, people: [os, p], officeholders: [term, row] }).rows;
+    expect(join(listed)).toEqual([
+      { ...term, since: '2026-12-01', field_meta: { ...term.field_meta, ...listed.field_meta } },
+    ]);
+    // A holder made from the vote alone is no second listing.
+    expect(join({ ...listed, field_meta: { person: started, since: started } })).toHaveLength(2);
+  });
   it('supports an office-scoped roster, preserving a prior ended term', () => {
     const p = person('roster:' + key + ':fixture person');
     const previous = holder(key, 'openstates:fixture-previous', { until: '2024-01-20' });

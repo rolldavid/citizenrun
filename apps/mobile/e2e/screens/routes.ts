@@ -1221,6 +1221,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-election-office-row',
+    path: '/dev/gallery?only=election-office-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-eligibility-row',
     path: '/dev/gallery?only=eligibility-row',
     auth: 'none',
@@ -2323,6 +2329,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-checklist-step-x130',
     path: '/dev/gallery?only=checklist-step&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-election-office-row-x130',
+    path: '/dev/gallery?only=election-office-row&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -4403,6 +4415,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-conflict',
     path: '/dev/screens/office-slug-run/runPlanConflict',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-election-office',
+    path: '/dev/screens/office-slug-run/runPlanElectionOffice',
     auth: 'none',
   },
   {
@@ -8398,6 +8415,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-filing-in-words',
     path: '/dev/screens/office-slug/officeFilingInWords',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-election-office',
+    path: '/dev/screens/office-slug/officeElectionOffice',
     auth: 'none',
   },
   {

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { filterContactPoints } from '../contacts/filter.ts';
 import type { ContactFilterEdition } from '../contacts/filter.ts';
+import { contactFeedSnapshotKey, createContactFeedSnapshotSchema } from '../contacts/feed-cache.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import {
   FVAP_OFFICES_ENDPOINT,
+  FvapOfficeRowSchema,
   fetchFvapElectionOffices,
   matchFvapElectionOffices,
   parseFvapJurisdictionName,
@@ -371,5 +373,257 @@ describe('fvap-offices', () => {
     const second = await fetchFvapElectionOffices(ctx, { pageSize: 2, minRows: 3 });
     expect(second.status).toBe('retained_on_alarm');
     expect(second.rows).toHaveLength(3);
+  });
+});
+
+describe('the unit a directory row speaks of', () => {
+  type Row = { place: string; type: string; state: string; code?: string; desk?: string };
+
+  const unit = (
+    pid6: string,
+    unit_name: string,
+    kind: string,
+    state: string,
+    codes: string,
+    county_name?: string,
+  ): FvapCensusUnit => ({
+    pid6,
+    unit_name,
+    kind,
+    state,
+    county_name: county_name ?? null,
+    fips_state: codes.slice(0, 2),
+    fips_county: codes.slice(2, 5),
+    fips_place: codes.slice(5),
+  });
+
+  const UNITS: readonly FvapCensusUnit[] = [
+    unit('100001', 'Baltimore County', 'county', 'MD', '2400599005'),
+    unit('100002', 'Baltimore city', 'city', 'MD', '2451004000'),
+    unit('100003', 'Anaconda-Deer Lodge County', 'city', 'MT', '3002301675'),
+    unit('100004', 'Deer Lodge city', 'city', 'MT', '3007719825'),
+    unit('100005', 'Quitman city', 'city', 'GA', '1302763224'),
+    unit('100006', 'Georgetown-Quitman County unified government', 'city', 'GA', '1323932528'),
+    unit('100007', 'Delta County', 'county', 'TX', '4811999119'),
+    unit('100008', 'DeWitt County', 'county', 'TX', '4812399123'),
+    unit('100009', 'Woodstock village', 'city', 'VT', '5002785900'),
+    unit('100010', 'Woodstock town', 'township', 'VT', '5002785975'),
+    unit('100011', 'Hartford city', 'city', 'CT', '0911037000'),
+    unit('100012', 'Agawam Town city', 'city', 'MA', '2501300840'),
+    unit('100013', 'Danville city', 'city', 'IL', '1718318563'),
+    unit('100014', 'Racine County', 'county', 'WI', '5510199101'),
+    unit('100015', 'Racine city', 'city', 'WI', '5510166000', 'RACINE'),
+    unit('100016', 'Pewaukee city', 'city', 'WI', '5513362240', 'WAUKESHA'),
+    unit('100017', 'Pewaukee village', 'city', 'WI', '5513362250', 'WAUKESHA'),
+    unit('100018', 'Quitman County', 'county', 'MS', '2811999119'),
+    unit('100019', 'Quitman city', 'city', 'MS', '2802360720'),
+    unit('100020', 'Peoria County', 'county', 'IL', '1714399143'),
+    unit('100021', 'Peoria city', 'city', 'IL', '1714359000'),
+    unit('100022', 'Bergen County', 'county', 'NJ', '3400399003'),
+    unit('100023', 'Essex County', 'county', 'NJ', '3401399013'),
+    unit('100024', 'Norfolk city', 'city', 'VA', '5171057000'),
+    unit('100025', 'Stella town', 'township', 'WI', '5508577175', 'ONEIDA'),
+    unit('100026', 'Dooly County', 'county', 'GA', '1309399093'),
+    unit('100027', 'Banks County', 'county', 'GA', '1301199011'),
+    unit('100028', 'Acadia Parish', 'county', 'LA', '2200199001'),
+    unit('100029', 'Baldwin County', 'county', 'AL', '0100399003'),
+  ];
+
+  /** The units that the rows were given to, one row after the other, and what was refused. */
+  function matched(rows: readonly Row[]): {
+    units: (string | null)[];
+    refused: Readonly<Record<string, number>>;
+  } {
+    const page = parseFvapOfficesPage(
+      JSON.stringify({
+        data: rows.map(({ place, type, state, code, desk }, index) => ({
+          name: desk ?? 'Elections Office',
+          phoneNumber: `(301) 555-200${String(index)}`,
+          effectiveDate: '2026-01-02',
+          jurisdiction: {
+            name: place,
+            type: { name: type },
+            state: { abbreviation: state },
+            fipsCode: code ?? '',
+          },
+        })),
+      }),
+    );
+    const result = matchFvapElectionOffices(page.rows, UNITS, { checkedAt: CHECKED_AT });
+    return {
+      units: rows.map((_, index) => {
+        const phone = `301555200${String(index)}`;
+        const key = result.phoneObservations.find((seen) => seen.raw_phone === phone)?.owner_key;
+        return UNITS.find((each) => `census:${each.pid6}` === key)?.unit_name ?? null;
+      }),
+      refused: result.refusedByReason,
+    };
+  }
+
+  it('is the one its code names, whichever other unit has the same name', () => {
+    const { units, refused } = matched([
+      { place: 'Baltimore City', type: 'County', state: 'MD', code: '2451000000' },
+      { place: 'Baltimore County', type: 'County', state: 'MD', code: '2400500000' },
+      { place: 'Deer Lodge', type: 'County', state: 'MT', code: '3002300000' },
+      { place: 'Quitman', type: 'County', state: 'GA', code: '1323900000' },
+      { place: 'Woodstock, Town of', type: 'City', state: 'VT', code: '5002785975' },
+      { place: 'Danville', type: 'City', state: 'IL', code: '1718563000' },
+    ]);
+    expect(units).toEqual([
+      'Baltimore city',
+      'Baltimore County',
+      'Anaconda-Deer Lodge County',
+      'Georgetown-Quitman County unified government',
+      'Woodstock town',
+      'Danville city',
+    ]);
+    expect(refused).toEqual({});
+  });
+
+  it('is nobody where the code and the name are of two units', () => {
+    const { units, refused } = matched([
+      { place: 'Delta', type: 'County', state: 'TX', code: '4812300000' },
+      { place: 'DeWitt', type: 'County', state: 'TX', code: '4811900000' },
+    ]);
+    expect(units).toEqual([null, null]);
+    expect(refused).toEqual({ code_disagrees: 2 });
+  });
+
+  it('is a New England city by the code of its town, in the county the code names', () => {
+    const { units } = matched([
+      { place: 'Hartford', type: 'City', state: 'CT', code: '0900337070' },
+      { place: 'Agawam, Town of', type: 'Town', state: 'MA', code: '2501300765' },
+      { place: 'Agawam, Town of', type: 'Town', state: 'MA', code: '2502700765' },
+    ]);
+    expect(units).toEqual(['Hartford city', 'Agawam Town city', null]);
+  });
+
+  it('without a code is never a county for a city, nor a city for a county', () => {
+    const { units, refused } = matched([
+      { place: 'CITY OF RACINE - RACINE COUNTY', type: 'City', state: 'WI' },
+      { place: 'Baltimore City', type: 'County', state: 'MD' },
+      { place: 'Quitman', type: 'County', state: 'MS', desk: 'Quitman County Registrar' },
+      { place: 'Deer Lodge', type: 'County', state: 'MT' },
+    ]);
+    expect(units).toEqual([null, null, null, null]);
+    expect(refused).toEqual({ shared_name: 3, unmatched_unit: 1 });
+  });
+
+  it('is never a city where the desk calls itself a county’s, whatever its code', () => {
+    const commission = {
+      place: 'Peoria',
+      type: 'City',
+      state: 'IL',
+      code: '1759000000',
+      desk: 'Peoria County Election Commission',
+    };
+    expect(matched([commission]).units).toEqual(['Peoria County']);
+    // The county's own row comes first, wherever it stands.
+    const { units, refused } = matched([
+      commission,
+      { place: 'Peoria', type: 'County', state: 'IL', code: '1714300000', desk: 'Peoria Clerk' },
+      {
+        place: 'TOWN OF STELLA - ONEIDA COUNTY',
+        type: 'Town',
+        state: 'WI',
+        desk: 'TOWN OF STELLA - ONEIDA COUNTY',
+      },
+    ]);
+    expect(units).toEqual([null, 'Peoria County', 'Stella town']);
+    expect(refused).toEqual({ code_disagrees: 1 });
+  });
+
+  it('is given the desk that the filing rule names, and no other', () => {
+    const board = { type: 'County', state: 'NJ', desk: 'County Board of Elections - FWAB' };
+    const { units, refused } = matched([
+      { ...board, place: 'Bergen', code: '3400300000' },
+      { ...board, place: 'Bergen', code: '3400300000', desk: 'Bergen County Clerk - FPCA' },
+      { ...board, place: 'Essex', code: '3401300000' },
+    ]);
+    expect(units).toEqual([null, 'Bergen County', null]);
+    expect(refused).toEqual({ other_desk: 2 });
+  });
+
+  it('is never given a desk that only registers voters, but where the rule names it', () => {
+    const county = { type: 'County', state: 'GA' };
+    const { units, refused } = matched([
+      { ...county, place: 'Banks', code: '1301100000', desk: 'Banks County Registrars' },
+      {
+        ...county,
+        place: 'Dooly',
+        code: '1309300000',
+        desk: 'Dooly County Election & Registration',
+      },
+      {
+        place: 'Acadia',
+        type: 'County',
+        state: 'LA',
+        code: '2200100000',
+        desk: 'Acadia Parish Registrar of Voters',
+      },
+      {
+        place: 'Baldwin',
+        type: 'County',
+        state: 'AL',
+        code: '0100300000',
+        desk: 'Baldwin County Circuit Clerk',
+      },
+      {
+        place: 'Norfolk City',
+        type: 'County',
+        state: 'VA',
+        code: '5171000000',
+        desk: 'Norfolk General Registrar',
+      },
+    ]);
+    expect(units).toEqual([null, 'Dooly County', null, null, 'Norfolk city']);
+    expect(refused).toEqual({ registration_desk: 2, other_desk: 1 });
+  });
+
+  it('without a code is the city or the village, as the row says', () => {
+    const { units } = matched([
+      { place: 'VILLAGE OF PEWAUKEE - WAUKESHA COUNTY', type: 'Village', state: 'WI' },
+      { place: 'CITY OF PEWAUKEE - WAUKESHA COUNTY', type: 'City', state: 'WI' },
+    ]);
+    expect(units).toEqual(['Pewaukee village', 'Pewaukee city']);
+  });
+
+  it('reads the pages again where the last snapshot was written without the codes', async () => {
+    const page = JSON.stringify({
+      recordsTotal: 1,
+      data: [
+        {
+          name: 'Elections Office',
+          phoneNumber: '301-555-2310',
+          jurisdiction: {
+            name: 'Baltimore County',
+            type: { name: 'County' },
+            state: { abbreviation: 'MD' },
+            fipsCode: '2400500000',
+          },
+        },
+      ],
+    });
+    const { ctx } = scriptedRun(
+      () => ({ kind: 'body', contentType: 'application/json', etag: '"fvap-1"', body: page }),
+      new Date('2026-12-25T12:00:00Z'),
+    );
+    const first = await fetchFvapElectionOffices(ctx, { minRows: 1 });
+    expect(first.rows[0]?.fips_code).toBe('2400500000');
+
+    const key = contactFeedSnapshotKey('fvap-election-offices');
+    const schema = createContactFeedSnapshotSchema(FvapOfficeRowSchema);
+    const snapshot = await ctx.bucket.readIndexFile(key, schema);
+    if (snapshot === null) throw new Error('no snapshot');
+    const older = snapshot.rows.map((row) => {
+      const copy = { ...row };
+      delete copy.fips_code;
+      return copy;
+    });
+    await ctx.bucket.putJson(key, { ...snapshot, rows: older }, schema);
+    const second = await fetchFvapElectionOffices(ctx, { minRows: 1 });
+    expect(second.status).toBe('updated');
+    expect(second.rows[0]?.fips_code).toBe('2400500000');
+    expect((await fetchFvapElectionOffices(ctx, { minRows: 1 })).status).not.toBe('updated');
   });
 });
