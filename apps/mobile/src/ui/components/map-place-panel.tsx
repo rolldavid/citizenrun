@@ -499,7 +499,7 @@ type ContentProps = Pick<
 > & {
   onHoverOffice: MapPlaceProps['onHoverOffice'];
   gutter: number;
-  /** The caution after the last row. */
+  /** The caution after the last row; not said where there is none. */
   caution: string;
   /** The height of the first thing under the header, which the peek shows. */
   onFirstHeight?: (height: number) => void;
@@ -587,6 +587,7 @@ export function Content({
             onFirstHeight(event.nativeEvent.layout.height);
           },
         };
+  const none = status === 'empty' || (groups === undefined ? offices : groups).length === 0;
   let list: ReactNode;
   if (status === 'loading') {
     list = LOADING_ROWS.map((index) => (
@@ -594,7 +595,7 @@ export function Content({
         <Skeleton shape="row" />
       </View>
     ));
-  } else if (status === 'empty' || (groups === undefined ? offices : groups).length === 0) {
+  } else if (none) {
     list = (
       <View style={[EMPTY, sides]} {...first}>
         <Text role="body">{emptyText}</Text>
@@ -630,7 +631,8 @@ export function Content({
   return (
     <>
       {list}
-      {status === 'loading' ? null : <Caution text={caution} gutter={gutter} />}
+      {/* Said of offices: with none there is nothing to confirm. */}
+      {status === 'loading' || none ? null : <Caution text={caution} gutter={gutter} />}
     </>
   );
 }

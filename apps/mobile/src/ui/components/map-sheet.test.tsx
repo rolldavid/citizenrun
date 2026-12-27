@@ -338,8 +338,8 @@ describe('MapSheet', () => {
         // What stands under the box is added after the last row, so every row can be scrolled to.
         const hidden = TOPS[props.initialDetent ?? 'half'];
         expect(part(testID, 'foot').style.height, state).toBe(`${String(hidden)}px`);
-        // Who to confirm with is said of offices: not while none has come.
-        if (props.status === 'loading') {
+        // Who to confirm with is said of offices: not while none has come, nor where there is none.
+        if (props.status !== 'ready') {
           expect(root.textContent, state).not.toContain(props.caution);
         } else {
           expect(root.textContent, state).toContain(props.caution);
@@ -364,7 +364,7 @@ describe('MapSheet', () => {
         // As high as what it holds, and never higher than its column.
         expect(panel.style.flexGrow, state).toBe('');
         expect(panel.style.flexShrink, state).toBe('1');
-        if (props.status === 'loading') {
+        if (props.status !== 'ready') {
           expect(panel.textContent, state).not.toContain(props.caution);
         } else {
           expect(panel.textContent, state).toContain(props.caution);
@@ -865,8 +865,8 @@ describe('MapSheet', () => {
       expect(within(list).getByText(text), state).toBeTruthy();
       expect(rows(STATES[state].testID), state).toHaveLength(0);
       expect(within(list).queryAllByRole('progressbar'), state).toHaveLength(0);
-      // The caution line still closes the sheet.
-      expect(within(list).getByText(STATES[state].caution), state).toBeTruthy();
+      // With no office there is nothing to confirm.
+      expect(within(list).queryByText(STATES[state].caution), state).toBeNull();
     }
 
     // A ready place with no office says the same.

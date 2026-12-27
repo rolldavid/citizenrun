@@ -1092,19 +1092,20 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // The levels this tile version draws. A map told of no source yet (its resources are still on their way) offers every level.
   const known = LEVEL_ORDER.filter((each) => firstZoomOf(each) !== null);
   const drawnLevels = known.length === 0 ? LEVEL_ORDER : known;
-  const wordsBeside = size === null || size.width >= mapStyle.levelWordsFrom;
-  const wideWords = size === null || size.width >= mapStyle.wideButtonWordsFrom;
-  const wideBeside = size === null || size.width >= mapStyle.wideButtonBesideFrom;
+  // Larger text needs that much more of the map's width for the same words.
+  const wordRoom = size === null ? Infinity : size.width / theme.textScale;
+  const wordsBeside = wordRoom >= mapStyle.levelWordsFrom;
+  const wideWords = wordRoom >= mapStyle.wideButtonWordsFrom;
+  const wideBeside = wordRoom >= mapStyle.wideButtonBesideFrom;
   // On a desktop, where the map can be made wide, the locate and zoom buttons stand at the bottom right.
   const controlsBelow = wide !== null;
   // Beside the list a map can be too narrow for a whole note and the zoom buttons at its right.
-  const notesWidth =
-    controlsBelow && size !== null
-      ? Math.min(
-          mapStyle.noticeMaxWidth,
-          size.width - 2 * mapStyle.controlInset - sizes.target - space.x2,
-        )
-      : mapStyle.noticeMaxWidth;
+  const notesWidth = Math.min(
+    mapStyle.noticeMaxWidth * theme.textScale,
+    size === null
+      ? Infinity
+      : size.width - 2 * mapStyle.controlInset - (controlsBelow ? sizes.target + space.x2 : 0),
+  );
   const notice = noticeKindFor({
     isOffline,
     status: status.kind,

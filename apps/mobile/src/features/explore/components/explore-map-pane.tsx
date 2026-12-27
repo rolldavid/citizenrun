@@ -114,10 +114,17 @@ export function ExploreSheet({
   const shown = presentSheet(sheet, { issueId }, t, ctx, focusHeading);
   // Until the list answers, the place's number is the one that was pressed on the map.
   const told = sheet.listCount ?? null;
-  const place =
-    shown.place !== null && shown.place.countLabel === null && told !== null
-      ? { ...shown.place, countLabel: t('explore:map.placeCount', { count: told }) }
-      : shown.place;
+  let { place } = shown;
+  if (place !== null) {
+    const held = sheet.byLevel === null ? sheet.place?.of : sheet.byLevel.total;
+    const failed = sheet.errorCode ?? sheet.byLevel?.errorCode ?? null;
+    if (shown.status === 'empty' && failed === null && held === 0) {
+      // The line under the head says that there is none: a count of none says it twice.
+      place = { ...place, countLabel: null };
+    } else if (place.countLabel === null && told !== null) {
+      place = { ...place, countLabel: t('explore:map.placeCount', { count: told }) };
+    }
+  }
   const back = sheet.back ?? null;
   return (
     <parts.MapSheet

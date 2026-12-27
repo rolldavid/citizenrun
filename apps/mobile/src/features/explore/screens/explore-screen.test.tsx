@@ -708,6 +708,33 @@ describe('ExploreScreenView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('says once that a place has no office, with no count of none and nothing to confirm', () => {
+    draw(fixtures.exploreMapSheetEmpty, EXPANDED);
+    const { textContent } = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
+    expect(textContent).toContain('No offices here match your filters.');
+    expect(textContent).not.toContain('0 offices');
+    expect(textContent).not.toContain('Confirm with your election office.');
+  });
+
+  it('gives the map a phone’s whole screen, with the controls on it', () => {
+    draw(fixtures.exploreMap);
+    // The heading is there to be read out, and takes no room.
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.closest('[style*="width: 1px"]')).not.toBeNull();
+    const map = screen.getByTestId(EXPLORE_TEST_IDS.mapStatus);
+    const chips = screen.getByTestId('explore.mode-map');
+    expect(chips.getAttribute('aria-label')).toBe('Map');
+    let floating: HTMLElement | null = chips;
+    while (floating !== null && floating.style.position !== 'absolute') {
+      floating = floating.parentElement;
+    }
+    expect(floating?.contains(map)).toBe(false);
+    // A chosen place needs the room more than the issues do.
+    draw(fixtures.exploreMapSelected);
+    expect(screen.queryByTestId('explore.mode-map')).toBeNull();
+    expect(screen.getByTestId('explore.level')).toBeTruthy();
+  });
+
   it('asks for a closer look where the area holds too many offices', () => {
     draw(fixtures.exploreMapSheetTooLarge);
     layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);
