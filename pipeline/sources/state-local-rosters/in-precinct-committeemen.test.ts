@@ -1,15 +1,38 @@
+import { dirname, join } from 'node:path';
+import { Readable } from 'node:stream';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import type { RunContext } from '../../lib/runner.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import { matchDirectoryUnit, matchPartyOffice } from '../../stages/local/directory-match.ts';
 import type { DirectoryUnitRef } from '../../stages/local/directory-match.ts';
-import { inCommitteemanCandidateKey } from '../state-results/in.ts';
+import { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from '../../stages/local/readers/index.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
+import {
+  IN_2024_PRIMARY_CSV_URL,
+  IN_2024_PRIMARY_SETTINGS_URL,
+  IN_2026_PRIMARY_CSV_URL,
+  IN_2026_PRIMARY_SETTINGS_URL,
+  inCommitteemanCandidateKey,
+} from '../state-results/in.ts';
 import {
   buildInPrecinctCommitteemenRows,
+  IN_2024_CANDIDATE_LIST_PDF_URL,
+  IN_2026_CANDIDATE_LIST_XLSX_URL,
   IN_PRECINCT_COMMITTEEMEN,
+  normalizeInCountyPrecinctLabel,
   parseIn2024CandidateListPdfItems,
   parseIn2026CandidateListXlsx,
+  readInPrecinctCommitteemen,
 } from './in-precinct-committeemen.ts';
 import type { PdfItem } from './va.ts';
+
+const FIXTURES_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '__fixtures__',
+  'in-precinct-committeemen',
+);
 
 function buildMinimalXlsx(rows: readonly (readonly string[])[]): Buffer {
   const strings: string[] = [];
@@ -361,5 +384,179 @@ describe('Indiana Precinct Committeemen roster builder', () => {
       ]),
     });
     expect(vigoPlaced).toEqual({ slug: 'in-vigo-01a', seat: '01-A' });
+  });
+
+  it('normalizes verified Indiana county precinct labels without guessing on ambiguous labels', () => {
+    expect(normalizeInCountyPrecinctLabel('Porter', 'Cen 01')).toBe('Center 01');
+    expect(normalizeInCountyPrecinctLabel('Porter', 'Wst 07')).toBe('Westchester 07');
+    expect(normalizeInCountyPrecinctLabel('Porter', 'Ptg 35')).toBe('Portage 35');
+    expect(normalizeInCountyPrecinctLabel('Porter', 'Unn 7')).toBe('Union 7');
+    expect(normalizeInCountyPrecinctLabel('Madison', '1-2')).toBe('Anderson 1-2');
+    expect(normalizeInCountyPrecinctLabel('Madison', 'AND. TWP. 1')).toBe('Anderson Twp 1');
+    expect(normalizeInCountyPrecinctLabel('Madison', 'FALL CK. 10')).toBe('FALL Creek 10');
+    expect(normalizeInCountyPrecinctLabel('Madison', 'Stony Creek 3')).toBe('Stoney Creek 3');
+    expect(normalizeInCountyPrecinctLabel('Harrison', 'North East Harrison')).toBe(
+      'Harrison Northeast',
+    );
+    expect(normalizeInCountyPrecinctLabel('Harrison', 'North Blue River')).toBe('Blue River North');
+    expect(normalizeInCountyPrecinctLabel('Hancock', 'Brandywine 01-E')).toBe('BW-01 E');
+    expect(normalizeInCountyPrecinctLabel('Hancock', 'Buck Creek 05')).toBe('BC-05');
+    expect(normalizeInCountyPrecinctLabel('Hancock', 'G-04 C')).toBe('G-04 Central');
+    expect(normalizeInCountyPrecinctLabel('Jefferson', '2-1')).toBe('Madison 02-01');
+    expect(normalizeInCountyPrecinctLabel('Dubois', 'MADJAS North')).toBe('Madison - Jasper N');
+    expect(normalizeInCountyPrecinctLabel('Franklin', 'Oldenburg Corp')).toBe('Oldenburg');
+    expect(normalizeInCountyPrecinctLabel('Orange', 'French Lick West West Baden')).toBe(
+      'FLW Westbaden',
+    );
+    expect(normalizeInCountyPrecinctLabel('Randolph', 'Winchester 1 and 2')).toBe(
+      'Winchester 01_02',
+    );
+    expect(normalizeInCountyPrecinctLabel('Owen', 'Marion')).toBe('Marion');
+  });
+
+  it('wires readInPrecinctCommitteemen into DIRECTORY_READERS.IN and runs end-to-end against real saved official excerpts', async () => {
+    const inReaders = DIRECTORY_READERS['IN'] ?? [];
+    expect(inReaders.some(([key]) => key === IN_PRECINCT_COMMITTEEMEN.key)).toBe(true);
+    expect(GATED_DIRECTORY_READERS.has(IN_PRECINCT_COMMITTEEMEN.key)).toBe(false);
+
+    const [s24, s26, csv24, csv26, xlsx26, pdf24Json] = await Promise.all([
+      readSavedSample(join(FIXTURES_DIR, '2024-settings.json')),
+      readSavedSample(join(FIXTURES_DIR, '2026-settings.json')),
+      readSavedSample(join(FIXTURES_DIR, '2024-primary-excerpt.csv')),
+      readSavedSample(join(FIXTURES_DIR, '2026-primary-excerpt.csv')),
+      readSavedSample(join(FIXTURES_DIR, '2026-candidates-excerpt.xlsx')),
+      readSavedSample(join(FIXTURES_DIR, '2024-candidates-excerpt.json')),
+    ]);
+    const pdf24Pages = JSON.parse(Buffer.from(pdf24Json.bytes).toString('utf8')) as PdfItem[][];
+    const urlPayloads = new Map<string, Uint8Array>([
+      [IN_2024_PRIMARY_SETTINGS_URL, s24.bytes],
+      [IN_2026_PRIMARY_SETTINGS_URL, s26.bytes],
+      [IN_2024_PRIMARY_CSV_URL, csv24.bytes],
+      [IN_2026_PRIMARY_CSV_URL, csv26.bytes],
+      [IN_2026_CANDIDATE_LIST_XLSX_URL, xlsx26.bytes],
+      [IN_2024_CANDIDATE_LIST_PDF_URL, new Uint8Array([0x25, 0x50, 0x44, 0x46])],
+    ]);
+
+    const seenTransient: string[] = [];
+    const fetcher: Fetcher = {
+      fetch() {
+        return Promise.reject(new Error('unexpected non-stream fetch'));
+      },
+      download() {
+        return Promise.reject(new Error('unexpected download'));
+      },
+      async stream(req, consume) {
+        if (req.transientStream === true) seenTransient.push(req.url);
+        const bytes = urlPayloads.get(req.url);
+        if (bytes === undefined) {
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        }
+        const outcome = await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'application/octet-stream',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.byteLength,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.byteLength,
+          aborted: outcome === 'abort',
+        };
+      },
+    };
+    const ctx = { today: '2026-12-27', fetcher } as unknown as RunContext;
+
+    const read = await readInPrecinctCommitteemen(ctx, {
+      readPdf: () => Promise.resolve(pdf24Pages),
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+
+    expect(seenTransient).toHaveLength(6);
+    expect(read.counts.documents).toBe(6);
+    expect(read.counts.droppedContact).toBe(0);
+    expect(read.rows.length).toBeGreaterThanOrEqual(45);
+
+    // Check both parties and both certified + lone-filer rows are present.
+    const demCert = read.rows.filter(
+      (r) => r.party === 'Democratic' && r.quote.includes('certified winner'),
+    );
+    const repCert = read.rows.filter(
+      (r) => r.party === 'Republican' && r.quote.includes('certified winner'),
+    );
+    const demLone = read.rows.filter(
+      (r) => r.party === 'Democratic' && r.quote.includes('unopposed, not on ballot'),
+    );
+    const repLone = read.rows.filter(
+      (r) => r.party === 'Republican' && r.quote.includes('unopposed, not on ballot'),
+    );
+    expect(demCert.length).toBeGreaterThanOrEqual(10);
+    expect(repCert.length).toBeGreaterThanOrEqual(20);
+    expect(demLone.length).toBeGreaterThanOrEqual(6);
+    expect(repLone.length).toBeGreaterThanOrEqual(15);
+
+    // Real-data bug fixes verified on the official excerpts:
+    // 1. Floyd Georgetown 2 & 3 and Knox Bicknell 1 & 2 separate cleanly.
+    expect(
+      read.rows.filter((r) => r.unit.name === 'Floyd County Republican Party').map((r) => r.seat),
+    ).toEqual(['Georgetown 2', 'Georgetown 3']);
+    expect(
+      read.rows
+        .filter(
+          (r) =>
+            r.unit.name === 'Knox County Republican Party' && (r.seat ?? '').startsWith('Bicknell'),
+        )
+        .map((r) => r.seat),
+    ).toEqual(['Bicknell 1', 'Bicknell 2']);
+    // 2. Cass County zero-vote mismatch resolves to Boone (not Adams).
+    expect(read.rows.find((r) => r.unit.name === 'Cass County Republican Party')?.seat).toBe(
+      'Boone',
+    );
+    // 3. Adams County XLSX typo `Admas County` normalizes to Adams County.
+    expect(
+      read.rows.find((r) => r.unit.name === 'Adams County Democratic Party' && r.seat === 'French'),
+    ).toBeDefined();
+    // 4. Lake County Dyer `D 01`/`D 02`/`D 03` preserves `D` prefix; Lake `Ec 17/23/31/35` all distinct.
+    expect(
+      read.rows.filter((r) => r.unit.name === 'Lake County Democratic Party').map((r) => r.seat),
+    ).toEqual(['D 02', 'D 03', 'Ec 17', 'Ec 23', 'Ec 31', 'Ec 35']);
+    // 5. Vermillion `Vermillion 01`/`02` preserved despite matching county stem.
+    expect(
+      read.rows
+        .filter((r) => r.unit.name === 'Vermillion County Republican Party')
+        .map((r) => r.seat),
+    ).toEqual(['Vermillion 01', 'Vermillion 02']);
+    // 6. Decatur comma-joined JurisdictionName falls back to Office (`Fugit`, `Marion`).
+    expect(
+      read.rows.filter((r) => r.unit.name === 'Decatur County Republican Party').map((r) => r.seat),
+    ).toEqual(['Fugit', 'Marion']);
+    // 7. Dubois `Precicnt` typo & `MADJAS North` parsed and normalized cleanly.
+    expect(
+      read.rows.filter((r) => r.unit.name === 'Dubois County Republican Party').map((r) => r.seat),
+    ).toEqual(['Jefferson 1', 'Madison - Jasper N']);
+
+    // Uncertified settings.json must fail closed with `format`.
+    const uncertifiedSettings = Buffer.from(
+      JSON.stringify({
+        Root: {
+          CurrentElection: '05/05/2026',
+          ElectionType: 'P',
+          Certified: 'F',
+        },
+      }),
+      'utf8',
+    );
+    urlPayloads.set(IN_2026_PRIMARY_SETTINGS_URL, uncertifiedSettings);
+    const uncertifiedRead = await readInPrecinctCommitteemen(ctx, {
+      readPdf: () => Promise.resolve(pdf24Pages),
+    });
+    expect(uncertifiedRead).toMatchObject({
+      kind: 'format',
+      directory: IN_PRECINCT_COMMITTEEMEN.key,
+    });
   });
 });
