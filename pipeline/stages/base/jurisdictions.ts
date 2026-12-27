@@ -111,6 +111,45 @@ export function unitJurisdictionRow(input: UnitRowInput): BJurisdiction {
   });
 }
 
+/** A civil township unit derived from TIGER COUSUB when the Census of Governments lists none (e.g. Iowa). */
+export function cousubTownshipJurisdictionRow(input: {
+  readonly state: string;
+  readonly geoid: string;
+  readonly name: string;
+  readonly population: { readonly value: number; readonly meta: FieldMetaRow } | null;
+  readonly register: TimezoneRegister;
+  readonly label: readonly [number, number] | null;
+  readonly checkedAt: string;
+}): BJurisdiction {
+  const fieldMeta: FieldMetaMap = {};
+  if (input.population !== null) fieldMeta['population'] = input.population.meta;
+  const timezone = unitTimezone(input.register, input.state, {
+    kind: 'township',
+    fips_state: input.geoid.slice(0, 2),
+    fips_county: input.geoid.slice(2, 5),
+  });
+  const zoneMeta =
+    timezone === null ? null : zoneProof(input.register, input.state, input.checkedAt);
+  if (zoneMeta !== null) fieldMeta['timezone'] = zoneMeta;
+  return BJurisdictionSchema.parse({
+    source_key: `tiger:cousub:${input.geoid}`,
+    kind: 'township',
+    name: input.name,
+    state: input.state,
+    census_id: null,
+    parent_key: null,
+    population: input.population?.value ?? null,
+    website: null,
+    timezone,
+    budget_cents: null,
+    budget_year: null,
+    census_active: null,
+    label_lng: input.label?.[0] ?? null,
+    label_lat: input.label?.[1] ?? null,
+    field_meta: fieldMeta,
+  });
+}
+
 /** The state's own row: the TIGER STATE name, the ACS population and the default zone. */
 export function stateJurisdictionRow(input: {
   readonly state: string;

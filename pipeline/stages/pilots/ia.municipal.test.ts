@@ -129,9 +129,7 @@ describe('Iowa municipal family', () => {
     );
   });
 
-  it('writes the city type and no township type', () => {
-    // The listing counts no Iowa township as a government: the township trustees and clerk
-    // (Iowa Code 39.22) have no unit to attach to.
+  it('writes the city and township types', () => {
     expect(
       fragment.template.government_types
         .filter((type) => type.kind === 'city' || type.kind === 'township')
@@ -149,7 +147,92 @@ describe('Iowa municipal family', () => {
           'city-council',
         ],
       ],
+      ['township', 'township', null, ['township-trustees', 'township-clerk']],
     ]);
+  });
+
+  it('expands an elected Iowa township into a 3-seat trustee board and 1-seat clerk, and excludes appointed townships', async () => {
+    const baseUnits = await loadPilotUnits(FIXTURE);
+    const electedKey = 'tiger:cousub:1900166810';
+    const appointedKey = 'tiger:cousub:1900125950';
+    const mtVernonKey = 'tiger:cousub:1903354480';
+    const makeTownship = (key: string, name: string, population: number) => ({
+      jurisdiction: {
+        source_key: key,
+        kind: 'township' as const,
+        name,
+        state: 'IA',
+        census_id: null,
+        parent_key: null,
+        population,
+        website: null,
+        timezone: 'America/Chicago',
+        budget_cents: null,
+        budget_year: null,
+        census_active: null,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      },
+      district: {
+        source_key: key,
+        jurisdiction_key: key,
+        name,
+        level: 'local' as const,
+        geometry_quality: 'exact' as const,
+        geom_hash: '0'.repeat(64),
+        population,
+        population_18: Math.round(population * 0.78),
+        lean: null,
+        lean_basis: null,
+        field_meta: {},
+      },
+    });
+    const extra = [
+      makeTownship(electedKey, 'Richland township', 210),
+      makeTownship(appointedKey, 'Eureka township', 180),
+      makeTownship(mtVernonKey, 'Mount Vernon township', 310),
+    ];
+    const withTownships = {
+      ...baseUnits,
+      jurisdictions: [...baseUnits.jurisdictions, ...extra.map((e) => e.jurisdiction)],
+      districts: [...baseUnits.districts, ...extra.map((e) => e.district)],
+    };
+    const templatePath = join(dir, 'ia.yaml');
+    const twpRun = await runPilotExpansion({
+      templatePath,
+      rules,
+      units: withTownships,
+      today: TODAY,
+      now: NOW,
+    });
+    expect(
+      officesOf(twpRun, electedKey)
+        .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+    ).toEqual([
+      ['Richland township Board of Trustees', 'township-board', 3, false],
+      ['Richland township Clerk', 'township-officer', 1, false],
+    ]);
+    const trustees = officesOf(twpRun, electedKey).find(
+      (o) => o.office_type_id === 'township-board',
+    );
+    const clerk = officesOf(twpRun, electedKey).find(
+      (o) => o.office_type_id === 'township-officer',
+    );
+    expect([trustees?.term_years, trustees?.partisan, trustees?.district_key]).toEqual([
+      4,
+      false,
+      electedKey,
+    ]);
+    expect([clerk?.term_years, clerk?.partisan, clerk?.district_key]).toEqual([
+      4,
+      false,
+      electedKey,
+    ]);
+    // Appointed-officer townships (Iowa Code § 39.22(1)) show 0 offices, 0 seats, 0 placeholders.
+    expect(officesOf(twpRun, appointedKey)).toEqual([]);
+    expect(officesOf(twpRun, mtVernonKey)).toEqual([]);
   });
 
   it('a city on the default form gets its mayor and five council members', () => {
@@ -258,6 +341,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'des-moines-council-wards': DES_MOINES_BODY,
   mayor: MAYOR_POWERS,
   'city-council': [...COUNCIL_COMMON, ['police-jail-budget', 2, code('372.4')]],
+  'township-trustees': [['property-tax-levy', 3, code('359.43')]],
+  'township-clerk': [['property-tax-levy', 2, code('359.49')]],
 };
 
 describe('Iowa statute pass, municipal', () => {
@@ -409,7 +494,9 @@ describe('Iowa statute pass, municipal', () => {
     };
     for (const key of Object.keys(STATUTE_POWERS)) {
       expect(entry(key).term_start?.value, key).toEqual(rollJan1);
-      expect(entry(key).term_start?.citation, key).toBe('Iowa Code 376.2');
+      expect(entry(key).term_start?.citation, key).toBe(
+        key.startsWith('township-') ? 'Iowa Code 39.8' : 'Iowa Code 376.2',
+      );
     }
     expect(mergedOffice(ALTOONA, 'Altoona city Mayor').term_years).toBe(2);
   });
