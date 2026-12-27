@@ -1,0 +1,11 @@
+{
+  "url": "https://wcmea.com/find-your-coroner-or-medical-examiner/jackson-county",
+  "fetchedAt": "2026-12-27T10:03:22.929Z",
+  "sha256": "c16a2844b3bc5540063796999c6c87720c32145f73296a7a0edd7bb3ee077275",
+  "contentType": "text/html",
+  "originalSha256": "009ba7c5fa8c51e2ed08373fdce3fad334e4cc5b690e70d24bc5418852144536",
+  "transformations": [
+    "Extracted county profile article keeping only county heading, Name, and Title fields",
+    "Removed all address, phone, fax, dispatch, and email contact fields"
+  ]
+}

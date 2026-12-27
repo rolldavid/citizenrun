@@ -2553,6 +2553,30 @@
       "state": "MS",
       "status": "review",
       "notes": "Mississippi county officials roster cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "review",
+      "notes": "Wisconsin WCMEA county coroner reader baseline start date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "law",
+      "notes": "Wisconsin county coroner 2023-2026 term end prior to first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "law",
+      "notes": "Wisconsin county coroner statutory term start first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
     }
   ]
 }

@@ -4,7 +4,7 @@
 // ES&S Electionware / Dominion summary PDFs, county HTML tables, and CSV exports) for November 3,
 // 2026 Wisconsin county constitutional officers whose 4-year terms begin January 4, 2027
 // (Wis. Stat. § 59.20(2)(b), (2)(bm)): Sheriff (72 counties), Clerk of Circuit Court (72 counties),
-// and Coroner (26 counties).
+// and Coroner (20 active elected-coroner counties for 2027-2030).
 //
 // Enforces a strict content-based official/canvass guard: ANY file whose text prints `UNOFFICIAL`
 // (or preliminary/draft/pre-canvass markers) is rejected regardless of filename or URL — even when
@@ -158,7 +158,8 @@ export const WI_COUNTY_CANVASS_CATALOG: readonly WiCountyCanvassSource[] = Objec
     fips: '55011',
     county: 'Buffalo County',
     censusKey: 'census:177053',
-    directCanvassUrl: null,
+    directCanvassUrl:
+      'https://www.buffalocountywi.gov/wp-content/uploads/November-2026-Tabular-Statement-of-Votes-Cast-Website-7.pdf',
     indexPageUrl:
       'https://www.buffalocountywi.gov/departments/county-clerk/elections/election-results/',
     formatHint: 'pdf',
@@ -294,9 +295,10 @@ export const WI_COUNTY_CANVASS_CATALOG: readonly WiCountyCanvassSource[] = Objec
     fips: '55049',
     county: 'Iowa County',
     censusKey: 'census:136505',
-    directCanvassUrl: null,
+    directCanvassUrl:
+      'https://www.iowacountywi.gov/media/Elections/2026%20General%20Certification%20Report.pdf',
     indexPageUrl: 'https://www.iowacountywi.gov/elections',
-    formatHint: 'page',
+    formatHint: 'pdf',
   },
   {
     fips: '55051',
