@@ -1386,6 +1386,29 @@ function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef
       });
       if (byNumberedUnit.length === 1) return byNumberedUnit[0]?.source_key ?? null;
     }
+
+    // Kansas Unified School Districts (K.S.A. 72-1071) carry unique statewide 3-digit USD numbers
+    // while state profiles and Census differ in spelling or town-vs-county naming for ~30 districts
+    // (e.g., Rawlins/Rawlings 105, Erie-Galesburg/Erie-St Paul 101, Trego County/Wakeeney 208).
+    // Fall back to the unique 3-digit USD number within Kansas school districts only after all
+    // name rules miss.
+    const ksState = scopedUnits.find((unit) => unit.state !== undefined)?.state;
+    if (ksState === 'KS') {
+      const ksUsdNumber = (text: string): string | null => {
+        const normalized = schoolDistrictKey(text);
+        const match =
+          /\b(?:unified\s+school\s+district|school\s+district)\s+(\d{3})\b/u.exec(normalized) ??
+          /\b(\d{3})\s+unified\s+school\s+district\b/u.exec(normalized);
+        return match?.[1] ?? null;
+      };
+      const rowUsd = ksUsdNumber(row.unit_name);
+      if (rowUsd !== null) {
+        const byUsd = scopedUnits.filter(
+          (unit) => kinds.includes(unit.kind) && ksUsdNumber(unit.name) === rowUsd,
+        );
+        if (byUsd.length === 1) return byUsd[0]?.source_key ?? null;
+      }
+    }
     return null;
   }
 
