@@ -18,7 +18,10 @@ export type ContactTarget = {
 
 const addresses = new WeakMap<ContactTarget, string>();
 
-function addressOf(point: ContactPointView): string | null {
+/** What a target is made from: a contact point, or the phone of an election office. */
+type ContactValue = Pick<ContactPointView, 'kind' | 'value'> & Partial<ContactPointView>;
+
+function addressOf(point: ContactValue): string | null {
   switch (point.kind) {
     case 'phone':
       return usPhoneHref(point.value);
@@ -34,7 +37,7 @@ function addressOf(point: ContactPointView): string | null {
 }
 
 /** The target of a contact point; null for one that is neither a phone nor a mailbox, or not a valid one. */
-export function contactTargetOf(point: ContactPointView): ContactTarget | null {
+export function contactTargetOf(point: ContactValue): ContactTarget | null {
   const address = addressOf(point);
   if (address === null) {
     return null;

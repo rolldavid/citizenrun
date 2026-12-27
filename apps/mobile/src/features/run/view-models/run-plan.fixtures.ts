@@ -64,6 +64,7 @@ const BASE: PlanReady = {
   onSetFiled: noop,
   onWithdraw: noop,
   onOpenSource: noop,
+  onOpenContact: () => Promise.resolve('opened'),
 };
 
 /** The base with another plan; the calendar's dates follow the plan. */
@@ -410,6 +411,21 @@ export const runPlanConflict = ready(
     deadlineConflict: CONFLICT,
     election:
       BASE_PLAN.election === null ? null : { ...BASE_PLAN.election, deadlineConflict: CONFLICT },
+  }),
+) satisfies RunPlanViewModel;
+
+/** The clerk of the town, whom the caution under the deadline sends a person to. */
+export const runPlanElectionOffice = ready(
+  withPlan({
+    ...BASE_PLAN,
+    electionOffice: {
+      desk: 'clerk',
+      place: { name: 'Fixture Wren town', kind: 'township', state: 'WI' },
+      phone: '(336) 555-2368',
+      pageUrl: 'https://www.wrentown.example/clerk',
+      sourceUrl: 'https://www.wrentown.example/clerk',
+      checkedOn: '2026-12-20',
+    },
   }),
 ) satisfies RunPlanViewModel;
 

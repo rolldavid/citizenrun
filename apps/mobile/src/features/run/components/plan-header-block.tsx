@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { DeadlineBlock } from '@/ui/components/deadline-block';
+import { ElectionOfficeRow } from '@/ui/components/election-office-row';
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { Icon } from '@/ui/components/icon';
@@ -12,6 +13,7 @@ import { Notice } from '@/ui/components/notice';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { presentDeadlineBlock } from '@/ui/present';
+import { presentElectionOffice } from '@/ui/present/present-election-office';
 import { size, space } from '@/ui/tokens';
 
 import { planDeadline, presentTrackFacts } from './present-run-plan';
@@ -34,11 +36,14 @@ const TITLE: ViewStyle = {
 const TITLE_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
 const PLACE: ViewStyle = { marginTop: space.x1 };
 const DEADLINE: ViewStyle = { marginTop: space.x4 };
+// Nearer to the caution it belongs to than to what follows.
+const ELECTION_OFFICE: ViewStyle = { marginTop: space.x2, marginBottom: space.x2 };
 const INCUMBENT: ViewStyle = { marginTop: space.x6 };
 
 /**
  * Blocks 1 and 2: what stands in the way of the plan, said first; then the office and its deadline
- * with its date, its confidence, its source and the caution; then the dates of a holder's own track.
+ * with its date, its confidence, its source and the caution; the election office it means; then the
+ * dates of a holder's own track.
  */
 export function PlanHeaderBlock({
   data,
@@ -64,6 +69,7 @@ export function PlanHeaderBlock({
           t,
           ctx,
         );
+  const electionOffice = presentElectionOffice(plan.electionOffice, t, ctx);
   const notices: {
     key: string;
     kind: 'info' | 'warning';
@@ -159,6 +165,16 @@ export function PlanHeaderBlock({
             {...block}
             headline={block.state === 'unknown' ? t('office:field.filingDeadline') : block.headline}
           />
+          {/* Whom the plan's "your election office" means, said once and first. */}
+          {electionOffice === null ? null : (
+            <View style={ELECTION_OFFICE}>
+              <ElectionOfficeRow
+                {...electionOffice}
+                onOpenContact={data.onOpenContact}
+                testID="run.election-office"
+              />
+            </View>
+          )}
         </View>
       )}
       {plan.incumbentTrack === null ? null : (

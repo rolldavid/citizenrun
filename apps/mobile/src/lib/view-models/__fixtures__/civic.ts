@@ -280,6 +280,7 @@ export function fixtureDeclarationDetail(
       steps: [],
       governmentEndsOn: { value: null, meta: null },
       whereToFile: { value: null, meta: null },
+      electionOffice: null,
       fee: { value: null, meta: null },
       signatures: { required: { value: null, meta: null }, rowsPerSheet: null, sheetsToPrint: null },
       petition: { required: null, collected: null, updatedAt: null, due: null },

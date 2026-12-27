@@ -391,6 +391,7 @@ describe('links', () => {
     expect(using(/\bcontactTargetOf\(/)).toEqual([
       'features/office/view-models/office-contact.ts',
       'lib/contact-target.ts',
+      'ui/present/present-election-office.ts',
     ]);
     expect(using(/['"`](?:tel|sms|mailto):/)).toEqual([
       'lib/contact-target.ts',

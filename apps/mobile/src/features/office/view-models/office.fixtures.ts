@@ -481,6 +481,7 @@ const OFFICE: OfficeDetail = {
   contactUrl: null,
   voterInfoUrl: 'https://example.test/fixture-where-to-vote',
   contactPoints: null,
+  electionOffice: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
   eligibility: [
@@ -3547,4 +3548,19 @@ export const officeWinTextScale: OfficeViewModel = ready(
     }),
     { part: 'money' },
   ),
+);
+
+/** The phone of the county's elections office, under the deadline's caution. */
+export const officeElectionOffice: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    electionOffice: {
+      desk: 'elections',
+      place: { name: 'Fixture Wren County', kind: 'county', state: 'NC' },
+      phone: '(336) 555-2368',
+      pageUrl: null,
+      sourceUrl: 'https://www.wrencounty.example/elections',
+      checkedOn: '2026-11-09',
+    },
+  }),
 );

@@ -2798,6 +2798,37 @@ describe('the office in depth', () => {
     );
   });
 
+  it('the election office stands once, under the sentence that sends a person to it', () => {
+    const onOpenContact = vi.fn<OfficeReadyData['onOpenContact']>(() => Promise.resolve('opened'));
+    const vm = readyWith({ ...dataOf(fixtures.officeElectionOffice), onOpenContact });
+    for (const [width, height] of [[360, 740], [430, 932], MEDIUM, EXPANDED] as const) {
+      setViewport(width, height);
+      draw(vm);
+      const row = screen.getByTestId('office.election-office');
+      expect(row.textContent).toContain(
+        'County elections office Fixture Wren County (336) 555-2368',
+      );
+      expect(follows(screen.getByTestId('office.deadline-live'), row)).toBe(true);
+      expect(follows(row, screen.getByTestId('office.field-filingFeeCents'))).toBe(true);
+      expect(screen.getByTestId('office.deadline-live').textContent).toContain(CAUTION);
+    }
+    const call = screen.getByTestId('office.election-office-call');
+    expect(nameOf(call)).toBe('Call County elections office, 336 555 2368');
+    fireEvent.click(call);
+    expect(onOpenContact).toHaveBeenCalledOnce();
+  });
+
+  it('with no election office, or an answer that has no such key, Filing is as it was', () => {
+    const data = dataOf(fixtures.officeElectionOffice);
+    const { electionOffice, ...older } = data.office;
+    expect(electionOffice).not.toBeNull();
+    for (const office of [{ ...older, electionOffice: null }, older as typeof data.office]) {
+      draw(readyWith({ ...data, office }));
+      expect(screen.queryByTestId('office.election-office')).toBeNull();
+      expect(screen.getByTestId('office.deadline-live').textContent).toContain(CAUTION);
+    }
+  });
+
   it('one link leads to the page of the state on where to vote, once the vote is near', () => {
     draw(fixtures.officeFilingInWords);
     const link = screen.getByTestId('office.where-to-vote');

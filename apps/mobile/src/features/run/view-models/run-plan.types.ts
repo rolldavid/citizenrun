@@ -6,8 +6,10 @@ import type {
   RunPlan,
 } from '@citizenrun/shared';
 
+import type { ContactTarget } from '@/lib/contact-target';
 import type { Href, OfficeActions } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
+import type { OpenOutcome } from '@/platform/links';
 
 import type { RunCalendarEvent } from '../data/calendar-events';
 import type { RunCalendarFlow, RunPlanFill, RunPlanPush } from '../data/run-flows.types';
@@ -60,6 +62,7 @@ export type RunPlanReady =
       onSetFiled: (filed: boolean) => void; // E-RUN-04 { filed }
       onWithdraw: () => void; // E-RUN-05, then calendar.removeDeclarationEvents(id)
       onOpenSource: (url: string) => void;
+      onOpenContact: (target: ContactTarget) => Promise<OpenOutcome>; // links.openContact
     };
 
 export type RunPlanViewModel = ViewState<RunPlanReady>;

@@ -12,6 +12,7 @@ import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
+import { OfficeElectionOffice } from './office-election-office';
 import { FactGrid, SOURCES, UNDER } from './office-facts';
 import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
@@ -75,6 +76,7 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           <DeadlineBlock {...deadline} />
         </View>
       )}
+      {deadline === null ? null : <OfficeElectionOffice data={data} t={t} ctx={ctx} />}
       {filing.rows.length === 0 ? null : (
         <View style={deadline === null && partySeat === null ? null : UNDER}>
           <FactGrid rows={filing.rows} />
@@ -92,6 +94,9 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         </Link>
       )}
       <UnknownLine data={data} t={t} section="filing" />
+      {deadline === null && partySeat === null ? (
+        <OfficeElectionOffice data={data} t={t} ctx={ctx} />
+      ) : null}
       {filing.sources.length === 0 ? null : (
         <View style={SOURCES}>
           {filing.sources.map((source) => (
