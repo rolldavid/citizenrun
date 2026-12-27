@@ -8,6 +8,14 @@ import {
   readClarkCommission,
 } from '../../../sources/state-local-rosters/nv-clark-commission.ts';
 import {
+  NV_CLARK_ELECTED_OFFICIALS,
+  readNvClarkElectedOfficials,
+} from '../../../sources/state-local-rosters/nv-clark-elected.ts';
+import {
+  NV_ETHICS_ACKNOWLEDGMENTS,
+  readNvEthicsAcknowledgments,
+} from '../../../sources/state-local-rosters/nv-ethics-acknowledgments.ts';
+import {
   NV_DEMOCRATIC_STATE_CENTRAL_COMMITTEE,
   readNvDemocraticStateCentralCommittee,
   NV_REPUBLICAN_COUNTY_CHAIRS,
@@ -28,6 +36,8 @@ import {
 
 export const READERS: readonly DirectoryReader[] = [
   [NV_CLARK_COMMISSION.key, readClarkCommission],
+  [NV_CLARK_ELECTED_OFFICIALS.key, (ctx) => readNvClarkElectedOfficials(ctx)],
+  [NV_ETHICS_ACKNOWLEDGMENTS.key, readNvEthicsAcknowledgments],
   [NV_LAS_VEGAS_COUNCIL.key, readLasVegasCouncil],
   [NV_SCHOOL_WEBSITES.key, (ctx) => readNvSchoolWebsites(ctx)],
   [NV_NACO_OFFICIALS.key, (ctx) => readNvNacoOfficials(ctx)],

@@ -48307,6 +48307,58 @@
         checked_on: 2026-12-22,
       }
 
+- id: nv-clark-elected-officials
+  kind: crawl_host
+  name: 'Clark County Elected Candidates (2026) and Sitting Elected Officials Lists'
+  publisher: 'Clark County Election Department'
+  url: 'https://elections.clarkcountynv.gov/VoterRequestsTV/VoterRegistrationTotals/elecoff.pdf'
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Clark County Election Department PDF lists of 2026 elected candidates (including June primary and unopposed winners) and weekly sitting elected officials. Both PDFs are streamed without caching; home addresses, phone numbers, and emails are discarded at read time.'
+  licence_spdx: null
+  attribution: 'Clark County Election Department'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  notes: null
+  state: NV
+  hosts: [elections.clarkcountynv.gov, www.clarkcountynv.gov]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://elections.clarkcountynv.gov/VoterRequestsTV/VoterRegistrationTotals/elecoff.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+
+- id: nv-ethics-acknowledgments
+  kind: crawl_host
+  name: 'Nevada Commission on Ethics Signed Acknowledgments Feed'
+  publisher: 'Nevada Commission on Ethics'
+  url: 'https://nvcoe.advancedgrc.com/resolve-api/api/public/nvcoe/search?page=0&size=50&entityName=Filing&sort=publishedDate&sortDir=desc'
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public Nevada Commission on Ethics acknowledgment search feed (NRS 281A.500) sorted by publishedDate descending in pages of at most 50. Retains only officerName, officeTitleText, publicEntityText, filedDate, and publishedDate; seats elected improvement, television, swimming pool, and sanitation district trustees and flags changes on other local boards.'
+  licence_spdx: null
+  attribution: 'Nevada Commission on Ethics'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  notes: null
+  state: NV
+  hosts: [nvcoe.advancedgrc.com]
+  fetch_class: adapter
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://nvcoe.advancedgrc.com/resolve-api/api/public/nvcoe/search?page=0&size=50&entityName=Filing&sort=publishedDate&sortDir=desc',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+
 - id: va-casc-attorneys
   kind: crawl_host
   name: "Virginia Commonwealth's Attorneys' Services Council Directory"

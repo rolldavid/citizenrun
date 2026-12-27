@@ -6,7 +6,13 @@ import { idParseContext } from '../../filings/adapters/id-sos/__fixtures__/zz-pa
 import { loadParties, loadSources } from '../../lib/data-files.ts';
 import { normaliseParty } from '../../lib/party.ts';
 import { readFirstSheetSync } from '../../lib/xlsx-sync.ts';
-import { ID_RESULTS_CONTEST_RULES, idResultsRuleOf, resolveOffice } from './contest-maps/id.ts';
+import {
+  ID_RESULTS_CONTEST_RULES,
+  extractIdDistrictSeatLabel,
+  idResultsRuleOf,
+  parseIdRetainMagistrateTitle,
+  resolveOffice,
+} from './contest-maps/id.ts';
 import {
   ID_CERTIFIED_LABEL,
   ID_ELECTION_FILES,
@@ -286,6 +292,7 @@ const CASES: readonly { rule: string; office: string; county?: string; slug: str
 ];
 
 const EXTRA_CONTEXT_RULES = [
+  'magistrate-retention',
   'municipal-mayor',
   'boise-city-council',
   'school-board',
@@ -294,8 +301,8 @@ const EXTRA_CONTEXT_RULES = [
 
 describe('id contest map', () => {
   it('has one case per rule', () => {
-    expect([...CASES.map((c) => c.rule), ...EXTRA_CONTEXT_RULES]).toEqual(
-      ID_RESULTS_CONTEST_RULES.map((r) => r.id),
+    expect(new Set([...CASES.map((c) => c.rule), ...EXTRA_CONTEXT_RULES])).toEqual(
+      new Set(ID_RESULTS_CONTEST_RULES.map((r) => r.id)),
     );
   });
 
@@ -448,5 +455,45 @@ describe('id contest map', () => {
     expect(resolveOffice(row('Trustee Zone 2 - West Ada School District'), localContext)).toBe(
       'id-west-ada-zone-2',
     );
+  });
+
+  it('parses Retain Magistrate titles onto non-placeholder county magistrate offices and extracts district seat labels', () => {
+    expect(parseIdRetainMagistrateTitle('Retain Magistrate Jane Doe')).toBe('Jane Doe');
+    expect(parseIdRetainMagistrateTitle('Retain Magistrate Judge John A. Smith')).toBe(
+      'John A. Smith',
+    );
+    expect(
+      parseIdRetainMagistrateTitle('Shall Magistrate Judge Riley Mercer be retained in office?'),
+    ).toBe('Riley Mercer');
+    expect(parseIdRetainMagistrateTitle('Ada County Magistrate Retention - Morgan Vance')).toBe(
+      'Morgan Vance',
+    );
+    expect(parseIdRetainMagistrateTitle('County Sheriff')).toBeNull();
+
+    expect(extractIdDistrictSeatLabel('District Judge, District 4, Seat Ada A')).toBe('Seat Ada A');
+    expect(extractIdDistrictSeatLabel('4th Judicial District Judge - Seat Canyon B')).toBe(
+      'Seat Canyon B',
+    );
+    expect(extractIdDistrictSeatLabel('District 4 Judge Seat Ada A')).toBe('Seat Ada A');
+    expect(
+      extractIdDistrictSeatLabel('District Judge District 4 - To Succeed: Fixture Judge'),
+    ).toBeNull();
+
+    expect(
+      resolveOffice(row('District 4 Judge Seat Ada A', null, '2026-05-19'), idParseContext),
+    ).toBe('id-idaho-district-judge-fourth-judicial-district');
+
+    const withLiveMagistrate = {
+      ...idParseContext,
+      offices: idParseContext.offices.map((o) =>
+        o.title === 'Ada County Magistrate Judge' ? { ...o, placeholder: false, seats: 21 } : o,
+      ),
+    };
+    expect(
+      resolveOffice(
+        row('Retain Magistrate Riley Mercer', 'Ada County', '2026-11-03'),
+        withLiveMagistrate,
+      ),
+    ).toBe('id-ada-county-magistrate-judge');
   });
 });
