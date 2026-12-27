@@ -61678,20 +61678,20 @@
 
 - id: tx-tml-municipal-officials
   kind: crawl_host
-  name: 'Texas Municipal League City Officials Directory'
+  name: 'Texas Municipal League City Profiles Directory'
   publisher: 'Texas Municipal League'
-  url: https://members.tml.org/Online/Directories/TML-Directory-Officials.aspx
+  url: https://members.tml.org/Online/Directories/TML_Directory_Profile_Display.aspx
   terms_url: https://www.tml.org/124/Privacy-Policy
-  terms_read_on: 2026-12-24
-  basis: 'Public municipal officials directory opening without sign-in; robots.txt allows /Online/Directories. Retains only municipality name, elected municipal office title, optional seat/role, and official name while stripping all contact columns and appointed staff in memory.'
+  terms_read_on: 2026-12-26
+  basis: 'Public municipal city profile pages opening by numeric ID without sign-in or session cookies; robots.txt allows /Online/Directories. Retains only municipality metadata, elected municipal office titles, seat labels, explicit Position Vacant signals, and official names while stripping all contact fields and appointed staff in memory.'
   licence_spdx: null
   attribution: 'Texas Municipal League'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: TX
   hosts: [members.tml.org]
   fetch_class: adapter
-  notes: 'Filters the public TML City Officials Directory to the seven elected municipal title codes across Texas cities, towns, and villages; skips staff titles, vacancies, and all email, phone, and address fields immediately in memory.'
+  notes: 'Reads cookie-free TML city profile pages by numeric ID across 1,223 verified Texas cities, towns, and villages (with optional 1..2000 discovery); extracts Mayor and Council/Alderman/Commissioner rows, explicit Position Vacant signals, and website/meeting-schedule/government-type metadata; enforces Mayor Pro Tem council classification and two-mayor holds; undated fill-empty-only fallback behind certified results and city official pages.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
