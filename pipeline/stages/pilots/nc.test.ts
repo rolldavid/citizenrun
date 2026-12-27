@@ -475,12 +475,36 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
     const district = courts.filter((e) => e.key.startsWith('district-court-district-'));
     expect([superior.length, district.length, courts.length]).toEqual([40, 39, 79]);
     const sets = new Map(template.county_sets.map((set) => [set.id, set]));
-    expect(template.county_sets.length).toBe(80);
+    expect(template.county_sets.length).toBe(82);
     const prosecutors = template.statewide.filter((e) => e.office_type === 'district-attorney');
-    expect(prosecutors).toHaveLength(42);
+    expect(prosecutors).toHaveLength(43);
+    const prosecutorByKey = new Map(prosecutors.map((entry) => [entry.key, entry]));
+    const coveredCounties = new Map<string, string[]>();
     for (const entry of prosecutors) {
-      expect(sets.has(entry.district?.county_union ?? ''), entry.key).toBe(true);
+      const unionId = entry.district?.county_union ?? '';
+      expect(sets.has(unionId), entry.key).toBe(true);
+      for (const county of sets.get(unionId)?.counties ?? []) {
+        coveredCounties.set(county, [...(coveredCounties.get(county) ?? []), entry.key]);
+      }
     }
+    // Effective January 1, 2027 (G.S. 7A-60(a1)): all 43 prosecutorial districts partition all 100
+    // North Carolina counties once each; Catawba (37035) forms Prosecutorial District 19, while
+    // Burke (37023) and Caldwell (37027) remain in Prosecutorial District 36.
+    expect(coveredCounties.size).toBe(100);
+    expect([...coveredCounties.entries()].filter(([, owners]) => owners.length > 1)).toEqual([]);
+    expect(prosecutorByKey.get('district-attorney-prosecutorial-district-19')?.district).toEqual({
+      county_union: 'prosecutorial-district-19',
+    });
+    expect(sets.get('prosecutorial-district-19')?.counties).toEqual(['37035']);
+    expect(prosecutorByKey.get('district-attorney-prosecutorial-district-36')?.district).toEqual({
+      county_union: 'prosecutorial-district-36',
+    });
+    expect(sets.get('prosecutorial-district-36')?.counties).toEqual(['37023', '37027']);
+    // District Court District 36 keeps all three counties (Burke, Caldwell, Catawba) unchanged.
+    expect(courts.find((entry) => entry.key === 'district-court-district-36')?.district).toEqual({
+      county_union: 'district-court-district-36',
+    });
+    expect(sets.get('district-court-district-36')?.counties).toEqual(['37023', '37027', '37035']);
     for (const entry of courts) {
       expect(entry.district?.county_union, entry.key).toBe(entry.key);
       const set = sets.get(entry.key);

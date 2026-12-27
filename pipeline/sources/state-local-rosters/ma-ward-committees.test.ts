@@ -23,7 +23,7 @@ import type { PdfItem } from './va.ts';
 const DAY = '2026-12-27';
 
 function rowItems(y: number, cols: readonly [number, string][]): PdfItem[] {
-  return cols.map(([x, str]) => ({ x, y, str }));
+  return cols.map(([x, str]) => ({ x, y, str, width: 40 }));
 }
 
 function makeBostonWardPage(
@@ -54,10 +54,10 @@ function makeBostonWardPage(
   let y = 532;
   for (const cand of candidates) {
     const total = cand.votes.reduce((a, b) => a + b, 0);
-    items.push({ x: 20, y: y + (cand.nameOffsetY ?? 0), str: cand.name });
-    items.push({ x: 170, y, str: String(cand.votes[0] ?? 0) });
-    items.push({ x: 213, y, str: String(cand.votes[1] ?? 0) });
-    items.push({ x: 754, y, str: String(total) });
+    items.push({ x: 20, y: y + (cand.nameOffsetY ?? 0), str: cand.name, width: 120 });
+    items.push({ x: 170, y, str: String(cand.votes[0] ?? 0), width: 30 });
+    items.push({ x: 213, y, str: String(cand.votes[1] ?? 0), width: 30 });
+    items.push({ x: 754, y, str: String(total), width: 40 });
     y -= 14;
   }
   items.push(

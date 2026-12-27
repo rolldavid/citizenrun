@@ -409,7 +409,7 @@
   name_pattern: null
   seed:
     kind: none
-  consumer: null
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
   closed: true
 - id: nh-cfs-finance-exports
   state: NH

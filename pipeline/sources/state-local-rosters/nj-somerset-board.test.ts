@@ -164,7 +164,10 @@ describe('Somerset County NJ Board of Elections county committee reader', () => 
       expect(repRead.kind).toBe('ok');
       expect(demRead.kind).toBe('ok');
       // Transient streaming ensures zero cached HTML bodies containing home addresses enter the bucket.
-      const cachedKeys = bucket.keys().filter((k) => !k.includes('robots'));
+      const cachedKeys: string[] = [];
+      for await (const obj of bucket.list('')) {
+        if (!obj.key.includes('robots')) cachedKeys.push(obj.key);
+      }
       expect(cachedKeys).toEqual([]);
       expect(JSON.stringify(repRead)).not.toContain('Secret Home Ave');
       expect(JSON.stringify(demRead)).not.toContain('Secret Home Ave');

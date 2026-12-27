@@ -63,7 +63,10 @@ export type PeopleFacts = {
     officeTypeIds: readonly string[];
     state: string | null;
     jurisdiction?: string | null;
-  }): ReadonlyMap<string, { readonly from: string | null; readonly to: string }>;
+  }): ReadonlyMap<
+    string,
+    { readonly from: string | null; readonly to: string; readonly office?: string }
+  >;
 };
 
 // Only the columns read here; the bundle's own schemas checked the rest when it was written.
@@ -159,7 +162,7 @@ export function buildPeopleFacts(input: {
       const types = new Set(body.officeTypeIds);
       const local = body.jurisdiction ?? null;
       const jurisdiction = local ?? (body.state === null ? null : `state:${body.state}`);
-      const out = new Map<string, { from: string | null; to: string }>();
+      const out = new Map<string, { from: string | null; to: string; office: string }>();
       for (const holder of ended) {
         const office = offices.get(holder.office_key);
         if (office === undefined || !types.has(office.office_type_id)) continue;
@@ -167,7 +170,7 @@ export function buildPeopleFacts(input: {
         const since = holder.since ?? null;
         const had = out.get(holder.person_key);
         if (had === undefined) {
-          out.set(holder.person_key, { from: since, to: holder.until });
+          out.set(holder.person_key, { from: since, to: holder.until, office: holder.office_key });
         } else {
           const from =
             had.from === null
@@ -177,8 +180,10 @@ export function buildPeopleFacts(input: {
                 : since < had.from
                   ? since
                   : had.from;
-          const to = holder.until > had.to ? holder.until : had.to;
-          out.set(holder.person_key, { from, to });
+          const later = holder.until > had.to;
+          const to = later ? holder.until : had.to;
+          const officeKey = later ? holder.office_key : had.office;
+          out.set(holder.person_key, { from, to, office: officeKey });
         }
       }
       return out;

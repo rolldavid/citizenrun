@@ -1,13 +1,19 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { tallyToResult } from './aggregate.ts';
+import { resolveResultContest } from './contest.ts';
+import type { InventoryResolveContext } from './contest.ts';
+import { repeatedResults } from './index.ts';
 import {
   NM_OFFICIAL_EIDS,
   NM_RESULTS_COLUMNS,
   NM_SEARCH_URL,
   SOURCE,
   SOURCE_IDS,
+  mergeSharedMagistrateDivisions,
   nmDownloadUrl,
   nmEvents,
   nmOfficialCsvUrl,
@@ -189,6 +195,7 @@ describe('nm-sos-results search page and downloads', () => {
       '2024-11-05',
       '2025-11-04',
       '2026-06-02',
+      '2026-11-03',
     ]);
     const stored = await nmResults.fetchDate(ctx, LOCAL, null);
     expect(stored).toMatchObject({ date: LOCAL, url: local.url });
@@ -210,6 +217,7 @@ describe('nm-sos-results search page and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
+      parserVersion: 2,
     });
   });
 
@@ -335,5 +343,382 @@ describe('nm-sos-results search page and downloads', () => {
     const stored = await nmResults.fetchDate(ctx, '2025-11-04', null);
     expect(stored).toMatchObject({ date: '2025-11-04', url: officialUrl });
     expect(fetcher.requests.map((r) => [r.mode, r.url])).toEqual([['download', officialUrl]]);
+  });
+
+  it('prefers official file 2917 for 2026-11-03 and resolves all 70 NM House seats (contested + unopposed) and Senate District 33', async () => {
+    const officialHeader =
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting';
+    const csvLines: string[] = [`\uFEFF${officialHeader}`];
+    // Build all 70 House seats: 32 contested (districts 1..32) + 38 unopposed single-name (33..70).
+    for (let dist = 1; dist <= 70; dist++) {
+      const raceId = 2000 + dist;
+      const raceName =
+        dist <= 20
+          ? 'STATE REPRESENTATIVE'
+          : dist <= 45
+            ? `STATE REPRESENTATIVE - DISTRICT ${String(dist).padStart(2, '0')}`
+            : 'STATE REPRESENTATIVE';
+      const areaNum =
+        dist <= 20 ? `DISTRICT ${String(dist).padStart(2, '0')}` : dist <= 45 ? '' : String(dist);
+      const areaType = dist % 2 === 0 ? 'LD' : 'State';
+      csvLines.push(
+        `${String(raceId)},${raceName},DEM,${areaType},${areaNum},${String(dist)},1,${String(dist * 10 + 1)},House Winner ${String(dist)},11/24/2026,1,${String(8000 + dist)},100.0,100`,
+      );
+      if (dist <= 32) {
+        csvLines.push(
+          `${String(raceId)},${raceName},REP,${areaType},${areaNum},${String(dist)},2,${String(dist * 10 + 2)},House RunnerUp ${String(dist)},11/24/2026,1,${String(5000 + dist)},40.0,100`,
+        );
+      }
+    }
+    // Add the 71st legislative contest: Senate District 33 (vacancy election on 2026-11-03).
+    csvLines.push(
+      '2999,STATE SENATOR - DISTRICT 33 (UNEXPIRED TERM),REP,SD,DISTRICT 33,99,1,9901,Senate 33 Winner,11/24/2026,1,18240,62.0,100',
+    );
+    csvLines.push(
+      '2999,STATE SENATOR - DISTRICT 33 (UNEXPIRED TERM),DEM,SD,DISTRICT 33,99,2,9902,Senate 33 Opponent,11/24/2026,1,11180,38.0,100',
+    );
+
+    const officialCsv = csvLines.join('\n');
+    const tallies = parseNmOfficialCsv(officialCsv, '2026-11-03');
+    expect(tallies).toHaveLength(71);
+
+    const houseOffices: ContestOffice[] = Array.from({ length: 70 }, (_, idx) => {
+      const n = idx + 1;
+      return {
+        slug: `nm-new-mexico-state-house-district-${String(n)}`,
+        title: `New Mexico State Representative, District ${String(n)}`,
+        jurisdictionKey: 'state:NM',
+        districtKey: `tiger:sldl:35${String(n).padStart(3, '0')}`,
+        officeTypeId: 'state-house',
+        seats: 1,
+        placeholder: false,
+      };
+    });
+    const senate33Office: ContestOffice = {
+      slug: 'nm-new-mexico-state-senate-district-33',
+      title: 'New Mexico State Senator, District 33',
+      jurisdictionKey: 'state:NM',
+      districtKey: 'tiger:sldu:35033',
+      officeTypeId: 'state-senate',
+      seats: 1,
+      placeholder: false,
+    };
+    const parse: ParseContext = {
+      state: 'NM',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00Z',
+      jurisdictions: [],
+      districts: [
+        ...houseOffices.map((o, idx) => ({
+          key: o.districtKey,
+          jurisdictionKey: 'state:NM',
+          name: `State House District ${String(idx + 1)}`,
+        })),
+        {
+          key: senate33Office.districtKey,
+          jurisdictionKey: 'state:NM',
+          name: 'State Senate District 33',
+        },
+      ],
+      offices: [...houseOffices, senate33Office],
+      elections: houseOffices.map((o) => ({
+        key: `${o.slug}|2026-11-03|general|`,
+        officeSlug: o.slug,
+        date: '2026-11-03',
+        kind: 'general' as const,
+        party: null,
+      })),
+      tracks: [],
+      officeholders: [],
+    };
+    const emptyInventory: InventoryResolveContext = { rules: [], units: [], offices: [] };
+    const officialUrl = nmOfficialCsvUrl(NM_OFFICIAL_EIDS['2026-11-03'] ?? 2917);
+    expect(officialUrl).toBe(
+      'https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2917',
+    );
+
+    const winnersBySlug = new Map<string, { winner: string; contested: boolean | null }>();
+    for (const tally of tallies) {
+      const resolved = resolveResultContest(
+        'NM',
+        tally,
+        '2026-11-03',
+        officialUrl,
+        parse,
+        nmResults,
+        emptyInventory,
+      );
+      expect(resolved, `${tally.contestName} ${tally.districtText ?? ''}`).not.toBeNull();
+      if (resolved === null) continue;
+      const result = tallyToResult({
+        tally,
+        officeSlug: resolved.officeSlug,
+        electionDate: '2026-11-03',
+        kind: resolved.kind,
+        party: resolved.party,
+        magnitude: tally.magnitude,
+        electionKey: resolved.electionKey,
+        turnoutClass: 'midterm_general',
+        certified: true,
+        sourceUrl: officialUrl,
+        checkedAt: '2026-12-26T00:00:00.000Z',
+      });
+      expect('skipped' in result).toBe(false);
+      if ('skipped' in result) continue;
+      const winners = (result.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
+      expect(winners).toHaveLength(1);
+      winnersBySlug.set(resolved.officeSlug, {
+        winner: winners[0] ?? '',
+        contested: result.contested,
+      });
+    }
+
+    expect(winnersBySlug.size).toBe(71);
+    expect(winnersBySlug.get('nm-new-mexico-state-house-district-1')).toEqual({
+      winner: 'House Winner 1',
+      contested: true,
+    });
+    expect(winnersBySlug.get('nm-new-mexico-state-house-district-33')).toEqual({
+      winner: 'House Winner 33',
+      contested: false,
+    });
+    expect(winnersBySlug.get('nm-new-mexico-state-house-district-70')).toEqual({
+      winner: 'House Winner 70',
+      contested: false,
+    });
+    expect(winnersBySlug.get('nm-new-mexico-state-senate-district-33')).toEqual({
+      winner: 'Senate 33 Winner',
+      contested: true,
+    });
+
+    // fetchDate prefers official file 2917 for 2026-11-03 without touching ElectionStats.
+    const { ctx, fetcher } = scriptedRun((url) => {
+      if (url === officialUrl) {
+        return { kind: 'body', contentType: 'text/csv', body: Buffer.from(officialCsv, 'utf8') };
+      }
+      return undefined;
+    });
+    const stored = await nmResults.fetchDate(ctx, '2026-11-03', null);
+    expect(stored).toMatchObject({ date: '2026-11-03', url: officialUrl });
+    expect(fetcher.requests.map((r) => [r.mode, r.url])).toEqual([['download', officialUrl]]);
+  });
+
+  it('joins shared countywide magistrate divisions without letting losers displace another division winner, while keeping Lea and San Juan separate', () => {
+    const officialHeader =
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting';
+    const officialCsv = [
+      `\uFEFF${officialHeader}`,
+      // Chaves (2-seat at_large shared office): Division 1 runner-up (9000) beats Division 2 winner (6000) in raw votes.
+      // Joining by division winner must keep Div 1 Winner (10000) and Div 2 Winner (6000), never Div 1 Loser (9000).
+      '301,MAGISTRATE JUDGE,REP,County,CHAVES - DIVISION 1,1,1,3001,Chaves Div1 Winner,11/24/2026,1,10000,52.6,100',
+      '301,MAGISTRATE JUDGE,DEM,County,CHAVES - DIVISION 1,1,2,3002,Chaves Div1 Loser,11/24/2026,1,9000,47.4,100',
+      '302,MAGISTRATE JUDGE,REP,County,CHAVES - DIVISION 2,2,1,3003,Chaves Div2 Winner,11/24/2026,1,6000,100.0,100',
+      // Doña Ana (7-seat at_large shared office): 2 resolved divisions + 1 tied division (withheld, not guessed).
+      '303,MAGISTRATE JUDGE - DIVISION 01,DEM,County,DONA ANA,3,1,3004,DonaAna Div1 Winner,11/24/2026,1,14000,60.0,100',
+      '303,MAGISTRATE JUDGE - DIVISION 01,REP,County,DONA ANA,3,2,3005,DonaAna Div1 Loser,11/24/2026,1,9300,40.0,100',
+      '304,MAGISTRATE JUDGE - DIVISION 02,DEM,County,DONA ANA,4,1,3006,DonaAna Div2 Winner,11/24/2026,1,12500,100.0,100',
+      '305,MAGISTRATE JUDGE - DIVISION 03,DEM,County,DONA ANA,5,1,3007,DonaAna Tie A,11/24/2026,1,5000,50.0,100',
+      '305,MAGISTRATE JUDGE - DIVISION 03,REP,County,DONA ANA,5,2,3008,DonaAna Tie B,11/24/2026,1,5000,50.0,100',
+      // Catron (single-seat at_large office): stays unmerged with its runner-up intact.
+      '306,MAGISTRATE JUDGE,REP,County,CATRON,6,1,3009,Catron Winner,11/24/2026,1,1200,60.0,100',
+      '306,MAGISTRATE JUDGE,DEM,County,CATRON,6,2,3010,Catron RunnerUp,11/24/2026,1,800,40.0,100',
+      // San Juan & Lea (by_district division offices): MUST remain separate tallies per division.
+      '307,MAGISTRATE JUDGE,REP,County,SAN JUAN - DIVISION 1,7,1,3011,SanJuan Div1 Winner,11/24/2026,1,15000,100.0,100',
+      '308,MAGISTRATE JUDGE,REP,County,SAN JUAN - DIVISION 4,8,1,3012,SanJuan Div4 Winner,11/24/2026,1,14200,100.0,100',
+      '309,MAGISTRATE JUDGE,REP,County,LEA - DIVISION 2,9,1,3013,Lea Div2 Winner,11/24/2026,1,11000,100.0,100',
+      // Public Education Commission (2026 cycle: District 2).
+      '310,PUBLIC EDUCATION COMMISSIONER,REP,State,DISTRICT 02,10,1,3014,PEC Dist2 Winner,11/24/2026,1,42000,55.0,100',
+      '310,PUBLIC EDUCATION COMMISSIONER,DEM,State,DISTRICT 02,10,2,3015,PEC Dist2 RunnerUp,11/24/2026,1,34300,45.0,100',
+    ].join('\n');
+
+    const tallies = parseNmOfficialCsv(officialCsv, '2026-11-03');
+
+    const chaves = tallies.filter((t) => t.jurisdictionText === 'Chaves');
+    expect(chaves).toHaveLength(1);
+    const [chavesTally] = chaves;
+    expect(chavesTally).toMatchObject({
+      contestName: 'Magistrate Judge',
+      jurisdictionText: 'Chaves',
+      districtText: null,
+      electionLabel: 'General',
+      magnitude: 2,
+      writeInTotal: 0,
+    });
+    expect(chavesTally === undefined ? [] : votes(chavesTally)).toEqual([
+      ['Chaves Div1 Winner', 10000],
+      ['Chaves Div2 Winner', 6000],
+    ]);
+
+    const donaAna = tallies.filter((t) => t.jurisdictionText === 'Doña Ana');
+    expect(donaAna).toHaveLength(1);
+    const [donaAnaTally] = donaAna;
+    expect(donaAnaTally?.magnitude).toBe(2);
+    expect(donaAnaTally === undefined ? [] : votes(donaAnaTally)).toEqual([
+      ['DonaAna Div1 Winner', 14000],
+      ['DonaAna Div2 Winner', 12500],
+    ]);
+
+    const catron = tallies.filter((t) => t.jurisdictionText === 'Catron');
+    expect(catron).toHaveLength(1);
+    const [catronTally] = catron;
+    expect(catronTally?.magnitude).toBe(1);
+    expect(catronTally === undefined ? [] : votes(catronTally)).toEqual([
+      ['Catron RunnerUp', 800],
+      ['Catron Winner', 1200],
+    ]);
+
+    const sanJuan = tallies.filter((t) => t.jurisdictionText === 'San Juan');
+    expect(sanJuan.map((t) => [t.districtText, votes(t)])).toEqual([
+      ['Division 1', [['SanJuan Div1 Winner', 15000]]],
+      ['Division 4', [['SanJuan Div4 Winner', 14200]]],
+    ]);
+
+    const lea = tallies.filter((t) => t.jurisdictionText === 'Lea');
+    expect(lea.map((t) => [t.districtText, votes(t)])).toEqual([
+      ['Division 2', [['Lea Div2 Winner', 11000]]],
+    ]);
+
+    // Verify none of the resolved contests collide in repeatedResults.
+    const parse: ParseContext = {
+      state: 'NM',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00Z',
+      jurisdictions: [
+        { key: 'census:170358', kind: 'county', name: 'Chaves County', parentKey: 'state:NM' },
+        { key: 'census:170360', kind: 'county', name: 'Doña Ana County', parentKey: 'state:NM' },
+        { key: 'census:170363', kind: 'county', name: 'Catron County', parentKey: 'state:NM' },
+        { key: 'census:213102', kind: 'county', name: 'San Juan County', parentKey: 'state:NM' },
+        { key: 'census:170368', kind: 'county', name: 'Lea County', parentKey: 'state:NM' },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'nm-chaves-county-magistrate-judge',
+          title: 'Chaves County Magistrate Judge',
+          jurisdictionKey: 'census:170358',
+          districtKey: 'tiger:county:35005',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-dona-ana-county-magistrate-judge',
+          title: 'Doña Ana County Magistrate Judge',
+          jurisdictionKey: 'census:170360',
+          districtKey: 'tiger:county:35013',
+          officeTypeId: 'trial-judge',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-catron-county-magistrate-judge',
+          title: 'Catron County Magistrate Judge',
+          jurisdictionKey: 'census:170363',
+          districtKey: 'tiger:county:35003',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-san-juan-county-magistrate-judge-division-1',
+          title: 'San Juan County Magistrate Judge, Division 1',
+          jurisdictionKey: 'census:213102',
+          districtKey: 'parent_fallback:census:213102:division-1',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-san-juan-county-magistrate-judge-division-4',
+          title: 'San Juan County Magistrate Judge, Division 4',
+          jurisdictionKey: 'census:213102',
+          districtKey: 'parent_fallback:census:213102:division-4',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-lea-county-magistrate-judge-division-2',
+          title: 'Lea County Magistrate Judge, Division 2',
+          jurisdictionKey: 'census:170368',
+          districtKey: 'parent_fallback:census:170368:division-2',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-new-mexico-public-education-commission-district-2',
+          title: 'Public Education Commission, District 2',
+          jurisdictionKey: 'state:NM',
+          districtKey: 'parent_fallback:state:NM:district-2',
+          officeTypeId: 'state-education-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const emptyInventory: InventoryResolveContext = { rules: [], units: [], offices: [] };
+    const resolved = tallies.flatMap((tally) => {
+      const contest = resolveResultContest(
+        'NM',
+        tally,
+        '2026-11-03',
+        nmOfficialCsvUrl(2917),
+        parse,
+        nmResults,
+        emptyInventory,
+      );
+      expect(contest, `${tally.contestName} ${tally.jurisdictionText ?? ''}`).not.toBeNull();
+      return contest === null ? [] : [{ tally, contest }];
+    });
+    const isRepeated = repeatedResults('2026-11-03', resolved);
+    expect(resolved.some(({ contest }) => isRepeated(contest))).toBe(false);
+    expect(resolved.map(({ contest }) => contest.officeSlug).sort()).toEqual([
+      'nm-catron-county-magistrate-judge',
+      'nm-chaves-county-magistrate-judge',
+      'nm-dona-ana-county-magistrate-judge',
+      'nm-lea-county-magistrate-judge-division-2',
+      'nm-new-mexico-public-education-commission-district-2',
+      'nm-san-juan-county-magistrate-judge-division-1',
+      'nm-san-juan-county-magistrate-judge-division-4',
+    ]);
+
+    // Direct check of mergeSharedMagistrateDivisions on ElectionStats-shaped tallies too.
+    const mergedFromDb = mergeSharedMagistrateDivisions([
+      {
+        contestName: 'Magistrate Judge',
+        jurisdictionText: 'Santa Fe',
+        districtText: 'Santa Fe - Division 1',
+        partyText: null,
+        electionLabel: 'General',
+        magnitude: 1,
+        candidates: [
+          { name: 'SantaFe Div1', partyText: 'Democratic', votes: 21000, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Magistrate Judge',
+        jurisdictionText: 'Santa Fe',
+        districtText: 'Santa Fe - Division 2',
+        partyText: null,
+        electionLabel: 'General',
+        magnitude: 1,
+        candidates: [
+          { name: 'SantaFe Div2', partyText: 'Democratic', votes: 19500, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+    ]);
+    expect(mergedFromDb).toHaveLength(1);
+    expect(mergedFromDb[0]).toMatchObject({
+      contestName: 'Magistrate Judge',
+      jurisdictionText: 'Santa Fe',
+      districtText: null,
+      magnitude: 2,
+    });
   });
 });

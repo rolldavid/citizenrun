@@ -232,16 +232,16 @@ describe('CA school and education boards', () => {
     // A non-operating district matches no type: the unit's placeholder.
     expect(own(ALVINA)).toEqual([['school-board', 'Alvina Elementary School District', 1, true]]);
     // Each county's board of education: five or seven members (§ 1000), so the board's placeholder;
-    // and its superintendent of schools where the county elects one (Cal. Const. art. IX, § 3; 53
-    // of the 58 counties, all but Los Angeles, Sacramento, San Diego, Santa Clara and San
-    // Francisco, per the Humboldt County Office of Education): the superintendent's placeholder.
+    // and its single-seat superintendent of schools where the county elects one (Cal. Const. art.
+    // IX, § 3; 53 of the 58 counties, all but Los Angeles, Sacramento, San Diego, Santa Clara and
+    // San Francisco).
     expect(own(COLUSA)).toEqual([
       ['school-board', 'Colusa County Board of Education Member', 1, true],
-      ['school-superintendent', 'Colusa County Superintendent of Schools', 1, true],
+      ['school-superintendent', 'Colusa County Superintendent of Schools', 1, false],
     ]);
     expect(own(KERN)).toEqual([
       ['school-board', 'Kern County Board of Education Member', 1, true],
-      ['school-superintendent', 'Kern County Superintendent of Schools', 1, true],
+      ['school-superintendent', 'Kern County Superintendent of Schools', 1, false],
     ]);
     // The Superintendent of Public Instruction, elected statewide (Cal. Const. art. IX, § 2).
     expect(own('state:CA')).toEqual([
@@ -291,12 +291,13 @@ describe('CA school and education boards', () => {
     }
   });
 
-  it("the county superintendent's placeholder is elected at the gubernatorial primary and general", () => {
+  it('the county superintendent is elected at the gubernatorial primary and general', () => {
     // Elected "at each gubernatorial election" where the county's voters chose election (Cal.
-    // Const. art. IX, § 3), on ca_county_primary (Elections Code § 1300(b)(1), (2)); a placeholder
-    // entry keeps its schedule (PIPE-expand step 2), so its elections are generated.
+    // Const. art. IX, § 3), on ca_county_primary (Elections Code § 1300(b)(1), (2)).
     const superintendent = officeTitled('Colusa County Superintendent of Schools');
-    expect(superintendent.placeholder).toBe(true);
+    expect(superintendent.placeholder).toBe(false);
+    expect(superintendent.seats).toBe(1);
+    expect(superintendent.body_size).toBe(1);
     expect(superintendent.partisan).toBe(false);
     expect(dates(superintendent.slug)).toEqual([
       '2026-06-02 primary',
@@ -406,11 +407,20 @@ describe('California statute pass, school', () => {
     for (const title of [
       'Kern Community College District Governing Board Member',
       'Kern County Board of Education Member',
-      'Kern County Superintendent of Schools',
     ]) {
       expect(mergedOffice(title).placeholder, title).toBe(true);
       expect(powersOf(title), title).toEqual([]);
     }
+    // Single-seat county superintendents carry their statutory fiscal-oversight power (Educ. Code § 1240(b)).
+    expect(mergedOffice('Kern County Superintendent of Schools').placeholder).toBe(false);
+    expect(powersOf('Kern County Superintendent of Schools')).toEqual([
+      [
+        'school-governance',
+        2,
+        `${LEGINFO}?lawCode=EDC&sectionNum=1240`,
+        'Maintain responsibility for the fiscal oversight of each school district in that county pursuant to the authority granted by this code.',
+      ],
+    ]);
   });
 
   it('school and district pay and ceilings', () => {
@@ -453,8 +463,8 @@ describe('California statute pass, school', () => {
       .map((o) => [o.jurisdiction_key, o.title, o.placeholder] as const)
       .sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
     expect(superintendents).toEqual([
-      [COLUSA, 'Colusa County Superintendent of Schools', true],
-      [KERN, 'Kern County Superintendent of Schools', true],
+      [COLUSA, 'Colusa County Superintendent of Schools', false],
+      [KERN, 'Kern County Superintendent of Schools', false],
     ]);
     expect(
       merged.expand.offices.filter(

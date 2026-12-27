@@ -106,6 +106,13 @@ describe('hijacked, parked, and foreign-spam page-identity guard', () => {
       suspicious: true,
       reason: 'foreign_spam',
     });
+
+    const adult =
+      '<!doctype html><html lang="en"><head><title>Watch Free Porn Videos Online</title></head><body><h1>Hardcore Porn and Live Sex Cams</h1><p>Stream adult videos now.</p></body></html>';
+    expect(classifySuspiciousPage(adult)).toMatchObject({
+      suspicious: true,
+      reason: 'adult_content',
+    });
   });
 
   it('allows genuine US special-district and local-government HTML pages', () => {

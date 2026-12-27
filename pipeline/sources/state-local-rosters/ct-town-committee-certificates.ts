@@ -675,7 +675,7 @@ export async function readCtTownCommitteeCertificates(
 
   const allRows: DirectoryRow[] = [];
   const unreadLines: string[] = [];
-  const failed: { readonly url: string; readonly reason: string }[] = [];
+  const failed: string[] = [];
   let pagesRead = 0;
   let droppedContact = 0;
 
@@ -683,7 +683,7 @@ export async function readCtTownCommitteeCertificates(
     const index = await fetchHtml(ctx, cfg.indexUrl, cfg.allowedHost);
     if (index.kind !== 'html') {
       if (activeConfigs.length === 1) return index;
-      failed.push({ url: cfg.indexUrl, reason: index.kind });
+      failed.push(cfg.indexUrl);
       continue;
     }
     pagesRead += 1;
@@ -698,7 +698,7 @@ export async function readCtTownCommitteeCertificates(
         state: 'CT',
       });
       if (file.kind !== 'ok') {
-        failed.push({ url: link.url, reason: file.kind });
+        failed.push(link.url);
         continue;
       }
       pagesRead += 1;
@@ -740,7 +740,7 @@ export async function readCtTownCommitteeCertificates(
         droppedContact += parsed.droppedContact;
         unreadLines.push(...parsed.unread);
       } else {
-        failed.push({ url: file.finalUrl, reason: 'format' });
+        failed.push(file.finalUrl);
       }
     }
   }

@@ -1226,10 +1226,10 @@ function normalizeArPersonName(name: string): string {
 }
 
 function cleanAccountCandidateName(item: {
-  readonly firstName?: string | null;
-  readonly lastName?: string | null;
-  readonly suffix?: string | null;
-  readonly filerName?: string | null;
+  readonly firstName?: string | null | undefined;
+  readonly lastName?: string | null | undefined;
+  readonly suffix?: string | null | undefined;
+  readonly filerName?: string | null | undefined;
 }): string | null {
   const first = words(item.firstName ?? '');
   const last = words(item.lastName ?? '');

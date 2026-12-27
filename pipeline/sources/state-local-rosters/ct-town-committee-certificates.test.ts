@@ -135,23 +135,23 @@ describe('ct-town-committee-certificates', () => {
 
   it('crops PDF text items strictly before the Residence Address column X coordinate', () => {
     const page: PdfItem[] = [
-      { str: 'Office', x: 40, y: 720, width: 40, height: 10 },
-      { str: 'District', x: 150, y: 720, width: 40, height: 10 },
-      { str: 'Candidate Name', x: 220, y: 720, width: 80, height: 10 },
-      { str: 'Residence Address', x: 360, y: 720, width: 90, height: 10 },
-      { str: 'Phone', x: 500, y: 720, width: 40, height: 10 },
+      { str: 'Office', x: 40, y: 720, width: 40 },
+      { str: 'District', x: 150, y: 720, width: 40 },
+      { str: 'Candidate Name', x: 220, y: 720, width: 80 },
+      { str: 'Residence Address', x: 360, y: 720, width: 90 },
+      { str: 'Phone', x: 500, y: 720, width: 40 },
 
-      { str: 'Town Committee Member', x: 40, y: 700, width: 100, height: 10 },
-      { str: 'District 4', x: 150, y: 700, width: 50, height: 10 },
-      { str: 'Elena Fixture', x: 220, y: 700, width: 70, height: 10 },
-      { str: '22 Pine Drive, East Haven, CT 06512', x: 360, y: 700, width: 120, height: 10 },
-      { str: '203-555-0188', x: 500, y: 700, width: 60, height: 10 },
+      { str: 'Town Committee Member', x: 40, y: 700, width: 100 },
+      { str: 'District 4', x: 150, y: 700, width: 50 },
+      { str: 'Elena Fixture', x: 220, y: 700, width: 70 },
+      { str: '22 Pine Drive, East Haven, CT 06512', x: 360, y: 700, width: 120 },
+      { str: '203-555-0188', x: 500, y: 700, width: 60 },
 
-      { str: 'Town Committee Member', x: 40, y: 685, width: 100, height: 10 },
-      { str: 'District 5', x: 150, y: 685, width: 50, height: 10 },
-      { str: 'Frank Demo', x: 220, y: 685, width: 70, height: 10 },
-      { str: '91 Birch Rd, East Haven, CT 06512', x: 360, y: 685, width: 120, height: 10 },
-      { str: 'frank@example.org', x: 500, y: 685, width: 80, height: 10 },
+      { str: 'Town Committee Member', x: 40, y: 685, width: 100 },
+      { str: 'District 5', x: 150, y: 685, width: 50 },
+      { str: 'Frank Demo', x: 220, y: 685, width: 70 },
+      { str: '91 Birch Rd, East Haven, CT 06512', x: 360, y: 685, width: 120 },
+      { str: 'frank@example.org', x: 500, y: 685, width: 80 },
     ];
 
     const parsed = parseCtEndorsementPdfItems([page], {

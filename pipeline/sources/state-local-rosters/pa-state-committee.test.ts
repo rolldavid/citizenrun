@@ -11,7 +11,7 @@ import {
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   PA_DOS_CANDIDATE_DB_ITEM_ID,
@@ -218,7 +218,11 @@ describe('Pennsylvania State Committee owner-save reader', () => {
 
   it('reads from the verified owner-saves bucket entry and returns refused when absent', async () => {
     const bucket = createMemoryBucket();
-    const ctxEmpty = fixtureContext({ bucket, now: new Date(`${DAY}T12:00:00.000Z`) });
+    const ctxEmpty = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: new Date(`${DAY}T12:00:00.000Z`),
+    });
     const missing = await readPaStateCommittee(ctxEmpty);
     expect(missing).toEqual({
       kind: 'refused',
