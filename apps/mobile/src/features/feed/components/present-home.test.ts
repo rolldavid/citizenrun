@@ -1,4 +1,4 @@
-import { illustrationFor } from '@citizenrun/cards';
+import { feedCardCanvases, illustrationFor } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { expect, it } from 'vitest';
@@ -11,6 +11,7 @@ import {
 } from '@/lib/optimistic-feed.fixtures';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
 import {
+  canvasCloses,
   presentHomeToast,
   presentItemReason,
   presentReasonLabel,
@@ -128,11 +129,11 @@ it('suggestion lines', () => {
     ).map((reason) => suggestionLine(reason, t)),
   ).toEqual([
     'Followed by people you follow',
-    "Says they're running for an office near you",
+    "Says they're running near you",
     'Posts about offices near you',
-    'Candidate for an office near you',
-    'Candidate for an office on your issues',
-    'Like offices you follow or bookmark',
+    'Candidate near you',
+    'Candidate on your issues',
+    'Similar to your offices',
   ]);
 });
 
@@ -253,7 +254,7 @@ it('office rows', () => {
     illustration: illustrationFor(office.officeTypeId),
     name: 'Fixture Town Council, Fixture Second County',
     handle: null,
-    line: 'Like offices you follow or bookmark',
+    line: 'Similar to your offices',
     href: `/office/${office.slug}`,
     following: false,
   });
@@ -304,4 +305,24 @@ it('the toggle of a row', () => {
   // A row is found by its kind and its id together: an account's id names no office.
   expect(suggestionToggle(people, 'office', user.entry.user.id)).toBeNull();
   expect(suggestionToggle(people, 'user', office.entry.office.id)).toBeNull();
+});
+it('reads from a canvas whether it states the closing date', () => {
+  const ctx = { now: new Date('2026-11-15T17:00:00Z'), locale: 'en' };
+  const item = deadlineItem(0, fixtureFeedOffice(1));
+  const [page] = feedCardCanvases(item, t, ctx, {
+    stickerAllowed: false,
+    photoHrefFor: () => null,
+  });
+  if (page === undefined) throw new Error('a deadline item draws one canvas');
+  const due = item.election.filingDeadline;
+  expect(canvasCloses(page, { ...item.office, filingDeadline: due }, 'en')).toBe('dateAndTime');
+  // Another day than the one it counts to, and none at all.
+  expect(
+    canvasCloses(
+      page,
+      { ...item.office, filingDeadline: { date: '2027-06-30', time: null, timezone: null } },
+      'en',
+    ),
+  ).toBeNull();
+  expect(canvasCloses(page, { ...item.office, filingDeadline: null }, 'en')).toBeNull();
 });

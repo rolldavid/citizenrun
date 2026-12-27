@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import type { PostEntry } from '@/lib/view-models/common.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
 import type { MediaCarouselProps } from '@/ui/components/media-carousel';
+import { photosRatio } from '@/ui/components/photo-shape';
 import type { PostCardProps } from '@/ui/components/post-card';
 import type { VideoPlayerProps } from '@/ui/components/video-player';
 
@@ -156,6 +157,7 @@ export function presentPostCard(
   const office = post.tags.find((tag) => tag.targetType === 'office' && tag.slug !== null);
   const others = office === undefined ? 0 : post.tags.length - 1;
   const comments = post.counts.comments;
+  const photos = post.status === 'live' && post.media[0]?.kind !== 'video' ? post.media : [];
   return {
     author: {
       image: avatar === null ? null : { key: avatar.key, url: avatar.url },
@@ -166,7 +168,9 @@ export function presentPostCard(
     // A post carries no running entry of its author.
     context: null,
     media: input.media,
-    pages: post.status === 'live' && post.media[0]?.kind !== 'video' ? post.media.length : 1,
+    // On its own page the box keeps the shape of the one that stood there while the post loaded.
+    ...(inFeed ? { mediaRatio: photosRatio(photos.map(({ display }) => display)) } : {}),
+    pages: Math.max(1, photos.length),
     href: inFeed ? entry.href : null,
     actions: actionsOf(entry, place),
     caption: post.caption,

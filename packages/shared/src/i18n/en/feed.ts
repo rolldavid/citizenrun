@@ -1,13 +1,14 @@
 export const feed = {
   documentTitle: 'Home',
   offices: { setLocation: 'Set location' },
+  card: { closesAtHour: 'Filing closes at {{time}}.' },
   suggestion: {
     coFollow: 'Followed by people you follow',
-    declaredInDistrict: "Says they're running for an office near you",
+    declaredInDistrict: "Says they're running near you",
     postsInDistrict: 'Posts about offices near you',
-    candidateInDistrict: 'Candidate for an office near you',
-    candidateOnIssue: 'Candidate for an office on your issues',
-    similarOffice: 'Like offices you follow or bookmark',
+    candidateInDistrict: 'Candidate near you',
+    candidateOnIssue: 'Candidate on your issues',
+    similarOffice: 'Similar to your offices',
     officeName: '{{office}}, {{place}}',
     mixedTitle: 'Suggested follows',
   },

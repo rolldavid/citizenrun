@@ -40,6 +40,22 @@ function card(
 }
 
 describe('presentPostCard', () => {
+  it('gives square photos a square box in the feed', () => {
+    const square = fixturePhotoMedia(1);
+    square.display = { ...square.display, width: 1080, height: 1080 };
+    const tall = fixturePhotoMedia(1);
+    tall.display = { ...tall.display, width: 1080, height: 1350 };
+    expect(card(fixturePost({ media: [square] }), 'feed').mediaRatio).toBe(1);
+    // One taller photo in the set, a video, and a post still in work keep the shared shape.
+    expect(card(fixturePost({ media: [square, tall] }), 'feed').mediaRatio).toBe(4 / 5);
+    expect(card(fixturePost({ media: [fixtureVideoMedia()] }), 'feed').mediaRatio).toBe(4 / 5);
+    expect(card(fixturePost({ media: [square], status: 'processing' }), 'feed').mediaRatio).toBe(
+      4 / 5,
+    );
+    // On the page the box stood there before the post did.
+    expect(card(fixturePost({ media: [square] }), 'page').mediaRatio).toBeUndefined();
+  });
+
   it('words a feed post', () => {
     const post = fixturePost();
     const props = card(post, 'feed');

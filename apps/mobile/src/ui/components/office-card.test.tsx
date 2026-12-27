@@ -195,7 +195,7 @@ describe('OfficeCard', () => {
           expect(canvasOf(props.testID).querySelector('svg'), name).not.toBeNull();
           expect(screen.getByTestId(props.actions.testID), name).toBeTruthy();
           const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
-            props.closingLine,
+            props.closingLine ?? '',
           );
           expect(parseFloat(closing.style.fontSize), name).toBeCloseTo(
             (typography.label.style.fontSize ?? 0) * scale,
@@ -343,7 +343,7 @@ describe('OfficeCard', () => {
           expect(box.getAttribute('aria-label'), name).toBe(props.altText);
           expect(box.getAttribute('href'), name).toBe(props.href);
           const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
-            props.closingLine,
+            props.closingLine ?? '',
           );
           expect(closing.style.color, name).toBe(written(color[theme].text));
           expect(screen.getByTestId(`${props.testID}-source`), name).toBeTruthy();
@@ -801,16 +801,16 @@ describe('OfficeCard', () => {
     expect(line.getAttribute('data-testid')).toBe(`${id}-repost`);
     expect(card.firstElementChild?.contains(line)).toBe(true);
     expect(before(line, headerOf(card))).toBe(true);
-    // The note reads as a post's caption does: the handle in `meta`, a space, the words in `body`.
+    // The note reads as a post's caption does: the handle in `bodyStrong`, a space, the words in `body`.
     const note = screen.getByTestId(`${id}-note`);
     expect(note.textContent).toBe(`@${SHARER} ${FIXTURE_SHARE_NOTE}`);
     const handle = note.firstElementChild;
     expect(handle?.textContent).toBe(`@${SHARER}`);
     expect(handle instanceof HTMLElement ? parseFloat(handle.style.fontSize) : null).toBe(
-      typography.meta.style.fontSize,
+      typography.bodyStrong.style.fontSize,
     );
     expect(handle instanceof HTMLElement ? handle.style.fontFamily : null).toBe(
-      typography.meta.style.fontFamily,
+      typography.bodyStrong.style.fontFamily,
     );
     expect(parseFloat(note.style.fontSize)).toBe(typography.body.style.fontSize);
     expect(note.style.color).toBe(written(color.light.text));
