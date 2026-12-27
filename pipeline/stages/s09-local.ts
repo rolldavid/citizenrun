@@ -2120,6 +2120,8 @@ export type RosterHolding = {
   /** Explicit statement about this member's seat in the cited roster. */
   readonly seatUpNext?: boolean;
   readonly carried?: true;
+  /** True when the cited title explicitly designates a co-chair (allowed alongside <=1 chair on a chair office). */
+  readonly coChair?: true;
   /** Source directory key when `kind === 'directory'`. */
   readonly directory?: string;
   readonly rosterParty?: string;
@@ -4159,6 +4161,9 @@ export function placeDirectoryRows(input: {
     holdings.push({
       kind: 'directory',
       directory: row.directory,
+      ...(/\bco-?chair(?:man|woman|person)?\b/iu.test(row.office_title ?? '')
+        ? { coChair: true as const }
+        : {}),
       ...(carried ? { carried: true as const } : {}),
       officeKey: placement.slug,
       name: row.name,
@@ -4573,12 +4578,18 @@ export type RosterMergeInput = {
    */
   readonly placeholderPageBodies?: ReadonlySet<string>;
   /**
-   * Subset of `placeholderBodies` representing unsized party committee offices. Party committees
-   * from a single official directory/roster are exempt from `PLACEHOLDER_BODY_MAX_SEATS` so large
-   * ward/town/county party committees are seated without relaxing the 45-seat guard on public
-   * governing boards.
+   * Subset of `placeholderBodies` representing unsized town, ward, or state party committee member
+   * offices (never precinct committee offices or single-seat chair offices). Those offices from a
+   * single official directory/roster are exempt from `PLACEHOLDER_BODY_MAX_SEATS` so large
+   * town/ward/state committees are seated without relaxing the 45-seat guard on public governing
+   * boards or the stricter per-precinct seat cap on precinct committee offices.
    */
   readonly placeholderPartyBodies?: ReadonlySet<string>;
+  /**
+   * Single-seat party committee chair offices where at most 1 chair plus explicit named co-chairs
+   * from a single official directory may be seated together (never 2+ regular chairs).
+   */
+  readonly partyChairOffices?: ReadonlySet<string>;
   /**
    * Optional per-office upper bound on holders accepted onto an unsized office in
    * `placeholderBodies` (e.g. 15 for unsized constables, 16 for unsized justices of the peace).
@@ -4828,6 +4839,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         readonly kind: RosterKind;
         readonly directory?: string;
         readonly sourceUrl?: string;
+        readonly coChair?: true;
       }
     >
   >();
@@ -5366,12 +5378,14 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           readonly kind: RosterKind;
           readonly directory?: string;
           readonly sourceUrl?: string;
+          readonly coChair?: true;
         }
       >();
     kinds.set(sourceKey, {
       kind: holding.kind,
       ...(holding.directory === undefined ? {} : { directory: holding.directory }),
       ...(holding.proof.source_url === null ? {} : { sourceUrl: holding.proof.source_url }),
+      ...(holding.coChair === true ? { coChair: true as const } : {}),
     });
     added.set(holding.officeKey, kinds);
     bump('roster_new');
@@ -5392,7 +5406,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const totalCurrent = currentRows.length;
     const isPlaceholderBody = input.placeholderBodies?.has(office) === true && seats === 1;
     const isPartyPlaceholderBody =
-      isPlaceholderBody && input.placeholderPartyBodies?.has(office) === true;
+      isPlaceholderBody &&
+      input.placeholderPartyBodies?.has(office) === true &&
+      !/precinct/iu.test(office);
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
     if (rejected && !isPlaceholderBody) {
@@ -5488,7 +5504,11 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
     const placeholderCap = input.placeholderMaxSeats?.get(office) ?? PLACEHOLDER_BODY_MAX_SEATS;
-    if (rejected && isPlaceholderBody && (isPartyPlaceholderBody || totalCurrent <= placeholderCap)) {
+    if (
+      rejected &&
+      isPlaceholderBody &&
+      (isPartyPlaceholderBody || totalCurrent <= placeholderCap)
+    ) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
       // multi-member roster when one official directory/register provides all new sitting members
       // with no prior holder on the office, or (for general-purpose/school boards) when one
@@ -5552,6 +5572,47 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
               keepOnlyNameKeys = corroborated;
             }
           }
+        }
+      }
+    }
+    if (
+      rejected &&
+      !isPlaceholderBody &&
+      seats === 1 &&
+      input.partyChairOffices?.has(office) === true &&
+      totalCurrent <= 4
+    ) {
+      // Single-seat party committee chair office: allow at most 1 regular chair plus explicit
+      // named co-chairs from one official directory (never 2+ regular chairs).
+      const kindsSeen = new Set<RosterKind>();
+      const sourceKeys = new Set<string>();
+      let allIdentified = true;
+      for (const entry of keys.values()) {
+        kindsSeen.add(entry.kind);
+        const sourceId =
+          entry.kind === 'directory' || entry.kind === 'special_district'
+            ? entry.directory
+            : entry.sourceUrl;
+        if (sourceId === undefined) {
+          allIdentified = false;
+          break;
+        }
+        sourceKeys.add(sourceId);
+      }
+      if (allIdentified && kindsSeen.size === 1 && sourceKeys.size === 1) {
+        let coChairCount = 0;
+        let nonCoChairCount = 0;
+        for (const row of currentRows) {
+          const addedEntry = keys.get(row.source_key);
+          const quote =
+            row.field_meta['person_key']?.quote ?? row.field_meta['office_key']?.quote ?? '';
+          const isExplicitCoChair =
+            addedEntry?.coChair === true || /\bco-?chair(?:man|woman|person)?\b/iu.test(quote);
+          if (isExplicitCoChair) coChairCount += 1;
+          else nonCoChairCount += 1;
+        }
+        if (nonCoChairCount <= 1 && coChairCount >= 1) {
+          rejected = false;
         }
       }
     }
@@ -6153,15 +6214,17 @@ export function buildRecentTermStarts(input: {
 }): Map<string, RecentOfficeTermStart> {
   const termStartRules = resolveTermStarts(input.offices, input.refs, input.template);
   const winnersByOfficeDate = new Map<string, Set<string>>();
+  const losersByOfficeDate = new Map<string, Set<string>>();
   for (const result of input.results) {
     if (!result.certified || !result.candidates) continue;
     const key = `${result.office_key}|${result.election_date}`;
     for (const candidate of result.candidates) {
-      if (!candidate.winner || !candidate.name) continue;
-      let set = winnersByOfficeDate.get(key);
+      if (!candidate.name) continue;
+      const target = candidate.winner ? winnersByOfficeDate : losersByOfficeDate;
+      let set = target.get(key);
       if (set === undefined) {
         set = new Set<string>();
-        winnersByOfficeDate.set(key, set);
+        target.set(key, set);
       }
       set.add(candidate.name);
     }
@@ -6178,12 +6241,15 @@ export function buildRecentTermStarts(input: {
       today: input.today,
     });
     if (evaluated.kind !== 'started') continue;
-    const winners = winnersByOfficeDate.get(`${office.slug}|${evaluated.electionDate}`);
+    const resultKey = `${office.slug}|${evaluated.electionDate}`;
+    const winners = winnersByOfficeDate.get(resultKey);
+    const losers = losersByOfficeDate.get(resultKey);
     recentTermStarts.set(office.slug, {
       electionDate: evaluated.electionDate,
       termStartsOn: evaluated.termStartsOn,
       enforcedOn: evaluated.enforcedOn,
       ...(winners !== undefined && winners.size > 0 ? { certifiedWinners: [...winners] } : {}),
+      ...(losers !== undefined && losers.size > 0 ? { certifiedLosers: [...losers] } : {}),
     });
   }
   return recentTermStarts;
@@ -6475,10 +6541,20 @@ async function runRosters(
   const placeholderBodies = new Set<string>();
   const placeholderPageBodies = new Set<string>();
   const placeholderPartyBodies = new Set<string>();
+  const partyChairOffices = new Set<string>();
   const placeholderMaxSeats = new Map<string, number>();
   for (const office of bodyOffices) {
     const row = titles.get(office.slug);
     const ref = refBySlug.get(office.slug);
+    const isPartyChair =
+      row !== undefined &&
+      !duplicateKeys.has(office.slug) &&
+      office.officeTypeId === 'party-committee' &&
+      office.seats === 1 &&
+      /\bchair(?:man|woman|person)?\b/iu.test(row.title);
+    if (isPartyChair) {
+      partyChairOffices.add(office.slug);
+    }
     if (
       !duplicateKeys.has(office.slug) &&
       isUnsizedBody(row) &&
@@ -6491,13 +6567,14 @@ async function runRosters(
       if (
         PLACEHOLDER_BODY_OFFICE_TYPES.has(office.officeTypeId) ||
         (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
+          !isPartyChair &&
           !row.district_key.startsWith('tiger:vtd:'))
       ) {
         placeholderBodies.add(office.slug);
         if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
           placeholderPageBodies.add(office.slug);
         }
-      } else {
+      } else if (!isPartyChair) {
         const officerLimit = unsizedMultiSeatOfficerLimit(
           office.officeTypeId,
           row.title,
@@ -6508,7 +6585,16 @@ async function runRosters(
           placeholderMaxSeats.set(office.slug, officerLimit);
         }
       }
-      if (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId)) {
+      // Scope the uncapped party-committee unsized pass strictly to town, ward, and state
+      // committees (never precinct committee offices or single-seat chair offices) so precinct
+      // offices keep their stricter per-precinct seat cap.
+      if (
+        PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
+        !isPartyChair &&
+        !row.district_key.startsWith('tiger:vtd:') &&
+        !/\bprecinct\b/iu.test(row.title) &&
+        /\b(?:town|ward|state)\s+committee\b/iu.test(row.title)
+      ) {
         placeholderPartyBodies.add(office.slug);
       }
     }
@@ -7077,7 +7163,11 @@ async function runRosters(
           MI_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'NJ' &&
           njPartyBatch16Period(ctx.today) &&
-          NJ_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+          NJ_PARTY_BATCH16_SOURCES.some(
+            (s) =>
+              s.key !== 'nj-somerset-democratic-committee' &&
+              stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'IL' &&
           ilPartyBatch16Period(ctx.today) &&
           IL_PARTY_BATCH16_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -7793,7 +7883,7 @@ async function runRosters(
 
   // The governing bodies' own pages (stored by the daily crawl; no request here).
   const schoolMembers: BodyMemberRow[] = [];
-  if (!dryRun && ctx.today.slice(5, 7) === '12') {
+  if (!dryRun && (ctx.today.slice(5, 7) === '11' || ctx.today.slice(5, 7) === '12')) {
     await ensurePageIndexSnapshot(ctx.bucket, ctx.today.slice(0, 7), state).catch(() => false);
     if (ctx.today.endsWith('-12-31')) {
       await ensurePageIndexSnapshot(ctx.bucket, ctx.today, state).catch(() => false);
@@ -8504,6 +8594,7 @@ async function runRosters(
     placeholderBodies,
     placeholderPageBodies,
     placeholderPartyBodies,
+    partyChairOffices,
     placeholderMaxSeats,
     derived,
     vacancies: input.vacancies,

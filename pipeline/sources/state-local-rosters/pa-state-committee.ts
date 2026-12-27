@@ -149,6 +149,8 @@ const HELD_COUNTY_PARTIES: ReadonlySet<string> = new Set(['Berks|republican']);
 const INACTIVE_STATUS_RE = /\b(?:withdrawn|declined|inactive|disqualified|removed)\b/iu;
 const STATE_COMMITTEE_RE = /\bSTATE\s+COMMITTEE\b/iu;
 
+const TARGET_ELECTION_ID = '116';
+
 type PartyKey = 'democratic' | 'republican';
 
 type RawCandidateRecord = {
@@ -159,7 +161,47 @@ type RawCandidateRecord = {
   readonly primaryWin: boolean;
   readonly status: string;
   readonly electionName: string;
+  readonly electionId: string;
 };
+
+/**
+ * True ONLY when a record or file explicitly identifies the May 2026 Pennsylvania primary
+ * (election 116 / 2026 Primary), refusing unlabeled spreadsheets and exports from 2002-2022 or
+ * non-primary elections.
+ */
+export function isPa2026PrimaryElection(electionName: string, electionId: string): boolean {
+  const name = words(electionName);
+  const id = words(electionId);
+  if (id !== '' && id !== TARGET_ELECTION_ID) return false;
+  if (name !== '') {
+    const years = [...name.matchAll(/\b(19\d{2}|20\d{2})\b/gu)].map((m) => m[1]);
+    if (years.some((y) => y !== '2026')) return false;
+    if (!/\b2026\b/u.test(name) || !/\bprimary\b/iu.test(name)) return false;
+    return true;
+  }
+  return id === TARGET_ELECTION_ID;
+}
+
+function bannerElection2026Primary(bannerText: string): string {
+  const cleaned = words(bannerText);
+  if (!cleaned) return '';
+  const years = [...cleaned.matchAll(/\b(19\d{2}|20\d{2})\b/gu)].map((m) => m[1]);
+  if (years.some((y) => y !== '2026')) return '';
+  if (/\b2026\b/u.test(cleaned) && /\bprimary\b/iu.test(cleaned)) {
+    return cleaned;
+  }
+  if (/\belection(?:\s+(?:id|no\.?|number|#))?\s*[:#-]?\s*116\b/iu.test(cleaned)) {
+    return '2026 General Primary (Election 116)';
+  }
+  return '';
+}
+
+function saveMatchesElection116Name(fileName: string): boolean {
+  return (
+    /(?:^|[-_.])116(?:[-_.]|$)/iu.test(fileName) ||
+    /2026[-_.\s]*(?:general[-_.\s]*)?primary/iu.test(fileName)
+  );
+}
 
 /** True while the May 19, 2026 four-year PA state committee term is active. */
 export function paStateCommitteePeriod(day: string): boolean {
@@ -268,6 +310,7 @@ function extractJsonArrayRecords(parsed: unknown): RawCandidateRecord[] | null {
       ),
       status: cleanField(item['CandidateStatusValue'] ?? item['Status']),
       electionName: cleanField(item['ElectionName'] ?? item['Election']),
+      electionId: cleanField(item['ElectionId'] ?? item['ElectionID'] ?? item['ElectionNumber']),
     });
   }
   return out;
@@ -311,13 +354,23 @@ function extractXlsxRecords(bytes: Uint8Array): RawCandidateRecord[] | null {
   const winIdx = idx(['primary win', 'primaryresult', 'primarywin']);
   const statusIdx = idx(['status', 'candidatestatusvalue']);
   const electionIdx = idx(['election', 'electionname']);
+  const electionIdIdx = idx(['electionid', 'election id', 'electionnumber', 'election number']);
   if (nameIdx < 0 || officeIdx < 0 || partyIdx < 0 || countyIdx < 0 || winIdx < 0) return null;
+
+  const bannerText = rows
+    .slice(0, headerIdx)
+    .flatMap((row) => row.map((cell) => cleanField(cell)))
+    .filter((cell) => cell !== '')
+    .join(' ');
+  const bannerElection = bannerElection2026Primary(bannerText);
 
   const out: RawCandidateRecord[] = [];
   for (const row of rows.slice(headerIdx + 1)) {
     const candidateName = cleanField(row[nameIdx]);
     const officeName = cleanField(row[officeIdx]);
     if (!candidateName && !officeName) continue;
+    const rowElectionName = electionIdx >= 0 ? cleanField(row[electionIdx]) : '';
+    const rowElectionId = electionIdIdx >= 0 ? cleanField(row[electionIdIdx]) : '';
     out.push({
       candidateName,
       officeName,
@@ -325,7 +378,8 @@ function extractXlsxRecords(bytes: Uint8Array): RawCandidateRecord[] | null {
       countyName: cleanField(row[countyIdx]),
       primaryWin: isPrimaryWinnerFlag(row[winIdx]),
       status: statusIdx >= 0 ? cleanField(row[statusIdx]) : '',
-      electionName: electionIdx >= 0 ? cleanField(row[electionIdx]) : '',
+      electionName: rowElectionName || bannerElection,
+      electionId: rowElectionId,
     });
   }
   return out;
@@ -350,6 +404,7 @@ function extractCsvRecords(text: string): RawCandidateRecord[] | null {
   const winIdx = idx(['primaryresult', 'primary win', 'primarywin']);
   const statusIdx = idx(['candidatestatusvalue', 'status']);
   const electionIdx = idx(['electionname', 'election']);
+  const electionIdIdx = idx(['electionid', 'election id', 'electionnumber', 'election number']);
   if (nameIdx < 0 || officeIdx < 0 || partyIdx < 0 || countyIdx < 0 || winIdx < 0) return null;
 
   const out: RawCandidateRecord[] = [];
@@ -365,6 +420,7 @@ function extractCsvRecords(text: string): RawCandidateRecord[] | null {
       primaryWin: isPrimaryWinnerFlag(row[winIdx]),
       status: statusIdx >= 0 ? cleanField(row[statusIdx]) : '',
       electionName: electionIdx >= 0 ? cleanField(row[electionIdx]) : '',
+      electionId: electionIdIdx >= 0 ? cleanField(row[electionIdIdx]) : '',
     });
   }
   return out;
@@ -428,7 +484,7 @@ export function parsePaStateCommitteeExport(
     if (!STATE_COMMITTEE_RE.test(rec.officeName)) continue;
     if (!rec.primaryWin) continue;
     if (rec.status !== '' && INACTIVE_STATUS_RE.test(rec.status)) continue;
-    if (rec.electionName !== '' && !/\b2026\b/u.test(rec.electionName)) continue;
+    if (!isPa2026PrimaryElection(rec.electionName, rec.electionId)) continue;
 
     const party = normalizeParty(rec.partyName);
     const county = normalizePaCounty(rec.countyName);
@@ -517,8 +573,9 @@ export function parsePaStateCommitteeExport(
 }
 
 /**
- * Reads the newest verified owner-saved PA Department of State candidate database export from the
- * bucket. Never makes a live HTTP request; returns `refused` when no verified save is uploaded yet.
+ * Reads the verified owner-saved PA Department of State candidate database export for the May 2026
+ * primary (election 116) from the bucket, selecting by election rather than upload timestamp. Never
+ * makes a live HTTP request; returns `refused` when no verified save is uploaded yet.
  */
 export async function readPaStateCommittee(ctx: RunContext): Promise<DirectoryRead> {
   if (!paStateCommitteePeriod(ctx.today)) {
@@ -530,28 +587,39 @@ export async function readPaStateCommittee(ctx: RunContext): Promise<DirectoryRe
   }
   const matching = index.saves
     .filter((save) => save.item_id === PA_DOS_CANDIDATE_DB_ITEM_ID && save.folder === 'pa')
-    .sort((a, b) => Date.parse(b.saved_at) - Date.parse(a.saved_at));
-  const latest = matching[0];
-  if (!latest) {
+    .sort((a, b) => {
+      const aPreferred = saveMatchesElection116Name(a.name) ? 1 : 0;
+      const bPreferred = saveMatchesElection116Name(b.name) ? 1 : 0;
+      if (bPreferred !== aPreferred) return bPreferred - aPreferred;
+      return Date.parse(b.saved_at) - Date.parse(a.saved_at);
+    });
+  if (matching.length === 0) {
     return { kind: 'refused', directory: DIRECTORY, url: PA_DOS_CANDIDATE_DB_URL, status: null };
   }
   const invalid = { kind: 'format', directory: DIRECTORY, url: PA_DOS_CANDIDATE_DB_URL } as const;
-  if (
-    latest.bytes <= 0 ||
-    latest.bytes > MAX_SAVE_BYTES ||
-    Date.parse(latest.saved_at) > Date.parse(index.generated_at) ||
-    (latest.via === 'folder'
-      ? latest.save_id !== saveIdOf(latest.sha256)
-      : !latest.save_id.startsWith('u-'))
-  ) {
-    return invalid;
+  for (const candidate of matching) {
+    if (
+      candidate.bytes <= 0 ||
+      candidate.bytes > MAX_SAVE_BYTES ||
+      Date.parse(candidate.saved_at) > Date.parse(index.generated_at) ||
+      (candidate.via === 'folder'
+        ? candidate.save_id !== saveIdOf(candidate.sha256)
+        : !candidate.save_id.startsWith('u-'))
+    ) {
+      continue;
+    }
+    const ext = extOf(candidate.name);
+    const key = bucketKeys.ownerSave(candidate.folder, candidate.save_id, ext);
+    if ((await ctx.bucket.head(key))?.size !== candidate.bytes) continue;
+    const bytes = await ctx.bucket.getBytes(key);
+    if (!bytes || bytes.length !== candidate.bytes || sha256(bytes) !== candidate.sha256) continue;
+    const savedDay = candidate.saved_at.slice(0, 10);
+    if (!paStateCommitteePeriod(savedDay)) continue;
+    const parsed = parsePaStateCommitteeExport(bytes, {
+      readOn: savedDay,
+      savedAt: candidate.saved_at,
+    });
+    if (parsed.kind === 'ok') return parsed;
   }
-  const ext = extOf(latest.name);
-  const key = bucketKeys.ownerSave(latest.folder, latest.save_id, ext);
-  if ((await ctx.bucket.head(key))?.size !== latest.bytes) return invalid;
-  const bytes = await ctx.bucket.getBytes(key);
-  if (!bytes || bytes.length !== latest.bytes || sha256(bytes) !== latest.sha256) return invalid;
-  const savedDay = latest.saved_at.slice(0, 10);
-  if (!paStateCommitteePeriod(savedDay)) return invalid;
-  return parsePaStateCommitteeExport(bytes, { readOn: savedDay, savedAt: latest.saved_at });
+  return invalid;
 }

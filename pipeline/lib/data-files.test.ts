@@ -3708,6 +3708,12 @@ describe('data/unopposed-rules.csv', () => {
       ].join('\n');
       await writeFile(join(dir, UNOPPOSED_RULES_FILE), badCsv);
       await expect(loadUnopposedRules(dir)).rejects.toThrow(/Class C\/D/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('data/county-local-directories.yaml', () => {
   it('validates the committed county local directories register with 9 California and 31 Wisconsin lists', async () => {
     const entries = await loadCountyLocalDirectories();

@@ -75,6 +75,18 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         'MA',
       ),
       makeJurisdiction(
+        'party:MA:muni:100500:democratic',
+        'party',
+        'Fall River Democratic City Committee',
+        'MA',
+      ),
+      makeJurisdiction(
+        'party:MA:muni:100600:republican',
+        'party',
+        'Brockton Republican City Committee',
+        'MA',
+      ),
+      makeJurisdiction(
         'party:MA:ward:128108:w01:democratic',
         'party',
         'Boston Ward 1 Democratic Ward Committee',
@@ -167,6 +179,20 @@ describe('MA and CT party ward and town committee placement and merge guards', (
       {
         slug: 'ma-amesbury-rep-chair',
         jurisdictionKey: 'party:MA:muni:100400:republican',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ma-fall-river-dem-chair',
+        jurisdictionKey: 'party:MA:muni:100500:democratic',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ma-brockton-rep-chair',
+        jurisdictionKey: 'party:MA:muni:100600:republican',
         officeTypeId: 'party-committee',
         seats: 1,
         label: null,
@@ -294,6 +320,24 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         quote: 'Foxboro … David Fox … Chair',
         readOn: TODAY,
       }),
+      // Genuine Amesbury Republican City Committee Chair (no ward) -> placed on city chair office.
+      directoryRow({
+        directory: 'ma-republican-local-committee-chairs',
+        unit: {
+          state: 'MA',
+          kind: null,
+          name: 'Amesbury Republican Committee',
+          county: null,
+        },
+        officeTitle: 'Republican City/Town/Ward Committee Chair',
+        seat: 'Amesbury',
+        holder: holderName('Aaron Citychair'),
+        party: 'republican',
+        sourceUrl: 'https://massgop.com/our-party/rtc-chairs/',
+        quote: 'Amesbury … Aaron Citychair … Chair',
+        readOn: TODAY,
+      }),
+      // Ward committee chair for a city WITHOUT dedicated ward units -> MUST stay UNPLACED.
       directoryRow({
         directory: 'ma-republican-local-committee-chairs',
         unit: {
@@ -308,6 +352,40 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         party: 'republican',
         sourceUrl: 'https://massgop.com/our-party/rtc-chairs/',
         quote: 'Amesbury (Ward 1) … Eve Harbor … Chair',
+        readOn: TODAY,
+      }),
+      // Fall River Democratic Ward 1 Chair (no ward unit) -> MUST stay UNPLACED, never land on city chair.
+      directoryRow({
+        directory: 'ma-democratic-local-committee-chairs',
+        unit: {
+          state: 'MA',
+          kind: null,
+          name: 'Fall River Democratic Committee',
+          county: null,
+        },
+        officeTitle: 'Democratic Town/Ward Committee Chair',
+        seat: 'Fall River — Ward 1',
+        holder: holderName('Fiona River'),
+        party: 'democratic',
+        sourceUrl: 'https://www.massdems.org/townandwardcommittees',
+        quote: 'Fall River … Fiona River … Ward 1 Chair',
+        readOn: TODAY,
+      }),
+      // Brockton Republican Ward 3 Chair (no ward unit) -> MUST stay UNPLACED, never land on city chair.
+      directoryRow({
+        directory: 'ma-republican-local-committee-chairs',
+        unit: {
+          state: 'MA',
+          kind: null,
+          name: 'Brockton (Ward 3) Republican Committee',
+          county: null,
+        },
+        officeTitle: 'Republican City/Town/Ward Committee Chair',
+        seat: 'Brockton (Ward 3)',
+        holder: holderName('George Brock'),
+        party: 'republican',
+        sourceUrl: 'https://massgop.com/our-party/rtc-chairs/',
+        quote: 'Brockton (Ward 3) … George Brock … Chair',
         readOn: TODAY,
       }),
       directoryRow({
@@ -382,20 +460,87 @@ describe('MA and CT party ward and town committee placement and merge guards', (
       ['ma-barnstable-dem-chair', 'Bob Cape'],
       ['ma-boston-w01-dem-chair', 'Carol Beacon'],
       ['ma-foxborough-rep-chair', 'David Fox'],
-      ['ma-amesbury-rep-chair', 'Eve Harbor'],
+      ['ma-amesbury-rep-chair', 'Aaron Citychair'],
       ['ma-boston-w05-rep-chair', 'Frank Backbay'],
       ['ct-easthaven-rep-chair', 'Grace Haven'],
       ['ct-easthaven-dem-member', 'Henry Member'],
     ]);
-    expect(placed.counts['unit_unmatched'] ?? 0).toBe(0);
+    // All 3 ward chairs without dedicated ward units (Amesbury Ward 1, Fall River Ward 1, Brockton Ward 3) stay unplaced.
+    expect(placed.counts['unit_unmatched']).toBe(3);
+    expect(placed.holdings.some((h) => h.name === 'Eve Harbor')).toBe(false);
+    expect(placed.holdings.some((h) => h.name === 'Fiona River')).toBe(false);
+    expect(placed.holdings.some((h) => h.name === 'George Brock')).toBe(false);
+    expect(placed.holdings.some((h) => h.officeKey === 'ma-fall-river-dem-chair')).toBe(false);
+    expect(placed.holdings.some((h) => h.officeKey === 'ma-brockton-rep-chair')).toBe(false);
     expect(placed.counts['office_not_body'] ?? 0).toBe(0);
     expect(placed.holdings.some((h) => h.officeKey === 'ma-abington-select-board')).toBe(false);
   });
 
-  it('seats >45 members on an unsized party committee placeholder while keeping the 45-seat cap on public boards', () => {
+  it('allows at most 1 regular chair (+ explicit named co-chairs) on a city committee chair office and rejects multiple regular chairs', () => {
+    const cityChairSlug = 'ma-fall-river-democratic-city-committee-chair';
+    const coChairSlug = 'ma-barnstable-democratic-town-committee-chair';
+    const mixedChairSlug = 'ma-abington-democratic-town-committee-chair';
+
+    const makeChairHolding = (officeKey: string, name: string, coChair: boolean) => {
+      const [first = '', last = ''] = name.split(' ');
+      return {
+        kind: 'directory' as const,
+        directory: 'ma-democratic-local-committee-chairs',
+        ...(coChair ? { coChair: true as const } : {}),
+        officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://www.massdems.org/townandwardcommittees',
+          quote: `${name} … ${coChair ? 'Co-Chair' : 'Chair'}`,
+          confidence: 'medium' as const,
+          checked_at: CHECKED_AT,
+        },
+        sinceProof: null,
+        termEndProof: null,
+      };
+    };
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        // 2 regular chairs on Fall River City Committee Chair -> MUST be rejected (0 seated).
+        makeChairHolding(cityChairSlug, 'Alice First', false),
+        makeChairHolding(cityChairSlug, 'Bob Second', false),
+        // 2 explicit named co-chairs on Barnstable -> BOTH seated.
+        makeChairHolding(coChairSlug, 'Carol Cochair', true),
+        makeChairHolding(coChairSlug, 'Dana Cochair', true),
+        // 1 chair + 1 explicit co-chair on Abington -> BOTH seated.
+        makeChairHolding(mixedChairSlug, 'Elena Chair', false),
+        makeChairHolding(mixedChairSlug, 'Frank Cochair', true),
+      ],
+      seats: new Map([
+        [cityChairSlug, 1],
+        [coChairSlug, 1],
+        [mixedChairSlug, 1],
+      ]),
+      partyChairOffices: new Set([cityChairSlug, coChairSlug, mixedChairSlug]),
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === cityChairSlug)).toHaveLength(0);
+    expect(merged.officeholders.filter((h) => h.office_key === coChairSlug)).toHaveLength(2);
+    expect(merged.officeholders.filter((h) => h.office_key === mixedChairSlug)).toHaveLength(2);
+  });
+
+  it('seats >45 members on an unsized town/ward party committee while keeping the 45-seat cap on public boards and precinct offices', () => {
     expect(PLACEHOLDER_BODY_MAX_SEATS).toBe(45);
 
     const partySlug = 'ct-east-haven-democratic-town-committee-member';
+    const precinctSlug = 'az-maricopa-county-democratic-precinct-committee';
     const publicSlug = 'ct-sample-city-council';
 
     const makeHolding = (officeKey: string, directory: string, idx: number) => ({
@@ -421,9 +566,12 @@ describe('MA and CT party ward and town committee placement and merge guards', (
       termEndProof: null,
     });
 
-    // 71 East Haven Democratic Town Committee members (> 45) + 46 public council names (> 45).
+    // 71 East Haven Democratic Town Committee members (> 45) + 50 precinct members (> 45) + 46 public council names (> 45).
     const partyHoldings = Array.from({ length: 71 }, (_, i) =>
       makeHolding(partySlug, 'ct-town-committee-certificates', i + 1),
+    );
+    const precinctHoldings = Array.from({ length: 50 }, (_, i) =>
+      makeHolding(precinctSlug, 'az-maricopa-precinct-committee', i + 1),
     );
     const publicHoldings = Array.from({ length: 46 }, (_, i) =>
       makeHolding(publicSlug, 'ct-sots-register', i + 1),
@@ -432,19 +580,22 @@ describe('MA and CT party ward and town committee placement and merge guards', (
     const merged = mergeRosterHolders({
       people: [],
       officeholders: [],
-      holdings: [...partyHoldings, ...publicHoldings],
+      holdings: [...partyHoldings, ...precinctHoldings, ...publicHoldings],
       seats: new Map([
         [partySlug, 1],
+        [precinctSlug, 1],
         [publicSlug, 1],
       ]),
-      placeholderBodies: new Set([partySlug, publicSlug]),
+      placeholderBodies: new Set([partySlug, precinctSlug, publicSlug]),
       placeholderPageBodies: new Set([publicSlug]),
-      placeholderPartyBodies: new Set([partySlug]),
+      placeholderPartyBodies: new Set([partySlug, precinctSlug]),
       derived: [],
     });
 
-    // All 71 party committee members are seated on the party placeholder body.
+    // All 71 town committee members are seated on the town committee placeholder body.
     expect(merged.officeholders.filter((h) => h.office_key === partySlug)).toHaveLength(71);
+    // Precinct offices must NEVER bypass the 45-seat placeholder cap via Batch 12's town/ward pass.
+    expect(merged.officeholders.filter((h) => h.office_key === precinctSlug)).toHaveLength(0);
     // The public board with 46 names (> PLACEHOLDER_BODY_MAX_SEATS = 45) stays rejected!
     expect(merged.officeholders.filter((h) => h.office_key === publicSlug)).toHaveLength(0);
   });

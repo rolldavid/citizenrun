@@ -25,7 +25,6 @@ import {
   countsOf,
   directoryRow,
   failureOf,
-  fetchBody,
   hasUnsafeComma,
   holderName,
   readFailure,
@@ -650,6 +649,54 @@ async function fetchHtml(
 }
 
 /**
+ * Streams a town committee certificate PDF strictly in memory with `transientStream: true` so raw
+ * scanned forms containing residential addresses, personal phones, and emails are NEVER written to
+ * the data bucket.
+ */
+async function fetchTransientPdf(
+  ctx: RunContext,
+  url: string,
+  allowedHost: string,
+): Promise<{ readonly kind: 'ok'; readonly bytes: Uint8Array; readonly finalUrl: string } | null> {
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  const result = await ctx.fetcher.stream(
+    {
+      url,
+      state: 'CT',
+      class: 'adapter',
+      transientStream: true,
+      maxBytes: MAX_PDF_BYTES,
+      followRedirect: (next) => {
+        try {
+          const parsed = new URL(next);
+          return parsed.protocol === 'https:' && parsed.hostname === allowedHost;
+        } catch {
+          return false;
+        }
+      },
+    },
+    async (body) => {
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        total += chunk.byteLength;
+        if (total > MAX_PDF_BYTES) return 'abort';
+        parts.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (result.kind !== 'streamed' || result.aborted || result.status !== 200) {
+    return null;
+  }
+  return {
+    kind: 'ok',
+    bytes: new Uint8Array(Buffer.concat(parts)),
+    finalUrl: result.finalUrl,
+  };
+}
+
+/**
  * Fetches and parses Connecticut municipal Town Committee Certification of Party Endorsement
  * filings across all configured town clerk pages.
  */
@@ -692,12 +739,8 @@ export async function readCtTownCommitteeCertificates(
       // Conn. Gen. Stat. § 9-417: never seat endorsed candidates when a primary was held.
       if (cfg.marchPrimaryHeld[link.party]) continue;
 
-      const file = await fetchBody(ctx, link.url, {
-        class: 'adapter',
-        maxBytes: MAX_PDF_BYTES,
-        state: 'CT',
-      });
-      if (file.kind !== 'ok') {
+      const file = await fetchTransientPdf(ctx, link.url, cfg.allowedHost);
+      if (file === null) {
         failed.push(link.url);
         continue;
       }

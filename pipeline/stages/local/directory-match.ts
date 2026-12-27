@@ -548,34 +548,26 @@ function matchPartyUnit(
   const partyUnits = units.filter((unit) => unit.kind === 'party');
   if (partyUnits.length === 0) return null;
 
-  // When a city committee row names a specific ward in its seat field (e.g. unit "Boston
-  // Democratic Committee", seat "Boston — Ward 1"), resolve to that ward's party committee unit
-  // first when per-ward party units exist.
+  // When a municipal committee row names a specific ward in its seat field (e.g. unit "Boston
+  // Democratic Committee", seat "Boston — Ward 1"), resolve strictly to that ward's dedicated
+  // party committee unit. When no dedicated ward unit exists (e.g. Fall River, Brockton), leave
+  // the ward row unplaced rather than routing it onto the single city committee.
   const seatWard = extractWardNumberFromSeat(seat);
   const localityHasWard = /\bward\s+\d+\b/iu.test(target.exactKey);
-  if (seatWard !== null && !localityHasWard) {
-    const wardLocality = `${target.locality} Ward ${seatWard}`;
-    const wardExactKey = `${normalizePartyLocality(wardLocality)}|${target.party}`;
-    const wardHit = matchPartyLocalityKey(wardExactKey, wardLocality, target.party, partyUnits);
-    if (wardHit !== null) return wardHit;
+  const seatHasWard = seatWard !== null || /\bward\s+[a-z0-9-]+\b/iu.test(seat ?? '');
+  const isCountyParty = EXPLICIT_COUNTY_CUE.test(target.locality);
+  if (seatHasWard && !localityHasWard && !isCountyParty) {
+    if (seatWard !== null) {
+      const wardLocality = `${target.locality} Ward ${seatWard}`;
+      const wardExactKey = `${normalizePartyLocality(wardLocality)}|${target.party}`;
+      const wardHit = matchPartyLocalityKey(wardExactKey, wardLocality, target.party, partyUnits);
+      if (wardHit !== null) return wardHit;
+    }
+    return null;
   }
 
   const direct = matchPartyLocalityKey(target.exactKey, target.locality, target.party, partyUnits);
   if (direct !== null) return direct;
-
-  // When a row embeds a ward number inside the unit name (e.g. "Amesbury (Ward 1) Republican
-  // Committee") for a city that has a single municipal committee unit rather than per-ward units,
-  // fall back cleanly to the city's own party committee unit.
-  if (localityHasWard) {
-    const bareLocality = target.locality
-      .replace(/\s*(?:\(\s*ward\s+\d+\s*\)|[-–—,]?\s*ward\s+\d+)\s*$/iu, '')
-      .trim();
-    if (bareLocality !== '' && bareLocality !== target.locality) {
-      const bareExactKey = `${normalizePartyLocality(bareLocality)}|${target.party}`;
-      const bareHit = matchPartyLocalityKey(bareExactKey, bareLocality, target.party, partyUnits);
-      if (bareHit !== null) return bareHit;
-    }
-  }
 
   return null;
 }
@@ -2672,6 +2664,11 @@ export function matchPartyOffice(input: {
           /\bchair\b/iu.test(input.records?.get(o.slug)?.title ?? ''),
       );
       if (chairOffices.length === 1 && chairOffices[0] !== undefined) {
+        const officeTitle = input.records.get(chairOffices[0].slug)?.title ?? '';
+        const seatNamesWard = input.seat !== null && /\bward\s+[a-z0-9-]+\b/iu.test(input.seat);
+        if (seatNamesWard && !/\bward\b/iu.test(officeTitle)) {
+          return { listed: 'no_office' };
+        }
         return { slug: chairOffices[0].slug, seat: input.seat };
       }
     }

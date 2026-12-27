@@ -17,6 +17,7 @@ import {
   PA_DOS_CANDIDATE_DB_ITEM_ID,
   PA_DOS_CANDIDATE_DB_URL,
   PA_STATE_COMMITTEE,
+  isPa2026PrimaryElection,
   normalizePaCounty,
   paStateCommitteePeriod,
   parsePaStateCommitteeExport,
@@ -148,12 +149,12 @@ describe('Pennsylvania State Committee owner-save reader', () => {
     }
   });
 
-  it('parses XLSX, CSV, and embedded HTML dataJson exports cleanly', async () => {
+  it('parses XLSX, CSV, and embedded HTML dataJson exports when they explicitly identify the 2026 primary', async () => {
     const workbook = await writeXlsx([
       {
         name: 'Sheet1',
         rows: [
-          ['Election Info'],
+          ['Election Info - 2026 General Primary'],
           [
             'Name',
             'Office',
@@ -204,8 +205,8 @@ describe('Pennsylvania State Committee owner-save reader', () => {
     if (htmlRead.kind === 'ok') expect(htmlRead.rows).toHaveLength(1);
 
     const csv = [
-      'CandidateName,OfficeName,PartyName,CountyName,PrimaryResult,Address',
-      '"OKAFOR, SAM",MEMBER OF REPUBLICAN STATE COMMITTEE,Republican,Lancaster,true,999 Secret Rd',
+      'CandidateName,OfficeName,PartyName,CountyName,PrimaryResult,ElectionName,Address',
+      '"OKAFOR, SAM",MEMBER OF REPUBLICAN STATE COMMITTEE,Republican,Lancaster,true,2026 General Primary,999 Secret Rd',
     ].join('\n');
     const csvRead = parsePaStateCommitteeExport(new TextEncoder().encode(csv), { readOn: DAY });
     expect(csvRead.kind).toBe('ok');
@@ -213,6 +214,167 @@ describe('Pennsylvania State Committee owner-save reader', () => {
       expect(csvRead.rows).toHaveLength(1);
       expect(csvRead.rows[0]?.unit.name).toBe('Lancaster County Republican Party');
       expect(JSON.stringify(csvRead.rows)).not.toContain('999 Secret Rd');
+    }
+  });
+
+  it('refuses unlabeled, 2022, 2014, and non-primary exports while accepting explicit 2026 election 116 exports', async () => {
+    expect(isPa2026PrimaryElection('2026 General Primary', '')).toBe(true);
+    expect(isPa2026PrimaryElection('', '116')).toBe(true);
+    expect(isPa2026PrimaryElection('2026 General Election', '')).toBe(false);
+    expect(isPa2026PrimaryElection('2022 General Primary', '')).toBe(false);
+    expect(isPa2026PrimaryElection('2014 General Primary', '')).toBe(false);
+    expect(isPa2026PrimaryElection('', '')).toBe(false);
+    expect(isPa2026PrimaryElection('2022 General Primary', '116')).toBe(false);
+
+    const makeSheet = async (banner: string, electionCol?: string) =>
+      writeXlsx([
+        {
+          name: 'Sheet1',
+          rows: [
+            [banner],
+            electionCol !== undefined
+              ? ['Name', 'Office', 'Party', 'County', 'Primary Win', 'Election']
+              : ['Name', 'Office', 'Party', 'County', 'Primary Win'],
+            electionCol !== undefined
+              ? [
+                  'OLDWINNER, ALEX',
+                  'MEMBER OF DEMOCRATIC STATE COMMITTEE',
+                  'Democratic',
+                  'Chester',
+                  'Y',
+                  electionCol,
+                ]
+              : [
+                  'OLDWINNER, ALEX',
+                  'MEMBER OF DEMOCRATIC STATE COMMITTEE',
+                  'Democratic',
+                  'Chester',
+                  'Y',
+                ],
+          ],
+        },
+      ]);
+
+    // Unlabeled spreadsheet (just "Election Info", like real 2002-2022 PA downloads) -> REFUSED.
+    const unlabeledXlsx = await makeSheet('Election Info');
+    expect(parsePaStateCommitteeExport(unlabeledXlsx, { readOn: DAY }).kind).toBe('format');
+
+    // Explicit 2022 and 2014 spreadsheets -> REFUSED.
+    const xlsx2022 = await makeSheet(
+      'Election Info - 2022 General Primary',
+      '2022 General Primary',
+    );
+    expect(parsePaStateCommitteeExport(xlsx2022, { readOn: DAY }).kind).toBe('format');
+
+    const xlsx2014 = await makeSheet('Election Info', '2014 General Primary');
+    expect(parsePaStateCommitteeExport(xlsx2014, { readOn: DAY }).kind).toBe('format');
+
+    // JSON from 2022 or 2026 General Election (not primary) or missing ElectionName -> REFUSED.
+    for (const bad of [
+      makeRecord({ ElectionName: '2022 General Primary' }),
+      makeRecord({ ElectionName: '2026 General Election' }),
+      makeRecord({ ElectionName: '' }),
+    ]) {
+      const res = parsePaStateCommitteeExport(new TextEncoder().encode(JSON.stringify([bad])), {
+        readOn: DAY,
+      });
+      expect(res.kind).toBe('format');
+    }
+
+    // JSON identified by ElectionId 116 (May 2026 Primary) -> ACCEPTED.
+    const byElection116 = parsePaStateCommitteeExport(
+      new TextEncoder().encode(JSON.stringify([makeRecord({ ElectionName: '', ElectionId: 116 })])),
+      { readOn: DAY },
+    );
+    expect(byElection116.kind).toBe('ok');
+    if (byElection116.kind === 'ok') expect(byElection116.rows).toHaveLength(1);
+
+    // XLSX explicitly naming Election 116 in banner -> ACCEPTED.
+    const xlsx116 = await makeSheet('PA Candidate Database - Election 116');
+    expect(parsePaStateCommitteeExport(xlsx116, { readOn: DAY }).kind).toBe('ok');
+  });
+
+  it('selects the verified election 116 save over a newer-timestamped 2022 save in the owner-saves index', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: new Date(`${DAY}T12:00:00.000Z`),
+    });
+    const bytes2022 = new TextEncoder().encode(
+      JSON.stringify([
+        makeRecord({ CandidateName: 'OLD, PERSON', ElectionName: '2022 General Primary' }),
+      ]),
+    );
+    const bytes2026 = new TextEncoder().encode(
+      JSON.stringify([
+        makeRecord({
+          CandidateName: 'NEW, WINNER',
+          ElectionName: '2026 General Primary',
+          ElectionId: 116,
+        }),
+      ]),
+    );
+    const sha2022 = sha(bytes2022);
+    const sha2026 = sha(bytes2026);
+    const id2022 = saveIdOf(sha2022);
+    const id2026 = saveIdOf(sha2026);
+    await bucket.putBytes(
+      bucketKeys.ownerSave('pa', id2022, 'json'),
+      bytes2022,
+      'application/json',
+    );
+    await bucket.putBytes(
+      bucketKeys.ownerSave('pa', id2026, 'json'),
+      bytes2026,
+      'application/json',
+    );
+    await bucket.putJson(
+      bucketKeys.ownerSavesIndex(),
+      {
+        version: 1,
+        generated_at: `${DAY}T10:00:00.000Z`,
+        previous_generated_at: null,
+        new_since_previous: 2,
+        unmatched_local: [],
+        saves: [
+          {
+            version: 1,
+            save_id: id2022,
+            item_id: PA_DOS_CANDIDATE_DB_ITEM_ID,
+            folder: 'pa',
+            name: 'pa-dos-candidate-database-2022.json',
+            sha256: sha2022,
+            bytes: bytes2022.byteLength,
+            content_type: 'application/json',
+            saved_at: '2026-12-25T18:00:00.000Z', // newer timestamp, wrong election!
+            via: 'folder',
+            seeded: null,
+            seed_error: null,
+          },
+          {
+            version: 1,
+            save_id: id2026,
+            item_id: PA_DOS_CANDIDATE_DB_ITEM_ID,
+            folder: 'pa',
+            name: 'pa-dos-candidate-database-116.json',
+            sha256: sha2026,
+            bytes: bytes2026.byteLength,
+            content_type: 'application/json',
+            saved_at: SAVED_AT, // older timestamp, right election (116)!
+            via: 'folder',
+            seeded: null,
+            seed_error: null,
+          },
+        ],
+      },
+      OwnerSavesIndexSchema,
+    );
+
+    const read = await readPaStateCommittee(ctx);
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.rows.map((r) => r.holder?.full)).toEqual(['Winner New']);
     }
   });
 

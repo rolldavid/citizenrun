@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   CT_TOWN_COMMITTEE_CERTIFICATES,
   EAST_HAVEN_TOWN_COMMITTEES_URL,
@@ -172,30 +173,28 @@ describe('ct-town-committee-certificates', () => {
     expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 
-  it('reads East Haven clerk page and cropped OCR fallback while blocking parties that held a primary', async () => {
+  it('reads East Haven clerk page and cropped OCR fallback via transient streaming without writing raw PDFs to storage', async () => {
     const html = eastHavenIndexHtml();
-    const fakePdf = new TextEncoder().encode('%PDF-1.4\n%scanned\n');
+    const fakePdf = new TextEncoder().encode('%PDF-1.4\n%scanned-with-private-addresses\n');
     const seenCrops: unknown[] = [];
+    const streamCalls: { readonly url: string; readonly transientStream: boolean | undefined }[] =
+      [];
+    let fetchCalls = 0;
+    const bucket = createMemoryBucket();
 
     const mockCtx = {
       today: '2026-12-27',
-      bucket: {
-        getBytes: () => Promise.resolve(fakePdf),
-      },
+      bucket,
       fetcher: {
-        fetch: (req: { url: string }) =>
-          Promise.resolve({
-            kind: 'ok' as const,
-            status: 200,
-            finalUrl: req.url,
-            cacheKey: 'mock-pdf-key',
-            contentType: 'application/pdf',
-            bytes: fakePdf.byteLength,
-          }),
+        fetch: () => {
+          fetchCalls += 1;
+          throw new Error('fetch() must never be called for scanned certificates with PII');
+        },
         stream: async (
-          req: { url: string },
+          req: { url: string; transientStream?: boolean },
           sink: (body: AsyncIterable<Uint8Array>) => Promise<'done' | 'abort'>,
         ) => {
+          streamCalls.push({ url: req.url, transientStream: req.transientStream });
           const payload =
             req.url === EAST_HAVEN_TOWN_COMMITTEES_URL ? new TextEncoder().encode(html) : fakePdf;
           const chunks: AsyncIterable<Uint8Array> = {
@@ -251,6 +250,13 @@ describe('ct-town-committee-certificates', () => {
 
     expect(result.kind).toBe('ok');
     if (result.kind !== 'ok') return;
+    // Privacy check: zero cached fetches, every stream uses transientStream: true, zero bucket writes.
+    expect(fetchCalls).toBe(0);
+    expect(streamCalls).toHaveLength(2);
+    expect(streamCalls.every((c) => c.transientStream === true)).toBe(true);
+    const storedKeys: string[] = [];
+    for await (const obj of bucket.list('')) storedKeys.push(obj.key);
+    expect(storedKeys).toEqual([]);
     expect(seenCrops).toEqual([{ leftFraction: 0, rightFraction: 0.62 }]);
     expect(result.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.party])).toEqual([
       ['East Haven Democratic Town Committee', 'District 1', 'Grace Alpha', 'democratic'],
