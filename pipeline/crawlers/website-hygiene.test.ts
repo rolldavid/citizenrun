@@ -134,6 +134,19 @@ describe('website-hygiene', () => {
 
     expect(
       resolveWebsiteHygiene({
+        webAddress: 'http://www.fairmount-in.us/',
+        state: 'IN',
+        kind: 'city',
+      }),
+    ).toEqual({
+      action: 'clear_parked',
+      previousHost: 'fairmount-in.us',
+      reason: 'parked_sale_page',
+      needsDiscovery: true,
+    });
+
+    expect(
+      resolveWebsiteHygiene({
         webAddress: 'https://www.example-town.gov/',
         state: 'CO',
         kind: 'city',
