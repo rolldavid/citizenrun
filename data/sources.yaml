@@ -67754,3 +67754,21 @@
   notes: 'Reads County Races only (stopping at Township Races) across all 105 Kansas county general election pages for county commissioners and the five county row offices (clerk, treasurer, register of deeds, sheriff, county attorney) with ballot party labels; applies K.S.A. 19-501 October terms for treasurers, retires 2024 seats re-elected in 2026 on 2027-01-11, and yields to newer live county pages or statewide officer directories.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ia-clarity-townships
+  kind: crawl_host
+  name: 'Iowa Secretary of State — County Township Election Results'
+  publisher: 'Iowa Secretary of State'
+  url: https://electionresults.iowa.gov/IA/127077/
+  terms_url: https://results.enr.clarityelections.com/IA/
+  terms_read_on: 2026-12-27
+  basis: 'Official Iowa Clarity ENR 99-county general election summary.json exports published via participatingcounties with no terms or licence restrictions on public election results.'
+  licence_spdx: null
+  attribution: 'Iowa Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IA
+  hosts: [electionresults.iowa.gov, results.enr.clarityelections.com]
+  fetch_class: adapter
+  notes: 'Reads all 99 Iowa county Clarity summary.json files via electionsettings.json participatingcounties (or owner-saved snapshots when the host challenges cloud runners) for the 2024 (122322) and 2026 (127077) general elections to identify elected townships and sitting township trustees and clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

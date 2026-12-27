@@ -20,6 +20,7 @@ import {
   claritySource,
   currentVersionUrl,
   detailXmlUrl,
+  electionSettingsUrl,
   enhancedVotingAnswerSite,
   enhancedVotingScope,
   enhancedVotingSource,
@@ -28,6 +29,9 @@ import {
   loadClarityElections,
   parseClarityDetailXml,
   parseClaritySummaryJson,
+  parseParticipatingCounties,
+  participatingCountyDetailXmlUrl,
+  participatingCountySummaryJsonUrl,
   summaryJsonUrl,
 } from './clarity.ts';
 import { listStoredExports, readDateTallies } from './store.ts';
@@ -1306,5 +1310,57 @@ describe('a results source that serves several states', () => {
     }
     // Dutchess is unofficial on Enhanced Voting and must not be registered.
     expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
+  });
+
+  it('parses statewide electionsettings.json participatingcounties and builds county summary/detail URLs', () => {
+    const siteUrl = 'https://electionresults.iowa.gov/IA/127077/';
+    expect(electionSettingsUrl(siteUrl, '387428')).toBe(
+      'https://electionresults.iowa.gov/IA/127077/387428/json/en/electionsettings.json',
+    );
+    const payload = Buffer.from(
+      JSON.stringify({
+        settings: {
+          electiondetails: {
+            participatingcounties: [
+              "O'Brien|127148|386554|11/10/2026 09:00:00 AM|Final",
+              'Black_Hawk|127084|386389|11/10/2026 09:15:00 AM|Final',
+              'Black_Hawk|127084|386389|11/10/2026 09:15:00 AM|Final',
+              'BadLineWithoutVersion|127000|',
+            ],
+          },
+        },
+      }),
+      'utf8',
+    );
+    const counties = parseParticipatingCounties(new Uint8Array(payload));
+    expect(counties).toEqual([
+      {
+        county: 'Black Hawk',
+        rawCounty: 'Black_Hawk',
+        electionId: '127084',
+        version: '386389',
+        updatedAt: '11/10/2026 09:15:00 AM',
+      },
+      {
+        county: "O'Brien",
+        rawCounty: "O'Brien",
+        electionId: '127148',
+        version: '386554',
+        updatedAt: '11/10/2026 09:00:00 AM',
+      },
+    ]);
+    const obrien = counties[1];
+    expect(obrien).toBeDefined();
+    if (obrien !== undefined) {
+      expect(participatingCountySummaryJsonUrl(siteUrl, obrien)).toBe(
+        'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/json/en/summary.json',
+      );
+      expect(participatingCountyDetailXmlUrl(siteUrl, obrien)).toBe(
+        'https://electionresults.iowa.gov/IA/O%27Brien/127148/386554/reports/detailxml.zip',
+      );
+    }
+    expect(() => parseParticipatingCounties(new Uint8Array(Buffer.from('not-json')))).toThrow(
+      ResultsFormatError,
+    );
   });
 });

@@ -13,6 +13,14 @@
     {
       "finder": "line",
       "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/ia-clarity-townships.ts",
+      "state": "IA",
+      "status": "review",
+      "notes": "Static readOn metadata date for Iowa Clarity township results source terms."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/ma-ward-committees.ts",
       "state": "MA",
       "status": "review",
@@ -25,6 +33,14 @@
       "state": "NJ",
       "status": "review",
       "notes": "Static readOn metadata date on no_terms_found marker for Somerset County committee boards."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "review",
+      "notes": "Wisconsin WCMEA county coroner reader baseline start date."
     },
     {
       "finder": "line",
@@ -837,6 +853,22 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code \u00a7 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code \u00a7 6.0301(e) and must not be seated earlier."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "pipeline/sources/state-local-rosters/tx-jp.ts",
       "state": "TX",
       "status": "law",
@@ -857,6 +889,14 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/expand/offices.ts (2027-01-01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory end date for the 2022-2026 township term cycle."
     },
     {
       "finder": "line",
@@ -1515,6 +1555,14 @@
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/dc-anc.ts (2027-01-02)."
     },
     {
+      "finder": "line",
+      "day": "2027-01-02",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory start date for the 2027-2031 township term cycle."
+    },
+    {
       "finder": "reader",
       "day": "2027-01-02",
       "target": "dc-oanc",
@@ -1609,6 +1657,14 @@
       "state": "WI",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/wi-circuit.ts (2027-01-03)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "law",
+      "notes": "Wisconsin county coroner 2023-2026 term end prior to first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
     },
     {
       "finder": "function",
@@ -1761,6 +1817,14 @@
       "state": "WI",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/wi-circuit-pdf.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
+      "state": "WI",
+      "status": "law",
+      "notes": "Wisconsin county coroner statutory term start first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
     },
     {
       "finder": "line",
@@ -2548,22 +2612,6 @@
     },
     {
       "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
-      "state": "TX",
-      "status": "review",
-      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code § 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
-      "state": "TX",
-      "status": "review",
-      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code § 6.0301(e) and must not be seated earlier."
-    },
-    {
-      "finder": "line",
       "day": "2028-01-03",
       "target": "pipeline/sources/state-local-rosters/ms.ts",
       "state": "MS",
@@ -2572,27 +2620,11 @@
     },
     {
       "finder": "line",
-      "day": "2026-12-27",
-      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
-      "state": "WI",
-      "status": "review",
-      "notes": "Wisconsin WCMEA county coroner reader baseline start date."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-03",
-      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
-      "state": "WI",
+      "day": "2029-01-01",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
       "status": "law",
-      "notes": "Wisconsin county coroner 2023-2026 term end prior to first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
-      "state": "WI",
-      "status": "law",
-      "notes": "Wisconsin county coroner statutory term start first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
+      "notes": "Iowa Code 39.8 statutory end date for the 2024-2028 township term cycle."
     }
   ]
 }
