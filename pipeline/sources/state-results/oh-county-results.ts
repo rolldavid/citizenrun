@@ -699,8 +699,8 @@ export function parseOhCountyPdfLines(
   rawLines: readonly string[],
   opts: {
     readonly county: string;
-    readonly electionLabel?: string | null;
-    readonly electionNightOnly?: boolean;
+    readonly electionLabel?: string | null | undefined;
+    readonly electionNightOnly?: boolean | undefined;
   },
 ): OhCountyParseResult {
   const lines = rawLines
@@ -914,9 +914,9 @@ export async function parseOhCountyPdf(
   raw: Uint8Array,
   opts: {
     readonly county: string;
-    readonly layout?: OhBoeCountyLayout;
-    readonly electionLabel?: string | null;
-    readonly electionNightOnly?: boolean;
+    readonly layout?: OhBoeCountyLayout | undefined;
+    readonly electionLabel?: string | null | undefined;
+    readonly electionNightOnly?: boolean | undefined;
   },
 ): Promise<OhCountyParseResult> {
   const lines = await extractOhCountyPdfLines(raw, opts.layout ?? 'single_column');
@@ -939,7 +939,7 @@ export function parseOhCountySmartResultsXml(
   raw: Uint8Array | string,
   opts: {
     readonly county: string;
-    readonly electionNightOnly?: boolean;
+    readonly electionNightOnly?: boolean | undefined;
   },
 ): OhCountyParseResult {
   const parsed = parseSmartResultsXml(raw, { jurisdiction: opts.county, requireOfficial: false });

@@ -144,7 +144,7 @@ export interface StateResultsSource {
   /** True for newly registered sources that should backfill listed past dates a few per run. */
   readonly backfillListedDates?: boolean;
   /** For a known set of independent files, resume partial dates even after the due window. */
-  expectedExportUrls?(date: string): readonly string[];
+  expectedExportUrls?: ((date: string) => readonly string[]) | undefined;
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */

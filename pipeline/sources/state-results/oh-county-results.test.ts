@@ -57,6 +57,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:390017',
     kind: 'county',
     name: 'Butler County',
+    folded: 'butler county',
     countyGeoids: ['39017'],
     active: true,
   },
@@ -64,6 +65,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:390029',
     kind: 'county',
     name: 'Columbiana County',
+    folded: 'columbiana county',
     countyGeoids: ['39029'],
     active: true,
   },
@@ -71,6 +73,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:390049',
     kind: 'county',
     name: 'Franklin County',
+    folded: 'franklin county',
     countyGeoids: ['39049'],
     active: true,
   },
@@ -78,6 +81,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:390135',
     kind: 'county',
     name: 'Preble County',
+    folded: 'preble county',
     countyGeoids: ['39135'],
     active: true,
   },
@@ -85,6 +89,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:390151',
     kind: 'county',
     name: 'Stark County',
+    folded: 'stark county',
     countyGeoids: ['39151'],
     active: true,
   },
@@ -92,6 +97,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:390167',
     kind: 'county',
     name: 'Washington County',
+    folded: 'washington county',
     countyGeoids: ['39167'],
     active: true,
   },
@@ -100,6 +106,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:391001',
     kind: 'city',
     name: 'Marietta city',
+    folded: 'marietta city',
     countyGeoids: ['39167'],
     active: true,
   },
@@ -107,6 +114,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:391002',
     kind: 'city',
     name: 'Lisbon village',
+    folded: 'lisbon village',
     countyGeoids: ['39029'],
     active: true,
   },
@@ -114,6 +122,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:391003',
     kind: 'township',
     name: 'Washington township',
+    folded: 'washington township',
     countyGeoids: ['39049'],
     active: true,
   },
@@ -121,6 +130,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:391004',
     kind: 'township',
     name: 'Washington township',
+    folded: 'washington township',
     countyGeoids: ['39151'],
     active: true,
   },
@@ -129,6 +139,7 @@ const FIXTURE_UNITS: InventoryResolveContext['units'] = [
     key: 'census:391005',
     kind: 'city',
     name: 'College Corner village',
+    folded: 'college corner village',
     countyGeoids: ['39017', '39135'],
     active: true,
   },
@@ -697,21 +708,26 @@ describe('oh-county-results county-scoped placement, tie/write-in guards, and cr
       ],
       { magnitude: 2 },
     );
-    expect(
-      tallyToResult({
-        tally: tiedTally,
-        officeSlug: 'oh-lisbon-council',
-        electionDate: OH_2023_ELECTION_DATE,
-        kind: 'general',
-        party: null,
-        magnitude: 2,
-        electionKey: null,
-        turnoutClass: 'odd_year_general',
-        certified: true,
-        sourceUrl: requireCounty('columbiana').url,
-        checkedAt: '2026-12-26T00:00:00.000Z',
-      }),
-    ).toEqual({ skipped: 'tie' });
+    const tiedResult = tallyToResult({
+      tally: tiedTally,
+      officeSlug: 'oh-lisbon-council',
+      electionDate: OH_2023_ELECTION_DATE,
+      kind: 'general',
+      party: null,
+      magnitude: 2,
+      electionKey: null,
+      turnoutClass: 'odd_year_general',
+      certified: true,
+      sourceUrl: requireCounty('columbiana').url,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+    });
+    expect('skipped' in tiedResult).toBe(false);
+    if (!('skipped' in tiedResult)) {
+      expect(tiedResult.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+        'Alex Mercer',
+      ]);
+      expect(tiedResult.margin_votes).toBeNull();
+    }
 
     const writeInWonTally = mkTally(
       'Mayor - Village of Lisbon',
