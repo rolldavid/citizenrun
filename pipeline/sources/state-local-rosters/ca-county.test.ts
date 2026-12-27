@@ -11,6 +11,7 @@ import {
   caCounties,
   caCountyFact,
   caCountySources,
+  caCountyTermWindow,
   parseCaCounty,
   readCaCounty,
   type CaCountySource,
@@ -22,18 +23,21 @@ const today = '2026-12-20',
 const lastModified = 'Tue, 01 Sep 2026 23:17:04 GMT';
 const article = '2026-10-30T17:06:26+00:00';
 const name = 'Taylor Sample';
-function cards() {
+function cards(countyName = 'Alameda', modified = article) {
   const map = Object.fromEntries(
-    caCounties
-      .slice(0, 57)
-      .map((county, i) => [
-        String(i + 1),
-        { county, name: i === 0 ? name : 'Vacant Position', position: 'Sheriff', phone: 'Private' },
-      ]),
+    caCounties.slice(0, 57).map((county, i) => [
+      String(i + 1),
+      {
+        county,
+        name: county === countyName ? name : 'Vacant Position',
+        position: 'Sheriff',
+        phone: 'Private',
+      },
+    ]),
   );
   return (
     '<meta property="article:modified_time" content="' +
-    article +
+    modified +
     '"><script>\nconst sheriffData = ' +
     JSON.stringify(map) +
     ';\n</script>' +
@@ -119,6 +123,61 @@ function fixture(s: CaCountySource) {
     outcomes: { [s.key]: 'ok' } as const,
   };
   return { input, r, u, o, ref };
+}
+
+function sheriffCountyFixture(opts: {
+  readonly county: string;
+  readonly unitKey: string;
+  readonly fips: string;
+  readonly slug: string;
+  readonly modified: string;
+  readonly readDay: string;
+}) {
+  const u = jurisdiction(opts.unitKey, {
+    state: 'CA',
+    kind: 'county',
+    name: `${opts.county} County`,
+    census_active: true,
+  });
+  const o = office(opts.slug, {
+    title: `${opts.county} County Sheriff`,
+    jurisdiction_key: u.source_key,
+    district_key: `tiger:county:${opts.fips}`,
+    office_type_id: sheriff.type,
+    seats: 1,
+    partisan: false,
+  });
+  const ref = officeRef(o.slug, {
+    county_geoid: opts.fips,
+    jurisdiction_key: u.source_key,
+    jurisdiction_kind: 'county',
+    office_type_id: sheriff.type,
+    template_key: sheriff.template,
+    district_key: o.district_key,
+    seats: 1,
+  });
+  const data = parseCaCounty(
+    sheriff,
+    cards(opts.county, opts.modified),
+    lastModified,
+    opts.readDay,
+  );
+  if (data.kind !== 'ok' || data.rows.length !== 1 || !data.rows[0])
+    throw Error(`Fixture not parsed for ${opts.county}`);
+  const r = directoryHolderOf(data.rows[0]);
+  if (!r) throw Error(`Fixture not stored for ${opts.county}`);
+  const readCheckedAt = `${opts.readDay}T11:00:00.000Z`;
+  const input = {
+    today: opts.readDay,
+    checkedAt: readCheckedAt,
+    rows: [r],
+    records: new Map([[o.slug, o]]),
+    offices: [bodyOfficeOf(o)],
+    refs: [ref],
+    units: [u],
+    outcomes: { [sheriff.key]: 'ok' } as const,
+  };
+  return { input, r, readCheckedAt };
 }
 
 describe('California single county offices', () => {
@@ -338,6 +397,156 @@ describe('California single county offices', () => {
         checkedAt: '2029-03-09T11:00:00.000Z',
         outcomes: { [sheriff.key]: 'not_found' },
         retainedChecks: { [sheriff.key]: checkedAt },
+      }).holdings,
+    ).toEqual([]);
+  });
+
+  it('keeps Los Angeles and San Bernardino sheriffs on their charter gubernatorial terms instead of January 2029', () => {
+    // Pre-Dec-7 CSSA snapshot predates Los Angeles County's Dec 7, 2026 term start and is rejected.
+    expect(caCountyTermWindow(sheriff, 'Los Angeles', '2026-10-30')).toEqual({
+      stop: '2026-12-07',
+      termEnd: '2026-12-06',
+    });
+    expect(
+      caCountyFact(sheriff, [article, 'Los Angeles', 'Sheriff', name], '2026-12-20'),
+    ).toBeNull();
+
+    // Post-Dec-7 Los Angeles snapshot runs through 2030-12-01 (Charter art. IV, § 13), not Jan 2029.
+    const la = sheriffCountyFixture({
+      county: 'Los Angeles',
+      unitKey: 'census:123085',
+      fips: '06037',
+      slug: 'ca-los-angeles-county-sheriff',
+      modified: '2026-12-15T17:00:00+00:00',
+      readDay: '2026-12-20',
+    });
+    for (const day of ['2026-12-20', '2027-03-01', '2029-01-08', '2029-03-09', '2030-12-01']) {
+      const seated = placeDirectoryRows({
+        ...la.input,
+        today: day,
+        checkedAt: `${day}T11:00:00.000Z`,
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: la.readCheckedAt },
+      }).holdings;
+      expect(seated, day).toHaveLength(1);
+      expect(seated[0]?.termEndedOn, day).toBeUndefined();
+    }
+    expect(
+      placeDirectoryRows({
+        ...la.input,
+        today: '2030-12-02',
+        checkedAt: '2030-12-02T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: la.readCheckedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2030-12-01');
+    expect(
+      placeDirectoryRows({
+        ...la.input,
+        today: '2031-01-30',
+        checkedAt: '2031-01-30T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: la.readCheckedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2030-12-01');
+    expect(
+      placeDirectoryRows({
+        ...la.input,
+        today: '2031-01-31',
+        checkedAt: '2031-01-31T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: la.readCheckedAt },
+      }).holdings,
+    ).toEqual([]);
+
+    // San Bernardino pre-Jan-4 snapshot ends 2027-01-03 (held 60 days through 2027-03-04), not 2029.
+    const sbPrior = sheriffCountyFixture({
+      county: 'San Bernardino',
+      unitKey: 'census:161110',
+      fips: '06071',
+      slug: 'ca-san-bernardino-county-sheriff',
+      modified: article,
+      readDay: '2026-12-20',
+    });
+    expect(
+      placeDirectoryRows({ ...sbPrior.input, today: '2027-01-03' }).holdings[0]?.termEndedOn,
+    ).toBeUndefined();
+    expect(
+      caCountyFact(sheriff, [article, 'San Bernardino', 'Sheriff', name], '2027-01-04'),
+    ).toBeNull();
+    expect(
+      placeDirectoryRows({
+        ...sbPrior.input,
+        today: '2027-01-04',
+        checkedAt: '2027-01-04T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: sbPrior.readCheckedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...sbPrior.input,
+        today: '2027-03-04',
+        checkedAt: '2027-03-04T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: sbPrior.readCheckedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...sbPrior.input,
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: sbPrior.readCheckedAt },
+      }).holdings,
+    ).toEqual([]);
+
+    // Post-Jan-4 San Bernardino snapshot runs through 2031-01-05 (Charter art. III, § 303), not Jan 2029.
+    const sbCurrent = sheriffCountyFixture({
+      county: 'San Bernardino',
+      unitKey: 'census:161110',
+      fips: '06071',
+      slug: 'ca-san-bernardino-county-sheriff',
+      modified: '2027-01-10T17:00:00+00:00',
+      readDay: '2027-01-10',
+    });
+    for (const day of ['2027-01-10', '2029-01-08', '2029-03-09', '2031-01-05']) {
+      const seated = placeDirectoryRows({
+        ...sbCurrent.input,
+        today: day,
+        checkedAt: `${day}T11:00:00.000Z`,
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: sbCurrent.readCheckedAt },
+      }).holdings;
+      expect(seated, day).toHaveLength(1);
+      expect(seated[0]?.termEndedOn, day).toBeUndefined();
+    }
+    expect(
+      placeDirectoryRows({
+        ...sbCurrent.input,
+        today: '2031-01-06',
+        checkedAt: '2031-01-06T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: sbCurrent.readCheckedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2031-01-05');
+    expect(
+      placeDirectoryRows({
+        ...sbCurrent.input,
+        today: '2031-03-06',
+        checkedAt: '2031-03-06T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: sbCurrent.readCheckedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2031-01-05');
+    expect(
+      placeDirectoryRows({
+        ...sbCurrent.input,
+        today: '2031-03-07',
+        checkedAt: '2031-03-07T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: sbCurrent.readCheckedAt },
       }).holdings,
     ).toEqual([]);
   });

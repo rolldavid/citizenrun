@@ -17,6 +17,8 @@ import {
   caCountyFact,
   caCountyHoldPeriod,
   caCountyPeriod,
+  caCountyTermWindow,
+  type CaCountySource,
 } from '../../sources/state-local-rosters/ca-county.ts';
 import {
   VA_CIRCUIT,
@@ -85,6 +87,7 @@ const rules = [
     fact: (parts: readonly string[], day: string) => caCountyFact(s, parts, day),
   })),
 ];
+const caCountyByKey = new Map<string, CaCountySource>(caCountySources.map((s) => [s.key, s]));
 const known = new Map(rules.map((s) => [s.key, s]));
 export const singleCountySource = (key: string) => key === SC_DIRECTORY.key || known.has(key);
 
@@ -140,16 +143,22 @@ export function singleCountySeats(input: {
     if (!row?.name || !row.office_title) continue;
     const rule =
       row.directory === SC_DIRECTORY.key ? scRule(row.office_title) : known.get(row.directory);
-    const activeOrHeld =
-      rule !== undefined &&
-      rule !== null &&
-      (rule.period(input.today) || ('holdPeriod' in rule && rule.holdPeriod(input.today)));
-    if (!rule || !activeOrHeld) continue;
+    if (!rule) continue;
+    const caSource = caCountyByKey.get(row.directory);
+    const countyName = row.unit_name.replace(/ County$/u, '');
+    const inPeriod = (day: string): boolean =>
+      caSource !== undefined
+        ? caCountyPeriod(caSource, day, countyName, row.as_of)
+        : rule.period(day);
+    const inHold = (day: string): boolean =>
+      caSource !== undefined
+        ? caCountyHoldPeriod(caSource, day, 60, countyName, row.as_of)
+        : 'holdPeriod' in rule && rule.holdPeriod(day);
+    const activeOrHeld = inPeriod(input.today) || inHold(input.today);
+    if (!activeOrHeld) continue;
     const fact = rule.fact(row.quote.split(' … '), row.read_on);
     const validReadOn =
-      'allowHeldRead' in rule && rule.allowHeldRead
-        ? rule.holdPeriod(row.read_on)
-        : rule.period(row.read_on);
+      'allowHeldRead' in rule && rule.allowHeldRead ? inHold(row.read_on) : inPeriod(row.read_on);
     if (
       !fact ||
       row.unit_kind !== fact.row.unit.kind ||
@@ -220,7 +229,12 @@ export function singleCountySeats(input: {
       office.district_key === boundary
     ) {
       const party = office.partisan === true ? row.roster_party : null;
-      const termEnd = 'termEnd' in rule ? rule.termEnd : undefined;
+      const termEnd =
+        caSource !== undefined
+          ? caCountyTermWindow(caSource, countyName, row.as_of).termEnd
+          : 'termEnd' in rule
+            ? rule.termEnd
+            : undefined;
       result.set(row, {
         unit,
         slug: ref.slug,

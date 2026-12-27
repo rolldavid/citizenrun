@@ -291,10 +291,47 @@ const SHERIFF_AND_DA_DAY = statute(
   '(a)(1)An election to select a district attorney and sheriff shall be held with the presidential primary.',
   '2023-01-01',
 );
+const LA_SHERIFF_CHARTER_DAY: Citation = {
+  citation: 'Los Angeles County Charter art. IV, § 13',
+  sourceUrl: 'https://lacounty.gov/wp-content/uploads/2022/03/Charter2008_with_links_rev2016.pdf',
+  quote:
+    'At each general election at which the Governor is to be elected, and every four years thereafter, a Sheriff and Assessor shall be elected, whose terms shall be four years, beginning at noon on the first Monday in December following their election, and ending at noon on the first Monday in December four years thereafter.',
+  validFrom: '1984-06-05',
+  validTo: null,
+};
+const SAN_BERNARDINO_CHARTER_DAY: Citation = {
+  citation: 'San Bernardino County Charter art. III, § 303',
+  sourceUrl:
+    'https://wp.sbcounty.gov/wp-content/uploads/sites/44/2020/07/ATT-ORD-071420-Revised-Charter-v7.pdf',
+  quote:
+    'The term of office of each elective County officer is four years. All elective County officers shall be elected at the general election at which the Governor is elected, and shall take office at noon on the first Monday after the first day of January next succeeding their election and shall hold office until their successors are elected or appointed and qualified, unless sooner removed as provided by this Charter.',
+  validFrom: '2020-11-03',
+  validTo: null,
+};
 /** The first gubernatorial primary under § 1300 as AB 759 (Stats. 2022, ch. 743) left it. */
 const COUNTY_OFFICERS_DAY_FIRST_YEAR = 2026;
 /** § 1300(d): the district attorneys and sheriffs elected in 2022 serve six years; next elected in 2028. */
 const SHERIFF_AND_DA_FIRST_YEAR = 2028;
+
+/**
+ * Charter-county sheriff and district attorney offices whose charters expressly fixed gubernatorial
+ * elections before 1 January 2021 and are therefore outside Cal. Elections Code § 1300(a)'s
+ * presidential-year mandate: Los Angeles County Sheriff (Charter art. IV, § 13; the District
+ * Attorney is presidential under the same section) and San Bernardino County Sheriff and District
+ * Attorney (Charter art. III, §§ 301, 303).
+ */
+function charterGubernatorialCitation(office: OfficeRef): Citation | null {
+  if (office.countyGeoid === '06037' && office.officeTypeId === 'sheriff') {
+    return LA_SHERIFF_CHARTER_DAY;
+  }
+  if (
+    office.countyGeoid === '06071' &&
+    (office.officeTypeId === 'sheriff' || office.officeTypeId === 'district-attorney')
+  ) {
+    return SAN_BERNARDINO_CHARTER_DAY;
+  }
+  return null;
+}
 const SCHOOL_BOARD_DAY = statute(
   'ELEC',
   '1302(a)',
@@ -370,10 +407,17 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
       return isGubernatorialYear(year) && year >= COUNTY_OFFICERS_DAY_FIRST_YEAR
         ? countyOfficers(year, COUNTY_OFFICERS_DAY)
         : [];
-    case COUNTY_PRESIDENTIAL:
+    case COUNTY_PRESIDENTIAL: {
+      const charterDay = charterGubernatorialCitation(office);
+      if (charterDay !== null) {
+        return isGubernatorialYear(year) && year >= COUNTY_OFFICERS_DAY_FIRST_YEAR
+          ? countyOfficers(year, charterDay)
+          : [];
+      }
       return isPresidentialYear(year) && year >= SHERIFF_AND_DA_FIRST_YEAR
         ? countyOfficers(year, SHERIFF_AND_DA_DAY)
         : [];
+    }
     case SUPERVISOR:
     case JUDICIAL:
       return electedOnCycle(office, year) ? nonpartisan(year) : [];
