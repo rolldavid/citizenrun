@@ -120,6 +120,8 @@ type CellShape = {
   box: Pick<ViewStyle, 'width' | 'aspectRatio'>;
   corners: ViewStyle;
   ring: number;
+  /** The grid touches the window's edges, which would cut a ring round a cell. */
+  ringInside: boolean;
 };
 // Typed by what it holds: the same box is the style of a view and of an image.
 const PHOTO = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
@@ -202,6 +204,7 @@ function CanvasCellView({
           // MO-press moves the whole cell, above; the link's own box stays still over it.
           feedback="none"
           radius={shape.ring}
+          ringInside={shape.ringInside}
           testID={testID}
         >
           {({ pressed: down, hovered, focused }) => (
@@ -275,6 +278,7 @@ function PhotoCellView({
       hover="none"
       feedback="move"
       radius={shape.ring}
+      ringInside={shape.ringInside}
       testID={testID}
     >
       {({ hovered, focused }) => (
@@ -384,7 +388,8 @@ export function MediaGrid({
   const { cellWidth, narrow: tight } = mediaGridLayout({ width, columns, gap });
   const narrow = tight && !square;
   // Tiles that touch the window's edges have square corners, as a phone's squares have.
-  const flush = !square && atWindowEdges(layout, width);
+  const touches = atWindowEdges(layout, width);
+  const flush = !square && touches;
   const corner = flush ? radius.none : radius.row;
   // Where cells are narrow a canvas is drawn as its row card and a photo keeps its cell: a grid
   // that is given photos alone waits, and loads more, in the shape of cells.
@@ -422,11 +427,13 @@ export function MediaGrid({
           box: { width: cellWidth, aspectRatio: 1 },
           corners: squareCorners({ index, count: items.length, columns, radius: outer }),
           ring: radius.none,
+          ringInside: touches,
         }
       : {
           box: { width: cellWidth, aspectRatio: CELL_RATIO },
           corners: { borderRadius: corner },
           ring: corner,
+          ringInside: touches,
         };
   return (
     <View style={ROOT} testID={testID} onLayout={onLayout}>

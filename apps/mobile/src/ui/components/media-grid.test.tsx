@@ -672,6 +672,21 @@ describe('MediaGrid', () => {
     setViewport(1024, 768);
   });
 
+  it('the focus ring stands inside a cell where the grid touches the edges of the window', () => {
+    const offsetOf = (state: Parameters<typeof draw>[0], width: number): string => {
+      const [cell] = cellsOf(draw(state, width, {}, { focused: true }), state);
+      const ringed = [cell, ...(cell?.querySelectorAll<HTMLElement>('*') ?? [])].find(
+        (part) => part?.style.outlineOffset !== undefined && part.style.outlineOffset !== '',
+      );
+      return ringed?.style.outlineOffset ?? 'none';
+    };
+    setViewport(390, 844);
+    expect(offsetOf(STATES.explore, 390)).toBe(`-${String(rule.focus)}px`);
+    expect(offsetOf(STATES.explore, 358)).toBe(`${String(rule.focusGap)}px`);
+    setViewport(1024, 768);
+    expect(offsetOf(STATES.explore, 390)).toBe(`${String(rule.focusGap)}px`);
+  });
+
   it('the hover outline', () => {
     for (const preview of [{ hovered: true }, { focused: true }] as const) {
       for (const theme of ['light', 'dark'] as const) {
