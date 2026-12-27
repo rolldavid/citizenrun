@@ -5042,4 +5042,124 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ).toBeNull();
     }
   });
+
+  it('matches Kansas Unified School Districts by unique 3-digit USD number when state and Census names differ', () => {
+    const ksSchoolUnits = [
+      {
+        source_key: 'census:127541',
+        kind: 'school_district' as const,
+        name: 'ERIE-ST PAUL UNIFIED SCHOOL DISTRICT 101',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:179605',
+        kind: 'school_district' as const,
+        name: 'RAWLINGS COUNTY UNIFIED SCHOOL DISTRICT 105',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:201835',
+        kind: 'school_district' as const,
+        name: 'WAKEENEY UNIFIED SCHOOL DISTRICT 208',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:105286',
+        kind: 'school_district' as const,
+        name: 'ANTHONY HARPER UNIFIED SCHOOL DISTRICT 361',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:116664',
+        kind: 'school_district' as const,
+        name: 'YATES CENTER UNIFIED SCHOOL DISTRICT 366',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:116625',
+        kind: 'school_district' as const,
+        name: 'LINDSBORG UNIFIED SCHOOL DISTRICT 400',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:179566',
+        kind: 'school_district' as const,
+        name: 'GARDNER-EDGERTON-ANTIOCH SCHOOL DISTRICT 231',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:179600',
+        kind: 'school_district' as const,
+        name: 'JOHNSON COUNTY COMMUNITY COLLEGE',
+        state: 'KS',
+      },
+    ];
+
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Erie-Galesburg Unified School District 101', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:127541');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Rawlins County Unified School District 105', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:179605');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Trego County Unified School District 208', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:201835');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Gardner Edgerton Unified School District 231', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:179566');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Chaparral Schools Unified School District 361',
+          unit_kind: 'school_district',
+        },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:105286');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Woodson Unified School District 366', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:116664');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Smoky Valley Unified School District 400', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:116625');
+    // Unmatched USD number must still return null (never binds to a community college or wrong district).
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Unknown Unified School District 999', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBeNull();
+    // Non-Kansas school districts must not use the Kansas USD number fallback.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Alpha Unified School District 101', unit_kind: 'school_district' },
+        [
+          {
+            source_key: 'census:999101',
+            kind: 'school_district',
+            name: 'BETA UNIFIED SCHOOL DISTRICT 101',
+            state: 'NE',
+          },
+        ],
+      ),
+    ).toBeNull();
+  });
 });
