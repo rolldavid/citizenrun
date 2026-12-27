@@ -73,7 +73,11 @@ import { ilPlatinumResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
-import { SOURCE as kySbeResults } from './ky.ts';
+import {
+  SOURCE as kySbeResults,
+  UNOFFICIAL_SOURCE as kyWkytResults,
+  shouldHoldUnofficialKyContest,
+} from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
 import { MD_SOURCES } from './md.ts';
@@ -177,7 +181,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   IL: [ilSbeResults, ilElectionStatsResults, ilCountyPdfResults, ilPlatinumResults],
   IN: [inResults],
   KS: [ksSosResults],
-  KY: [kySbeResults],
+  KY: [kySbeResults, kyWkytResults],
   LA: [laResults],
   MA: [maSosResults],
   MD: MD_SOURCES,
@@ -791,6 +795,7 @@ function rowsOfDate(input: {
   );
 
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
+    input.source.unofficial !== true &&
     (!fromOwnerSave(item.stored) || reviewedFor(input.source, date, item.stored)) &&
     certifiedOf({
       today: ctx.today,
@@ -920,8 +925,19 @@ function rowsOfDate(input: {
       return;
     }
     counts.mapped += 1;
+    const effectiveTally =
+      input.source.unofficial === true &&
+      tally.holdWinner !== true &&
+      magnitude !== null &&
+      shouldHoldUnofficialKyContest({
+        candidates: tally.candidates,
+        magnitude,
+        reportingPct: null,
+      })
+        ? { ...tally, holdWinner: true }
+        : tally;
     const built = tallyToResult({
-      tally,
+      tally: effectiveTally,
       officeSlug: contest.officeSlug,
       electionDate: date,
       kind: contest.kind,
@@ -1330,6 +1346,9 @@ async function runSource(
           fetched += 1;
         }
       } catch (error) {
+        if (error instanceof FetcherUnavailableError) {
+          break;
+        }
         if (error instanceof ForbiddenHostError) {
           refused = true;
           logRefusal(error);

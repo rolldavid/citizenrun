@@ -65160,3 +65160,33 @@
   notes: 'Table-driven county local directory reader; streamed transiently in memory, strips all contact lines, enforces <=5 town board guard and April 20, 2027 turnover hold.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-wkyt-results
+  kind: adapter
+  name: Kentucky local unofficial election results (WKYT)
+  publisher: WKYT
+  url: https://www.wkyt.com/politics/election-results/
+  terms_url: https://www.wkyt.com/terms-of-service/
+  terms_read_on: 2026-12-27
+  basis: Publicly posted unofficial county and municipal election results page for Breathitt, Rowan, and Magoffin counties while certified Kentucky State Board of Elections county recap sheets are pending; replaced automatically when certified state recaps arrive.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts: [www.wkyt.com]
+  results_host: true
+  state: KY
+  robots_decisions:
+    - {
+        url: 'https://www.wkyt.com/politics/election-results/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-27 }
+  notes: 'Unofficial local election results page covering Breathitt, Rowan, and Magoffin counties (including Jackson, Morehead, and Salyersville mayors and city councils) while official State Board of Elections county recap sheets are absent or incomplete. Marked uncertified so certified state recaps replace unofficial rows on arrival; holds contests within the 0.5% pairwise cutoff margin (such as Morehead Mayor and Magoffin County Coroner) until certified, and falls back to verified office seat counts when council size is omitted on the page. Robots checked 2026-12-27: /politics/election-results/ is allowed for standard agents.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Unofficial local election returns for each general election', every_days: 365 }

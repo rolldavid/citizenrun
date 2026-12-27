@@ -380,6 +380,7 @@ describe('the register files', () => {
       'in-results',
       'ks-sos-results',
       'ky-sbe-results',
+      'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
       'md-sbe-results',
@@ -908,6 +909,7 @@ describe('sourceHostRules', () => {
       'www.sos.nh.gov',
       'www.stclaircountyil.gov',
       'www.votecnmi.gov.mp',
+      'www.wkyt.com',
     ]);
   });
 

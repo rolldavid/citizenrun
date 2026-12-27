@@ -66,6 +66,7 @@ export type ResultsSourceId =
   | 'ny-sboe-results'
   | 'ks-sos-results'
   | 'ky-sbe-results'
+  | 'ky-wkyt-results'
   | 'ia-clarity-results'
   | 'ia-sos-results'
   | 'mt-results'
@@ -132,6 +133,8 @@ export interface StateResultsSource {
   readonly resolver?: ResultsResolver;
   /** Only contest headings were read. Never send any of these exports to vote resolution. */
   readonly inventoryOnly?: true;
+  /** True when the source publishes unofficial local/news results that never mark rows certified. */
+  readonly unofficial?: true;
   /** The text that marks the certified canvass (data/sources.yaml `certified_label`); absent or null: none recorded. */
   readonly certifiedLabel?: string | null;
   /** An export-specific certified label when the official heading varies by election year or kind. */
