@@ -19,6 +19,11 @@ import {
   arCountiesPart,
 } from '@citizenrun/rules/states/ar/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { arCounties } from '../../sources/state-local-rosters/ar.ts';
+import {
+  AR_SHERIFF_COLLECTOR_COUNTIES,
+  AR_TREASURER_COLLECTOR_COUNTIES,
+} from '../../sources/state-local-rosters/ar-aac-county-officers.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -127,7 +132,7 @@ function countyOffices(from: PilotRun, key: string): Row[] {
  * clerk confirmed across all 75 Arkansas counties), and one justice of the peace for each quorum
  * court district.
  */
-function expectedOffices(county: string, districts: number): Row[] {
+function expectedOffices(county: string, districts: number, hasTaxCollector = false): Row[] {
   const rows: Row[] = [
     [`${county} Assessor`, 'county-assessor', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
@@ -139,6 +144,9 @@ function expectedOffices(county: string, districts: number): Row[] {
     [`${county} Surveyor`, 'county-row-other', 1, false],
     [`${county} Treasurer`, 'county-treasurer', 1, false],
   ];
+  if (hasTaxCollector) {
+    rows.push([`${county} Tax Collector`, 'county-treasurer', 1, false]);
+  }
   for (let n = 1; n <= districts; n++) {
     rows.push([
       `${county} Justice of the Peace, District ${String(n)}`,
@@ -219,6 +227,7 @@ describe('Arkansas counties fragment', () => {
       'coroner',
       'treasurer',
       'perry-tax-collector',
+      'tax-collector',
       'surveyor',
       'justices-of-the-peace-15',
       'justices-of-the-peace-13',
@@ -258,8 +267,10 @@ describe('Arkansas counties fragment', () => {
 
   it('each saved unit expands to its offices', () => {
     expect(countyOffices(run, PULASKI_COUNTY)).toEqual(expectedOffices('Pulaski County', 15));
-    expect(countyOffices(run, CRAIGHEAD_COUNTY)).toEqual(expectedOffices('Craighead County', 13));
-    expect(countyOffices(run, BAXTER_COUNTY)).toEqual(expectedOffices('Baxter County', 11));
+    expect(countyOffices(run, CRAIGHEAD_COUNTY)).toEqual(
+      expectedOffices('Craighead County', 13, true),
+    );
+    expect(countyOffices(run, BAXTER_COUNTY)).toEqual(expectedOffices('Baxter County', 11, true));
     expect(countyOffices(run, CALHOUN_COUNTY)).toEqual(expectedOffices('Calhoun County', 9));
   });
 
@@ -288,8 +299,9 @@ describe('Arkansas counties fragment', () => {
   it("Hempstead County's quorum court keeps its eleven districts", () => {
     // The Secretary of State's district layer gives Hempstead County eleven districts, though its
     // population falls in the nine-district class; its own entry applies, and the class entry not.
+    // Hempstead also splits Sheriff and Tax Collector for 2027, so it expands Tax Collector.
     expect(countyOffices(hempstead, HEMPSTEAD_COUNTY)).toEqual(
-      expectedOffices('Hempstead County', 11),
+      expectedOffices('Hempstead County', 11, true),
     );
     expect(
       officeByTitle(
@@ -724,6 +736,7 @@ describe('Arkansas statute pass, county', () => {
       ['public-fund-investment', 2],
     ]);
     expect(mergedEntry('perry-tax-collector').powers).toEqual([]);
+    expect(mergedEntry('tax-collector').powers).toEqual([]);
     const treasurer = powersOf(merged, BAXTER_COUNTY, 'Baxter County Treasurer');
     expect(treasurer.map((r) => [r.power_id, r.relevance, r.source_url])).toEqual([
       ['public-fund-investment', 2, ALA],
@@ -751,8 +764,60 @@ describe('Arkansas statute pass, county', () => {
       quote: 'take office on January 1, 2027.',
       citation: 'Act 985 of 2025, § 1(b)',
     });
-    // It applies to Perry County alone: no saved county gets a tax collector.
-    for (const unit of COUNTIES) {
+    // Perry County has its own Act 985 entry; the general tax-collector entry covers the other
+    // 50 separate-collector counties (51 total from 2027), leaving the 18 sheriff-collects and 6
+    // treasurer-collects counties without a separate tax collector.
+    const generalCollector = mergedEntry('tax-collector');
+    expect(generalCollector.office_type).toBe('county-treasurer');
+    expect(generalCollector.term_years?.value).toBe(4);
+    expect(generalCollector.term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    const perryPattern = new RegExp(collector.applies_to?.name_pattern ?? '^$');
+    const generalPattern = new RegExp(generalCollector.applies_to?.name_pattern ?? '^$');
+    const allNames = arCounties.map((c) => c.county);
+    expect(allNames).toHaveLength(75);
+    const withSeparateCollector = allNames.filter(
+      (name) => perryPattern.test(name) || generalPattern.test(name),
+    );
+    const matchedBoth = allNames.filter(
+      (name) => perryPattern.test(name) && generalPattern.test(name),
+    );
+    expect(matchedBoth).toEqual([]);
+    expect(withSeparateCollector).toHaveLength(51);
+    for (const sheriffCounty of AR_SHERIFF_COLLECTOR_COUNTIES) {
+      expect(withSeparateCollector, sheriffCounty).not.toContain(sheriffCounty);
+    }
+    for (const treasurerCounty of AR_TREASURER_COLLECTOR_COUNTIES) {
+      expect(withSeparateCollector, treasurerCounty).not.toContain(treasurerCounty);
+    }
+    // Six counties changing for 2027: Hempstead, Montgomery, Perry, Poinsett, Searcy get separate
+    // tax collectors; Ouachita combines with Treasurer and gets no separate collector.
+    for (const splitCounty of [
+      'Hempstead County',
+      'Montgomery County',
+      'Perry County',
+      'Poinsett County',
+      'Searcy County',
+    ]) {
+      expect(withSeparateCollector, splitCounty).toContain(splitCounty);
+    }
+    expect(withSeparateCollector).not.toContain('Ouachita County');
+    // Saved fixture counties: Baxter, Craighead, and Hempstead expand Tax Collector; Pulaski
+    // (treasurer collects) and Calhoun (sheriff collects) do not.
+    expect(
+      officesOf(merged, BAXTER_COUNTY).filter((o) => o.title.endsWith('Tax Collector')),
+    ).toHaveLength(1);
+    expect(
+      officesOf(merged, CRAIGHEAD_COUNTY).filter((o) => o.title.endsWith('Tax Collector')),
+    ).toHaveLength(1);
+    expect(
+      officesOf(mergedHempstead, HEMPSTEAD_COUNTY).filter((o) => o.title.endsWith('Tax Collector')),
+    ).toHaveLength(1);
+    for (const unit of [PULASKI_COUNTY, CALHOUN_COUNTY]) {
       expect(
         officesOf(merged, unit).filter((o) => o.title.endsWith('Tax Collector')),
         unit,

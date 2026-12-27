@@ -72,11 +72,103 @@ const IsoDateSchema = z.iso.date();
 export type ArAacOfficerRole =
   | 'Sheriff'
   | 'Clerk'
+  | 'Circuit Clerk'
   | 'Treasurer'
   | 'Tax Collector'
   | 'Assessor'
   | 'Coroner'
   | 'Justice of the Peace';
+
+/**
+ * The 16 Arkansas counties where one elected official serves as both County Clerk and Circuit
+ * Clerk (Ark. Const. art. 7, § 19; 2026 ballots and UAEX Public Policy Center county office table).
+ */
+export const AR_COMBINED_CLERK_COUNTIES: ReadonlySet<string> = new Set([
+  'Baxter County',
+  'Calhoun County',
+  'Fulton County',
+  'Grant County',
+  'Izard County',
+  'Marion County',
+  'Montgomery County',
+  'Newton County',
+  'Perry County',
+  'Prairie County',
+  'Pulaski County',
+  'Scott County',
+  'Searcy County',
+  'Sharp County',
+  'Stone County',
+  'Yell County',
+]);
+
+/**
+ * The 18 Arkansas counties where the Sheriff serves ex officio as Tax Collector from 2027
+ * (Ark. Const. art. 7, § 46; UAEX May 2025 analysis). No separate Tax Collector office exists.
+ */
+export const AR_SHERIFF_COLLECTOR_COUNTIES: ReadonlySet<string> = new Set([
+  'Arkansas County',
+  'Bradley County',
+  'Calhoun County',
+  'Clark County',
+  'Clay County',
+  'Grant County',
+  'Howard County',
+  'Lee County',
+  'Little River County',
+  'Nevada County',
+  'Phillips County',
+  'Pike County',
+  'Polk County',
+  'Prairie County',
+  'Scott County',
+  'Sevier County',
+  'St. Francis County',
+  'Woodruff County',
+]);
+
+/**
+ * The 6 Arkansas counties where the County Treasurer also serves as Tax Collector from 2027
+ * (including Ouachita County, combined with Treasurer by 2023 legislation).
+ */
+export const AR_TREASURER_COLLECTOR_COUNTIES: ReadonlySet<string> = new Set([
+  'Johnson County',
+  'Lafayette County',
+  'Monroe County',
+  'Ouachita County',
+  'Pulaski County',
+  'Sebastian County',
+]);
+
+/**
+ * The 5 Arkansas counties splitting Sheriff and Tax Collector into two separate offices taking
+ * effect on 2027-01-01 (Hempstead by 2023 law; Montgomery Act 160, Perry Act 985, Poinsett Act 12,
+ * Searcy Act 11 of 2025). Outgoing sheriffs listed under County Collector before the split must
+ * not be seated on the new separate Tax Collector office.
+ */
+export const AR_TAX_COLLECTOR_SPLIT_2027_COUNTIES: ReadonlySet<string> = new Set([
+  'Hempstead County',
+  'Montgomery County',
+  'Perry County',
+  'Poinsett County',
+  'Searcy County',
+]);
+
+const SPLIT_EFFECTIVE_DATE = '2027-01-01';
+
+const COMBINED_CLERK_HEADINGS: ReadonlySet<string> = new Set([
+  'county clerk/circuit clerk',
+  'county clerk / circuit clerk',
+  'county/ circuit clerk',
+  'county/circuit clerk',
+  'circuit/county clerk',
+  'circuit / county clerk',
+  'circuit and county clerk',
+  'county and circuit clerk',
+  'county clerk and circuit clerk',
+  'circuit clerk/county clerk',
+  'circuit clerk / county clerk',
+]);
 
 const LABEL_TO_ROLE: Readonly<Record<string, ArAacOfficerRole>> = Object.freeze({
   'county sheriff': 'Sheriff',
@@ -141,6 +233,7 @@ export function arAacOfficerTitle(
   if (
     cleanRole === 'Sheriff' ||
     cleanRole === 'Clerk' ||
+    cleanRole === 'Circuit Clerk' ||
     cleanRole === 'Treasurer' ||
     cleanRole === 'Tax Collector' ||
     cleanRole === 'Assessor' ||
@@ -257,15 +350,17 @@ export function parseArAacCountyHtml(
   const unread: string[] = [];
   const seenRoles = new Set<ArAacOfficerRole>();
   let parsedQuorumCourt = false;
+  const isCombinedClerkCounty = AR_COMBINED_CLERK_COUNTIES.has(countyName);
+  const isSplit2027County = AR_TAX_COLLECTOR_SPLIT_2027_COUNTIES.has(countyName);
 
   for (const pEl of paragraphs) {
     const p = $(pEl);
     const strong = p.find('strong').first();
     if (strong.length === 0) continue;
 
-    const rawHeading = words(strong.text()).replace(/:$/u, '').toLowerCase();
+    const strongHeading = words(strong.text()).replace(/:$/u, '').toLowerCase();
 
-    if (JP_HEADING_RE.test(rawHeading)) {
+    if (JP_HEADING_RE.test(strongHeading)) {
       if (parsedQuorumCourt) continue;
       parsedQuorumCourt = true;
 
@@ -317,19 +412,36 @@ export function parseArAacCountyHtml(
       continue;
     }
 
-    const role = LABEL_TO_ROLE[rawHeading];
-    if (!role || seenRoles.has(role)) continue;
-
-    // Clone paragraph HTML, replace `<br>` with newline, drop the `<strong>` heading, and read ONLY
-    // the first non-empty line (the officer's name) so phones/faxes/addresses are never parsed.
+    // Split paragraph HTML on `<br>` so split-strong headings such as Pulaski County's
+    // `<strong>County Clerk</strong>/<strong>Circuit Clerk</strong><br>Name` keep the full
+    // heading on segment 0 and the officer's name cleanly on segment 1.
     const innerHtml = p.html() ?? '';
-    const withoutStrong = innerHtml.replace(/<strong[^>]*>[\s\S]*?<\/strong>/iu, '');
-    const segments = withoutStrong
+    const segments = innerHtml
       .split(/<br\s*\/?>/iu)
       .map((seg) => words(load(`<span>${seg}</span>`).text()))
       .filter((seg) => seg !== '');
-    const firstLine = segments[0] ?? '';
+    if (segments.length < 2) continue;
+
+    const rawHeading = (segments[0] ?? '').replace(/:$/u, '').toLowerCase();
+    const firstLine = segments[1] ?? '';
     if (firstLine === '') continue;
+
+    let targetRoles: readonly ArAacOfficerRole[];
+    if (COMBINED_CLERK_HEADINGS.has(rawHeading)) {
+      targetRoles = isCombinedClerkCounty ? ['Clerk', 'Circuit Clerk'] : ['Clerk'];
+    } else if (
+      isCombinedClerkCounty &&
+      (rawHeading === 'county circuit clerk' || rawHeading === 'circuit clerk')
+    ) {
+      targetRoles = ['Circuit Clerk'];
+    } else {
+      const singleRole = LABEL_TO_ROLE[rawHeading];
+      if (!singleRole) continue;
+      targetRoles = [singleRole];
+    }
+
+    const emitRoles = targetRoles.filter((role) => !seenRoles.has(role));
+    if (emitRoles.length === 0) continue;
 
     // Skip combined-office pointer lines (e.g., "See Sheriff") or contact-looking first lines.
     if (/^(?:see\s+|phone|fax|address|mailing|p\.?\s*o\.?\s*box|\d)/iu.test(firstLine)) continue;
@@ -339,26 +451,46 @@ export function parseArAacCountyHtml(
 
     const holder = holderName(cleaned);
     if (holder === null || hasUnsafeComma(cleaned, holder)) {
-      unread.push(`${countyName} | ${role} | ${firstLine}`);
+      unread.push(`${countyName} | ${emitRoles[0] ?? rawHeading} | ${firstLine}`);
       continue;
     }
 
-    seenRoles.add(role);
-    rows.push(
-      directoryRow({
-        directory: AR_AAC_COUNTY_OFFICERS.key,
-        unit: { state: 'AR', name: countyName, kind: 'county', county: null },
-        officeTitle: role,
-        holder,
-        selection: 'elected',
-        sourceUrl: source.sourceUrl,
-        quote: `${countyName} — County ${role}: ${holder.full}`,
-        readOn: source.readOn,
-      }),
-    );
+    for (const role of emitRoles) {
+      seenRoles.add(role);
+      rows.push(
+        directoryRow({
+          directory: AR_AAC_COUNTY_OFFICERS.key,
+          unit: { state: 'AR', name: countyName, kind: 'county', county: null },
+          officeTitle: role,
+          holder,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: `${countyName} — County ${role}: ${holder.full}`,
+          readOn: source.readOn,
+        }),
+      );
+    }
   }
 
-  return { rows, unread };
+  // In the 5 counties splitting Sheriff and Tax Collector on 2027-01-01, do not seat the
+  // outgoing combined Sheriff-Tax Collector onto the newly split separate Tax Collector office.
+  const finalRows = isSplit2027County
+    ? rows.filter((row) => {
+        if (row.officeTitle !== 'Tax Collector') return true;
+        if (source.readOn < SPLIT_EFFECTIVE_DATE) return false;
+        const sheriff = rows.find((r) => r.officeTitle === 'Sheriff');
+        if (
+          sheriff?.holder &&
+          row.holder &&
+          sheriff.holder.full.toLowerCase() === row.holder.full.toLowerCase()
+        ) {
+          return false;
+        }
+        return true;
+      })
+    : rows;
+
+  return { rows: finalRows, unread };
 }
 
 /** Fetches the AAC index page and all 75 Arkansas county pages. */

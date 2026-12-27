@@ -564,3 +564,172 @@ export async function discoverMinutesBodies(
   });
   return { state, crawled: todo.length, found, pages, forbiddenPlatform, refused, completed, file };
 }
+
+/** One externally indexed governing-body minutes page used to seed `minutes-bodies/<ST>.json`. */
+export type MinutesBodySeed = {
+  readonly jurisdictionKey: string;
+  readonly unitName: string;
+  readonly state: string;
+  readonly officeTypeIds: readonly string[];
+  readonly minutesUrl: string;
+  readonly officialHosts?: readonly string[];
+  readonly bodyName?: string;
+};
+
+export type SeedBodiesResult = {
+  readonly file: MinutesBodiesFile;
+  readonly added: number;
+  readonly updated: number;
+  readonly skippedDenied: number;
+  readonly skippedInvalid: number;
+};
+
+function normalizeSeedUrl(raw: string): { readonly url: string; readonly host: string } | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+  if (parsed.protocol !== 'https:') return null;
+  parsed.hash = '';
+  const url = parsed.href;
+  if (!SafeUrlSchema.safeParse(url).success) return null;
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+  if (!HOST.safeParse(host).success) return null;
+  return { url, host };
+}
+
+/**
+ * Merges externally indexed governing-body minutes links into a state's `MinutesBodiesFile`.
+ * Preserves existing body keys for known jurisdictions, rejects denied platform hosts and unsafe
+ * URLs, and returns a schema-validated file sorted by body key.
+ */
+export function mergeSeededMinutesBodies(
+  previous: MinutesBodiesFile,
+  seeds: readonly MinutesBodySeed[],
+  seededOn: string,
+): SeedBodiesResult {
+  if (!IsoDateSchema.safeParse(seededOn).success) {
+    throw new RangeError('seededOn must be an ISO YYYY-MM-DD date');
+  }
+  const bodies = new Map(previous.bodies.map((body) => [body.jurisdiction_key, body]));
+  const taken = new Set(previous.bodies.map((body) => body.key));
+  let added = 0;
+  let updated = 0;
+  let skippedDenied = 0;
+  let skippedInvalid = 0;
+
+  for (const seed of seeds) {
+    if (seed.state.trim().toUpperCase() !== previous.state) {
+      skippedInvalid += 1;
+      continue;
+    }
+    const jurisdictionKey = seed.jurisdictionKey.trim();
+    const unitName = seed.unitName.trim();
+    const officeTypeIds = seed.officeTypeIds.map((id) => id.trim()).filter((id) => id !== '');
+    if (jurisdictionKey === '' || unitName === '' || officeTypeIds.length === 0) {
+      skippedInvalid += 1;
+      continue;
+    }
+    const normalized = normalizeSeedUrl(seed.minutesUrl);
+    if (normalized === null) {
+      skippedInvalid += 1;
+      continue;
+    }
+    if (isMinutesDeniedHost(normalized.host)) {
+      skippedDenied += 1;
+      continue;
+    }
+
+    const hostSet = new Set<string>([normalized.host]);
+    for (const extra of seed.officialHosts ?? []) {
+      const cleanedHost = extra.trim().toLowerCase().replace(/\.$/, '');
+      if (HOST.safeParse(cleanedHost).success && !isMinutesDeniedHost(cleanedHost)) {
+        hostSet.add(cleanedHost);
+      }
+      if (hostSet.size >= 5) break;
+    }
+
+    const existing = bodies.get(jurisdictionKey);
+    if (existing !== undefined) {
+      for (const oldHost of existing.official_hosts) {
+        if (hostSet.size >= 5) break;
+        if (!isMinutesDeniedHost(oldHost)) hostSet.add(oldHost);
+      }
+      const mergedHosts = [...hostSet].slice(0, 5);
+      const changed =
+        existing.minutes_url !== normalized.url ||
+        mergedHosts.length !== existing.official_hosts.length ||
+        mergedHosts.some((host, idx) => existing.official_hosts[idx] !== host);
+      if (!changed) continue;
+      bodies.set(
+        jurisdictionKey,
+        MinutesBodySchema.parse({
+          ...existing,
+          minutes_url: normalized.url,
+          official_hosts: mergedHosts,
+          discovered_on: seededOn,
+        }),
+      );
+      updated += 1;
+      continue;
+    }
+
+    const unit: MinutesUnit = {
+      key: jurisdictionKey,
+      name: unitName,
+      population: null,
+      website: normalized.url,
+      officeTypeIds,
+    };
+    const identity = minutesBodyIdentity(unit, previous.state, taken);
+    taken.add(identity.key);
+    const bodyName = seed.bodyName?.trim();
+    bodies.set(
+      jurisdictionKey,
+      MinutesBodySchema.parse({
+        key: identity.key,
+        jurisdiction_key: jurisdictionKey,
+        name: bodyName !== undefined && bodyName !== '' ? bodyName.slice(0, 300) : identity.name,
+        office_type_ids: officeTypeIds.slice(0, 10),
+        minutes_url: normalized.url,
+        official_hosts: [...hostSet].slice(0, 5),
+        discovered_on: seededOn,
+      }),
+    );
+    added += 1;
+  }
+
+  const file = MinutesBodiesFileSchema.parse({
+    ...previous,
+    bodies: [...bodies.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)),
+  });
+  return { file, added, updated, skippedDenied, skippedInvalid };
+}
+
+/**
+ * Seeds a state's `minutes-bodies/<ST>.json` from an external governing-body minutes index.
+ * Writes the merged file to the bucket unless `ctx.bucket.dryRun` is true.
+ */
+export async function seedMinutesBodies(
+  ctx: RunContext,
+  state: string,
+  seeds: readonly MinutesBodySeed[],
+): Promise<SeedBodiesResult> {
+  const previous = (await readMinutesBodies(ctx.bucket, state)) ?? emptyBodiesFile(state);
+  const result = mergeSeededMinutesBodies(previous, seeds, ctx.today);
+  if (!ctx.bucket.dryRun && (result.added > 0 || result.updated > 0)) {
+    await ctx.bucket.putJson(minutesBodiesKey(state), result.file, MinutesBodiesFileSchema);
+  }
+  ctx.log.info('minutes_seed.state', {
+    state,
+    seeds: seeds.length,
+    added: result.added,
+    updated: result.updated,
+    skippedDenied: result.skippedDenied,
+    skippedInvalid: result.skippedInvalid,
+  });
+  return result;
+}

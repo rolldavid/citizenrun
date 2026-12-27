@@ -265,7 +265,7 @@ export function municipalMayorSeats(
             input.today,
             r.directory,
           )
-        : leagueFact(target, r.source_url, r.name, r.read_on);
+        : leagueFact(target, r.source_url, r.name, r.read_on, parts[5] ?? '');
     const holder = proof?.holder;
     if (
       !proof ||

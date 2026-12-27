@@ -337,6 +337,7 @@ import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
 import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
+import { snapshotHolderBaselines } from './stages/derive/baseline.ts';
 import {
   ROSTER_SOURCES,
   rosterSnapshotKey,
@@ -4148,6 +4149,9 @@ const snapshotRostersCommand: Command = {
     const counts = await snapshotAllRosterStates(ctx, states, period, {
       skipSources: refusedSources,
     });
+    if (!args.dryRun) {
+      await snapshotHolderBaselines(ctx, states, period);
+    }
     const statesWithoutCopy = states.filter((state) => !statesWithLiveOrExisting.has(state));
     const refusedSegment =
       readAfterPeriod.length > 0 ? ` refused=${String(readAfterPeriod.length)}` : '';

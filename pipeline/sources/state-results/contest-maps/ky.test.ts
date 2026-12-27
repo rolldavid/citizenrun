@@ -529,6 +529,37 @@ describe('KY results contest map', () => {
         PARSE,
       ),
     ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Soil and Water Conservation District Supervisors', {
+          jurisdiction_text: 'Kenton County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Soil & Water Conservation District Supervisors', {
+          jurisdiction_text: 'Kenton County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(row('Kenton County Soil and Water Conservation District Supervisors'), PARSE),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Soil Conservation District Supervisors', { jurisdiction_text: 'Kenton' }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
+    expect(
+      resolveOffice(
+        row('Supervisors of Kenton County Soil and Water Conservation District'),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
   });
 
   it('resolves Jefferson County cities, Saint/St. spellings, city commissioners, and warded council seats', () => {

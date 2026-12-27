@@ -192,9 +192,31 @@ describe('VoteWA precinct officer evidence', () => {
       ['AENEAS', 'precinct:WA:53047:OK00001003', 'okanogan', 'AENEAS'],
       ['RITZVILLE WARD #1', 'precinct:WA:53001:AD00000111', 'adams', 'RITZVILLE WARD #1'],
       ['101', 'precinct:WA:53073:WM00000101', 'whatcom', '101'],
+      ['102', 'precinct:WA:53077:YA00000102', 'yakima', '0102'],
+      ['2', 'precinct:WA:53039:KT00000002', 'klickitat', '002'],
+      ['NORTH – EAST', 'precinct:WA:53067:TH00000010', 'thurston', 'NORTH - EAST'],
       ['02-101', 'precinct:WA:53053:PI00002101', 'pierce', '02-101'],
     ] as const)
       expect(placeDirectoryRows(fixture(name, key, county, seat).args).holdings).toHaveLength(1);
+    // Reject leading-zero numeric matching when two offices in the same county collide after stripping zeros.
+    const y1 = fixture('102', 'precinct:WA:53077:YA00000102', 'yakima', '0102');
+    const y2 = fixture('0102', 'precinct:WA:53077:YA00000102', 'yakima', '0102');
+    const dupSlug = 'example-wa-dup';
+    const y2Office = { ...y2.target, slug: dupSlug };
+    const y2Ref = { ...y2.ref, slug: dupSlug };
+    const y1FirstOffice = y1.args.offices[0];
+    if (!y1FirstOffice) throw Error('missing office fixture');
+    expect(
+      placeDirectoryRows({
+        ...y1.args,
+        refs: [y1.ref, y2Ref],
+        records: new Map([
+          [y1.target.slug, y1.target],
+          [dupSlug, y2Office],
+        ]),
+        offices: [...y1.args.offices, { ...y1FirstOffice, slug: dupSlug }],
+      }).holdings,
+    ).toEqual([]);
     for (const [name, key, county, seat] of [
       ['EVERETT 96', 'precinct:WA:53061:SN23828903', 'snohomish', 'Everett 96'],
       ['239', 'precinct:WA:53073:WM00000239', 'whatcom', '239'],
@@ -203,7 +225,6 @@ describe('VoteWA precinct officer evidence', () => {
       ['SHL 32-0001', 'precinct:WA:53033:PI00000001', 'king', 'SHL 32-0001'],
       ['SHL 32-0001', 'precinct:WA:53053:PI00000001', 'king', 'SHL 32-0001'],
       ['001 CP3', 'precinct:WA:53035:KP00000005', 'kitsap', '001 CP3'],
-      ['101', 'precinct:WA:53073:WM00000101', 'whatcom', '0101'],
       ['001', 'precinct:WA:53021:FR00000001', 'franklin', 'Precinct 1'],
     ] as const)
       expect(placeDirectoryRows(fixture(name, key, county, seat).args).holdings).toEqual([]);

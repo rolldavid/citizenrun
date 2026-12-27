@@ -1,15 +1,26 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { BOfficeSchema, BResultSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { office as baseOffice } from '../../bundle/testing/rows.ts';
+import { loadUnopposedRules } from '../../lib/data-files.ts';
+import {
+  containsPii,
+  parseCancellationNotice,
+} from '../../sources/state-local-rosters/unopposed-winners.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { deriveHolders } from './holders.ts';
 import {
   collectUnopposedEvidence,
   matchUnopposedWinnersToOffices,
+  resolveUnopposedWinnersToUnifiedInputs,
+  toUnopposedEvidenceRow,
   unopposedWinnersToResults,
 } from './unopposed-holders.ts';
-import type { UnopposedEvidenceInput } from './unopposed-holders.ts';
+import type { JurisdictionMatchInfo, UnopposedEvidenceInput } from './unopposed-holders.ts';
+import { mergeUnifiedWinnersIntoResults } from './winner-writer.ts';
 
 function makeOffice(overrides: Partial<BOffice> & { slug: string; title: string }): BOffice {
   return BOfficeSchema.parse(
@@ -344,5 +355,387 @@ describe('unopposed-winners derivation wiring', () => {
     expect(conv.results).toHaveLength(1);
     expect(conv.results[0]?.certified).toBe(true);
     expect(conv.results[0]?.contested).toBe(false);
+    expect(conv.results[0]?.total_votes).toBeNull();
+    expect(conv.results[0]?.winner_votes).toBeNull();
+  });
+
+  it('resolves real Pinal County AZ Aug 26, 2026 resolution with county-scoped officeSlugs: 39 of 77 names seat cleanly, 0 in another county', async () => {
+    const fixturePath = join(
+      dirname(fileURLToPath(import.meta.url)),
+      '..',
+      '..',
+      'sources',
+      'state-local-rosters',
+      '__fixtures__',
+      'pinal-2026-08-26-ed01.txt',
+    );
+    const pinalText = readFileSync(fixturePath, 'utf8');
+    const parsed = parseCancellationNotice('az-cancellation', pinalText, {
+      sourceUrl:
+        'https://public.destinyhosted.com/pinaldocs/2026/BOS/20260826_233/2300_RESOLUTION%20NO%20082626-ED-01.pdf',
+    });
+    expect(parsed.winners).toHaveLength(77);
+
+    const rules = await loadUnopposedRules();
+    const offices: BOffice[] = [];
+    const jurisdictions = new Map<string, JurisdictionMatchInfo>();
+    const termStarts = new Map<string, TermStartRule>();
+
+    const addDistrict = (spec: {
+      slug: string;
+      jurKey: string;
+      unitName: string;
+      county: string;
+      title: string;
+      officeTypeId: string;
+      seats: number;
+      placeholder?: boolean;
+    }) => {
+      const off = makeOffice({
+        slug: spec.slug,
+        jurisdiction_key: spec.jurKey,
+        title: spec.title,
+        office_type_id: spec.officeTypeId,
+        seats: spec.seats,
+        body_size: spec.seats,
+        placeholder: spec.placeholder ?? false,
+      });
+      offices.push(off);
+      jurisdictions.set(spec.jurKey, { name: spec.unitName, county: spec.county });
+      termStarts.set(spec.slug, JAN_FIRST_START);
+    };
+
+    // 11 Pinal school districts (3 seats each -> 24 winners seat)
+    for (const [slug, unitName] of [
+      ['az-pinal-casa-grande-esd-board', 'Casa Grande Elementary District'],
+      ['az-pinal-coolidge-usd-board', 'Coolidge Unified District'],
+      ['az-pinal-eloy-esd-board', 'Eloy Elementary District'],
+      ['az-pinal-florence-usd-board', 'Florence Unified District'],
+      ['az-pinal-jo-combs-usd-board', 'J.O. Combs Unified District'],
+      ['az-pinal-oracle-usd-board', 'Oracle Unified District'],
+      ['az-pinal-picacho-esd-board', 'Picacho Elementary District'],
+      ['az-pinal-red-rock-esd-board', 'Red Rock Elementary District'],
+      ['az-pinal-sacaton-esd-board', 'Sacaton Elementary District'],
+      ['az-pinal-santa-cruz-valley-uhsd-board', 'Santa Cruz Valley Union High School District'],
+      ['az-pinal-superior-usd-board', 'Superior Unified District'],
+    ] as const) {
+      addDistrict({
+        slug,
+        jurKey: `census:${slug}`,
+        unitName,
+        county: 'Pinal County',
+        title: `${unitName} Governing Board`,
+        officeTypeId: 'school-board',
+        seats: 3,
+      });
+    }
+
+    // 2 Pinal Community College districts (1 seat each -> 2 winners seat)
+    for (const d of [2, 3] as const) {
+      addDistrict({
+        slug: `az-pinal-community-college-d${String(d)}`,
+        jurKey: 'census:pinal-cc',
+        unitName: 'Pinal County Community College District',
+        county: 'Pinal County',
+        title: `Pinal County Community College District Governing Board, District ${String(d)}`,
+        officeTypeId: 'school-board',
+        seats: 1,
+      });
+    }
+
+    // Central Arizona Water Conservation District (1 seat -> 1 winner seats)
+    addDistrict({
+      slug: 'az-pinal-cap-board',
+      jurKey: 'census:pinal-cap',
+      unitName: 'Central Arizona Water Conservation District',
+      county: 'Pinal County',
+      title: 'Central Arizona Water Conservation District Board',
+      officeTypeId: 'water-district-board',
+      seats: 1,
+    });
+
+    // 5 Pinal fire/sanitary districts with verified 5-seat boards (3+2+2+2+3 = 12 winners seat -> 24+2+1+12 = 39)
+    for (const [slug, unitName, officeTypeId] of [
+      ['az-pinal-avra-valley-fire-board', 'Avra Valley Fire District', 'fire-district-board'],
+      ['az-pinal-eloy-fire-board', 'Eloy Fire District', 'fire-district-board'],
+      ['az-pinal-golder-ranch-fire-board', 'Golder Ranch Fire District', 'fire-district-board'],
+      ['az-pinal-oracle-fire-board', 'Oracle Fire District', 'fire-district-board'],
+      [
+        'az-pinal-queen-valley-sanitary-board',
+        'Queen Valley Sanitary District',
+        'sanitary-district-board',
+      ],
+    ] as const) {
+      addDistrict({
+        slug,
+        jurKey: `census:${slug}`,
+        unitName,
+        county: 'Pinal County',
+        title: `${unitName} Board`,
+        officeTypeId,
+        seats: 5,
+      });
+    }
+
+    // 2 Pinal school districts where 4 winners exceed modeled 3-seat board (held by seat-cap guard)
+    for (const [slug, unitName] of [
+      ['az-pinal-stanfield-esd-board', 'Stanfield Elementary District'],
+      ['az-pinal-toltec-esd-board', 'Toltec Elementary District'],
+    ] as const) {
+      addDistrict({
+        slug,
+        jurKey: `census:${slug}`,
+        unitName,
+        county: 'Pinal County',
+        title: `${unitName} Governing Board`,
+        officeTypeId: 'school-board',
+        seats: 3,
+      });
+    }
+
+    // 3 Pinal placeholder offices (5 names: Queen Valley Fire 2, San Manuel Fire 2, Thunderbird Fire 1 -> refused)
+    for (const [slug, unitName] of [
+      ['az-pinal-queen-valley-fire-ph', 'Queen Valley Fire District'],
+      ['az-pinal-san-manuel-fire-ph', 'San Manuel Fire District'],
+      ['az-pinal-thunderbird-fire-ph', 'Thunderbird Fire District'],
+    ] as const) {
+      addDistrict({
+        slug,
+        jurKey: `census:${slug}`,
+        unitName,
+        county: 'Pinal County',
+        title: `${unitName} Board`,
+        officeTypeId: 'fire-district-board',
+        seats: 1,
+        placeholder: true,
+      });
+    }
+
+    // Namesake districts in OTHER Arizona counties (must NEVER receive any Pinal winner!)
+    addDistrict({
+      slug: 'az-pima-red-rock-esd-board',
+      jurKey: 'census:pima-red-rock',
+      unitName: 'Red Rock Elementary District',
+      county: 'Pima County',
+      title: 'Red Rock Elementary District Governing Board',
+      officeTypeId: 'school-board',
+      seats: 3,
+    });
+    addDistrict({
+      slug: 'az-pima-avra-valley-fire-board',
+      jurKey: 'census:pima-avra-valley',
+      unitName: 'Avra Valley Fire District',
+      county: 'Pima County',
+      title: 'Avra Valley Fire District Board',
+      officeTypeId: 'fire-district-board',
+      seats: 5,
+    });
+    addDistrict({
+      slug: 'az-gila-superior-usd-board',
+      jurKey: 'census:gila-superior',
+      unitName: 'Superior Unified District',
+      county: 'Gila County',
+      title: 'Superior Unified District Governing Board',
+      officeTypeId: 'school-board',
+      seats: 3,
+    });
+    // Exists ONLY in Maricopa County (not Pinal) — proves cross-county refusal even with no Pinal unit.
+    addDistrict({
+      slug: 'az-maricopa-antelope-peak-water-board',
+      jurKey: 'census:maricopa-antelope',
+      unitName: 'Antelope Peak Domestic Water Improvement District',
+      county: 'Maricopa County',
+      title: 'Antelope Peak Domestic Water Improvement District Board',
+      officeTypeId: 'water-district-board',
+      seats: 5,
+    });
+
+    const evidenceRows = parsed.winners.map((w) => toUnopposedEvidenceRow(w));
+    const resolved = resolveUnopposedWinnersToUnifiedInputs({
+      state: 'AZ',
+      rows: evidenceRows,
+      offices,
+      jurisdictions,
+      rules,
+    });
+
+    // Every resolved input has a verified non-null officeSlug in Pinal County (0 in another county!).
+    expect(
+      resolved.inputs.every(
+        (i) => typeof i.officeSlug === 'string' && i.officeSlug.startsWith('az-pinal-'),
+      ),
+    ).toBe(true);
+    expect(resolved.inputs.some((i) => /az-(?:pima|gila|maricopa)-/.test(i.officeSlug ?? ''))).toBe(
+      false,
+    );
+
+    const jurisdictionCounties = new Map<string, string>();
+    const jurisdictionNames = new Map<string, string>();
+    for (const [k, v] of jurisdictions) {
+      jurisdictionNames.set(k, v.name);
+      if (v.county) jurisdictionCounties.set(k, v.county);
+    }
+
+    const merged = mergeUnifiedWinnersIntoResults({
+      state: 'AZ',
+      offices,
+      results: [],
+      winners: resolved.inputs,
+      checkedAt: '2027-01-05T12:00:00.000Z',
+      jurisdictionNames,
+      jurisdictionCounties,
+    });
+
+    const out = deriveHolders({
+      today: '2027-01-05',
+      state: 'AZ',
+      offices,
+      termStarts,
+      results: merged.results,
+      resultsCheckedAt: '2027-01-05T12:00:00.000Z',
+      datasetOf: () => 'az-pinal-cancellation',
+      holders: [],
+      people: new Map(),
+    });
+
+    // Exactly 39 of 77 names seat cleanly, 0 in another county, 0 PII!
+    expect(out.officeholders).toHaveLength(39);
+    expect(out.officeholders.every((h) => h.office_key.startsWith('az-pinal-'))).toBe(true);
+    expect(out.officeholders.some((h) => /az-(?:pima|gila|maricopa)-/.test(h.office_key))).toBe(
+      false,
+    );
+    expect(containsPii(JSON.stringify(out))).toBe(false);
+  });
+
+  it('holds sole town candidates in Class C states (NC, NY) while allowing NY party committees', async () => {
+    const rules = await loadUnopposedRules();
+    const ncTownOffice = makeOffice({
+      slug: 'nc-bakersville-town-council',
+      jurisdiction_key: 'census:nc-bakersville',
+      title: 'Bakersville Town Council',
+      office_type_id: 'city-council',
+      seats: 1,
+    });
+    const nyTownOffice = makeOffice({
+      slug: 'ny-clifton-town-council',
+      jurisdiction_key: 'census:ny-clifton',
+      title: 'Clifton Town Council',
+      office_type_id: 'city-council',
+      seats: 1,
+    });
+    const nyPartyOffice = makeOffice({
+      slug: 'ny-monroe-dem-party-committee',
+      jurisdiction_key: 'county:36055',
+      title: 'Monroe County Democratic Party Committee',
+      office_type_id: 'party-committee',
+      seats: 1,
+    });
+
+    const jurisdictions = new Map<string, JurisdictionMatchInfo>([
+      ['census:nc-bakersville', { name: 'Bakersville', county: 'Mitchell County' }],
+      ['census:ny-clifton', { name: 'Clifton', county: 'St. Lawrence County' }],
+      ['county:36055', { name: 'Monroe County', county: 'Monroe County' }],
+    ]);
+
+    const ncResolved = resolveUnopposedWinnersToUnifiedInputs({
+      state: 'NC',
+      rows: [
+        toUnopposedEvidenceRow({
+          path: 'set_subtraction',
+          state: 'NC',
+          county: 'Mitchell County',
+          jurisdiction: 'Bakersville',
+          officeTitle: 'Town Council',
+          seat: null,
+          electionDate: '2025-11-04',
+          candidateName: 'Morgan Ellis',
+          holder: {
+            full: 'Morgan Ellis',
+            first: 'Morgan',
+            middle: null,
+            last: 'Ellis',
+            suffix: null,
+            nickname: null,
+          },
+          party: null,
+          magnitude: 1,
+          statusFlag: 'Sole Filer',
+          sourceFormat: 'set-subtraction',
+          statutoryBasis: null,
+          sourceUrl:
+            'https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2025/Candidate_Listing_2025.csv',
+          quote: 'Bakersville Town Council | Morgan Ellis',
+        }),
+      ],
+      offices: [ncTownOffice],
+      jurisdictions,
+      rules,
+    });
+    expect(ncResolved.inputs).toEqual([]);
+    expect(ncResolved.heldByRule).toHaveLength(1);
+    expect(ncResolved.heldByRule[0]?.ruleClass).toBe('C');
+
+    const nyResolved = resolveUnopposedWinnersToUnifiedInputs({
+      state: 'NY',
+      rows: [
+        toUnopposedEvidenceRow({
+          path: 'set_subtraction',
+          state: 'NY',
+          county: 'St. Lawrence County',
+          jurisdiction: 'Clifton',
+          officeTitle: 'Town Council',
+          seat: null,
+          electionDate: '2026-11-03',
+          candidateName: 'Avery Quinn',
+          holder: {
+            full: 'Avery Quinn',
+            first: 'Avery',
+            middle: null,
+            last: 'Quinn',
+            suffix: null,
+            nickname: null,
+          },
+          party: null,
+          magnitude: 1,
+          statusFlag: 'Sole Filer',
+          sourceFormat: 'set-subtraction',
+          statutoryBasis: null,
+          sourceUrl: 'https://elections.ny.gov/2026-local-filings.csv',
+          quote: 'Clifton Town Council | Avery Quinn',
+        }),
+        toUnopposedEvidenceRow({
+          path: 'set_subtraction',
+          state: 'NY',
+          county: 'Monroe County',
+          jurisdiction: 'Monroe County',
+          officeTitle: 'Democratic Party Committee',
+          seat: null,
+          electionDate: '2026-06-23',
+          candidateName: 'Jordan Rivera',
+          holder: {
+            full: 'Jordan Rivera',
+            first: 'Jordan',
+            middle: null,
+            last: 'Rivera',
+            suffix: null,
+            nickname: null,
+          },
+          party: 'democratic',
+          magnitude: 1,
+          statusFlag: 'DEEMED_ELECTED_NY_6_160',
+          sourceFormat: 'set-subtraction',
+          statutoryBasis: 'N.Y. Election Law § 6-160(2)',
+          sourceUrl: 'https://www.monroecounty.gov/files/elections/2026-designations.csv',
+          quote: 'Monroe County Democratic Party Committee | Jordan Rivera',
+        }),
+      ],
+      offices: [nyTownOffice, nyPartyOffice],
+      jurisdictions,
+      rules,
+    });
+    // Town council held by Class C; party committee allowed by Class A with resolved officeSlug!
+    expect(nyResolved.heldByRule.map((h) => h.candidateName)).toEqual(['Avery Quinn']);
+    expect(nyResolved.inputs).toHaveLength(1);
+    expect(nyResolved.inputs[0]?.officeSlug).toBe(nyPartyOffice.slug);
   });
 });

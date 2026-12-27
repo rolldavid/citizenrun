@@ -390,6 +390,63 @@ describe('Voteview', () => {
     });
   });
 
+  it('newest Congress treats missing votes or members file as empty while rollcalls exists', async () => {
+    const rollcallsBody = await sample('HS119_rollcalls.excerpt.csv');
+    const votesBody = await sample('HS119_votes.excerpt.csv');
+    const sources = await loadSources();
+
+    // Roll calls present (200), votes missing (404) -> empty when mayBeEmpty, error otherwise.
+    {
+      const bucket = createMemoryBucket();
+      const { fetcher } = await makeFetcher({
+        bucket,
+        handler: (_req, url) => {
+          if (url.pathname === '/robots.txt') return robotsAnswer(url);
+          if (url.href === voteviewUrl('rollcalls', 120)) {
+            return { status: 200, headers: { 'content-type': 'text/csv' }, body: rollcallsBody };
+          }
+          return { status: 404, body: 'none' };
+        },
+      });
+      const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-05T12:00:00.000Z') });
+      expect(await readVoteviewCongress(ctx, 120, sources, true)).toEqual({
+        kind: 'empty',
+        congress: 120,
+      });
+      await expect(readVoteviewCongress(ctx, 120, sources, false)).rejects.toMatchObject({
+        name: 'DatasetUnavailableError',
+        dataset: 'voteview-votes',
+      });
+    }
+
+    // Roll calls and votes present (200), members missing (404) -> empty when mayBeEmpty, error otherwise.
+    {
+      const bucket = createMemoryBucket();
+      const { fetcher } = await makeFetcher({
+        bucket,
+        handler: (_req, url) => {
+          if (url.pathname === '/robots.txt') return robotsAnswer(url);
+          if (url.href === voteviewUrl('rollcalls', 120)) {
+            return { status: 200, headers: { 'content-type': 'text/csv' }, body: rollcallsBody };
+          }
+          if (url.href === voteviewUrl('votes', 120)) {
+            return { status: 200, headers: { 'content-type': 'text/csv' }, body: votesBody };
+          }
+          return { status: 404, body: 'none' };
+        },
+      });
+      const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-05T12:00:00.000Z') });
+      expect(await readVoteviewCongress(ctx, 120, sources, true)).toEqual({
+        kind: 'empty',
+        congress: 120,
+      });
+      await expect(readVoteviewCongress(ctx, 120, sources, false)).rejects.toMatchObject({
+        name: 'DatasetUnavailableError',
+        dataset: 'voteview-members',
+      });
+    }
+  });
+
   it('downloads conditionally and names the edition by Last-Modified', async () => {
     const body = await sample('HS118_rollcalls.excerpt.csv');
     let answered = 0;

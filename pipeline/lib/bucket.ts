@@ -323,6 +323,10 @@ export const bucketKeys = Object.freeze({
   fetchQueuePrefix: () => 'pipeline-state/fetch-queue/',
   fetchQueue: (h: string) => `pipeline-state/fetch-queue/${host(h)}.json`,
   pages: (st: string) => `pipeline-state/pages/${state(st)}.ndjson.gz`,
+  pagesSnapshot: (period: string, st: string) => {
+    const valid = period.length === 7 ? month(period) : date(period);
+    return `pipeline-state/pages-snapshots/${valid}/${state(st)}.ndjson.gz`;
+  },
   bodyFailures: (st: string) => `pipeline-state/body-failures/${state(st)}.json`,
   slugs: (kind: 'offices' | 'people') => `pipeline-state/slugs/${kind}.json.gz`,
   aiQueue: () => 'pipeline-state/ai/queue.ndjson.gz',

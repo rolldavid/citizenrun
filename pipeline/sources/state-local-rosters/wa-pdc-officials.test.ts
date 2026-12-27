@@ -1198,7 +1198,6 @@ describe('readWaPdcOfficials', () => {
       },
     ]);
   });
-
   it('deduplicates District N vs Position N spellings, multi-election unseated F-1 incumbents, and board seat switches', () => {
     const f1Rows = [
       // F-1 reports District 2 while 3h9x-7bvm reports bare "2" (Position 2).

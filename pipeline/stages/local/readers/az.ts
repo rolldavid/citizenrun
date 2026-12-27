@@ -44,6 +44,24 @@ import {
   readAzMesaCouncil,
 } from '../../../sources/state-local-rosters/az-mesa-council.ts';
 import {
+  AZ_COCHISE_PRECINCT_COMMITTEEMEN,
+  AZ_GILA_PRECINCT_COMMITTEEMEN,
+  AZ_GREENLEE_PRECINCT_COMMITTEEMEN,
+  AZ_LA_PAZ_PRECINCT_COMMITTEEMEN,
+  AZ_MARICOPA_PRECINCT_COMMITTEEMEN,
+  AZ_PIMA_PRECINCT_COMMITTEEMEN,
+  AZ_PINAL_PRECINCT_COMMITTEEMEN,
+  AZ_YUMA_PRECINCT_COMMITTEEMEN,
+  readAzCochisePrecinctCommitteemen,
+  readAzGilaPrecinctCommitteemen,
+  readAzGreenleePrecinctCommitteemen,
+  readAzLaPazPrecinctCommitteemen,
+  readAzMaricopaPrecinctCommitteemen,
+  readAzPimaPrecinctCommitteemen,
+  readAzPinalPrecinctCommitteemen,
+  readAzYumaPrecinctCommitteemen,
+} from '../../../sources/state-local-rosters/az-precinct-committeemen.ts';
+import {
   AZ_MARICOPA_JUSTICES,
   readAzMaricopaJustices,
 } from '../../../sources/state-local-rosters/az-maricopa-justices.ts';
@@ -84,9 +102,25 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readEvPartyBatch19(ctx, 'az-cochise-republican-precinct-committeemen'),
   ],
   [AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key, (ctx) => readMaricopaRepublicanLdChairs(ctx)],
+  [AZ_MARICOPA_PRECINCT_COMMITTEEMEN.key, readAzMaricopaPrecinctCommitteemen],
+  [AZ_PIMA_PRECINCT_COMMITTEEMEN.key, readAzPimaPrecinctCommitteemen],
+  [AZ_PINAL_PRECINCT_COMMITTEEMEN.key, readAzPinalPrecinctCommitteemen],
+  [AZ_COCHISE_PRECINCT_COMMITTEEMEN.key, readAzCochisePrecinctCommitteemen],
+  [AZ_YUMA_PRECINCT_COMMITTEEMEN.key, readAzYumaPrecinctCommitteemen],
+  [AZ_GILA_PRECINCT_COMMITTEEMEN.key, readAzGilaPrecinctCommitteemen],
+  [AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key, readAzLaPazPrecinctCommitteemen],
+  [AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key, readAzGreenleePrecinctCommitteemen],
 ];
 
 export const GATED_READERS: readonly string[] = [
   AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN.key,
   AZ_MARICOPA_REPUBLICAN_LD_CHAIRS.key,
+  AZ_MARICOPA_PRECINCT_COMMITTEEMEN.key,
+  AZ_PIMA_PRECINCT_COMMITTEEMEN.key,
+  AZ_PINAL_PRECINCT_COMMITTEEMEN.key,
+  AZ_COCHISE_PRECINCT_COMMITTEEMEN.key,
+  AZ_YUMA_PRECINCT_COMMITTEEMEN.key,
+  AZ_GILA_PRECINCT_COMMITTEEMEN.key,
+  AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key,
+  AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key,
 ];

@@ -2,10 +2,8 @@
 // extends it, D-318): the targets of a county party's precinct entry, one per actual voting district
 // of the county, their titles, and the seat count a cited seats rule states.
 import type { BDistrict, FieldMetaRow } from '@citizenrun/shared';
-import { washingtonPrecinct, washingtonLabel } from '../../sources/wa-precincts.ts';
+import { parseStatePrecinctKey, precinctMapLabel } from '../../sources/precinct-keys.ts';
 import { cityEd } from '../../sources/nyc-precincts.ts';
-import { texasPrecinct } from '../../sources/tx-precincts.ts';
-import { oregonPrecinct } from '../../sources/or-precincts.ts';
 import type { EntryTarget } from './offices.ts';
 
 /** The key prefix of stage 1's voting districts: `tiger:vtd:<GEOID20>`. */
@@ -14,22 +12,14 @@ export const VTD_PREFIX = 'tiger:vtd:';
 /** The office type whose county stand-in a county of actual voting districts replaces. */
 export const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
 
-const VTD_NAME = /^Precinct (.+) \(2020 map\)$/;
-
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
-/** The county GEOID of a `tiger:vtd:` key (GEOID20 = state, county, voting district); else null. */
+/** The county GEOID of a `tiger:vtd:` or `precinct:<ST>:<COUNTY>:<CODE>` key; else null. */
 export function vtdCounty(districtKey: string): string | null {
-  const city = cityEd(districtKey);
-  if (city) return city.county;
-  const washington = washingtonPrecinct(districtKey);
-  if (washington) return washington.county;
-  const texas = texasPrecinct(districtKey);
-  if (texas) return texas.county;
-  const oregon = oregonPrecinct(districtKey);
-  if (oregon) return oregon.map.county;
+  const parsed = parseStatePrecinctKey(districtKey);
+  if (parsed !== null) return parsed.county;
   if (!districtKey.startsWith(VTD_PREFIX)) {
     return null;
   }
@@ -37,9 +27,9 @@ export function vtdCounty(districtKey: string): string | null {
   return /^\d{5}$/.test(county) ? county : null;
 }
 
-/** The `NAME20` part of a voting district's name `Precinct <NAME20> (2020 map)`; else the name. */
+/** The label part of a voting district's name `Precinct <label> (<year> map)`; else the name. */
 export function vtdName20(name: string): string {
-  return VTD_NAME.exec(name)?.[1] ?? washingtonLabel(name) ?? name;
+  return precinctMapLabel(name) ?? name;
 }
 
 /** `<entry title>, Precinct <NAME20>`: the filled entry title and the voting district's name. */

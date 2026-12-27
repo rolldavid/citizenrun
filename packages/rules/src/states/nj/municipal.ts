@@ -4,10 +4,10 @@
 // party candidate files a primary petition with the municipal clerk before 4:00 p.m. of the 71st day
 // before the primary (19:23-6, 19:23-14), and a candidate nominated directly by petition files with
 // the county clerk before 4:00 p.m. of the primary day (19:13-3, 19:13-9). A municipality governed
-// by the Uniform Nonpartisan Elections Law elects on the second Tuesday in May (40:45-7), with
-// petitions to the municipal clerk on or before the 75th day before (40:45-8); its choice of the
-// November date (40:45-7.1) is a local exception (D-330). A body whose election day each unit sets
-// gets no contest here.
+// by the Uniform Nonpartisan Elections Law elects on the second Tuesday in May (40:45-7), or on
+// the day of the general election in November when chosen by ordinance (40:45-7.1), with petitions
+// to the municipal clerk on or before the 75th day before (40:45-8). A body whose election day each
+// unit sets gets no contest here.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
@@ -74,6 +74,8 @@ const PL_2025_C20_FROM = '2025-01-01';
 export const NJ_MUNI_GENERAL = 'nj_muni_general';
 /** Regular municipal elections under the Uniform Nonpartisan Elections Law: May, nonpartisan. */
 export const NJ_MUNI_NONPARTISAN = 'nj_muni_nonpartisan';
+/** Regular municipal elections under the Uniform Nonpartisan Elections Law moved to November (40:45-7.1). */
+export const NJ_MUNI_NONPARTISAN_NOVEMBER = 'nj_muni_nonpartisan_november';
 /** A body whose election each unit's own form or charter dates: no contest (D-330). */
 export const NJ_MUNI_LOCAL = 'nj_muni_local';
 /** Primary petitions to the municipal clerk and direct-nomination petitions to the county clerk. */
@@ -102,6 +104,7 @@ function yearOf(d: IsoDate): number {
 
 const JUNE = 6;
 const MAY = 5;
+const DECEMBER = 12;
 /** The parties that hold primaries: the Democratic and Republican parties are the only recognized ones. */
 const PRIMARY_PARTIES = ['democratic', 'republican'] as const;
 
@@ -134,13 +137,24 @@ const MAY_ELECTION = cite(
   TITLE_40,
   'Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,',
 );
+const NOV_NONPARTISAN_ELECTION = cite(
+  'N.J.S.A. 40:45-7.1',
+  TITLE_40,
+  'Any municipality governed by the provisions of the "Uniform Nonpartisan Elections Law," P.L.1981, c.379 (C.40:45-5 et seq.) may, by ordinance, choose to hold regular municipal elections on the day of the general election, the Tuesday after the first Monday in November.',
+);
 const MAY_RUNOFF_ELECTION = cite(
   'N.J.S.A. 40:45-19',
   TITLE_40,
-  'If a run-off election is required, it shall be held on the fifth Tuesday next following the regular municipal election.',
+  'a run-off election in the municipality or ward, as the case may be, shall be held on the fourth Tuesday next following that municipal election; unless in any year that Tuesday shall be the date upon which a primary election shall be held, in which case the run-off election shall be held on the fifth Tuesday next following the municipal election.',
 );
-/** A regular municipal run-off falls on the fifth Tuesday after the May election (35 days). */
-const MAY_RUNOFF_DAYS = 35;
+const NOV_RUNOFF_ELECTION = cite(
+  'N.J.S.A. 40:45-19',
+  TITLE_40,
+  'Alternatively, the run-off election shall be held at a special election on the subsequent Tuesday next after the first Monday in December in the case of a regular municipal election occurring on the day of the general election in November pursuant to subsection a. of section 1 of P.L.2009, c.196 (C.40:45-7.1).',
+);
+/** A regular May municipal run-off falls on the fourth Tuesday after the election (28 days), or the fifth Tuesday (35 days) when the fourth is primary day. */
+const MAY_RUNOFF_FOURTH_DAYS = 28;
+const MAY_RUNOFF_FIFTH_DAYS = 35;
 
 type Primary = {
   /** The primary's date. */
@@ -183,18 +197,36 @@ export function mayElectionDay(year: number): IsoDate {
   return nthWeekdayOfMonth(year, MAY, TUESDAY, 2);
 }
 
-/** The fifth Tuesday next following the May municipal election (40:45-19). */
+/** The fourth Tuesday next following the May municipal election, or the fifth when the fourth is primary day (40:45-19). */
 export function mayRunoffDay(year: number): IsoDate {
-  return addDays(mayElectionDay(year), MAY_RUNOFF_DAYS);
+  const election = mayElectionDay(year);
+  const fourth = addDays(election, MAY_RUNOFF_FOURTH_DAYS);
+  return fourth === primaryOf(year).date ? addDays(election, MAY_RUNOFF_FIFTH_DAYS) : fourth;
 }
 
-/** The statutory municipal run-off contest for municipalities that adopted run-offs (40:45-18, 40:45-19). */
+/** The statutory municipal run-off contest for May nonpartisan municipalities that adopted run-offs (40:45-18, 40:45-19). */
 export function mayRunoffContest(year: number): ContestOut {
   return {
     date: mayRunoffDay(year),
     kind: 'general_runoff',
     party: null,
     dateCitation: MAY_RUNOFF_ELECTION,
+    electsOutright: false,
+  };
+}
+
+/** The Tuesday next after the first Monday in December following a November nonpartisan election (40:45-19). */
+export function novemberRunoffDay(year: number): IsoDate {
+  return firstWeekdayAfter(nthWeekdayOfMonth(year, DECEMBER, MONDAY, 1), TUESDAY);
+}
+
+/** The statutory December run-off contest for November nonpartisan municipalities that adopted run-offs (40:45-18, 40:45-19). */
+export function novemberRunoffContest(year: number): ContestOut {
+  return {
+    date: novemberRunoffDay(year),
+    kind: 'general_runoff',
+    party: null,
+    dateCitation: NOV_RUNOFF_ELECTION,
     electsOutright: false,
   };
 }
@@ -233,6 +265,18 @@ function contests(input: {
           kind: 'general',
           party: null,
           dateCitation: MAY_ELECTION,
+          electsOutright: false,
+        },
+      ];
+    case NJ_MUNI_NONPARTISAN_NOVEMBER:
+      // A December run-off (40:45-19, computed by `novemberRunoffDay` / `novemberRunoffContest`)
+      // is held only where the voters adopted run-offs (40:45-18).
+      return [
+        {
+          date: novemberElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: NOV_NONPARTISAN_ELECTION,
           electsOutright: false,
         },
       ];
@@ -511,7 +555,7 @@ function runPlan(
 /** New Jersey's municipal family: the November and May municipal elections and their petitions. */
 export const njMunicipalPart: StateRulesPart = {
   family: 'municipal',
-  schedules: [NJ_MUNI_GENERAL, NJ_MUNI_NONPARTISAN, NJ_MUNI_LOCAL],
+  schedules: [NJ_MUNI_GENERAL, NJ_MUNI_NONPARTISAN, NJ_MUNI_NONPARTISAN_NOVEMBER, NJ_MUNI_LOCAL],
   trackSets: [NJ_MUNI_PARTISAN, NJ_MUNI_NONPARTISAN, NJ_MUNI_LOCAL],
   runPlanOfficeTypes: [...NJ_MUNI_RUN_PLAN_TYPES],
   contests,

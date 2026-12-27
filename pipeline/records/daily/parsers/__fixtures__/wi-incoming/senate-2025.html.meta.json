@@ -1,0 +1,12 @@
+{
+  "url": "https://docs.legis.wisconsin.gov/2025/legislators/senate",
+  "fetchedAt": "2026-12-27T06:36:00.000Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "cbd6d50722f7cf93b6b9e7f6714509fddda1a831bfd8e828092a6f2dc7710bb5",
+  "transformations": [
+    "kept only the district member cards and their primary name, party, district, and details spans",
+    "removed page chrome, portrait img tags, and all office, telephone, fax, email, voting_address, and staff spans",
+    "wrote each CRLF line ending as LF, the repository line ending"
+  ],
+  "sha256": "4a6ddd8c7f10c627fbf75b239f8a20a968d95207c9cd3e4d349bd68a95bfdaf3"
+}

@@ -1,9 +1,11 @@
 // Hawaii's municipal family part (D-950): the City and County of Honolulu, the state's one municipal
 // government. Its mayor and council are elected at nonpartisan special elections held with the
 // state's primary and general elections; a candidate with a majority at the first special election
-// is elected (D-329). Nomination papers are filed with the clerk by the state's deadline. The
+// is elected (D-329). Nomination papers are filed with the clerk by the state's deadline. The 33
 // neighborhood boards' members are elected by mail in odd-numbered years under the Neighborhood
-// Plan, whose candidate registration this part does not model.
+// Plan, with candidate registration opening by the third Friday of December of the preceding year
+// and closing on the third Friday in February (online until 11:59 p.m.; in person by 4:30 p.m.;
+// mail postmarked by the deadline and received within seven calendar days by 4:30 p.m.).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
@@ -44,6 +46,7 @@ const CHARTER =
   'https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf';
 const NEIGHBORHOOD_PLAN =
   'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf';
+const NEIGHBORHOOD_RUN = 'https://www.honolulu.gov/nco/neighborhood-board-elections/run/';
 const HRS = 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F';
 const ACT_14_2021 = 'https://data.capitol.hawaii.gov/sessions/session2021/bills/SB1350_CD1_.HTM';
 const MANUAL_2026 = 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf';
@@ -63,6 +66,8 @@ const HRS_12_6_FROM: IsoDate = '2028-01-01';
 const PLAN_FROM: IsoDate = '2008-10-20';
 /** The hour of the filing and withdrawal deadlines (LR-2). */
 const FOUR_THIRTY = '16:30';
+/** Online candidate registration closes at 11:59 p.m. on the third Friday in February. */
+const ELEVEN_FIFTY_NINE = '23:59';
 const MAYOR_FEE_CENTS = 50_000;
 const OTHER_FEE_CENTS = 25_000;
 const SIGNERS_REQUIRED = 15;
@@ -273,6 +278,105 @@ const WHERE_TO_FILE = cite(
   IN_FORCE_2022,
 );
 
+// Neighborhood Board candidate registration (Neighborhood Plan §§ 2-17-204, 2-17-208, 2-17-305;
+// City and County of Honolulu Neighborhood Commission Office, 2027 Candidate Registration page).
+const NB_OPENS = cite(
+  'Neighborhood Plan § 2-17-204(c)',
+  NEIGHBORHOOD_PLAN,
+  'The candidate registration form shall be released no later than the third Friday of December in the year preceding the election.',
+  PLAN_FROM,
+);
+const NB_CLOSES = cite(
+  'Neighborhood Plan § 2-17-204(d)',
+  NEIGHBORHOOD_PLAN,
+  'The candidate registration deadline shall be the third Friday in February of the election year. Any affidavit filed in person or delivered other than by United States mail must be received by the commission office by 4:30 p.m. on the candidate registration deadline. When filed by United States mail, the envelope containing the affidavit shall be postmarked by candidate registration deadline and must be received by the office by 4:30 p.m. on the seventh calendar day thereafter to be accepted.',
+  PLAN_FROM,
+);
+const NB_ONLINE_CLOSE_TIME = cite(
+  'Honolulu Neighborhood Commission Office, Neighborhood Board Elections (Candidates)',
+  NEIGHBORHOOD_RUN,
+  'Online: Register by 11:59 p.m. In person: Bring your paper form to the NCO by 4:30 p.m. By mail: Your form must be postmarked by February 19 and reach the NCO by 4:30 p.m. on February 26.',
+  '2026-12-18',
+);
+const NB_FREE_AND_NO_SIGNATURES = cite(
+  'Honolulu Neighborhood Commission Office, Neighborhood Board Elections (Candidates)',
+  NEIGHBORHOOD_RUN,
+  'No. It’s free to run, and there are no petitions or signatures to collect. Just register as a candidate by the deadline.',
+  PLAN_FROM,
+);
+const NB_WHERE_TO_FILE = cite(
+  'Neighborhood Plan § 2-17-204(b)',
+  NEIGHBORHOOD_PLAN,
+  'An individual qualified to register as a candidate for the board election shall register by filing with the commission office a candidate registration affidavit on a form provided by the commission office.',
+  PLAN_FROM,
+);
+const NB_WITHDRAWAL = cite(
+  'Neighborhood Plan § 2-17-208(a)',
+  NEIGHBORHOOD_PLAN,
+  'The withdrawal deadline shall be the tenth calendar day after the candidate registration deadline. Any candidate may withdraw in writing filed with the commission office by 4:30 p.m. on the withdrawal deadline.',
+  PLAN_FROM,
+);
+const NB_UNCONTESTED = cite(
+  'Neighborhood Plan § 2-17-305(c)',
+  NEIGHBORHOOD_PLAN,
+  'If ballots are not mailed out for a specific neighborhood district or subdistrict election due to its being an uncontested race, the chief elections officer shall certify the unopposed candidates in the uncontested races as elected pursuant to section 2-17-309.',
+  PLAN_FROM,
+);
+
+/** The third Friday in May of an odd-numbered year: Neighborhood Board ballot return deadline. */
+export function neighborhoodElectionDate(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, 5, FRIDAY, 3);
+}
+
+/**
+ * Neighborhood Board candidate registration track (Neighborhood Plan §§ 2-17-204, 2-17-208):
+ * opens by the third Friday of December in the preceding year, closes on the third Friday of
+ * February (online until 11:59 p.m., in person by 4:30 p.m., mail postmarked by the deadline and
+ * received within seven calendar days by 4:30 p.m.), with no fee and no petition signatures.
+ * Candidate withdrawal closes at 4:30 p.m. on the tenth calendar day after registration closes
+ * (rolled to the next business day when that day falls on a weekend or holiday).
+ */
+function neighborhoodTracks(contest: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+  const year = yearOf(contest.date);
+  if (
+    contest.kind !== 'general' ||
+    year % 2 !== 1 ||
+    contest.date < PLAN_FROM ||
+    contest.date !== neighborhoodElectionDate(year)
+  ) {
+    return [];
+  }
+  const opens = computed(nthWeekdayOfMonth(year - 1, 12, FRIDAY, 3), NB_OPENS);
+  const closesDate = nthWeekdayOfMonth(year, 2, FRIDAY, 3);
+  const closes = computed(closesDate, NB_CLOSES);
+  const withdrawal = computed(
+    roll(addDays(closesDate, 10), 'next_business_day', holidays(year)),
+    NB_WITHDRAWAL,
+  );
+  const closesTime =
+    contest.date >= '2027-01-01'
+      ? computed(ELEVEN_FIFTY_NINE, NB_ONLINE_CLOSE_TIME)
+      : computed(FOUR_THIRTY, NB_CLOSES);
+  return [
+    {
+      track: 'nonpartisan',
+      opensOn: opens,
+      closesOn: closes,
+      closesTime,
+      petitionOpens: null,
+      petitionDue: null,
+      fee: computed({ kind: 'none' }, NB_FREE_AND_NO_SIGNATURES),
+      signatures: computed({ kind: 'none' }, NB_FREE_AND_NO_SIGNATURES),
+      alternatives: [],
+      whereToFile: computed(
+        'Honolulu Neighborhood Commission Office (online, in person, or by mail)',
+        NB_WHERE_TO_FILE,
+      ),
+      withdrawalDeadline: withdrawal,
+    },
+  ];
+}
+
 const CITY_SCHEDULES: readonly string[] = [
   HI_MUNI_MAYOR,
   HI_MUNI_COUNCIL_ODD,
@@ -306,6 +410,9 @@ function filingTracks(
   const { office, contest } = input;
   if (office.trackSet !== HI_MUNI_NONPARTISAN) {
     throw new RangeError(`hi municipal: unknown track set ${office.trackSet}`);
+  }
+  if (office.schedule === HI_MUNI_NEIGHBORHOOD) {
+    return neighborhoodTracks(contest, holidays);
   }
   if (
     !CITY_SCHEDULES.includes(office.schedule) ||
@@ -351,7 +458,15 @@ function filingTracks(
 // paper, which is due on its track's `petitionDue`, so no step moves.
 
 /** The office types whose run plan this part answers. */
-export const HI_MUNI_RUN_PLAN_TYPES = ['mayor', 'city-council'] as const;
+export const HI_MUNI_RUN_PLAN_TYPES = ['mayor', 'city-council', 'city-officer'] as const;
+
+function noteOf(citation: Citation) {
+  return {
+    quote: citation.quote,
+    sourceUrl: citation.sourceUrl,
+    ruleCitation: citation.citation,
+  };
+}
 
 function runPlan(
   officeTypeId: string,
@@ -364,6 +479,25 @@ function runPlan(
     on < IN_FORCE_2022
   ) {
     return null;
+  }
+  if (officeTypeId === 'city-officer') {
+    const notes: Partial<Record<string, ReturnType<typeof noteOf>>> = {
+      prepare_declaration: noteOf(NB_WHERE_TO_FILE),
+      file_paperwork: noteOf(on >= '2026-12-18' ? NB_ONLINE_CLOSE_TIME : NB_CLOSES),
+      confirm_on_ballot: noteOf(NB_UNCONTESTED),
+    };
+    return {
+      state: 'HI',
+      validFrom: on >= '2026-12-18' ? '2026-12-18' : IN_FORCE_2022,
+      steps: GENERIC_RUN_PLAN_STEPS.map((step) => ({
+        ...step,
+        formKinds: [...step.formKinds],
+        note: notes[step.id] ?? null,
+      })),
+      notarizationCents: null,
+      requiredAdsCents: null,
+      campaignFundsChildcare: null,
+    };
   }
   return {
     state: 'HI',

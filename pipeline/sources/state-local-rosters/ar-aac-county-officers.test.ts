@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   AR_AAC_COUNTY_OFFICERS,
+  AR_COMBINED_CLERK_COUNTIES,
+  AR_SHERIFF_COLLECTOR_COUNTIES,
+  AR_TAX_COLLECTOR_SPLIT_2027_COUNTIES,
+  AR_TREASURER_COLLECTOR_COUNTIES,
   arAacOfficerTitle,
   parseArAacCountyHtml,
   parseArAacIndexHtml,
@@ -70,6 +74,7 @@ describe('ar-aac-county-officers', () => {
     expect(byRole.get('Treasurer')).toBe('Taylor Brooks');
     expect(byRole.get('Tax Collector')).toBe('Casey Bennett');
     expect(byRole.get('Assessor')).toBe('Riley Harper');
+    expect(byRole.has('Circuit Clerk')).toBe(false);
     expect(cleaned.rows[0]?.directory).toBe(AR_AAC_COUNTY_OFFICERS.key);
   });
 
@@ -132,5 +137,118 @@ describe('ar-aac-county-officers', () => {
     expect(hempsteadParsed?.rows[0]?.holder?.full).toBe('Krystal North');
     expect(hempsteadParsed?.rows[9]?.seat).toBe('District 11');
     expect(hempsteadParsed?.rows[9]?.holder?.full).toBe('B. Keith Stone');
+  });
+
+  it('places the same person on both Clerk and Circuit Clerk in all 16 combined-clerk counties without leaking', () => {
+    expect(AR_COMBINED_CLERK_COUNTIES.size).toBe(16);
+    expect(AR_SHERIFF_COLLECTOR_COUNTIES.size).toBe(18);
+    expect(AR_TREASURER_COLLECTOR_COUNTIES.size).toBe(6);
+    expect(AR_TAX_COLLECTOR_SPLIT_2027_COUNTIES.size).toBe(5);
+    expect(arAacOfficerTitle('Pulaski County', 'Circuit Clerk', null)).toBe(
+      'Pulaski County Circuit Clerk',
+    );
+
+    // Pulaski prints split <strong> tags before <br>
+    const pulaskiHtml = `
+      <div class="content-grid">
+        <p><strong>County Clerk</strong>/<strong>Circuit Clerk</strong><br />Terri Hollingsworth<br />Phone: (501) 555-0100</p>
+      </div>
+    `;
+    const pulaski = parseArAacCountyHtml(pulaskiHtml, 'Pulaski County', {
+      sourceUrl: 'https://www.arcounties.org/counties/pulaski/',
+      readOn: '2026-12-27',
+    });
+    expect(pulaski?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Clerk', 'Terri Hollingsworth'],
+      ['Circuit Clerk', 'Terri Hollingsworth'],
+    ]);
+
+    // Montgomery prints "County/ Circuit Clerk"
+    const montgomeryHtml = `
+      <div class="content-grid">
+        <p><strong>County/ Circuit Clerk</strong><br />Regina Powell<br />Phone: (870) 555-0101</p>
+      </div>
+    `;
+    const montgomery = parseArAacCountyHtml(montgomeryHtml, 'Montgomery County', {
+      sourceUrl: 'https://www.arcounties.org/counties/montgomery/',
+      readOn: '2026-12-27',
+    });
+    expect(montgomery?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Clerk', 'Regina Powell'],
+      ['Circuit Clerk', 'Regina Powell'],
+    ]);
+
+    // Baxter lists separate paragraphs for County Clerk and County Circuit Clerk
+    const baxterHtml = `
+      <div class="content-grid">
+        <p><strong>County Clerk</strong><br />Canda Reese<br />Phone: (870) 555-0102</p>
+        <p><strong>County Circuit Clerk</strong><br />Canda Reese<br />Phone: (870) 555-0103</p>
+      </div>
+    `;
+    const baxter = parseArAacCountyHtml(baxterHtml, 'Baxter County', {
+      sourceUrl: 'https://www.arcounties.org/counties/baxter/',
+      readOn: '2026-12-27',
+    });
+    expect(baxter?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Clerk', 'Canda Reese'],
+      ['Circuit Clerk', 'Canda Reese'],
+    ]);
+
+    // Garland has separate County Clerk and Circuit Clerk — must NEVER leak Circuit Clerk
+    const garlandHtml = `
+      <div class="content-grid">
+        <p><strong>County Clerk</strong><br />Sarah Smith<br />Phone: (501) 555-0104</p>
+        <p><strong>County Circuit Clerk</strong><br />Kristie Womble-Hughes<br />Phone: (501) 555-0105</p>
+      </div>
+    `;
+    const garland = parseArAacCountyHtml(garlandHtml, 'Garland County', {
+      sourceUrl: 'https://www.arcounties.org/counties/garland/',
+      readOn: '2026-12-27',
+    });
+    expect(garland?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Clerk', 'Sarah Smith'],
+    ]);
+  });
+
+  it('guards the 5 counties splitting sheriff and tax collector on 2027-01-01 against seating the outgoing sheriff', () => {
+    const preSplitHtml = `
+      <div class="content-grid">
+        <p><strong>County Sheriff</strong><br />James Singleton</p>
+        <p><strong>County Collector</strong><br />James Singleton</p>
+      </div>
+    `;
+    // Before 2027-01-01: Tax Collector is withheld
+    const dec = parseArAacCountyHtml(preSplitHtml, 'Hempstead County', {
+      sourceUrl: 'https://www.arcounties.org/counties/hempstead/',
+      readOn: '2026-12-27',
+    });
+    expect(dec?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Sheriff', 'James Singleton'],
+    ]);
+
+    // On 2027-01-02 if page still shows the same person as Sheriff: still withheld
+    const staleJan = parseArAacCountyHtml(preSplitHtml, 'Hempstead County', {
+      sourceUrl: 'https://www.arcounties.org/counties/hempstead/',
+      readOn: '2027-01-02',
+    });
+    expect(staleJan?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Sheriff', 'James Singleton'],
+    ]);
+
+    // On 2027-01-02 once AAC updates with the distinct newly elected Tax Collector: emitted
+    const updatedHtml = `
+      <div class="content-grid">
+        <p><strong>County Sheriff</strong><br />James Singleton</p>
+        <p><strong>County Collector</strong><br />Morgan Carter</p>
+      </div>
+    `;
+    const freshJan = parseArAacCountyHtml(updatedHtml, 'Hempstead County', {
+      sourceUrl: 'https://www.arcounties.org/counties/hempstead/',
+      readOn: '2027-01-02',
+    });
+    expect(freshJan?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Sheriff', 'James Singleton'],
+      ['Tax Collector', 'Morgan Carter'],
+    ]);
   });
 });

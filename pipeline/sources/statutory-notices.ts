@@ -759,7 +759,7 @@ const SINGLE_SURNAME_TOKEN_RE = /^(?:[A-Z]\.\s+)?[\p{L}][\p{L}\p{M}'’-]{1,40}$
 const PII_RESIDING_AT_RE =
   /,?\s*\b(?:residing\s+at|address\s*:?|of|located\s+at)\s+\d{1,6}\s+[^,;\n]{3,80}(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
 const PII_STREET_RE =
-  /,?\s*\b\d{1,6} (?:[NSEW]\.? |(?:north|south|east|west) )?(?:(?:[A-Za-z'.-]+|\d+(?:st|nd|rd|th)) ){1,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike)\b\.?(?:,?\s*(?:suite|ste\.?|apt\.?|unit|#)\s*[A-Za-z0-9-]+)?(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
+  /,?\s*\b\d{1,6} (?!will\s+take\s+place\b|shall\s+take\s+place\b|took\s+place\b)(?:[NSEW]\.? |(?:north|south|east|west) )?(?:(?:[A-Za-z'.-]+|\d+(?:st|nd|rd|th)) ){1,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike)\b\.?(?:,?\s*(?:suite|ste\.?|apt\.?|unit|#)\s*[A-Za-z0-9-]+)?(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
 const PII_PO_BOX_RE =
   /,?\s*\bp\.?\s*o\.?\s*box\s+\d+(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
 const PII_EMAIL_RE = /\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/giu;
@@ -3379,76 +3379,1505 @@ export type NyFireDistrictNotice = {
   readonly filingClosingTime: string | null;
 };
 
+export type NyFireDistrictCensusUnit = {
+  readonly censusId: string;
+  readonly name: string;
+  readonly county: string;
+};
+
+export type NyFireDistrictNoticeDetails = NyFireDistrictNotice & {
+  readonly county: string | null;
+  readonly countySource: 'notice_text' | 'metadata' | null;
+  readonly isSpecialElection: boolean;
+  readonly electionDate: IsoDate | null;
+  readonly hasFiveYearSeat: boolean;
+  readonly hasUnexpiredSeat: boolean;
+  readonly shortOrUnexpiredTermYears: readonly number[];
+  readonly hasTreasurerSeat: boolean;
+  readonly filingDeadlineDate: IsoDate | null;
+  /** Normalized 24-hour `HH:MM` closing time when printed in the filing clause, else `null`. */
+  readonly filingClosingTime24: string | null;
+  /** Annual election notices never name winners (Town Law § 175(1), § 176(7)). */
+  readonly namesWinner: false;
+  /** A prior year's notice establishes local rules/pattern for next year, never a hardcoded next-year date. */
+  readonly isHistoricalPatternOnly: true;
+  readonly piiTokensStripped: number;
+};
+
+export type NyFireDistrictMatchResult =
+  | {
+      readonly matched: true;
+      readonly unit: NyFireDistrictCensusUnit;
+      readonly countyKey: string;
+      readonly jurisdictionScopeKey: string;
+      readonly details: NyFireDistrictNoticeDetails;
+    }
+  | {
+      readonly matched: false;
+      readonly reason:
+        | 'not_fire_district_notice'
+        | 'special_election_excluded'
+        | 'missing_district_name'
+        | 'county_conflict'
+        | 'unmatched_census_unit'
+        | 'ambiguous_census_unit';
+      readonly districtName: string | null;
+      readonly county: string | null;
+    };
+
+export type MatchedNyFireDistrictNotice = Extract<NyFireDistrictMatchResult, { matched: true }>;
+
+const NY_COUNTIES: ReadonlySet<string> = new Set([
+  'ALBANY',
+  'ALLEGANY',
+  'BRONX',
+  'BROOME',
+  'CATTARAUGUS',
+  'CAYUGA',
+  'CHAUTAUQUA',
+  'CHEMUNG',
+  'CHENANGO',
+  'CLINTON',
+  'COLUMBIA',
+  'CORTLAND',
+  'DELAWARE',
+  'DUTCHESS',
+  'ERIE',
+  'ESSEX',
+  'FRANKLIN',
+  'FULTON',
+  'GENESEE',
+  'GREENE',
+  'HAMILTON',
+  'HERKIMER',
+  'JEFFERSON',
+  'KINGS',
+  'LEWIS',
+  'LIVINGSTON',
+  'MADISON',
+  'MONROE',
+  'MONTGOMERY',
+  'NASSAU',
+  'NEW YORK',
+  'NIAGARA',
+  'ONEIDA',
+  'ONONDAGA',
+  'ONTARIO',
+  'ORANGE',
+  'ORLEANS',
+  'OSWEGO',
+  'OTSEGO',
+  'PUTNAM',
+  'QUEENS',
+  'RENSSELAER',
+  'RICHMOND',
+  'ROCKLAND',
+  'ST LAWRENCE',
+  'SARATOGA',
+  'SCHENECTADY',
+  'SCHOHARIE',
+  'SCHUYLER',
+  'SENECA',
+  'STEUBEN',
+  'SUFFOLK',
+  'SULLIVAN',
+  'TIOGA',
+  'TOMPKINS',
+  'ULSTER',
+  'WARREN',
+  'WASHINGTON',
+  'WAYNE',
+  'WESTCHESTER',
+  'WYOMING',
+  'YATES',
+]);
+
+const NOTICE_MONTHS: Readonly<Record<string, string>> = Object.freeze({
+  january: '01',
+  jan: '01',
+  february: '02',
+  feb: '02',
+  march: '03',
+  mar: '03',
+  april: '04',
+  apr: '04',
+  may: '05',
+  june: '06',
+  jun: '06',
+  july: '07',
+  jul: '07',
+  august: '08',
+  aug: '08',
+  september: '09',
+  sep: '09',
+  sept: '09',
+  october: '10',
+  oct: '10',
+  november: '11',
+  nov: '11',
+  december: '12',
+  dec: '12',
+});
+
+const WORD_TO_SMALL_INT: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+});
+
+function parseNoticeMonthDayYear(raw: string | null | undefined): IsoDate | null {
+  if (!raw) return null;
+  const cleaned = raw.replace(/\s+/gu, ' ').trim();
+  const ordinalFirst =
+    /\b(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+([A-Za-z]{3,9})\.?,?\s*(\d{4})\b/iu.exec(
+      cleaned,
+    );
+  if (ordinalFirst?.[1] && ordinalFirst[2] && ordinalFirst[3]) {
+    const month = NOTICE_MONTHS[ordinalFirst[2].toLowerCase()];
+    const day = Number(ordinalFirst[1]);
+    const year = Number(ordinalFirst[3]);
+    if (month && year >= 2020 && year <= 2100 && day >= 1 && day <= 31) {
+      const iso = `${String(year)}-${month}-${String(day).padStart(2, '0')}`;
+      return isValidIsoDate(iso) ? iso : null;
+    }
+  }
+  const monthFirst = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})\b/iu.exec(
+    cleaned,
+  );
+  if (monthFirst?.[1] && monthFirst[2] && monthFirst[3]) {
+    const month = NOTICE_MONTHS[monthFirst[1].toLowerCase()];
+    const day = Number(monthFirst[2]);
+    const year = Number(monthFirst[3]);
+    if (month && year >= 2020 && year <= 2100 && day >= 1 && day <= 31) {
+      const iso = `${String(year)}-${month}-${String(day).padStart(2, '0')}`;
+      return isValidIsoDate(iso) ? iso : null;
+    }
+  }
+  const slash = /\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/u.exec(cleaned);
+  if (slash?.[1] && slash[2] && slash[3]) {
+    const iso = `${slash[3]}-${String(Number(slash[1])).padStart(2, '0')}-${String(Number(slash[2])).padStart(2, '0')}`;
+    return isValidIsoDate(iso) ? iso : null;
+  }
+  return null;
+}
+
+function parseNoticeTimeTo24Hour(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  if (/\bnoon\b/iu.test(raw)) return '12:00';
+  if (/\bmidnight\b/iu.test(raw)) return '23:59';
+  const m = /(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/iu.exec(raw);
+  if (!m?.[1] || !m[3]) return null;
+  let hour = Number(m[1]);
+  const minute = m[2] ? Number(m[2]) : 0;
+  const meridiem = m[3].toLowerCase().replace(/\./gu, '');
+  if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+  if (meridiem === 'pm' && hour !== 12) hour += 12;
+  if (meridiem === 'am' && hour === 12) hour = 0;
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+function repairLineBreakHyphens(raw: string): string {
+  return raw.replace(/([A-Za-z]{2,})-\s+([a-z]{2,})/gu, '$1$2');
+}
+
+function normalizeNyCountyName(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .toUpperCase()
+    .replace(/\bCOUNT(?:Y|IES)\b/gu, '')
+    .replace(/\bST\.\s*/gu, 'ST ')
+    .replace(/\bSAINT\s+/gu, 'ST ')
+    .replace(/[^A-Z ]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return NY_COUNTIES.has(cleaned) ? cleaned : null;
+}
+
+function extractNyCountyFromText(text: string): string | null {
+  for (const m of text.matchAll(/\b([A-Za-z. ]{3,28})\s+County\b/giu)) {
+    const words = (m[1] ?? '').trim().split(/\s+/u).filter(Boolean);
+    for (const k of [2, 1]) {
+      const candidate = normalizeNyCountyName(words.slice(-k).join(' '));
+      if (candidate !== null) return candidate;
+    }
+  }
+  for (const m of text.matchAll(/\bCounty\s+of\s+([A-Za-z. ]{3,24})\b/giu)) {
+    const words = (m[1] ?? '').trim().split(/\s+/u).filter(Boolean);
+    for (const k of [2, 1]) {
+      const candidate = normalizeNyCountyName(words.slice(0, k).join(' '));
+      if (candidate !== null) return candidate;
+    }
+  }
+  return null;
+}
+
+const NY_FIRE_BOILERPLATE_PREFIX: ReadonlySet<string> = new Set([
+  'ANNUAL',
+  'ELECTION',
+  'ELECTIONS',
+  'OF',
+  'THE',
+  'IN',
+  'FOR',
+  'TO',
+  'A',
+  'AN',
+  'AT',
+  'NOTICE',
+  'NOTICES',
+  'LEGAL',
+  'PUBLIC',
+  'COMMISSIONER',
+  'COMMISSIONERS',
+  'BOARD',
+  'QUALIFIED',
+  'VOTERS',
+  'ELECTORS',
+  'RESIDENTS',
+  'SECRETARY',
+  'DISTRICT',
+  'OFFICE',
+  'REGULAR',
+  'SPECIAL',
+  'FIRE',
+  'HEREBY',
+  'GIVEN',
+  'THAT',
+  'ON',
+  'BY',
+  'WITH',
+  'IS',
+  'WILL',
+  'BE',
+  'HELD',
+]);
+
+function normalizeNyFireDistrictKey(raw: string, dropTrailingOne = false): string {
+  let out = raw
+    .toUpperCase()
+    .replace(/\bJOINT\b/gu, ' ')
+    .replace(/\bNO\.?\s*/gu, '')
+    .replace(/#\s*/gu, '')
+    .replace(/\bMT\.?\s+/gu, 'MOUNT ')
+    .replace(/\bST\.?\s+/gu, 'SAINT ')
+    .replace(/\bFIRE\s+AND\s+WATER\s+DISTR?I?C?T\b/gu, 'FIRE DISTRICT')
+    .replace(/\bFIRE\s+DISTR?I?C?T\b/gu, 'FIRE DISTRICT')
+    .replace(/\bFIRE\s+DIST\.?\b/gu, 'FIRE DISTRICT')
+    .replace(/[^A-Z0-9]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (dropTrailingOne) {
+    out = out.replace(/ 1$/u, '');
+  }
+  return out;
+}
+
+function stripNyFireBoilerplateLead(phrase: string): string {
+  const words = phrase.trim().split(/\s+/u).filter(Boolean);
+  let start = 0;
+  while (start < words.length - 2) {
+    const clean = (words[start] ?? '').toUpperCase().replace(/[^A-Z]/gu, '');
+    if (!NY_FIRE_BOILERPLATE_PREFIX.has(clean)) break;
+    start += 1;
+  }
+  return words.slice(start).join(' ');
+}
+
+/**
+ * Extracts full structured details (district name, county, election date, 5-year vs. unexpired/short
+ * seats, Treasurer seat, 25-signature petition vs. written-name ballot access, filing deadline, and
+ * closing hour) from a New York Fire District election notice (Town Law §§ 175(1), 176(7)).
+ * Never mistakes voter-registration deadlines or Board of Registration hours for candidate filing
+ * deadlines, and never extracts winners from pre-election notices.
+ */
+export function extractNyFireDistrictNoticeDetails(
+  rawText: string,
+  meta?: { readonly county?: string | null },
+): NyFireDistrictNoticeDetails | null {
+  const scrubbed = stripNoticePii(unglueNoticeText(repairLineBreakHyphens(rawText)));
+  const text = scrubbed.cleaned.replace(/\s+/gu, ' ');
+  if (
+    !/\bfire(?:\s+and\s+water)?\s+dist(?:rict|\.?)\b/iu.test(text) ||
+    !/\b(?:commissioners?|fire\s+district\s+officers?|annual\s+elections?)\b/iu.test(text)
+  ) {
+    return null;
+  }
+
+  const isSpecialElection =
+    /\bSPECIAL\s+(?:FIRE\s+DISTRICT\s+)?(?:COMMISSIONER\s+)?ELECTION\b/iu.test(text.slice(0, 350));
+
+  // Extract district name from the notice header/opening lines without stripping geographic prefixes
+  const lead = text
+    .slice(0, 900)
+    .replace(
+      /\b(?:ANNUAL|SPECIAL|REGULAR)\s+(?:COMMISSIONERS?\s+)?ELECTION\s+(?:OF\s+(?:THE\s+)?)?/giu,
+      ' | ',
+    )
+    .replace(/\b(?:PURSUANT\s+TO\s+[^,.;|]{1,45}|NOTICE\s+IS\s+HEREBY\s+GIVEN\s+THAT)\b/giu, ' | ');
+  const districtMatches = [
+    ...lead.matchAll(
+      /\b([A-Za-z0-9'.-]+(?:[ \t/-]+(?:of|and|&|[A-Za-z0-9'.-]+)){0,5}[ \t]+Fire(?:\s+and\s+Water)?[ \t]+Dist(?:rict|\.?)(?:[ \t]+(?:No\.?[ \t]*|#[ \t]*)?\d+)?)\b(?!\s+(?:Commissioner|Officer|Treasurer|Secretary|Office)\b)/giu,
+    ),
+  ];
+  let districtName: string | null = null;
+  for (const dm of districtMatches) {
+    const stripped = stripNyFireBoilerplateLead(dm[1] ?? '');
+    if (
+      stripped.length >= 10 &&
+      !/^(?:fire\s+district|electing\s+|one\s+|any\s+|each\s+|such\s+|said\s+)/iu.test(stripped)
+    ) {
+      const cleaned = stripped.replace(/^The\s+/iu, '').trim();
+      if (districtName === null) {
+        districtName = cleaned;
+      } else if (
+        /[a-z]/u.test(cleaned) &&
+        normalizeNyFireDistrictKey(cleaned) === normalizeNyFireDistrictKey(districtName)
+      ) {
+        // Prefer mixed-case form only when it names the same district as an ALL-CAPS header
+        districtName = cleaned;
+        break;
+      }
+    }
+  }
+
+  const countyFromText = extractNyCountyFromText(text);
+  const countyFromMeta =
+    countyFromText === null && meta?.county
+      ? (meta.county
+          .split(/,|&|\band\b/iu)
+          .map((part) => normalizeNyCountyName(part))
+          .find((c) => c !== null) ?? null)
+      : null;
+  const county = countyFromText ?? countyFromMeta;
+  const countySource: 'notice_text' | 'metadata' | null =
+    countyFromText !== null ? 'notice_text' : countyFromMeta !== null ? 'metadata' : null;
+
+  const electionDateMatch =
+    /\b(?:annual\s+(?:commissioner\s+)?election(?:\s+(?:of|in)\s+[^.]{0,80})?|special\s+(?:fire\s+district\s+)?(?:commissioner\s+)?election)\s+(?:will\s+(?:be\s+held|take\s+place)|be\s+held|held|is\s+proposed\s+to\s+be\s+held)[^.]{0,90}?\bon\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?(?:the\s+\d{1,2}(?:st|nd|rd|th)?\s+day\s+of\s+[A-Z][a-z]+,?\s+20\d{2}|[A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d{2})/iu.exec(
+      text,
+    ) ??
+    /\b(?:annual\s+election|commissioner\s+election)\b[^.]{0,60}?\bon\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d{2})\b/iu.exec(
+      text,
+    ) ??
+    /\b(?:will\s+(?:be\s+held|take\s+place)|held)\s+on\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?((?:the\s+\d{1,2}(?:st|nd|rd|th)?\s+day\s+of\s+)?[A-Z][a-z]+(?:\s+\d{1,2}(?:st|nd|rd|th)?)?,?\s+20\d{2})\b/iu.exec(
+      text,
+    );
+  const electionDateRawMatch =
+    electionDateMatch !== null
+      ? /(?:the\s+\d{1,2}(?:st|nd|rd|th)?\s+day\s+of\s+[A-Z][a-z]+,?\s+20\d{2}|[A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d{2})/iu.exec(
+          electionDateMatch[0],
+        )
+      : null;
+  const electionDateText = electionDateRawMatch?.[0]?.trim() ?? null;
+  const electionDate = parseNoticeMonthDayYear(electionDateText);
+
+  const hasFiveYearSeat =
+    /\b(?:five|5)\s*(?:\(\s*5\s*\)\s*)?[-\s]*year\s+(?:full\s+)?term|\(\s*5\s*\)\s*five[-\s]*year\s+term|\bterm\s+of\s+(?:five|5)\s*(?:\(\s*5\s*\)\s*)?years?\b/iu.test(
+      text,
+    );
+
+  const shortTermYearsSet = new Set<number>();
+  const shortTermRe =
+    /\b(one|two|three|four|[1-4])\s*(?:\(\s*[1-4]\s*\)\s*)?[-\s]*year\s+(?:unexpired\s+|remaining\s+|balance\s+of\s+)?(?:commissioner\s+)?term\b/giu;
+  for (const sm of text.matchAll(shortTermRe)) {
+    const before = text.slice(Math.max(0, sm.index - 45), sm.index);
+    if (/\btreasurer\b/iu.test(before)) continue;
+    const rawNum = (sm[1] ?? '').toLowerCase();
+    const n = WORD_TO_SMALL_INT[rawNum] ?? Number(rawNum);
+    if (Number.isInteger(n) && n >= 1 && n <= 4) {
+      shortTermYearsSet.add(n);
+    }
+  }
+  const hasUnexpiredSeat =
+    shortTermYearsSet.size > 0 || /\b(?:unexpired|vacant|remaining)\s+term\b/iu.test(text);
+  const hasTreasurerSeat =
+    /\belecting\b[^.]{0,180}\btreasurer\b|\bfire\s+district\s+treasurer\b[^.]{0,80}\b(?:three|3)\s*(?:\(\s*3\s*\)\s*)?[-\s]*year\b/iu.test(
+      text,
+    );
+
+  const primaryTermYears = hasFiveYearSeat
+    ? 5
+    : shortTermYearsSet.size > 0
+      ? Math.max(...shortTermYearsSet)
+      : null;
+
+  const needs25 =
+    /\b(?:25|twenty[-\s]?five)\s*(?:\(\s*25\s*\)\s*)?(?:registered\s+|qualified\s+|resident\s+|valid\s+)?(?:voters|electors|signatures|residents)\b/iu.test(
+      text,
+    ) ||
+    /\bpetition\s+(?:signed|subscribed)\s+by\s+(?:at\s+least\s+|not\s+less\s+than\s+|a\s+minimum\s+of\s+)?(?:25|twenty[-\s]?five)\b/iu.test(
+      text,
+    ) ||
+    /\bminimum\s+of\s+(?:25|twenty[-\s]?five)\s+(?:qualified\s+|registered\s+|resident\s+|valid\s+)?(?:registered\s+)?(?:voters|electors|signatures)\b/iu.test(
+      text,
+    );
+  const needsLetter =
+    !needs25 &&
+    !/\bpetition\b/iu.test(text.replace(/petition\s+in\s+writing/giu, 'letter in writing')) &&
+    (/\b(?:shall\s+have\s+filed|must\s+file|shall\s+file|file|submit|deliver|notify|send|present|give)\s+[^.]{0,100}(?:names?|letter|writing|written\s+(?:request|notice|notification|intent|statement))[^.]{0,100}secretary\b/iu.test(
+      text,
+    ) ||
+      /\bin\s+writing\s+to\s+the\s+(?:fire\s+district\s+)?secretary\b/iu.test(text) ||
+      /\bnames?\s+(?:must|shall|should)\s+be\s+(?:filed|submitted|received)\s+[^.]{0,60}secretary\b/iu.test(
+        text,
+      ));
+
+  let filingDeadlineText: string | null = null;
+  let filingClosingTime: string | null = null;
+  const clauses = text
+    .replace(/\b([ap])\.m\./giu, '$1__m__')
+    .replace(
+      /\b(PLEASE\s+TAKE\s+FURTHER\s+NOTICE|NOTICE\s+IS\s+HEREBY\s+FURTHER\s+GIVEN)\b/gu,
+      '. $1',
+    )
+    .split(/(?<=[.!?\n])\s+/u)
+    .map((s) => s.replace(/([ap])__m__/giu, '$1.m.'));
+
+  for (const clause of clauses) {
+    if (
+      /\bvoter\s+registration\b|\bregister\s+to\s+vote\b|\bregistered\s+(?:to\s+vote\s+)?with\s+the\s+[^.]{0,35}board\s+of\s+elections\b|\bpersonal\s+registration\b|\bbooks\s+of\s+registration\b|\bboard\s+of\s+registration\b|\bboard\s+of\s+elections\s+[^.]{0,40}\bshall\s+meet\b/iu.test(
+        clause,
+      )
+    ) {
+      continue;
+    }
+    if (
+      !/\b(?:petition|nominat|candidat|submit\s+[^.]{0,40}name|fil(?:e|ed|ings?)\s+[^.]{0,40}(?:name|with|by)|secretary|writings?\s+must\s+be)\b/iu.test(
+        clause,
+      )
+    ) {
+      continue;
+    }
+    const noPolls = clause.replace(/\bbetween\s+the\s+hours\s+of\s+[^.,;]{5,50}/giu, '');
+    const timeFirst =
+      /\b(?:on\s+or\s+before|no\s+later\s+than|not\s+later\s+than|by|prior\s+to|before|received\s+by)\s+(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|noon|midnight)|noon|midnight)\s+(?:on\s+)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?(?:the\s+(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+)?(January|February|March|April|May|June|July|August|September|October|November|December)\s*(\d{1,2})?(?:st|nd|rd|th)?,?\s*(20\d{2})\b/iu.exec(
+        noPolls,
+      );
+    if (timeFirst?.[3] && timeFirst[5]) {
+      const day = timeFirst[2] || timeFirst[4];
+      if (day) {
+        filingDeadlineText = `${timeFirst[3]} ${day}, ${timeFirst[5]}`;
+        filingClosingTime = timeFirst[1]?.trim() ?? null;
+        break;
+      }
+    }
+    const dateFirst =
+      /\b(?:on\s+or\s+before|no\s+later\s+than|not\s+later\s+than|by|prior\s+to|before|received\s+by)\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?(?:the\s+(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+)?(January|February|March|April|May|June|July|August|September|October|November|December)\s*(\d{1,2})?(?:st|nd|rd|th)?,?\s*(20\d{2})(?:\s*,?\s*(?:at|by|before)\s+(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|noon|midnight)|noon|midnight))?\b/iu.exec(
+        noPolls,
+      );
+    if (dateFirst?.[2] && dateFirst[4]) {
+      const day = dateFirst[1] || dateFirst[3];
+      if (day) {
+        filingDeadlineText = `${dateFirst[2]} ${day}, ${dateFirst[4]}`;
+        filingClosingTime = dateFirst[5]?.trim() ?? null;
+        break;
+      }
+    }
+    // Handles "...no later than twenty days before the election, November 18, 2026."
+    const trailingDate =
+      /\b(?:(?:twenty(?:\s*\(\s*20\s*\))?|20)\s*days\s+(?:prior\s+to|before)\s+[^,.;]{3,35}),\s*(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(20\d{2})(?:\s*,?\s*(?:at|by|before)\s+(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|noon|midnight)|noon|midnight))?\b/iu.exec(
+        noPolls,
+      );
+    if (trailingDate?.[1] && trailingDate[2] && trailingDate[3]) {
+      filingDeadlineText = `${trailingDate[1]} ${trailingDate[2]}, ${trailingDate[3]}`;
+      filingClosingTime = trailingDate[4]?.trim() ?? null;
+      break;
+    }
+  }
+
+  return {
+    districtName,
+    county,
+    countySource,
+    isSpecialElection,
+    electionDateText,
+    electionDate,
+    termYears: primaryTermYears,
+    hasFiveYearSeat,
+    hasUnexpiredSeat,
+    shortOrUnexpiredTermYears: [...shortTermYearsSet].sort((a, b) => a - b),
+    hasTreasurerSeat,
+    ballotAccess: needs25 ? 'petition_25_signatures' : needsLetter ? 'letter_or_name' : 'unknown',
+    filingDeadlineText,
+    filingDeadlineDate: parseNoticeMonthDayYear(filingDeadlineText),
+    filingClosingTime,
+    filingClosingTime24: parseNoticeTimeTo24Hour(filingClosingTime),
+    namesWinner: false,
+    isHistoricalPatternOnly: true,
+    piiTokensStripped: scrubbed.strippedCount,
+  };
+}
+
 /**
  * Extracts seat term, ballot access requirement (25-signature petition vs written letter/name),
  * and last filing day/hour from a New York Fire District Annual Election notice. Deliberately
  * avoids mistaking voter-registration deadlines for candidate filing deadlines.
  */
 export function extractNyFireDistrictNotice(rawText: string): NyFireDistrictNotice | null {
-  const text = stripNoticePii(unglueNoticeText(rawText)).cleaned;
-  if (!/\bfire\s+district\b/iu.test(text) || !/\bcommissioner\b/iu.test(text)) return null;
-
-  const districtMatch =
-    /\b([A-Z][A-Za-z0-9'.-]+(?:[ \t]+(?:of|and|&|[A-Z][A-Za-z0-9'.-]+)){0,4}[ \t]+Fire[ \t]+District(?:[ \t]+(?:No\.?[ \t]*\d+|#\d+))?)\b/u.exec(
-      text.replace(
-        /\b(?:ANNUAL[ \t]+ELECTION[ \t]+OF[ \t]+THE|NOTICE[ \t]+OF[ \t]+ANNUAL[ \t]+ELECTION[ \t]+OF[ \t]+THE)[ \t]+/giu,
-        '',
-      ),
-    );
-  const electionDateMatch =
-    /\b(?:annual\s+election\s+(?:of\s+the\s+[^.]{0,60})?will\s+be\s+held\s+on|election\s+on)\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu.exec(
-      text,
-    );
-  const termMatch = /\b(five|four|three|two|one|[1-5])[-\s]+year\s+term\b/iu.exec(text);
-  const wordToNum: Readonly<Record<string, number>> = {
-    one: 1,
-    two: 2,
-    three: 3,
-    four: 4,
-    five: 5,
+  const details = extractNyFireDistrictNoticeDetails(rawText);
+  if (details === null) return null;
+  return {
+    districtName: details.districtName,
+    electionDateText: details.electionDateText,
+    termYears: details.termYears,
+    ballotAccess: details.ballotAccess,
+    filingDeadlineText: details.filingDeadlineText,
+    filingClosingTime: details.filingClosingTime,
   };
-  const termYears = termMatch?.[1]
-    ? (wordToNum[termMatch[1].toLowerCase()] ?? Number(termMatch[1]))
-    : null;
+}
 
-  const needs25 =
-    /\b(?:25|twenty[-\s]?five)\s+(?:registered\s+)?(?:voters|electors|signatures)\b/iu.test(text);
-  const needsLetter =
-    /\b(?:submit\s+(?:their|his|her)\s+name\s+in\s+writing|written\s+(?:request|letter|notice)\s+to\s+the\s+(?:fire\s+district\s+)?secretary|file\s+(?:their|his|her)\s+name\s+with\s+the\s+secretary)\b/iu.test(
-      text,
+/**
+ * Strictly matches a parsed New York fire district annual election notice to a unique Census
+ * fire district unit. Never strips geographic prefixes (so "Mt. Marion Fire District" in Ulster
+ * County never collides with "Marion Fire District" in Wayne County) and enforces county agreement
+ * whenever the notice text names a New York county.
+ */
+export function matchNyFireDistrictUnit(
+  details: NyFireDistrictNoticeDetails | null,
+  units: readonly NyFireDistrictCensusUnit[],
+): NyFireDistrictMatchResult {
+  if (details === null) {
+    return {
+      matched: false,
+      reason: 'not_fire_district_notice',
+      districtName: null,
+      county: null,
+    };
+  }
+  if (details.isSpecialElection) {
+    return {
+      matched: false,
+      reason: 'special_election_excluded',
+      districtName: details.districtName,
+      county: details.county,
+    };
+  }
+  if (details.districtName === null || details.districtName.trim() === '') {
+    return {
+      matched: false,
+      reason: 'missing_district_name',
+      districtName: null,
+      county: details.county,
+    };
+  }
+
+  const noticeCounty = normalizeNyCountyName(details.county);
+  for (const dropOne of [false, true]) {
+    const targetNorm = normalizeNyFireDistrictKey(details.districtName, dropOne);
+    const candidates = units.filter(
+      (u) => normalizeNyFireDistrictKey(u.name, dropOne) === targetNorm,
     );
+    if (candidates.length === 0) continue;
 
-  let filingDeadlineText: string | null = null;
-  let filingClosingTime: string | null = null;
-  const sentences = text
-    .replace(/\b([ap])\.m\./giu, '$1__m__')
-    .split(/(?<=[.!?\n])\s+/u)
-    .map((s) => s.replace(/([ap])__m__/giu, '$1.m.'));
-  for (const sentence of sentences) {
-    if (/\bvoter\s+registration\b|\bregister\s+to\s+vote\b/iu.test(sentence)) continue;
-    if (!/\b(?:petition|nominat|candidat|submit\s+.*name|secretary)\b/iu.test(sentence)) continue;
-    const dl =
-      /\b(?:on\s+or\s+before|no\s+later\s+than|by|prior\s+to)\s+(?:(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))\s+on\s+)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu.exec(
-        sentence,
-      );
-    if (dl !== null) {
-      filingDeadlineText = dl[2]?.trim() ?? null;
-      filingClosingTime =
-        dl[1]?.trim() ??
-        /\b(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))\b/iu.exec(sentence)?.[1]?.trim() ??
-        null;
-      break;
+    if (candidates.length === 1 && candidates[0] !== undefined) {
+      const unitCounty = normalizeNyCountyName(candidates[0].county);
+      // Reject cross-county collisions when notice text explicitly names a different NY county.
+      if (
+        details.countySource === 'notice_text' &&
+        noticeCounty !== null &&
+        unitCounty !== null &&
+        unitCounty !== noticeCounty
+      ) {
+        return {
+          matched: false,
+          reason: 'county_conflict',
+          districtName: details.districtName,
+          county: noticeCounty,
+        };
+      }
+      const scope = normalizeCountyScope('NY', candidates[0].county);
+      const countyKey = scope?.countyKey ?? `NY:${slugify(candidates[0].county)}`;
+      return {
+        matched: true,
+        unit: candidates[0],
+        countyKey,
+        jurisdictionScopeKey: `${countyKey}:${slugify(candidates[0].name)}`,
+        details,
+      };
     }
+
+    if (noticeCounty !== null) {
+      const byCounty = candidates.filter((u) => normalizeNyCountyName(u.county) === noticeCounty);
+      if (byCounty.length === 1 && byCounty[0] !== undefined) {
+        const scope = normalizeCountyScope('NY', byCounty[0].county);
+        const countyKey = scope?.countyKey ?? `NY:${slugify(byCounty[0].county)}`;
+        return {
+          matched: true,
+          unit: byCounty[0],
+          countyKey,
+          jurisdictionScopeKey: `${countyKey}:${slugify(byCounty[0].name)}`,
+          details,
+        };
+      }
+    }
+
+    return {
+      matched: false,
+      reason: 'ambiguous_census_unit',
+      districtName: details.districtName,
+      county: noticeCounty,
+    };
   }
 
   return {
-    districtName: districtMatch?.[1]?.replace(/^The\s+/iu, '').trim() ?? null,
-    electionDateText: electionDateMatch?.[1]?.trim() ?? null,
-    termYears: termYears !== null && Number.isFinite(termYears) ? termYears : null,
-    ballotAccess: needs25 ? 'petition_25_signatures' : needsLetter ? 'letter_or_name' : 'unknown',
-    filingDeadlineText,
-    filingClosingTime,
+    matched: false,
+    reason: 'unmatched_census_unit',
+    districtName: details.districtName,
+    county: noticeCounty,
   };
+}
+
+/**
+ * Additive-only merge for matched New York fire district notices: failed or empty reads never
+ * remove previously confirmed districts, terms, ballot-access rules, or closing hours.
+ */
+export function mergeNyFireDistrictNotices(
+  previous: readonly MatchedNyFireDistrictNotice[],
+  incoming: readonly MatchedNyFireDistrictNotice[] | null,
+): readonly MatchedNyFireDistrictNotice[] {
+  if (incoming === null || incoming.length === 0) return previous;
+  const byId = new Map<string, MatchedNyFireDistrictNotice>();
+  for (const row of previous) {
+    byId.set(row.unit.censusId, row);
+  }
+  for (const row of incoming) {
+    const existing = byId.get(row.unit.censusId);
+    if (existing === undefined) {
+      byId.set(row.unit.censusId, row);
+      continue;
+    }
+    const mergedShortYears = [
+      ...new Set([
+        ...existing.details.shortOrUnexpiredTermYears,
+        ...row.details.shortOrUnexpiredTermYears,
+      ]),
+    ].sort((a, b) => a - b);
+    byId.set(row.unit.censusId, {
+      ...existing,
+      details: {
+        ...existing.details,
+        electionDateText: existing.details.electionDateText ?? row.details.electionDateText,
+        electionDate: existing.details.electionDate ?? row.details.electionDate,
+        termYears: existing.details.termYears ?? row.details.termYears,
+        hasFiveYearSeat: existing.details.hasFiveYearSeat || row.details.hasFiveYearSeat,
+        hasUnexpiredSeat: existing.details.hasUnexpiredSeat || row.details.hasUnexpiredSeat,
+        shortOrUnexpiredTermYears: mergedShortYears,
+        hasTreasurerSeat: existing.details.hasTreasurerSeat || row.details.hasTreasurerSeat,
+        ballotAccess:
+          existing.details.ballotAccess === 'petition_25_signatures' ||
+          row.details.ballotAccess === 'petition_25_signatures'
+            ? 'petition_25_signatures'
+            : existing.details.ballotAccess !== 'unknown'
+              ? existing.details.ballotAccess
+              : row.details.ballotAccess,
+        filingDeadlineText: existing.details.filingDeadlineText ?? row.details.filingDeadlineText,
+        filingDeadlineDate: existing.details.filingDeadlineDate ?? row.details.filingDeadlineDate,
+        filingClosingTime: existing.details.filingClosingTime ?? row.details.filingClosingTime,
+        filingClosingTime24:
+          existing.details.filingClosingTime24 ?? row.details.filingClosingTime24,
+        piiTokensStripped: existing.details.piiTokensStripped + row.details.piiTokensStripped,
+      },
+    });
+  }
+  return [...byId.values()].sort((a, b) => a.unit.censusId.localeCompare(b.unit.censusId));
+}
+
+// --- Minnesota March Township Filing Notices (`mnpublicnotice.com`) ------------------------------
+
+export type MnTownshipAspxQuerySpec = {
+  readonly id: string;
+  readonly query: string;
+  readonly matchType: 'AND' | 'EXACT';
+  readonly days: number;
+};
+
+/**
+ * Verified `www.mnpublicnotice.com` ASPX GridView1 search queries for March township filing
+ * notices. Uses list-row previews ONLY — never opens CAPTCHA-gated `Details.aspx` pages.
+ */
+export const MN_TOWNSHIP_ASPX_QUERIES: readonly MnTownshipAspxQuerySpec[] = Object.freeze([
+  { id: 'mn-candidacy', query: 'candidacy', matchType: 'AND', days: 35 },
+  { id: 'mn-township-election', query: 'township election', matchType: 'EXACT', days: 35 },
+  { id: 'mn-filing-town-office', query: 'filing for town office', matchType: 'EXACT', days: 35 },
+  { id: 'mn-township-filing', query: 'township filing', matchType: 'EXACT', days: 35 },
+  { id: 'mn-notice-of-filing', query: 'notice of filing', matchType: 'EXACT', days: 35 },
+]);
+
+/** All 87 Minnesota counties in normalized uppercase form. */
+export const MN_COUNTIES: ReadonlySet<string> = new Set([
+  'AITKIN',
+  'ANOKA',
+  'BECKER',
+  'BELTRAMI',
+  'BENTON',
+  'BIG STONE',
+  'BLUE EARTH',
+  'BROWN',
+  'CARLTON',
+  'CARVER',
+  'CASS',
+  'CHIPPEWA',
+  'CHISAGO',
+  'CLAY',
+  'CLEARWATER',
+  'COOK',
+  'COTTONWOOD',
+  'CROW WING',
+  'DAKOTA',
+  'DODGE',
+  'DOUGLAS',
+  'FARIBAULT',
+  'FILLMORE',
+  'FREEBORN',
+  'GOODHUE',
+  'GRANT',
+  'HENNEPIN',
+  'HOUSTON',
+  'HUBBARD',
+  'ISANTI',
+  'ITASCA',
+  'JACKSON',
+  'KANABEC',
+  'KANDIYOHI',
+  'KITTSON',
+  'KOOCHICHING',
+  'LAC QUI PARLE',
+  'LAKE',
+  'LAKE OF THE WOODS',
+  'LE SUEUR',
+  'LINCOLN',
+  'LYON',
+  'MCLEOD',
+  'MAHNOMEN',
+  'MARSHALL',
+  'MARTIN',
+  'MEEKER',
+  'MILLE LACS',
+  'MORRISON',
+  'MOWER',
+  'MURRAY',
+  'NICOLLET',
+  'NOBLES',
+  'NORMAN',
+  'OLMSTED',
+  'OTTER TAIL',
+  'PENNINGTON',
+  'PINE',
+  'PIPESTONE',
+  'POLK',
+  'POPE',
+  'RAMSEY',
+  'RED LAKE',
+  'REDWOOD',
+  'RENVILLE',
+  'RICE',
+  'ROCK',
+  'ROSEAU',
+  'ST LOUIS',
+  'SCOTT',
+  'SHERBURNE',
+  'SIBLEY',
+  'STEARNS',
+  'STEELE',
+  'STEVENS',
+  'SWIFT',
+  'TODD',
+  'TRAVERSE',
+  'WABASHA',
+  'WADENA',
+  'WASECA',
+  'WASHINGTON',
+  'WATONWAN',
+  'WILKIN',
+  'WINONA',
+  'WRIGHT',
+  'YELLOW MEDICINE',
+]);
+
+/**
+ * Unambiguous single-county Minnesota newspapers published on `mnpublicnotice.com`.
+ * Multi-county papers (e.g. Cambridge/North Branch, St. Cloud Times, Hinckley/Sandstone) are
+ * intentionally omitted here unless the notice text itself names the county, preventing false
+ * cross-county matches when a neighbor-county newspaper prints a township notice.
+ */
+export const MN_NEWSPAPER_TO_COUNTY: Readonly<Record<string, string>> = Object.freeze({
+  'aitkin independent age': 'AITKIN',
+  'albert lea tribune': 'FREEBORN',
+  'annandale advocate': 'WRIGHT',
+  'arlington enterprise': 'SIBLEY',
+  'austin daily herald': 'MOWER',
+  'battle lake review': 'OTTER TAIL',
+  'becker patriot news': 'SHERBURNE',
+  'bemidji pioneer': 'BELTRAMI',
+  'the bemidji pioneer': 'BELTRAMI',
+  'benton county herald': 'BENTON',
+  'brainerd dispatch': 'CROW WING',
+  'burnsville/eagan sun thisweek': 'DAKOTA',
+  'caledonia argus, the': 'HOUSTON',
+  'canby news': 'YELLOW MEDICINE',
+  "citizen's advocate (henning)": 'OTTER TAIL',
+  'cold spring record': 'STEARNS',
+  'cook county news-herald (grand marais)': 'COOK',
+  'country messenger (scandia)': 'WASHINGTON',
+  'dawson sentinel': 'LAC QUI PARLE',
+  'delano herald journal': 'WRIGHT',
+  'detroit lakes tribune': 'BECKER',
+  'dodge center - claremont - west concord messenger': 'DODGE',
+  'duluth news tribune': 'ST LOUIS',
+  'echo press (alexandria)': 'DOUGLAS',
+  'faribault daily news': 'RICE',
+  'farmers independent (bagley)': 'CLEARWATER',
+  'fergus falls daily journal': 'OTTER TAIL',
+  'frazee vergas forum': 'BECKER',
+  'free press, the (mankato)': 'BLUE EARTH',
+  'gazette, red lake county': 'RED LAKE',
+  'grant county herald (elbow lake)': 'GRANT',
+  'hibbing mesabi tribune': 'ST LOUIS',
+  'independent news herald (clarissa)': 'TODD',
+  'kanabec county times (mora)': 'KANABEC',
+  'kasson dodge county independent': 'DODGE',
+  'kenyon leader': 'GOODHUE',
+  'lake city graphic': 'WABASHA',
+  'lakes area review (new london/spicer)': 'KANDIYOHI',
+  'lamberton news': 'REDWOOD',
+  'lifeenterprise (waterville)': 'LE SUEUR',
+  'lonsdale area news-review': 'RICE',
+  'mahnomen pioneer': 'MAHNOMEN',
+  'martin county star (sherburn)': 'MARTIN',
+  'mcleod county chronicle, the (glencoe)': 'MCLEOD',
+  'mille lacs messenger (isle)': 'MILLE LACS',
+  'minneota mascot': 'LYON',
+  'montgomery messenger': 'LE SUEUR',
+  'monticello times': 'WRIGHT',
+  'morrison county record (little falls)': 'MORRISON',
+  'new york mills dispatch': 'OTTER TAIL',
+  'news*mirror (hector)': 'RENVILLE',
+  'news-record (office in zumbrota)': 'GOODHUE',
+  'northfield news': 'RICE',
+  "owatonna people's press": 'STEELE',
+  'park rapids enterprise': 'HUBBARD',
+  'paynesville press, the': 'STEARNS',
+  'pelican rapids press': 'OTTER TAIL',
+  'perham focus': 'OTTER TAIL',
+  'pine city pioneer': 'PINE',
+  'pine knot news (cloquet)': 'CARLTON',
+  'pineandlakes echo journal (pequot lakes)': 'CROW WING',
+  'pope county tribune (glenwood)': 'POPE',
+  'post-bulletin (rochester)': 'OLMSTED',
+  'princeton union-times': 'MILLE LACS',
+  'proctor journal': 'ST LOUIS',
+  'renville county register': 'RENVILLE',
+  'review messenger, the (sebeka)': 'WADENA',
+  'roseau times-region': 'ROSEAU',
+  'saint paul pioneer press': 'RAMSEY',
+  'sauk centre herald': 'STEARNS',
+  'sleepy eye herald-dispatch': 'BROWN',
+  'standard-gazette & messenger (fairfax)': 'RENVILLE',
+  'star post, the (albany/melrose)': 'STEARNS',
+  'thirteen towns, the (fosston)': 'POLK',
+  'tower/ely/cook/orr timberjay': 'ST LOUIS',
+  'verndale sun': 'WADENA',
+  'voyageur press, the (mcgregor)': 'AITKIN',
+  'wadena pioneer journal': 'WADENA',
+  'west central tribune (willmar)': 'KANDIYOHI',
+  'westbrook sentinel/tribune': 'COTTONWOOD',
+  'western guard, the (madison)': 'LAC QUI PARLE',
+  'wright county journal-press (buffalo)': 'WRIGHT',
+});
+
+export type MnTownshipCensusUnit = {
+  readonly censusId: string;
+  readonly name: string;
+  readonly county: string;
+};
+
+export type MnTownshipSeatOffice = 'Supervisor' | 'Clerk' | 'Treasurer' | 'Clerk-Treasurer';
+
+export type MnTownshipSeatUp = {
+  readonly office: MnTownshipSeatOffice;
+  readonly seatCount: number;
+  readonly seatLabel: string | null;
+  readonly termYears: number | null;
+  readonly isShortTerm: boolean;
+};
+
+export type MnTownshipFilingNoticeInput = {
+  readonly noticeId?: string | null;
+  readonly newspaper?: string | null;
+  readonly countyHint?: string | null;
+  readonly publishedDate?: IsoDate | null;
+  readonly text: string;
+  readonly sourceUrl?: string | null;
+};
+
+export type MnTownshipFilingNotice = {
+  readonly townshipName: string;
+  readonly county: string | null;
+  readonly countySource: 'notice_text' | 'metadata' | 'newspaper' | null;
+  readonly electionDate: IsoDate | null;
+  /** Statutory second Tuesday in March for `targetElectionYear` (Minn. Stat. § 205.075, subd. 1). */
+  readonly statutoryElectionDate: IsoDate;
+  readonly filingOpenDate: IsoDate | null;
+  readonly filingCloseDate: IsoDate | null;
+  /** Statutory filing open date, 70 days prior (Minn. Stat. § 205.13, subd. 1a). */
+  readonly statutoryFilingOpenDate: IsoDate;
+  /** Statutory filing close date, 56 days prior (Minn. Stat. § 205.13, subd. 1a). */
+  readonly statutoryFilingCloseDate: IsoDate;
+  readonly printedDatesMatchStatute: boolean;
+  readonly seats: readonly MnTownshipSeatUp[];
+  /** Sanitized institutional filing place (`Town Clerk`, `Town Hall`, `County Auditor`) — never a home address. */
+  readonly placeToFile: string | null;
+  readonly filingHours: string | null;
+  readonly newspaper: string | null;
+  readonly publishedDate: IsoDate | null;
+  readonly noticeId: string | null;
+  readonly sourceUrl: string | null;
+  readonly piiTokensStripped: number;
+};
+
+export type MnTownshipMatchResult =
+  | {
+      readonly matched: true;
+      readonly unit: MnTownshipCensusUnit;
+      readonly countyKey: string;
+      readonly jurisdictionScopeKey: string;
+      readonly notice: MnTownshipFilingNotice;
+    }
+  | {
+      readonly matched: false;
+      readonly reason:
+        | 'not_township_filing_notice'
+        | 'missing_county_disambiguation'
+        | 'unmatched_census_unit'
+        | 'ambiguous_census_unit';
+      readonly townshipName: string | null;
+      readonly county: string | null;
+    };
+
+export type MatchedMnTownshipFilingNotice = Extract<MnTownshipMatchResult, { matched: true }>;
+
+/** Second Tuesday in March (Minn. Stat. § 205.075, subd. 1). For 2027, returns `'2027-03-09'`. */
+export function mnTownshipMarchElectionDate(year: number): IsoDate {
+  const mar1 = new Date(Date.UTC(year, 2, 1));
+  const dow = mar1.getUTCDay(); // 0=Sun, 2=Tue
+  const firstTue = dow <= 2 ? 1 + (2 - dow) : 1 + (9 - dow);
+  const secondTue = firstTue + 7;
+  return `${String(year)}-03-${String(secondTue).padStart(2, '0')}`;
+}
+
+/**
+ * Minnesota March town filing period (Minn. Stat. § 205.13, subd. 1a): opens 70 days before and
+ * closes 56 days before the March town general election (`2026-12-29` to `2027-01-12` for 2027).
+ */
+export function mnTownshipMarchFilingWindow(electionDate: IsoDate): {
+  readonly opensOn: IsoDate;
+  readonly closesOn: IsoDate;
+} {
+  const ms = Date.parse(`${electionDate}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) {
+    throw new RangeError(`Invalid Minnesota election ISO date: ${electionDate}`);
+  }
+  const dayMs = 86_400_000;
+  return {
+    opensOn: new Date(ms - 70 * dayMs).toISOString().slice(0, 10),
+    closesOn: new Date(ms - 56 * dayMs).toISOString().slice(0, 10),
+  };
+}
+
+/** Normalizes a Minnesota county label against the official 87-county list. */
+export function normalizeMnCountyName(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .toUpperCase()
+    .replace(/\bCOUNT(?:Y|IES)\b/gu, '')
+    .replace(/\bST\.\s*/gu, 'ST ')
+    .replace(/\bSAINT\s+/gu, 'ST ')
+    .replace(/[^A-Z ]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return MN_COUNTIES.has(cleaned) ? cleaned : null;
+}
+
+/** Normalizes a Minnesota township name for exact county-scoped matching. */
+export function normalizeMnTownshipName(raw: string): string {
+  return raw
+    .toUpperCase()
+    .replace(/^TOWN\s+OF\s+/u, '')
+    .replace(/\b(?:TOWNSHIP|TWP\.?|TOWN)\b/gu, '')
+    .replace(/\bMT\.?\s+/gu, 'MOUNT ')
+    .replace(/\bST\.?\s+/gu, 'ST ')
+    .replace(/\bSAINT\s+/gu, 'ST ')
+    .replace(/[^A-Z0-9]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/** Infers a Minnesota county from an unambiguous single-county newspaper title, or returns null. */
+export function inferMnCountyFromNewspaper(newspaper: string | null | undefined): string | null {
+  if (!newspaper) return null;
+  const key = newspaper.replace(/\s+/gu, ' ').trim().toLowerCase();
+  const mapped = MN_NEWSPAPER_TO_COUNTY[key];
+  if (mapped !== undefined) return mapped;
+  // Also recognize explicit single-county titles like "Dakota County Tribune", skipping multi-county titles.
+  if (/\b(?:isanti-chisago|tri-county|north\s+pine)\b/iu.test(key)) return null;
+  const countyMatch = /\b([A-Za-z. ]{3,24})\s+County\b/iu.exec(newspaper);
+  if (countyMatch?.[1]) {
+    const words = countyMatch[1].trim().split(/\s+/u).filter(Boolean);
+    for (const k of [3, 2, 1]) {
+      const candidate = normalizeMnCountyName(words.slice(-k).join(' '));
+      if (candidate !== null) return candidate;
+    }
+  }
+  return null;
+}
+
+function extractMnCountyFromText(text: string): string | null {
+  for (const m of text.matchAll(/\bCounty\s+of\s+([A-Za-z. ]{3,26})\b/giu)) {
+    const words = (m[1] ?? '').trim().split(/\s+/u).filter(Boolean);
+    for (const k of [3, 2, 1]) {
+      const candidate = normalizeMnCountyName(words.slice(0, k).join(' '));
+      if (candidate !== null) return candidate;
+    }
+  }
+  for (const m of text.matchAll(/\b([A-Za-z. ]{3,26})\s+County\b/giu)) {
+    const words = (m[1] ?? '').trim().split(/\s+/u).filter(Boolean);
+    for (const k of [3, 2, 1]) {
+      const candidate = normalizeMnCountyName(words.slice(-k).join(' '));
+      if (candidate !== null) return candidate;
+    }
+  }
+  return null;
+}
+
+const MN_NON_ELECTION_RE =
+  /\b(?:mortgage\s+foreclosure|notice\s+of\s+mortgage|sheriff['’]?s\s+sale|deed\s+of\s+trust|probate\s+court|letters\s+testamentary|estate\s+of|sealed\s+bids?|advertisement\s+for\s+bids?)\b/iu;
+
+const MN_TOWNSHIP_FILING_SIGNAL_RE =
+  /\b(?:aff?i[cd]avits?\s+of\s+candidacy|annual\s+filing|filing\s+(?:notice|for\s+town(?:ship)?\s+offic(?:e|ers?)|period|dates?)|notice\s+of\s+filing|town(?:ship)?\s+election|candidate\s+affidavits?)\b/iu;
+
+const MN_HOME_PII_RE =
+  /\bat\s+(?:the\s+)?(?:(?:town|township)\s+)?(?:clerk['’]s|her|his)\s+home(?:(?!(?:,\s*)?\b(?:from|between|starting|beginning|opening|for\s+the\s+following|filing\s+period)\b)[^.;\n]){0,90}/giu;
+
+const MN_TOWNSHIP_PREFIX_STOP: ReadonlySet<string> = new Set([
+  'OF',
+  'FOR',
+  'IN',
+  'THE',
+  'A',
+  'AN',
+  'TO',
+  'NOTICE',
+  'NOTICES',
+  'FILING',
+  'ELECTION',
+  'ANNUAL',
+  'MARCH',
+  'CANDIDACY',
+  'AFFIDAVITS',
+  'AFFIDAVIT',
+  'DATES',
+  'RESIDENTS',
+  'VOTERS',
+  'QUALIFIED',
+  'PUBLIC',
+  'LEGAL',
+]);
+
+const MN_INVALID_TOWNSHIP_NAMES: ReadonlySet<string> = new Set([
+  'THE',
+  'A',
+  'AN',
+  'FOR',
+  'OF',
+  'IN',
+  'TO',
+  'ON',
+  'AT',
+  'BY',
+  'WITH',
+  'FROM',
+  'AND',
+  'OR',
+  'ALL',
+  'ANY',
+  'ARE',
+  'OUR',
+  'YOUR',
+  'THIS',
+  'SUCH',
+  'SAID',
+  'MARCH',
+  'ANNUAL',
+  'REGULAR',
+  'GENERAL',
+  'TOWNSHIP',
+  'TOWN',
+  'MUNICIPAL',
+  'LOCAL',
+  'EACH',
+  'EVERY',
+  'QUALIFIED',
+  'RESIDENTS',
+  'VOTERS',
+  'FILING',
+  'ELECTION',
+  'CANDIDACY',
+  'AFFIDAVITS',
+  'NOTICE',
+]);
+
+function extractMnTownshipName(text: string): string | null {
+  const unglued = text
+    .replace(/([a-z])Township\b/gu, '$1 Township')
+    .replace(/\/{3,}/gu, ' ')
+    .replace(/\bCity:\s*County:\s*/giu, '');
+
+  const candidates: string[] = [];
+  for (const m of unglued.matchAll(
+    /\b([A-Za-z][A-Za-z'.-]*(?:[ \t]+[A-Za-z][A-Za-z'.-]*){0,3})[ \t]+Township\b/giu,
+  )) {
+    const raw = (m[1] ?? '').trim();
+    const words = raw.split(/\s+/u).filter(Boolean);
+    let start = 0;
+    while (start < words.length - 1) {
+      const upper = (words[start] ?? '').toUpperCase().replace(/[^A-Z]/gu, '');
+      if (!MN_TOWNSHIP_PREFIX_STOP.has(upper)) break;
+      start += 1;
+    }
+    const trimmed = words.slice(start).join(' ').trim();
+    const norm = normalizeMnTownshipName(trimmed);
+    if (norm.length >= 2 && !MN_INVALID_TOWNSHIP_NAMES.has(norm)) {
+      candidates.push(toTitleCase(trimmed));
+    }
+  }
+  if (candidates.length > 0 && candidates[0] !== undefined) {
+    return `${candidates[0]} Township`;
+  }
+
+  const townOf =
+    /\b(?:Town|Township)\s+of\s+([A-Z][A-Za-z'.-]+(?:[ \t]+[A-Z][A-Za-z'.-]+){0,2})(?=\s*(?:,|;|\.|County|State|Stats|Minnesota|MN|\bwill\b|\bnotice\b|\bfiling\b|\belection\b|\bon\b|$))/u.exec(
+      unglued,
+    );
+  if (townOf?.[1]) {
+    const norm = normalizeMnTownshipName(townOf[1]);
+    if (norm.length >= 2 && !MN_INVALID_TOWNSHIP_NAMES.has(norm)) {
+      return `${toTitleCase(townOf[1].trim())} Township`;
+    }
+  }
+  return null;
+}
+
+function extractMnTownshipSeats(text: string): readonly MnTownshipSeatUp[] {
+  const seats: MnTownshipSeatUp[] = [];
+  const seen = new Set<string>();
+  const addSeat = (seat: MnTownshipSeatUp): void => {
+    const key = `${seat.office}|${seat.seatLabel ?? ''}|${String(seat.termYears ?? '')}|${String(seat.isShortTerm)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    seats.push(seat);
+  };
+
+  const seatRe =
+    /\b(?:(?<count>one|two|three|[1-3])\s*(?:\(\s*\d\s*\)\s*)?)?(?:town(?:ship)?\s+)?(?<role>clerk\s*[/-]\s*treasurer|supervisors?|treasurer|clerk)\b(?:\s*(?:seat|position|pos\.?)?\s*(?<label>[A-E]|[1-5])\b)?(?:[^.;\n]{0,55}?(?:\(\s*)?(?<term>one|two|three|four|five|six|[1-6])\s*(?:\(\s*\d\s*\)\s*)?[-\s]*year\s*(?<unexp>unexpired\s+|short\s+|remaining\s+|partial\s+)?term|\(\s*(?<termParen>[1-6])\s*[-\s]*year\s*(?<unexpParen>unexpired\s+|short\s+)?term\s*\))?/giu;
+
+  for (const m of text.matchAll(seatRe)) {
+    const rawRole = (m.groups?.['role'] ?? '').toLowerCase();
+    const idx = m.index;
+    const before = text.slice(Math.max(0, idx - 42), idx).toLowerCase();
+    // Skip filing-place mentions like "filed with the Town Clerk" or "at the Clerk's office".
+    if (
+      /clerk/u.test(rawRole) &&
+      !/clerk\s*[/-]\s*treasurer/u.test(rawRole) &&
+      /\b(?:with\s+(?:the\s+)?(?:town(?:ship)?\s+)?|office\s+of\s+(?:the\s+)?|contact\s+(?:the\s+)?|at\s+(?:the\s+)?|to\s+(?:the\s+)?)$/u.test(
+        before,
+      )
+    ) {
+      continue;
+    }
+    const after = text.slice(idx, idx + m[0].length + 24).toLowerCase();
+    if (/clerk/u.test(rawRole) && /^clerk['’]s\s+(?:home|office)/u.test(after)) {
+      continue;
+    }
+
+    const rawCount = m.groups?.['count']?.toLowerCase();
+    const seatCount = rawCount ? (WORD_TO_SMALL_INT[rawCount] ?? Number(rawCount)) : 1;
+    const rawTerm = (m.groups?.['term'] ?? m.groups?.['termParen'])?.toLowerCase();
+    const termYears = rawTerm ? (WORD_TO_SMALL_INT[rawTerm] ?? Number(rawTerm)) : null;
+    const hasExplicitUnexpired = Boolean(m.groups?.['unexp'] || m.groups?.['unexpParen']);
+    // Avoid matching generic prose like "Clerk or Treasurer" without a seat/term qualifier unless preceded by count or "positions of".
+    if (
+      termYears === null &&
+      rawCount === undefined &&
+      !m.groups?.['label'] &&
+      !/\b(?:positions?\s+of|offices?\s+(?:of|open\s+are))\b/iu.test(before)
+    ) {
+      continue;
+    }
+
+    let office: MnTownshipSeatOffice;
+    if (/clerk\s*[/-]\s*treasurer/u.test(rawRole)) office = 'Clerk-Treasurer';
+    else if (/supervisor/u.test(rawRole)) office = 'Supervisor';
+    else if (/treasurer/u.test(rawRole)) office = 'Treasurer';
+    else office = 'Clerk';
+
+    // Under Minn. Stat. § 367.03, regular March town terms are 3 years for Supervisor and 2 years
+    // for Clerk/Treasurer (so a 1- or 2-year Supervisor term or 1-year Clerk/Treasurer term is a short term).
+    const isShortTerm =
+      hasExplicitUnexpired ||
+      (office === 'Supervisor' && termYears !== null && termYears < 3) ||
+      (office !== 'Supervisor' && termYears !== null && termYears < 2);
+
+    const seatLabel = m.groups?.['label'] ? `Seat ${m.groups['label'].toUpperCase()}` : null;
+    addSeat({
+      office,
+      seatCount: Number.isInteger(seatCount) && seatCount >= 1 ? seatCount : 1,
+      seatLabel,
+      termYears: termYears !== null && Number.isInteger(termYears) ? termYears : null,
+      isShortTerm,
+    });
+  }
+
+  return seats;
+}
+
+function extractMnPlaceToFile(text: string): {
+  readonly placeToFile: string | null;
+  readonly filingHours: string | null;
+} {
+  let placeToFile: string | null = null;
+  if (/\bcounty\s+auditor\b/iu.test(text) && /\b(?:file|filed|filing)\b/iu.test(text)) {
+    placeToFile = 'County Auditor';
+  } else if (/\btown(?:ship)?\s+hall\b/iu.test(text)) {
+    placeToFile = 'Town Hall';
+  } else if (
+    /\b(?:filed|file|accept(?:ed)?)\s+[^.;\n]{0,30}\b(?:with\s+(?:the\s+)?)?(?:town(?:ship)?\s+)?clerk\b/iu.test(
+      text,
+    )
+  ) {
+    placeToFile = 'Town Clerk';
+  }
+
+  const hoursMatch =
+    /\b(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|am|pm)\s*(?:to|-|–|through|and)\s*(?:\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|am|pm)|noon))/iu.exec(
+      text,
+    );
+  const filingHours = hoursMatch?.[1]?.replace(/\s+/gu, ' ').trim() ?? null;
+  return { placeToFile, filingHours };
+}
+
+/**
+ * Parses one Minnesota March township filing notice (`mnpublicnotice.com` ASPX preview or Column
+ * notice). Strips residential home-address/phone/email PII in memory, extracts county from notice
+ * text BEFORE falling back to newspaper metadata, extracts seats/terms/short terms, and checks
+ * printed filing dates against Minn. Stat. § 205.13, subd. 1a (2026-12-29 to 2027-01-12 for the
+ * March 9, 2027 town election).
+ */
+export function extractMnTownshipFilingNotice(
+  input: MnTownshipFilingNoticeInput,
+  opts: { readonly targetElectionYear?: number } = {},
+): MnTownshipFilingNotice | null {
+  const targetYear = opts.targetElectionYear ?? 2027;
+  const statutoryElectionDate = mnTownshipMarchElectionDate(targetYear);
+  const statutoryWindow = mnTownshipMarchFilingWindow(statutoryElectionDate);
+
+  const scrubbed = stripNoticePii(input.text);
+  let homeStripped = 0;
+  const withoutHome = scrubbed.cleaned.replace(MN_HOME_PII_RE, () => {
+    homeStripped += 1;
+    return ' at the Town Clerk office ';
+  });
+  const cleaned = withoutHome.replace(/\s+/gu, ' ').trim();
+  const piiTokensStripped = homeStripped + scrubbed.strippedCount;
+
+  if (MN_NON_ELECTION_RE.test(cleaned) || !MN_TOWNSHIP_FILING_SIGNAL_RE.test(cleaned)) {
+    return null;
+  }
+
+  const townshipName = extractMnTownshipName(cleaned);
+  if (townshipName === null) {
+    return null;
+  }
+
+  // Election date check (reject stale prior-year notices; never mistake "filing will be held ... Dec 29, 2026" for an election date)
+  const elecMatch =
+    /\b(?:for\s+the\s+|at\s+the\s+)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2}),?\s+(?:[A-Za-z'.-]+\s+){0,4}(?:town(?:ship)?\s+)?election\b/iu.exec(
+      cleaned,
+    ) ??
+    /\b(?:town(?:ship)?\s+election|general\s+election|election\s+of\s+town\s+officers|the\s+election)\b[^.;]{0,120}?\b(?:will\s+be\s+held|to\s+be\s+held|be\s+held|held|on)\b[^.;]{0,60}?\b(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2})\b/iu.exec(
+      cleaned,
+    );
+  const electionDate = parseNoticeMonthDayYear(elecMatch?.[1]);
+  if (electionDate !== null && Number(electionDate.slice(0, 4)) < targetYear) {
+    return null;
+  }
+
+  // Filing open & close dates (covers "opens/starts/beginning/from/between ... through/thru/to/until/and ending/and continues through ...")
+  const timeOpt = '(?:\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?|am|pm),?\\s*(?:on\\s+)?)?';
+  const weekdayOpt = '(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?';
+  const dateTok = '([A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*20\\d{2})';
+  const rangeRe = new RegExp(
+    `\\b(?:from|opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|starting(?:\\s+(?:at|on))?|beginning(?:\\s+(?:at|on))?|are|between)\\s+${timeOpt}${weekdayOpt}${dateTok}\\s*,?\\s*(?:and\\s+(?:runs?\\s+through|continues?\\s+through|ends?(?:\\s+(?:at|on))?|ending(?:\\s+(?:at|on))?|closes?(?:\\s+(?:at|on))?)|through|thru|to|until|and|[-–—])\\s*(?:(?:at|on)\\s+)?${timeOpt}(?:on\\s+)?${weekdayOpt}${dateTok}\\b`,
+    'iu',
+  );
+  const rangeMatch = rangeRe.exec(cleaned);
+  const filingOpenDate = parseNoticeMonthDayYear(rangeMatch?.[1]);
+  const filingCloseDate = parseNoticeMonthDayYear(rangeMatch?.[2]);
+
+  // County resolution: notice text ALWAYS takes priority over newspaper/metadata!
+  const textCounty = extractMnCountyFromText(cleaned);
+  const metaCounty = textCounty === null ? normalizeMnCountyName(input.countyHint) : null;
+  const paperCounty =
+    textCounty === null && metaCounty === null ? inferMnCountyFromNewspaper(input.newspaper) : null;
+  const county = textCounty ?? metaCounty ?? paperCounty;
+  const countySource: 'notice_text' | 'metadata' | 'newspaper' | null =
+    textCounty !== null
+      ? 'notice_text'
+      : metaCounty !== null
+        ? 'metadata'
+        : paperCounty !== null
+          ? 'newspaper'
+          : null;
+
+  const seats = extractMnTownshipSeats(cleaned);
+  const { placeToFile, filingHours } = extractMnPlaceToFile(cleaned);
+  const printedDatesMatchStatute =
+    (filingOpenDate === null || filingOpenDate === statutoryWindow.opensOn) &&
+    (filingCloseDate === null || filingCloseDate === statutoryWindow.closesOn) &&
+    (electionDate === null || electionDate === statutoryElectionDate);
+
+  return {
+    townshipName,
+    county,
+    countySource,
+    electionDate,
+    statutoryElectionDate,
+    filingOpenDate,
+    filingCloseDate,
+    statutoryFilingOpenDate: statutoryWindow.opensOn,
+    statutoryFilingCloseDate: statutoryWindow.closesOn,
+    printedDatesMatchStatute,
+    seats,
+    placeToFile,
+    filingHours,
+    newspaper: input.newspaper?.trim() || null,
+    publishedDate: input.publishedDate ?? null,
+    noticeId: input.noticeId ?? null,
+    sourceUrl: input.sourceUrl ?? null,
+    piiTokensStripped,
+  };
+}
+
+/**
+ * Matches a parsed Minnesota township filing notice strictly on `(townshipName, county)` together.
+ * NEVER matches on township name alone so namesake townships across Minnesota counties (such as
+ * Alden, Chester, Deerfield, Fleming, Greenwood, Island Lake, Lake, Lakeside, Liberty, Norman,
+ * Pine Lake, and Ripley) never collide.
+ */
+export function matchMnTownshipFilingNotice(
+  notice: MnTownshipFilingNotice | null,
+  units: readonly MnTownshipCensusUnit[],
+): MnTownshipMatchResult {
+  if (notice === null) {
+    return {
+      matched: false,
+      reason: 'not_township_filing_notice',
+      townshipName: null,
+      county: null,
+    };
+  }
+  const county = normalizeMnCountyName(notice.county);
+  if (county === null) {
+    return {
+      matched: false,
+      reason: 'missing_county_disambiguation',
+      townshipName: notice.townshipName,
+      county: null,
+    };
+  }
+
+  const targetName = normalizeMnTownshipName(notice.townshipName);
+  const matches = units.filter(
+    (u) =>
+      normalizeMnTownshipName(u.name) === targetName && normalizeMnCountyName(u.county) === county,
+  );
+  if (matches.length === 1 && matches[0] !== undefined) {
+    const scope = normalizeCountyScope('MN', matches[0].county);
+    const countyKey = scope?.countyKey ?? `MN:${slugify(county)}`;
+    return {
+      matched: true,
+      unit: matches[0],
+      countyKey,
+      jurisdictionScopeKey: `${countyKey}:${slugify(matches[0].name)}`,
+      notice,
+    };
+  }
+  if (matches.length > 1) {
+    return {
+      matched: false,
+      reason: 'ambiguous_census_unit',
+      townshipName: notice.townshipName,
+      county,
+    };
+  }
+  return {
+    matched: false,
+    reason: 'unmatched_census_unit',
+    townshipName: notice.townshipName,
+    county,
+  };
+}
+
+/**
+ * Additive-only merge for matched Minnesota township filing notices: failed or empty reads never
+ * remove previously confirmed townships, seats, short terms, or filing windows.
+ */
+export function mergeMnTownshipFilingNotices(
+  previous: readonly MatchedMnTownshipFilingNotice[],
+  incoming: readonly MatchedMnTownshipFilingNotice[] | null,
+): readonly MatchedMnTownshipFilingNotice[] {
+  if (incoming === null || incoming.length === 0) return previous;
+  const byId = new Map<string, MatchedMnTownshipFilingNotice>();
+  for (const row of previous) {
+    byId.set(row.unit.censusId, row);
+  }
+  for (const row of incoming) {
+    const existing = byId.get(row.unit.censusId);
+    if (existing === undefined) {
+      byId.set(row.unit.censusId, row);
+      continue;
+    }
+    const mergedSeats = [...existing.notice.seats];
+    const seatKeys = new Set(
+      mergedSeats.map(
+        (s) =>
+          `${s.office}|${s.seatLabel ?? ''}|${String(s.termYears ?? '')}|${String(s.isShortTerm)}`,
+      ),
+    );
+    for (const seat of row.notice.seats) {
+      const k = `${seat.office}|${seat.seatLabel ?? ''}|${String(seat.termYears ?? '')}|${String(seat.isShortTerm)}`;
+      if (!seatKeys.has(k)) {
+        seatKeys.add(k);
+        mergedSeats.push(seat);
+      }
+    }
+    byId.set(row.unit.censusId, {
+      ...existing,
+      notice: {
+        ...existing.notice,
+        electionDate: existing.notice.electionDate ?? row.notice.electionDate,
+        filingOpenDate: existing.notice.filingOpenDate ?? row.notice.filingOpenDate,
+        filingCloseDate: existing.notice.filingCloseDate ?? row.notice.filingCloseDate,
+        seats: mergedSeats,
+        placeToFile: existing.notice.placeToFile ?? row.notice.placeToFile,
+        filingHours: existing.notice.filingHours ?? row.notice.filingHours,
+        piiTokensStripped: existing.notice.piiTokensStripped + row.notice.piiTokensStripped,
+      },
+    });
+  }
+  return [...byId.values()].sort((a, b) => a.unit.censusId.localeCompare(b.unit.censusId));
 }
 
 export type NyVillageOfficeUp = {

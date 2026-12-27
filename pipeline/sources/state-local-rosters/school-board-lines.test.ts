@@ -103,4 +103,31 @@ describe('Winner-free school board visible-line HTML parser', () => {
     expect(read.family).toBe('school_board');
     expect(read.members.map((m) => m.name.full)).toEqual(['Ann Example', 'Bo Sample', 'Cy Test']);
   });
+
+  it('rejects stale 2024-25 and 2025-26 headings, accepts 2026-27 into 2027, strips addresses, and filters 8-for-7 non-member Board Secretary', () => {
+    const base7 = `
+      <main>
+        <h2>2026-27 Board of Education Members</h2>
+        <p>Avery Sample, President</p><p>123 Oak Street</p><p>Ash Grove, MO 65604</p>
+        <p>Casey Example, Vice President</p><p>(417) 555-0102</p>
+        <p>Jordan Fixture, Treasurer</p>
+        <p>Remy Example, Member</p>
+        <p>Skyler Sample, Member</p>
+        <p>Lee Fixture, Member</p>
+        <p>Parker Test, Member</p>
+        <p>Morgan Staff, Board Secretary</p>
+      </main>
+    `;
+    const current = parseSchoolBoardLines(base7, { today: '2027-01-15' });
+    expect(current.status).toBe('ok');
+    expect(current.members).toHaveLength(7);
+    expect(current.members.some((m) => m.name === 'Morgan Staff')).toBe(false);
+
+    for (const stale of ['2024-25', '2025-26']) {
+      expect(
+        parseSchoolBoardLines(base7.replace('2026-27', stale), { today: '2026-12-26' }).status,
+        stale,
+      ).toBe('mixed_page');
+    }
+  });
 });

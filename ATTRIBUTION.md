@@ -200,3 +200,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - State of Vermont: https://data.vermont.gov/
 - Maine Secretary of State: https://www.maine.gov/
 - Michigan Department of State, Bureau of Elections: https://mi-boe.entellitrak.com/
+- Vermont Secretary of State, Elections Division: https://static.electionresults.vermont.gov/
+- Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts: https://services3.arcgis.com/
+- Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/

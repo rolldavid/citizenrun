@@ -2,14 +2,23 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  BElectionSchema,
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BResultSchema,
   nameKey,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import {
+  ensurePageIndexSnapshot,
+  readPageIndexSnapshot,
+  writePageIndex,
+} from '../crawlers/page-index.ts';
+import type { PageIndexRow } from '../extract/stage6-files.ts';
 import type { FetchRequest } from '../lib/fetch/types.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
@@ -33,6 +42,7 @@ import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { kyCertifiedNov2026WinnersByOffice } from './local/kentucky.ts';
+import { meCertifiedNov2026WinnersByOffice } from './local/maine.ts';
 import { clientStateKey, readClientState } from './local/state.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
@@ -79,10 +89,12 @@ import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
   LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+  LOCAL_ROSTERS,
   LOCAL_TERM_END_HOLD_DAYS,
   PARTY_PRECINCT_MAX_PER_DISTRICT,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
+  buildRecentTermStarts,
   collectPartyPrecinctOffices,
   directoryHolderOf,
   directoryRole,
@@ -2025,6 +2037,15 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             })),
+            {
+              kind: 'ok',
+              directory: 'co-osa-exemptions',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
           ]);
         },
       },
@@ -5199,6 +5220,125 @@ describe('live cloud drop and matching leak fixes', () => {
       ['me-york-da-1', 'me-mcca-county-officials', 'Morgan Vance'],
     ]);
 
+    // From January 1, 2027 onward, pre-2027 Maine MCCA and MPA directory rows cannot overwrite
+    // certified November 2026 winners until a 2027 directory edition is published, while re-elected
+    // incumbents and off-cycle county officers whose seats were not up in 2026 stay placed.
+    const yorkSheriff = rowOffice('me-york-sheriff', {
+      jurisdiction_key: york.source_key,
+      office_type_id: 'sheriff',
+      title: 'York County Sheriff',
+      placeholder: false,
+      seats: 1,
+    });
+    const yorkRegProbate = rowOffice('me-york-reg-probate', {
+      jurisdiction_key: york.source_key,
+      office_type_id: 'county-row-other',
+      title: 'York County Register of Probate',
+      placeholder: false,
+      seats: 1,
+    });
+    const meHandoverRows = [
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mpa-district-attorneys',
+          unit: { state: 'ME', kind: null, name: 'Maine', county: null },
+          officeTitle: 'District Attorney, Prosecutorial District 1',
+          seat: 'Prosecutorial District 1',
+          holder: holder('Morgan Vance', 'Morgan', 'Vance'),
+          sourceUrl: 'https://www.maineprosecutorsassociation.org/districts',
+          quote: 'District 1 | Morgan Vance - District Attorney',
+          readOn: '2027-01-01',
+          asOf: '2026-01-30',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mcca-county-officials',
+          unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+          officeTitle: 'Sheriff',
+          holder: holder('Outgoing Sheriff', 'Outgoing', 'Sheriff'),
+          sourceUrl: 'https://www.mainecounties.org/uploads/2026_directory_complete.pdf',
+          quote: 'York County — Sheriff: Outgoing Sheriff',
+          readOn: '2027-01-01',
+          asOf: '2026-03-09',
+        }),
+      ),
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'me-mcca-county-officials',
+          unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+          officeTitle: 'Register of Probate',
+          holder: holder('Offcycle Officer', 'Offcycle', 'Officer'),
+          sourceUrl: 'https://www.mainecounties.org/uploads/2026_directory_complete.pdf',
+          quote: 'York County — Register of Probate: Offcycle Officer',
+          readOn: '2027-01-01',
+          asOf: '2026-03-09',
+        }),
+      ),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+    const meCertifiedNov2026Winners = meCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'me-york-da-1',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Vance, Morgan', party: 'democratic', votes: 85188, winner: true }],
+      },
+      {
+        office_key: 'me-york-sheriff',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Incoming, Winner', party: 'democratic', votes: 65805, winner: true },
+          { name: 'Sheriff, Outgoing', party: 'republican', votes: 39771, winner: false },
+        ],
+      },
+    ]);
+    const mePostTurnover = placeDirectoryRows({
+      rows: meHandoverRows,
+      units: [york],
+      offices: [bodyOfficeOf(yorkDa), bodyOfficeOf(yorkSheriff), bodyOfficeOf(yorkRegProbate)],
+      records: new Map([
+        [yorkDa.slug, yorkDa],
+        [yorkSheriff.slug, yorkSheriff],
+        [yorkRegProbate.slug, yorkRegProbate],
+      ]),
+      meCertifiedNov2026Winners,
+      checkedAt: '2027-01-01T12:00:00.000Z',
+      today: '2027-01-01',
+    });
+    expect(mePostTurnover.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['me-york-da-1', 'Morgan Vance'],
+      ['me-york-reg-probate', 'Offcycle Officer'],
+    ]);
+
+    // Once MCCA publishes a verified 2027 directory edition (asOf >= 2027-01-01), it is accepted.
+    const me2027Row = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', kind: 'county', name: 'York County', county: 'York County' },
+        officeTitle: 'Sheriff',
+        holder: holder('Appointed Sheriff', 'Appointed', 'Sheriff'),
+        sourceUrl: 'https://www.mainecounties.org/uploads/2027_directory_complete.pdf',
+        quote: 'York County — Sheriff: Appointed Sheriff',
+        readOn: '2027-03-15',
+        asOf: '2027-03-10',
+      }),
+    );
+    const me2027Placed = placeDirectoryRows({
+      rows: me2027Row ? [me2027Row] : [],
+      units: [york],
+      offices: [bodyOfficeOf(yorkSheriff)],
+      records: new Map([[yorkSheriff.slug, yorkSheriff]]),
+      meCertifiedNov2026Winners,
+      checkedAt: '2027-03-15T12:00:00.000Z',
+      today: '2027-03-15',
+    });
+    expect(me2027Placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['me-york-sheriff', 'Appointed Sheriff'],
+    ]);
+
     // 3. Kentucky KACo places Magistrates onto placeholder Fiscal Court, Commonwealth's Attorney
     // onto state:KY judicial circuit, and Sheriff onto county Sheriff.
     const kyState = rowJurisdiction('state:KY', { state: 'KY', kind: 'state', name: 'Kentucky' });
@@ -8042,6 +8182,396 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     expect(tceqDistrictReportUrl('10001')).toContain('districtnumber=10001');
   });
 
+  it('wires computeRecentTermStart and the Dec 31 prior page index in stage 9 so unchanged undated town pages are held back after handover', async () => {
+    const bucket = createMemoryBucket();
+    const townKey = 'census:279999';
+    const councilSlug = 'mn-fixturetown-city-council';
+    const townSite = 'https://www.fixturetown.example.gov/';
+    const councilUrl = 'https://www.fixturetown.example.gov/council';
+    const htmlOld =
+      '<main><h1>City Council</h1><table><tr><th>Name</th><th>Title</th></tr><tr><td>Alice Adams</td><td>Council Member</td></tr></table></main>';
+    const htmlNew =
+      '<main><h1>City Council</h1><table><tr><th>Name</th><th>Title</th></tr><tr><td>Bob Baker</td><td>Council Member</td></tr></table></main>';
+    const shaOld = createHash('sha256').update(htmlOld).digest('hex');
+    const shaNew = createHash('sha256').update(htmlNew).digest('hex');
+    await bucket.putBytes(
+      bucketKeys.rawCache(shaOld, 'html'),
+      Buffer.from(htmlOld, 'utf8'),
+      'text/html',
+    );
+    await bucket.putBytes(
+      bucketKeys.rawCache(shaNew, 'html'),
+      Buffer.from(htmlNew, 'utf8'),
+      'text/html',
+    );
+
+    const townUnit = rowJurisdiction(townKey, {
+      state: 'MN',
+      kind: 'city',
+      name: 'Fixturetown',
+    });
+    const councilOffice = rowOffice(councilSlug, {
+      jurisdiction_key: townKey,
+      office_type_id: 'city-council',
+      title: 'Fixturetown City Council Member',
+      seats: 5,
+      placeholder: false,
+    });
+    const councilRef = officeRef(councilSlug, {
+      jurisdiction_key: townKey,
+      jurisdiction_kind: 'city',
+      office_type_id: 'city-council',
+      seats: 5,
+      term_start: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+    });
+    const townBody: GoverningBodyRow = {
+      unit_key: townKey,
+      name: 'Fixturetown City Council',
+      office_type_ids: ['city-council'],
+      site: townSite,
+      platform: 'other',
+      pages: [{ url: councilUrl, role: 'members', page_kind: 'roster' }],
+      found_via: 'unit_website',
+      read_on: '2026-12-26',
+      terms: { url: null, read_on: '2026-12-26', decision: 'no_terms_found' },
+    };
+
+    const novElection = BElectionSchema.parse({
+      source_key: `election:${councilSlug}:2026-11-03:general`,
+      office_key: councilSlug,
+      election_date: '2026-11-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      elects_outright: true,
+      deadline_conflict: null,
+      field_meta: {},
+    });
+
+    await writeStageOutput(bucket, 's01-base', 'MN', {
+      jurisdictions: [townUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'MN', {
+      offices: [councilOffice],
+      [OFFICE_REFS_FILE]: [councilRef],
+      elections: [novElection],
+    });
+
+    const dec31Row: PageIndexRow = {
+      url: councilUrl,
+      host: 'www.fixturetown.example.gov',
+      jurisdiction_key: townKey,
+      kind: 'html',
+      status: 200,
+      etag: null,
+      last_modified: null,
+      raw_sha256: shaOld,
+      text_sha256: shaOld,
+      fetched_at: '2026-12-31T06:00:00.000Z',
+      checked_at: '2026-12-31T06:00:00.000Z',
+      selected: true,
+      reason: 'body',
+    };
+    await writePageIndex(bucket, 'MN', [dec31Row]);
+    await ensurePageIndexSnapshot(bucket, '2026-12-31', 'MN');
+
+    const makeStage = () =>
+      makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          refreshDays: ROSTER_REFRESH_DAYS,
+          directories: () => Promise.resolve([]),
+          bodies: async (ctx, st) => {
+            const out = await LOCAL_ROSTERS.bodies(ctx, st);
+            // Provide our fixture body alongside the real readPriorPageIndex + readBodyPages path.
+            const realBodies = out.bodies.length > 0 ? out.bodies : [townBody];
+            const priorSnap = await readPageIndexSnapshot(ctx.bucket, '2026-12-31', st);
+            const { readBodyPages } = await import('./local/bodies.ts');
+            return {
+              bodies: realBodies,
+              pages: await readBodyPages(
+                ctx,
+                st,
+                realBodies,
+                priorSnap.size > 0 ? { priorIndex: priorSnap } : undefined,
+              ),
+            };
+          },
+        },
+      });
+
+    // Verify pure buildRecentTermStarts before vs after handover.
+    expect(
+      buildRecentTermStarts({
+        offices: [councilOffice],
+        refs: [councilRef],
+        template: null,
+        elections: [novElection],
+        results: [],
+        today: '2026-12-31',
+      }).size,
+    ).toBe(0);
+    const afterHandoverStarts = buildRecentTermStarts({
+      offices: [councilOffice],
+      refs: [councilRef],
+      template: null,
+      elections: [novElection],
+      results: [],
+      today: '2027-01-05',
+    });
+    expect(afterHandoverStarts.get(councilSlug)).toEqual({
+      electionDate: '2026-11-03',
+      termStartsOn: '2027-01-01',
+      enforcedOn: '2027-01-01',
+    });
+
+    // 1. On Jan 5, 2027 with the exact same HTML hash as Dec 31: unchanged undated page is HELD BACK!
+    await writePageIndex(bucket, 'MN', [
+      {
+        ...dec31Row,
+        fetched_at: '2027-01-05T06:00:00.000Z',
+        checked_at: '2027-01-05T06:00:00.000Z',
+      },
+    ]);
+    const ctxJan5Unchanged = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2027-01-05T12:00:00.000Z' },
+    );
+    expect(
+      (await runStage(makeStage(), ctxJan5Unchanged, ['MN'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema, 'MN')).toEqual([]);
+    const heldListed = await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'MN');
+    expect(heldListed).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'Alice Adams',
+          reason: 'awaiting_page_update',
+        }),
+      ]),
+    );
+
+    // 2. When certified stage 7 results confirm Alice Adams won on Nov 3, she IS seated even on an unchanged page.
+    await writeStageOutput(bucket, 's07-results', 'MN', {
+      results: [
+        BResultSchema.parse({
+          source_key: `result:${councilSlug}:2026-11-03:general`,
+          office_key: councilSlug,
+          election_key: novElection.source_key,
+          election_date: '2026-11-03',
+          kind: 'general',
+          party: null,
+          turnout_class: 'midterm_general',
+          total_votes: 820,
+          winner_votes: 512,
+          margin_votes: 204,
+          contested: true,
+          certified: true,
+          source_url: 'https://electionresults.sos.mn.gov/20261103',
+          checked_at: '2026-12-01T12:00:00.000Z',
+          candidates: [
+            { name: 'Alice Adams', party: null, votes: 512, winner: true },
+            { name: 'Chris Candidate', party: null, votes: 308, winner: false },
+          ],
+        }),
+      ],
+    });
+    expect(
+      (await runStage(makeStage(), ctxJan5Unchanged, ['MN'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    expect((await rows(bucket, 'people', BPersonSchema, 'MN')).map((p) => p.name)).toEqual([
+      'Alice Adams',
+    ]);
+
+    // 3. Without certified results, once the page HTML hash changes after Jan 1, the new member IS seated.
+    await writeStageOutput(bucket, 's07-results', 'MN', { results: [] });
+    await writePageIndex(bucket, 'MN', [
+      {
+        ...dec31Row,
+        raw_sha256: shaNew,
+        text_sha256: shaNew,
+        fetched_at: '2027-01-06T06:00:00.000Z',
+        checked_at: '2027-01-06T06:00:00.000Z',
+      },
+    ]);
+    const ctxJan6Changed = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2027-01-06T12:00:00.000Z' },
+    );
+    expect((await runStage(makeStage(), ctxJan6Changed, ['MN'], { dryRun: false })).exitCode).toBe(
+      0,
+    );
+    expect((await rows(bucket, 'people', BPersonSchema, 'MN')).map((p) => p.name)).toEqual([
+      'Bob Baker',
+    ]);
+  });
+
+  it('wires WA PDC personKeyChanges through stage 9 via joinWaPdcPersonKeys so turned Last, First people keep their existing key and slug', async () => {
+    const bucket = createMemoryBucket();
+    const cityKey = 'census:539999';
+    const councilSlug = 'wa-fixtureville-city-council-position-2';
+    const cityUnit = rowJurisdiction(cityKey, {
+      state: 'WA',
+      kind: 'city',
+      name: 'Fixtureville',
+    });
+    const councilOffice = rowOffice(councilSlug, {
+      jurisdiction_key: cityKey,
+      office_type_id: 'city-council',
+      title: 'Fixtureville City Council Member, Position 2',
+      seats: 1,
+      placeholder: false,
+    });
+    const councilRef = officeRef(councilSlug, {
+      jurisdiction_key: cityKey,
+      jurisdiction_kind: 'city',
+      office_type_id: 'city-council',
+      seats: 1,
+    });
+    await writeStageOutput(bucket, 's01-base', 'WA', {
+      jurisdictions: [cityUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'WA', {
+      offices: [councilOffice],
+      [OFFICE_REFS_FILE]: [councilRef],
+    });
+
+    // Seed prior run's person stored under the reversed name key (`parshley e`).
+    const oldPersonKey = `roster:${councilSlug}:parshley e`;
+    const oldSlug = 'parshley-dorothy-e';
+    await writeStageOutput(bucket, 's09-local', 'WA', {
+      people: [
+        BPersonSchema.parse({
+          source_key: oldPersonKey,
+          slug: oldSlug,
+          name: 'PARSHLEY DOROTHY E',
+          first_name: 'PARSHLEY',
+          middle_name: 'DOROTHY',
+          last_name: 'E',
+          suffix: null,
+          party: null,
+          photo: null,
+          website: null,
+          roster_only: false,
+          origin: { created_by: 'bundle', key: oldPersonKey, datasets: ['crawl'] },
+        }),
+      ],
+      officeholders: [
+        BOfficeholderSchema.parse({
+          source_key: `${councilSlug}|${oldPersonKey}|`,
+          office_key: councilSlug,
+          person_key: oldPersonKey,
+          seat_label: 'Position 2',
+          since: null,
+          until: null,
+          term_end: null,
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: {
+            person: {
+              source_url:
+                'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+              quote: 'F-1 #500001',
+              confidence: 'medium',
+              checked_at: '2026-12-20T00:00:00.000Z',
+            },
+          },
+        }),
+      ],
+    });
+
+    const waPdcRead: DirectoryRead = {
+      kind: 'ok',
+      directory: WA_PDC_OFFICIALS.key,
+      rows: [
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Fixtureville', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 2',
+          holder: {
+            full: 'Dorothy E Parshley',
+            first: 'Dorothy',
+            middle: 'E',
+            last: 'Parshley',
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+          quote:
+            'F-1 #500001 | City Council Member | Fixtureville | Position 2 | Dorothy E Parshley',
+          readOn: '2026-12-27',
+        }),
+      ],
+      counts: { documents: 2, rows: 1, holders: 1, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+      personKeyChanges: [
+        {
+          personId: 'P-501',
+          oldName: 'PARSHLEY DOROTHY E',
+          newName: 'Dorothy E Parshley',
+          oldNameKey: 'parshley e',
+          newNameKey: 'dorothy parshley',
+        },
+      ],
+    };
+
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-27T12:00:00.000Z' },
+    );
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        refreshDays: ROSTER_REFRESH_DAYS,
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: () => Promise.resolve([waPdcRead]),
+      },
+    });
+    expect((await runStage(stage, ctx, ['WA'], { dryRun: false })).exitCode).toBe(0);
+
+    const outPeople = await rows(bucket, 'people', BPersonSchema, 'WA');
+    expect(outPeople).toHaveLength(1);
+    expect(outPeople[0]).toMatchObject({
+      source_key: oldPersonKey,
+      slug: oldSlug,
+      name: 'Dorothy E Parshley',
+      first_name: 'Dorothy',
+      last_name: 'Parshley',
+    });
+
+    const outHolders = await rows(bucket, 'officeholders', BOfficeholderSchema, 'WA');
+    expect(outHolders).toHaveLength(1);
+    expect(outHolders[0]?.person_key).toBe(oldPersonKey);
+
+    // Persisted in StoredDirectories so cached runs retain the person key joins.
+    const storedDirs = await readRosterState(ctx, 'WA', 'directories', StoredDirectoriesSchema);
+    expect(storedDirs?.payload.person_key_changes?.[WA_PDC_OFFICIALS.key]).toEqual([
+      {
+        person_id: 'P-501',
+        old_name: 'PARSHLEY DOROTHY E',
+        new_name: 'Dorothy E Parshley',
+        old_name_key: 'parshley e',
+        new_name_key: 'dorothy parshley',
+      },
+    ]);
+  });
+
   it('places New York town council, board member, and trustee rows onto the council office and only supervisor onto the 1-seat supervisor', () => {
     const montgomery = rowJurisdiction('census:360570', {
       state: 'NY',
@@ -9031,6 +9561,191 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [nyCountyJudge.slug, 'Avery Vance'],
       [nyEllingtonJustice.slug, 'Casey Quinn'],
     ]);
+  });
+
+  it('keeps all 5 seats filled when a Texas TCEQ state report meets a 1-name page or Comptroller row', () => {
+    const officePageClash = 'tx-mud-state-report-vs-one-page-name';
+    const officeComptrollerOverlap = 'tx-mud-state-report-vs-comptroller';
+    const mk = (
+      officeKey: string,
+      name: string,
+      kind: RosterHolding['kind'],
+      directory?: string,
+    ): RosterHolding => {
+      const [first = null, last = null] = name.split(' ');
+      return {
+        kind,
+        ...(directory ? { directory } : {}),
+        officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        termEnd: '2028-05-06',
+        website: null,
+        sinceProof: null,
+        termEndProof: null,
+        proof: {
+          source_url:
+            directory === 'tx-tceq-water-reports'
+              ? 'https://www14.tceq.texas.gov/iwud/reports/index.cfm?districtnumber=50001'
+              : 'https://example-mud.org/board',
+          quote: `${name} | Director`,
+          confidence: 'medium',
+          checked_at: '2026-12-26T00:00:00.000Z',
+        },
+      };
+    };
+
+    const fiveDirectors = [
+      'Alice Mercer',
+      'Brian Holloway',
+      'Carla Bennett',
+      'David Foster',
+      'Elena Morales',
+    ];
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      derived: [],
+      holdings: [
+        mk(officePageClash, 'Zoe Other', 'body_page'),
+        ...fiveDirectors.map((n) => mk(officePageClash, n, 'directory', 'tx-tceq-water-reports')),
+        mk(officeComptrollerOverlap, 'Alice Mercer', 'special_district', 'tx-comptroller'),
+        ...fiveDirectors.map((n) =>
+          mk(officeComptrollerOverlap, n, 'directory', 'tx-tceq-water-reports'),
+        ),
+      ],
+      seats: new Map([
+        [officePageClash, 5],
+        [officeComptrollerOverlap, 5],
+      ]),
+    });
+
+    const byOffice = (key: string) =>
+      merged.officeholders
+        .filter((h) => h.office_key === key)
+        .map((h) => merged.people.find((p) => p.source_key === h.person_key)?.name ?? '')
+        .sort();
+
+    // State report (5) + page (1 other name) never drops the board to 1 name.
+    expect(byOffice(officePageClash)).toHaveLength(5);
+    expect(byOffice(officePageClash)).toContain('Zoe Other');
+    // State report (5) + Comptroller (1 of the same 5) confirms the overlap and keeps all 5 right directors.
+    expect(byOffice(officeComptrollerOverlap)).toEqual(fiveDirectors);
+  });
+
+  it('keeps all 5 names from a town own page when va-election-winners holds only a partial subset', () => {
+    const officeKey = 'va-town-council-5';
+    const ownPageUrl = 'https://www.exampletown.va.gov/council';
+    const winnersUrl = 'https://enr.elections.virginia.gov/cdn/results/winners-2026.csv';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: kind === 'body_page' ? ownPageUrl : winnersUrl,
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        // Town's own 5-member council page (read slightly earlier)
+        makeHolding('body_page', 'Alice', 'Adams', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Bob', 'Baker', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Carol', 'Clark', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'David', 'Davis', '2026-12-20T12:00:00.000Z'),
+        makeHolding('body_page', 'Eve', 'Evans', '2026-12-20T12:00:00.000Z'),
+        // Partial va-election-winners subset (4 names, newer read, 3 matching + 1 older/different)
+        makeHolding(
+          'directory',
+          'Alice',
+          'Adams',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding('directory', 'Bob', 'Baker', '2026-12-26T12:00:00.000Z', 'va-election-winners'),
+        makeHolding(
+          'directory',
+          'Carol',
+          'Clark',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding(
+          'directory',
+          'Frank',
+          'Foster',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+      ],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    const seatedNames = merged.officeholders
+      .filter((h) => h.office_key === officeKey && h.until === null)
+      .map((h) => peopleByKey.get(h.person_key))
+      .sort();
+    // All 5 names from the town's own page stay intact (never dropped to 4) and Frank Foster is held back.
+    expect(seatedNames).toEqual([
+      'Alice Adams',
+      'Bob Baker',
+      'Carol Clark',
+      'David Davis',
+      'Eve Evans',
+    ]);
+    // Matching names are corroborated to high confidence.
+    const highCount = merged.officeholders.filter(
+      (h) => h.field_meta['person']?.confidence === 'high',
+    ).length;
+    expect(highCount).toBe(3);
+
+    // When the office has no own page or prior holders, va-election-winners fills the empty seats.
+    const emptyOfficeMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        makeHolding(
+          'directory',
+          'Alice',
+          'Adams',
+          '2026-12-26T12:00:00.000Z',
+          'va-election-winners',
+        ),
+        makeHolding('directory', 'Bob', 'Baker', '2026-12-26T12:00:00.000Z', 'va-election-winners'),
+      ],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+    expect(emptyOfficeMerged.officeholders).toHaveLength(2);
   });
 });
 

@@ -332,10 +332,10 @@ statewide:
     seats:
       arrangement: 'at_large'
       count:
-        value: 26
-        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
-        quote: '2. Ramsey; 26 judges;'
-        citation: 'Minn. Stat. 2.722, subd. 1'
+        value: 29
+        source_url: 'https://www.lcc.mn.gov/compcouncil/meetings/260716/2026-Compensation-Council-Presentation-updated-7-16-26.pdf'
+        quote: '296 district court judges'
+        citation: 'Minnesota Judicial Branch, Compensation Council Presentation (July 16, 2026), p. 3 (296 district court judges across 10 districts; Minn. Stat. 2.722, subd. 1 lists 26 for the Second Judicial District, increased to 29 through referee conversions under Minn. Stat. 2.722, subd. 4a)'
       district_count: null
       label_pattern: null
     body_size: null
@@ -421,10 +421,10 @@ statewide:
     seats:
       arrangement: 'at_large'
       count:
-        value: 23
-        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
-        quote: '3. Wabasha, Winona, Houston, Rice, Olmsted, Dodge, Steele, Waseca, Freeborn, Mower, and Fillmore; 23 judges;'
-        citation: 'Minn. Stat. 2.722, subd. 1'
+        value: 24
+        source_url: 'https://www.lcc.mn.gov/compcouncil/meetings/260716/2026-Compensation-Council-Presentation-updated-7-16-26.pdf'
+        quote: '296 district court judges'
+        citation: 'Minnesota Judicial Branch, Compensation Council Presentation (July 16, 2026), p. 3 (296 district court judges across 10 districts; Minn. Stat. 2.722, subd. 1 lists 23 for the Third Judicial District, increased to 24 through referee conversions under Minn. Stat. 2.722, subd. 4a)'
       district_count: null
       label_pattern: null
     body_size: null
@@ -510,10 +510,10 @@ statewide:
     seats:
       arrangement: 'at_large'
       count:
-        value: 60
-        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
-        quote: '4. Hennepin; 60 judges;'
-        citation: 'Minn. Stat. 2.722, subd. 1'
+        value: 63
+        source_url: 'https://www.lcc.mn.gov/compcouncil/meetings/260716/2026-Compensation-Council-Presentation-updated-7-16-26.pdf'
+        quote: '296 district court judges'
+        citation: 'Minnesota Judicial Branch, Compensation Council Presentation (July 16, 2026), p. 3 (296 district court judges across 10 districts; Minn. Stat. 2.722, subd. 1 lists 60 for the Fourth Judicial District, increased to 63 through referee conversions under Minn. Stat. 2.722, subd. 4a)'
       district_count: null
       label_pattern: null
     body_size: null
@@ -599,10 +599,10 @@ statewide:
     seats:
       arrangement: 'at_large'
       count:
-        value: 17
-        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
-        quote: '5. Blue Earth, Watonwan, Lyon, Redwood, Brown, Nicollet, Lincoln, Cottonwood, Murray, Nobles, Pipestone, Rock, Faribault, Martin, and Jackson; 17 judges;'
-        citation: 'Minn. Stat. 2.722, subd. 1'
+        value: 18
+        source_url: 'https://www.lcc.mn.gov/compcouncil/meetings/260716/2026-Compensation-Council-Presentation-updated-7-16-26.pdf'
+        quote: '296 district court judges'
+        citation: 'Minnesota Judicial Branch, Compensation Council Presentation (July 16, 2026), p. 3 (296 district court judges across 10 districts; Minn. Stat. 2.722, subd. 1 lists 17 for the Fifth Judicial District, increased to 18 through referee conversions under Minn. Stat. 2.722, subd. 4a)'
       district_count: null
       label_pattern: null
     body_size: null
@@ -688,10 +688,10 @@ statewide:
     seats:
       arrangement: 'at_large'
       count:
-        value: 15
-        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
-        quote: '6. Carlton, St. Louis, Lake, and Cook; 15 judges;'
-        citation: 'Minn. Stat. 2.722, subd. 1'
+        value: 16
+        source_url: 'https://www.lcc.mn.gov/compcouncil/meetings/260716/2026-Compensation-Council-Presentation-updated-7-16-26.pdf'
+        quote: '296 district court judges'
+        citation: 'Minnesota Judicial Branch, Compensation Council Presentation (July 16, 2026), p. 3 (296 district court judges across 10 districts; Minn. Stat. 2.722, subd. 1 lists 15 for the Sixth Judicial District, increased to 16 through referee conversions under Minn. Stat. 2.722, subd. 4a)'
       district_count: null
       label_pattern: null
     body_size: null

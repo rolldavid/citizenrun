@@ -40,6 +40,7 @@ import { FL_6CIR_JUDGES } from '../../sources/state-local-rosters/fl-6cir-judges
 import { FL_7CIR_JUDGES } from '../../sources/state-local-rosters/fl-7cir-judges.ts';
 import { FL_8CIR_JUDGES } from '../../sources/state-local-rosters/fl-8cir-judges.ts';
 import { FL_9CIR_JUDGES } from '../../sources/state-local-rosters/fl-9cir-judges.ts';
+import { FL_DOS_ELECTED } from '../../sources/state-local-rosters/fl-dos-elected.ts';
 import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
 import { ID_TRIAL_JUDGES } from '../../sources/state-local-rosters/id-trial-judges.ts';
 import { IL_APPELLATE_JUDGES } from '../../sources/state-local-rosters/il-appellate-judges.ts';
@@ -53,6 +54,7 @@ import { IN_COURTS_JUDGES } from '../../sources/state-local-rosters/in-courts-ju
 import { KY_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ky-appellate-judges.ts';
 import { MD_MSA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/md-msa-appellate-judges.ts';
 import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
+import { MN_CFB_OFFICIALS } from '../../sources/state-local-rosters/mn-cfb-officials.ts';
 import { MO_APPELLATE_JUDGES } from '../../sources/state-local-rosters/mo-appellate-judges.ts';
 import { MO_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/mo-circuit-judges.ts';
 import { MT_SUPREME_COURT } from '../../sources/state-local-rosters/mt-supreme-court.ts';
@@ -111,6 +113,7 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
     FL_16CIR_JUDGES.key,
     FL_19CIR_JUDGES.key,
     FL_20CIR_JUDGES.key,
+    FL_DOS_ELECTED.key,
   ],
   GA: [GA_APPELLATE_JUDGES.key],
   ID: [ID_TRIAL_JUDGES.key],
@@ -123,6 +126,7 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   IN: [IN_COURTS_JUDGES.key],
   KY: [KY_APPELLATE_JUDGES.key],
   MD: [MD_MSA_CIRCUIT_JUDGES.key, MD_MSA_APPELLATE_JUDGES.key],
+  MN: [MN_CFB_OFFICIALS.key],
   MO: [MO_APPELLATE_JUDGES.key, MO_CIRCUIT_JUDGES.key],
   MT: [MT_SUPREME_COURT.key],
   NE: [NE_JUDICIAL_JUDGES.key],
@@ -136,10 +140,13 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   WI: [WI_APPEALS_JUDGES.key, WI_MUNICIPAL_JUDGES.key],
 };
 
-// Mixed-book directories (such as IL SBE party/county/judicial books) must NOT be excluded from
+// Mixed-book directories (such as IL SBE and MN CFB official lists) must NOT be excluded from
 // the general local-officials loop by `isStateJudgeBatch2Directory`, because their non-judicial
 // rows are placed there while their judicial rows are placed here.
-const MIXED_BATCH2_KEYS: ReadonlySet<string> = new Set([IL_SBE_OFFICIALS.key]);
+const MIXED_BATCH2_KEYS: ReadonlySet<string> = new Set([
+  IL_SBE_OFFICIALS.key,
+  MN_CFB_OFFICIALS.key,
+]);
 
 const ALL_BATCH2_KEYS: ReadonlySet<string> = new Set(
   Object.values(BATCH2_KEYS_BY_STATE)
@@ -416,7 +423,7 @@ export function stateJudgeSeatsBatch2(input: StateJudgesBatch2Input): RosterHold
           ...(row.roster_party && officeRecord?.partisan !== false
             ? { rosterParty: row.roster_party }
             : {}),
-          seatLabel: null,
+          seatLabel: row.seat ?? null,
           since,
           termEnd,
           website: null,

@@ -270,12 +270,73 @@ describe('South Carolina DNR elected commissioners', () => {
       }),
     ).toEqual([]);
     expect(scDnrSeats({ ...x, today: '2026-12-29' })).toHaveLength(3);
-    expect(scDnrSeats({ ...x, today: '2027-02-01' })).toEqual([]);
+    // On February 1, a carried read drops only the 2027-01-31 rows and keeps 2029-01-31.
+    expect(scDnrSeats({ ...x, today: '2027-02-01' }).map((h) => [h.name, h.termEnd])).toEqual([
+      ['Ash Test', '2029-01-31'],
+    ]);
     expect(scDnrPeriod('2027-01-31')).toBe(true);
-    expect(scDnrPeriod('2027-02-01')).toBe(false);
-    expect(scDnrPage(page(), d, '2027-02-01')).toBeNull();
+    expect(scDnrPeriod('2027-02-01')).toBe(true);
+    expect(scDnrPeriod('2027-02-02')).toBe(true);
   });
-  it('stops on February 1 turnover without requesting the index or any district page', async () => {
+  it('ends only the 2027-01-31 rows on February 1 and keeps every 2029 and incoming 2031 row', () => {
+    // On February 2, 2027, the two 01/31/27 rows drop individually while the 01/31/29 row stays.
+    const feb2Rows = scDnrPage(page(), d, '2027-02-02');
+    expect(feb2Rows?.map((r) => [r.holder?.full, r.termEnd])).toEqual([['Ash Test', '2029-01-31']]);
+
+    // When the state updates the two seats to 01/31/31 (E), all three active seats are read.
+    const updatedHtml = page(
+      tr('Morgan Sample', '01/31/31 (E)', 'Chairman') +
+        tr('Casey Example', '01/31/2031 (E)') +
+        tr('Ash Test', '01/31/29 (E)'),
+    );
+    const updatedRows = scDnrPage(updatedHtml, d, '2027-02-02');
+    expect(updatedRows?.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Morgan Sample', '2031-01-31'],
+      ['Casey Example', '2031-01-31'],
+      ['Ash Test', '2029-01-31'],
+    ]);
+
+    // Placement on February 2 from a carried January 30 read drops ONLY 2027-01-31 and keeps 2029-01-31.
+    const x = fixture();
+    const jan30 = '2027-01-30';
+    const jan30Checked = jan30 + 'T11:00:00.000Z';
+    const jan30Rows = (scDnrPage(page(), d, jan30) ?? [])
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    const feb2FromCarried = scDnrSeats({
+      ...x,
+      today: '2027-02-02',
+      read: {
+        state: 'SC',
+        source: 'directories',
+        read_at: jan30Checked,
+        read_on: jan30,
+        payload: { rows: jan30Rows, outcomes: { [SC_DNR.key]: 'ok' } },
+      },
+    });
+    expect(feb2FromCarried.map((h) => [h.name, h.termEnd])).toEqual([['Ash Test', '2029-01-31']]);
+
+    // Placement on February 2 from a fresh February 2 read with 2031 + 2029 places all three.
+    const feb2Checked = '2027-02-02T11:00:00.000Z';
+    const feb2Stored = (updatedRows ?? []).map(directoryHolderOf).filter((r) => r !== null);
+    const feb2Placed = scDnrSeats({
+      ...x,
+      today: '2027-02-02',
+      read: {
+        state: 'SC',
+        source: 'directories',
+        read_at: feb2Checked,
+        read_on: '2027-02-02',
+        payload: { rows: feb2Stored, outcomes: { [SC_DNR.key]: 'ok' } },
+      },
+    });
+    expect(feb2Placed.map((h) => [h.name, h.termEnd])).toEqual([
+      ['Morgan Sample', '2031-01-31'],
+      ['Casey Example', '2031-01-31'],
+      ['Ash Test', '2029-01-31'],
+    ]);
+  });
+  it('continues requesting the index after February 1 turnover instead of stopping', async () => {
     const bucket = createMemoryBucket();
     const urls: string[] = [];
     const fetcher: Fetcher = {
@@ -286,10 +347,10 @@ describe('South Carolina DNR elected commissioners', () => {
       },
     };
     const result = await readScDnr(
-      fixtureContext({ bucket, fetcher, now: new Date('2027-02-01T11:00:00.000Z') }),
+      fixtureContext({ bucket, fetcher, now: new Date('2027-02-02T11:00:00.000Z') }),
     );
-    expect(result).toEqual({ kind: 'not_found', directory: SC_DNR.key, url: SC_DNR.url });
-    expect(urls).toEqual([]);
+    expect(result).toMatchObject({ kind: 'refused', directory: SC_DNR.key, url: SC_DNR.url });
+    expect(urls).toEqual([SC_DNR.url]);
   });
   it('stops on a refused index without persisting an archive or requesting any profiles', async () => {
     const bucket = createMemoryBucket(),

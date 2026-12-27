@@ -2004,7 +2004,12 @@ government_types:
             citation: 'A.R.S. § 22-201(C)'
         pay:
           local: true
-        pay_range: null
+        pay_range:
+          min_cents: 5000000
+          max_cents: 14000000
+          source_url: 'https://www.azleg.gov/ars/22/00125.htm'
+          quote: 'Each justice of the peace shall be paid a percentage of the salary of a superior court judge based on the following schedule: 1. Five hundred or more judicial productivity credits equals seventy percent. 2. Two hundred or more but less than five hundred judicial productivity credits equals sixty-five percent. 3. One hundred fifty or more but less than two hundred judicial productivity credits equals fifty-five percent. 4. One hundred or more but less than one hundred fifty judicial productivity credits equals fifty percent. 5. Fifty or more but less than one hundred judicial productivity credits equals forty-five percent. 6. Twenty-five or more but less than fifty judicial productivity credits equals thirty-five percent. 7. Twenty-four or fewer judicial productivity credits equals twenty-five percent.'
+          citation: 'A.R.S. § 22-125(D); 25% to 70% of Superior Court judge salary ($50,000–$140,000 in 2026; $52,500–$147,000 effective January 1, 2027 under JLBC FY 2027 Appropriations Report, p. 426)'
         benefits: null
         eligibility: []
         job_restrictions: []

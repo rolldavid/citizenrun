@@ -5,7 +5,9 @@
 import { load } from 'cheerio';
 import type { CheerioAPI } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
-import { byteOrder, titleCasePlace } from './pdf-roster-helpers.ts';
+import { classifyOhioOfficeHeading } from './oh-boe-headings.ts';
+import type { OhioOffice } from './oh-boe-headings.ts';
+import { byteOrder } from './pdf-roster-helpers.ts';
 import {
   cleanRows,
   countsOf,
@@ -16,14 +18,9 @@ import {
   readFailure,
   words,
 } from './types.ts';
-import type {
-  DirectoryRead,
-  DirectoryRow,
-  DirectorySource,
-  DirectoryUnit,
-  DirectoryUnitKind,
-  FetchFailure,
-} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource, FetchFailure } from './types.ts';
+
+export { classifyOhioOfficeHeading };
 
 export const SOURCE_IDS = ['oh-boe-lookup'] as const;
 
@@ -156,18 +153,46 @@ export type ParsedOhioBoeRow = {
   readonly row: DirectoryRow;
 };
 
+/**
+ * One card of the list without its address and contact columns. A blank card already carries the
+ * heading, seats and term years of the card it follows; `title` is empty when none is known.
+ */
+export type OhioBoeBlock = {
+  readonly title: string;
+  readonly totalSeats: number | null;
+  readonly termYears: number | null;
+  readonly officeCode: string | null;
+  /** The name as printed; empty on a vacant or empty card. */
+  readonly name: string;
+  readonly party: string | null;
+  readonly termBegin: string | null;
+  readonly termEnd: string | null;
+  readonly nextElection: string | null;
+  readonly status: '' | 'vacant' | 'appointed';
+};
+
+export type OhioBoeCounts = {
+  readonly offices: number;
+  readonly vacant: number;
+  readonly skippedNonLocal: number;
+  readonly skippedAppointedStaff: number;
+  /** Cards of a board the app has no office for. */
+  readonly noOffice: number;
+  /** Cards whose heading names no place, and whose office code is not known either. */
+  readonly noPlace: number;
+  readonly overSeats: number;
+  readonly invalid: number;
+  readonly accepted: number;
+};
+
 export type ParsedOhioBoeReport = {
   readonly asOf: string | null;
   readonly rows: readonly ParsedOhioBoeRow[];
-  readonly counts: {
-    readonly offices: number;
-    readonly vacant: number;
-    readonly skippedNonLocal: number;
-    readonly skippedAppointedStaff: number;
-    readonly overSeats: number;
-    readonly invalid: number;
-    readonly accepted: number;
-  };
+  readonly counts: OhioBoeCounts;
+  /** The office codes behind `noPlace`, so their places can be looked up once. */
+  readonly unknownCodes: readonly string[];
+  /** How many people the page names for each office (`ohioOfficeKey`); no end with an empty seat. */
+  readonly offices: ReadonlyMap<string, number>;
 };
 
 function isValidIsoDate(day: string): boolean {
@@ -176,7 +201,7 @@ function isValidIsoDate(day: string): boolean {
   return Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0, 10) === day;
 }
 
-function parseUsDate(raw: string): string | null {
+export function parseUsDate(raw: string): string | null {
   const m = /^(\d{1,2})\/(\d{1,2})\/((?:19|20)?\d\d)$/u.exec(raw.trim());
   if (!m?.[1] || !m[2] || !m[3]) return null;
   const year = m[3].length === 2 ? `20${m[3]}` : m[3];
@@ -230,14 +255,6 @@ export function buildOhioBoeFormBody(
   return params.toString();
 }
 
-const NON_LOCAL_OFFICE_RE =
-  /\b(?:president\s+of\s+the\s+united\s+states|u\.?\s*s\.?\s*senator|united\s+states\s+senator|representative\s+to\s+congress|u\.?\s*s\.?\s*representative|governor|lieutenant\s+governor|attorney\s+general|secretary\s+of\s+state|auditor\s+of\s+state|treasurer\s+of\s+state|state\s+senator|state\s+representative|justice\s+of\s+the\s+supreme\s+court|supreme\s+court|court\s+of\s+appeals|state\s+board\s+of\s+education|central\s+comm(?:ittee)?|state\s+central)\b/iu;
-
-const APPOINTED_STAFF_TITLE_RE =
-  /\b(?:solicitor|village\s+administrator|city\s+manager|township\s+administrator|finance\s+director|director\s+of\s+finance|safety\s+director|service\s+director|planning\s+director|assistant\s+law\s+director)\b/iu;
-
-const AMBIGUOUS_VILLAGE_OFFICE_RE = /\b(?:clerk|fiscal\s+officer|clerk[\s/-]+treasurer)\b/iu;
-
 const PARTY_MAP: Readonly<Record<string, string>> = {
   D: 'Democratic',
   DEM: 'Democratic',
@@ -257,248 +274,356 @@ const BLOCKED_HOLDER_RE =
 
 const HOLDER_LINE_RE = /^(.+?)(?:\s+\(([A-Za-z]{1,3})\))?(?:\s+\*Appointed\*)?$/u;
 
-type ClassifiedOffice = {
-  readonly unit: DirectoryUnit;
-  readonly officeTitle: string;
-  readonly bodyName: string | null;
-  readonly seat: string | null;
-  readonly defaultSelection: 'elected' | null;
-};
-
-function cleanUnitLabel(raw: string): string {
-  return titleCasePlace(
-    words(raw)
-      .replace(/^[-–—:,\s]+|[-–—:,\s]+$/gu, '')
-      .replace(/\bTW[NP]\.?\b/giu, 'Township')
-      .replace(/\bTOWNSHP\b/giu, 'Township')
-      .replace(/\bVLG\.?\b/giu, 'Village')
-      .replace(/\bLSD\b/gu, 'Local School District')
-      .replace(/\bCSD\b/gu, 'City School District')
-      .replace(/\bEVSD\b/gu, 'Exempted Village School District')
-      .replace(/\bESC\b/gu, 'Educational Service Center'),
-  );
-}
-
-/**
- * Classifies an Ohio BOE office heading into unit kind, normalized unit name, office title,
- * optional body name, and seat label while respecting appointed-officer safety for village roles.
- */
-export function classifyOhioOfficeHeading(
-  rawTitle: string,
-  countyName: string,
-): ClassifiedOffice | 'non_local' | 'appointed_staff' | null {
-  const title = words(rawTitle)
-    .replace(/\s*\(TERM\s+\d+\)\s*/giu, ' ')
-    .replace(/\s+/gu, ' ')
-    .trim();
-  if (title === '') return null;
-  if (NON_LOCAL_OFFICE_RE.test(title)) return 'non_local';
-  if (APPOINTED_STAFF_TITLE_RE.test(title)) return 'appointed_staff';
-
-  const countyLabel = `${countyName} County`;
-
-  // Board of Trustees of Public Affairs (villages)
-  const bpa =
-    /^(?:VILLAGE\s+OF\s+)?(.+?)\s+(?:VILLAGE|VLG\.?)\s+(?:BOARD\s+OF\s+(?:TRUSTEES\s+OF\s+)?PUBLIC\s+AFFAIRS|PUBLIC\s+AFFAIRS(?:\s+BOARD)?)(.*)$/iu.exec(
-      title,
-    ) ??
-    /^(?:BOARD\s+OF\s+(?:TRUSTEES\s+OF\s+)?PUBLIC\s+AFFAIRS)\s*[-–:,]\s*(?:VILLAGE\s+OF\s+)?(.+?)(?:\s+(?:VILLAGE|VLG\.?))?$/iu.exec(
-      title,
-    );
-  if (bpa?.[1]) {
-    const place = cleanUnitLabel(bpa[1].replace(/\b(?:VILLAGE|VLG\.?)\b/giu, ''));
-    return {
-      unit: { state: 'OH', name: place, kind: 'village', county: countyLabel },
-      officeTitle: 'Member, Board of Trustees of Public Affairs',
-      bodyName: 'Board of Trustees of Public Affairs',
-      seat: null,
-      defaultSelection: 'elected',
-    };
-  }
-
-  // School districts and educational service centers
-  const school =
-    /^(.+?\s+(?:LOCAL\s+SCHOOL\s+DISTRICT|CITY\s+SCHOOL\s+DISTRICT|EXEMPTED\s+VILLAGE\s+SCHOOL\s+DISTRICT|JOINT\s+VOCATIONAL\s+SCHOOL\s+DISTRICT|SCHOOL\s+DISTRICT|LSD|CSD|EVSD|EDUCATIONAL\s+SERVICE\s+CENTER|ESC))\b(.*)$/iu.exec(
-      title,
-    ) ?? /^(?:MEMBER\s+OF\s+)?BOARD\s+OF\s+EDUCATION\s*[-–:,]\s*(.+)$/iu.exec(title);
-  if (school?.[1]) {
-    const unitName = cleanUnitLabel(school[1]);
-    const rest = words(school[2] ?? '').replace(/^[-–—:,\s]+/u, '');
-    const seatMatch = /\b((?:SUBDISTRICT|DISTRICT|WARD)\s+[A-Z0-9-]+|UNEXPIRED\s+TERM)\b/iu.exec(
-      rest,
-    );
-    return {
-      unit: { state: 'OH', name: unitName, kind: 'school_district', county: countyLabel },
-      officeTitle: 'Member, Board of Education',
-      bodyName: 'Board of Education',
-      seat: seatMatch?.[1] ? titleCasePlace(seatMatch[1]) : null,
-      defaultSelection: 'elected',
-    };
-  }
-
-  // Townships (handles typos like TOWNSHP, TWP, TWP.)
-  const twp =
-    /^(.+?)\s+(?:TOWNSHIP|TOWNSHP|TW[NP]\.?)\s+(?:TOWNSHIP\s+|TOWNSHP\s+)?(.+)$/iu.exec(title) ??
-    /^(?:TOWNSHIP|TOWNSHP|TW[NP]\.?)\s+(TRUSTEE|FISCAL\s+OFFICER)\s*[-–:,]\s*(.+)$/iu.exec(title);
-  if (twp?.[1] && twp[2]) {
-    const reversed = /^(?:TRUSTEE|FISCAL\s+OFFICER)$/iu.test(twp[1]);
-    const rawPlace = reversed ? twp[2] : twp[1];
-    const rawRole = reversed ? twp[1] : twp[2];
-    const place = cleanUnitLabel(rawPlace.replace(/\b(?:TOWNSHIP|TOWNSHP|TW[NP]\.?)\b/giu, ''));
-    const roleLower = rawRole.toLowerCase();
-    const isFiscal = /fiscal\s+officer/u.test(roleLower);
-    const isTrustee = /trustee/u.test(roleLower);
-    const officeTitle = isFiscal
-      ? 'Township Fiscal Officer'
-      : isTrustee
-        ? 'Township Trustee'
-        : titleCasePlace(rawRole);
-    return {
-      unit: { state: 'OH', name: `${place} Township`, kind: 'township', county: countyLabel },
-      officeTitle,
-      bodyName: isTrustee ? 'Board of Township Trustees' : null,
-      seat: null,
-      defaultSelection: isTrustee || isFiscal ? 'elected' : null,
-    };
-  }
-
-  // Villages
-  const village =
-    /^VILLAGE\s+OF\s+(.+?)\s*[-–:,]?\s+(MAYOR|COUNCIL(?:\s+MEMBER|\s+AT\s+LARGE)?|MEMBER\s+OF\s+COUNCIL|PRESIDENT\s+OF\s+COUNCIL|CLERK[\s/-]+TREASURER|CLERK|FISCAL\s+OFFICER|TREASURER|MARSHAL)(.*)$/iu.exec(
-      title,
-    ) ??
-    /^(.+?)\s+(?:VILLAGE|VLG\.?)\s+(MAYOR|COUNCIL(?:\s+MEMBER|\s+AT\s+LARGE)?|MEMBER\s+OF\s+COUNCIL|PRESIDENT\s+OF\s+COUNCIL|CLERK[\s/-]+TREASURER|CLERK|FISCAL\s+OFFICER|TREASURER|MARSHAL)(.*)$/iu.exec(
-      title,
-    );
-  if (village?.[1] && village[2]) {
-    const place = cleanUnitLabel(village[1]);
-    const roleRaw = words(`${village[2]} ${village[3] ?? ''}`);
-    const isCouncil = /council/iu.test(roleRaw) && !/president/iu.test(roleRaw);
-    const isAmbiguous = AMBIGUOUS_VILLAGE_OFFICE_RE.test(roleRaw);
-    const seatMatch = /\b(WARD\s+[A-Z0-9-]+|AT\s+LARGE)\b/iu.exec(roleRaw);
-    return {
-      unit: { state: 'OH', name: place, kind: 'village', county: countyLabel },
-      officeTitle: isCouncil ? 'Village Council Member' : titleCasePlace(roleRaw),
-      bodyName: isCouncil ? 'Village Council' : null,
-      seat: seatMatch?.[1] ? titleCasePlace(seatMatch[1]) : null,
-      // Village clerks and fiscal officers may be appointed under Ohio law; do not assume elected.
-      defaultSelection: isAmbiguous ? null : 'elected',
-    };
-  }
-
-  // Cities
-  const city =
-    /^CITY\s+OF\s+(.+?)\s*[-–:,]?\s+(MAYOR|PRESIDENT\s+OF\s+COUNCIL|COUNCIL(?:\s+MEMBER|\s+AT\s+LARGE|\s+WARD\s+[A-Z0-9-]+)?|MEMBER\s+OF\s+COUNCIL.*|WARD\s+[A-Z0-9-]+\s+COUNCIL.*|AUDITOR|TREASURER|LAW\s+DIRECTOR|DIRECTOR\s+OF\s+LAW|CLERK\s+OF\s+COUNCIL|MUNICIPAL\s+COURT.*)$/iu.exec(
-      title,
-    ) ??
-    /^(.+?)\s+CITY\s+(MAYOR|PRESIDENT\s+OF\s+COUNCIL|COUNCIL(?:\s+MEMBER|\s+AT\s+LARGE|\s+WARD\s+[A-Z0-9-]+)?|MEMBER\s+OF\s+COUNCIL.*|WARD\s+[A-Z0-9-]+\s+COUNCIL.*|AUDITOR|TREASURER|LAW\s+DIRECTOR|DIRECTOR\s+OF\s+LAW|MUNICIPAL\s+COURT.*)$/iu.exec(
-      title,
-    );
-  if (city?.[1] && city[2]) {
-    const place = cleanUnitLabel(city[1]);
-    const roleRaw = words(city[2]);
-    const isCouncil = /council/iu.test(roleRaw) && !/president|clerk/iu.test(roleRaw);
-    const isLawDir = /\blaw\s+director|director\s+of\s+law|clerk\s+of\s+council\b/iu.test(roleRaw);
-    const seatMatch = /\b(WARD\s+[A-Z0-9-]+|DISTRICT\s+[A-Z0-9-]+|AT\s+LARGE)\b/iu.exec(roleRaw);
-    return {
-      unit: { state: 'OH', name: place, kind: 'city', county: countyLabel },
-      officeTitle: isCouncil ? 'City Council Member' : titleCasePlace(roleRaw),
-      bodyName: isCouncil ? 'City Council' : null,
-      seat: seatMatch?.[1] ? titleCasePlace(seatMatch[1]) : null,
-      defaultSelection: isLawDir ? null : 'elected',
-    };
-  }
-
-  // County offices and local courts
-  if (
-    /\b(?:COUNTY\s+(?:COMMISSIONER|AUDITOR|TREASURER|RECORDER|ENGINEER|CORONER|SHERIFF|EXECUTIVE|COUNCIL)|PROSECUTING\s+ATTORNEY|CLERK\s+OF\s+(?:THE\s+)?COURT(?:S|\s+OF\s+COMMON\s+PLEAS)?|COURT\s+OF\s+COMMON\s+PLEAS|PROBATE\s+(?:COURT|JUDGE)|JUVENILE\s+(?:COURT|JUDGE)|DOMESTIC\s+RELATIONS|MUNICIPAL\s+COURT\s+JUDGE|COUNTY\s+COURT\s+JUDGE|JUDGE\s+OF\s+(?:THE\s+)?(?:COURT|MUNICIPAL|COUNTY))\b/iu.test(
-      title,
-    )
-  ) {
-    const isCommissioner = /commissioner/iu.test(title);
-    const isCourt = /\b(?:judge|court)\b/iu.test(title) && !/clerk\s+of/iu.test(title);
-    const unitKind: DirectoryUnitKind = 'county';
-    return {
-      unit: { state: 'OH', name: countyLabel, kind: unitKind, county: null },
-      officeTitle: titleCasePlace(title),
-      bodyName: isCommissioner ? 'Board of County Commissioners' : null,
-      seat: isCourt ? null : null,
-      defaultSelection: 'elected',
-    };
-  }
-
-  // Fallback for special districts (park, library, fire, water, sewer, conservancy)
-  if (
-    /\b(?:PARK|LIBRARY|FIRE|WATER|SEWER|SANITARY|CONSERVANCY|HOSPITAL)\s+DISTRICT\b/iu.test(title)
-  ) {
-    const m = /^(.+?\s+DISTRICT)\b(.*)$/iu.exec(title);
-    const unitName = cleanUnitLabel(m?.[1] ?? title);
-    const roleRaw = words(m?.[2] ?? '').replace(/^[-–—:,\s]+/u, '');
-    return {
-      unit: { state: 'OH', name: unitName, kind: 'special_district', county: countyLabel },
-      officeTitle: roleRaw === '' ? 'Board Member' : titleCasePlace(roleRaw),
-      bodyName: 'Board of Trustees',
-      seat: null,
-      defaultSelection: null,
-    };
-  }
-
-  return null;
-}
-
-type OfficeBlock = {
+type OfficeCard = {
   readonly title: string;
   readonly headerText: string;
   readonly officeCode: string | null;
   readonly holderBlocks: readonly ReturnType<CheerioAPI>[];
+  /** A break line stands before the card: it belongs to another office than the card before it. */
+  readonly afterBreak: boolean;
 };
 
-function extractOfficeBlocks($: CheerioAPI): OfficeBlock[] {
-  const wraps = $('.officeWrap').toArray();
-  if (wraps.length > 0) {
-    return wraps.map((el) => {
-      const node = $(el);
-      const heading = node.find('.officeHeader h2').first();
-      const litSpan = heading.find('span[id$="lit_office"]').first();
-      const titleSpan = litSpan.length > 0 ? litSpan : heading.find('span').first();
-      const title = words(titleSpan.text());
-      const headerText = words(heading.text());
-      const hidInput = node
-        .find('input[type=hidden][id$="hid_office"], input[type=hidden][name$="hid_office"]')
-        .first();
-      const officeCode = words(hidInput.attr('value') ?? '') || null;
-      const holderBlocks = node
-        .find('.officeData')
-        .toArray()
-        .map((d) => $(d));
-      return { title, headerText, officeCode, holderBlocks };
-    });
-  }
+const HIDDEN_CODE =
+  'input[type=hidden][id$="hid_office"], input[type=hidden][name$="hid_office"]' as const;
 
-  // Fallback for county layouts that delimit offices with <hr class='officeBreak'/>.
+/** One card's heading and holders; `within` finds the elements of that card alone. */
+function officeCard(
+  within: (selector: string) => ReturnType<CheerioAPI>,
+  afterBreak: boolean,
+): OfficeCard {
+  const inHeader = within('.officeHeader h2').first();
+  const heading = inHeader.length > 0 ? inHeader : within('h2').first();
+  const litSpan = heading.find('span[id$="lit_office"]').first();
+  const titleSpan = litSpan.length > 0 ? litSpan : heading.find('span').first();
+  const headerText = words(heading.text());
+  const holders = within('.officeData');
+  return {
+    title: words(titleSpan.length > 0 ? titleSpan.text() : headerText),
+    headerText,
+    officeCode: words(within(HIDDEN_CODE).first().attr('value') ?? '') || null,
+    holderBlocks: holders.toArray().map((_, i) => holders.eq(i)),
+    afterBreak,
+  };
+}
+
+function officeCards($: CheerioAPI): OfficeCard[] {
+  if ($('.officeWrap').length > 0) {
+    const cards: OfficeCard[] = [];
+    let afterBreak = true;
+    const marks = $('.officeWrap, hr.officeBreak');
+    for (let i = 0; i < marks.length; i += 1) {
+      const mark = marks.eq(i);
+      if (mark.is('hr')) {
+        afterBreak = true;
+        continue;
+      }
+      cards.push(officeCard((selector) => mark.find(selector), afterBreak));
+      afterBreak = false;
+    }
+    return cards;
+  }
+  // Some counties set no wrapper and part the cards with <hr class='officeBreak'/>.
   const bodyHtml = $('form').html() ?? $('body').html() ?? '';
   if (!/<hr[^>]+officeBreak/iu.test(bodyHtml)) return [];
-  const chunks = bodyHtml.split(/<hr[^>]*class=['"]?officeBreak['"]?[^>]*\/?>/iu);
-  const blocks: OfficeBlock[] = [];
-  for (const chunk of chunks) {
-    const sub = load(`<div>${chunk}</div>`);
-    const heading = sub('.officeHeader h2, h2').first();
-    const litSpan = heading.find('span[id$="lit_office"]').first();
-    const titleSpan = litSpan.length > 0 ? litSpan : heading.find('span').first();
-    const title = words(titleSpan.text() || heading.text());
-    if (title === '') continue;
-    const headerText = words(heading.text());
-    const hidInput = sub(
-      'input[type=hidden][id$="hid_office"], input[type=hidden][name$="hid_office"]',
-    ).first();
-    const officeCode = words(hidInput.attr('value') ?? '') || null;
-    const holderBlocks = sub('.officeData')
-      .toArray()
-      .map((d) => sub(d));
-    blocks.push({ title, headerText, officeCode, holderBlocks });
+  return bodyHtml
+    .split(/<hr[^>]*class=['"]?officeBreak['"]?[^>]*\/?>/iu)
+    .map((chunk) => {
+      const sub = load(`<div>${chunk}</div>`);
+      return officeCard((selector) => sub(selector), true);
+    })
+    .filter((card) => card.title !== '' || card.holderBlocks.length > 0);
+}
+
+function countIn(text: string, pattern: RegExp): number | null {
+  const found = pattern.exec(text)?.[1];
+  return found === undefined ? null : Number.parseInt(found, 10);
+}
+
+function dateAfter(text: string, label: string): string | null {
+  const found = new RegExp(`${label}:\\s*(\\d{1,2}/\\d{1,2}/(?:19|20)?\\d\\d)(?!\\d)`, 'iu').exec(
+    text,
+  )?.[1];
+  return found === undefined ? null : parseUsDate(found);
+}
+
+/**
+ * The cards of a page as clean blocks. The boards print the heading, the seats and the term years
+ * on an office's first card only and draw a break line after its last one: a card without a heading
+ * takes those of the card before it, unless a break or another office code stands between. A page
+ * with a heading that follows no break draws its lines some other way, and no card without a heading
+ * is read there. Reads only the first child (the person) and the last (the dates) of a holder; the
+ * children between hold addresses, phones and emails.
+ */
+function ohioBoeBlocks($: CheerioAPI): OhioBoeBlock[] {
+  type Office = Pick<OhioBoeBlock, 'title' | 'totalSeats' | 'termYears' | 'officeCode'>;
+  const unknown = { title: '', totalSeats: null, termYears: null };
+  let office: Office | null = null;
+  let code: string | null = null;
+  const blocks: OhioBoeBlock[] = [];
+  const cards = officeCards($);
+  const drawn = cards.every((card) => card.title === '' || card.afterBreak);
+  for (const card of cards) {
+    if (card.title !== '') {
+      const rest = card.headerText.startsWith(card.title)
+        ? card.headerText.slice(card.title.length)
+        : card.headerText;
+      office = {
+        title: card.title,
+        totalSeats: countIn(rest, /Total\s+Seats:\s*(\d{1,3})\b/iu),
+        termYears: countIn(rest, /\((\d{1,2})\s+Year\s+Term\)/iu),
+        officeCode: card.officeCode,
+      };
+      code = null;
+    } else if (
+      office === null ||
+      !drawn ||
+      card.afterBreak ||
+      (card.officeCode !== null && code !== null && card.officeCode !== code)
+    ) {
+      office = { ...unknown, officeCode: card.officeCode };
+    }
+    code = card.officeCode ?? code;
+    for (const holder of card.holderBlocks) {
+      const children = holder.children();
+      const person = children.length < 2 ? '' : words(children.first().text());
+      const dates = children.length < 2 ? '' : words(children.last().text());
+      const vacant = /\b(?:vacant|vacancy|unfilled|no\s+candidate)\b/iu.test(person);
+      const match = HOLDER_LINE_RE.exec(person);
+      blocks.push({
+        ...office,
+        name: vacant ? '' : words(match?.[1] ?? ''),
+        party: vacant ? null : (match?.[2]?.toUpperCase() ?? null),
+        termBegin: dateAfter(dates, 'Commences'),
+        termEnd: dateAfter(dates, 'Expires'),
+        nextElection: dateAfter(dates, 'Next\\s+Election'),
+        status: vacant ? 'vacant' : /\*Appointed\*/iu.test(person) ? 'appointed' : '',
+      });
+    }
   }
   return blocks;
 }
+
+/** The clean blocks of one county's page and the day it was last updated; null for another page. */
+export function readOhioBoeBlocks(
+  html: string,
+  opts: { readonly readOn: string; readonly maxStaleDays?: number },
+): { readonly asOf: string; readonly blocks: readonly OhioBoeBlock[] } | null {
+  if (!isValidIsoDate(opts.readOn) || isOhioBoeMaintenancePage(html)) return null;
+  const $ = load(html);
+  const stamps = [
+    ...words($('body').text()).matchAll(
+      /The Elected Official Information was last updated:\s*(\d{1,2}\/\d{1,2}\/(?:20)?\d\d)\s+\d{1,2}:\d\d:\d\d\s+[AP]M/gu,
+    ),
+  ];
+  const asOf = parseUsDate(stamps[0]?.[1] ?? '');
+  if (stamps.length !== 1 || asOf === null) return null;
+  if (!isFreshOhioBoePage(asOf, opts.readOn, opts.maxStaleDays)) return null;
+  return { asOf, blocks: ohioBoeBlocks($) };
+}
+
+/** Whether a page's own date is at most `maxStaleDays` before the day it was read. */
+export function isFreshOhioBoePage(
+  asOf: string,
+  readOn: string,
+  maxStaleDays: number = MAX_STALE_DAYS,
+): boolean {
+  return asOf <= readOn && Date.parse(readOn) - Date.parse(asOf) <= maxStaleDays * 86_400_000;
+}
+
+/** One office of one county's page, whatever ward or term its heading adds. */
+export function ohioOfficeKey(row: Pick<DirectoryRow, 'unit' | 'officeTitle' | 'seat'>): string {
+  return [row.unit.kind ?? '', row.unit.name, row.officeTitle ?? '', row.seat ?? '']
+    .join(SEP)
+    .toLowerCase();
+}
+
+/** Seats a whole board of each kind can have; another number belongs to a part of the board. */
+function boardSizeOf(kind: string | null, title: string, seats: number | null): number | null {
+  if (seats === null) return null;
+  if (kind === 'township' || title === 'County Commissioner') return seats === 3 ? seats : null;
+  if (kind === 'village' || kind === 'school_district')
+    return seats >= 5 && seats <= 9 ? seats : null;
+  return null;
+}
+
+/**
+ * The people in office on `today` as directory rows. An office with more people than its printed
+ * seats is withheld whole. `readOn` is the day the page was read, which can lie before `today`.
+ */
+export function ohioBoeRows(
+  blocks: readonly OhioBoeBlock[],
+  opts: {
+    readonly county: string;
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly today: string;
+    readonly asOf: string;
+  },
+): Omit<ParsedOhioBoeReport, 'asOf'> {
+  const counts = {
+    offices: 0,
+    vacant: 0,
+    skippedNonLocal: 0,
+    skippedAppointedStaff: 0,
+    noOffice: 0,
+    noPlace: 0,
+    overSeats: 0,
+    invalid: 0,
+    accepted: 0,
+  };
+  const groups = new Map<string, OhioBoeBlock[]>();
+  for (const block of blocks) {
+    const key = [block.title, block.officeCode ?? '', block.totalSeats ?? ''].join(SEP);
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, [block]);
+    else group.push(block);
+  }
+  counts.offices = groups.size;
+
+  const unknownCodes = new Set<string>();
+  const kept: { readonly office: OhioOffice; readonly rows: readonly ParsedOhioBoeRow[] }[] = [];
+  const offices = new Map<string, number>();
+  const answer = (office: OhioOffice, people: number): void => {
+    const key = ohioOfficeKey(office);
+    offices.set(key, (offices.get(key) ?? 0) + people);
+  };
+  for (const group of groups.values()) {
+    const head = group[0];
+    if (head === undefined) continue;
+    const people = group.filter((block) => block.status !== 'vacant');
+    counts.vacant += group.length - people.length;
+    const office = classifyOhioOfficeHeading(head.title, opts.county, head.officeCode);
+    if (office === null) {
+      counts.invalid += people.length;
+      continue;
+    }
+    if (typeof office === 'string') {
+      if (office === 'non_local') counts.skippedNonLocal += people.length;
+      else if (office === 'appointed_staff') counts.skippedAppointedStaff += people.length;
+      else if (office === 'no_office') counts.noOffice += people.length;
+      else {
+        counts.noPlace += people.length;
+        if (head.officeCode !== null) unknownCodes.add(head.officeCode);
+      }
+      continue;
+    }
+
+    if (people.length < group.length) answer(office, Infinity);
+
+    // In office today: a printed end that has not passed, and a start that has come.
+    let sitting = people.filter((block) => {
+      const current =
+        block.termEnd !== null &&
+        block.termEnd >= opts.today &&
+        (block.termBegin === null || block.termBegin <= opts.today);
+      if (!current) counts.invalid += 1;
+      return current;
+    });
+    // On a change of office the old term ends the day the new one starts: the new holder has it.
+    if (head.totalSeats !== null && sitting.length > head.totalSeats) {
+      sitting = sitting.filter((block) => block.termEnd !== opts.today);
+    }
+
+    const rows: ParsedOhioBoeRow[] = [];
+    const seen = new Set<string>();
+    for (const block of sitting) {
+      const holder = BLOCKED_HOLDER_RE.test(block.name) ? null : holderName(block.name);
+      if (
+        holder === null ||
+        holder.first === null ||
+        holder.last === null ||
+        hasUnsafeComma(block.name, holder)
+      ) {
+        counts.invalid += 1;
+        continue;
+      }
+      const nameKey = holder.full.toLowerCase();
+      if (seen.has(nameKey)) continue;
+      seen.add(nameKey);
+      const isAppointed = block.status === 'appointed';
+      const election = block.nextElection;
+      const quote = [
+        block.title,
+        `${block.name}${block.party === null ? '' : ` (${block.party})`}${isAppointed ? ' *Appointed*' : ''}`,
+        `${block.termBegin === null ? '' : `Commences: ${block.termBegin} `}Expires: ${block.termEnd ?? ''}`,
+      ].join(SEP);
+      rows.push({
+        officeCode: block.officeCode,
+        dedupeKey: [
+          office.unit.kind ?? '',
+          office.unit.name.toLowerCase(),
+          // Township names repeat from county to county; no township lies in two counties.
+          office.unit.kind === 'township' ? opts.county.toLowerCase() : '',
+          office.officeTitle.toLowerCase(),
+          (office.seat ?? '').toLowerCase(),
+          nameKey,
+        ].join('|'),
+        row: directoryRow({
+          directory: OH_BOE_LOOKUP.key,
+          unit: office.unit,
+          officeTitle: office.officeTitle,
+          bodyName: office.bodyName,
+          seat: office.seat,
+          holder,
+          party: block.party === null ? null : (PARTY_MAP[block.party] ?? null),
+          termStart: isAppointed ? null : block.termBegin,
+          termEnd: block.termEnd,
+          termYears: block.termYears,
+          selection: isAppointed ? 'appointed' : office.defaultSelection,
+          electionMonth: election === null ? null : Number.parseInt(election.slice(5, 7), 10),
+          electionYears: election === null ? [] : [Number.parseInt(election.slice(0, 4), 10)],
+          bodySize: office.wholeBody
+            ? boardSizeOf(office.unit.kind, office.officeTitle, head.totalSeats)
+            : null,
+          sourceUrl: opts.sourceUrl,
+          quote,
+          readOn: opts.readOn,
+          asOf: opts.asOf,
+        }),
+      });
+    }
+
+    // Board-size safety: withhold the office when more people sit than it has seats.
+    if (head.totalSeats !== null && head.totalSeats >= 1 && rows.length > head.totalSeats) {
+      counts.overSeats += rows.length;
+      continue;
+    }
+    if (rows.length > 0) answer(office, rows.length);
+    kept.push({ office, rows });
+  }
+
+  // A board under two headings has the seats of both, so neither heading gives its size.
+  const boards = new Map<string, number>();
+  const boardOf = (office: OhioOffice) =>
+    [office.unit.kind ?? '', office.unit.name, office.officeTitle].join(SEP);
+  for (const { office } of kept) {
+    boards.set(boardOf(office), (boards.get(boardOf(office)) ?? 0) + 1);
+  }
+  const rows = kept.flatMap(({ office, rows: own }) =>
+    boards.get(boardOf(office)) === 1
+      ? own
+      : own.map((item) => ({ ...item, row: { ...item.row, bodySize: null } })),
+  );
+  counts.accepted = rows.length;
+  return { rows, counts, unknownCodes: [...unknownCodes].sort(byteOrder), offices };
+}
+
+const NO_ROWS = {
+  rows: [],
+  counts: {
+    offices: 0,
+    vacant: 0,
+    skippedNonLocal: 0,
+    skippedAppointedStaff: 0,
+    noOffice: 0,
+    noPlace: 0,
+    overSeats: 0,
+    invalid: 0,
+    accepted: 0,
+  },
+  unknownCodes: [],
+  offices: new Map<string, number>(),
+} as const;
 
 /**
  * Parses an Ohio lookup.boe.ohio.gov X3 (or compatible) HTML report into validated `DirectoryRow`
@@ -514,190 +639,16 @@ export function parseOhioBoeLookupHtml(
     readonly maxStaleDays?: number;
   },
 ): ParsedOhioBoeReport {
-  const counts = {
-    offices: 0,
-    vacant: 0,
-    skippedNonLocal: 0,
-    skippedAppointedStaff: 0,
-    overSeats: 0,
-    invalid: 0,
-    accepted: 0,
+  const page = readOhioBoeBlocks(html, opts);
+  if (page === null) return { asOf: null, ...NO_ROWS };
+  return {
+    asOf: page.asOf,
+    ...ohioBoeRows(page.blocks, { ...opts, today: opts.readOn, asOf: page.asOf }),
   };
-  const empty: ParsedOhioBoeReport = { asOf: null, rows: [], counts };
-  if (!isValidIsoDate(opts.readOn) || isOhioBoeMaintenancePage(html)) return empty;
-
-  const $ = load(html);
-  const stamps = [
-    ...words($('body').text()).matchAll(
-      /The Elected Official Information was last updated:\s*(\d{1,2}\/\d{1,2}\/(?:20)?\d\d)\s+\d{1,2}:\d\d:\d\d\s+[AP]M/gu,
-    ),
-  ];
-  const asOf = parseUsDate(stamps[0]?.[1] ?? '');
-  const maxStaleDays = opts.maxStaleDays ?? MAX_STALE_DAYS;
-  if (
-    stamps.length !== 1 ||
-    asOf === null ||
-    asOf > opts.readOn ||
-    Date.parse(opts.readOn) - Date.parse(asOf) > maxStaleDays * 86_400_000
-  ) {
-    return empty;
-  }
-
-  const blocks = extractOfficeBlocks($);
-  counts.offices = blocks.length;
-  if (blocks.length === 0) return { asOf, rows: [], counts };
-
-  const parsedRows: ParsedOhioBoeRow[] = [];
-
-  for (const block of blocks) {
-    const classified = classifyOhioOfficeHeading(block.title, opts.county);
-    if (classified === 'non_local') {
-      counts.skippedNonLocal += 1;
-      continue;
-    }
-    if (classified === 'appointed_staff') {
-      counts.skippedAppointedStaff += 1;
-      continue;
-    }
-    if (classified === null) {
-      counts.invalid += 1;
-      continue;
-    }
-
-    const headerRest = block.headerText.startsWith(block.title)
-      ? block.headerText.slice(block.title.length)
-      : block.headerText;
-    const termYearsMatch = /\((\d{1,2})\s+Year\s+Term\)/iu.exec(headerRest);
-    const termYears = termYearsMatch?.[1] ? Number.parseInt(termYearsMatch[1], 10) : null;
-    const totalSeatsMatch = /Total\s+Seats:\s*(\d+)/iu.exec(headerRest);
-    const totalSeats = totalSeatsMatch?.[1] ? Number.parseInt(totalSeatsMatch[1], 10) : null;
-    const bodySize = totalSeats !== null && totalSeats >= 1 && totalSeats <= 50 ? totalSeats : null;
-
-    const officeCandidates: ParsedOhioBoeRow[] = [];
-    const seenInOffice = new Set<string>();
-
-    for (const dataBlock of block.holderBlocks) {
-      const children = dataBlock.children();
-      if (children.length < 2) {
-        counts.invalid += 1;
-        continue;
-      }
-      // Read ONLY first child (name/party/appointed) and last child (term dates);
-      // all middle divs hold residential/office addresses, phones, and emails and are ignored.
-      const personText = words(children.first().text());
-      const datesText = words(children.last().text());
-
-      if (/\b(?:vacant|vacancy)\b/iu.test(personText)) {
-        counts.vacant += 1;
-        continue;
-      }
-
-      const personMatch = HOLDER_LINE_RE.exec(personText);
-      const rawName = words(personMatch?.[1] ?? '');
-      const rawPartyCode = personMatch?.[2]?.toUpperCase() ?? null;
-      const isAppointed = /\*Appointed\*/iu.test(personText);
-
-      if (rawName === '' || BLOCKED_HOLDER_RE.test(rawName)) {
-        counts.invalid += 1;
-        continue;
-      }
-      const holder = holderName(rawName);
-      if (
-        holder === null ||
-        holder.first === null ||
-        holder.last === null ||
-        hasUnsafeComma(rawName, holder)
-      ) {
-        counts.invalid += 1;
-        continue;
-      }
-
-      const commMatch = /Commences:\s*(\d{1,2}\/\d{1,2}\/(?:19|20)?\d\d)/iu.exec(datesText);
-      const expMatch = /Expires:\s*(\d{1,2}\/\d{1,2}\/(?:19|20)?\d\d)/iu.exec(datesText);
-      const nextMatch = /Next\s+Election:\s*(\d{1,2}\/\d{1,2}\/(?:19|20)?\d\d)/iu.exec(datesText);
-
-      const termStart = commMatch?.[1] ? parseUsDate(commMatch[1]) : null;
-      const termEnd = expMatch?.[1] ? parseUsDate(expMatch[1]) : null;
-      const nextElection = nextMatch?.[1] ? parseUsDate(nextMatch[1]) : null;
-
-      // Require an explicit, unexpired term end date, and do not emit future-commencing officers-elect.
-      if (termEnd === null || termEnd <= opts.readOn) {
-        counts.invalid += 1;
-        continue;
-      }
-      if (termStart !== null && termStart > opts.readOn) {
-        counts.invalid += 1;
-        continue;
-      }
-
-      const party = rawPartyCode !== null ? (PARTY_MAP[rawPartyCode] ?? null) : null;
-      const selection = isAppointed ? 'appointed' : classified.defaultSelection;
-      const electionYears =
-        nextElection !== null ? [Number.parseInt(nextElection.slice(0, 4), 10)] : [];
-      const electionMonth =
-        nextElection !== null ? Number.parseInt(nextElection.slice(5, 7), 10) : null;
-
-      const nameKey = holder.full.toLowerCase();
-      if (seenInOffice.has(nameKey)) continue;
-      seenInOffice.add(nameKey);
-
-      const safeDatesQuote = [
-        termStart !== null ? `Commences: ${termStart}` : null,
-        `Expires: ${termEnd}`,
-      ]
-        .filter((part): part is string => part !== null)
-        .join(' ');
-      const quote = [block.title, personText, safeDatesQuote].join(SEP);
-
-      const dedupeKey = [
-        classified.unit.kind ?? '',
-        classified.unit.name.toLowerCase(),
-        classified.officeTitle.toLowerCase(),
-        (classified.seat ?? '').toLowerCase(),
-        nameKey,
-      ].join('|');
-
-      officeCandidates.push({
-        officeCode: block.officeCode,
-        dedupeKey,
-        row: directoryRow({
-          directory: OH_BOE_LOOKUP.key,
-          unit: classified.unit,
-          officeTitle: classified.officeTitle,
-          bodyName: classified.bodyName,
-          seat: classified.seat,
-          holder,
-          party,
-          termStart: isAppointed ? null : termStart,
-          termEnd,
-          termYears,
-          selection,
-          electionMonth,
-          electionYears,
-          bodySize,
-          sourceUrl: opts.sourceUrl,
-          quote,
-          readOn: opts.readOn,
-          asOf,
-        }),
-      });
-    }
-
-    // Board-size safety: withhold an office block when parsed active holders exceed declared seats.
-    if (bodySize !== null && officeCandidates.length > bodySize) {
-      counts.overSeats += officeCandidates.length;
-      continue;
-    }
-
-    parsedRows.push(...officeCandidates);
-  }
-
-  counts.accepted = parsedRows.length;
-  return { asOf, rows: parsedRows, counts };
 }
 
 /**
- * Deduplicates multi-county districts (such as cross-county school districts) across county reports,
+ * One row for each person and office, of one county's page or of several that spell a name alike,
  * keeping the row with the latest termStart (or latest termEnd as tie-breaker).
  */
 export function mergeOhioBoeCountyRows(rows: readonly ParsedOhioBoeRow[]): DirectoryRow[] {
@@ -789,7 +740,7 @@ export async function readOhioBoeLookup(
   const counties = opts?.counties ?? OH_BOE_LOOKUP_COUNTIES;
   const category = opts?.category ?? OH_BOE_DEFAULT_CATEGORY;
 
-  const collected: ParsedOhioBoeRow[] = [];
+  const collected: DirectoryRow[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
   let documents = 0;
@@ -823,8 +774,10 @@ export async function readOhioBoeLookup(
       readOn: ctx.today,
       category,
     });
-    unread += parsed.counts.invalid + parsed.counts.overSeats;
-    collected.push(...parsed.rows);
+    unread += parsed.counts.invalid + parsed.counts.overSeats + parsed.counts.noPlace;
+    // Each county keeps its own rows: two counties spell one person's name in two ways, so a town or
+    // district they share is settled for the whole office, not name by name.
+    collected.push(...mergeOhioBoeCountyRows(parsed.rows));
   }
 
   if (documents === 0) {
@@ -838,8 +791,7 @@ export async function readOhioBoeLookup(
     return readFailure(directory, { kind: 'fetch_error', url: failed[0] ?? OH_BOE_LOOKUP.url });
   }
 
-  const merged = mergeOhioBoeCountyRows(collected);
-  const { rows, droppedContact } = cleanRows(merged);
+  const { rows, droppedContact } = cleanRows(collected);
   if (rows.length === 0) {
     return { kind: 'format', directory, url: OH_BOE_LOOKUP.url };
   }

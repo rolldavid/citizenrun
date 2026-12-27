@@ -197,13 +197,14 @@ describe('Hawaii, the merged template', () => {
       ['state-senate', 'hi_senate'],
       ['state-house', 'hi_primary_general'],
     ]);
-    // The counties' 16 entries; Honolulu's type with the municipal family's 11 entries and the
-    // counties family's prosecuting attorney; the appointed school system with none.
+    // The counties' 16 entries; Honolulu's type with the municipal family's 43 entries (mayor,
+    // 9 council districts, 33 neighborhood boards) and the counties family's prosecuting attorney;
+    // the appointed school system with none.
     expect(
       template.government_types.map((t) => [t.key, t.kind, t.elected.value, t.offices.length]),
     ).toEqual([
       ['county', 'county', true, 16],
-      ['municipality', 'city', true, 12],
+      ['municipality', 'city', true, 44],
       ['school-district', 'school_district', false, 0],
     ]);
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
@@ -330,14 +331,16 @@ describe('Hawaii, the merged template', () => {
   });
 
   it('Honolulu takes its charter offices by district', () => {
-    // The municipal family's mayor, nine council districts I to IX and the neighborhood boards'
-    // placeholder entry, and the counties family's prosecuting attorney, on the one type.
+    // The municipal family's mayor, nine council districts I to IX and 33 real neighborhood boards
+    // (438 seats total), and the counties family's prosecuting attorney, on the one type.
     const r = family('municipal');
     const own = 'tiger:place:1571550';
-    expect(rows(r, HONOLULU)).toEqual(
+    const allHonolulu = rows(r, HONOLULU);
+    const nonNeighborhood = allHonolulu.filter((row) => row[1] !== 'city-officer');
+    const neighborhood = allHonolulu.filter((row) => row[1] === 'city-officer');
+    expect(nonNeighborhood).toEqual(
       sorted([
         ['Mayor of the City and County of Honolulu', 'mayor', 1, false, own],
-        ['Honolulu Neighborhood Board Member', 'city-officer', 1, true, own],
         [
           'Prosecuting Attorney of the City and County of Honolulu',
           'district-attorney',
@@ -354,6 +357,9 @@ describe('Hawaii, the merged template', () => {
         ]),
       ] satisfies Row[]),
     );
+    expect(neighborhood).toHaveLength(33);
+    expect(neighborhood.reduce((sum, row) => sum + row[2], 0)).toBe(438);
+    expect(neighborhood.every((row) => !row[3] && row[4] === own)).toBe(true);
     expect(datesOf(r, HONOLULU, 'Mayor of the City and County of Honolulu')).toEqual(
       NONPARTISAN_2028,
     );
@@ -369,7 +375,7 @@ describe('Hawaii, the merged template', () => {
       NONPARTISAN_2028,
     );
     // The neighborhood boards: the third Friday in May of odd years.
-    expect(datesOf(r, HONOLULU, 'Honolulu Neighborhood Board Member')).toEqual([
+    expect(datesOf(r, HONOLULU, 'Hawaii Kai Neighborhood Board No. 1 Member')).toEqual([
       ['2027-05-21', 'general', null],
       ['2029-05-18', 'general', null],
     ]);
@@ -596,14 +602,29 @@ describe('Hawaii statute pass, merged', () => {
       ['transit-service-fares', 3, HONOLULU_CHARTER],
       ['zoning-land-use', 3, HONOLULU_CHARTER],
     ]);
-    // Neighborhood Plan § 2-14-102(a): boards elected in May 2027 serve from 1 July 2027; the
-    // placeholder office has no power rows.
-    expect(powerRows('municipal', HONOLULU, 'Honolulu Neighborhood Board Member')).toEqual([]);
+    // Neighborhood Plan § 2-14-102(a): all 33 boards elected in May 2027 serve from 1 July 2027
+    // and carry their cited Neighborhood Plan powers.
+    expect(powerRows('municipal', HONOLULU, 'Hawaii Kai Neighborhood Board No. 1 Member')).toEqual([
+      [
+        'local-transport-funding',
+        1,
+        'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf',
+      ],
+      [
+        'zoning-land-use',
+        1,
+        'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf',
+      ],
+    ]);
     const boards = family('municipal')
       .template.template.government_types.flatMap((t) => t.offices)
-      .find((o) => o.key === 'honolulu-neighborhood-board');
-    expect(boards?.term_start?.citation).toBe('Neighborhood Plan § 2-14-102(a)');
-    expect(boards?.term_start && termStartDate(boards.term_start.value, 2027)).toBe('2027-07-01');
+      .filter((o) => o.key.startsWith('honolulu-neighborhood-board-'));
+    expect(boards).toHaveLength(33);
+    expect(boards.reduce((sum, b) => sum + (b.seats.count?.value ?? 0), 0)).toBe(438);
+    expect(boards[0]?.term_start?.citation).toBe('Neighborhood Plan § 2-14-102(a)');
+    expect(boards[0]?.term_start && termStartDate(boards[0].term_start.value, 2027)).toBe(
+      '2027-07-01',
+    );
   });
 
   it('courts: no judge, county set or retention contest reaches the merged runs', () => {

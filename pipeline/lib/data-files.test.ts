@@ -14,6 +14,7 @@ import {
   ExecutiveActionIssuesFileSchema,
   FundingTopicsFileSchema,
   PartiesFileSchema,
+  PrecinctMapsSchema,
   PrecinctRolloutSchema,
   RegistryEntrySchema,
   REGISTER_FILES,
@@ -26,6 +27,7 @@ import {
   WaveDatesSchema,
   checkMedslOfficeMap,
   checkPowerPhrases,
+  checkPrecinctMaps,
   checkSearchSynonyms,
   hasMarker,
   loadBoundarySources,
@@ -37,7 +39,9 @@ import {
   loadMedslOfficeMap,
   loadParties,
   loadPhotoTerms,
+  loadPrecinctMaps,
   loadPrecinctRollout,
+  precinctMapForState,
   loadPowerPhrases,
   loadPowers,
   loadRegistries,
@@ -89,15 +93,25 @@ import {
   parseCountyCombinedOfficesCsv,
   SPECIAL_ELECTIONS_FILE,
   SpecialElectionsFileSchema,
+  UNOPPOSED_RULES_FILE,
   WINNER_HOLDS_FILE,
   WinnerHoldsFileSchema,
   loadSpecialElections,
+  loadUnopposedRules,
   loadWinnerHolds,
   COUNTY_LOCAL_DIRECTORIES_FILE,
   CountyLocalDirectoriesFileSchema,
   loadCountyLocalDirectories,
   loadCountyLocalDirectoriesSync,
+  SEASON_FILINGS_FILE,
+  SeasonFilingsFileSchema,
+  loadSeasonFilings,
+  SPECIAL_WATCH_LIST_FILE,
+  SpecialWatchListFileSchema,
+  loadSpecialWatchList,
 } from './data-files.ts';
+import { loadCrawlRegistries } from '../crawl/registry-schema.ts';
+import { chooseListLink } from './reachability.ts';
 import type {
   DataFileFinding,
   RecordsFiles,
@@ -384,6 +398,7 @@ describe('the register files', () => {
       'il-regional-enr',
       'il-sbe-results',
       'in-results',
+      'ks-local-results',
       'ks-sos-results',
       'ky-sbe-results',
       'la-results',
@@ -435,6 +450,7 @@ describe('the register files', () => {
       'tx-tlc-results',
       'ut-ltgov-results',
       'va-results',
+      'vt-sos-open-results',
       'vt-sos-results',
       'wa-results',
       'wi-county-canvass',
@@ -917,6 +933,7 @@ describe('sourceHostRules', () => {
       'sos.nh.gov',
       'sos.tn.gov',
       'sos.wyo.gov',
+      'static.electionresults.vermont.gov',
       'va2.elstats.civera.com',
       'vote.delawarecountyohio.gov',
       'vote.franklincountyohio.gov',
@@ -938,6 +955,7 @@ describe('sourceHostRules', () => {
       'www.elections.il.gov',
       'www.enr-scvotes.org',
       'www.gogebic.gov',
+      'www.ike-lab.com',
       'www.livevoterturnout.com',
       'www.mackinaccounty.net',
       'www.maine.gov',
@@ -1756,6 +1774,7 @@ const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntri
     'medsl-office-map.yaml',
     'office-types.yaml',
     'bundle-withholds.yaml',
+    'precinct-maps.yaml',
   ].map((file) => [file, true]),
 );
 
@@ -3309,6 +3328,95 @@ describe('data/precinct-rollout.yaml', () => {
   });
 });
 
+describe('data/precinct-maps.yaml', () => {
+  it('validates the committed precinct map register and verifies every dataset exists in sources.yaml', async () => {
+    const [maps, sources] = await Promise.all([loadPrecinctMaps(), loadSources()]);
+    expect(maps.length).toBeGreaterThan(0);
+    const sourceIds = new Set(sources.map((s) => s.id));
+    expect(checkPrecinctMaps(maps, sourceIds)).toEqual([]);
+    const mi = precinctMapForState(maps, 'MI');
+    expect(mi).not.toBeNull();
+    expect(mi?.state_fips).toBe('26');
+    expect(mi?.dataset).toBe('mi-sos-precincts');
+    expect(mi?.expected_count).toBe(3895);
+    expect(mi?.expected_counties).toBe(83);
+    expect(mi?.replaces_2020_vtd).toBe(true);
+    const indiana = precinctMapForState(maps, 'IN');
+    expect(indiana).not.toBeNull();
+    expect(indiana?.state_fips).toBe('18');
+    expect(indiana?.dataset).toBe('in-gio-precincts');
+    expect(indiana?.object_id_field).toBe('objectid');
+    expect(indiana?.expected_count).toBe(5121);
+    expect(indiana?.expected_counties).toBe(92);
+    expect(indiana?.replaces_2020_vtd).toBe(true);
+    expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
+  });
+
+  it('rejects mismatched state_fips, duplicate states, invalid counties, and missing pagination bounds', () => {
+    const base = {
+      state: 'IN',
+      state_fips: '18',
+      dataset: 'in-precincts',
+      edition: '2026-09-11',
+      map_year: 2026,
+      format: 'arcgis_geojson',
+      url: 'https://gisdata.in.gov/server/rest/services/Hosted/Voting_District_Boundaries_2026/FeatureServer/0',
+      source_url: 'https://gisdata.in.gov/',
+      key_field: 'p26_stfid',
+      county_field: 'p26county',
+      county_fips_mode: '3digit',
+      label_field: 'p26',
+      expected_count: 5121,
+      expected_counties: 92,
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+    };
+    expect(() =>
+      parseYamlWith(stringify([base]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
+    ).not.toThrow();
+
+    // Wrong state_fips
+    expect(() =>
+      parseYamlWith(
+        stringify([{ ...base, state_fips: '26' }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // Duplicate state
+    expect(() =>
+      parseYamlWith(
+        stringify([base, { ...base, dataset: 'in-precincts-2' }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // County not belonging to state_fips
+    expect(() =>
+      parseYamlWith(
+        stringify([{ ...base, expected_counties: 1, counties: ['26125'] }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+
+    // Missing max_record_count for arcgis_geojson
+    const noPage = { ...base } as Record<string, unknown>;
+    delete noPage['max_record_count'];
+    expect(() =>
+      parseYamlWith(stringify([noPage]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
+    ).toThrow(DataFileError);
+
+    // Unregistered dataset id reported by checkPrecinctMaps
+    expect(checkPrecinctMaps([base as never], new Set(['mi-sos-precincts']))).toEqual([
+      '[0] (IN): dataset in-precincts is not registered in data/sources.yaml',
+    ]);
+  });
+});
+
 describe("state donors' category keys (D-946)", () => {
   const LABEL = 'data/funding/states/ZZ/donors.yaml';
   const DONOR = {
@@ -3670,12 +3778,15 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(60);
+    expect(entries).toHaveLength(85);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(63);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
+    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });
 
-  it('rejects duplicate ids, filing closes after election, http urls, and missing target keys', () => {
+  it('rejects duplicate ids, invalid kind, filing closes after election, http urls, and missing target keys', () => {
     const valid = [
       '- id: zz-2027-sample-special',
       '  state: ZZ',
@@ -3693,6 +3804,24 @@ describe('data/special-elections.yaml', () => {
       "  verified_on: '2026-12-24'",
     ].join('\n');
     expect(problemsOf(valid, SpecialElectionsFileSchema)).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: general\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: primary\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('  state: ZZ\n', '  state: ZZ\n  kind: recall\n'),
+        SpecialElectionsFileSchema,
+      ),
+    ).not.toEqual([]);
     expect(problemsOf(`${valid}\n${valid}`, SpecialElectionsFileSchema)).not.toEqual([]);
     expect(
       problemsOf(valid.replace('2027-01-12', '2027-04-10'), SpecialElectionsFileSchema),
@@ -3734,10 +3863,12 @@ describe('campaign finance source register entries', () => {
 describe('data/winner-holds.yaml', () => {
   it('validates the committed winner holds file and returns frozen entries', async () => {
     const entries = await loadWinnerHolds();
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(4);
     expect(entries.map((entry) => entry.id)).toEqual([
       'ar-2026-boone-county-assessor',
       'tx-2026-house-93',
+      'or-2025-prairie-city-mayor-recall',
+      'or-2026-lake-county-sd7-pos2-recall',
     ]);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
@@ -3770,6 +3901,53 @@ describe('data/winner-holds.yaml', () => {
     try {
       await expect(loadWinnerHolds(dir)).resolves.toEqual([]);
       expect(WINNER_HOLDS_FILE).toBe('winner-holds.yaml');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/unopposed-rules.csv', () => {
+  it('validates the committed unopposed rules table covering all 50 states and DC', async () => {
+    const rules = await loadUnopposedRules();
+    expect(rules.length).toBeGreaterThanOrEqual(70);
+    const states = new Set(rules.map((r) => r.state));
+    expect(states.size).toBe(51);
+    expect(Object.isFrozen(rules)).toBe(true);
+    expect(Object.isFrozen(rules[0])).toBe(true);
+
+    // California school boards are seated without a board of supervisors appointment resolution.
+    const caSchools = rules.find((r) => r.state === 'CA' && r.office_levels.includes('school'));
+    expect(caSchools).toMatchObject({
+      rule_class: 'A',
+      policy: 'off_ballot_declared',
+      on_ballot: 'no',
+    });
+    // Mississippi requires every race on the ballot to be unopposed (off_ballot_if_local_vote).
+    const ms = rules.find((r) => r.state === 'MS');
+    expect(ms).toMatchObject({
+      rule_class: 'A',
+      policy: 'off_ballot_if_local_vote',
+    });
+    // Class C town rows never allow off-ballot seating.
+    const ncTowns = rules.find((r) => r.state === 'NC' && r.office_levels.includes('municipal'));
+    expect(ncTowns).toMatchObject({ rule_class: 'C', policy: 'writein_can_beat' });
+    const nyLocal = rules.find((r) => r.state === 'NY' && r.office_levels.includes('municipal'));
+    expect(nyLocal).toMatchObject({ rule_class: 'C', policy: 'writein_can_beat' });
+  });
+
+  it('rejects Class C/D rows that permit off-ballot seating and returns empty when absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-unopposed-rules-'));
+    try {
+      await expect(loadUnopposedRules(dir)).resolves.toEqual([]);
+      expect(UNOPPOSED_RULES_FILE).toBe('unopposed-rules.csv');
+
+      const badCsv = [
+        'state,scope,office_levels,rule_class,policy,on_ballot,write_in_rule,winner_is_certain_from,minimum_votes,exceptions,statute,statute_url,verification_status,evidence_paper,publisher',
+        'NC,municipal,municipal,C,off_ballot_declared,yes,any write-in,canvass,one_vote,,G.S. 163-123,https://www.ncleg.gov/,verified_statute,results,SBE',
+      ].join('\n');
+      await writeFile(join(dir, UNOPPOSED_RULES_FILE), badCsv);
+      await expect(loadUnopposedRules(dir)).rejects.toThrow(/Class C\/D/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -3961,6 +4139,225 @@ describe('data/county-combined-offices.csv', () => {
     try {
       await expect(loadCountyCombinedOffices(dir)).resolves.toEqual([]);
       expect(COUNTY_COMBINED_OFFICES_FILE).toBe('county-combined-offices.csv');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/filings/season-2027.yaml', () => {
+  it('validates the committed 2027 season table, repaired DC watch address, and KY party filing window', async () => {
+    const entries = await loadSeasonFilings();
+    expect(entries).toHaveLength(2);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
+    expect(SEASON_FILINGS_FILE).toBe(join('filings', 'season-2027.yaml'));
+
+    const byId = new Map(entries.map((entry) => [entry.id, entry]));
+    const dc = byId.get('dc-2027-04-06-council-special');
+    expect(dc).toMatchObject({
+      state: 'DC',
+      election_date: '2027-04-06',
+      election_kind: 'special',
+      office_count: 2,
+      opens_on: '2026-11-16',
+      closes_on: '2027-01-06',
+      closes_time: '17:00',
+      hourly_watch_from: '2027-01-04',
+      hourly_watch_to: '2027-01-07',
+      list_url: 'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
+      readers: ['dc-boe-special-2027'],
+    });
+
+    const ky = byId.get('ky-2027-05-18-statewide-party');
+    expect(ky).toMatchObject({
+      state: 'KY',
+      election_date: '2027-05-18',
+      general_date: '2027-11-02',
+      election_kind: 'primary',
+      office_count: 7,
+      opens_on: '2026-11-04',
+      closes_on: '2027-01-08',
+      closes_time: '16:00',
+      hourly_watch_from: '2027-01-07',
+      hourly_watch_to: '2027-01-08',
+      follow_up_dates: ['2027-01-11'],
+      list_url: 'https://web.sos.ky.gov/CandidateFilings/Default.aspx',
+      readers: ['ky-sos', 'ky-sos-statewide'],
+    });
+
+    const sourceIds = new Set((await loadSources()).map((entry) => entry.id));
+    for (const entry of entries) {
+      for (const reader of entry.readers) {
+        expect(sourceIds.has(reader), `${entry.id}:${reader}`).toBe(true);
+      }
+    }
+
+    // DC snapshot entry follows the List of Candidates PDF link and ignores calendar/signature PDFs.
+    const snapshots = await loadSnapshotSources();
+    const dcSnap = snapshots.find((entry) => entry.source === 'dc-boe-special-2027');
+    expect(dcSnap?.state).toBe('DC');
+    expect(dcSnap?.recipe.kind).toBe('discover_get');
+    if (dcSnap?.recipe.kind === 'discover_get') {
+      expect(dcSnap.recipe.page).toBe(
+        'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
+      );
+      const sampleHtml = [
+        '<a href="/getContentAsset/9159d5c1-1703-4bb4-a278-1f4efbff9969/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-APR-6-AL-CM-Special-Election-Calendar-11092026.pdf?language=en">Election Calendar</a>',
+        '<a href="/getContentAsset/08776fc6-332e-4d36-9b26-69b783d9ec2d/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-At-Large-Ward-4-Special-Election-CANDIDATE-LIST_12142026.pdf?language=en">List of Candidates</a>',
+        '<a href="/getContentAsset/bf4cd560-03aa-4036-8a5a-67890affa4f2/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-ALCM_W4CM-Special-Election-Signature-Requirement.pdf?language=en">SIGNATURE REQUIREMENTS</a>',
+      ].join('');
+      expect(chooseListLink(sampleHtml, dcSnap.recipe.page, dcSnap.recipe.link_pattern)).toBe(
+        'https://www.dcboe.org/getContentAsset/08776fc6-332e-4d36-9b26-69b783d9ec2d/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2027-At-Large-Ward-4-Special-Election-CANDIDATE-LIST_12142026.pdf?language=en',
+      );
+    }
+
+    // DC state election office crawl registry watches the repaired special-election page.
+    const { entries: crawlEntries } = await loadCrawlRegistries();
+    const dcOffice = crawlEntries.find(({ entry }) => entry.key === 'dc-state-election-office');
+    expect(dcOffice?.entry.pages).toContainEqual({
+      url: 'https://www.dcboe.org/elections/at-large_member_of_the_council_special_election',
+      page_kind: 'candidate_list_page',
+    });
+  });
+
+  it('rejects duplicate ids, reversed dates, http URLs, and returns empty when absent', async () => {
+    const valid = [
+      '- id: zz-2027-04-06-sample',
+      '  state: ZZ',
+      "  place: 'Fixture City'",
+      "  election_date: '2027-04-06'",
+      '  election_kind: special',
+      "  offices_summary: 'Fixture Council'",
+      "  opens_on: '2026-12-01'",
+      "  closes_on: '2027-01-06'",
+      "  closes_time: '17:00'",
+      "  hourly_watch_from: '2027-01-04'",
+      "  hourly_watch_to: '2027-01-07'",
+      '  list_url: https://elections.example.gov/special',
+      "  watch_signal: 'Candidate list changes'",
+      "  verified_on: '2026-12-27'",
+    ].join('\n');
+
+    expect(problemsOf(valid, SeasonFilingsFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, SeasonFilingsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("opens_on: '2026-12-01'", "opens_on: '2027-02-01'"),
+        SeasonFilingsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("closes_on: '2027-01-06'", "closes_on: '2027-05-01'"),
+        SeasonFilingsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("hourly_watch_from: '2027-01-04'", "hourly_watch_from: '2027-01-10'"),
+        SeasonFilingsFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(problemsOf(valid.replace('https://', 'http://'), SeasonFilingsFileSchema)).not.toEqual(
+      [],
+    );
+
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-season-filings-'));
+    try {
+      await expect(loadSeasonFilings(dir)).resolves.toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('data/filings/special-watch-list.yaml', () => {
+  it('validates the 16 pre-proclamation watched seats across 9 states and DC without duplicating called specials', async () => {
+    const entries = await loadSpecialWatchList();
+    expect(entries).toHaveLength(16);
+    expect(Object.isFrozen(entries)).toBe(true);
+    expect(Object.isFrozen(entries[0])).toBe(true);
+    expect(DATA_FILE_LOADERS['specialWatchList']).toBe(loadSpecialWatchList);
+    expect(SPECIAL_WATCH_LIST_FILE).toBe(join('filings', 'special-watch-list.yaml'));
+
+    const states = [...new Set(entries.map((entry) => entry.state))].sort();
+    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'TN', 'TX', 'WI']);
+    expect(
+      entries
+        .filter((entry) => entry.contingent)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual(['ca-assembly-17', 'dc-council-ward-5', 'mn-us-house-3', 'ny-assembly-92']);
+    expect(
+      entries.filter((entry) => entry.order_source_access === 'blocked').map((e) => e.id),
+    ).toEqual(['tn-senate-31']);
+    expect(entries.every((entry) => entry.status === 'awaiting_order')).toBe(true);
+    expect(entries.every((entry) => entry.watch_from === '2027-01-02')).toBe(true);
+    expect(entries.every((entry) => entry.watch_to === '2027-02-15')).toBe(true);
+
+    // No awaiting_order watched seat is prematurely entered in data/special-elections.yaml.
+    const specials = await loadSpecialElections();
+    const calledSeats = new Set(
+      specials.map(
+        (entry) =>
+          `${entry.state}:${entry.target.office_type_id}:${entry.target.district_key ?? ''}`,
+      ),
+    );
+    for (const watched of entries) {
+      if (watched.status === 'awaiting_order') {
+        const key = `${watched.state}:${watched.office_type_id}:${watched.district_key ?? ''}`;
+        expect(calledSeats.has(key), watched.id).toBe(false);
+      }
+    }
+  });
+
+  it('rejects duplicate ids, mismatched contingency fields, reversed watch window, http URLs, and returns empty when absent', async () => {
+    const valid = [
+      '- id: zz-senate-1',
+      '  state: ZZ',
+      "  seat: 'Senate 1'",
+      '  office_type_id: state-senate',
+      "  district_key: 'tiger:sldu:99001'",
+      "  reason: 'Seat expected to open January 3, 2027'",
+      '  contingent: false',
+      '  contingent_on: null',
+      '  order_source_url: https://governor.example.gov/news',
+      '  order_source_access: reachable',
+      "  watch_from: '2027-01-02'",
+      "  watch_to: '2027-02-15'",
+      '  status: awaiting_order',
+      "  verified_on: '2026-12-27'",
+    ].join('\n');
+
+    expect(problemsOf(valid, SpecialWatchListFileSchema)).toEqual([]);
+    expect(problemsOf(`${valid}\n${valid}`, SpecialWatchListFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('contingent: false', 'contingent: true'),
+        SpecialWatchListFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace('contingent_on: null', "contingent_on: 'zz-other-seat'"),
+        SpecialWatchListFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(
+        valid.replace("watch_from: '2027-01-02'", "watch_from: '2027-03-01'"),
+        SpecialWatchListFileSchema,
+      ),
+    ).not.toEqual([]);
+    expect(
+      problemsOf(valid.replace('https://', 'http://'), SpecialWatchListFileSchema),
+    ).not.toEqual([]);
+
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-special-watch-'));
+    try {
+      await expect(loadSpecialWatchList(dir)).resolves.toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

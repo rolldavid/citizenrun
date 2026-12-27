@@ -10,6 +10,7 @@ import {
   BElectionSchema,
   BElectorContestSchema,
   BGeometrySchema,
+  BJurisdictionSchema,
   BOfficeSchema,
   RefIdSchema,
   text,
@@ -173,6 +174,11 @@ import {
   type DistrictHistory,
 } from './shared/district-history.ts';
 import { SEAT_VOTES, SeatVotes, loadSeatVotes, type SeatVoteRow } from './shared/seat-votes.ts';
+import {
+  buildJurisdictionMatchMap,
+  loadUncontestedWinnersForState,
+} from './derive/unopposed-holders.ts';
+import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S07_RESULTS_FILES = Object.freeze({
@@ -225,6 +231,8 @@ export type S07ResultsDeps = {
   readonly historyDate?: string;
   /** One source's past election; runHistory unless a test gives another. */
   readonly runHistory?: typeof runHistory;
+  /** Optional supplier of verified off-ballot unopposed winners merged with ballot precedence. */
+  readonly loadUnopposedWinners?: typeof loadUncontestedWinnersForState;
   /** Optional official House Clerk top federal contest benchmarks for precinct file completeness checks. */
   readonly houseClerkBenchmarks?: readonly HouseClerkBenchmark[];
 };
@@ -1674,6 +1682,83 @@ async function runPart(
     datasets,
   });
 
+  const appendUnopposedResults = async (
+    rows: readonly Readonly<Record<string, unknown>>[],
+    coverage: readonly Readonly<Record<string, unknown>>[],
+  ): Promise<{
+    readonly results: readonly Readonly<Record<string, unknown>>[];
+    readonly coverage: readonly Readonly<Record<string, unknown>>[];
+  }> => {
+    const loader = deps.loadUnopposedWinners ?? loadUncontestedWinnersForState;
+    const winners = await loader(ctx, state);
+    if (winners.length === 0) {
+      return { results: rows, coverage };
+    }
+    const allOffices = [
+      ...((await loadStageRows(ctx, 's02-known', state, 'offices', BOfficeSchema)) ?? []),
+      ...((await loadStageRows(ctx, 's02-coops', state, 'offices', BOfficeSchema)) ?? []),
+      ...((await loadStageRows(ctx, 's04-expand', state, 'offices', BOfficeSchema)) ?? []),
+    ];
+    if (allOffices.length === 0) {
+      return { results: rows, coverage };
+    }
+    const allRefs = [
+      ...((await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+        []),
+      ...((await loadStageRows(ctx, 's02-coops', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+        []),
+      ...((await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+        []),
+    ];
+    const jurisdictions =
+      (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ?? [];
+    const jMap = buildJurisdictionMatchMap(jurisdictions, allRefs);
+    const jurisdictionNames = new Map<string, string>();
+    const jurisdictionCounties = new Map<string, string>();
+    for (const [key, info] of jMap) {
+      jurisdictionNames.set(key, info.name);
+      if (info.county !== undefined && info.county !== null && info.county !== '') {
+        jurisdictionCounties.set(key, info.county);
+      }
+    }
+    const parsedExisting: BResult[] = [];
+    for (const row of rows) {
+      const check = BResultSchema.safeParse(row);
+      if (check.success) parsedExisting.push(check.data);
+    }
+    const merged = mergeUnifiedWinnersIntoResults({
+      state,
+      offices: allOffices,
+      results: parsedExisting,
+      winners,
+      checkedAt: ctx.now.toISOString(),
+      ...(jurisdictionNames.size > 0 ? { jurisdictionNames } : {}),
+      ...(jurisdictionCounties.size > 0 ? { jurisdictionCounties } : {}),
+    });
+    if (merged.added.length === 0) {
+      return { results: rows, coverage };
+    }
+    const combined = [...rows, ...merged.added].sort((a, b) =>
+      byteOrder(
+        typeof a['source_key'] === 'string' ? a['source_key'] : '',
+        typeof b['source_key'] === 'string' ? b['source_key'] : '',
+      ),
+    );
+    const nextCoverage = [
+      ...coverage,
+      CoverageRowSchema.parse({ name: 'unopposed_results_merged', value: merged.added.length }),
+      ...(merged.skipped.length > 0
+        ? [
+            CoverageRowSchema.parse({
+              name: 'unopposed_results_skipped',
+              value: merged.skipped.length,
+            }),
+          ]
+        : []),
+    ];
+    return { results: combined, coverage: nextCoverage };
+  };
+
   const writeChecked = async (
     results: readonly Readonly<Record<string, unknown>>[],
     unmapped: readonly Readonly<Record<string, unknown>>[],
@@ -1686,13 +1771,18 @@ async function runPart(
     },
     refusedKeys: readonly string[] = [],
   ): Promise<StageResult> => {
+    const withUnopposed = await appendUnopposedResults(results, coverage);
+    const finalResults = withUnopposed.results;
+    const finalCoverage = withUnopposed.coverage;
     const previousCount = previous.hasPrevious ? previous.results.length : null;
     const currentKeys = new Set(
-      results.flatMap((row) => (typeof row['source_key'] === 'string' ? [row['source_key']] : [])),
+      finalResults.flatMap((row) =>
+        typeof row['source_key'] === 'string' ? [row['source_key']] : [],
+      ),
     );
     const shrink = resultsShrinkCheck(
       state,
-      results.length,
+      finalResults.length,
       previousCount,
       previous.hasPrevious
         ? {
@@ -1706,7 +1796,7 @@ async function runPart(
     if (!shrink.passed) {
       return { files: [], checks: allChecks, datasets };
     }
-    return write(results, unmapped, coverage, allChecks, datasets);
+    return write(finalResults, unmapped, finalCoverage, allChecks, datasets);
   };
 
   if (part === 'state') {

@@ -29,6 +29,42 @@ const HONOLULU = 'census:183701'; // City and County of Honolulu, UNIT_TYPE 2 - 
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 
+const NEIGHBORHOOD_BOARDS: readonly (readonly [number, string, number])[] = [
+  [1, 'Hawaii Kai', 15],
+  [2, 'Kuliouou-Kalani Iki', 17],
+  [3, 'Waialae-Kahala', 10],
+  [4, 'Kaimuki', 11],
+  [5, 'Diamond Head/Kapahulu/St. Louis Heights', 15],
+  [6, 'Palolo', 13],
+  [7, 'Manoa', 17],
+  [8, 'McCully-Moiliili', 13],
+  [9, 'Waikiki', 17],
+  [10, 'Makiki/Lower Punchbowl/Tantalus', 17],
+  [11, 'Ala Moana/Kakaako', 11],
+  [12, 'Nuuanu/Punchbowl', 15],
+  [13, 'Downtown', 9],
+  [14, 'Liliha/Puunui/Alewa/Kamehameha Heights', 13],
+  [15, 'Kalihi-Palama', 13],
+  [16, 'Kalihi Valley', 9],
+  [18, 'Aliamanu/Salt Lake/Foster Village', 9],
+  [20, 'Aiea', 15],
+  [21, 'Pearl City', 11],
+  [22, 'Waipahu', 19],
+  [23, 'Ewa', 11],
+  [24, 'Waianae Coast', 9],
+  [25, 'Mililani/Waipio/Melemanu', 23],
+  [26, 'Wahiawa-Whitmore Village', 9],
+  [27, 'North Shore', 15],
+  [28, 'Koolauloa', 11],
+  [29, 'Kahaluu', 15],
+  [30, 'Kaneohe', 17],
+  [31, 'Kailua', 19],
+  [32, 'Waimanalo', 13],
+  [34, 'Makakilo/Kapolei/Honokai Hale', 9],
+  [35, 'Mililani Mauka/Launani Valley', 9],
+  [36, 'Nanakuli/Maili', 9],
+];
+
 /**
  * The stubbed legislature, federal block and party committee of `fragmentTemplateForTest` name the
  * fixture template's ids with the state's code; this part answers them with no contest and no
@@ -104,7 +140,9 @@ function dates(title: string): [string, string, string | null][] {
 
 const council = (roman: string) => `Honolulu City Council Member, District ${roman}`;
 const MAYOR = 'Mayor of the City and County of Honolulu';
-const NEIGHBORHOOD = 'Honolulu Neighborhood Board Member';
+const neighborhoodTitle = (num: number, name: string) =>
+  `${name} Neighborhood Board No. ${String(num)} Member`;
+const NB1 = neighborhoodTitle(1, 'Hawaii Kai');
 
 describe('Hawaii municipal family', () => {
   it('the fragment checks alone', async () => {
@@ -144,7 +182,7 @@ describe('Hawaii municipal family', () => {
         [
           'honolulu-mayor',
           ...ROMAN.map((r) => `honolulu-council-district-${r.toLowerCase()}`),
-          'honolulu-neighborhood-board',
+          ...NEIGHBORHOOD_BOARDS.map(([num]) => `honolulu-neighborhood-board-${String(num)}`),
         ],
       ],
     ]);
@@ -152,12 +190,17 @@ describe('Hawaii municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     // The mayor (Charter § 5-101), one councilmember from each of the nine districts I to IX
-    // (§ 3-102, § 3-103(6)), and the neighborhood boards' placeholder entry (one office).
+    // (§ 3-102, § 3-103(6)), and all 33 real Honolulu neighborhood boards (438 seats total).
     expect(rows(HONOLULU)).toEqual(
       [
         [MAYOR, 'mayor', 1, false] as Row,
-        [NEIGHBORHOOD, 'city-officer', 1, true] as Row,
         ...ROMAN.map((r): Row => [council(r), 'city-council', 1, false]),
+        ...NEIGHBORHOOD_BOARDS.map(([num, name, seats]): Row => [
+          neighborhoodTitle(num, name),
+          'city-officer',
+          seats,
+          false,
+        ]),
       ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
     );
     for (const r of ROMAN) {
@@ -172,23 +215,16 @@ describe('Hawaii municipal family', () => {
     expect(office(MAYOR).partisan).toBe(false);
   });
 
-  it('a body each unit sets gets its placeholder entry', () => {
-    // The neighborhood boards' seats are the Neighborhood Commission's (Neighborhood Plan
-    // § 2-15-108): one office from the `placeholder: true` entry, every act-on field null, on the
-    // unit's own district, and no step 3 placeholder beside it.
-    const boards = office(NEIGHBORHOOD);
-    expect([boards.placeholder, boards.seats, boards.seats_up_next, boards.body_size]).toEqual([
-      true,
-      1,
-      null,
-      null,
-    ]);
-    expect(boards.district_key).toBe(office(MAYOR).district_key);
-    expect(
-      officesOf(run, HONOLULU)
-        .filter((o) => o.placeholder)
-        .map((o) => o.office_type_id),
-    ).toEqual(['city-officer']);
+  it('all 33 Honolulu neighborhood boards are real non-placeholder offices totaling 438 seats', () => {
+    const nbOffices = officesOf(run, HONOLULU).filter((o) => o.office_type_id === 'city-officer');
+    expect(nbOffices).toHaveLength(33);
+    expect(nbOffices.reduce((sum, o) => sum + o.seats, 0)).toBe(438);
+    expect(nbOffices.every((o) => !o.placeholder)).toBe(true);
+    expect(nbOffices.every((o) => o.term_years === 2 && o.partisan === false)).toBe(true);
+    expect(officesOf(run, HONOLULU).filter((o) => o.placeholder)).toEqual([]);
+    const nb1 = office(NB1);
+    expect([nb1.placeholder, nb1.seats, nb1.body_size]).toEqual([false, 15, 15]);
+    expect(nb1.district_key).toBe(office(MAYOR).district_key);
   });
 
   it('elections follow the schedules', () => {
@@ -210,11 +246,23 @@ describe('Hawaii municipal family', () => {
         ['2028-11-07', 'general', null],
       ]);
     }
-    // The neighborhood boards: the third Friday in May of odd years (2027-05-21, 2029-05-18).
-    expect(dates(NEIGHBORHOOD)).toEqual([
+    // The neighborhood boards: the third Friday in May of odd years (2027-05-21, 2029-05-18),
+    // with the 2027 candidate registration window open Dec 18, 2026 to Feb 19, 2027 (23:59 online).
+    expect(dates(NB1)).toEqual([
       ['2027-05-21', 'general', null],
       ['2029-05-18', 'general', null],
     ]);
+    const nb2027 = electionsOf(run, office(NB1).slug).find((e) => e.election_date === '2027-05-21');
+    expect(
+      tracksOf(run, nb2027?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.fee_cents,
+        t.signatures,
+      ]),
+    ).toEqual([['nonpartisan', '2026-12-18', '2027-02-19', '23:59', 0, 0]]);
     // The 2026 nomination paper: from Monday February 2 (the first working day of February) to
     // 4:30 p.m. on Tuesday June 2 (HRS §§ 12-2.5, 12-6).
     const primary = electionsOf(run, office(council('II')).slug).find(
@@ -393,11 +441,21 @@ describe('Hawaii statute pass, municipal', () => {
     ]);
   });
 
-  it('a placeholder entry carries no powers', () => {
-    // The neighborhood boards' entry (`city-officer`) has no statute power of the list and is a
-    // placeholder entry, so its office has no rows: not the type's national default
-    // (`public-fund-investment`), and nothing in its place.
-    expect(powerRows(NEIGHBORHOOD)).toEqual([]);
+  it('neighborhood boards carry their cited Neighborhood Plan powers', () => {
+    expect(powerRows(NB1)).toEqual([
+      [
+        'local-transport-funding',
+        1,
+        NEIGHBORHOOD_PLAN,
+        'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;',
+      ],
+      [
+        'zoning-land-use',
+        1,
+        NEIGHBORHOOD_PLAN,
+        'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;',
+      ],
+    ]);
   });
 
   it('terms start as the law says', () => {
@@ -410,7 +468,7 @@ describe('Hawaii statute pass, municipal', () => {
         january2,
       );
     }
-    const boards = entry('honolulu-neighborhood-board').term_start;
+    const boards = entry('honolulu-neighborhood-board-1').term_start;
     expect(boards?.value).toEqual({ month: 7, day: 1, nth_weekday: null, year_offset: 0 });
     expect([boards?.source_url, boards?.citation]).toEqual([
       NEIGHBORHOOD_PLAN,

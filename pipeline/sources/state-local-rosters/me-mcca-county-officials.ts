@@ -46,7 +46,7 @@ export const ME_MCCA_COUNTY_OFFICIALS: DirectorySource = {
     sentence: null,
     readOn: '2026-12-23',
   },
-  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'selection', 'unitSite'],
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'selection', 'unitSite', 'asOf'],
   notes:
     'Official annual Directory of Maine Counties PDF published by MCCA covering all 16 Maine counties. Extracts sitting elected County Commissioners (by district), Sheriffs, Registers of Deeds, Judges of Probate, Registers of Probate, District Attorneys, Treasurers, and official county websites; strips all addresses, phones, faxes, emails, and appointed/deputy staff.',
 };
@@ -83,6 +83,59 @@ const ELECTED_OFFICE_SPECS = [
 const DISQUALIFYING_PREFIX_RE = /\b(?:deputy|assistant|chief|acting|interim|associate)\s*$/iu;
 
 const IsoDateSchema = z.iso.date();
+
+const PDF_DATE_RE = /^D:(\d{4})(\d{2})(\d{2})/u;
+const TITLE_US_DATE_RE = /\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/u;
+const URL_YEAR_RE = /\b(20\d{2})[_-]?directory/iu;
+
+function validIsoDateNotAfter(candidate: string, maxDate: string): string | null {
+  if (!IsoDateSchema.safeParse(candidate).success) return null;
+  const [y, m, d] = candidate.split('-').map(Number);
+  if (y === undefined || m === undefined || d === undefined) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) {
+    return null;
+  }
+  return candidate <= maxDate ? candidate : null;
+}
+
+/**
+ * Extracts the publication/edition date (`YYYY-MM-DD`) of the MCCA Directory PDF from PDF metadata
+ * (`ModDate` or `CreationDate`, e.g. `D:20260309...` -> `2026-03-09`), falling back to an explicit
+ * date in the PDF title or the edition year in the PDF filename.
+ */
+export function extractMeMccaPdfEditionDate(
+  info: Readonly<Record<string, unknown>> | null | undefined,
+  pdfUrl: string,
+  readOn: string,
+): string | null {
+  if (!IsoDateSchema.safeParse(readOn).success) return null;
+  if (info !== null && info !== undefined) {
+    for (const key of ['ModDate', 'CreationDate'] as const) {
+      const val = info[key];
+      if (typeof val !== 'string') continue;
+      const m = PDF_DATE_RE.exec(val.trim());
+      if (m?.[1] && m[2] && m[3]) {
+        const parsed = validIsoDateNotAfter(`${m[1]}-${m[2]}-${m[3]}`, readOn);
+        if (parsed !== null) return parsed;
+      }
+    }
+    const title = info['Title'];
+    if (typeof title === 'string') {
+      const m = TITLE_US_DATE_RE.exec(title);
+      if (m?.[1] && m[2] && m[3]) {
+        const iso = `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+        const parsed = validIsoDateNotAfter(iso, readOn);
+        if (parsed !== null) return parsed;
+      }
+    }
+  }
+  const urlMatch = URL_YEAR_RE.exec(pdfUrl);
+  if (urlMatch?.[1]) {
+    return validIsoDateNotAfter(`${urlMatch[1]}-01-01`, readOn);
+  }
+  return null;
+}
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -137,11 +190,15 @@ export function findMeMccaPdfUrl(html: string, baseUrl: string): string | null {
  */
 export function parseMeMccaDirectoryPages(
   pages: readonly string[],
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: { readonly sourceUrl: string; readonly readOn: string; readonly asOf?: string | null },
   minCounties: number = ME_COUNTY_COUNT,
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!IsoDateSchema.safeParse(source.readOn).success) return null;
   if (pages.length === 0) return null;
+  const asOf =
+    source.asOf !== undefined && source.asOf !== null
+      ? validIsoDateNotAfter(source.asOf, source.readOn)
+      : null;
 
   const seenCounties = new Set<string>();
   const rows: DirectoryRow[] = [];
@@ -218,6 +275,7 @@ export function parseMeMccaDirectoryPages(
             sourceUrl: source.sourceUrl,
             quote: `${countyTitle} — County Commissioner District ${distNum}: ${holder.full}${role !== null ? ` (${role})` : ''}`,
             readOn: source.readOn,
+            asOf,
           }),
         );
       }
@@ -269,6 +327,7 @@ export function parseMeMccaDirectoryPages(
               sourceUrl: source.sourceUrl,
               quote: `${countyTitle} — ${spec.label}: ${holder.full}`,
               readOn: source.readOn,
+              asOf,
             }),
           );
           break;
@@ -311,6 +370,10 @@ export async function readMeMccaCountyOfficials(ctx: RunContext): Promise<Direct
   if (pdfFile.kind !== 'ok') return readFailure(directory, pdfFile);
 
   const pdf = await getDocumentProxy(new Uint8Array(pdfFile.bytes));
+  const meta = await pdf.getMetadata().catch(() => null);
+  const info =
+    meta !== null && typeof meta.info === 'object' ? (meta.info as Record<string, unknown>) : null;
+  const asOf = extractMeMccaPdfEditionDate(info, pdfFile.finalUrl, ctx.today);
   const pages: string[] = [];
   for (let p = 1; p <= pdf.numPages; p += 1) {
     const page = await pdf.getPage(p);
@@ -322,6 +385,7 @@ export async function readMeMccaCountyOfficials(ctx: RunContext): Promise<Direct
   const parsed = parseMeMccaDirectoryPages(pages, {
     sourceUrl: pdfFile.finalUrl,
     readOn: ctx.today,
+    asOf,
   });
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory, url: pdfFile.finalUrl };

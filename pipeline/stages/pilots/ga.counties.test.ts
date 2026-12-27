@@ -219,6 +219,7 @@ describe('Georgia counties fragment', () => {
       'coroner',
       'fulton-commission-chairman',
       'fulton-commission-districts',
+      'echols-commission',
       'county-commission-placeholder',
       'dekalb-chief-executive-officer',
       'clayton-solicitor-general',
