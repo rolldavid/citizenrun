@@ -5891,7 +5891,6 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     ).toBeNull();
   });
 
-
   it('matches Idaho 2024 precincts first (Ada renumbering, Twin Falls, Latah, Gem, Bonner, numbered rural counties) without false positives', () => {
     const adaDem: DirectoryUnitRef = {
       source_key: 'party:ID:16001:democratic',
@@ -6109,43 +6108,6 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         title: 'Bear Lake County Republican Party Precinct Committeeman, Precinct 01',
         seats: 1,
         partisan: true,
-
-  it('matches Connecticut elected town board families and routes selectmen vs council on dual-body towns', () => {
-    const townUnit = 'census:161508';
-    const boards = [
-      rowOffice('ct-pz', {
-        jurisdiction_key: townUnit,
-        office_type_id: 'township-officer',
-        title: 'Planning and zoning commission member, Andover town',
-        seats: 5,
-        placeholder: false,
-      }),
-      rowOffice('ct-zba', {
-        jurisdiction_key: townUnit,
-        office_type_id: 'township-officer',
-        title: 'Zoning board of appeals member, Andover town',
-        seats: 5,
-        placeholder: false,
-      }),
-      rowOffice('ct-lib', {
-        jurisdiction_key: townUnit,
-        office_type_id: 'township-officer',
-        title: 'Library board member, Andover town',
-        seats: 6,
-        placeholder: false,
-      }),
-      rowOffice('ct-pf', {
-        jurisdiction_key: townUnit,
-        office_type_id: 'township-officer',
-        title: 'Police and fire commission member, Andover town',
-        seats: 6,
-        placeholder: false,
-      }),
-      rowOffice('ct-sw', {
-        jurisdiction_key: townUnit,
-        office_type_id: 'township-officer',
-        title: 'Sewer and water commission member, Andover town',
-        seats: 6,
         placeholder: false,
       }),
     ];
@@ -6871,7 +6833,48 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     ]);
     expect(placed.counts['precinct_vtd_unverified']).toBe(5);
     expect(placed.counts['precinct_label_failed']).toBe(1);
+  });
 
+  it('matches Connecticut elected town board families and routes selectmen vs council on dual-body towns', () => {
+    const townUnit = 'census:161508';
+    const boards = [
+      rowOffice('ct-pz', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Planning and zoning commission member, Andover town',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ct-zba', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Zoning board of appeals member, Andover town',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ct-lib', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Library board member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+      rowOffice('ct-pf', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Police and fire commission member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+      rowOffice('ct-sw', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Sewer and water commission member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
       boards.map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
     );
     const unitOffices = boards.map(bodyOfficeOf);
