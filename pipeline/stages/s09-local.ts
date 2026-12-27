@@ -155,6 +155,11 @@ import {
   stateJudgeSeatsBatch2,
 } from './local/state-judges-batch2.ts';
 import { holdStaleCaliforniaCityBlocks } from '../sources/state-local-rosters/ca.ts';
+import {
+  CA_CEDA_2024_WINNERS,
+  enrichCaliforniaRosterCitySeats,
+} from '../sources/state-local-rosters/ca-ceda-winners.ts';
+import { CA_CFMR009_UNOPPOSED } from '../sources/state-local-rosters/ca-cfmr009-unopposed.ts';
 import { AR_CIRCUITS, circuitPeriod } from '../sources/state-local-rosters/ar-courts.ts';
 import { arCircuitSeats } from './local/ar-courts.ts';
 import { arCounties, arPeriod, AR_COUNTY_TERM_END } from '../sources/state-local-rosters/ar.ts';
@@ -2996,7 +3001,12 @@ export function placeDirectoryRows(input: {
   };
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
-  for (const row of input.rows) {
+  const caCityEnriched = enrichCaliforniaRosterCitySeats(input.rows);
+  if (caCityEnriched.enriched > 0) {
+    counts['ca_roster_city_seats_enriched'] = caCityEnriched.enriched;
+  }
+  const placementRows = caCityEnriched.rows;
+  for (const row of placementRows) {
     if (row.directory === NYC_COUNCIL.key && row.seat)
       districtCounts.set(row.seat, 1 + (districtCounts.get(row.seat) ?? 0));
     const district = numberedPrecincts.get(row.directory)?.district(row);
@@ -3005,7 +3015,7 @@ export function placeDirectoryRows(input: {
       districtCounts.set(key, 1 + (districtCounts.get(key) ?? 0));
     }
   }
-  for (const row of input.rows) {
+  for (const row of placementRows) {
     // These registers are supplemental only after all current sources.
     if (
       isCtBook(row.directory) ||
@@ -3332,7 +3342,12 @@ export function placeDirectoryRows(input: {
     }
     const unitOffices = officesByUnit.get(unitKey) ?? [];
     const kind = unit?.kind ?? 'city';
-    const types = new Set(bodyTypes(kind, unitOffices));
+    const isCaCountyBoe =
+      unit?.state === 'CA' &&
+      kind === 'county' &&
+      (row.directory === CA_CEDA_2024_WINNERS.key || row.directory === CA_CFMR009_UNOPPOSED.key) &&
+      row.body_name === 'County Board of Education';
+    const types = new Set(isCaCountyBoe ? ['school-board'] : bodyTypes(kind, unitOffices));
     const bodyOffices = unitOffices.filter((office) => types.has(office.officeTypeId));
     const manual = row.directory === MO_MANUAL.key;
     let periodHeldEndedOn: string | null = null;
@@ -3559,6 +3574,7 @@ export function placeDirectoryRows(input: {
     // or city council seat, nor may the board's facts transfer to that body.
     if (
       !exact &&
+      !isCaCountyBoe &&
       kind !== 'school_district' &&
       /\b(?:board of education|board of school commissioners|school (?:board|committee|district|trustees?))\b/i.test(
         [row.office_title, row.body_name].join(' '),
@@ -3567,7 +3583,7 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact ? null : directoryRole(row, kind);
+    const role = exact ? null : directoryRole(row, isCaCountyBoe ? 'school_district' : kind);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;

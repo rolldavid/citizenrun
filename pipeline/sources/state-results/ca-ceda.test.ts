@@ -10,7 +10,14 @@ import { ExportSidecarSchema, exportKey } from './store.ts';
 import { placeGroup } from '../../stages/contests/resolve.ts';
 import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
 import { loadLocalContestRules } from '../../stages/contests/rules.ts';
-import { cedaPage, reviewedCedaReport, SOURCE, SCHOOL_SOURCE } from './ca-ceda.ts';
+import {
+  CEDA_2024_REPORTS,
+  cedaPage,
+  extractCeda2024WinnersFromPages,
+  reviewedCedaReport,
+  SOURCE,
+  SCHOOL_SOURCE,
+} from './ca-ceda.ts';
 import { ResultsFormatError } from './types.ts';
 import type { StoredExport } from './types.ts';
 
@@ -438,5 +445,184 @@ describe('California school district archive table 2.1', () => {
     expect(
       placeGroup(g, rules, [...index, { ...school, key: 'census:000004' }], 'CA'),
     ).toHaveProperty('reason');
+  });
+});
+
+describe('California 2024 CEDA Table 2.1 winner extraction', () => {
+  const schoolHeader = [
+    cell(
+      30.6,
+      550.9,
+      'TABLE 2.1 VOTE TOTALS FOR SCHOOL DISTRICT BOARD CANDIDATES BY COUNTY AND ELECTION DATE, 2024',
+    ),
+    cell(29.9, 515.5, 'COUNTY'),
+    cell(94.7, 515.5, 'DATE'),
+    cell(130.7, 515.5, 'OFFICE'),
+    cell(280.1, 515.5, 'SEAT'),
+    cell(324.4, 515.5, 'LAST NAME'),
+    cell(388.4, 515.5, 'FIRST NAME'),
+    cell(753.7, 515.5, 'TED'),
+  ];
+
+  const countyHeader = [
+    cell(
+      45.4,
+      527.9,
+      'TABLE 2.1 VOTE TOTALS FOR COUNTY OFFICE CANDIDATES BY COUNTY AND ELECTION DATE, 2024',
+    ),
+    cell(45.4, 502.1, 'COUNTY'),
+    cell(110.2, 502.1, 'DATE'),
+    cell(146.2, 502.1, 'OFFICE'),
+    cell(281.6, 502.1, 'SEAT'),
+    cell(330.5, 502.1, 'LAST NAME'),
+    cell(386.6, 502.1, 'FIRST NAME'),
+    cell(753.7, 502.1, 'TED'),
+  ];
+
+  const cityHeader = [
+    cell(
+      38.2,
+      542.3,
+      'TABLE 2.1 VOTE TOTALS FOR CITY OFFICE CANDIDATES BY COUNTY AND ELECTION DATE, 2024',
+    ),
+    cell(38.2, 516.5, 'COUNTY'),
+    cell(103, 516.5, 'DATE'),
+    cell(139, 516.5, 'CITY'),
+    cell(208.8, 516.5, 'OFFICE'),
+    cell(301.1, 516.5, 'SEAT'),
+    cell(349.9, 516.5, 'LAST NAME'),
+    cell(413.3, 516.5, 'FIRST NAME'),
+    cell(739.8, 516.5, 'ELECTED'),
+  ];
+
+  it('extracts full-term school winners with Dec 2028 termEnd, skips Elected=No and short terms, deduplicates cross-county districts, and isolates county BOE', () => {
+    const page1 = [
+      ...schoolHeader,
+      // Multi-county district with superscript footnote "4"
+      cell(30.6, 506, 'ALAMEDA'),
+      cell(95.4, 506, '11/5/2024'),
+      cell(131.4, 506, 'Livermore Valley Joint Unified'),
+      cell(260.0, 508, '4'),
+      cell(285.1, 506, '2'),
+      cell(306.5, 506, 'Full'),
+      cell(325.1, 506, 'Vasquez'),
+      cell(389.2, 506, 'Elena'),
+      cell(754.2, 506, 'Yes'),
+      // Losing candidate -> skipped
+      cell(325.1, 493, 'Runnerup'),
+      cell(389.2, 493, 'Alex'),
+      cell(755.6, 493, 'No'),
+      // Short 2-year term -> skipped (ended Dec 2026)
+      cell(285.1, 480, '4'),
+      cell(306.5, 480, 'Short'),
+      cell(325.1, 480, 'Shortterm'),
+      cell(389.2, 480, 'Jordan'),
+      cell(754.2, 480, 'Yes'),
+      // County Office of Education immediately below -> must NOT attach to Livermore Valley!
+      cell(131.4, 460, 'Alameda County Office of Education'),
+      cell(285.1, 460, '5'),
+      cell(306.5, 460, 'Full'),
+      cell(325.1, 460, 'Cho'),
+      cell(389.2, 460, 'Morgan'),
+      cell(754.2, 460, 'Yes'),
+    ];
+    const page2 = [
+      ...schoolHeader,
+      // Same multi-county district printed again under Contra Costa -> deduplicated!
+      cell(30.6, 506, 'CONTRA COSTA'),
+      cell(95.4, 506, '11/5/2024'),
+      cell(131.4, 506, 'Livermore Valley Joint Unified'),
+      cell(260.0, 508, '4'),
+      cell(285.1, 506, '2'),
+      cell(306.5, 506, 'Full'),
+      cell(325.1, 506, 'Vasquez'),
+      cell(389.2, 506, 'Elena'),
+      cell(754.2, 506, 'Yes'),
+    ];
+
+    const winners = extractCeda2024WinnersFromPages('school', [page1, page2]);
+    expect(winners).toHaveLength(2);
+    expect(winners[0]).toMatchObject({
+      book: 'school',
+      county: 'ALAMEDA',
+      electionDate: '2024-11-05',
+      office: 'Livermore Valley Joint Unified',
+      seat: '2',
+      term: 'Full',
+      fullName: 'Elena Vasquez',
+      termEnd: '2028-12-08',
+      isCountyBoardOfEducation: false,
+    });
+    expect(winners[1]).toMatchObject({
+      book: 'school',
+      county: 'ALAMEDA',
+      office: 'Alameda County Office of Education',
+      seat: '5',
+      term: 'Full',
+      fullName: 'Morgan Cho',
+      termEnd: '2028-12-08',
+      isCountyBoardOfEducation: true,
+    });
+  });
+
+  it('extracts county CSD winners (handling vertical jitter) and city council full-term winners', () => {
+    const countyPage = [
+      ...countyHeader,
+      cell(45.4, 489, 'KERN'),
+      cell(110.2, 489, '11/5/2024'),
+      // Realistic 1.7pt vertical offset between office label and candidate row
+      cell(146.2, 490.7, 'DIRECTOR, Golden Hills CSD'),
+      cell(310.1, 489, 'Full'),
+      cell(330.5, 489, 'Guggemos'),
+      cell(386.6, 489, 'Matthew'),
+      cell(752.6, 489, 'Yes'),
+      // Short term -> excluded
+      cell(146.2, 470, 'DIRECTOR, Boron CSD'),
+      cell(307.4, 470, 'Short'),
+      cell(330.5, 470, 'Short'),
+      cell(386.6, 470, 'Winner'),
+      cell(752.6, 470, 'Yes'),
+    ];
+    const countyWinners = extractCeda2024WinnersFromPages('county', [countyPage]);
+    expect(countyWinners).toHaveLength(1);
+    expect(countyWinners[0]).toMatchObject({
+      book: 'county',
+      county: 'KERN',
+      office: 'DIRECTOR, Golden Hills CSD',
+      fullName: 'Matthew Guggemos',
+      termEnd: '2028-12-01',
+      isCommunityServicesDistrict: true,
+    });
+
+    const cityPage = [
+      ...cityHeader,
+      cell(38.2, 507, 'SOLANO'),
+      cell(103, 507, '11/5/2024'),
+      cell(139, 507, 'Dixon'),
+      cell(208.8, 507, 'CITY COUNCIL'),
+      cell(305.6, 507, '1'),
+      cell(326.9, 507, 'Full'),
+      cell(349.9, 507, 'Morales'),
+      cell(413.3, 507, 'Alexandria'),
+      cell(745, 507, 'Yes'),
+      cell(349.9, 494, 'Opponent'),
+      cell(413.3, 494, 'Jordan'),
+      cell(746.4, 494, 'No'),
+    ];
+    const cityWinners = extractCeda2024WinnersFromPages('city', [cityPage]);
+    expect(cityWinners).toHaveLength(1);
+    expect(cityWinners[0]).toMatchObject({
+      book: 'city',
+      city: 'Dixon',
+      office: 'CITY COUNCIL',
+      seat: '1',
+      fullName: 'Alexandria Morales',
+      termEnd: '2028-12-01',
+    });
+
+    expect(CEDA_2024_REPORTS.county.pages).toBe(88);
+    expect(() => extractCeda2024WinnersFromPages('school', [schoolHeader.slice(1)])).toThrow(
+      ResultsFormatError,
+    );
   });
 });

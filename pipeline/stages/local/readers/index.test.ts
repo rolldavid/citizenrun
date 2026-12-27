@@ -166,6 +166,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-san-diego-democratic-central-committee',
     'ca-san-mateo-democratic-central-committee',
     'ca-gov-judicial-appointments',
+    'ca-ceda-2024-winners',
+    'ca-cfmr009-unopposed',
   ],
   CO: [
     'co-courts',

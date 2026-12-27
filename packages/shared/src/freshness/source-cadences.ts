@@ -1908,6 +1908,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.sfdems.org/members',
     'https://www.sfusd.edu/about-sfusd/board-education',
     'https://www.sibleycounty.gov/DocumentCenter/View/268/County-Resource-Directory---Contacts',
+    'https://www.sjgov.org/department/rov',
     'https://www.smcdems.org/members',
     'https://www.snydercounty.org/wp-content/uploads/2026/06/Snyder-County-Official-Precinct-Summary-6.2.2026.pdf',
     'https://www.sog.unc.edu/resources/microsites/forms-north-carolina-city-government/forms-government-data-archive',
