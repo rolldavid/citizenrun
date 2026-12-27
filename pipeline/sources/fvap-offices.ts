@@ -32,6 +32,7 @@ import {
 } from '../contacts/schema.ts';
 import type { ContactPoint } from '../contacts/schema.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { deskRefusal } from './fvap-desks.ts';
 
 export const FVAP_SOURCE_ID = 'fvap-election-offices';
 export const SOURCE_IDS = ['fvap-election-offices'] as const;
@@ -523,7 +524,11 @@ function normaliseFvapPlaceCore(raw: string): string {
 }
 
 type UnitChoice =
-  | { readonly unit: FvapCensusUnit }
+  | {
+      readonly unit: FvapCensusUnit;
+      /** Found by the name against the code: only where no other row speaks of the unit. */
+      readonly last?: true;
+    }
   | { readonly unit: null; readonly reason: 'unmatched_unit' | 'code_disagrees' | 'shared_name' };
 
 const NO_UNIT: UnitChoice = { unit: null, reason: 'unmatched_unit' };
@@ -531,6 +536,14 @@ const NO_UNIT: UnitChoice = { unit: null, reason: 'unmatched_unit' };
 /** "LaPorte" and "La Porte" are one name. */
 function sameName(a: string, b: string): boolean {
   return a.replaceAll(' ', '') === b.replaceAll(' ', '');
+}
+
+/** "Peoria County Election Commission" is no city's, but "Town of Stella - Oneida County" is a town's. */
+function saysCounty(officeName: string): boolean {
+  return (
+    /\b(?:county|parish)\b/i.test(officeName) &&
+    !/\b(?:city|town|village|township|borough)\b/i.test(officeName)
+  );
 }
 
 /** The one unit that a directory row speaks of, by its code, or by its name where it has none. */
@@ -610,13 +623,28 @@ function unitChooser(
       : NO_UNIT;
   };
 
-  return (row, core) => {
+  /** A desk that calls itself a county's is never a city's; it may be its county's, by the name. */
+  const ofItsKind = (choice: UnitChoice, row: FvapOfficeRow, core: string): UnitChoice => {
+    if (choice.unit === null || choice.unit.kind === 'county' || !saysCounty(row.office_name)) {
+      return choice;
+    }
+    const county = only(
+      (byName.get(`${row.state}|${core.replaceAll(' ', '')}`) ?? []).filter(
+        (unit) => unit.kind === 'county',
+      ),
+    );
+    return county.unit === null
+      ? { unit: null, reason: 'code_disagrees' }
+      : { unit: county.unit, last: true };
+  };
+
+  const choose = (row: FvapOfficeRow, core: string): UnitChoice => {
     const code = row.fips_code ?? null;
     if (code !== null && counties.size + places.size > 0) {
       const county = code.endsWith('00000') ? byCountyCode(code.slice(0, 5), core) : NO_UNIT;
       return county.unit !== null || county.reason === 'code_disagrees'
         ? county
-        : byPlaceCode(code, row, core);
+        : ofItsKind(byPlaceCode(code, row, core), row, core);
     }
     const named = byName.get(`${row.state}|${core.replaceAll(' ', '')}`) ?? [];
     // Without a code the name must be nobody else's: a county's row is never given to a city.
@@ -647,8 +675,9 @@ function unitChooser(
     if (candidates.length > 1 && row.zip !== null) {
       candidates = candidates.filter((unit) => unit.zip === row.zip);
     }
-    return only(candidates);
+    return ofItsKind(only(candidates), row, core);
   };
+  return choose;
 }
 
 function unitHostOf(website: string | null | undefined): string | null {
@@ -698,7 +727,8 @@ export function matchFvapElectionOffices(
     readonly ownerKey: string;
   };
   const matched: MatchedEntry[] = [];
-  const matchedPids = new Set<string>();
+  const rowsOfUnit = new Map<string, { unit: FvapCensusUnit; rows: FvapOfficeRow[] }>();
+  const lastRows: { unit: FvapCensusUnit; row: FvapOfficeRow }[] = [];
   const mailDomainOwners = new Map<string, Set<string>>();
   const streetOwners = new Map<string, Set<string>>();
   let unmatchedRows = 0;
@@ -717,12 +747,44 @@ export function matchFvapElectionOffices(
 
     const choice = chooseUnit(row, core);
     const { unit } = choice;
-    if (unit === null || matchedPids.has(unit.pid6)) {
+    if (unit === null) {
       unmatchedRows += 1;
-      tally.add(unit === null ? choice.reason : 'unmatched_unit');
+      tally.add(choice.reason);
+    } else if (choice.last === true) {
+      lastRows.push({ unit, row });
+    } else {
+      const known = rowsOfUnit.get(unit.pid6);
+      if (known === undefined) {
+        rowsOfUnit.set(unit.pid6, { unit, rows: [row] });
+      } else {
+        known.rows.push(row);
+      }
+    }
+  }
+  for (const { unit, row } of lastRows) {
+    if (rowsOfUnit.has(unit.pid6)) {
+      unmatchedRows += 1;
+      tally.add('code_disagrees');
+    } else {
+      rowsOfUnit.set(unit.pid6, { unit, rows: [row] });
+    }
+  }
+
+  // Of the desks of one unit, the first that may stand for its election office.
+  for (const { unit, rows: desks } of rowsOfUnit.values()) {
+    let row: FvapOfficeRow | null = null;
+    for (const desk of desks) {
+      const refusal = deskRefusal(desk);
+      if (refusal === null && row === null) {
+        row = desk;
+      } else {
+        unmatchedRows += 1;
+        tally.add(refusal ?? 'unmatched_unit');
+      }
+    }
+    if (row === null) {
       continue;
     }
-    matchedPids.add(unit.pid6);
 
     const ownerKey = `census:${unit.pid6}`;
     matched.push({ row, unit, ownerKey });
@@ -944,7 +1006,7 @@ export function matchFvapElectionOffices(
     contacts,
     phoneObservations,
     websiteCandidates,
-    matchedUnits: matchedPids.size,
+    matchedUnits: matched.length,
     unmatchedRows,
     refusedByReason: tally.snapshot(),
   };

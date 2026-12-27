@@ -377,7 +377,7 @@ describe('fvap-offices', () => {
 });
 
 describe('the unit a directory row speaks of', () => {
-  type Row = { place: string; type: string; state: string; code?: string };
+  type Row = { place: string; type: string; state: string; code?: string; desk?: string };
 
   const unit = (
     pid6: string,
@@ -417,6 +417,16 @@ describe('the unit a directory row speaks of', () => {
     unit('100017', 'Pewaukee village', 'city', 'WI', '5513362250', 'WAUKESHA'),
     unit('100018', 'Quitman County', 'county', 'MS', '2811999119'),
     unit('100019', 'Quitman city', 'city', 'MS', '2802360720'),
+    unit('100020', 'Peoria County', 'county', 'IL', '1714399143'),
+    unit('100021', 'Peoria city', 'city', 'IL', '1714359000'),
+    unit('100022', 'Bergen County', 'county', 'NJ', '3400399003'),
+    unit('100023', 'Essex County', 'county', 'NJ', '3401399013'),
+    unit('100024', 'Norfolk city', 'city', 'VA', '5171057000'),
+    unit('100025', 'Stella town', 'township', 'WI', '5508577175', 'ONEIDA'),
+    unit('100026', 'Dooly County', 'county', 'GA', '1309399093'),
+    unit('100027', 'Banks County', 'county', 'GA', '1301199011'),
+    unit('100028', 'Acadia Parish', 'county', 'LA', '2200199001'),
+    unit('100029', 'Baldwin County', 'county', 'AL', '0100399003'),
   ];
 
   /** The units that the rows were given to, one row after the other, and what was refused. */
@@ -426,8 +436,8 @@ describe('the unit a directory row speaks of', () => {
   } {
     const page = parseFvapOfficesPage(
       JSON.stringify({
-        data: rows.map(({ place, type, state, code }, index) => ({
-          name: 'Elections Office',
+        data: rows.map(({ place, type, state, code, desk }, index) => ({
+          name: desk ?? 'Elections Office',
           phoneNumber: `(301) 555-200${String(index)}`,
           effectiveDate: '2026-01-02',
           jurisdiction: {
@@ -492,11 +502,82 @@ describe('the unit a directory row speaks of', () => {
     const { units, refused } = matched([
       { place: 'CITY OF RACINE - RACINE COUNTY', type: 'City', state: 'WI' },
       { place: 'Baltimore City', type: 'County', state: 'MD' },
-      { place: 'Quitman', type: 'County', state: 'MS' },
+      { place: 'Quitman', type: 'County', state: 'MS', desk: 'Quitman County Registrar' },
       { place: 'Deer Lodge', type: 'County', state: 'MT' },
     ]);
     expect(units).toEqual([null, null, null, null]);
     expect(refused).toEqual({ shared_name: 3, unmatched_unit: 1 });
+  });
+
+  it('is never a city where the desk calls itself a county’s, whatever its code', () => {
+    const commission = {
+      place: 'Peoria',
+      type: 'City',
+      state: 'IL',
+      code: '1759000000',
+      desk: 'Peoria County Election Commission',
+    };
+    expect(matched([commission]).units).toEqual(['Peoria County']);
+    // The county's own row comes first, wherever it stands.
+    const { units, refused } = matched([
+      commission,
+      { place: 'Peoria', type: 'County', state: 'IL', code: '1714300000', desk: 'Peoria Clerk' },
+      {
+        place: 'TOWN OF STELLA - ONEIDA COUNTY',
+        type: 'Town',
+        state: 'WI',
+        desk: 'TOWN OF STELLA - ONEIDA COUNTY',
+      },
+    ]);
+    expect(units).toEqual([null, 'Peoria County', 'Stella town']);
+    expect(refused).toEqual({ code_disagrees: 1 });
+  });
+
+  it('is given the desk that the filing rule names, and no other', () => {
+    const board = { type: 'County', state: 'NJ', desk: 'County Board of Elections - FWAB' };
+    const { units, refused } = matched([
+      { ...board, place: 'Bergen', code: '3400300000' },
+      { ...board, place: 'Bergen', code: '3400300000', desk: 'Bergen County Clerk - FPCA' },
+      { ...board, place: 'Essex', code: '3401300000' },
+    ]);
+    expect(units).toEqual([null, 'Bergen County', null]);
+    expect(refused).toEqual({ other_desk: 2 });
+  });
+
+  it('is never given a desk that only registers voters, but where the rule names it', () => {
+    const county = { type: 'County', state: 'GA' };
+    const { units, refused } = matched([
+      { ...county, place: 'Banks', code: '1301100000', desk: 'Banks County Registrars' },
+      {
+        ...county,
+        place: 'Dooly',
+        code: '1309300000',
+        desk: 'Dooly County Election & Registration',
+      },
+      {
+        place: 'Acadia',
+        type: 'County',
+        state: 'LA',
+        code: '2200100000',
+        desk: 'Acadia Parish Registrar of Voters',
+      },
+      {
+        place: 'Baldwin',
+        type: 'County',
+        state: 'AL',
+        code: '0100300000',
+        desk: 'Baldwin County Circuit Clerk',
+      },
+      {
+        place: 'Norfolk City',
+        type: 'County',
+        state: 'VA',
+        code: '5171000000',
+        desk: 'Norfolk General Registrar',
+      },
+    ]);
+    expect(units).toEqual([null, 'Dooly County', null, null, 'Norfolk city']);
+    expect(refused).toEqual({ registration_desk: 2, other_desk: 1 });
   });
 
   it('without a code is the city or the village, as the row says', () => {
