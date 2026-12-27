@@ -1066,6 +1066,21 @@ describe('layers', () => {
     }
   });
 
+  it('the pointer adds no line to the chosen place, whose own edge is there already', () => {
+    const state = {
+      ...stateNamed('local'),
+      selectedDistrict: { source: 'county' as const, districtId: 'dst_chosen' },
+    };
+    const hover = buildLayers(state, fixtureDeps('light', true)).filter((spec) =>
+      spec.id.includes('-hover-'),
+    );
+    for (const spec of hover) {
+      expect(spec.filter, spec.id).toEqual(
+        spec.id.startsWith('cr-county-') ? ['!=', ['get', 'district_id'], 'dst_chosen'] : null,
+      );
+    }
+  });
+
   it("pins: a disc in the level's color with a surface keyline, a white glyph in light and an ink one in dark", () => {
     for (const theme of THEMES) {
       const layers = buildLayers(stateNamed('local'), fixtureDeps(theme, false));

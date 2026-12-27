@@ -535,6 +535,12 @@ function lineLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
   const line = (id: string, parts: LayerParts): MapLayerSpec =>
     layer(id, 'line', source, DISTRICTS_LAYER, ANCHOR_LINE, parts);
   const selected = selectedFilter(state, level);
+  // The chosen place has an edge of its own, which a pointer adds nothing to.
+  const chosen = state.selectedDistrict;
+  const hoverable =
+    chosen?.source === level
+      ? { filter: ['!=', ['get', 'district_id'], chosen.districtId] as StyleExpression }
+      : {};
   const dots = level === 'local';
   return [
     line(`cr-${level}-casing`, {
@@ -571,6 +577,7 @@ function lineLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
     ...(deps.hover
       ? [
           line(`cr-${level}-hover-casing`, {
+            ...hoverable,
             layout: hoverDrawn,
             paint: {
               'line-color': T.lineCasing,
@@ -579,6 +586,7 @@ function lineLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
             },
           }),
           line(`cr-${level}-hover-line`, {
+            ...hoverable,
             layout: hoverDrawn,
             paint: {
               'line-color': state.chosen === null ? T.labelSecondary : color,
