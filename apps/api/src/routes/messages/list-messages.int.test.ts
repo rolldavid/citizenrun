@@ -550,6 +550,8 @@ describe('GET /v1/conversations/:id/messages', () => {
         createdAt: ago(40 - index),
       });
     }
+    // The switches are kept for 30 seconds, so their read is in neither count.
+    await pageOf(one.id, one.b.auth);
     expect((await pageOf(one.id, one.b.auth)).items).toHaveLength(4);
     const forFour = testApp.statementCount();
     expect((await pageOf(many.id, many.b.auth)).items).toHaveLength(30);

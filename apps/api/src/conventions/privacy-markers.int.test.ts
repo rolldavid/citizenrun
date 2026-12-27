@@ -155,6 +155,11 @@ function explicitParameters(
     listComments: [{ path: { id: target.postId }, query: {}, reads: 'publicAuthor' }],
     listReplies: [{ path: { id: target.commentId }, query: {}, reads: 'publicAuthor' }],
     listOfficePosts: [{ path: { id: target.publicOfficeId }, query: {}, reads: 'publicAuthor' }],
+    // The card of the office A saved, and of the record fixture's officeholder.
+    previewShare: [
+      { query: { type: 'office', key: target.officeId } },
+      { query: { type: 'person', key: record.holderId } },
+    ],
     listPersonPosts: [{ path: { id: target.personId }, query: {}, reads: 'publicAuthor' }],
     // A's conversation with a second user, whose message holds the marker, read by others; B's
     // own boxes; and B's lookup of A.

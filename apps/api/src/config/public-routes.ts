@@ -42,6 +42,7 @@ export const PUBLIC_ROUTES = [
   'GET /v1/records/coverage',
   'GET /v1/rubric',
   'GET /v1/search',
+  'GET /v1/shares/preview',
   'GET /v1/users/:handle',
   'GET /v1/users/:handle/posts',
   'POST /v1/auth/apple',

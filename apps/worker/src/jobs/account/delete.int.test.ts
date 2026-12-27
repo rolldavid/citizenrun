@@ -51,6 +51,7 @@ import {
   insertLegalHold,
   insertLike,
   insertModerationFlag,
+  insertPerson,
   insertPost,
   insertPostMedia,
   insertReport,
@@ -1836,6 +1837,45 @@ describe('J-account.delete', () => {
     expect(await rowsHolding('post_media', 'post_id', postId)).toBe(0);
     expect(await rowsHolding('post_tags', 'post_id', postId)).toBe(0);
     expect(await postObjectsOf([postId])).toEqual([]);
+  });
+
+  it('a reported comment on their own share leaves nothing of what was shared', async () => {
+    const clock = new FakeClock();
+    const db = getTestDb();
+    const kind = await scenario(clock);
+    const person = await insertPerson(db);
+    const share = await insertPost(db, {
+      authorId: kind.user.id,
+      shareType: 'person',
+      shareKey: person.id,
+      sharePersonId: person.id,
+      shareDigest: 'a'.repeat(64),
+      caption: 'A fixture note.',
+    });
+    const comment = await insertComment(db, { postId: share.id, authorId: kind.user.id });
+    await insertReport(db, {
+      reporterId: kind.other.id,
+      targetType: 'comment',
+      targetId: comment.id,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+
+    const left = await db.select().from(posts).where(eq(posts.authorId, kind.user.id));
+    expect(left).toMatchObject([
+      {
+        id: share.id,
+        kind: 'post',
+        caption: null,
+        status: 'held',
+        shareType: null,
+        shareKey: null,
+        sharePersonId: null,
+        shareOfficeId: null,
+        shareDigest: null,
+      },
+    ]);
   });
 
   it('an open report on the profile keeps what the review shows of it', async () => {

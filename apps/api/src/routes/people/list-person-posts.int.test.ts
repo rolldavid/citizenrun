@@ -240,6 +240,8 @@ describe('GET /v1/people/:id/posts', () => {
     for (let index = 0; index < 20; index += 1) {
       await taggedPost(many.id);
     }
+    // The switches are kept for 30 seconds, so their read is in neither count.
+    await pageOf(one.id, { auth });
     expect((await pageOf(one.id, { auth })).items).toHaveLength(1);
     const forOne = testApp.statementCount();
     expect((await pageOf(many.id, { auth })).items).toHaveLength(20);

@@ -195,6 +195,8 @@ describe('GET /v1/users/:handle/posts', () => {
     const many = await member();
     await livePosts(one.id, 1);
     await livePosts(many.id, 20);
+    // The switches are kept for 30 seconds, so their read is in neither count.
+    await pageOf(one.handle, viewer.auth);
     expect((await pageOf(one.handle, viewer.auth)).items).toHaveLength(1);
     const forOne = testApp.statementCount();
     expect((await pageOf(many.handle, viewer.auth)).items).toHaveLength(20);
@@ -239,17 +241,21 @@ describe('GET /v1/users/:handle/posts', () => {
     }
   });
 
-  it('reposts and shares are absent', async () => {
+  it('reposts are absent and a shared office is there', async () => {
     const author = await member();
     const { db } = testApp.deps;
     const own = await insertPost(db, { authorId: author.id });
     const original = await insertPost(db);
     await insertRepost(db, { authorId: author.id, original });
     const office = await insertOffice(db);
-    await insertPost(db, { authorId: author.id, sharedOfficeId: office.id });
+    const share = await insertPost(db, { authorId: author.id, sharedOfficeId: office.id });
     for (const auth of [null, author.auth]) {
       const page = await pageOf(author.handle, auth);
-      expect(page.items.map((item) => item.id)).toEqual([own.id]);
+      expect(page.items.map((item) => item.id)).toEqual([share.id, own.id]);
+      expect(page.items[0]).toMatchObject({
+        kind: 'office_share',
+        shared: { type: 'office', key: office.id, state: 'ok' },
+      });
     }
   });
 

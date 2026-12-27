@@ -2,6 +2,7 @@ import { users } from '@citizenrun/db';
 import {
   idAt,
   insertFeedSnapshot,
+  insertOffice,
   insertPost,
   insertUpload,
   insertUser,
@@ -48,7 +49,12 @@ const POST_PHOTO = {
 } as const;
 
 type FlagKey =
-  'signups_open' | 'posting_open' | 'uploads_open' | 'web_video_open' | 'ai_screening_on';
+  | 'signups_open'
+  | 'posting_open'
+  | 'shares_open'
+  | 'uploads_open'
+  | 'web_video_open'
+  | 'ai_screening_on';
 
 // Each request comes from an address of its own (TEST-NET-3), so no per-address window is shared.
 let nextHost = 1;
@@ -108,6 +114,17 @@ async function createPost(testApp: TestApp, viewer: Member): Promise<TestRespons
       caption: 'Fixture caption.',
       media: [{ uploadKey: upload.key }],
     },
+  });
+}
+
+/** Shares a new office, so no share leads to an earlier one. */
+async function createShare(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  const office = await insertOffice(testApp.deps.db);
+  return testApp.request.post('/v1/shares', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: { id: idAt(testApp.deps.clock.now()), type: 'office', key: office.id },
   });
 }
 
@@ -230,10 +247,23 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
       whileOff: async (viewer) => {
         await expectRefused(await createPost(testApp, viewer), 'posting_paused');
         await expectRefused(await createComment(testApp, viewer, postId), 'posting_paused');
+        await expectRefused(await createShare(testApp, viewer), 'posting_paused');
       },
       whenOn: async (viewer) => {
         expect((await createPost(testApp, viewer)).status).toBe(201);
         expect((await createComment(testApp, viewer, postId)).status).toBe(201);
+      },
+    },
+    {
+      // The switch of sharing alone: a post is still taken.
+      key: 'shares_open',
+      meKey: 'sharesOpen',
+      whileOff: async (viewer) => {
+        await expectRefused(await createShare(testApp, viewer), 'posting_paused');
+        expect((await createPost(testApp, viewer)).status).toBe(201);
+      },
+      whenOn: async (viewer) => {
+        expect((await createShare(testApp, viewer)).status).toBe(201);
       },
     },
     {
@@ -295,7 +325,14 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
   ];
 }
 
-const ME_KEYS = ['dmsOpen', 'postingOpen', 'signupsOpen', 'uploadsOpen', 'webVideoOpen'];
+const ME_KEYS = [
+  'dmsOpen',
+  'postingOpen',
+  'sharesOpen',
+  'signupsOpen',
+  'uploadsOpen',
+  'webVideoOpen',
+];
 
 describe('the kill switches', () => {
   it('kill switches', async () => {
@@ -304,6 +341,8 @@ describe('the kill switches', () => {
     const admin = await insertUser(db, { role: 'admin' });
     const viewer = await member(testApp);
     const post = await insertPost(db, { caption: 'Fixture post.' });
+    // The one switch the database starts with off.
+    await setFlag(testApp, admin.id, 'shares_open', true, null);
 
     for (const entry of switchCases(testApp, post.id)) {
       const message = `Fixture pause of ${entry.key}.`;
@@ -315,7 +354,7 @@ describe('the kill switches', () => {
       const me = await meFlags(testApp, viewer);
       expect(me.keys, entry.key).toEqual(ME_KEYS);
       for (const key of ME_KEYS) {
-        const state = me.flags[key as keyof KillSwitches]; // one of the five keys checked above
+        const state = me.flags[key as keyof KillSwitches]; // one of the keys checked above
         if (key === entry.meKey) {
           expect(state, entry.key).toEqual({ enabled: false, message });
         } else {

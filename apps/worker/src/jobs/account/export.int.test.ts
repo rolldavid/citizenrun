@@ -20,6 +20,7 @@ import {
   insertDataExport,
   insertLegalHold,
   insertMessage,
+  insertPerson,
   insertPost,
   insertPostMedia,
   insertRecordReport,
@@ -328,6 +329,39 @@ describe('J-account.export', () => {
       { kind: kind.feed.affinity.kind, key: kind.feed.affinity.key, weight: expect.any(Number) },
     ]);
     expect(file.affinities[0]?.weight).toBeCloseTo(0.1, 6);
+  });
+
+  it('a share names what was shared, with its note and no copy of the fact', async () => {
+    const clock = new FakeClock();
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const person = await insertPerson(db);
+    const share = await insertPost(
+      db,
+      {
+        authorId: user.id,
+        shareType: 'person',
+        shareKey: person.id,
+        sharePersonId: person.id,
+        shareDigest: 'a'.repeat(64),
+        caption: 'A fixture note.',
+      },
+      { now: clock.now() },
+    );
+    const exportId = await queuedExport(user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const text = (await objectText(exportKey(user.id, exportId))) ?? '';
+    expect(ExportFileSchema.parse(JSON.parse(text)).posts).toMatchObject([
+      {
+        id: share.id,
+        kind: 'share',
+        caption: 'A fixture note.',
+        shared: { type: 'person', key: person.id },
+      },
+    ]);
+    expect(text).not.toContain('a'.repeat(64));
   });
 
   it('media URLs only for live and held posts not under a hold', async () => {

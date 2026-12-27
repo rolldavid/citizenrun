@@ -52,6 +52,7 @@ import {
   CreateCommentBodySchema,
   CreatePostBodySchema,
   CreateRestoreKeyBodySchema,
+  CreateShareBodySchema,
   DeclarationDetailSchema,
   ERROR_CODES,
   FieldReportInputSchema,
@@ -1022,6 +1023,11 @@ function publicFormRow(form: PublicFormName, path: string): SensitiveInput {
       return { testApp, response, secrets: [] };
     },
   };
+}
+
+/** Sharing starts switched off. */
+async function openSharing(): Promise<void> {
+  await getTestDb().execute(sql`update app_flags set enabled = true where key = 'shares_open'`);
 }
 
 const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
@@ -2336,6 +2342,58 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  createShare: {
+    path: '/v1/shares',
+    fields: ['note', 'key'],
+    validBody: () => ({ id: newId(), type: 'office', key: UNKNOWN_ID, note: 'Fixture note.' }),
+    isValid: (body) => CreateShareBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked note reaches posts, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      await openSharing();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const office = await insertOffice(testApp.deps.db);
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/shares',
+        {
+          id: idAt(testApp.deps.clock.now()),
+          type: 'office',
+          key: office.id,
+          note: markedNote(),
+        },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(row?.caption).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // A key nobody made, the marker, beside the marked note: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      await openSharing();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/shares',
+        {
+          id: idAt(testApp.deps.clock.now()),
+          type: 'vote',
+          key: markedNote(),
+          note: markedNote(),
+        },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'not_found');
+      expect(await getTestDb().select().from(posts).where(eq(posts.authorId, userId))).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
   createReport: {
     path: '/v1/reports',
     fields: ['note'],
@@ -2718,6 +2776,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listReplies: 'An opaque cursor the server made.',
   listOfficePosts: 'An opaque cursor the server made.',
   listPersonPosts: 'An opaque cursor the server made and an enumerated kind.',
+  previewShare: 'An enumerated kind and a key the app made.',
   getFeed: 'cursor is an opaque server-made token; limit and refresh are not user text',
   recordFeedEvents: 'ids, item keys and numbers only; no user-typed text',
   hideFeedItem: 'ids, item keys and numbers only; no user-typed text',
