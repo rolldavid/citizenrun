@@ -31,6 +31,7 @@ import {
   effectiveDirectorySeat,
   isPartyChairTitle,
   isTownSupervisorTitle,
+  learnPrecinctAliases,
   matchCanonicalRowOfficer,
   matchCombinedClerkTreasurerOffices,
   matchCountySeatOffice,
@@ -40,8 +41,11 @@ import {
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
   normalizePartyTitle,
+  precinctMatchTelemetrySummary,
   schoolDistrictFallbackKey,
   schoolDistrictKey,
+  splitPrecinctAliasLabel,
+  stripPrecinctPartyWords,
   townshipBodyOfficeTypes,
   unsizedMultiSeatOfficerLimit,
 } from './directory-match.ts';
@@ -5948,5 +5952,478 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         records,
       }),
     ).toEqual({ slug: cityRevenue.slug, seat: null });
+  });
+
+  it('matches Idaho party precincts 2024-first (Ada renumbering), 2020 fallback, strict name+number, and verified Twin Falls and Latah alias tables', () => {
+    // 1. Ada County ID (16001): 2024 precinct names MUST win before legacy 2020 VTDs even when
+    // renumbered precincts reuse the same 4-digit code (e.g. 1401).
+    const adaUnit = 'party:ID:16001:republican';
+    const adaName = 'Ada County Republican Party';
+    const adaOffices = [
+      rowOffice('id-ada-rep-2024-1401', {
+        jurisdiction_key: adaUnit,
+        district_key: 'precinct:ID:16001:1401',
+        office_type_id: 'party-precinct-committee',
+        title: `${adaName} Precinct Committeeman, Precinct 1401`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-ada-rep-2020-1401', {
+        jurisdiction_key: adaUnit,
+        district_key: 'tiger:vtd:16001011401',
+        office_type_id: 'party-precinct-committee',
+        title: `${adaName} Precinct Committeeman, Precinct 1401`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-ada-rep-2024-1001', {
+        jurisdiction_key: adaUnit,
+        district_key: 'precinct:ID:16001:1001',
+        office_type_id: 'party-precinct-committee',
+        title: `${adaName} Precinct Committeeman, Precinct 1001`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const adaRecords = new Map(
+      adaOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 1401',
+        unitName: adaName,
+        unitOffices: adaOffices.map(bodyOfficeOf),
+        records: adaRecords,
+      }),
+    ).toEqual({ slug: 'id-ada-rep-2024-1401', seat: 'Precinct 1401' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 1001',
+        unitName: adaName,
+        unitOffices: adaOffices.map(bodyOfficeOf),
+        records: adaRecords,
+      }),
+    ).toEqual({ slug: 'id-ada-rep-2024-1001', seat: 'Precinct 1001' });
+
+    // 2. Twin Falls County ID (16083): verified alias table resolves all `Twin Falls 1..26` and
+    // town precincts onto 2024 codes (`TF01..TF26`, `B1`, `CA`) and 2020 names (`TF 01..26`).
+    const tfUnit = 'party:ID:16083:republican';
+    const tfName = 'Twin Falls County Republican Party';
+    const tf2024Codes: readonly [string, string][] = [
+      ['B1', 'Precinct Buhl 1'],
+      ['CA', 'Precinct Castleford'],
+      ['TF01', 'Precinct Twin Falls 1'],
+      ['TF14', 'Precinct Twin Falls 14'],
+      ['TF26', 'Precinct Twin Falls 26'],
+    ];
+    const tfOffices = tf2024Codes.map(([code]) =>
+      rowOffice(`id-tf-2024-${code.toLowerCase()}`, {
+        jurisdiction_key: tfUnit,
+        district_key: `precinct:ID:16083:${code}`,
+        office_type_id: 'party-precinct-committee',
+        title: `${tfName} Precinct Committeeman, Precinct ${code}`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    );
+    const tfRecords = new Map(
+      tfOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    for (const [code, evSeat] of tf2024Codes) {
+      expect(
+        matchPartyOffice({
+          officeTitle: 'Precinct Committeeman',
+          seat: evSeat,
+          unitName: tfName,
+          unitOffices: tfOffices.map(bodyOfficeOf),
+          records: tfRecords,
+        }),
+      ).toEqual({ slug: `id-tf-2024-${code.toLowerCase()}`, seat: evSeat });
+    }
+
+    // 3. Latah County ID (16057): verified alias table resolves `MOS01..18`, `MOS22` (Harvard),
+    // `DEA19`, `COR31`, `ONA37`, `TRO39` onto 2024 precinct names.
+    const latahUnit = 'party:ID:16057:democratic';
+    const latahName = 'Latah County Democratic Party';
+    const latahPairs: readonly [string, string, string][] = [
+      ['01', '01 MOSCOW', 'Precinct MOS01'],
+      ['19', '19 DEARY', 'Precinct DEA19'],
+      ['22', '22 HARVARD', 'Precinct MOS22'],
+      ['31', '31 CORA', 'Precinct COR31'],
+      ['37', '37 ONAWAY', 'Precinct ONA37'],
+      ['39', '39 TROY', 'Precinct TRO39'],
+    ];
+    const latahOffices = latahPairs.map(([code, label]) =>
+      rowOffice(`id-latah-2024-${code}`, {
+        jurisdiction_key: latahUnit,
+        district_key: `precinct:ID:16057:${code}`,
+        office_type_id: 'party-precinct-committee',
+        title: `${latahName} Precinct Committeeman, Precinct ${label}`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    );
+    const latahRecords = new Map(
+      latahOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    for (const [code, , evSeat] of latahPairs) {
+      expect(
+        matchPartyOffice({
+          officeTitle: 'Precinct Committeeman',
+          seat: evSeat,
+          unitName: latahName,
+          unitOffices: latahOffices.map(bodyOfficeOf),
+          records: latahRecords,
+        }),
+      ).toEqual({ slug: `id-latah-2024-${code}`, seat: evSeat });
+    }
+
+    // 4. Name-part matching with STRICT numeric agreement (and 2020 fallback + Power/Teton words).
+    const cassiaUnit = 'party:ID:16031:republican';
+    const cassiaName = 'Cassia County Republican Party';
+    const cassiaOffices = [
+      rowOffice('id-cassia-burley-1', {
+        jurisdiction_key: cassiaUnit,
+        district_key: 'tiger:vtd:16031000101',
+        office_type_id: 'party-precinct-committee',
+        title: `${cassiaName} Precinct Committeeman, Precinct BURLEY 1`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-cassia-burley-2', {
+        jurisdiction_key: cassiaUnit,
+        district_key: 'tiger:vtd:16031000102',
+        office_type_id: 'party-precinct-committee',
+        title: `${cassiaName} Precinct Committeeman, Precinct BURLEY 2`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-cassia-albion', {
+        jurisdiction_key: cassiaUnit,
+        district_key: 'tiger:vtd:16031000103',
+        office_type_id: 'party-precinct-committee',
+        title: `${cassiaName} Precinct Committeeman, Precinct ALBION 8`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-cassia-plano-1', {
+        jurisdiction_key: cassiaUnit,
+        district_key: 'tiger:vtd:16031000104',
+        office_type_id: 'party-precinct-committee',
+        title: `${cassiaName} Precinct Committeeman, Precinct Plano 1`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const cassiaRecords = new Map(
+      cassiaOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    // Matching name+number resolves cleanly (and holds on 2020 VTD).
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 101 Burley 1',
+        unitName: cassiaName,
+        unitOffices: cassiaOffices.map(bodyOfficeOf),
+        records: cassiaRecords,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'id-cassia-burley-1' });
+    // Reordered numeric token (`#1 Plano` <-> `Plano 1`) matches with strict numeric equality.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct #1 Plano',
+        unitName: cassiaName,
+        unitOffices: cassiaOffices.map(bodyOfficeOf),
+        records: cassiaRecords,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'id-cassia-plano-1' });
+    // Unique place name (`Albion` <-> `ALBION 8`) resolves; multi-numbered (`Burley`) or wrong
+    // number (`Burley 3`, `#2 Plano`) MUST NEVER match.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Albion',
+        unitName: cassiaName,
+        unitOffices: cassiaOffices.map(bodyOfficeOf),
+        records: cassiaRecords,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'id-cassia-albion' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Burley',
+        unitName: cassiaName,
+        unitOffices: cassiaOffices.map(bodyOfficeOf),
+        records: cassiaRecords,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 103 Burley 3',
+        unitName: cassiaName,
+        unitOffices: cassiaOffices.map(bodyOfficeOf),
+        records: cassiaRecords,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct #2 Plano',
+        unitName: cassiaName,
+        unitOffices: cassiaOffices.map(bodyOfficeOf),
+        records: cassiaRecords,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+  });
+
+  it('matches Ohio 2024 precincts with party-word stripping, runs county alias learning strictly last, rejects ambiguous ties, and reports zero-PII unmatched precinct telemetry', () => {
+    // 1. Party-word stripping never corrupts Ohio Green Township or letter precinct suffixes (D/R).
+    expect(stripPrecinctPartyWords('DEM AKRON 1-A')).toBe('AKRON 1-A');
+    expect(stripPrecinctPartyWords('AKRON 1-D (REP)')).toBe('AKRON 1-D');
+    expect(stripPrecinctPartyWords('DEM GREEN TOWNSHIP')).toBe('GREEN TOWNSHIP');
+    expect(stripPrecinctPartyWords('Democratic Precinct 050')).toBe('Precinct 050');
+    expect(splitPrecinctAliasLabel('BTLTWP-A')).toEqual(['BTLTWP', 'A']);
+    expect(splitPrecinctAliasLabel('DAY 10-B')).toEqual(['DAY', '10-B']);
+
+    // 2. Alias learner rejects symmetric two-sided ties (no ambiguous cross-matches).
+    const tiedAliases = learnPrecinctAliases(
+      ['CR 1', 'CR 2'],
+      ['CARROLL 1', 'CARROLL 2', 'CRAWFORD 1', 'CRAWFORD 2'],
+    );
+    expect(tiedAliases.size).toBe(0);
+
+    // 3. End-to-end placeDirectoryRows on Montgomery County OH (abbreviated labels + class-word
+    // labels + party-word labels + unmatched label) verifying alias learning runs strictly last
+    // and zero-PII run-report telemetry counts remaining unmatched precinct labels.
+    const montUnit = rowJurisdiction('party:OH:39113:democratic', {
+      kind: 'party',
+      name: 'Montgomery County Democratic Party',
+      state: 'OH',
+    });
+    const montOffices = [
+      rowOffice('oh-mont-brk-a', {
+        jurisdiction_key: montUnit.source_key,
+        district_key: 'precinct:OH:39113:0001',
+        office_type_id: 'party-precinct-committee',
+        title: `${montUnit.name} County Central Committee Member, Precinct BROOKVILLE-A`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-mont-brk-b', {
+        jurisdiction_key: montUnit.source_key,
+        district_key: 'precinct:OH:39113:0002',
+        office_type_id: 'party-precinct-committee',
+        title: `${montUnit.name} County Central Committee Member, Precinct BROOKVILLE-B`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-mont-btl-a', {
+        jurisdiction_key: montUnit.source_key,
+        district_key: 'precinct:OH:39113:0003',
+        office_type_id: 'party-precinct-committee',
+        title: `${montUnit.name} County Central Committee Member, Precinct BUTLER TWP A`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-mont-green-twp', {
+        jurisdiction_key: montUnit.source_key,
+        district_key: 'precinct:OH:39113:0004',
+        office_type_id: 'party-precinct-committee',
+        title: `${montUnit.name} County Central Committee Member, Precinct GREEN TOWNSHIP`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-mont-dayton-1a', {
+        jurisdiction_key: montUnit.source_key,
+        district_key: 'precinct:OH:39113:0005',
+        office_type_id: 'party-precinct-committee',
+        title: `${montUnit.name} County Central Committee Member, Precinct DAYTON 1-A`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-mont-dayton-1d', {
+        jurisdiction_key: montUnit.source_key,
+        district_key: 'precinct:OH:39113:0006',
+        office_type_id: 'party-precinct-committee',
+        title: `${montUnit.name} County Central Committee Member, Precinct DAYTON 1-D`,
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const montRefs = montOffices.map((o) =>
+      officeRef(o.slug, { jurisdiction_key: montUnit.source_key }),
+    );
+    const montRecords = new Map(
+      montOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+
+    const rows = [
+      // Abbreviated labels resolved ONLY by last-resort alias learner.
+      holderFrom({
+        directory: 'oh-montgomery-committee',
+        unit: { state: 'OH', name: montUnit.name, kind: null, county: 'Montgomery County' },
+        officeTitle: 'County Central Committee Member',
+        seat: 'BRK-A',
+        holder: syntheticHolder('Avery Mercer', 'Avery', 'Mercer'),
+        party: 'democratic',
+        sourceUrl: 'https://www.montgomery.boe.ohio.gov/committee',
+        quote: 'Montgomery BOE | BRK-A | Avery Mercer',
+        readOn: TODAY,
+      }),
+      holderFrom({
+        directory: 'oh-montgomery-committee',
+        unit: { state: 'OH', name: montUnit.name, kind: null, county: 'Montgomery County' },
+        officeTitle: 'County Central Committee Member',
+        seat: 'BRK-B',
+        holder: syntheticHolder('Jordan Ellis', 'Jordan', 'Ellis'),
+        party: 'democratic',
+        sourceUrl: 'https://www.montgomery.boe.ohio.gov/committee',
+        quote: 'Montgomery BOE | BRK-B | Jordan Ellis',
+        readOn: TODAY,
+      }),
+      holderFrom({
+        directory: 'oh-montgomery-committee',
+        unit: { state: 'OH', name: montUnit.name, kind: null, county: 'Montgomery County' },
+        officeTitle: 'County Central Committee Member',
+        seat: 'BTLTWP-A',
+        holder: syntheticHolder('Morgan Lin', 'Morgan', 'Lin'),
+        party: 'democratic',
+        sourceUrl: 'https://www.montgomery.boe.ohio.gov/committee',
+        quote: 'Montgomery BOE | BTLTWP-A | Morgan Lin',
+        readOn: TODAY,
+      }),
+      // Class-word and party-word labels resolved directly BEFORE alias learner.
+      holderFrom({
+        directory: 'oh-montgomery-committee',
+        unit: { state: 'OH', name: montUnit.name, kind: null, county: 'Montgomery County' },
+        officeTitle: 'County Central Committee Member',
+        seat: 'DEM GREEN TOWNSHIP',
+        holder: syntheticHolder('Casey Brooks', 'Casey', 'Brooks'),
+        party: 'democratic',
+        sourceUrl: 'https://www.montgomery.boe.ohio.gov/committee',
+        quote: 'Montgomery BOE | DEM GREEN TOWNSHIP | Casey Brooks',
+        readOn: TODAY,
+      }),
+      holderFrom({
+        directory: 'oh-montgomery-committee',
+        unit: { state: 'OH', name: montUnit.name, kind: null, county: 'Montgomery County' },
+        officeTitle: 'County Central Committee Member',
+        seat: 'DAYTON 1-D (DEM)',
+        holder: syntheticHolder('Taylor Hollis', 'Taylor', 'Hollis'),
+        party: 'democratic',
+        sourceUrl: 'https://www.montgomery.boe.ohio.gov/committee',
+        quote: 'Montgomery BOE | DAYTON 1-D (DEM) | Taylor Hollis',
+        readOn: TODAY,
+      }),
+      // Unmatched precinct label tracked in zero-PII precinct telemetry.
+      holderFrom({
+        directory: 'oh-montgomery-committee',
+        unit: { state: 'OH', name: montUnit.name, kind: null, county: 'Montgomery County' },
+        officeTitle: 'County Central Committee Member',
+        seat: 'UNKNOWN-99',
+        holder: syntheticHolder('Private Unmatched Person', 'Private', 'Person'),
+        party: 'democratic',
+        sourceUrl: 'https://www.montgomery.boe.ohio.gov/committee',
+        quote: 'Montgomery BOE | UNKNOWN-99 | Private Unmatched Person',
+        readOn: TODAY,
+      }),
+    ];
+
+    const placed = placeDirectoryRows({
+      rows,
+      units: [montUnit],
+      offices: montOffices.map(bodyOfficeOf),
+      refs: montRefs,
+      records: montRecords,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['oh-mont-brk-a', 'Avery Mercer'],
+      ['oh-mont-brk-b', 'Jordan Ellis'],
+      ['oh-mont-btl-a', 'Morgan Lin'],
+      ['oh-mont-green-twp', 'Casey Brooks'],
+      ['oh-mont-dayton-1d', 'Taylor Hollis'],
+    ]);
+    expect(placed.counts['precinct_alias_matched']).toBe(3);
+    expect(placed.counts['precinct_label_unmatched']).toBe(1);
+
+    const summary = precinctMatchTelemetrySummary(placed.telemetry);
+    expect(summary).toEqual({
+      totalUnmatchedRows: 1,
+      totalDistinctLabels: 1,
+      aliasMatchedRows: 3,
+      directories: [
+        {
+          directory: 'oh-montgomery-committee',
+          unmatchedRows: 1,
+          distinctLabels: 1,
+          aliasMatchedRows: 3,
+          topUnmatchedLabels: [{ value: 'UNKNOWN-99', count: 1 }],
+        },
+      ],
+    });
+    expect(JSON.stringify(summary)).not.toContain('Private Unmatched Person');
+    expect(JSON.stringify(summary)).not.toContain('Avery Mercer');
   });
 });

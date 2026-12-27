@@ -1469,9 +1469,11 @@ import type { CountyCombinedOfficeIndex } from '../lib/county-combined-offices.t
 import {
   DirectoryTelemetryCollector,
   actionableDirectoryTelemetry,
+  buildMunicipalPlaceClasses,
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  learnPrecinctAliases,
   matchCanonicalRowOfficers,
   matchCountySeatOffice,
   matchDirectoryUnit,
@@ -1479,6 +1481,8 @@ import {
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
+  partyPrecinctOfficeLabels,
+  precinctMatchTelemetrySummary,
   townshipBodyOfficeTypes,
   unsizedMultiSeatOfficerLimit,
 } from './local/directory-match.ts';
@@ -2952,6 +2956,49 @@ export function placeDirectoryRows(input: {
     counts[name] = (counts[name] ?? 0) + 1;
   };
   const telemetry = new DirectoryTelemetryCollector();
+  const placeClasses = buildMunicipalPlaceClasses(input.units);
+  const partyAliasCache = new Map<string, ReadonlyMap<string, string>>();
+  const partyRowLabelsByDirectoryUnit = new Map<string, string[]>();
+  const getLearnedAliases = (
+    directory: string,
+    unitKey: string,
+    unitName: string,
+    unitOffices: readonly BodyOffice[],
+  ): ReadonlyMap<string, string> => {
+    const cacheKey = `${directory}|${unitKey}`;
+    const cached = partyAliasCache.get(cacheKey);
+    if (cached !== undefined) return cached;
+    if (input.records === undefined) {
+      const empty = new Map<string, string>();
+      partyAliasCache.set(cacheKey, empty);
+      return empty;
+    }
+    const officeLabels = partyPrecinctOfficeLabels(unitOffices, input.records);
+    if (officeLabels.length === 0) {
+      const empty = new Map<string, string>();
+      partyAliasCache.set(cacheKey, empty);
+      return empty;
+    }
+    let rowLabels = partyRowLabelsByDirectoryUnit.get(cacheKey);
+    if (rowLabels === undefined) {
+      rowLabels = [];
+      for (const candidate of input.rows) {
+        if (candidate.directory !== directory) continue;
+        if (
+          candidate.unit_name !== unitName &&
+          matchDirectoryUnit(candidate, input.units) !== unitKey
+        ) {
+          continue;
+        }
+        const label = candidate.seat?.trim() || candidate.office_title?.trim() || '';
+        if (label !== '') rowLabels.push(label);
+      }
+      partyRowLabelsByDirectoryUnit.set(cacheKey, rowLabels);
+    }
+    const learned = learnPrecinctAliases(rowLabels, officeLabels);
+    partyAliasCache.set(cacheKey, learned);
+    return learned;
+  };
   const retainedDropStats = new Map<
     string,
     {
@@ -4001,7 +4048,7 @@ export function placeDirectoryRows(input: {
             holderName: row.name,
           })
         : null;
-    const partyPlacement =
+    let partyPlacement =
       !exact &&
       role === null &&
       !fallbackExactMatched &&
@@ -4013,8 +4060,43 @@ export function placeDirectoryRows(input: {
             unitName: unit?.name ?? row.unit_name,
             unitOffices,
             records: input.records,
+            placeClasses,
           })
         : null;
+    // Strictly last-resort county abbreviation learning: runs ONLY when deterministic party
+    // precinct matching misses with `seat_unknown` on a unit with per-precinct offices.
+    if (
+      partyPlacement !== null &&
+      'listed' in partyPlacement &&
+      partyPlacement.listed === 'seat_unknown' &&
+      input.records !== undefined &&
+      unit !== undefined
+    ) {
+      const hasPerPrecinct = partyPrecinctOfficeLabels(unitOffices, input.records).length > 0;
+      if (hasPerPrecinct) {
+        const learnedAliases = getLearnedAliases(row.directory, unitKey, unit.name, unitOffices);
+        if (learnedAliases.size > 0) {
+          const retried = matchPartyOffice({
+            officeTitle: row.office_title,
+            seat: row.seat,
+            unitName: unit.name,
+            unitOffices,
+            records: input.records,
+            placeClasses,
+            learnedAliases,
+          });
+          if (retried !== null && (!('listed' in retried) || retried.listed !== 'seat_unknown')) {
+            partyPlacement = retried;
+            bump('precinct_alias_matched');
+            telemetry.notePrecinctAliasMatched(row.directory);
+          }
+        }
+        if ('listed' in partyPlacement && partyPlacement.listed === 'seat_unknown') {
+          bump('precinct_label_unmatched');
+          telemetry.noteUnmatchedPrecinctLabel(row.directory, row.seat ?? row.office_title);
+        }
+      }
+    }
     if (
       role === null &&
       !exact &&
@@ -8972,6 +9054,13 @@ async function runRosters(
       ctx.log.info('local.directory_match_telemetry', {
         state,
         directories: actionableTelemetry,
+      });
+    }
+    const precinctTelemetry = precinctMatchTelemetrySummary(placed.telemetry);
+    if (precinctTelemetry.totalUnmatchedRows > 0 || precinctTelemetry.aliasMatchedRows > 0) {
+      ctx.log.info('local.precinct_match_telemetry', {
+        state,
+        ...precinctTelemetry,
       });
     }
     appendAll(holdings, placed.holdings);
