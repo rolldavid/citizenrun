@@ -2166,6 +2166,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://meckgis.mecklenburgcountync.gov/server/rest/services/CharlotteCityCouncilDistricts/FeatureServer/0',
     'https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip',
     'https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip',
+    'https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip',
     'https://old.transparent.utah.gov/entity_comp.php',
     'https://open.ga.gov/export/SalaryTravelDataExport2025.zip',
     'https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/BOUNDARIES_single_member_districts/FeatureServer/0',

@@ -83,6 +83,7 @@ import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
 import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
 import type { ModeRule, ModeRules } from './fetch/modes.ts';
 import type { FetchClass } from './fetch/types.ts';
+import { validateIpedsCollegeBoardsFile } from './ipeds-college-boards.ts';
 import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
@@ -3158,6 +3159,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     countyLocalDirectories: loadCountyLocalDirectories,
     seasonFilings: loadSeasonFilings,
     specialWatchList: loadSpecialWatchList,
+    ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
   });
 
 export {

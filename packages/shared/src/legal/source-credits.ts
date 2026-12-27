@@ -8,6 +8,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'National Center for Education Statistics, Common Core of Data', url: 'https://nces.ed.gov/' },
   { name: 'National Center for Education Statistics, Common Core of Data', url: 'https://nces.ed.gov/' },
+  { name: 'National Center for Education Statistics, Integrated Postsecondary Education Data System', url: 'https://nces.ed.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },

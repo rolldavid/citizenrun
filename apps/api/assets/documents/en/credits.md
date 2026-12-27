@@ -14,6 +14,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 
 - U.S. Census Bureau: https://www2.census.gov/
 - National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
+- National Center for Education Statistics, Integrated Postsecondary Education Data System: https://nces.ed.gov/
 - Open States: https://open.pluralpolicy.com/
 - The unitedstates project, congress-legislators: https://unitedstates.github.io/
 - U.S. Energy Information Administration: https://www.eia.gov/
@@ -299,11 +300,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Maine Secretary of State](https://www.maine.gov/)
 - [Michigan Department of State, Bureau of Elections](https://mi-boe.entellitrak.com/)
 - [Vermont Secretary of State, Elections Division](https://static.electionresults.vermont.gov/)
+- Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts: https://services3.arcgis.com/
+- Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
 
 ## Government websites
 
 - [U.S. Census Bureau](https://www2.census.gov/)
 - [National Center for Education Statistics, Common Core of Data](https://nces.ed.gov/)
+- [National Center for Education Statistics, Integrated Postsecondary Education Data System](https://nces.ed.gov/)
 - [U.S. Energy Information Administration](https://www.eia.gov/)
 - [Internal Revenue Service](https://www.irs.gov/)
 - [Internal Revenue Service](https://apps.irs.gov/)
@@ -392,6 +396,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [State of Vermont](https://data.vermont.gov/)
 - [Maine Secretary of State](https://www.maine.gov/)
 - [Vermont Secretary of State, Elections Division](https://static.electionresults.vermont.gov/)
+- [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
 
 ## Maps
 
