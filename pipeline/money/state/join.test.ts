@@ -1401,4 +1401,230 @@ describe('autoLink and changed person key recovery', () => {
     expect(recovered.absent).toBe(1);
     expect(recovered.recoveredTriples.size).toBe(2);
   });
+
+  it('requires a matching place or register ID when a filer states no office, never linking a namesake in another Washington county', () => {
+    const waJurisdictions = [
+      { source_key: 'tiger:county:53033', name: 'King County', kind: 'county' },
+      { source_key: 'tiger:county:53053', name: 'Pierce County', kind: 'county' },
+      { source_key: 'tiger:place:9900007', name: 'City of Fixturebay', kind: 'city' },
+      { source_key: 'tiger:county:99007', name: 'Fixturebay County', kind: 'county' },
+    ];
+    const kingJane = localPerson(
+      'roster:wa-king-county-assessor-2:jane smith',
+      'Jane',
+      'Smith',
+      'county-assessor',
+      {
+        officeKey: 'wa-king-county-assessor-2',
+        jurisdictionKey: 'tiger:county:53033',
+        registerId: 'WA-REG-1001',
+      },
+    );
+    const pierceJane = localPerson(
+      'roster:wa-pierce-county-assessor:jane smith',
+      'Jane',
+      'Smith',
+      'county-assessor',
+      {
+        officeKey: 'wa-pierce-county-assessor',
+        jurisdictionKey: 'tiger:county:53053',
+        registerId: 'WA-REG-2002',
+      },
+    );
+    const unstatedFiler: StateFiler = {
+      filerId: 'WA-NO-OFFICE',
+      officeText: null,
+      district: null,
+      candidateName: 'Jane Smith',
+      electionYear: 2026,
+      jurisdictionText: null,
+    };
+    const waProfile = localProfile(['jurisdiction_office_full_name', 'full_name']);
+    const reviewedLink = (personKey: string, filerId = unstatedFiler.filerId) => ({
+      personKey,
+      filerId,
+      cycle: 2026,
+      method: 'state_rule' as const,
+      reviewedOn: '2026-12-22',
+      committeeName: 'Jane Smith',
+    });
+
+    // Two people of the same name in two Washington counties: no office, no place, no register ID -> no link.
+    const twoCountiesNoProof = recoverChangedPersonLinks({
+      links: [reviewedLink('openstates:ocd-person/wa-old-jane')],
+      persons: [kingJane, pierceJane],
+      filers: new Map([[unstatedFiler.filerId, unstatedFiler]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(twoCountiesNoProof.links).toEqual([]);
+    expect(twoCountiesNoProof.absent).toBe(1);
+    expect(twoCountiesNoProof.recoveredTriples.size).toBe(0);
+
+    // Even when only the other county's namesake is present in persons, a departed King County
+    // link must NOT bind to the Pierce County namesake by name alone.
+    const crossCountyOnlyNamesake = recoverChangedPersonLinks({
+      links: [
+        reviewedLink('roster:wa-king-county-assessor:jane smith'),
+        reviewedLink('openstates:ocd-person/wa-old-jane'),
+      ],
+      persons: [pierceJane],
+      filers: new Map([[unstatedFiler.filerId, unstatedFiler]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(crossCountyOnlyNamesake.links).toEqual([]);
+    expect(crossCountyOnlyNamesake.absent).toBe(2);
+
+    // Matching place carried by the old roster key recovers cleanly to King County and ignores Pierce County.
+    const matchedByRosterPlace = recoverChangedPersonLinks({
+      links: [reviewedLink('roster:wa-king-county-assessor:jane smith')],
+      persons: [kingJane, pierceJane],
+      filers: new Map([[unstatedFiler.filerId, unstatedFiler]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(matchedByRosterPlace.links.map((l) => [l.personKey, l.filerId])).toEqual([
+      [kingJane.personKey, unstatedFiler.filerId],
+    ]);
+    expect(matchedByRosterPlace.absent).toBe(0);
+
+    // Matching jurisdictionText on an office-less filer recovers cleanly to the matching county.
+    const filerWithJurisdiction: StateFiler = {
+      ...unstatedFiler,
+      filerId: 'WA-WITH-COUNTY',
+      jurisdictionText: 'King County',
+    };
+    const matchedByFilerPlace = recoverChangedPersonLinks({
+      links: [reviewedLink('openstates:ocd-person/wa-old-jane', filerWithJurisdiction.filerId)],
+      persons: [kingJane, pierceJane],
+      filers: new Map([[filerWithJurisdiction.filerId, filerWithJurisdiction]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(matchedByFilerPlace.links.map((l) => [l.personKey, l.filerId])).toEqual([
+      [kingJane.personKey, filerWithJurisdiction.filerId],
+    ]);
+    expect(matchedByFilerPlace.absent).toBe(0);
+
+    // Ambiguous jurisdictionText (matches both city and county) gives no link when office is unstated.
+    const bayPerson = localPerson(
+      'roster:zz-fixturebay-mayor:jane smith',
+      'Jane',
+      'Smith',
+      'mayor',
+      {
+        officeKey: 'zz-fixturebay-mayor',
+        jurisdictionKey: 'tiger:place:9900007',
+      },
+    );
+    const ambiguousPlaceFiler: StateFiler = {
+      ...unstatedFiler,
+      filerId: 'WA-AMBIG-PLACE',
+      jurisdictionText: 'Fixturebay',
+    };
+    const ambiguousPlace = recoverChangedPersonLinks({
+      links: [reviewedLink('openstates:ocd-person/wa-old-bay', ambiguousPlaceFiler.filerId)],
+      persons: [bayPerson],
+      filers: new Map([[ambiguousPlaceFiler.filerId, ambiguousPlaceFiler]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(ambiguousPlace.links).toEqual([]);
+    expect(ambiguousPlace.absent).toBe(1);
+
+    // Matching register ID recovers cleanly even when the filer states no office or place.
+    const filerWithRegisterId: StateFiler = {
+      ...unstatedFiler,
+      filerId: 'WA-WITH-REG',
+      registerId: 'WA-REG-1001',
+    };
+    const matchedByRegisterId = recoverChangedPersonLinks({
+      links: [reviewedLink('openstates:ocd-person/wa-old-jane', filerWithRegisterId.filerId)],
+      persons: [kingJane, pierceJane],
+      filers: new Map([[filerWithRegisterId.filerId, filerWithRegisterId]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(matchedByRegisterId.links.map((l) => [l.personKey, l.filerId])).toEqual([
+      [kingJane.personKey, filerWithRegisterId.filerId],
+    ]);
+    expect(matchedByRegisterId.absent).toBe(0);
+
+    // A differing register ID never disproves identity when place matches (registers can assign two numbers).
+    const filerWithSecondRegisterId: StateFiler = {
+      ...unstatedFiler,
+      filerId: 'WA-SECOND-REG',
+      jurisdictionText: 'King County',
+      registerId: 'WA-REG-9999',
+    };
+    const recoveredDespiteSecondNumber = recoverChangedPersonLinks({
+      links: [
+        reviewedLink(
+          'roster:wa-king-county-assessor:jane smith',
+          filerWithSecondRegisterId.filerId,
+        ),
+      ],
+      persons: [kingJane, pierceJane],
+      filers: new Map([[filerWithSecondRegisterId.filerId, filerWithSecondRegisterId]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(recoveredDespiteSecondNumber.links.map((l) => [l.personKey, l.filerId])).toEqual([
+      [kingJane.personKey, filerWithSecondRegisterId.filerId],
+    ]);
+    expect(recoveredDespiteSecondNumber.absent).toBe(0);
+
+    // Legistar client matches the same county's new Legistar or roster key and never crosses counties.
+    const kingLegistar = localPerson(
+      'legistar:kingcounty:3000',
+      'Jane',
+      'Smith',
+      'county-commission',
+      {
+        officeKey: 'wa-king-county-council-1',
+        jurisdictionKey: 'tiger:county:53033',
+      },
+    );
+    const pierceLegistar = localPerson(
+      'legistar:piercecounty:3000',
+      'Jane',
+      'Smith',
+      'county-commission',
+      {
+        officeKey: 'wa-pierce-county-council-1',
+        jurisdictionKey: 'tiger:county:53053',
+      },
+    );
+    const sameLegistarClient = recoverChangedPersonLinks({
+      links: [reviewedLink('legistar:kingcounty:2532')],
+      persons: [kingLegistar, pierceLegistar],
+      filers: new Map([[unstatedFiler.filerId, unstatedFiler]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(sameLegistarClient.links.map((l) => [l.personKey, l.filerId])).toEqual([
+      [kingLegistar.personKey, unstatedFiler.filerId],
+    ]);
+    expect(sameLegistarClient.absent).toBe(0);
+
+    const otherLegistarClient = recoverChangedPersonLinks({
+      links: [reviewedLink('legistar:kingcounty:2532')],
+      persons: [pierceLegistar],
+      filers: new Map([[unstatedFiler.filerId, unstatedFiler]]),
+      profile: waProfile,
+      pairs: NO_PAIRS,
+      jurisdictions: waJurisdictions,
+    });
+    expect(otherLegistarClient.links).toEqual([]);
+    expect(otherLegistarClient.absent).toBe(1);
+  });
 });

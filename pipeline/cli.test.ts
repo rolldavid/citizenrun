@@ -3,6 +3,7 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { AI_SHARE_USD } from '@citizenrun/ai';
+import type { BResult } from '@citizenrun/shared';
 import { RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
@@ -10,6 +11,7 @@ import type { SampleOptions } from './bundle/sample.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleRunResult } from './bundle/writer.ts';
 import {
+  certifiedResultsDigest,
   collectLocalRepoOptions,
   commandNames,
   defaultCliDeps,
@@ -513,6 +515,163 @@ describe('the command line', () => {
     const { deps: helpDeps } = fixtureDeps();
     expect(await main(['--help'], helpDeps)).toBe(0);
     expect(printed.join('\n')).toContain('[--date <YYYY-MM-DD> with --part state]');
+  });
+
+  it('results --certified-out reports only states whose certified results changed', async () => {
+    let rowsToWrite: BResult[] = [];
+    const makeRow = (overrides: Partial<BResult> = {}): BResult => ({
+      source_key: 'nc:2026-11-03:general:nc-governor',
+      office_key: 'nc-governor',
+      election_key: 'nc:2026-11-03:general',
+      election_date: '2026-11-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      total_votes: 1000,
+      winner_votes: 550,
+      margin_votes: 100,
+      contested: true,
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
+      candidates: [
+        { name: 'Alice', party: 'democratic', votes: 550, winner: true },
+        { name: 'Bob', party: 'republican', votes: 450, winner: false },
+      ],
+      certified: false,
+      source_url: 'https://er.ncsbe.gov/contest',
+      checked_at: '2026-11-04T06:00:00.000Z',
+      takes_office_on: null,
+      takes_office_basis: null,
+      ...overrides,
+    });
+    const resultsModule: StageModule = {
+      id: 's07-results',
+      milestone: 3,
+      blockingChecks: [],
+      states: () => Promise.resolve(['NC', 'US']),
+      async run(_ctx, _state, opts) {
+        return {
+          files: [await opts.out.writeRows('results', rowsToWrite)],
+          checks: [],
+          datasets: {},
+        };
+      },
+    };
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, results: resultsModule },
+      validateDataFiles: () => Promise.resolve(),
+    });
+    bucketCalls.memory = true;
+    bucketCalls.preset = newMemoryBucket();
+    const out = join(dir, 'certified.json');
+    try {
+      // --certified-out cannot combine with --plan-out.
+      expect(
+        await main(
+          [
+            'results',
+            '--state',
+            'NC',
+            '--plan-out',
+            join(dir, 'plan.json'),
+            '--certified-out',
+            out,
+          ],
+          deps,
+        ),
+      ).toBe(2);
+
+      // Uncertified results alone never trigger lean.
+      rowsToWrite = [makeRow({ certified: false })];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // Dry run writes no certified state even when certified rows are produced.
+      rowsToWrite = [makeRow({ certified: true })];
+      expect(
+        await main(
+          ['results', '--state', 'NC', '--part', 'state', '--dry-run', '--certified-out', out],
+          deps,
+        ),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // A new certified edition reports the state.
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC'] });
+
+      // Re-reading the exact same certified rows with a newer checked_at does not retrigger.
+      rowsToWrite = [makeRow({ certified: true, checked_at: '2026-11-10T06:00:00.000Z' })];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // Adding an uncertified row beside unchanged certified rows does not retrigger.
+      rowsToWrite = [
+        makeRow({ certified: true, checked_at: '2026-11-11T06:00:00.000Z' }),
+        makeRow({
+          source_key: 'nc:2026-11-03:general:nc-lt-governor',
+          office_key: 'nc-lt-governor',
+          certified: false,
+        }),
+      ];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+
+      // Certifying that second contest reports NC again.
+      rowsToWrite = [
+        makeRow({ certified: true, checked_at: '2026-11-12T06:00:00.000Z' }),
+        makeRow({
+          source_key: 'nc:2026-11-03:general:nc-lt-governor',
+          office_key: 'nc-lt-governor',
+          certified: true,
+        }),
+      ];
+      expect(
+        await main(['results', '--state', 'NC', '--part', 'state', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC'] });
+
+      // National US runs never emit a state for lean.
+      expect(
+        await main(['results', '--state', 'US', '--part', 'all', '--certified-out', out], deps),
+      ).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: [] });
+    } finally {
+      bucketCalls.preset = null;
+    }
+
+    // Pure digest ignores checked_at and uncertified rows.
+    const a = certifiedResultsDigest([
+      makeRow({ certified: true, checked_at: '2026-11-04T06:00:00.000Z' }),
+      makeRow({ source_key: 'nc:2026-11-03:general:other', certified: false }),
+    ]);
+    const b = certifiedResultsDigest([
+      makeRow({ certified: true, checked_at: '2026-12-01T06:00:00.000Z' }),
+    ]);
+    expect(a).toEqual(b);
+    expect(a.count).toBe(1);
+    expect(a.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('crawl-daily caps --budget-minutes at SHARD_BUDGET_MINUTES (140)', async () => {
+    const { deps } = fixtureDeps();
+    bucketCalls.memory = true;
+    expect(
+      await main(['crawl-daily', '--shard', 'NC-0', '--budget-minutes', '141', '--dry-run'], deps),
+    ).toBe(2);
+    // 140 passes argument validation (exit 1 only because the memory bucket has no stored plan).
+    expect(
+      await main(['crawl-daily', '--shard', 'NC-0', '--budget-minutes', '140', '--dry-run'], deps),
+    ).toBe(1);
   });
 
   it('wards discover parses its states and dry run, and refuses anything else', async () => {

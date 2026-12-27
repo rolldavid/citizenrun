@@ -27,11 +27,10 @@ government_types:
       quote: The election day for the election of political subdivision and special district officers shall be the first Tuesday after the first Monday in April each year, and shall be known as the general municipal election day.
       citation: RSMo 115.121
     offices:
-      # The City of St. Louis (its charter, article II).
       - key: st-louis-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
         title: St. Louis Mayor
@@ -54,7 +53,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -83,7 +86,7 @@ government_types:
       - key: st-louis-comptroller
         office_type: city-officer
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
         title: St. Louis Comptroller
@@ -106,7 +109,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: police-jail-budget
             relevance: 2
@@ -127,11 +134,10 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # The president of the board of aldermen is elected citywide; the aldermen by ward follow it.
       - key: st-louis-board-president
         office_type: city-officer
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
         title: St. Louis President of the Board of Aldermen
@@ -154,7 +160,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -185,17 +195,13 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # The aldermen of the City of St. Louis's fourteen wards (fourteen since the wards were
-      # reduced from twenty-eight; the charter copy on the city's host still prints 28), one entry
-      # per ward so each ward takes its own years: the odd-numbered wards with the mayor (2025, 2029),
-      # the even-numbered wards with the president of the board (2027, 2031).
       - key: st-louis-alderperson-ward-1
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -215,7 +221,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -249,10 +259,10 @@ government_types:
       - key: st-louis-alderperson-ward-2
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -272,7 +282,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -306,10 +320,10 @@ government_types:
       - key: st-louis-alderperson-ward-3
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -329,7 +343,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -363,10 +381,10 @@ government_types:
       - key: st-louis-alderperson-ward-4
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -386,7 +404,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -420,10 +442,10 @@ government_types:
       - key: st-louis-alderperson-ward-5
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -443,7 +465,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -477,10 +503,10 @@ government_types:
       - key: st-louis-alderperson-ward-6
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -500,7 +526,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -534,10 +564,10 @@ government_types:
       - key: st-louis-alderperson-ward-7
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -557,7 +587,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -591,10 +625,10 @@ government_types:
       - key: st-louis-alderperson-ward-8
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -614,7 +648,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -648,10 +686,10 @@ government_types:
       - key: st-louis-alderperson-ward-9
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -671,7 +709,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -705,10 +747,10 @@ government_types:
       - key: st-louis-alderperson-ward-10
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -728,7 +770,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -762,10 +808,10 @@ government_types:
       - key: st-louis-alderperson-ward-11
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -785,7 +831,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -819,10 +869,10 @@ government_types:
       - key: st-louis-alderperson-ward-12
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -842,7 +892,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -876,10 +930,10 @@ government_types:
       - key: st-louis-alderperson-ward-13
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -899,7 +953,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -933,10 +991,10 @@ government_types:
       - key: st-louis-alderperson-ward-14
         office_type: city-council
         applies_to:
-          name_pattern: '^St\. Louis city$'
+          name_pattern: ^St\. Louis city$
           population_min: null
           population_max: null
-        title: 'St. Louis Alderperson, {label}'
+        title: St. Louis Alderperson, {label}
         seats:
           arrangement: by_district
           count: null
@@ -956,7 +1014,11 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm
+          quote: 03/02/27 Non-Partisan Municipal Primary Election
+          citation: City of St. Louis Board of Election Commissioners, Election Dates
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -987,14 +1049,22 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Villages, and towns, which chapter 80 construes as villages (RSMo 80.010): five trustees,
-      # or nine where a village of more than 2,500 inhabitants so votes (a local option, D-330).
       - key: village-board-of-trustees-1
         office_type: city-council
         applies_to:
-          name_pattern: '^(?!(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview) (?:village|town)$)[A-F].* (?:village|town)$'
+          name_pattern: ^(?!(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview) (?:village|town)$)[A-F].* (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107695
+            - census:107696
+            - census:107702
+            - census:129612
+            - census:168833
+            - census:168954
+            - census:169115
+            - census:169218
+            - census:186239
         title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
@@ -1031,7 +1101,11 @@ government_types:
           citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.341
+          quote: For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.
+          citation: RSMo 115.341; RSMo 115.121.3
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1095,7 +1169,7 @@ government_types:
       - key: village-board-of-trustees-2
         office_type: city-council
         applies_to:
-          name_pattern: '^(?!(?:Graham|Grant City|Harris|Holland|Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus) (?:village|town)$)[G-L].* (?:village|town)$'
+          name_pattern: ^(?!(?:Graham|Grant City|Harris|Holland|Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus) (?:village|town)$)[G-L].* (?:village|town)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Trustees'
@@ -1134,7 +1208,11 @@ government_types:
           citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.341
+          quote: For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.
+          citation: RSMo 115.341; RSMo 115.121.3
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1198,9 +1276,16 @@ government_types:
       - key: village-board-of-trustees-3
         office_type: city-council
         applies_to:
-          name_pattern: '^(?!(?:Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville|South Gorin|Southwest City|St\. Thomas|Sumner|Tindall) (?:village|town)$)[M-T].* (?:village|town)$'
+          name_pattern: ^(?!(?:Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville|South Gorin|Southwest City|St\. Thomas|Sumner|Tindall) (?:village|town)$)[M-T].* (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:138843
+            - census:168850
+            - census:169220
+            - census:190669
+            - census:208627
+            - census:208647
         title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
@@ -1237,7 +1322,11 @@ government_types:
           citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.341
+          quote: For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.
+          citation: RSMo 115.341; RSMo 115.121.3
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1301,9 +1390,132 @@ government_types:
       - key: village-board-of-trustees-4
         office_type: city-council
         applies_to:
-          name_pattern: '^(?!(?:Union Star|Van Buren|Verona|Wardell) (?:village|town)$)[U-Z].* (?:village|town)$'
+          name_pattern: ^(?!(?:Union Star|Van Buren|Verona|Wardell) (?:village|town)$)[U-Z].* (?:village|town)$
           population_min: null
           population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+            quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+            citation: RSMo 80.040
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+          citation: RSMo 80.040
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
+          citation: RSMo 80.040
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.060
+          quote: Every board of trustees shall assemble within twenty days after their appointment or election
+          citation: RSMo 80.060
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.341
+          quote: For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.
+          citation: RSMo 115.341; RSMo 115.121.3
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To levy and collect taxes upon property and the licenses herein provided for;
+            citation: RSMo 80.090(27)
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To establish night watches and patrols;
+            citation: RSMo 80.090(8)
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: Also to open, clear, regulate, grade, pave or improve the streets and alleys of such town;
+            citation: RSMo 80.090(34)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.240
+            quote: Such board of trustees shall have power to appoint an assessor, collector, marshal, treasurer, and such other officers, servants and agents as may be necessary, remove them from office, prescribe their duties and fix their compensation.
+            citation: RSMo 80.240
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.470
+            quote: 'In addition to the levy for general municipal purposes, all towns and villages in this state may levy annually not to exceed the following rates of taxation on all property subject to its taxing powers for the following special purposes: For library purposes in the manner and at the rate authorized under the provisions of sections 182.140 to 182.280; for hospital, public health and museum purposes, twenty cents on the one hundred dollars assessed valuation; and for recreation grounds in the manner and at the rate authorized under the provisions of sections 90.500 to 90.570.'
+            citation: RSMo 80.470
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=91.450
+            quote: Any city of the third or fourth class, and any town or village, and any city now organized or which may hereafter be organized and having a special charter, and which now has or may hereafter have less than thirty thousand inhabitants, shall have power to erect or to acquire, by purchase or otherwise, maintain and operate, waterworks, gas works, electric light and power plant, steam heating plant, or any other device or plant for furnishing light, power or heat, telephone plant or exchange, street railway or any other public transportation, conduit system, public auditorium or convention hall, which are hereby declared public utilities
+            citation: RSMo 91.450
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+          - kind: residency
+            value: resided in the village for one whole year before the election
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: If the board consists of five members the county commission shall designate two members who shall serve for terms of two years and three members who shall serve for terms of one year.
+          citation: RSMo 80.040
+      - key: village-board-of-trustees-unmarked
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107695
+            - census:107696
+            - census:107702
+            - census:129612
+            - census:138843
+            - census:168833
+            - census:168850
+            - census:168954
+            - census:169115
+            - census:169218
+            - census:169220
+            - census:186239
+            - census:190669
+            - census:208627
+            - census:208647
         title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
@@ -1401,17 +1613,168 @@ government_types:
           source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
           quote: If the board consists of five members the county commission shall designate two members who shall serve for terms of two years and three members who shall serve for terms of one year.
           citation: RSMo 80.040
-      # A city's mayor, council or board of aldermen, and other elected officers (a third class
-      # city's attorney, assessor, collector, treasurer and marshal unless appointed by ordinance,
-      # RSMo 77.370; a fourth class city's marshal and collector unless the voters approve their
-      # appointment, RSMo 79.050) follow its class, form or charter: each city with no sourced entry
-      # gets one placeholder office of each (PIPE-expand step 2).
       - key: city-mayor-1
         office_type: mayor
         applies_to:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107581
+            - census:107584
+            - census:107600
+            - census:107603
+            - census:107610
+            - census:107624
+            - census:107631
+            - census:107643
+            - census:107646
+            - census:107647
+            - census:107676
+            - census:107684
+            - census:107694
+            - census:107707
+            - census:107711
+            - census:107721
+            - census:107723
+            - census:107736
+            - census:129460
+            - census:129466
+            - census:129479
+            - census:129480
+            - census:129483
+            - census:129488
+            - census:129501
+            - census:129502
+            - census:129507
+            - census:129515
+            - census:129521
+            - census:129523
+            - census:129526
+            - census:129543
+            - census:129566
+            - census:129567
+            - census:129587
+            - census:129589
+            - census:129591
+            - census:129595
+            - census:129603
+            - census:129608
+            - census:129609
+            - census:168778
+            - census:168782
+            - census:168799
+            - census:168800
+            - census:168802
+            - census:168803
+            - census:168804
+            - census:168809
+            - census:168821
+            - census:168828
+            - census:168832
+            - census:168838
+            - census:168841
+            - census:168842
+            - census:168845
+            - census:168852
+            - census:168861
+            - census:168885
+            - census:168890
+            - census:168896
+            - census:168897
+            - census:168898
+            - census:168899
+            - census:168902
+            - census:168907
+            - census:168922
+            - census:168926
+            - census:168933
+            - census:168934
+            - census:168937
+            - census:168941
+            - census:168942
+            - census:168943
+            - census:168944
+            - census:168947
+            - census:168952
+            - census:168967
+            - census:168974
+            - census:168977
+            - census:168989
+            - census:169020
+            - census:169032
+            - census:169044
+            - census:169055
+            - census:169057
+            - census:169074
+            - census:169084
+            - census:169095
+            - census:169106
+            - census:169107
+            - census:169108
+            - census:169113
+            - census:169117
+            - census:169119
+            - census:169125
+            - census:169130
+            - census:169140
+            - census:169142
+            - census:169145
+            - census:169148
+            - census:169152
+            - census:169153
+            - census:169157
+            - census:169158
+            - census:169162
+            - census:169170
+            - census:169171
+            - census:169174
+            - census:169176
+            - census:186234
+            - census:186236
+            - census:190673
+            - census:190677
+            - census:190678
+            - census:190680
+            - census:190687
+            - census:190688
+            - census:193630
+            - census:193641
+            - census:193645
+            - census:194587
+            - census:194606
+            - census:194614
+            - census:194627
+            - census:194631
+            - census:194632
+            - census:202059
+            - census:202066
+            - census:202069
+            - census:204814
+            - census:204815
+            - census:204817
+            - census:204819
+            - census:204825
+            - census:204826
+            - census:204833
+            - census:204834
+            - census:204835
+            - census:208602
+            - census:208603
+            - census:208604
+            - census:208607
+            - census:208608
+            - census:208609
+            - census:208615
+            - census:208619
+            - census:208623
+            - census:208631
+            - census:208643
+            - census:208644
+            - census:208646
+            - census:208655
+            - census:212058
+            - census:212974
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -1424,23 +1787,28 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.140'
-            quote: 'The mayor shall have power to sign or veto any ordinance passed by the board of aldermen'
-            citation: 'RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)'
-          - power: 'police-jail-budget'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.110'
-            quote: 'The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof'
-            citation: 'RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)'
-          - power: 'public-employee-bargaining'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
-            quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
-            citation: 'RSMo 79.230'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
         pay:
           local: true
         pay_range: null
@@ -1454,9 +1822,13 @@ government_types:
       - key: city-mayor-2
         office_type: mayor
         applies_to:
-          name_pattern: '^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$'
+          name_pattern: ^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107676
+            - census:129507
+            - census:168941
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -1469,23 +1841,28 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.140'
-            quote: 'The mayor shall have power to sign or veto any ordinance passed by the board of aldermen'
-            citation: 'RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)'
-          - power: 'police-jail-budget'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.110'
-            quote: 'The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof'
-            citation: 'RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)'
-          - power: 'public-employee-bargaining'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
-            quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
-            citation: 'RSMo 79.230'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
         pay:
           local: true
         pay_range: null
@@ -1499,9 +1876,14 @@ government_types:
       - key: city-mayor-3
         office_type: mayor
         applies_to:
-          name_pattern: '^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$'
+          name_pattern: ^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107610
+            - census:107736
+            - census:168802
+            - census:168842
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -1514,23 +1896,28 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.140'
-            quote: 'The mayor shall have power to sign or veto any ordinance passed by the board of aldermen'
-            citation: 'RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)'
-          - power: 'police-jail-budget'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.110'
-            quote: 'The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof'
-            citation: 'RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)'
-          - power: 'public-employee-bargaining'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
-            quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
-            citation: 'RSMo 79.230'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
         pay:
           local: true
         pay_range: null
@@ -1544,7 +1931,7 @@ government_types:
       - key: city-mayor-4
         office_type: mayor
         applies_to:
-          name_pattern: '^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$'
+          name_pattern: ^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -1559,23 +1946,480 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-third-class
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107581
+            - census:107676
+            - census:107694
+            - census:129460
+            - census:129483
+            - census:129488
+            - census:129523
+            - census:129526
+            - census:129543
+            - census:129603
+            - census:129608
+            - census:129609
+            - census:168778
+            - census:168841
+            - census:168852
+            - census:168885
+            - census:168890
+            - census:168902
+            - census:168933
+            - census:168937
+            - census:168952
+            - census:168974
+            - census:168977
+            - census:169032
+            - census:169044
+            - census:169074
+            - census:169084
+            - census:169119
+            - census:169140
+            - census:169157
+            - census:169158
+            - census:190678
+            - census:190687
+            - census:193630
+            - census:193641
+            - census:202066
+            - census:202069
+            - census:204815
+            - census:204819
+            - census:204826
+            - census:208615
+            - census:208623
+            - census:208631
+            - census:208646
+            - census:212974
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=77.040
+          quote: the city council may by ordinance provide for the nomination of officers by primary election
+          citation: RSMo 77.040 (statutory default; a third-class city may provide for a primary by ordinance)
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-april-file
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107584
+            - census:107600
+            - census:107624
+            - census:107631
+            - census:107646
+            - census:107647
+            - census:107684
+            - census:107721
+            - census:107723
+            - census:129479
+            - census:129480
+            - census:129502
+            - census:129521
+            - census:129567
+            - census:129587
+            - census:129589
+            - census:168799
+            - census:168800
+            - census:168802
+            - census:168803
+            - census:168804
+            - census:168821
+            - census:168845
+            - census:168896
+            - census:168897
+            - census:168898
+            - census:168899
+            - census:168907
+            - census:168942
+            - census:168943
+            - census:168944
+            - census:168947
+            - census:169055
+            - census:169057
+            - census:169106
+            - census:169107
+            - census:169108
+            - census:169113
+            - census:169170
+            - census:169171
+            - census:169174
+            - census:169176
+            - census:186234
+            - census:190673
+            - census:190677
+            - census:193645
+            - census:202059
+            - census:204814
+            - census:204817
+            - census:204825
+            - census:204833
+            - census:208603
+            - census:208604
+            - census:208607
+            - census:208608
+            - census:208609
+            - census:208619
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.307
+          quote: Political parties and groups of voters may nominate candidates in the manner provided by this subchapter and in no other manner.
+          citation: RSMo 115.307; RSMo 115.121.3 (confirmed on county April municipal election file)
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-sedalia
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:129566
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.sedalia.com/news/municipal-election-results-april-2024/
+          quote: Municipal Election Results - April 2024
+          citation: RSMo 77.040; City of Sedalia, Municipal Election Results (April 2024)
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-jefferson-city
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:168861
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.jeffersoncitymo.gov/government/city_elections.php
+          quote: City of Jefferson elections are non-partisan, as approved by the voters in April, 2002.
+          citation: City of Jefferson, City Elections
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-independence
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:129515
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.independencemo.gov/sites/default/files/2024-06/Charter%20of%20the%20City%20of%20Independence%20with%20Council%20amendments.pdf
+          quote: The election of councilmembers shall be nonpartisan in that no partisan political wording, symbols, or emblems shall appear on the official election ballots
+          citation: Charter of the City of Independence, § 6.5
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-unmarked
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107603
+            - census:107610
+            - census:107643
+            - census:107707
+            - census:107711
+            - census:107736
+            - census:129466
+            - census:129501
+            - census:129507
+            - census:129591
+            - census:129595
+            - census:168782
+            - census:168809
+            - census:168828
+            - census:168832
+            - census:168838
+            - census:168842
+            - census:168922
+            - census:168926
+            - census:168934
+            - census:168941
+            - census:168967
+            - census:168989
+            - census:169020
+            - census:169095
+            - census:169117
+            - census:169125
+            - census:169130
+            - census:169142
+            - census:169145
+            - census:169148
+            - census:169152
+            - census:169153
+            - census:169162
+            - census:186236
+            - census:190680
+            - census:190688
+            - census:194587
+            - census:194606
+            - census:194614
+            - census:194627
+            - census:194631
+            - census:194632
+            - census:204834
+            - census:204835
+            - census:208602
+            - census:208643
+            - census:208644
+            - census:208655
+            - census:212058
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.140'
-            quote: 'The mayor shall have power to sign or veto any ordinance passed by the board of aldermen'
-            citation: 'RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)'
-          - power: 'police-jail-budget'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.140
+            quote: The mayor shall have power to sign or veto any ordinance passed by the board of aldermen
+            citation: RSMo 79.140 (fourth-class cities; third-class city mayors hold parallel ordinance approval and veto authority under RSMo 77.270)
+          - power: police-jail-budget
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.110'
-            quote: 'The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof'
-            citation: 'RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)'
-          - power: 'public-employee-bargaining'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.110
+            quote: The mayor and board of aldermen of each city governed by this chapter shall have the care, management and control of the city and its finances, and shall have power to enact and ordain any and all ordinances not repugnant to the constitution and laws of this state, and such as they shall deem expedient for the good government of the city, the preservation of peace and good order, the benefit of trade and commerce and the health of the inhabitants thereof
+            citation: RSMo 79.110 (fourth-class cities; third-class cities hold parallel authority under RSMo 77.260)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
-            quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
-            citation: 'RSMo 79.230'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.230
+            quote: The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint
+            citation: RSMo 79.230
         pay:
           local: true
         pay_range: null
@@ -1592,6 +2436,162 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107581
+            - census:107584
+            - census:107600
+            - census:107603
+            - census:107610
+            - census:107624
+            - census:107631
+            - census:107643
+            - census:107646
+            - census:107647
+            - census:107676
+            - census:107684
+            - census:107694
+            - census:107707
+            - census:107711
+            - census:107721
+            - census:107723
+            - census:107736
+            - census:129460
+            - census:129466
+            - census:129479
+            - census:129480
+            - census:129483
+            - census:129488
+            - census:129501
+            - census:129502
+            - census:129507
+            - census:129515
+            - census:129521
+            - census:129523
+            - census:129526
+            - census:129543
+            - census:129566
+            - census:129567
+            - census:129587
+            - census:129589
+            - census:129591
+            - census:129595
+            - census:129603
+            - census:129608
+            - census:129609
+            - census:168778
+            - census:168782
+            - census:168799
+            - census:168800
+            - census:168802
+            - census:168803
+            - census:168804
+            - census:168809
+            - census:168821
+            - census:168828
+            - census:168832
+            - census:168838
+            - census:168841
+            - census:168842
+            - census:168845
+            - census:168852
+            - census:168861
+            - census:168885
+            - census:168890
+            - census:168896
+            - census:168897
+            - census:168898
+            - census:168899
+            - census:168902
+            - census:168907
+            - census:168922
+            - census:168926
+            - census:168933
+            - census:168934
+            - census:168937
+            - census:168941
+            - census:168942
+            - census:168943
+            - census:168944
+            - census:168947
+            - census:168952
+            - census:168967
+            - census:168974
+            - census:168977
+            - census:168989
+            - census:169020
+            - census:169032
+            - census:169044
+            - census:169055
+            - census:169057
+            - census:169074
+            - census:169084
+            - census:169095
+            - census:169106
+            - census:169107
+            - census:169108
+            - census:169113
+            - census:169117
+            - census:169119
+            - census:169125
+            - census:169130
+            - census:169140
+            - census:169142
+            - census:169145
+            - census:169148
+            - census:169152
+            - census:169153
+            - census:169157
+            - census:169158
+            - census:169162
+            - census:169170
+            - census:169171
+            - census:169174
+            - census:169176
+            - census:186234
+            - census:186236
+            - census:190673
+            - census:190677
+            - census:190678
+            - census:190680
+            - census:190687
+            - census:190688
+            - census:193630
+            - census:193641
+            - census:193645
+            - census:194587
+            - census:194606
+            - census:194614
+            - census:194627
+            - census:194631
+            - census:194632
+            - census:202059
+            - census:202066
+            - census:202069
+            - census:204814
+            - census:204815
+            - census:204817
+            - census:204819
+            - census:204825
+            - census:204826
+            - census:204833
+            - census:204834
+            - census:204835
+            - census:208602
+            - census:208603
+            - census:208604
+            - census:208607
+            - census:208608
+            - census:208609
+            - census:208615
+            - census:208619
+            - census:208623
+            - census:208631
+            - census:208643
+            - census:208644
+            - census:208646
+            - census:208655
+            - census:212058
+            - census:212974
         title: '{jurisdiction} Council or Board of Aldermen'
         seats:
           arrangement: at_large
@@ -1604,33 +2604,38 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=89.020'
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: 'RSMo 89.020.1'
-          - power: 'property-tax-levy'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=94.200'
-            quote: 'The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.'
-            citation: 'RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)'
-          - power: 'public-health-programs'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.380'
-            quote: 'The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.'
-            citation: 'RSMo 79.380'
-          - power: 'local-transport-funding'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
-            quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
-            citation: 'RSMo 79.410'
-          - power: 'tax-abatements'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+          - power: tax-abatements
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=353.110'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
             quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
-            citation: 'RSMo 353.110.3'
+            citation: RSMo 353.110.3
         pay:
           local: true
         pay_range: null
@@ -1644,9 +2649,13 @@ government_types:
       - key: city-council-2
         office_type: city-council
         applies_to:
-          name_pattern: '^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$'
+          name_pattern: ^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107676
+            - census:129507
+            - census:168941
         title: '{jurisdiction} Council or Board of Aldermen'
         seats:
           arrangement: at_large
@@ -1659,28 +2668,33 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=89.020'
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: 'RSMo 89.020.1'
-          - power: 'property-tax-levy'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=94.200'
-            quote: 'The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.'
-            citation: 'RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)'
-          - power: 'public-health-programs'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.380'
-            quote: 'The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.'
-            citation: 'RSMo 79.380'
-          - power: 'local-transport-funding'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
-            quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
-            citation: 'RSMo 79.410'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
         pay:
           local: true
         pay_range: null
@@ -1694,9 +2708,14 @@ government_types:
       - key: city-council-3
         office_type: city-council
         applies_to:
-          name_pattern: '^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$'
+          name_pattern: ^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107610
+            - census:107736
+            - census:168802
+            - census:168842
         title: '{jurisdiction} Council or Board of Aldermen'
         seats:
           arrangement: at_large
@@ -1709,28 +2728,33 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=89.020'
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: 'RSMo 89.020.1'
-          - power: 'property-tax-levy'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=94.200'
-            quote: 'The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.'
-            citation: 'RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)'
-          - power: 'public-health-programs'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.380'
-            quote: 'The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.'
-            citation: 'RSMo 79.380'
-          - power: 'local-transport-funding'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
-            quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
-            citation: 'RSMo 79.410'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
         pay:
           local: true
         pay_range: null
@@ -1744,7 +2768,7 @@ government_types:
       - key: city-council-4
         office_type: city-council
         applies_to:
-          name_pattern: '^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$'
+          name_pattern: ^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council or Board of Aldermen'
@@ -1759,28 +2783,545 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-third-class
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107581
+            - census:107676
+            - census:107694
+            - census:129460
+            - census:129483
+            - census:129488
+            - census:129523
+            - census:129526
+            - census:129543
+            - census:129603
+            - census:129608
+            - census:129609
+            - census:168778
+            - census:168841
+            - census:168852
+            - census:168885
+            - census:168890
+            - census:168902
+            - census:168933
+            - census:168937
+            - census:168952
+            - census:168974
+            - census:168977
+            - census:169032
+            - census:169044
+            - census:169074
+            - census:169084
+            - census:169119
+            - census:169140
+            - census:169157
+            - census:169158
+            - census:190678
+            - census:190687
+            - census:193630
+            - census:193641
+            - census:202066
+            - census:202069
+            - census:204815
+            - census:204819
+            - census:204826
+            - census:208615
+            - census:208623
+            - census:208631
+            - census:208646
+            - census:212974
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=77.040
+          quote: the city council may by ordinance provide for the nomination of officers by primary election
+          citation: RSMo 77.040 (statutory default; a third-class city may provide for a primary by ordinance)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-april-file
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107584
+            - census:107600
+            - census:107624
+            - census:107631
+            - census:107646
+            - census:107647
+            - census:107684
+            - census:107721
+            - census:107723
+            - census:129479
+            - census:129480
+            - census:129502
+            - census:129521
+            - census:129567
+            - census:129587
+            - census:129589
+            - census:168799
+            - census:168800
+            - census:168802
+            - census:168803
+            - census:168804
+            - census:168821
+            - census:168845
+            - census:168896
+            - census:168897
+            - census:168898
+            - census:168899
+            - census:168907
+            - census:168942
+            - census:168943
+            - census:168944
+            - census:168947
+            - census:169055
+            - census:169057
+            - census:169106
+            - census:169107
+            - census:169108
+            - census:169113
+            - census:169170
+            - census:169171
+            - census:169174
+            - census:169176
+            - census:186234
+            - census:190673
+            - census:190677
+            - census:193645
+            - census:202059
+            - census:204814
+            - census:204817
+            - census:204825
+            - census:204833
+            - census:208603
+            - census:208604
+            - census:208607
+            - census:208608
+            - census:208609
+            - census:208619
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.307
+          quote: Political parties and groups of voters may nominate candidates in the manner provided by this subchapter and in no other manner.
+          citation: RSMo 115.307; RSMo 115.121.3 (confirmed on county April municipal election file)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-sedalia
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:129566
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.sedalia.com/news/municipal-election-results-april-2024/
+          quote: Municipal Election Results - April 2024
+          citation: RSMo 77.040; City of Sedalia, Municipal Election Results (April 2024)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-jefferson-city
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:168861
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.jeffersoncitymo.gov/government/city_elections.php
+          quote: City of Jefferson elections are non-partisan, as approved by the voters in April, 2002.
+          citation: City of Jefferson, City Elections
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-independence
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:129515
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.independencemo.gov/sites/default/files/2024-06/Charter%20of%20the%20City%20of%20Independence%20with%20Council%20amendments.pdf
+          quote: The election of councilmembers shall be nonpartisan in that no partisan political wording, symbols, or emblems shall appear on the official election ballots
+          citation: Charter of the City of Independence, § 6.5
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-unmarked
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107603
+            - census:107610
+            - census:107643
+            - census:107707
+            - census:107711
+            - census:107736
+            - census:129466
+            - census:129501
+            - census:129507
+            - census:129591
+            - census:129595
+            - census:168782
+            - census:168809
+            - census:168828
+            - census:168832
+            - census:168838
+            - census:168842
+            - census:168922
+            - census:168926
+            - census:168934
+            - census:168941
+            - census:168967
+            - census:168989
+            - census:169020
+            - census:169095
+            - census:169117
+            - census:169125
+            - census:169130
+            - census:169142
+            - census:169145
+            - census:169148
+            - census:169152
+            - census:169153
+            - census:169162
+            - census:186236
+            - census:190680
+            - census:190688
+            - census:194587
+            - census:194606
+            - census:194614
+            - census:194627
+            - census:194631
+            - census:194632
+            - census:204834
+            - census:204835
+            - census:208602
+            - census:208643
+            - census:208644
+            - census:208655
+            - census:212058
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=89.020'
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
-            citation: 'RSMo 89.020.1'
-          - power: 'property-tax-levy'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
             relevance: 3
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=94.200'
-            quote: 'The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.'
-            citation: 'RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)'
-          - power: 'public-health-programs'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=94.200
+            quote: The board of aldermen shall, from time to time, provide by ordinance for the levy and collection of all taxes, licenses, wharfage and other duties not herein enumerated, and for neglect or refusal to pay the same, shall fix such penalties as are now or may hereafter be authorized by law or ordinance.
+            citation: RSMo 94.200 (fourth-class cities; third-class cities levy property taxes under RSMo 94.060)
+          - power: public-health-programs
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.380'
-            quote: 'The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.'
-            citation: 'RSMo 79.380'
-          - power: 'local-transport-funding'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.380
+            quote: The board of aldermen may make regulations and pass ordinances for the prevention of the introduction of contagious diseases in the city, and for the abatement of the same, and may make quarantine laws and enforce the same within five miles of the city.
+            citation: RSMo 79.380
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
-            quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
-            citation: 'RSMo 79.410'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.410
+            quote: The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks
+            citation: RSMo 79.410
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
         pay:
           local: true
         pay_range: null
@@ -1797,6 +3338,162 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107581
+            - census:107584
+            - census:107600
+            - census:107603
+            - census:107610
+            - census:107624
+            - census:107631
+            - census:107643
+            - census:107646
+            - census:107647
+            - census:107676
+            - census:107684
+            - census:107694
+            - census:107707
+            - census:107711
+            - census:107721
+            - census:107723
+            - census:107736
+            - census:129460
+            - census:129466
+            - census:129479
+            - census:129480
+            - census:129483
+            - census:129488
+            - census:129501
+            - census:129502
+            - census:129507
+            - census:129515
+            - census:129521
+            - census:129523
+            - census:129526
+            - census:129543
+            - census:129566
+            - census:129567
+            - census:129587
+            - census:129589
+            - census:129591
+            - census:129595
+            - census:129603
+            - census:129608
+            - census:129609
+            - census:168778
+            - census:168782
+            - census:168799
+            - census:168800
+            - census:168802
+            - census:168803
+            - census:168804
+            - census:168809
+            - census:168821
+            - census:168828
+            - census:168832
+            - census:168838
+            - census:168841
+            - census:168842
+            - census:168845
+            - census:168852
+            - census:168861
+            - census:168885
+            - census:168890
+            - census:168896
+            - census:168897
+            - census:168898
+            - census:168899
+            - census:168902
+            - census:168907
+            - census:168922
+            - census:168926
+            - census:168933
+            - census:168934
+            - census:168937
+            - census:168941
+            - census:168942
+            - census:168943
+            - census:168944
+            - census:168947
+            - census:168952
+            - census:168967
+            - census:168974
+            - census:168977
+            - census:168989
+            - census:169020
+            - census:169032
+            - census:169044
+            - census:169055
+            - census:169057
+            - census:169074
+            - census:169084
+            - census:169095
+            - census:169106
+            - census:169107
+            - census:169108
+            - census:169113
+            - census:169117
+            - census:169119
+            - census:169125
+            - census:169130
+            - census:169140
+            - census:169142
+            - census:169145
+            - census:169148
+            - census:169152
+            - census:169153
+            - census:169157
+            - census:169158
+            - census:169162
+            - census:169170
+            - census:169171
+            - census:169174
+            - census:169176
+            - census:186234
+            - census:186236
+            - census:190673
+            - census:190677
+            - census:190678
+            - census:190680
+            - census:190687
+            - census:190688
+            - census:193630
+            - census:193641
+            - census:193645
+            - census:194587
+            - census:194606
+            - census:194614
+            - census:194627
+            - census:194631
+            - census:194632
+            - census:202059
+            - census:202066
+            - census:202069
+            - census:204814
+            - census:204815
+            - census:204817
+            - census:204819
+            - census:204825
+            - census:204826
+            - census:204833
+            - census:204834
+            - census:204835
+            - census:208602
+            - census:208603
+            - census:208604
+            - census:208607
+            - census:208608
+            - census:208609
+            - census:208615
+            - census:208619
+            - census:208623
+            - census:208631
+            - census:208643
+            - census:208644
+            - census:208646
+            - census:208655
+            - census:212058
+            - census:212974
         title: '{jurisdiction} Elected Officers'
         seats:
           arrangement: at_large
@@ -1809,18 +3506,23 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.300'
-            quote: 'The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk'
-            citation: 'RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)'
-          - power: 'jail-and-patrol'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
-            quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
-            citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
         pay:
           local: true
         pay_range: null
@@ -1834,9 +3536,13 @@ government_types:
       - key: city-elected-officers-2
         office_type: city-officer
         applies_to:
-          name_pattern: '^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$'
+          name_pattern: ^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107676
+            - census:129507
+            - census:168941
         title: '{jurisdiction} Elected Officers'
         seats:
           arrangement: at_large
@@ -1849,18 +3555,23 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.300'
-            quote: 'The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk'
-            citation: 'RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)'
-          - power: 'jail-and-patrol'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
-            quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
-            citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
         pay:
           local: true
         pay_range: null
@@ -1874,9 +3585,14 @@ government_types:
       - key: city-elected-officers-3
         office_type: city-officer
         applies_to:
-          name_pattern: '^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$'
+          name_pattern: ^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:107610
+            - census:107736
+            - census:168802
+            - census:168842
         title: '{jurisdiction} Elected Officers'
         seats:
           arrangement: at_large
@@ -1889,18 +3605,23 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.300'
-            quote: 'The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk'
-            citation: 'RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)'
-          - power: 'jail-and-patrol'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
-            quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
-            citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
         pay:
           local: true
         pay_range: null
@@ -1914,7 +3635,7 @@ government_types:
       - key: city-elected-officers-4
         office_type: city-officer
         applies_to:
-          name_pattern: '^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$'
+          name_pattern: ^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Elected Officers'
@@ -1929,18 +3650,445 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.035
+          quote: the governing body may provide for a primary election, to be held on one of the days specified in section 115.123 , only by ordinance.
+          citation: RSMo 79.035 (statutory default; a fourth-class city may provide for a primary only by ordinance)
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-third-class
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107581
+            - census:107676
+            - census:107694
+            - census:129460
+            - census:129483
+            - census:129488
+            - census:129523
+            - census:129526
+            - census:129543
+            - census:129603
+            - census:129608
+            - census:129609
+            - census:168778
+            - census:168841
+            - census:168852
+            - census:168885
+            - census:168890
+            - census:168902
+            - census:168933
+            - census:168937
+            - census:168952
+            - census:168974
+            - census:168977
+            - census:169032
+            - census:169044
+            - census:169074
+            - census:169084
+            - census:169119
+            - census:169140
+            - census:169157
+            - census:169158
+            - census:190678
+            - census:190687
+            - census:193630
+            - census:193641
+            - census:202066
+            - census:202069
+            - census:204815
+            - census:204819
+            - census:204826
+            - census:208615
+            - census:208623
+            - census:208631
+            - census:208646
+            - census:212974
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          default: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=77.040
+          quote: the city council may by ordinance provide for the nomination of officers by primary election
+          citation: RSMo 77.040 (statutory default; a third-class city may provide for a primary by ordinance)
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-april-file
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107584
+            - census:107600
+            - census:107624
+            - census:107631
+            - census:107646
+            - census:107647
+            - census:107684
+            - census:107721
+            - census:107723
+            - census:129479
+            - census:129480
+            - census:129502
+            - census:129521
+            - census:129567
+            - census:129587
+            - census:129589
+            - census:168799
+            - census:168800
+            - census:168802
+            - census:168803
+            - census:168804
+            - census:168821
+            - census:168845
+            - census:168896
+            - census:168897
+            - census:168898
+            - census:168899
+            - census:168907
+            - census:168942
+            - census:168943
+            - census:168944
+            - census:168947
+            - census:169055
+            - census:169057
+            - census:169106
+            - census:169107
+            - census:169108
+            - census:169113
+            - census:169170
+            - census:169171
+            - census:169174
+            - census:169176
+            - census:186234
+            - census:190673
+            - census:190677
+            - census:193645
+            - census:202059
+            - census:204814
+            - census:204817
+            - census:204825
+            - census:204833
+            - census:208603
+            - census:208604
+            - census:208607
+            - census:208608
+            - census:208609
+            - census:208619
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.307
+          quote: Political parties and groups of voters may nominate candidates in the manner provided by this subchapter and in no other manner.
+          citation: RSMo 115.307; RSMo 115.121.3 (confirmed on county April municipal election file)
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-sedalia
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:129566
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.sedalia.com/news/municipal-election-results-april-2024/
+          quote: Municipal Election Results - April 2024
+          citation: RSMo 77.040; City of Sedalia, Municipal Election Results (April 2024)
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-jefferson-city
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:168861
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.jeffersoncitymo.gov/government/city_elections.php
+          quote: City of Jefferson elections are non-partisan, as approved by the voters in April, 2002.
+          citation: City of Jefferson, City Elections
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-independence
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:129515
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.independencemo.gov/sites/default/files/2024-06/Charter%20of%20the%20City%20of%20Independence%20with%20Council%20amendments.pdf
+          quote: The election of councilmembers shall be nonpartisan in that no partisan political wording, symbols, or emblems shall appear on the official election ballots
+          citation: Charter of the City of Independence, § 6.5
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-unmarked
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:107603
+            - census:107610
+            - census:107643
+            - census:107707
+            - census:107711
+            - census:107736
+            - census:129466
+            - census:129501
+            - census:129507
+            - census:129591
+            - census:129595
+            - census:168782
+            - census:168809
+            - census:168828
+            - census:168832
+            - census:168838
+            - census:168842
+            - census:168922
+            - census:168926
+            - census:168934
+            - census:168941
+            - census:168967
+            - census:168989
+            - census:169020
+            - census:169095
+            - census:169117
+            - census:169125
+            - census:169130
+            - census:169142
+            - census:169145
+            - census:169148
+            - census:169152
+            - census:169153
+            - census:169162
+            - census:186236
+            - census:190680
+            - census:190688
+            - census:194587
+            - census:194606
+            - census:194614
+            - census:194627
+            - census:194631
+            - census:194632
+            - census:204834
+            - census:204835
+            - census:208602
+            - census:208643
+            - census:208644
+            - census:208655
+            - census:212058
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
         partisan: null
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.300'
-            quote: 'The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk'
-            citation: 'RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)'
-          - power: 'jail-and-patrol'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.300
+            quote: The treasurer shall receive and safely keep all moneys, warrants, books, bonds and obligations entrusted to his care, and shall pay over all moneys, bonds or other obligations of the city on warrants or orders, duly drawn, passed or ordered by the board of aldermen, and signed by the mayor and attested by the city clerk
+            citation: RSMo 79.300 (elected municipal treasurers under RSMo 77.370 and fourth-class city treasurers)
+          - power: jail-and-patrol
             relevance: 2
-            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
-            quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
-            citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=85.610
+            quote: The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer
+            citation: RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)
         pay:
           local: true
         pay_range: null
@@ -1993,7 +4141,11 @@ government_types:
           citation: RSMo 65.140, 65.160
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.341
+          quote: For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.
+          citation: RSMo 115.341; RSMo 115.121.3
         powers:
           - power: property-tax-levy
             relevance: 3
@@ -2060,13 +4212,17 @@ government_types:
           citation: RSMo 65.140, 65.160
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.341
+          quote: For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.
+          citation: RSMo 115.341; RSMo 115.121.3
         powers:
           - power: election-administration
             relevance: 1
             source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.130
-            quote: 'The township clerks shall transmit to the county clerk, to be filed in his office, a list of the names of the township officers so elected, within five days after such election shall have been held.'
-            citation: 'RSMo 65.130, reporting elected township officers to the county clerk'
+            quote: The township clerks shall transmit to the county clerk, to be filed in his office, a list of the names of the township officers so elected, within five days after such election shall have been held.
+            citation: RSMo 65.130, reporting elected township officers to the county clerk
         pay:
           local: true
         pay_range: null
@@ -2086,7 +4242,6 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # The township board of directors is the trustee and these two members (RSMo 65.290).
       - key: township-board
         office_type: township-board
         applies_to: null
@@ -2118,7 +4273,11 @@ government_types:
           citation: RSMo 65.140, 65.160
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.341
+          quote: For the nomination of candidates to be elected at the next general election, a primary election shall be held on the first Tuesday after the first Monday in August of even-numbered years.
+          citation: RSMo 115.341; RSMo 115.121.3
         powers:
           - power: property-tax-levy
             relevance: 3

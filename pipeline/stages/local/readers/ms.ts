@@ -1,0 +1,28 @@
+import type { DirectoryReader } from './types.ts';
+import { MS_DIRECTORY, readMississippi } from '../../../sources/state-local-rosters/ms.ts';
+import {
+  MS_MSA_SHERIFFS,
+  readMsMsaSheriffs,
+} from '../../../sources/state-local-rosters/ms-msa-sheriffs.ts';
+import {
+  MS_JACKSON_COUNCIL,
+  readMsJacksonCouncil,
+} from '../../../sources/state-local-rosters/ms-jackson-council.ts';
+import {
+  MS_BILOXI_COUNCIL,
+  readMsBiloxiCouncil,
+} from '../../../sources/state-local-rosters/ms-biloxi-council.ts';
+import {
+  MS_MSCHCA_CHANCERY_CLERKS,
+  readMsMschcaChanceryClerks,
+} from '../../../sources/state-local-rosters/ms-mschca-chancery-clerks.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [MS_DIRECTORY.key, readMississippi],
+  [MS_MSCHCA_CHANCERY_CLERKS.key, readMsMschcaChanceryClerks],
+  [MS_MSA_SHERIFFS.key, readMsMsaSheriffs],
+  [MS_JACKSON_COUNCIL.key, readMsJacksonCouncil],
+  [MS_BILOXI_COUNCIL.key, readMsBiloxiCouncil],
+];
+
+export const GATED_READERS: readonly string[] = [MS_DIRECTORY.key];
