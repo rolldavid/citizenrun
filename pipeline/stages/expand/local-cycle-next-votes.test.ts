@@ -89,8 +89,10 @@ function toRef(input: {
 }): OfficeRefRow {
   const { state, jurisdictionKind, office, slugSuffix, jurisdictionKey, derivedCycle } = input;
   const seats = office.seats?.count?.value ?? 1;
+  const slug = `${state.toLowerCase()}-fixture-${office.key}${slugSuffix ?? ''}`;
   return {
-    slug: `${state.toLowerCase()}-fixture-${office.key}${slugSuffix ?? ''}`,
+    slug,
+    identity: slug,
     jurisdiction_key: jurisdictionKey ?? `census:${state.toLowerCase()}-fixture-001`,
     jurisdiction_kind: jurisdictionKind,
     county_geoid: null,
@@ -99,14 +101,19 @@ function toRef(input: {
     template_key: office.key,
     district_key: `census:${state.toLowerCase()}-fixture-001`,
     seats,
+    body_size: office.seats?.count?.value ?? null,
+    template_seats: office.seats?.count?.value ?? null,
     seat_count_known: office.seats?.count?.value !== undefined,
     term_years: office.term_years?.value ?? null,
+    pay_annual_cents: null,
+    pay_range: null,
     stagger: (office.stagger ?? []).map((g) => ({
       group: g.group,
       seats: g.seats,
       every: g.every,
       first: g.first,
     })),
+    stagger_group: null,
     ...(office.elected_in_part?.value === true ? { elected_in_part: true as const } : {}),
     schedule: office.schedule,
     track_set: office.track_set,
