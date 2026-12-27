@@ -829,6 +829,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel',
     'https://apps.dentoncounty.gov/Website/trs/Directory.asp',
     'https://apps.elections.virginia.gov/SBE_CSV/ELECTIONS/ELECTIONRESULTS/',
+    'https://apps.leg.co.gov/osa/lg/submissions/search',
     'https://apps.opi.mt.gov/opireportingcenter/frmCentralDirectory.aspx?ProcName=procContactsDirectorySchoolSystemTrustees&ScreenTitle=Trustees&SelectCounty=1&SelectSystem=1&PublicOnly=1',
     'https://apps.oregon.gov/OGEC/EFS/Records',
     'https://apps.sd.gov/ag60consdistdir/Print.ashx?type=Directory',

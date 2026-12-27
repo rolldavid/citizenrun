@@ -64073,3 +64073,22 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Otsego County Board of Elections certified election results', every_days: 365 }
+
+- id: co-osa-exemptions
+  kind: crawl_host
+  name: 'Colorado Office of the State Auditor Local Government Audit Exemption Forms'
+  publisher: 'Colorado Office of the State Auditor'
+  url: https://apps.leg.co.gov/osa/lg/submissions/search
+  terms_url: https://leg.colorado.gov/
+  terms_read_on: 2026-12-26
+  basis: 'Public local government audit exemption filings published by the Colorado Office of the State Auditor under C.R.S. 29-1-604. Extracts elected governing-body members and discards all contact and preparer details in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Office of the State Auditor'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: CO
+  hosts: [apps.leg.co.gov, s3.us-east-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Queries the Colorado OSA submissions search in batches of up to 80 local governments per request for fiscal years 2025 and 2026, refuses fiscal year 2024 forms, follows verified submission PDF links without guessing addresses, reads Governing Body Signatures with fallback to the attached board resolution when the name block is blank, and strips all contact and preparer fields in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
