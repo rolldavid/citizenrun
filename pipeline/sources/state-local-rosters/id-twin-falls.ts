@@ -101,8 +101,22 @@ const seats = new Map<string, { seat: string; district: string }>([
   ['Twin Falls 8', { seat: 'TF 08', district: 'tiger:vtd:16083832408' }],
   ['Twin Falls 9', { seat: 'TF 09', district: 'tiger:vtd:16083832409' }],
 ]);
+// Under Idaho Code §§ 34-624(1) and 34-601(1), precinct committeemen elected in May 2026
+// serve two-year terms until the eighth day after the May 16, 2028 primary (2028-05-24).
+export const TWIN_FALLS_TERM_END = '2028-05-23';
+
 export function twinFallsPeriod(day: string) {
-  return day >= asOf && day <= '2027-01-07';
+  return day >= asOf && day <= TWIN_FALLS_TERM_END;
+}
+
+/** Active two-year precinct term window plus the 60-day post-term-end hold window. */
+export function twinFallsHoldPeriod(day: string, holdDays = 60): boolean {
+  if (twinFallsPeriod(day)) return true;
+  if (day < asOf) return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${TWIN_FALLS_TERM_END}T00:00:00.000Z`)) /
+    86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 
 export function twinFallsListing(html: string) {
@@ -203,6 +217,7 @@ export function twinFallsUnit(
   row: DirectoryHolder,
   units: readonly Pick<BJurisdiction, 'state' | 'kind' | 'source_key' | 'name'>[],
   day: string,
+  carried = false,
 ) {
   if (
     row.directory !== directory ||
@@ -222,10 +237,14 @@ export function twinFallsUnit(
     row.body_name ||
     row.body_size ||
     row.meeting_schedule ||
-    !twinFallsPeriod(day) ||
+    !/^\d{4}-\d{2}-\d{2}$/u.test(day) ||
+    (!carried && !twinFallsHoldPeriod(day)) ||
     !twinFallsPeriod(row.read_on) ||
     row.read_on > day ||
-    !(Date.parse(day) - Date.parse(row.read_on) <= 7 * 86400000) ||
+    !(
+      Date.parse(day) - Date.parse(row.read_on) <=
+      (carried || !twinFallsPeriod(day) ? 60 : 7) * 86400000
+    ) ||
     !twinFallsDistrict(row)
   )
     return null;
@@ -268,18 +287,21 @@ export function twinFallsOffice(
 }
 
 async function unpack(bytes: Buffer) {
-  if (createHash('sha256').update(bytes).digest('hex') !== digest) return null;
-  const zip = await yauzl.fromBufferPromise(bytes, { lazyEntries: true });
   try {
-    let xml: string | null = null;
-    for await (const entry of zip.eachEntry()) {
-      if (entry.fileName !== 'word/document.xml') continue;
-      if (xml !== null || entry.uncompressedSize > 500000) return null;
-      xml = await text(await zip.openReadStreamPromise(entry));
+    const zip = await yauzl.fromBufferPromise(bytes, { lazyEntries: true });
+    try {
+      let xml: string | null = null;
+      for await (const entry of zip.eachEntry()) {
+        if (entry.fileName !== 'word/document.xml') continue;
+        if (xml !== null || entry.uncompressedSize > 500000) return null;
+        xml = await text(await zip.openReadStreamPromise(entry));
+      }
+      return xml;
+    } finally {
+      zip.close();
     }
-    return xml;
-  } finally {
-    zip.close();
+  } catch {
+    return null;
   }
 }
 async function read(ctx: RunContext, url: string) {
@@ -313,6 +335,10 @@ export async function readTwinFalls(ctx: RunContext): Promise<DirectoryRead> {
   if (!twinFallsListing(html.toString('utf8'))) return { kind: 'format', directory, url: page };
   const bytes = await read(ctx, report);
   if (!Buffer.isBuffer(bytes)) return bytes;
+  const actualDigest = createHash('sha256').update(bytes).digest('hex');
+  if (actualDigest !== digest) {
+    ctx.log.info('local.id_twin_falls_edition_changed', { directory, digest: actualDigest });
+  }
   const xml = await unpack(bytes);
   const rows = xml && twinFallsRows(xml, ctx.today);
   if (!rows) return { kind: 'format', directory, url: report };

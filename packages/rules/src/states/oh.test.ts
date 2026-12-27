@@ -1246,9 +1246,17 @@ describe('Ohio rules beyond the fixtures', () => {
       ohRules.countyPay({ office: auditorRef, year: 2027, asOf: '2027-03-07' }),
     ).not.toBeNull();
     expect(ohRules.countyPay({ office: auditorRef, year: 2027, asOf: '2027-03-08' })).toBeNull();
-    expect(
-      ohRules.countyPay({ office: commissionerRef, year: 2027, asOf: '2027-01-15' }),
-    ).toBeNull();
+    const comm2027 = ohRules.countyPay({
+      office: commissionerRef,
+      year: 2027,
+      asOf: '2027-01-15',
+    });
+    expect(comm2027?.value).toMatchObject({
+      amountCents: 6_096_600,
+      maxAmountCents: 6_492_200,
+      period: 'year',
+    });
+    expect(comm2027?.value.schedules).toHaveLength(2);
   });
 
   it("the campaign committee's treasurer follows the ordinary declaration", () => {

@@ -15,10 +15,12 @@ import {
   SENATE_ELECTION_DAY,
   SENATE_ELIGIBILITY,
   SENATE_TERM,
+  STATE_SENATE_CLASSES,
   congressEligibility,
   federalGeneralContests,
   nextFederalGeneral,
   senateClassOf,
+  senateClassesOfState,
   successorElectionYear,
 } from './federal.ts';
 import type { FederalOffice } from './federal.ts';
@@ -132,6 +134,21 @@ describe('the federal general elections', () => {
     expect(() =>
       senateClassOf(senateRef([{ group: 'A', seats: 1, every: 6, first: 2027 }])),
     ).toThrow(TypeError);
+  });
+
+  it('lists all 100 constitutional Senate seats across 50 states (33/33/34) and 0 for DC', () => {
+    const entries = Object.entries(STATE_SENATE_CLASSES);
+    expect(entries).toHaveLength(51);
+    expect(senateClassesOfState('DC')).toEqual([]);
+    expect(senateClassesOfState('ZZ')).toBeNull();
+    const counts = { 1: 0, 2: 0, 3: 0 };
+    for (const [state, classes] of entries) {
+      if (state === 'DC') continue;
+      expect(classes, state).toHaveLength(2);
+      expect(new Set(classes).size, state).toBe(2);
+      for (const c of classes) counts[c] += 1;
+    }
+    expect(counts).toEqual({ 1: 33, 2: 33, 3: 34 });
   });
 
   it('the election-day citations quote their sections', () => {

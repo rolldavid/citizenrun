@@ -245,6 +245,117 @@ describe('small-donor money', () => {
   });
 });
 
+describe("the person's own money and the campaign's cash", () => {
+  it('gives what was given and lent apart, and says a reported zero as one', async () => {
+    const person = await candidate({
+      candidateContributionsCents: 1_000_000,
+      candidateLoansCents: 25_000_000,
+    });
+    const own = async (given: number | null, lent: number | null) => {
+      await db.execute(
+        sql`update money_person_cycles set candidate_contributions_cents = ${given}::bigint,
+              candidate_loans_cents = ${lent}::bigint where person_id = ${person.person.id}::uuid`,
+      );
+      return periodOf(await moneyOf(person.person.id), 2026).ownMoney;
+    };
+    expect(await own(1_000_000, 25_000_000)).toEqual({
+      givenCents: 1_000_000,
+      lentCents: 25_000_000,
+      line: { template: 'money.own_money', values: { name: 'Fixture Depth' } },
+    });
+    expect((await own(0, 0))?.line.template).toBe('money.own_money_none');
+    // One of the two not known is not a zero.
+    expect(await own(0, null)).toMatchObject({
+      lentCents: null,
+      line: { template: 'money.own_money' },
+    });
+    expect(await own(null, null)).toBeNull();
+  });
+
+  it("a state's file gives no own money apart from its total", async () => {
+    await db.execute(
+      sql`update money_person_cycles set candidate_loans_cents = 77
+          where person_id = ${m.waLegislator.id}::uuid`,
+    );
+    expect(periodOf(await moneyOf(m.waLegislator.id), 2026).ownMoney).toBeNull();
+  });
+
+  it('cash is of the office held now, in its own scope, with its day and page', async () => {
+    const person = await candidate();
+    const cashIs = (cents: number | null, asOf: string | null, until: string | null = null) =>
+      db.execute(
+        sql`update officeholders set cash_on_hand_cents = ${cents}::bigint,
+              cash_as_of = ${asOf}::date, until = ${until}::date,
+              cash_source_url = 'https://www.fec.gov/data/candidate/H9ZZ88001/'
+            where person_id = ${person.person.id}::uuid`,
+      );
+    const read = async () => (await moneyOf(person.person.id)).cash;
+    expect(await read()).toBeNull();
+    await cashIs(4_400_000, '2026-06-30');
+    expect(await read()).toEqual({
+      cents: 4_400_000,
+      asOf: '2026-06-30',
+      sourceUrl: 'https://www.fec.gov/data/candidate/H9ZZ88001/',
+      line: {
+        template: 'money.cash_on_hand',
+        values: { name: 'Fixture Depth', amountCents: 4_400_000, asOf: '2026-06-30' },
+      },
+    });
+    await cashIs(0, '2026-06-30');
+    expect((await read())?.cents).toBe(0);
+    await cashIs(4_400_000, null);
+    expect(await read()).toBeNull();
+    await cashIs(4_400_000, '2026-06-30', '2026-07-01');
+    expect(await read()).toBeNull();
+    // A state office's cash is not said of a federal campaign.
+    await cashIs(4_400_000, '2026-06-30');
+    await db.execute(
+      sql`update officeholders set office_id =
+            ${m.waOfficeId}::uuid
+          where person_id = ${person.person.id}::uuid`,
+    );
+    expect(await read()).toBeNull();
+  });
+
+  it('cash read through a campaign link in dispute is not given', async () => {
+    const person = await candidate();
+    await db.execute(
+      sql`update officeholders set cash_on_hand_cents = 4400000, cash_as_of = '2026-06-30'
+          where person_id = ${person.person.id}::uuid`,
+    );
+    expect((await moneyOf(person.person.id)).cash).not.toBeNull();
+    await insertRecordHold(db, {
+      targetType: 'finance_link',
+      targetKey: person.link.sourceKey,
+      personId: person.person.id,
+    });
+    expect((await moneyOf(person.person.id)).cash).toBeNull();
+  });
+});
+
+describe("a state's earlier periods", () => {
+  it('each covered one has the sentence the default one has', async () => {
+    await db.execute(
+      sql`update money_person_cycles set coverage = 'covered', campaign_report_filed = true,
+            total_receipts_cents = 1000000, committee_money_cents = 400000,
+            type_breakdown = '[{"fec_kind":"party","cents":100000}]'::jsonb,
+            individual_itemised_cents = 600000
+          where person_id = ${m.waLegislator.id}::uuid and cycle = 2025`,
+    );
+    const money = await buildPersonMoney(db, await readContext(), m.waLegislator.id, {});
+    if (money === 'not_found') throw new Error('not found');
+    expect(money.stateSummary).not.toBeNull();
+    expect(money.defaultCycle).toBe(2026);
+    expect(periodOf(money, 2026).summary).toEqual(money.stateSummary);
+    expect(periodOf(money, 2025).summary).toMatchObject({
+      template: 'money.state_summary',
+      values: { totalCents: 1_000_000, orgBp: 3_000, partyBp: 1_000, individualsBp: 6_000 },
+    });
+    const person = await candidate();
+    expect(periodOf(await moneyOf(person.person.id), 2026).summary).toBeNull();
+  });
+});
+
 describe('outside totals', () => {
   it('each kind and side is its own total in the period and the history, and none is in what was raised', async () => {
     const person = await candidate({ totalReceiptsCents: 70_000_000 });

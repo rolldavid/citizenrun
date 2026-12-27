@@ -63,3 +63,12 @@ export const CreateUploadBodySchema = z
   .meta({ id: 'CreateUploadBody' });
 
 export type CreateUploadBody = z.infer<typeof CreateUploadBodySchema>;
+
+/** The path of `POST /v1/uploads/:id/ready` and `DELETE /v1/uploads/:id` (E-UPL-02, E-UPL-03). */
+export const UploadParamsSchema = z.object({ id: z.uuid() }).meta({ id: 'UploadParams' });
+export type UploadParams = z.infer<typeof UploadParamsSchema>;
+
+/** The body of `POST /v1/uploads/:id/ready` (E-UPL-02): the id the file's post will have. */
+export const ReadyUploadBodySchema = z.object({ postId: z.uuid() }).meta({ id: 'ReadyUploadBody' });
+
+export type ReadyUploadBody = z.infer<typeof ReadyUploadBodySchema>;

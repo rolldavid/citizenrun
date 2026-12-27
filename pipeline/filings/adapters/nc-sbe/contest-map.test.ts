@@ -167,6 +167,7 @@ describe('the North Carolina contest map', () => {
     const covered = new Set([
       ...CASES.map((c) => c.rule),
       'statewide',
+      'trial-judge',
       'district-attorney',
       'hospital-district',
       'water-sewer-district',
@@ -363,6 +364,16 @@ describe('the North Carolina contest map', () => {
     expect(
       resolveOffice(row('CITY OF HENDERSON ALDERMAN 4TH WARD', 'VANCE', '2025-11-04'), aldermen),
     ).toBe('seat-004');
+    // Henderson's AT-LARGE 1ST WARD is a separate seat and must never collide with 1ST WARD (seat-001).
+    expect(
+      resolveOffice(row('CITY OF HENDERSON ALDERMAN 1ST WARD', 'VANCE', '2025-11-04'), aldermen),
+    ).toBe('seat-001');
+    expect(
+      resolveOffice(
+        row('CITY OF HENDERSON ALDERMAN AT-LARGE 1ST WARD', 'VANCE', '2025-11-04'),
+        aldermen,
+      ),
+    ).toBeNull();
     const bessemer = inventoryContext(
       'city',
       'Bessemer City city',
@@ -401,9 +412,9 @@ describe('the North Carolina contest map', () => {
   });
 
   it('gives null for a contest no rule places', () => {
-    const judge = 'NC DISTRICT COURT JUDGE DISTRICT 16 SEAT 02';
-    expect(ruleOf(judge)).toBeNull();
-    expect(resolveOffice(row(judge, 'DURHAM', '2026-11-03'), ncParseContext)).toBeNull();
+    const appellate = 'NC COURT OF APPEALS JUDGE SEAT 01';
+    expect(ruleOf(appellate)).toBeNull();
+    expect(resolveOffice(row(appellate, 'DURHAM', '2026-11-03'), ncParseContext)).toBeNull();
     // A rule that matches but finds no office: Orange County's commissioners are not in the outputs.
     const orange = 'ORANGE COUNTY BOARD OF COMMISSIONERS DISTRICT 01';
     expect(ruleOf(orange)).toBe('county-commission');
@@ -443,6 +454,31 @@ describe('the North Carolina contest map', () => {
     expect(ncDistrictText('US SENATE')).toBeNull();
     expect(ncDistrictText('DURHAM COUNTY SHERIFF')).toBeNull();
     expect(ncDistrictText('CITY OF RALEIGH CITY COUNCIL AT-LARGE')).toBeNull();
+    // Named, directional, ordinal, and cardinal municipal wards, plus Henderson's AT-LARGE 1ST WARD distinction.
+    for (const ward of [
+      'NORTH WARD',
+      'NORTHEAST WARD',
+      'EAST WARD',
+      'SOUTHEAST WARD',
+      'SOUTH WARD',
+      'SOUTHWEST WARD',
+      'WEST WARD',
+      'NORTHWEST WARD',
+    ]) {
+      expect(ncDistrictText(`CITY OF WINSTON-SALEM CITY COUNCIL ${ward}`)).toBe(ward);
+    }
+    expect(ncDistrictText('CITY OF LINCOLNTON COUNCILMAN WARD ONE')).toBe('WARD ONE');
+    expect(ncDistrictText('CITY OF LINCOLNTON COUNCILMAN WARD THREE')).toBe('WARD THREE');
+    expect(ncDistrictText('TOWN OF EDENTON COUNCILMAN FIRST WARD')).toBe('FIRST WARD');
+    expect(ncDistrictText('TOWN OF BELHAVEN ALDERMAN EAST END')).toBe('EAST END');
+    expect(ncDistrictText('CITY OF MOUNT AIRY BOARD OF COMMISSIONERS NORTH WARD')).toBe(
+      'NORTH WARD',
+    );
+    expect(ncDistrictText('TOWN OF BADIN COUNCIL EAST WARD')).toBe('EAST WARD');
+    expect(ncDistrictText('CITY OF HENDERSON ALDERMAN 1ST WARD')).toBe('1ST WARD');
+    expect(ncDistrictText('CITY OF HENDERSON ALDERMAN AT-LARGE 1ST WARD')).toBe(
+      'AT-LARGE 1ST WARD',
+    );
   });
 });
 
@@ -763,6 +799,135 @@ describe('North Carolina local contest inventory', () => {
     ).toBe('nc-durham-county-clerk-of-superior-court');
     expect(
       resolveOffice(row('CLERK OF SUPERIOR COURT', null, '2026-11-03'), ncParseContext),
+    ).toBeNull();
+  });
+
+  it('resolves 2024 and 2026 NC Superior and District Court judge contests by district and seat number while rejecting pre-2024 renumbered districts', () => {
+    const judgeCtx: ParseContext = {
+      ...ncParseContext,
+      offices: [
+        ...ncParseContext.offices,
+        {
+          slug: 'nc-district-1-seat-1',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'parent_fallback:state:NC:district-court-district-1-seat-1',
+          officeTypeId: 'trial-judge',
+          title: 'District Court Judge, District Court District 1, Seat 1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-district-1-seat-4',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'parent_fallback:state:NC:district-court-district-1-seat-4',
+          officeTypeId: 'trial-judge',
+          title: 'District Court Judge, District Court District 1, Seat 4',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-district-10a-seat-1',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'parent_fallback:state:NC:district-court-district-10a-seat-1',
+          officeTypeId: 'trial-judge',
+          title: 'District Court Judge, District Court District 10A, Seat 1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-district-32-seat-6',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'parent_fallback:state:NC:district-court-district-32-seat-6',
+          officeTypeId: 'trial-judge',
+          title: 'District Court Judge, District Court District 32, Seat 6',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-superior-6a-seat-1',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'parent_fallback:state:NC:superior-court-district-6a-seat-1',
+          officeTypeId: 'trial-judge',
+          title: 'Superior Court Judge, Superior Court District 6A, Seat 1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-superior-16b-seat-2',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'parent_fallback:state:NC:superior-court-district-16b-seat-2',
+          officeTypeId: 'trial-judge',
+          title: 'Superior Court Judge, Superior Court District 16B, Seat 2',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(ruleOf('NC DISTRICT COURT JUDGE DISTRICT 01 SEAT 01')).toBe('trial-judge');
+    expect(ncDistrictText('NC DISTRICT COURT JUDGE DISTRICT 01 SEAT 04 (UNEXPIRED)')).toBe(
+      'DISTRICT 01 SEAT 04',
+    );
+    expect(
+      resolveOffice(
+        row('NC DISTRICT COURT JUDGE DISTRICT 01 SEAT 01', 'CAMDEN', '2026-11-03'),
+        judgeCtx,
+      ),
+    ).toBe('nc-district-1-seat-1');
+    expect(
+      resolveOffice(
+        row('NC DISTRICT COURT JUDGE DISTRICT 01 SEAT 04 (UNEXPIRED)', 'CAMDEN', '2026-11-03'),
+        judgeCtx,
+      ),
+    ).toBe('nc-district-1-seat-4');
+    expect(
+      resolveOffice(
+        row('NC DISTRICT COURT JUDGE DISTRICT 10A SEAT 01 (REP)', 'WAKE', '2026-03-03'),
+        judgeCtx,
+      ),
+    ).toBe('nc-district-10a-seat-1');
+    expect(
+      resolveOffice(
+        row(
+          'NC DISTRICT COURT JUDGE DISTRICT 32 SEAT 06 (UNEXPIRED) (REP)',
+          'IREDELL',
+          '2026-03-03',
+        ),
+        judgeCtx,
+      ),
+    ).toBe('nc-district-32-seat-6');
+    expect(
+      resolveOffice(
+        row('NC SUPERIOR COURT JUDGE DISTRICT 06A SEAT 01', 'NEW HANOVER', '2024-11-05'),
+        judgeCtx,
+      ),
+    ).toBe('nc-superior-6a-seat-1');
+    expect(
+      resolveOffice(
+        row('NC SUPERIOR COURT JUDGE DISTRICT 16B SEAT 02 (DEM)', 'DURHAM', '2026-03-03'),
+        judgeCtx,
+      ),
+    ).toBe('nc-superior-16b-seat-2');
+
+    // Pre-2024 files carry pre-renumbering district numbers and must never match post-2023 seats.
+    expect(
+      resolveOffice(
+        row('NC DISTRICT COURT JUDGE DISTRICT 01 SEAT 01', 'CAMDEN', '2020-11-03'),
+        judgeCtx,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('NC SUPERIOR COURT JUDGE DISTRICT 16B SEAT 02', 'DURHAM', '2022-11-08'),
+        judgeCtx,
+      ),
+    ).toBeNull();
+    // Unmodeled seat numbers stay null.
+    expect(
+      resolveOffice(
+        row('NC DISTRICT COURT JUDGE DISTRICT 01 SEAT 99', 'CAMDEN', '2026-11-03'),
+        judgeCtx,
+      ),
     ).toBeNull();
   });
 });

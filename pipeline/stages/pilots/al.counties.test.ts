@@ -224,10 +224,10 @@ describe('Alabama counties fragment', () => {
     });
     expect([
       commission?.body_size,
-      commission?.term_years,
+      commission?.term_years?.value,
       commission?.pay,
       commission?.district,
-    ]).toEqual([null, null, { local: true }, null]);
+    ]).toEqual([null, 4, { local: true }, null]);
     expect(commission?.stagger).toEqual([]);
     expect(commission?.schedule).toBe(AL_COUNTY_PARTISAN);
   });
@@ -640,9 +640,14 @@ describe('Alabama statute pass, county', () => {
       expect(start?.value, key).toEqual(firstMonAfterSecondTue);
       expect(start?.citation, key).toBe(citation);
     }
-    // The commission, district attorneys, and locally set revenue and license commissioners stay null.
+    // Ala. Code 11-3-1(d): county commissioners begin on the second Wednesday after the general election.
+    expect(mergedEntry('county-commission').term_start?.value).toEqual({
+      kind: 'days_after_election',
+      days: null,
+      nth_weekday: { n: 2, weekday: 'wed' },
+    });
+    // District attorneys and locally set revenue and license commissioners stay null here.
     for (const key of [
-      'county-commission',
       'revenue-commissioner',
       'license-commissioner',
       'mobile-license-commissioner',

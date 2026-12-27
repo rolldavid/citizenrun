@@ -26,6 +26,7 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:IL', kind: 'state', name: 'Illinois', parentKey: null },
   { key: 'census:170001', kind: 'county', name: 'Cook County', parentKey: null },
   { key: 'census:170002', kind: 'county', name: 'Perry County', parentKey: null },
+  { key: 'census:162120', kind: 'county', name: 'Bond County', parentKey: null },
   { key: 'census:170100', kind: 'city', name: 'Chicago city', parentKey: null },
   { key: 'census:170101', kind: 'city', name: 'Oak Park village', parentKey: null },
   { key: 'census:170200', kind: 'township', name: 'Evanston township', parentKey: null },
@@ -228,6 +229,51 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'il-bond-clerk',
+    title: 'Bond County Clerk',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'tiger:county:17005',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'il-bond-treasurer',
+    title: 'Bond County Treasurer',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'tiger:county:17005',
+    officeTypeId: 'county-treasurer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'il-bond-sheriff',
+    title: 'Bond County Sheriff',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'tiger:county:17005',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'il-bond-board-2',
+    title: 'Bond County Board, District 2',
+    jurisdictionKey: 'census:162120',
+    districtKey: 'parent_fallback:census:162120:district-2',
+    officeTypeId: 'county-commission',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'il-perry-commissioner',
+    title: 'Perry County Board',
+    jurisdictionKey: 'census:170002',
+    districtKey: 'tiger:county:17145',
+    officeTypeId: 'county-commission',
+    seats: 3,
+    placeholder: false,
+  },
+  {
     slug: 'il-chi-mayor',
     title: 'Chicago city Mayor',
     jurisdictionKey: 'census:170100',
@@ -348,6 +394,37 @@ describe('IL results contest map', () => {
       'il-cook-cc',
     );
     expect(resolveOffice(row('Cook County Assessor'), PARSE)).toBe('il-cook-assessor');
+    expect(
+      resolveOffice(
+        row('FOR COUNTY CLERK AND RECORDER', { jurisdiction_text: 'Bond County' }),
+        PARSE,
+      ),
+    ).toBe('il-bond-clerk');
+    expect(
+      resolveOffice(
+        row('COUNTY TREASURER AND COLLECTOR', { jurisdiction_text: 'Bond County' }),
+        PARSE,
+      ),
+    ).toBe('il-bond-treasurer');
+    expect(resolveOffice(row('SHERIFF', { jurisdiction_text: 'Bond County' }), PARSE)).toBe(
+      'il-bond-sheriff',
+    );
+    expect(
+      resolveOffice(
+        row('COUNTY BOARD MEMBER, DISTRICT 2', { jurisdiction_text: 'Bond County' }),
+        PARSE,
+      ),
+    ).toBe('il-bond-board-2');
+    expect(
+      resolveOffice(row('COUNTY COMMISSIONER', { jurisdiction_text: 'Perry County' }), PARSE),
+    ).toBe('il-perry-commissioner');
+    // Bare "Treasurer" resolves to Illinois State Treasurer, never County Treasurer.
+    expect(
+      resolveOffice(row('Treasurer', { jurisdiction_text: 'Bond County' }), {
+        ...PARSE,
+        offices: OFFICES.filter((o) => o.slug !== 'il-treas'),
+      }),
+    ).toBeNull();
     expect(resolveOffice(row('City Mayor City of Chicago'), PARSE)).toBe('il-chi-mayor');
     expect(resolveOffice(row('City Clerk City of Chicago'), PARSE)).toBe('il-chi-clerk');
     expect(resolveOffice(row('Chicago Alderperson, Ward 10'), PARSE)).toBe('il-chi-ward-10');
@@ -367,5 +444,337 @@ describe('IL results contest map', () => {
     expect(resolveOffice(row('Advisory Question of Public Policy'), PARSE)).toBeNull();
     expect(resolveOffice(row('Democratic Precinct Committeeperson'), PARSE)).toBeNull();
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'IN' })).toBeNull();
+  });
+
+  it('handles IL county ballot heading prefixes/suffixes, word orders, school abbreviations, special districts, and namesake county disambiguation', () => {
+    const localParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:170119', kind: 'county', name: 'Madison County', parentKey: null },
+        { key: 'census:170163', kind: 'county', name: 'St. Clair County', parentKey: null },
+        { key: 'census:170167', kind: 'county', name: 'Sangamon County', parentKey: null },
+        { key: 'census:170110', kind: 'city', name: 'Ottawa city', parentKey: null },
+        { key: 'census:170111', kind: 'city', name: 'Chatham village', parentKey: null },
+        { key: 'census:170112', kind: 'city', name: 'Joliet city', parentKey: null },
+        { key: 'census:170113', kind: 'city', name: 'Collinsville city', parentKey: null },
+        {
+          key: 'census:170210',
+          kind: 'township',
+          name: 'Ball township',
+          parentKey: 'census:170167',
+        },
+        {
+          key: 'census:170211',
+          kind: 'township',
+          name: 'Washington township',
+          parentKey: 'census:170119',
+        },
+        {
+          key: 'census:170212',
+          kind: 'township',
+          name: 'Washington township',
+          parentKey: 'census:170163',
+        },
+        {
+          key: 'census:170310',
+          kind: 'school_district',
+          name: 'Collinsville Community Unit School District 10',
+          parentKey: null,
+        },
+        {
+          key: 'census:170311',
+          kind: 'school_district',
+          name: 'Ball Chatham Community Unit School District 5',
+          parentKey: null,
+        },
+        {
+          key: 'census:170312',
+          kind: 'school_district',
+          name: 'Ottawa Elementary School District 141',
+          parentKey: null,
+        },
+        {
+          key: 'census:170313',
+          kind: 'school_district',
+          name: 'Southwestern Illinois Community College District 522',
+          parentKey: null,
+        },
+        {
+          key: 'census:170410',
+          kind: 'special_district',
+          name: 'Collinsville Area Recreation Park District',
+          parentKey: null,
+        },
+        {
+          key: 'census:170411',
+          kind: 'special_district',
+          name: 'Mississippi Valley Public Library District',
+          parentKey: null,
+        },
+        {
+          key: 'census:170412',
+          kind: 'special_district',
+          name: 'Troy Fire Protection District',
+          parentKey: 'census:170119',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'il-ottawa-mayor',
+          title: 'Ottawa city Mayor',
+          jurisdictionKey: 'census:170110',
+          districtKey: 'tiger:place:1756926',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-ottawa-clerk',
+          title: 'Ottawa city Clerk',
+          jurisdictionKey: 'census:170110',
+          districtKey: 'tiger:place:1756926',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-ottawa-ward-1',
+          title: 'Ottawa city Alderperson, Ward 1',
+          jurisdictionKey: 'census:170110',
+          districtKey: 'parent_fallback:census:170110:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-chatham-pres',
+          title: 'Chatham village President',
+          jurisdictionKey: 'census:170111',
+          districtKey: 'tiger:place:1712684',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-chatham-trustees',
+          title: 'Chatham village Board of Trustees',
+          jurisdictionKey: 'census:170111',
+          districtKey: 'tiger:place:1712684',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'il-joliet-council',
+          title: 'Joliet city Council',
+          jurisdictionKey: 'census:170112',
+          districtKey: 'tiger:place:1738570',
+          officeTypeId: 'city-council',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'il-collinsville-ward-2',
+          title: 'Collinsville city Alderperson, Ward 2',
+          jurisdictionKey: 'census:170113',
+          districtKey: 'parent_fallback:census:170113:ward-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-ball-twp-sup',
+          title: 'Ball township Supervisor',
+          jurisdictionKey: 'census:170210',
+          districtKey: 'tiger:cousub:1716703493',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-ball-twp-hwy',
+          title: 'Ball township Highway Commissioner',
+          jurisdictionKey: 'census:170210',
+          districtKey: 'tiger:cousub:1716703493',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-ball-twp-assessor',
+          title: 'Ball township Assessor',
+          jurisdictionKey: 'census:170210',
+          districtKey: 'tiger:cousub:1716703493',
+          officeTypeId: 'county-assessor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-wash-madison-sup',
+          title: 'Washington township Supervisor',
+          jurisdictionKey: 'census:170211',
+          districtKey: 'tiger:cousub:1711979033',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-wash-stclair-sup',
+          title: 'Washington township Supervisor',
+          jurisdictionKey: 'census:170212',
+          districtKey: 'tiger:cousub:1716379033',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'il-collinsville-cusd-10',
+          title: 'Collinsville Community Unit School District 10 Board of Education',
+          jurisdictionKey: 'census:170310',
+          districtKey: 'tiger:unsd:1710740',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-ball-chatham-cusd-5',
+          title: 'Ball Chatham Community Unit School District 5 Board of Education',
+          jurisdictionKey: 'census:170311',
+          districtKey: 'tiger:unsd:1705130',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-ottawa-esd-141',
+          title: 'Ottawa Elementary School District 141 Board of Education',
+          jurisdictionKey: 'census:170312',
+          districtKey: 'tiger:elsd:1729940',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-swic-522',
+          title: 'Southwestern Illinois Community College District 522 Board of Trustees',
+          jurisdictionKey: 'census:170313',
+          districtKey: 'parent_fallback:census:170313:all',
+          officeTypeId: 'community-college-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-collinsville-park',
+          title: 'Collinsville Area Recreation Park District Board of Commissioners',
+          jurisdictionKey: 'census:170410',
+          districtKey: 'parent_fallback:census:170410:all',
+          officeTypeId: 'special-district-other',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'il-mv-library',
+          title: 'Mississippi Valley Public Library District Board of Trustees',
+          jurisdictionKey: 'census:170411',
+          districtKey: 'parent_fallback:census:170411:all',
+          officeTypeId: 'special-district-other',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'il-troy-fire',
+          title: 'Troy Fire Protection District Board of Trustees',
+          jurisdictionKey: 'census:170412',
+          districtKey: 'parent_fallback:census:170412:all',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    // Repair 1: leading FOR, Vote For N, and IL short/full term phrasing
+    expect(
+      resolveOffice(row('FOR City of Ottawa Mayor (Vote For 1) - 4-Yr Term'), localParse),
+    ).toBe('il-ottawa-mayor');
+    expect(
+      resolveOffice(
+        row(
+          'FOR LIBRARY TRUSTEES FOR MISSISSIPPI VALLEY PUBLIC LIBRARY DISTRICT TO SERVE A FULL 6-YEAR TERM',
+        ),
+        localParse,
+      ),
+    ).toBe('il-mv-library');
+
+    // Repair 2: City/Village/Town-of-X word order, plural trustees, at-large, ordinal wards, and township roles
+    expect(resolveOffice(row('City of Ottawa Mayor'), localParse)).toBe('il-ottawa-mayor');
+    expect(resolveOffice(row('City of Ottawa Clerk'), localParse)).toBe('il-ottawa-clerk');
+    expect(resolveOffice(row('City of Ottawa Alderperson, 1st Ward'), localParse)).toBe(
+      'il-ottawa-ward-1',
+    );
+    expect(resolveOffice(row('Village of Chatham President'), localParse)).toBe('il-chatham-pres');
+    expect(resolveOffice(row('Village of Chatham Trustees (Vote For 3)'), localParse)).toBe(
+      'il-chatham-trustees',
+    );
+    expect(resolveOffice(row('City of Joliet Council At-Large'), localParse)).toBe(
+      'il-joliet-council',
+    );
+    expect(resolveOffice(row('Alderman Ward 2 City of Collinsville'), localParse)).toBe(
+      'il-collinsville-ward-2',
+    );
+    expect(resolveOffice(row('FOR Supervisor of Ball Township'), localParse)).toBe(
+      'il-ball-twp-sup',
+    );
+    expect(resolveOffice(row('Ball Township Road District Highway Commissioner'), localParse)).toBe(
+      'il-ball-twp-hwy',
+    );
+    expect(resolveOffice(row('Township Assessor - Ball Township'), localParse)).toBe(
+      'il-ball-twp-assessor',
+    );
+
+    // Repair 3: School district abbreviations (CUSD, ESD, CCD) and special districts (park, library, fire)
+    expect(
+      resolveOffice(row('Collinsville CUSD #10 Board of Education (Vote For 4)'), localParse),
+    ).toBe('il-collinsville-cusd-10');
+    expect(
+      resolveOffice(
+        row('Member of the Board of Education Collinsville CUSD 10 - 2Yr Unexpired Term'),
+        localParse,
+      ),
+    ).toBe('il-collinsville-cusd-10');
+    expect(resolveOffice(row('Ball-Chatham CUSD 5 Board of Education'), localParse)).toBe(
+      'il-ball-chatham-cusd-5',
+    );
+    expect(resolveOffice(row('Ottawa ESD 141 Board'), localParse)).toBe('il-ottawa-esd-141');
+    expect(resolveOffice(row('Southwestern Illinois CCD 522 Board of Trustees'), localParse)).toBe(
+      'il-swic-522',
+    );
+    expect(
+      resolveOffice(row('Collinsville Area Recreation Park District Commissioners'), localParse),
+    ).toBe('il-collinsville-park');
+    expect(
+      resolveOffice(row('Troy FPD Trustees', { jurisdiction_text: 'Madison County' }), localParse),
+    ).toBe('il-troy-fire');
+
+    // Repair 4: Namesake county disambiguation & cross-county mismatch refusal
+    expect(resolveOffice(row('Washington Township Supervisor'), localParse)).toBeNull();
+    expect(
+      resolveOffice(
+        row('Washington Township Supervisor', { jurisdiction_text: 'Madison County' }),
+        localParse,
+      ),
+    ).toBe('il-wash-madison-sup');
+    expect(
+      resolveOffice(
+        row('Washington Township Supervisor', { jurisdiction_text: 'St. Clair County' }),
+        localParse,
+      ),
+    ).toBe('il-wash-stclair-sup');
+    // Refuse a unit whose parent county is Madison when the file comes from Sangamon County.
+    expect(
+      resolveOffice(row('Troy FPD Trustees', { jurisdiction_text: 'Sangamon County' }), localParse),
+    ).toBeNull();
   });
 });

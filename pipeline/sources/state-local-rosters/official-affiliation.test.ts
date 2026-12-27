@@ -6,7 +6,8 @@ import {
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
-import { verifiedOfficialParty } from './official-affiliation.ts';
+import { isPublicPartyReader, verifiedOfficialParty } from './official-affiliation.ts';
+import { SOURCE_IDS as AZ_PC_SOURCE_IDS } from './az-precinct-committeemen.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
 import { directoryRow, holderName } from './types.ts';
@@ -314,5 +315,31 @@ describe('party of a local official in a serving roster', () => {
     expect(merged.partyConflicts).toHaveLength(1);
     expect(merged.counts['roster_party_filled']).toBe(1);
     expect(merged.counts['roster_party_conflict']).toBe(1);
+  });
+
+  it('excludes party committee readers from isPublicPartyReader', () => {
+    for (const reader of [
+      'ct-town-committee-certificates',
+      'ct-republican-town-committee-chairs',
+      'ma-democratic-local-committee-chairs',
+      'ma-republican-local-committee-chairs',
+      'ma-republican-state-committee',
+      'ma-democratic-state-committee',
+      'ma-boston-democratic-ward-committees',
+      'ma-boston-republican-ward-committees',
+      'ma-cambridge-democratic-ward-committees',
+      'nj-somerset-board-democratic-committee',
+      'nj-somerset-board-republican-committee',
+      'pa-state-committee',
+    ]) {
+      expect(isPublicPartyReader(reader), reader).toBe(false);
+    }
+    expect(isPublicPartyReader('ct-sots-town-clerks')).toBe(true);
+  });
+
+  it('excludes Arizona party precinct committeemen readers from isPublicPartyReader', () => {
+    for (const key of AZ_PC_SOURCE_IDS) {
+      expect(isPublicPartyReader(key), key).toBe(false);
+    }
   });
 });

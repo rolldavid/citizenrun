@@ -101,14 +101,271 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
           quote: 'An election shall be held biennially at the time of the general election in each extension district for the election of members of the extension council.'
           citation: 'Iowa Code § 176A.6'
-      # County public hospital trustees are elected at the general election (347.25), but each
-      # board has five or seven trustees as set when its hospital was established (347.9), so the
-      # board is a placeholder entry (PIPE-expand step 2). Narrowed to the counties whose elected
-      # hospital board is listed on the county's own election host.
+      # County public hospital trustees are elected at the general election (Iowa Code § 347.25)
+      # on staggered four-year terms, or six-year terms in counties of 400,000+ population
+      # (Polk County, § 347.9(3)). Regular terms commence under Iowa Code § 39.8 on the first day
+      # of January that is not a Sunday or legal holiday. Each board has five or seven trustees
+      # under § 347.9(1)-(2); verified county boards are modeled by confirmed size below, while
+      # Clarke County stays a placeholder until its five-vs-seven size is settled.
       - key: 'county-public-hospital-trustees'
         office_type: 'hospital-district-board'
         applies_to:
-          name_pattern: '^(Delaware|Lucas|Mitchell|Ringgold|Wayne) County$'
+          name_pattern: '^(Adair|Allamakee|Audubon|Boone|Buena Vista|Cass|Dallas|Decatur|Delaware|Dickinson|Dubuque|Floyd|Greene|Guthrie|Hamilton|Hancock|Henry|Howard|Humboldt|Jackson|Jefferson|Keokuk|Lucas|Madison|Mahaska|Mitchell|Monroe|Montgomery|Palo Alto|Ringgold|Shelby|Story|Van Buren|Washington|Wayne|Winneshiek) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Hospital Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'When it has been determined by the voters of a county to establish a county public hospital, the board shall appoint five or seven trustees chosen from among the resident citizens of the county with reference to their fitness for office.'
+            citation: 'Iowa Code § 347.9(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'When it has been determined by the voters of a county to establish a county public hospital, the board shall appoint five or seven trustees chosen from among the resident citizens of the county with reference to their fitness for office.'
+          citation: 'Iowa Code § 347.9(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'thereafter their successors shall be elected for regular terms of four years each.'
+          citation: 'Iowa Code § 347.9(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
+        schedule: 'ia_district_general'
+        track_set: 'ia_district_hospital'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'The election of hospital trustees whose offices are established by this chapter or chapter 145A or 347A shall take place at the general election on ballots which shall not reflect a nominee’s political affiliation.'
+          citation: 'Iowa Code § 347.25(1)'
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'A board of hospital trustees’ duties shall include all of the following: 1. Engage in all activities necessary to manage, control, and govern the hospital unless otherwise prohibited under this chapter.'
+            citation: 'Iowa Code § 347.13(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Fix the amount necessary for the improvement and maintenance of the hospital and for support of ambulance service during the ensuing fiscal year, and certify the amount to the county auditor before April 30 of each year, subject to any limitation in section 347.7.'
+            citation: 'Iowa Code § 347.13(12)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Manage and control the hospital’s funds in accordance with chapter 540A. In addition to investments permitted under section 12B.10, county hospital investments may include common stocks.'
+            citation: 'Iowa Code § 347.13(7)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'A trustee shall not receive any compensation for services performed under this chapter, but a trustee shall be reimbursed for actual and necessary expenses incurred in the performance of the trustee’s duties.'
+          citation: 'Iowa Code § 347.19'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident citizen of the county'
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'chosen from among the resident citizens of the county with reference to their fitness for office.'
+            citation: 'Iowa Code § 347.9(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'thereafter their successors shall be elected for regular terms of four years each.'
+          citation: 'Iowa Code § 347.9(1)'
+      - key: 'county-public-hospital-trustees-five'
+        office_type: 'hospital-district-board'
+        applies_to:
+          name_pattern: '^(Buchanan|Crawford|Davis|Franklin|Kossuth|Union) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Hospital Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'When it has been determined by the voters of a county to establish a county public hospital, the board shall appoint five or seven trustees chosen from among the resident citizens of the county with reference to their fitness for office.'
+            citation: 'Iowa Code § 347.9(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'When it has been determined by the voters of a county to establish a county public hospital, the board shall appoint five or seven trustees chosen from among the resident citizens of the county with reference to their fitness for office.'
+          citation: 'Iowa Code § 347.9(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'thereafter their successors shall be elected for regular terms of four years each.'
+          citation: 'Iowa Code § 347.9(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
+        schedule: 'ia_district_general'
+        track_set: 'ia_district_hospital'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'The election of hospital trustees whose offices are established by this chapter or chapter 145A or 347A shall take place at the general election on ballots which shall not reflect a nominee’s political affiliation.'
+          citation: 'Iowa Code § 347.25(1)'
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'A board of hospital trustees’ duties shall include all of the following: 1. Engage in all activities necessary to manage, control, and govern the hospital unless otherwise prohibited under this chapter.'
+            citation: 'Iowa Code § 347.13(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Fix the amount necessary for the improvement and maintenance of the hospital and for support of ambulance service during the ensuing fiscal year, and certify the amount to the county auditor before April 30 of each year, subject to any limitation in section 347.7.'
+            citation: 'Iowa Code § 347.13(12)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Manage and control the hospital’s funds in accordance with chapter 540A. In addition to investments permitted under section 12B.10, county hospital investments may include common stocks.'
+            citation: 'Iowa Code § 347.13(7)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'A trustee shall not receive any compensation for services performed under this chapter, but a trustee shall be reimbursed for actual and necessary expenses incurred in the performance of the trustee’s duties.'
+          citation: 'Iowa Code § 347.19'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident citizen of the county'
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'chosen from among the resident citizens of the county with reference to their fitness for office.'
+            citation: 'Iowa Code § 347.9(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'thereafter their successors shall be elected for regular terms of four years each.'
+          citation: 'Iowa Code § 347.9(1)'
+      - key: 'county-public-hospital-trustees-polk'
+        office_type: 'hospital-district-board'
+        applies_to:
+          name_pattern: '^Polk County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Hospital Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'When it has been determined by the voters of a county to establish a county public hospital, the board shall appoint five or seven trustees chosen from among the resident citizens of the county with reference to their fitness for office.'
+            citation: 'Iowa Code § 347.9(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'When it has been determined by the voters of a county to establish a county public hospital, the board shall appoint five or seven trustees chosen from among the resident citizens of the county with reference to their fitness for office.'
+          citation: 'Iowa Code § 347.9(1)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'Notwithstanding subsections 1 and 2, trustees in a county with a population of at least four hundred thousand shall serve for a term of six years.'
+          citation: 'Iowa Code § 347.9(3)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
+        schedule: 'ia_district_general'
+        track_set: 'ia_district_hospital'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'The election of hospital trustees whose offices are established by this chapter or chapter 145A or 347A shall take place at the general election on ballots which shall not reflect a nominee’s political affiliation.'
+          citation: 'Iowa Code § 347.25(1)'
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'A board of hospital trustees’ duties shall include all of the following: 1. Engage in all activities necessary to manage, control, and govern the hospital unless otherwise prohibited under this chapter.'
+            citation: 'Iowa Code § 347.13(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Fix the amount necessary for the improvement and maintenance of the hospital and for support of ambulance service during the ensuing fiscal year, and certify the amount to the county auditor before April 30 of each year, subject to any limitation in section 347.7.'
+            citation: 'Iowa Code § 347.13(12)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'Manage and control the hospital’s funds in accordance with chapter 540A. In addition to investments permitted under section 12B.10, county hospital investments may include common stocks.'
+            citation: 'Iowa Code § 347.13(7)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'A trustee shall not receive any compensation for services performed under this chapter, but a trustee shall be reimbursed for actual and necessary expenses incurred in the performance of the trustee’s duties.'
+          citation: 'Iowa Code § 347.19'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident citizen of the county'
+            source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+            quote: 'chosen from among the resident citizens of the county with reference to their fitness for office.'
+            citation: 'Iowa Code § 347.9(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'Notwithstanding subsections 1 and 2, trustees in a county with a population of at least four hundred thousand shall serve for a term of six years.'
+          citation: 'Iowa Code § 347.9(3)'
+      - key: 'county-public-hospital-trustees-placeholder'
+        office_type: 'hospital-district-board'
+        applies_to:
+          name_pattern: '^Clarke County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Hospital Trustees'
@@ -142,8 +399,6 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
           quote: 'The election of hospital trustees whose offices are established by this chapter or chapter 145A or 347A shall take place at the general election on ballots which shall not reflect a nominee’s political affiliation.'
           citation: 'Iowa Code § 347.25(1)'
-        # D-942: cited on the entry; a placeholder office takes no powers and no pay (PIPE-expand
-        # step 2).
         powers:
           - power: 'public-hospital-governance'
             relevance: 3

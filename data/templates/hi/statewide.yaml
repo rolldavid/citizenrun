@@ -260,7 +260,14 @@ statewide:
       quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
       citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS 13D-5(a)'
     schedule: 'hi_oha'
     track_set: 'hi_nonpartisan'
     partisan:
@@ -327,7 +334,14 @@ statewide:
       quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
       citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS 13D-5(a)'
     schedule: 'hi_oha'
     track_set: 'hi_nonpartisan'
     partisan:
@@ -394,7 +408,14 @@ statewide:
       quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
       citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS 13D-5(a)'
     schedule: 'hi_oha'
     track_set: 'hi_nonpartisan'
     partisan:
@@ -461,7 +482,14 @@ statewide:
       quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
       citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS 13D-5(a)'
     schedule: 'hi_oha'
     track_set: 'hi_nonpartisan'
     partisan:
@@ -528,7 +556,14 @@ statewide:
       quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
       citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS 13D-5(a)'
     schedule: 'hi_oha'
     track_set: 'hi_nonpartisan'
     partisan:
@@ -597,7 +632,14 @@ statewide:
       quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
       citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS 13D-5(a)'
     schedule: 'hi_oha'
     track_set: 'hi_nonpartisan'
     partisan:
@@ -659,7 +701,14 @@ statewide:
       quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
       citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS 13D-5(a)'
     schedule: 'hi_oha'
     track_set: 'hi_nonpartisan'
     partisan:
@@ -768,7 +817,14 @@ legislature:
         first: 2022
     term_years: null
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The term of a member of the legislature shall begin on the day of the general election at which elected or if elected at a primary election, on the day of the general election immediately following the primary election at which elected.'
+      citation: 'Haw. Const. art. III, sec. 4'
     partisan:
       value: true
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
@@ -852,7 +908,14 @@ legislature:
       quote: 'The term of office of a member of the house of representatives shall be two years and the term of office of a member of the senate shall be four years.'
       citation: 'Haw. Const. art. III, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 0
+        nth_weekday: null
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The term of a member of the legislature shall begin on the day of the general election at which elected or if elected at a primary election, on the day of the general election immediately following the primary election at which elected.'
+      citation: 'Haw. Const. art. III, sec. 4'
     partisan:
       value: true
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'

@@ -13,10 +13,15 @@ import { moRules } from '@citizenrun/rules/states/mo';
 import { moMunicipalPart } from '@citizenrun/rules/states/mo/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import { citedNodes } from '../../templates/cited.ts';
+import type { GroundedMark } from '../../templates/ground.ts';
+import { TemplateOutputSchema } from '../../templates/output.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
+import { unitOffices } from '../expand/offices.ts';
+import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -177,18 +182,37 @@ describe('Missouri municipal family', () => {
           'village-board-of-trustees-2',
           'village-board-of-trustees-3',
           'village-board-of-trustees-4',
+          'village-board-of-trustees-unmarked',
           'city-mayor-1',
           'city-mayor-2',
           'city-mayor-3',
           'city-mayor-4',
+          'city-mayor-third-class',
+          'city-mayor-april-file',
+          'city-mayor-sedalia',
+          'city-mayor-jefferson-city',
+          'city-mayor-independence',
+          'city-mayor-unmarked',
           'city-council-1',
           'city-council-2',
           'city-council-3',
           'city-council-4',
+          'city-council-third-class',
+          'city-council-april-file',
+          'city-council-sedalia',
+          'city-council-jefferson-city',
+          'city-council-independence',
+          'city-council-unmarked',
           'city-elected-officers-1',
           'city-elected-officers-2',
           'city-elected-officers-3',
           'city-elected-officers-4',
+          'city-elected-officers-third-class',
+          'city-elected-officers-april-file',
+          'city-elected-officers-sedalia',
+          'city-elected-officers-jefferson-city',
+          'city-elected-officers-independence',
+          'city-elected-officers-unmarked',
         ],
       ],
       ['township', 'township', [3], ['township-trustee', 'township-clerk', 'township-board']],
@@ -403,12 +427,27 @@ const CITY_ELECTED_OFFICERS: readonly PowerRow[] = [
   ['public-fund-investment', 2],
   ['jail-and-patrol', 2],
 ];
+const CITY_EXTRA_SUFFIXES = [
+  'third-class',
+  'april-file',
+  'sedalia',
+  'jefferson-city',
+  'independence',
+  'unmarked',
+] as const;
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [`city-mayor-${String(n)}`, CITY_MAYOR])),
+  ...Object.fromEntries(CITY_EXTRA_SUFFIXES.map((s) => [`city-mayor-${s}`, CITY_MAYOR])),
   ...Object.fromEntries([2, 3, 4].map((n) => [`city-council-${String(n)}`, CITY_COUNCIL])),
   'city-council-1': [...CITY_COUNCIL, ['tax-abatements', 3]],
   ...Object.fromEntries(
+    CITY_EXTRA_SUFFIXES.map((s) => [`city-council-${s}`, [...CITY_COUNCIL, ['tax-abatements', 3]]]),
+  ),
+  ...Object.fromEntries(
     [1, 2, 3, 4].map((n) => [`city-elected-officers-${String(n)}`, CITY_ELECTED_OFFICERS]),
+  ),
+  ...Object.fromEntries(
+    CITY_EXTRA_SUFFIXES.map((s) => [`city-elected-officers-${s}`, CITY_ELECTED_OFFICERS]),
   ),
   'st-louis-mayor': [['zoning-land-use', 2], ...ESTIMATE_BOARD],
   'st-louis-comptroller': ESTIMATE_BOARD,
@@ -417,6 +456,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   ...Object.fromEntries(
     [1, 2, 3, 4].map((n) => [`village-board-of-trustees-${String(n)}`, VILLAGE_TRUSTEES]),
   ),
+  'village-board-of-trustees-unmarked': VILLAGE_TRUSTEES,
   'township-clerk': [['election-administration', 1]],
   // 65.290: the board of directors is the trustee and the two members of the township board.
   'township-trustee': [
@@ -610,6 +650,191 @@ describe('Missouri statute pass, municipal', () => {
     for (const title of ['Cass township Clerk', 'Cass township Trustee and Treasurer']) {
       const o = mergedOffice(CASS, title);
       expect([o.pay_kind, o.pay_amount_cents], title).toEqual([null, null]);
+    }
+  });
+
+  it('marks verified Missouri municipal and township offices nonpartisan while holding charter cities and mismatched places', () => {
+    // St. Louis (17 offices), Plato village, and Cass township (3 offices) are marked nonpartisan
+    // with direct or derived statutory/official citations (not defaults).
+    for (const title of [
+      'St. Louis Mayor',
+      'St. Louis Comptroller',
+      'St. Louis President of the Board of Aldermen',
+      ...WARDS.map(wardTitle),
+    ]) {
+      const o = mergedOffice(ST_LOUIS, title);
+      expect(o.partisan, title).toBe(false);
+      expect(o.field_meta['partisan']?.quote, title).toBe(
+        '03/02/27 Non-Partisan Municipal Primary Election',
+      );
+    }
+    const plato = mergedOffice(PLATO, 'Plato village Board of Trustees');
+    expect(plato.partisan).toBe(false);
+    expect(plato.field_meta['partisan']?.rule_citation).toBe('RSMo 115.341; RSMo 115.121.3');
+    for (const title of [
+      'Cass township Trustee and Treasurer',
+      'Cass township Clerk',
+      'Cass township Board Members',
+    ]) {
+      const o = mergedOffice(CASS, title);
+      expect(o.partisan, title).toBe(false);
+      expect(o.field_meta['partisan']?.rule_citation, title).toBe('RSMo 115.341; RSMo 115.121.3');
+    }
+
+    // Houston city (fourth class) carries the statutory default mark under RSMo 79.035.
+    for (const title of [
+      'Houston city Mayor',
+      'Houston city Council or Board of Aldermen',
+      'Houston city Elected Officers',
+    ]) {
+      const o = mergedOffice(HOUSTON, title);
+      expect(o.partisan, title).toBe(false);
+      expect(o.field_meta['partisan']?.confidence, title).toBe('low');
+      expect(o.field_meta['partisan']?.rule_citation, title).toContain('statutory default');
+    }
+
+    // Raymondville (one of the 10 villages modeled as cities) stays held without a partisan mark
+    // even though its filing track set is named mo_muni_nonpartisan.
+    for (const title of [
+      'Raymondville town Mayor',
+      'Raymondville town Council or Board of Aldermen',
+      'Raymondville town Elected Officers',
+    ]) {
+      const o = mergedOffice(RAYMONDVILLE, title);
+      expect(o.partisan, title).toBeNull();
+      expect(o.field_meta['partisan'], title).toBeUndefined();
+    }
+
+    // Template partition sizes match the checked Missouri municipal class table:
+    // 15 cities modeled as villages held; 40 charter cities + 10 villages modeled as cities = 50 held;
+    // 45 third-class defaults; 57 county April-file cities; Sedalia, Jefferson City, Independence.
+    expect(entry('village-board-of-trustees-unmarked').applies_to?.unit_keys).toHaveLength(15);
+    expect(entry('village-board-of-trustees-unmarked').partisan).toBeNull();
+    for (const role of ['mayor', 'council', 'elected-officers'] as const) {
+      expect(entry(`city-${role}-unmarked`).applies_to?.unit_keys, role).toHaveLength(50);
+      expect(entry(`city-${role}-unmarked`).partisan, role).toBeNull();
+      expect(entry(`city-${role}-third-class`).applies_to?.unit_keys, role).toHaveLength(45);
+      expect(entry(`city-${role}-third-class`).partisan?.default, role).toBe(true);
+      expect(entry(`city-${role}-april-file`).applies_to?.unit_keys, role).toHaveLength(57);
+      expect(entry(`city-${role}-april-file`).partisan?.default, role).toBeUndefined();
+      for (const n of [1, 2, 3, 4] as const) {
+        expect(entry(`city-${role}-${String(n)}`).partisan?.value, `${role}-${String(n)}`).toBe(
+          false,
+        );
+        expect(entry(`city-${role}-${String(n)}`).partisan?.default, `${role}-${String(n)}`).toBe(
+          true,
+        );
+      }
+      for (const named of ['sedalia', 'jefferson-city', 'independence'] as const) {
+        expect(entry(`city-${role}-${named}`).partisan?.value, `${role}-${named}`).toBe(false);
+        expect(
+          entry(`city-${role}-${named}`).partisan?.default,
+          `${role}-${named}`,
+        ).toBeUndefined();
+      }
+    }
+
+    // With grounded citations, statutory-default city marks stay low confidence while direct/derived
+    // marks reach medium confidence and held places stay null.
+    const groundedMarks: Record<string, GroundedMark> = {};
+    for (const { path } of citedNodes(template)) {
+      groundedMarks[path] = {
+        grounded: true,
+        checked_at: NOW.toISOString(),
+        text_sha256: '0'.repeat(64),
+        reason: 'grounded',
+      };
+    }
+    const groundedOut = TemplateOutputSchema.parse({
+      schema_version: 1,
+      state: 'MO',
+      template,
+      grounded: groundedMarks,
+      checked_at: NOW.toISOString(),
+    });
+    const ctx = {
+      out: groundedOut,
+      rules: moRules,
+      state: 'MO',
+      today: TODAY,
+      now: NOW,
+      relevanceDefaults: new Map(),
+      newestRetrievedOn: null,
+      districtKeys: new Set<string>(),
+      unionPopulations: new Map<string, number | null>(),
+    };
+    const mkUnit = (key: string, name: string): ExpandUnit => ({
+      key,
+      name,
+      kind: 'city',
+      unitTypeCode: 2,
+      schoolLevel: null,
+      functionName: null,
+      censusActive: true,
+      ownDistrictKey: `county_approx:${key}`,
+      exactViaKeys: [],
+      placeGeoid: null,
+      countyGeoid: '29189',
+      population: 1000,
+      timezone: null,
+    });
+
+    // Fourth-class default (-1 and -2 suffixes) and third-class default (-2 suffix and regular)
+    for (const [key, name, expectedCitation] of [
+      ['census:208658', 'Houston city', 'RSMo 79.035'],
+      ['census:168780', 'Amazonia village', 'RSMo 79.035'],
+      ['census:190678', 'Aurora city', 'RSMo 77.040'],
+      ['census:107676', 'Conception Junction town', 'RSMo 77.040'],
+    ] as const) {
+      const drafts = unitOffices(mkUnit(key, name), template, ctx).drafts;
+      expect(drafts, name).toHaveLength(3);
+      for (const draft of drafts) {
+        expect(draft.office.partisan, name).toBe(false);
+        expect(draft.office.field_meta['partisan']?.confidence, name).toBe('low');
+        expect(draft.office.field_meta['partisan']?.rule_citation, name).toContain(
+          expectedCitation,
+        );
+        expect(draft.office.field_meta['partisan']?.rule_citation, name).toContain(
+          'statutory default',
+        );
+      }
+    }
+
+    // Grounded non-default cities (April-file, Sedalia, Jefferson City, Independence) reach medium.
+    for (const [key, name] of [
+      ['census:169171', 'Blodgett city'],
+      ['census:168802', 'Hume town'],
+      ['census:168896', 'Springfield city'],
+      ['census:129566', 'Sedalia city'],
+      ['census:168861', 'Jefferson City city'],
+      ['census:129515', 'Independence city'],
+    ] as const) {
+      const drafts = unitOffices(mkUnit(key, name), template, ctx).drafts;
+      expect(drafts, name).toHaveLength(3);
+      for (const draft of drafts) {
+        expect(draft.office.partisan, name).toBe(false);
+        expect(draft.office.field_meta['partisan']?.confidence, name).toBe('medium');
+      }
+    }
+
+    // Held charter cities, villages modeled as cities, and cities modeled as villages stay null.
+    for (const [key, name, expectedCount] of [
+      ['census:186236', 'Kansas City city', 3],
+      ['census:168838', 'Raymore city', 3],
+      ['census:168809', 'Columbia city', 3],
+      ['census:107736', 'Raymondville town', 3],
+      ['census:129507', 'Brownington village', 3],
+      ['census:169218', 'Allendale village', 1],
+      ['census:107696', 'Augusta town', 1],
+      ['census:208647', 'Twin Oaks village', 1],
+    ] as const) {
+      const drafts = unitOffices(mkUnit(key, name), template, ctx).drafts;
+      expect(drafts, name).toHaveLength(expectedCount);
+      for (const draft of drafts) {
+        expect(draft.office.partisan, name).toBeNull();
+        expect(draft.ref.partisan, name).toBeNull();
+        expect(draft.office.field_meta['partisan'], name).toBeUndefined();
+      }
     }
   });
 });

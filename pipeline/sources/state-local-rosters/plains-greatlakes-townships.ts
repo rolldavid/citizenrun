@@ -230,6 +230,30 @@ export function parseSdBrookingsTownshipsPdf(
   return finalizeRead(directory, source.sourceUrl, rows, unread);
 }
 
+function normalizeBarnesCityOffice(raw: string): {
+  readonly officeTitle: string;
+  readonly bodyName: string | null;
+  readonly role: string | null;
+} | null {
+  const cleaned = words(raw);
+  if (/^Mayor\b/iu.test(cleaned)) {
+    return { officeTitle: 'Mayor', bodyName: null, role: null };
+  }
+  if (/^President\b/iu.test(cleaned)) {
+    return { officeTitle: 'President', bodyName: null, role: null };
+  }
+  if (/^Alderperso/iu.test(cleaned) || /^Alder(?:man|woman|person)?\b/iu.test(cleaned)) {
+    return { officeTitle: 'Alderperson', bodyName: null, role: null };
+  }
+  if (/^Commissio/iu.test(cleaned) || /^Commissi/iu.test(cleaned)) {
+    return { officeTitle: 'Commissioner', bodyName: null, role: null };
+  }
+  if (/^Council/iu.test(cleaned)) {
+    return { officeTitle: 'Councilmember', bodyName: null, role: null };
+  }
+  return null;
+}
+
 /**
  * Parses Barnes County ND Township Officers Report PDF pages into sitting Supervisor,
  * Clerk, and Treasurer rows across all 42 Barnes County townships.
@@ -272,11 +296,7 @@ export function parseNdBarnesTownshipsPdf(
       if (roleText === '' || nameText === '') continue;
 
       const office =
-        kind === 'city'
-          ? /^Mayor|^Council|^Commissi|^Alder|^President/iu.test(roleText)
-            ? { officeTitle: roleText, bodyName: null, role: null }
-            : null
-          : normalizePlainsOffice(roleText);
+        kind === 'city' ? normalizeBarnesCityOffice(roleText) : normalizePlainsOffice(roleText);
       if (office === null) continue;
 
       const holder = parseRosterPerson(nameText);
@@ -289,6 +309,7 @@ export function parseNdBarnesTownshipsPdf(
       if (seen.has(key)) continue;
       seen.add(key);
 
+      const unitLabel = kind === 'city' ? `City of ${currentTown}` : `${currentTown} Township`;
       rows.push(
         directoryRow({
           directory,
@@ -299,7 +320,7 @@ export function parseNdBarnesTownshipsPdf(
           role: office.role,
           selection: 'elected',
           sourceUrl: source.sourceUrl,
-          quote: words(`${currentTown} Township | ${roleText} | ${holder.full}`),
+          quote: words(`${unitLabel} | ${office.officeTitle} | ${holder.full}`),
           readOn: source.readOn,
         }),
       );
@@ -394,6 +415,10 @@ export function parseNyMonroeTownsPdf(
 
       if (/^VACANT$/iu.test(nameCol)) {
         unread.push(`${currentTown} | ${officeTitle} | VACANT`);
+        continue;
+      }
+      if (/\b(?:acting|associate|interim|pro\s+tem)\b/iu.test(nameCol)) {
+        unread.push(`${currentTown} | ${officeTitle} | ${nameCol}`);
         continue;
       }
       const holder = parseRosterPerson(nameCol);

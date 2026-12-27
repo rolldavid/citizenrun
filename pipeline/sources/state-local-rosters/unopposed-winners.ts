@@ -14,6 +14,11 @@
 // fields or provenance quotes.
 import { looksPersonal } from '@citizenrun/shared';
 import { parse as parseCsv } from 'csv-parse/sync';
+import type {
+  UnopposedRuleClass,
+  UnopposedRuleOfficeLevel,
+  UnopposedRuleRow,
+} from '../../lib/data-files.ts';
 import { holderName, words } from './types.ts';
 import type { HolderName } from './types.ts';
 
@@ -52,6 +57,8 @@ export type RejectionReason =
 export type UnopposedWinnerRecord = {
   readonly path: UnopposedWinnerPath;
   readonly state: string;
+  /** County name when known (used to scope unit matching and prevent cross-county collisions). */
+  readonly county?: string | null;
   readonly jurisdiction: string | null;
   readonly officeTitle: string;
   readonly seat: string | null;
@@ -60,6 +67,10 @@ export type UnopposedWinnerRecord = {
   readonly holder: HolderName | null;
   readonly party: string | null;
   readonly magnitude: number;
+  /** Optional term length in years when explicitly stated on a cancellation order or notice. */
+  readonly termYears?: number | null;
+  /** Optional district family hint (for example `school`, `fire`, `water`, `sanitary`). */
+  readonly districtCategory?: string | null;
   readonly statusFlag: string;
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
@@ -112,7 +123,12 @@ const PII_INLINE_PATTERNS: readonly RegExp[] = [
 ];
 
 const PII_LABEL_LINE =
-  /^\s*(?:residence|residential|mailing|home|business|street)?\s*(?:address|addr|phone|telephone|mobile|cell|fax|email|e-mail|voter\s*id|vuid|registration\s*(?:id|number|#)|dob|date\s*of\s*birth|ssn)\s*:/iu;
+  /^\s*(?:residence|residential|mailing|home|business|street|res|mail|bus|main|alt|website)?\s*(?:address|addr|phone|telephone|mobile|cell|fax|email|e-mail|voter\s*id|vuid|registration\s*(?:id|number|#)|dob|date\s*of\s*birth|ssn)\s*:/iu;
+
+const CFMR009_CONTACT_LINE =
+  /^\s*(?:Res|Mail|Bus|Main|Alt|Fax|Email|Website)\s*:|(?:Not\s+Auth(?:orized)?\s+to\s+Release|Do\s+Not\s+Release\s+(?:Res|Mail|Bus)\s+Addr|Website:\s*$)/iu;
+
+const CFMR009_CITY_STATE_ZIP_LINE = /^[A-Z][A-Za-z.' -]{1,40},?\s+CA\s+\d{5}(?:-\d{4})?$/u;
 
 /** True when a tabular header names a personal contact or voter-registration column. */
 export function isPiiColumnHeader(header: string): boolean {
@@ -191,7 +207,10 @@ const PLACEHOLDER_CANDIDATE =
   /^(?:vacant|vacancy|none|no\s+candidate|no\s+filings?|tbd|pending|n\/a|write[\s-]*in)$/iu;
 
 const SEAT_PATTERN =
-  /(?:,|\s-\s|\s)\s*((?:district|dist\.?|ward|seat|division|div\.?|area|trustee\s+area|place|position|pos\.?|precinct|zone|group|circuit)\s+(?:no\.?\s*)?(?:#?\d+[A-Za-z]?|[A-Z]|[IVX]{1,4})|at[\s-]*large)$/iu;
+  /(?:,|\s[-–—]\s|\s)\s*((?:district|dist\.?|ward|seat|division|div\.?|area|trustee\s+area|trutee\s+area|ta|place|position|pos\.?|precinct|zone|group|circuit)\s*(?:no\.?\s*)?(?:#?\d+[A-Za-z]?|[IVX]{1,4}|[A-Z])|at[\s-]*large)(?:\s*(?:,?\s*(?:short|partial|unexpired)\s+term|\((?:short|partial|unexpired)\s+term\)))?$/iu;
+
+const NAMED_TRUSTEE_AREA_PATTERN =
+  /\b(?:district|member|board|unified|unifed|elementary)\s+([A-Z][A-Za-z.'-]*(?:\s+[A-Z][A-Za-z.'-]*)?\s+Trustee\s+Area)(?:\s*(?:\((?:short|partial|unexpired)\s+term\)|(?:short|partial|unexpired)\s+term))?$/iu;
 
 /** True when a filer status disqualifies or withdraws the candidate from winning. */
 export function isExcludedFilerStatus(status: string | null | undefined): boolean {
@@ -219,10 +238,17 @@ function splitOfficeAndSeat(rawOffice: string): {
 } {
   const cleaned = words(rawOffice);
   const match = SEAT_PATTERN.exec(cleaned);
-  if (match === null || match[1] === undefined) {
-    return { officeTitle: cleaned, seat: null };
+  if (match !== null && match[1] !== undefined) {
+    const rawSeat = words(match[1])
+      .replace(/^trutee\s+area\b/iu, 'Trustee Area')
+      .replace(/^ta\s*(\d+[A-Za-z]?)$/iu, 'Trustee Area $1');
+    return { officeTitle: cleaned, seat: rawSeat };
   }
-  return { officeTitle: cleaned, seat: words(match[1]) };
+  const namedTa = NAMED_TRUSTEE_AREA_PATTERN.exec(cleaned);
+  if (namedTa !== null && namedTa[1] !== undefined) {
+    return { officeTitle: cleaned, seat: words(namedTa[1]) };
+  }
+  return { officeTitle: cleaned, seat: null };
 }
 
 function cleanCandidateName(raw: string): string | null {
@@ -321,6 +347,7 @@ function lookupColumn(
 function buildWinnerRecord(input: {
   readonly path: UnopposedWinnerPath;
   readonly state: string;
+  readonly county?: string | null;
   readonly jurisdiction: string | null;
   readonly officeTitle: string;
   readonly seat: string | null;
@@ -328,18 +355,23 @@ function buildWinnerRecord(input: {
   readonly candidateName: string;
   readonly party: string | null;
   readonly magnitude: number;
+  readonly termYears?: number | null;
+  readonly districtCategory?: string | null;
   readonly statusFlag: string;
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
   readonly sourceUrl: string;
 }): UnopposedWinnerRecord | null {
   const safeOffice = words(input.officeTitle);
+  const safeCounty =
+    input.county === undefined || input.county === null ? null : words(input.county);
   const safeJurisdiction = input.jurisdiction === null ? null : words(input.jurisdiction);
   const safeSeat = input.seat === null ? null : words(input.seat);
   const safeName = cleanCandidateName(input.candidateName);
   if (safeOffice === '' || safeName === null) return null;
   if (
     containsPii(safeOffice) ||
+    (safeCounty !== null && containsPii(safeCounty)) ||
     (safeJurisdiction !== null && containsPii(safeJurisdiction)) ||
     (safeSeat !== null && containsPii(safeSeat))
   ) {
@@ -356,6 +388,7 @@ function buildWinnerRecord(input: {
   return {
     path: input.path,
     state: input.state.toUpperCase(),
+    ...(safeCounty === null ? {} : { county: safeCounty }),
     jurisdiction: safeJurisdiction,
     officeTitle: safeOffice,
     seat: safeSeat,
@@ -364,11 +397,237 @@ function buildWinnerRecord(input: {
     holder: holderName(safeName),
     party: input.party,
     magnitude: input.magnitude,
+    ...(input.termYears === undefined || input.termYears === null
+      ? {}
+      : { termYears: input.termYears }),
+    ...(input.districtCategory === undefined || input.districtCategory === null
+      ? {}
+      : { districtCategory: input.districtCategory }),
     statusFlag: input.statusFlag,
     sourceFormat: input.sourceFormat,
     statutoryBasis: input.statutoryBasis,
     sourceUrl: input.sourceUrl,
     quote,
+  };
+}
+
+// --- State Rule Table Lookup --------------------------------------------------------------------
+
+export type UnopposedRuleLookupInput = {
+  readonly state: string;
+  readonly officeLevel?: UnopposedRuleOfficeLevel;
+  readonly officeTypeId?: string | null;
+  readonly officeTitle?: string | null;
+  readonly partisan?: boolean | null;
+};
+
+export type ResolvedUnopposedRule = {
+  readonly ruleClass: UnopposedRuleClass;
+  readonly policy: SoleCandidatePolicy;
+  readonly statute: string | null;
+  readonly matchedRule: UnopposedRuleRow | null;
+};
+
+/** Maps a canonical `office_type_id` into the rule-table's office-level taxonomy. */
+export function officeLevelFromTypeId(
+  officeTypeId: string | null | undefined,
+  officeTitle?: string | null,
+): UnopposedRuleOfficeLevel {
+  const id = (officeTypeId ?? '').trim().toLowerCase();
+  if (id !== '') {
+    if (
+      id === 'party-committee' ||
+      id === 'party-precinct-committee' ||
+      id.includes('party') ||
+      id.includes('precinct-committee')
+    ) {
+      return 'party_committee';
+    }
+    if (
+      id === 'mayor' ||
+      id === 'city-council' ||
+      id === 'city-officer' ||
+      id.startsWith('city-') ||
+      id.startsWith('town-') ||
+      id.startsWith('village-') ||
+      id.startsWith('borough-') ||
+      id.includes('municipal')
+    ) {
+      return 'municipal';
+    }
+    if (id === 'school-board' || id.includes('school') || id.includes('college')) {
+      return 'school';
+    }
+    if (
+      id.includes('district-board') ||
+      id.includes('special-district') ||
+      id.includes('fire-') ||
+      id.includes('water-') ||
+      id.includes('sanitary-') ||
+      id.includes('hospital-') ||
+      id.includes('library-') ||
+      id.includes('park-') ||
+      id.includes('conservation-') ||
+      id.includes('cemetery-') ||
+      id.includes('utility-') ||
+      id.includes('transit-') ||
+      id.includes('port-')
+    ) {
+      return 'special_district';
+    }
+    if (
+      id.includes('judge') ||
+      id.includes('court') ||
+      id.includes('magistrate') ||
+      id.includes('justice-of-the-peace')
+    ) {
+      return id === 'justice-of-the-peace' ? 'county' : 'judicial';
+    }
+    if (
+      id.startsWith('county-') ||
+      id === 'sheriff' ||
+      id === 'constable' ||
+      id === 'coroner' ||
+      id === 'assessor' ||
+      id === 'treasurer' ||
+      id === 'prosecuting-attorney' ||
+      id === 'district-attorney' ||
+      id === 'township-trustee' ||
+      id.startsWith('township-')
+    ) {
+      return 'county';
+    }
+    if (
+      id === 'governor' ||
+      id === 'state-senate' ||
+      id === 'state-house' ||
+      id.startsWith('state-') ||
+      id.startsWith('us-')
+    ) {
+      return 'state';
+    }
+  }
+
+  const title = (officeTitle ?? '').toLowerCase();
+  if (/\b(?:party|committee\s*m[ae]n|central\s+committee|precinct\s+committee)\b/u.test(title)) {
+    return 'party_committee';
+  }
+  if (
+    /\b(?:school|unified|elementary|high\s+school|college|institute\s+of\s+technology)\b/u.test(
+      title,
+    )
+  ) {
+    return 'school';
+  }
+  if (
+    /\b(?:fire|water|sanitary|hospital|library|park|cemetery|conservation|improvement)\s+district\b/u.test(
+      title,
+    )
+  ) {
+    return 'special_district';
+  }
+  if (
+    /\b(?:mayor|city\s+council|town\s+council|alderman|village|selectboard|town\s+clerk|city\s+clerk|recorder)\b/u.test(
+      title,
+    )
+  ) {
+    return 'municipal';
+  }
+  if (
+    /\b(?:county|sheriff|assessor|coroner|justice\s+of\s+the\s+peace|constable|supervisor)\b/u.test(
+      title,
+    )
+  ) {
+    return 'county';
+  }
+  return 'municipal';
+}
+
+/**
+ * Resolves the governing statutory unopposed/write-in policy from `data/unopposed-rules.csv`
+ * for a `(state, officeLevel)` query.
+ *
+ * Safety invariant: a municipal/town office NEVER inherits a state's `party_committee`,
+ * `county`, or partisan-only rule. When a state allows any write-in to win in municipal races
+ * (Class C), sole town candidates are always held with `writein_can_beat` until the canvass.
+ * Unknown states or uncovered scopes fail closed to Class D (`writein_can_beat`).
+ */
+export function resolveUnopposedRule(
+  rules: readonly UnopposedRuleRow[],
+  input: UnopposedRuleLookupInput,
+): ResolvedUnopposedRule {
+  const state = input.state.trim().toUpperCase();
+  const level: UnopposedRuleOfficeLevel =
+    input.officeLevel ?? officeLevelFromTypeId(input.officeTypeId, input.officeTitle);
+  const stateRules = rules.filter((row) => row.state === state);
+
+  const exactLevelMatches = stateRules.filter((row) => row.office_levels.includes(level));
+  const candidates =
+    exactLevelMatches.length > 0
+      ? exactLevelMatches
+      : stateRules.filter((row) => row.office_levels.includes('all'));
+
+  if (candidates.length === 0) {
+    return {
+      ruleClass: 'D',
+      policy: 'writein_can_beat',
+      statute: null,
+      matchedRule: null,
+    };
+  }
+
+  // Prefer office-specific exceptions (e.g. AR mayor/circuit clerk stays on ballot while other
+  // AR county/council/JP/constable seats are off-ballot; CT regular municipal vs vacancy).
+  const titleLower = (input.officeTitle ?? '').toLowerCase();
+  const typeLower = (input.officeTypeId ?? '').toLowerCase();
+  const picked =
+    candidates.find((row) => {
+      const scopeLower = row.scope.toLowerCase();
+      if (state === 'AR') {
+        const isMayorOrCircuitClerk =
+          typeLower === 'mayor' ||
+          typeLower === 'circuit-clerk' ||
+          /\b(?:mayor|circuit\s+clerk)\b/u.test(titleLower);
+        const isExceptionRow = scopeLower.includes('mayor') || scopeLower.includes('circuit clerk');
+        return isMayorOrCircuitClerk ? isExceptionRow : !isExceptionRow;
+      }
+      if (state === 'CT' && level === 'municipal') {
+        const isVacancy = /\bvacancy\b/u.test(titleLower);
+        return isVacancy ? scopeLower.includes('vacancy') : scopeLower.includes('regular');
+      }
+      if (
+        input.partisan === true &&
+        scopeLower.includes('partisan') &&
+        !scopeLower.includes('nonpartisan')
+      ) {
+        return true;
+      }
+      if (input.partisan === false && scopeLower.includes('nonpartisan')) {
+        return true;
+      }
+      return false;
+    }) ??
+    // When multiple rows share a level, fail conservatively toward Class C/D, then Class B, then Class A.
+    [...candidates].sort((a, b) => {
+      const rank = (cls: UnopposedRuleClass): number =>
+        cls === 'C' || cls === 'D' ? 0 : cls === 'B' ? 1 : 2;
+      return rank(a.rule_class) - rank(b.rule_class);
+    })[0];
+
+  if (picked === undefined) {
+    return {
+      ruleClass: 'D',
+      policy: 'writein_can_beat',
+      statute: null,
+      matchedRule: null,
+    };
+  }
+
+  return {
+    ruleClass: picked.rule_class,
+    policy: picked.policy,
+    statute: picked.statute,
+    matchedRule: picked,
   };
 }
 
@@ -484,9 +743,38 @@ function emitExplicitGroups(
   return { winners, vacancies, rejected, strippedPiiCount };
 }
 
+const CFMR009_REAL_CONTEST_LINE =
+  /^(?<office>.*?)\s*On\s+Ballot:\s*(?<onBallot>Yes|No)\s*(?<contestId>\d+)?\s*Vote\s+For:\s*(?<mag>\d+)\b/iu;
+
+const CFMR009_REAL_CANDIDATE_LINE =
+  /^(?<name>[A-Z][^\d:]{2,80}?)(?:\s+(?<party>REP|DEM|NPP|LIB|GRN|P&F|PF|AI|NP))?\s*Qualified(?:\s+\d+\s+Candidate\s+Stmt\b.*|\s+\d+\b.*|\s*$)/u;
+
+const CFMR009_BOILERPLATE_LINE =
+  /^(?:Contest|Contests:|Candidate\s+List|Final\s+Qualified\s+Candidate\s+List|Qualified\s+Candidates\s+Only|All\s+Qualified\s+Dates|All\s+Contests|Candidates\s+flagged|Incumbent|\(No\s+Ballot\s+Designation\)|Page\s+\d+|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})/iu;
+
+const CFMR009_WRAPPED_OFFICE_LINE = /^[A-Z][A-Za-z ,.'&/\-\d()]+$/u;
+
+function scrubCfmr009Text(raw: string): { readonly text: string; readonly strippedCount: number } {
+  const base = scrubPiiText(raw);
+  let strippedCount = base.strippedCount;
+  const kept: string[] = [];
+  for (const rawLine of base.text.split('\n')) {
+    const trimmed = words(rawLine);
+    if (trimmed === '') continue;
+    if (CFMR009_CONTACT_LINE.test(trimmed) || CFMR009_CITY_STATE_ZIP_LINE.test(trimmed)) {
+      strippedCount += 1;
+      continue;
+    }
+    kept.push(trimmed);
+  }
+  return { text: kept.join('\n'), strippedCount };
+}
+
 /**
- * Path A1: Parses California DFM/DIMS `CFMR009` county candidate reports (both standard
- * block-text format with `Vote For: N` + `On Ballot: No` and tabular CSV exports).
+ * Path A1: Parses California DFM/DIMS `CFMR009` county candidate reports in the real clerk PDF
+ * text layout (contest header carrying `On Ballot: Yes|No` + contest number + `Vote For: N`, with
+ * qualified candidate lines below carrying `Qualified`), as well as tabular CSV exports and
+ * labeled block-text fixtures. All personal contact fields are stripped in memory at read time.
  */
 export function parseCaCfmr009Report(
   raw: string,
@@ -573,7 +861,102 @@ export function parseCaCfmr009Report(
     );
   }
 
-  // Standard block-text CFMR009 report format: scrub PII lines/tokens immediately in memory.
+  // Real DFM/DIMS CFMR009 clerk report layout: contest line carries `On Ballot: Yes|No` and
+  // `Vote For: N`; qualified candidates stand below with `Qualified`.
+  const { text: scrubbedCfmr, strippedCount: cfmrStripped } = scrubCfmr009Text(trimmed);
+  const cfmrLines = scrubbedCfmr.split('\n').filter((line) => line !== '');
+  const hasRealCfmrLayout = cfmrLines.some((line) => CFMR009_REAL_CONTEST_LINE.test(line));
+
+  if (hasRealCfmrLayout) {
+    const groups = new Map<string, ExplicitGroup>();
+    let currentKey: string | null = null;
+    let currentOnBallot = false;
+    let prevLine = '';
+    let prevWasCandidateOrContest = true;
+
+    for (const line of cfmrLines) {
+      const contestMatch = CFMR009_REAL_CONTEST_LINE.exec(line);
+      if (contestMatch?.groups !== undefined) {
+        const headOffice = words(contestMatch.groups['office'] ?? '');
+        const canPrepend =
+          !prevWasCandidateOrContest &&
+          prevLine !== '' &&
+          headOffice.length < 25 &&
+          CFMR009_WRAPPED_OFFICE_LINE.test(prevLine) &&
+          !CFMR009_BOILERPLATE_LINE.test(prevLine) &&
+          !CFMR009_CONTACT_LINE.test(prevLine);
+        const fullOffice = words(canPrepend ? `${prevLine} ${headOffice}` : headOffice);
+        const onBallot = (contestMatch.groups['onBallot'] ?? '').toLowerCase() === 'yes';
+        const magnitude = parsePositiveInt(contestMatch.groups['mag']) ?? 1;
+        const contestId = contestMatch.groups['contestId'] ?? '';
+
+        currentOnBallot = onBallot;
+        prevLine = line;
+        prevWasCandidateOrContest = true;
+
+        if (onBallot || fullOffice === '') {
+          currentKey = null;
+          continue;
+        }
+        const { officeTitle, seat } = splitOfficeAndSeat(fullOffice);
+        const baseKey = `${normalizeContestKey(defaultJurisdiction ?? '')}::${normalizeContestKey(officeTitle)}`;
+        const key = contestId !== '' && groups.has(baseKey) ? `${baseKey}#${contestId}` : baseKey;
+        currentKey = key;
+        if (!groups.has(key)) {
+          groups.set(key, {
+            officeTitle,
+            seat,
+            jurisdiction: defaultJurisdiction,
+            magnitude,
+            candidates: [],
+            hasContested: false,
+          });
+        }
+        continue;
+      }
+
+      if (CFMR009_BOILERPLATE_LINE.test(line)) {
+        prevLine = '';
+        prevWasCandidateOrContest = true;
+        continue;
+      }
+
+      const candMatch = CFMR009_REAL_CANDIDATE_LINE.exec(line);
+      if (candMatch?.groups !== undefined) {
+        prevLine = line;
+        prevWasCandidateOrContest = true;
+        if (currentOnBallot || currentKey === null) continue;
+        const group = groups.get(currentKey);
+        if (group === undefined) continue;
+        const name = cleanCandidateName(candMatch.groups['name'] ?? '');
+        if (name === null) continue;
+        if (group.candidates.some((c) => c.name.toLowerCase() === name.toLowerCase())) continue;
+        group.candidates.push({
+          name,
+          party: cleanParty(candMatch.groups['party'] ?? null),
+          statusFlag: 'On Ballot: No',
+        });
+        continue;
+      }
+
+      prevLine = line;
+      prevWasCandidateOrContest = false;
+    }
+
+    return emitExplicitGroups(
+      groups,
+      {
+        state,
+        electionDate,
+        sourceFormat: 'ca-cfmr009',
+        statutoryBasis,
+        sourceUrl: opts.sourceUrl,
+      },
+      cfmrStripped,
+    );
+  }
+
+  // Fallback labeled block-text format: scrub PII lines/tokens immediately in memory.
   const { text: scrubbed, strippedCount } = scrubPiiText(trimmed);
   const groups = new Map<string, ExplicitGroup>();
 
@@ -703,6 +1086,181 @@ export function parseCaCfmr009Report(
     },
     strippedCount,
   );
+}
+
+const SLO_SUFFIX_RE = /^(?:JR\.?|SR\.?|II|III|IV|V)$/iu;
+const SLO_SECTION_RE =
+  /^(?:COMMUNITY\s+SERVICES\s+DISTRICTS|SCHOOL\s+DISTRICTS|SPECIAL\s+DISTRICTS)$/iu;
+const SLO_SUFFICIENT_START_RE = /^OFFICES\s+WITH\s+SUFFICIENT\s+CANDIDATES\b/iu;
+const SLO_INSUFFICIENT_START_RE =
+  /^OFFICES\s+WITH\s+NO\s+CANDIDATE\s+OR\s+AN\s+INSUFFICIENT\s+NUMBER\s+OF\s+CANDIDATES\b/iu;
+const SLO_VACANCY_ENTRY_RE =
+  /^(?<office>.+?)\s+[–—-]\s+(?:(?<filed>\d+)\s+CANDIDATES?\s+FILED|NO\s+CANDIDATES?\s+FILED)\s*\/\s*(?<open>\d+)\s+REMAINING\s+OFFICES?\s+OPEN\b/iu;
+
+function splitSloNames(rawList: string): string[] {
+  const pieces = rawList.split(',').map((piece) => words(piece));
+  const merged: string[] = [];
+  for (const piece of pieces) {
+    if (piece === '') continue;
+    if (SLO_SUFFIX_RE.test(piece) && merged.length > 0) {
+      merged[merged.length - 1] = `${merged[merged.length - 1] ?? ''}, ${piece}`;
+    } else {
+      merged.push(piece);
+    }
+  }
+  return merged;
+}
+
+function joinWrappedSloEntries(lines: readonly string[]): string[] {
+  const entries: string[] = [];
+  let current = '';
+  const flush = () => {
+    const cleaned = words(current);
+    if (cleaned !== '') entries.push(cleaned);
+    current = '';
+  };
+  for (const rawLine of lines) {
+    const line = words(rawLine);
+    if (line === '' || /^\(continued on next page\)$/iu.test(line)) continue;
+    if (SLO_SECTION_RE.test(line)) {
+      flush();
+      continue;
+    }
+    const startsNew =
+      current === '' ||
+      (/\s[–—-]\s/u.test(current) &&
+        !/[–—,-]$/u.test(current) &&
+        !/^(?:AREA|DIVISION|TRUSTEE|TRUTEE|NO\s+CANDIDATES|\d+\s+REMAINING)/iu.test(line) &&
+        (/\b(?:DISTRICT|BOARD\s+OF\s+EDUCATION)\b/iu.test(line) || /\s[–—-]\s/u.test(line)));
+    if (startsNew) {
+      flush();
+      current = line;
+    } else {
+      current = `${current} ${line}`;
+    }
+  }
+  flush();
+  return entries;
+}
+
+/**
+ * Parses San Luis Obispo County's Elections Code 10515 notice listing offices with sufficient
+ * candidates (appointed in lieu of election) and offices with insufficient/no candidates
+ * (vacancies only, never emitted as winners).
+ */
+export function parseSloSufficientCandidatesNotice(
+  rawText: string,
+  opts: ExplicitReportOptions,
+): UnopposedEngineResult {
+  const state = (opts.state ?? 'CA').toUpperCase();
+  const electionDate = opts.electionDate ?? null;
+  const jurisdiction = opts.jurisdiction ?? 'San Luis Obispo County';
+  const statutoryBasis = 'CA Elec. Code 10515 (San Luis Obispo Notice)';
+  const { text: scrubbed, strippedCount } = scrubPiiText(rawText);
+
+  const sufficientLines: string[] = [];
+  const insufficientLines: string[] = [];
+  let mode: 'preamble' | 'sufficient' | 'insufficient' = 'preamble';
+
+  for (const rawLine of scrubbed.split(/[\n\f]/u)) {
+    const line = words(rawLine);
+    if (line === '') continue;
+    if (SLO_SUFFICIENT_START_RE.test(line)) {
+      mode = 'sufficient';
+      continue;
+    }
+    if (SLO_INSUFFICIENT_START_RE.test(line)) {
+      mode = 'insufficient';
+      continue;
+    }
+    if (mode === 'sufficient') {
+      if (/^candidates\s+does\s+not\s+exceed/iu.test(line)) continue;
+      sufficientLines.push(line);
+    } else if (mode === 'insufficient') {
+      if (
+        /^(?:For\s+these|We\s+strongly|Please\s+complete|It\s+is\s+important|Any\s+individual|For\s+the\s+following|provide\s+our|submit|filling|general|timely|adopted|Board\s+of|office\s+will|November|October|special|encourage|meet\s+all|of\s+November)/iu.test(
+          line,
+        )
+      ) {
+        continue;
+      }
+      insufficientLines.push(line);
+    }
+  }
+
+  const groups = new Map<string, ExplicitGroup>();
+  for (const entry of joinWrappedSloEntries(sufficientLines)) {
+    // Split on the LAST dash separator (`–`, `—`, or ` - `) so office strings with an internal
+    // trustee-area dash (`... GOVERNING BOARD MEMBER – TRUSTEE AREA 2 – KATHRYN MADONNA`) keep
+    // the trustee area in the office part.
+    const matches = [...entry.matchAll(/\s+[–—-]\s+/gu)];
+    const lastSep = matches.at(-1);
+    if (lastSep?.index === undefined) continue;
+    const rawOffice = words(entry.slice(0, lastSep.index));
+    const rawNames = words(entry.slice(lastSep.index + lastSep[0].length));
+    if (rawOffice === '' || rawNames === '') continue;
+    const names = splitSloNames(rawNames)
+      .map((name) => cleanCandidateName(name))
+      .filter((name): name is string => name !== null);
+    if (names.length === 0) continue;
+    const { officeTitle, seat } = splitOfficeAndSeat(rawOffice);
+    const key = `${normalizeContestKey(jurisdiction)}::${normalizeContestKey(officeTitle)}`;
+    groups.set(key, {
+      officeTitle,
+      seat,
+      jurisdiction,
+      magnitude: names.length,
+      candidates: names.map((name) => ({
+        name,
+        party: null,
+        statusFlag: 'Appointed in Lieu (Sufficient Candidates)',
+      })),
+      hasContested: false,
+    });
+  }
+
+  const result = emitExplicitGroups(
+    groups,
+    {
+      state,
+      electionDate,
+      sourceFormat: 'ca-cfmr009',
+      statutoryBasis,
+      sourceUrl: opts.sourceUrl,
+    },
+    strippedCount,
+  );
+
+  const extraVacancies: VacancySignal[] = [];
+  for (const entry of joinWrappedSloEntries(insufficientLines)) {
+    const vac = SLO_VACANCY_ENTRY_RE.exec(entry);
+    if (vac?.groups?.['office'] === undefined || vac.groups['open'] === undefined) continue;
+    const unfilledSeats = parsePositiveInt(vac.groups['open']);
+    if (unfilledSeats === null) continue;
+    const qualifiedCount = parsePositiveInt(vac.groups['filed']) ?? 0;
+    const { officeTitle, seat } = splitOfficeAndSeat(vac.groups['office']);
+    if (officeTitle === '' || containsPii(officeTitle)) continue;
+    extraVacancies.push({
+      state,
+      jurisdiction,
+      officeTitle,
+      seat,
+      electionDate,
+      magnitude: qualifiedCount + unfilledSeats,
+      qualifiedCount,
+      unfilledSeats,
+      reason: qualifiedCount === 0 ? 'no_qualified_candidates' : 'underfilled_unopposed',
+      sourceFormat: 'ca-cfmr009',
+      sourceUrl: opts.sourceUrl,
+    });
+  }
+
+  return {
+    winners: result.winners,
+    vacancies: [...result.vacancies, ...extraVacancies],
+    rejected: result.rejected,
+    strippedPiiCount: result.strippedPiiCount,
+  };
 }
 
 /**
@@ -879,11 +1437,35 @@ export function parseLaUnopposedCsv(
   const groups = new Map<string, ExplicitGroup>();
 
   for (const row of rows) {
-    const officeRaw = lookupColumn(row, ['office', 'officetitle', 'officename', 'contest']);
-    const candidateRaw = lookupColumn(row, ['candidate', 'candidatename', 'name', 'ballotname']);
-    const statusRaw = lookupColumn(row, ['status', 'qualifyingstatus', 'candidatestatus']);
+    const officeBase = lookupColumn(row, ['office', 'officetitle', 'officename', 'contest']);
+    const officeDesc = lookupColumn(row, ['officetitledescription', 'description']);
+    const officeRaw =
+      officeBase !== null && officeDesc !== null && officeDesc !== ''
+        ? `${officeBase}, ${officeDesc}`
+        : officeBase;
+    const candidateSingle = lookupColumn(row, ['candidate', 'candidatename', 'name', 'ballotname']);
+    const firstPart = lookupColumn(row, ['ballotfirstname', 'firstname']);
+    const lastPart = lookupColumn(row, ['ballotlastname', 'lastname']);
+    const suffixPart = lookupColumn(row, ['ballotsuffix', 'suffix']);
+    const candidateRaw =
+      candidateSingle ??
+      (firstPart !== null && lastPart !== null
+        ? [firstPart, lastPart, suffixPart].filter(Boolean).join(' ')
+        : null);
+    const statusRaw = lookupColumn(row, [
+      'outcome',
+      'status',
+      'qualifyingstatus',
+      'candidatestatus',
+    ]);
     const partyRaw = lookupColumn(row, ['party', 'partyaffiliation', 'partycode']);
-    const voteForRaw = lookupColumn(row, ['seats', 'votefor', 'numtoelect', 'magnitude']);
+    const voteForRaw = lookupColumn(row, [
+      'numbertobeelected',
+      'seats',
+      'votefor',
+      'numtoelect',
+      'magnitude',
+    ]);
     const jurisdiction =
       lookupColumn(row, ['parish', 'jurisdiction', 'municipality']) ?? defaultJurisdiction;
 
@@ -1236,6 +1818,7 @@ export function deriveUnopposedBySetSubtraction(input: SetSubtractionInput): Uno
 // --- Path C: Cancellation Notices (UT PMN, DE, AZ 16-410/16-822, TX Forms 13-1/13-2) ------------
 
 export type CancellationNoticeOptions = {
+  readonly county?: string | null;
   readonly jurisdiction?: string | null;
   readonly electionDate?: string | null;
   readonly sourceUrl: string;
@@ -1307,6 +1890,256 @@ function refineTxStatutoryBasis(text: string, fallback: string): string {
   return fallback;
 }
 
+const AZ_SECTION_FAMILIES: readonly (readonly [string, string])[] = [
+  ['COLLEGE AND JOINT', 'school'],
+  ['DOMESTIC WATER IMPROVEMENT DISTRICTS:', 'water'],
+  ['FIRE DISTRICTS:', 'fire'],
+  ['SANITARY DISTRICTS:', 'sanitary'],
+  ['SCHOOL DISTRICTS:', 'school'],
+];
+
+const AZ_BLOCK_TERM_LINE =
+  /^(?:(?<seat>.+?\s+Seat|District\s+\d+)\s*[:–-]\s*)?(?<name>.+?)\s*\((?<term>\d)-year\s+term\)$/iu;
+
+const AZ_BLOCK_NO_CANDIDATE_LINE =
+  /^(?:(?<seat>.+?\s+Seat|District\s+\d+)\s*[:–-]\s*)?no\s+candidates?(?:\s*\((?<term>\d)-year\s+term\))?$/iu;
+
+const AZ_COUNTY_FROM_BOS =
+  /\bBOARD\s+OF\s+SUPERVISORS\s+OF\s+(?<county>[A-Z][A-Za-z .'-]+?)\s+COUNTY\b/iu;
+
+const MONTH_INDEX: Readonly<Record<string, string>> = {
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+};
+
+function inferAzResolutionElectionDate(text: string): string | null {
+  const m =
+    /\b(?:ELECTIONS?\s+OF|SCHEDULED\s+FOR)\s+(?<month>January|February|March|April|May|June|July|August|September|October|November|December)\s+(?<day>\d{1,2}),?\s+(?<year>\d{4})\b/iu.exec(
+      text,
+    );
+  if (!m?.groups?.['month'] || !m.groups['day'] || !m.groups['year']) return null;
+  const mm = MONTH_INDEX[m.groups['month'].toLowerCase()];
+  if (mm === undefined) return null;
+  const dd = m.groups['day'].padStart(2, '0');
+  const iso = `${m.groups['year']}-${mm}-${dd}`;
+  return isValidIsoDate(iso) ? iso : null;
+}
+
+function inferAzResolutionCounty(text: string, opts: CancellationNoticeOptions): string | null {
+  if (opts.county !== undefined && opts.county !== null && words(opts.county) !== '') {
+    return words(opts.county);
+  }
+  const m = AZ_COUNTY_FROM_BOS.exec(text);
+  if (m?.groups?.['county'] !== undefined) {
+    const raw = words(m.groups['county'])
+      .toLowerCase()
+      .replace(/\b\w/gu, (c) => c.toUpperCase());
+    return `${raw} County`;
+  }
+  if (opts.jurisdiction && /\bcounty\b/iu.test(opts.jurisdiction)) {
+    return words(opts.jurisdiction);
+  }
+  return null;
+}
+
+function isAzBlockResolution(text: string): boolean {
+  const hasSectionHeader =
+    /^CENTRAL\s+ARIZONA\s+WATER\s+CONSERVATION/imu.test(text) ||
+    AZ_SECTION_FAMILIES.some(([prefix]) =>
+      new RegExp(`^\\s*${prefix.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}`, 'imu').test(text),
+    );
+  const hasTermLines = /\(\d-year\s+term\)/iu.test(text);
+  return hasSectionHeader && hasTermLines;
+}
+
+function parseAzBlockResolution(
+  scrubbed: string,
+  opts: CancellationNoticeOptions,
+  statutoryBasis: string,
+  strippedCount: number,
+): UnopposedEngineResult {
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+  const rejected: RejectedContest[] = [];
+
+  const county = inferAzResolutionCounty(scrubbed, opts);
+  const electionDate = opts.electionDate ?? inferAzResolutionElectionDate(scrubbed);
+
+  type BlockContest = {
+    readonly body: string;
+    readonly family: string | null;
+    readonly seat: string | null;
+    readonly candidates: { readonly name: string; readonly termYears: number }[];
+    vacancyCount: number;
+  };
+  const contests = new Map<string, BlockContest>();
+
+  const getContest = (body: string, family: string | null, seat: string | null): BlockContest => {
+    const key = `${normalizeContestKey(body)}::${normalizeContestKey(seat ?? '')}`;
+    const existing = contests.get(key);
+    if (existing !== undefined) return existing;
+    const created: BlockContest = {
+      body,
+      family,
+      seat,
+      candidates: [],
+      vacancyCount: 0,
+    };
+    contests.set(key, created);
+    return created;
+  };
+
+  let inBody = false;
+  let currentFamily: string | null = null;
+  let currentBody: string | null = null;
+
+  for (const rawLine of scrubbed.split('\n')) {
+    const line = words(rawLine);
+    if (line === '') continue;
+
+    if (/^CENTRAL\s+ARIZONA\s+WATER\s+CONSERVATION/iu.test(line)) {
+      inBody = true;
+      currentFamily = 'canal_project';
+      currentBody = line.replace(/:+$/u, '').trim();
+      continue;
+    }
+
+    const sectionHit = AZ_SECTION_FAMILIES.find(
+      ([prefix]) => line.toUpperCase().startsWith(prefix) && line.endsWith(':'),
+    );
+    if (sectionHit !== undefined) {
+      inBody = true;
+      currentFamily = sectionHit[1];
+      currentBody = null;
+      continue;
+    }
+
+    if (/^and\s+are\s+the\s+only\s+persons\b/iu.test(line)) {
+      break;
+    }
+    if (!inBody) continue;
+
+    // Skip repeated page headers so multi-page district blocks remain attached to their body.
+    if (/^(?:===|RESOLUTION\s+NO\.?)/iu.test(line)) {
+      continue;
+    }
+
+    // Vacancy line (`No candidates`, `No candidates (4-year term)`, `Seat: No candidate (2-year term)`)
+    const vacMatch = AZ_BLOCK_NO_CANDIDATE_LINE.exec(line);
+    if (vacMatch !== null) {
+      if (currentBody !== null) {
+        const seat = vacMatch.groups?.['seat'] ? words(vacMatch.groups['seat']) : null;
+        const contest = getContest(currentBody, currentFamily, seat);
+        contest.vacancyCount += 1;
+      }
+      continue;
+    }
+
+    // Candidate appointment line (`[Seat: ]Candidate Name (N-year term)`)
+    const candMatch = AZ_BLOCK_TERM_LINE.exec(line);
+    if (candMatch?.groups?.['name'] !== undefined && candMatch.groups['term'] !== undefined) {
+      if (currentBody === null) continue;
+      const seat = candMatch.groups['seat'] ? words(candMatch.groups['seat']) : null;
+      const rawName = words(candMatch.groups['name']);
+      const termYears = Number(candMatch.groups['term']);
+      if (/\bno\s+candidates?\b/iu.test(rawName)) {
+        const contest = getContest(currentBody, currentFamily, seat);
+        contest.vacancyCount += 1;
+        continue;
+      }
+      const cleaned = cleanCandidateName(rawName);
+      if (cleaned === null || holderName(cleaned) === null) {
+        rejected.push({
+          contestKey: normalizeContestKey(currentBody),
+          officeTitle: currentBody,
+          reason: 'pii_detected',
+          detail: 'Resolution candidate entry failed name or PII validation.',
+        });
+        continue;
+      }
+      const contest = getContest(currentBody, currentFamily, seat);
+      if (!contest.candidates.some((c) => c.name.toLowerCase() === cleaned.toLowerCase())) {
+        contest.candidates.push({ name: cleaned, termYears });
+      }
+      continue;
+    }
+
+    // Uppercase district heading line (preserved across page breaks).
+    if (line === line.toUpperCase() && /^[A-Z0-9 .#&'’/-]+$/u.test(line)) {
+      currentBody = line.replace(/:+$/u, '').trim();
+    }
+  }
+
+  for (const [key, contest] of contests) {
+    const officeTitle =
+      contest.seat !== null
+        ? `${contest.body} Governing Board, ${contest.seat}`
+        : `${contest.body} Governing Board`;
+    const magnitude = Math.max(1, contest.candidates.length + contest.vacancyCount);
+    let emitted = 0;
+
+    for (const candidate of contest.candidates) {
+      const record = buildWinnerRecord({
+        path: 'cancellation_notice',
+        state: 'AZ',
+        county,
+        jurisdiction: contest.body,
+        officeTitle,
+        seat: contest.seat,
+        electionDate,
+        candidateName: candidate.name,
+        party: null,
+        magnitude,
+        termYears: candidate.termYears,
+        districtCategory: contest.family,
+        statusFlag: 'Election Cancelled - Appointed in Lieu',
+        sourceFormat: 'az-cancellation',
+        statutoryBasis,
+        sourceUrl: opts.sourceUrl,
+      });
+      if (record === null) {
+        rejected.push({
+          contestKey: key,
+          officeTitle,
+          reason: 'pii_detected',
+          detail: 'Resolution entry rejected due to invalid name or embedded personal data.',
+        });
+        continue;
+      }
+      winners.push(record);
+      emitted += 1;
+    }
+
+    if (contest.vacancyCount > 0) {
+      vacancies.push({
+        state: 'AZ',
+        jurisdiction: contest.body,
+        officeTitle,
+        seat: contest.seat,
+        electionDate,
+        magnitude,
+        qualifiedCount: emitted,
+        unfilledSeats: contest.vacancyCount,
+        reason: emitted === 0 ? 'no_qualified_candidates' : 'underfilled_unopposed',
+        sourceFormat: 'az-cancellation',
+        sourceUrl: opts.sourceUrl,
+      });
+    }
+  }
+
+  return { winners, vacancies, rejected, strippedPiiCount: strippedCount };
+}
+
 /**
  * Path C: Parses official election cancellation notices and resolutions across UT PMN, DE,
  * AZ (A.R.S. 16-410 / 16-822), and TX (Forms 13-1 / 13-2).
@@ -1333,6 +2166,13 @@ export function parseCancellationNotice(
         ? refineTxStatutoryBasis(scrubbed, spec.statutoryBasis)
         : spec.statutoryBasis;
 
+  if (format === 'az-cancellation' && isAzBlockResolution(scrubbed)) {
+    return parseAzBlockResolution(scrubbed, opts, statutoryBasis, strippedCount);
+  }
+
+  const county =
+    opts.county ??
+    (opts.jurisdiction && /\bcounty\b/iu.test(opts.jurisdiction) ? words(opts.jurisdiction) : null);
   const jurisdiction = opts.jurisdiction ?? null;
   const electionDate = opts.electionDate ?? null;
 
@@ -1440,6 +2280,7 @@ export function parseCancellationNotice(
       const record = buildWinnerRecord({
         path: 'cancellation_notice',
         state: spec.state,
+        county,
         jurisdiction,
         officeTitle: contest.officeTitle,
         seat: contest.seat,

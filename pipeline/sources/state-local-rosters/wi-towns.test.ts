@@ -185,41 +185,59 @@ describe('Wisconsin county town-board directories', () => {
       expect(placeDirectoryRows({ ...f, today: '2026-12-28' }).holdings).toHaveLength(3);
     }
   });
-  it('streams only the registered file and rejects a changed edition', async () => {
+  it('accepts both county books served one byte longer when form passes and rejects malformed bytes', async () => {
     const sources = await loadSources(),
       bucket = createMemoryBucket();
-    const fetcher: Fetcher = {
-      ...fakeFetcher(bucket, {}),
-      async stream(req, consume) {
-        expect(req.transientStream).toBe(true);
-        expect(req.followRedirect?.('https://wrong.example/')).toBe(false);
-        const bytes = Buffer.from('%PDF-changed-fixture');
-        await consume(Readable.from([bytes]), {
-          status: 200,
-          contentType: 'application/pdf',
-          etag: null,
-          lastModified: null,
-          contentRange: null,
-          contentLength: bytes.length,
-        });
-        return {
-          kind: 'streamed',
-          bytes: bytes.length,
-          finalUrl: req.url,
-          status: 200,
-          aborted: false,
-        };
-      },
+    const makeCtx = (payload: Buffer) => {
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          expect(req.transientStream).toBe(true);
+          expect(req.followRedirect?.('https://wrong.example/')).toBe(false);
+          await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: payload.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      };
+      return fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
     };
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
-    for (const book of wiTownBooks) {
+    const badCtx = makeCtx(Buffer.from('%PDF-changed-fixture'));
+    for (const [book, fixturePages, expectedRows] of [
+      [jackson, jacksonPages, 60],
+      [oconto, ocontoPages, 45],
+    ] as const) {
       expect(sources.find((s) => s.id === book.key)).toMatchObject({
         url: book.url,
         state: 'WI',
         cadence: 'weekly',
       });
-      expect((await readWiTownBoards(ctx, book)).kind).toBe('format');
-      expect((await readWiTownBoards(ctx, { ...book })).kind).toBe('not_found');
+      expect((await readWiTownBoards(badCtx, book)).kind).toBe('format');
+      expect((await readWiTownBoards(badCtx, { ...book })).kind).toBe('not_found');
+
+      const base = await readWiTownBoards(makeCtx(Buffer.from('%PDF-wi-town')), book, () =>
+        Promise.resolve(fixturePages()),
+      );
+      const longer = await readWiTownBoards(makeCtx(Buffer.from('%PDF-wi-town\n')), book, () =>
+        Promise.resolve(fixturePages()),
+      );
+      expect(base.kind).toBe('ok');
+      expect(longer.kind).toBe('ok');
+      if (base.kind === 'ok' && longer.kind === 'ok') {
+        expect(longer.rows).toHaveLength(expectedRows);
+        expect(longer.rows).toEqual(base.rows);
+      }
     }
   });
 });

@@ -9,6 +9,54 @@ rules:
     quote: "Indiana Code 3-9-3-4(b) permits contributions to a candidate's committee to be used to pay for the following childcare expenses that are: (1) a direct result of the candidate's campaign activities;"
     valid_from: null
     valid_to: null
+  - field: holdover
+    applies_to: township board
+    value: continues until successor is elected and qualified
+    citation: IC 3-10-2-13; IC 36-6-6-3
+    source_url: https://www.in.gov/sboa/files/Township-Manual-Chapter-6.pdf
+    quote: The term of office shall be for four years, or until their successors are elected and qualified, and shall begin on the first day of January succeeding their election.
+    valid_from: null
+    valid_to: null
+  - field: holdover
+    applies_to: town clerk-treasurer
+    value: continues until successor is elected and qualified
+    citation: IC 36-5-6-3(b)
+    source_url: https://iga.in.gov/laws/2026/ic/titles/36
+    quote: Except as provided in subsection (c), (d), (e), or (f), the term of office of the clerk-treasurer is four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified.
+    valid_from: null
+    valid_to: null
+  - field: holdover
+    applies_to: city clerk or clerk-treasurer
+    value: continues until successor is elected and qualified
+    citation: IC 36-4-10-2(e)
+    source_url: https://iga.in.gov/laws/2026/ic/titles/36
+    quote: The term of office of a city clerk or clerk-treasurer is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.
+    valid_from: null
+    valid_to: null
+  - field: holdover
+    applies_to: city executive
+    value: continues until successor is elected and qualified
+    citation: IC 36-4-5-2(e)
+    source_url: https://iga.in.gov/laws/2026/ic/titles/36
+    quote: The term of office of a city executive is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.
+    valid_from: null
+    valid_to: null
+  - field: holdover
+    applies_to: consolidated city-county council
+    value: continues until successor is elected and qualified
+    citation: IC 36-3-4-2(f)
+    source_url: https://iga.in.gov/laws/2026/ic/titles/36
+    quote: The term of office of a member of the legislative body is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.
+    valid_from: null
+    valid_to: null
+  - field: holdover
+    applies_to: city and town court judges
+    value: continues until successor is elected and qualified
+    citation: IC 33-35-1-3(b)
+    source_url: https://iga.in.gov/laws/2026/ic/titles/33
+    quote: four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified
+    valid_from: null
+    valid_to: null
   - field: recount_rule
     applies_to: all
     value: on request by petition

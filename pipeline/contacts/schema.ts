@@ -780,6 +780,16 @@ export function isOfficialRoleMailbox(
   const domain = match[2] ?? '';
   if (isFreeMailDomain(domain) || isSharedSiteHost(domain)) return false;
 
+  // Official DC Advisory Neighborhood Commission single-member district seat mailboxes
+  // (`1a01@anc.dc.gov`, `8f01@anc.dc.gov`) belong permanently to the seat, never to a person.
+  if (
+    unitState?.toUpperCase() === 'DC' &&
+    domain === 'anc.dc.gov' &&
+    /^[1-8][a-g](?:0[1-9]|10)$/.test(localRaw)
+  ) {
+    return true;
+  }
+
   if (unitOfficialHost !== null && unitOfficialHost.trim() !== '') {
     const expected = unitOfficialHost
       .trim()

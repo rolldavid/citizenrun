@@ -22,6 +22,7 @@ import {
   roll,
   weekdayOf,
 } from '../../dates.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 import type { HolidayCalendar, Weekday } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
 import type {
@@ -35,6 +36,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { nyTownOfficeLaw } from './town-laws.ts';
 import { NY_VILLAGE_CENSUS } from './village-census.ts';
 import {
   FILING_HOURS_1_106,
@@ -204,16 +206,70 @@ const TWO_YEAR_TOWN_OFFICES = new Set([
 const FIRST_EVEN_TOWN_YEAR = 2026;
 const TRANSITION_YEAR = 2025;
 const TOWN_COUNCIL_TRANSITION_YEAR = 2027;
+const TOWN_COUNCIL_FIRST_EVEN_YEAR = 2028;
 
 /**
- * The years a town office is elected and the text that dates them: odd years under § 80 before the
- * act; even years from 2026; 2025 for a two-year office whose term ended then (§ 5); and 2027 for
- * town councils whose four-year terms elected in 2023 complete that year for a transitional three-year
- * term ending in 2030 (§ 5).
+ * Election years for a two-year town office converted to four-year terms by a filed local law
+ * whose first four-year election year is known, following N.Y. Town Law § 80 and the transitional
+ * terms of L. 2023, ch. 741, § 5.
  */
-function townYearCitation(year: number, templateKey: string): Citation | null {
-  if (year === TOWN_COUNCIL_TRANSITION_YEAR && templateKey === 'town-council') {
-    return TOWN_TRANSITION;
+function fourYearTownCitation(year: number, first: number): Citation | null {
+  if (year < first) {
+    if (year >= FIRST_EVEN_TOWN_YEAR) return year % 2 === 0 ? TOWN_EVEN_YEARS : null;
+    if (year === TRANSITION_YEAR) return TOWN_TRANSITION;
+    return year % 2 === 1 ? TOWN_ODD_YEARS : null;
+  }
+  if (first <= TRANSITION_YEAR) {
+    if (first % 4 === 3) {
+      if (year < TRANSITION_YEAR) return (year - first) % 4 === 0 ? TOWN_ODD_YEARS : null;
+      if (year === TOWN_COUNCIL_TRANSITION_YEAR) return TOWN_TRANSITION;
+      return year >= 2030 && (year - 2030) % 4 === 0 ? TOWN_EVEN_YEARS : null;
+    }
+    if (year < TRANSITION_YEAR) return (year - first) % 4 === 0 ? TOWN_ODD_YEARS : null;
+    if (year === TRANSITION_YEAR) return TOWN_TRANSITION;
+    return year >= TOWN_COUNCIL_FIRST_EVEN_YEAR && (year - TOWN_COUNCIL_FIRST_EVEN_YEAR) % 4 === 0
+      ? TOWN_EVEN_YEARS
+      : null;
+  }
+  if (first === TOWN_COUNCIL_TRANSITION_YEAR) {
+    if (year === TOWN_COUNCIL_TRANSITION_YEAR) return TOWN_TRANSITION;
+    return year >= 2030 && (year - 2030) % 4 === 0 ? TOWN_EVEN_YEARS : null;
+  }
+  return year >= first && (year - first) % 4 === 0 ? TOWN_EVEN_YEARS : null;
+}
+
+/**
+ * The years a town office is elected and the text that dates them:
+ * - Town councils (four-year staggered terms under Town Law § 24): odd years before 2025; no
+ *   regular election in 2026 (seats won in 2023 vote in 2027 for a transitional three-year term
+ *   ending in 2030 under L. 2023, ch. 741, § 5, and seats won in 2025 vote in 2028); even years
+ *   from 2028.
+ * - Offices converted to appointive by filed local law: no election for any term beginning on or
+ *   after the local law's effective date.
+ * - Supervisor, clerk, and highway superintendent offices extended to four-year terms by filed
+ *   local law: follow the local law's first four-year election year (or derived cycle when the
+ *   odd-year parity is not stated), never emitting a false 2026 two-year election.
+ * - Standard two-year town offices: odd years before 2025, 2025 (§ 5), and even years from 2026.
+ */
+function townYearCitation(year: number, office: OfficeRef): Citation | null {
+  const { templateKey } = office;
+  if (templateKey === 'town-council') {
+    if (year === TOWN_COUNCIL_TRANSITION_YEAR) return TOWN_TRANSITION;
+    if (year >= TOWN_COUNCIL_FIRST_EVEN_YEAR) return year % 2 === 0 ? TOWN_EVEN_YEARS : null;
+    if (year >= TRANSITION_YEAR) return null;
+    return year % 2 === 1 ? TOWN_ODD_YEARS : null;
+  }
+  const law = nyTownOfficeLaw(office.jurisdictionKey, templateKey);
+  if (law !== null) {
+    if (law.kind === 'appointed') {
+      const termStart: IsoDate = `${String(year + 1)}-01-01`;
+      if (termStart >= law.effectiveOn) return null;
+    } else if (law.firstFourYearElection !== null) {
+      return fourYearTownCitation(year, law.firstFourYearElection);
+    } else {
+      const derived = cycleOf(office, undefined);
+      return derived !== undefined && inCycle(derived, year) ? derived.citation : null;
+    }
   }
   if (year >= FIRST_EVEN_TOWN_YEAR) {
     return year % 2 === 0 ? TOWN_EVEN_YEARS : null;
@@ -443,7 +499,7 @@ function contests(input: {
   const { office, year } = input;
   switch (office.schedule) {
     case NY_MUNI_TOWN: {
-      const yearCitation = townYearCitation(year, office.templateKey);
+      const yearCitation = townYearCitation(year, office);
       return yearCitation === null ? [] : partisanContests(year, yearCitation);
     }
     case NY_MUNI_NYC: {
@@ -685,6 +741,7 @@ const TOWN_TYPES = new Map([
   ['town-supervisor', 'township-board'],
   ['town-clerk', 'township-officer'],
   ['town-highway-superintendent', 'township-officer'],
+  ['town-receiver-of-taxes', 'township-officer'],
   ['town-council', 'city-council'],
 ]);
 

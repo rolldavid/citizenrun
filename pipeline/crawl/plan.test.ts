@@ -12,6 +12,7 @@ import {
   CRAWL_WINDOW_MINUTES,
   MAX_SHARDS,
   SHARD_MINUTES,
+  SHARD_PLAN_MINUTES,
   domainOwners,
   domainPart,
   laneEstimateSeconds,
@@ -239,6 +240,43 @@ describe('planShards', () => {
     ]);
     expect(plan.deferred).toEqual([]);
   });
+
+  it('splits a large state at SHARD_PLAN_MINUTES into three parts while keeping every host in one part', () => {
+    const sites = Array.from({ length: 700 }, (_, i) =>
+      site('TX', `census:zz-tx-${String(i)}`, `www.zz-tx-${String(i)}.example.gov`),
+    );
+    const small = [site('WY', 'census:zz-wy-0', 'www.zz-wy-0.example.gov')];
+    const plan = planShards(
+      new Map([
+        ['TX', sites],
+        ['WY', small],
+      ]),
+      {
+        maxShards: MAX_SHARDS,
+        shardMinutes: SHARD_PLAN_MINUTES,
+        windowMinutes: CRAWL_WINDOW_MINUTES,
+      },
+      { day: DAY },
+    );
+    const txShards = plan.shards.filter((shard) => shard.key.startsWith('TX-'));
+    expect(txShards.map((shard) => shard.key)).toEqual(['TX-0', 'TX-1', 'TX-2']);
+    expect(txShards.every((shard) => shard.parts === 3)).toBe(true);
+    expect(txShards.every((shard) => shard.estimated_minutes <= SHARD_PLAN_MINUTES)).toBe(true);
+    expect(txShards.reduce((sum, shard) => sum + shard.sites, 0)).toBe(sites.length);
+    expect(plan.shards.filter((shard) => shard.key.startsWith('WY-')).map((s) => s.key)).toEqual([
+      'WY-0',
+    ]);
+    // Every host maps to one part only.
+    const seen = new Map<string, number>();
+    for (const entry of sites) {
+      const domain = registrableDomain(entry.host);
+      const part = domainPart(domain, 3);
+      const prev = seen.get(domain);
+      expect(prev === undefined || prev === part).toBe(true);
+      seen.set(domain, part);
+    }
+    expect(seen.size).toBe(sites.length);
+  });
 });
 
 describe('the daily crawl workflow', () => {
@@ -256,7 +294,10 @@ describe('the daily crawl workflow', () => {
     };
     expect(flow.on.schedule.map((entry) => entry.cron)).toEqual(['17 4 * * *']);
     expect(flow.jobs.crawl?.strategy?.['max-parallel']).toBe(MAX_SHARDS);
-    expect(flow.jobs.crawl?.['timeout-minutes']).toBe(345);
+    expect(flow.jobs.crawl?.['timeout-minutes']).toBe(150);
+    expect(SHARD_MINUTES).toBe(105);
+    expect(SHARD_PLAN_MINUTES).toBe(40);
+    expect(REQUEST_SECONDS).toBeCloseTo(2.59, 6);
     // The crawl and reground jobs have a browser for the pages the register marks `browser`
     // (D-1005); the plan job needs none.
     expect(flow.jobs.plan?.container).toBeUndefined();
@@ -273,7 +314,7 @@ describe('the crawl registries and data/sources.yaml', () => {
     const cited = new Set(entries.map(({ entry }) => entry.listed_by.source));
     expect(cited.size).toBeGreaterThan(10);
     for (const id of cited) {
-      expect(sources.get(id)?.cadence, id).toBe('weekly');
+      expect(['daily', 'weekly'], id).toContain(sources.get(id)?.cadence);
     }
     expect(sources.get('crawl-daily')).toMatchObject({
       cadence: 'daily',

@@ -105,8 +105,13 @@ describe('caCountiesPart', () => {
       expect(composed.schedules).toEqual([...caBaseRules.schedules, 'ca_county_executive']);
       expect(composed.trackSets).toEqual(caBaseRules.trackSets);
       const sheriff = { ...EXECUTIVE, officeTypeId: 'sheriff', schedule: 'ca_county_presidential' };
-      expect(composed.contests({ office: sheriff, year: 2028 })).toEqual(
-        caBaseRules.contests({ office: sheriff, year: 2028 }),
+      expect(composed.contests({ office: sheriff, year: 2028 })).toEqual([]);
+      expect(composed.contests({ office: sheriff, year: 2030 })).toEqual(
+        caBaseRules.contests({ office: sheriff, year: 2030 }),
+      );
+      const colusaSheriff = { ...sheriff, countyGeoid: '06011' };
+      expect(composed.contests({ office: colusaSheriff, year: 2028 })).toEqual(
+        caBaseRules.contests({ office: colusaSheriff, year: 2028 }),
       );
       expect(composed.contests({ office: EXECUTIVE, year: 2028 }).map((c) => c.date)).toEqual([
         '2028-03-07',

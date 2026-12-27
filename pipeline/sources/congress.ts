@@ -2,6 +2,7 @@
 // read; every other column (office addresses, phones, contact forms, birthdays and the rest) is
 // dropped as each record is parsed (D-084).
 import { Readable } from 'node:stream';
+import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import { readDelimited } from '../lib/csv.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DatasetFileMissingError, requireDatasetFile } from './dataset.ts';
@@ -29,9 +30,33 @@ export const CONGRESS_REQUIRED = [
 ] as const;
 
 /** Read when the header has them; not required. */
-const CONGRESS_OPTIONAL = ['nickname', 'wikipedia_id'] as const;
+const CONGRESS_OPTIONAL = ['nickname', 'wikipedia_id', 'url'] as const;
 
 type Column = (typeof CONGRESS_REQUIRED)[number] | (typeof CONGRESS_OPTIONAL)[number];
+
+const NON_MEMBER_CONGRESS_HOSTS = new Set([
+  'house.gov',
+  'www.house.gov',
+  'clerk.house.gov',
+  'senate.gov',
+  'www.senate.gov',
+]);
+
+/**
+ * An official Congress member page URL: HTTPS only, on a member's own `.house.gov` or
+ * `.senate.gov` host, excluding chamber-wide or Clerk redirect hosts and any port/userinfo.
+ */
+export function officialCongressUrl(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
+  const parsed = parseSafeUrl(raw, SOURCE_URL_MAX);
+  if (parsed === null) return null;
+  const url = new URL(parsed.url);
+  if (url.protocol !== 'https:' || url.port !== '') return null;
+  const host = url.hostname.toLowerCase();
+  if (NON_MEMBER_CONGRESS_HOSTS.has(host)) return null;
+  if (!host.endsWith('.house.gov') && !host.endsWith('.senate.gov')) return null;
+  return parsed.url;
+}
 
 export type Legislator = {
   readonly bioguide: string;
@@ -47,6 +72,7 @@ export type Legislator = {
   readonly fullName: string;
   readonly nickname: string | null;
   readonly wikipediaTitle: string | null;
+  readonly url: string | null;
 };
 
 const BIOGUIDE = /^[A-Z]\d{6}$/;
@@ -144,6 +170,7 @@ export async function parseLegislatorsCsv(
       fullName,
       nickname: orNull(cell('nickname')),
       wikipediaTitle: orNull(cell('wikipedia_id')),
+      url: officialCongressUrl(cell('url')),
     });
   }
   if (index === null) {

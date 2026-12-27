@@ -507,4 +507,12 @@ describe('Massachusetts statute pass, municipal', () => {
       expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
     }
   });
+
+  it('models Worcester with 11 total seats (1 mayor + 5 other at-large + 5 district) without double-counting the mayor', () => {
+    expect(entry('worcester-mayor').seats.count?.value).toBe(1);
+    expect(entry('worcester-council-at-large').seats.count?.value).toBe(5);
+    expect(entry('worcester-council-at-large').body_size?.value).toBe(11);
+    expect(entry('worcester-council-district').seats.district_count?.value).toBe(5);
+    expect(entry('worcester-council-district').body_size?.value).toBe(11);
+  });
 });

@@ -398,16 +398,20 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
     for (const entry of template.statewide) {
       const amount = rate({ ...office, template_key: entry.key, office_type_id: entry.office_type })
         .columns.pay_annual_cents;
-      if (entry.key.startsWith('superior-court-district-') && (entry.seats.count?.value ?? 0) > 1) {
+      const seatCount = entry.seats.district_count?.value ?? entry.seats.count?.value ?? 0;
+      const isOrdinarySuperior =
+        entry.key.startsWith('superior-court-district-') &&
+        (seatCount > 1 || entry.district === null);
+      if (isOrdinarySuperior) {
         expect(amount, entry.key).toBe(17_419_900);
         superior++;
       } else if (entry.key.startsWith('district-court-district-')) {
-        expect(entry.seats.count?.value).toBeGreaterThan(1);
+        expect(seatCount).toBeGreaterThan(1);
         expect(amount, entry.key).toBe(16_749_900);
         district++;
       } else expect(amount, entry.key).toBeNull();
     }
-    expect({ district, superior }).toEqual({ district: 39, superior: 24 });
+    expect({ district, superior }).toEqual({ district: 47, superior: 57 });
     const clerk = {
       ...office,
       jurisdiction_key: 'county:37001',

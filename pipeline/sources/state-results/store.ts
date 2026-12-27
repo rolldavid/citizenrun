@@ -55,10 +55,15 @@ const ContestTallySchema = z.strictObject({
       partyText: z.string().min(1).max(100).nullable(),
       votes: z.int().min(0),
       writeIn: z.boolean(),
+      isWinner: z.boolean().optional(),
     }),
   ),
   writeInTotal: z.int().min(0),
   retentionCandidate: z.string().min(1).max(300).nullable().optional(),
+  unopposedNoVotes: z.boolean().optional(),
+  certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
+  holdWinner: z.boolean().optional(),
+  unitCode: z.string().min(1).max(30).nullable().optional(),
 });
 
 /** One stored export's tallies with its hash, the parser version and what it states about certification. */
@@ -444,6 +449,7 @@ export async function statesCertified(
   stored: StoredExport,
   raw: Uint8Array,
 ): Promise<boolean> {
+  if (source.uncertifiedCopy === true) return false;
   if (source.certifiedStored !== undefined) return source.certifiedStored(stored, raw);
   const label = certifiedLabelOf(source, stored);
   if (label === null || label === '') return false;

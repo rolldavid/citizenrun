@@ -375,3 +375,97 @@ it('keeps Council Member rows from Iowa League profiles and places them on city 
     ['ia-example-mayor', 'Robin Fixture'],
   ]);
 });
+
+it('reads mayors in non-Mayor-council forms only for cities with a 2023 or 2025 statewide mayor contest', () => {
+  const buildPage = (city: string, county: string, form: string) =>
+    `<h1 class="city-title">${city}</h1><div class="group-tbl-col"><h4>City Officials</h4><table><tbody>` +
+    '<tr><td>Mayor</td><td>Robin Fixture</td></tr>' +
+    '<tr><td>Council Member</td><td>Charlie Example</td></tr>' +
+    `</tbody></table></div><div class="group-col"><strong>Type of Government</strong><p>${form}</p><strong>County</strong><p>${county}</p></div>`;
+
+  // Cities with non-Mayor-council forms that stood on the 2023 or 2025 statewide ballot for Mayor.
+  for (const [city, county, place, form] of [
+    ['Cedar Rapids', 'Linn', '1912000', 'Home rule charter'],
+    ['Davenport', 'Scott', '1919000', 'Special Charter'],
+    ['Dubuque', 'Dubuque', '1922395', 'Council-manager-ward'],
+    ['Sioux City', 'Woodbury', '1973335', 'Council-manager-at-large'],
+  ] as const) {
+    const cityTarget = { city, county, place };
+    const pageHtml = buildPage(city, county, form);
+    const parsedMayor = leagueMayor(pageHtml, cityTarget, url, today);
+    expect(parsedMayor, `${city} (${form})`).toMatchObject({
+      officeTitle: 'Mayor',
+      formOfGovernment: form,
+      holder: { full: 'Robin Fixture' },
+    });
+    const stored = parsedMayor ? directoryHolderOf(parsedMayor) : null;
+    if (!stored) throw new Error(`Expected stored row for ${city}`);
+
+    const cityUnit = jurisdiction(`census:999${place.slice(-3)}`, {
+      state: 'IA',
+      kind: 'city',
+      census_active: true,
+      name: `${city} city`,
+    });
+    const countyUnit = jurisdiction(`census:998${place.slice(-3)}`, {
+      state: 'IA',
+      kind: 'county',
+      census_active: true,
+      name: `${county} County`,
+    });
+    const mayorOffice = office(`ia-${city.toLowerCase().replace(/\s+/gu, '-')}-mayor`, {
+      title: `${cityUnit.name} Mayor`,
+      jurisdiction_key: cityUnit.source_key,
+      office_type_id: 'mayor',
+      district_key: `tiger:place:${place}`,
+      seats: 1,
+    });
+    const placed = placeDirectoryRows({
+      units: [countyUnit, cityUnit],
+      offices: [bodyOfficeOf(mayorOffice)],
+      records: new Map([[mayorOffice.slug, mayorOffice]]),
+      refs: [
+        officeRef(`ia-county-${place}`, {
+          jurisdiction_kind: 'county',
+          jurisdiction_key: countyUnit.source_key,
+          district_key: 'tiger:county:19007',
+          county_geoid: '19007',
+        }),
+        officeRef(mayorOffice.slug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: cityUnit.source_key,
+          district_key: mayorOffice.district_key,
+          template_key: 'mayor',
+          office_type_id: 'mayor',
+          county_geoid: '19007',
+          seats: 1,
+          body_size: 1,
+          partisan: false,
+        }),
+      ],
+      rows: [stored],
+      today,
+      checkedAt,
+    });
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [mayorOffice.slug, 'Robin Fixture'],
+    ]);
+  }
+
+  // Council-selected mayor cities (no 2023 or 2025 statewide mayor contest): Mayor must be skipped,
+  // while Council Member rows remain readable.
+  for (const [city, county, place, form] of [
+    ['Burlington', 'Des Moines', '1909550', 'Council-manager-at-large'],
+    ['Chariton', 'Lucas', '1912765', 'Council-manager-at-large'],
+    ['Iowa City', 'Johnson', '1938595', 'Home rule charter'],
+    ['Webster City', 'Hamilton', '1983190', 'Council-manager-at-large'],
+  ] as const) {
+    const cityTarget = { city, county, place };
+    const pageHtml = buildPage(city, county, form);
+    expect(leagueMayor(pageHtml, cityTarget, url, today), `${city} mayor withheld`).toBeNull();
+    const officials = leagueOfficials(pageHtml, cityTarget, url, today);
+    expect(officials.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Council Member', 'Charlie Example'],
+    ]);
+  }
+});

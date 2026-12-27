@@ -1,0 +1,1419 @@
+office_slug,place_code,city,office_type,term_years,contests_seen
+mn-ada-city-mayor,00172,Ada,mayor,4,2018 2022 2026
+mn-adrian-city-council,00262,Adrian,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-adrian-city-mayor,00262,Adrian,mayor,2,2018 2020 2022 2024 2026
+mn-afton-city-council,00316,Afton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-afton-city-mayor,00316,Afton,mayor,2,2018 2020 2022 2024 2026
+mn-aitkin-city-council,00460,Aitkin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-akeley-city-council,00496,Akeley,city-council,4,2018:3 2020:1 2022:3 2024:1 2026:3
+mn-albany-city-council,00622,Albany,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-albany-city-mayor,00622,Albany,mayor,2,2018 2020 2022 2024 2026
+mn-albert-lea-city-mayor,00694,Albert Lea,mayor,4,2018 2022 2026
+mn-alberta-city-council,00676,Alberta,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-alberta-city-mayor,00676,Alberta,mayor,2,2018 2020 2022 2024 2026
+mn-albertville-city-council,00730,Albertville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-albertville-city-mayor,00730,Albertville,mayor,2,2018 2020 2022 2024 2026
+mn-alden-city-council,00838,Alden,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-alden-city-mayor,00838,Alden,mayor,2,2018 2020 2022 2024 2026
+mn-aldrich-city-mayor,00892,Aldrich,mayor,2,2018 2020 2022 2024 2026
+mn-alexandria-city-council,00928,Alexandria,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-alpha-city-council,01162,Alpha,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-alpha-city-mayor,01162,Alpha,mayor,2,2018 2020 2022 2024 2026
+mn-altura-city-council,01234,Altura,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-altura-city-mayor,01234,Altura,mayor,2,2018 2020 2022 2024 2026
+mn-alvarado-city-council,01252,Alvarado,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-alvarado-city-mayor,01252,Alvarado,mayor,2,2018 2020 2022 2024 2026
+mn-amboy-city-council,01324,Amboy,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-amboy-city-mayor,01324,Amboy,mayor,2,2018 2020 2022 2024 2026
+mn-andover-city-council,01486,Andover,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-andover-city-mayor,01486,Andover,mayor,2,2018 2020 2022 2024 2026
+mn-annandale-city-council,01684,Annandale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-anoka-city-council,01720,Anoka,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-anoka-city-mayor,01720,Anoka,mayor,2,2018 2020 2022 2024 2026
+mn-apple-valley-city-council,01900,Apple Valley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-apple-valley-city-mayor,01900,Apple Valley,mayor,4,2018 2022 2026
+mn-appleton-city-mayor,01864,Appleton,mayor,2,2018 2020 2022 2024 2026
+mn-arco-city-mayor,01972,Arco,mayor,2,2018 2020 2022 2024 2026
+mn-arden-hills-city-council,02026,Arden Hills,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-arden-hills-city-mayor,02026,Arden Hills,mayor,4,2018 2022 2026
+mn-argyle-city-council,02134,Argyle,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-arlington-city-council,02152,Arlington,city-council,4,2018:2 2020:3 2022:2 2024:3 2026:2
+mn-arlington-city-mayor,02152,Arlington,mayor,4,2018 2022 2026
+mn-ashby-city-council,02422,Ashby,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ashby-city-mayor,02422,Ashby,mayor,4,2018 2022 2026
+mn-askov-city-council,02548,Askov,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-askov-city-mayor,02548,Askov,mayor,2,2018 2020 2022 2024 2026
+mn-atwater-city-mayor,02692,Atwater,mayor,2,2018 2020 2022 2024 2026
+mn-audubon-city-council,02728,Audubon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-audubon-city-mayor,02728,Audubon,mayor,2,2018 2020 2022 2024 2026
+mn-austin-city-council,02908,Austin,city-council,4,2018:4 2020:3 2022:4 2024:3 2026:4
+mn-avoca-city-council,03052,Avoca,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-avoca-city-mayor,03052,Avoca,mayor,2,2018 2020 2022 2024 2026
+mn-avon-city-council,03070,Avon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-avon-city-mayor,03070,Avon,mayor,2,2018 2020 2022 2024 2026
+mn-babbitt-city-council,03106,Babbitt,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-babbitt-city-mayor,03106,Babbitt,mayor,2,2018 2020 2022 2024 2026
+mn-backus-city-council,03124,Backus,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-backus-city-mayor,03124,Backus,mayor,2,2018 2020 2022 2024 2026
+mn-badger-city-council,03160,Badger,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-badger-city-mayor,03160,Badger,mayor,2,2018 2020 2022 2024 2026
+mn-bagley-city-council,03196,Bagley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bagley-city-mayor,03196,Bagley,mayor,2,2018 2020 2022 2024 2026
+mn-balaton-city-council,03250,Balaton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-balaton-city-mayor,03250,Balaton,mayor,2,2018 2020 2022 2024 2026
+mn-barnum-city-council,03628,Barnum,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-barnum-city-mayor,03628,Barnum,mayor,4,2018 2022 2026
+mn-barrett-city-mayor,03682,Barrett,mayor,2,2018 2020 2022 2024 2026
+mn-barry-city-council,03718,Barry,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-barry-city-mayor,03718,Barry,mayor,2,2018 2020 2022 2024 2026
+mn-battle-lake-city-council,03970,Battle Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-battle-lake-city-mayor,03970,Battle Lake,mayor,2,2018 2020 2022 2024 2026
+mn-baudette-city-council,04024,Baudette,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-baudette-city-mayor,04024,Baudette,mayor,2,2018 2020 2022 2024 2026
+mn-baxter-city-council,04042,Baxter,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bayport-city-council,04114,Bayport,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bayport-city-mayor,04114,Bayport,mayor,2,2018 2020 2022 2024 2026
+mn-beardsley-city-council,04204,Beardsley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-beardsley-city-mayor,04204,Beardsley,mayor,2,2018 2020 2022 2024 2026
+mn-beaver-bay-city-council,04456,Beaver Bay,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-beaver-bay-city-mayor,04456,Beaver Bay,mayor,4,2018 2020 2022 2026
+mn-beaver-creek-city-council,04492,Beaver Creek,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-beaver-creek-city-mayor,04492,Beaver Creek,mayor,2,2018 2020 2022 2024 2026
+mn-becker-city-council,04618,Becker,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bejou-city-council,04672,Bejou,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bejou-city-mayor,04672,Bejou,mayor,2,2018 2020 2022 2024 2026
+mn-belgrade-city-council,04762,Belgrade,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-belgrade-city-mayor,04762,Belgrade,mayor,2,2018 2020 2022 2024 2026
+mn-belle-plaine-city-council,04834,Belle Plaine,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-belle-plaine-city-mayor,04834,Belle Plaine,mayor,2,2018 2020 2022 2024 2026
+mn-bellechester-city-council,04798,Bellechester,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bellechester-city-mayor,04798,Bellechester,mayor,2,2018 2020 2022 2024 2026
+mn-bellingham-city-council,04960,Bellingham,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-bellingham-city-mayor,04960,Bellingham,mayor,2,2018 2020 2022 2024 2026
+mn-beltrami-city-council,05014,Beltrami,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-beltrami-city-mayor,05014,Beltrami,mayor,2,2018 2020 2022 2024 2026
+mn-belview-city-council,05050,Belview,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-belview-city-mayor,05050,Belview,mayor,2,2018 2020 2022 2024 2026
+mn-bemidji-city-council,05068,Bemidji,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-bena-city-council,05104,Bena,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bena-city-mayor,05104,Bena,mayor,2,2020 2022 2024 2026
+mn-benson-city-mayor,05212,Benson,mayor,2,2022 2024 2026
+mn-bertha-city-council,05482,Bertha,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bertha-city-mayor,05482,Bertha,mayor,2,2018 2020 2022 2024 2026
+mn-bethel-city-council,05554,Bethel,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bethel-city-mayor,05554,Bethel,mayor,2,2018 2020 2022 2024 2026
+mn-big-falls-city-council,05680,Big Falls,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-big-falls-city-mayor,05680,Big Falls,mayor,2,2018 2020 2022 2024 2026
+mn-big-lake-city-council,05752,Big Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bigelow-city-mayor,05644,Bigelow,mayor,2,2018 2020 2022 2024 2026
+mn-bigfork-city-council,05698,Bigfork,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bigfork-city-mayor,05698,Bigfork,mayor,2,2018 2020 2022 2024 2026
+mn-bingham-lake-city-council,05896,Bingham Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bingham-lake-city-mayor,05896,Bingham Lake,mayor,2,2018 2020 2022 2024 2026
+mn-birchwood-village-city-council,06058,Birchwood Village,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-birchwood-village-city-mayor,06058,Birchwood Village,mayor,2,2018 2020 2022 2024 2026
+mn-bird-island-city-council,06076,Bird Island,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bird-island-city-mayor,06076,Bird Island,mayor,2,2018 2020 2022 2024 2026
+mn-biscay-city-council,06112,Biscay,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-biscay-city-mayor,06112,Biscay,mayor,2,2018 2020 2022 2024 2026
+mn-biwabik-city-council,06148,Biwabik,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-biwabik-city-mayor,06148,Biwabik,mayor,2,2018 2020 2022 2024 2026
+mn-blackduck-city-mayor,06256,Blackduck,mayor,2,2018 2020 2022 2024 2026
+mn-blaine-city-council,06382,Blaine,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-blomkest-city-mayor,06490,Blomkest,mayor,2,2018 2020 2022 2024 2026
+mn-blooming-prairie-city-mayor,06580,Blooming Prairie,mayor,2,2018 2020 2022 2024 2026
+mn-blue-earth-city-council,06688,Blue Earth,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-bluffton-city-mayor,06778,Bluffton,mayor,2,2018 2020 2022 2024 2026
+mn-bock-city-mayor,06814,Bock,mayor,2,2018 2020 2022 2024 2026
+mn-borup-city-council,07030,Borup,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-borup-city-mayor,07030,Borup,mayor,4,2018 2022 2026
+mn-bovey-city-council,07048,Bovey,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bovey-city-mayor,07048,Bovey,mayor,2,2018 2020 2022 2024 2026
+mn-bowlus-city-council,07066,Bowlus,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-bowlus-city-mayor,07066,Bowlus,mayor,2,2018 2020 2022 2024 2026
+mn-boy-river-city-mayor,07174,Boy River,mayor,2,2022 2024 2026
+mn-boyd-city-mayor,07138,Boyd,mayor,2,2018 2020 2022 2024 2026
+mn-braham-city-mayor,07282,Braham,mayor,2,2018 2020 2022 2024 2026
+mn-brainerd-city-council,07300,Brainerd,city-council,4,2018:3 2020:4 2022:3 2024:4 2026:3
+mn-brainerd-city-mayor,07300,Brainerd,mayor,4,2018 2022 2026
+mn-brandon-city-council,07336,Brandon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brandon-city-mayor,07336,Brandon,mayor,2,2018 2020 2022 2024 2026
+mn-breckenridge-city-council,07462,Breckenridge,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-breckenridge-city-mayor,07462,Breckenridge,mayor,2,2018 2020 2022 2024 2026
+mn-breezy-point-city-council,07516,Breezy Point,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-breezy-point-city-mayor,07516,Breezy Point,mayor,2,2018 2020 2022 2024 2026
+mn-brewster-city-council,07660,Brewster,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brewster-city-mayor,07660,Brewster,mayor,2,2018 2020 2022 2024 2026
+mn-bricelyn-city-mayor,07678,Bricelyn,mayor,2,2018 2020 2022 2024 2026
+mn-brook-park-city-council,07984,Brook Park,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brook-park-city-mayor,07984,Brook Park,mayor,2,2018 2020 2022 2024 2026
+mn-brooklyn-center-city-council,07948,Brooklyn Center,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brooklyn-center-city-mayor,07948,Brooklyn Center,mayor,4,2018 2022 2026
+mn-brooklyn-park-city-council,07966,Brooklyn Park,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-brooklyn-park-city-mayor,07966,Brooklyn Park,mayor,4,2018 2022 2026
+mn-brooks-city-council,08038,Brooks,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brooks-city-mayor,08038,Brooks,mayor,2,2018 2020 2022 2024 2026
+mn-brookston-city-council,08056,Brookston,city-council,4,2018:1 2020:1 2022:1 2024:1 2026:1
+mn-brooten-city-council,08092,Brooten,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brooten-city-mayor,08092,Brooten,mayor,2,2018 2020 2022 2024 2026
+mn-browerville-city-council,08110,Browerville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-browerville-city-mayor,08110,Browerville,mayor,2,2018 2020 2022 2024 2026
+mn-browns-valley-city-council,08200,Browns Valley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-browns-valley-city-mayor,08200,Browns Valley,mayor,2,2018 2020 2022 2024 2026
+mn-brownsdale-city-council,08164,Brownsdale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brownsdale-city-mayor,08164,Brownsdale,mayor,2,2018 2020 2022 2024 2026
+mn-brownsville-city-council,08218,Brownsville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brownsville-city-mayor,08218,Brownsville,mayor,2,2018 2020 2022 2024 2026
+mn-brownton-city-council,08254,Brownton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-brownton-city-mayor,08254,Brownton,mayor,2,2018 2020 2022 2024 2026
+mn-bruno-city-council,08290,Bruno,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-bruno-city-mayor,08290,Bruno,mayor,2,2018 2020 2022 2024 2026
+mn-buckman-city-mayor,08416,Buckman,mayor,2,2018 2020 2022 2024 2026
+mn-buffalo-city-council,08452,Buffalo,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-buffalo-city-mayor,08452,Buffalo,mayor,2,2018 2020 2022 2024 2026
+mn-buffalo-lake-city-council,08488,Buffalo Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-buffalo-lake-city-mayor,08488,Buffalo Lake,mayor,2,2018 2020 2022 2024 2026
+mn-buhl-city-council,08524,Buhl,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-buhl-city-mayor,08524,Buhl,mayor,2,2018 2020 2022 2024 2026
+mn-burnsville-city-council,08794,Burnsville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-burtrum-city-council,08902,Burtrum,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-burtrum-city-mayor,08902,Burtrum,mayor,2,2018 2020 2022 2024 2026
+mn-butterfield-city-mayor,08992,Butterfield,mayor,2,2018 2020 2022 2024 2026
+mn-byron-city-council,09154,Byron,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-caledonia-city-council,09226,Caledonia,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-caledonia-city-mayor,09226,Caledonia,mayor,2,2018 2020 2022 2024 2026
+mn-callaway-city-council,09280,Callaway,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-callaway-city-mayor,09280,Callaway,mayor,2,2018 2020 2022 2024 2026
+mn-calumet-city-mayor,09316,Calumet,mayor,2,2018 2020 2022 2024 2026
+mn-cambridge-city-council,09370,Cambridge,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cambridge-city-mayor,09370,Cambridge,mayor,4,2018 2022 2026
+mn-campbell-city-council,09496,Campbell,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-campbell-city-mayor,09496,Campbell,mayor,2,2018 2020 2022 2024 2026
+mn-canby-city-council,09604,Canby,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cannon-falls-city-council,09730,Cannon Falls,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cannon-falls-city-mayor,09730,Cannon Falls,mayor,4,2018 2022 2026
+mn-canton-city-council,09802,Canton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-canton-city-mayor,09802,Canton,mayor,2,2018 2020 2022 2024 2026
+mn-carlos-city-council,09964,Carlos,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-carlos-city-mayor,09964,Carlos,mayor,2,2018 2020 2022 2024 2026
+mn-carlton-city-council,10018,Carlton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-carlton-city-mayor,10018,Carlton,mayor,2,2018 2020 2022 2024 2026
+mn-carver-city-council,10144,Carver,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-carver-city-mayor,10144,Carver,mayor,4,2018 2022 2026
+mn-cass-lake-city-council,10252,Cass Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cass-lake-city-mayor,10252,Cass Lake,mayor,2,2018 2020 2022 2024 2026
+mn-cedar-mills-city-mayor,10468,Cedar Mills,mayor,2,2018 2020 2022 2024 2026
+mn-center-city-city-council,10576,Center City,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-center-city-city-mayor,10576,Center City,mayor,2,2018 2020 2022 2024 2026
+mn-centerville-city-council,10648,Centerville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-centerville-city-mayor,10648,Centerville,mayor,2,2018 2020 2022 2024 2026
+mn-ceylon-city-council,10792,Ceylon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ceylon-city-mayor,10792,Ceylon,mayor,2,2018 2020 2022 2024 2026
+mn-champlin-city-council,10846,Champlin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-champlin-city-mayor,10846,Champlin,mayor,4,2018 2022 2026
+mn-chandler-city-council,10900,Chandler,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-chandler-city-mayor,10900,Chandler,mayor,2,2018 2020 2022 2024 2026
+mn-chanhassen-city-council,10918,Chanhassen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-chanhassen-city-mayor,10918,Chanhassen,mayor,4,2018 2022 2026
+mn-chaska-city-council,10972,Chaska,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-chaska-city-mayor,10972,Chaska,mayor,2,2018 2020 2022 2024 2026
+mn-chatfield-city-council,11008,Chatfield,city-council,4,2018:2 2020:3 2022:2 2024:3 2026:2
+mn-chatfield-city-mayor,11008,Chatfield,mayor,2,2018 2020 2022 2024 2026
+mn-chickamaw-beach-city-mayor,11296,Chickamaw Beach,mayor,2,2018 2020 2022 2024 2026
+mn-chisago-city-city-council,11350,Chisago City,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-chisago-city-city-mayor,11350,Chisago City,mayor,4,2018 2022 2026
+mn-chisholm-city-council,11386,Chisholm,city-council,4,2018:2 2020:3 2022:2 2024:3 2026:2
+mn-chisholm-city-mayor,11386,Chisholm,mayor,4,2018 2022 2026
+mn-chokio-city-council,11440,Chokio,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-chokio-city-mayor,11440,Chokio,mayor,2,2018 2020 2022 2024 2026
+mn-city-of-village-of-minnetonka-beach-council,43270,Minnetonka Beach,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-city-of-village-of-minnetonka-beach-mayor,43270,Minnetonka Beach,mayor,2,2018 2020 2022 2024 2026
+mn-clara-city-city-council,11548,Clara City,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clara-city-city-mayor,11548,Clara City,mayor,2,2018 2020 2022 2024 2026
+mn-claremont-city-council,11566,Claremont,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-claremont-city-mayor,11566,Claremont,mayor,2,2018 2020 2022 2024 2026
+mn-clarissa-city-council,11602,Clarissa,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clarissa-city-mayor,11602,Clarissa,mayor,2,2018 2020 2022 2024 2026
+mn-clarkfield-city-council,11656,Clarkfield,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clarkfield-city-mayor,11656,Clarkfield,mayor,2,2018 2020 2022 2024 2026
+mn-clarks-grove-city-council,11674,Clarks Grove,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clarks-grove-city-mayor,11674,Clarks Grove,mayor,2,2018 2020 2022 2024 2026
+mn-clear-lake-city-council,11764,Clear Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clear-lake-city-mayor,11764,Clear Lake,mayor,2,2018 2020 2022 2024 2026
+mn-clearbrook-city-council,11746,Clearbrook,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clearbrook-city-mayor,11746,Clearbrook,mayor,2,2018 2020 2022 2024 2026
+mn-clearwater-city-council,11800,Clearwater,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clearwater-city-mayor,11800,Clearwater,mayor,2,2018 2020 2022 2024 2026
+mn-clements-city-council,11836,Clements,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clements-city-mayor,11836,Clements,mayor,2,2018 2020 2022 2024 2026
+mn-cleveland-city-council,11872,Cleveland,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cleveland-city-mayor,11872,Cleveland,mayor,2,2018 2020 2022 2024 2026
+mn-climax-city-council,11962,Climax,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-climax-city-mayor,11962,Climax,mayor,2,2018 2020 2022 2024 2026
+mn-clinton-city-council,11980,Clinton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clinton-city-mayor,11980,Clinton,mayor,2,2018 2020 2022 2024 2026
+mn-clitherall-city-council,12088,Clitherall,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-clitherall-city-mayor,12088,Clitherall,mayor,2,2018 2020 2022 2024 2026
+mn-clontarf-city-council,12124,Clontarf,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-cloquet-city-council,12160,Cloquet,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-cloquet-city-mayor,12160,Cloquet,mayor,4,2018 2022 2026
+mn-coates-city-council,12376,Coates,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-coates-city-mayor,12376,Coates,mayor,2,2018 2020 2022 2024 2026
+mn-cobden-city-council,12394,Cobden,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-cobden-city-mayor,12394,Cobden,mayor,4,2018 2022 2026
+mn-cohasset-city-council,12412,Cohasset,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cohasset-city-mayor,12412,Cohasset,mayor,2,2018 2020 2022 2024 2026
+mn-cokato-city-council,12430,Cokato,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cokato-city-mayor,12430,Cokato,mayor,2,2018 2020 2022 2024 2026
+mn-cold-spring-city-council,12484,Cold Spring,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cold-spring-city-mayor,12484,Cold Spring,mayor,2,2018 2020 2022 2024 2026
+mn-coleraine-city-council,12502,Coleraine,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-coleraine-city-mayor,12502,Coleraine,mayor,2,2018 2020 2022 2024 2026
+mn-cologne-city-council,12664,Cologne,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cologne-city-mayor,12664,Cologne,mayor,2,2018 2020 2022 2024 2026
+mn-columbia-heights-city-council,12700,Columbia Heights,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-columbia-heights-city-mayor,12700,Columbia Heights,mayor,2,2018 2020 2022 2024 2026
+mn-columbus-city-council,12718,Columbus,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-columbus-city-mayor,12718,Columbus,mayor,2,2018 2020 2022 2024 2026
+mn-comfrey-city-mayor,12772,Comfrey,mayor,2,2018 2020 2022 2024 2026
+mn-comstock-city-council,12862,Comstock,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-conger-city-council,12952,Conger,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-conger-city-mayor,12952,Conger,mayor,2,2018 2020 2022 2024 2026
+mn-cook-city-council,13006,Cook,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cook-city-mayor,13006,Cook,mayor,2,2018 2020 2022 2024 2026
+mn-coon-rapids-city-council,13114,Coon Rapids,city-council,4,2018:2 2020:4 2022:2 2024:4 2026:2
+mn-coon-rapids-city-mayor,13114,Coon Rapids,mayor,4,2018 2022 2026
+mn-corcoran-city-council,13168,Corcoran,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-correll-city-council,13384,Correll,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-correll-city-mayor,13384,Correll,mayor,2,2018 2020 2022 2024 2026
+mn-cosmos-city-mayor,13420,Cosmos,mayor,2,2018 2020 2022 2024 2026
+mn-cottage-grove-city-council,13456,Cottage Grove,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cottonwood-city-council,13564,Cottonwood,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cottonwood-city-mayor,13564,Cottonwood,mayor,2,2018 2020 2022 2024 2026
+mn-courtland-city-council,13582,Courtland,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-courtland-city-mayor,13582,Courtland,mayor,2,2018 2020 2022 2024 2026
+mn-credit-river-city-mayor,13708,Credit River,mayor,2,2022 2024 2026
+mn-cromwell-city-council,13780,Cromwell,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cromwell-city-mayor,13780,Cromwell,mayor,2,2018 2020 2022 2024 2026
+mn-crookston-city-council,13870,Crookston,city-council,4,2018:4 2020:4 2022:4 2024:4 2026:4
+mn-crookston-city-mayor,13870,Crookston,mayor,4,2018 2022 2026
+mn-crosby-city-council,13924,Crosby,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-crosby-city-mayor,13924,Crosby,mayor,2,2018 2020 2022 2024 2026
+mn-crosslake-city-council,13978,Crosslake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-crosslake-city-mayor,13978,Crosslake,mayor,2,2018 2020 2022 2024 2026
+mn-crystal-city-council,14158,Crystal,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-currie-city-council,14320,Currie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-currie-city-mayor,14320,Currie,mayor,2,2018 2020 2022 2024 2026
+mn-cuyuna-city-council,14428,Cuyuna,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cuyuna-city-mayor,14428,Cuyuna,mayor,2,2018 2020 2022 2024 2026
+mn-cyrus-city-council,14446,Cyrus,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-cyrus-city-mayor,14446,Cyrus,mayor,2,2018 2020 2022 2024 2026
+mn-dakota-city-mayor,14518,Dakota,mayor,2,2018 2020 2022 2024 2026
+mn-dalton-city-council,14626,Dalton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dalton-city-mayor,14626,Dalton,mayor,2,2018 2020 2022 2024 2026
+mn-danube-city-council,14716,Danube,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-danube-city-mayor,14716,Danube,mayor,2,2018 2020 2022 2024 2026
+mn-danvers-city-council,14734,Danvers,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-danvers-city-mayor,14734,Danvers,mayor,2,2018 2020 2022 2024 2026
+mn-darfur-city-council,14770,Darfur,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-darfur-city-mayor,14770,Darfur,mayor,2,2018 2020 2022 2024 2026
+mn-darwin-city-council,14842,Darwin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-darwin-city-mayor,14842,Darwin,mayor,2,2018 2020 2022 2024 2026
+mn-dassel-city-council,14878,Dassel,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dassel-city-mayor,14878,Dassel,mayor,2,2018 2020 2022 2024 2026
+mn-dawson-city-council,14968,Dawson,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-dayton-city-council,15022,Dayton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dayton-city-mayor,15022,Dayton,mayor,2,2018 2020 2022 2024 2026
+mn-de-graff-city-council,15418,DeGraff,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-de-graff-city-mayor,15418,DeGraff,mayor,2,2018 2020 2022 2024 2026
+mn-deephaven-city-council,15148,Deephaven,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-deephaven-city-mayor,15148,Deephaven,mayor,4,2018 2020 2022 2026
+mn-deer-creek-city-mayor,15184,Deer Creek,mayor,2,2018 2020 2022 2024 2026
+mn-deer-river-city-council,15310,Deer River,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-deer-river-city-mayor,15310,Deer River,mayor,2,2018 2020 2022 2024 2026
+mn-deerwood-city-council,15346,Deerwood,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-deerwood-city-mayor,15346,Deerwood,mayor,2,2018 2020 2022 2024 2026
+mn-delano-city-council,15454,Delano,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-delano-city-mayor,15454,Delano,mayor,4,2018 2022 2026
+mn-delavan-city-mayor,15472,Delavan,mayor,2,2018 2020 2022 2024 2026
+mn-delhi-city-council,15544,Delhi,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-delhi-city-mayor,15544,Delhi,mayor,2,2018 2020 2022 2024 2026
+mn-dellwood-city-council,15616,Dellwood,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dellwood-city-mayor,15616,Dellwood,mayor,2,2018 2020 2022 2024 2026
+mn-denham-city-council,15670,Denham,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-denham-city-mayor,15670,Denham,mayor,2,2018 2020 2022 2024 2026
+mn-dennison-city-council,15706,Dennison,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dennison-city-mayor,15706,Dennison,mayor,2,2018 2020 2022 2024 2026
+mn-dent-city-council,15724,Dent,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dent-city-mayor,15724,Dent,mayor,2,2018 2020 2022 2024 2026
+mn-detroit-lakes-city-council,15832,Detroit Lakes,city-council,4,2018:5 2020:4 2022:5 2024:4 2026:5
+mn-dexter-city-council,15886,Dexter,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dexter-city-mayor,15886,Dexter,mayor,2,2018 2020 2022 2024 2026
+mn-dilworth-city-mayor,15976,Dilworth,mayor,4,2022 2026
+mn-dodge-center-city-council,15994,Dodge Center,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dodge-center-city-mayor,15994,Dodge Center,mayor,4,2018 2022 2026
+mn-donnelly-city-mayor,16084,Donnelly,mayor,2,2018 2020 2022 2024 2026
+mn-doran-city-council,16156,Doran,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-doran-city-mayor,16156,Doran,mayor,2,2018 2020 2022 2024 2026
+mn-dover-city-council,16264,Dover,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dover-city-mayor,16264,Dover,mayor,2,2018 2020 2022 2024 2026
+mn-dovray-city-council,16300,Dovray,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dovray-city-mayor,16300,Dovray,mayor,2,2018 2020 2022 2024 2026
+mn-dumont-city-council,17090,Dumont,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dundas-city-council,17126,Dundas,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dundas-city-mayor,17126,Dundas,mayor,4,2018 2022 2026
+mn-dundee-city-council,17144,Dundee,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-dundee-city-mayor,17144,Dundee,mayor,2,2018 2020 2022 2024 2026
+mn-dunnell-city-mayor,17180,Dunnell,mayor,2,2018 2020 2022 2024 2026
+mn-eagan-city-council,17288,Eagan,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eagan-city-mayor,17288,Eagan,mayor,4,2018 2022 2026
+mn-eagle-bend-city-council,17342,Eagle Bend,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eagle-bend-city-mayor,17342,Eagle Bend,mayor,2,2018 2020 2022 2024 2026
+mn-eagle-lake-city-council,17378,Eagle Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eagle-lake-city-mayor,17378,Eagle Lake,mayor,2,2018 2020 2022 2024 2026
+mn-east-bethel-city-council,17486,East Bethel,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-east-bethel-city-mayor,17486,East Bethel,mayor,2,2018 2020 2022 2024 2026
+mn-east-grand-forks-city-council,17612,East Grand Forks,city-council,4,2018:3 2020:4 2022:3 2024:4 2026:3
+mn-east-gull-lake-city-council,17630,East Gull Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-easton-city-mayor,17738,Easton,mayor,2,2018 2020 2022 2024 2026
+mn-echo-city-council,17900,Echo,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-echo-city-mayor,17900,Echo,mayor,2,2018 2020 2022 2024 2026
+mn-eden-prairie-city-council,18116,Eden Prairie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eden-prairie-city-mayor,18116,Eden Prairie,mayor,4,2018 2022 2026
+mn-eden-valley-city-council,18134,Eden Valley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eden-valley-city-mayor,18134,Eden Valley,mayor,2,2018 2020 2022 2024 2026
+mn-edgerton-city-council,18152,Edgerton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-edgerton-city-mayor,18152,Edgerton,mayor,2,2018 2020 2022 2024 2026
+mn-edina-city-council,18188,Edina,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-effie-city-council,18260,Effie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-effie-city-mayor,18260,Effie,mayor,2,2018 2020 2022 2024 2026
+mn-eitzen-city-council,18368,Eitzen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eitzen-city-mayor,18368,Eitzen,mayor,2,2018 2020 2022 2024 2026
+mn-elba-city-council,18386,Elba,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-elba-city-mayor,18386,Elba,mayor,2,2018 2020 2022 2024 2026
+mn-elbow-lake-city-council,18458,Elbow Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elgin-city-council,18530,Elgin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elgin-city-mayor,18530,Elgin,mayor,2,2018 2020 2022 2024 2026
+mn-elizabeth-city-council,18566,Elizabeth,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elizabeth-city-mayor,18566,Elizabeth,mayor,2,2018 2020 2022 2024 2026
+mn-elk-river-city-council,18674,Elk River,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elk-river-city-mayor,18674,Elk River,mayor,4,2018 2022 2026
+mn-elko-new-market-city-council,18662,Elko New Market,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elko-new-market-city-mayor,18662,Elko New Market,mayor,2,2018 2020 2022 2024 2026
+mn-elkton-city-council,18728,Elkton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elkton-city-mayor,18728,Elkton,mayor,2,2018 2020 2022 2024 2026
+mn-ellendale-city-council,18746,Ellendale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ellendale-city-mayor,18746,Ellendale,mayor,2,2018 2020 2022 2024 2026
+mn-ellsworth-city-council,18836,Ellsworth,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ellsworth-city-mayor,18836,Ellsworth,mayor,4,2018 2022 2026
+mn-elmdale-city-council,18872,Elmdale,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-elmdale-city-mayor,18872,Elmdale,mayor,2,2018 2020 2022 2024 2026
+mn-elmore-city-council,18998,Elmore,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elmore-city-mayor,18998,Elmore,mayor,2,2018 2020 2022 2024 2026
+mn-elrosa-city-council,19088,Elrosa,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-elrosa-city-mayor,19088,Elrosa,mayor,2,2018 2020 2022 2024 2026
+mn-ely-city-council,19142,Ely,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-ely-city-mayor,19142,Ely,mayor,2,2018 2020 2022 2024 2026
+mn-elysian-city-council,19160,Elysian,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-elysian-city-mayor,19160,Elysian,mayor,2,2018 2020 2022 2024 2026
+mn-emily-city-council,19286,Emily,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-emily-city-mayor,19286,Emily,mayor,2,2018 2020 2022 2024 2026
+mn-emmons-city-council,19340,Emmons,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-emmons-city-mayor,19340,Emmons,mayor,2,2018 2020 2022 2024 2026
+mn-erhard-city-council,19556,Erhard,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-erhard-city-mayor,19556,Erhard,mayor,2,2018 2020 2022 2024 2026
+mn-erskine-city-council,19700,Erskine,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-erskine-city-mayor,19700,Erskine,mayor,4,2018 2022 2026
+mn-evansville-city-council,19898,Evansville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-evansville-city-mayor,19898,Evansville,mayor,2,2018 2020 2022 2024 2026
+mn-eveleth-city-council,19934,Eveleth,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eveleth-city-mayor,19934,Eveleth,mayor,2,2018 2020 2022 2024 2026
+mn-excelsior-city-council,20078,Excelsior,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-excelsior-city-mayor,20078,Excelsior,mayor,2,2018 2020 2022 2024 2026
+mn-eyota-city-council,20114,Eyota,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-eyota-city-mayor,20114,Eyota,mayor,2,2018 2020 2022 2024 2026
+mn-fairfax-city-mayor,20222,Fairfax,mayor,2,2018 2020 2022 2024 2026
+mn-fairmont-city-mayor,20330,Fairmont,mayor,4,2018 2022 2026
+mn-faribault-city-council,20546,Faribault,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-farmington-city-council,20618,Farmington,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-farwell-city-council,20690,Farwell,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-farwell-city-mayor,20690,Farwell,mayor,2,2018 2020 2022 2024 2026
+mn-federal-dam-city-mayor,20798,Federal Dam,mayor,2,2018 2020 2022 2024 2026
+mn-felton-city-council,20834,Felton,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-felton-city-mayor,20834,Felton,mayor,2,2018 2020 2022 2024 2026
+mn-fergus-falls-city-council,20906,Fergus Falls,city-council,4,2018:4 2020:4 2022:4 2024:4 2026:4
+mn-fertile-city-council,20978,Fertile,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-fertile-city-mayor,20978,Fertile,mayor,2,2018 2020 2022 2024 2026
+mn-fifty-lakes-city-council,21032,Fifty Lakes,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-fifty-lakes-city-mayor,21032,Fifty Lakes,mayor,2,2018 2020 2022 2024 2026
+mn-finlayson-city-council,21122,Finlayson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-finlayson-city-mayor,21122,Finlayson,mayor,2,2018 2020 2022 2024 2026
+mn-fisher-city-council,21158,Fisher,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-fisher-city-mayor,21158,Fisher,mayor,2,2018 2020 2022 2024 2026
+mn-flensburg-city-council,21266,Flensburg,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-flensburg-city-mayor,21266,Flensburg,mayor,2,2018 2020 2022 2024 2026
+mn-floodwood-city-council,21338,Floodwood,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-floodwood-city-mayor,21338,Floodwood,mayor,2,2018 2020 2022 2024 2026
+mn-florence-city-council,21410,Florence,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-florence-city-mayor,21410,Florence,mayor,2,2018 2020 2022 2024 2026
+mn-foley-city-council,21536,Foley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-foley-city-mayor,21536,Foley,mayor,2,2018 2020 2022 2024 2026
+mn-forada-city-council,21608,Forada,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-forada-city-mayor,21608,Forada,mayor,2,2018 2020 2022 2024 2026
+mn-forest-lake-city-council,21770,Forest Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-forest-lake-city-mayor,21770,Forest Lake,mayor,2,2018 2020 2022 2024 2026
+mn-foreston-city-mayor,21824,Foreston,mayor,2,2018 2020 2022 2024 2026
+mn-fort-ripley-city-council,21932,Fort Ripley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-fosston-city-council,21986,Fosston,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-fosston-city-mayor,21986,Fosston,mayor,2,2018 2020 2022 2024 2026
+mn-fountain-city-council,22094,Fountain,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-fountain-city-mayor,22094,Fountain,mayor,2,2018 2020 2022 2024 2026
+mn-foxhome-city-mayor,22202,Foxhome,mayor,2,2018 2020 2022 2024 2026
+mn-franklin-city-council,22364,Franklin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-franklin-city-mayor,22364,Franklin,mayor,2,2018 2020 2022 2024 2026
+mn-frazee-city-council,22472,Frazee,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-frazee-city-mayor,22472,Frazee,mayor,4,2018 2022 2026
+mn-freeborn-city-council,22526,Freeborn,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-freeborn-city-mayor,22526,Freeborn,mayor,2,2018 2020 2022 2024 2026
+mn-freeport-city-council,22652,Freeport,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-freeport-city-mayor,22652,Freeport,mayor,2,2018 2020 2022 2024 2026
+mn-fridley-city-council,22814,Fridley,city-council,4,2018:3 2020:1 2022:3 2024:1 2026:3
+mn-frost-city-mayor,22940,Frost,mayor,2,2018 2020 2022 2024 2026
+mn-fulda-city-council,22958,Fulda,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-fulda-city-mayor,22958,Fulda,mayor,2,2018 2020 2022 2024 2026
+mn-funkley-city-mayor,22976,Funkley,mayor,4,2018 2020 2022 2026
+mn-garfield-city-council,23120,Garfield,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-garfield-city-mayor,23120,Garfield,mayor,2,2018 2020 2022 2024 2026
+mn-garrison-city-mayor,23192,Garrison,mayor,2,2018 2020 2022 2024 2026
+mn-garvin-city-council,23228,Garvin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-garvin-city-mayor,23228,Garvin,mayor,2,2018 2020 2022 2024 2026
+mn-gary-city-council,23246,Gary,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-gary-city-mayor,23246,Gary,mayor,2,2018 2020 2022 2024 2026
+mn-gaylord-city-council,23300,Gaylord,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-gem-lake-city-council,23318,Gem Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-geneva-city-council,23354,Geneva,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-genola-city-council,23444,Genola,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-georgetown-city-council,23498,Georgetown,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-georgetown-city-mayor,23498,Georgetown,mayor,2,2018 2020 2022 2024 2026
+mn-ghent-city-council,23660,Ghent,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ghent-city-mayor,23660,Ghent,mayor,2,2018 2020 2022 2024 2026
+mn-gibbon-city-council,23678,Gibbon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-gibbon-city-mayor,23678,Gibbon,mayor,2,2018 2020 2022 2024 2026
+mn-gilbert-city-council,23714,Gilbert,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-gilbert-city-mayor,23714,Gilbert,mayor,2,2018 2020 2022 2024 2026
+mn-gilman-city-council,23804,Gilman,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-gilman-city-mayor,23804,Gilman,mayor,2,2018 2020 2022 2024 2026
+mn-glencoe-city-council,23948,Glencoe,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-glenville-city-council,24056,Glenville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-glenville-city-mayor,24056,Glenville,mayor,2,2018 2020 2022 2024 2026
+mn-glenwood-city-council,24074,Glenwood,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-glenwood-city-mayor,24074,Glenwood,mayor,4,2018 2022 2026
+mn-glyndon-city-council,24182,Glyndon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-gonvick-city-mayor,24344,Gonvick,mayor,2,2018 2020 2022 2024 2026
+mn-good-thunder-city-council,24506,Good Thunder,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-good-thunder-city-mayor,24506,Good Thunder,mayor,2,2018 2020 2022 2024 2026
+mn-goodhue-city-council,24398,Goodhue,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-goodhue-city-mayor,24398,Goodhue,mayor,2,2018 2020 2022 2024 2026
+mn-goodridge-city-mayor,24470,Goodridge,mayor,2,2018 2020 2022 2024 2026
+mn-goodview-city-council,24524,Goodview,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-goodview-city-mayor,24524,Goodview,mayor,2,2018 2020 2022 2024 2026
+mn-graceville-city-mayor,24758,Graceville,mayor,2,2018 2020 2022 2024 2026
+mn-granada-city-council,24884,Granada,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-granada-city-mayor,24884,Granada,mayor,4,2018 2022 2026
+mn-grand-marais-city-mayor,24992,Grand Marais,mayor,2,2018 2020 2022 2024 2026
+mn-grand-meadow-city-council,25010,Grand Meadow,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grand-meadow-city-mayor,25010,Grand Meadow,mayor,2,2018 2020 2022 2024 2026
+mn-grand-rapids-city-council,25118,Grand Rapids,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grand-rapids-city-mayor,25118,Grand Rapids,mayor,2,2018 2020 2022 2024 2026
+mn-granite-falls-city-council,25280,Granite Falls,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-grant-city-council,25334,Grant,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grasston-city-council,25424,Grasston,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grasston-city-mayor,25424,Grasston,mayor,2,2018 2020 2022 2024 2026
+mn-green-isle-city-council,25658,Green Isle,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-greenbush-city-council,25604,Greenbush,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-greenbush-city-mayor,25604,Greenbush,mayor,2,2018 2020 2022 2024 2026
+mn-greenfield-city-council,25622,Greenfield,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-greenfield-city-mayor,25622,Greenfield,mayor,2,2018 2020 2022 2024 2026
+mn-greenwald-city-council,25874,Greenwald,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-greenwald-city-mayor,25874,Greenwald,mayor,2,2018 2020 2022 2024 2026
+mn-greenwood-city-council,25918,Greenwood,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grey-eagle-city-council,26000,Grey Eagle,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grey-eagle-city-mayor,26000,Grey Eagle,mayor,2,2018 2020 2022 2024 2026
+mn-grove-city-city-council,26126,Grove City,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grove-city-city-mayor,26126,Grove City,mayor,2,2018 2020 2022 2024 2026
+mn-grygla-city-council,26216,Grygla,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-grygla-city-mayor,26216,Grygla,mayor,2,2018 2020 2022 2024 2026
+mn-gully-city-mayor,26270,Gully,mayor,2,2018 2020 2022 2024 2026
+mn-hackensack-city-council,26378,Hackensack,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hadley-city-council,26450,Hadley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hadley-city-mayor,26450,Hadley,mayor,2,2018 2020 2022 2024 2026
+mn-hallock-city-council,26576,Hallock,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-halma-city-council,26612,Halma,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-halstad-city-mayor,26630,Halstad,mayor,2,2018 2020 2022 2024 2026
+mn-ham-lake-city-council,26738,Ham Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ham-lake-city-mayor,26738,Ham Lake,mayor,4,2018 2022 2026
+mn-hamburg-city-council,26666,Hamburg,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hamburg-city-mayor,26666,Hamburg,mayor,4,2018 2022 2026
+mn-hammond-city-council,26828,Hammond,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-hammond-city-mayor,26828,Hammond,mayor,4,2018 2022 2026
+mn-hampton-city-council,26864,Hampton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hancock-city-mayor,26936,Hancock,mayor,2,2018 2020 2022 2024 2026
+mn-hanley-falls-city-council,26972,Hanley Falls,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hanley-falls-city-mayor,26972,Hanley Falls,mayor,2,2018 2020 2022 2024 2026
+mn-hanover-city-council,26990,Hanover,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hanska-city-council,27008,Hanska,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hanska-city-mayor,27008,Hanska,mayor,2,2018 2020 2022 2024 2026
+mn-harding-city-council,27098,Harding,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-harding-city-mayor,27098,Harding,mayor,4,2018 2022 2026
+mn-hardwick-city-council,27116,Hardwick,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hardwick-city-mayor,27116,Hardwick,mayor,2,2018 2020 2022 2024 2026
+mn-harmony-city-council,27188,Harmony,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-harmony-city-mayor,27188,Harmony,mayor,2,2018 2020 2022 2024 2026
+mn-harris-city-mayor,27278,Harris,mayor,2,2018 2020 2022 2024 2026
+mn-hartland-city-council,27404,Hartland,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hartland-city-mayor,27404,Hartland,mayor,2,2018 2020 2022 2024 2026
+mn-hastings-city-council,27530,Hastings,city-council,4,2018:2 2020:4 2022:2 2024:4 2026:2
+mn-hastings-city-mayor,27530,Hastings,mayor,4,2018 2022 2026
+mn-hatfield-city-council,27566,Hatfield,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hatfield-city-mayor,27566,Hatfield,mayor,2,2018 2020 2022 2024 2026
+mn-hawley-city-council,27746,Hawley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hawley-city-mayor,27746,Hawley,mayor,2,2018 2020 2022 2024 2026
+mn-hayfield-city-council,27872,Hayfield,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hayfield-city-mayor,27872,Hayfield,mayor,4,2018 2022 2026
+mn-hayward-city-council,27944,Hayward,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hayward-city-mayor,27944,Hayward,mayor,2,2018 2020 2022 2024 2026
+mn-hector-city-council,28124,Hector,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hector-city-mayor,28124,Hector,mayor,2,2018 2020 2022 2024 2026
+mn-heidelberg-city-council,28214,Heidelberg,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-henderson-city-council,28394,Henderson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-henderson-city-mayor,28394,Henderson,mayor,2,2018 2020 2022 2024 2026
+mn-hendricks-city-council,28430,Hendricks,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hendricks-city-mayor,28430,Hendricks,mayor,2,2018 2020 2022 2024 2026
+mn-hendrum-city-council,28484,Hendrum,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-henning-city-council,28520,Henning,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-henning-city-mayor,28520,Henning,mayor,2,2018 2020 2022 2024 2026
+mn-henriette-city-council,28574,Henriette,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-henriette-city-mayor,28574,Henriette,mayor,4,2018 2022 2026
+mn-herman-city-council,28646,Herman,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hermantown-city-council,28682,Hermantown,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-heron-lake-city-council,28700,Heron Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-heron-lake-city-mayor,28700,Heron Lake,mayor,2,2018 2020 2022 2024 2026
+mn-hewitt-city-council,28754,Hewitt,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hewitt-city-mayor,28754,Hewitt,mayor,2,2018 2020 2022 2024 2026
+mn-hibbing-city-mayor,28790,Hibbing,mayor,4,2018 2022 2026
+mn-hill-city-city-council,29096,Hill City,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hill-city-city-mayor,29096,Hill City,mayor,2,2018 2020 2022 2024 2026
+mn-hillman-city-council,29150,Hillman,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-hills-city-council,29204,Hills,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hilltop-city-council,29258,Hilltop,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hilltop-city-mayor,29258,Hilltop,mayor,4,2018 2022 2026
+mn-hinckley-city-council,29294,Hinckley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hinckley-city-mayor,29294,Hinckley,mayor,2,2018 2020 2022 2024 2026
+mn-hitterdal-city-council,29402,Hitterdal,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hitterdal-city-mayor,29402,Hitterdal,mayor,2,2018 2020 2022 2024 2026
+mn-hoffman-city-council,29474,Hoffman,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hoffman-city-mayor,29474,Hoffman,mayor,2,2018 2020 2022 2024 2026
+mn-hokah-city-council,29510,Hokah,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hokah-city-mayor,29510,Hokah,mayor,2,2018 2020 2022 2024 2026
+mn-holdingford-city-council,29582,Holdingford,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-holdingford-city-mayor,29582,Holdingford,mayor,2,2018 2020 2022 2024 2026
+mn-holland-city-council,29618,Holland,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-holland-city-mayor,29618,Holland,mayor,2,2018 2020 2022 2024 2026
+mn-hollandale-city-council,29636,Hollandale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hollandale-city-mayor,29636,Hollandale,mayor,4,2018 2022 2026
+mn-holloway-city-council,29672,Holloway,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-holloway-city-mayor,29672,Holloway,mayor,2,2018 2020 2022 2024 2026
+mn-holt-city-mayor,29870,Holt,mayor,2,2018 2020 2022 2024 2026
+mn-houston-city-council,30230,Houston,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-houston-city-mayor,30230,Houston,mayor,2,2018 2020 2022 2024 2026
+mn-howard-lake-city-council,30284,Howard Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-howard-lake-city-mayor,30284,Howard Lake,mayor,2,2018 2020 2022 2024 2026
+mn-hoyt-lakes-city-council,30302,Hoyt Lakes,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hoyt-lakes-city-mayor,30302,Hoyt Lakes,mayor,2,2018 2020 2022 2024 2026
+mn-hugo-city-council,30392,Hugo,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hugo-city-mayor,30392,Hugo,mayor,2,2018 2020 2022 2024 2026
+mn-humboldt-city-mayor,30446,Humboldt,mayor,2,2018 2020 2022 2024 2026
+mn-hutchinson-city-council,30644,Hutchinson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-hutchinson-city-mayor,30644,Hutchinson,mayor,2,2018 2020 2022 2024 2026
+mn-ihlen-city-council,30806,Ihlen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ihlen-city-mayor,30806,Ihlen,mayor,2,2018 2020 2022 2024 2026
+mn-international-falls-city-council,31040,International Falls,city-council,4,2018:3 2020:1 2022:3 2024:1 2026:3
+mn-inver-grove-heights-city-council,31076,Inver Grove Heights,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-iona-city-council,31094,Iona,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-iona-city-mayor,31094,Iona,mayor,2,2018 2020 2022 2024 2026
+mn-ironton-city-council,31274,Ironton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ironton-city-mayor,31274,Ironton,mayor,2,2018 2020 2022 2024 2026
+mn-isanti-city-council,31328,Isanti,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-isanti-city-mayor,31328,Isanti,mayor,4,2018 2022 2026
+mn-isle-city-mayor,31472,Isle,mayor,2,2018 2020 2022 2024 2026
+mn-ivanhoe-city-council,31526,Ivanhoe,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ivanhoe-city-mayor,31526,Ivanhoe,mayor,2,2018 2020 2022 2024 2026
+mn-jackson-city-council,31562,Jackson,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-jackson-city-mayor,31562,Jackson,mayor,4,2018 2022 2026
+mn-janesville-city-mayor,31706,Janesville,mayor,2,2018 2020 2022 2024 2026
+mn-jasper-city-mayor,31760,Jasper,mayor,2,2018 2020 2022 2024 2026
+mn-jeffers-city-council,31796,Jeffers,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-jeffers-city-mayor,31796,Jeffers,mayor,2,2018 2020 2022 2024 2026
+mn-jenkins-city-council,31832,Jenkins,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-jenkins-city-mayor,31832,Jenkins,mayor,2,2018 2020 2022 2024 2026
+mn-johnson-city-council,32012,Johnson,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-johnson-city-mayor,32012,Johnson,mayor,2,2018 2020 2022 2024 2026
+mn-jordan-city-council,32174,Jordan,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-kandiyohi-city-council,32372,Kandiyohi,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kandiyohi-city-mayor,32372,Kandiyohi,mayor,2,2018 2020 2022 2024 2026
+mn-karlstad-city-council,32444,Karlstad,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-karlstad-city-mayor,32444,Karlstad,mayor,4,2018 2022 2026
+mn-kasota-city-council,32462,Kasota,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kasota-city-mayor,32462,Kasota,mayor,2,2018 2020 2022 2024 2026
+mn-kasson-city-council,32498,Kasson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kasson-city-mayor,32498,Kasson,mayor,2,2018 2020 2022 2024 2026
+mn-keewatin-city-mayor,32570,Keewatin,mayor,2,2018 2020 2022 2024 2026
+mn-kelliher-city-council,32606,Kelliher,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kelliher-city-mayor,32606,Kelliher,mayor,2,2018 2020 2022 2024 2026
+mn-kellogg-city-council,32642,Kellogg,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kellogg-city-mayor,32642,Kellogg,mayor,2,2018 2020 2022 2024 2026
+mn-kennedy-city-council,32732,Kennedy,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kennedy-city-mayor,32732,Kennedy,mayor,4,2018 2022 2026
+mn-kenneth-city-council,32750,Kenneth,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kenneth-city-mayor,32750,Kenneth,mayor,2,2018 2020 2022 2024 2026
+mn-kensington-city-council,32768,Kensington,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kensington-city-mayor,32768,Kensington,mayor,2,2018 2020 2022 2024 2026
+mn-kent-city-council,32786,Kent,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kent-city-mayor,32786,Kent,mayor,2,2018 2020 2022 2024 2026
+mn-kenyon-city-council,32840,Kenyon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kenyon-city-mayor,32840,Kenyon,mayor,2,2018 2020 2022 2024 2026
+mn-kerkhoven-city-mayor,32876,Kerkhoven,mayor,2,2018 2020 2022 2024 2026
+mn-kettle-river-city-council,32966,Kettle River,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kettle-river-city-mayor,32966,Kettle River,mayor,2,2018 2020 2022 2024 2026
+mn-kiester-city-council,33056,Kiester,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kiester-city-mayor,33056,Kiester,mayor,2,2018 2020 2022 2024 2026
+mn-kilkenny-city-mayor,33110,Kilkenny,mayor,2,2018 2020 2022 2024 2026
+mn-kimball-city-council,33164,Kimball,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kingston-city-council,33344,Kingston,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-kingston-city-mayor,33344,Kingston,mayor,2,2018 2020 2022 2024 2026
+mn-kinney-city-mayor,33416,Kinney,mayor,2,2018 2020 2022 2024 2026
+mn-la-crescent-city-council,33866,La Crescent,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-la-crescent-city-mayor,33866,La Crescent,mayor,2,2018 2020 2022 2024 2026
+mn-la-prairie-city-council,35648,La Prairie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-la-prairie-city-mayor,35648,La Prairie,mayor,2,2018 2020 2022 2024 2026
+mn-la-salle-city-council,35702,La Salle,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-la-salle-city-mayor,35702,La Salle,mayor,2,2018 2020 2022 2024 2026
+mn-lafayette-city-council,33920,Lafayette,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lafayette-city-mayor,33920,Lafayette,mayor,2,2018 2020 2022 2024 2026
+mn-lake-benton-city-mayor,34100,Lake Benton,mayor,2,2018 2020 2022 2024 2026
+mn-lake-bronson-city-council,34136,Lake Bronson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lake-bronson-city-mayor,34136,Lake Bronson,mayor,2,2018 2020 2022 2024 2026
+mn-lake-city-city-council,34172,Lake City,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-lake-crystal-city-council,34190,Lake Crystal,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lake-crystal-city-mayor,34190,Lake Crystal,mayor,2,2018 2020 2022 2024 2026
+mn-lake-elmo-city-council,34244,Lake Elmo,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lake-henry-city-council,34478,Lake Henry,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lake-lillian-city-mayor,34676,Lake Lillian,mayor,2,2018 2020 2022 2024 2026
+mn-lake-park-city-council,34784,Lake Park,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lake-shore-city-council,34928,Lake Shore,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lake-st-croix-beach-city-mayor,34865,Lake St. Croix Beach,mayor,2,2018 2020 2022 2024 2026
+mn-lake-wilson-city-council,35198,Lake Wilson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lake-wilson-city-mayor,35198,Lake Wilson,mayor,2,2018 2020 2022 2024 2026
+mn-lakefield-city-council,34316,Lakefield,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lakefield-city-mayor,34316,Lakefield,mayor,2,2018 2020 2022 2024 2026
+mn-lakeland-city-council,34622,Lakeland,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lakeland-city-mayor,34622,Lakeland,mayor,2,2018 2020 2022 2024 2026
+mn-lakeland-shores-city-council,34658,Lakeland Shores,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lakeland-shores-city-mayor,34658,Lakeland Shores,mayor,2,2018 2020 2022 2024 2026
+mn-lakeville-city-council,35180,Lakeville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lakeville-city-mayor,35180,Lakeville,mayor,4,2018 2022 2026
+mn-lamberton-city-council,35288,Lamberton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lamberton-city-mayor,35288,Lamberton,mayor,2,2018 2020 2022 2024 2026
+mn-lancaster-city-council,35378,Lancaster,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lancaster-city-mayor,35378,Lancaster,mayor,2,2018 2020 2022 2024 2026
+mn-landfall-city-council,35414,Landfall,city-council,4,2018:3 2020:1 2022:3 2024:1 2026:3
+mn-lanesboro-city-council,35450,Lanesboro,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lanesboro-city-mayor,35450,Lanesboro,mayor,2,2018 2020 2022 2024 2026
+mn-laporte-city-council,35612,Laporte,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-laporte-city-mayor,35612,Laporte,mayor,2,2018 2020 2022 2024 2026
+mn-lastrup-city-council,35720,Lastrup,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-lauderdale-city-council,35738,Lauderdale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lauderdale-city-mayor,35738,Lauderdale,mayor,2,2018 2020 2022 2024 2026
+mn-le-center-city-council,36134,Le Center,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-le-center-city-mayor,36134,Le Center,mayor,2,2018 2020 2022 2024 2026
+mn-le-roy-city-mayor,36620,Le Roy,mayor,2,2018 2020 2022 2024 2026
+mn-le-sueur-city-council,36746,Le Sueur,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-lengby-city-council,36404,Lengby,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lengby-city-mayor,36404,Lengby,mayor,2,2018 2020 2022 2024 2026
+mn-leonard-city-council,36494,Leonard,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-leonard-city-mayor,36494,Leonard,mayor,4,2018 2022 2026
+mn-leonidas-city-mayor,36530,Leonidas,mayor,2,2018 2020 2022 2024 2026
+mn-lester-prairie-city-council,36728,Lester Prairie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lester-prairie-city-mayor,36728,Lester Prairie,mayor,2,2018 2020 2022 2024 2026
+mn-lewiston-city-council,36800,Lewiston,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lewiston-city-mayor,36800,Lewiston,mayor,2,2018 2020 2022 2024 2026
+mn-lewisville-city-council,36818,Lewisville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lewisville-city-mayor,36818,Lewisville,mayor,2,2018 2020 2022 2024 2026
+mn-lexington-city-council,36836,Lexington,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lexington-city-mayor,36836,Lexington,mayor,2,2018 2020 2022 2024 2026
+mn-lilydale-city-council,37016,Lilydale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lilydale-city-mayor,37016,Lilydale,mayor,2,2018 2020 2022 2024 2026
+mn-lindstrom-city-council,37304,Lindstrom,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lindstrom-city-mayor,37304,Lindstrom,mayor,2,2018 2020 2022 2024 2026
+mn-lismore-city-council,37412,Lismore,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lismore-city-mayor,37412,Lismore,mayor,2,2018 2020 2022 2024 2026
+mn-litchfield-city-council,37448,Litchfield,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-litchfield-city-mayor,37448,Litchfield,mayor,4,2018 2022 2026
+mn-little-canada-city-council,37502,Little Canada,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-little-canada-city-mayor,37502,Little Canada,mayor,2,2018 2020 2022 2024 2026
+mn-little-falls-city-council,37556,Little Falls,city-council,4,2018:4 2020:3 2022:4 2024:3 2026:4
+mn-little-falls-city-mayor,37556,Little Falls,mayor,4,2018 2022 2026
+mn-littlefork-city-council,37592,Littlefork,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-littlefork-city-mayor,37592,Littlefork,mayor,2,2018 2020 2022 2024 2026
+mn-long-beach-city-council,37970,Long Beach,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-long-beach-city-mayor,37970,Long Beach,mayor,2,2018 2020 2022 2024 2026
+mn-long-lake-city-council,38006,Long Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-long-lake-city-mayor,38006,Long Lake,mayor,2,2018 2020 2022 2024 2026
+mn-long-prairie-city-council,38060,Long Prairie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-long-prairie-city-mayor,38060,Long Prairie,mayor,2,2018 2020 2022 2024 2026
+mn-longville-city-council,38114,Longville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-longville-city-mayor,38114,Longville,mayor,2,2018 2020 2022 2024 2026
+mn-loretto-city-council,38222,Loretto,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-loretto-city-mayor,38222,Loretto,mayor,2,2018 2020 2022 2024 2026
+mn-louisburg-city-council,38258,Louisburg,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-louisburg-city-mayor,38258,Louisburg,mayor,2,2018 2020 2022 2024 2026
+mn-lowry-city-mayor,38366,Lowry,mayor,2,2018 2020 2022 2024 2026
+mn-lucan-city-council,38420,Lucan,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lucan-city-mayor,38420,Lucan,mayor,2,2018 2020 2022 2024 2026
+mn-luverne-city-council,38564,Luverne,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lyle-city-council,38654,Lyle,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-lyle-city-mayor,38654,Lyle,mayor,2,2018 2020 2022 2024 2026
+mn-lynd-city-council,38708,Lynd,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mabel-city-council,38888,Mabel,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mabel-city-mayor,38888,Mabel,mayor,2,2018 2020 2022 2024 2026
+mn-madelia-city-mayor,39230,Madelia,mayor,4,2018 2022 2026
+mn-madison-city-council,39266,Madison,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-madison-city-mayor,39266,Madison,mayor,2,2018 2020 2022 2024 2026
+mn-madison-lake-city-council,39320,Madison Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-madison-lake-city-mayor,39320,Madison Lake,mayor,4,2018 2022 2026
+mn-magnolia-city-council,39338,Magnolia,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-magnolia-city-mayor,39338,Magnolia,mayor,2,2018 2020 2022 2024 2026
+mn-mahnomen-city-council,39392,Mahnomen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mahnomen-city-mayor,39392,Mahnomen,mayor,2,2018 2020 2022 2024 2026
+mn-manchester-city-council,39716,Manchester,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-manchester-city-mayor,39716,Manchester,mayor,2,2018 2020 2022 2024 2026
+mn-manhattan-beach-city-council,39806,Manhattan Beach,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-manhattan-beach-city-mayor,39806,Manhattan Beach,mayor,4,2018 2022 2026
+mn-mankato-city-council,39878,Mankato,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-mankato-city-mayor,39878,Mankato,mayor,4,2018 2022 2026
+mn-mantorville-city-council,39986,Mantorville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mantorville-city-mayor,39986,Mantorville,mayor,2,2018 2020 2022 2024 2026
+mn-maple-grove-city-council,40166,Maple Grove,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-maple-grove-city-mayor,40166,Maple Grove,mayor,4,2018 2022 2026
+mn-maple-lake-city-council,40220,Maple Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-maple-lake-city-mayor,40220,Maple Lake,mayor,2,2018 2020 2022 2024 2026
+mn-maple-plain-city-council,40256,Maple Plain,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mapleton-city-council,40310,Mapleton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mapleton-city-mayor,40310,Mapleton,mayor,2,2018 2020 2022 2024 2026
+mn-mapleview-city-council,40346,Mapleview,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mapleview-city-mayor,40346,Mapleview,mayor,2,2018 2020 2022 2024 2026
+mn-maplewood-city-council,40382,Maplewood,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-maplewood-city-mayor,40382,Maplewood,mayor,4,2018 2022 2026
+mn-marble-city-council,40418,Marble,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-marble-city-mayor,40418,Marble,mayor,2,2018 2020 2022 2024 2026
+mn-marietta-city-council,40526,Marietta,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-marietta-city-mayor,40526,Marietta,mayor,2,2018 2020 2022 2024 2026
+mn-marine-on-st-croix-city-council,40562,Marine On St. Croix,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-marine-on-st-croix-city-mayor,40562,Marine On St. Croix,mayor,2,2018 2020 2022 2024 2026
+mn-marshall-city-council,40688,Marshall,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-mayer-city-council,41138,Mayer,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mayer-city-mayor,41138,Mayer,mayor,2,2018 2020 2022 2024 2026
+mn-maynard-city-council,41210,Maynard,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-maynard-city-mayor,41210,Maynard,mayor,2,2018 2020 2022 2024 2026
+mn-mazeppa-city-council,41282,Mazeppa,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mazeppa-city-mayor,41282,Mazeppa,mayor,2,2018 2020 2022 2024 2026
+mn-mcgrath-city-council,38996,Mcgrath,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mcgrath-city-mayor,38996,Mcgrath,mayor,2,2018 2020 2022 2024 2026
+mn-mcgregor-city-council,39014,Mcgregor,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mcgregor-city-mayor,39014,Mcgregor,mayor,2,2018 2020 2022 2024 2026
+mn-mcintosh-city-council,39050,Mcintosh,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mcintosh-city-mayor,39050,Mcintosh,mayor,2,2018 2020 2022 2024 2026
+mn-mckinley-city-council,39140,Mckinley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mckinley-city-mayor,39140,Mckinley,mayor,2,2018 2020 2022 2024 2026
+mn-meadowlands-city-council,41372,Meadowlands,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-meadowlands-city-mayor,41372,Meadowlands,mayor,2,2018 2020 2022 2024 2026
+mn-medicine-lake-city-mayor,41462,Medicine Lake,mayor,2,2018 2020 2022 2024 2026
+mn-medina-city-council,41480,Medina,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-medina-city-mayor,41480,Medina,mayor,2,2018 2020 2022 2024 2026
+mn-meire-grove-city-council,41534,Meire Grove,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-melrose-city-council,41570,Melrose,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-melrose-city-mayor,41570,Melrose,mayor,4,2018 2022 2026
+mn-menahga-city-council,41660,Menahga,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-menahga-city-mayor,41660,Menahga,mayor,2,2018 2020 2022 2024 2026
+mn-mendota-city-mayor,41678,Mendota,mayor,2,2018 2020 2022 2024 2026
+mn-mendota-heights-city-council,41696,Mendota Heights,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mendota-heights-city-mayor,41696,Mendota Heights,mayor,2,2018 2020 2022 2024 2026
+mn-mentor-city-council,41714,Mentor,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mentor-city-mayor,41714,Mentor,mayor,2,2018 2020 2022 2024 2026
+mn-middle-river-city-council,41912,Middle River,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-middle-river-city-mayor,41912,Middle River,mayor,2,2018 2020 2022 2024 2026
+mn-miesville-city-council,42092,Miesville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-miesville-city-mayor,42092,Miesville,mayor,2,2018 2020 2022 2024 2026
+mn-milaca-city-council,42110,Milaca,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-milaca-city-mayor,42110,Milaca,mayor,2,2018 2020 2022 2024 2026
+mn-milan-city-council,42146,Milan,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-milan-city-mayor,42146,Milan,mayor,2,2018 2020 2022 2024 2026
+mn-millerville-city-council,42254,Millerville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-millerville-city-mayor,42254,Millerville,mayor,2,2018 2020 2022 2024 2026
+mn-millville-city-council,42290,Millville,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-millville-city-mayor,42290,Millville,mayor,2,2018 2020 2022 2024 2026
+mn-milroy-city-council,42362,Milroy,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-milroy-city-mayor,42362,Milroy,mayor,2,2018 2020 2022 2024 2026
+mn-miltona-city-council,42398,Miltona,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-miltona-city-mayor,42398,Miltona,mayor,2,2018 2020 2022 2024 2026
+mn-minneiska-city-council,43036,Minneiska,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-minneiska-city-mayor,43036,Minneiska,mayor,2,2018 2020 2022 2024 2026
+mn-minneota-city-council,43126,Minneota,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-minneota-city-mayor,43126,Minneota,mayor,2,2018 2020 2022 2024 2026
+mn-minnesota-city-city-council,43144,Minnesota City,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-minnesota-city-city-mayor,43144,Minnesota City,mayor,2,2018 2020 2022 2024 2026
+mn-minnesota-lake-city-council,43198,Minnesota Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-minnesota-lake-city-mayor,43198,Minnesota Lake,mayor,2,2018 2020 2022 2024 2026
+mn-minnetrista-city-council,43306,Minnetrista,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mizpah-city-council,43540,Mizpah,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mizpah-city-mayor,43540,Mizpah,mayor,2,2018 2020 2022 2024 2026
+mn-montevideo-city-council,43720,Montevideo,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-montevideo-city-mayor,43720,Montevideo,mayor,2,2018 2020 2022 2024 2026
+mn-montgomery-city-council,43738,Montgomery,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-montgomery-city-mayor,43738,Montgomery,mayor,2,2018 2020 2022 2024 2026
+mn-monticello-city-council,43774,Monticello,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-monticello-city-mayor,43774,Monticello,mayor,2,2018 2020 2022 2024 2026
+mn-montrose-city-council,43810,Montrose,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-moorhead-city-council,43864,Moorhead,city-council,4,2018:4 2020:4 2022:4 2024:4 2026:4
+mn-moorhead-city-mayor,43864,Moorhead,mayor,4,2018 2022 2026
+mn-moose-lake-city-council,43954,Moose Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-moose-lake-city-mayor,43954,Moose Lake,mayor,2,2018 2020 2022 2024 2026
+mn-mora-city-council,44044,Mora,city-council,4,2018:1 2020:3 2022:1 2024:3 2026:1
+mn-mora-city-mayor,44044,Mora,mayor,4,2018 2022 2026
+mn-morgan-city-council,44116,Morgan,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-morgan-city-mayor,44116,Morgan,mayor,2,2018 2020 2022 2024 2026
+mn-morris-city-council,44242,Morris,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-morris-city-mayor,44242,Morris,mayor,4,2018 2022 2026
+mn-morristown-city-council,44296,Morristown,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-morristown-city-mayor,44296,Morristown,mayor,2,2018 2020 2022 2024 2026
+mn-morton-city-mayor,44368,Morton,mayor,2,2018 2020 2022 2024 2026
+mn-motley-city-council,44422,Motley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-motley-city-mayor,44422,Motley,mayor,2,2018 2020 2022 2024 2026
+mn-mound-city-council,44476,Mound,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mound-city-mayor,44476,Mound,mayor,2,2018 2020 2022 2024 2026
+mn-mounds-view-city-council,44530,Mounds View,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mounds-view-city-mayor,44530,Mounds View,mayor,2,2018 2020 2022 2024 2026
+mn-mountain-iron-city-council,44548,Mountain Iron,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mountain-iron-city-mayor,44548,Mountain Iron,mayor,2,2018 2020 2022 2024 2026
+mn-mountain-lake-city-council,44566,Mountain Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-mountain-lake-city-mayor,44566,Mountain Lake,mayor,2,2018 2020 2022 2024 2026
+mn-murdock-city-council,44818,Murdock,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-murdock-city-mayor,44818,Murdock,mayor,2,2018 2020 2022 2024 2026
+mn-myrtle-city-council,44890,Myrtle,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-myrtle-city-mayor,44890,Myrtle,mayor,4,2018 2022 2026
+mn-nashua-city-mayor,44944,Nashua,mayor,2,2018 2020 2022 2024 2026
+mn-nashwauk-city-council,44980,Nashwauk,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nashwauk-city-mayor,44980,Nashwauk,mayor,2,2018 2020 2022 2024 2026
+mn-nassau-city-mayor,45016,Nassau,mayor,2,2018 2020 2022 2024 2026
+mn-nelson-city-council,45106,Nelson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nelson-city-mayor,45106,Nelson,mayor,2,2018 2020 2022 2024 2026
+mn-nerstrand-city-council,45196,Nerstrand,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nerstrand-city-mayor,45196,Nerstrand,mayor,2,2018 2020 2022 2024 2026
+mn-nevis-city-council,45340,Nevis,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nevis-city-mayor,45340,Nevis,mayor,2,2018 2020 2022 2024 2026
+mn-new-auburn-city-council,45376,New Auburn,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-new-auburn-city-mayor,45376,New Auburn,mayor,2,2018 2020 2022 2024 2026
+mn-new-brighton-city-mayor,45430,New Brighton,mayor,2,2020 2022 2024 2026
+mn-new-germany-city-council,45556,New Germany,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-new-germany-city-mayor,45556,New Germany,mayor,2,2018 2020 2022 2024 2026
+mn-new-london-city-mayor,45682,New London,mayor,2,2018 2020 2022 2024 2026
+mn-new-munich-city-council,45772,New Munich,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-new-munich-city-mayor,45772,New Munich,mayor,2,2018 2020 2022 2024 2026
+mn-new-prague-city-council,45808,New Prague,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-new-prague-city-mayor,45808,New Prague,mayor,2,2018 2020 2022 2024 2026
+mn-new-richland-city-mayor,45862,New Richland,mayor,2,2018 2020 2022 2024 2026
+mn-new-trier-city-council,46024,New Trier,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-new-trier-city-mayor,46024,New Trier,mayor,2,2018 2020 2022 2024 2026
+mn-new-ulm-city-council,46042,New Ulm,city-council,4,2018:2 2020:3 2022:2 2024:3 2026:2
+mn-new-ulm-city-mayor,46042,New Ulm,mayor,4,2018 2022 2026
+mn-new-york-mills-city-council,46060,New York Mills,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-new-york-mills-city-mayor,46060,New York Mills,mayor,2,2018 2020 2022 2024 2026
+mn-newfolden-city-council,45520,Newfolden,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-newfolden-city-mayor,45520,Newfolden,mayor,2,2018 2020 2022 2024 2026
+mn-newport-city-council,45790,Newport,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nicollet-city-council,46150,Nicollet,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nicollet-city-mayor,46150,Nicollet,mayor,2,2018 2020 2022 2024 2026
+mn-nielsville-city-council,46258,Nielsville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nielsville-city-mayor,46258,Nielsville,mayor,2,2018 2020 2022 2024 2026
+mn-nimrod-city-council,46294,Nimrod,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-nimrod-city-mayor,46294,Nimrod,mayor,2,2018 2020 2022 2024 2026
+mn-nisswa-city-council,46348,Nisswa,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nisswa-city-mayor,46348,Nisswa,mayor,2,2018 2020 2022 2024 2026
+mn-norcross-city-council,46492,Norcross,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-norcross-city-mayor,46492,Norcross,mayor,4,2018 2022 2026
+mn-north-branch-city-council,46798,North Branch,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-north-branch-city-mayor,46798,North Branch,mayor,2,2018 2020 2022 2024 2026
+mn-north-mankato-city-council,47068,North Mankato,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-north-mankato-city-mayor,47068,North Mankato,mayor,2,2018 2020 2022 2024 2026
+mn-north-oaks-city-council,47104,North Oaks,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-north-oaks-city-mayor,47104,North Oaks,mayor,2,2018 2020 2022 2024 2026
+mn-north-st-paul-city-council,47221,North St. Paul,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-north-st-paul-city-mayor,47221,North St. Paul,mayor,4,2018 2022 2026
+mn-northfield-city-council,46924,Northfield,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-northome-city-mayor,47122,Northome,mayor,2,2018 2020 2022 2024 2026
+mn-northrop-city-council,47212,Northrop,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-northrop-city-mayor,47212,Northrop,mayor,4,2018 2022 2026
+mn-norwood-young-america-city-council,47520,Norwood Young America,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-norwood-young-america-city-mayor,47520,Norwood Young America,mayor,2,2018 2020 2022 2024 2026
+mn-nowthen-city-council,47536,Nowthen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-nowthen-city-mayor,47536,Nowthen,mayor,2,2018 2020 2022 2024 2026
+mn-oak-grove-city-council,47690,Oak Grove,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-oak-grove-city-mayor,47690,Oak Grove,mayor,4,2018 2022 2026
+mn-oak-park-heights-city-council,47914,Oak Park Heights,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-oakdale-city-council,47680,Oakdale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-oakdale-city-mayor,47680,Oakdale,mayor,4,2018 2022 2026
+mn-odessa-city-council,48058,Odessa,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-odessa-city-mayor,48058,Odessa,mayor,2,2018 2020 2022 2024 2026
+mn-odin-city-council,48094,Odin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-odin-city-mayor,48094,Odin,mayor,2,2018 2020 2022 2024 2026
+mn-ogema-city-council,48130,Ogema,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-ogilvie-city-council,48166,Ogilvie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-okabena-city-council,48184,Okabena,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-okabena-city-mayor,48184,Okabena,mayor,2,2018 2020 2022 2024 2026
+mn-oklee-city-council,48202,Oklee,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-oklee-city-mayor,48202,Oklee,mayor,2,2018 2020 2022 2024 2026
+mn-olivia-city-council,48256,Olivia,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-olivia-city-mayor,48256,Olivia,mayor,2,2018 2020 2022 2024 2026
+mn-onamia-city-council,48310,Onamia,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-onamia-city-mayor,48310,Onamia,mayor,4,2018 2020 2022 2026
+mn-ormsby-city-council,48562,Ormsby,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ormsby-city-mayor,48562,Ormsby,mayor,2,2018 2020 2022 2024 2026
+mn-orono-city-council,48580,Orono,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-oronoco-city-council,48598,Oronoco,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-oronoco-city-mayor,48598,Oronoco,mayor,2,2018 2020 2022 2024 2026
+mn-orr-city-council,48634,Orr,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-orr-city-mayor,48634,Orr,mayor,2,2018 2020 2022 2024 2026
+mn-ortonville-city-council,48706,Ortonville,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-osakis-city-council,48796,Osakis,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-osakis-city-mayor,48796,Osakis,mayor,2,2018 2020 2022 2024 2026
+mn-oslo-city-mayor,48976,Oslo,mayor,2,2018 2020 2022 2024 2026
+mn-osseo-city-council,49012,Osseo,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-osseo-city-mayor,49012,Osseo,mayor,2,2018 2020 2022 2024 2026
+mn-ostrander-city-mayor,49030,Ostrander,mayor,2,2018 2020 2022 2024 2026
+mn-otsego-city-council,49138,Otsego,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ottertail-city-council,49210,Ottertail,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ottertail-city-mayor,49210,Ottertail,mayor,2,2018 2020 2022 2024 2026
+mn-owatonna-city-council,49300,Owatonna,city-council,4,2018:4 2020:3 2022:4 2024:3 2026:4
+mn-palisade-city-council,49498,Palisade,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-palisade-city-mayor,49498,Palisade,mayor,2,2018 2020 2022 2024 2026
+mn-park-rapids-city-council,49768,Park Rapids,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-park-rapids-city-mayor,49768,Park Rapids,mayor,2,2018 2020 2022 2024 2026
+mn-parkers-prairie-city-council,49732,Parkers Prairie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-parkers-prairie-city-mayor,49732,Parkers Prairie,mayor,2,2018 2020 2022 2024 2026
+mn-paynesville-city-council,49966,Paynesville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-paynesville-city-mayor,49966,Paynesville,mayor,4,2018 2020 2022 2026
+mn-pease-city-council,50056,Pease,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-pease-city-mayor,50056,Pease,mayor,4,2018 2022 2026
+mn-pelican-rapids-city-council,50164,Pelican Rapids,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pelican-rapids-city-mayor,50164,Pelican Rapids,mayor,2,2018 2020 2022 2024 2026
+mn-pemberton-city-council,50200,Pemberton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pemberton-city-mayor,50200,Pemberton,mayor,2,2018 2020 2022 2024 2026
+mn-pennock-city-mayor,50344,Pennock,mayor,2,2018 2020 2022 2024 2026
+mn-pequot-lakes-city-council,50416,Pequot Lakes,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pequot-lakes-city-mayor,50416,Pequot Lakes,mayor,2,2018 2020 2022 2024 2026
+mn-perham-city-council,50470,Perham,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-perham-city-mayor,50470,Perham,mayor,2,2018 2020 2022 2024 2026
+mn-perley-city-council,50506,Perley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-perley-city-mayor,50506,Perley,mayor,2,2018 2022 2024 2026
+mn-peterson-city-mayor,50596,Peterson,mayor,2,2018 2020 2022 2024 2026
+mn-pierz-city-council,50776,Pierz,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-pierz-city-mayor,50776,Pierz,mayor,2,2018 2020 2022 2024 2026
+mn-pillager-city-council,50902,Pillager,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pillager-city-mayor,50902,Pillager,mayor,2,2018 2020 2022 2024 2026
+mn-pine-city-city-council,51064,Pine City,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pine-city-city-mayor,51064,Pine City,mayor,2,2018 2020 2022 2024 2026
+mn-pine-island-city-council,51136,Pine Island,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pine-island-city-mayor,51136,Pine Island,mayor,2,2018 2020 2022 2024 2026
+mn-pine-river-city-council,51280,Pine River,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pine-river-city-mayor,51280,Pine River,mayor,2,2018 2020 2022 2024 2026
+mn-pine-springs-city-council,51316,Pine Springs,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pine-springs-city-mayor,51316,Pine Springs,mayor,2,2018 2020 2022 2024 2026
+mn-pipestone-city-council,51388,Pipestone,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-pipestone-city-mayor,51388,Pipestone,mayor,2,2018 2020 2022 2024 2026
+mn-plainview-city-mayor,51424,Plainview,mayor,2,2018 2020 2022 2024 2026
+mn-plato-city-council,51460,Plato,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-plato-city-mayor,51460,Plato,mayor,4,2018 2022 2026
+mn-plummer-city-mayor,51712,Plummer,mayor,2,2018 2020 2022 2024 2026
+mn-plymouth-city-council,51730,Plymouth,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-plymouth-city-mayor,51730,Plymouth,mayor,4,2018 2022 2026
+mn-porter-city-mayor,52144,Porter,mayor,2,2018 2020 2022 2024 2026
+mn-preston-city-council,52450,Preston,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-preston-city-mayor,52450,Preston,mayor,2,2018 2020 2022 2024 2026
+mn-princeton-city-council,52522,Princeton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-princeton-city-mayor,52522,Princeton,mayor,2,2018 2020 2022 2024 2026
+mn-prinsburg-city-council,52558,Prinsburg,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-prinsburg-city-mayor,52558,Prinsburg,mayor,2,2018 2020 2022 2024 2026
+mn-prior-lake-city-council,52594,Prior Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-proctor-city-council,52630,Proctor,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-proctor-city-mayor,52630,Proctor,mayor,2,2018 2020 2022 2024 2026
+mn-quamba-city-council,52756,Quamba,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-quamba-city-mayor,52756,Quamba,mayor,2,2018 2020 2022 2024 2026
+mn-racine-city-council,52882,Racine,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-racine-city-mayor,52882,Racine,mayor,2,2018 2020 2022 2024 2026
+mn-ramsey-city-council,53026,Ramsey,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-randall-city-council,53080,Randall,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-randall-city-mayor,53080,Randall,mayor,2,2018 2020 2022 2024 2026
+mn-randolph-city-council,53098,Randolph,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-randolph-city-mayor,53098,Randolph,mayor,2,2018 2020 2022 2024 2026
+mn-ranier-city-council,53134,Ranier,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-raymond-city-council,53296,Raymond,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-raymond-city-mayor,53296,Raymond,mayor,2,2018 2020 2022 2024 2026
+mn-red-lake-falls-city-council,53476,Red Lake Falls,city-council,4,2018:2 2020:3 2022:2 2024:3 2026:2
+mn-red-lake-falls-city-mayor,53476,Red Lake Falls,mayor,2,2018 2020 2022 2024 2026
+mn-redwood-falls-city-council,53656,Redwood Falls,city-council,4,2018:2 2020:3 2022:2 2024:3 2026:2
+mn-redwood-falls-city-mayor,53656,Redwood Falls,mayor,4,2018 2022 2026
+mn-regal-city-council,53710,Regal,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-remer-city-council,53782,Remer,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-renville-city-council,53890,Renville,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-revere-city-council,53908,Revere,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-revere-city-mayor,53908,Revere,mayor,2,2018 2020 2022 2024 2026
+mn-rice-city-council,53998,Rice,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rice-city-mayor,53998,Rice,mayor,2,2018 2020 2022 2024 2026
+mn-rice-lake-city-council,54060,Rice Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-richfield-city-council,54214,Richfield,city-council,4,2018:1 2020:3 2022:1 2024:3 2026:1
+mn-richfield-city-mayor,54214,Richfield,mayor,4,2018 2022 2026
+mn-richmond-city-council,54268,Richmond,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-richmond-city-mayor,54268,Richmond,mayor,2,2018 2020 2022 2024 2026
+mn-richville-city-council,54340,Richville,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-richville-city-mayor,54340,Richville,mayor,4,2018 2022 2026
+mn-riverton-city-council,54736,Riverton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-riverton-city-mayor,54736,Riverton,mayor,2,2018 2020 2022 2024 2026
+mn-robbinsdale-city-council,54808,Robbinsdale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rochester-city-council,54880,Rochester,city-council,4,2018:3 2020:4 2022:3 2024:4 2026:3
+mn-rochester-city-mayor,54880,Rochester,mayor,4,2018 2022 2026
+mn-rock-creek-city-council,54934,Rock Creek,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rock-creek-city-mayor,54934,Rock Creek,mayor,2,2018 2020 2022 2024 2026
+mn-rockford-city-council,55006,Rockford,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rockville-city-council,55078,Rockville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rogers-city-council,55186,Rogers,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rogers-city-mayor,55186,Rogers,mayor,2,2018 2020 2022 2024 2026
+mn-rollingstone-city-council,55276,Rollingstone,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rollingstone-city-mayor,55276,Rollingstone,mayor,2,2018 2020 2022 2024 2026
+mn-roosevelt-city-council,55438,Roosevelt,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-roosevelt-city-mayor,55438,Roosevelt,mayor,2,2020 2022 2024 2026
+mn-roscoe-city-council,55510,Roscoe,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-roscoe-city-mayor,55510,Roscoe,mayor,2,2018 2020 2022 2024 2026
+mn-rose-creek-city-council,55600,Rose Creek,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rose-creek-city-mayor,55600,Rose Creek,mayor,2,2018 2020 2022 2024 2026
+mn-roseau-city-council,55546,Roseau,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-roseau-city-mayor,55546,Roseau,mayor,2,2018 2020 2022 2024 2026
+mn-rosemount-city-council,55726,Rosemount,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rosemount-city-mayor,55726,Rosemount,mayor,4,2018 2022 2026
+mn-roseville-city-council,55852,Roseville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-roseville-city-mayor,55852,Roseville,mayor,4,2018 2022 2026
+mn-rothsay-city-mayor,56014,Rothsay,mayor,2,2018 2020 2022 2024 2026
+mn-round-lake-city-council,56086,Round Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-royalton-city-council,56176,Royalton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-royalton-city-mayor,56176,Royalton,mayor,4,2018 2022 2026
+mn-rush-city-city-mayor,56266,Rush City,mayor,2,2018 2020 2022 2024 2026
+mn-rushford-village-city-council,56302,Rushford Village,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rushford-village-city-mayor,56302,Rushford Village,mayor,2,2018 2020 2022 2024 2026
+mn-rushmore-city-council,56338,Rushmore,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-rushmore-city-mayor,56338,Rushmore,mayor,4,2018 2022 2026
+mn-russell-city-council,56428,Russell,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-russell-city-mayor,56428,Russell,mayor,2,2018 2020 2022 2024 2026
+mn-ruthton-city-council,56482,Ruthton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ruthton-city-mayor,56482,Ruthton,mayor,2,2018 2020 2022 2024 2026
+mn-rutledge-city-council,56518,Rutledge,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-rutledge-city-mayor,56518,Rutledge,mayor,2,2018 2020 2022 2024 2026
+mn-sabin-city-council,56554,Sabin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sabin-city-mayor,56554,Sabin,mayor,2,2018 2020 2022 2024 2026
+mn-sanborn-city-council,58306,Sanborn,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sanborn-city-mayor,58306,Sanborn,mayor,2,2018 2020 2022 2024 2026
+mn-sandstone-city-council,58396,Sandstone,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sargeant-city-council,58576,Sargeant,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sargeant-city-mayor,58576,Sargeant,mayor,2,2020 2022 2024 2026
+mn-sartell-city-council,58612,Sartell,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sartell-city-mayor,58612,Sartell,mayor,4,2018 2022 2026
+mn-sauk-centre-city-council,58648,Sauk Centre,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sauk-centre-city-mayor,58648,Sauk Centre,mayor,4,2018 2022 2026
+mn-sauk-rapids-city-council,58684,Sauk Rapids,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-scanlon-city-council,58936,Scanlon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-scanlon-city-mayor,58936,Scanlon,mayor,4,2018 2022 2026
+mn-seaforth-city-council,59098,Seaforth,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-seaforth-city-mayor,59098,Seaforth,mayor,2,2018 2020 2022 2024 2026
+mn-sebeka-city-council,59152,Sebeka,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sebeka-city-mayor,59152,Sebeka,mayor,2,2018 2020 2022 2024 2026
+mn-sedan-city-council,59188,Sedan,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-sedan-city-mayor,59188,Sedan,mayor,2,2018 2020 2022 2024 2026
+mn-shafer-city-council,59314,Shafer,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-shafer-city-mayor,59314,Shafer,mayor,4,2018 2022 2026
+mn-shakopee-city-council,59350,Shakopee,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-shakopee-city-mayor,59350,Shakopee,mayor,4,2018 2022 2026
+mn-shelly-city-council,59566,Shelly,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-shelly-city-mayor,59566,Shelly,mayor,2,2018 2020 2022 2024 2026
+mn-sherburn-city-council,59620,Sherburn,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sherburn-city-mayor,59620,Sherburn,mayor,2,2018 2020 2022 2024 2026
+mn-shevlin-city-mayor,59782,Shevlin,mayor,4,2018 2022 2026
+mn-shoreview-city-council,59998,Shoreview,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-shoreview-city-mayor,59998,Shoreview,mayor,2,2018 2020 2022 2024 2026
+mn-shorewood-city-council,60016,Shorewood,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-silver-bay-city-council,60250,Silver Bay,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-silver-bay-city-mayor,60250,Silver Bay,mayor,2,2018 2020 2022 2024 2026
+mn-silver-lake-city-mayor,60376,Silver Lake,mayor,2,2018 2020 2022 2024 2026
+mn-skyline-city-council,60754,Skyline,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-skyline-city-mayor,60754,Skyline,mayor,2,2018 2020 2022 2024 2026
+mn-slayton-city-council,60808,Slayton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-slayton-city-mayor,60808,Slayton,mayor,2,2018 2020 2022 2024 2026
+mn-sleepy-eye-city-council,60844,Sleepy Eye,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-sobieski-city-council,61006,Sobieski,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-solway-city-mayor,61114,Solway,mayor,2,2018 2020 2022 2024 2026
+mn-south-haven-city-mayor,61402,South Haven,mayor,2,2018 2020 2022 2024 2026
+mn-south-st-paul-city-council,61492,South St. Paul,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-spicer-city-mayor,61690,Spicer,mayor,2,2018 2020 2022 2024 2026
+mn-spring-grove-city-council,61852,Spring Grove,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-spring-grove-city-mayor,61852,Spring Grove,mayor,2,2018 2020 2022 2024 2026
+mn-spring-hill-city-council,61888,Spring Hill,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-spring-hill-city-mayor,61888,Spring Hill,mayor,2,2018 2020 2022 2024 2026
+mn-spring-lake-park-city-council,61996,Spring Lake Park,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-spring-lake-park-city-mayor,61996,Spring Lake Park,mayor,4,2018 2022 2026
+mn-spring-park-city-council,62014,Spring Park,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-spring-park-city-mayor,62014,Spring Park,mayor,2,2018 2020 2022 2024 2026
+mn-spring-valley-city-council,62104,Spring Valley,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-spring-valley-city-mayor,62104,Spring Valley,mayor,2,2018 2020 2022 2024 2026
+mn-springfield-city-council,61816,Springfield,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-squaw-lake-city-council,62284,Squaw Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-squaw-lake-city-mayor,62284,Squaw Lake,mayor,2,2018 2020 2022 2024 2026
+mn-st-anthony-city-council,56698,St. Anthony,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-anthony-city-mayor,56698,St. Anthony,mayor,2,2018 2020 2022 2024 2026
+mn-st-augusta-city-council,56724,St. Augusta,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-augusta-city-mayor,56724,St. Augusta,mayor,2,2018 2020 2022 2024 2026
+mn-st-bonifacius-city-council,56770,St Bonifacius,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-bonifacius-city-mayor,56770,St Bonifacius,mayor,2,2018 2020 2022 2024 2026
+mn-st-charles-city-council,56788,St. Charles,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-charles-city-mayor,56788,St. Charles,mayor,2,2018 2020 2022 2024 2026
+mn-st-clair-city-council,56824,St. Clair,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-clair-city-mayor,56824,St. Clair,mayor,2,2018 2020 2022 2024 2026
+mn-st-francis-city-council,56950,St. Francis,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-francis-city-mayor,56950,St. Francis,mayor,2,2018 2020 2022 2024 2026
+mn-st-hilaire-city-council,57022,St. Hilaire,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-hilaire-city-mayor,57022,St. Hilaire,mayor,2,2018 2020 2022 2024 2026
+mn-st-james-city-council,57040,St. James,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-st-james-city-mayor,57040,St. James,mayor,2,2018 2020 2022 2024 2026
+mn-st-joseph-city-council,57130,St. Joseph,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-joseph-city-mayor,57130,St. Joseph,mayor,2,2018 2020 2022 2024 2026
+mn-st-leo-city-council,57202,St. Leo,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-st-leo-city-mayor,57202,St. Leo,mayor,2,2018 2020 2022 2024 2026
+mn-st-martin-city-council,57238,St. Martin,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-martin-city-mayor,57238,St. Martin,mayor,2,2018 2020 2022 2024 2026
+mn-st-marys-point-city-council,57292,St. Marys Point,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-marys-point-city-mayor,57292,St. Marys Point,mayor,2,2018 2020 2022 2024 2026
+mn-st-michael-city-council,57346,St. Michael,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-michael-city-mayor,57346,St. Michael,mayor,2,2018 2020 2022 2024 2026
+mn-st-rosa-city-council,58072,St. Rosa,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-st-rosa-city-mayor,58072,St. Rosa,mayor,2,2018 2020 2022 2024 2026
+mn-st-stephen-city-council,58090,St. Stephen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-st-vincent-city-council,58144,St. Vincent,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-st-vincent-city-mayor,58144,St. Vincent,mayor,4,2018 2022 2026
+mn-stacy-city-council,62320,Stacy,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-stacy-city-mayor,62320,Stacy,mayor,2,2018 2020 2022 2024 2026
+mn-staples-city-council,62446,Staples,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-staples-city-mayor,62446,Staples,mayor,2,2018 2020 2022 2024 2026
+mn-starbuck-city-council,62500,Starbuck,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-starbuck-city-mayor,62500,Starbuck,mayor,2,2018 2020 2022 2024 2026
+mn-steen-city-council,62662,Steen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-steen-city-mayor,62662,Steen,mayor,2,2018 2020 2022 2024 2026
+mn-stephen-city-mayor,62698,Stephen,mayor,2,2018 2020 2022 2024 2026
+mn-stewart-city-council,62788,Stewart,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-stewart-city-mayor,62788,Stewart,mayor,2,2018 2020 2022 2024 2026
+mn-stewartville-city-council,62806,Stewartville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-stillwater-city-council,62824,Stillwater,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-stillwater-city-mayor,62824,Stillwater,mayor,4,2018 2022 2026
+mn-stockton-city-council,62896,Stockton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-stockton-city-mayor,62896,Stockton,mayor,2,2018 2020 2022 2024 2026
+mn-storden-city-council,63022,Storden,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-storden-city-mayor,63022,Storden,mayor,2,2018 2020 2022 2024 2026
+mn-strandquist-city-council,63112,Strandquist,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-strandquist-city-mayor,63112,Strandquist,mayor,2,2020 2022 2024 2026
+mn-strathcona-city-mayor,63130,Strathcona,mayor,4,2018 2020 2022 2026
+mn-sturgeon-lake-city-council,63220,Sturgeon Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sturgeon-lake-city-mayor,63220,Sturgeon Lake,mayor,2,2018 2020 2022 2024 2026
+mn-sunburg-city-council,63454,Sunburg,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sunburg-city-mayor,63454,Sunburg,mayor,2,2018 2020 2022 2024 2026
+mn-sunfish-lake-city-council,63544,Sunfish Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-sunfish-lake-city-mayor,63544,Sunfish Lake,mayor,2,2018 2020 2022 2024 2026
+mn-swanville-city-council,63778,Swanville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-swanville-city-mayor,63778,Swanville,mayor,2,2018 2020 2022 2024 2026
+mn-taconite-city-mayor,64048,Taconite,mayor,2,2018 2020 2022 2024 2026
+mn-tamarack-city-council,64156,Tamarack,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-tamarack-city-mayor,64156,Tamarack,mayor,2,2018 2020 2022 2024 2026
+mn-taopi-city-council,64210,Taopi,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-taunton-city-council,64264,Taunton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-taunton-city-mayor,64264,Taunton,mayor,2,2018 2020 2022 2024 2026
+mn-taylors-falls-city-council,64318,Taylors Falls,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-taylors-falls-city-mayor,64318,Taylors Falls,mayor,2,2018 2020 2022 2024 2026
+mn-tenstrike-city-mayor,64444,Tenstrike,mayor,4,2018 2020 2022 2026
+mn-thief-river-falls-city-council,64570,Thief River Falls,city-council,4,2018:4 2020:3 2022:4 2024:3 2026:4
+mn-thief-river-falls-city-mayor,64570,Thief River Falls,mayor,2,2018 2020 2022 2024 2026
+mn-tintah-city-council,64948,Tintah,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-tintah-city-mayor,64948,Tintah,mayor,2,2018 2020 2022 2024 2026
+mn-tonka-bay-city-council,65164,Tonka Bay,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-tonka-bay-city-mayor,65164,Tonka Bay,mayor,2,2018 2020 2022 2024 2026
+mn-tower-city-council,65272,Tower,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-tower-city-mayor,65272,Tower,mayor,4,2018 2022 2026
+mn-tracy-city-mayor,65308,Tracy,mayor,4,2018 2022 2026
+mn-trail-city-council,65344,Trail,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-trail-city-mayor,65344,Trail,mayor,2,2018 2020 2022 2024 2026
+mn-trimont-city-mayor,65470,Trimont,mayor,2,2018 2020 2022 2024 2026
+mn-trommald-city-council,65506,Trommald,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-trommald-city-mayor,65506,Trommald,mayor,2,2018 2020 2022 2024 2026
+mn-trosky-city-council,65542,Trosky,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-trosky-city-mayor,65542,Trosky,mayor,4,2018 2022 2026
+mn-truman-city-council,65668,Truman,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-truman-city-mayor,65668,Truman,mayor,2,2018 2020 2022 2024 2026
+mn-turtle-river-city-council,65794,Turtle River,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-turtle-river-city-mayor,65794,Turtle River,mayor,2,2018 2020 2022 2024 2026
+mn-twin-lakes-city-council,65920,Twin Lakes,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-twin-lakes-city-mayor,65920,Twin Lakes,mayor,2,2018 2020 2022 2024 2026
+mn-twin-valley-city-mayor,65938,Twin Valley,mayor,2,2018 2020 2022 2024 2026
+mn-two-harbors-city-council,65956,Two Harbors,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-tyler-city-mayor,66046,Tyler,mayor,2,2018 2020 2022 2024 2026
+mn-ulen-city-council,66136,Ulen,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-ulen-city-mayor,66136,Ulen,mayor,2,2018 2020 2022 2024 2026
+mn-underwood-city-mayor,66172,Underwood,mayor,2,2018 2020 2022 2024 2026
+mn-upsala-city-mayor,66334,Upsala,mayor,2,2018 2020 2022 2024 2026
+mn-urbank-city-council,66388,Urbank,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-urbank-city-mayor,66388,Urbank,mayor,2,2018 2020 2022 2024 2026
+mn-utica-city-council,66424,Utica,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-utica-city-mayor,66424,Utica,mayor,2,2018 2020 2022 2024 2026
+mn-vadnais-heights-city-council,66460,Vadnais Heights,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-vadnais-heights-city-mayor,66460,Vadnais Heights,mayor,2,2018 2020 2022 2024 2026
+mn-vergas-city-council,66766,Vergas,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-vergas-city-mayor,66766,Vergas,mayor,2,2018 2020 2022 2024 2026
+mn-vermillion-city-council,66802,Vermillion,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-vermillion-city-mayor,66802,Vermillion,mayor,2,2018 2020 2022 2024 2026
+mn-verndale-city-council,66874,Verndale,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-verndale-city-mayor,66874,Verndale,mayor,2,2018 2020 2022 2024 2026
+mn-vernon-center-city-council,66910,Vernon Center,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-vernon-center-city-mayor,66910,Vernon Center,mayor,2,2018 2020 2022 2024 2026
+mn-vesta-city-council,66982,Vesta,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-vesta-city-mayor,66982,Vesta,mayor,2,2018 2020 2022 2024 2026
+mn-victoria-city-council,67036,Victoria,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-viking-city-council,67090,Viking,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-viking-city-mayor,67090,Viking,mayor,2,2018 2020 2022 2024 2026
+mn-villard-city-mayor,67144,Villard,mayor,2,2018 2020 2022 2024 2026
+mn-vining-city-council,67216,Vining,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-vining-city-mayor,67216,Vining,mayor,2,2018 2020 2022 2024 2026
+mn-virginia-city-council,67288,Virginia,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-virginia-city-mayor,67288,Virginia,mayor,4,2018 2022 2026
+mn-wabasha-city-council,67378,Wabasha,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-wabasha-city-mayor,67378,Wabasha,mayor,4,2018 2022 2026
+mn-wabasso-city-council,67396,Wabasso,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wabasso-city-mayor,67396,Wabasso,mayor,2,2018 2020 2022 2024 2026
+mn-waconia-city-council,67432,Waconia,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-waconia-city-mayor,67432,Waconia,mayor,2,2018 2020 2022 2024 2026
+mn-wadena-city-council,67504,Wadena,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wadena-city-mayor,67504,Wadena,mayor,2,2018 2020 2022 2024 2026
+mn-wahkon-city-council,67558,Wahkon,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wahkon-city-mayor,67558,Wahkon,mayor,2,2018 2020 2022 2024 2026
+mn-waite-park-city-council,67612,Waite Park,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-waite-park-city-mayor,67612,Waite Park,mayor,2,2018 2020 2022 2024 2026
+mn-waldorf-city-mayor,67756,Waldorf,mayor,2,2018 2020 2022 2024 2026
+mn-walker-city-council,67792,Walker,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-walker-city-mayor,67792,Walker,mayor,2,2018 2020 2022 2024 2026
+mn-walnut-grove-city-council,67846,Walnut Grove,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-walnut-grove-city-mayor,67846,Walnut Grove,mayor,2,2018 2020 2022 2024 2026
+mn-walters-city-mayor,67900,Walters,mayor,4,2018 2020 2022 2026
+mn-waltham-city-council,67918,Waltham,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-waltham-city-mayor,67918,Waltham,mayor,2,2018 2020 2022 2024 2026
+mn-wanamingo-city-council,67972,Wanamingo,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wanamingo-city-mayor,67972,Wanamingo,mayor,2,2018 2020 2022 2024 2026
+mn-wanda-city-council,68008,Wanda,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wanda-city-mayor,68008,Wanda,mayor,2,2018 2020 2022 2024 2026
+mn-warba-city-council,68080,Warba,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-warba-city-mayor,68080,Warba,mayor,2,2018 2020 2022 2024 2026
+mn-warren-city-council,68170,Warren,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-warren-city-mayor,68170,Warren,mayor,4,2018 2022 2026
+mn-warroad-city-council,68224,Warroad,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-warroad-city-mayor,68224,Warroad,mayor,2,2018 2020 2022 2024 2026
+mn-waseca-city-council,68296,Waseca,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-waseca-city-mayor,68296,Waseca,mayor,2,2018 2020 2022 2024 2026
+mn-watertown-city-council,68548,Watertown,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-watertown-city-mayor,68548,Watertown,mayor,2,2018 2020 2022 2024 2026
+mn-waterville-city-council,68584,Waterville,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-waterville-city-mayor,68584,Waterville,mayor,2,2018 2020 2022 2024 2026
+mn-watkins-city-council,68620,Watkins,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-watkins-city-mayor,68620,Watkins,mayor,2,2018 2020 2022 2024 2026
+mn-watson-city-council,68656,Watson,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-watson-city-mayor,68656,Watson,mayor,2,2018 2020 2022 2024 2026
+mn-waubun-city-council,68674,Waubun,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-waubun-city-mayor,68674,Waubun,mayor,2,2018 2020 2022 2024 2026
+mn-waverly-city-council,68764,Waverly,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-waverly-city-mayor,68764,Waverly,mayor,2,2018 2020 2022 2024 2026
+mn-wayzata-city-council,68818,Wayzata,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-welcome-city-council,69070,Welcome,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-welcome-city-mayor,69070,Welcome,mayor,2,2018 2020 2022 2024 2026
+mn-wells-city-council,69106,Wells,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wells-city-mayor,69106,Wells,mayor,2,2018 2020 2022 2024 2026
+mn-wendell-city-council,69142,Wendell,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-wendell-city-mayor,69142,Wendell,mayor,2,2018 2020 2022 2024 2026
+mn-west-concord-city-council,69304,West Concord,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-west-st-paul-city-council,69700,West St. Paul,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-west-st-paul-city-mayor,69700,West St. Paul,mayor,2,2018 2020 2022 2024 2026
+mn-west-union-city-council,69736,West Union,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-west-union-city-mayor,69736,West Union,mayor,2,2018 2020 2022 2024 2026
+mn-westbrook-city-council,69250,Westbrook,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-westbrook-city-mayor,69250,Westbrook,mayor,2,2018 2020 2022 2024 2026
+mn-westport-city-council,69628,Westport,city-council,4,2018:2 2020:1 2022:2 2024:1 2026:2
+mn-westport-city-mayor,69628,Westport,mayor,2,2018 2020 2022 2024 2026
+mn-whalan-city-mayor,69808,Whalan,mayor,2,2018 2020 2022 2024 2026
+mn-wheaton-city-council,69844,Wheaton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wheaton-city-mayor,69844,Wheaton,mayor,2,2018 2020 2022 2024 2026
+mn-wilder-city-mayor,70258,Wilder,mayor,2,2018 2020 2022 2024 2026
+mn-willernie-city-council,70366,Willernie,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-willernie-city-mayor,70366,Willernie,mayor,2,2018 2020 2022 2024 2026
+mn-williams-city-council,70402,Williams,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-williams-city-mayor,70402,Williams,mayor,2,2018 2020 2022 2024 2026
+mn-willmar-city-council,70420,Willmar,city-council,4,2018:4 2020:4 2022:4 2024:4 2026:4
+mn-willmar-city-mayor,70420,Willmar,mayor,4,2018 2022 2026
+mn-willow-river-city-council,70492,Willow River,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-willow-river-city-mayor,70492,Willow River,mayor,2,2018 2020 2022 2024 2026
+mn-wilmont-city-council,70582,Wilmont,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wilmont-city-mayor,70582,Wilmont,mayor,2,2018 2020 2022 2024 2026
+mn-wilton-city-mayor,70708,Wilton,mayor,2,2018 2020 2022 2024 2026
+mn-windom-city-council,70798,Windom,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-winger-city-council,70870,Winger,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-winger-city-mayor,70870,Winger,mayor,2,2018 2020 2022 2024 2026
+mn-winnebago-city-council,70924,Winnebago,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-winnebago-city-mayor,70924,Winnebago,mayor,2,2018 2020 2022 2024 2026
+mn-winona-city-council,71032,Winona,city-council,4,2018:3 2020:3 2022:3 2024:3 2026:3
+mn-winsted-city-mayor,71086,Winsted,mayor,2,2018 2020 2022 2024 2026
+mn-winthrop-city-council,71122,Winthrop,city-council,4,2018:3 2020:2 2022:3 2024:2 2026:3
+mn-winthrop-city-mayor,71122,Winthrop,mayor,2,2018 2020 2022 2024 2026
+mn-winton-city-council,71140,Winton,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-winton-city-mayor,71140,Winton,mayor,2,2018 2020 2022 2024 2026
+mn-wolf-lake-city-council,71338,Wolf Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wolf-lake-city-mayor,71338,Wolf Lake,mayor,2,2018 2020 2022 2024 2026
+mn-wolverton-city-council,71392,Wolverton,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wolverton-city-mayor,71392,Wolverton,mayor,2,2018 2020 2022 2024 2026
+mn-wood-lake-city-council,71446,Wood Lake,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wood-lake-city-mayor,71446,Wood Lake,mayor,2,2018 2020 2022 2024 2026
+mn-woodbury-city-council,71428,Woodbury,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-woodbury-city-mayor,71428,Woodbury,mayor,4,2018 2022 2026
+mn-woodland-city-council,71500,Woodland,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-woodstock-city-council,71680,Woodstock,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-woodstock-city-mayor,71680,Woodstock,mayor,2,2018 2020 2022 2024 2026
+mn-worthington-city-council,71734,Worthington,city-council,4,2018:2 2020:3 2022:2 2024:3 2026:2
+mn-worthington-city-mayor,71734,Worthington,mayor,4,2018 2022 2026
+mn-wrenshall-city-council,71788,Wrenshall,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wrenshall-city-mayor,71788,Wrenshall,mayor,2,2018 2020 2022 2024 2026
+mn-wright-city-council,71824,Wright,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wright-city-mayor,71824,Wright,mayor,2,2018 2020 2022 2024 2026
+mn-wykoff-city-council,71950,Wykoff,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-wykoff-city-mayor,71950,Wykoff,mayor,2,2018 2020 2022 2024 2026
+mn-wyoming-city-council,72022,Wyoming,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-zemple-city-council,72184,Zemple,city-council,4,2018:1 2020:2 2022:1 2024:2 2026:1
+mn-zemple-city-mayor,72184,Zemple,mayor,2,2018 2020 2022 2024 2026
+mn-zimmerman-city-council,72238,Zimmerman,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2
+mn-zumbro-falls-city-mayor,72310,Zumbro Falls,mayor,2,2018 2020 2022 2024 2026
+mn-zumbrota-city-council,72328,Zumbrota,city-council,4,2018:2 2020:2 2022:2 2024:2 2026:2

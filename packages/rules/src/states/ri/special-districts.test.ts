@@ -109,20 +109,76 @@ describe('Rhode Island special-districts part', () => {
     expect(await checkZoneProof(SUITE)).toEqual([]);
   });
 
-  it('ids carry the family prefix', () => {
-    // The pipeline's family test checks that data/templates/ri/special-districts.yaml names no id.
+  it('ids carry the family prefix and compute 2027 fire district dates and filing deadlines', () => {
+    const expectedIds = [
+      'ri_district_western_coventry',
+      'ri_district_richmond_carolina',
+      'ri_district_portsmouth_water_fire',
+      'ri_district_charlestown_fire',
+    ];
     expect(riSpecialDistrictsPart.family).toBe('special-districts');
-    expect(riSpecialDistrictsPart.schedules).toEqual([]);
-    expect(riSpecialDistrictsPart.trackSets).toEqual([]);
+    expect(riSpecialDistrictsPart.schedules).toEqual(expectedIds);
+    expect(riSpecialDistrictsPart.trackSets).toEqual(expectedIds);
     for (const id of [...riSpecialDistrictsPart.schedules, ...riSpecialDistrictsPart.trackSets]) {
       expect(id).toMatch(/^ri_district_[a-z0-9_]+$/);
     }
-    expect(rules.schedules).toEqual([]);
-    expect(rules.trackSets).toEqual([]);
+    expect(rules.schedules).toEqual(expectedIds);
+    expect(rules.trackSets).toEqual(expectedIds);
+
+    const wcfdOffice: OfficeRef = {
+      ...STRAY,
+      templateKey: 'western-coventry-fire-board',
+      schedule: 'ri_district_western_coventry',
+      trackSet: 'ri_district_western_coventry',
+      termYears: 3,
+    };
+    expect(rules.contests({ office: wcfdOffice, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-04-05',
+    ]);
+    const wcfdTracks = rules.filingTracks({
+      office: wcfdOffice,
+      contest: { date: '2027-04-05', kind: 'general', party: null },
+    });
+    expect(wcfdTracks[0]?.opensOn?.value).toBe('2026-12-01');
+    expect(wcfdTracks[0]?.closesOn.value).toBe('2026-12-31');
+
+    const rcfdOffice: OfficeRef = {
+      ...STRAY,
+      templateKey: 'richmond-carolina-fire-board',
+      schedule: 'ri_district_richmond_carolina',
+      trackSet: 'ri_district_richmond_carolina',
+      termYears: 3,
+    };
+    expect(rules.contests({ office: rcfdOffice, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-06-07',
+    ]);
+    const rcfdTracks = rules.filingTracks({
+      office: rcfdOffice,
+      contest: { date: '2027-06-07', kind: 'general', party: null },
+    });
+    expect(rcfdTracks[0]?.closesOn.value).toBe('2027-05-08');
+    expect(rcfdTracks[0]?.closesTime?.value).toBe('16:30');
+
+    const pwfdOffice: OfficeRef = {
+      ...STRAY,
+      templateKey: 'portsmouth-water-fire-board',
+      schedule: 'ri_district_portsmouth_water_fire',
+      trackSet: 'ri_district_portsmouth_water_fire',
+      termYears: 3,
+    };
+    expect(rules.contests({ office: pwfdOffice, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-06-09',
+    ]);
+    const pwfdTracks = rules.filingTracks({
+      office: pwfdOffice,
+      contest: { date: '2027-06-09', kind: 'general', party: null },
+    });
+    expect(pwfdTracks[0]?.closesOn.value).toBe('2027-05-10');
+    expect(pwfdTracks[0]?.closesTime?.value).toBe('16:00');
+    expect(pwfdTracks[0]?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
   });
 
   it('composes beside parts that own other ids', () => {
-    // An empty part claims nothing, so it never collides with another family at registration.
     const other: StateRulesPart = {
       family: 'other',
       schedules: ['ri_muni_november'],
@@ -138,8 +194,20 @@ describe('Rhode Island special-districts part', () => {
       holidays: federalHolidayCalendar('RI'),
       parts: [riSpecialDistrictsPart, other],
     });
-    expect(composed.schedules).toEqual(['ri_muni_november']);
-    expect(composed.trackSets).toEqual(['ri_muni_partisan']);
+    expect(composed.schedules).toEqual([
+      'ri_district_western_coventry',
+      'ri_district_richmond_carolina',
+      'ri_district_portsmouth_water_fire',
+      'ri_district_charlestown_fire',
+      'ri_muni_november',
+    ]);
+    expect(composed.trackSets).toEqual([
+      'ri_district_western_coventry',
+      'ri_district_richmond_carolina',
+      'ri_district_portsmouth_water_fire',
+      'ri_district_charlestown_fire',
+      'ri_muni_partisan',
+    ]);
   });
 
   it('one track of each kind', async () => {

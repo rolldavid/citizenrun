@@ -39,11 +39,11 @@ import {
   labelsCapOf,
   ledgerMonth,
   readLedgerObjects,
-  readStopped,
   writeLedgerObject,
   writeMonthTotal,
   writeStopped,
 } from './ledger.ts';
+import { PipelinePoolContext } from './pool-state.ts';
 
 export const PHRASES_DRAFT_KEY = 'pipeline-state/phrases-draft.yaml';
 /** As the extraction call (D-282). */
@@ -190,21 +190,32 @@ export async function runPhrasesDraft(
     return { status: 'skipped', reason: 'no_key' };
   }
   const month = ledgerMonth(ctx.now);
-  if ((await readStopped(ctx.bucket, month)) !== null) {
-    ctx.log.warn('ai.skipped', { command: 'phrases-draft', reason: 'month_stopped' });
-    return { status: 'skipped', reason: 'month_stopped' };
-  }
   const budget = requireAiBudget(ctx.env);
   const ai = deps.ai;
   if (ai === null) {
     throw new Error('no AI client although the key is set');
   }
+  const capMicroUsd = shareMicroUsd(budget);
   const ledgerObjects = await readLedgerObjects(ctx.bucket, month);
+  const poolCtx = await PipelinePoolContext.open({
+    ctx,
+    ai,
+    month,
+    totalCapMicroUsd: capMicroUsd,
+    ledgerObjects,
+    workflow: 'phrases-draft',
+    runIdPrefix: ctx.runId,
+  });
+  const startStopped = await poolCtx.checkStoppedOnStart();
+  if (startStopped !== null) {
+    ctx.log.warn('ai.skipped', { command: 'phrases-draft', reason: 'month_stopped' });
+    return { status: 'skipped', reason: 'month_stopped' };
+  }
   const session = new LedgerSession({
     runId: ctx.runId,
     workflow: 'phrases-draft',
     now: ctx.now,
-    capMicroUsd: shareMicroUsd(budget),
+    capMicroUsd,
     state: monthState(ledgerObjects),
     labelsCapMicroUsd: null,
     labelsState: monthState(ledgerObjects, 'labels'),
@@ -228,46 +239,71 @@ export async function runPhrasesDraft(
     for (const power of deps.powers) {
       const key = phraseDraftKey(power.id);
       const req = phraseDraftRequest(power, deps.issueNames);
-      // A direct call: the standard rates, not the batch rates.
-      const reserved = session.reserve(
-        key,
-        reservationMicroUsd(
-          AI_MODEL,
-          'standard',
-          req.estimatedPromptTokens,
-          PHRASES_DRAFT_MAX_TOKENS,
-        ),
+      const microUsd = reservationMicroUsd(
+        AI_MODEL,
+        'standard',
+        req.estimatedPromptTokens,
+        PHRASES_DRAFT_MAX_TOKENS,
       );
-      if (!reserved.ok) {
-        await writeStopped(ctx.bucket, month, 'share_exhausted', ctx.now);
-        ctx.log.warn('phrases_draft.stopped', { reason: 'share_exhausted', powerId: power.id });
-        stoppedAt = power.id;
-        break;
-      }
       let outcome: AiOutcome;
-      try {
-        outcome = await ai.createMessage(req, { key });
-      } catch (error) {
-        if (error instanceof UsageLimitError) {
-          session.drop([reserved.reservationId]);
-          // D-283: a normal state.
-          await writeStopped(ctx.bucket, month, 'workspace_limit', ctx.now);
-          ctx.log.warn('phrases_draft.stopped', {
-            reason: 'workspace_limit',
-            scope: error.scope,
-            powerId: power.id,
-          });
-          stoppedAt = power.id;
-          break;
-        }
-        if (error instanceof ProviderError) {
-          session.drop([reserved.reservationId]);
+      if (poolCtx.isTwoKeyMode) {
+        const result = await poolCtx.submitMessage({
+          customId: key,
+          microUsd,
+          request: req,
+          keyName: key,
+        });
+        if (!result.ok) {
+          if (result.kind === 'exhausted') {
+            ctx.log.warn('phrases_draft.stopped', { reason: result.reason, powerId: power.id });
+            stoppedAt = power.id;
+            break;
+          }
           failed.push({ powerId: power.id, reason: 'provider_error' });
           continue;
         }
-        throw error;
+        outcome = result.outcome;
+        const actualMicroUsd = costMicroUsd(AI_MODEL, 'standard', outcome.usage);
+        await poolCtx.settleMessage({
+          reservationId: result.reservationId,
+          key: result.key,
+          microUsd: actualMicroUsd,
+          usage: outcome.usage,
+        });
+        settledMicroUsd += actualMicroUsd;
+      } else {
+        // A direct call: the standard rates, not the batch rates.
+        const reserved = session.reserve(key, microUsd);
+        if (!reserved.ok) {
+          await writeStopped(ctx.bucket, month, 'share_exhausted', ctx.now);
+          ctx.log.warn('phrases_draft.stopped', { reason: 'share_exhausted', powerId: power.id });
+          stoppedAt = power.id;
+          break;
+        }
+        try {
+          outcome = await ai.createMessage(req, { key });
+        } catch (error) {
+          if (error instanceof UsageLimitError) {
+            session.drop([reserved.reservationId]);
+            // D-283: a normal state.
+            await writeStopped(ctx.bucket, month, 'workspace_limit', ctx.now);
+            ctx.log.warn('phrases_draft.stopped', {
+              reason: 'workspace_limit',
+              scope: error.scope,
+              powerId: power.id,
+            });
+            stoppedAt = power.id;
+            break;
+          }
+          if (error instanceof ProviderError) {
+            session.drop([reserved.reservationId]);
+            failed.push({ powerId: power.id, reason: 'provider_error' });
+            continue;
+          }
+          throw error;
+        }
+        settle(reserved.reservationId, outcome);
       }
-      settle(reserved.reservationId, outcome);
       if (outcome.kind !== 'end_turn') {
         failed.push({ powerId: power.id, reason: STOP_FAILURES[outcome.kind] });
         continue;
@@ -348,7 +384,7 @@ export function phrasesDraftCommand(deps: {
         return 2;
       }
       try {
-        if (ctx.env.ANTHROPIC_API_KEY !== null) {
+        if (ctx.env.ANTHROPIC_API_KEY !== null || (ctx.env.ANTHROPIC_API_KEY_2 ?? null) !== null) {
           // The budget is checked before the bucket is read, as every AI command does.
           requireAiBudget(ctx.env);
         }

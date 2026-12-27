@@ -642,4 +642,99 @@ describe('IN results contest map', () => {
       'in-allen-coroner',
     );
   });
+
+  it('resolves merged Carroll and Johnson county township contests (Tri-Township, Franklin Union Needham, Southern Johnson)', () => {
+    const mergedParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:180015', kind: 'county', name: 'Carroll County', parentKey: null },
+        { key: 'census:180081', kind: 'county', name: 'Johnson County', parentKey: null },
+        {
+          key: 'census:225541',
+          kind: 'township',
+          name: 'Tri-Township',
+          parentKey: 'census:180015',
+        },
+        {
+          key: 'census:163949',
+          kind: 'township',
+          name: 'Franklin Union Needham Township',
+          parentKey: 'census:180081',
+        },
+        {
+          key: 'census:163950',
+          kind: 'township',
+          name: 'Southern Johnson Township',
+          parentKey: 'census:180081',
+        },
+      ],
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'in-tri-township-trustee',
+          title: 'Tri-Township Trustee',
+          jurisdictionKey: 'census:225541',
+          districtKey: 'tiger:cousub:1801517236',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-tri-township-board',
+          title: 'Tri-Township Board',
+          jurisdictionKey: 'census:225541',
+          districtKey: 'tiger:cousub:1801517236',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'in-franklin-union-needham-trustee',
+          title: 'Franklin Union Needham Township Trustee',
+          jurisdictionKey: 'census:163949',
+          districtKey: 'tiger:cousub:1808125468',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'in-southern-johnson-trustee',
+          title: 'Southern Johnson Township Trustee',
+          jurisdictionKey: 'census:163950',
+          districtKey: 'tiger:cousub:1808133160',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('Tri-Township Township Trustee, Carroll County', { election_date: '2026-11-03' }),
+        mergedParse,
+      ),
+    ).toBe('in-tri-township-trustee');
+    expect(
+      resolveOffice(
+        row('Tri-Township Township Board Member, Carroll County', { election_date: '2026-11-03' }),
+        mergedParse,
+      ),
+    ).toBe('in-tri-township-board');
+    expect(
+      resolveOffice(
+        row('Franklin Union Needham Township Trustee, Johnson County', {
+          election_date: '2026-11-03',
+        }),
+        mergedParse,
+      ),
+    ).toBe('in-franklin-union-needham-trustee');
+    expect(
+      resolveOffice(
+        row('Southern Johnson Township Trustee, Johnson County', { election_date: '2026-11-03' }),
+        mergedParse,
+      ),
+    ).toBe('in-southern-johnson-trustee');
+  });
 });

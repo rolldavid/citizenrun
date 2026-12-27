@@ -7,10 +7,12 @@ import { BOfficeSchema, kebab, officeSlugBase } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import type { OfficeSlugRequest } from '../../lib/slug.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
-import { pickBoardSizeFromInventory } from '../contests/inventory.ts';
+import { isRegularInventoryContest, pickBoardSizeFromInventory } from '../contests/inventory.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { effectiveVerifiedBoardSize } from './board-sizes.ts';
+import type { StateVerifiedBoardSizes } from './board-sizes.ts';
 import type { FallbackPlan } from './offices.ts';
 import type { ExpandUnit } from './units.ts';
 
@@ -22,6 +24,7 @@ export type InventoryUnitOffice = {
   /** True for the office of a template `placeholder: true` entry (step 2). */
   readonly fromPlaceholderEntry: boolean;
   readonly slug: string;
+  readonly title?: string;
   readonly identity?: string;
   /** Template properties inherited when a template `placeholder: true` office is replaced. */
   readonly templateKey?: string | null;
@@ -59,6 +62,10 @@ export type InventoryOfficesInput = {
   readonly checkedAt: string;
   /** Stage 1's ward district keys (`ward:<place GEOID>:<label>`). */
   readonly wards: ReadonlySet<string>;
+  /** Verified per-unit board sizes and removals for the state (used to size mixed boards). */
+  readonly verifiedBoardSizes?: StateVerifiedBoardSizes;
+  /** Units where an official election result or explicit override names a mayor contest. */
+  readonly electedMayorUnits?: ReadonlySet<string>;
   readonly assignSlugs: (
     requests: readonly OfficeSlugRequest[],
     options?: { readonly retiredIdentities?: ReadonlySet<string> },
@@ -84,6 +91,61 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/**
+ * Sums regular ballot `vote_for` magnitudes per inventory row over the last 4 election years (else
+ * the last 2 election years), taking one figure per election year so October and November contests
+ * in the same year count as one election. Returns a per-row seat map only when every row has at
+ * least one seat in the window and the total across all rows equals `targetSize`; else null.
+ */
+function seatCountsFromBallots(
+  unitTypeRows: readonly InventoryRow[],
+  targetSize: number,
+): ReadonlyMap<string, number> | null {
+  if (unitTypeRows.length === 0 || targetSize < 1) return null;
+  const byRowYear = new Map<string, Map<number, number>>();
+  let latestYear = -1;
+  for (const row of unitTypeRows) {
+    const perYear = new Map<number, number>();
+    for (const contest of row.contests) {
+      if (!isRegularInventoryContest(contest) || contest.magnitude == null) continue;
+      const year = Number(contest.election_date.slice(0, 4));
+      if (!Number.isInteger(year)) continue;
+      const prev = perYear.get(year) ?? 0;
+      perYear.set(year, Math.max(prev, contest.magnitude));
+      if (year > latestYear) latestYear = year;
+    }
+    byRowYear.set(row.key, perYear);
+  }
+  if (latestYear < 0) return null;
+  for (const windowYears of [4, 2] as const) {
+    const minYear = latestYear - windowYears + 1;
+    const perRow = new Map<string, number>();
+    let total = 0;
+    let complete = true;
+    for (const row of unitTypeRows) {
+      const perYear = byRowYear.get(row.key);
+      let rowSeats = 0;
+      if (perYear !== undefined) {
+        for (const [year, mag] of perYear) {
+          if (year >= minYear && year <= latestYear) {
+            rowSeats += mag;
+          }
+        }
+      }
+      if (rowSeats < 1) {
+        complete = false;
+        break;
+      }
+      perRow.set(row.key, rowSeats);
+      total += rowSeats;
+    }
+    if (complete && total === targetSize) {
+      return perRow;
+    }
+  }
+  return null;
+}
+
 /** Multi-member board office types whose whole-body ballot rows do not establish a 1-seat size. */
 const WHOLE_BOARD_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'city-council',
@@ -102,6 +164,51 @@ const WHOLE_BOARD_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'pension-board',
   'coop-board',
 ]);
+
+/** Mixed office types where several distinct elected offices share one type id on the same unit. */
+const MIXED_ROLE_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-row-other',
+  'city-officer',
+  'township-officer',
+  'statewide-executive-other',
+  'special-district-other',
+]);
+
+/** Role words of a title (removing jurisdiction prefix and trailing `, Seat` label) for mixed-type checks. */
+function roleWordsOf(title: string, unitName: string): string {
+  const withoutSeat = title.split(',')[0] ?? title;
+  const fold = (s: string) => kebab(s).replaceAll('-', ' ').trim();
+  let norm = fold(withoutSeat);
+  const unit = fold(unitName);
+  if (unit !== '' && norm.startsWith(`${unit} `)) {
+    norm = norm.slice(unit.length + 1).trim();
+  }
+  return norm;
+}
+
+/** Whether any existing office on the unit already serves this inventory row. */
+function isRowServed(
+  row: InventoryRow,
+  unitName: string,
+  existing: readonly InventoryUnitOffice[],
+): boolean {
+  const sameType = existing.filter((o) => o.officeTypeId === row.office_type_id);
+  if (sameType.length === 0) return false;
+  if (!MIXED_ROLE_OFFICE_TYPES.has(row.office_type_id)) return true;
+  // For mixed office types (e.g. county-row-other holding Coroner and Constable on one parish),
+  // compare titles so a Coroner office never suppresses Constable offices of the same type.
+  const rowRole = roleWordsOf(row.title, unitName);
+  if (rowRole === '') return true;
+  return sameType.some((office) => {
+    if (office.title === undefined) return true;
+    const officeRole = roleWordsOf(office.title, unitName);
+    return (
+      officeRole === rowRole ||
+      officeRole.endsWith(` ${rowRole}`) ||
+      rowRole.endsWith(` ${officeRole}`)
+    );
+  });
+}
 
 /** The rows of each unit that step 3a turns into offices, and the placeholders they replace. */
 function chooseRows(input: InventoryOfficesInput): {
@@ -138,11 +245,24 @@ function chooseRows(input: InventoryOfficesInput): {
     const existing = input.unitOffices.get(unitKey) ?? [];
     const stepThree = existing.filter((o) => o.placeholder && !o.fromPlaceholderEntry);
     if (stepThree.length > 0) {
-      // (1) A unit step 3 gives a placeholder: every row, and no placeholder.
+      // (1) A unit step 3 gives a placeholder: every row, and replace each placeholder unless it is
+      // a `city-council` placeholder with no `city-council` inventory row (a mayor contest alone
+      // never drops the council).
+      const hasCouncilRow = rows.some((row) => row.office_type_id === 'city-council');
+      const replaceable = stepThree.filter(
+        (o) => o.officeTypeId !== 'city-council' || hasCouncilRow,
+      );
       const inherited =
-        stepThree.length === 1 && stepThree[0]?.partisan != null ? stepThree[0] : null;
-      for (const row of rows) chosen.push({ row, unit, replacedEntry: inherited });
-      replaced.push(...stepThree.map((o) => o.slug));
+        replaceable.length === 1 && replaceable[0]?.partisan != null ? replaceable[0] : null;
+      for (const row of rows) {
+        chosen.push({
+          row,
+          unit,
+          replacedEntry:
+            inherited !== null && row.office_type_id === inherited.officeTypeId ? inherited : null,
+        });
+      }
+      replaced.push(...replaceable.map((o) => o.slug));
       continue;
     }
     // (2) A `placeholder: true` or `seat_count_known: false` template office of type T is kept when
@@ -165,7 +285,6 @@ function chooseRows(input: InventoryOfficesInput): {
       list.push(row);
       rowsByType.set(row.office_type_id, list);
     }
-    const served = new Set(existing.map((o) => o.officeTypeId));
     const replacedTypes = new Set<string>();
     for (const row of rows) {
       const entry = entryByType.get(row.office_type_id);
@@ -176,7 +295,7 @@ function chooseRows(input: InventoryOfficesInput): {
         }
         chosen.push({ row, unit, replacedEntry: entry });
         replacedTypes.add(row.office_type_id);
-      } else if (!served.has(row.office_type_id)) {
+      } else if (!isRowServed(row, unit.name, existing)) {
         chosen.push({ row, unit, replacedEntry: null });
       }
     }
@@ -239,11 +358,28 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     { retiredIdentities },
   );
   const rowsByUnitType = new Map<string, InventoryRow[]>();
+  const unitsWithMayor = new Set<string>();
   for (const { row } of chosen) {
     const key = `${row.jurisdiction_key}|${row.office_type_id}`;
     const list = rowsByUnitType.get(key) ?? [];
     list.push(row);
     rowsByUnitType.set(key, list);
+    if (row.office_type_id === 'mayor') {
+      unitsWithMayor.add(row.jurisdiction_key);
+    }
+  }
+  for (const [unitKey, existingOffices] of input.unitOffices) {
+    for (const office of existingOffices) {
+      if (office.officeTypeId !== 'mayor' || replacedSet.has(office.slug)) continue;
+      const unsized = office.placeholder || office.seatCountKnown === false;
+      const removal = input.verifiedBoardSizes?.removals.get(`${unitKey}|mayor`);
+      const refusedBoardChosen =
+        removal !== undefined &&
+        removal.reason === 'chosen_by_the_board' &&
+        (input.electedMayorUnits?.has(unitKey) ?? false);
+      if (unsized && removal !== undefined && !refusedBoardChosen) continue;
+      unitsWithMayor.add(unitKey);
+    }
   }
   const offices: BOffice[] = [];
   const refs: OfficeRefRow[] = [];
@@ -271,23 +407,76 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     const inheritedTemplateKey = replacedEntry?.templateKey ?? null;
     const inheritedTermStart = replacedEntry?.termStart ?? null;
     const inheritedEligibility = replacedEntry?.eligibility ?? null;
-    const unitTypeRows = rowsByUnitType.get(`${row.jurisdiction_key}|${row.office_type_id}`) ?? [
-      row,
-    ];
-    const hasLabelledSibling = unitTypeRows.some((sibling) => sibling.label !== null);
+    const unitTypeKey = `${row.jurisdiction_key}|${row.office_type_id}`;
+    const unitTypeRows = rowsByUnitType.get(unitTypeKey) ?? [row];
+    const numberedCount = unitTypeRows.filter((sibling) => sibling.label !== null).length;
+    const hasLabelledSibling = numberedCount > 0;
     const legalPick =
       replacedEntry?.legalSizes !== undefined
         ? pickBoardSizeFromInventory(unitTypeRows, replacedEntry.legalSizes, {
             cycleElections: inheritedTermYears === 3 ? 3 : 2,
           })
         : null;
-    const resolvedSeats = row.label === null && legalPick !== null ? legalPick.size : 1;
-    const resolvedBodySize = legalPick !== null ? legalPick.size : null;
+    const verifiedEntry = input.verifiedBoardSizes?.sizes.get(unitTypeKey);
+    const verifiedSize =
+      verifiedEntry !== undefined
+        ? effectiveVerifiedBoardSize(verifiedEntry, unitsWithMayor.has(row.jurisdiction_key))
+        : null;
+    let resolvedSeats = 1;
+    let resolvedBodySize: number | null = null;
+    let seatsUnknown = false;
+    let sizeProof: {
+      readonly source_url: string;
+      readonly quote: string | null;
+      readonly confidence: 'low' | 'medium';
+      readonly checked_at: string;
+    } | null = null;
+    if (hasLabelledSibling) {
+      let targetSize: number | null = null;
+      if (verifiedEntry !== undefined && verifiedSize !== null) {
+        targetSize = verifiedSize;
+        sizeProof = {
+          source_url: verifiedEntry.sourceUrl,
+          quote: verifiedEntry.quote,
+          confidence: verifiedEntry.quote === null ? 'low' : 'medium',
+          checked_at: input.checkedAt,
+        };
+      } else if (legalPick !== null) {
+        targetSize = legalPick.size;
+        sizeProof = {
+          source_url: legalPick.sourceUrl,
+          quote: null,
+          confidence: 'low',
+          checked_at: input.checkedAt,
+        };
+      }
+      if (targetSize !== null) {
+        resolvedBodySize = targetSize;
+        const ballotSeats = seatCountsFromBallots(unitTypeRows, targetSize);
+        const rowSeats = ballotSeats?.get(row.key);
+        if (rowSeats !== undefined) {
+          resolvedSeats = rowSeats;
+        } else {
+          resolvedSeats = 1;
+          seatsUnknown = true;
+        }
+      }
+    } else if (legalPick !== null) {
+      resolvedSeats = row.label === null ? legalPick.size : 1;
+      resolvedBodySize = legalPick.size;
+      sizeProof = {
+        source_url: legalPick.sourceUrl,
+        quote: null,
+        confidence: 'low',
+        checked_at: input.checkedAt,
+      };
+    }
     const unsizedWholeBoard =
-      row.label === null &&
-      !hasLabelledSibling &&
-      legalPick === null &&
-      WHOLE_BOARD_OFFICE_TYPES.has(row.office_type_id);
+      seatsUnknown ||
+      (row.label === null &&
+        !hasLabelledSibling &&
+        legalPick === null &&
+        WHOLE_BOARD_OFFICE_TYPES.has(row.office_type_id));
     const inheritedMeta: BOffice['field_meta'] = {};
     if (replacedEntry?.fieldMeta !== undefined) {
       for (const field of ['term_years', 'term_limit_terms', 'partisan', 'eligibility'] as const) {
@@ -295,15 +484,9 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         if (entryMeta !== undefined) inheritedMeta[field] = entryMeta;
       }
     }
-    if (legalPick !== null) {
-      const sizeProof = {
-        source_url: legalPick.sourceUrl,
-        quote: null,
-        confidence: 'low' as const,
-        checked_at: input.checkedAt,
-      };
+    if (sizeProof !== null) {
       inheritedMeta['body_size'] = sizeProof;
-      if (row.label === null) {
+      if (!seatsUnknown && (hasLabelledSibling || row.label === null)) {
         inheritedMeta['seats'] = sizeProof;
       }
     }

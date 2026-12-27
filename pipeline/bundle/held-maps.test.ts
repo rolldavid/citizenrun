@@ -168,7 +168,9 @@ describe('a map that fails its check in the ramp', () => {
     vi.spyOn(oregon, 'completeMultnomah').mockReturnValue(true);
     vi.spyOn(oregon, 'completeOregonCounty').mockReturnValue(true);
     const before = { offices: 220, states: new Set(['OR']), oregonCounties: new Set(counties) };
-    return applyPrecinctRamp(twoCounties(), ['OR'], before, 0, { holdFailedMaps: true });
+    return applyPrecinctRamp(twoCounties(), ['OR'], before, 0, undefined, {
+      holdFailedMaps: true,
+    });
   };
   const officesOf = ({ assembled }: ReturnType<typeof ramp>, county: string): BOffice[] =>
     (assembled.states[0]?.rows.offices ?? []).filter((row) =>

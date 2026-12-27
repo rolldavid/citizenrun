@@ -797,14 +797,25 @@ government_types:
     offices:
       - key: 'magistrate-judge'
         office_type: 'trial-judge'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!(Ada|Canyon|Kootenai|Bannock|Bonneville|Twin Falls|Nez Perce|Bonner|Payette|Elmore|Cassia|Jerome|Bingham) County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Magistrate Judge'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'provided, that there shall be at least one (1) resident magistrate judge appointed in each county'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'provided, that there shall be at least one (1) resident magistrate judge appointed in each county'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory'
         stagger: []
         term_years:
           value: 4
@@ -890,5 +901,753 @@ government_types:
         job_restrictions: []
         district: null
         wikidata_position: null
-        roster_url: null
-        placeholder: true
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'
+      - key: 'magistrate-judge-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Bonner|Payette|Elmore|Cassia|Jerome|Bingham) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (2 resident magistrates)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (2 resident magistrates)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'
+      - key: 'magistrate-judge-3'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Nez Perce County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Nez Perce County: 3 resident magistrates)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Nez Perce County: 3 resident magistrates)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'
+      - key: 'magistrate-judge-4'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Twin Falls County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Twin Falls County: 4 resident magistrates)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Twin Falls County: 4 resident magistrates)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'
+      - key: 'magistrate-judge-5'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Bannock|Bonneville) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Bannock and Bonneville Counties: 5 resident magistrates each)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Bannock and Bonneville Counties: 5 resident magistrates each)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'
+      - key: 'magistrate-judge-9'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Kootenai County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Kootenai County: 9 resident magistrates)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Kootenai County: 9 resident magistrates)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'
+      - key: 'magistrate-judge-11'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Canyon County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 11
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Canyon County: 11 resident magistrates)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Canyon County: 11 resident magistrates)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'
+      - key: 'magistrate-judge-21'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Ada County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 21
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+            quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+            citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Ada County: 21 resident magistrates)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 21
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2205/'
+          quote: 'To determine the number and location of magistrate judges to be appointed within the judicial district, subject to appropriations by the legislature, pursuant to section 1-2215, Idaho Code'
+          citation: 'Idaho Code § 1-2205(1)(a); Idaho Supreme Court Judicial Directory (Ada County: 21 resident magistrates)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
+        pay:
+          kind: 'salary'
+          amount_cents: 16450800
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://isc.idaho.gov/about-the-courts/judicial-directory'

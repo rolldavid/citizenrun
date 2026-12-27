@@ -345,7 +345,7 @@ it('requests only a count and five public fields, refuses partial or changed inp
   expect(await loadTexasWater(ctx)).toHaveLength(3000);
   expect(calls).toEqual([TX_WATER_COUNT, TX_WATER_ROWS]);
   expect(new URL(TX_WATER_ROWS).searchParams.get('$select')).toBe(
-    'county,district_number,distict_name,district_type,activity_status',
+    'county,district_number,distict_name,district_type,activity_status,first_name,last_name,job_title',
   );
   for (mode of ['html', 'refused', 'partial', 'extra'])
     expect(await loadTexasWater(ctx)).toBeNull();

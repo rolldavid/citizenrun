@@ -88,6 +88,13 @@ function NextItem(): null {
   return null;
 }
 
+/** Waits until the list that took the frame's place has the focus on its close button. */
+async function focusOnClose(): Promise<void> {
+  await waitFor(() => {
+    expect(document.activeElement).toBe(screen.getByTestId('shortcuts.dialog-close'));
+  });
+}
+
 function draw(): HTMLElement {
   renderWithProviders(
     <>
@@ -131,6 +138,7 @@ it('gives its place to the list, focus on its close button, and closing gives fo
   expect(screen.queryByTestId('shortcuts.waiting')).toBeNull();
   // One dialog, which stands: nothing leaves and comes again.
   expect(screen.getAllByTestId('shortcuts.dialog')).toHaveLength(1);
+  await focusOnClose();
   const close = screen.getByTestId('shortcuts.dialog-close');
   expect(document.activeElement).toBe(close);
   fireEvent.click(close);
@@ -198,6 +206,7 @@ it.each(['waiting', 'open'] as const)(
     if (stage === 'open') {
       await answer(0, 'come');
       await screen.findByTestId('shortcuts.dialog-row');
+      await focusOnClose();
     }
     expect(document.activeElement).toBe(screen.getByTestId('shortcuts.dialog-close'));
     openPage('/office/fixture');

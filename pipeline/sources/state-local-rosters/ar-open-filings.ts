@@ -34,6 +34,10 @@ import type { QualifiedFilerInput, RejectedContest, VacancySignal } from './unop
 
 export const SOURCE_IDS = ['ar-open-municipal-filings', 'ar-open-county-filings'] as const;
 
+/** Arkansas Secretary of State Ethics Disclosures public campaign account endpoint. */
+export const AR_CAMPAIGN_ACCOUNTS_URL =
+  'https://api-ethics-disclosures.sos.arkansas.gov/api/PublicFilerDetails/GetCandidateCommitteDetails';
+
 export type ArOpenFilingPageKind = 'guide' | 'city' | 'table' | 'tv';
 
 export type ArOfficeKind =
@@ -101,6 +105,12 @@ export const ALLOWED_AR_OPEN_HOSTS: ReadonlySet<string> = new Set([
   'www.kvom.com',
   'magnoliareporter.com',
   'www.magnoliareporter.com',
+  'api-ethics-disclosures.sos.arkansas.gov',
+  'www.garlandcountyvote.org',
+  'www.stonecountyar.gov',
+  'carrollcounty.us',
+  'www.sebastiancountyar.gov',
+  'craigheadcountyar.gov',
 ]);
 
 export const AR_OPEN_MUNICIPAL_FILINGS: DirectorySource = {
@@ -664,6 +674,11 @@ export type ArUnopposedDerivationInput = {
   readonly today: string;
   /** Set true for early odd-year or mid-window lists that have not yet been confirmed by a final guide or clerk. */
   readonly needsSecondProof?: boolean;
+  /**
+   * Optional Arkansas Secretary of State campaign account records used strictly as a second
+   * corroborating proof alongside an open filing list (one campaign account alone is never proof).
+   */
+  readonly campaignAccountSecondProof?: readonly ArCampaignAccountRecord[];
   readonly parsedRows: readonly ArParsedFilingRow[];
   readonly ballotContests: readonly CertifiedArBallotContest[];
 };
@@ -772,19 +787,25 @@ export function deriveArUnopposedWinners(
     bySeat.set(row.seat.canonicalKey, list);
   }
 
-  if (input.needsSecondProof === true) {
-    for (const [key, group] of bySeat) {
-      const sample = group[0];
-      if (!sample) continue;
-      rejected.push({
-        contestKey: key,
-        officeTitle: sample.rawOffice,
-        reason: 'pre_deadline_snapshot',
-        detail:
-          'Early Arkansas filing list held pending second proof from final guide or county clerk.',
-      });
+  // Build lookup of sole active campaign accounts by canonical seat key when supplied as second proof.
+  const soleAccountNameBySeat = new Map<string, string>();
+  if (
+    input.campaignAccountSecondProof !== undefined &&
+    input.campaignAccountSecondProof.length > 0
+  ) {
+    const accountsBySeat = new Map<string, Set<string>>();
+    for (const account of input.campaignAccountSecondProof) {
+      if (account.seat === null || account.noWardSeat || account.noTownshipSeat) continue;
+      const set = accountsBySeat.get(account.seat.canonicalKey) ?? new Set<string>();
+      set.add(normalizeArPersonName(account.candidateName));
+      accountsBySeat.set(account.seat.canonicalKey, set);
     }
-    return { activeRows: [], pendingTermStartRows: [], vacancies: [], rejected };
+    for (const [seatKey, names] of accountsBySeat) {
+      if (names.size === 1) {
+        const [only] = names;
+        if (only !== undefined) soleAccountNameBySeat.set(seatKey, only);
+      }
+    }
   }
 
   const filers: QualifiedFilerInput[] = [];
@@ -815,6 +836,27 @@ export function deriveArUnopposedWinners(
         detail: 'Circuit clerk contests are printed on the ballot and skipped from TV guides.',
       });
       continue;
+    }
+
+    if (input.needsSecondProof === true) {
+      const namedInGroup = group.filter((r) => r.candidateName !== null);
+      const soleFiler = namedInGroup.length === 1 ? namedInGroup[0] : undefined;
+      const accountName = soleAccountNameBySeat.get(key);
+      const corroborated =
+        soleFiler?.candidateName !== null &&
+        soleFiler?.candidateName !== undefined &&
+        accountName !== undefined &&
+        normalizeArPersonName(soleFiler.candidateName) === accountName;
+      if (!corroborated) {
+        rejected.push({
+          contestKey: key,
+          officeTitle: sample.rawOffice,
+          reason: 'pre_deadline_snapshot',
+          detail:
+            'Early Arkansas filing list held pending second proof from final guide, county clerk, or corroborating campaign account.',
+        });
+        continue;
+      }
     }
 
     const onBallot = arSeatMatchesBallot(sample.seat, input.ballotContests);
@@ -1136,3 +1178,409 @@ export async function readArOpenFilingPage(
     unreadLines: parsed.unreadLines,
   };
 }
+
+// --- Arkansas Campaign Accounts as Second Proof -------------------------------------------------
+
+const GENERATIONAL_SUFFIX_RE = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu;
+
+const AR_COUNTY_ONLY_ACCOUNT_KINDS: ReadonlySet<ArOfficeKind> = new Set([
+  'county_judge',
+  'county_clerk',
+  'circuit_clerk',
+  'sheriff',
+  'collector',
+  'assessor',
+  'treasurer',
+  'coroner',
+  'surveyor',
+  'jp',
+  'constable',
+]);
+
+export type ArCampaignAccountRecord = {
+  readonly filingYear: string;
+  readonly candidateName: string;
+  readonly party: string | null;
+  readonly jurisdiction: string;
+  readonly rawOffice: string;
+  readonly district: string | null;
+  readonly officeKind: ArOfficeKind | null;
+  readonly seat: ArSeatDescriptor | null;
+  /** True for municipal council accounts that carry no ward/position identifier. */
+  readonly noWardSeat: boolean;
+  /** True for constable accounts that carry no township/district identifier. */
+  readonly noTownshipSeat: boolean;
+};
+
+export type ArCampaignAccountParseResult = {
+  readonly totalRows: number;
+  readonly yearRows: number;
+  readonly records: readonly ArCampaignAccountRecord[];
+  readonly skippedTerminated: number;
+  readonly skippedNonLocal: number;
+  readonly wardlessCouncilCount: number;
+  readonly townshiplessConstableCount: number;
+};
+
+function normalizeArPersonName(name: string): string {
+  return words(name)
+    .toLowerCase()
+    .replace(/[^a-z ]+/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function cleanAccountCandidateName(item: {
+  readonly firstName?: string | null | undefined;
+  readonly lastName?: string | null | undefined;
+  readonly suffix?: string | null | undefined;
+  readonly filerName?: string | null | undefined;
+}): string | null {
+  const first = words(item.firstName ?? '');
+  const last = words(item.lastName ?? '');
+  const rawSuffix = words(item.suffix ?? '');
+  const suffix = GENERATIONAL_SUFFIX_RE.test(rawSuffix) ? rawSuffix : '';
+  if (first !== '' && last !== '') {
+    const assembled = [first, last, suffix].filter(Boolean).join(' ');
+    const parsed = holderName(assembled);
+    if (parsed !== null && parsed.first !== null && parsed.last !== null) {
+      return parsed.full;
+    }
+  }
+  const fallback = words(item.filerName ?? '');
+  if (fallback === '' || containsPii(fallback) || looksPersonal(fallback)) return null;
+  const commaParts = fallback.split(',').map((p) => words(p));
+  if (commaParts.length >= 2 && commaParts[0] && commaParts[1]) {
+    const rearranged = `${commaParts[1]} ${commaParts[0]}`;
+    const parsed = holderName(rearranged);
+    if (parsed !== null && parsed.first !== null && parsed.last !== null) {
+      return parsed.full;
+    }
+  }
+  return null;
+}
+
+const RawArAccountItemSchema = z.looseObject({
+  filerName: z.string().nullable().optional(),
+  firstName: z.string().nullable().optional(),
+  lastName: z.string().nullable().optional(),
+  suffix: z.string().nullable().optional(),
+  office: z.string().nullable().optional(),
+  officeDistrictName: z.string().nullable().optional(),
+  jurisdictionName: z.string().nullable().optional(),
+  politicalParty: z.string().nullable().optional(),
+  filerStatus: z.string().nullable().optional(),
+  filingYear: z.union([z.string(), z.number()]).nullable().optional(),
+});
+
+const RawArAccountPayloadSchema = z.looseObject({
+  data: z.looseObject({
+    items: z.array(RawArAccountItemSchema),
+  }),
+});
+
+/**
+ * Parses the Arkansas Secretary of State Ethics Disclosures `GetCandidateCommitteDetails` JSON
+ * payload into strictly PII-free local candidate account records for a target filing year.
+ *
+ * Strips honorifics and stray non-generational suffix strings, discards financial/private columns,
+ * and flags wardless municipal council accounts and township-less constable accounts so they never
+ * invent a seat.
+ */
+export function parseArCampaignAccountsPayload(
+  raw: unknown,
+  opts?: { readonly filingYear?: string },
+): ArCampaignAccountParseResult {
+  const targetYear = opts?.filingYear ?? '2026';
+  let parsedJson: unknown = raw;
+  if (typeof raw === 'string') {
+    try {
+      parsedJson = JSON.parse(raw);
+    } catch {
+      return {
+        totalRows: 0,
+        yearRows: 0,
+        records: [],
+        skippedTerminated: 0,
+        skippedNonLocal: 0,
+        wardlessCouncilCount: 0,
+        townshiplessConstableCount: 0,
+      };
+    }
+  }
+  const validated = RawArAccountPayloadSchema.safeParse(parsedJson);
+  if (!validated.success) {
+    return {
+      totalRows: 0,
+      yearRows: 0,
+      records: [],
+      skippedTerminated: 0,
+      skippedNonLocal: 0,
+      wardlessCouncilCount: 0,
+      townshiplessConstableCount: 0,
+    };
+  }
+
+  const items = validated.data.data.items;
+  const records: ArCampaignAccountRecord[] = [];
+  let yearRows = 0;
+  let skippedTerminated = 0;
+  let skippedNonLocal = 0;
+  let wardlessCouncilCount = 0;
+  let townshiplessConstableCount = 0;
+
+  for (const item of items) {
+    const filingYear =
+      item.filingYear === null || item.filingYear === undefined
+        ? ''
+        : String(item.filingYear).trim();
+    if (filingYear !== targetYear) continue;
+    yearRows += 1;
+
+    const status = words(item.filerStatus ?? '');
+    if (/^(?:terminated|inactive|withdrawn)$/iu.test(status)) {
+      skippedTerminated += 1;
+      continue;
+    }
+
+    const rawOffice = words(item.office ?? '');
+    const jurisdiction = words(item.jurisdictionName ?? '');
+    if (rawOffice === '' || jurisdiction === '' || NON_LOCAL_BALLOT_RE.test(rawOffice)) {
+      skippedNonLocal += 1;
+      continue;
+    }
+    if (/\bschool\s+board\b/iu.test(rawOffice)) {
+      skippedNonLocal += 1;
+      continue;
+    }
+
+    const candidateName = cleanAccountCandidateName(item);
+    if (candidateName === null) continue;
+
+    const district = item.officeDistrictName ? words(item.officeDistrictName) : null;
+    const combinedOffice =
+      district !== null && district !== '' ? `${rawOffice} ${district}` : rawOffice;
+    const isCountyScope =
+      /\b(?:county|justice\s+of\s+the\s+peace|constable|sheriff|assessor|coroner|collector|circuit\s+clerk)\b/iu.test(
+        rawOffice,
+      );
+    const officeKind = normalizeArOfficeKind(
+      combinedOffice,
+      isCountyScope ? 'county' : 'municipality',
+    );
+    if (officeKind === null) {
+      skippedNonLocal += 1;
+      continue;
+    }
+
+    const seatNumbers = extractSeatNumbers(combinedOffice);
+    const noWardSeat = officeKind === 'council' && seatNumbers.length === 0;
+    const noTownshipSeat =
+      officeKind === 'constable' &&
+      seatNumbers.length === 0 &&
+      (district === null || district === '');
+    if (noWardSeat) wardlessCouncilCount += 1;
+    if (noTownshipSeat) townshiplessConstableCount += 1;
+
+    // Combined county offices (e.g. "County Clerk/County Circuit Clerk" or "County Collector/County Sheriff")
+    // and standard county offices map to county scope; municipal offices carry their municipality name.
+    const seat =
+      !noWardSeat && !noTownshipSeat
+        ? buildArSeatDescriptor({
+            county: jurisdiction,
+            place: AR_COUNTY_ONLY_ACCOUNT_KINDS.has(officeKind) ? 'county' : jurisdiction,
+            rawOffice: combinedOffice,
+          })
+        : null;
+
+    records.push({
+      filingYear,
+      candidateName,
+      party: parsePartyCode(item.politicalParty),
+      jurisdiction,
+      rawOffice,
+      district: district !== null && district !== '' ? district : null,
+      officeKind,
+      seat,
+      noWardSeat,
+      noTownshipSeat,
+    });
+  }
+
+  return {
+    totalRows: items.length,
+    yearRows,
+    records,
+    skippedTerminated,
+    skippedNonLocal,
+    wardlessCouncilCount,
+    townshiplessConstableCount,
+  };
+}
+
+export type ArSecondProofRow = {
+  readonly seat: ArSeatDescriptor;
+  readonly candidateName: string;
+  readonly sourceUrl: string;
+  readonly sourceLabel: string;
+};
+
+export type ArAccountCorroborationResult = {
+  /** Seats where a sole active campaign account AND an agreeing second source confirm the same person. */
+  readonly corroborated: readonly {
+    readonly seat: ArSeatDescriptor;
+    readonly account: ArCampaignAccountRecord;
+    readonly secondProof: ArSecondProofRow;
+  }[];
+  /**
+   * Seats where only one active campaign account exists and the seat is absent from the ballot,
+   * but NO second source has corroborated it yet. These are signals only — NEVER seated alone.
+   */
+  readonly uncorroboratedSignals: readonly {
+    readonly seat: ArSeatDescriptor;
+    readonly account: ArCampaignAccountRecord;
+  }[];
+  /** Seats skipped because they appeared on a contested ballot, had >1 active account, or are mayor/circuit clerk. */
+  readonly excludedSeats: readonly {
+    readonly canonicalKey: string;
+    readonly reason:
+      | 'mayor_on_ballot'
+      | 'circuit_clerk_on_ballot'
+      | 'present_on_ballot'
+      | 'multiple_accounts'
+      | 'second_proof_name_mismatch';
+  }[];
+};
+
+/**
+ * Evaluates Arkansas campaign accounts against certified ballot contests and an independent
+ * second source (open filing list, county officer page, or county election notice).
+ *
+ * Enforces the safety rule that a single campaign account is a sign, never standalone proof:
+ * uncorroborated single-account seats are returned strictly in `uncorroboratedSignals` and never
+ * promoted to `corroborated`.
+ */
+export function corroborateArCampaignAccounts(input: {
+  readonly accounts: readonly ArCampaignAccountRecord[];
+  readonly secondProofRows: readonly ArSecondProofRow[];
+  readonly ballotContests: readonly CertifiedArBallotContest[];
+}): ArAccountCorroborationResult {
+  const bySeat = new Map<string, ArCampaignAccountRecord[]>();
+  for (const account of input.accounts) {
+    if (account.seat === null || account.noWardSeat || account.noTownshipSeat) continue;
+    const list = bySeat.get(account.seat.canonicalKey) ?? [];
+    list.push(account);
+    bySeat.set(account.seat.canonicalKey, list);
+  }
+
+  const proofBySeat = new Map<string, ArSecondProofRow[]>();
+  for (const row of input.secondProofRows) {
+    const list = proofBySeat.get(row.seat.canonicalKey) ?? [];
+    list.push(row);
+    proofBySeat.set(row.seat.canonicalKey, list);
+  }
+
+  const corroborated: {
+    readonly seat: ArSeatDescriptor;
+    readonly account: ArCampaignAccountRecord;
+    readonly secondProof: ArSecondProofRow;
+  }[] = [];
+  const uncorroboratedSignals: {
+    readonly seat: ArSeatDescriptor;
+    readonly account: ArCampaignAccountRecord;
+  }[] = [];
+  const excludedSeats: {
+    readonly canonicalKey: string;
+    readonly reason:
+      | 'mayor_on_ballot'
+      | 'circuit_clerk_on_ballot'
+      | 'present_on_ballot'
+      | 'multiple_accounts'
+      | 'second_proof_name_mismatch';
+  }[] = [];
+
+  for (const [key, group] of bySeat) {
+    const sample = group[0];
+    if (!sample?.seat) continue;
+    const seat = sample.seat;
+
+    if (seat.officeKind === 'mayor') {
+      excludedSeats.push({ canonicalKey: key, reason: 'mayor_on_ballot' });
+      continue;
+    }
+    if (seat.officeKind === 'circuit_clerk') {
+      excludedSeats.push({ canonicalKey: key, reason: 'circuit_clerk_on_ballot' });
+      continue;
+    }
+    if (arSeatMatchesBallot(seat, input.ballotContests)) {
+      excludedSeats.push({ canonicalKey: key, reason: 'present_on_ballot' });
+      continue;
+    }
+
+    const uniqueByPerson = new Map<string, ArCampaignAccountRecord>();
+    for (const acc of group) {
+      uniqueByPerson.set(normalizeArPersonName(acc.candidateName), acc);
+    }
+    if (uniqueByPerson.size !== 1) {
+      excludedSeats.push({ canonicalKey: key, reason: 'multiple_accounts' });
+      continue;
+    }
+    const [solePersonKey, soleAccount] = [...uniqueByPerson.entries()][0] ?? [];
+    if (solePersonKey === undefined || soleAccount === undefined) continue;
+
+    const proofs = proofBySeat.get(key) ?? [];
+    if (proofs.length === 0) {
+      uncorroboratedSignals.push({ seat, account: soleAccount });
+      continue;
+    }
+
+    const matchingProof = proofs.find(
+      (proof) => normalizeArPersonName(proof.candidateName) === solePersonKey,
+    );
+    if (matchingProof !== undefined) {
+      corroborated.push({ seat, account: soleAccount, secondProof: matchingProof });
+    } else {
+      excludedSeats.push({ canonicalKey: key, reason: 'second_proof_name_mismatch' });
+    }
+  }
+
+  return { corroborated, uncorroboratedSignals, excludedSeats };
+}
+
+/** Fetches the Arkansas Ethics Disclosures campaign account list through `ctx.fetcher`. */
+export async function fetchArCampaignAccounts(
+  ctx: RunContext,
+  opts?: { readonly filingYear?: string; readonly pageSize?: number },
+): Promise<ArCampaignAccountParseResult | null> {
+  if (!isAllowedArOpenUrl(AR_CAMPAIGN_ACCOUNTS_URL)) return null;
+  const body = Buffer.from(
+    JSON.stringify({
+      filerTypeCode: 'CAN',
+      pageNumber: 1,
+      pageSize: opts?.pageSize ?? 5000,
+    }),
+    'utf8',
+  );
+  const outcome = await ctx.fetcher.fetch({
+    url: AR_CAMPAIGN_ACCOUNTS_URL,
+    class: 'api',
+    state: 'AR',
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+    maxBytes: 10_000_000,
+  });
+  if (outcome.kind !== 'ok') return null;
+  const bytes = await ctx.bucket.getBytes(outcome.cacheKey);
+  if (bytes === null) return null;
+  return parseArCampaignAccountsPayload(Buffer.from(bytes).toString('utf8'), {
+    ...(opts?.filingYear === undefined ? {} : { filingYear: opts.filingYear }),
+  });
+}
+
+export {
+  AR_COUNTY_NOTICE_URLS,
+  AR_COUNTY_UNOPPOSED_NOTICES,
+  arCountyUnopposedTitle,
+  readArCountyUnopposedNotices,
+} from './ar-county-unopposed-notices.ts';

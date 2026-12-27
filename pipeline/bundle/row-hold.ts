@@ -82,10 +82,15 @@ export type HoldOptions = {
   readonly shared?: ReadonlySet<string>;
 };
 
-/** One scope of an edition, a state or the nation: its rows before, after, and what was left out. */
+/** How many rows each file has: what is asked of the rows before, which are then not kept. */
+export type RowCounts = Readonly<
+  Partial<Record<StateTable | 'contact_points', { readonly length: number } | undefined>>
+>;
+
+/** One scope of an edition, a state or the nation: how much it had, its rows, and what was left out. */
 export type HeldScope = {
   readonly state: string;
-  readonly before: AssembledRows;
+  readonly before: RowCounts;
   readonly rows: AssembledRows;
   /** The keys of all that is gone. */
   readonly dropped: DroppedKeys;
@@ -154,6 +159,13 @@ const STATE_TABLE_SCHEMAS: readonly (readonly [StateTable, z.ZodType])[] = [
 
 /** The files whose rows may go with a row left out. */
 const LOSS_TABLES = [...STATE_TABLE_SCHEMAS.map(([table]) => table), 'contact_points'] as const;
+
+/** The number of rows of each file, without the rows. */
+export function rowCounts(rows: AssembledRows): RowCounts {
+  return Object.fromEntries(
+    LOSS_TABLES.map((table) => [table, { length: rows[table]?.length ?? 0 }]),
+  );
+}
 
 /** True for the unit of the state or the nation itself, and for the district that is all of it. */
 function isOwnUnit(state: string, table: StateTable, row: unknown): boolean {
@@ -366,18 +378,24 @@ export function holdInvalidStateRows(
     const list = (current[table] ?? []) as readonly KeyedRow[];
     totalByFile.set(table, list.length);
     let priorMap: Map<string, KeyedRow> | null = null;
-    let changed = false;
-    const kept: KeyedRow[] = [];
+    // Allocate the replacement array lazily so valid tables never retain a full Zod-cloned copy.
+    let kept: KeyedRow[] | null = null;
 
-    for (const row of list) {
+    for (let i = 0; i < list.length; i += 1) {
+      const row = list[i];
+      if (row === undefined) continue;
       const read = readRow(table, schema, row, cuts);
+      if (read.row !== null && !read.cut) {
+        if (kept !== null) kept.push(row);
+        continue;
+      }
+      // The rows before it as they are: no row that is right is ever copied.
+      if (kept === null) kept = list.slice(0, i);
       if (read.row !== null) {
         kept.push(read.row);
         noteCleared(table, read.row, read.cleared);
-        changed ||= read.cut;
         continue;
       }
-      changed = true;
       const key = rowKey(row);
       if (priorMap === null) {
         const preList = (preMerge[table] ?? []) as readonly KeyedRow[];
@@ -424,7 +442,7 @@ export function holdInvalidStateRows(
       set.add(key);
     }
 
-    if (changed) {
+    if (kept !== null) {
       (next as Record<string, unknown>)[table] = kept;
     }
   }
@@ -598,8 +616,8 @@ export function settleDropped(
 }
 
 /** How many rows of each file `after` lacks of `before`. */
-function lostRows(before: AssembledRows, after: AssembledRows): Map<string, number> {
-  const lost = new Map<string, number>();
+function lostRows(before: RowCounts, after: RowCounts): Map<keyof RowCounts, number> {
+  const lost = new Map<keyof RowCounts, number>();
   for (const table of LOSS_TABLES) {
     const count = (before[table]?.length ?? 0) - (after[table]?.length ?? 0);
     if (count > 0) lost.set(table, count);
@@ -609,8 +627,8 @@ function lostRows(before: AssembledRows, after: AssembledRows): Map<string, numb
 
 /** The counts of the rows that went with a row left out: all that is gone but the `left` ones. */
 export function goneWith(
-  before: AssembledRows,
-  after: AssembledRows,
+  before: RowCounts,
+  after: RowCounts,
   left: ReadonlyMap<string, number> = new Map(),
 ): RowCuts {
   const cuts: RowCuts = new Map();
@@ -622,7 +640,7 @@ export function goneWith(
 }
 
 /** The files of which `after` lacks more rows, or values of rows, of the scope than it may lose. */
-function filesOverLimit({ before, cleared }: HeldScope, after: AssembledRows): string[] {
+function filesOverLimit({ before, cleared }: HeldScope, after: AssembledRows): (keyof RowCounts)[] {
   const lost = lostRows(before, after);
   for (const [table, keys] of cleared ?? []) {
     const rows = (after[table] ?? []) as readonly KeyedRow[];
@@ -630,7 +648,7 @@ function filesOverLimit({ before, cleared }: HeldScope, after: AssembledRows): s
     if (count > 0) lost.set(table, (lost.get(table) ?? 0) + count);
   }
   return [...lost]
-    .filter(([table, count]) => exceedsRowHoldThreshold(count, before[table as 'offices'].length))
+    .filter(([table, count]) => exceedsRowHoldThreshold(count, before[table]?.length ?? 0))
     .map(([table]) => table)
     .sort();
 }
@@ -652,6 +670,7 @@ export function settleScopes(
 } {
   const out = new Set(failed);
   const failures: { state: string; reason: string }[] = [];
+  type Over = { readonly scope: HeldScope; readonly at: number; readonly file: keyof RowCounts };
   const fail = (scope: HeldScope, reasons: readonly string[]) => {
     for (const reason of reasons) failures.push({ state: scope.state, reason });
     if (reasons.length > 0) out.add(scope.state);
@@ -670,7 +689,7 @@ export function settleScopes(
   const own = scopes.map((scope) => scope.rows);
   for (;;) {
     const standing = scopes.filter((scope) => !out.has(scope.state));
-    const settle = (of: readonly HeldScope[]) => {
+    const settle = (of: readonly HeldScope[]): { rows: AssembledRows[]; over: Over[] } => {
       const rows = settleDropped(
         own,
         of.map((scope) => scope.dropped),
@@ -686,23 +705,25 @@ export function settleScopes(
       );
       return { rows, over };
     };
-    const reasonOf = ({ scope, file }: { readonly scope: HeldScope; readonly file: string }) =>
-      `rows_held_exceeded:${file}:${scope.state}`;
+    const reasonOf = ({ scope, file }: Over) => `rows_held_exceeded:${file}:${scope.state}`;
     const { rows, over } = settle(standing);
     if (over.length > 0) {
-      // Whose row it was that took too many of another scope with it.
-      const each = standing.map((scope) => ({ scope, alone: settle([scope]) }));
-      let blamed = each.map(({ scope, alone }) => ({ scope, files: alone.over }));
-      if (blamed.every(({ files }) => files.length === 0)) {
-        // No one of them did it alone: those that took any of them, and no other scope.
-        blamed = each.map(({ scope, alone }) => ({
-          scope,
-          files: over.filter(
-            ({ at, file }) =>
-              (lostRows(own[at] ?? scope.rows, alone.rows[at] ?? scope.rows).get(file) ?? 0) > 0,
-          ),
-        }));
-      }
+      // Whose row it was that took too many of another scope with it. Each is tried alone, one after
+      // the other: only the files are kept, never the rows of an attempt.
+      const each = standing.map((scope) => {
+        const alone = settle([scope]);
+        const took = over.filter(
+          ({ at, file }) =>
+            (lostRows(own[at] ?? scope.rows, alone.rows[at] ?? scope.rows).get(file) ?? 0) > 0,
+        );
+        return { scope, alone: alone.over, took };
+      });
+      // When no one of them did it alone: those that took any of them, and no other scope.
+      const together = each.every(({ alone }) => alone.length === 0);
+      const blamed = each.map(({ scope, alone, took }) => ({
+        scope,
+        files: together ? took : alone,
+      }));
       const known = out.size;
       for (const { scope, files } of blamed) fail(scope, files.map(reasonOf));
       // Should none be found, the scopes that lost the rows fail themselves, so that this ends.

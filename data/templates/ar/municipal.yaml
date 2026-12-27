@@ -195,6 +195,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 50000
           population_max: null
+          exclude_unit_keys:
+            # Little Rock does not elect a city clerk (FY2025 audit).
+            - census:100435
         title: '{jurisdiction} City Clerk'
         seats:
           arrangement: at_large
@@ -265,6 +268,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 50000
           population_max: null
+          exclude_unit_keys:
+            # Little Rock does not elect a city treasurer (FY2025 audit).
+            - census:100435
         title: '{jurisdiction} City Treasurer'
         seats:
           arrangement: at_large
@@ -335,6 +341,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 50000
           population_max: null
+          exclude_unit_keys:
+            # Little Rock does not elect a city attorney (FY2025 audit).
+            - census:100435
         title: '{jurisdiction} City Attorney'
         seats:
           arrangement: at_large

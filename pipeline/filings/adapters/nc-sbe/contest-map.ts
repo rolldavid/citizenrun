@@ -21,8 +21,14 @@ export type ContestRule = {
 
 /** A district or seat label as the file writes it: `DISTRICT 04`, `DIST 1 SEAT 1`, `WARD 2`, `SEAT 3`, `AREA I`. */
 const DISTRICT = String.raw`(?<district>(?:district|dist|ward|seat|area) [a-z0-9]+(?: seat [a-z0-9]+)?)`;
-/** The rest of a contest name after its body: a district label, or other words (`at-large`, `central district`). */
-const TAIL = String.raw`(?: (?:${DISTRICT}|[^()]+?))?`;
+/** Compass direction words used in named municipal/county wards and districts. */
+const COMPASS = String.raw`(?:north[- ]?east|north[- ]?west|south[- ]?east|south[- ]?west|north|south|east|west|central)`;
+/** Ordinal words used in named wards and districts (`FIRST WARD` through `TWELFTH WARD`). */
+const ORDINAL_WORD = String.raw`(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)`;
+/** Local board district/ward/seat labels, including ordinal, directional, `EAST END`, and `AT-LARGE <ward>` (kept distinct from bare `<ward>`). */
+const LOCAL_DISTRICT = String.raw`(?<district>(?:at[- ]large )?(?:(?:district|dist\.?|ward|seat|area) (?:${COMPASS}|[a-z0-9]+)(?: seat [a-z0-9]+)?|\d{1,3}(?:st|nd|rd|th) (?:ward|district|dist\.?|seat|area)|${ORDINAL_WORD} (?:ward|district|dist\.?|seat|area)|${COMPASS} (?:ward|district|dist\.?|seat|area|end)))`;
+/** The rest of a contest name after its body: a local district label, or other words (`at-large`, `chairman`). */
+const TAIL = String.raw`(?: (?:${LOCAL_DISTRICT}|[^()]+?))?`;
 /** A trailing note in parentheses (`(UNEXPIRED)`, `(NORTH)`) or pre-2014 party suffix (`- DEM`). */
 const NOTE = String.raw`(?: \([^()]*\)|\s+-\s+(?:dem|rep|lib|grn|cst))?`;
 
@@ -298,7 +304,7 @@ function countyNamed(parse: ParseContext, county: string): ContestJurisdiction[]
 }
 
 const MUNICIPAL_BODY =
-  'board of (?:town )?commissioners|town board of commissioners|board of aldermen|city council|town council|village council|council members?|councilmembers?|council(?:man|men|woman|women)|council|commissioners?|alder(?:man|men|woman|women)|mayor';
+  'board of (?:town )?commissioners|town board of commissioners|board of aldermen|board of trustees|city council|town council|village council|council members?|councilmembers?|council(?:man|men|woman|women)|council|commissioners?|alder(?:man|men|woman|women)|trustees?|mayor';
 
 /** North Carolina's ten Council of State offices from data/templates/nc.yaml. */
 const NC_STATEWIDE: Readonly<
@@ -382,6 +388,39 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
     id: 'state-house',
     test: rx(String.raw`(?:nc|north carolina) house of representatives ${DISTRICT}${NOTE}`),
     resolve: districtSeat('state-house'),
+  },
+  {
+    id: 'trial-judge',
+    test: rx(
+      String.raw`(?:(?:nc|north carolina) )?(?<court>superior|district) court judge (?<district>(?:district|dist) (?<code>0*[1-9]\d?[a-z]?) seat (?<seat>0*[1-9]\d?))(?: \([^()]*\)|\s+-\s+(?:dem|rep|lib|grn|cst))*`,
+    ),
+    resolve: (m, row, parse) => {
+      // North Carolina renumbered superior and district court districts effective 2024
+      // (S.L. 2023-134 § 16.21). Pre-2024 files carry obsolete district numbers and must not
+      // be matched by number onto post-2023 trial-court offices.
+      if (row.election_date < '2024-01-01') {
+        return null;
+      }
+      const court = named(m, 'court');
+      const code = named(m, 'code')
+        .replace(/^0+(?=\d)/u, '')
+        .toLowerCase();
+      const seat = named(m, 'seat').replace(/^0+(?=\d)/u, '');
+      if ((court !== 'superior' && court !== 'district') || code === '' || seat === '') {
+        return null;
+      }
+      const wanted = `${court} court judge, ${court} court district ${code}, seat ${seat}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'trial-judge' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
   },
   {
     id: 'district-attorney',

@@ -62,25 +62,34 @@ const NUM_TO_ORDINAL: Readonly<Record<number, string>> = Object.fromEntries(
 const REJECT_PATTERN =
   /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|amendment \d|constitutional amendment|excess levy|bond levy|ballot (?:measure|question)|referendum|executive committee|delegate to the)\b|^president$/u;
 
+const LEADING_FOR = /^for\s+/u;
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|mountain|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|mountain|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|d|r|l|np)\))+$/u;
 const DIVISION_TAIL =
-  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:division \d+|div\.? \d+|unexpired(?: term)?|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
+  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:division \d+|div\.? \d+|(?:[a-z]+ )?magisterial district(?: \d+)?|(?:\d+[- ]year )?(?:unexpired|partial|short|full) term|\d+[- ]year term|unexpired|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
+const COMMISSION_DISTRICT_TAIL =
+  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:(?:eastern|western|northern|southern|central|first|second|third|fourth|fifth) district|district \d+)\)?)$/u;
 
 function cleanHeading(raw: string): string {
-  return normaliseOfficeText(raw)
+  const cleaned = normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\bcommisioner\b/gu, 'commissioner')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
+    .replace(LEADING_FOR, '')
     .replace(PARTY_PREFIX, '')
+    .replace(/^for\s+/u, '')
     .replace(PARTY_TAIL, '')
     .replace(DIVISION_TAIL, '')
     .replace(PARTY_TAIL, '')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
     .trim();
+  return /\bcounty commission(?:er)?\b|\bcommissioner of the county commission\b/u.test(cleaned)
+    ? cleaned.replace(COMMISSION_DISTRICT_TAIL, '').trim()
+    : cleaned;
 }
 
 function rx(source: string): RegExp {
@@ -233,14 +242,19 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   commissioner: { type: 'county-commission', suffix: 'commission' },
   'county commission': { type: 'county-commission', suffix: 'commission' },
   'county commissioner': { type: 'county-commission', suffix: 'commission' },
+  'county commission member': { type: 'county-commission', suffix: 'commission' },
+  'member of county commission': { type: 'county-commission', suffix: 'commission' },
+  'commissioner of the county commission': { type: 'county-commission', suffix: 'commission' },
   clerk: { type: 'county-clerk', suffix: 'clerk' },
   'county clerk': { type: 'county-clerk', suffix: 'clerk' },
+  'clerk of the county commission': { type: 'county-clerk', suffix: 'clerk' },
   'circuit clerk': { type: 'county-row-other', suffix: 'circuit clerk' },
   'clerk of the circuit court': { type: 'county-row-other', suffix: 'circuit clerk' },
   sheriff: { type: 'sheriff', suffix: 'sheriff' },
   'prosecuting attorney': { type: 'district-attorney', suffix: 'prosecuting attorney' },
   assessor: { type: 'county-assessor', suffix: 'assessor' },
   surveyor: { type: 'county-row-other', suffix: 'surveyor' },
+  'surveyor of lands': { type: 'county-row-other', suffix: 'surveyor' },
 };
 
 export const WV_RESULTS_CONTEST_RULES: readonly WvResultsContestRule[] = [
@@ -425,11 +439,12 @@ export const WV_RESULTS_CONTEST_RULES: readonly WvResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>clerk of the circuit court|county commissioner|county commission|prosecuting attorney|circuit clerk|county clerk|commissioner|commission|sheriff|assessor|surveyor|clerk)`,
+      String.raw`(?:(?<role0>commissioner of the county commission|member of county commission|clerk of the county commission|clerk of the circuit court|county commission member|county commissioner|county commission|prosecuting attorney|surveyor of lands|circuit clerk|county clerk|commissioner|commission|sheriff|assessor|surveyor|clerk)|(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>commissioner of the county commission|member of county commission|clerk of the county commission|clerk of the circuit court|county commission member|county commissioner|county commission|prosecuting attorney|surveyor of lands|circuit clerk|county clerk|commissioner|commission|sheriff|assessor|surveyor|clerk))`,
     ),
     resolve: (m, row, parse) => {
+      const roleKey = m.groups?.['role0'] || m.groups?.['role'] || '';
       const county = wvCounty(m.groups?.['county'] ?? '', row, parse);
-      const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
+      const role = COUNTY_ROLES[roleKey];
       if (county === null || role === undefined) return null;
       const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;
       return pickOne(
@@ -496,7 +511,93 @@ export const WV_RESULTS_CONTEST_RULES: readonly WvResultsContestRule[] = [
           (office) =>
             !office.placeholder &&
             office.jurisdictionKey === city.key &&
-            office.officeTypeId === 'city-officer',
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title).includes('recorder'),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-treasurer',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:city |town )?treasurer(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title).includes('treasurer'),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-municipal-judge',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:city |town )?municipal judge(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'trial-judge',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-council-ward',
+    test: rx(
+      String.raw`(?:(?<city1>(?!(?:city|town|village) )[a-z .'-]+?) )?(?:city |town )?council(?: member)? ward (?<ward>\d{1,2})(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city2'] || m.groups?.['city1'] || '', row, parse);
+      const ward = parseOrdOrNum(m.groups?.['ward'] ?? '');
+      if (city === null || ward === null) return null;
+      const wardSuffix = `ward ${String(ward)}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-council' &&
+            normaliseOfficeText(office.title).endsWith(wardSuffix),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-council-at-large',
+    test: rx(
+      String.raw`(?:(?<city1>(?!(?:city|town|village) )[a-z .'-]+?) )?(?:city |town )?council(?: member)? at[- ]large(?: (?:city|town|village) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = wvCity(m.groups?.['city2'] || m.groups?.['city1'] || '', row, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-council' &&
+            /\bat[- ]large\b/u.test(normaliseOfficeText(office.title)),
         ),
         row,
         parse,

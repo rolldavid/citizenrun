@@ -658,6 +658,10 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Aurora and Naperville do not elect a separate city clerk (2025 audit / city page).
+            - census:189929
+            - census:162299
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -720,6 +724,10 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Aurora and Naperville do not elect a city treasurer (2025 audit / city page).
+            - census:189929
+            - census:162299
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -2212,6 +2220,11 @@ government_types:
           name_pattern: ' city$'
           population_min: 90001
           population_max: 500000
+          exclude_unit_keys:
+            # Aurora (12 seats: 10 wards + 2 at large) and Naperville (8 at large) differ from
+            # the 20-alderperson statutory bracket and take verified sizes from board-sizes.yaml.
+            - census:189929
+            - census:162299
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -2327,6 +2340,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 90001
           population_max: 500000
+          exclude_unit_keys:
+            - census:189929
+            - census:162299
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district

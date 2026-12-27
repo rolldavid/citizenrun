@@ -29,6 +29,8 @@ export type AspnetListSpec = {
   readonly pageUrl: string | null;
   /** True when the page lists one grid per election (`?e=<election id>`). */
   readonly perElection: boolean;
+  /** Optional list of scheduled-race years (`?y=<year>`), exported one CSV per year. */
+  readonly years?: readonly number[] | undefined;
   /** The export control's UniqueID when a capture recorded it; else it is read from the page. */
   readonly target: string | null;
   readonly variant: AspnetExportVariant;
@@ -73,6 +75,13 @@ export function findExportTarget(html: string, text: string = EXPORT_TO_CSV): st
 function electionUrl(pageUrl: string, id: string): string {
   const url = new URL(pageUrl);
   url.searchParams.set('e', id);
+  return url.href;
+}
+
+/** One scheduled-race year's grid URL (`?y=<year>`). */
+export function scheduledYearUrl(pageUrl: string, year: number): string {
+  const url = new URL(pageUrl);
+  url.searchParams.set('y', String(year));
   return url.href;
 }
 
@@ -168,18 +177,27 @@ async function viaBrowser(
 ): Promise<CollectOutcome> {
   const via = ctx.local ? 'browser_local' : 'browser';
   let form: FormBrowserSession;
-  let ids: readonly (string | null)[];
+  let targets: readonly { readonly url: string; readonly part: string | null }[];
   try {
     form = await (await ctx.browser()).form();
-    ids = spec.perElection
-      ? (await form.readElectionIds(pageUrl, spec.state, null)).map(String)
-      : [null];
+    if (spec.years !== undefined && spec.years.length > 0) {
+      targets = spec.years.map((year) => ({
+        url: scheduledYearUrl(pageUrl, year),
+        part: String(year),
+      }));
+    } else if (spec.perElection) {
+      targets = (await form.readElectionIds(pageUrl, spec.state, null)).map((id) => ({
+        url: electionUrl(pageUrl, String(id)),
+        part: String(id),
+      }));
+    } else {
+      targets = [{ url: pageUrl, part: null }];
+    }
   } catch (error) {
     return browserFailure(error, pageUrl);
   }
   const files: CollectedFile[] = [];
-  for (const id of ids) {
-    const url = id === null ? pageUrl : electionUrl(pageUrl, id);
+  for (const { url, part } of targets) {
     let exported;
     try {
       exported = await form.exportDownload({
@@ -190,7 +208,7 @@ async function viaBrowser(
     } catch (error) {
       return browserFailure(error, pageUrl);
     }
-    const key = rawKey(ctx, spec, id);
+    const key = rawKey(ctx, spec, part);
     const written = await ctx.run.bucket.putBytes(key, exported.bytes, 'text/csv');
     files.push(
       await finish(ctx, spec, {
@@ -216,26 +234,52 @@ async function viaHttp(
   pageUrl: string,
 ): Promise<CollectOutcome> {
   const purpose = `snapshot:${spec.sourceId}`;
-  const page = await readInMemory(
-    ctx.fetcher,
-    { url: pageUrl, class: 'adapter', method: 'GET', state: spec.state, purpose },
-    PAGE_MAX_BYTES,
-  );
-  if (page.kind !== 'read') {
-    return outcomeOf(page, pageUrl);
+  let target = spec.target;
+  let targets: readonly { readonly url: string; readonly part: string | null }[];
+  if (spec.years !== undefined && spec.years.length > 0) {
+    targets = spec.years.map((year) => ({
+      url: scheduledYearUrl(pageUrl, year),
+      part: String(year),
+    }));
+    if (target === null) {
+      const firstUrl = targets[0]?.url ?? pageUrl;
+      const page = await readInMemory(
+        ctx.fetcher,
+        { url: firstUrl, class: 'adapter', method: 'GET', state: spec.state, purpose },
+        PAGE_MAX_BYTES,
+      );
+      if (page.kind !== 'read') {
+        return outcomeOf(page, firstUrl);
+      }
+      target = findExportTarget(Buffer.from(page.bytes).toString('utf8'));
+      if (target === null) {
+        return { result: 'error', reason: 'no_target' };
+      }
+    }
+  } else {
+    const page = await readInMemory(
+      ctx.fetcher,
+      { url: pageUrl, class: 'adapter', method: 'GET', state: spec.state, purpose },
+      PAGE_MAX_BYTES,
+    );
+    if (page.kind !== 'read') {
+      return outcomeOf(page, pageUrl);
+    }
+    const html = Buffer.from(page.bytes).toString('utf8');
+    target = spec.target ?? findExportTarget(html);
+    if (target === null) {
+      return { result: 'error', reason: 'no_target' };
+    }
+    targets = spec.perElection
+      ? electionOptions(html).map((option) => ({
+          url: electionUrl(pageUrl, option.id),
+          part: option.id,
+        }))
+      : [{ url: pageUrl, part: null }];
   }
-  const html = Buffer.from(page.bytes).toString('utf8');
-  const target = spec.target ?? findExportTarget(html);
-  if (target === null) {
-    return { result: 'error', reason: 'no_target' };
-  }
-  const ids: readonly (string | null)[] = spec.perElection
-    ? electionOptions(html).map((option) => option.id)
-    : [null];
   const files: CollectedFile[] = [];
-  for (const id of ids) {
-    const url = id === null ? pageUrl : electionUrl(pageUrl, id);
-    const key = rawKey(ctx, spec, id);
+  for (const { url, part } of targets) {
+    const key = rawKey(ctx, spec, part);
     const result = await aspnetExport(ctx.fetcher, {
       pageUrl: url,
       target,
@@ -313,13 +357,17 @@ export const VOTEWA_CANDIDATES: AspnetListSpec = {
   hosts: ['voter.votewa.gov'],
 };
 
-/** VoteWA's scheduled races: one export of the whole list (its control from a capture). */
+/** The scheduled-race export years covering a full six-year Washington district cycle. */
+export const VOTEWA_SCHEDULED_RACES_YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032] as const;
+
+/** VoteWA's scheduled races: one export per scheduled year (`?y=2026`..`?y=2032`), posting each year's hidden fields. */
 export const VOTEWA_SCHEDULED_RACES: AspnetListSpec = {
   id: 'wa-scheduled-races-export',
   sourceId: 'wa-scheduled-races',
   state: 'WA',
   pageUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx',
   perElection: false,
+  years: VOTEWA_SCHEDULED_RACES_YEARS,
   target: 'ctl00$ContentPlaceHolder1$grdScheduled$ctl00$ctl02$ctl00$ExportToCsvButton',
   variant: 'grid',
   localOnly: false,

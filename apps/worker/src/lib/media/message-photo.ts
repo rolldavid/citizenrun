@@ -1,6 +1,8 @@
 import {
   conversations,
   emitEvent,
+  isExactBlocked,
+  isNearBlocked,
   markMessageBlocked,
   markMessageDelivered,
   users,
@@ -22,7 +24,6 @@ import {
   putObject,
 } from '../bucket-ops.ts';
 import { deleteMediaObjects } from '../media-delete.ts';
-import { isExactBlocked, isNearBlocked } from './blocklist.ts';
 import { imageBand } from './classifier-bands.ts';
 import { ClassifierError } from './classifier.ts';
 import { noteOutsideMedia } from './outside-media.ts';

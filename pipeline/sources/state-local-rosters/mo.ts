@@ -101,6 +101,22 @@ export function inManualPeriod(day: string, role?: string, county?: string): boo
   return stop !== null && day <= stop;
 }
 
+/** Active term window plus the 60-day post-term-end hold window for saved or re-read rows. */
+export function inManualHoldPeriod(
+  day: string,
+  role?: string,
+  county?: string,
+  holdDays = 60,
+): boolean {
+  if (inManualPeriod(day, role, county)) return true;
+  if (day < '2025-01-01') return false;
+  const stop = role === undefined ? '2029-08-31' : manualRoleStop(role, county);
+  if (stop === null) return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${stop}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+}
+
 // Only additional spellings of the same office. A combined role cannot fill either separate one.
 const titles = new Map([
   ['Assessor', 'Assessor'],
@@ -180,7 +196,7 @@ export function readManualPages(
         if (county === null) continue;
         const officeTitle = [...titles.keys()].find((title) => line.startsWith(title + ', '));
         if (officeTitle === undefined) continue;
-        if (!inManualPeriod(currentDay, officeTitle, county)) continue;
+        if (!inManualHoldPeriod(currentDay, officeTitle, county)) continue;
         const id = county + '|' + officeTitle;
         const rest = line.slice(officeTitle.length + 2);
         const withSuffix = /^([^,]+,\s*(?:Jr\.?|Sr\.?|II|III|IV|V)),/iu.exec(rest);
@@ -273,11 +289,14 @@ export async function missouriManualDue(
   return outcome === undefined || (outcome === 'refused' && (await manualSave(ctx)) !== null);
 }
 
-export async function readMissouriManual(ctx: RunContext): Promise<DirectoryRead> {
+export async function readMissouriManual(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   const { key: directory, url } = MO_MANUAL;
   if (!inManualPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const body = await fetchBody(ctx, url, { class: 'adapter', state: 'MO', maxBytes: MAX_BYTES });
-  // A refusal never triggers another request. A revised live file must still stop the read.
+  // A refusal never triggers another request.
   if (body.kind === 'refused') {
     const save = await manualSave(ctx);
     if (!save) return readFailure(directory, body);
@@ -291,16 +310,25 @@ export async function readMissouriManual(ctx: RunContext): Promise<DirectoryRead
       createHash('sha256').update(bytes).digest('hex') !== EDITION
     )
       return invalid;
-    return readManualPages(
-      await pdfItems(bytes),
-      save.saved_at.slice(0, 10),
-      save.saved_at,
-      ctx.today,
-    );
+    let pages: PdfItem[][];
+    try {
+      pages = await parsePdf(bytes);
+    } catch {
+      return invalid;
+    }
+    return readManualPages(pages, save.saved_at.slice(0, 10), save.saved_at, ctx.today);
   }
   if (body.kind !== 'ok') return readFailure(directory, body);
-  // A new issue or revised file needs a fresh layout review.
-  if (body.finalUrl !== url || createHash('sha256').update(body.bytes).digest('hex') !== EDITION)
+  if (body.finalUrl !== url) return { kind: 'format', directory, url };
+  const digest = createHash('sha256').update(body.bytes).digest('hex');
+  if (digest !== EDITION) {
+    ctx.log.info('local.mo_manual_edition_changed', { directory, digest });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(body.bytes);
+  } catch {
     return { kind: 'format', directory, url };
-  return readManualPages(await pdfItems(body.bytes), ctx.today);
+  }
+  return readManualPages(pages, ctx.today);
 }

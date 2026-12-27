@@ -229,8 +229,27 @@ describe('current Kentucky county officials', () => {
     if (r.kind !== 'ok') throw Error(r.kind);
     const m = model(r.rows[0]);
     expect(kentuckySeats({ ...m, today: '2026-12-28' }).size).toBe(1);
+    expect(kentuckySeats({ ...m, today: '2027-01-04' }).size).toBe(1);
+    const heldJan4 = placeDirectoryRows({
+      ...m,
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T11:00:00.000Z',
+      outcomes: { [clerk.key]: 'not_found' },
+      retainedChecks: { [clerk.key]: checkedAt },
+    }).holdings;
+    expect(heldJan4).toHaveLength(1);
+    expect(heldJan4[0]?.termEndedOn).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...m,
+        today: '2027-03-04',
+        checkedAt: '2027-03-04T11:00:00.000Z',
+        outcomes: { [clerk.key]: 'not_found' },
+        retainedChecks: { [clerk.key]: checkedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
     for (const change of [
-      { today: '2027-01-04' },
+      { today: '2027-03-05' },
       { rows: [m.row, m.row] },
       { units: [...m.units, ...m.units] },
       { refs: [...m.refs, ...m.refs] },
@@ -256,7 +275,11 @@ describe('current Kentucky county officials', () => {
       expect(placeDirectoryRows({ ...m, rows: [{ ...m.row, ...change }] }).holdings).toEqual([]);
     }
     expect(placeDirectoryRows({ ...m, outcomes: { [clerk.key]: 'refused' } }).holdings).toEqual([]);
-    expect(kyFact(clerk, ['Adair', name, stamp], clerk.url, '2027-01-04')).toBeNull();
+    expect(kyFact(clerk, ['Adair', name, stamp], clerk.url, '2027-01-04')).toMatchObject({
+      county: 'Adair County',
+      asOf: '2024-07-10',
+    });
+    expect(kyFact(clerk, ['Adair', name, stamp], clerk.url, '2026-12-19')).toBeNull();
     expect(kyFact(clerk, ['LaRue', 'Jamie "Jay" Example', stamp], clerk.url, today)).toMatchObject({
       county: 'Larue County',
       fips: '21123',
@@ -297,8 +320,37 @@ describe('current Kentucky county officials', () => {
         records: new Map([[larueOffice.slug, larueOffice]]),
       }).size,
     ).toBe(1);
-    const { ctx, calls } = context();
-    expect((await readKentucky({ ...ctx, today: '2027-01-04' }, clerk)).kind).toBe('not_found');
-    expect(calls).toHaveLength(0);
+    // Past January 4, readKentucky continues fetching live sources; pre-turnover rows stay held
+    // for 60 days while clerk rows with post-turnover Modified timestamps remain valid past March 5.
+    const jan5Records = kyCounties.map((County) => ({
+      County,
+      Clerk: name,
+      Modified: '2027-01-05T15:00:00Z',
+    }));
+    const { ctx: janCtx, calls: janCalls } = context(
+      directory,
+      ag,
+      JSON.stringify({ value: jan5Records }),
+    );
+    const jan5Read = await readKentucky({ ...janCtx, today: '2027-01-06' }, clerk);
+    if (jan5Read.kind !== 'ok') throw Error(jan5Read.kind);
+    expect(janCalls).toEqual([KACO, clerk.url]);
+    const jan5Model = model(jan5Read.rows[0]);
+    expect(kentuckySeats({ ...jan5Model, today: '2027-03-05' }).size).toBe(1);
+    const { ctx: staleCtx } = context();
+    const staleJan5 = await readKentucky({ ...staleCtx, today: '2027-01-06' }, clerk);
+    if (staleJan5.kind !== 'ok') throw Error(staleJan5.kind);
+    const staleModel = model(staleJan5.rows[0]);
+    expect(
+      placeDirectoryRows({
+        ...staleModel,
+        today: '2027-01-06',
+        checkedAt: '2027-01-06T11:00:00.000Z',
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
+    expect(kentuckySeats({ ...staleModel, today: '2027-03-05' }).size).toBe(0);
+    expect((await readKentucky({ ...staleCtx, today: '2026-12-19' }, clerk)).kind).toBe(
+      'not_found',
+    );
   });
 });

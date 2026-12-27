@@ -74,6 +74,7 @@ describe('Montana July 2025 to June 2027 published salaries', () => {
     for (const file of ['courts.yaml', 'statewide.yaml', 'schools.yaml']) {
       const { template } = await fragmentTemplateForTest(
         join(import.meta.dirname, '../../data/templates/mt', file),
+        { stubKinds: { municipality: 'city' } },
       );
       for (const office of template.statewide) {
         const base = office.key.startsWith('district-court-judge-')

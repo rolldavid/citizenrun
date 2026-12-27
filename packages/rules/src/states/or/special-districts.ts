@@ -163,11 +163,11 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
   }
   const closes = daysBefore(election, CLOSES_DAYS_BEFORE);
   const opens = computed(daysBefore(closes, OPENS_DAYS_BEFORE_CLOSE), WINDOW);
+  const closesOut = computed(closes, WINDOW);
   const base = {
     opensOn: opens,
     closesTime: computed('17:00', BY_FIVE),
     petitionOpens: null,
-    petitionDue: null,
     fee: computed({ kind: 'fixed', cents: FEE_CENTS } as const, FEE),
     signatures: computed({ kind: 'none' } as const, FEE),
     alternatives: [],
@@ -178,12 +178,14 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
     withdrawalDeadline: computed(closes, WITHDRAWAL),
   };
   const tracks: TrackOut[] = [
-    { track: 'nonpartisan', closesOn: computed(closes, WINDOW), ...base },
+    { track: 'nonpartisan', closesOn: closesOut, petitionDue: closesOut, ...base },
   ];
   if (election >= INCUMBENT_FROM) {
+    const incumbentCloses = computed(daysBefore(closes, INCUMBENT_DAYS_EARLIER), INCUMBENT);
     tracks.push({
       track: 'incumbent',
-      closesOn: computed(daysBefore(closes, INCUMBENT_DAYS_EARLIER), INCUMBENT),
+      closesOn: incumbentCloses,
+      petitionDue: incumbentCloses,
       ...base,
     });
   }

@@ -1,0 +1,294 @@
+import type { BJurisdiction } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import { scriptedRun } from '../dataset.fixtures.ts';
+import {
+  AZ_MOHAVE_SCHOOL_BOARDS,
+  AZ_MOHAVE_SCHOOL_BOARDS_URL,
+  SOURCE_IDS,
+  parseAzMohaveSchoolBoardsHtml,
+  parseMohaveTermEnd,
+  readAzMohaveSchoolBoards,
+} from './az-mohave-school-boards.ts';
+import { rowCarriesContact } from './types.ts';
+
+const SAMPLE_HTML = `<!doctype html>
+<html>
+<body>
+  <div class="repeatable accordion tab-basic">
+    <a class="accordion-title">Lake Havasu Unified School District #1</a>
+    <div class="info repeatable-content collapse">
+      <div class="text">
+        <table>
+          <tr>
+            <th>Name</th>
+            <th>Official Email</th>
+            <th>Election Type</th>
+            <th>Term Length</th>
+            <th>Term Expiration</th>
+            <th>Year Elected</th>
+          </tr>
+          <tr>
+            <td>David Rose</td>
+            <td>drose@lhusd.example.org</td>
+            <td>Elected</td>
+            <td>4</td>
+            <td>2028</td>
+            <td>2024</td>
+          </tr>
+          <tr>
+            <td>Lisa Roman</td>
+            <td>lroman@lhusd.example.org</td>
+            <td>Elected</td>
+            <td>4</td>
+            <td>2026</td>
+            <td>2022</td>
+          </tr>
+          <tr>
+            <td>Michael Kurn</td>
+            <td>mkurn@lhusd.example.org</td>
+            <td>Appointed</td>
+            <td>4</td>
+            <td>2026</td>
+            <td>N/A</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="repeatable accordion tab-basic">
+    <a class="accordion-title">Owens School District #6</a>
+    <div class="info repeatable-content collapse">
+      <div class="text">
+        <table>
+          <tr>
+            <th>Name</th>
+            <th>Official Email</th>
+            <th>Election Type</th>
+            <th>Term Length</th>
+            <th>Term Expiration</th>
+            <th>Year Elected</th>
+          </tr>
+          <tr>
+            <td>Frank Dazzo</td>
+            <td>fdazzo@owens.example.org</td>
+            <td>Appointed as if Elected</td>
+            <td>4</td>
+            <td>2028</td>
+            <td>2024</td>
+          </tr>
+          <tr>
+            <td>Dr. Sheila Barnett</td>
+            <td>sbarnett@owens.example.org</td>
+            <td>Appointed</td>
+            <td>2</td>
+            <td>This open seat in the 2026 election to fill remaining 2 years of original 4 year term that ends in 2028</td>
+            <td>N/A</td>
+          </tr>
+          <tr>
+            <td>Vacant</td>
+            <td></td>
+            <td></td>
+            <td>2</td>
+            <td>2028</td>
+            <td></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="repeatable accordion tab-basic">
+    <a class="accordion-title">Western Arizona Vocational Education (WAVE) #50</a>
+    <div class="info repeatable-content collapse">
+      <div class="text">
+        <table>
+          <tr>
+            <th>School District</th>
+            <th>Name</th>
+            <th>Official Email</th>
+            <th>Election Type</th>
+            <th>Term Length</th>
+            <th>Term Expiration</th>
+            <th>Year Elected</th>
+          </tr>
+          <tr>
+            <td>Lake Havasu seat</td>
+            <td>Sarah Hall</td>
+            <td>shall@wave.example.org</td>
+            <td>Appointed as if Elected</td>
+            <td>4</td>
+            <td>2028</td>
+            <td>2024</td>
+          </tr>
+          <tr>
+            <td>Colorado River seat</td>
+            <td>Amanda Amann</td>
+            <td>aamann@wave.example.org</td>
+            <td>Appointed</td>
+            <td>2</td>
+            <td>This open seat in the 2026 election will be a 4 year term</td>
+            <td>N/A</td>
+          </tr>
+          <tr>
+            <td>Kingman seat</td>
+            <td>Dr. Pat Taylor</td>
+            <td>ptaylor@wave.example.org</td>
+            <td>Appointed</td>
+            <td>4</td>
+            <td>2028</td>
+            <td>N/A</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+function schoolUnit(sourceKey: string, name: string): BJurisdiction {
+  return {
+    source_key: sourceKey,
+    kind: 'school_district',
+    name,
+    state: 'AZ',
+    census_id: sourceKey.replace('census:', ''),
+    parent_key: null,
+    population: null,
+    website: null,
+    timezone: 'America/Phoenix',
+    budget_cents: null,
+    budget_year: null,
+    census_active: true,
+    label_lng: null,
+    label_lat: null,
+    field_meta: {},
+  };
+}
+
+describe('az-mohave-school-boards', () => {
+  it('exports source metadata and parses Mohave term expiration strings without misreading 2026 open seats as 2028', () => {
+    expect(SOURCE_IDS).toEqual(['az-mohave-school-boards']);
+    expect(parseMohaveTermEnd('2028')).toBe('2028-12-31');
+    expect(parseMohaveTermEnd('2026')).toBe('2026-12-31');
+    expect(
+      parseMohaveTermEnd(
+        'This open seat in the 2026 election to fill remaining 2 years of original 4 year term that ends in 2028',
+      ),
+    ).toBe('2026-12-31');
+    expect(parseMohaveTermEnd('This open seat in the 2026 election will be a 4 year term')).toBe(
+      '2026-12-31',
+    );
+  });
+
+  it('strips email columns, excludes 2026-ending and vacant seats, and retains active post-2026 rows', () => {
+    const parsed = parseAzMohaveSchoolBoardsHtml(SAMPLE_HTML, {
+      sourceUrl: AZ_MOHAVE_SCHOOL_BOARDS_URL,
+      readOn: '2026-12-26',
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed?.unread).toEqual([]);
+    expect(parsed?.rows).toHaveLength(4);
+
+    for (const row of parsed?.rows ?? []) {
+      expect(row.directory).toBe(AZ_MOHAVE_SCHOOL_BOARDS.key);
+      expect(row.unit.state).toBe('AZ');
+      expect(row.unit.kind).toBe('school_district');
+      expect(row.unit.county).toBe('Mohave');
+      expect(row.termEnd).toBe('2028-12-31');
+      expect(row.quote).not.toContain('@');
+      expect(rowCarriesContact(row)).toBe(false);
+    }
+
+    const rose = parsed?.rows.find((r) => r.holder?.full === 'David Rose');
+    expect(rose?.termStart).toBe('2025-01-01');
+    expect(rose?.termYears).toBe(4);
+    expect(rose?.selection).toBe('elected');
+
+    const dazzo = parsed?.rows.find((r) => r.holder?.full === 'Frank Dazzo');
+    expect(dazzo?.selection).toBe('elected');
+
+    const taylor = parsed?.rows.find((r) => r.holder?.full === 'Pat Taylor');
+    expect(taylor?.unit.name).toBe('Western Arizona Vocational Education District #50');
+    expect(taylor?.seat).toBe('Kingman seat');
+    expect(taylor?.selection).toBe('appointed');
+    expect(taylor?.termStart).toBeNull();
+  });
+
+  it('filters expired rows out of preserved snapshots on fetch failure', async () => {
+    const parsed = parseAzMohaveSchoolBoardsHtml(SAMPLE_HTML, {
+      sourceUrl: AZ_MOHAVE_SCHOOL_BOARDS_URL,
+      readOn: '2026-12-26',
+    });
+    const activeRows = parsed?.rows ?? [];
+    const run = scriptedRun(() => undefined);
+
+    const firstActive = activeRows[0];
+    expect(firstActive).toBeDefined();
+    if (firstActive === undefined) return;
+
+    const preserved = await readAzMohaveSchoolBoards(
+      { ...run.ctx, today: '2027-01-02' },
+      {
+        previousRows: [
+          ...activeRows,
+          {
+            ...firstActive,
+            holder: {
+              full: 'Lisa Roman',
+              first: 'Lisa',
+              middle: null,
+              last: 'Roman',
+              suffix: null,
+              nickname: null,
+            },
+            termEnd: '2026-12-31',
+          },
+        ],
+      },
+    );
+    expect(preserved.kind).toBe('ok');
+    if (preserved.kind === 'ok') {
+      expect(preserved.rows.some((r) => r.holder?.full === 'Lisa Roman')).toBe(false);
+      expect(preserved.rows).toHaveLength(4);
+      expect(preserved.failed).toEqual([AZ_MOHAVE_SCHOOL_BOARDS_URL]);
+    }
+  });
+
+  it('expires cached 2026-ending rows immediately on 2027-01-01 without a 60-day hold in s09-local', () => {
+    const parsed = parseAzMohaveSchoolBoardsHtml(SAMPLE_HTML, {
+      sourceUrl: AZ_MOHAVE_SCHOOL_BOARDS_URL,
+      readOn: '2026-12-26',
+    });
+    const roseRow = parsed?.rows.find((r) => r.holder?.full === 'David Rose');
+    expect(roseRow).toBeDefined();
+    if (roseRow === undefined) return;
+    const active = directoryHolderOf(roseRow);
+    expect(active).not.toBeNull();
+    if (active === null) return;
+    const ended = {
+      ...active,
+      name: 'Lisa Roman',
+      first: 'Lisa',
+      last: 'Roman',
+      term_end: '2026-12-31',
+    };
+
+    const placed = placeDirectoryRows({
+      today: '2027-01-01',
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      rows: [active, ended],
+      units: [schoolUnit('census:100301', 'Lake Havasu Unified School District')],
+      offices: [
+        {
+          slug: 'az/lake-havasu-usd/governing-board',
+          jurisdictionKey: 'census:100301',
+          officeTypeId: 'school-board',
+          seats: 5,
+          label: null,
+        },
+      ],
+    });
+
+    expect(placed.holdings.map((h) => h.name)).toEqual(['David Rose']);
+  });
+});

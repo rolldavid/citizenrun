@@ -1,6 +1,6 @@
 import type { PostView, UploadTicket } from '@citizenrun/shared';
 import type { SlideDesign } from '@citizenrun/shared/slide';
-import { createPost, createUpload } from '@citizenrun/shared/api';
+import { createPost, createUpload, discardUpload, readyUpload } from '@citizenrun/shared/api';
 
 import { attempt } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
@@ -46,6 +46,23 @@ export function requestPostTicket(file: PreparedFile): Promise<Outcome<UploadTic
       init,
     ),
   );
+}
+
+/**
+ * Tells the server that a file has arrived and which post it is for, so that it is processed before
+ * the post (E-UPL-02). A failure is nobody's concern: the post's own processing does it all.
+ */
+export async function announceFile(uploadId: string, postId: string): Promise<void> {
+  await answered((init) => readyUpload(uploadId, { postId }, init));
+}
+
+/**
+ * Throws a file away that no post will use (E-UPL-03): the server deletes it at once and gives its
+ * place in the day's count back. A file that is in a post is refused there, and one that is missed
+ * is swept within a day.
+ */
+export async function discardFile(uploadId: string): Promise<void> {
+  await answered((init) => discardUpload(uploadId, init));
 }
 
 /** Creates the post (E-POST-01). A 201 and the 200 of a repeat of the same id are both success. */

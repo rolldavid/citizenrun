@@ -244,6 +244,10 @@ export type ExecutivePerson = {
   links: readonly string[];
   sources: readonly string[];
   otherNames?: readonly string[];
+  /** Wikidata Q-id when declared by the person file's `ids` or `other_identifiers`. */
+  wikidataQid?: string;
+  /** Bioguide id when declared by the person file's `other_identifiers`. */
+  bioguideId?: string;
 };
 
 const FULL_ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -297,6 +301,23 @@ const ExecutiveFileSchema = z.object({
     .array(z.object({ name: z.string().min(1).max(200) }))
     .max(50)
     .optional(),
+  ids: z
+    .object({
+      wikidata: z
+        .string()
+        .regex(/^Q\d+$/)
+        .optional(),
+    })
+    .optional(),
+  other_identifiers: z
+    .array(
+      z.object({
+        scheme: z.string().max(100),
+        identifier: z.string().max(100),
+      }),
+    )
+    .max(50)
+    .optional(),
 });
 
 const blankToNull = (value: string | undefined): string | null => {
@@ -321,6 +342,21 @@ export function parseExecutive(text: string, state: string): ExecutivePerson | n
   }
   const file = parsed.data;
   const party = file.party?.find((entry) => entry.end_date === undefined)?.name;
+  const rawWikidata =
+    file.ids?.wikidata ??
+    file.other_identifiers?.find((entry) => entry.scheme.trim().toLowerCase() === 'wikidata')
+      ?.identifier;
+  const wikidataQid =
+    rawWikidata !== undefined && /^Q\d+$/u.test(rawWikidata.trim())
+      ? rawWikidata.trim()
+      : undefined;
+  const rawBioguide = file.other_identifiers?.find(
+    (entry) => entry.scheme.trim().toLowerCase() === 'bioguide',
+  )?.identifier;
+  const bioguideId =
+    rawBioguide !== undefined && /^[A-Z]\d{6}$/u.test(rawBioguide.trim())
+      ? rawBioguide.trim()
+      : undefined;
   return {
     id: file.id,
     state: state.toUpperCase(),
@@ -339,6 +375,8 @@ export function parseExecutive(text: string, state: string): ExecutivePerson | n
     otherNames: (file.other_names ?? [])
       .map((entry) => entry.name.replace(/\s+/g, ' ').trim())
       .filter((entry) => entry !== ''),
+    ...(wikidataQid === undefined ? {} : { wikidataQid }),
+    ...(bioguideId === undefined ? {} : { bioguideId }),
   };
 }
 
@@ -731,6 +769,197 @@ export function loadPastLegislators(ctx: RunContext): Promise<PastLegislators> {
   let pending = runs.get(ctx.runId);
   if (pending === undefined) {
     const started = loadPast(ctx);
+    const memo = runs;
+    started.catch(() => memo.delete(ctx.runId));
+    runs.set(ctx.runId, started);
+    pending = started;
+  }
+  return pending;
+}
+
+/** Floor for past governor terms retained from Open States files. */
+export const PAST_GOVERNOR_ROLES_FROM = '2017-01-01';
+
+/**
+ * A person's past governor roles: ended `governor` roles on or after `PAST_GOVERNOR_ROLES_FROM`
+ * that do not belong to an unbroken current governor run. When `includeEndedToday` is true, roles
+ * whose `endDate === today` are included so handover-day transitions can retain the outgoing
+ * governor as soon as a successor takes office.
+ */
+export function pastGovernorRoles(
+  person: ExecutivePerson & { readonly folder?: 'retired' | 'executive' | 'legislature' },
+  today: string,
+  opts: { readonly retired?: boolean; readonly includeEndedToday?: boolean } = {},
+): readonly Role[] {
+  const ordered = person.roles
+    .filter((role) => executiveOfficeType(role.type) === 'governor')
+    .sort((a, b) => {
+      const left = a.startDate ?? '';
+      const right = b.startDate ?? '';
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+  const isRetired = opts.retired ?? person.folder === 'retired';
+  const includeEndedToday = opts.includeEndedToday ?? false;
+  const inCurrentRun = new Set<Role>();
+  if (!isRetired) {
+    ordered.forEach((role, at) => {
+      const ongoing =
+        (role.startDate === null || role.startDate <= today) &&
+        (role.endDate === null ||
+          (includeEndedToday ? role.endDate > today : role.endDate >= today));
+      if (!ongoing) {
+        return;
+      }
+      inCurrentRun.add(role);
+      let first = role;
+      for (let i = at - 1; i >= 0; i -= 1) {
+        const previous = ordered[i];
+        if (
+          previous === undefined ||
+          previous.endDate === null ||
+          first.startDate === null ||
+          roleDay(first.startDate) - roleDay(previous.endDate) > PAST_ROLE_GAP_DAYS
+        ) {
+          break;
+        }
+        inCurrentRun.add(previous);
+        first = previous;
+      }
+    });
+  }
+  return ordered.filter((role) => {
+    if (inCurrentRun.has(role)) return false;
+    if (role.endDate === null) return false;
+    const endedInTime = includeEndedToday ? role.endDate <= today : role.endDate < today;
+    return (
+      role.endDate >= PAST_GOVERNOR_ROLES_FROM &&
+      endedInTime &&
+      (role.startDate === null || role.startDate <= role.endDate)
+    );
+  });
+}
+
+/**
+ * Merges consecutive ended governor roles separated by at most `PAST_ROLE_GAP_DAYS` into single
+ * continuous `[since, until]` spans, while preserving non-consecutive tenures as distinct spans.
+ */
+export function mergeGovernorRoleSpans(
+  roles: readonly Role[],
+): readonly { readonly since: string | null; readonly until: string }[] {
+  const ordered = roles
+    .filter((role): role is Role & { readonly endDate: string } => role.endDate !== null)
+    .sort((a, b) => {
+      const left = a.startDate ?? '';
+      const right = b.startDate ?? '';
+      return left < right
+        ? -1
+        : left > right
+          ? 1
+          : a.endDate < b.endDate
+            ? -1
+            : a.endDate > b.endDate
+              ? 1
+              : 0;
+    });
+  const spans: { since: string | null; until: string }[] = [];
+  for (const role of ordered) {
+    const prev = spans.at(-1);
+    if (
+      prev !== undefined &&
+      role.startDate !== null &&
+      roleDay(role.startDate) - roleDay(prev.until) <= PAST_ROLE_GAP_DAYS &&
+      role.endDate >= prev.until
+    ) {
+      prev.until = role.endDate;
+      continue;
+    }
+    spans.push({ since: role.startDate, until: role.endDate });
+  }
+  return spans;
+}
+
+/** A person of `retired/`, `executive/`, or `legislature/` with at least one ended governor role. */
+export type PastGovernor = ExecutivePerson & {
+  readonly folder: 'retired' | 'executive' | 'legislature';
+};
+
+export type PastGovernors = {
+  readonly key: string;
+  readonly edition: string;
+  readonly commit: string;
+  readonly people: readonly PastGovernor[];
+  readonly invalid: number;
+};
+
+const pastGovernorMemo = new WeakMap<object, Map<string, Promise<PastGovernors>>>();
+
+async function loadPastGovs(ctx: RunContext): Promise<PastGovernors> {
+  const executives = await loadExecutives(ctx);
+  const byId = new Map<string, PastGovernor>();
+  const seen = new Set<string>();
+  let invalid = 0;
+
+  for (const person of executives.people) {
+    if (person.state === 'US') continue;
+    seen.add(person.id);
+    if (pastGovernorRoles(person, ctx.today, { includeEndedToday: true }).length > 0) {
+      byId.set(person.id, { ...person, folder: 'executive' });
+    }
+  }
+
+  const entries = readTarGz(
+    await openDatasetFile(ctx, executives.key),
+    (path) => RETIRED_PATH.test(path) || LEGISLATURE_PATH.test(path),
+  );
+  for await (const entry of entries) {
+    const retired = RETIRED_PATH.exec(entry.path);
+    const state = (retired ?? LEGISLATURE_PATH.exec(entry.path))?.[1] ?? '';
+    if (state === 'us') continue;
+    const person = parseExecutive(Buffer.from(entry.bytes).toString('utf8'), state);
+    if (person === null) {
+      invalid += 1;
+      continue;
+    }
+    if (seen.has(person.id)) {
+      byId.delete(person.id);
+      invalid += 1;
+      continue;
+    }
+    seen.add(person.id);
+    const folder = retired === null ? 'legislature' : 'retired';
+    if (
+      pastGovernorRoles(person, ctx.today, {
+        retired: folder === 'retired',
+        includeEndedToday: true,
+      }).length > 0
+    ) {
+      byId.set(person.id, { ...person, folder });
+    }
+  }
+  const people = [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return {
+    key: executives.key,
+    edition: executives.edition,
+    commit: executives.commit,
+    people,
+    invalid,
+  };
+}
+
+/**
+ * Every person in the Open States tarball (`executive/`, `retired/`, `legislature/`) who holds an
+ * ended governor role on or after `PAST_GOVERNOR_ROLES_FROM` (including roles ending on `today`),
+ * read from the copy `loadExecutives` stored, once per run id.
+ */
+export function loadPastGovernors(ctx: RunContext): Promise<PastGovernors> {
+  let runs = pastGovernorMemo.get(ctx.bucket);
+  if (runs === undefined) {
+    runs = new Map();
+    pastGovernorMemo.set(ctx.bucket, runs);
+  }
+  let pending = runs.get(ctx.runId);
+  if (pending === undefined) {
+    const started = loadPastGovs(ctx);
     const memo = runs;
     started.catch(() => memo.delete(ctx.runId));
     runs.set(ctx.runId, started);

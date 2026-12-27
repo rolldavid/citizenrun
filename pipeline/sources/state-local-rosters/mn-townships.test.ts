@@ -131,6 +131,27 @@ describe('Minnesota county township registers', () => {
     expect(mar9.kind === 'ok' && mar9.rows.map((r) => r.officeTitle)).toEqual(['Clerk']);
     expect(parseTownshipPages([table()], morrison, '2029-01-01').kind).toBe('format');
   });
+  it('tolerates Morrison table column shifts up to 3 points without bleeding into adjacent columns', () => {
+    // Live Morrison County PDFs shift the place column from x=36 to x=38 (and nearby columns by 1-3 pt).
+    const shifted = table().map((it) => {
+      if (it.x === 36) return { ...it, x: 38 };
+      if (it.x === 165) return { ...it, x: 167 };
+      if (it.x === 254) return { ...it, x: 256 };
+      if (it.x === 364) return { ...it, x: 367 };
+      if (it.x === 786) return { ...it, x: 784 };
+      return it;
+    });
+    const ok = parseTownshipPages([shifted], morrison, today);
+    expect(ok.kind).toBe('ok');
+    if (ok.kind === 'ok') {
+      expect(ok.rows).toHaveLength(5);
+      expect(JSON.stringify(ok.rows)).not.toContain('Private');
+    }
+
+    // Shifts beyond 3 points (e.g. x=42) are rejected so neighboring columns never collide.
+    const tooFar = table().map((it) => (it.x === 36 ? { ...it, x: 42 } : it));
+    expect(parseTownshipPages([tooFar], morrison, today).kind).toBe('format');
+  });
   it('requires the same source, scope, title, capacity, dates, checked quote and unique office', () => {
     const f = fixtures();
     const rows = f.rows.filter((r) => r.office_title === 'Clerk');

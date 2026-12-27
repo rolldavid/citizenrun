@@ -26,6 +26,11 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:UT', kind: 'state', name: 'Utah', parentKey: null },
   { key: 'census:490001', kind: 'county', name: 'Salt Lake County', parentKey: null },
   { key: 'census:490002', kind: 'county', name: 'Utah County', parentKey: null },
+  { key: 'census:490003', kind: 'county', name: 'Davis County', parentKey: null },
+  { key: 'census:490004', kind: 'county', name: 'Weber County', parentKey: null },
+  { key: 'census:490005', kind: 'county', name: 'Piute County', parentKey: null },
+  { key: 'census:490006', kind: 'county', name: 'Cache County', parentKey: null },
+  { key: 'census:490007', kind: 'county', name: 'Carbon County', parentKey: null },
   { key: 'census:490100', kind: 'city', name: 'Salt Lake City city', parentKey: null },
 ];
 
@@ -193,6 +198,60 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ut-davis-controller',
+    title: 'Davis County Controller',
+    jurisdictionKey: 'census:490003',
+    districtKey: 'tiger:county:49011',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-weber-clerk-auditor',
+    title: 'Weber County Clerk/Auditor',
+    jurisdictionKey: 'census:490004',
+    districtKey: 'tiger:county:49057',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-weber-rec-surv',
+    title: 'Weber County Recorder/Surveyor',
+    jurisdictionKey: 'census:490004',
+    districtKey: 'tiger:county:49057',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-piute-rec-treas',
+    title: 'Piute County Recorder/Treasurer',
+    jurisdictionKey: 'census:490005',
+    districtKey: 'tiger:county:49031',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-cache-exec-surv',
+    title: 'Cache County Executive/Surveyor',
+    jurisdictionKey: 'census:490006',
+    districtKey: 'tiger:county:49005',
+    officeTypeId: 'county-executive',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-carbon-comm',
+    title: 'Carbon County Commission',
+    jurisdictionKey: 'census:490007',
+    districtKey: 'tiger:county:49007',
+    officeTypeId: 'county-commission',
+    seats: 3,
+    placeholder: false,
+  },
+  {
     slug: 'ut-slc-city-mayor',
     title: 'Salt Lake City city Mayor',
     jurisdictionKey: 'census:490100',
@@ -260,6 +319,33 @@ describe('UT results contest map', () => {
     expect(
       resolveOffice(row('County Clerk/Auditor', { jurisdiction_text: 'Utah County' }), PARSE),
     ).toBe('ut-utah-clerk');
+    expect(
+      resolveOffice(row('County Clerk County', { jurisdiction_text: 'Utah County' }), PARSE),
+    ).toBe('ut-utah-clerk');
+    expect(
+      resolveOffice(row('COUNTY CONTROLLER', { jurisdiction_text: 'Davis County' }), PARSE),
+    ).toBe('ut-davis-controller');
+    expect(
+      resolveOffice(row('COUNTY CLERK/AUDITOR', { jurisdiction_text: 'Weber County' }), PARSE),
+    ).toBe('ut-weber-clerk-auditor');
+    expect(
+      resolveOffice(
+        row('COUNTY RECORDER / SURVEYOR', { jurisdiction_text: 'Weber County' }),
+        PARSE,
+      ),
+    ).toBe('ut-weber-rec-surv');
+    expect(
+      resolveOffice(row('Recorder/Treasurer', { jurisdiction_text: 'Piute County' }), PARSE),
+    ).toBe('ut-piute-rec-treas');
+    expect(
+      resolveOffice(row('Treasurer/Recorder', { jurisdiction_text: 'Piute County' }), PARSE),
+    ).toBe('ut-piute-rec-treas');
+    expect(
+      resolveOffice(row('County Executive/Surveyor', { jurisdiction_text: 'Cache County' }), PARSE),
+    ).toBe('ut-cache-exec-surv');
+    expect(
+      resolveOffice(row('Commissioner/Surveyor', { jurisdiction_text: 'Carbon County' }), PARSE),
+    ).toBe('ut-carbon-comm');
     expect(resolveOffice(row('Salt Lake City Mayor'), PARSE)).toBe('ut-slc-city-mayor');
     expect(resolveOffice(row('Salt Lake City Council, District 4'), PARSE)).toBe(
       'ut-slc-city-council-4',

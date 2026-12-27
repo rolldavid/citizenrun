@@ -297,4 +297,314 @@ describe('MA results contest map', () => {
     expect(resolveOffice(row('State Committee Man'), PARSE)).toBeNull();
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'CT' })).toBeNull();
   });
+
+  it('repairs all four PD43+ title faults across 2022, 2024, and 2026 county and council seats', () => {
+    const counties = [
+      'Barnstable',
+      'Berkshire',
+      'Bristol',
+      'Dukes',
+      'Essex',
+      'Franklin',
+      'Hampden',
+      'Hampshire',
+      'Middlesex',
+      'Nantucket',
+      'Norfolk',
+      'Plymouth',
+      'Suffolk',
+      'Worcester',
+    ] as const;
+
+    const fullJurisdictions: ContestJurisdiction[] = [
+      { key: 'state:MA', kind: 'state', name: 'Massachusetts', parentKey: null },
+      ...counties.map((name, i) => ({
+        key: `census:250${String(i + 1).padStart(3, '0')}`,
+        kind: 'county' as const,
+        name: `${name} County`,
+        parentKey: null,
+      })),
+    ];
+
+    const countyKeyOf = (name: string): string => {
+      const found = fullJurisdictions.find((j) => j.name === `${name} County`);
+      if (found === undefined) throw new Error(`missing county ${name}`);
+      return found.key;
+    };
+
+    const fullOffices: ContestOffice[] = [
+      // 8 Governor's Council seats
+      ...Array.from({ length: 8 }, (_, idx) => ({
+        slug: `ma-councillor-${String(idx + 1)}`,
+        title: `Governor's Councillor, District ${String(idx + 1)}`,
+        jurisdictionKey: 'state:MA',
+        districtKey: `parent_fallback:state:MA:district-${String(idx + 1)}`,
+        officeTypeId: 'statewide-executive-other',
+        seats: 1,
+        placeholder: false,
+      })),
+      // 14 Sheriffs + 14 Registers of Probate + 13 non-Suffolk Clerks
+      ...counties.flatMap((name) => {
+        const low = name.toLowerCase();
+        const list: ContestOffice[] = [
+          {
+            slug: `ma-${low}-sheriff`,
+            title: `${name} County Sheriff`,
+            jurisdictionKey: 'state:MA',
+            districtKey: `county_union:MA:ma-county-${low}`,
+            officeTypeId: 'sheriff',
+            seats: 1,
+            placeholder: false,
+          },
+          {
+            slug: `ma-${low}-probate`,
+            title: `${name} County Register of Probate`,
+            jurisdictionKey: 'state:MA',
+            districtKey: `county_union:MA:ma-county-${low}`,
+            officeTypeId: 'county-row-other',
+            seats: 1,
+            placeholder: false,
+          },
+        ];
+        if (name !== 'Suffolk') {
+          list.push({
+            slug: `ma-${low}-clerk`,
+            title: `${name} County Clerk of Courts`,
+            jurisdictionKey: 'state:MA',
+            districtKey: `county_union:MA:ma-county-${low}`,
+            officeTypeId: 'county-row-other',
+            seats: 1,
+            placeholder: false,
+          });
+        }
+        return list;
+      }),
+      // 3 Suffolk County Clerks
+      {
+        slug: 'ma-suffolk-clerk-sjc',
+        title: 'Clerk of the Supreme Judicial Court for Suffolk County',
+        jurisdictionKey: 'state:MA',
+        districtKey: 'county_union:MA:ma-county-suffolk',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ma-suffolk-clerk-civil',
+        title: 'Clerk of the Superior Court for Civil Business, Suffolk County',
+        jurisdictionKey: 'state:MA',
+        districtKey: 'county_union:MA:ma-county-suffolk',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ma-suffolk-clerk-criminal',
+        title: 'Clerk of the Superior Court for Criminal Business, Suffolk County',
+        jurisdictionKey: 'state:MA',
+        districtKey: 'county_union:MA:ma-county-suffolk',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      // 3 County Treasurers + 4 County Commissioners (+ Barnstable Assembly Delegates sharing type)
+      ...(['Bristol', 'Norfolk', 'Plymouth'] as const).flatMap((name) => [
+        {
+          slug: `ma-${name.toLowerCase()}-treasurer`,
+          title: `${name} County Treasurer`,
+          jurisdictionKey: countyKeyOf(name),
+          districtKey: `tiger:county:${name.toLowerCase()}`,
+          officeTypeId: 'county-treasurer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: `ma-${name.toLowerCase()}-commissioner`,
+          title: `${name} County Commissioner`,
+          jurisdictionKey: countyKeyOf(name),
+          districtKey: `tiger:county:${name.toLowerCase()}`,
+          officeTypeId: 'county-commission',
+          seats: 3,
+          placeholder: false,
+        },
+      ]),
+      {
+        slug: 'ma-barnstable-regional-commissioner',
+        title: 'Barnstable County Regional Commissioner',
+        jurisdictionKey: countyKeyOf('Barnstable'),
+        districtKey: 'tiger:county:25001',
+        officeTypeId: 'county-commission',
+        seats: 3,
+        placeholder: false,
+      },
+      {
+        slug: 'ma-barnstable-delegate-bourne',
+        title: 'Barnstable County Assembly Delegate, Bourne',
+        jurisdictionKey: countyKeyOf('Barnstable'),
+        districtKey: 'tiger:cousub:2500107175',
+        officeTypeId: 'county-commission',
+        seats: 1,
+        placeholder: false,
+      },
+      // 9 single-county Registers of Deeds (4 county-scoped, 5 state-scoped) + Bristol Fall River
+      ...(['Barnstable', 'Dukes', 'Norfolk', 'Plymouth'] as const).map((name) => ({
+        slug: `ma-${name.toLowerCase()}-deeds`,
+        title: `${name} County Register of Deeds`,
+        jurisdictionKey: countyKeyOf(name),
+        districtKey: `tiger:county:${name.toLowerCase()}`,
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      })),
+      ...(['Franklin', 'Hampden', 'Hampshire', 'Nantucket', 'Suffolk'] as const).map((name) => ({
+        slug: `ma-${name.toLowerCase()}-deeds`,
+        title: `${name} County Register of Deeds`,
+        jurisdictionKey: 'state:MA',
+        districtKey: `county_union:MA:ma-county-${name.toLowerCase()}`,
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      })),
+      {
+        slug: 'ma-bristol-fall-river-deeds',
+        title: 'Register of Deeds, Bristol Fall River District',
+        jurisdictionKey: 'state:MA',
+        districtKey: 'county_union:MA:ma-registry-bristol-fall-river',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+    ];
+
+    const fullParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: fullJurisdictions,
+      offices: fullOffices,
+    };
+
+    // 1. All 8 Governor's Council seats ("Governor's Council" heading + ordinal district_text)
+    const ordinals = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'] as const;
+    for (const [idx, ord] of ordinals.entries()) {
+      expect(
+        resolveOffice(
+          row("Governor's Council", { district_text: ord, election_date: '2026-11-03' }),
+          fullParse,
+        ),
+      ).toBe(`ma-councillor-${String(idx + 1)}`);
+    }
+
+    // 2. All 14 Sheriffs (2022 regular + 2026 Franklin vacancy vote) using district_text as county
+    for (const name of counties) {
+      expect(
+        resolveOffice(
+          row('Sheriff', { district_text: name, election_date: '2022-11-08' }),
+          fullParse,
+        ),
+      ).toBe(`ma-${name.toLowerCase()}-sheriff`);
+    }
+    expect(
+      resolveOffice(
+        row('Sheriff (To Fill Vacancy)', {
+          district_text: 'Franklin',
+          election_date: '2026-11-03',
+        }),
+        fullParse,
+      ),
+    ).toBe('ma-franklin-sheriff');
+
+    // 3. All 14 Registers of Probate using district_text
+    for (const name of counties) {
+      expect(
+        resolveOffice(
+          row('Register of Probate', { district_text: name, election_date: '2026-11-03' }),
+          fullParse,
+        ),
+      ).toBe(`ma-${name.toLowerCase()}-probate`);
+    }
+
+    // 4. All 13 county Clerks of Courts + 3 Suffolk Clerks
+    for (const name of counties.filter((c) => c !== 'Suffolk')) {
+      expect(
+        resolveOffice(
+          row('Clerk of Courts', { district_text: name, election_date: '2024-11-05' }),
+          fullParse,
+        ),
+      ).toBe(`ma-${name.toLowerCase()}-clerk`);
+    }
+    expect(
+      resolveOffice(
+        row('Clerk of Supreme Judicial Court', {
+          district_text: 'Suffolk',
+          election_date: '2024-11-05',
+        }),
+        fullParse,
+      ),
+    ).toBe('ma-suffolk-clerk-sjc');
+    expect(
+      resolveOffice(
+        row('Clerk of Superior Court - Civil', {
+          district_text: 'Suffolk',
+          election_date: '2024-11-05',
+        }),
+        fullParse,
+      ),
+    ).toBe('ma-suffolk-clerk-civil');
+    expect(
+      resolveOffice(
+        row('Clerk of Superior Court - Criminal', {
+          district_text: 'Suffolk',
+          election_date: '2024-11-05',
+        }),
+        fullParse,
+      ),
+    ).toBe('ma-suffolk-clerk-criminal');
+
+    // 5. All 10 newly repaired Registers of Deeds (9 single-county + Fall River -> Bristol Fall River)
+    for (const name of [
+      'Barnstable',
+      'Dukes',
+      'Norfolk',
+      'Plymouth',
+      'Franklin',
+      'Hampden',
+      'Hampshire',
+      'Nantucket',
+      'Suffolk',
+    ] as const) {
+      expect(
+        resolveOffice(
+          row('Register of Deeds', { district_text: name, election_date: '2024-11-05' }),
+          fullParse,
+        ),
+      ).toBe(`ma-${name.toLowerCase()}-deeds`);
+    }
+    expect(
+      resolveOffice(
+        row('Register of Deeds', { district_text: 'Fall River', election_date: '2024-11-05' }),
+        fullParse,
+      ),
+    ).toBe('ma-bristol-fall-river-deeds');
+
+    // 6. All 3 County Treasurers + 4 County Commissioners (Barnstable excludes Assembly Delegates)
+    for (const name of ['Bristol', 'Norfolk', 'Plymouth'] as const) {
+      expect(
+        resolveOffice(
+          row('County Treasurer', { district_text: name, election_date: '2026-11-03' }),
+          fullParse,
+        ),
+      ).toBe(`ma-${name.toLowerCase()}-treasurer`);
+      expect(
+        resolveOffice(
+          row('County Commissioner', { district_text: name, election_date: '2026-11-03' }),
+          fullParse,
+        ),
+      ).toBe(`ma-${name.toLowerCase()}-commissioner`);
+    }
+    expect(
+      resolveOffice(
+        row('County Commissioner', { district_text: 'Barnstable', election_date: '2026-11-03' }),
+        fullParse,
+      ),
+    ).toBe('ma-barnstable-regional-commissioner');
+  });
 });

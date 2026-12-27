@@ -464,6 +464,12 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     ...PAY,
     upstream: ['offices.pay_change_note', 'offices.benefits'],
   }),
+  entry('office.pay-years', 'collected', ['OfficeDetail#payYears[].**'], {
+    ...PAY,
+    upstream: ['office_pay_years.year', 'office_pay_years.period', 'office_pay_years.amount_cents'],
+    freshness: 'official_pages',
+    note: 'Each period a year is stated in stands alone; none is turned into another.',
+  }),
   entry('office.pay-derived', 'derived', onOffice('termPayCents', 'effectiveHourlyCents'), {
     ...PAY,
     upstream: [
@@ -2086,6 +2092,21 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['funding'],
     note: 'Itemised gifts of one period, null when fewer than five different people gave; a share names the money it is of.',
   }),
+  entry('funding.own-money', 'derived', ['OwnMoney#**'], {
+    ...MONEY,
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'What the person gave and lent their own campaign in a federal period, never added together; null for a state, whose files keep it in the total only.',
+  }),
+  entry('funding.cash', 'collected', ['CampaignCash#**'], {
+    ...MONEY,
+    grain: 'person',
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'What the campaign of a current officeholder had left on a day, for the scope of the office held; null for anyone else.',
+  }),
   entry('funding.outside-totals', 'derived', ['MoneyOutsideTotal#**'], {
     ...MONEY,
     upstream: ['money:rows'],
@@ -2284,6 +2305,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'funding.committee-derived',
     'derived',
     [
+      'CommitteeDetail#campaignOf.**',
       'CommitteeDetail#filers[].**',
       'CommitteeDetail#reach[].**',
       'CommitteeDetail#shownTotals[].**',
@@ -2305,6 +2327,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'derived',
     [
       'CommitteeDetail#sources[].**',
+      'CommitteeDetail#sourceLines[].**',
       'MoneySources#**',
       'MoneySourceBreakdown#**',
       'MoneySourceLine#**',

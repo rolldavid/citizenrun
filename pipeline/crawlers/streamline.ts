@@ -2,13 +2,14 @@
 // site header, a profile without both labels, or a card outside the board list.
 import type { CheerioAPI } from 'cheerio';
 
-const clean = (value: string) => value.trim().replace(/\s+/gu, ' ');
+const INVISIBLE = new RegExp('\\u00AD|\\u200B|\\u200C|\\u200D|\\u2060|\\uFEFF', 'g');
+const clean = (value: string) => value.replace(INVISIBLE, '').trim().replace(/\s+/gu, ' ');
 const OTHER = 'nav,aside,footer,[role=navigation],[aria-hidden=true],[hidden],template';
 const BOARD = /^board (?:members|of directors)$/i;
 const SPECIAL_BOARD_HEADING =
   /^(?:(?:current|meet\s+(?:the|your|our))\s+)?(?:board\s+(?:members|of\s+(?:directors|trustees|commissioners))|directors|trustees|commissioners):?$/i;
 const SPECIAL_REJECT_HEADING =
-  /\b(?:metropolitan\s+district|nos?\.\s*\d|former|past|previous|retired|staff|employees?|advisory|student|youth|foundation|candidates?|archives?|(?:19|20)\d{2})\b/i;
+  /\b(?:metropolitan\s+district|nos?\.\s*\d|former|past|previous|retired|staff|employees?|advisory|student|youth|foundation|associations?|executive\s+board|candidates?|archives?|(?:19|20)\d{2})\b/i;
 const STREAMLINE_ROLE_LABEL =
   /^(?:position|title|office|role|seat|division|district|zone|ward|area):?$/i;
 const STREAMLINE_TERM_LABEL = /^(?:term|term\s+expires?|expires?|expiration):?$/i;
@@ -111,6 +112,7 @@ export function streamlineSpecialDistrictCards($: CheerioAPI): {
 
   const cards: StreamlineSpecialCard[] = [];
   let inBoard = false;
+  let boardIntroArticle: unknown = null;
   for (const node of $(
     'h1, h2, h3, h4, h5, h6, article > a.inner > header, article > header',
   ).toArray()) {
@@ -119,10 +121,21 @@ export function streamlineSpecialDistrictCards($: CheerioAPI): {
     if (el.is('article > a.inner > header > h3, article > header > h3')) continue;
     if (!el.is('header')) {
       const headingText = clean(el.text());
-      if (el.is('h1, h2') && SPECIAL_BOARD_HEADING.test(headingText)) {
-        inBoard = true;
-      } else if (el.is('h1, h2') || SPECIAL_REJECT_HEADING.test(headingText)) {
+      if (SPECIAL_REJECT_HEADING.test(headingText)) {
         inBoard = false;
+        boardIntroArticle = null;
+      } else if (el.is('h1, h2') && SPECIAL_BOARD_HEADING.test(headingText)) {
+        inBoard = true;
+        boardIntroArticle = el.closest('article').get(0) ?? null;
+      } else if (el.is('h1, h2')) {
+        const sameIntroArticle =
+          inBoard &&
+          boardIntroArticle !== null &&
+          el.closest('article').get(0) === boardIntroArticle;
+        if (!sameIntroArticle) {
+          inBoard = false;
+          boardIntroArticle = null;
+        }
       }
       continue;
     }
@@ -153,6 +166,11 @@ export function streamlineSpecialDistrictCards($: CheerioAPI): {
       if (STREAMLINE_ROLE_LABEL.test(labelText)) {
         if (/^(?:seat|division|district|zone|ward|area):?$/i.test(labelText)) {
           seat ??= `${labelText.replace(/:$/, '')} ${value}`;
+        } else if (/^position:?$/i.test(labelText)) {
+          const posNum = /^(\d{1,2}[A-Z]?)(?:\s|$)/.exec(value);
+          if (posNum?.[1] !== undefined) {
+            seat ??= `Position ${posNum[1]}`;
+          }
         }
         if (position === null) {
           position = value;

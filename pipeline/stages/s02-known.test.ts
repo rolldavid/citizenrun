@@ -24,6 +24,13 @@ import { groundedOutput } from '../__fixtures__/s04/zz-template-output.ts';
 import { exactGeometry, zzListingMap, zzStage1 } from '../__fixtures__/s04/zz-units.ts';
 import { readDelimited } from '../lib/csv.ts';
 import type { Position } from '../lib/wkb.ts';
+import { CLERK_MEMBERS_URL, parseClerkMemberRoster } from '../records/committees-congress.ts';
+import {
+  CO_LEGISLATURE_TERM_LIMIT_CITATION,
+  CO_SENATE_TERM_LIMITS_URL,
+  parseColoradoTermLimitsTable,
+} from '../sources/co-term-limits.ts';
+import { summarizeOpenStatesPullSignals } from '../sources/openstates-pulls.ts';
 import { parseOpenStatesCsv } from '../sources/openstates.ts';
 import type { Legislator } from '../sources/congress.ts';
 import { LEGISLATORS_YAML_URL } from '../sources/congress-terms.ts';
@@ -102,6 +109,7 @@ function senator(bioguide: string, senateClass: 1 | 2 | 3): Legislator {
     fullName: `Fixture Senator ${bioguide}`,
     nickname: null,
     wikipediaTitle: null,
+    url: null,
   };
 }
 
@@ -998,6 +1006,39 @@ describe('federal elections and Congress pay', () => {
     expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03', '2028-11-07']);
     expect(out.offices.filter((o) => o.office_type_id === 'us-senate')).toEqual([]);
   });
+
+  it('writes both constitutional Senate offices of a state even when one Senate seat is vacant', async () => {
+    const mnClass1Senator = {
+      ...senator('Z000101', 1),
+      state: 'MN',
+    };
+    const out = buildKnownBodies(
+      await knownInput({
+        state: 'MN',
+        stateFips: '27',
+        stateName: 'Minnesota',
+        today: '2027-01-03',
+        now: new Date('2027-01-03T12:00:00.000Z'),
+        districts: [
+          district('MN', 'tiger:state:27', 'Minnesota'),
+          district('MN', 'tiger:cd:2701', 'Congressional District 1'),
+        ],
+        legislators: [mnClass1Senator],
+      }),
+    );
+    const senateOffices = out.offices.filter((o) => o.office_type_id === 'us-senate');
+    expect(senateOffices.map((o) => o.slug).sort()).toEqual([
+      'mn-minnesota-u-s-senator-class-1',
+      'mn-minnesota-u-s-senator-class-2',
+    ]);
+    // Class 1 keeps its senator; vacant Class 2 keeps its office page with no holder.
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mn-minnesota-u-s-senator-class-1'),
+    ).toHaveLength(1);
+    expect(
+      out.officeholders.filter((h) => h.office_key === 'mn-minnesota-u-s-senator-class-2'),
+    ).toEqual([]);
+  });
 });
 
 describe('holder since and term end', () => {
@@ -1526,5 +1567,337 @@ describe('the US step', () => {
     expect(await stage.states(ctx)).toEqual(['AK', 'WY']);
     await runStage(base(['US']), ctx, ['US'], { dryRun: false });
     expect(await stage.states(ctx)).toEqual(['AK', 'WY', 'US']);
+  });
+});
+
+describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term limits', () => {
+  function rep(
+    state: string,
+    bioguide: string,
+    districtNum: number,
+    url: string | null = null,
+  ): Legislator {
+    return {
+      bioguide,
+      type: 'rep',
+      state,
+      district: districtNum,
+      senateClass: null,
+      party: 'Republican',
+      firstName: 'Fixture',
+      middleName: null,
+      lastName: `Rep ${bioguide}`,
+      suffix: null,
+      fullName: `Fixture Rep ${bioguide}`,
+      nickname: null,
+      wikipediaTitle: null,
+      url,
+    };
+  }
+
+  it('ends a House member on the vacancy date from MemberData.xml and keeps Colorado 4 empty when Congress CSV drops it', async () => {
+    const coDistricts = [
+      district('CO', 'tiger:state:08', 'Colorado', 5_800_000),
+      district('CO', 'tiger:cd:0804', 'Congressional District 4', 725_000),
+      district('CO', 'tiger:cd:0801', 'Congressional District 1', 725_000),
+    ];
+
+    // Case 1: MemberData.xml marks CO04 vacant as of 2026-12-21 while the shared Congress file still lists the member.
+    const xmlDec22 = parseClerkMemberRoster(
+      '<MemberData publish-date="December 22, 2026">' +
+        '<title-info><congress-num>119</congress-num></title-info>' +
+        '<members>' +
+        '<member><statedistrict>CO01</statedistrict>' +
+        '<member-info><bioguideID>Z000801</bioguideID>' +
+        '<sworn-date date="20250103">January 3, 2025</sworn-date></member-info></member>' +
+        '<member><statedistrict>CO04</statedistrict>' +
+        '<member-info><bioguideID/><footnote>Vacancy due to resignation, December 21, 2026.</footnote></member-info>' +
+        '<predecessor-info cause="R"><pred-memindex>Z000804</pred-memindex>' +
+        '<pred-vacate-date date="20261221">December 21, 2026</pred-vacate-date></predecessor-info>' +
+        '</member></members></MemberData>',
+    );
+    const outEnded = buildKnownBodies(
+      await knownInput({
+        state: 'CO',
+        stateFips: '08',
+        stateName: 'Colorado',
+        today: '2026-12-25',
+        now: new Date('2026-12-25T15:00:00.000Z'),
+        districts: coDistricts,
+        legislators: [
+          rep('CO', 'Z000801', 1, 'https://z000801.house.gov'),
+          rep('CO', 'Z000804', 4, 'https://z000804.house.gov'),
+        ],
+        clerkHouse: { rows: xmlDec22, checkedAt: '2026-12-25T15:00:00.000Z' },
+      }),
+    );
+    const co04Holder = outEnded.officeholders.find((h) => h.person_key === 'bioguide:Z000804');
+    expect(co04Holder?.until).toBe('2026-12-21');
+    expect(outEnded.counts.house_clerk_vacancies).toBe(1);
+    expect(outEnded.people.find((p) => p.source_key === 'bioguide:Z000801')?.website).toBe(
+      'https://z000801.house.gov',
+    );
+    expect(outEnded.people.find((p) => p.source_key === 'bioguide:Z000804')?.website).toBeNull();
+
+    // Case 2: Dec 3 MemberData.xml still lists CO04, while congress-legislators already removed CO04.
+    // Keeping the shared Congress file as second record means CO04 stays empty (never resurrected).
+    const xmlDec3 = parseClerkMemberRoster(
+      '<MemberData publish-date="December 3, 2026">' +
+        '<title-info><congress-num>119</congress-num></title-info>' +
+        '<members><member><statedistrict>CO04</statedistrict>' +
+        '<member-info><bioguideID>Z000804</bioguideID>' +
+        '<sworn-date date="20250103">January 3, 2025</sworn-date></member-info></member></members></MemberData>',
+    );
+    const outEmpty = buildKnownBodies(
+      await knownInput({
+        state: 'CO',
+        stateFips: '08',
+        stateName: 'Colorado',
+        today: '2026-12-25',
+        now: new Date('2026-12-25T15:00:00.000Z'),
+        districts: coDistricts,
+        legislators: [rep('CO', 'Z000801', 1)],
+        clerkHouse: { rows: xmlDec3, checkedAt: '2026-12-25T15:00:00.000Z' },
+      }),
+    );
+    const co04Office = officeOn(outEmpty, 'tiger:cd:0804', 'us-house')[0];
+    expect(outEmpty.officeholders.filter((h) => h.office_key === co04Office?.slug)).toEqual([]);
+  });
+
+  it('rejects a 119th-Congress file on January 3, 2027 and applies sworn days from the 120th-Congress file', async () => {
+    const xml119 = parseClerkMemberRoster(
+      '<MemberData publish-date="December 3, 2026">' +
+        '<title-info><congress-num>119</congress-num></title-info>' +
+        '<members><member><statedistrict>ZZ01</statedistrict>' +
+        '<member-info><bioguideID>Z000901</bioguideID>' +
+        '<sworn-date date="20250103">January 3, 2025</sworn-date></member-info></member></members></MemberData>',
+    );
+    const stale = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-03',
+        now: new Date('2027-01-03T18:00:00.000Z'),
+        districts: zzDistricts(),
+        legislators: [rep('ZZ', 'Z000901', 1)],
+        clerkHouse: { rows: xml119, checkedAt: '2027-01-03T18:00:00.000Z' },
+      }),
+    );
+    expect(stale.counts.house_clerk_stale_congress).toBe(1);
+    expect(stale.counts.house_clerk_sworn).toBe(0);
+    expect(stale.officeholders.find((h) => h.person_key === 'bioguide:Z000901')?.since).toBeNull();
+
+    const xml120 = parseClerkMemberRoster(
+      '<MemberData publish-date="January 3, 2027">' +
+        '<title-info><congress-num>120</congress-num></title-info>' +
+        '<members>' +
+        '<member><statedistrict>ZZ01</statedistrict>' +
+        '<member-info><bioguideID>Z000901</bioguideID>' +
+        '<sworn-date date="20270103">January 3, 2027</sworn-date></member-info></member>' +
+        '<member><statedistrict>ZZ02</statedistrict>' +
+        '<member-info><bioguideID>Z000902</bioguideID>' +
+        '<sworn-date date="20270103">January 3, 2027</sworn-date></member-info></member>' +
+        '</members></MemberData>',
+    );
+    const fresh = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-03',
+        now: new Date('2027-01-03T18:00:00.000Z'),
+        districts: zzDistricts(),
+        legislators: [rep('ZZ', 'Z000901', 1), rep('ZZ', 'Z000902', 2)],
+        congressTerms: {
+          checkedAt: '2027-01-03T18:00:00.000Z',
+          rows: new Map([
+            // Newly sworn member agreeing on 2027-01-03 -> promoted to high confidence.
+            [
+              'Z000901',
+              {
+                bioguide: 'Z000901',
+                terms: [
+                  {
+                    type: 'rep',
+                    start: '2027-01-03',
+                    end: '2029-01-03',
+                    state: 'ZZ',
+                    district: 1,
+                    senateClass: null,
+                  },
+                ],
+              },
+            ],
+            // Z000902 not yet in legislators-current.yaml -> gets sworn day directly from Clerk.
+          ]),
+        },
+        clerkHouse: { rows: xml120, checkedAt: '2027-01-03T18:00:00.000Z' },
+      }),
+    );
+    expect(fresh.counts.house_clerk_stale_congress).toBe(0);
+    expect(fresh.counts.house_clerk_sworn).toBe(2);
+    const h1 = fresh.officeholders.find((h) => h.person_key === 'bioguide:Z000901');
+    expect(h1?.since).toBe('2027-01-03');
+    expect(h1?.field_meta['since']).toMatchObject({
+      confidence: 'high',
+      source_url: CLERK_MEMBERS_URL,
+      second_source_url: LEGISLATORS_YAML_URL,
+    });
+    const h2 = fresh.officeholders.find((h) => h.person_key === 'bioguide:Z000902');
+    expect(h2?.since).toBe('2027-01-03');
+    expect(h2?.field_meta['since']).toMatchObject({
+      source_url: CLERK_MEMBERS_URL,
+      confidence: 'medium',
+    });
+  });
+
+  it('treats openstates/people pull requests as a second record only and never alters people or holders alone', async () => {
+    const pulls = summarizeOpenStatesPullSignals(
+      [
+        {
+          pullNumber: 9890,
+          updatedAt: '2026-12-17T08:00:00Z',
+          state: 'ZZ',
+          kind: 'retired_member',
+          secondRecordOnly: true,
+        },
+        {
+          pullNumber: 9890,
+          updatedAt: '2026-12-17T08:00:00Z',
+          state: 'ZZ',
+          kind: 'new_member',
+          secondRecordOnly: true,
+        },
+      ],
+      { newestPullNumber: 9890, inspectedPulls: 1, truncatedPulls: [] },
+    );
+    const base = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        openStates: [fixtureLegislator('s1', 'upper', '1')],
+      }),
+    );
+    const withPr = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        openStates: [fixtureLegislator('s1', 'upper', '1')],
+        openStatesPulls: pulls,
+      }),
+    );
+    // Zero difference to people or officeholders when only an open PR reports a change.
+    expect(withPr.people).toEqual(base.people);
+    expect(withPr.officeholders).toEqual(base.officeholders);
+    expect(withPr.counts.openstates_open_pr_signals).toBe(2);
+    expect(withPr.counts.openstates_open_pr_corroborated).toBe(0);
+
+    // Corroborates only when an independent primary change also occurs.
+    const corroborated = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        openStates: [fixtureLegislator('s1', 'upper', '1')],
+        legislature: {
+          checkedAt: FIXTURE_NOW.toISOString(),
+          rows: new Map([
+            [
+              'ocd-person/s1',
+              {
+                id: 'ocd-person/s1',
+                state: 'ZZ',
+                roles: [{ type: 'upper', district: '3', startDate: '2025-01-01', endDate: null }],
+              },
+            ],
+          ]),
+        },
+        openStatesPulls: pulls,
+      }),
+    );
+    expect(corroborated.counts.legislator_seat_corrected).toBe(1);
+    expect(corroborated.counts.openstates_open_pr_corroborated).toBe(1);
+  });
+
+  it('applies Colorado term-limit sworn days and limit years only for the active General Assembly and skips star-vacant seats', async () => {
+    const coDistricts = [
+      district('CO', 'tiger:state:08', 'Colorado'),
+      district('CO', 'tiger:sldu:08017', 'State Senate District 17'),
+      district('CO', 'tiger:sldu:08029', 'State Senate District 29'),
+    ];
+    const coTable75 = parseColoradoTermLimitsTable(
+      [
+        'Colorado Senate Term Limits - 75th General Assembly',
+        '17  Fixture Alpha  D  1/4/2019  2026  2026',
+        '29  Vacant*                           2028',
+      ].join('\n'),
+      'upper',
+    );
+    const alpha = fixtureLegislator('co17', 'upper', '17', {
+      name: 'Fixture Alpha',
+      givenName: 'Fixture',
+      familyName: 'Alpha',
+    });
+    const beta = fixtureLegislator('co29', 'upper', '29', {
+      name: 'Fixture Beta',
+      givenName: 'Fixture',
+      familyName: 'Beta',
+    });
+
+    // Active 75th General Assembly on 2026-12-25: district 17 gets sworn day + term_limited; star-vacant 29 is untouched.
+    const active = buildKnownBodies(
+      await knownInput({
+        state: 'CO',
+        stateFips: '08',
+        stateName: 'Colorado',
+        today: '2026-12-25',
+        now: new Date('2026-12-25T15:00:00.000Z'),
+        districts: coDistricts,
+        openStates: [alpha, beta],
+        legislature: {
+          checkedAt: '2026-12-25T15:00:00.000Z',
+          rows: new Map([
+            [
+              'ocd-person/co17',
+              {
+                id: 'ocd-person/co17',
+                state: 'CO',
+                roles: [
+                  { type: 'upper', district: '17', startDate: '2019-01-04', endDate: '2027-01-11' },
+                ],
+              },
+            ],
+          ]),
+        },
+        coTermLimits: { rows: coTable75, checkedAt: '2026-12-25T15:00:00.000Z' },
+      }),
+    );
+    expect(active.counts.co_term_limits_applied).toBe(1);
+    expect(active.counts.co_term_limits_stale_assembly).toBe(0);
+    const h17 = active.officeholders.find((h) => h.person_key === 'openstates:ocd-person/co17');
+    expect(h17?.since).toBe('2019-01-04');
+    expect(h17?.field_meta['since']).toMatchObject({
+      confidence: 'high',
+      source_url: CO_SENATE_TERM_LIMITS_URL,
+      second_source_url: 'https://github.com/openstates/people/tree/main/data/co/legislature',
+    });
+    expect(h17?.term_limited).toBe(true);
+    expect(h17?.field_meta['term_limited']).toMatchObject({
+      source_url: CO_SENATE_TERM_LIMITS_URL,
+      rule_citation: CO_LEGISLATURE_TERM_LIMIT_CITATION,
+      confidence: 'medium',
+    });
+    const h29 = active.officeholders.find((h) => h.person_key === 'openstates:ocd-person/co29');
+    expect(h29?.term_limited).toBeNull();
+
+    // On 2027-01-11 (76th General Assembly convenes), the 75th General Assembly file is rejected as stale.
+    const stale = buildKnownBodies(
+      await knownInput({
+        state: 'CO',
+        stateFips: '08',
+        stateName: 'Colorado',
+        today: '2027-01-11',
+        now: new Date('2027-01-11T15:00:00.000Z'),
+        districts: coDistricts,
+        openStates: [alpha],
+        coTermLimits: { rows: coTable75, checkedAt: '2027-01-11T15:00:00.000Z' },
+      }),
+    );
+    expect(stale.counts.co_term_limits_stale_assembly).toBe(1);
+    expect(stale.counts.co_term_limits_applied).toBe(0);
+    const staleH17 = stale.officeholders.find((h) => h.person_key === 'openstates:ocd-person/co17');
+    expect(staleH17?.term_limited).toBeNull();
+    expect(staleH17?.since).toBeNull();
   });
 });

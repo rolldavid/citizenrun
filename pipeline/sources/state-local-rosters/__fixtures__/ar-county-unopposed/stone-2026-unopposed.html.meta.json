@@ -1,0 +1,11 @@
+{
+  "url": "https://www.stonecountyar.gov/upages.php?id=38",
+  "fetchedAt": "2026-12-27T04:39:00.000Z",
+  "sha256": "bd01b17cae8e112b13c1be0bfd9edfa856e360ae71df14bf0d7c8f486f578926",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "93565a4f80381370dfd6a9245c2e97cc8c09f610e7d7912ce84ac72c092d5cf3",
+  "transformations": [
+    "extracted the Unopposed Candidates HTML section with LF line endings",
+    "omitted site navigation, ballot measures, and county courthouse address/telephone footer"
+  ]
+}

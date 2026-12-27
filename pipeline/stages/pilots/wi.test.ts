@@ -185,7 +185,7 @@ describe('Wisconsin, the merged template', () => {
     ).toEqual([
       ['county', 'county', true, 13],
       ['city', 'city', true, 8],
-      ['township', 'township', true, 3],
+      ['township', 'township', true, 4],
       ['school-district', 'school_district', true, 3],
       ['technical-college-district', 'school_district', false, 0],
       ['children-with-disabilities-education-board', 'school_district', false, 0],

@@ -5,6 +5,11 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import {
+  normalizeLaCourtSeatLabel,
+  normalizeLaJusticeSeatLabel,
+  stripLaSeatCountNote,
+} from '../../../lib/la-seat-label.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 const STATE_KEY = 'state:LA';
@@ -98,7 +103,7 @@ const TERM_MODIFIER =
 export function laContestText(row: AllowedFilingRow): string {
   const combined =
     row.district_text === null ? row.office_text : `${row.office_text} ${row.district_text}`;
-  return normaliseOfficeText(combined)
+  return normaliseOfficeText(stripLaSeatCountNote(combined))
     .replace(PARTY_SUFFIX, '')
     .replace(PARTY_PAREN_OR_CODE, '')
     .replace(TERM_MODIFIER, '')
@@ -236,6 +241,42 @@ function municipalityUnits(
   });
 }
 
+const CONSOLIDATED_PARISH_CITY_KEY: Readonly<Record<string, string>> = {
+  'east baton rouge': 'baton rouge',
+  lafayette: 'lafayette',
+  terrebonne: 'houma',
+  orleans: 'new orleans',
+};
+
+/** Parish units, including consolidated city-parish municipal units when no county unit exists. */
+function parishOrConsolidatedUnits(
+  parse: ParseContext,
+  namedParish: string,
+  row: AllowedFilingRow,
+): ContestJurisdiction[] {
+  const counties = parishUnits(parse, namedParish, row);
+  if (counties.length > 0) return counties;
+  const raw = namedParish !== '' ? namedParish : (row.jurisdiction_text ?? '');
+  const wanted = parishKey(raw);
+  const cityKey = CONSOLIDATED_PARISH_CITY_KEY[wanted];
+  if (cityKey === undefined) return [];
+  return parse.jurisdictions.filter(
+    (unit) => unit.kind === 'city' && placeKey(unit.name) === cityKey,
+  );
+}
+
+/** Matches one seat-labeled office among candidates using the canonical seat label suffix. */
+function narrowByCanonicalSeat(
+  candidates: readonly ContestOffice[],
+  canonicalSeat: string | null,
+): readonly ContestOffice[] {
+  if (canonicalSeat === null) return candidates;
+  const normSeat = normaliseOfficeText(canonicalSeat);
+  return candidates.filter((office) => {
+    const normTitle = normaliseOfficeText(office.title);
+    return normTitle.endsWith(`, ${normSeat}`) || normTitle.endsWith(` ${normSeat}`);
+  });
+}
 function officesIn(
   parse: ParseContext,
   units: readonly ContestJurisdiction[],
@@ -624,7 +665,7 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<parish>.+?) parish )?(?:member,? )?school board(?: member)?(?:,? (?:at[- ]large|(?:ward \d{1,2},?\s+)?(?<kind>district|dist\.?|ward|subdistrict|subd\.?) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?:city|town) of (?<city>.+))?`,
+      String.raw`(?:(?<parish>.+?) parish )?(?:(?:member|mbr\.?)(?:(?:\(s\)|s)?(?:,? of|,)|,? of|,)? )?school b(?:oar)?d(?: member)?(?:,? (?:at[- ]large|(?:ward \d{1,2},?\s+)?(?<kind>district|dist\.?|ward|subdistrict|subd\.?) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?:city|town) of (?<city>.+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = group(m, 'city');
@@ -646,7 +687,10 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
         const wanted = new Set(parishes.map((unit) => parishKey(unit.name)));
         units = parse.jurisdictions.filter((unit) => {
           if (unit.kind !== 'school_district') return false;
-          const base = normaliseOfficeText(unit.name).replace(/\s+school district$/u, '');
+          const base = normaliseOfficeText(unit.name).replace(
+            /\s+(?:school (?:district|board|system)|parish school board)$/u,
+            '',
+          );
           return wanted.has(parishKey(base));
         });
       }
@@ -695,9 +739,96 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
     },
   },
   {
+    id: 'justice-of-the-peace',
+    test: rx(
+      String.raw`(?:(?<parish>.+?) parish )?justices?(?:\(s\))? of the peace(?:,? (?<rest>.+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const candidates = officesIn(
+        parse,
+        parishOrConsolidatedUnits(parse, group(m, 'parish'), row),
+        (office) =>
+          (office.officeTypeId === 'justice-of-the-peace' ||
+            office.officeTypeId === 'trial-judge') &&
+          /\bjustice of the peace\b/iu.test(normaliseOfficeText(office.title)),
+      );
+      const seatRaw = row.district_text ?? group(m, 'rest');
+      const seat = seatRaw === '' ? null : normalizeLaJusticeSeatLabel(seatRaw);
+      if (seat !== null) {
+        const narrowed = narrowByCanonicalSeat(candidates, seat);
+        return pickOne(narrowed, row, parse);
+      }
+      return pickOne(candidates, row, parse);
+    },
+  },
+  {
+    id: 'constable',
+    test: rx(
+      String.raw`(?:(?<parish>.+?) parish )?(?<cityprefix>city )?constables?(?:\(s\))?(?:,? (?<rest>.+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const seatRaw = row.district_text ?? group(m, 'rest');
+      const placeMatch = /\b(?:city|town|village) of ([^,]+)$/iu.exec(seatRaw);
+      if (group(m, 'cityprefix') !== '' || /\bcity court\b/iu.test(seatRaw)) {
+        const units = municipalityUnits(parse, placeMatch?.[0] ?? '', row);
+        const cityCandidates = officesIn(
+          parse,
+          units,
+          (office) =>
+            (office.officeTypeId === 'city-officer' ||
+              office.officeTypeId === 'county-row-other') &&
+            /\bconstable\b/iu.test(normaliseOfficeText(office.title)),
+        );
+        const seat = normalizeLaJusticeSeatLabel(seatRaw);
+        const placed = pickOne(narrowByCanonicalSeat(cityCandidates, seat), row, parse);
+        if (placed !== null) return placed;
+      }
+      const candidates = officesIn(
+        parse,
+        parishOrConsolidatedUnits(parse, group(m, 'parish'), row),
+        (office) =>
+          office.officeTypeId === 'county-row-other' &&
+          /\bconstable\b/iu.test(normaliseOfficeText(office.title)),
+      );
+      const seat = seatRaw === '' ? null : normalizeLaJusticeSeatLabel(seatRaw);
+      if (seat !== null) {
+        return pickOne(narrowByCanonicalSeat(candidates, seat), row, parse);
+      }
+      return pickOne(candidates, row, parse);
+    },
+  },
+  {
+    id: 'city-court',
+    test: rx(
+      String.raw`(?<role>city (?:court )?judge(?:,? city court)?|judge,? city court|city marshal|marshal,? city court|clerk(?: of city court)?)(?:,? (?<rest>.+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const role = group(m, 'role');
+      const rest = row.district_text ?? group(m, 'rest');
+      if (role === 'clerk' && !/\bcity court\b/iu.test(rest)) return null;
+      const placeMatch = /\b(?:city|town|village) of ([^,]+)$/iu.exec(rest);
+      const explicitPlace =
+        placeMatch?.[0] ?? (/\bbaton rouge$/iu.test(rest) ? 'City of Baton Rouge' : '');
+      const units = municipalityUnits(parse, explicitPlace, row);
+      if (units.length === 0) return null;
+      const isJudge = /judge/u.test(role);
+      const isClerk = /clerk/u.test(role);
+      const candidates = officesIn(parse, units, (office) => {
+        const norm = normaliseOfficeText(office.title);
+        if (isJudge) return office.officeTypeId === 'trial-judge' && /\bcity judge\b/u.test(norm);
+        if (isClerk) {
+          return office.officeTypeId === 'city-officer' && /\bclerk of city court\b/u.test(norm);
+        }
+        return office.officeTypeId === 'city-officer' && /\bcity marshal\b/u.test(norm);
+      });
+      const seat = isClerk ? normalizeLaJusticeSeatLabel(rest) : normalizeLaCourtSeatLabel(rest);
+      return pickOne(narrowByCanonicalSeat(candidates, seat), row, parse);
+    },
+  },
+  {
     id: 'municipal',
     test: rx(
-      String.raw`(?<role>mayor(?:-president)?|chief of police|council ?members?|council(?:man|men|woman|women)|alder(?:man|men|woman|women))(?:,? (?:(?<atlarge>at[- ]large)(?:,? (?:division|div\.?) (?<atdiv>[a-z0-9]+))?|(?:single member )?(?<kind>district|dist\.?|ward|division|div\.?|subdistrict|subd\.?|seat) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?<place>(?:city|town|village) of .+))?`,
+      String.raw`(?<role>mayor(?:-president)?|chief of police|marshal|council ?members?|council(?:man|men|woman|women)|alder(?:man|men|woman|women)|select(?:man|men)|trustees?)(?:,? (?:(?<atlarge>at[- ]large)(?:,? (?:division|div\.?) (?<atdiv>[a-z0-9]+))?|(?:single member )?(?<kind>district|dist\.?|ward|division|div\.?|subdistrict|subd\.?|seat) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?<place>(?:city|town|village) of .+))?`,
     ),
     resolve: (m, row, parse) => {
       const role = group(m, 'role');
@@ -706,8 +837,11 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
       let keep: (office: ContestOffice) => boolean;
       if (role === 'mayor' || role === 'mayor-president') {
         keep = (office) => office.officeTypeId === 'mayor';
-      } else if (role === 'chief of police') {
-        keep = (office) => normaliseOfficeText(office.title).endsWith('chief of police');
+      } else if (role === 'chief of police' || role === 'marshal') {
+        keep = (office) => {
+          const norm = normaliseOfficeText(office.title);
+          return norm.endsWith('chief of police') || norm.endsWith('marshal');
+        };
       } else {
         keep = (office) => office.officeTypeId === 'city-council';
       }

@@ -109,12 +109,12 @@ type Site = (typeof arCounties)[number];
 export const AR_COUNTY_TERM_END = '2026-12-31';
 
 export function arPeriod(day: string) {
-  return day >= '2026-12-20' && day <= AR_COUNTY_TERM_END;
+  return day >= '2026-12-20';
 }
-/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+/** Active term window plus the 60-day post-term-end hold window for undated listings. */
 export function arHoldPeriod(day: string, holdDays = 60): boolean {
-  if (arPeriod(day)) return true;
   if (day < '2026-12-20') return false;
+  if (day <= AR_COUNTY_TERM_END) return true;
   const elapsed =
     (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${AR_COUNTY_TERM_END}T00:00:00.000Z`)) /
     86_400_000;

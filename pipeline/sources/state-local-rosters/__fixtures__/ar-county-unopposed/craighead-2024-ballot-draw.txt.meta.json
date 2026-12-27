@@ -1,0 +1,10 @@
+{
+  "url": "https://craigheadcountyar.gov/files/download/documents/Full%20Certified%20List%20of%20Candidates%20Craighead%20AR%20Ballot%20Draw%20Order.pdf",
+  "fetchedAt": "2026-12-27T04:39:00.000Z",
+  "sha256": "18366d70bff82bc382956df7e55196350288a1241c862b1e454e5887bc5d8768",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "31736fec80659b3304f308790279ee686a40c7d4c1b13f07606c8299b86dd533",
+  "transformations": [
+    "extracted PDF text layer to UTF-8 plain text with LF line endings"
+  ]
+}

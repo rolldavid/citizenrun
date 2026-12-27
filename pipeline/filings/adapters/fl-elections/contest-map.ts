@@ -131,6 +131,7 @@ export const FL_OFFICE_RULES: readonly FlOfficeRule[] = [
 
 const NUMBER_PART = /, (?:district|circuit|group|group\/seat) [^,]+$/u;
 const DISTRICT_NUMBER = /, (?:district|circuit) 0*(\d{1,3})(?:,|$)/u;
+const GROUP_NUMBER = /, group 0*(\d{1,3})(?:,|$)/u;
 
 /** The office text normalised, less its trailing district, circuit, group and seat parts. */
 export function flRaceOffice(officeText: string): string {
@@ -144,6 +145,11 @@ export function flRaceOffice(officeText: string): string {
 /** The district or circuit number of the office text, leading zeros removed; null when it has none. */
 export function flDistrictNumber(officeText: string): string | null {
   return DISTRICT_NUMBER.exec(normaliseOfficeText(officeText))?.[1] ?? null;
+}
+
+/** The judicial group number of the office text (`Group 20` -> `'20'`), leading zeros removed; null when absent. */
+export function flGroupNumber(officeText: string): string | null {
+  return GROUP_NUMBER.exec(normaliseOfficeText(officeText))?.[1] ?? null;
 }
 
 /** A special district's name as the list and the Census listing both write it: `&` as `and`, `Dist` as `District`, punctuation and case dropped. */
@@ -234,6 +240,25 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     return null;
   }
   const key = districtKey(rule.place, number);
+  if (rule.place === 'circuit') {
+    const group = flGroupNumber(row.office_text);
+    if (group !== null) {
+      const byGroup = pickOne(
+        ofType.filter(
+          (office) =>
+            office.seats === 1 &&
+            (office.districtKey === `${key}:group-${group}` ||
+              (office.districtKey === key &&
+                normaliseOfficeText(office.title).endsWith(`group ${group}`))),
+        ),
+        row,
+        parse,
+      );
+      if (byGroup !== null) {
+        return byGroup;
+      }
+    }
+  }
   return pickOne(
     ofType.filter((office) => office.districtKey === key),
     row,

@@ -93,11 +93,11 @@ const MAYOR = office({
   schedule: HI_MUNI_MAYOR,
 });
 const NEIGHBORHOOD = office({
-  templateKey: 'honolulu-neighborhood-board',
+  templateKey: 'honolulu-neighborhood-board-1',
   officeTypeId: 'city-officer',
   schedule: HI_MUNI_NEIGHBORHOOD,
   termYears: 2,
-  partisan: null,
+  partisan: false,
 });
 
 function contestsOf(target: OfficeRef, year: number) {
@@ -175,7 +175,7 @@ describe('Hawaii municipal family', () => {
   });
 
   it('run plans pass the shared check', () => {
-    expect(hiMunicipalPart.runPlanOfficeTypes).toEqual(['mayor', 'city-council']);
+    expect(hiMunicipalPart.runPlanOfficeTypes).toEqual(['mayor', 'city-council', 'city-officer']);
     for (const type of hiMunicipalPart.runPlanOfficeTypes) {
       const t = hiMunicipalPart.runPlan(type, 'nonpartisan', '2026-03-01');
       expect(t, type).not.toBeNull();
@@ -198,7 +198,15 @@ describe('Hawaii municipal family', () => {
       }
       expect(hiMunicipalPart.runPlan(type, 'nonpartisan', '2021-12-31')).toBeNull();
     }
-    expect(hiMunicipalPart.runPlan('city-officer', 'nonpartisan', '2026-03-01')).toBeNull();
+    const nb2027 = hiMunicipalPart.runPlan('city-officer', 'nonpartisan', '2026-12-27');
+    expect(nb2027?.validFrom).toBe('2026-12-18');
+    expect(nb2027?.steps.find((s) => s.id === 'file_paperwork')?.note?.quote).toContain(
+      '11:59 p.m.',
+    );
+    expect(nb2027?.steps.find((s) => s.id === 'confirm_on_ballot')?.note?.ruleCitation).toBe(
+      'Neighborhood Plan § 2-17-305(c)',
+    );
+    expect(hiMunicipalPart.runPlan('school-board', 'nonpartisan', '2026-03-01')).toBeNull();
   });
 
   it('a county primary can elect', () => {
@@ -258,14 +266,43 @@ describe('Hawaii municipal family', () => {
     expect(primaryDate(2026)).toBe('2026-08-08');
   });
 
-  it('the neighborhood boards are elected by the third Friday in May of odd years', () => {
+  it('the neighborhood boards are elected by the third Friday in May of odd years and have open filing', () => {
     // Neighborhood Plan §§ 2-14-102(b), 2-17-304(a): the third Friday in May 2027 is May 21.
     expect(contestsOf(NEIGHBORHOOD, 2025)).toEqual([['2025-05-16', 'general', null]]);
     expect(contestsOf(NEIGHBORHOOD, 2027)).toEqual([['2027-05-21', 'general', null]]);
     expect(contestsOf(NEIGHBORHOOD, 2026)).toEqual([]);
     const [contest] = rules.contests({ office: NEIGHBORHOOD, year: 2027 });
     expect(contest?.dateCitation.citation).toBe('Neighborhood Plan § 2-17-304(a)');
-    expect(tracksOf(NEIGHBORHOOD, { date: '2027-05-21', kind: 'general', party: null })).toEqual(
+    // 2027 candidate registration opens Dec 18, 2026 (third Friday of December), closes Feb 19,
+    // 2027 (third Friday of February; online 11:59 p.m., in person 4:30 p.m.), with withdrawal
+    // 10 calendar days later (Sun Feb 28 rolled to Mon Mar 1, 2027), no fee and no signatures.
+    const [reg2027] = tracksOf(NEIGHBORHOOD, { date: '2027-05-21', kind: 'general', party: null });
+    expect([
+      reg2027?.track,
+      reg2027?.opensOn?.value,
+      reg2027?.closesOn.value,
+      reg2027?.closesTime?.value,
+      reg2027?.withdrawalDeadline?.value,
+    ]).toEqual(['nonpartisan', '2026-12-18', '2027-02-19', '23:59', '2027-03-01']);
+    expect(reg2027?.fee?.value).toEqual({ kind: 'none' });
+    expect(reg2027?.signatures?.value).toEqual({ kind: 'none' });
+    expect(reg2027?.whereToFile?.citation.citation).toBe('Neighborhood Plan § 2-17-204(b)');
+    expect(reg2027?.opensOn?.citation.citation).toBe('Neighborhood Plan § 2-17-204(c)');
+    expect(reg2027?.closesOn.citation.citation).toBe('Neighborhood Plan § 2-17-204(d)');
+    expect(reg2027?.withdrawalDeadline?.citation.citation).toBe('Neighborhood Plan § 2-17-208(a)');
+    // 2025: opens Dec 20, 2024, closes Feb 21, 2025, withdrawal Mon Mar 3, 2025.
+    const [reg2025] = tracksOf(NEIGHBORHOOD, { date: '2025-05-16', kind: 'general', party: null });
+    expect([
+      reg2025?.opensOn?.value,
+      reg2025?.closesOn.value,
+      reg2025?.closesTime?.value,
+      reg2025?.withdrawalDeadline?.value,
+    ]).toEqual(['2024-12-20', '2025-02-21', '16:30', '2025-03-03']);
+    // Non-matching dates and primaries return no track.
+    expect(tracksOf(NEIGHBORHOOD, { date: '2027-05-22', kind: 'general', party: null })).toEqual(
+      [],
+    );
+    expect(tracksOf(NEIGHBORHOOD, { date: '2027-05-21', kind: 'primary', party: null })).toEqual(
       [],
     );
   });

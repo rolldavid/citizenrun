@@ -148,6 +148,15 @@ describe('Florida FAC 2026 County Directory adapter', () => {
     expect(flFacSeatCurrent('Duval County', 'County Council', 'District 1', '2027-07-01')).toBe(
       false,
     );
+    expect(flFacSeatCurrent('Volusia County', 'County Council', 'District 2', '2026-12-26')).toBe(
+      true,
+    );
+    expect(flFacSeatCurrent('Volusia County', 'County Council', 'At-Large', '2027-01-04')).toBe(
+      true,
+    );
+    expect(flFacSeatCurrent('Volusia County', 'County Council', 'At-Large', '2027-01-05')).toBe(
+      false,
+    );
     expect(
       flFacSeatCurrent('Alachua County', 'County Commissioner', 'District 1', '2028-11-21'),
     ).toBe(false);

@@ -12,6 +12,7 @@ import {
   reconcileStatewideSecondSource,
   resolveIncomingStartDate,
   samePersonByFamilyAndInitial,
+  statewideSeatKey,
 } from './statewide-incoming.ts';
 
 function mustHolder(name: string) {
@@ -318,5 +319,181 @@ describe('reconcileStatewideSecondSource', () => {
     });
     expect(result.seats).toEqual(primary);
     expect(result.conflicts).toEqual([]);
+  });
+
+  it('keys multi-seat commissions by seat so three commissioners of one state stay three distinct people', () => {
+    expect(statewideSeatKey('AL', 'public-service-commissioner', 'President')).toBe(
+      'AL:public-service-commissioner:president',
+    );
+    expect(statewideSeatKey('AL', 'public-service-commissioner', 'Place 1')).toBe(
+      'AL:public-service-commissioner:place-1',
+    );
+    expect(statewideSeatKey('AL', 'public-service-commissioner-place-2', 'Place 2')).toBe(
+      'AL:public-service-commissioner:place-2',
+    );
+    expect(statewideSeatKey('MI', 'governor', null)).toBe('MI:governor');
+
+    const listedHolders: readonly StatewideListedHolder[] = [
+      {
+        state: 'AL',
+        office: 'Public Service Commissioner, President',
+        seat: 'President',
+        holder: mustHolder('Cynthia Almond'),
+        party: 'republican',
+        tookOffice: '2025-06-15',
+        nextElectionYear: 2028,
+        sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        quote: 'AL | Public Service Commissioner, President | Cynthia Almond',
+        readOn: '2026-12-27',
+      },
+      {
+        state: 'AL',
+        office: 'Public Service Commissioner, Place 1',
+        seat: 'Place 1',
+        holder: mustHolder('Jeremy Oden'),
+        party: 'republican',
+        tookOffice: '2013-01-14',
+        nextElectionYear: 2028,
+        sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        quote: 'AL | Public Service Commissioner, Place 1 | Jeremy Oden',
+        readOn: '2026-12-27',
+      },
+      {
+        state: 'AL',
+        office: 'Public Service Commissioner, Place 2',
+        seat: 'Place 2',
+        holder: mustHolder('Chris Beeker'),
+        party: 'republican',
+        tookOffice: '2025-01-20',
+        nextElectionYear: 2028,
+        sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        quote: 'AL | Public Service Commissioner, Place 2 | Chris Beeker',
+        readOn: '2026-12-27',
+      },
+    ];
+
+    const result = reconcileStatewideSecondSource({
+      primarySeats: [
+        {
+          state: 'AL',
+          officeKey: 'public-service-commissioner',
+          officeTitle: 'Public Service Commissioner',
+          seat: 'President',
+          holderName: null,
+          party: null,
+          since: null,
+          termEnd: null,
+          sourceUrl: null,
+        },
+        {
+          state: 'AL',
+          officeKey: 'public-service-commissioner',
+          officeTitle: 'Public Service Commissioner',
+          seat: 'Place 1',
+          holderName: null,
+          party: null,
+          since: null,
+          termEnd: null,
+          sourceUrl: null,
+        },
+        {
+          state: 'AL',
+          officeKey: 'public-service-commissioner',
+          officeTitle: 'Public Service Commissioner',
+          seat: 'Place 2',
+          holderName: null,
+          party: null,
+          since: null,
+          termEnd: null,
+          sourceUrl: null,
+        },
+      ],
+      associationHolders: [],
+      listedHolders,
+    });
+
+    expect(result.seats.map((s) => [s.seat, s.holderName, s.since])).toEqual([
+      ['President', 'Cynthia Almond', '2025-06-15'],
+      ['Place 1', 'Jeremy Oden', '2013-01-14'],
+      ['Place 2', 'Chris Beeker', '2025-01-20'],
+    ]);
+    expect(new Set(result.seats.map((s) => s.holderName)).size).toBe(3);
+    expect(result.filledHolders).toBe(3);
+    expect(result.conflicts).toEqual([]);
+  });
+
+  it('refuses to collapse ambiguous unseated multi-seat rows and scopes handover conflicts by seat', () => {
+    const ambiguous = reconcileStatewideSecondSource({
+      primarySeats: [
+        {
+          state: 'MT',
+          officeKey: 'public-service-commissioner',
+          officeTitle: 'Public Service Commissioner',
+          holderName: 'Alice Alpha',
+          party: null,
+          since: null,
+          termEnd: null,
+          sourceUrl: 'https://psc.mt.gov/',
+        },
+        {
+          state: 'MT',
+          officeKey: 'public-service-commissioner',
+          officeTitle: 'Public Service Commissioner',
+          holderName: 'Bob Beta',
+          party: null,
+          since: null,
+          termEnd: null,
+          sourceUrl: 'https://psc.mt.gov/',
+        },
+      ],
+      associationHolders: [],
+      listedHolders: [
+        {
+          state: 'MT',
+          office: 'Public Service Commissioner',
+          seat: null,
+          holder: mustHolder('Carol Gamma'),
+          party: 'republican',
+          tookOffice: '2025-01-06',
+          nextElectionYear: 2028,
+          sourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+          quote: 'MT | Public Service Commissioner | Carol Gamma',
+          readOn: '2026-12-27',
+        },
+      ],
+    });
+    expect(ambiguous.seats.map((s) => s.holderName)).toEqual(['Alice Alpha', 'Bob Beta']);
+    expect(ambiguous.filledHolders).toBe(0);
+
+    const handover = evaluateIncomingHandover(
+      {
+        state: 'MT',
+        officeKey: 'public-service-commissioner',
+        officeTitle: 'Public Service Commissioner',
+        seat: 'District 2',
+        holderName: 'Dana Delta',
+        party: 'republican',
+        startDate: '2027-01-04',
+        dateBasis: 'cited_statute',
+        expected: false,
+        termEnd: '2031-01-06',
+        nextElectionYear: 2030,
+        statutoryCitation: 'Mont. Code Ann. § 69-1-105',
+        statutorySourceUrl: 'https://leg.mt.gov/',
+        listSourceUrl: 'https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials',
+        listedStartDate: '2027-01-04',
+        discrepancyDays: null,
+      },
+      {
+        today: '2027-01-04',
+        currentHolderName: 'Bob Beta',
+        officePageStillShowsIncumbent: true,
+        officePageUrl: 'https://psc.mt.gov/',
+      },
+    );
+    expect(handover.status).toBe('held_pending_office_page');
+    if (handover.status === 'held_pending_office_page') {
+      expect(handover.conflict.entity_key).toBe('MT:public-service-commissioner:district-2');
+    }
   });
 });

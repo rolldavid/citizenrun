@@ -22,6 +22,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -179,6 +190,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -336,6 +358,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -493,6 +526,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -650,6 +694,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -807,6 +862,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -964,6 +1030,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -1121,6 +1198,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -1278,6 +1366,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -1435,6 +1534,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:
@@ -1592,6 +1702,17 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://www.ilga.gov/commission/lrb/con6.htm'
+      quote: 'for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
     schedule: 'il_general'
     track_set: 'il_judicial'
     partisan:

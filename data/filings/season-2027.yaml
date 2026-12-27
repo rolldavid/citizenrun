@@ -1,0 +1,51 @@
+# 2027 season table of elections, filing deadlines, and watch windows.
+# Validated by SeasonFilingsFileSchema (pipeline/lib/data-files.ts) and merged into
+# filing-window scheduling (pipeline/filings/windows.ts) so critical filing deadlines
+# stay on hourly polling even if a state's stage 5 output is missing or incomplete.
+# Sorted by closes_on, then election_date, then id.
+
+- id: dc-2027-04-06-council-special
+  state: DC
+  place: 'District of Columbia'
+  jurisdiction_key: null
+  election_date: '2027-04-06'
+  general_date: null
+  election_kind: special
+  offices_summary: 'At-Large Member of the Council and Ward 4 Member of the Council'
+  office_count: 2
+  opens_on: '2026-11-16'
+  closes_on: '2027-01-06'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-04'
+  hourly_watch_to: '2027-01-07'
+  follow_up_dates: []
+  list_url: https://www.dcboe.org/elections/at-large_member_of_the_council_special_election
+  readers:
+    - dc-boe-special-2027
+  watch_signal: 'Link target of List of Candidates PDF changes on the special election page'
+  verified_on: '2026-12-27'
+  notes: 'Ward 4 petitions opened December 4, 2026 and At-Large petitions opened November 16, 2026; both close January 6, 2027 at 5:00 p.m. The linked PDF names individuals who picked up nominating petitions, not ballot-certified candidates.'
+
+- id: ky-2027-05-18-statewide-party
+  state: KY
+  place: 'Kentucky statewide'
+  jurisdiction_key: null
+  election_date: '2027-05-18'
+  general_date: '2027-11-02'
+  election_kind: primary
+  offices_summary: '7 statewide constitutional offices (Governor/Lieutenant Governor slate, Secretary of State, Attorney General, Auditor of Public Accounts, State Treasurer, Commissioner of Agriculture)'
+  office_count: 7
+  opens_on: '2026-11-04'
+  closes_on: '2027-01-08'
+  closes_time: '16:00'
+  hourly_watch_from: '2027-01-07'
+  hourly_watch_to: '2027-01-08'
+  follow_up_dates:
+    - '2027-01-11'
+  list_url: https://web.sos.ky.gov/CandidateFilings/Default.aspx
+  readers:
+    - ky-sos
+    - ky-sos-statewide
+  watch_signal: 'Count of filed candidates in Secretary of State and county clerk exports'
+  verified_on: '2026-12-27'
+  notes: 'Party primary filing closes Friday January 8, 2027 at 4:00 p.m. local time (KRS 118.165); poll hourly on January 7 and January 8 past 4:30 p.m. and recheck on Monday January 11, 2027. Independent statement of candidacy closes April 1, 2027 and independent petition closes June 8, 2027. A gubernatorial running mate may be designated later; keep the slate as one row.'

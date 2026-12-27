@@ -189,6 +189,8 @@ export type PostUploadViewModel =
       totalBytes: number;
       onDiscard: () => void;
     }
+  // The post was made and the server is finishing it; onDiscard asks, since the post is deleted
+  | { status: 'finishing'; onDiscard: () => void }
   // SCR-create rule 9: onRetry is null when no retry can succeed, and onEdit when a change of the
   // post cannot help. onEdit asks for the post back: Create takes it as it opens
   | {

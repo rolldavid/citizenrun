@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MN_CHECKED_TOWN_PAGES,
+  MN_STANDALONE_TOWN_PAGES,
+  MN_TOWN_BOARD_PAGES,
+  SOURCE_IDS,
+  parseMnTownBoardPage,
+} from './mn-town-board-pages.ts';
+
+describe('mn-town-board-pages', () => {
+  it('registers all 37 checked towns (5 standalone) without out-of-state namesake domains', () => {
+    expect(SOURCE_IDS).toEqual(['mn-town-board-pages']);
+    expect(/^mn-\d{5}-townships$/u.test(MN_TOWN_BOARD_PAGES.key)).toBe(false);
+    expect(MN_CHECKED_TOWN_PAGES).toHaveLength(37);
+    expect(MN_STANDALONE_TOWN_PAGES.map((p) => p.town)).toEqual([
+      'Castle Rock',
+      'Marshan',
+      'Eureka',
+      'Waterford',
+      'Ida',
+    ]);
+    // Out-of-state namesake domains must never appear in the catalog.
+    expect(
+      MN_CHECKED_TOWN_PAGES.some(
+        (p) => p.url.includes('ravennatownship.com') || p.url.includes('franconiatownship.org'),
+      ),
+    ).toBe(false);
+  });
+
+  it('reads Castle Rock 5-seat board, skips appointed clerk/treasurer and planning members', () => {
+    const castleRock = MN_STANDALONE_TOWN_PAGES.find((p) => p.town === 'Castle Rock');
+    expect(castleRock).toBeDefined();
+    if (castleRock === undefined) return;
+    const html = `
+      <table>
+        <tr><td>Chair</td><td>Alice Anderson</td><td>Term ends 2027</td></tr>
+        <tr><td>Vice Chair</td><td>Bob Baker</td><td>Term ends 2027</td></tr>
+        <tr><td>Supervisor</td><td>Carol Clark</td><td>Term ends 2028</td></tr>
+        <tr><td>Supervisor</td><td>David Davis</td><td>Term ends 2029</td></tr>
+        <tr><td>Supervisor</td><td>Elena Evans</td><td>Term ends 2029</td></tr>
+        <tr><td>Clerk</td><td>Appointed Staff</td><td>Appointed</td></tr>
+        <tr><td>Treasurer</td><td>Appointed Finance</td><td>Appointed</td></tr>
+        <tr><td>Planning Commission Chair</td><td>Frank Planning</td><td>2028</td></tr>
+      </table>
+    `;
+    const rows = parseMnTownBoardPage(html, castleRock, '2026-12-26');
+    expect(rows.map((r) => [r.officeTitle, r.role, r.holder?.full, r.termEnd])).toEqual([
+      ['Supervisor', 'Chair', 'Alice Anderson', '2027-03-09'],
+      ['Supervisor', 'Vice Chair', 'Bob Baker', '2027-03-09'],
+      ['Supervisor', null, 'Carol Clark', '2028-03-14'],
+      ['Supervisor', null, 'David Davis', '2029-03-13'],
+      ['Supervisor', null, 'Elena Evans', '2029-03-13'],
+    ]);
+  });
+
+  it('preserves Eureka December 2028/2030 terms and never emits 2027-03-09 for Eureka', () => {
+    const eureka = MN_STANDALONE_TOWN_PAGES.find((p) => p.town === 'Eureka');
+    expect(eureka).toBeDefined();
+    if (eureka === undefined) return;
+    const html = `
+      <ul>
+        <li>Chair: Grace Hall (Term expires December 2028)</li>
+        <li>Supervisor: Henry Irving (Term expires December 2028)</li>
+        <li>Supervisor: Irene Jones (Term expires December 2030)</li>
+        <li>Supervisor: Jack Kelly (Term expires December 2030)</li>
+        <li>Supervisor: Karen Lewis (Term expires December 2030)</li>
+      </ul>
+    `;
+    const rows = parseMnTownBoardPage(html, eureka, '2026-12-26');
+    expect(rows).toHaveLength(5);
+    expect(rows.every((r) => r.termEnd !== '2027-03-09')).toBe(true);
+    expect(rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Grace Hall', '2028-12-31'],
+      ['Henry Irving', '2028-12-31'],
+      ['Irene Jones', '2030-12-31'],
+      ['Jack Kelly', '2030-12-31'],
+      ['Karen Lewis', '2030-12-31'],
+    ]);
+  });
+
+  it('skips deputies, maintenance/road supervisors, ended terms, stale 2025-2026 clerk headings, and impossible March 2030 terms', () => {
+    const marshan = MN_STANDALONE_TOWN_PAGES.find((p) => p.town === 'Marshan');
+    expect(marshan).toBeDefined();
+    if (marshan === undefined) return;
+    const marshanHtml = `
+      <p>Supervisor: Mark Nelson (2024-2027)</p>
+      <p>Supervisor: Nancy Olson (2025-2028)</p>
+      <p>Supervisor: Paul Peterson (2026-2029)</p>
+      <p>Clerk: Quinn Rogers (2026-2028)</p>
+      <p>Deputy Clerk: Skip Deputy (2026-2028)</p>
+      <p>Road Supervisor: Skip Road (2027)</p>
+      <p>Maintenance Supervisor: Skip Maint (2027)</p>
+      <p>Treasurer: Rachel Smith (2025-2027)</p>
+      <p>Interim Treasurer: Skip Interim</p>
+    `;
+    const marshanRows = parseMnTownBoardPage(marshanHtml, marshan, '2026-12-26');
+    expect(marshanRows.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Supervisor', 'Mark Nelson', '2027-03-09'],
+      ['Supervisor', 'Nancy Olson', '2028-03-14'],
+      ['Supervisor', 'Paul Peterson', '2029-03-13'],
+      ['Clerk', 'Quinn Rogers', '2028-03-14'],
+      ['Treasurer', 'Rachel Smith', '2027-03-09'],
+    ]);
+
+    // Ended terms (2023-2026) are skipped (North Star guard).
+    const northStar = MN_CHECKED_TOWN_PAGES.find((p) => p.town === 'North Star');
+    expect(northStar).toBeDefined();
+    if (northStar === undefined) return;
+    const northStarRows = parseMnTownBoardPage(
+      `<p>Supervisor: Active One (2025-2028)</p><p>Supervisor: Expired Two (2023-2026)</p>`,
+      northStar,
+      '2026-12-26',
+    );
+    expect(northStarRows.map((r) => r.holder?.full)).toEqual(['Active One']);
+
+    // Money Creek headed 2025-2026 holds the clerk.
+    const moneyCreek = MN_CHECKED_TOWN_PAGES.find((p) => p.town === 'Money Creek');
+    expect(moneyCreek).toBeDefined();
+    if (moneyCreek === undefined) return;
+    const moneyCreekRows = parseMnTownBoardPage(
+      `<h1>2025-2026 Township Officers</h1><p>Supervisor: Active Sup</p><p>Clerk: Old Clerk</p>`,
+      moneyCreek,
+      '2026-12-26',
+    );
+    expect(moneyCreekRows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Supervisor', 'Active Sup'],
+    ]);
+
+    // Impossible "March 2030" term on a 3-year March board is skipped (North Branch guard).
+    const northBranch = MN_CHECKED_TOWN_PAGES.find((p) => p.town === 'North Branch');
+    expect(northBranch).toBeDefined();
+    if (northBranch === undefined) return;
+    const northBranchRows = parseMnTownBoardPage(
+      `<p>Supervisor: Valid Sup (March 2028)</p><p>Supervisor: Bad Term (March 2030)</p>`,
+      northBranch,
+      '2026-12-26',
+    );
+    expect(northBranchRows.map((r) => r.holder?.full)).toEqual(['Valid Sup']);
+  });
+});

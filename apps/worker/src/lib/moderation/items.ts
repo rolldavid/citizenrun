@@ -1,12 +1,17 @@
 import type { ScreenKind, ScreenStatus, ScreenVerdict } from '@citizenrun/ai';
-import { comments, moderationFlags, posts, users } from '@citizenrun/db';
-import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import {
+  applyRepostCounter,
+  comments,
+  moderationFlags,
+  movePost,
+  posts,
+  postStatusOf,
+  users,
+  wordsOfPost,
+} from '@citizenrun/db';
+import type { Db, Enqueue, PostStatus, Tx } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
-import { applyRepostCounter } from '../media/decide-post.ts';
-import { movePost, postStatusOf } from '../media/post-status.ts';
-import type { PostStatus } from '../media/post-status.ts';
-import { wordsOfPost } from '../media/post-words.ts';
 
 // The text items the screening jobs act on (captions, comments and bios), their hold flags and
 // their moves (CTL-61, CTL-62). Counters move only when a row's status changed, in the same

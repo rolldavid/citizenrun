@@ -1,0 +1,12 @@
+{
+  "url": "https://api.column.us/v1/column/default/search/public-notices",
+  "fetchedAt": "2026-12-27T05:21:04.754Z",
+  "sha256": "8aac92cedc4dfc78eb2a8052195f69768190c0d5075330ed0bd5326309b96e6a",
+  "contentType": "application/json",
+  "originalSha256": "4b0211cdadcb6383feeff140271883cc78ce5eacc5783b77f1dc55355f85495c",
+  "transformations": [
+    "kept 11 representative Missouri 2027 filing notices from POST search \"filing april 6, 2027\"",
+    "kept only id, state, county, newspapername, noticetype, publishedtimestamp, and text fields",
+    "stripped phone numbers, emails, PO boxes, and residential addresses from notice text"
+  ]
+}

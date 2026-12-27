@@ -163,7 +163,7 @@ const MONTHS: Readonly<Record<string, string>> = Object.freeze({
 
 const FOOTNOTE_RE = /\[[^\]]+\]/gu;
 const SEAT_LABEL_RE =
-  /\b((?:district|place|seat|division|position|group|circuit|post|zone)\s*#?\s*\d+[A-Za-z]?|president|at[\s-]*large)\b/iu;
+  /\b((?:district|place|seat|division|position|group|circuit|post|zone)\s*#?\s*(?:\d+[A-Za-z]?|[A-Z]\b)|\d+(?:st|nd|rd|th)\s+district|(?:northern|southern|central|eastern|western)\s+district|president|at[\s-]*large)\b/iu;
 
 const UNLABELLED_MULTI_SEAT_BOARD_RE =
   /\b(?:public\s+service\s+commissioners?|corporation\s+commissioners?|railroad\s+commissioners?|public\s+utilities\s+commissioners?|board\s+of\s+(?:regents|governors|trustees))\b/iu;
@@ -325,6 +325,9 @@ export function parseStatewideOfficialsHtml(
       /^state(?:\s+or\s+territory)?$|^jurisdiction$/u.test(h),
     );
     const officeIdx = headers.findIndex((h) => /\b(?:office|position|title)\b/u.test(h));
+    const seatIdx = headers.findIndex(
+      (h, idx) => idx !== officeIdx && /\b(?:seat|district|place|division|post|zone)\b/u.test(h),
+    );
     const nameIdx = headers.findIndex((h) =>
       /\b(?:name|officeholder|incumbent|official|incoming|winner)\b/u.test(h),
     );
@@ -365,7 +368,20 @@ export function parseStatewideOfficialsHtml(
           return;
         }
 
-        const seat = extractSeatFromOffice(rawOffice);
+        const rawSeatCell =
+          seatIdx >= 0 && cells[seatIdx] !== undefined
+            ? words($(cells[seatIdx]).text()).replace(FOOTNOTE_RE, '').trim()
+            : '';
+        if (rawSeatCell !== '' && looksPersonal(rawSeatCell)) {
+          rejected.push({
+            state: rowState,
+            office: rawOffice,
+            reason: 'pii_detected',
+            detail: 'Personal contact data detected in seat cell.',
+          });
+          return;
+        }
+        const seat = (rawSeatCell !== '' ? rawSeatCell : null) ?? extractSeatFromOffice(rawOffice);
         if (isUnlabelledMultiSeatRow(rowState, rawOffice, seat)) {
           rejected.push({
             state: rowState,
@@ -480,7 +496,18 @@ export function parseIncomingOfficersCsv(
       continue;
     }
 
-    const seat = extractSeatFromOffice(office);
+    const rawSeatCol = words(row['seat'] ?? row['district'] ?? row['place'] ?? '');
+    if (rawSeatCol !== '' && looksPersonal(rawSeatCol)) {
+      rejected.push({
+        state,
+        office,
+        reason: 'pii_detected',
+        detail: 'Personal contact data detected in seat column.',
+      });
+      continue;
+    }
+
+    const seat = (rawSeatCol !== '' ? rawSeatCol : null) ?? extractSeatFromOffice(office);
     if (isUnlabelledMultiSeatRow(state, office, seat)) {
       rejected.push({
         state,

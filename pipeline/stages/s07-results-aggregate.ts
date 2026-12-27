@@ -630,3 +630,236 @@ export function dropDuplicateContests(built: readonly BuiltContest[]): {
   const kept = built.filter(({ row }) => perKey.get(row.source_key) === 1);
   return { kept, dropped: built.length - kept.length };
 }
+
+// --- precinct file completeness check against official federal totals ---
+
+/** Minimum percentage of the official top federal contest total for a precinct file to be complete. */
+export const PRECINCT_FILE_COMPLETE_MIN_PCT = 98;
+
+export type FederalContestKind = 'president' | 'us_senate' | 'us_house';
+
+/**
+ * Whether a federal benchmark total excludes aggregate write-in lines (`candidates_only`) or
+ * includes them (`candidates_and_writeins`). Non-vote markers (blanks, overvotes, undervotes) are
+ * never counted in either basis.
+ */
+export type FederalVoteBasis = 'candidates_only' | 'candidates_and_writeins';
+
+export type FederalVoteTotals = {
+  readonly candidatesOnly: number;
+  readonly candidatesAndWriteins: number;
+};
+
+export type HouseClerkBenchmark = {
+  readonly state: string;
+  readonly year: number;
+  /** Which top federal contest the official total covers (`president`, `us_senate`, or `us_house`). */
+  readonly contest: FederalContestKind;
+  /** Official vote total for that contest from the House Clerk election statistics book. */
+  readonly totalVotes: number;
+  /** Write-in inclusion basis of `totalVotes`, matched identically against the precinct file sum. */
+  readonly voteBasis: FederalVoteBasis;
+  /** Optional official county count for the state, reported alongside the vote-share check. */
+  readonly expectedCounties?: number | null | undefined;
+};
+
+export type StateFileFederalSummary = {
+  readonly state: string;
+  readonly year: number;
+  readonly totals: Readonly<Partial<Record<FederalContestKind, FederalVoteTotals>>>;
+  readonly countyCount: number | null;
+};
+
+export type StateFileCompleteness = {
+  readonly state: string;
+  readonly year: number;
+  readonly contest: FederalContestKind;
+  readonly voteBasis: FederalVoteBasis;
+  readonly fileVotes: number;
+  readonly benchmarkVotes: number;
+  /** Share of `benchmarkVotes` present in the precinct file, as a percentage. */
+  readonly sharePct: number;
+  readonly countyCount: number | null;
+  readonly expectedCounties: number | null;
+  readonly complete: boolean;
+};
+
+const FEDERAL_DATAVERSE_KIND: Readonly<Record<string, FederalContestKind>> = Object.freeze({
+  PRESIDENT: 'president',
+  SENATE: 'us_senate',
+  HOUSE: 'us_house',
+});
+
+/**
+ * Accumulates top federal contest vote totals (President, regular US Senate, regular US House)
+ * and distinct county counts for one state-year precinct file. Uses `nameRole` so non-vote markers
+ * are excluded from both bases and aggregate write-ins are tracked separately.
+ */
+export class StateFileFederalAccumulator {
+  readonly state: string;
+  readonly year: number;
+  private readonly totals = new Map<
+    FederalContestKind,
+    { candidatesOnly: number; candidatesAndWriteins: number }
+  >();
+  private readonly counties = new Set<string>();
+  private sawPrecinctKey = false;
+
+  constructor(state: string, year: number) {
+    this.state = state;
+    this.year = year;
+  }
+
+  /** Records one counted row from the precinct file. */
+  addRow(
+    row: Pick<MedslRow, 'dataverse' | 'stage' | 'special' | 'candidate' | 'votes' | 'precinctKey'>,
+  ): void {
+    if (row.precinctKey !== null) {
+      this.sawPrecinctKey = true;
+      const county = row.precinctKey.split('|')[0]?.trim() ?? '';
+      if (county !== '') {
+        this.counties.add(county);
+      }
+    }
+    if (row.stage !== 'GEN' || row.special) {
+      return;
+    }
+    const contest = FEDERAL_DATAVERSE_KIND[row.dataverse];
+    if (contest === undefined) {
+      return;
+    }
+    const role = nameRole(row.candidate);
+    if (role === 'non_vote') {
+      return;
+    }
+    const bucket = this.totals.get(contest) ?? { candidatesOnly: 0, candidatesAndWriteins: 0 };
+    if (role === 'candidate') {
+      bucket.candidatesOnly += row.votes;
+      bucket.candidatesAndWriteins += row.votes;
+    } else {
+      bucket.candidatesAndWriteins += row.votes;
+    }
+    this.totals.set(contest, bucket);
+  }
+
+  /** Records pre-deduplicated candidate/write-in votes for one federal contest (e.g. PRESIDENT). */
+  addContestVotes(contest: FederalContestKind, votes: FederalVoteTotals): void {
+    const bucket = this.totals.get(contest) ?? { candidatesOnly: 0, candidatesAndWriteins: 0 };
+    bucket.candidatesOnly += votes.candidatesOnly;
+    bucket.candidatesAndWriteins += votes.candidatesAndWriteins;
+    this.totals.set(contest, bucket);
+  }
+
+  /** Notes a county FIPS or identifier seen anywhere in the state-year file. */
+  noteCounty(county: string | null | undefined): void {
+    const trimmed = county?.trim() ?? '';
+    if (trimmed !== '') {
+      this.sawPrecinctKey = true;
+      this.counties.add(trimmed);
+    }
+  }
+
+  summary(): StateFileFederalSummary {
+    const totals: Partial<Record<FederalContestKind, FederalVoteTotals>> = {};
+    for (const [contest, value] of this.totals) {
+      totals[contest] = { ...value };
+    }
+    return {
+      state: this.state,
+      year: this.year,
+      totals,
+      countyCount: this.sawPrecinctKey ? this.counties.size : null,
+    };
+  }
+}
+
+/**
+ * Compares one state-year precinct file's top federal contest total against the official House
+ * Clerk benchmark for that exact contest and write-in basis. Files below 98% are marked
+ * incomplete; returns null when the benchmark does not match the file or has no comparable contest.
+ */
+export function assessStateFileCompleteness(
+  summary: StateFileFederalSummary,
+  benchmark: HouseClerkBenchmark,
+): StateFileCompleteness | null {
+  if (
+    summary.state !== benchmark.state ||
+    summary.year !== benchmark.year ||
+    benchmark.totalVotes <= 0
+  ) {
+    return null;
+  }
+  const contestTotals = summary.totals[benchmark.contest];
+  if (contestTotals === undefined) {
+    return null;
+  }
+  const fileVotes =
+    benchmark.voteBasis === 'candidates_only'
+      ? contestTotals.candidatesOnly
+      : contestTotals.candidatesAndWriteins;
+  const sharePct = Math.round(((fileVotes * 100) / benchmark.totalVotes) * 100) / 100;
+  const complete = fileVotes * 100 >= benchmark.totalVotes * PRECINCT_FILE_COMPLETE_MIN_PCT;
+  return {
+    state: summary.state,
+    year: summary.year,
+    contest: benchmark.contest,
+    voteBasis: benchmark.voteBasis,
+    fileVotes,
+    benchmarkVotes: benchmark.totalVotes,
+    sharePct,
+    countyCount: summary.countyCount,
+    expectedCounties: benchmark.expectedCounties ?? null,
+    complete,
+  };
+}
+
+/**
+ * Hides incomplete aggregate vote figures (`total_votes`, `winner_votes`, `margin_votes`, and
+ * retention `yes_votes`/`no_votes`) on every contest from any state-year precinct file assessed
+ * below 98% — including statewide and district contests — while keeping `certified` unchanged and
+ * preserving all candidate winner flags.
+ */
+export function markIncompleteFileContests(
+  built: readonly BuiltContest[],
+  assessments: readonly StateFileCompleteness[],
+): {
+  readonly contests: readonly BuiltContest[];
+  readonly marked: number;
+  readonly incompleteYears: readonly number[];
+  readonly incompleteKeys: ReadonlySet<string>;
+} {
+  const incompleteYearSet = new Set(
+    assessments.filter((assessment) => !assessment.complete).map((assessment) => assessment.year),
+  );
+  if (incompleteYearSet.size === 0) {
+    return {
+      contests: built,
+      marked: 0,
+      incompleteYears: [],
+      incompleteKeys: new Set<string>(),
+    };
+  }
+  const incompleteKeys = new Set<string>();
+  let marked = 0;
+  const contests = built.map((item) => {
+    if (!incompleteYearSet.has(item.origin.year)) {
+      return item;
+    }
+    marked += 1;
+    incompleteKeys.add(item.row.source_key);
+    const updatedRow = BResultSchema.parse({
+      ...item.row,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      ...(item.row.kind === 'retention' ? { yes_votes: null, no_votes: null } : {}),
+    });
+    return { ...item, row: updatedRow };
+  });
+  return {
+    contests,
+    marked,
+    incompleteYears: [...incompleteYearSet].sort((a, b) => a - b),
+    incompleteKeys,
+  };
+}

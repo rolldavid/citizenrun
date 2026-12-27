@@ -10,7 +10,13 @@ import {
   readDolaGovernments,
 } from '../../sources/sd-rosters.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { coDolaInactiveUnits, findCoDolaInactiveUnits } from './co-dola-inactive.ts';
+import {
+  coDolaInactiveUnits,
+  coDolaUnitStatus,
+  findCoDolaInactiveUnits,
+  findCoDolaReactivatedUnits,
+} from './co-dola-inactive.ts';
+import { findTxWaterReactivatedUnits } from './tx-water.ts';
 import type { ExpandUnit } from './units.ts';
 
 function unit(overrides: Partial<ExpandUnit> & Pick<ExpandUnit, 'key' | 'name'>): ExpandUnit {
@@ -112,5 +118,115 @@ describe('CO DOLA inactive special district filtering', () => {
     );
 
     expect([...(await coDolaInactiveUnits(ctx, units))]).toEqual(['census:100002']);
+  });
+
+  it('reactivates Census-inactive Colorado special districts marked Active in DOLA (including PREV_NAME renames) while blocking conflicts', async () => {
+    const lginfoWithPrev = [
+      '"LG_ID","DLGNAME","ABBREV_NAME","LGTYPE_ID","TYPENAME","TYPE_CATEGORY","STATUTE","LGSTATUS_ID","DESCRIPTION","URL","PREV_NAME"',
+      '"64010","BNC Metropolitan District No. 3","BNC M.D. 3",11,"Metropolitan Districts","Independent Local District","32-1-103",1,"Active","www.bncmd3.org",NA',
+      '"64011","Foundry Metropolitan District","Foundry M.D.",11,"Metropolitan Districts","Independent Local District","32-1-103",1,"Active",NA,"Flat Rock Metropolitan District"',
+      '"64012","Fixture Closed Metropolitan District","Fixture Closed M.D.",11,"Metropolitan Districts","Independent Local District","32-1-103",3,"Dissolved",NA,NA',
+      '"64013","Fixture County Mismatch Metro District","Mismatch M.D.",11,"Metropolitan Districts","Independent Local District","32-1-103",1,"Active",NA,NA',
+    ].join('\n');
+    const lg2cntyWithPrev = [
+      '"LG_ID","COUNTY","BEGIN_DATE","END_DATE"',
+      '"64010","001",2010-01-01,NA',
+      '"64011","001",2015-01-01,NA',
+      '"64012","001",2005-01-01,NA',
+      '"64013","005",2015-01-01,NA',
+    ].join('\n');
+
+    const status = dolaSpecialDistrictStatus({
+      governments: await readDolaGovernments(Readable.from([lginfoWithPrev])),
+      counties: await readDolaCounties(Readable.from([lg2cntyWithPrev])),
+    });
+    const units: ExpandUnit[] = [
+      unit({
+        key: 'census:215658',
+        name: 'BNC METROPOLITAN DISTRICT 3',
+        countyGeoid: '08001',
+        censusActive: false,
+      }),
+      unit({
+        key: 'census:215999',
+        name: 'FLAT ROCK METROPOLITAN DISTRICT',
+        countyGeoid: '08001',
+        censusActive: false,
+      }),
+      unit({
+        key: 'census:216000',
+        name: 'FIXTURE CLOSED METROPOLITAN DISTRICT',
+        countyGeoid: '08001',
+        censusActive: false,
+      }),
+      unit({
+        key: 'census:216001',
+        name: 'FIXTURE COUNTY MISMATCH METRO DISTRICT',
+        countyGeoid: '08001', // DOLA active record is in 08005, not 08001
+        censusActive: false,
+      }),
+    ];
+
+    const reactivated = findCoDolaReactivatedUnits(units, status);
+    expect([...reactivated].sort()).toEqual(['census:215658', 'census:215999']);
+
+    const bucket = createMemoryBucket();
+    const ctx = {
+      bucket,
+      log: { info: () => {}, warn: () => {}, error: () => {} },
+    } as unknown as RunContext;
+    await bucket.putBytes(
+      bucketKeys.dataset(DOLA_DATASET, '2026-12-26', DOLA_FILES.info),
+      Buffer.from(lginfoWithPrev),
+      'text/csv',
+    );
+    await bucket.putBytes(
+      bucketKeys.dataset(DOLA_DATASET, '2026-12-26', DOLA_FILES.counties),
+      Buffer.from(lg2cntyWithPrev),
+      'text/csv',
+    );
+    const full = await coDolaUnitStatus(ctx, units);
+    expect([...full.reactivated].sort()).toEqual(['census:215658', 'census:215999']);
+  });
+
+  it('reactivates Census-inactive Texas water districts marked Active in the TCEQ register in the same county', () => {
+    const txUnits: ExpandUnit[] = [
+      unit({
+        key: 'tiger:county:48201',
+        name: 'Harris County',
+        kind: 'county',
+        countyGeoid: '48201',
+        censusActive: true,
+      }),
+      unit({
+        key: 'census:480001',
+        name: 'FIXTURE HIDDEN MUD 1',
+        countyGeoid: '48201',
+        censusActive: false,
+      }),
+      unit({
+        key: 'census:480002',
+        name: 'FIXTURE INACTIVE MUD 2',
+        countyGeoid: '48201',
+        censusActive: false,
+      }),
+    ];
+    const reactivated = findTxWaterReactivatedUnits(txUnits, [
+      {
+        district_number: '11111',
+        distict_name: 'FIXTURE HIDDEN MUD 1',
+        district_type: 'Municipal Utility District',
+        county: 'HARRIS',
+        activity_status: 'Active',
+      },
+      {
+        district_number: '22222',
+        distict_name: 'FIXTURE INACTIVE MUD 2',
+        district_type: 'Municipal Utility District',
+        county: 'HARRIS',
+        activity_status: 'Inactive',
+      },
+    ]);
+    expect([...reactivated]).toEqual(['census:480001']);
   });
 });

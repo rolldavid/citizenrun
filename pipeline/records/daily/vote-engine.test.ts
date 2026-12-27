@@ -157,7 +157,7 @@ describe('NameIndex structured and cross-chamber name matching', () => {
 
 describe('presiding-officer aliases wired through ownSiteBase with date and chamber', () => {
   it('resolves Speaker and Mr. President by chamber and date range', () => {
-    expect(loadPresidingOfficers(repoRoot())).toEqual([]);
+    expect(loadPresidingOfficers(repoRoot()).length).toBeGreaterThan(0);
 
     const speaker2025 = personId(1);
     const speaker2027 = personId(2);

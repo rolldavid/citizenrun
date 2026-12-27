@@ -177,7 +177,12 @@ describe('Indiana municipal family', () => {
           'town-clerk-treasurer',
         ],
       ],
-      ['township', 'township', [3], ['township-trustee', 'township-board']],
+      [
+        'township',
+        'township',
+        [3],
+        ['township-trustee', 'township-board', 'marion-township-board'],
+      ],
     ]);
   });
 
@@ -221,7 +226,7 @@ describe('Indiana municipal family', () => {
     ).toEqual([['party_primary', '2027-01-06', '2027-02-05', '12:00']]);
   });
 
-  it('a town gets its council and clerk-treasurer; a small town has no primary', () => {
+  it('a town gets its council and clerk-treasurer; a small town with a primary ordinance holds the May primary', () => {
     for (const [key, name] of [
       [HUNTERTOWN, 'Huntertown town'],
       [GRABILL, 'Grabill town'],
@@ -234,19 +239,30 @@ describe('Indiana municipal family', () => {
       expect(office(key, `${name} Council`).term_years).toBe(4);
       expect(office(key, `${name} Council`).seat_count_known).toBe(false);
     }
-    // 3,500 or more, or in Marion County: the partisan primary (IC 3-8-5-2). Huntertown elected to
-    // move its town council to the even-year general election cycle (2026/2030, IC 3-10-7-2.7).
+    // 3,500 or more, in Marion County, or a small town with a primary ordinance (IC 3-8-5-2):
+    // the partisan primary. Huntertown moved its town council to the even-year general election
+    // cycle (2026/2030, IC 3-10-7-2.7).
     const GENERAL_2026 = primaryAndGeneral('2026-05-05', '2026-11-03');
     expect(dates(HUNTERTOWN, 'Huntertown town Council')).toEqual(GENERAL_2026);
     expect(dates(ROCKY_RIPPLE, 'Rocky Ripple town Council')).toEqual(MUNICIPAL_2027);
-    // Fewer: town conventions, on declarations filed by noon, August 1 (August 2 in 2027).
-    expect(dates(GRABILL, 'Grabill town Clerk-Treasurer')).toEqual([
-      ['2027-11-02', 'general', null],
-    ]);
-    const [general] = electionsOf(run, office(GRABILL, 'Grabill town Clerk-Treasurer').slug);
-    expect(tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
+    // Grabill (population 1,162) adopted a primary ordinance (IC 3-8-5-2): May 4, 2027 primary
+    // with declaration filing January 6 to noon February 5, and no August convention path.
+    expect(dates(GRABILL, 'Grabill town Clerk-Treasurer')).toEqual(MUNICIPAL_2027);
+    const grabillElections = electionsOf(run, office(GRABILL, 'Grabill town Clerk-Treasurer').slug);
+    const grabillPrimary = grabillElections.find((e) => e.kind === 'primary');
+    const grabillGeneral = grabillElections.find((e) => e.kind === 'general');
+    expect(
+      tracksOf(run, grabillPrimary?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+      ]),
+    ).toEqual([['party_primary', '2027-01-06', '2027-02-05', '12:00']]);
+    expect(
+      tracksOf(run, grabillGeneral?.source_key ?? '').map((t) => [t.track, t.closes_on]),
+    ).toEqual([
       ['independent', '2027-07-15'],
-      ['party_primary', '2027-08-02'],
       ['write_in', '2027-07-06'],
     ]);
   });
@@ -293,15 +309,43 @@ describe('Indiana municipal family', () => {
     expect([trustee.term_years, trustee.partisan]).toEqual([4, true]);
   });
 
-  it("Marion County's township board is elected in 2028", () => {
-    // The board's seven members are a local exception on the three-member entry; its trustee is
-    // elected with every other trustee in 2026.
+  it("Marion County's township board has five seats and is elected in 2028", () => {
+    // Under IC 36-6-6-2(b), each of the nine townships in Marion County (FIPS 18097) elects a
+    // five-member township board in 2028, while its trustee is elected with all other trustees in 2026.
+    expect(rows(CENTER)).toEqual([
+      ['Center township Board', 'township-board', 5, false],
+      ['Center township Trustee', 'township-officer', 1, false],
+    ]);
+    expect(office(CENTER, 'Center township Board').body_size).toBe(5);
     expect(dates(CENTER, 'Center township Trustee')).toEqual(
       primaryAndGeneral('2026-05-05', '2026-11-03'),
     );
     expect(dates(CENTER, 'Center township Board')).toEqual(
       primaryAndGeneral('2028-05-02', '2028-11-07'),
     );
+  });
+
+  it('all nine Marion County townships match the 5-seat marion-township-board entry', () => {
+    const marionTownships = [
+      'Center township',
+      'Decatur township',
+      'Franklin township',
+      'Lawrence township',
+      'Perry township',
+      'Pike township',
+      'Warren township',
+      'Washington township',
+      'Wayne township',
+    ];
+    const townshipType = fragment.template.government_types.find((t) => t.key === 'township');
+    const standard = townshipType?.offices.find((o) => o.key === 'township-board');
+    const marion = townshipType?.offices.find((o) => o.key === 'marion-township-board');
+    expect(standard?.applies_to?.exclude_unit_keys).toEqual(['18097']);
+    expect(standard?.seats.count?.value).toBe(3);
+    expect(marion?.applies_to?.unit_keys).toEqual(['18097']);
+    expect(marion?.seats.count?.value).toBe(5);
+    expect(marion?.body_size?.value).toBe(5);
+    expect(marionTownships).toHaveLength(9);
   });
 
   it('every saved unit gets an office', () => {

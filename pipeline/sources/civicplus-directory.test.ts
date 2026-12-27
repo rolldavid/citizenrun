@@ -189,10 +189,10 @@ describe('CivicPlus /m/directory HTML parser', () => {
       ]),
     ).toEqual([
       ['Mayor', null, 'Elena Morales', null, null, '2024', '2028'],
-      [null, 'City Council', 'Marcus Vance', null, 'Ward 1', null, null],
-      [null, 'City Council', 'Priya Nair', 'Vice Mayor', 'Ward 2', null, '2027'],
-      [null, 'City Council', 'Devon Brooks', null, 'At-Large', null, null],
-      [null, 'City Council', 'Hannah Osei', null, 'District 3', null, null],
+      ['City Councilmember', 'City Council', 'Marcus Vance', null, 'Ward 1', null, null],
+      ['Vice Mayor', 'City Council', 'Priya Nair', 'Vice Mayor', 'Ward 2', null, '2027'],
+      ['Member', 'City Council', 'Devon Brooks', null, 'At-Large', null, null],
+      ['Councilmember', 'City Council', 'Hannah Osei', null, 'District 3', null, null],
     ]);
     expectNoContactLeak(result.rows);
   });
@@ -391,5 +391,50 @@ describe('CivicPlus /m/directory JSON parser and async reader', () => {
       expect(read.rows[0]?.officeTitle).toBe('Mayor');
       expect(read.rows[0]?.holder?.full).toBe('Nadia Benali');
     }
+  });
+
+  it('routes Village President and Town President to executive office (not trustee) while keeping Council President on the board', () => {
+    const html = `<div id="nav-people"><ul>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=1">Jeffrey Walter</a>
+        <div class="d-sm-block d-none">Village President</div>
+        <ul class="departments"><li><a href="/m/directory/department?did=1">Village Board</a></li></ul>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=2">Patricia Schuberg</a>
+        <div class="d-sm-block d-none">Village Trustee</div>
+        <ul class="departments"><li><a href="/m/directory/department?did=1">Village Board</a></li></ul>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=3">Kenneth Anderson</a>
+        <div class="d-sm-block d-none">Council President</div>
+        <ul class="departments"><li><a href="/m/directory/department?did=2">City Council</a></li></ul>
+      </li>
+    </ul></div>`;
+
+    const result = parseCivicPlusDirectoryHtml(html, {
+      sourceUrl: 'https://www.elburn.gov/m/directory',
+      readOn: '2026-12-27',
+      unit: { state: 'IL', name: 'Elburn', kind: 'village', county: 'Kane' },
+    });
+
+    expect(result.mayorRows).toHaveLength(1);
+    expect(result.mayorRows[0]).toMatchObject({
+      officeTitle: 'Village President',
+      bodyName: null,
+      role: null,
+    });
+    expect(result.mayorRows[0]?.holder?.full).toBe('Jeffrey Walter');
+
+    expect(result.bodyRows).toHaveLength(2);
+    expect(result.bodyRows[0]).toMatchObject({
+      officeTitle: 'Village Trustee',
+      bodyName: 'Village Board',
+    });
+    expect(result.bodyRows[1]).toMatchObject({
+      officeTitle: 'Council President',
+      bodyName: 'City Council',
+      role: 'Council President',
+    });
   });
 });

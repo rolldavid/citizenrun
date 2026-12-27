@@ -1,0 +1,10 @@
+{
+  "url": "https://arkansas.tally-enr.com/#election=11b07106-031e-4d7c-911a-d01fb473d6dd",
+  "fetchedAt": "2026-12-26T00:00:00.000Z",
+  "sha256": "13096ed6c0e7ac9bab62919f80db8e308c9cfb9f8f4a8976807e9a73bf9a8989",
+  "contentType": "application/json",
+  "originalSha256": "13096ed6c0e7ac9bab62919f80db8e308c9cfb9f8f4a8976807e9a73bf9a8989",
+  "transformations": [
+    "cut to selected 2026 Arkansas general election ENR contests while preserving ElectionData and kept ContestData payloads unchanged"
+  ]
+}

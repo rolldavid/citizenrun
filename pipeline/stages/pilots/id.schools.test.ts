@@ -552,9 +552,12 @@ describe('Idaho statute pass, school', () => {
       expect(termStartDate(superintendent.value, 2026)).toBe('2027-01-04');
       expect(termStartDate(superintendent.value, 2030)).toBe('2031-01-06');
     }
-    // A college trustee's term ends "at the regular meeting of the trustees next following the
-    // election" (33-2106(1)(d)): a day each board sets, so no rule.
-    expect(entries.get('community-college-trustees')?.term_start).toBeNull();
+    // Idaho Code 33-2106(1)(d): regular meeting next following election (window through Dec 31).
+    expect(entries.get('community-college-trustees')?.term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 8 },
+      not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+    });
   });
 
   it('school and district pay and ceilings', () => {

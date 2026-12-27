@@ -203,21 +203,117 @@ function miSeatMatches(office: ContestOffice, unitKey: string, kind: string, num
   return norm.endsWith(`, ${kind} ${String(num)}`) || norm.endsWith(` ${kind} ${String(num)}`);
 }
 
+const MI_SCHOOL_SUFFIXES = [
+  'public schools community district',
+  'community school district',
+  'public school district',
+  'area public schools',
+  'area community schools',
+  'area schools',
+  'consolidated schools',
+  'agricultural school',
+  'community schools',
+  'public schools',
+  'school district',
+] as const;
+
+function stripMiSchoolPrefix(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/^(?:school\s+district\s+of\s+the\s+city\s+of|school\s+district\s+of)\s+/u, '')
+    .trim();
+}
+
+function resolveMiCityOrVillageOffice(
+  parse: ParseContext,
+  row: AllowedFilingRow,
+  unitName: string,
+  rest: string,
+): string | null {
+  const unit = miUniqueUnit(parse, 'city', unitName, ['city', 'village']);
+  if (unit === null) return null;
+  if (rest === 'mayor' || rest === 'village president' || rest === 'president') {
+    return miPickUniqueOffice(
+      parse.offices.filter(
+        (o) => !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'mayor',
+      ),
+      row,
+      parse,
+    );
+  }
+  const officerMatch = /^(?:(?:city|village) )?(?<role>clerk|treasurer)$/u.exec(rest);
+  if (officerMatch?.groups?.['role'] !== undefined) {
+    const role = officerMatch.groups['role'];
+    return miPickUniqueOffice(
+      parse.offices.filter(
+        (o) =>
+          !o.placeholder &&
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'city-officer' &&
+          normaliseOfficeText(o.title).includes(role),
+      ),
+      row,
+      parse,
+    );
+  }
+  const councilMatch =
+    /^(?:(?:city|village) )?(?:council(?: ?member| ?person)?|commission(?:er)?|trustees?)(?: (?<atlarge>at[- ]large)| (?<kind>ward|district) (?<n>\d{1,2}))?$/u.exec(
+      rest,
+    );
+  if (councilMatch !== null) {
+    const seats = parse.offices.filter(
+      (o) => !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'city-council',
+    );
+    if (councilMatch.groups?.['atlarge']) {
+      return miPickUniqueOffice(
+        seats.filter((o) => normaliseOfficeText(o.title).includes('at large')),
+        row,
+        parse,
+      );
+    }
+    const n = councilMatch.groups?.['n'] ? Number(councilMatch.groups['n']) : null;
+    if (n !== null && Number.isInteger(n) && n >= 1) {
+      const kind = councilMatch.groups?.['kind'] ?? 'ward';
+      return miPickUniqueOffice(
+        seats.filter((o) => miSeatMatches(o, unit.key, kind, n)),
+        row,
+        parse,
+      );
+    }
+    return miPickUniqueOffice(
+      seats.filter((o) => !/,\s*(?:ward|district|at large)/iu.test(o.title)),
+      row,
+      parse,
+    );
+  }
+  return null;
+}
+
 function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   if (parse.jurisdictions.length === 0) return null;
-  const stripped = normaliseOfficeText(stripOhMiTermQualifiers(row.office_text));
+  const stripped = normaliseOfficeText(
+    stripOhMiTermQualifiers(row.office_text)
+      .replace(/\s*\(\s*non-?partisan\s*\)\s*$/iu, '')
+      .replace(/\s+\bnon-?partisan\b\s*$/iu, ''),
+  );
   if (stripped === '' || /\b(?:proposal|millage|bond|levy|judge|justice|court)\b/u.test(stripped)) {
     return null;
   }
 
-  // Township offices: e.g. "CHARTER TOWNSHIP OF CANTON TRUSTEE" or "CANTON TOWNSHIP SUPERVISOR"
+  // Township offices: forward ("CHARTER TOWNSHIP OF CANTON TRUSTEE") and reversed ("SUPERVISOR CANTON TOWNSHIP")
   const twpPrefix =
     /^(?:(?:charter )?township of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+) (?:charter )?township) (?:township )?(?<role>supervisor|clerk|treasurer|trustees?)$/u.exec(
       stripped,
     );
-  if (twpPrefix !== null) {
-    const unitName = twpPrefix.groups?.['unit1'] || twpPrefix.groups?.['unit2'] || '';
-    const roleSpec = MI_TOWNSHIP_ROLES[twpPrefix.groups?.['role'] ?? ''];
+  const twpReversed =
+    twpPrefix === null
+      ? /^(?:township )?(?<role>supervisor|clerk|treasurer|trustees?)(?: for)? (?:(?:charter )?township of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+) (?:charter )?township)$/u.exec(
+          stripped,
+        )
+      : null;
+  const twpMatch = twpPrefix ?? twpReversed;
+  if (twpMatch !== null) {
+    const unitName = twpMatch.groups?.['unit1'] || twpMatch.groups?.['unit2'] || '';
+    const roleSpec = MI_TOWNSHIP_ROLES[twpMatch.groups?.['role'] ?? ''];
     const unit = miUniqueUnit(parse, 'township', unitName, ['charter township', 'township']);
     if (unit !== null && roleSpec !== undefined) {
       return miPickUniqueOffice(
@@ -234,71 +330,44 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
     }
   }
 
-  // City / village mayor and council: e.g. "CITY OF ANN ARBOR COUNCIL MEMBER WARD 1"
-  const muniMatch =
-    /^(?:(?:city|village) of (?<unit1>[a-z .'-]+?)|(?<unit2>[a-z .'-]+?) (?:city|village)) (?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commissioner|trustee)(?: .+)?)$/u.exec(
+  // School board contests (check before municipal so "School District of the City of X" never matches city rules).
+  // Supports Dominion SOVC, Enhanced Voting, Clarity, and election archive titles:
+  // - "Local School District Board Member for Alpena Public Schools"
+  // - "Board Member School District of the City of Cadillac"
+  // - "Sch Bd Member for Shelby Public Schools"
+  // - "Alpena Public Schools Brd. Mem." / "Detroit Public Schools Community District Board Member"
+  // - Archive split form: office_text = "School Board Member" + district_text = "Marquette Area Public Schools"
+  const schoolGenericWithDistrict =
+    row.district_text !== null &&
+    /^(?:(?:local )?school district )?(?:school |sch\.? )?(?:board member|board of education(?: member)?|brd\.? mem\.?|trustee)$/u.test(
       stripped,
-    );
-  if (muniMatch !== null) {
-    const unitName = muniMatch.groups?.['unit1'] || muniMatch.groups?.['unit2'] || '';
-    const rest = (muniMatch.groups?.['rest'] ?? '').trim();
-    const unit = miUniqueUnit(parse, 'city', unitName, ['city', 'village']);
-    if (unit !== null) {
-      if (rest === 'mayor' || rest === 'village president' || rest === 'president') {
-        return miPickUniqueOffice(
-          parse.offices.filter(
-            (o) => !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'mayor',
-          ),
-          row,
-          parse,
-        );
-      }
-      const councilMatch =
-        /^(?:(?:city|village) )?(?:council(?: ?member| ?person)?|commissioner|trustee)(?: (?<atlarge>at[- ]large)| (?<kind>ward|district) (?<n>\d{1,2}))?$/u.exec(
-          rest,
-        );
-      if (councilMatch !== null) {
-        const seats = parse.offices.filter(
-          (o) =>
-            !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'city-council',
-        );
-        if (councilMatch.groups?.['atlarge']) {
-          return miPickUniqueOffice(
-            seats.filter((o) => normaliseOfficeText(o.title).includes('at large')),
-            row,
-            parse,
-          );
-        }
-        const n = councilMatch.groups?.['n'] ? Number(councilMatch.groups['n']) : null;
-        if (n !== null && Number.isInteger(n) && n >= 1) {
-          const kind = councilMatch.groups?.['kind'] ?? 'ward';
-          return miPickUniqueOffice(
-            seats.filter((o) => miSeatMatches(o, unit.key, kind, n)),
-            row,
-            parse,
-          );
-        }
-        return miPickUniqueOffice(
-          seats.filter((o) => !/,\s*(?:ward|district|at large)/iu.test(o.title)),
-          row,
-          parse,
-        );
-      }
-    }
-  }
+    )
+      ? row.district_text
+      : null;
+  const schoolRoleFirst =
+    schoolGenericWithDistrict === null
+      ? /^(?:(?:local )?school district |school |sch\.? )?(?:board(?: of education)? member|bd\.? member|brd\.? mem\.?|board trustee)(?: for)? (?<school>[a-z0-9 .'-]+)$/u.exec(
+          stripped,
+        )
+      : null;
+  const schoolUnitFirst =
+    schoolGenericWithDistrict === null && schoolRoleFirst === null
+      ? /^(?<school>[a-z0-9 .'-]+?)\s+(?:(?:school|sch\.?)\s+)?(?:board\s+member|board\s+of\s+education(?:\s+(?:member|trustee))?|brd\.?\s+mem\.?|trustee)$/u.exec(
+          stripped,
+        )
+      : null;
 
-  // School board: e.g. "DETROIT PUBLIC SCHOOLS COMMUNITY DISTRICT BOARD MEMBER"
-  const schoolMatch =
-    /^(?<school>[a-z0-9 .'-]+?)\s+(?:school\s+)?(?:board\s+member|board\s+of\s+education(?:\s+member)?|trustee)$/u.exec(
-      stripped,
+  const rawSchoolName =
+    schoolGenericWithDistrict ??
+    schoolRoleFirst?.groups?.['school'] ??
+    schoolUnitFirst?.groups?.['school'];
+  if (rawSchoolName !== undefined) {
+    const unit = miUniqueUnit(
+      parse,
+      'school_district',
+      stripMiSchoolPrefix(rawSchoolName),
+      MI_SCHOOL_SUFFIXES,
     );
-  if (schoolMatch !== null) {
-    const unit = miUniqueUnit(parse, 'school_district', schoolMatch.groups?.['school'] ?? '', [
-      'public schools community district',
-      'community schools',
-      'public schools',
-      'school district',
-    ]);
     if (unit !== null) {
       return miPickUniqueOffice(
         parse.offices.filter(
@@ -309,6 +378,42 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
         parse,
       );
     }
+  }
+
+  // City / village mayor, council, trustee, clerk, treasurer:
+  // Forward: "CITY OF ANN ARBOR COUNCIL MEMBER WARD 1", "VILLAGE OF SHELBY TRUSTEE"
+  // Reversed: "VILLAGE TRUSTEE FOR VILLAGE OF SHELBY", "MAYOR CITY OF ALPENA", "COUNCIL MEMBER CITY OF CADILLAC"
+  const muniForward =
+    /^(?:(?:city|village) of (?<unit1>[a-z .'-]+?)|(?<unit2>[a-z .'-]+?) (?:city|village)) (?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commission(?:er)?|trustees?|clerk|treasurer)(?: .+)?)$/u.exec(
+      stripped,
+    );
+  if (muniForward !== null) {
+    const unitName = muniForward.groups?.['unit1'] || muniForward.groups?.['unit2'] || '';
+    const rest = (muniForward.groups?.['rest'] ?? '').trim();
+    const resolved = resolveMiCityOrVillageOffice(parse, row, unitName, rest);
+    if (resolved !== null) return resolved;
+  }
+
+  const muniReversed =
+    /^(?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commission(?:er)?|trustees?|clerk|treasurer)(?: (?:at[- ]large|(?:ward|district) \d{1,2}))?)(?: for)? (?:(?:city|village) of (?<unit1>[a-z .'-]+?)|(?<unit2>[a-z .'-]+?) (?:city|village))$/u.exec(
+      stripped,
+    );
+  if (muniReversed !== null) {
+    const unitName = muniReversed.groups?.['unit1'] || muniReversed.groups?.['unit2'] || '';
+    const rest = (muniReversed.groups?.['rest'] ?? '').trim();
+    const resolved = resolveMiCityOrVillageOffice(parse, row, unitName, rest);
+    if (resolved !== null) return resolved;
+  }
+
+  // Election archive split form: office_text = "City Commissioner" / "Mayor", district_text = "City of Marquette"
+  if (
+    row.district_text !== null &&
+    /^(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commission(?:er)?|trustees?|clerk|treasurer)(?: (?:at[- ]large|(?:ward|district) \d{1,2}))?$/u.test(
+      stripped,
+    )
+  ) {
+    const resolved = resolveMiCityOrVillageOffice(parse, row, row.district_text, stripped);
+    if (resolved !== null) return resolved;
   }
 
   // County officers and county commissioners

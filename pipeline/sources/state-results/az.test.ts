@@ -58,7 +58,7 @@ const SYNTHETIC_DATA = JSON.stringify({
             isQualifiedWriteIn: false,
           },
           {
-            name: [{ languageId: 'en', text: 'Qualified Writein' }],
+            name: [{ languageId: 'en', text: 'Candidate Gamma' }],
             voteCount: 45,
             party: null,
             isWriteIn: true,
@@ -115,7 +115,7 @@ describe('az-sos-results', () => {
       candidates: [
         { name: 'Candidate Alpha', partyText: 'DEM', votes: 152400, writeIn: false },
         { name: 'Candidate Beta', partyText: 'REP', votes: 148900, writeIn: false },
-        { name: 'Qualified Writein', partyText: null, votes: 45, writeIn: true },
+        { name: 'Candidate Gamma', partyText: null, votes: 45, writeIn: true },
       ],
       writeInTotal: 310,
     });

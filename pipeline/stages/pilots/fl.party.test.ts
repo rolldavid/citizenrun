@@ -183,6 +183,7 @@ describe('Florida party family', () => {
         // Added by the statute pass (D-942): the candidate oath s. 99.021(2) applies.
         ['registered_voter', 's. 99.021(1)(a)1., (2), F.S.'],
         ['party_member', 's. 99.021(1)(b)2., (2), F.S.'],
+        ['other', 's. 99.021(1)(b)4., (2), F.S.'],
         ['other', 's. 99.021(2), F.S.'],
       ],
       [
@@ -190,6 +191,7 @@ describe('Florida party family', () => {
         // Added by the statute pass (D-942): the candidate oath s. 99.021(2) applies.
         ['registered_voter', 's. 99.021(1)(a)1., (2), F.S.'],
         ['party_member', 's. 99.021(1)(b)2., (2), F.S.'],
+        ['other', 's. 99.021(1)(b)4., (2), F.S.'],
         ['other', 's. 99.021(2), F.S.'],
       ],
     ]);
@@ -338,6 +340,8 @@ describe('Florida statute pass, party', () => {
   const ELECTOR = 'that he or she is a qualified elector of County, Florida;';
   const MEMBER_365 =
     '2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.';
+  const NAME_CHANGE_365 =
+    '4. That the person has not legally changed his or her name through a petition pursuant to s. 68.07 during the 365-day period preceding the beginning of qualifying. This subparagraph does not apply to any change of name in proceedings for dissolution of marriage or adoption of children or based on a change of name conducted with a marriage certificate.';
   const OATH_APPLIES =
     'The provisions of subsection (1) relating to the oath required of candidates, and the form of oath prescribed, shall apply with equal force and effect to, and shall be the oath required of, a candidate for election to a political party executive committee office, as provided by law.';
 
@@ -357,6 +361,13 @@ describe('Florida statute pass, party', () => {
       S_99_021,
       MEMBER_365,
       's. 99.021(1)(b)2., (2), F.S.',
+    ],
+    nameChange: [
+      'other',
+      'have not legally changed your name by court petition in the 365 days before qualifying begins (marriage, divorce, and adoption do not count)',
+      S_99_021,
+      NAME_CHANGE_365,
+      's. 99.021(1)(b)4., (2), F.S.',
     ],
     oath: [
       'other',
@@ -444,8 +455,20 @@ describe('Florida statute pass, party', () => {
 
     // Eligibility: the precinct member's residence (s. 103.091(1)) and the state member's standing
     // on the county committee (s. 103.091(1)), each with the three rows of the candidate oath.
-    const precinctRows = [RESIDENCY_ROW, OATH_ROWS.elector, OATH_ROWS.member, OATH_ROWS.oath];
-    const stateRows = [GOOD_STANDING_ROW, OATH_ROWS.elector, OATH_ROWS.member, OATH_ROWS.oath];
+    const precinctRows = [
+      RESIDENCY_ROW,
+      OATH_ROWS.elector,
+      OATH_ROWS.member,
+      OATH_ROWS.nameChange,
+      OATH_ROWS.oath,
+    ];
+    const stateRows = [
+      GOOD_STANDING_ROW,
+      OATH_ROWS.elector,
+      OATH_ROWS.member,
+      OATH_ROWS.nameChange,
+      OATH_ROWS.oath,
+    ];
     expect(
       merged.party_committee.offices.map((o) =>
         o.eligibility.map((row) => [row.kind, row.value, row.source_url, row.quote, row.citation]),
@@ -461,8 +484,20 @@ describe('Florida statute pass, party', () => {
     expect(
       merged.eligibility_common.some((row) => row.citation.startsWith('s. 99.021(1)(c)')),
     ).toBe(false);
-    const precinctExpected = [RESIDENCY_ROW, OATH_ROWS.elector, OATH_ROWS.member, OATH_ROWS.oath];
-    const stateExpected = [OATH_ROWS.elector, GOOD_STANDING_ROW, OATH_ROWS.member, OATH_ROWS.oath];
+    const precinctExpected = [
+      RESIDENCY_ROW,
+      OATH_ROWS.elector,
+      OATH_ROWS.member,
+      OATH_ROWS.nameChange,
+      OATH_ROWS.oath,
+    ];
+    const stateExpected = [
+      OATH_ROWS.elector,
+      GOOD_STANDING_ROW,
+      OATH_ROWS.member,
+      OATH_ROWS.nameChange,
+      OATH_ROWS.oath,
+    ];
     for (const [geoid, county] of COUNTIES) {
       for (const [party, label] of PARTIES) {
         const jurisdiction = `party:FL:${geoid}:${party}`;

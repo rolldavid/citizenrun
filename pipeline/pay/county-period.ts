@@ -66,7 +66,7 @@ export function countyPayOn(
   const answer = rules.countyPay({
     office,
     year: requestedYear,
-    ...(office.state === 'VT' ? { asOf: today } : {}),
+    ...(office.state === 'VT' || office.state === 'OH' ? { asOf: today } : {}),
   });
   if (!answer) return null;
   const { validFrom, validTo, citation } = answer.citation;

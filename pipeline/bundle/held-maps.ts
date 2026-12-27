@@ -4,7 +4,9 @@ import type { BGeometry, BOffice } from '@citizenrun/shared';
 import { oregonMaps } from '../sources/or-precincts.ts';
 import { NYC_ED, legacyCityVtd } from '../sources/nyc-precincts.ts';
 import { TX_26P } from '../sources/tx-precincts.ts';
+import { STATE_PRECINCT_PREFIX } from '../sources/precinct-keys.ts';
 import { WA_MAP } from '../sources/wa-precincts.ts';
+import { vtdCounty } from '../stages/expand/precincts.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import { stillUnseated, withoutEndedTerms } from './fallback.ts';
@@ -13,6 +15,7 @@ import { holdInvalidStateRows, settleScopes } from './row-hold.ts';
 import type { DroppedKeys, HeldRow } from './row-hold.ts';
 import { addCuts } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
+import type { StatePrecinctMapCheckSpec } from './state-precincts.ts';
 
 /** The type of an office elected precinct by precinct in a party's committee. */
 export const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
@@ -52,6 +55,22 @@ export function oregonCounty(county: string): PrecinctMap {
     district: (key) =>
       key.startsWith(oregonMaps.find((map) => map.county === county)?.prefix ?? ' ') ||
       key.startsWith(`tiger:vtd:${county}`),
+  };
+}
+
+/** The map of an entry of the precinct map register: the whole state, or the counties it lists. */
+export function registeredMap(
+  spec: Pick<StatePrecinctMapCheckSpec, 'state' | 'state_fips' | 'counties'>,
+): PrecinctMap {
+  const { state } = spec;
+  const prefix = `${STATE_PRECINCT_PREFIX}${state}:`;
+  if (spec.counties === undefined) return wholeState(state, spec.state_fips, prefix);
+  const counties = new Set(spec.counties);
+  return {
+    name: state,
+    state,
+    unit: (key) => key.startsWith(`party:${state}:`) && counties.has(key.split(':')[2] ?? ''),
+    district: (key) => key.startsWith(prefix) || counties.has(vtdCounty(key) ?? ''),
   };
 }
 

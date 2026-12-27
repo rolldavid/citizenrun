@@ -170,7 +170,8 @@ describe('Wisconsin municipal family', () => {
     expect(dates(BARABOO_TOWN, 'Baraboo town Clerk')).toEqual(ODD_YEARS);
     expect(dates(BARABOO_TOWN, 'Baraboo town Treasurer')).toEqual(ODD_YEARS);
     // Nomination by caucus (Jan 2–21, 8.05(1)(a)) or optional nomination papers (5 p.m. first
-    // Tuesday in January, 8.05(3)(a), (4)(a), 8.10(2)(a)): exposes the nomination-papers track.
+    // Tuesday in January, 8.05(3)(a), (4)(a), 8.10(2)(a)): keeps the Jan 5 papers deadline track
+    // and documents the Jan 2–21 caucus window in where_to_file.
     const first = electionsOf(run, office(BARABOO_TOWN, 'Baraboo town Board Supervisor').slug)[0];
     expect(first).toBeDefined();
     expect(tracksOf(run, first?.source_key ?? '')).toMatchObject([
@@ -180,10 +181,15 @@ describe('Wisconsin municipal family', () => {
         petition_due: '2027-01-05',
         closes_on: '2027-01-05',
         closes_time: '17:00',
-        where_to_file: 'the municipal clerk',
         rule_citation: 'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
       },
     ]);
+    expect(tracksOf(run, first?.source_key ?? '')[0]?.where_to_file).toContain(
+      'the municipal clerk',
+    );
+    expect(tracksOf(run, first?.source_key ?? '')[0]?.where_to_file).toContain(
+      'caucus between January 2 and January 21',
+    );
   });
 
   it('a village gets its president and trustees', () => {
@@ -298,6 +304,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'wi-muni-village-trustees-small': VILLAGE_BOARD,
   // 60.34(2)(a): the town board designates the depository.
   'wi-muni-town-board': [['public-fund-investment', 2]],
+  'wi-muni-town-board-5': [['public-fund-investment', 2]],
   // 60.33(4)(a): the town clerk's election duties under chs. 5 to 12.
   'wi-muni-town-clerk': [['election-administration', 3]],
   // 60.34(2)(a): deposits in the depository the town board designates.
@@ -470,6 +477,7 @@ describe('Wisconsin statute pass, municipal', () => {
       ['wi-muni-village-treasurer', MAY_FIRST, '61/23', 'Wis. Stat. 61.23(2)'],
       ['wi-muni-village-constable', MAY_FIRST, '61/23', 'Wis. Stat. 61.23(2)'],
       ['wi-muni-town-board', THIRD_TUESDAY_OF_APRIL, '60/v/30', 'Wis. Stat. 60.30(4)(b)'],
+      ['wi-muni-town-board-5', THIRD_TUESDAY_OF_APRIL, '60/v/30', 'Wis. Stat. 60.30(4)(b)'],
       ['wi-muni-town-clerk', THIRD_TUESDAY_OF_APRIL, '60/v/30', 'Wis. Stat. 60.30(4)(b)'],
       ['wi-muni-town-treasurer', THIRD_TUESDAY_OF_APRIL, '60/v/30', 'Wis. Stat. 60.30(4)(b)'],
     ];
@@ -514,7 +522,12 @@ describe('Wisconsin statute pass, municipal', () => {
     ]);
     // 60.32(1)(a): the town meeting sets the pay of elective town offices, with no cap, so no
     // amount and no maximum is stored.
-    for (const key of ['wi-muni-town-board', 'wi-muni-town-clerk', 'wi-muni-town-treasurer']) {
+    for (const key of [
+      'wi-muni-town-board',
+      'wi-muni-town-board-5',
+      'wi-muni-town-clerk',
+      'wi-muni-town-treasurer',
+    ]) {
       expect(entry(key).pay, key).toMatchObject({
         local: true,
         set_by: 'town_meeting',
@@ -529,7 +542,12 @@ describe('Wisconsin statute pass, municipal', () => {
   });
 
   it('town and village entries carry statutory eligibility rules', () => {
-    const townKeys = ['wi-muni-town-board', 'wi-muni-town-clerk', 'wi-muni-town-treasurer'];
+    const townKeys = [
+      'wi-muni-town-board',
+      'wi-muni-town-board-5',
+      'wi-muni-town-clerk',
+      'wi-muni-town-treasurer',
+    ];
     const villageKeys = [
       'wi-muni-village-president',
       'wi-muni-village-clerk',
@@ -560,5 +578,148 @@ describe('Wisconsin statute pass, municipal', () => {
         ['other', 'Wis. Stat. 8.21(4)(a)'],
       ]);
     }
+  });
+
+  it('verified 5-seat town board expands with 5 seats, staggered odd/even elections, and excludes those towns from the 3-seat board', async () => {
+    const threeSeat = entry('wi-muni-town-board');
+    const fiveSeat = entry('wi-muni-town-board-5');
+    const excluded = new Set(threeSeat.applies_to?.exclude_unit_keys ?? []);
+    const included = new Set(fiveSeat.applies_to?.unit_keys ?? []);
+
+    // Exact partition: every verified 5-seat town is excluded from the 3-seat board.
+    expect(included.size).toBeGreaterThanOrEqual(30);
+    expect([...included].sort()).toEqual([...excluded].sort());
+    expect(fiveSeat.seats.count?.value).toBe(5);
+    expect(fiveSeat.body_size?.value).toBe(5);
+    expect(fiveSeat.schedule).toBe('wi_muni_town_staggered');
+    expect(fiveSeat.stagger).toEqual([
+      { group: 'A', seats: 3, every: 2, first: 2025 },
+      { group: 'B', seats: 2, every: 2, first: 2026 },
+    ]);
+
+    // Expand a verified 5-seat town (Town of Brookfield, census:136803) alongside Baraboo town (3-seat).
+    const baseUnits = await loadPilotUnits(FIXTURE);
+    const barabooJ = baseUnits.jurisdictions.find((j) => j.source_key === BARABOO_TOWN);
+    const barabooD = baseUnits.districts.find((d) => d.jurisdiction_key === BARABOO_TOWN);
+    const barabooL = baseUnits.listing.find((l) => l.pid6 === '194261');
+    if (!barabooJ || !barabooD || !barabooL) throw new Error('missing Baraboo town fixture');
+
+    const brookfieldKey = 'census:136803';
+    const brookfieldDist = 'tiger:cousub:5513310050';
+    const expanded = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: wiRules,
+      units: {
+        ...baseUnits,
+        jurisdictions: [
+          ...baseUnits.jurisdictions,
+          {
+            ...barabooJ,
+            source_key: brookfieldKey,
+            census_id: '136803',
+            name: 'Brookfield town',
+            population: 6468,
+          },
+        ],
+        districts: [
+          ...baseUnits.districts,
+          {
+            ...barabooD,
+            source_key: brookfieldDist,
+            jurisdiction_key: brookfieldKey,
+            name: 'Brookfield town',
+          },
+        ],
+        listing: [
+          ...baseUnits.listing,
+          {
+            ...barabooL,
+            pid6: '136803',
+            unit_name: 'TOWN OF BROOKFIELD',
+            city: 'BROOKFIELD',
+            population: 6468,
+            fips_county: '133',
+            county_area_name: 'WAUKESHA',
+          },
+        ],
+      },
+      today: TODAY,
+      now: NOW,
+    });
+
+    const brookfieldBoards = officesOf(expanded, brookfieldKey).filter(
+      (o) => o.office_type_id === 'township-board',
+    );
+    expect(brookfieldBoards).toHaveLength(1);
+    const [board] = brookfieldBoards;
+    expect(board?.title).toBe('Brookfield town Board Supervisor');
+    expect(board?.seats).toBe(5);
+    expect(board?.slug).toBe('wi-brookfield-town-board-supervisor');
+    // On 2026-12-01 the next election is 2027-04-06 (odd year -> Group A: 3 seats up).
+    expect(board?.seats_up_next).toBe(3);
+
+    // Wis. Stat. 60.21(1): 5-seat town board elects in BOTH even and odd years.
+    const brookfieldElections = electionsOf(expanded, board?.slug ?? '').map(
+      (e) => e.election_date,
+    );
+    expect(brookfieldElections).toEqual(['2026-04-07', '2027-04-06', '2028-04-04', '2029-04-03']);
+
+    // Before the even-year spring election (2026-01-15), next election is 2026-04-07 (Group B: 2 seats up).
+    const expandedEvenYear = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: wiRules,
+      units: {
+        ...baseUnits,
+        jurisdictions: [
+          ...baseUnits.jurisdictions,
+          {
+            ...barabooJ,
+            source_key: brookfieldKey,
+            census_id: '136803',
+            name: 'Brookfield town',
+            population: 6468,
+          },
+        ],
+        districts: [
+          ...baseUnits.districts,
+          {
+            ...barabooD,
+            source_key: brookfieldDist,
+            jurisdiction_key: brookfieldKey,
+            name: 'Brookfield town',
+          },
+        ],
+        listing: [
+          ...baseUnits.listing,
+          {
+            ...barabooL,
+            pid6: '136803',
+            unit_name: 'TOWN OF BROOKFIELD',
+            city: 'BROOKFIELD',
+            population: 6468,
+            fips_county: '133',
+            county_area_name: 'WAUKESHA',
+          },
+        ],
+      },
+      today: '2026-01-15',
+      now: new Date('2026-01-15T12:00:00.000Z'),
+    });
+    const evenBoard = officesOf(expandedEvenYear, brookfieldKey).find(
+      (o) => o.office_type_id === 'township-board',
+    );
+    expect(evenBoard?.seats).toBe(5);
+    expect(evenBoard?.seats_up_next).toBe(2);
+
+    // Meanwhile 3-seat Baraboo town still gets 3 seats and elects only in odd years.
+    const barabooBoards = officesOf(expanded, BARABOO_TOWN).filter(
+      (o) => o.office_type_id === 'township-board',
+    );
+    expect(barabooBoards).toHaveLength(1);
+    expect(barabooBoards[0]?.seats).toBe(3);
+    expect(barabooBoards[0]?.seats_up_next).toBe(3);
+    expect(electionsOf(expanded, barabooBoards[0]?.slug ?? '').map((e) => e.election_date)).toEqual(
+      ['2027-04-06', '2029-04-03'],
+    );
   });
 });
