@@ -8,6 +8,7 @@ import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
+import { resetRunMoment } from '@/lib/run-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureDeclarationDetail } from '@/lib/view-models/__fixtures__/civic';
 import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
@@ -15,6 +16,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
 import { queryClientFake } from '@/test/platform/query-client';
+import { finishCelebration, sayYes } from '@/test/run';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -109,6 +111,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetRunMoment();
   resetSessionPresence();
   resetSignUpRequest();
   shareFake.reset();
@@ -547,6 +550,10 @@ describe('useOfficeViewModel', () => {
     act(() => {
       readyOf(hook.result.current).actions.onRun();
     });
+    // The press only asks.
+    expect(requests('POST', runPath)).toHaveLength(0);
+    expect(readyOf(hook.result.current).actions.runState).toBe('idle');
+    await sayYes();
 
     await waitFor(() => {
       expect(readyOf(hook.result.current).actions.runState).toBe('running');
@@ -554,6 +561,8 @@ describe('useOfficeViewModel', () => {
     expect(requests('POST', runPath)).toHaveLength(1);
     expect(requests('POST', runPath)[0]?.body).toEqual({});
     expect(readyOf(hook.result.current).office.viewer.declarationId).toBe(declarationId);
+    expect(routerCalls).toEqual([]);
+    finishCelebration();
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'push', path: `/office/${SLUG}/run` }]);
     });

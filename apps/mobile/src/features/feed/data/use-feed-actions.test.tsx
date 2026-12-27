@@ -8,14 +8,16 @@ import {
   postItem,
 } from '@/lib/optimistic-feed.fixtures';
 import { feedQueryKey } from '@/lib/optimistic-feed';
+import { askToRun, resetRunMoment } from '@/lib/run-request';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { sayYes } from '@/test/run';
 import { renderHookWithClient } from '@/test/render-hook';
 import { useDeleteFeedPost, useRemoveFeedTag } from './use-feed-post-actions';
 import { location } from '@/platform/location';
 import { queryClientFake } from '@/test/platform/query-client';
 import { useFeedLocation } from './use-feed-location';
-import { useFeedRun } from './use-feed-run';
 
 // The nudges feature's index, which the data layer asks for its nudges through, also exports its
 // slots. react-native-safe-area-context and react-native-svg name their CommonJS builds as `main`,
@@ -34,8 +36,11 @@ let stub: ApiStub;
 beforeEach(() => {
   stub = installApiStub([]);
   configureTestApiClient();
+  setSessionPresence('present');
 });
 afterEach(() => {
+  resetRunMoment();
+  resetSessionPresence();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -79,7 +84,7 @@ it('keeps tags after a refusal', async () => {
 });
 it('keeps the run refusal code and does not mutate the feed', async () => {
   const office = fixtureFeedOffice(2);
-  const hook = renderHookWithClient(() => useFeedRun());
+  const hook = renderHookWithClient(() => useFeedLocation());
   const feed = fixtureFeedData([fixtureFeedPage([])]);
   hook.client.setQueryData(feedQueryKey(), feed);
   stub.use([
@@ -89,12 +94,10 @@ it('keeps the run refusal code and does not mutate the feed', async () => {
       reply: apiError(422, 'office_not_runnable'),
     },
   ]);
-  await act(async () => {
-    expect(await hook.result.current.run(office)).toEqual({
-      ok: false,
-      code: 'office_not_runnable',
-    });
+  act(() => {
+    askToRun({ office, path: '/', openPlan: true, onRan: null });
   });
+  expect(await sayYes()).toEqual({ at: 'failed', reason: 'office_not_runnable' });
   expect(hook.client.getQueryData(feedQueryKey())).toBe(feed);
 });
 
@@ -116,14 +119,14 @@ it('never queues offline account changes for reconnection', async () => {
   const hook = renderHookWithClient(() => ({
     deletePost: useDeleteFeedPost(),
     remove: useRemoveFeedTag(),
-    run: useFeedRun(),
   }));
   const post = fixtureFeedPost(2);
   await act(async () => {
     queryClientFake.setOnline(false);
     expect((await hook.result.current.deletePost.send(post.id, null)).ok).toBe(false);
     expect((await hook.result.current.remove.send(post.id, 'viewer')).ok).toBe(false);
-    expect((await hook.result.current.run.run(fixtureFeedOffice(2))).ok).toBe(false);
+    askToRun({ office: fixtureFeedOffice(2), path: '/', openPlan: true, onRan: null });
+    expect(await sayYes()).toEqual({ at: 'failed', reason: 'offline' });
     queryClientFake.setOnline(true);
   });
   expect(stub.requests).toHaveLength(0);

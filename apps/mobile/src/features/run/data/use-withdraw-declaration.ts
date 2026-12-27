@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { patchOfficeViewerEverywhere } from '@/features/office';
 import { dismissTo } from '@/lib/navigation';
+import { applyFeedPatch } from '@/lib/optimistic-feed';
 import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 import { calendar } from '@/platform/calendar';
@@ -66,6 +67,7 @@ export function useWithdrawDeclaration(input: {
       // D-172: Android deletes the app's events of this declaration; iOS and the web do nothing.
       await calendar.removeDeclarationEvents(declarationId);
       patchOfficeViewerEverywhere(client, officeId, { running: false, declarationId: null });
+      applyFeedPatch(client, { entity: 'office', id: officeId, running: false });
       void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(officeSlug) });
       void client.invalidateQueries({ queryKey: getListOfficeDeclarationsQueryKey(officeId) });
       void client.invalidateQueries({
