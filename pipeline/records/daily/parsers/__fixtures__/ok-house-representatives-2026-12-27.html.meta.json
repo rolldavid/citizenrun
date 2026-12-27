@@ -1,0 +1,11 @@
+{
+  "url": "https://www.okhouse.gov/representatives",
+  "fetchedAt": "2026-12-27T09:28:39.398Z",
+  "sha256": "2fd1d1997a4582909eb0031f815206bd01a22a9a68d003feedc0cc4c951f1d70",
+  "contentType": "text/html",
+  "originalSha256": "6ae83f22c07ec24aeb192dd536fb5ae6c740278ef52fc532b272b62fe158d1eb",
+  "transformations": [
+    "extracted the Next.js __NEXT_DATA__ script block props.pageProps.members.legislatureMembers for all 101 House districts",
+    "kept member id, firstName, lastName, suffix, district number, party name, and primary portrait URL; dropped page markup, leadership arrays, and thumbnail format variants"
+  ]
+}

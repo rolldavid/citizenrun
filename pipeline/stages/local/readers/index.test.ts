@@ -1002,6 +1002,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ok-40153-officials',
     'ok-tulsa-councilors',
     'ok-osde-school-websites',
+    'ok-school-boards',
     'ok-osde-board-presidents',
     'ok-caaok-assessors',
     'ok-ctao-treasurers',

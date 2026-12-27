@@ -361,7 +361,13 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const uncontestedInputs =
         deps.uncontestedWinners === undefined
           ? []
-          : await deps.uncontestedWinners(ctx, state, { offices, officeRefs, jurisdictions });
+          : await deps.uncontestedWinners(ctx, state, {
+              offices,
+              officeRefs,
+              jurisdictions,
+              sourced,
+              people,
+            });
       const mergedWinners = mergeUnifiedWinnersIntoResults({
         state,
         offices,
