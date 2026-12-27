@@ -5,6 +5,7 @@
 // addresses, phones, emails) and failing closed without dropping existing members on read errors.
 import { load } from 'cheerio';
 import type { StateCode } from '@citizenrun/shared';
+import { appendAll } from '../../../lib/arrays.ts';
 import type { RunContext } from '../../../lib/runner.ts';
 import { NameIndex } from './common.ts';
 import type { AliasEntry, DumpNameLink, RosterMember } from './common.ts';
@@ -803,7 +804,7 @@ export function selectIncomingSeatHolders(
       skippedOverfullDistrict += group.length;
       continue;
     }
-    placeable.push(...group);
+    appendAll(placeable, group);
   }
   return { placeable, skippedPositionUnknown, skippedOverfullDistrict };
 }
@@ -848,7 +849,7 @@ export async function loadIncomingSessionMembers(
         ctx.log.warn('records.incoming_session_empty', { state, endpointIndex: i });
         return null;
       }
-      collected.push(...parsed);
+      appendAll(collected, parsed);
     } catch (error) {
       ctx.log.warn('records.incoming_session_error', {
         state,

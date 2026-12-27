@@ -3,7 +3,6 @@ import { evaluateRosterTurnover, isRosterReadKept } from './roster-retention.ts'
 import {
   KY_COUNTY_TERM_END,
   kyFact,
-  kyHoldPeriod,
   kyPeriod,
   kySources,
 } from '../../sources/state-local-rosters/ky.ts';

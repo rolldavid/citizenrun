@@ -755,6 +755,7 @@ describe('Arkansas statute pass, county', () => {
       'county-judge',
       'sheriff',
       'circuit-clerk',
+      'county-clerk',
       'coroner',
       'treasurer',
       'surveyor',
@@ -763,6 +764,5 @@ describe('Arkansas statute pass, county', () => {
     ]) {
       expect(mergedEntry(key).term_start?.value, key).toEqual(jan1After);
     }
-    expect(mergedEntry('county-clerk').term_start).toBeNull();
   });
 });

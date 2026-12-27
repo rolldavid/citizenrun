@@ -567,6 +567,7 @@ describe('the registered sources', () => {
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||
           s.id === 'county-archive-official' ||
+          s.id === 'wi-county-canvass' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }

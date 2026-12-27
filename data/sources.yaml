@@ -64181,7 +64181,7 @@
   fetch_class: api
   notes: 'Read by incoming session member loader for roll-call matching and session turnover.'
   cadence: daily
-  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: mt-leg-members
   kind: crawl_host
@@ -64200,7 +64200,7 @@
   fetch_class: api
   notes: 'Robots: api.legmt.gov/robots.txt sets Crawl-delay: 10 with no Disallow paths. Read by incoming session member loader for roll-call matching and session turnover.'
   cadence: daily
-  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: mo-house-members
   kind: crawl_host
@@ -64219,7 +64219,7 @@
   fetch_class: api
   notes: 'Robots: house.mo.gov/robots.txt does not disallow MemberGridCluster.aspx for User-agent *. Read by incoming session member loader for roll-call matching and session turnover.'
   cadence: daily
-  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: vt-leg-members
   kind: crawl_host
@@ -64238,7 +64238,7 @@
   fetch_class: api
   notes: 'Read by incoming session member loader for roll-call matching and session turnover.'
   cadence: daily
-  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: wy-leg-members
   kind: crawl_host
@@ -64257,7 +64257,7 @@
   fetch_class: api
   notes: 'Robots: web.wyoleg.gov/robots.txt answers 404 (absent). Read by incoming session member loader for roll-call matching and session turnover.'
   cadence: daily
-  schedule: { workflow: pipeline-records-daily.yml, job: records-daily, cron: '17 9 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: ny-otsego-results
   kind: adapter
