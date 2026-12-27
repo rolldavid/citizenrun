@@ -35281,18 +35281,18 @@
 
 - id: ky-courts
   kind: crawl_host
-  name: 'Kentucky Court of Justice court pages'
+  name: 'Kentucky Court of Justice Judges Master List'
   publisher: 'Kentucky Court of Justice'
   url: https://www.kycourts.gov/
   terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
   terms_read_on: 2026-12-21
-  basis: 'Public government records: court organisation pages, quoted with a link to the page.'
+  basis: 'Public government records: official Judges Master List feed and court organisation pages, quoted with a link to the source.'
   licence_spdx: null
   attribution: 'Kentucky Court of Justice'
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: KY
-  notes: 'Serves the circuit and district court pages the courts family cites. S09 checks the county selector and judicial cards on the Kentucky Court of Justice county pages weekly, starting with https://www.kycourts.gov/Courts/County-Information/Pages/Adair.aspx. Current clerk and judicial roles only. Each judicial bench must agree across its counties. Family Court is a division of Circuit Court under https://www.kycourts.gov/Courts/Family-Court/Pages/default.aspx. No contacts, service dates or party affiliation extracted. Recheck before January 4, 2027.'
+  notes: "Serves the circuit and district court pages the courts family cites and the official Judges Master List SharePoint Atom XML feed (`/_api/web/lists/getbytitle('Judges%20Master%20List')/items`) covering all 57 circuits, 59 districts, and 120 circuit court clerks in one daily GET. Reads only person names, court, circuit/district number, division, counties served, and per-row Modified date; drops street, phone, and fax at parse. Family Court is a division of Circuit Court under https://www.kycourts.gov/Courts/Family-Court/Pages/default.aspx."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 

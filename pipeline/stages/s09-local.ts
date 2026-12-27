@@ -168,6 +168,7 @@ import { arCircuitSeats } from './local/ar-courts.ts';
 import { arCounties, arPeriod, AR_COUNTY_TERM_END } from '../sources/state-local-rosters/ar.ts';
 import { KY_COUNTY_TERM_END, kyPeriod, kySources } from '../sources/state-local-rosters/ky.ts';
 import {
+  KY_COUNTY_NEW_TERM_START,
   KY_PVA_NEW_TERM_START,
   kentuckySeats,
   kyCertifiedNov2026WinnersByOffice,
@@ -3598,9 +3599,28 @@ export function placeDirectoryRows(input: {
       }
     }
     if (kentucky?.has(row) === true) {
-      const kyHold = heldForTermEnd(KY_COUNTY_TERM_END);
-      if (kyHold.status === 'held') {
-        periodHeldEndedOn = kyHold.termEndedOn;
+      const placedSlug = kentucky.get(row)?.slug;
+      const confirmedByWinner =
+        placedSlug !== undefined &&
+        input.today >= KY_COUNTY_NEW_TERM_START &&
+        (input.kyCertifiedNov2026Winners?.get(placedSlug)?.length ?? 0) > 0 &&
+        kyKacoRowAcceptedAfterTurnover({
+          today: input.today,
+          officeSlug: placedSlug,
+          officeTitle: row.office_title,
+          holder: {
+            first: row.first,
+            middle: row.middle,
+            last: row.last,
+            suffix: row.suffix,
+          },
+          certifiedNov2026Winners: input.kyCertifiedNov2026Winners,
+        });
+      if (!confirmedByWinner) {
+        const kyHold = heldForTermEnd(KY_COUNTY_TERM_END);
+        if (kyHold.status === 'held') {
+          periodHeldEndedOn = kyHold.termEndedOn;
+        }
       }
     }
     const singleCountyTermEnd = singleCounty?.get(row)?.termEnd;
@@ -4136,9 +4156,10 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'directory_out_of_scope');
       continue;
     }
-    if (row.directory === KY_KACO_OFFICIALS.key) {
+    if (row.directory === KY_KACO_OFFICIALS.key || row.directory === KY_DOR_PVA.key) {
       const placedOffice = unitOffices.find((o) => o.slug === placement.slug);
       const isCountyCommissionPlaceholder =
+        row.directory === KY_KACO_OFFICIALS.key &&
         placedOffice?.officeTypeId === 'county-commission' &&
         isUnsizedBody(input.records?.get(placement.slug));
       const fallbackOfficeSlugs = isCountyCommissionPlaceholder
@@ -8018,10 +8039,15 @@ async function runRosters(
   if (directories.read !== null) {
     // Only roster placement gets the extra party units. Civic discovery keeps the base units.
     const directoryUnits = [...units, ...parties];
+    const kyCountyDirectoryKeys = new Set<string>([
+      KY_KACO_OFFICIALS.key,
+      KY_DOR_PVA.key,
+      ...kySources.map((s) => s.key),
+    ]);
     const kyCertifiedNov2026Winners =
       state === 'KY' &&
       ctx.today >= KY_PVA_NEW_TERM_START &&
-      directories.read.payload.rows.some((r) => r.directory === KY_KACO_OFFICIALS.key)
+      directories.read.payload.rows.some((r) => kyCountyDirectoryKeys.has(r.directory))
         ? kyCertifiedNov2026WinnersByOffice(
             await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
           )

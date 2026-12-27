@@ -5340,6 +5340,56 @@ describe('live cloud drop and matching leak fixes', () => {
       ['ky-cw-2', 'Jamie Carter'],
     ]);
 
+    // Kentucky DOR PVA directory rows also reject defeated incumbents once PVA terms begin
+    // (December 7, 2026) and through January 2027.
+    const kyPvaOffice = rowOffice('ky-mccracken-pva', {
+      jurisdiction_key: kyCounty.source_key,
+      office_type_id: 'county-assessor',
+      title: 'McCracken County Property Valuation Administrator',
+      placeholder: false,
+      seats: 1,
+    });
+    const kyDorPvaRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'ky-dor-pva',
+        unit: {
+          state: 'KY',
+          kind: 'county',
+          name: 'McCracken County',
+          county: null,
+        },
+        officeTitle: 'Property Valuation Administrator',
+        holder: holder('Outgoing Assessor', 'Outgoing', 'Assessor'),
+        sourceUrl: 'https://revenue.ky.gov/Property/Documents/PVA-Directory.pdf',
+        quote: 'McCracken County | Outgoing Assessor, PVA',
+        readOn: '2026-12-23',
+      }),
+    );
+    if (!kyDorPvaRow) throw new Error('expected ky-dor-pva row');
+    const kyPvaWinners = kyCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'ky-mccracken-pva',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Incoming Assessor', party: 'republican', votes: 15000, winner: true },
+          { name: 'Outgoing Assessor', party: 'democratic', votes: 9000, winner: false },
+        ],
+      },
+    ]);
+    expect(
+      placeDirectoryRows({
+        rows: [kyDorPvaRow],
+        units: [kyCounty],
+        offices: [bodyOfficeOf(kyPvaOffice)],
+        records: new Map([[kyPvaOffice.slug, kyPvaOffice]]),
+        kyCertifiedNov2026Winners: kyPvaWinners,
+        checkedAt: '2027-01-05T12:00:00.000Z',
+        today: '2027-01-05',
+      }).holdings,
+    ).toEqual([]);
+
     // 4. Missouri MCTA places Collector-Treasurer in township-organization counties via canonical
     // fallback while keeping standard County Treasurer exact placement.
     const moTwpCounty = rowJurisdiction('census:290001', {
