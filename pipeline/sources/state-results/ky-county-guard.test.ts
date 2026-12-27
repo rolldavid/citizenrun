@@ -545,6 +545,25 @@ describe('the layouts of single counties', () => {
     expect(known).toEqual([{ contest: 'PAINT CITY COUNCIL', votes: { 'PAINT Tester': 43 } }]);
   });
 
+  it('never add the race of a town in small letters to a race with the same last words', () => {
+    const board = 'Board of Education';
+    const town = race(`Paint Independent\n${board}`, { 'Pat DRILL': 40 });
+    // The race of the county is known by its own title when the page of the town comes.
+    const tallies = read([
+      plain(
+        DAY,
+        'A102 Lower Ward',
+        ...race('SHERIFF', { 'Lee EXAMPLE': 8 }),
+        ...race(board, { 'Kim TESTER': 5 }),
+      ),
+      plain(DAY, 'A101 Court Street', ...town),
+    ]);
+    expect(tallies.filter((tally) => tally.leftOut !== true)).toEqual([
+      { contest: 'SHERIFF', votes: { 'Lee EXAMPLE': 8 } },
+    ]);
+    expect(tallies.find((tally) => tally.contest === board)?.votes).toEqual({ 'Kim TESTER': 5 });
+  });
+
   it('leave out a race whose title stands over the rows without its number of seats', () => {
     const [title = '', , ...rows] = race('COUNTY CLERK', { 'REP Lee EXAMPLE': 7 });
     const [first = '', seats = '', ...others] = race(CORONER, { 'REP Kim TESTER': 5 }, 0);

@@ -710,7 +710,8 @@ function isNamedPrecinct(line: string, next: string): boolean {
 
 /**
  * The part of a one-line heading after the precinct in front of the race's title. The heading stays
- * as it is when a word in capitals stands between the two: it can be a part of the title.
+ * as it is when a word in capitals stands between the two: it can be a part of the title. A known
+ * title in small letters is not taken either: the words before it can belong to it.
  */
 function withoutPrecinct(title: string, known: ReadonlyMap<string, unknown>): string {
   if (!RECAP_NAMED_PRECINCT.test(title)) return title;
@@ -722,7 +723,7 @@ function withoutPrecinct(title: string, known: ReadonlyMap<string, unknown>): st
     if (CAPITAL_WORD.test(word) || /^(?:unexpired|special)$/iu.test(word)) break;
   }
   return (
-    rests.find((rest) => known.has(rest)) ??
+    rests.find((rest) => known.has(rest) && CAPITAL_WORD.test(rest.split(' ')[0] ?? '')) ??
     rests.find((rest) => RECAP_RACE_TITLE.test(rest)) ??
     title
   );
