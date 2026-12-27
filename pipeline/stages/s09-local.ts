@@ -177,6 +177,8 @@ import { scDnrSeats } from './local/sc-conservation.ts';
 import { conservationSeats } from './local/ky-conservation.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
+import { COUNTY_LOCAL_DIRECTORY_KEYS } from '../sources/state-local-rosters/county-local-directories.ts';
+import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
 import {
   leagueFallback,
@@ -8257,14 +8259,22 @@ async function runRosters(
     counts['tx_treasurer_clash_resolved'] = txResolved.resolved;
   }
 
-  let mergeHoldings =
-    state === 'IA' || state === 'SC'
-      ? leagueFallback(holdings, officeholders, input.vacancies)
-      : state === 'WA'
-        ? waElectionFallback(holdings, officeholders, input.vacancies)
-        : txResolved !== null
-          ? txResolved.holdings
-          : holdings;
+  const leagueAndCountyFallbackKeys = new Set<string>([
+    ...COUNTY_LOCAL_DIRECTORY_KEYS,
+    GA_GMA_CITIES.key,
+  ]);
+  const baseHoldings =
+    state === 'WA'
+      ? waElectionFallback(holdings, officeholders, input.vacancies)
+      : txResolved !== null
+        ? txResolved.holdings
+        : holdings;
+  let mergeHoldings = leagueFallback(
+    baseHoldings,
+    officeholders,
+    input.vacancies,
+    leagueAndCountyFallbackKeys,
+  );
 
   if (state === 'CA') {
     const unitKindByKey = new Map(units.map((unit) => [unit.source_key, unit.kind]));

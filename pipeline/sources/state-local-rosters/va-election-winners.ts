@@ -1406,14 +1406,26 @@ export function buildVirginiaWinnersRoster(input: {
       (max, r) => (r.electionDate > max ? r.electionDate : max),
       '',
     );
+    const earliestActiveRegularDate = activeRegulars.reduce<string>(
+      (min, r) => (min === '' || r.electionDate < min ? r.electionDate : min),
+      '',
+    );
 
-    // Special elections newer than the latest regular election:
-    // - For a single-seat `newest_class` label, the newest special winner REPLACES the regular
-    //   winner and inherits the replaced regular class's term end!
-    // - For multi-seat/multi-class bodies, a newer special winner is seated alongside the other
-    //   active classes with the unexpired term end.
+    const newestRegularYear = regularYears[regularYears.length - 1] ?? null;
+    const isSingleSeatNewest =
+      mode === 'newest_class' &&
+      activeRegulars.every((r) => r.seats === 1) &&
+      activeRegulars.length <= 1;
+
+    // Special elections:
+    // - For a single-seat `newest_class` label, a special winner strictly newer than the latest
+    //   regular election REPLACES the regular winner and inherits its term end.
+    // - For multi-seat/multi-class bodies, a special election on or after the newest class (and
+    //   strictly after the oldest active class) fills an unexpired seat of the older class so
+    //   same-day November special winners are never dropped.
+    const specialCutoffDate = isSingleSeatNewest ? latestRegularDate : earliestActiveRegularDate;
     const newerSpecials = specials
-      .filter((s) => latestRegularDate === '' || s.electionDate > latestRegularDate)
+      .filter((s) => specialCutoffDate === '' || s.electionDate > specialCutoffDate)
       .sort((a, b) => b.electionDate.localeCompare(a.electionDate));
 
     type SeatedCandidate = {
@@ -1422,12 +1434,6 @@ export function buildVirginiaWinnersRoster(input: {
       readonly termEnd: string | null;
     };
     const seated: SeatedCandidate[] = [];
-
-    const newestRegularYear = regularYears[regularYears.length - 1] ?? null;
-    const isSingleSeatNewest =
-      mode === 'newest_class' &&
-      activeRegulars.every((r) => r.seats === 1) &&
-      activeRegulars.length <= 1;
 
     const latestSpecial = newerSpecials[0];
     if (isSingleSeatNewest && latestSpecial !== undefined) {

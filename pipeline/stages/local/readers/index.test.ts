@@ -762,7 +762,6 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-ocean-democratic-committee',
     'nj-ocean-republican-committee',
     'nj-doe-school-ethics',
-    'nj-dca-fds',
   ],
   NM: [
     'nm-sos-county-clerks',
