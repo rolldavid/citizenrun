@@ -43,7 +43,7 @@ const TILE: ViewStyle = {
   padding: space.x3 + space.pip,
   borderRadius: radius.row,
 };
-// The action card's: its stacked actions, its date and its meters.
+// The action card's: its stacked actions and its date.
 const CARD: ViewStyle = { gap: space.x3, padding: space.cardPadding, borderRadius: radius.card };
 
 /** Out of a screen reader's way: every block after the first, which says nothing new. */
@@ -87,7 +87,7 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
       testID={OFFICE_TEST_IDS.loading}
     >
       <View style={[FILL, frame.area, frame.inside]}>
-        <View style={frame.hero}>
+        <View style={frame.hero} onLayout={frame.onHeroLayout}>
           <HeroTarget
             kind="cardToPage"
             heroKey={heroKey}
@@ -111,10 +111,9 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
         </View>
         {frame.wide ? (
           <View {...QUIET} style={frame.rail}>
-            <View style={[frame.card, CARD, ...surface]}>
+            <View style={[...frame.card, CARD, ...surface]}>
               <Skeleton shape="block" height={size.actionRow} />
               <Skeleton shape="block" height={size.target} />
-              <Skeleton shape="line" lines={2} />
             </View>
           </View>
         ) : null}

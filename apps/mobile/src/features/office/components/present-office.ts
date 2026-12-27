@@ -48,6 +48,7 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
+import { OFFICE_SECTION_ORDER } from '@/features/office/view-models/office-sections';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
@@ -63,7 +64,6 @@ import type { FactRowProps } from '@/ui/components/fact-row';
 import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { IssueChipProps } from '@/ui/components/issue-chip';
-import type { MeterProps } from '@/ui/components/meter';
 import { miniMapText } from '@/ui/components/mini-map-still';
 import type { MiniMapStillProps } from '@/ui/components/mini-map-still';
 import type { NoticeProps } from '@/ui/components/notice';
@@ -97,6 +97,7 @@ import {
   sourceLine,
   staleDayOf,
 } from '@/ui/present';
+import { COUNTED_DAYS } from '@/ui/present/counted-days';
 import type { EligibilityCheck, FieldProofBind, SheetSource, SourceEntry } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -407,29 +408,13 @@ function entriesFor(
   );
 }
 
-/** A section's source rows: one per entry, each opening the sheet with all of the section's. */
-function sourceRows(
-  entries: readonly SourceEntry[],
-  section: 'pay' | 'budget' | 'filing',
-  t: TFunction,
-  page: OfficePageActions,
-): SourceLinkProps[] {
-  return entries.map((entry, index) => ({
-    confidence: entry.confidence,
-    text: entry.line,
-    onPress: () => {
-      page.openSources(t('office:sources.title'), entries);
-    },
-    testID: `${OFFICE_TEST_IDS.sourceLink}-${section}-${String(index + 1)}`,
-  }));
-}
-
 /**
  * One row for several sources: as sure as the least sure of them, so no weak source hides behind a
  * strong one. It opens the sheet that lists them all. A single source keeps its own line.
  */
 function combinedSource(
   entries: readonly SourceEntry[],
+  part: string,
   t: TFunction,
   page: OfficePageActions,
 ): SourceLinkProps | null {
@@ -446,8 +431,19 @@ function combinedSource(
     onPress: () => {
       page.openSources(t('office:sources.title'), entries);
     },
-    testID: `${OFFICE_TEST_IDS.sourceLink}-hero-1`,
+    testID: `${OFFICE_TEST_IDS.sourceLink}-${part}`,
   };
+}
+
+/** The one source row of a section; none where nothing in it has a source. */
+function sectionSource(
+  entries: readonly SourceEntry[],
+  part: string,
+  t: TFunction,
+  page: OfficePageActions,
+): SourceLinkProps[] {
+  const row = combinedSource(entries, part, t, page);
+  return row === null ? [] : [row];
 }
 
 /** What a value with a proof of its own carries: its one caption, its footing, and the way to it. */
@@ -651,11 +647,11 @@ export type HeroProps = {
   leads: HeroTile[];
   /** The filing deadline as a tile; null where no date is known. */
   deadline: HeroTile | null;
-  /** The holder as a row; an open seat and why it is open; null when neither is known. */
-  holder:
-    | { kind: 'person'; row: PersonRowProps }
-    | { kind: 'words'; title: string; line: string | null; testID: string }
-    | null;
+  /**
+   * An open seat and why it is open, or the holder where "Who holds it" does not list them; null
+   * where that section names the holder, which it does once for the page.
+   */
+  holder: { title: string; line: string | null; testID: string } | null;
   /** The one row for the sources these facts stand on, as sure as the least sure of them; null with none. */
   source: SourceLinkProps | null;
 };
@@ -731,6 +727,26 @@ function payTile(
   };
 }
 
+/**
+ * The pay tile with the footing of the pay: it opens it, and where the footing has a caption that
+ * takes the place of the period, the period is over the figure with the word for it.
+ */
+function withPayFooting(tile: HeroTile, figure: PayFigure | null, t: TFunction): HeroTile {
+  const footing = figure === null ? null : figure.kind === 'limit' ? figure.tile : figure;
+  const mark = footing?.mark ?? null;
+  return {
+    ...tile,
+    label:
+      mark === null || tile.line === null
+        ? tile.label
+        : t('office:lead.payPeriod', { period: tile.line }),
+    mark,
+    proof: footing?.proof ?? null,
+    ...(footing?.onPress === undefined ? {} : { onPress: footing.onPress }),
+    testID: `${OFFICE_TEST_IDS.field}-payAmountCents`,
+  };
+}
+
 /** What stands under the pay: its period, and that benefits come with it. */
 function payCaption(office: OfficeDetail, period: PayPeriod | null, t: TFunction): string | null {
   if (period === null) {
@@ -748,8 +764,16 @@ function votesTile(
   depth: OfficeDepth,
   t: TFunction,
   ctx: CardContext,
+  onOpenVotes: (() => void) | null,
 ): HeroTile {
-  const tile = { key: 'votes', icon: 'people', valueRole: 'numeral', form: 'lead' } as const;
+  const tile = {
+    key: 'votes',
+    icon: 'people',
+    valueRole: 'numeral',
+    form: 'lead',
+    testID: OFFICE_TEST_IDS.heroVotes,
+    ...(onOpenVotes === null ? {} : { onPress: onOpenVotes }),
+  } as const;
   const { electoral } = depth;
   // An office won by electoral votes states them, never a count of votes cast (D-943).
   if (electoral !== null) {
@@ -796,12 +820,14 @@ function checkedLine(
   return t('office:lead.checked', { day: proofDayWords(proof, t, ctx), domain });
 }
 
-/** The term or the hours, with the source each stands on under it. */
+/** The term or the hours, with the source each stands on under it. It opens that source. */
 function factTile(
   office: OfficeDetail,
+  depth: OfficeDepth,
   key: 'term' | 'hours',
   t: TFunction,
   ctx: CardContext,
+  page: OfficePageActions,
 ): HeroTile {
   const meta = office.fieldMeta;
   let field: 'termYears' | 'fullTime' | 'hoursPerWeek' = 'termYears';
@@ -821,14 +847,19 @@ function factTile(
       t('office:pay.hoursValue', { count }),
     );
   }
+  const name = key === 'term' ? 'termYears' : 'hoursPerWeek';
+  const label = fieldLabel(name, t);
+  const footing = footingOf(field, label, saidOf(value, t), depth.proofs[field], t, ctx, page);
   return {
     key,
-    label: fieldLabel(key === 'term' ? 'termYears' : 'hoursPerWeek', t),
+    label,
     icon: key === 'term' ? 'calendar' : 'clock',
     value,
     valueRole: 'numeral',
     line: proof === null ? null : checkedLine(proof, t, ctx),
     form: 'lead',
+    testID: `${OFFICE_TEST_IDS.field}-${name}`,
+    ...(footing ?? {}),
   };
 }
 
@@ -838,26 +869,38 @@ function leadTile(
   depth: OfficeDepth,
   t: TFunction,
   ctx: CardContext,
+  page: OfficePageActions,
+  onOpenVotes: (() => void) | null,
 ): HeroTile {
   switch (fact) {
     case 'pay':
-      return payTile(office, depth, t, ctx);
+      return withPayFooting(
+        payTile(office, depth, t, ctx),
+        presentPay(office, t, ctx, page, depth).figure,
+        t,
+      );
     case 'votes':
-      return votesTile(office, depth, t, ctx);
+      return votesTile(office, depth, t, ctx, onOpenVotes);
     case 'term':
     case 'hours':
-      return factTile(office, fact, t, ctx);
+      return factTile(office, depth, fact, t, ctx, page);
     default:
       return assertNever(fact);
   }
 }
 
 /**
- * The deadline tile: the closing date and the closing line, with the days left while filing is open.
- * Null where no date is known: the filing section names it as missing.
+ * The deadline tile: the closing date with the days left while filing is open and the reminder to
+ * confirm it, or in words when filing opens or that it has closed. It leads to the filing section,
+ * which has the hour and the source. Null where no date is known: that section says so.
  */
-function deadlineTile(office: OfficeDetail, t: TFunction, ctx: CardContext): HeroTile | null {
-  const { days, closingLine } = closingOf(office, t, ctx);
+function deadlineTile(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  page: OfficePageActions,
+): HeroTile | null {
+  const { days, closesOn, closingLine } = closingOf(office, t, ctx);
   const election = office.nextElectionDetail;
   if (election === null || office.filingStatus === 'no_election' || closingLine === null) {
     return null;
@@ -874,7 +917,11 @@ function deadlineTile(office: OfficeDetail, t: TFunction, ctx: CardContext): Her
     // is still a catalog string, so a language can set it its own way.
     value: words(t('office:track.day', { date: deadlineDate(window.closesOn, window.zone, ctx) })),
     valueRole: 'numeral',
-    line: closingLine,
+    // The date is over it: the line says only what the date does not.
+    line: closesOn === null ? closingLine : t('common:confirmBeforeFiling'),
+    onPress: (): void => {
+      page.scrollToBlock('filing');
+    },
     // The count follows the clock: the id is what a journey's screenshot masks.
     testID: OFFICE_TEST_IDS.heroDeadlineLive,
   } as const;
@@ -885,8 +932,9 @@ function deadlineTile(office: OfficeDetail, t: TFunction, ctx: CardContext): Her
 
 /**
  * Block 1: the hero. The lead issue, the office and its place and election on the gradient; then the
- * two strongest facts the page holds as tiles over its edge, the deadline, the holder, and the one
- * row for the sources they stand on.
+ * two strongest facts the page holds as tiles over its edge, the deadline, an open seat, and the one
+ * row for the sources the two facts stand on. Each is said here and nowhere else on the page, and
+ * each opens what explains it.
  */
 export function presentHero(
   data: Pick<OfficeReadyData, 'office' | 'officeholders'> & {
@@ -896,6 +944,8 @@ export function presentHero(
   t: TFunction,
   ctx: CardContext,
   page: OfficePageActions,
+  /** What the votes tile opens: what winning takes; null on a page that has nothing on it. */
+  onOpenVotes: (() => void) | null = null,
 ): HeroProps {
   const { office, officeholders } = data;
   const depth = data.depth ?? officeDepthOf(office);
@@ -924,38 +974,20 @@ export function presentHero(
   let holder: HeroProps['holder'] = null;
   if (office.openSeat !== null) {
     const { line1, line2 } = openSeatLines(office.openSeat, t, 'hero');
+    holder = { title: line1, line: line2, testID: OFFICE_TEST_IDS.heroHolder };
+  } else if (
+    featured !== null &&
+    !officeholders.some((each) => each.holder.person.id === featured.id)
+  ) {
     holder = {
-      kind: 'words',
-      title: line1,
-      line: line2,
+      title: featured.name,
+      line: featuredLine(office, t, ctx),
       testID: OFFICE_TEST_IDS.heroHolder,
     };
-  } else if (featured !== null) {
-    const listed = officeholders.find((each) => each.holder.person.id === featured.id);
-    holder =
-      listed === undefined
-        ? {
-            kind: 'words',
-            title: featured.name,
-            line: featuredLine(office, t, ctx),
-            testID: OFFICE_TEST_IDS.heroHolder,
-          }
-        : {
-            kind: 'person',
-            // The same words as the holder's row in "Who holds it": the party, the dates, the note.
-            row: holderParts(
-              office,
-              listed,
-              holderDepthOf(depth, officeholders, listed.holder),
-              OFFICE_TEST_IDS.heroHolder,
-              t,
-              ctx,
-            ).row,
-          };
   }
 
   const { lead } = data.sections;
-  const deadline = deadlineTile(office, t, ctx);
+  const deadline = deadlineTile(office, t, ctx, page);
   const fields: string[] = [];
   if (lead.includes('pay')) {
     const pay = payOf(office);
@@ -971,8 +1003,6 @@ export function presentHero(
   if (lead.includes('hours')) {
     fields.push(office.fullTime === true ? 'fullTime' : 'hoursPerWeek');
   }
-  // The deadline is on the page at every width, in this tile or in the filing section.
-  fields.push('filingDeadline');
   // One entry per distinct source, each naming what it stands behind.
   const entries = entriesFor(pageFieldMeta(office, ctx.now), unique(fields), t, ctx);
   return {
@@ -980,10 +1010,10 @@ export function presentHero(
     title: office.title,
     lines: [...(place === null ? [] : [place]), ...(election === null ? [] : [election])],
     illustrationId: model.illustrationId,
-    leads: lead.map((fact) => leadTile(fact, office, depth, t, ctx)),
+    leads: lead.map((fact) => leadTile(fact, office, depth, t, ctx, page, onOpenVotes)),
     deadline,
     holder,
-    source: combinedSource(entries, t, page),
+    source: combinedSource(entries, 'hero-1', t, page),
   };
 }
 
@@ -1020,7 +1050,12 @@ export function presentEndedNotice(
     ...(fieldMeta.on === undefined ? {} : { endedOn: fieldMeta.on }),
     ...(fieldMeta.successor === undefined ? {} : { successor: fieldMeta.successor }),
   };
-  const source = combinedSource(entriesFor(proofs, ['endedOn', 'successor'], t, ctx), t, page);
+  const source = combinedSource(
+    entriesFor(proofs, ['endedOn', 'successor'], t, ctx),
+    'hero-1',
+    t,
+    page,
+  );
   const there = successor?.office ?? null;
   return {
     text: t('office:notice.ended', { date: formatDate(ended.on, ctx.locale, 'long') }),
@@ -1448,7 +1483,8 @@ function benefitsText(benefits: readonly Benefit[] | null, t: TFunction): string
  * Pay and time: the pay stated large once, then the facts, then the section's sources. Where only
  * the most the law allows is known the figure is that, with "up to" before it (D-317), and where
  * only the least is, that with "at least" and the law's words (D-1111); where the pay and its
- * maximum are known the maximum is a plain tile. Every value with a proof of its own opens it.
+ * maximum are known the maximum is a plain tile. Every value with a proof of its own opens it. What
+ * one of the page's first tiles says (`lead`) is not said again.
  */
 export function presentPay(
   office: OfficeDetail,
@@ -1456,6 +1492,7 @@ export function presentPay(
   ctx: CardContext,
   page: OfficePageActions,
   depth: OfficeDepth = officeDepthOf(office),
+  lead: readonly OfficeLeadFact[] = [],
 ): PayProps {
   const proofs = pageFieldMeta(office, ctx.now);
   const meta = office.fieldMeta;
@@ -1589,7 +1626,9 @@ export function presentPay(
   }
 
   // The fields whose proofs the section stands on, in the order its rows are drawn.
-  const used: string[] = [figureField];
+  // The least the law allows is no pay, so no first tile says it.
+  const saidFirst = lead.includes('pay') && figureField !== 'payMinCents';
+  const used: string[] = saidFirst ? [] : [figureField];
   const rows: Fact[] = [];
   const add = (
     field: string,
@@ -1622,7 +1661,9 @@ export function presentPay(
       t('office:pay.max'),
     );
   }
-  if (office.fullTime === true) {
+  if (lead.includes('hours')) {
+    // Said first.
+  } else if (office.fullTime === true) {
     add('hoursPerWeek', words(t('office:pay.fullTime')), ['fullTime']);
   } else {
     add(
@@ -1634,14 +1675,16 @@ export function presentPay(
       claimAs((count) => t('office:pay.hoursValue', { count })),
     );
   }
-  add(
-    'termYears',
-    toDisplayValue({ value: office.termYears, meta: meta.termYears ?? null }, (count) =>
-      t('office:pay.termValue', { count }),
-    ),
-    ['termYears'],
-    claimAs((count) => t('office:pay.termValue', { count })),
-  );
+  if (!lead.includes('term')) {
+    add(
+      'termYears',
+      toDisplayValue({ value: office.termYears, meta: meta.termYears ?? null }, (count) =>
+        t('office:pay.termValue', { count }),
+      ),
+      ['termYears'],
+      claimAs((count) => t('office:pay.termValue', { count })),
+    );
+  }
   add('benefits', words(benefitsText(office.benefits, t)), ['benefits']);
   // Derived from the hours and the meeting times, whose proofs are its own.
   add('fitsDayJob', words(office.fitsDayJob === null ? null : fitsText(office.fitsDayJob, t)), [
@@ -1662,7 +1705,11 @@ export function presentPay(
   add(
     'termPayCents',
     toDisplayValue(
-      { value: office.termPayCents, meta: weakest(pay.proof, meta.termYears) },
+      // An unpaid office pays nothing over a term either: that is said once.
+      {
+        value: unpaid ? null : office.termPayCents,
+        meta: weakest(pay.proof, meta.termYears),
+      },
       (cents) => formatMoney(cents, ctx.locale),
     ),
     [pay.field, 'termYears'],
@@ -1693,9 +1740,9 @@ export function presentPay(
   );
 
   return {
-    figure,
+    figure: saidFirst ? null : figure,
     rows: rows.filter(isKnown),
-    sources: sourceRows(entriesFor(proofs, unique(used), t, ctx), 'pay', t, page),
+    sources: sectionSource(entriesFor(proofs, unique(used), t, ctx), 'pay-1', t, page),
   };
 }
 
@@ -1855,9 +1902,9 @@ export function presentBudget(
     mark: footing?.mark ?? null,
     proof: footing?.proof ?? null,
     ...(footing === null ? {} : { onPress: footing.onPress }),
-    sources: sourceRows(
+    sources: sectionSource(
       entriesFor(pageFieldMeta(office, ctx.now), ['budget'], t, ctx),
-      'budget',
+      'budget-1',
       t,
       page,
     ),
@@ -2871,17 +2918,6 @@ export function presentFiling(
       t,
     ),
     ...nextVote,
-    // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
-    {
-      key: 'costToRunCents',
-      label: t('office:filing.costToRun'),
-      value: toDisplayValue(
-        { value: office.effort?.costCents ?? null, meta: null },
-        (cents) => formatEstimate(cents, ctx),
-        true,
-      ),
-      testID: `${OFFICE_TEST_IDS.field}-costToRunCents`,
-    },
     ...whoCanRunFact(office, t, page),
   ];
 
@@ -2907,12 +2943,8 @@ export function presentFiling(
     deadline,
     rows: rows.filter(isKnown),
     whereToVote: whereToVote === null ? null : { label: t('office:vote.where'), href: whereToVote },
-    sources: sourceRows(others, 'filing', t, page).map((row, index) =>
-      // A party seat's own source row is the section's first.
-      partySeat?.source == null
-        ? row
-        : { ...row, testID: `${OFFICE_TEST_IDS.sourceLink}-filing-${String(index + 2)}` },
-    ),
+    // A party seat's own source row is the section's first.
+    sources: sectionSource(others, partySeat?.source == null ? 'filing-1' : 'filing-2', t, page),
     steps:
       election === null
         ? null
@@ -3231,7 +3263,8 @@ function obligationRow(
   return {
     key: id,
     label: report.name,
-    value: words(t('office:run.due', { date: formatDate(report.dueOn, ctx.locale, 'medium') })),
+    // The list's head says that these are the days they are due.
+    value: words(t('office:track.day', { date: formatDate(report.dueOn, ctx.locale, 'medium') })),
     // The calendar and the statute give different days (D-944).
     mark: report.disputed ? { kind: 'disputed', text: t('common:mark.disputed') } : null,
     onPress: () => {
@@ -3310,7 +3343,9 @@ export function presentRecordMark(office: OfficeDetail): RecordMark | null {
  * A complete record keeps it in the sources' head, for the list would deny it.
  */
 export function markStandsWithMissing(data: OfficeReadyData): boolean {
-  return data.sections.empty.length > 0 && data.office.completeness !== 'complete';
+  const { byId, empty } = data.sections;
+  const lacks = empty.length > 0 || Object.values(byId).some(({ missing }) => missing.length > 0);
+  return lacks && data.office.completeness !== 'complete';
 }
 
 /** Every source of the page, one entry per distinct source. */
@@ -3476,8 +3511,6 @@ export function presentActions(
 // reaches it without this module.
 export { errorSentence } from './use-office-t';
 
-type CardMeter = Omit<MeterProps, 'form' | 'onPress'>;
-
 export type ActionCardProps = {
   /** Where filing stands: null where nothing is known of it and where no election is scheduled. */
   filing: {
@@ -3486,8 +3519,6 @@ export type ActionCardProps = {
     head: string;
     caution: string | null;
   } | null;
-  /** The scores that are known, each a way to what it was worked out from. */
-  meters: { panel: 'ease' | 'impact'; meter: CardMeter }[];
 };
 
 export type DaysLeft = { count: string | null; words: string };
@@ -3516,7 +3547,7 @@ function closingOf(office: OfficeDetail, t: TFunction, ctx: CardContext): Closin
   // A window that is not open yet names the day it opens.
   const date = state === 'not_open' ? window.opensOn : window.closesOn;
   let days: DaysLeft | null = null;
-  if (daysLeft !== null) {
+  if (daysLeft !== null && daysLeft <= COUNTED_DAYS) {
     days =
       daysLeft === 0
         ? { count: null, words: t('office:actionCard.lastDay') }
@@ -3598,7 +3629,7 @@ export function presentImpactPhrase(office: OfficeDetail, t: TFunction): string 
     : t('office:meter.impact.low', { issue });
 }
 
-/** The action card's day count, its closing date, and the meters that are known. */
+/** The action card's day count and its closing date. */
 export function presentActionCard(
   office: OfficeDetail,
   t: TFunction,
@@ -3615,36 +3646,7 @@ export function presentActionCard(
   } else if (closingLine !== null) {
     filing = { days: null, head: closingLine, caution: null };
   }
-  const meters: ActionCardProps['meters'] = [];
-  // Nobody can run once the government has ended, so how hard a run would be is not said (D-1111).
-  if (sentOrNull(office.endedOn) !== null) {
-    return { filing, meters };
-  }
-  if (office.ease !== null) {
-    meters.push({
-      panel: 'ease',
-      meter: {
-        name: t('office:meter.easeName'),
-        score: office.ease,
-        phrase: presentEasePhrase(office, t),
-        itemKey: `office:${office.id}:ease`,
-        testID: OFFICE_TEST_IDS.actionCardEase,
-      },
-    });
-  }
-  if (office.impact !== null) {
-    meters.push({
-      panel: 'impact',
-      meter: {
-        name: t('office:meter.impactName'),
-        score: office.impact,
-        phrase: presentImpactPhrase(office, t),
-        itemKey: `office:${office.id}:impact`,
-        testID: OFFICE_TEST_IDS.actionCardImpact,
-      },
-    });
-  }
-  return { filing, meters };
+  return { filing };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -3735,16 +3737,49 @@ function missingSectionName(id: OfficeSectionId, t: TFunction): string {
   }
 }
 
+/** A section by its head on the page, for the list of what it does not know. */
+function sectionHead(id: OfficeSectionId, t: TFunction): string {
+  switch (id) {
+    case 'holders':
+      return t('office:section.holders');
+    case 'pay':
+      return t('office:section.pay');
+    case 'filing':
+      return t('office:section.filing');
+    case 'lean':
+      return t('office:section.lean');
+    case 'results':
+      return t('office:section.results');
+    case 'win':
+      return t('office:section.win');
+    case 'controls':
+      return t('office:section.controls');
+    case 'budget':
+      return t('office:section.budget');
+    case 'board':
+      return t('office:section.board');
+    case 'effort':
+      return t('office:section.effort');
+    default:
+      return assertNever(id);
+  }
+}
+
+/** What one section of the page does not know, for the list at the page's end. */
+export type SectionGap = { id: OfficeSectionId; name: string; fields: string };
+
 /**
- * What a drawn section does not know, as one line: "pay, hours, benefits." Null where nothing is
- * missing, and for a section with nothing in it, which "Still collecting" names.
+ * What a drawn section does not know, as one line: "Hours, benefits." Null where nothing is
+ * missing, and for a section with nothing in it, which "Still collecting" names. The filing
+ * deadline is not in it: the filing section says itself that it is not known, beside whom to ask.
  */
 export function presentMissing(
   sections: OfficeSections,
   id: OfficeSectionId,
   t: TFunction,
 ): string | null {
-  const { known, missing } = sections.byId[id];
+  const { known } = sections.byId[id];
+  const missing = sections.byId[id].missing.filter((item) => item !== 'filingDeadline');
   if (known.length === 0 || missing.length === 0) {
     return null;
   }
@@ -3752,6 +3787,14 @@ export function presentMissing(
     fields: missing
       .map((item) => missingItemName(item, t))
       .reduce((head, next) => t('common:list.joiner', { head, next })),
+  });
+}
+
+/** What the drawn sections do not know, section by section, in the order of the page. */
+export function presentGaps(sections: OfficeSections, t: TFunction): SectionGap[] {
+  return OFFICE_SECTION_ORDER.flatMap((id) => {
+    const fields = presentMissing(sections, id, t);
+    return fields === null ? [] : [{ id, name: sectionHead(id, t), fields: capitalized(fields) }];
   });
 }
 

@@ -4,7 +4,12 @@ import type { Issue, TFunction } from '@citizenrun/shared';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
 import { WIN_TEST_IDS } from '@/lib/view-models/win';
-import type { PositionView, SupportLink, SupportLinks } from '@/lib/view-models/win.types';
+import type {
+  PositionView,
+  SupportLink,
+  SupportLinks,
+  WinPartKey,
+} from '@/lib/view-models/win.types';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
 import type { WinPathProps } from '@/ui/components/win-path';
 import { issueShortName, presentPosition, presentWinPath, sourceDomain } from '@/ui/present';
@@ -55,8 +60,10 @@ export function presentWin(
   ctx: CardContext,
   page: Pick<OfficePageActions, 'proofBind'>,
   committeesNamed = true,
+  /** Whether the filing section states the deadline: the way onto the ballot is then said there. */
+  filingSaid = false,
 ): WinPathProps | null {
-  // A part nobody knows is named under the card, so the card holds the known ones.
+  // A part nobody knows is named in the page's last card, so this card holds the known ones.
   const win = { ...data.win, parts: data.win.parts.filter((part) => part.state === 'known') };
   if (win.parts.length === 0) {
     return null;
@@ -75,7 +82,13 @@ export function presentWin(
     proof: { ...page.proofBind(null), onReport: null },
     testID: WIN_TEST_IDS.officeWinPath,
   };
-  const card = presentWinPath(win, t, ctx, bind);
+  // The part said in Filing is worded with the rest, so its sentence is not left in the headline.
+  const drawn = (part: { key: WinPartKey }): boolean => !(filingSaid && part.key === 'ballot');
+  const whole = presentWinPath(win, t, ctx, bind);
+  const card = { ...whole, parts: whole.parts.filter(drawn) };
+  if (card.parts.length === 0) {
+    return null;
+  }
   if (committeesNamed) {
     return { ...card, partTestIDs };
   }
@@ -83,7 +96,9 @@ export function presentWin(
   const { parts } = presentWinPath(withoutCommittees(win), t, ctx, bind);
   return {
     ...card,
-    parts: parts.filter((part) => part.key !== 'money' || part.summary !== null),
+    parts: parts
+      .filter(drawn)
+      .filter((part) => part.key !== 'money' || part.summary !== null),
     partTestIDs,
   };
 }

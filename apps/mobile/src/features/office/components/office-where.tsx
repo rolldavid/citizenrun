@@ -31,7 +31,9 @@ export function OfficeWhere({ data, t }: Pick<OfficeBlockProps, 'data' | 't'>): 
         {...where.map}
         style={data.where.style}
         parts={parts}
-        creditRoom={where.map.outline === null ? null : <DistrictMapCreditRoom />}
+        creditRoom={
+          where.map.outline === null || data.where.style === null ? null : <DistrictMapCreditRoom />
+        }
       />
       {where.membersLine === null ? null : (
         <View style={where.map.outline === null ? MEMBERS : MEMBERS_UNDER_CREDITS}>

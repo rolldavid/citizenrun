@@ -21,7 +21,7 @@ import { OfficeHolders } from '@/features/office/components/office-holders';
 import { OfficeLastBallot } from '@/features/office/components/office-last-ballot';
 import { OfficeLinks } from '@/features/office/components/office-links';
 import { OfficeLean } from '@/features/office/components/office-lean';
-import { StillCollecting } from '@/features/office/components/office-missing';
+import { StillCollecting, hasGaps } from '@/features/office/components/office-missing';
 import { OfficeNotices } from '@/features/office/components/office-notices';
 import { NO_PANEL_OPEN } from '@/features/office/components/office-panels';
 import type { OfficePanel, OfficePanels } from '@/features/office/components/office-panels';
@@ -36,11 +36,17 @@ import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
 import { presentActions, presentPageSources } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
+import { presentContact } from '@/features/office/components/present-office-contact';
 import { hasDeal, presentLean } from '@/features/office/components/present-office-scores';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
-import type { OfficeSectionId, OfficeViewModel } from '@/features/office/view-models/office.types';
+import type {
+  OfficeFactKey,
+  OfficeLeadFact,
+  OfficeSectionId,
+  OfficeViewModel,
+} from '@/features/office/view-models/office.types';
 import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
@@ -71,6 +77,13 @@ const UNDER_CARD: ViewStyle = { gap: space.x4 };
 // On a phone and a tablet the same nudge is a row of its own a step over the bar of actions. The
 // gap stands only between what is drawn, so the footer is the bar alone while there is no nudge.
 const OVER_BAR: ViewStyle = { gap: space.x2 };
+/** The fact of "Pay and time" that each of the first tiles says; the votes are not of it. */
+const LEAD_FIELD: Readonly<Record<OfficeLeadFact, OfficeFactKey | ''>> = {
+  pay: 'payAmountCents',
+  hours: 'hoursPerWeek',
+  term: 'termYears',
+  votes: '',
+};
 /** The rail's place among the scroll area's children, for the child that stays in view. */
 const RAIL_INDEX = [1];
 
@@ -180,8 +193,11 @@ function PageScroll({
 
 /**
  * The page itself: one scroll area holding the blocks in their order, with the actions in a bar
- * under it, or on a card beside it when the window is wide, for a visitor as for anyone. A block
- * whose facts nobody knows is not drawn, and the last one names those blocks. The screen loads this
+ * under it, or on a card beside it when the window is wide, for a visitor as for anyone. The blocks
+ * tell one story: what the office is and what it could change, who holds it and who is running, what
+ * it pays and asks, how to get on the ballot and win, then what is behind it. A fact is said once,
+ * where it belongs, and what stands above leads there. A block whose facts nobody knows is not
+ * drawn, and the last one names what is missing. The screen loads this
  * module on demand (D-1058). Block 1 is where a card's transition lands (MO-card-to-page): the
  * target stands still round the block, so the frame it reports is the hero's resting one while the
  * block enters inside it.
@@ -245,8 +261,8 @@ export function OfficePage({
     [onPlaced],
   );
 
-  // The panels of the effort section. The page holds which are open: the deal's sentences and the
-  // action card's meters open one from elsewhere on the page.
+  // The panels of the effort section. The page holds which are open: the deal's sentence opens one
+  // from elsewhere on the page.
   const [panels, setPanels] = useState<OfficePanels>(NO_PANEL_OPEN);
   const togglePanel = useCallback((panel: OfficePanel): void => {
     setPanels((open) => ({ ...open, [panel]: !open[panel] }));
@@ -259,7 +275,7 @@ export function OfficePage({
     [scrollToBlock],
   );
 
-  // The deal's votes sentence lands on the block that says what winning takes.
+  // The votes tile lands on the block that says what winning takes.
   const openWin = useCallback((): void => {
     if (win.current !== null) focusTarget(win.current);
     scrollToBlock('win');
@@ -270,15 +286,33 @@ export function OfficePage({
   const { byId } = data.sections;
   /** A section is drawn where the page holds one of its facts. */
   const holds = (id: OfficeSectionId): boolean => byId[id].known.length > 0;
-  const hasWin = holds('win');
+  // The way onto the ballot is said in Filing where that states the deadline.
+  const filingSaid = byId.filing.known.includes('filingDeadline');
+  const hasWin = byId.win.known.some((part) => part !== 'ballot' || !filingSaid);
   // While the last vote has no result, its ballot is the newest fact: it stands above older results.
   const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const race = raceOutsideOf(office);
   // Nobody filed is a fact only once the filing window is known.
-  const hasRunning =
-    data.candidates.total > 0 ||
-    data.declaredRunners.total > 0 ||
-    byId.filing.known.includes('filingDeadline');
+  const hasRunning = data.candidates.total > 0 || data.declaredRunners.total > 0 || filingSaid;
+  const ended = sentOrNull(office.endedOn) !== null;
+  const hasElectoral = data.depth.electoral !== null && !ended;
+  // What the votes tile opens: how electoral votes are won, what winning takes, or how hard it is.
+  const onOpenVotes = hasElectoral
+    ? () => {
+        scrollToBlock('electoral');
+      }
+    : hasWin
+      ? openWin
+      : holds('effort')
+        ? () => {
+            openPanel('ease');
+          }
+        : null;
+  // A fact the first tiles say is not said again: the section stands where it has another.
+  const saidFirst: readonly string[] = data.sections.lead.map((fact) => LEAD_FIELD[fact]);
+  const hasPay =
+    byId.pay.known.some((field) => !saidFirst.includes(field)) ||
+    (sentOrNull(office.payYears)?.length ?? 0) > 0;
   const hasSources = data.fieldReport !== null || presentPageSources(office, t, ctx).length > 0;
   const block = { data, t, ctx };
   const lean = holds('lean') ? presentLean(office, t) : null;
@@ -305,7 +339,7 @@ export function OfficePage({
     </View>
   );
   const hero = (
-    <View key="hero" style={frame.hero}>
+    <View key="hero" style={frame.hero} onLayout={frame.onHeroLayout}>
       <HeroTarget kind="cardToPage" heroKey={heroKey} ready={true} testID={OFFICE_TEST_IDS.hero}>
         <Block id="hero" enter={0} onPlace={place}>
           <OfficeHero {...block} onBack={onBack} />
@@ -317,12 +351,12 @@ export function OfficePage({
   const rail = wide ? (
     <View key="rail" style={frame.rail}>
       <View
-        style={[frame.card, UNDER_CARD]}
+        style={[...frame.card, UNDER_CARD]}
         onLayout={(event: LayoutChangeEvent) => {
           setCardHeight(event.nativeEvent.layout.height);
         }}
       >
-        <OfficeActionCard data={data} t={t} ctx={ctx} onOpenPanel={openPanel} />
+        <OfficeActionCard {...block} />
         {nudge}
       </View>
     </View>
@@ -357,28 +391,54 @@ export function OfficePage({
             }}
           >
             <Block id="facts" enter={1} onPlace={place}>
-              <OfficeFirstFacts {...block} />
+              <OfficeFirstFacts {...block} onOpenVotes={onOpenVotes} />
             </Block>
             <Block id="notices" enter={2} onPlace={place}>
               <OfficeNotices {...block} />
             </Block>
             {hasDeal(data, t) ? (
               <Block id="deal" enter={3} style={SECTION} onPlace={place}>
-                <OfficeDeal
-                  {...block}
-                  onOpenPanel={openPanel}
-                  onOpenWin={hasWin ? openWin : null}
-                />
+                <OfficeDeal {...block} onOpenPanel={openPanel} onOpenVotes={onOpenVotes} />
               </Block>
             ) : null}
-            {holds('pay') ? (
-              <Block id="pay" enter={4} style={SECTION} onPlace={place}>
+            {data.officeholders.length === 0 &&
+            sentOrNull(office.incomingWinners) === null &&
+            (ended ||
+              ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
+                !seatsNotKnown(office))) ? null : (
+              <Block id="holders" enter={4} style={SECTION} onPlace={place}>
+                <OfficeHolders {...block} />
+              </Block>
+            )}
+            {hasRunning ? (
+              <Block id="running" enter={5} style={SECTION} onPlace={place}>
+                <OfficeRunning {...block} stale={stale} />
+              </Block>
+            ) : null}
+            {race === null || race.candidates.length === 0 ? null : (
+              <Block id="outside" style={SECTION} onPlace={place}>
+                <RaceOutsideBlock
+                  race={race}
+                  // The list stands above only where the page has it.
+                  listedAbove={data.candidates.total > 0 ? data.candidates.total : null}
+                  ctx={ctx}
+                  testID={OFFICE_TEST_IDS.raceOutside}
+                />
+              </Block>
+            )}
+            {hasPay ? (
+              <Block id="pay" style={SECTION} onPlace={place}>
                 <OfficePay {...block} />
               </Block>
             ) : null}
             {holds('filing') ? (
-              <Block id="filing" enter={5} style={SECTION} onPlace={place}>
+              <Block id="filing" style={SECTION} onPlace={place}>
                 <OfficeFiling {...block} />
+              </Block>
+            ) : null}
+            {hasWin ? (
+              <Block id="win" target={win} style={SECTION} onPlace={place}>
+                <OfficeWin {...block} />
               </Block>
             ) : null}
             {lean === null ? null : (
@@ -401,7 +461,7 @@ export function OfficePage({
                 <OfficeResults {...block} />
               </Block>
             ) : null}
-            {data.depth.electoral === null || sentOrNull(office.endedOn) !== null ? null : (
+            {hasElectoral ? (
               <Block
                 id="electoral"
                 {...(hasLastBallot || holds('results') ? {} : { target: landing })}
@@ -410,48 +470,12 @@ export function OfficePage({
               >
                 <OfficeElectoral {...block} />
               </Block>
-            )}
-            {hasWin ? (
-              <Block id="win" target={win} style={SECTION} onPlace={place}>
-                <OfficeWin {...block} />
+            ) : null}
+            {holds('effort') ? (
+              <Block id="effort" style={SECTION} onPlace={place}>
+                <OfficeEffort {...block} panels={panels} onTogglePanel={togglePanel} />
               </Block>
             ) : null}
-            {hasRunning ? (
-              <Block id="running" style={SECTION} onPlace={place}>
-                <OfficeRunning {...block} stale={stale} />
-              </Block>
-            ) : null}
-            {race === null || race.candidates.length === 0 ? null : (
-              <Block id="outside" style={SECTION} onPlace={place}>
-                <RaceOutsideBlock
-                  race={race}
-                  // The list stands above only where the page has it.
-                  listedAbove={data.candidates.total > 0 ? data.candidates.total : null}
-                  ctx={ctx}
-                  testID={OFFICE_TEST_IDS.raceOutside}
-                />
-              </Block>
-            )}
-            {data.officeholders.length === 0 &&
-            sentOrNull(office.incomingWinners) === null &&
-            (sentOrNull(office.endedOn) !== null ||
-              ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
-                !seatsNotKnown(office))) ? null : (
-              <Block id="holders" style={SECTION} onPlace={place}>
-                <OfficeHolders {...block} />
-              </Block>
-            )}
-            {data.contact === null ? null : (
-              <Block id="contact" style={SECTION} onPlace={place}>
-                <OfficeContactPoints {...block} contact={data.contact} />
-              </Block>
-            )}
-            {sentOrNull(office.bodyPageUrl) === null &&
-            (data.contact !== null || sentOrNull(office.contactUrl) === null) ? null : (
-              <Block id="links" style={SECTION} onPlace={place}>
-                <OfficeLinks {...block} />
-              </Block>
-            )}
             {holds('controls') ? (
               <Block id="controls" style={SECTION} onPlace={place}>
                 <OfficeControls {...block} />
@@ -470,11 +494,18 @@ export function OfficePage({
             <Block id="where" style={SECTION} onPlace={place}>
               <OfficeWhere data={data} t={t} />
             </Block>
-            {holds('effort') ? (
-              <Block id="effort" style={SECTION} onPlace={place}>
-                <OfficeEffort {...block} panels={panels} onTogglePanel={togglePanel} />
+            {data.contact === null ||
+            (presentContact(data, t, ctx)?.rows.length ?? 0) === 0 ? null : (
+              <Block id="contact" style={SECTION} onPlace={place}>
+                <OfficeContactPoints {...block} contact={data.contact} />
               </Block>
-            ) : null}
+            )}
+            {sentOrNull(office.bodyPageUrl) === null &&
+            (data.contact !== null || sentOrNull(office.contactUrl) === null) ? null : (
+              <Block id="links" style={SECTION} onPlace={place}>
+                <OfficeLinks {...block} />
+              </Block>
+            )}
             {hasSources ? (
               <Block id="sources" style={SECTION} onPlace={place}>
                 <OfficeSources {...block} stale={stale} />
@@ -485,11 +516,11 @@ export function OfficePage({
                 <OfficePosts posts={data.posts} t={t} />
               </Block>
             )}
-            {data.sections.empty.length === 0 ? null : (
+            {hasGaps(data, t, ctx) ? (
               <Block id="still" style={SECTION} onPlace={place}>
-                <StillCollecting data={data} t={t} />
+                <StillCollecting {...block} />
               </Block>
-            )}
+            ) : null}
           </View>
         </PageScroll>
         <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
