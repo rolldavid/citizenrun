@@ -3273,6 +3273,19 @@ const PRECINCT_ORDINALS: Readonly<Record<string, string>> = {
   tenth: '10',
 };
 
+const PRECINCT_CARDINALS: Readonly<Record<string, string>> = {
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+};
+
 const COMPASS_ABBREV: Readonly<Record<string, string>> = {
   e: 'east',
   w: 'west',
@@ -3497,6 +3510,13 @@ function precinctLabelTier1(raw: string): string {
     .replace(/\s+/gu, ' ')
     .trim();
 
+  // Normalize a trailing spelled-out cardinal number (`Wheatfield West One` -> `wheatfield west 1`,
+  // `Keener Five` -> `keener 5`) when preceded by a locality word.
+  s = s.replace(
+    /^(.*[a-z]{2,})\s+(one|two|three|four|five|six|seven|eight|nine|ten)$/u,
+    (_, prefix: string, word: string) => `${prefix} ${PRECINCT_CARDINALS[word] ?? word}`,
+  );
+
   return s;
 }
 
@@ -3546,6 +3566,11 @@ function precinctLabelStripClass(tier2: string): string {
 
 function precinctLabelSingleWard(label: string): string {
   if (label === '') return '';
+  // Allow `ward <N> <letter>` <-> `<N> <letter>` (e.g. Vigo County `Eighth Ward A` <-> `08-A`).
+  const wardLetter = /^ward\s+(\d+)\s+([a-z])$/u.exec(label);
+  if (wardLetter?.[1] !== undefined && wardLetter[2] !== undefined) {
+    return `${wardLetter[1]} ${wardLetter[2]}`;
+  }
   // Allow `<place> [<class>] ward <N>` <-> `<place> [<class>] <N>` ONLY when a single numeric token
   // appears at the end (never touching two-number `ann arbor ward 2 16`).
   const nums = label.match(/\b\d+[a-z]?\b/gu) ?? [];
@@ -3682,7 +3707,7 @@ function matchPrecinctVtdOffice(input: {
     const t1 = precinctLabelTier1(vtdLabel);
     if (t1 === '') continue;
     const t2 = precinctLabelTier2(t1);
-    const romanPair = /^(.+?)\s+ii$/u.exec(t2);
+    const romanPair = /^(.+?)\s+(?:ii|iii|iv)$/u.exec(t2);
     if (romanPair?.[1] !== undefined) {
       romanPrefixes.add(romanPair[1]);
       const strippedPrefix = precinctLabelStripClass(romanPair[1]);
@@ -3824,13 +3849,77 @@ function matchPrecinctVtdOffice(input: {
     }
 
     // Safe Roman numeral fallback (`Bloomfield 1..4` <-> `BLOOMFIELD I..IV`, `Salem 3` <-> `SALEM III`):
-    // multi-letter Roman numerals always convert; trailing `I` converts only when a sibling `II` exists.
+    // multi-letter Roman numerals always convert; trailing `I` converts only when a sibling `II..IV` exists.
     const rowRoman = precinctLabelRomanToArabic(rowT3, romanPrefixes);
     const romanMatches = tier3Compatible.filter(
       (c) => precinctLabelRomanToArabic(precinctLabelStripClass(c.t2), romanPrefixes) === rowRoman,
     );
     if (romanMatches.length === 1 && romanMatches[0] !== undefined) {
       return precinctVtdResult(romanMatches[0].office, romanMatches[0].rec, input.seat);
+    }
+
+    // Safe single-precinct `1` fallback (`Boone 1` <-> `BOONE`, `Adams` <-> `ADAMS 01`):
+    // ONLY when the county has no sibling numbered precincts (`<stem> 2`, `<stem> 3`, etc.),
+    // so multi-precinct townships like `Marion` (`MARION 01`/`02`) or `Pine` (`PINE 1`/`2`) never guess.
+    const strippedCandidateLabels = tier3Compatible.map((c) => {
+      const stripped = precinctLabelStripClass(c.t2);
+      return {
+        cand: c,
+        stripped,
+        norm: precinctLabelRomanToArabic(stripped, romanPrefixes),
+      };
+    });
+    const rowTrailingOne = /^(.*[a-z]{2,})\s+1$/u.exec(rowRoman);
+    if (rowTrailingOne?.[1] !== undefined) {
+      const stem = rowTrailingOne[1];
+      const hasOtherNumbered = strippedCandidateLabels.some(
+        (x) =>
+          x.norm.startsWith(`${stem} `) &&
+          /^\d+[a-z]?$/u.test(x.norm.slice(stem.length + 1)) &&
+          x.norm !== `${stem} 1`,
+      );
+      if (!hasOtherNumbered) {
+        const bareMatches = strippedCandidateLabels.filter((x) => x.norm === stem);
+        if (bareMatches.length === 1 && bareMatches[0] !== undefined) {
+          return precinctVtdResult(bareMatches[0].cand.office, bareMatches[0].cand.rec, input.seat);
+        }
+      }
+    } else if (!/\d/u.test(rowRoman) && /[a-z]{2,}/u.test(rowRoman)) {
+      const numberedForStem = strippedCandidateLabels.filter(
+        (x) =>
+          x.norm.startsWith(`${rowRoman} `) &&
+          /^\d+[a-z]?$/u.test(x.norm.slice(rowRoman.length + 1)),
+      );
+      if (
+        numberedForStem.length === 1 &&
+        numberedForStem[0] !== undefined &&
+        numberedForStem[0].norm === `${rowRoman} 1`
+      ) {
+        return precinctVtdResult(
+          numberedForStem[0].cand.office,
+          numberedForStem[0].cand.rec,
+          input.seat,
+        );
+      }
+    }
+
+    // Safe space-collapsed fallback (`Deercreek I/V` <-> `DEER CREEK I/V`, `Millcreek` <->
+    // `MILL CREEK`, `Liberty 13` <-> `LIBERTY13`): requires a unique match and non-empty stem.
+    const rowRawCompact = rowT3.replace(/\s+/gu, '');
+    const rowRomanCompact = rowRoman.replace(/\s+/gu, '');
+    if (/[a-z]{3,}/u.test(rowRawCompact)) {
+      const compactMatches = strippedCandidateLabels.filter(
+        (x) =>
+          x.stripped.replace(/\s+/gu, '') === rowRawCompact ||
+          x.norm.replace(/\s+/gu, '') === rowRomanCompact,
+      );
+      if (compactMatches.length === 1 && compactMatches[0] !== undefined) {
+        return precinctVtdResult(
+          compactMatches[0].cand.office,
+          compactMatches[0].cand.rec,
+          input.seat,
+        );
+      }
     }
   }
 

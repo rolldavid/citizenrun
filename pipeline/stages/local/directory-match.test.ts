@@ -4649,6 +4649,159 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     ).toEqual({ slug: 'in-allen-aboite-i', seat: 'Aboite I' });
   });
 
+  it('matches cardinal words, ward-letter labels, single-precinct 1, Roman I with III/IV siblings, and space-collapsed precinct names while refusing ambiguous townships', () => {
+    const unit: DirectoryUnitRef = {
+      source_key: 'party:IN:18073:republican',
+      kind: 'party',
+      name: 'Jasper County Republican Party',
+      state: 'IN',
+    };
+    const rawOffices = [
+      rowOffice('in-keener-5', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300050',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct KEENER 05',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-wheatfield-w1', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300060',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct WHEATFIELD WEST 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-vigo-08a', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300070',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct 08-A',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-boone-bare', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300080',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct BOONE',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-adams-01', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300090',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct ADAMS 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-marion-01', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300100',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct MARION 01',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-marion-02', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300110',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct MARION 02',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-wash-i', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300120',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct WASHINGTON I',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-wash-iii', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300130',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct WASHINGTON III',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-deercreek-i', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300140',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct DEER CREEK I',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-deercreek-iii', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300150',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct DEER CREEK III',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('in-liberty13', {
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:IN:18073:1807300160',
+        title: 'Jasper County Republican Party Precinct Committeeman, Precinct LIBERTY13',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const unitOffices = rawOffices.map(bodyOfficeOf);
+    const match = (seat: string) =>
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat,
+        unitName: unit.name,
+        unitOffices,
+        records,
+      });
+
+    expect(match('Keener Five')).toEqual({ slug: 'in-keener-5', seat: 'Keener Five' });
+    expect(match('Wheatfield West One')).toEqual({
+      slug: 'in-wheatfield-w1',
+      seat: 'Wheatfield West One',
+    });
+    expect(match('Eighth Ward A')).toEqual({ slug: 'in-vigo-08a', seat: 'Eighth Ward A' });
+    expect(match('Boone 1')).toEqual({ slug: 'in-boone-bare', seat: 'Boone 1' });
+    expect(match('Adams')).toEqual({ slug: 'in-adams-01', seat: 'Adams' });
+    expect(match('Washington 1')).toEqual({ slug: 'in-wash-i', seat: 'Washington 1' });
+    expect(match('Deercreek I')).toEqual({ slug: 'in-deercreek-i', seat: 'Deercreek I' });
+    expect(match('Liberty 13')).toEqual({ slug: 'in-liberty13', seat: 'Liberty 13' });
+    // Ambiguous bare township when both MARION 01 and MARION 02 exist must never guess.
+    expect(match('Marion')).toEqual({ listed: 'seat_unknown' });
+  });
+
   it('routes New York town council/board/trustee titles to city-council and only Supervisor titles to township-board', () => {
     for (const title of [
       'Supervisor',

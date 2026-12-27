@@ -1257,6 +1257,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://elliscountygop.org/precincts',
     'https://emr.sos.texas.gov/cpc-filings/cpc-contact-report.aspx',
     'https://enr.elections.virginia.gov/results/public/api/jurisdictions/virginia',
+    'https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv',
     'https://eurekatownshipmi.gov/board-of-trustees/',
     'https://fairfieldtwplenaweemi.gov/boards-commissions/',
     'https://fbcgop.org/precinct-chairs-fbcgop/',

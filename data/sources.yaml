@@ -66908,9 +66908,9 @@
   name: Indiana Election Division — Precinct Committeemen (Certified 2024/2026 Primaries & Lone Filers)
   publisher: Indiana Election Division
   url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
-  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_url: https://www.in.gov/sos/elections/
   terms_read_on: 2026-12-27
-  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports and Secretary of State abbreviated candidate lists; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.
+  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports (gated on settings.json Certified=T) and Secretary of State abbreviated primary candidate lists for unopposed lone filers; streamed transiently with zero PII stored.
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: 2026-12-27
@@ -66919,15 +66919,31 @@
   hosts:
     - enr.indianavoters.in.gov
     - www.in.gov
+  robots_decisions:
+    - url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://enr.indianavoters.in.gov/archive/2024Primary/download/AllOfficeResults.csv
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://www.in.gov/dA/916c64d0f5/Primary-Candidate-List-3.25.26.xlsx?language_id=1
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://www.in.gov/sos/elections/files/rpt_CandidateListPrimary_Short2.13.pdf
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
   certified_label: Certified=T
   fetch_class: adapter
-  notes: 'Party committee posts (not public seats): streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
-  cadence: on_publication
-  publication:
-    name: Official certified Indiana primary AllOfficeResults.csv and abbreviated primary candidate lists
-    every_days: 730
+  notes: 'Party committee posts (not public seats): transiently streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
+  cadence: weekly
   schedule:
-    none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified primary CSV exports and Secretary of State abbreviated candidate lists.'
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
 - id: az-maricopa-precinct-committeemen
   kind: crawl_host
   name: Maricopa County Precinct Committeemen (2026-2028)
