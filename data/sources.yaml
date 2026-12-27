@@ -62072,7 +62072,7 @@
   schedule: { none: 'Shared county canvass PDF parser invoked by state results adapters.' }
 
 - id: ne-county-results
-  kind: crawl_host
+  kind: adapter
   name: 'Nebraska County Election Results Archive'
   publisher: 'Nebraska Secretary of State and Nebraska County Election Offices'
   url: https://countyelectionresults.nebraska.gov/
@@ -62081,16 +62081,23 @@
   basis: 'Public official county election result HTML tables and canvass PDFs indexed by the Nebraska Secretary of State across 87 counties.'
   licence_spdx: null
   attribution: 'Nebraska Secretary of State and County Election Offices'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-27
+  robots_decisions:
+    - {
+        url: 'https://countyelectionresults.nebraska.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
   ci_status: unknown
   state: NE
   hosts: [countyelectionresults.nebraska.gov]
   results_host: true
   fetch_class: adapter
-  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov, parses county HTML tables, and delegates PDF canvasses to the county canvass PDF parser.'
+  notes: 'Discovers official county result links from countyelectionresults.nebraska.gov across 87 Nebraska counties, cleans Electionware headers/footers, skips image-only scans and unofficial reports, and resolves county-scoped local contests through the Nebraska contest map.'
   cadence: on_publication
   publication: { name: 'Nebraska certified county election results', every_days: 730 }
-  schedule: { none: 'Read by the Nebraska county results adapter.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: civera-archives
   kind: crawl_host

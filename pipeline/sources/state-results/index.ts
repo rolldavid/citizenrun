@@ -98,6 +98,7 @@ import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
+import { neCountyResults } from './ne-county-results.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
@@ -214,7 +215,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
-  NE: [neSosResults],
+  NE: [neSosResults, neCountyResults],
   NH: [nhSosResults],
   NJ: [njDosResults],
   NM: [nmSosResults],

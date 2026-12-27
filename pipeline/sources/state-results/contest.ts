@@ -72,6 +72,7 @@ import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
+import { resolveNeCounty } from './ne-county-results.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolveOhCounty } from './oh-county-results.ts';
 import { resolveOrCounty } from './or-county.ts';
@@ -1122,6 +1123,14 @@ export function resolveResultContest(
     inventory
   )
     return resolveOrCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'NE' &&
+    source?.id === 'ne-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveNeCounty(tally, electionDate, sourceUrl, parse, source, inventory);
   if (
     officeSlug === null &&
     state === 'OH' &&

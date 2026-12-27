@@ -22,7 +22,7 @@ export type NeResultsContestRule = {
 };
 
 const REJECT_PATTERN =
-  /\b(?:president(?:ial)?|vice president|electors?|initiative measure|referendum measure|proposed amendment|constitutional amendment|ballot (?:measure|question)|recall|retain(?:ed|ing)?|retention|shall .+ be retained|dissolve|abolish|bond issue|sales tax|levy override)\b/u;
+  /\b(?:president(?:ial)?|vice president|electors?|initiative measure|referendum measure|proposed amendment|constitutional amendment|ballot (?:measure|question)|recall|retain(?:ed|ing)?|retention|shall .+ be retained|dissolve|abolish|bond issue|school bond|sales tax|levy override|keno|lottery)\b/u;
 
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|legal marijuana now|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
@@ -30,17 +30,106 @@ const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|lib|d|r|l|np)\))+$/u;
 const VOTE_FOR_TAIL = /(?:\s*\(?\s*vote for (?:\d+|one|two|three|four|five|six|seven)\s*\)?)+$/u;
 const TERM_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:\(?\s*(?:special(?: election)?|unexpired(?: term)?|to fill (?:a )?vacancy|short term|full term|(?:2|4|6|two|four|six)[- ]?year(?:s)?(?: term)?)\s*\)?))+$/u;
+  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:\(?\s*(?:special(?: election)?|unexpired(?: term)?|to fill (?:a )?vacancy|short term|full term|(?:2|4|6|two|four|six)[- ]?(?:year(?:s)?|yr)(?: term)?)\s*\)?))+$/u;
+
+const NE_NRD_ABBREVS: Readonly<Record<string, string>> = Object.freeze({
+  cp: 'central platte',
+  lb: 'little blue',
+  lbb: 'lower big blue',
+  lc: 'lewis and clark',
+  le: 'lower elkhorn',
+  ll: 'lower loup',
+  ln: 'lower niobrara',
+  lpn: 'lower platte north',
+  lps: 'lower platte south',
+  lr: 'lower republican',
+  mn: 'middle niobrara',
+  mr: 'middle republican',
+  np: 'north platte',
+  pmr: 'papio missouri river',
+  sp: 'south platte',
+  tb: 'tri basin',
+  tp: 'twin platte',
+  ubb: 'upper big blue',
+  ue: 'upper elkhorn',
+  ul: 'upper loup',
+  unw: 'upper niobrara white',
+  ur: 'upper republican',
+});
+
+const WARD_WORD_NUMBERS: Readonly<Record<string, string>> = Object.freeze({
+  i: '1',
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  v: '5',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+  eleven: '11',
+  twelve: '12',
+});
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
+    .replace(/^no\.?\s+\d+\s+(?=[a-z])/u, '')
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/\blt\.?\s+/gu, 'lieutenant ')
+    .replace(/\bsec\.?\s+of\s+state\b/gu, 'secretary of state')
     .replace(/\bno\.?\s+(?=\d)/gu, '')
+    .replace(/\b(district|ward)\s*#\s*(\d+)/gu, '$1 $2')
+    .replace(/\b(?:distr?\.?)(?=\s+\d|\s*$)/gu, 'district')
+    .replace(/\bsubdist\.?(?=\s+\d|\s*$)/gu, 'subdistrict')
+    .replace(/\bsubdiv\.?(?=\s+\d|\s*$)/gu, 'subdivision')
+    .replace(/\bsubdiv\b/gu, 'subdivision')
+    .replace(
+      /\bco\.?\s+(?=(?:comm|supr|supv|clerk|treasurer|sheriff|attorney|assessor|surveyor|engineer|reg|register|public defender|weed|board))/gu,
+      'county ',
+    )
+    .replace(/\bcomm\.?(?=[-\s]+district|\b)/gu, 'commissioner')
+    .replace(/\b(?:suprv|supv|supr)\.?\b/gu, 'supervisor')
+    .replace(/\breg\.?\s+of\s+deeds\b/gu, 'register of deeds')
+    .replace(/\bvlg\.?\b|\bvill\.?\b/gu, 'village')
+    .replace(/\btwp\.?\b/gu, 'township')
+    .replace(/\bbd\.?\b/gu, 'board')
+    .replace(/\bwd\.?\b/gu, 'ward')
+    .replace(/\bat[- ]lg\.?\b/gu, 'at large')
+    .replace(/\bsch\.?\s+(?=(?:board|district|dist))/gu, 'school ')
+    .replace(/\bboe\b/gu, 'board of education')
+    .replace(/\bsd(\d+)\b/gu, 'school district $1')
+    .replace(/\bsd\b/gu, 'school district')
+    .replace(
+      /\b(central|metro(?:politan)?|mid[- ]?plains|northeast|southeast|western(?: nebraska)?)\s+cc\b/gu,
+      '$1 community college',
+    )
+    .replace(
+      /\bward\s+(\d+|i{1,3}|iv|vi{0,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+cc$/u,
+      'city council ward $1',
+    )
+    .replace(
+      /\bward\s+(i{1,3}|iv|vi{0,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/gu,
+      (_, token: string) => `ward ${WARD_WORD_NUMBERS[token] ?? token}`,
+    )
+    .replace(
+      /^(cp|lb|lbb|lc|le|ll|ln|lpn|lps|lr|mn|mr|np|pmr|sp|tb|tp|ubb|ue|ul|unw|ur)\s+nrd\b/u,
+      (_, code: string) => `${NE_NRD_ABBREVS[code] ?? code} natural resources district`,
+    )
+    .replace(/([a-z0-9])-(?=(?:district|subdistrict|subdivision|ward|at large)\b)/gu, '$1 ')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(/^for\s+/u, '')
+    .replace(/^member(?:s)? of\s+(?=.+\b(?:village|township)\b)/u, '')
     .replace(/\s+for\s+(board\b)/gu, ' $1')
     .replace(PARTY_PREFIX, '')
     .replace(VOTE_FOR_TAIL, '')
@@ -263,8 +352,11 @@ function neSchool(
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
   const cleanSchool = (value: string): string => {
     const base = normaliseOfficeText(value)
-      .replace(/[-]+/gu, ' ')
-      .replace(/\b(?:public schools|school district|community college(?: area)?)\b/gu, '')
+      .replace(/[-/]+/gu, ' ')
+      .replace(
+        /\b(?:public schools?|consolidated schools?|community schools?|schools?|school district|community college(?: area)?)\b/gu,
+        '',
+      )
       .replace(/\s+/gu, ' ')
       .trim();
     return base === 'western' ? 'western nebraska' : base;
@@ -309,6 +401,7 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   },
   'clerk of district court': { type: 'county-row-other', suffix: 'clerk of the district court' },
   'district court clerk': { type: 'county-row-other', suffix: 'clerk of the district court' },
+  cdc: { type: 'county-row-other', suffix: 'clerk of the district court' },
   surveyor: { type: 'county-row-other', suffix: 'surveyor' },
   engineer: { type: 'county-row-other', suffix: 'engineer' },
   'public defender': { type: 'county-row-other', suffix: 'public defender' },
@@ -335,18 +428,20 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
   {
     id: 'us-house',
     test: rx(
-      String.raw`(?:(?:us|united states) representative|representative in congress)(?: (?:congressional )?district 0*(?<n>[1-3]))?|(?<ord>[1-3])(?:st|nd|rd) congressional district(?: representative)?`,
+      String.raw`(?:(?:us|united states) representative|representative in congress|congress)(?: (?:congressional )?district 0*(?<n>[1-3]))?|(?<ord>[1-3])(?:st|nd|rd) congressional district(?: representative)?|congressional district 0*(?<n2>[1-3])`,
     ),
     resolve: (m, row, parse) => {
       const merged = Object.assign([], m, {
-        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || '' },
+        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || m.groups?.['n2'] || '' },
       }) as RegExpExecArray;
       return tigerSeat('us-house', 'cd', 2, 3)(merged, row, parse);
     },
   },
   {
     id: 'governor',
-    test: rx('(?:nebraska )?governor(?: (?:and|&) lieutenant governor)?(?: of nebraska)?'),
+    test: rx(
+      '(?:nebraska )?governor(?:(?: (?:and|&))? |/)?lieutenant governor(?: of nebraska)?|(?:nebraska )?governor(?: of nebraska)?',
+    ),
     resolve: statewideByTitle('governor', 'governor of nebraska'),
   },
   {
@@ -366,7 +461,7 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
   },
   {
     id: 'auditor-of-public-accounts',
-    test: rx('(?:nebraska )?auditor of public accounts'),
+    test: rx('(?:nebraska )?(?:auditor of public accounts|state auditor)'),
     resolve: statewideByTitle('statewide-executive-other', 'nebraska auditor of public accounts'),
   },
   {
@@ -495,30 +590,41 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?:county )?(?<role0>clerk of (?:the )?district court|district court clerk|register of deeds|public defender|county attorney|clerk|treasurer|sheriff|attorney|assessor|surveyor|engineer)|(?<county>[a-z .]+?) (?:county )?(?<role1>clerk of (?:the )?district court|district court clerk|register of deeds|public defender|county attorney|clerk|treasurer|sheriff|attorney|assessor|surveyor|engineer))`,
+      String.raw`(?:(?:county )?(?<role0>clerk of (?:the )?district court|district court clerk|assessor(?:\s*\/\s*|\s+)register of deeds|register of deeds|public defender|county attorney|clerk|treasurer|sheriff|attorney|assessor|surveyor|engineer|cdc)|(?<county>[a-z .]+?) (?:county )?(?<role1>clerk of (?:the )?district court|district court clerk|assessor(?:\s*\/\s*|\s+)register of deeds|register of deeds|public defender|county attorney|clerk|treasurer|sheriff|attorney|assessor|surveyor|engineer|cdc))`,
     ),
     resolve: (m, row, parse) => {
       const county = neCounty(m.groups?.['county'] ?? '', row, parse);
-      const role = COUNTY_ROLES[m.groups?.['role0'] || m.groups?.['role1'] || ''];
-      if (county === null || role === undefined) return null;
-      const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;
-      return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === county.key &&
-            office.officeTypeId === role.type &&
-            normaliseOfficeText(office.title) === wanted,
-        ),
-        row,
-        parse,
-      );
+      const rawRole = (m.groups?.['role0'] || m.groups?.['role1'] || '')
+        .replace(/\s*\/\s*/u, ' ')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      if (county === null) return null;
+      const roleKeys =
+        rawRole === 'assessor register of deeds' ? ['assessor', 'register of deeds'] : [rawRole];
+      for (const key of roleKeys) {
+        const role = COUNTY_ROLES[key];
+        if (role === undefined) continue;
+        const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;
+        const hit = pickOne(
+          parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.jurisdictionKey === county.key &&
+              office.officeTypeId === role.type &&
+              normaliseOfficeText(office.title) === wanted,
+          ),
+          row,
+          parse,
+        );
+        if (hit !== null) return hit;
+      }
+      return null;
     },
   },
   {
     id: 'village-board',
     test: rx(
-      String.raw`(?:village of (?<v1>[a-z .'-]+?) (?:village )?(?:board of trustees|village board|trustees?)|(?<v2>[a-z .'-]+?) village (?:board of trustees|board|trustees?)|village board of trustees(?: (?:village of )?(?<v3>[a-z .'-]+))?)`,
+      String.raw`(?:village of (?<v1>[a-z .'-]+?)(?: (?:village )?(?:board of trustees|village board|board(?: members?)?|trustees?))?|(?<v2>[a-z .'-]+?) village(?: (?:board of trustees|board(?: members?)?|trustees?))?|village board of trustees(?: (?:village of )?(?<v3>[a-z .'-]+))?)`,
     ),
     resolve: (m, row, parse) => {
       const village = neVillage(
@@ -542,7 +648,7 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
   {
     id: 'township-board',
     test: rx(
-      String.raw`(?:(?<t1>[a-z .'-]+?) township (?:board(?: of (?:trustees|supervisors))?|officers?|trustees?)|township (?:board|officers?)(?: (?:of )?(?<t2>[a-z .'-]+))?)`,
+      String.raw`(?:(?<t1>[a-z .'-]+?) township(?: (?:board(?: of (?:trustees|supervisors))?(?: members?)?|officers?|trustees?))?|township (?:board|officers?)(?: (?:of )?(?<t2>[a-z .'-]+))?)`,
     ),
     resolve: (m, row, parse) => {
       const township = neTownship(m.groups?.['t1'] || m.groups?.['t2'] || '', row, parse);
@@ -820,10 +926,12 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<school>[a-z0-9 .'-]+?) )?(?:board of education|school board)(?: member)?(?: district 0*(?<n>[1-9]))?`,
+      String.raw`(?:board of education (?<s0>[a-z0-9 ./'-]+?)(?: school)?(?: (?:district|ward) 0*(?<n0>\d{1,3}[a-z]?))?|(?:(?<school>[a-z0-9 ./'-]+?) )?(?:board of education|school board|schools board)(?: members?)?(?: (?:district|ward) 0*(?<n>[1-9]\d{0,2}[a-z]?))?|(?<s1>[a-z0-9 ./'-]+?) (?:public schools?|schools?)(?: (?:district|ward) 0*(?<n1>[1-9]\d{0,2}[a-z]?))?|(?<s2>[a-z0-9 ./'-]+?) school district 0*(?<d2>\d{1,3}[a-z]?)(?: (?:district|ward) 0*(?<n2>[1-9]))?)`,
     ),
     resolve: (m, row, parse) => {
-      const school = neSchool(m.groups?.['school'] ?? '', row, parse);
+      const schoolName =
+        m.groups?.['s0'] || m.groups?.['school'] || m.groups?.['s1'] || m.groups?.['s2'] || '';
+      const school = neSchool(schoolName, row, parse);
       if (school === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -831,16 +939,23 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
           office.jurisdictionKey === school.key &&
           office.officeTypeId === 'school-board',
       );
-      const n = readNumber(m, row);
-      if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, school.key, 'district', n)),
-          row,
-          parse,
+      const seatGroup =
+        m.groups?.['n0'] || m.groups?.['n'] || m.groups?.['n1'] || m.groups?.['n2'] || '';
+      const merged =
+        seatGroup !== ''
+          ? (Object.assign([], m, { groups: { n: seatGroup } }) as RegExpExecArray)
+          : m;
+      const n = readNumber(merged, row);
+      if (n !== null && n <= 12) {
+        const sub = seats.filter(
+          (office) =>
+            seatMatches(office, school.key, 'district', n) ||
+            seatMatches(office, school.key, 'ward', n),
         );
+        if (sub.length > 0) return pickOne(sub, row, parse);
       }
       return pickOne(
-        seats.filter((office) => !/,\s*district\s+\d+/iu.test(office.title)),
+        seats.filter((office) => !/,\s*(?:district|ward)\s+\d+/iu.test(office.title)),
         row,
         parse,
       );
