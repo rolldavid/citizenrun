@@ -7,6 +7,7 @@ import type { PostViewRepostOfKind } from './postViewRepostOfKind.ts';
 import type { PostViewRepostOfSharedOffice } from './postViewRepostOfSharedOffice.ts';
 import type { PostViewRepostOfStatus } from './postViewRepostOfStatus.ts';
 import type { PostViewRepostOfViewer } from './postViewRepostOfViewer.ts';
+import type { SharedThing } from './sharedThing.ts';
 import type { TagRef } from './tagRef.ts';
 import type { UserSummary } from './userSummary.ts';
 
@@ -34,5 +35,6 @@ export type PostViewRepostOf = {
   /** @nullable */
   repostOf: null;
   sharedOffice: PostViewRepostOfSharedOffice;
+  shared?: SharedThing;
   viewer: PostViewRepostOfViewer;
 } | null;

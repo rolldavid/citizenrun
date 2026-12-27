@@ -8,4 +8,5 @@ export const PostViewKind = {
   post: 'post',
   repost: 'repost',
   office_share: 'office_share',
+  share: 'share',
 } as const;

@@ -17140,7 +17140,8 @@
             "enum": [
               "post",
               "repost",
-              "office_share"
+              "office_share",
+              "share"
             ]
           },
           "author": {
@@ -17222,7 +17223,8 @@
                 "enum": [
                   "post",
                   "repost",
-                  "office_share"
+                  "office_share",
+                  "share"
                 ]
               },
               "author": {
@@ -17305,6 +17307,9 @@
                   }
                 ]
               },
+              "shared": {
+                "$ref": "#/components/schemas/SharedThing"
+              },
               "viewer": {
                 "type": "object",
                 "properties": {
@@ -17353,6 +17358,9 @@
                 ]
               }
             ]
+          },
+          "shared": {
+            "$ref": "#/components/schemas/SharedThing"
           },
           "viewer": {
             "type": "object",
@@ -20856,6 +20864,857 @@
           }
         }
       },
+      "ShareOfficeRef": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "officeTypeId": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "local",
+              "county",
+              "state",
+              "federal",
+              "special"
+            ]
+          },
+          "place": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "officeTypeId",
+          "level",
+          "place",
+          "state"
+        ]
+      },
+      "SharePerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatar": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "avatarCredit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "$ref": "#/components/schemas/PartyLabel"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "holds",
+              "term_ended",
+              "candidate",
+              "held",
+              "none"
+            ]
+          },
+          "office": {
+            "$ref": "#/components/schemas/ShareOfficeRef"
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "electionDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "avatar",
+          "avatarCredit",
+          "party",
+          "standing",
+          "office",
+          "since",
+          "until",
+          "electionDate"
+        ]
+      },
+      "ShareSource": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "confidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "domain",
+          "checkedAt",
+          "confidence"
+        ]
+      },
+      "ShareState": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "changed",
+          "under_review",
+          "gone"
+        ]
+      },
+      "ShareStatement": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.office"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.office_filing"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "closesOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "state",
+                  "closesOn"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.office_ended"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "endedOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "state",
+                  "endedOn"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.office_retired"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.person_holds"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "since": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "office",
+                  "place",
+                  "since"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.person_term_ended"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "endedOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "office",
+                  "place",
+                  "endedOn"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.person_candidate"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "electionDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "office",
+                  "place",
+                  "electionDate"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.person_held"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "office",
+                  "place"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.person"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.vote"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "$ref": "#/components/schemas/MemberVoteOption"
+                  },
+                  "identifier": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "option",
+                  "identifier"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.vote_motion"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "$ref": "#/components/schemas/MemberVoteOption"
+                  },
+                  "identifier": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "option",
+                  "identifier"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.money"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "raisedCents": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cycle": {
+                    "type": "integer"
+                  },
+                  "through": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "raisedCents",
+                  "cycle",
+                  "through"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.result_won"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "electionDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  },
+                  "winner": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "electionDate",
+                  "certified",
+                  "winner",
+                  "count"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.result_decided"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "electionDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "electionDate",
+                  "certified",
+                  "count"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.result_unopposed"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "electionDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  },
+                  "winner": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "electionDate",
+                  "certified",
+                  "winner"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.result_retention"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "electionDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  },
+                  "retained": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "yesPct": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "electionDate",
+                  "certified",
+                  "retained",
+                  "yesPct"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "share.result_in"
+                ]
+              },
+              "values": {
+                "type": "object",
+                "properties": {
+                  "office": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "electionDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "office",
+                  "place",
+                  "electionDate",
+                  "certified"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "values"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "SharedItem": {
         "oneOf": [
           {
@@ -20958,6 +21817,520 @@
             "required": [
               "type",
               "user"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "SharedThing": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "office"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "state": {
+                "$ref": "#/components/schemas/ShareState"
+              },
+              "href": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "place"
+                ]
+              },
+              "statement": {
+                "$ref": "#/components/schemas/ShareStatement"
+              },
+              "source": {
+                "$ref": "#/components/schemas/ShareSource"
+              },
+              "details": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "office": {
+                    "$ref": "#/components/schemas/OfficeSummary"
+                  }
+                },
+                "required": [
+                  "office"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "key",
+              "state",
+              "href",
+              "subject",
+              "statement",
+              "source",
+              "details"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "person"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "state": {
+                "$ref": "#/components/schemas/ShareState"
+              },
+              "href": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "place"
+                ]
+              },
+              "statement": {
+                "$ref": "#/components/schemas/ShareStatement"
+              },
+              "source": {
+                "$ref": "#/components/schemas/ShareSource"
+              },
+              "details": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "person": {
+                    "$ref": "#/components/schemas/SharePerson"
+                  }
+                },
+                "required": [
+                  "person"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "key",
+              "state",
+              "href",
+              "subject",
+              "statement",
+              "source",
+              "details"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "vote"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "state": {
+                "$ref": "#/components/schemas/ShareState"
+              },
+              "href": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "place"
+                ]
+              },
+              "statement": {
+                "$ref": "#/components/schemas/ShareStatement"
+              },
+              "source": {
+                "$ref": "#/components/schemas/ShareSource"
+              },
+              "details": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "person": {
+                    "$ref": "#/components/schemas/SharePerson"
+                  },
+                  "vote": {
+                    "type": "object",
+                    "properties": {
+                      "option": {
+                        "$ref": "#/components/schemas/MemberVoteOption"
+                      },
+                      "date": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "measure": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "identifier": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "identifier",
+                          "title"
+                        ]
+                      },
+                      "motion": {
+                        "type": "string"
+                      },
+                      "yesMeant": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "stopped_measure",
+                          "procedure",
+                          null
+                        ]
+                      },
+                      "result": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "option",
+                      "date",
+                      "body",
+                      "measure",
+                      "motion",
+                      "yesMeant",
+                      "result"
+                    ]
+                  }
+                },
+                "required": [
+                  "person",
+                  "vote"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "key",
+              "state",
+              "href",
+              "subject",
+              "statement",
+              "source",
+              "details"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "money"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "state": {
+                "$ref": "#/components/schemas/ShareState"
+              },
+              "href": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "place"
+                ]
+              },
+              "statement": {
+                "$ref": "#/components/schemas/ShareStatement"
+              },
+              "source": {
+                "$ref": "#/components/schemas/ShareSource"
+              },
+              "details": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "person": {
+                    "$ref": "#/components/schemas/SharePerson"
+                  },
+                  "money": {
+                    "type": "object",
+                    "properties": {
+                      "scope": {
+                        "type": "string"
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "federal",
+                          "state",
+                          "local"
+                        ]
+                      },
+                      "scopeName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cycle": {
+                        "type": "integer"
+                      },
+                      "from": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "through": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "raisedCents": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "smallDonorShareBp": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 10000
+                      }
+                    },
+                    "required": [
+                      "scope",
+                      "level",
+                      "scopeName",
+                      "cycle",
+                      "from",
+                      "through",
+                      "raisedCents",
+                      "smallDonorShareBp"
+                    ]
+                  }
+                },
+                "required": [
+                  "person",
+                  "money"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "key",
+              "state",
+              "href",
+              "subject",
+              "statement",
+              "source",
+              "details"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "result"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "state": {
+                "$ref": "#/components/schemas/ShareState"
+              },
+              "href": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "place"
+                ]
+              },
+              "statement": {
+                "$ref": "#/components/schemas/ShareStatement"
+              },
+              "source": {
+                "$ref": "#/components/schemas/ShareSource"
+              },
+              "details": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "office": {
+                    "$ref": "#/components/schemas/OfficeSummary"
+                  },
+                  "result": {
+                    "$ref": "#/components/schemas/ResultView"
+                  }
+                },
+                "required": [
+                  "office",
+                  "result"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "key",
+              "state",
+              "href",
+              "subject",
+              "statement",
+              "source",
+              "details"
             ]
           },
           {

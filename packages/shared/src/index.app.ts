@@ -111,6 +111,7 @@ export type * from './schemas/race-money.ts';
 export type * from './schemas/record.ts';
 // The post, comment and profile shapes, as types only: the social screens read them.
 export type * from './schemas/posts.ts';
+export type * from './schemas/shares.ts';
 export type * from './schemas/create-post.ts';
 export type * from './schemas/comments.ts';
 export type * from './schemas/user-profile.ts';

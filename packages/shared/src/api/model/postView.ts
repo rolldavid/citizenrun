@@ -8,6 +8,7 @@ import type { PostViewRepostOf } from './postViewRepostOf.ts';
 import type { PostViewSharedOffice } from './postViewSharedOffice.ts';
 import type { PostViewStatus } from './postViewStatus.ts';
 import type { PostViewViewer } from './postViewViewer.ts';
+import type { SharedThing } from './sharedThing.ts';
 import type { TagRef } from './tagRef.ts';
 import type { UserSummary } from './userSummary.ts';
 
@@ -32,5 +33,6 @@ export interface PostView {
   /** @nullable */
   repostOf: PostViewRepostOf;
   sharedOffice: PostViewSharedOffice;
+  shared?: SharedThing;
   viewer: PostViewViewer;
 }

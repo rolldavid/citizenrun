@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LIMITS } from '../policy/limits.ts';
 import { OfficeSummarySchema } from './civic.ts';
 import { MediaSchema, pageSchema } from './common.ts';
+import { SharedThingSchema } from './shares.ts';
 import { optionalText } from './text-input.ts';
 import { UserSummarySchema } from './users.ts';
 
@@ -41,7 +42,7 @@ const Count = z.number().int().min(0);
 // its own `repostOf` null; no ranked counter is a key.
 const POST_HEAD = {
   id: z.uuid(),
-  kind: z.enum(['post', 'repost', 'office_share']),
+  kind: z.enum(['post', 'repost', 'office_share', 'share']),
   author: UserSummarySchema,
   caption: z.string().nullable(),
   media: z.array(PostMediaSchema).max(LIMITS.photosPerPost),
@@ -54,12 +55,17 @@ const POST_HEAD = {
 
 const POST_TAIL = {
   sharedOffice: OfficeSummarySchema.nullable(),
+  /**
+   * What a share or an office share is about, read live; null for any other post. Always sent: only
+   * the answer of an older API has no such key.
+   */
+  shared: SharedThingSchema.nullable().optional(),
   viewer: z.object({ liked: z.boolean(), reposted: z.boolean(), isAuthor: z.boolean() }),
 };
 
 const RepostOriginalSchema = z.object({ ...POST_HEAD, repostOf: z.null(), ...POST_TAIL });
 
-/** A post, a repost with its original, or an office share. */
+/** A post, a repost with its original, an office share, or a share of anything else. */
 export const PostViewSchema = z
   .object({ ...POST_HEAD, repostOf: RepostOriginalSchema.nullable(), ...POST_TAIL })
   .meta({ id: 'PostView' });
@@ -150,3 +156,14 @@ export const UnrepostPostResponseSchema = z
   .meta({ id: 'UnrepostPostResponse' });
 
 export type UnrepostPostResponse = z.infer<typeof UnrepostPostResponseSchema>;
+
+/**
+ * The answer of `POST /v1/shares`. `existing`: the same thing was shared within 7 days, nothing was
+ * stored and `post` is that share; the words just sent are still the client's to keep. `replaced`: an
+ * older share of the same thing was taken away.
+ */
+export const CreateShareResponseSchema = z
+  .object({ outcome: z.enum(['created', 'replaced', 'existing']), post: PostViewSchema })
+  .meta({ id: 'CreateShareResponse' });
+
+export type CreateShareResponse = z.infer<typeof CreateShareResponseSchema>;

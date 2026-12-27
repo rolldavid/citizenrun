@@ -128,6 +128,7 @@ describe('PostView', () => {
       'createdAt',
       'repostOf',
       'sharedOffice',
+      'shared',
       'viewer',
     ]);
     expect(PostViewSchema.safeParse({ ...POST, status: 'deleted' }).success).toBe(false);
