@@ -73,6 +73,7 @@ const IN_SPARE: ViewStyle = {
   justifyContent: 'center',
 };
 const BAND_WORDS: ViewStyle = { gap: space.x2 };
+const NO_OFFICES: readonly OfficeSummary[] = [];
 /** A column narrower than this holds the headline in the smaller of its two sizes. */
 const WIDE_COLUMN = size.landing.text;
 
@@ -175,6 +176,7 @@ export function AuthHeroBand({
   // The last size that had room is kept, so the tiles leave as they were.
   const [tiles, setTiles] = useState<{ tile: BandTile; fit: boolean } | null>(null);
   const shown = tiles?.fit === true;
+  const shownOffices = tiles?.tile.kind === 'drawing' ? NO_OFFICES : offices;
   const fade = useFade(shown, useReducedMotion() ? 0 : undefined);
   return (
     <View style={[ROUND, GROW]} testID="auth.hero-band">
@@ -186,18 +188,19 @@ export function AuthHeroBand({
             onLayout={(event) => {
               const { width, height } = event.nativeEvent.layout;
               const tile = bandTile(width, height, compact, scale);
-              if (tile !== null) onRoom();
-              setTiles((last) =>
-                tile !== null
-                  ? { tile, fit: true }
-                  : last === null
-                    ? null
-                    : { ...last, fit: false },
-              );
+              // Drawings need no office to be read.
+              if (tile !== null && tile.kind !== 'drawing') onRoom();
+              setTiles((last) => {
+                // Offices that a keyboard sends away leave their place empty while a person types.
+                const fits =
+                  tile !== null &&
+                  (tile.kind !== 'drawing' || last === null || last.tile.kind === 'drawing');
+                return fits ? { tile, fit: true } : last === null ? null : { ...last, fit: false };
+              });
             }}
             testID="auth.hero-spare"
           >
-            {tiles === null || offices === null ? null : (
+            {shownOffices === null || tiles === null ? null : (
               <Animated.View
                 style={[IN_SPARE, fade]}
                 aria-hidden={!shown}
@@ -205,7 +208,7 @@ export function AuthHeroBand({
                 importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
               >
                 <Suspense fallback={null}>
-                  <HeroOffices offices={offices.slice(0, HERO_PICTURES)} tile={tiles.tile} />
+                  <HeroOffices offices={shownOffices.slice(0, HERO_PICTURES)} tile={tiles.tile} />
                 </Suspense>
               </Animated.View>
             )}

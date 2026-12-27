@@ -18,6 +18,8 @@ export type ProviderButtonsProps = Pick<SignInViewModel, 'appleButton' | 'google
   takesFocus?: boolean;
   /** Default the sign-in column's: the widest the place they stand in is. */
   within?: number;
+  /** The height kept for each button before it is drawn, and where it never is. Default none. */
+  room?: SignInViewModel['providersRoom'];
   /** Hears whether a button stands in the place kept for them: a provider's own may draw late or never. */
   onDrawn?: (drawn: boolean) => void;
 };
@@ -27,8 +29,10 @@ const COLUMN: ViewStyle = {
   width: '100%',
   maxWidth: size.authButtonMax,
   alignSelf: 'center',
-  gap: space.x3,
 };
+const GAP = space.x3;
+const BUTTONS: ViewStyle = { gap: GAP };
+const NO_ROOM = { apple: 0, google: 0 } as const;
 
 /**
  * The place of the button that was chosen before this screen opened. No provider's button can be
@@ -61,13 +65,15 @@ function Chosen({ label, children }: { label: string; children: ReactNode }): JS
 
 /**
  * Apple's button and Google's, one above the other, where each is offered. The two providers draw
- * their own buttons at their own look, and nothing here styles them.
+ * their own buttons at their own look, and nothing here styles them. They stand at the top of the room
+ * kept for them, so a button that comes late moves nothing, and one that never comes leaves the room.
  */
 export function ProviderButtons({
   appleButton: AppleButton,
   googleButton: GoogleButton,
   takesFocus = false,
   within = size.authButtonMax,
+  room = NO_ROOM,
   onDrawn,
 }: ProviderButtonsProps): JSX.Element | null {
   const { t } = useTranslation(AUTH_NAMESPACES);
@@ -76,7 +82,8 @@ export function ProviderButtons({
   const expected = Math.max(0, Math.min(layout.width - 2 * layout.gutter, within));
   const [measured, setMeasured] = useState<number | null>(null);
   const appearance = useProviderAppearance(measured ?? expected);
-  if (AppleButton === null && GoogleButton === null) {
+  const kept = room.apple + room.google + (room.apple > 0 && room.google > 0 ? GAP : 0);
+  if (AppleButton === null && GoogleButton === null && kept === 0) {
     return null;
   }
   const buttons = (
@@ -98,21 +105,23 @@ export function ProviderButtons({
     </>
   );
   return (
-    <View
-      style={COLUMN}
-      onLayout={(event) => {
-        const { width, height } = event.nativeEvent.layout;
-        setMeasured(width);
-        onDrawn?.(height > space.x3);
-      }}
-    >
-      {takesFocus ? (
-        <Chosen label={AppleButton === null ? t('auth:methods.google') : t('auth:methods.apple')}>
-          {buttons}
-        </Chosen>
-      ) : (
-        buttons
-      )}
+    <View style={[COLUMN, { minHeight: kept }]} testID="auth.providers">
+      <View
+        style={BUTTONS}
+        onLayout={(event) => {
+          const { width, height } = event.nativeEvent.layout;
+          setMeasured(width);
+          onDrawn?.(height > GAP);
+        }}
+      >
+        {takesFocus ? (
+          <Chosen label={AppleButton === null ? t('auth:methods.google') : t('auth:methods.apple')}>
+            {buttons}
+          </Chosen>
+        ) : (
+          buttons
+        )}
+      </View>
     </View>
   );
 }

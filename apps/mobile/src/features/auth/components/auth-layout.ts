@@ -61,23 +61,35 @@ export const PLATE_SIDE = space.x3;
 export const PLATE_GAP = space.x2;
 /** The room inside a plate's edges, round its words. */
 export const PLATE_INSET = space.x2;
-/** The words of a plate: two lines of a title, and with a figure that and what it counts. */
-export function plateWords(withFigure: boolean, scale: number): number {
-  const lines = (withFigure ? 3 : 2) * typeRoles.meta.lineHeight;
-  const figure = withFigure ? typeRoles.bodyStrong.lineHeight : 0;
-  return Math.ceil((lines + figure) * scale) + 2 * PLATE_INSET;
+/** The air between the lines that say the office and the figure under them. */
+export const PLATE_AIR = space.x2;
+/** The room between a title and the place under it. */
+export const PLATE_LINE = space.x1;
+/** What a plate says: a kind of office by its name; an office and its place; its pay too. */
+export type PlateSays = 'name' | 'place' | 'pay';
+/** How high the words of a plate stand, with a title of two lines. */
+export function plateWords(says: PlateSays, scale: number): number {
+  const { meta, caption, bodyStrong } = typeRoles;
+  const title = 2 * meta.lineHeight * scale;
+  const place = says === 'name' ? 0 : PLATE_LINE + caption.lineHeight * scale;
+  const pay = says === 'pay' ? PLATE_AIR + (bodyStrong.lineHeight + meta.lineHeight) * scale : 0;
+  return Math.ceil(title + place + pay) + 2 * PLATE_INSET;
 }
 export const PLATE_PICTURE_MIN = 2 * space.x8;
-/** A plate is at most this much taller than it is wide. */
-const PLATE_RATIO_MAX = 1.6;
-
-/** One of the three offices in the band: a plate on a phone, a canvas on a tablet. */
-export type BandTile = { kind: 'plate' | 'canvas'; width: number; height: number };
+/** A plate is at most this much taller than it is wide, and a drawing alone this much. */
+const PLATE_RATIO_MAX = 2.1;
+const DRAWING_RATIO_MAX = 1.1;
 
 /**
- * The tiles for the room the band has to spare, `width` by `height` between its words' edges; null
- * where they do not fit whole, so none is ever cut. A phone at a large text size gives its room to
- * the form.
+ * One of the three offices in the band: a plate on a phone, a canvas on a tablet, and where neither
+ * fits a drawing alone.
+ */
+export type BandTile = { kind: 'plate' | 'canvas' | 'drawing'; width: number; height: number };
+
+/**
+ * The tiles for the room the band has to spare, `width` by `height` between its words' edges. Where
+ * offices with their words do not fit whole, or a phone's text is large, a lower row of drawings
+ * stands there; null where that does not fit either, so none is ever cut.
  */
 export function bandTile(
   width: number,
@@ -86,20 +98,29 @@ export function bandTile(
   scale: number,
 ): BandTile | null {
   const room = Math.floor(height) - 2 * BAND_GAP;
+  const row = compact ? width + 2 * (BAND_SIDE - PLATE_SIDE) : width;
+  const gaps = (HERO_PICTURES - 1) * (compact ? PLATE_GAP : PICTURE_GAP);
+  const across = Math.floor((row - gaps) / HERO_PICTURES);
   if (compact) {
-    const least = PLATE_PICTURE_MIN + plateWords(true, scale);
-    const row = width + 2 * (BAND_SIDE - PLATE_SIDE);
-    const across = Math.floor((row - (HERO_PICTURES - 1) * PLATE_GAP) / HERO_PICTURES);
-    if (scale >= textScale.tightFrom || room < least) return null;
-    return {
-      kind: 'plate',
-      width: across,
-      height: Math.max(least, Math.min(room, Math.round(across * PLATE_RATIO_MAX))),
-    };
+    const least = PLATE_PICTURE_MIN + plateWords('place', scale);
+    if (scale < textScale.tightFrom && room >= least) {
+      return {
+        kind: 'plate',
+        width: across,
+        height: Math.max(least, Math.min(room, Math.round(across * PLATE_RATIO_MAX))),
+      };
+    }
+  } else {
+    const canvas = Math.min(across, Math.floor(room / PICTURE_RATIO));
+    if (canvas >= LEAST_CANVAS) {
+      return { kind: 'canvas', width: canvas, height: Math.round(canvas * PICTURE_RATIO) };
+    }
   }
-  const across = Math.floor((width - (HERO_PICTURES - 1) * PICTURE_GAP) / HERO_PICTURES);
-  const canvas = Math.min(across, Math.floor(room / PICTURE_RATIO));
-  return canvas < LEAST_CANVAS
+  return room < PLATE_PICTURE_MIN
     ? null
-    : { kind: 'canvas', width: canvas, height: Math.round(canvas * PICTURE_RATIO) };
+    : {
+        kind: 'drawing',
+        width: across,
+        height: Math.min(room, Math.round(across * DRAWING_RATIO_MAX)),
+      };
 }

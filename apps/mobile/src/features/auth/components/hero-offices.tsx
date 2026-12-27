@@ -5,6 +5,7 @@ import {
   canvasColorsFrom,
   clipText,
   illustrationFor,
+  measureText,
   runAgainstAltText,
 } from '@citizenrun/cards';
 import type { RunAgainstData, ThumbModel } from '@citizenrun/cards';
@@ -37,10 +38,11 @@ import {
   PICTURE_GAP,
   PLATE_GAP,
   PLATE_INSET,
+  PLATE_LINE,
   PLATE_PICTURE_MIN,
   plateWords,
 } from './auth-layout';
-import type { BandTile } from './auth-layout';
+import type { BandTile, PlateSays } from './auth-layout';
 import { AUTH_NAMESPACES } from './auth-translation';
 
 const ROW: ViewStyle = { flexDirection: 'row' };
@@ -56,12 +58,14 @@ const SMALL_PLATE: ViewStyle = {
   overflow: 'hidden',
   backgroundColor: color.light.surface,
 };
-const PLATE_PICTURE: ViewStyle = { flex: 1, alignItems: 'center', justifyContent: 'center' };
+const PLATE_PICTURE: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
 const PLATE_TEXT: ViewStyle = { padding: PLATE_INSET };
-/** Titles stand on one line across the row, and so do figures; a row of names alone has them in the middle. */
+/** Titles stand level across the row, and so do figures; a row of names alone has them in the middle. */
 const APART: ViewStyle = { justifyContent: 'space-between' };
 const MIDDLE: ViewStyle = { justifyContent: 'center' };
+const LINES: ViewStyle = { gap: PLATE_LINE };
 const TITLE = { face: 'label', size: typeRoles.meta.size } as const;
+const PLACE = { face: 'regular', size: typeRoles.caption.size } as const;
 const PLATE: ViewStyle = {
   ...TILE,
   alignItems: 'center',
@@ -87,45 +91,77 @@ function dataOf(office: OfficeSummary): RunAgainstData {
 type Figure = Extract<ThumbModel, { kind: 'office' }>['figure'];
 
 /**
- * An office on a phone, where a tile is a third of the band: its drawing over its title and its
- * strongest figure, in the app's own text, because a canvas this narrow sets its words too small.
+ * The place on one line: whole, else its name without the state, else as many of its words as fit
+ * with the state, else without it, else the state alone. No word is cut.
+ */
+function placeLine(place: string, state: string, measure: number): string {
+  const fits = (text: string): boolean => measureText(text, PLACE) <= measure;
+  if (fits(place)) return place;
+  const ending = `, ${state}`;
+  const stated = place.endsWith(ending);
+  const name = stated ? place.slice(0, -ending.length) : place;
+  if (fits(name)) return name;
+  const words = name.split(' ');
+  // From the most words to the first alone.
+  const cuts = words.slice(1).map(
+    (_, dropped) =>
+      words
+        .slice(0, -1 - dropped)
+        .join(' ')
+        .replace(/[,.;:]$/, '') + '…',
+  );
+  return (
+    (stated ? cuts.map((cut) => cut + ending).find(fits) : undefined) ?? cuts.find(fits) ?? state
+  );
+}
+
+type PlateWords = {
+  title: string;
+  /** Null for a kind of office, which is in no place. */
+  place: { text: string; state: string } | null;
+  figure: Figure;
+};
+
+/**
+ * An office on a phone, where a tile is a third of the band: its drawing over its title, its place
+ * and its strongest figure, in the app's own text, because a canvas this narrow sets its words too
+ * small.
  */
 function OfficePlate({
   id,
-  title,
-  figure,
-  inFigures,
+  words: { title, place, figure },
+  says,
   tile,
 }: {
   id: string;
-  title: string;
-  figure: Figure;
-  /** Whether any of the three has a figure: their words are then all as high. */
-  inFigures: boolean;
+  words: PlateWords;
+  /** The same for the three, so their lines stand level. */
+  says: PlateSays;
   tile: BandTile;
 }): JSX.Element {
-  const family = OFFICE_ILLUSTRATION_FAMILY[id];
-  const ground = color.light[family === undefined ? 'tintBlue' : OFFICE_FAMILY_TINT[family]];
   const scale = Math.max(useBreakpoint().fontScale, useTheme().textScale);
-  const words = plateWords(inFigures, scale);
-  const picture = Math.max(PLATE_PICTURE_MIN, tile.height - words);
-  const side = Math.round(Math.min(picture - 2 * space.x2, tile.width * PLATE_DRAWING_SHARE));
-  // A word longer than its line is cut with a mark, and never broken in two.
+  const high = plateWords(says, scale);
   const measure = (tile.width - 2 * PLATE_INSET) / scale;
+  // A word longer than its line is cut with a mark, and never broken in two.
   const whole = title
     .split(' ')
     .map((word) => clipText(word, TITLE, measure))
     .join(' ');
   return (
     <View style={[SMALL_PLATE, { width: tile.width, height: tile.height }]}>
-      <View style={[PLATE_PICTURE, { backgroundColor: ground }]}>
-        <OfficeArtSvg id={id} size={side} roles={{ ...PLATE_ROLES, paper: ground }} />
-      </View>
-      <View style={[PLATE_TEXT, { height: words }, inFigures ? APART : MIDDLE]}>
-        <Text role="meta" tone="heroInk" numberOfLines={2}>
-          {whole}
-        </Text>
-        {figure === null ? null : (
+      <PlatePicture id={id} width={tile.width} height={tile.height - high} />
+      <View style={[PLATE_TEXT, { height: high }, says === 'name' ? MIDDLE : APART]}>
+        <View style={LINES}>
+          <Text role="meta" tone="heroInk" numberOfLines={2}>
+            {whole}
+          </Text>
+          {place === null ? null : (
+            <Text role="caption" tone="heroInk" numberOfLines={1}>
+              {placeLine(place.text, place.state, measure)}
+            </Text>
+          )}
+        </View>
+        {figure === null || says !== 'pay' ? null : (
           <View>
             <Text role="bodyStrong" tone="heroInk" numberOfLines={1}>
               {figure.before === null ? figure.value : `${figure.before} ${figure.value}`}
@@ -142,14 +178,34 @@ function OfficePlate({
   );
 }
 
+/** The drawing on the light tint of its family. */
+function PlatePicture({
+  id,
+  width,
+  height,
+}: {
+  id: string;
+  width: number;
+  height: number;
+}): JSX.Element {
+  const family = OFFICE_ILLUSTRATION_FAMILY[id];
+  const ground = color.light[family === undefined ? 'tintBlue' : OFFICE_FAMILY_TINT[family]];
+  const side = Math.round(Math.min(height - 2 * space.x2, width * PLATE_DRAWING_SHARE));
+  return (
+    <View style={[PLATE_PICTURE, { width, height, backgroundColor: ground }]}>
+      <OfficeArtSvg id={id} size={side} roles={{ ...PLATE_ROLES, paper: ground }} />
+    </View>
+  );
+}
+
 /** A kind of office as its drawing: a picture that says nothing a reader needs. */
 function DrawnOffice({
   id,
-  inFigures,
+  says,
   tile,
 }: {
   id: (typeof DRAWINGS)[number];
-  inFigures: boolean;
+  says: PlateSays;
   tile: BandTile;
 }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
@@ -159,14 +215,25 @@ function DrawnOffice({
     sheriff: t('auth:hero.offices.sheriff'),
   };
   const { width, height } = tile;
-  if (tile.kind === 'plate') {
+  if (tile.kind !== 'canvas') {
     return (
       <View
         aria-hidden={true}
         accessibilityElementsHidden={true}
         importantForAccessibility="no-hide-descendants"
       >
-        <OfficePlate id={id} title={names[id]} figure={null} inFigures={inFigures} tile={tile} />
+        {tile.kind === 'plate' ? (
+          <OfficePlate
+            id={id}
+            words={{ title: names[id], place: null, figure: null }}
+            says={says}
+            tile={tile}
+          />
+        ) : (
+          <View style={SMALL_PLATE}>
+            <PlatePicture id={id} width={width} height={height} />
+          </View>
+        )}
       </View>
     );
   }
@@ -239,6 +306,7 @@ export function HeroOffices({
             return {
               id: office.id,
               drawing: illustrationFor(office.officeTypeId),
+              state: office.state,
               model: buildOfficeThumb(dataOf(office), words, ctx),
               alt: runAgainstAltText(dataOf(office), words, ctx),
             };
@@ -246,7 +314,15 @@ export function HeroOffices({
         : [],
     [ready, offices, words, locale, now],
   );
-  const inFigures = tiles.some((tile) => tile.model.figure !== null);
+  // The place comes before the pay: a pay with no place says little.
+  const scale = Math.max(useBreakpoint().fontScale, theme.textScale);
+  const says: PlateSays =
+    tiles.length === 0
+      ? 'name'
+      : tiles.some((tile) => tile.model.figure !== null) &&
+          box.height >= PLATE_PICTURE_MIN + plateWords('pay', scale)
+        ? 'pay'
+        : 'place';
   return (
     <Animated.View style={[ROW, { gap: box.kind === 'canvas' ? PICTURE_GAP : PLATE_GAP }, fade]}>
       {tiles.map((tile) => (
@@ -267,18 +343,19 @@ export function HeroOffices({
             ) : (
               <OfficePlate
                 id={tile.drawing}
-                title={tile.model.title}
-                figure={tile.model.figure}
-                inFigures={inFigures}
+                words={{
+                  title: tile.model.title,
+                  place: { text: tile.model.place, state: tile.state },
+                  figure: tile.model.figure,
+                }}
+                says={says}
                 tile={box}
               />
             )}
           </View>
         </View>
       ))}
-      {ready
-        ? drawings.map((id) => <DrawnOffice key={id} id={id} inFigures={inFigures} tile={box} />)
-        : null}
+      {ready ? drawings.map((id) => <DrawnOffice key={id} id={id} says={says} tile={box} />) : null}
     </Animated.View>
   );
 }

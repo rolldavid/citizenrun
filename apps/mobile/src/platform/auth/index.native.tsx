@@ -45,6 +45,8 @@ const GOOGLE_COLOR_SCHEME = {
 const VARIANTS: readonly BrandVariantName[] = ['development', 'staging', 'production'];
 
 let availability: Promise<ProviderAvailability> | null = null;
+/** prepare()'s answer; null until it has come. */
+let answer: ProviderAvailability | null = null;
 /** Whether the Google library has been configured; clearProviderState() reads it. */
 let googleReady = false;
 /** prepare()'s answer for Google; null until it has answered. */
@@ -78,13 +80,10 @@ function googleOptions(): OneTapConfigureParams | null {
   };
 }
 
-async function appleAvailable(): Promise<boolean> {
+/** Whether this build has what Apple's button needs; an iPhone says the rest itself. */
+function appleConfigured(): boolean {
   if (Platform.OS === 'ios') {
-    try {
-      return await AppleAuthentication.isAvailableAsync();
-    } catch {
-      return false;
-    }
+    return true;
   }
   if (getAppEnv().appleServicesId === null) {
     return false;
@@ -96,6 +95,17 @@ async function appleAvailable(): Promise<boolean> {
   try {
     // Apple refuses a return URL that is not https.
     return session.apiOrigin.startsWith('https://');
+  } catch {
+    return false;
+  }
+}
+
+async function appleAvailable(): Promise<boolean> {
+  if (Platform.OS !== 'ios') {
+    return appleConfigured();
+  }
+  try {
+    return await AppleAuthentication.isAvailableAsync();
   } catch {
     return false;
   }
@@ -122,7 +132,8 @@ function googleAvailable(): boolean {
 async function computeAvailability(): Promise<ProviderAvailability> {
   const apple = await appleAvailable();
   const google = googleAvailable();
-  return { apple, google };
+  answer = { apple, google };
+  return answer;
 }
 
 function sizeStyle(appearance: ProviderButtonAppearance): { width: number; height: number } {
@@ -376,6 +387,14 @@ export const auth: Auth = {
   prepare: () => {
     availability ??= computeAvailability();
     return availability;
+  },
+  room: (height) => {
+    const { apple, google } = answer ?? {
+      apple: appleConfigured(),
+      google: googleOptions() !== null,
+    };
+    // The library draws Google's button at a height of its own.
+    return { apple: apple ? height : 0, google: google ? GOOGLE_SIGN_IN_BUTTON_HEIGHT : 0 };
   },
   AppleSignInButton,
   GoogleSignInButton,

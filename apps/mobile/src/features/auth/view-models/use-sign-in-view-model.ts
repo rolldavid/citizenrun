@@ -310,15 +310,17 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     dispatch({ type: 'back' });
   };
 
+  // Before any other rule: a build that calls another variant's API offers no Apple sign-in.
+  const hidesApple = hidesAppleSignIn(buildVariants);
   return {
     stage: state.stage,
     signingUp: isSigningUp(state),
     chosenMethod,
     providersBusy: state.providersBusy,
-    // D-455: before any other rule
-    appleButton: hidesAppleSignIn(buildVariants) ? null : providers.appleButton,
+    appleButton: hidesApple ? null : providers.appleButton,
     googleButton: providers.googleButton,
     providersDrawn: providers.drawn,
+    providersRoom: hidesApple ? { ...providers.room, apple: 0 } : providers.room,
     onlyEmail: providers.none,
     notice: state.notice,
     legalLinks: { terms: publicPageUrl('/terms'), privacyPolicy: publicPageUrl('/privacy') },
