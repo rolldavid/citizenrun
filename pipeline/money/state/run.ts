@@ -340,6 +340,7 @@ export const StateRunReportSchema = z.strictObject({
   link_cycle_invalid: Count,
   link_cycle_missing: Count,
   link_person_absent: Count,
+  link_recovered_without_office: Count,
   rows_read: Count,
   rows_by_category: Counts,
   rows_dropped: Counts,
@@ -634,7 +635,8 @@ async function buildState(
       .map((link) => JSON.stringify([link.person, link.state_filer_id])),
   );
   // A reviewed link whose person key changed (e.g., slug/roster migration) rebinds only when a
-  // single current person matches the filer's full name and office; departed people stay absent.
+  // single current person matches the filer's full name and office, or—when the filer states no
+  // known office—a matching place/jurisdiction or register ID; departed people stay absent.
   const resolvedLinks = recoverChangedPersonLinks({
     links: used.links,
     persons,
@@ -646,6 +648,7 @@ async function buildState(
   });
   const links: UsedLink[] = resolvedLinks.links;
   const linkPersonAbsent = resolvedLinks.absent;
+  const linkRecoveredWithoutOffice = resolvedLinks.recoveredWithoutOffice;
 
   // Audit every reviewed link entry for this scope: log each unused link and check the 5% ratio.
   const reviewedEntries = ready.links.filter(
@@ -710,6 +713,7 @@ async function buildState(
     used: usedReviewed,
     unused: unusedTotal,
     unusedRatio: Number(unusedRatio.toFixed(4)),
+    recoveredWithoutOffice: linkRecoveredWithoutOffice,
     ...unusedByReason,
   };
   if (unusedTotal > 0) {
@@ -1193,6 +1197,7 @@ async function buildState(
     link_cycle_invalid: used.counts['link_cycle_invalid'] ?? 0,
     link_cycle_missing: used.counts['link_cycle_missing'] ?? 0,
     link_person_absent: linkPersonAbsent,
+    link_recovered_without_office: linkRecoveredWithoutOffice,
     rows_read: adapterReport.rowsRead,
     rows_by_category: countBy(classified.rows, (row) => row.category, [
       'organisation',
