@@ -67,9 +67,7 @@ const CIRCLE: ViewStyle = {
   borderRadius: radius.full,
 };
 const DOT: ViewStyle = { width: size.radioDot, height: size.radioDot, borderRadius: radius.full };
-const ENDS: ViewStyle = { marginTop: space.x4 };
-const FAILURE: ViewStyle = { marginTop: space.x3 };
-const ANSWERS: ViewStyle = { gap: space.x2 };
+const ANSWERS: ViewStyle = { gap: space.x3 };
 
 function LimitRow({
   row,
@@ -131,7 +129,7 @@ function LimitRow({
 /**
  * C-RunLimit: in the place of the question where a person runs for as many offices as one account
  * may. The offices as large rows, one press to choose the one to drop. The rows scroll where the
- * window is short, and the answers under them stay. The focus starts on the first row.
+ * window is short. The focus starts on the first row.
  */
 export function RunLimit({
   title,
@@ -139,13 +137,10 @@ export function RunLimit({
   rows,
   chosen,
   onChoose,
-  ends,
   busy,
-  failure,
   testID,
-}: Omit<RunLimitProps, 'yes'> & {
+}: Omit<RunLimitProps, 'yes' | 'ends'> & {
   busy: boolean;
-  failure: string | null;
   testID: string;
 }): JSX.Element {
   const ids = rows.map((row) => row.id);
@@ -205,22 +200,17 @@ export function RunLimit({
           ))}
         </View>
       </KeyGroup>
-      <View style={ENDS} aria-live="polite" testID={`${testID}-ends`}>
-        <Text role="caption" tone="secondary">
-          {ends}
-        </Text>
-      </View>
-      {failure === null ? null : (
-        <View style={FAILURE}>
-          <Notice kind="error" text={failure} testID={`${testID}-failure`} />
-        </View>
-      )}
     </ScrollView>
   );
 }
 
-/** The two answers under the rows, in the foot of the sheet. */
+/**
+ * The foot of the sheet, which stays while the rows scroll: what ends, what went wrong, and the two
+ * answers.
+ */
 export function RunLimitAnswers({
+  ends,
+  failure,
   yes,
   ready,
   busy,
@@ -228,6 +218,8 @@ export function RunLimitAnswers({
   onClose,
   testID,
 }: {
+  ends: string;
+  failure: string | null;
   yes: string;
   /** False until a row is chosen. */
   ready: boolean;
@@ -239,6 +231,14 @@ export function RunLimitAnswers({
   const { t } = useTranslation('run');
   return (
     <View style={ANSWERS}>
+      <View aria-live="polite" testID={`${testID}-ends`}>
+        <Text role="caption" tone="secondary">
+          {ends}
+        </Text>
+      </View>
+      {failure === null ? null : (
+        <Notice kind="error" text={failure} testID={`${testID}-failure`} />
+      )}
       <Button
         variant="run"
         size="lg"

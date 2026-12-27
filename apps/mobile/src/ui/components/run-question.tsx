@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import type { IconName } from '@/ui/icons';
@@ -48,8 +48,10 @@ const LINE_ICON: ViewStyle = { width: size.icon.medium, alignItems: 'center' };
 const LINE_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const CLOSES: ViewStyle = { marginTop: space.x1 };
 const LAST: ViewStyle = { marginTop: space.x4 };
-const FAILURE: ViewStyle = { marginTop: space.x4 };
-const ANSWERS: ViewStyle = { marginTop: space.x6, gap: space.x2 };
+// The words give way where the window is short, and the answers under them stay in it.
+const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const FOOT: ViewStyle = { gap: space.x4 };
+const ANSWERS: ViewStyle = { gap: space.x2 };
 
 /**
  * C-RunQuestion: asked on every press on Run, before anything is sent. The office comes first, then
@@ -89,7 +91,7 @@ export function RunQuestion({
   }, [open, busy, failed, limited]);
 
   if (limit !== null) {
-    const { yes: words, ...rows } = limit;
+    const { yes: words, ends, ...rows } = limit;
     return (
       <Sheet
         open={open}
@@ -100,6 +102,8 @@ export function RunQuestion({
         testID={testID}
         footer={
           <RunLimitAnswers
+            ends={ends}
+            failure={failure?.text ?? null}
             yes={words}
             ready={limit.chosen !== null && canAnswer}
             busy={busy}
@@ -109,7 +113,7 @@ export function RunQuestion({
           />
         }
       >
-        <RunLimit {...rows} busy={busy} failure={failure?.text ?? null} testID={testID} />
+        <RunLimit {...rows} busy={busy} testID={testID} />
       </Sheet>
     );
   }
@@ -128,8 +132,38 @@ export function RunQuestion({
       dialogWidth={size.signUpDialog}
       dismissible={!busy}
       testID={testID}
+      footer={
+        <View style={FOOT}>
+          {failure === null ? null : (
+            <Notice kind="error" text={failure.text} testID={`${testID}-failure`} />
+          )}
+          <View style={ANSWERS}>
+            {canAnswer ? (
+              <Button
+                ref={yes}
+                variant="run"
+                size="lg"
+                fullWidth={true}
+                label={failed ? t('question.again') : t('question.yes')}
+                busy={busy}
+                testID={`${testID}-yes`}
+                onPress={onYes}
+              />
+            ) : null}
+            <Button
+              variant="quiet"
+              size="lg"
+              fullWidth={true}
+              label={canAnswer ? t('question.no') : t('question.close')}
+              disabled={busy}
+              testID={`${testID}-no`}
+              onPress={onClose}
+            />
+          </View>
+        </View>
+      }
     >
-      <View>
+      <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
         <SubjectRow mark={<OfficeTile illustration={office.illustration} size="lg" />} ground="bg">
           <Text role="label">{office.title}</Text>
           <Text role="caption" tone="secondary">
@@ -167,35 +201,7 @@ export function RunQuestion({
             </Text>
           </View>
         ) : null}
-        {failure === null ? null : (
-          <View style={FAILURE}>
-            <Notice kind="error" text={failure.text} testID={`${testID}-failure`} />
-          </View>
-        )}
-        <View style={ANSWERS}>
-          {canAnswer ? (
-            <Button
-              ref={yes}
-              variant="run"
-              size="lg"
-              fullWidth={true}
-              label={failed ? t('question.again') : t('question.yes')}
-              busy={busy}
-              testID={`${testID}-yes`}
-              onPress={onYes}
-            />
-          ) : null}
-          <Button
-            variant="quiet"
-            size="lg"
-            fullWidth={true}
-            label={canAnswer ? t('question.no') : t('question.close')}
-            disabled={busy}
-            testID={`${testID}-no`}
-            onPress={onClose}
-          />
-        </View>
-      </View>
+      </ScrollView>
     </Sheet>
   );
 }

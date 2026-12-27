@@ -89,6 +89,17 @@ export const STATES = {
     failure: { text: 'This office is no longer listed.', again: false },
     testID: 'gallery.run-question-refused',
   },
+  longOfficeFailed: {
+    ...QUESTION,
+    office: {
+      ...QUESTION.office,
+      title: 'Soil and Water Conservation District Supervisor, Subdistrict 4',
+      place: 'Fixture Upper Marlow and Lower Marlow Joint Conservation District, ZZ',
+    },
+    last: true,
+    failure: { text: 'Something went wrong on our side. Try again.', again: true },
+    testID: 'gallery.run-question-long-office-failed',
+  },
   third: { ...QUESTION, last: true, testID: 'gallery.run-question-third' },
   limit: { ...QUESTION, limit: LIMIT, testID: 'gallery.run-question-limit' },
   limitChosen: { ...QUESTION, limit: CHOSEN, testID: 'gallery.run-question-limit-chosen' },
