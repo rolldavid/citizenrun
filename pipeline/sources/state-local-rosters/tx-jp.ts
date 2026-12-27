@@ -42,13 +42,81 @@ export const TX_JP: DirectorySource = {
       'Texas Judicial Branch site policies state no limit on automated reading or reuse of published judicial directory listings.',
     readOn: '2026-12-24',
   },
-  fields: ['officeTitle', 'seat', 'holder', 'selection'],
+  fields: ['officeTitle', 'seat', 'holder', 'termEnd', 'selection'],
   notes:
     'Reads sitting elected Texas Justices of the Peace from the OCA active judicial directory table (Court Type = Justice of the Peace, Title = Judge). Skips municipal judges and never parses address or phone columns.',
 };
 
 const MIN_EXPECTED_JPS = 600;
 const IsoDateSchema = z.iso.date();
+
+/**
+ * Texas Justice of the Peace seats confirmed on the 2024/2028 presidential-year election cycle
+ * (not on the November 2026 general ballot). All other JP seats read before 2027-01-01 receive
+ * `termEnd: '2026-12-31'` so December reads do not outlive the January 1, 2027 term rollover.
+ */
+export const TX_JP_2028_SEATS: ReadonlySet<string> = new Set([
+  'bell county|precinct 3, place 1',
+  'bell county|precinct 4, place 1',
+  'bexar county|precinct 2',
+  'bowie county|precinct 1, place 1',
+  'brazoria county|precinct 1, place 1',
+  'brazoria county|precinct 2, place 1',
+  'brazoria county|precinct 3, place 1',
+  'brazoria county|precinct 4, place 1',
+  'cameron county|precinct 2, place 1',
+  'cameron county|precinct 5, place 1',
+  'cameron county|precinct 5, place 3',
+  'fort bend county|precinct 2, place 2',
+  'fort bend county|precinct 4',
+  'galveston county|precinct 4',
+  'grayson county|precinct 1',
+  'harris county|precinct 1, place 1',
+  'harris county|precinct 2, place 1',
+  'harris county|precinct 3, place 1',
+  'harris county|precinct 4, place 1',
+  'harris county|precinct 5, place 1',
+  'harris county|precinct 6, place 1',
+  'harris county|precinct 7, place 1',
+  'harris county|precinct 8, place 1',
+  'harrison county|precinct 4',
+  'hays county|precinct 1, place 1',
+  'hays county|precinct 2, place 2',
+  'hidalgo county|precinct 1, place 1',
+  'hidalgo county|precinct 2, place 1',
+  'hidalgo county|precinct 3, place 1',
+  'hidalgo county|precinct 4, place 1',
+  'hockley county|precinct 1',
+  'hood county|precinct 1',
+  'hood county|precinct 4',
+  'howard county|precinct 1, place 1',
+  'hudspeth county|precinct 3',
+  'hunt county|precinct 1, place 1',
+  'jefferson county|precinct 1, place 1',
+  'lamar county|precinct 5, place 1',
+  'nueces county|precinct 1, place 1',
+  'nueces county|precinct 2, place 1',
+  'nueces county|precinct 5, place 1',
+  'rockwall county|precinct 3',
+  'rockwall county|precinct 4',
+  'taylor county|precinct 1, place 1',
+  'webb county|precinct 1, place 1',
+  'wichita county|precinct 1, place 1',
+]);
+
+/**
+ * Returns `'2026-12-31'` for any Texas JP seat read before `2027-01-01` unless the seat is
+ * confirmed on the 2028 election cycle, and `null` otherwise.
+ */
+export function txJpPre2027TermEnd(
+  countyName: string,
+  seat: string,
+  readOn: string,
+): string | null {
+  if (readOn >= '2027-01-01') return null;
+  const key = `${countyName.toLowerCase()}|${seat.toLowerCase()}`;
+  return TX_JP_2028_SEATS.has(key) ? null : '2026-12-31';
+}
 
 const BLOCKED_NAME =
   /\b(?:vacant|vacancy|unknown|unfilled|interim|acting|pending|none|tbd|open|office|judge|justice|precinct|county|appointed)\b/iu;
@@ -104,7 +172,8 @@ export function txJpSeatLabel(rawCourt: string): string | null {
 }
 
 export function txJpQuote(court: string, county: string, name: string): string {
-  return ['Justice of the Peace', court, county, name, 'Judge'].join(' … ');
+  const formattedCourt = txJpSeatLabel(court) ?? words(court);
+  return ['Justice of the Peace', formattedCourt, county, name, 'Judge'].join(' … ');
 }
 
 function byteOrder(a: string, b: string): number {
@@ -165,6 +234,7 @@ export function parseTxJpHtml(
       continue;
     }
 
+    const termEnd = txJpPre2027TermEnd(countyName, seat, source.readOn);
     bySeat.set(
       seatKey,
       directoryRow({
@@ -173,9 +243,10 @@ export function parseTxJpHtml(
         officeTitle: 'Justice of the Peace',
         seat,
         holder,
+        termEnd,
         selection: 'elected',
         sourceUrl: source.sourceUrl,
-        quote: txJpQuote(court ?? seat, countyRaw, words(nameRaw ?? '')),
+        quote: txJpQuote(seat, countyRaw, words(nameRaw ?? '')),
         readOn: source.readOn,
       }),
     );

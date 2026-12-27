@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   TX_WATER_ROWS,
+  TexasWaterSchema,
   changedTxWaterDistricts,
   matchesTxWaterPresident,
+  stripTxWaterContactFields,
+  txWaterContactHash,
   txWaterPresidentKey,
 } from './tx-water.ts';
-import type { TexasWaterRow } from './tx-water.ts';
+import type { RawTexasWaterRow } from './tx-water.ts';
 
-function row(overrides: Partial<TexasWaterRow> = {}): TexasWaterRow {
+function row(overrides: Partial<RawTexasWaterRow> = {}): RawTexasWaterRow {
   return {
     district_number: '5432100',
     distict_name: 'FIXTURE CREEK MUD 1',
@@ -85,8 +88,31 @@ describe('Texas TCEQ water district register signal', () => {
     const firstPrev = prev[0];
     if (firstPrev === undefined) throw new Error('expected first fixture row');
     expect(txWaterPresidentKey(firstPrev)).toBe('ALVAREZ|JORDAN|PRESIDENT');
-    const changed = changedTxWaterDistricts(prev, curr);
+    const hashedPrev = prev.map((entry) => stripTxWaterContactFields(entry));
+    const hashedCurr = curr.map((entry) => stripTxWaterContactFields(entry));
+    for (const stored of [...hashedPrev, ...hashedCurr]) {
+      expect('first_name' in stored).toBe(false);
+      expect('last_name' in stored).toBe(false);
+      expect('job_title' in stored).toBe(false);
+    }
+    expect(hashedPrev[0]?.contact_signal_hash).toBe(txWaterContactHash(firstPrev));
+    expect(hashedPrev[3]?.contact_signal_hash).toBeUndefined();
+    const changed = changedTxWaterDistricts(hashedPrev, hashedCurr);
     expect([...changed].sort()).toEqual(['10002', '10003', '10005']);
+
+    // Stored schema rejects any row carrying raw contact-person fields.
+    const invalidSnapshot = [
+      row({ district_number: '10001' }),
+      ...Array.from({ length: 2200 }, (_, i) =>
+        stripTxWaterContactFields(row({ district_number: String(20_000 + i) })),
+      ),
+      ...Array.from({ length: 700 }, (_, i) =>
+        stripTxWaterContactFields(
+          row({ district_number: String(90_000 + i), activity_status: 'Inactive' }),
+        ),
+      ),
+    ];
+    expect(TexasWaterSchema.safeParse(invalidSnapshot).success).toBe(false);
   });
 
   it('uses the register president surname only as a secondary namesake check, rejecting managers and mismatches', () => {

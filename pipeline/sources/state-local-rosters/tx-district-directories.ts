@@ -404,6 +404,23 @@ function detectTitleAndUrlCounty(
   return { county: titleCounty ?? urlCounty, countyConflict: false };
 }
 
+function isTermTooFarAhead(term: string | null, readOn: string): boolean {
+  if (term === null) return false;
+  const readYear = Number.parseInt(readOn.slice(0, 4), 10);
+  if (!Number.isFinite(readYear)) return false;
+  const maxYear = readYear + 6;
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(term)) {
+    return term > `${String(maxYear)}${readOn.slice(4)}`;
+  }
+  if (/^\d{4}-\d{2}$/u.test(term)) {
+    return term > `${String(maxYear)}-${readOn.slice(5, 7)}`;
+  }
+  if (/^\d{4}$/u.test(term)) {
+    return Number.parseInt(term, 10) > maxYear;
+  }
+  return false;
+}
+
 function isTermEnded(term: string | null, readOn: string): boolean {
   if (term === null) return false;
   if (/^\d{4}-\d{2}-\d{2}$/u.test(term)) return term <= readOn;
@@ -494,7 +511,7 @@ export function parseTxDistrictDirectoryPages(
       if (seen.has(dedupKey)) continue;
       seen.add(dedupKey);
 
-      const resolvedTerm =
+      const rawResolvedTerm =
         member.term === null
           ? null
           : /^\d{4}-\d{2}-\d{2}$/u.test(member.term)
@@ -502,12 +519,13 @@ export function parseTxDistrictDirectoryPages(
             : /^\d{4}-\d{2}$/u.test(member.term)
               ? (resolveTxDistrictTermEnd(member.term) ?? member.term)
               : null;
+      const resolvedTerm = isTermTooFarAhead(rawResolvedTerm, opts.readOn) ? null : rawResolvedTerm;
 
       const quoteParts = [
         title,
         holder.full,
         ...(member.role ? [member.role] : []),
-        ...(member.term ? [`Term: ${member.term}`] : []),
+        ...(resolvedTerm !== null && member.term ? [`Term: ${member.term}`] : []),
       ];
 
       rawRows.push(

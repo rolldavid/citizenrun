@@ -672,17 +672,36 @@ function matchOfficeSpec(rawLabel: string, kind: UnitHeader['kind']): OfficeSpec
 }
 
 function extractTermEnd(raw: string): string | null {
+  // Ignore appointment/election/start dates (e.g. `Appt 03/2026`) so they are never misread as term ends.
+  const withoutStartDates = raw.replace(
+    /\b(?:appt(?:'?d)?|appointed|elected|sworn|since)\s+(?:on\s+)?(?:\d{1,2}\/\d{1,2}\/20\d\d|\d{1,2}\/20\d\d|20\d\d)\b/giu,
+    ' ',
+  );
   const slash =
     /(?:term\s+(?:ends?|ending|exp(?:ires?)?\.?)?\s*:?\s*)?(\d{1,2})\/(\d{1,2})\/(20\d\d)/iu.exec(
-      raw,
+      withoutStartDates,
     );
   if (slash !== null) {
     const [, mo = '', day = '', yr = ''] = slash;
-    return `${yr}-${mo.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    const monthNum = Number(mo);
+    const dayNum = Number(day);
+    if (monthNum >= 1 && monthNum <= 12 && dayNum >= 1 && dayNum <= 31) {
+      return `${yr}-${mo.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }
   }
-  const range = /\b20\d\d\s*[-–]\s*(20\d\d)\b/u.exec(raw);
+  const monthYear =
+    /(?:term\s+(?:ends?|ending|exp(?:ires?)?\.?)?\s*:?\s*)?\b(0?[1-9]|1[0-2])\/(20\d\d)\b/iu.exec(
+      withoutStartDates,
+    );
+  if (monthYear !== null) {
+    const [, mo = '', yr = ''] = monthYear;
+    return `${yr}-${mo.padStart(2, '0')}`;
+  }
+  const range = /\b20\d\d\s*[-–]\s*(20\d\d)\b/u.exec(withoutStartDates);
   if (range?.[1] !== undefined) return range[1];
-  const explicit = /\bterm\s+(?:ends?|ending|exp(?:ires?)?\.?)\s*:?\s*(20\d\d)\b/iu.exec(raw);
+  const explicit = /\bterm\s+(?:ends?|ending|exp(?:ires?)?\.?)\s*:?\s*(20\d\d)\b/iu.exec(
+    withoutStartDates,
+  );
   if (explicit?.[1] !== undefined) return explicit[1];
   return null;
 }
@@ -690,6 +709,7 @@ function extractTermEnd(raw: string): string | null {
 function isExpiredTerm(termEnd: string | null, readOn: string): boolean {
   if (termEnd === null) return false;
   if (termEnd.length === 4) return termEnd < readOn.slice(0, 4);
+  if (termEnd.length === 7) return termEnd < readOn.slice(0, 7);
   return termEnd < readOn;
 }
 
@@ -709,11 +729,12 @@ function stripInlineContactAndMeta(raw: string): {
   let cleaned = raw
     .replace(INLINE_CONTACT_RE, ' ')
     .replace(
-      /\bterm\s+(?:ends?|ending|exp(?:ires?)?\.?)\s*:?\s*(?:\d{1,2}\/\d{1,2}\/20\d\d|20\d\d)/giu,
+      /\bterm\s+(?:ends?|ending|exp(?:ires?)?\.?)\s*:?\s*(?:\d{1,2}\/\d{1,2}\/20\d\d|\d{1,2}\/20\d\d|20\d\d)/giu,
       ' ',
     )
     .replace(/\b20\d\d\s*[-–]\s*20\d\d\b/gu, ' ')
     .replace(/\b\d{1,2}\/\d{1,2}\/20\d\d\b/gu, ' ')
+    .replace(/\b(?:0?[1-9]|1[0-2])\/20\d\d\b/gu, ' ')
     .replace(/\bappt(?:'?d)?(?:\s+\d{1,2}\/\d{2,4})?\b|\bappointed\b/giu, ' ')
     .replace(/\(\s*[RDINPU]\s*\)/giu, ' ')
     .replace(/\b(?:Republican|Democratic|Democrat|Nonpartisan|NPA)\b/giu, ' ')

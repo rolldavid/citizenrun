@@ -2501,6 +2501,152 @@ export type {
   TermLimitRuleEntry,
   TermLimitsFile,
 } from './data-files-term-limits.ts';
+// --- data/county-local-directories.yaml ---
+
+export const COUNTY_LOCAL_DIRECTORIES_FILE = 'county-local-directories.yaml';
+
+export const COUNTY_DIRECTORY_SHAPES = [
+  'table',
+  'voter_report',
+  'block',
+  'inline',
+  'place_blocks',
+  'staff_cards',
+] as const;
+export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
+
+export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf'] as const;
+export type CountyDirectoryFormat = (typeof COUNTY_DIRECTORY_FORMATS)[number];
+
+export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line', 'none'] as const;
+export type CountyTermDateOrder = (typeof COUNTY_TERM_DATE_ORDERS)[number];
+
+export const COUNTY_DIRECTORY_UNIT_KINDS = [
+  'city',
+  'town',
+  'village',
+  'township',
+  'borough',
+  'municipality',
+  'school_district',
+  'special_district',
+] as const;
+export type CountyDirectoryUnitKind = (typeof COUNTY_DIRECTORY_UNIT_KINDS)[number];
+
+export const CountyDirectoryEditionLinkRuleSchema = z
+  .strictObject({
+    href_pattern: text(300)
+      .refine((pattern) => compiles(pattern), 'not a regular expression')
+      .nullable(),
+    text_pattern: text(300)
+      .refine((pattern) => compiles(pattern), 'not a regular expression')
+      .nullable()
+      .default(null),
+    direct_url: SafeUrlSchema,
+    pick: z.enum(['newest_year', 'direct']).default('newest_year'),
+  })
+  .superRefine((rule, ctx) => {
+    if (rule.pick === 'newest_year' && rule.href_pattern === null && rule.text_pattern === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['href_pattern'],
+        message: 'newest_year edition discovery needs href_pattern or text_pattern',
+      });
+    }
+  });
+export type CountyDirectoryEditionLinkRule = z.infer<typeof CountyDirectoryEditionLinkRuleSchema>;
+
+const PartialEditionDateSchema = z
+  .string()
+  .regex(
+    /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/,
+    'not YYYY, YYYY-MM, or YYYY-MM-DD',
+  );
+
+export const CountyBoardDistrictConfigSchema = z.strictObject({
+  expected_districts: z.int().min(1).max(100),
+  term_end: PartialEditionDateSchema.nullable().default(null),
+});
+export type CountyBoardDistrictConfig = z.infer<typeof CountyBoardDistrictConfigSchema>;
+
+export const CountyLocalDirectoryEntrySchema = z
+  .strictObject({
+    directory: RegisterIdSchema,
+    state: StateCodeSchema,
+    county: text(120),
+    county_geoid: GeoidCountySchema,
+    publisher: text(200),
+    landing_url: SafeUrlSchema,
+    edition_link: CountyDirectoryEditionLinkRuleSchema,
+    format: z.enum(COUNTY_DIRECTORY_FORMATS),
+    shape: z.enum(COUNTY_DIRECTORY_SHAPES),
+    term_date_order: z.enum(COUNTY_TERM_DATE_ORDERS),
+    skip_words: z.array(text(120)).max(200).default([]),
+    expected_refresh_by: IsoDateSchema,
+    turnover_hold_on: IsoDateSchema.nullable().default(null),
+    edition_date: PartialEditionDateSchema.nullable().default(null),
+    last_election_date: IsoDateSchema.nullable().default(null),
+    effective_from: IsoDateSchema.nullable().default(null),
+    expected_kinds: z.array(z.enum(COUNTY_DIRECTORY_UNIT_KINDS)).min(1).max(8),
+    county_board: CountyBoardDistrictConfigSchema.nullable().default(null),
+    column_split: z.boolean().default(false),
+    name_order: z.enum(['first_last', 'last_first']).default('first_last'),
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    const prefix = `${entry.state.toLowerCase()}-`;
+    if (!entry.directory.startsWith(prefix)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['directory'],
+        message: `directory key must start with ${prefix}`,
+      });
+    }
+  });
+export type CountyLocalDirectoryEntry = z.infer<typeof CountyLocalDirectoryEntrySchema>;
+
+export const CountyLocalDirectoriesFileSchema = z
+  .array(CountyLocalDirectoryEntrySchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.directory)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'directory'],
+          message: 'duplicate county local directory key',
+        });
+      }
+      seen.add(row.directory);
+    });
+  });
+export type CountyLocalDirectoriesFile = z.infer<typeof CountyLocalDirectoriesFileSchema>;
+
+/** Loads `<dir>/county-local-directories.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadCountyLocalDirectories(
+  dir: string = dataDir(),
+): Promise<readonly CountyLocalDirectoryEntry[]> {
+  const path = join(dir, COUNTY_LOCAL_DIRECTORIES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, CountyLocalDirectoriesFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Synchronous loader for `<dir>/county-local-directories.yaml`, used to build state reader tables. */
+export function loadCountyLocalDirectoriesSync(
+  dir: string = dataDir(),
+): readonly CountyLocalDirectoryEntry[] {
+  const path = join(dir, COUNTY_LOCAL_DIRECTORIES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = readFileSync(path, 'utf8');
+  const rows = parseYamlWith(raw, dataFileLabel(path), CountyLocalDirectoriesFileSchema);
+  return deepFreeze(rows);
+}
 
 // --- the start of every command ---
 
@@ -2549,6 +2695,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     winnerHolds: loadWinnerHolds,
     termLimits: validateTermLimitsDir,
     precinctMaps: loadPrecinctMaps,
+    countyLocalDirectories: loadCountyLocalDirectories,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

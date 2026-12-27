@@ -7988,4 +7988,394 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     ]);
     expect(tceqDistrictReportUrl('10001')).toContain('districtnumber=10001');
   });
+
+  it('seats up to 15 unsized TX constables and 16 unsized TX justices of the peace from one directory while keeping unsized non-constable offices single-seat, and seats NY town/county/city judges without acting justices', () => {
+    // 1. Texas: unsized constable (cap 15), unsized JP placeholder (cap 16), and unsized mayor (cap 1).
+    const harrisUnit = rowJurisdiction('county:48201', {
+      state: 'TX',
+      kind: 'county',
+      name: 'Harris County',
+    });
+    const franklinUnit = rowJurisdiction('census:470001', {
+      state: 'TN',
+      kind: 'city',
+      name: 'Franklin city',
+    });
+    const constableOffice = rowOffice('tx-harris-county-constable', {
+      jurisdiction_key: harrisUnit.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Harris County Constable',
+      seats: 1,
+      body_size: null,
+      placeholder: false,
+      seat_count_known: false,
+    });
+    const jpOffice = rowOffice('tx-harris-county-justice-of-the-peace', {
+      jurisdiction_key: harrisUnit.source_key,
+      office_type_id: 'trial-judge',
+      title: 'Harris County Justice of the Peace',
+      seats: 1,
+      body_size: null,
+      placeholder: true,
+    });
+    const tnMayorOffice = rowOffice('tn-franklin-mayor', {
+      jurisdiction_key: franklinUnit.source_key,
+      office_type_id: 'mayor',
+      title: 'Mayor of Franklin city',
+      seats: 1,
+      body_size: null,
+      placeholder: false,
+      seat_count_known: false,
+    });
+
+    const firstNames = [
+      'Avery',
+      'Blake',
+      'Casey',
+      'Dana',
+      'Emery',
+      'Finley',
+      'Glenn',
+      'Harper',
+      'Indigo',
+      'Jordan',
+      'Kai',
+      'Logan',
+      'Morgan',
+      'Noel',
+      'Parker',
+      'Quinn',
+    ];
+    const mustHolder = (row: ReturnType<typeof directoryRow>) => {
+      const h = directoryHolderOf(row);
+      if (h === null) throw new Error(`expected DirectoryHolder for ${row.directory}`);
+      return h;
+    };
+    const mkTxHolder = (
+      directory: string,
+      unitName: string,
+      unitKind: 'county' | 'city',
+      officeTitle: string,
+      seat: string | null,
+      idx: number,
+    ) =>
+      mustHolder(
+        directoryRow({
+          directory,
+          unit: {
+            state: unitKind === 'county' ? 'TX' : 'TN',
+            kind: unitKind,
+            name: unitName,
+            county: null,
+          },
+          officeTitle,
+          seat,
+          holder: {
+            full: `${firstNames[idx] ?? 'Alex'} Mercer`,
+            first: firstNames[idx] ?? 'Alex',
+            middle: null,
+            last: 'Mercer',
+            suffix: null,
+            nickname: null,
+          },
+          selection: 'elected',
+          sourceUrl: 'https://www.tcole.texas.gov/report.xlsx',
+          quote: `${unitName} | ${officeTitle} | ${seat ?? ''}`,
+          readOn: '2026-12-24',
+        }),
+      );
+
+    const txPlaced = placeDirectoryRows({
+      rows: [
+        ...Array.from({ length: 15 }, (_, i) =>
+          mkTxHolder(
+            'tx-tcole-constables',
+            'Harris County',
+            'county',
+            'Constable',
+            `Precinct ${String(i + 1)}`,
+            i,
+          ),
+        ),
+        ...Array.from({ length: 16 }, (_, i) =>
+          mkTxHolder(
+            'tx-oca-justices-of-the-peace',
+            'Harris County',
+            'county',
+            'Justice of the Peace',
+            `Precinct ${String(Math.floor(i / 2) + 1)}, Place ${String((i % 2) + 1)}`,
+            i,
+          ),
+        ),
+        mkTxHolder('tn-mtas', 'Franklin city', 'city', 'Mayor', null, 0),
+        mkTxHolder('tn-mtas', 'Franklin city', 'city', 'Mayor', null, 1),
+      ],
+      units: [harrisUnit, franklinUnit],
+      offices: [constableOffice, jpOffice, tnMayorOffice].map(bodyOfficeOf),
+      records: new Map([
+        [
+          constableOffice.slug,
+          { title: constableOffice.title, placeholder: false, seat_count_known: false },
+        ],
+        [jpOffice.slug, { title: jpOffice.title, placeholder: true }],
+        [
+          tnMayorOffice.slug,
+          { title: tnMayorOffice.title, placeholder: false, seat_count_known: false },
+        ],
+      ]),
+      checkedAt: '2026-12-24T03:17:00.000Z',
+      today: '2026-12-24',
+    });
+
+    const txMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: txPlaced.holdings,
+      seats: new Map([
+        [constableOffice.slug, 1],
+        [jpOffice.slug, 1],
+        [tnMayorOffice.slug, 1],
+      ]),
+      placeholderBodies: new Set([constableOffice.slug, jpOffice.slug]),
+      placeholderPageBodies: new Set(),
+      placeholderMaxSeats: new Map([
+        [constableOffice.slug, 15],
+        [jpOffice.slug, 16],
+      ]),
+      derived: [],
+    });
+    const seatedConstables = txMerged.officeholders.filter(
+      (h) => h.office_key === constableOffice.slug,
+    );
+    const seatedJps = txMerged.officeholders.filter((h) => h.office_key === jpOffice.slug);
+    const seatedMayors = txMerged.officeholders.filter((h) => h.office_key === tnMayorOffice.slug);
+    expect(seatedConstables).toHaveLength(15);
+    expect(seatedJps).toHaveLength(16);
+    // Unsized TN mayor is NEVER opened to multiple names.
+    expect(seatedMayors).toHaveLength(0);
+
+    // 16 constables on an unsized constable office exceeds the 15-seat cap and fails closed.
+    const overConstablePlaced = placeDirectoryRows({
+      rows: Array.from({ length: 16 }, (_, i) =>
+        mkTxHolder(
+          'tx-tcole-constables',
+          'Harris County',
+          'county',
+          'Constable',
+          `Precinct ${String(i + 1)}`,
+          i,
+        ),
+      ),
+      units: [harrisUnit],
+      offices: [bodyOfficeOf(constableOffice)],
+      records: new Map([
+        [
+          constableOffice.slug,
+          { title: constableOffice.title, placeholder: false, seat_count_known: false },
+        ],
+      ]),
+      checkedAt: '2026-12-24T03:17:00.000Z',
+      today: '2026-12-24',
+    });
+    const overConstableMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: overConstablePlaced.holdings,
+      seats: new Map([[constableOffice.slug, 1]]),
+      placeholderBodies: new Set([constableOffice.slug]),
+      placeholderPageBodies: new Set(),
+      placeholderMaxSeats: new Map([[constableOffice.slug, 15]]),
+      derived: [],
+    });
+    expect(overConstableMerged.officeholders).toHaveLength(0);
+
+    // 2. New York: town justices (Chautauqua/Ellington, Fulton, Monroe, Montgomery), County Judge
+    // NOT landing on County Executive, and Ellington acting justice refused.
+    const monroeCounty = rowJurisdiction('county:36055', {
+      state: 'NY',
+      kind: 'county',
+      name: 'Monroe County',
+    });
+    const ellingtonTown = rowJurisdiction('census:139368', {
+      state: 'NY',
+      kind: 'township',
+      name: 'Ellington town',
+      parent_key: 'county:36013',
+    });
+    const chautauquaCounty = rowJurisdiction('county:36013', {
+      state: 'NY',
+      kind: 'county',
+      name: 'Chautauqua County',
+    });
+    const nyCountyExec = rowOffice('ny-monroe-county-executive', {
+      jurisdiction_key: monroeCounty.source_key,
+      office_type_id: 'county-executive',
+      title: 'Monroe County Executive',
+      seats: 1,
+      placeholder: false,
+    });
+    const nyCountyJudge = rowOffice('ny-monroe-county-court-judge', {
+      jurisdiction_key: monroeCounty.source_key,
+      office_type_id: 'trial-judge',
+      title: 'Monroe County Court Judge',
+      seats: 6,
+      placeholder: false,
+    });
+    const nyEllingtonJustice = rowOffice('ny-town-justice-of-ellington-town', {
+      jurisdiction_key: ellingtonTown.source_key,
+      office_type_id: 'trial-judge',
+      title: 'Town Justice of Ellington town',
+      seats: 2,
+      placeholder: false,
+    });
+    const nyPlaced = placeDirectoryRows({
+      rows: [
+        mustHolder(
+          directoryRow({
+            directory: 'ny-monroe-towns',
+            unit: { state: 'NY', kind: 'county', name: 'Monroe County', county: null },
+            officeTitle: 'County Judge',
+            holder: {
+              full: 'Avery Vance',
+              first: 'Avery',
+              middle: null,
+              last: 'Vance',
+              suffix: null,
+              nickname: null,
+            },
+            selection: 'elected',
+            sourceUrl: 'https://www.monroecounty.gov/directory.pdf',
+            quote: 'Monroe County | County Judge | Avery Vance',
+            readOn: '2026-12-24',
+          }),
+        ),
+        mustHolder(
+          directoryRow({
+            directory: 'ny-chautauqua-officials',
+            unit: { state: 'NY', kind: 'town', name: 'Ellington', county: 'Chautauqua' },
+            officeTitle: 'Town Justice',
+            holder: {
+              full: 'Casey Quinn',
+              first: 'Casey',
+              middle: null,
+              last: 'Quinn',
+              suffix: null,
+              nickname: null,
+            },
+            selection: 'elected',
+            sourceUrl: 'https://chautauquacountyny.gov/directory.pdf',
+            quote: 'Ellington | Town Justice | Casey Quinn',
+            readOn: '2026-12-24',
+          }),
+        ),
+        mustHolder(
+          directoryRow({
+            directory: 'ny-chautauqua-officials',
+            unit: { state: 'NY', kind: 'town', name: 'Ellington', county: 'Chautauqua' },
+            officeTitle: 'Town Justice',
+            holder: {
+              full: 'Riley Ellis (ACTING)',
+              first: 'Riley',
+              middle: null,
+              last: 'Ellis',
+              suffix: null,
+              nickname: 'ACTING',
+            },
+            selection: 'elected',
+            sourceUrl: 'https://chautauquacountyny.gov/directory.pdf',
+            quote: 'Ellington | Town Justice | Riley Ellis (ACTING)',
+            readOn: '2026-12-24',
+          }),
+        ),
+      ],
+      units: [monroeCounty, chautauquaCounty, ellingtonTown],
+      offices: [nyCountyExec, nyCountyJudge, nyEllingtonJustice].map(bodyOfficeOf),
+      records: new Map([
+        [nyCountyExec.slug, { title: nyCountyExec.title, placeholder: false }],
+        [nyCountyJudge.slug, { title: nyCountyJudge.title, placeholder: false }],
+        [nyEllingtonJustice.slug, { title: nyEllingtonJustice.title, placeholder: false }],
+      ]),
+      checkedAt: '2026-12-24T03:17:00.000Z',
+      today: '2026-12-24',
+    });
+    expect(nyPlaced.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [nyCountyJudge.slug, 'Avery Vance'],
+      [nyEllingtonJustice.slug, 'Casey Quinn'],
+    ]);
+  });
+
+  it('keeps all 5 seats filled when a Texas TCEQ state report meets a 1-name page or Comptroller row', () => {
+    const officePageClash = 'tx-mud-state-report-vs-one-page-name';
+    const officeComptrollerOverlap = 'tx-mud-state-report-vs-comptroller';
+    const mk = (
+      officeKey: string,
+      name: string,
+      kind: RosterHolding['kind'],
+      directory?: string,
+    ): RosterHolding => {
+      const [first = null, last = null] = name.split(' ');
+      return {
+        kind,
+        ...(directory ? { directory } : {}),
+        officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        termEnd: '2028-05-06',
+        website: null,
+        sinceProof: null,
+        termEndProof: null,
+        proof: {
+          source_url:
+            directory === 'tx-tceq-water-reports'
+              ? 'https://www14.tceq.texas.gov/iwud/reports/index.cfm?districtnumber=50001'
+              : 'https://example-mud.org/board',
+          quote: `${name} | Director`,
+          confidence: 'medium',
+          checked_at: '2026-12-26T00:00:00.000Z',
+        },
+      };
+    };
+
+    const fiveDirectors = [
+      'Alice Mercer',
+      'Brian Holloway',
+      'Carla Bennett',
+      'David Foster',
+      'Elena Morales',
+    ];
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      derived: [],
+      holdings: [
+        mk(officePageClash, 'Zoe Other', 'body_page'),
+        ...fiveDirectors.map((n) => mk(officePageClash, n, 'directory', 'tx-tceq-water-reports')),
+        mk(officeComptrollerOverlap, 'Alice Mercer', 'special_district', 'tx-comptroller'),
+        ...fiveDirectors.map((n) =>
+          mk(officeComptrollerOverlap, n, 'directory', 'tx-tceq-water-reports'),
+        ),
+      ],
+      seats: new Map([
+        [officePageClash, 5],
+        [officeComptrollerOverlap, 5],
+      ]),
+    });
+
+    const byOffice = (key: string) =>
+      merged.officeholders
+        .filter((h) => h.office_key === key)
+        .map((h) => merged.people.find((p) => p.source_key === h.person_key)?.name ?? '')
+        .sort();
+
+    // State report (5) + page (1 other name) never drops the board to 1 name.
+    expect(byOffice(officePageClash)).toHaveLength(5);
+    expect(byOffice(officePageClash)).toContain('Zoe Other');
+    // State report (5) + Comptroller (1 of the same 5) confirms the overlap and keeps all 5 right directors.
+    expect(byOffice(officeComptrollerOverlap)).toEqual(fiveDirectors);
+  });
 });

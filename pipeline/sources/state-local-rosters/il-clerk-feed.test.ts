@@ -497,4 +497,41 @@ describe('Illinois county clerk JSONP feed reader (Will & Macoupin)', () => {
     );
     expect(challengeRead.kind).toBe('fetch_error');
   });
+
+  it('classifies school board Vice President before President', () => {
+    const payload = JSON.stringify({
+      districts: [
+        {
+          name: 'Plainfield Community Consolidated School District 202',
+          jurisdictionLevel: 'School District',
+          vrSystemCode: 'SC',
+          offices: [
+            {
+              title: 'School Board Vice President',
+              nextElectionDate: 'Apr 6, 2027 12:00:00 AM',
+              termLength: 4,
+              officeHolder: { ballotDisplay: 'Morgan Reid' },
+            },
+            {
+              title: 'School Board President',
+              nextElectionDate: 'Apr 6, 2027 12:00:00 AM',
+              termLength: 4,
+              officeHolder: { ballotDisplay: 'Jordan Alvarez' },
+            },
+          ],
+        },
+      ],
+    });
+    const parsed = parseIlClerkFeedWithStats(`cb(${payload})`, {
+      directory: 'il-will-clerk-feed',
+      county: 'Will',
+      sourceUrl: WILL_CLERK_FEED_URL,
+      readOn: '2026-12-27',
+    });
+    expect(parsed.ok).toBe(true);
+    expect(parsed.rows.map((r) => [r.holder?.full, r.role])).toEqual([
+      ['Jordan Alvarez', 'President'],
+      ['Morgan Reid', 'Vice President'],
+    ]);
+  });
 });

@@ -426,21 +426,24 @@ export type DallasDistrictPdfLink = {
   readonly year: number;
 };
 
-/** Discovers current-year special-district governing-body PDF links on the Dallas County index page. */
+/** Discovers special-district governing-body PDF links from the newest available year folder on the Dallas County index page. */
 export function discoverTxDallasDistrictPdfLinks(
   html: string,
   opts: { readonly baseUrl?: string; readonly year?: number } = {},
 ): readonly DallasDistrictPdfLink[] {
   const baseUrl = opts.baseUrl ?? TX_DALLAS_TAX_INDEX_URL;
-  const targetYear = opts.year ?? 2026;
-  const yearSegment = `/${String(targetYear)}/`;
+  const maxYear = opts.year ?? Number.POSITIVE_INFINITY;
   const $ = load(html);
   const seen = new Set<string>();
-  const out: DallasDistrictPdfLink[] = [];
+  const candidates: DallasDistrictPdfLink[] = [];
 
   $('a[href]').each((_, el) => {
     const href = $(el).attr('href')?.trim() ?? '';
-    if (!/\.pdf(?:\?|$)/iu.test(href) || !href.includes(yearSegment)) return;
+    if (!/\.pdf(?:\?|$)/iu.test(href)) return;
+    const yearMatch = href.match(/\/(20\d{2})\//u);
+    if (yearMatch?.[1] === undefined) return;
+    const linkYear = Number.parseInt(yearMatch[1], 10);
+    if (!Number.isFinite(linkYear) || linkYear > maxYear) return;
     const label = words($(el).text());
     const combined = `${label} ${decodeURIComponent(href)}`;
     if (!DALLAS_SPECIAL_DISTRICT_RE.test(combined) || DALLAS_NON_DISTRICT_RE.test(combined)) return;
@@ -457,12 +460,15 @@ export function discoverTxDallasDistrictPdfLinks(
                 .replace(/[_-]+/gu, ' '),
             );
       if (districtName === '' || looksPersonal(districtName)) return;
-      out.push({ districtName, url, year: targetYear });
+      candidates.push({ districtName, url, year: linkYear });
     } catch {
       // ignore invalid URLs
     }
   });
 
+  if (candidates.length === 0) return [];
+  const newestYear = Math.max(...candidates.map((c) => c.year));
+  const out = candidates.filter((c) => c.year === newestYear);
   out.sort((a, b) => byteOrder(a.districtName, b.districtName) || byteOrder(a.url, b.url));
   return out;
 }
@@ -564,10 +570,8 @@ export async function readTxDallasTaxDistricts(
   const indexRes = await streamBytes(ctx, TX_DALLAS_TAX_INDEX_URL);
   if (indexRes.kind !== 'ok') return { ...indexRes.read, directory };
 
-  const year = Number(ctx.today.slice(0, 4));
   const links = discoverTxDallasDistrictPdfLinks(Buffer.from(indexRes.bytes).toString('utf8'), {
     baseUrl: indexRes.finalUrl,
-    year,
   });
   if (links.length === 0) {
     return { kind: 'format', directory, url: indexRes.finalUrl };

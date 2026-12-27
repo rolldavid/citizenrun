@@ -659,10 +659,10 @@ function normalizeClerkOffice(
 
   if (unit.kind === 'school_district') {
     if (/\b(?:board|member|trustee|president|secretary)\b/iu.test(title)) {
-      const role = /\bpresident\b/iu.test(title)
-        ? 'President'
-        : /\bvice\s+president\b/iu.test(title)
-          ? 'Vice President'
+      const role = /\bvice[-\s]+president\b/iu.test(title)
+        ? 'Vice President'
+        : /\bpresident\b/iu.test(title)
+          ? 'President'
           : /\bsecretary\b/iu.test(title)
             ? 'Secretary'
             : null;

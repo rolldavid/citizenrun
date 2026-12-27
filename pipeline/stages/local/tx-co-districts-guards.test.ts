@@ -41,7 +41,7 @@ function holding(
 }
 
 describe('TX/CO special-district precedence and month-term guards', () => {
-  it('NEVER lets a state TCEQ report or county tax list overwrite a district own official page', () => {
+  it('NEVER lets a state TCEQ report or county tax list overwrite a full district own official page', () => {
     const officeKey = 'tx-example-mud-1-director';
     const ownPageHoldings: RosterHolding[] = [
       holding({ officeKey, name: 'Jordan Alvarez', kind: 'body_page' }),
@@ -76,42 +76,60 @@ describe('TX/CO special-district precedence and month-term guards', () => {
         },
       }),
     ];
-    const sharedDirHoldings: RosterHolding[] = [
-      holding({
-        officeKey,
-        name: 'Shared Dir Person',
-        kind: 'directory',
-        directory: TX_DISTRICT_DIRECTORIES.key,
-        proof: {
-          source_url: 'https://districtdirectory.org/example-mud-1/',
-          quote: 'EXAMPLE MUD 1 | Shared Dir Person',
-          confidence: 'medium',
-          checked_at: '2026-12-26T00:00:00.000Z',
-        },
-      }),
-    ];
 
     const merged = mergeRosterHolders({
       people: [],
       officeholders: [],
       derived: [],
-      holdings: [
-        ...tceqReportHoldings,
-        ...countyListHoldings,
-        ...sharedDirHoldings,
-        ...ownPageHoldings,
-      ],
-      seats: new Map([[officeKey, 5]]),
+      holdings: [...tceqReportHoldings, ...countyListHoldings, ...ownPageHoldings],
+      seats: new Map([[officeKey, 3]]),
     });
 
     const seatedNames = merged.officeholders
       .map((h) => merged.people.find((p) => p.source_key === h.person_key)?.name)
       .sort();
     expect(seatedNames).toEqual(['Casey Lane', 'Jordan Alvarez', 'Morgan Reid']);
-    expect(merged.counts['roster_fallback_skipped']).toBe(3);
+    expect(merged.counts['roster_fallback_superseded']).toBe(2);
   });
 
-  it('allows TCEQ state report to fill an open board that no other source names, and protects Census own-site boards', () => {
+  it('lets TCEQ state report fill open seats instead of dropping a 5-member board to 1 when another list has a partial roster', () => {
+    const officeKey = 'tx-partial-mud-5-director';
+    const reportNames = [
+      'Alice Mercer',
+      'Brian Holloway',
+      'Carla Bennett',
+      'David Foster',
+      'Elena Morales',
+    ];
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      derived: [],
+      holdings: [
+        holding({ officeKey, name: 'Other Page Name', kind: 'body_page' }),
+        ...reportNames.map((name) =>
+          holding({
+            officeKey,
+            name,
+            kind: 'directory',
+            directory: TX_TCEQ_WATER_REPORTS.key,
+            proof: {
+              source_url: 'https://www14.tceq.texas.gov/iwud/reports/index.cfm?districtnumber=999',
+              quote: `PARTIAL MUD 5 | ${name}`,
+              confidence: 'medium',
+              checked_at: '2026-12-26T00:00:00.000Z',
+            },
+          }),
+        ),
+      ],
+      seats: new Map([[officeKey, 5]]),
+    });
+
+    expect(merged.officeholders).toHaveLength(5);
+    expect(merged.counts['roster_fallback_superseded']).toBe(1);
+  });
+
+  it('allows TCEQ state report to fill an open board that no other source names, and protects full Census own-site boards', () => {
     const openOffice = 'tx-open-mud-9-director';
     const censusSiteOffice = 'tx-bridgestone-mud-director';
     const merged = mergeRosterHolders({
@@ -140,7 +158,7 @@ describe('TX/CO special-district precedence and month-term guards', () => {
       ],
       seats: new Map([
         [openOffice, 5],
-        [censusSiteOffice, 5],
+        [censusSiteOffice, 1],
       ]),
     });
 
@@ -151,6 +169,7 @@ describe('TX/CO special-district precedence and month-term guards', () => {
     }
     expect(byOffice.get(openOffice)).toEqual(['Avery Brooks']);
     expect(byOffice.get(censusSiteOffice)).toEqual(['Riley Wilson']);
+    expect(TX_DISTRICT_DIRECTORIES.key).toBe('tx-district-directory');
   });
 
   it('resolves Texas even-year May/November month-only term ends in districtHoldings', () => {

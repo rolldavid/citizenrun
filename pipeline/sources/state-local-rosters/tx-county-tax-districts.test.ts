@@ -82,6 +82,14 @@ describe('Texas county tax-office district lists and Census-address sites', () =
     expect(firstLink?.districtName).toBe('Dallas County Flood Control District 1');
     if (firstLink === undefined) throw new Error('expected a Dallas district PDF link');
 
+    // On Jan 1, 2027 (before 2027 papers are posted), picks the newest available year folder (2026).
+    const linksIn2027 = discoverTxDallasDistrictPdfLinks(html);
+    expect(linksIn2027).toHaveLength(1);
+    expect(linksIn2027[0]?.year).toBe(2026);
+    const linksWith2027Max = discoverTxDallasDistrictPdfLinks(html, { year: 2027 });
+    expect(linksWith2027Max).toHaveLength(1);
+    expect(linksWith2027Max[0]?.year).toBe(2026);
+
     const text = [
       'Governing Body Information',
       'Dallas County Flood Control District 1',

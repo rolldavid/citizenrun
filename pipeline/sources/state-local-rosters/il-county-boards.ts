@@ -352,17 +352,24 @@ export type NovemberBoardWinner = {
 };
 
 export type CountyBoardParseOutcome = {
-  readonly status: 'ok' | 'over_capacity' | 'stale_page' | 'lagging_unverified' | 'empty';
+  readonly status:
+    'ok' | 'over_capacity' | 'under_capacity' | 'stale_page' | 'lagging_unverified' | 'empty';
   readonly rows: DirectoryRow[];
   readonly parsedCount: number;
   readonly expectedSeats: number;
 };
 
 const STAFF_OR_COMMITTEE_SKIP =
-  /\b(?:committee\s+member|advisory|liaison|clerk\s+to\s+the\s+board|county\s+clerk|circuit\s+clerk|county\s+administrator|administrator|secretary\s+to|executive\s+assistant|administrative\s+assistant|assistant|deputy|staff|director|coordinator|attorney|counsel|engineer|treasurer|sheriff|coroner|auditor|recorder|assessor|superintendent|public\s+defender|probation|foia\s+officer|it\s+manager|minutes|agenda|calendar|meeting\s+schedule|contact\s+us|board\s+committees?|standing\s+committees?|committee\s+assignments?)\b/iu;
+  /\b(?:committee\s+member|advisory|liaison|clerk\s+(?:to|of)\s+the\s+board|county\s+board\s+clerk|county\s+clerk|circuit\s+clerk|county\s+administrator|administrator|administration|board\s+secretary|secretary\s+to|executive\s+assistant|administrative\s+assistant|assistant|deputy|office\s+manager|receptionist|staff|director|coordinator|attorney|counsel|engineer|treasurer|sheriff|coroner|auditor|recorder|assessor|superintendent|public\s+defender|probation|foia\s+officer|it\s+manager|minutes|agenda|calendar|meeting\s+schedule|contact\s+us|board\s+committees?|standing\s+committees?|committee\s+assignments?)\b/iu;
 
 const COMMITTEE_SECTION_HEADING =
   /\b(?:board\s+committees?|standing\s+committees?|committee\s+assignments?|advisory\s+boards?|appointed\s+boards?|meeting\s+dates?|past\s+members?|former\s+members?)\b/iu;
+
+const STAFF_SECTION_HEADING =
+  /^(?:(?:county\s+board\s+|board\s+|administrative\s+|office\s+|support\s+)?staff|(?:county\s+)?administration|clerk\s+(?:to|of)\s+the\s+board|county\s+clerk|board\s+secretary|other\s+elected\s+officials?|county\s+officials?|department\s+heads?|contact\s+(?:us|information))$/iu;
+
+const NON_PERSON_UI_TOKEN =
+  /\b(?:accessibility|toolbar|sitemap|navigation|navbar|sidebar|widget|dropdown|breadcrumb|hyperlink|webpage|website|homepage|portal|downloads?|calendar|agendas?|minutes|packets|ordinances|resolutions|directory|departments?|division|government|services|resources|documents|information|overview|copyright|disclaimer|privacy|feedback|subscribe|unsubscribe|newsletter|facebook|youtube|twitter|instagram|linkedin|search|login|logout|menu|maps?|county|illinois|districts?|precincts?|townships?|committees?|boards?|commissions?|commissioners?|members?|chair(?:man|woman|person)?|officials?|elected|appointed|staff|administration|administrative|offices?|hours|address|phone|email|contacts?|meetings?|schedule|budget|finance|elections?|zoning|planning|courthouse|building|terms?|expires?|expired|ending|pdf|faqs?|click|here|view|read|more|learn|home|skip|main|content|share|print|translate|contrast|font|zoom)\b/iu;
 
 const VACANT_TEXT =
   /\b(?:vacant|vacancy|open\s+seat|unfilled|tbd|to\s+be\s+(?:filled|appointed)|no\s+member)\b/iu;
@@ -421,8 +428,22 @@ function extractParty(text: string): string | null {
 }
 
 function extractTermEnd(text: string): string | null {
+  // Check explicit year ranges FIRST so "Term: 2024-2028" returns 2028, never the start year 2024.
+  const range = text.match(/\b20\d{2}\s*(?:[-–—]|to)\s*(20\d{2})\b/iu);
+  if (range?.[1] !== undefined) return range[1];
+  const slash = text.match(
+    /\b(?:term(?:\s+(?:expires?|ends?|ending))?|expires?)\s*:?\s*(\d{1,2})\/(?:(\d{1,2})\/)?(20\d{2})\b/iu,
+  );
+  if (slash?.[1] !== undefined && slash[3] !== undefined) {
+    const year = slash[3];
+    if (slash[2] !== undefined) {
+      const iso = `${year}-${slash[1].padStart(2, '0')}-${slash[2].padStart(2, '0')}`;
+      if (IsoDateSchema.safeParse(iso).success) return iso;
+    }
+    return year;
+  }
   const explicit = text.match(
-    /\b(?:term\s+(?:expires?|ends?|ending)|expires?)\s*:?\s*(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})?,?\s*)?(20\d{2})\b/iu,
+    /\b(?:term(?:\s+(?:expires?|ends?|ending))?|expires?)\s*:?\s*(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})?,?\s*)?(20\d{2})\b/iu,
   );
   if (explicit?.[3] !== undefined) {
     const year = explicit[3];
@@ -449,24 +470,86 @@ function extractTermEnd(text: string): string | null {
     }
     return year;
   }
-  const range = text.match(/\b20\d{2}\s*[-–]\s*(20\d{2})\b/u);
-  if (range?.[1] !== undefined) return range[1];
   return null;
 }
 
+const SUFFIX_ONLY_RE = /^(?:Jr\.?|Sr\.?|II|III|IV|V|Ph\.?D\.?|M\.?D\.?|Esq\.?)$/iu;
+
+/** Converts `Last, First [Middle]` (and `Last, First, Jr.`) into `First [Middle] Last`. */
+function normalizeLastFirst(cleaned: string): string {
+  const twoComma = cleaned.match(
+    /^([A-Za-z][A-Za-z'’-]+(?:\s+[A-Za-z][A-Za-z'’-]+)?),\s+([^,]+),\s*(Jr\.?|Sr\.?|II|III|IV|V)$/iu,
+  );
+  if (twoComma?.[1] !== undefined && twoComma[2] !== undefined && twoComma[3] !== undefined) {
+    const first = words(twoComma[2]);
+    const last = words(twoComma[1]);
+    const suffix = words(twoComma[3]);
+    if (first !== '' && last !== '') return `${first} ${last}, ${suffix}`;
+  }
+  const suffixMiddle = cleaned.match(
+    /^([A-Za-z][A-Za-z'’-]+(?:\s+[A-Za-z][A-Za-z'’-]+)?),\s*(Jr\.?|Sr\.?|II|III|IV|V),\s+([^,]+)$/iu,
+  );
+  if (
+    suffixMiddle?.[1] !== undefined &&
+    suffixMiddle[2] !== undefined &&
+    suffixMiddle[3] !== undefined
+  ) {
+    const first = words(suffixMiddle[3]);
+    const last = words(suffixMiddle[1]);
+    const suffix = words(suffixMiddle[2]);
+    if (first !== '' && last !== '') return `${first} ${last}, ${suffix}`;
+  }
+  const oneComma = cleaned.match(
+    /^([A-Za-z][A-Za-z'’-]+(?:\s+[A-Za-z][A-Za-z'’-]+)?),\s+([A-Za-z][A-Za-z.'’"-]*(?:\s+[A-Za-z][A-Za-z.'’"-]*){0,3})$/u,
+  );
+  if (oneComma?.[1] !== undefined && oneComma[2] !== undefined) {
+    const last = words(oneComma[1]);
+    const right = words(oneComma[2]);
+    if (right !== '' && !SUFFIX_ONLY_RE.test(right)) {
+      const trailingSuffix = right.match(/^(.+?)\s+(Jr\.?|Sr\.?|II|III|IV|V)$/iu);
+      if (trailingSuffix?.[1] !== undefined && trailingSuffix[2] !== undefined) {
+        return `${words(trailingSuffix[1])} ${last}, ${trailingSuffix[2]}`;
+      }
+      return `${right} ${last}`;
+    }
+  }
+  return cleaned;
+}
+
 function cleanCandidateName(raw: string): string {
-  return words(
+  const stripped = words(
     stripContactTokens(raw)
       .replace(/\*+/gu, '')
-      .replace(/\b(?:District|Dist\.?)\s*#?\s*(?:\d{1,2}|[A-N])\b.*$/iu, '')
-      .replace(/\b(?:County\s+Board\s+)?(?:Vice[-\s]?)?Chair(?:man|woman|person)?\b/giu, '')
-      .replace(/\b(?:County\s+Board\s+)?(?:Member|Commissioner)\b/giu, '')
+      .replace(/\b(?:District|Dist\.?|Ward)\s*#?\s*(?:\d{1,2}|[A-N])\b.*$/iu, '')
+      .replace(/\b(?:County\s+)?(?:Board\s+)?(?:Vice[-\s]?)?Chair(?:man|woman|person)?\b/giu, '')
+      .replace(/\b(?:County\s+)?(?:Board\s+)?(?:Member|Commissioner)\b/giu, '')
       .replace(/\(([RD]|Democrat(?:ic)?|Republican|Independent)\)/giu, '')
       .replace(/[-–]\s*(?:Democrat(?:ic)?|Republican|Independent)\b.*$/iu, '')
-      .replace(/\b(?:Term\s+(?:Expires?|Ends?)|Expires?)\b.*$/iu, '')
-      .replace(/\b20\d{2}\s*[-–]\s*20\d{2}\b/gu, '')
+      .replace(/\b(?:Term(?:\s+(?:Expires?|Ends?|Ending|Length|Dates?))?|Expires?)\b.*$/iu, '')
+      .replace(/\b20\d{2}\s*(?:[-–—]|to)\s*20\d{2}\b/giu, '')
       .replace(/^[,;:|–—\s-]+|[,;:|–—\s-]+$/gu, ''),
   );
+  return normalizeLastFirst(stripped);
+}
+
+function hasBoardMemberContext(
+  safeContext: string,
+  inheritedSeat: string | null,
+  inheritedRole: 'Chair' | 'Vice Chair' | null,
+  tableHasBoardHeader: boolean,
+): boolean {
+  if (inheritedSeat !== null || inheritedRole !== null || tableHasBoardHeader) return true;
+  if (extractSeatLabel(safeContext) !== null) return true;
+  if (extractRole(safeContext).role !== null) return true;
+  if (extractTermEnd(safeContext) !== null) return true;
+  if (extractParty(safeContext) !== null) return true;
+  return /\b(?:board\s+member|county\s+board|commissioner|representative|rep\.?|member|at[-\s]?large)\b/iu.test(
+    safeContext,
+  );
+}
+
+function minRequiredMembers(expectedSeats: number): number {
+  return Math.max(2, Math.ceil(expectedSeats * 0.5));
 }
 
 type ParsedMemberCandidate = {
@@ -520,13 +603,25 @@ export function parseIlCountyBoardHtml(
     };
   }
 
-  const $ = load(html);
-  $('script, style, noscript, nav, header, footer, aside, form, iframe').remove();
+  // Insert spaces at line breaks and block element boundaries so adjacent text never glues
+  // together (e.g., "Alice Smith<br>Term: 2028" -> "Alice Smith Term: 2028").
+  const spacedHtml = html
+    .replace(/<br\s*\/?>/giu, ' ')
+    .replace(
+      /<\/?(?:p|div|li|tr|td|th|h[1-6]|dt|dd|section|article|hr|blockquote|address)\b[^>]*>/giu,
+      (tag) => ` ${tag} `,
+    );
+  const $ = load(spacedHtml);
+  // Keep <form> intact because ASP.NET pages wrap their entire body inside one <form>.
+  $(
+    'script, style, noscript, nav, header, footer, aside, iframe, select, option, textarea',
+  ).remove();
 
-  // Remove trailing committee sections so committee lists never mix into board members.
-  $('h2, h3, h4').each((_, heading) => {
+  // Remove trailing committee and staff sections so non-board lists never mix into members.
+  $('h1, h2, h3, h4, h5, h6').each((_, heading) => {
     const label = words($(heading).text());
-    if (!COMMITTEE_SECTION_HEADING.test(label)) return;
+    if (extractSeatLabel(label) !== null) return;
+    if (!COMMITTEE_SECTION_HEADING.test(label) && !STAFF_SECTION_HEADING.test(label)) return;
     const nextSiblings = $(heading).nextAll();
     $(heading).remove();
     nextSiblings.remove();
@@ -534,48 +629,71 @@ export function parseIlCountyBoardHtml(
 
   const candidates: ParsedMemberCandidate[] = [];
   const seenNames = new Set<string>();
+  const refusedNames = new Set<string>();
   const termState = { sawAnyTermEnd: false, sawActiveTermEnd: false };
 
   const pushCandidate = (
     rawNameText: string,
     contextText: string,
     inheritedSeat: string | null,
-  ): void => {
+    inheritedRole: 'Chair' | 'Vice Chair' | null = null,
+    tableHasBoardHeader = false,
+  ): boolean => {
     const safeContext = stripContactTokens(contextText);
-    if (VACANT_TEXT.test(rawNameText) || STAFF_OR_COMMITTEE_SKIP.test(rawNameText)) return;
     const cleaned = cleanCandidateName(rawNameText);
-    if (cleaned === '' || looksPersonal(cleaned)) return;
-
+    if (cleaned === '' || looksPersonal(cleaned) || NON_PERSON_UI_TOKEN.test(cleaned)) {
+      return false;
+    }
     const holder = cleanHolder(cleaned);
-    if (holder === null) return;
+    if (holder === null) return false;
 
     const key = holder.full.toLowerCase();
-    if (seenNames.has(key)) return;
+    if (refusedNames.has(key) || seenNames.has(key)) return false;
+
+    const isExplicitBoardMember =
+      /\b(?:county\s+board\s+member|board\s+member|county\s+commissioner|commissioner)\b/iu.test(
+        safeContext,
+      );
+    if (
+      VACANT_TEXT.test(rawNameText) ||
+      STAFF_OR_COMMITTEE_SKIP.test(rawNameText) ||
+      (STAFF_OR_COMMITTEE_SKIP.test(safeContext) && !isExplicitBoardMember)
+    ) {
+      refusedNames.add(key);
+      return false;
+    }
 
     const termEnd = extractTermEnd(safeContext);
     if (termEnd !== null) {
       termState.sawAnyTermEnd = true;
-      if (isTermExpiredBeforeHandover(termEnd, options.readOn)) return;
+      if (isTermExpiredBeforeHandover(termEnd, options.readOn)) {
+        refusedNames.add(key);
+        return false;
+      }
       termState.sawActiveTermEnd = true;
+    }
+
+    if (!hasBoardMemberContext(safeContext, inheritedSeat, inheritedRole, tableHasBoardHeader)) {
+      return false;
     }
 
     const seat = extractSeatLabel(safeContext) ?? inheritedSeat;
     const roleInfo = extractRole(safeContext);
+    const role = roleInfo.role ?? inheritedRole;
     const party = extractParty(safeContext);
     const isSeparateChair =
-      target.separateChair === true &&
-      roleInfo.role === 'Chair' &&
-      (seat === null || roleInfo.isChairOnly);
+      target.separateChair === true && role === 'Chair' && (seat === null || roleInfo.isChairOnly);
 
     seenNames.add(key);
     candidates.push({
       fullName: holder.full,
       seat,
-      role: roleInfo.role,
+      role,
       isSeparateChair,
       party,
       termEnd,
     });
+    return true;
   };
 
   // Strategy 1: Table rows (TablePress, Revize tables, plain HTML tables).
@@ -588,9 +706,12 @@ export function parseIlCountyBoardHtml(
       return;
     }
     let tableDistrict: string | null = null;
+    let tableHasBoardHeader = false;
+    let stoppedAtStaff = false;
     $(tableEl)
       .find('tr')
       .each((__, tr) => {
+        if (stoppedAtStaff) return;
         const cells = $(tr)
           .find('th, td')
           .map((___, cell) => words($(cell).text()))
@@ -600,7 +721,13 @@ export function parseIlCountyBoardHtml(
 
         const rowText = cells.join(' | ');
         if (cells.length === 1) {
-          const d = extractSeatLabel(cells[0] ?? '');
+          const only = cells[0] ?? '';
+          if (STAFF_SECTION_HEADING.test(only) || COMMITTEE_SECTION_HEADING.test(only)) {
+            tableDistrict = null;
+            stoppedAtStaff = true;
+            return;
+          }
+          const d = extractSeatLabel(only);
           if (d !== null) {
             tableDistrict = d;
             return;
@@ -610,60 +737,152 @@ export function parseIlCountyBoardHtml(
           /^(?:name|member(?:\s+name)?|board\s+member|district|commissioner|title|position|role|office|party|email|phone|contact|address|term(?:\s+(?:expires?|ends?))?)$/iu;
         const allTh = $(tr).find('td').length === 0 && $(tr).find('th').length > 0;
         if (allTh || cells.every((c) => headerCellPattern.test(c))) {
+          if (/\b(?:member|district|commissioner|term)\b/iu.test(rowText)) {
+            tableHasBoardHeader = true;
+          }
           return;
         }
         if (
           STAFF_OR_COMMITTEE_SKIP.test(rowText) &&
-          !/\b(?:board\s+member|commissioner|district\s+\d)\b/iu.test(rowText)
+          !/\b(?:county\s+board\s+member|board\s+member|county\s+commissioner|commissioner)\b/iu.test(
+            rowText,
+          )
         ) {
+          // Record any person name on the staff row as refused so a later block never re-adds it.
+          for (const cell of cells.slice(0, 3)) {
+            const maybe = cleanCandidateName(cell);
+            const h = maybe !== '' && !NON_PERSON_UI_TOKEN.test(maybe) ? cleanHolder(maybe) : null;
+            if (h !== null) refusedNames.add(h.full.toLowerCase());
+          }
           return;
         }
         // Try each cell for a clean person name (commonly column 0 or column 1 after District).
         for (const cell of cells.slice(0, 3)) {
           const maybe = cleanCandidateName(cell);
-          if (maybe !== '' && cleanHolder(maybe) !== null) {
-            pushCandidate(cell, rowText, tableDistrict);
+          if (maybe !== '' && !NON_PERSON_UI_TOKEN.test(maybe) && cleanHolder(maybe) !== null) {
+            pushCandidate(cell, rowText, tableDistrict, null, tableHasBoardHeader);
             break;
           }
         }
       });
   });
 
-  // Strategy 2: Structured member cards / Revize / WordPress / Elementor / Divi blocks.
+  // Strategy 2: Structured member cards / Revize / WordPress / Elementor / Divi / Bootstrap blocks.
   if (candidates.length === 0) {
+    const CARD_SELECTOR =
+      'article, .card, .member, .board-member, .et_pb_team_member, .et_pb_blurb, .elementor-widget-container, .staff-member, .directory-item';
+    const visitedNodes = new Set<object>();
+    const markTreeVisited = (root: unknown): void => {
+      if (root === null || typeof root !== 'object') return;
+      visitedNodes.add(root);
+      $(root as never)
+        .find('*')
+        .each((__, child) => {
+          visitedNodes.add(child);
+        });
+    };
+
     let activeDistrict: string | null = null;
-    $(
-      'h2, h3, h4, article, .card, .member, .board-member, .et_pb_team_member, .et_pb_blurb, .elementor-widget-container, .staff-member, .directory-item, li, p',
-    ).each((_, el) => {
+    let pendingRole: 'Chair' | 'Vice Chair' | null = null;
+    $(`h2, h3, h4, h5, ${CARD_SELECTOR}, li, p`).each((_, el) => {
+      if (visitedNodes.has(el)) return;
       const tag = el.tagName.toLowerCase();
       const text = words($(el).text());
-      if (text === '' || text.length > 600) return;
+      if (text === '' || text.length > 700) return;
 
-      if (tag === 'h2' || tag === 'h3' || tag === 'h4') {
+      const isHeading = tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'h5';
+      if (isHeading) {
+        if (STAFF_SECTION_HEADING.test(text) || COMMITTEE_SECTION_HEADING.test(text)) {
+          activeDistrict = null;
+          pendingRole = null;
+          return;
+        }
         const d = extractSeatLabel(text);
         if (d !== null && text.length < 40) {
-          activeDistrict = d;
+          const maybeName = cleanCandidateName(text);
+          if (
+            maybeName === '' ||
+            NON_PERSON_UI_TOKEN.test(maybeName) ||
+            cleanHolder(maybeName) === null
+          ) {
+            activeDistrict = d;
+            pendingRole = null;
+            return;
+          }
+        }
+        const roleOnly = extractRole(text);
+        if (roleOnly.role !== null && text.length < 40) {
+          const maybeName = cleanCandidateName(text);
+          if (
+            maybeName === '' ||
+            NON_PERSON_UI_TOKEN.test(maybeName) ||
+            cleanHolder(maybeName) === null
+          ) {
+            pendingRole = roleOnly.role;
+            return;
+          }
+        }
+      }
+
+      const isExplicitCard = $(el).is(CARD_SELECTOR);
+      if (isExplicitCard) {
+        // Skip outer wrapper cards that contain nested card elements; process innermost cards.
+        if ($(el).find(CARD_SELECTOR).length > 0) return;
+        markTreeVisited(el);
+        const nameNode = $(el)
+          .find('h2, h3, h4, h5, .name, .member-name, .card-title, strong, b')
+          .first();
+        const nameText = words(nameNode.text());
+        const candidateText = nameText !== '' && nameText.length <= 80 ? nameText : text;
+        if (
+          STAFF_OR_COMMITTEE_SKIP.test(text) &&
+          !/\b(?:county\s+board\s+member|board\s+member|county\s+commissioner|commissioner)\b/iu.test(
+            text,
+          )
+        ) {
+          activeDistrict = null;
+        }
+        const added = pushCandidate(candidateText, text, activeDistrict, pendingRole);
+        if (added) pendingRole = null;
+        return;
+      }
+
+      if (isHeading) {
+        // Check if this heading sits inside a small single-member container (e.g. Bootstrap div)
+        // so we read the whole card's term, district, role, and staff cues BEFORE emitting.
+        const parent = $(el).parent();
+        const parentNode = parent.get(0);
+        const parentTag = parentNode?.tagName.toLowerCase() ?? '';
+        const parentText = parentNode ? words(parent.text()) : '';
+        if (
+          parentNode !== undefined &&
+          (parentTag === 'div' || parentTag === 'section' || parentTag === 'li') &&
+          parentText.length > text.length &&
+          parentText.length <= 500 &&
+          parent.find('h2, h3, h4, h5').length === 1
+        ) {
+          markTreeVisited(parentNode);
+          if (
+            STAFF_OR_COMMITTEE_SKIP.test(parentText) &&
+            !/\b(?:county\s+board\s+member|board\s+member|county\s+commissioner|commissioner)\b/iu.test(
+              parentText,
+            )
+          ) {
+            activeDistrict = null;
+          }
+          const added = pushCandidate(text, parentText, activeDistrict, pendingRole);
+          if (added) pendingRole = null;
           return;
         }
       }
 
-      if (tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'p' || tag === 'li') {
-        // Avoid parsing giant container blocks twice; prefer leaf or strong/heading labels.
+      if (isHeading || tag === 'p' || tag === 'li') {
         const strong = words($(el).find('strong, b').first().text());
         const targetText = strong !== '' && strong.length <= 60 ? strong : text;
         if (targetText.length <= 120) {
-          pushCandidate(targetText, text, activeDistrict);
+          const added = pushCandidate(targetText, text, activeDistrict, pendingRole);
+          if (added) pendingRole = null;
         }
-        return;
-      }
-
-      // Card-like container: look for its primary heading or strong name element.
-      const nameNode = $(el)
-        .find('h2, h3, h4, h5, .name, .member-name, .card-title, strong')
-        .first();
-      const nameText = words(nameNode.text());
-      if (nameText !== '' && nameText.length <= 80) {
-        pushCandidate(nameText, text, activeDistrict);
       }
     });
   }
@@ -683,6 +902,16 @@ export function parseIlCountyBoardHtml(
   if (boardMembers.length > target.expectedSeats) {
     return {
       status: 'over_capacity',
+      rows: [],
+      parsedCount: boardMembers.length,
+      expectedSeats: target.expectedSeats,
+    };
+  }
+
+  // Minimum-coverage guard: refuse partial/broken scrapes yielding far fewer names than seats.
+  if (boardMembers.length < minRequiredMembers(target.expectedSeats)) {
+    return {
+      status: 'under_capacity',
       rows: [],
       parsedCount: boardMembers.length,
       expectedSeats: target.expectedSeats,
@@ -758,8 +987,9 @@ export function crossCheckCountyBoardWithWinners(
   readonly missingWinners: readonly string[];
   readonly rows: readonly DirectoryRow[];
 } {
+  // Never treat an empty or missing certified-winner list as verified.
   if (winners.length === 0) {
-    return { verified: true, matchedWinners: 0, missingWinners: [], rows };
+    return { verified: false, matchedWinners: 0, missingWinners: [], rows: [] };
   }
 
   const pageSurnames = new Set<string>();
@@ -792,7 +1022,7 @@ export function crossCheckCountyBoardWithWinners(
     }
   }
 
-  if (missing.length > 0) {
+  if (missing.length > 0 || matched === 0) {
     return { verified: false, matchedWinners: matched, missingWinners: missing, rows: [] };
   }
   return { verified: true, matchedWinners: matched, missingWinners: [], rows };

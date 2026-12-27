@@ -52,6 +52,7 @@ export function projectCycles(input: ProjectionInput): Projection {
     refs: input.refs,
     results: input.resultCycles ?? new Map(),
     pages: pages.cycles,
+    held: new Map(),
     now: input.now,
   });
   const refs = input.refs.map((ref) => ({
@@ -65,6 +66,7 @@ export function projectCycles(input: ProjectionInput): Projection {
     today: input.today,
     now: input.now,
     newestRetrievedOn: null,
+    heldCycles: new Map(),
   });
   const elections = new Map<string, string[]>();
   for (const row of built.elections) {

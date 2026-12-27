@@ -2,10 +2,12 @@ import type { CategoryBreakdownRead, DonorCategoryRead } from '@citizenrun/db/re
 import { MoneySourceLinesSchema, MoneySourcesSchema, createLogger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
+  committeeSourceLines,
   committeeSources,
   donorCategoriesOf,
   schemeOf,
   sourceLinesOf,
+  sourcesWithheldLine,
   toMoneySources,
 } from './sources.ts';
 
@@ -60,6 +62,10 @@ function row(over: Partial<CategoryBreakdownRead> = {}): CategoryBreakdownRead {
   };
 }
 
+/** Nothing else in the answer is a sum of the same gifts. */
+const ALL = () => true;
+const OF_CAMPAIGN = { subject: 'campaign', saidCents: null } as const;
+
 function capture() {
   const lines: string[] = [];
   const log = createLogger({
@@ -103,6 +109,7 @@ describe('toMoneySources', () => {
       ],
       SCHEME,
       log,
+      ALL,
     );
     expect(sources?.individuals?.lines).toEqual([
       { code: 'naics-11', kind: 'industry', name: 'Fixture naics-11', cents: 500, shareBp: 500 },
@@ -127,7 +134,7 @@ describe('toMoneySources', () => {
       smallerCents: null,
       notClassifiedCents: null,
     });
-    const sources = toMoneySources([withheld], SCHEME, log);
+    const sources = toMoneySources([withheld], SCHEME, log, ALL);
     expect(sources).toEqual({
       individuals: null,
       individualsWithheld: 'few_contributors',
@@ -136,7 +143,7 @@ describe('toMoneySources', () => {
       sourceUrl: URL_A,
       checkedAt: '2026-12-01T09:00:00.000Z',
     });
-    const noCount = toMoneySources([{ ...withheld, withheld: 'no_count' }], SCHEME, log);
+    const noCount = toMoneySources([{ ...withheld, withheld: 'no_count' }], SCHEME, log, ALL);
     expect(noCount?.individualsWithheld).toBe('no_count');
     expect(MoneySourcesSchema.parse(sources)).toEqual(sources);
   });
@@ -147,6 +154,7 @@ describe('toMoneySources', () => {
       [row({ smallerCents: 3_000, smallerIncludesNotClassified: true, notClassifiedCents: null })],
       SCHEME,
       log,
+      ALL,
     );
     expect(inside?.individuals).toMatchObject({
       smallerCents: 3_000,
@@ -154,7 +162,7 @@ describe('toMoneySources', () => {
       notClassifiedCents: null,
       classifiedShareBp: null,
     });
-    const apart = toMoneySources([row()], SCHEME, log);
+    const apart = toMoneySources([row()], SCHEME, log, ALL);
     expect(apart?.individuals).toMatchObject({
       notClassifiedCents: 2_000,
       classifiedShareBp: 8000,
@@ -163,6 +171,7 @@ describe('toMoneySources', () => {
       [row({ baseCents: 0, lines: [], smallerCents: null, notClassifiedCents: 0 })],
       SCHEME,
       log,
+      ALL,
     );
     expect(empty?.individuals).toMatchObject({ baseCents: 0, classifiedShareBp: null });
   });
@@ -176,6 +185,7 @@ describe('toMoneySources', () => {
       ],
       SCHEME,
       log,
+      ALL,
     );
     const keys = [...keysOf(sources)];
     expect(keys.length).toBeGreaterThan(10);
@@ -195,6 +205,7 @@ describe('toMoneySources', () => {
       ],
       SCHEME,
       log,
+      ALL,
     );
     expect(sources?.individuals?.lines.map((l) => l.code)).toEqual(['naics-11']);
     expect(lines).toHaveLength(1);
@@ -220,6 +231,7 @@ describe('toMoneySources', () => {
       ],
       SCHEME,
       log,
+      ALL,
     );
     expect(sources?.individuals?.givers).toBe('individuals');
     expect(sources?.committees).toMatchObject({
@@ -232,7 +244,7 @@ describe('toMoneySources', () => {
   });
 
   it('no row gives null', () => {
-    expect(toMoneySources([], SCHEME, capture().log)).toBeNull();
+    expect(toMoneySources([], SCHEME, capture().log, ALL)).toBeNull();
   });
 });
 
@@ -247,8 +259,40 @@ describe('committeeSources', () => {
       ],
       SCHEME,
       log,
+      ALL,
     );
     expect(sources.map((s) => s.cycle)).toEqual([2026, 2024]);
+  });
+
+  it('words each cycle, the reason beside it, and leaves out a cycle with nothing to say', () => {
+    const { log } = capture();
+    const sources = committeeSources(
+      [
+        row({ cycle: 2022, subjectKind: 'committee', baseCents: 0, lines: [] }),
+        row({
+          cycle: 2024,
+          subjectKind: 'committee',
+          withheld: 'few_contributors',
+          baseCents: null,
+        }),
+        row({ cycle: 2026, subjectKind: 'committee' }),
+      ],
+      SCHEME,
+      log,
+      ALL,
+    );
+    const lines = committeeSourceLines(sources);
+    expect(lines.map((each) => each.cycle)).toEqual([2026, 2024]);
+    expect(lines[0]?.individuals).toEqual(
+      sourceLinesOf(sources[0] ?? null, 'individuals', { subject: 'committee', saidCents: null }),
+    );
+    expect(lines[0]?.withheld).toBeNull();
+    expect(lines[1]).toEqual({
+      cycle: 2024,
+      individuals: null,
+      committees: null,
+      withheld: { template: 'money.sources_few', values: {} },
+    });
   });
 });
 
@@ -324,15 +368,16 @@ describe('sourceLinesOf', () => {
       ],
       SCHEME,
       log,
+      ALL,
     );
-    const lines = sourceLinesOf(sources);
+    const lines = sourceLinesOf(sources, 'individuals', OF_CAMPAIGN);
     expect(lines).toEqual({
       lines: [
         {
           template: 'money.sources_classified',
           values: { classifiedBp: sources?.individuals?.classifiedShareBp ?? -1 },
         },
-        { template: 'money.sources_individuals', values: { amountCents: 10_000 } },
+        { template: 'money.sources_individuals_campaign', values: { amountCents: 10_000 } },
       ],
       groups: [
         {
@@ -363,6 +408,7 @@ describe('sourceLinesOf', () => {
         },
       ],
       method: { template: 'money.sources_method', values: {} },
+      basis: null,
     });
     expect(MoneySourceLinesSchema.parse(lines)).toEqual(lines);
   });
@@ -373,8 +419,9 @@ describe('sourceLinesOf', () => {
       [row({ smallerCents: 3_000, smallerIncludesNotClassified: true, notClassifiedCents: 2_000 })],
       SCHEME,
       log,
+      ALL,
     );
-    const codes = sourceLinesOf(sources)?.groups.map((g) => g.code);
+    const codes = sourceLinesOf(sources, 'individuals', OF_CAMPAIGN)?.groups.map((g) => g.code);
     expect(codes).toContain('smaller');
     expect(codes).not.toContain('not_classified');
   });
@@ -388,13 +435,105 @@ describe('sourceLinesOf', () => {
       smallerCents: null,
       notClassifiedCents: null,
     });
-    expect(sourceLinesOf(toMoneySources([withheld], SCHEME, log))).toBeNull();
-    expect(sourceLinesOf(null)).toBeNull();
+    expect(
+      sourceLinesOf(toMoneySources([withheld], SCHEME, log, ALL), 'individuals', OF_CAMPAIGN),
+    ).toBeNull();
+    expect(sourceLinesOf(null, 'individuals', OF_CAMPAIGN)).toBeNull();
+  });
+
+  it('says why the gifts of individuals are not grouped, and nothing where they are', () => {
+    const { log } = capture();
+    const withheldFor = (withheld: string | null) =>
+      sourcesWithheldLine(
+        toMoneySources(
+          [row(withheld === null ? {} : { withheld, baseCents: null })],
+          SCHEME,
+          log,
+          ALL,
+        ),
+      );
+    expect(withheldFor('few_contributors')?.template).toBe('money.sources_few');
+    expect(withheldFor('no_count')?.template).toBe('money.sources_no_count');
+    expect(withheldFor(null)).toBeNull();
+    expect(sourcesWithheldLine(null)).toBeNull();
+  });
+
+  it('says one sum in the block, and the two sums only behind it where they differ', () => {
+    const { log } = capture();
+    const sources = toMoneySources([row()], SCHEME, log, ALL);
+    const saying = (saidCents: number | null) => {
+      const lines = sourceLinesOf(sources, 'individuals', { subject: 'campaign', saidCents });
+      return { lines: lines?.lines.map((each) => each.template), basis: lines?.basis };
+    };
+    const classified = 'money.sources_classified';
+    expect(saying(null)).toEqual({
+      lines: [classified, 'money.sources_individuals_campaign'],
+      basis: null,
+    });
+    expect(saying(10_000)).toEqual({ lines: [classified], basis: null });
+    expect(saying(12_345)).toEqual({
+      lines: [classified],
+      basis: {
+        template: 'money.sources_two_sums',
+        values: { listedCents: 10_000, reportedCents: 12_345 },
+      },
+    });
+  });
+
+  it('sends shares and no amount where an amount would give a few people away', () => {
+    const { log } = capture();
+    const rows = [
+      row({ agreement: 'conflict', secondSourceCents: 9_000 }),
+      row({ givers: 'committees' }),
+    ];
+    const open = toMoneySources(rows, SCHEME, log, ALL);
+    const closed = toMoneySources(rows, SCHEME, log, () => false);
+    expect(closed?.individuals).toEqual({
+      ...open?.individuals,
+      baseCents: null,
+      lines: open?.individuals?.lines.map((each) => ({ ...each, cents: null })),
+      smallerCents: null,
+      notClassifiedCents: null,
+      agreement: 'no_second_source',
+      secondSourceCents: null,
+    });
+    expect(closed?.individuals).toMatchObject({
+      smallerShareBp: 1_000,
+      notClassifiedShareBp: 2_000,
+    });
+    // Organisations are no few people: their amounts stay.
+    expect(closed?.committees).toEqual(open?.committees);
+    expect(MoneySourcesSchema.parse(closed)).toEqual(closed);
+
+    const shares = sourceLinesOf(closed, 'individuals', { subject: 'campaign', saidCents: 9_000 });
+    expect(shares?.groups).toEqual(sourceLinesOf(open, 'individuals', OF_CAMPAIGN)?.groups);
+    expect(shares?.lines.map((each) => each.template)).toEqual(['money.sources_classified']);
+    expect(shares?.basis).toBeNull();
+    expect(JSON.stringify(shares)).not.toMatch(/cents/i);
+  });
+
+  it('words the committees that gave the same way, under their own total and method', () => {
+    const { log } = capture();
+    const sources = toMoneySources([row(), row({ givers: 'committees' })], SCHEME, log, ALL);
+    const lines = sourceLinesOf(sources, 'committees', OF_CAMPAIGN);
+    expect(lines?.lines.at(-1)).toEqual({
+      template: 'money.sources_committees',
+      values: { amountCents: 10_000 },
+    });
+    expect(lines?.method.template).toBe('money.sources_committees_method');
+    expect(lines?.groups).toEqual(sourceLinesOf(sources, 'individuals', OF_CAMPAIGN)?.groups);
+    expect(
+      sourceLinesOf(toMoneySources([row()], SCHEME, log, ALL), 'committees', OF_CAMPAIGN),
+    ).toBeNull();
   });
 
   it('no line names a person or carries a count of contributors', () => {
     const { log } = capture();
-    const lines = sourceLinesOf(toMoneySources([row()], SCHEME, log));
+    const lines = sourceLinesOf(
+      toMoneySources([row()], SCHEME, log, ALL),
+      'individuals',
+      OF_CAMPAIGN,
+    );
     const keys = keysOf(lines);
     expect(keys.has('count')).toBe(false);
     expect(keys.has('name')).toBe(false);

@@ -133,4 +133,50 @@ describe('New York batch 23 county municipal directory adapters', () => {
       ['Macedon', 'Town Supervisor', 'Casey Bennett'],
     ]);
   });
+
+  it('refuses acting justices (including Ellington), associate justices, justice clerks, and appointed city judges while keeping elected justices and county judges', () => {
+    const chautauquaPage = [
+      [item(33, 620, 'COUNTY COURT JUDGE'), item(205, 620, 'DEVON PATEL'), item(439, 620, 'REP')],
+      [
+        item(33, 600, 'ELLINGTON TOWN JUSTICE'),
+        item(205, 600, 'CASEY QUINN'),
+        item(439, 600, 'REP'),
+      ],
+      [
+        item(33, 580, 'ELLINGTON TOWN JUSTICE'),
+        item(205, 580, 'RILEY ELLIS (ACTING)'),
+        item(439, 580, 'REP'),
+      ],
+      [
+        item(33, 560, 'FREDONIA VILLAGE ASSOCIATE JUSTICE'),
+        item(205, 560, 'TAYLOR BROOKS'),
+        item(439, 560, 'DEM'),
+      ],
+      [
+        item(33, 540, 'HARMONY TOWN JUSTICE CLERK'),
+        item(205, 540, 'MORGAN REYES'),
+        item(439, 540, 'REP'),
+      ],
+      [
+        item(33, 520, 'JAMESTOWN CITY COURT JUDGE'),
+        item(205, 520, 'JORDAN MERCER'),
+        item(439, 520, 'DEM'),
+      ],
+      [
+        item(33, 500, 'JAMESTOWN CITY COURT JUDGE'),
+        item(205, 500, 'AVERY VANCE (APPOINTED)'),
+        item(439, 500, 'REP'),
+      ],
+    ];
+    const rows = parseChautauquaLines(
+      [chautauquaPage],
+      'https://example.gov/chautauqua.pdf',
+      '2026-12-23',
+    );
+    expect(rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['county', 'Chautauqua', 'County Court Judge', 'Devon Patel'],
+      ['town', 'Ellington', 'Town Justice', 'Casey Quinn'],
+      ['city', 'Jamestown', 'City Court Judge', 'Jordan Mercer'],
+    ]);
+  });
 });

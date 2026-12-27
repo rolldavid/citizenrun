@@ -154,4 +154,26 @@ describe('Texas shared special-district WordPress directories', () => {
       expect(read.rows[0]?.termEnd).toBe('2028-05-06');
     }
   });
+
+  it('drops parsed term end dates more than 6 years in the future (such as a 2038 typo) while keeping the director', () => {
+    const pages: WpPageItem[] = [
+      {
+        link: 'https://districtdirectory.org/harris-county-mud-88/',
+        modified: '2026-12-20T12:00:00',
+        title: { rendered: 'Harris County MUD No. 88' },
+        content: {
+          rendered: `
+            <h2>Board of Directors</h2>
+            <p>President: Jordan Alvarez (Term ends: May 2038)</p>
+            <p>Secretary: Morgan Reid (Term ends: May 2030)</p>
+          `,
+        },
+      },
+    ];
+    const parsed = parseTxDistrictDirectoryPages(pages, { readOn: READ_ON });
+    expect(parsed.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Jordan Alvarez', null],
+      ['Morgan Reid', '2030-05-04'],
+    ]);
+  });
 });

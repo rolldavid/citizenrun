@@ -784,6 +784,38 @@ describe('cleanHolderName and isDisqualifiedHolderQuote', () => {
         officeTypeId: 'school-board',
         expectedDisqualified: true,
       },
+      {
+        label: 'former general manager stays disqualified as former',
+        quote: 'Avery Quill, Former General Manager',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former general counsel stays disqualified as former',
+        quote: 'Avery Quill, Former General Counsel',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'former general contractor stays disqualified as former',
+        quote: 'Avery Quill, Former General Contractor',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: true,
+      },
+      {
+        label: 'retired army general remains allowed as past military occupation',
+        quote: 'Avery Quill, retired Army general, sits on the board',
+        name: 'Avery Quill',
+        seats: 5,
+        officeTypeId: 'water-district-board',
+        expectedDisqualified: false,
+      },
     ];
 
     for (const tc of cases) {

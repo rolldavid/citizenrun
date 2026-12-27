@@ -187,6 +187,8 @@ import { scDnrSeats } from './local/sc-conservation.ts';
 import { conservationSeats } from './local/ky-conservation.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
+import { COUNTY_LOCAL_DIRECTORY_KEYS } from '../sources/state-local-rosters/county-local-directories.ts';
+import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
 import {
   leagueFallback,
@@ -436,6 +438,7 @@ import {
 import {
   changedTxWaterDistricts,
   loadTexasWater,
+  stripTxWaterContactFields,
   TX_WATER_PAGE,
   TX_WATER_SOURCE,
   TexasWaterSchema,
@@ -1367,6 +1370,7 @@ import {
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
+  unsizedMultiSeatOfficerLimit,
 } from './local/directory-match.ts';
 import type {
   DirectoryMatchTelemetry,
@@ -2273,8 +2277,9 @@ function mdSchoolUnit(
 export function directoryRole(
   row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
   unitKind?: BJurisdiction['kind'],
+  unitState?: string,
 ): 'mayor' | 'executive' | 'member' | null {
-  return classifyDirectoryRole(row, unitKind);
+  return classifyDirectoryRole(row, unitKind, unitState);
 }
 
 /** The governing body's office types of a unit kind, with safe consolidated city-county fallback. */
@@ -3587,7 +3592,7 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'office_not_body');
       continue;
     }
-    const role = exact ? null : directoryRole(row, kind);
+    const role = exact ? null : directoryRole(row, kind, unit?.state);
 
     // Candidate sites for discovery: the unit's site, with the body's page as its members page.
     const site = row.unit_site ?? null;
@@ -3657,6 +3662,8 @@ export function placeDirectoryRows(input: {
             unitName: unit?.name ?? row.unit_name,
             unitOffices,
             records: input.records,
+            holderName: row.name,
+            role: row.role,
           })
         : null;
     const partyPlacement =
@@ -4681,6 +4688,12 @@ export type RosterMergeInput = {
    * `placeholderBodies` when omitted.
    */
   readonly placeholderPageBodies?: ReadonlySet<string>;
+  /**
+   * Optional per-office upper bound on holders accepted onto an unsized office in
+   * `placeholderBodies` (e.g. 15 for unsized constables, 16 for unsized justices of the peace).
+   * Defaults to `PLACEHOLDER_BODY_MAX_SEATS` when an office is not listed.
+   */
+  readonly placeholderMaxSeats?: ReadonlyMap<string, number>;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
 };
@@ -5217,8 +5230,24 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   for (const row of input.officeholders) {
     if (row.until === null) noteNonCarriedSeat(row.office_key, row.seat_label);
   }
+  /**
+   * Directories whose rows act as non-evicting fallbacks (Texas state TCEQ water reports and
+   * county tax-office lists): they corroborate matching sitting holders and fill remaining open
+   * seats up to capacity, yield once higher-priority lists fill all seats of the office, and
+   * never evict sitting members through whole-board list competition.
+   */
+  const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
+    TX_TCEQ_WATER_REPORTS.key,
+    TX_WILLIAMSON_DISTRICTS.key,
+    TX_DALLAS_TAX_DISTRICTS.key,
+    TX_MONTGOMERY_TAX_DISTRICTS.key,
+  ]);
+  const isFallbackHolding = (holding: RosterHolding): boolean =>
+    holding.kind === 'directory' &&
+    holding.directory !== undefined &&
+    FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
   for (const row of input.holdings) {
-    if (!row.carried) {
+    if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);
       noteNonCarriedSeat(row.officeKey, row.seatLabel);
     }
@@ -5252,7 +5281,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       ) {
         continue;
       }
-      if (found.carried && occupied.has(found.officeKey)) continue;
+      if ((found.carried && occupied.has(found.officeKey)) || isFallbackHolding(found)) continue;
       const clean = withoutContactData(found);
       if (clean === null) continue;
       if (holderNameKey(clean.first, clean.last, clean.name) !== null) {
@@ -5260,60 +5289,25 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
   }
-  // Fallback Texas district directories (state IWUD reports and county tax-office lists)
-  // must NEVER overwrite a district's own official page, a shared directory, or Comptroller data.
-  const TX_FALLBACK_DISTRICT_DIRECTORIES: ReadonlySet<string> = new Set([
-    TX_TCEQ_WATER_REPORTS.key,
-    TX_WILLIAMSON_DISTRICTS.key,
-    TX_DALLAS_TAX_DISTRICTS.key,
-    TX_MONTGOMERY_TAX_DISTRICTS.key,
-  ]);
-  const isTxFallbackDirectory = (holding: RosterHolding): boolean =>
-    holding.kind === 'directory' &&
-    holding.directory !== undefined &&
-    TX_FALLBACK_DISTRICT_DIRECTORIES.has(holding.directory);
-  const isOwnDistrictPageHolding = (holding: RosterHolding): boolean =>
-    holding.kind === 'body_page' ||
-    (holding.kind === 'directory' && holding.directory === TX_CENSUS_DISTRICT_SITES.key) ||
-    (holding.kind === 'special_district' && holding.directory === 'tx-district-site');
   const authorityOfHolding = (holding: RosterHolding): number => {
-    if (isTxFallbackDirectory(holding)) return 0;
+    if (isFallbackHolding(holding)) return 0;
     if (holding.kind === 'directory' && holding.directory === TX_DISTRICT_DIRECTORIES.key) return 2;
     if (holding.kind === 'directory' && holding.directory === TX_CENSUS_DISTRICT_SITES.key)
       return 3;
     return authorityOfKind(holding.kind);
   };
-  const nonFallbackCovered = new Set<string>(
-    input.officeholders.filter((r) => r.until === null).map((r) => r.office_key),
-  );
-  const ownPageCovered = new Set<string>();
-  for (const h of input.holdings) {
-    if (h.carried) continue;
-    if (!isTxFallbackDirectory(h)) nonFallbackCovered.add(h.officeKey);
-    if (isOwnDistrictPageHolding(h)) ownPageCovered.add(h.officeKey);
-  }
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  // Process current holdings before carried ones so multi-seat boards allocate fresh seats first
-  // and fill remaining non-vacant seats from carried rows without exceeding capacity.
+  // Process current primary holdings before carried ones, then fallback-only directories last so
+  // higher-priority rosters fill seats first while fallbacks corroborate or fill remaining open
+  // seats without evicting sitting members.
   const orderedHoldings = [
-    ...input.holdings.filter((h) => !h.carried),
-    ...input.holdings.filter((h) => h.carried),
+    ...input.holdings.filter((h) => !h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => h.carried && !isFallbackHolding(h)),
+    ...input.holdings.filter((h) => isFallbackHolding(h)),
   ];
   for (const found of orderedHoldings) {
-    if (isTxFallbackDirectory(found) && nonFallbackCovered.has(found.officeKey)) {
-      bump('roster_fallback_skipped');
-      continue;
-    }
-    if (
-      found.kind === 'directory' &&
-      found.directory === TX_DISTRICT_DIRECTORIES.key &&
-      ownPageCovered.has(found.officeKey)
-    ) {
-      bump('roster_fallback_skipped');
-      continue;
-    }
     if (found.carried) {
       const officeSeats = input.seats.get(found.officeKey) ?? 1;
       if (officeSeats <= 1) {
@@ -5384,14 +5378,51 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
-        recordListMember(holding.officeKey, listKey, listAuthority, {
-          sourceKey: row.source_key,
-          nameKey: key,
-          proof: holding.proof,
-        });
+        if (!isFallbackHolding(holding)) {
+          recordListMember(holding.officeKey, listKey, listAuthority, {
+            sourceKey: row.source_key,
+            nameKey: key,
+            proof: holding.proof,
+          });
+        }
       }
       bump('roster_confirmed');
       continue;
+    }
+    if (isFallbackHolding(holding)) {
+      const officeSeats = input.seats.get(holding.officeKey) ?? 1;
+      const isPlaceholderOffice =
+        input.placeholderBodies?.has(holding.officeKey) === true && officeSeats === 1;
+      const seat = normSeat(holding.seatLabel);
+      const labeledVacancies = labeledVacanciesByOffice.get(holding.officeKey);
+      const unlabeledVacancies = unlabeledVacanciesByOffice.get(holding.officeKey) ?? 0;
+      const existingRows = currentOn(holding.officeKey);
+      if (isPlaceholderOffice) {
+        const placeholderCap =
+          input.placeholderMaxSeats?.get(holding.officeKey) ?? PLACEHOLDER_BODY_MAX_SEATS;
+        const hasOtherSource = existingRows.some((r) => {
+          const entry = added.get(holding.officeKey)?.get(r.source_key);
+          return entry === undefined || entry.directory !== holding.directory;
+        });
+        if (hasOtherSource || existingRows.length >= placeholderCap) {
+          bump('roster_fallback_superseded');
+          continue;
+        }
+      } else {
+        const maxNamedSeats = Math.max(
+          0,
+          officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies,
+        );
+        if (
+          existingRows.length >= maxNamedSeats ||
+          (seat !== null &&
+            (nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true ||
+              labeledVacancies?.has(seat) === true))
+        ) {
+          bump('roster_fallback_superseded');
+          continue;
+        }
+      }
     }
     const personKey = rosterPersonKey(holding.officeKey, key);
     if (!people.has(personKey)) {
@@ -5451,11 +5482,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     );
     index(holding.officeKey, sourceKey);
     notePresidingKind(sourceKey, holding);
-    recordListMember(holding.officeKey, listKey, listAuthority, {
-      sourceKey,
-      nameKey: key,
-      proof: holding.proof,
-    });
+    if (!isFallbackHolding(holding)) {
+      recordListMember(holding.officeKey, listKey, listAuthority, {
+        sourceKey,
+        nameKey: key,
+        proof: holding.proof,
+      });
+    }
     if (holding.carried) retained.add(sourceKey);
     const kinds =
       added.get(holding.officeKey) ??
@@ -5584,7 +5617,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }
       }
     }
-    if (rejected && isPlaceholderBody && totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS) {
+    const placeholderCap = input.placeholderMaxSeats?.get(office) ?? PLACEHOLDER_BODY_MAX_SEATS;
+    if (rejected && isPlaceholderBody && totalCurrent <= placeholderCap) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
       // multi-member roster when one official directory/register provides all new sitting members
       // with no prior holder on the office, or (for general-purpose/school boards) when one
@@ -6509,8 +6543,10 @@ async function runRosters(
     };
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
+  const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
   const placeholderBodies = new Set<string>();
   const placeholderPageBodies = new Set<string>();
+  const placeholderMaxSeats = new Map<string, number>();
   for (const office of bodyOffices) {
     const row = titles.get(office.slug);
     const ref = refBySlug.get(office.slug);
@@ -6521,14 +6557,27 @@ async function runRosters(
       row.seats === 1 &&
       row.body_size === null &&
       office.seats === 1 &&
-      (ref?.body_size ?? null) === null &&
-      (PLACEHOLDER_BODY_OFFICE_TYPES.has(office.officeTypeId) ||
-        (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
-          !row.district_key.startsWith('tiger:vtd:')))
+      (ref?.body_size ?? null) === null
     ) {
-      placeholderBodies.add(office.slug);
-      if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
-        placeholderPageBodies.add(office.slug);
+      if (
+        PLACEHOLDER_BODY_OFFICE_TYPES.has(office.officeTypeId) ||
+        (PLACEHOLDER_PARTY_OFFICE_TYPES.has(office.officeTypeId) &&
+          !row.district_key.startsWith('tiger:vtd:'))
+      ) {
+        placeholderBodies.add(office.slug);
+        if (PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId)) {
+          placeholderPageBodies.add(office.slug);
+        }
+      } else {
+        const officerLimit = unsizedMultiSeatOfficerLimit(
+          office.officeTypeId,
+          row.title,
+          unitNameByKey.get(office.jurisdictionKey),
+        );
+        if (officerLimit !== null) {
+          placeholderBodies.add(office.slug);
+          placeholderMaxSeats.set(office.slug, officerLimit);
+        }
       }
     }
   }
@@ -6672,7 +6721,10 @@ async function runRosters(
       'tx_water',
       TexasWaterSchema,
       weekly,
-      () => water(ctx),
+      async () => {
+        const rows = await water(ctx);
+        return rows === null ? null : rows.map((row) => stripTxWaterContactFields(row));
+      },
       dryRun,
     );
     if (check.read) {
@@ -8445,14 +8497,22 @@ async function runRosters(
     counts['tx_treasurer_clash_resolved'] = txResolved.resolved;
   }
 
-  let mergeHoldings =
-    state === 'IA' || state === 'SC'
-      ? leagueFallback(holdings, officeholders, input.vacancies)
-      : state === 'WA'
-        ? waElectionFallback(holdings, officeholders, input.vacancies)
-        : txResolved !== null
-          ? txResolved.holdings
-          : holdings;
+  const leagueAndCountyFallbackKeys = new Set<string>([
+    ...COUNTY_LOCAL_DIRECTORY_KEYS,
+    GA_GMA_CITIES.key,
+  ]);
+  const baseHoldings =
+    state === 'WA'
+      ? waElectionFallback(holdings, officeholders, input.vacancies)
+      : txResolved !== null
+        ? txResolved.holdings
+        : holdings;
+  let mergeHoldings = leagueFallback(
+    baseHoldings,
+    officeholders,
+    input.vacancies,
+    leagueAndCountyFallbackKeys,
+  );
 
   if (state === 'CA') {
     const unitKindByKey = new Map(units.map((unit) => [unit.source_key, unit.kind]));
@@ -8494,6 +8554,7 @@ async function runRosters(
     seats,
     placeholderBodies,
     placeholderPageBodies,
+    placeholderMaxSeats,
     derived,
     vacancies: input.vacancies,
   });
