@@ -11,17 +11,17 @@ import type { PdfItem } from './va.ts';
 
 function line(y: number, left: string, right?: string): PdfItem[] {
   return right === undefined
-    ? [{ x: 30, y, str: left }]
+    ? [{ x: 30, y, str: left, width: 0 }]
     : [
-        { x: 30, y, str: left },
-        { x: 250, y, str: right },
+        { x: 30, y, str: left, width: 0 },
+        { x: 250, y, str: right, width: 0 },
       ];
 }
 
 const OFFICIAL_PAGES: PdfItem[][] = [
   [
-    { x: 20, y: 759, str: 'Summary Results Report' },
-    { x: 476, y: 759, str: 'OFFICIAL RESULTS' },
+    { x: 20, y: 759, str: 'Summary Results Report', width: 0 },
+    { x: 476, y: 759, str: 'OFFICIAL RESULTS', width: 0 },
     ...line(741, '2026 General Election'),
     ...line(720, 'November 3, 2026', 'Sedgwick, County'),
     ...line(684, 'Cemetery Board of Trustee Clearwater Cemetery'),

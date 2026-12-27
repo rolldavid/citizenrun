@@ -3515,9 +3515,9 @@ function findTwoColumnGutterX(page: readonly PdfLine[]): number | null {
   const items = page.flatMap((row) => row);
   if (items.length < 2) return null;
 
-  const hasWidths = items.some((it) => it.width > 0);
+  const hasWidths = items.some((it) => (it.width ?? 0) > 0);
   const minX = Math.min(...items.map((it) => it.x));
-  const maxRight = Math.max(...items.map((it) => it.x + Math.max(it.width, 0)));
+  const maxRight = Math.max(...items.map((it) => it.x + Math.max(it.width ?? 0, 0)));
   const span = maxRight - minX;
   if (span < 220) return null;
 
@@ -3549,7 +3549,7 @@ function findTwoColumnGutterX(page: readonly PdfLine[]): number | null {
   }
 
   const intervals = items
-    .map((it) => ({ left: it.x, right: it.x + Math.max(it.width, 1) }))
+    .map((it) => ({ left: it.x, right: it.x + Math.max(it.width ?? 0, 1) }))
     .filter((iv) => iv.right - iv.left < span * 0.65);
 
   if (intervals.length < 2) return null;
@@ -3626,8 +3626,9 @@ function formatPdfRowText(row: PdfLine, tabular: boolean): string {
       }
     }
     prevX = it.x;
-    prevHasWidth = it.width > 0;
-    prevEnd = it.x + Math.max(it.width, 0);
+    const width = it.width ?? 0;
+    prevHasWidth = width > 0;
+    prevEnd = it.x + Math.max(width, 0);
   }
   if (current !== '') cells.push(current);
   return cells.length >= 2 ? cells.join(' | ') : (cells[0] ?? '');
