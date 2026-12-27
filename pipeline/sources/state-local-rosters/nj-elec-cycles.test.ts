@@ -436,6 +436,7 @@ describe('NJ ELEC state finance register cycle dating', () => {
       today: '2027-01-01',
       now: new Date('2027-01-01T12:00:00.000Z'),
       newestRetrievedOn: '2026-12-26',
+      heldCycles: new Map(),
     });
 
     const generalDates = (slug: string) =>
