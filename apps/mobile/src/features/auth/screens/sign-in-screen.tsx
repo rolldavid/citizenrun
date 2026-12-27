@@ -60,17 +60,21 @@ function Or(): JSX.Element {
   );
 }
 
+type MethodsStageProps = StageProps & {
+  /** What is typed in the email field. */
+  address: string;
+  onChangeAddress: (address: string) => void;
+};
+
 /**
  * `methods`: the first screen of sign-in and of sign-up. The email field and its button, which
  * always work, then the providers' own buttons where they are offered, and one small line that names
  * the terms and the privacy policy. A provider chosen in the sign-up prompt comes first and has the
- * focus: its own button is what its rules let start it. The address typed lives here and goes when
- * the stage does.
+ * focus: its own button is what its rules let start it.
  */
-function MethodsStage({ vm }: StageProps): JSX.Element {
+function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const { breakpoint } = useBreakpoint();
-  const [value, setValue] = useState('');
   // Sent on as something that is no address, and not changed since.
   const [refused, setRefused] = useState(false);
   const { email, chosenMethod, appleButton, googleButton, providersDrawn } = vm;
@@ -95,18 +99,18 @@ function MethodsStage({ vm }: StageProps): JSX.Element {
 
   const submit = (): void => {
     if (vm.offline || vm.providersBusy || email.status === 'sending') return;
-    if (!isEmailAddress(value)) {
+    if (!isEmailAddress(address)) {
       setRefused(true);
       return;
     }
-    email.onSubmit(value.trim());
+    email.onSubmit(address.trim());
   };
 
   const field = (
     <EmailField
-      value={value}
+      value={address}
       onChangeText={(typed) => {
-        setValue(typed);
+        onChangeAddress(typed);
         setRefused(false);
       }}
       onSubmit={submit}
@@ -359,11 +363,16 @@ function AgreementsStage({ vm, agreements }: AgreementsStageProps): JSX.Element 
   );
 }
 
-/** One stage at a time; a stage whose own part of the view-model is missing asks nothing. */
+/**
+ * One stage at a time; a stage whose own part of the view-model is missing asks nothing. The address
+ * typed lives here, so the way back from the code finds it in its field. It is in memory alone and
+ * goes when the person leaves the screen, or is told that they may not go on.
+ */
 function Stage({ vm }: StageProps): JSX.Element {
+  const [address, setAddress] = useState('');
   switch (vm.stage) {
     case 'methods':
-      return <MethodsStage vm={vm} />;
+      return <MethodsStage vm={vm} address={address} onChangeAddress={setAddress} />;
     case 'code':
       return vm.code === null ? <WaitingStage vm={vm} /> : <CodeStage vm={vm} code={vm.code} />;
     case 'checkingAge':

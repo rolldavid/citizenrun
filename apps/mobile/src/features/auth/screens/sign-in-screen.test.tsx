@@ -542,6 +542,23 @@ describe('SignInScreenView', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('the way back from the code finds the address in its field, and a new visit does not', () => {
+    hold(fixtures.signInMethods);
+    type('auth.email-field', 'a@example.test');
+    redraw(fixtures.signInCode);
+    expect(screen.queryByTestId('auth.email-field')).toBeNull();
+    // Back, or an answer that ends the code's step.
+    redraw(fixtures.signInMethodsNotice);
+    expect(field('auth.email-field').value).toBe('a@example.test');
+    // A person who may not go on leaves nothing behind.
+    redraw(fixtures.signInAdultsOnly);
+    redraw(fixtures.signInMethods);
+    expect(field('auth.email-field').value).toBe('');
+    type('auth.email-field', 'a@example.test');
+    draw(fixtures.signInMethods);
+    expect(field('auth.email-field').value).toBe('');
+  });
+
   it('email errors on the field', () => {
     const root = draw(fixtures.signInEmailError);
     const sentence = "We can't send email to that address. Use another one.";
