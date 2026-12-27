@@ -13,6 +13,8 @@ import type { Ground } from './kicker.tsx';
 
 /** A tile: its top, its size, the gap to the next and the room inside its left and right edges. */
 const TILE = { y: 936, width: 462, height: 240, gap: 24, padding: 34 } as const;
+/** The gap between two tiles of a canvas. */
+export const FACT_GAP = TILE.gap;
 const LABEL_BASELINE = 996;
 const FIGURE_BASELINE = 1094;
 const PHRASE_BASELINE = 1088;

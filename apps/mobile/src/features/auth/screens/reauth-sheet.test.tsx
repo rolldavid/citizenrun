@@ -223,7 +223,7 @@ describe('ReauthSheet', () => {
     expect(within(sheet).queryByTestId('auth.apple-button')).toBeNull();
     expect(sheet.textContent).toContain('fixture@example.test');
     expect(within(sheet).getByTestId('auth.code-no-email').textContent).toBe(
-      'No email after a few minutes? Check your spam folder, or try again tomorrow.',
+      'No email after a few minutes? Check your spam folder, or\u00a0try\u00a0again\u00a0tomorrow.',
     );
     expect(within(sheet).getByTestId('auth.code-resend-live').textContent).toBe(
       'Send a new code in 30 seconds',

@@ -19,17 +19,11 @@ const QUIET = {
 } as const;
 
 /**
- * The issue grid before the issues have come: flat blocks in the grid's shape, `columns` to a row
- * and one to a row where the grid draws one column. A screen reader meets one progress bar.
+ * The issue grid before the issues have come: flat blocks in the grid's shape, two to a row and
+ * one to a row where the grid draws one column. A screen reader meets one progress bar.
  */
-export function IssuesSkeleton({
-  columns = 2,
-  rows = 10,
-}: {
-  columns?: 2 | 3;
-  rows?: number;
-}): JSX.Element {
-  const perRow = useTight() ? 1 : columns;
+export function IssuesSkeleton({ rows = 10 }: { rows?: number }): JSX.Element {
+  const perRow = useTight() ? 1 : 2;
   return (
     <View style={GRID}>
       {Array.from({ length: rows }, (_row, row) => (
