@@ -241,6 +241,7 @@ export function ReadyThread({
     }),
     // The conversation's menu stands by the bar's button.
     actionRef: menuAnchor,
+    besidePane: inPane,
   };
   const foot = (
     <ThreadComposer
