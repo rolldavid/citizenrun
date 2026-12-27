@@ -97,10 +97,34 @@ function opens(row: SearchRow): boolean {
   return row.kind !== 'head' && (row.kind !== 'person' || row.entry.href !== null);
 }
 
-/** The first result a search shows; null while it has none to open. */
-export function firstResult(search: ExploreSearch, choice: string): SearchRow | null {
-  if (search.status !== 'ready') return null;
+/** Whether what a search shows belongs to what is in the field now, and not to what was there before. */
+export function isAnswered(search: ExploreSearch, text: string): boolean {
+  const asked = text.trim();
+  return asked !== '' && search.answeredText === asked;
+}
+
+/** The first result for the text in the field; null while its answer is on its way or has none to open. */
+export function firstResult(search: ExploreSearch, choice: string, text: string): SearchRow | null {
+  if (search.status !== 'ready' || !isAnswered(search, text)) return null;
   return shownRows(search, choice).shown.find(opens) ?? null;
+}
+
+/** What a result is called. */
+export function nameOfRow(row: SearchRow): string {
+  switch (row.kind) {
+    case 'head':
+      return '';
+    case 'place':
+      return row.label;
+    case 'office':
+      return row.entry.office.title;
+    case 'person':
+      return row.entry.person.name;
+    case 'account':
+      return row.entry.user.name ?? `@${row.entry.user.handle}`;
+    default:
+      return assertNever(row);
+  }
 }
 
 /** Opens a result as a press on its row does. */

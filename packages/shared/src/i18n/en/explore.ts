@@ -10,6 +10,8 @@ export const explore = {
     people: 'People',
     accounts: 'Accounts',
     empty: 'No matches',
+    // Said to a screen reader as the answer to what is typed arrives.
+    enterOpens: 'Enter opens {{name}}.',
     kinds: 'Filter search results',
     all: 'All',
     prompt: 'Search for a place, office or account.',

@@ -1,20 +1,25 @@
+import { useEffect } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { hasFinePointer } from '@/lib/pointer';
 import { Button } from '@/ui/components/button';
 import { SearchField } from '@/ui/components/search-field';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTight } from '@/ui/shells/use-tight';
 import { size, space } from '@/ui/tokens';
+import { useAnnouncer } from '@/ui/use-announcer';
 
+import { isSearched } from '../view-models/explore.build';
 import type { ExploreReadyData } from '../view-models/explore.types';
 
 import { ExploreChipRow } from './explore-chip-row';
 import { ExploreFilters } from './explore-filters';
 import { ExploreSort } from './explore-sort';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
-import { firstResult, openResult } from './search-rows';
+import { firstResult, nameOfRow } from './search-rows';
+import { useEnterOpens } from './use-enter-opens';
 import { useExploreT } from './use-explore-t';
 
 /** What the screen holds for its search field, whichever layout draws it. */
@@ -75,7 +80,23 @@ function ExploreSearchField({ data, field }: RowProps): JSX.Element {
   // Beside two buttons a phone's field has no room for the whole sentence, and a cut one says less.
   const short = tight || breakpoint === 'compact';
   const { search, visitor } = data;
-  return (
+  const enter = useEnterOpens(
+    search,
+    field.kind,
+    field.text,
+    isSearched(field.text, visitor !== null),
+  );
+  // Enter opens a result where there is a desktop's keyboard. The key of a keyboard on the screen
+  // only puts that keyboard away.
+  const opens = hasFinePointer();
+  const first = opens ? firstResult(search, field.kind, field.text) : null;
+  const next = first === null ? null : nameOfRow(first);
+  const { announce, region } = useAnnouncer(EXPLORE_TEST_IDS.searchNext);
+  useEffect(() => {
+    // With no result of this text the sentence about the one before goes.
+    if (opens) announce(next === null ? '' : t('explore:search.enterOpens', { name: next }));
+  }, [opens, next, announce, t]);
+  const input = (
     <SearchField
       key={field.fieldKey}
       label={t('explore:search.label')}
@@ -88,24 +109,26 @@ function ExploreSearchField({ data, field }: RowProps): JSX.Element {
       }
       value={field.text}
       onChangeText={(text) => {
+        enter.letGo();
         field.onText(text);
         search.onQueryChange(text);
       }}
-      busy={search.status === 'loading' || visitor?.zip.status === 'looking'}
-      onFocusChange={search.onFocusChange}
-      // A phone's keyboard has a search key in Enter's place, which only puts the keyboard away.
-      {...(breakpoint === 'compact'
-        ? {}
-        : {
-            onSubmit: () => {
-              const first = firstResult(search, field.kind);
-              if (first !== null) openResult(search, first);
-            },
-          })}
+      busy={search.status === 'loading' || enter.waits || visitor?.zip.status === 'looking'}
+      onFocusChange={(focused) => {
+        if (!focused) enter.letGo();
+        search.onFocusChange(focused);
+      }}
+      {...(opens ? { onSubmit: enter.onEnter, staysOnSubmit: true } : {})}
       slashShortcut={field.slashShortcut}
       autoFocus={field.autoFocus}
       testID={EXPLORE_TEST_IDS.searchField}
     />
+  );
+  return (
+    <>
+      {input}
+      {region}
+    </>
   );
 }
 

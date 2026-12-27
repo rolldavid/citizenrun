@@ -70,6 +70,11 @@ export type ExploreSearch = {
   active: boolean; // focused || text.trim() !== ''
   focusSeq: number; // SCR-explore: raised by one each time Explore takes the / default's request
   status: 'idle' | 'loading' | 'ready' | 'error';
+  /**
+   * The text, without the space round it, that the status and every row below belong to; null while
+   * a part of the answer is still that of an earlier text, or is on its way.
+   */
+  answeredText: string | null;
   places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
   offices: readonly OfficeEntry[];
   people: readonly PersonEntry[]; // SCR-explore: the People rows, in the API's order

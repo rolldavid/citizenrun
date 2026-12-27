@@ -5,13 +5,14 @@ import type { JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { hasFinePointer } from '@/lib/pointer';
 import type { OfficeEntry, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { ChipRow } from '@/ui/components/chip-row';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { FollowButton } from '@/ui/components/follow-button';
 import { keepTogether } from '@/ui/components/keep-together';
 import { List } from '@/ui/components/list';
-import { ListRow, RowNameContext } from '@/ui/components/list-row';
+import { ListRow, RowNameContext, RowTintContext } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { PersonRow } from '@/ui/components/person-row';
@@ -20,8 +21,7 @@ import { Text } from '@/ui/components/text';
 import { WordSpace } from '@/ui/components/word-space';
 import { presentOfficeRow, presentPersonRow } from '@/ui/present';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useTheme } from '@/ui/theme';
-import { radius, rule, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import type { ExploreSearch } from '../view-models/explore.types';
 
@@ -44,27 +44,14 @@ const RESULT: ViewStyle = { paddingTop: space.x2 };
 // A head stands a step below the rows before it.
 const HEAD: ViewStyle = { paddingTop: space.x4 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
-// Round the result that Enter opens, over its edge: it takes no press from the row under it.
-const NEXT: ViewStyle = {
-  position: 'absolute',
-  top: space.x2,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  borderWidth: rule.tab,
-  borderRadius: radius.row,
-  pointerEvents: 'none',
-};
 /** A handle as it is written. */
 const AT = '@';
 
 /** The room a result stands in; `next` marks the one that Enter in the search field opens. */
 function Result({ next, children }: { next: boolean; children: ReactNode }): JSX.Element {
-  const theme = useTheme();
   return (
     <View style={RESULT}>
-      {children}
-      {next ? <View style={[NEXT, { borderColor: theme.color.brand }]} /> : null}
+      <RowTintContext.Provider value={next}>{children}</RowTintContext.Provider>
     </View>
   );
 }
@@ -256,8 +243,7 @@ export function ExploreSearchResults({
     shown,
   } = useMemo(() => shownRows(search, choice), [search, choice]);
   const mixed = search.status === 'ready' && kinds.length > 1;
-  // A phone's keyboard has no Enter: its key puts the keyboard away.
-  const first = breakpoint === 'compact' ? null : firstResult(search, choice);
+  const first = hasFinePointer() ? firstResult(search, choice, field.text) : null;
   const next = first === null ? null : keyOfRow(first);
 
   if (search.status === 'error') {

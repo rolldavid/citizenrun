@@ -75,6 +75,7 @@ import {
   firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
+  isSearched,
   isZipText,
   mixOfKinds,
   officeCellsOf,
@@ -113,7 +114,6 @@ export type UseExploreViewModelInput = {
 };
 
 const SEARCH_DEBOUNCE_MS = 300;
-const SEARCH_MIN_CHARS = 2;
 const PLACE_DEBOUNCE_MS = 250;
 const PLACE_MIN_CHARS = 3;
 const PLACE_MAX = 5;
@@ -148,6 +148,7 @@ type State = {
   searchQ: string | null; // the debounced search text
   focusSeq: number;
   places: readonly PlaceRow[];
+  placesFor: string | null; // the text `places` answers; null before one was typed
   clearedSeq: number;
   selection: MapSelection | null;
   highlight: OfficeMapProps['highlight'];
@@ -181,6 +182,7 @@ function initialState(view: 'map' | null): State {
     searchQ: null,
     focusSeq: 0,
     places: NO_PLACES,
+    placesFor: null,
     clearedSeq: 0,
     selection: null,
     highlight: null,
@@ -197,6 +199,7 @@ function initialState(view: 'map' | null): State {
 const SEARCH_CLOSED: Partial<State> = {
   searchQ: null,
   places: NO_PLACES,
+  placesFor: null,
   searchFocused: false,
   searchHasText: false,
 };
@@ -680,7 +683,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       }
       return;
     }
-    if (trimmed.length >= SEARCH_MIN_CHARS) {
+    if (isSearched(trimmed, isVisitor)) {
       live.searchTimer = setTimeout(() => {
         live.searchTimer = null;
         update({ searchQ: trimmed });
@@ -693,7 +696,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     if (isVisitor || trimmed.length < PLACE_MIN_CHARS) {
       live.placeSeq += 1;
       live.placePoints.clear();
-      update({ places: NO_PLACES });
+      update({ places: NO_PLACES, placesFor: trimmed });
       return;
     }
     live.placeTimer = setTimeout(() => {
@@ -705,7 +708,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         if (seq !== live.placeSeq || !live.mounted) return;
         live.placePoints.clear();
         if (!outcome.ok) {
-          update({ places: NO_PLACES });
+          update({ places: NO_PLACES, placesFor: trimmed });
           return;
         }
         const rows = outcome.value.items.slice(0, PLACE_MAX).map((suggestion, index): PlaceRow => {
@@ -713,7 +716,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           live.placePoints.set(id, [suggestion.lng, suggestion.lat]);
           return { id, label: suggestion.label, kind: suggestion.kind };
         });
-        update({ places: rows });
+        update({ places: rows, placesFor: trimmed });
       });
     }, PLACE_DEBOUNCE_MS);
   };
@@ -749,6 +752,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     active: state.searchFocused || state.searchHasText,
     focusSeq: state.focusSeq,
     status: searched.status,
+    answeredText: searched.answersQ && state.placesFor === searchQ ? searchQ : null,
     places: state.places,
     offices: searchOffices,
     people: searchPeople,

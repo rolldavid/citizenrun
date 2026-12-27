@@ -469,6 +469,14 @@ export function isZipText(text: string): boolean {
   return ZIP_IN_PROGRESS.test(text);
 }
 
+const SEARCH_MIN_CHARS = 2;
+
+/** Whether a search is asked for the text: never for one letter, nor for a visitor's ZIP code. */
+export function isSearched(text: string, isVisitor: boolean): boolean {
+  const trimmed = text.trim();
+  return trimmed.length >= SEARCH_MIN_CHARS && !(isVisitor && isZipText(trimmed));
+}
+
 /** One office with its link and its action row. */
 export function officeEntryOf(
   office: OfficeSummary,
