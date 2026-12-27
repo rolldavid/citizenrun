@@ -73,6 +73,8 @@ import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
+import { resolveOhCounty } from './oh-county-results.ts';
+import { resolveOrCounty } from './or-county.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
@@ -234,7 +236,8 @@ export function contestRow(
 const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 
 /** A contest title that marks a special election even on a regular ballot date. */
-const SPECIAL_CONTEST_TITLE = /\b(?:unexpired|partial\s+term|special\s+election\s+for)\b/iu;
+const SPECIAL_CONTEST_TITLE =
+  /\b(?:unexpired|partial\s+term|special\s+election\s+for|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
 
 const ORDINAL_ONES: Readonly<Record<string, number>> = {
   first: 1,
@@ -592,6 +595,16 @@ export function kindFromDate(state: ResultsState, electionDate: string): Electio
     if (even && electionDate === addDaysIso(novDay, -77)) return 'primary';
     return null;
   }
+  if (state === 'OR') {
+    // ORS 255.335(1): regular district election on the third Tuesday in May of odd-numbered years.
+    if (!even && electionDate === nthWeekdayOfMonth(year, 5, 2, 3)) return 'general';
+    return null;
+  }
+  if (state === 'OH') {
+    // Ohio R.C. 3501.01(A): general election on the first Tuesday after the first Monday in November each year.
+    if (electionDate === novDay) return 'general';
+    return null;
+  }
   if (state === 'IL') {
     // 10 ILCS 5/2A-1.1(b): odd-year consolidated election on the first Tuesday in April.
     if (!even && electionDate === nthWeekdayOfMonth(year, 4, 2, 1)) return 'general';
@@ -914,6 +927,99 @@ function officeOf(
 }
 
 /**
+ * Resolves single-county Montana `CTYALL` results through the MT contest map while enforcing
+ * strict county containment (never placing statewide, legislative, or multi-county district court
+ * contests from a single county's partial returns).
+ */
+function resolveMtCountyContest(
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+  inventory: InventoryResolveContext | null,
+): ResolvedResultContest | null {
+  if (
+    parse.state !== 'MT' ||
+    source.severalPerDate !== true ||
+    source.resolver !== 'inventory' ||
+    electionDate > parse.today ||
+    tally.jurisdictionText === null
+  ) {
+    return null;
+  }
+  const foldedCounty = foldUnitName(tally.jurisdictionText, COUNTY_STRIP_WORDS);
+  if (foldedCounty === '') return null;
+  const countyMatches = parse.jurisdictions.filter(
+    (unit) =>
+      unit.kind === 'county' && foldUnitName(unit.name, COUNTY_STRIP_WORDS) === foldedCounty,
+  );
+  const countyUnit = countyMatches.length === 1 ? countyMatches[0] : undefined;
+  const bsbUnit =
+    foldedCounty === 'silver bow'
+      ? parse.jurisdictions.find((unit) => foldUnitName(unit.name, []) === 'butte-silver bow')
+      : undefined;
+  const adlUnit =
+    foldedCounty === 'deer lodge'
+      ? parse.jurisdictions.find((unit) => foldUnitName(unit.name, []) === 'anaconda-deer lodge')
+      : undefined;
+  if (countyUnit === undefined && bsbUnit === undefined && adlUnit === undefined) {
+    return null;
+  }
+  const officeSlug = resolveMt(contestRow('MT', tally, electionDate, sourceUrl), parse);
+  if (officeSlug === null) return null;
+  const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+  if (office === undefined || office.jurisdictionKey === 'state:MT') {
+    return null;
+  }
+  const directMatch =
+    (countyUnit !== undefined && office.jurisdictionKey === countyUnit.key) ||
+    (bsbUnit !== undefined && office.jurisdictionKey === bsbUnit.key) ||
+    (adlUnit !== undefined && office.jurisdictionKey === adlUnit.key);
+  if (!directMatch) {
+    if (inventory === null) return null;
+    const countyFips = siteCountyFips(tally.jurisdictionText, inventory.units);
+    if (countyFips === null) return null;
+    const unit = inventory.units.find((u) => u.key === office.jurisdictionKey && u.active);
+    if (
+      unit === undefined ||
+      unit.countyGeoids.length !== 1 ||
+      unit.countyGeoids[0] !== countyFips
+    ) {
+      return null;
+    }
+  }
+  const party = contestPartyOf('MT', tally.partyText);
+  const elections = parse.elections.filter(
+    (election) => election.officeSlug === officeSlug && election.date === electionDate,
+  );
+  if (SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+    const special = elections.find((e) => e.kind === 'special' && e.party === null);
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: special?.key ?? null,
+    };
+  }
+  const [only] = elections;
+  const chosen =
+    elections.length === 1 ? only : elections.find((election) => election.party === party);
+  if (chosen !== undefined) {
+    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+  }
+  const kind = kindFromSource('MT', tally, electionDate, parse, source.id);
+  if (kind === null) return null;
+  const partyKind = kind === 'primary' || kind === 'primary_runoff';
+  return {
+    officeSlug,
+    kind,
+    party: partyKind ? party : null,
+    electionKey: null,
+  };
+}
+
+/**
  * The office, kind, party and election key of a tally; null when the source's resolver places it
  * on no office or on a placeholder. `source` picks the resolver (absent: the state's filing contest
  * map); an `inventory` source needs `inventory`, and places nothing without it.
@@ -929,6 +1035,9 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)) {
     return null;
+  }
+  if (source?.id === 'mt-county-results' && state === 'MT') {
+    return resolveMtCountyContest(tally, electionDate, sourceUrl, parse, source, inventory);
   }
   if (source && (state === 'CO' || state === 'CT' || state === 'RI')) {
     const primary = districtPrimary(state, tally, electionDate, sourceUrl, parse, source);
@@ -1005,6 +1114,22 @@ export function resolveResultContest(
     inventory
   )
     return resolveCaCounty(tally, electionDate, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'OR' &&
+    source?.id === 'or-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveOrCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'OH' &&
+    source?.id === 'oh-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveOhCounty(tally, electionDate, sourceUrl, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;
@@ -1042,6 +1167,24 @@ export function resolveResultContest(
       if (elections.length > 0 && compatible.length !== 1) return null;
       return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
     }
+  }
+  const isMnSpecialPrimary =
+    state === 'MN' &&
+    ((tally.electionLabel !== null && /\bspecial\s+primary\b/iu.test(tally.electionLabel)) ||
+      /\bspecial\s+primary\b/iu.test(tally.contestName));
+  // Keep a vacancy/unexpired contest distinct from the regular general on the same ballot date
+  // so neither collides on the general result key or inherits a full-term general election key.
+  if (SPECIAL_CONTEST_TITLE.test(tally.contestName) && party === null && !isMnSpecialPrimary) {
+    const specialElections = elections.filter(
+      (election) => election.kind === 'special' && election.party === null,
+    );
+    const chosenSpecial = specialElections.length === 1 ? specialElections[0] : undefined;
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: chosenSpecial?.key ?? null,
+    };
   }
   const [only] = elections;
   const chosen =

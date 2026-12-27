@@ -1286,6 +1286,14 @@ export type CanonicalRowOfficerFamily =
   | 'school_superintendent'
   | 'city_attorney'
   | 'constable'
+  | 'justice_of_the_peace'
+  | 'city_judge'
+  | 'city_marshal'
+  | 'city_court_clerk'
+  | 'parish_court_judge'
+  | 'juvenile_court_judge'
+  | 'family_court_judge'
+  | 'municipal_traffic_judge'
   | 'moderator'
   | 'highway_superintendent'
   | 'high_bailiff'
@@ -1293,12 +1301,10 @@ export type CanonicalRowOfficerFamily =
   | 'police_chief'
   | 'board_of_assessment_appeals'
   | 'board_of_finance'
-  | 'justice_of_the_peace'
   | 'town_justice'
   | 'village_justice'
   | 'local_justice'
-  | 'county_judge'
-  | 'city_judge';
+  | 'county_judge';
 
 const NON_PRINCIPAL_OFFICER =
   /\b(?:deputy|assistant|asst\.?|associate|under-?sheriff|undersheriff|chief\s+deputy|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu;
@@ -1359,6 +1365,14 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   school_superintendent: new Set(['school-superintendent']),
   city_attorney: new Set(['city-officer']),
   constable: new Set(['county-row-other', 'city-officer', 'township-officer']),
+  justice_of_the_peace: new Set(['trial-judge', 'justice-of-the-peace']),
+  city_judge: new Set(['trial-judge']),
+  city_marshal: new Set(['city-officer']),
+  city_court_clerk: new Set(['city-officer']),
+  parish_court_judge: new Set(['trial-judge']),
+  juvenile_court_judge: new Set(['trial-judge']),
+  family_court_judge: new Set(['trial-judge']),
+  municipal_traffic_judge: new Set(['trial-judge']),
   moderator: new Set(['township-officer', 'city-officer']),
   highway_superintendent: new Set(['township-officer']),
   high_bailiff: new Set(['county-row-other']),
@@ -1366,12 +1380,10 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   police_chief: new Set(['city-officer', 'township-officer']),
   board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
   board_of_finance: new Set(['township-officer', 'city-officer']),
-  justice_of_the_peace: new Set(['trial-judge', 'justice-of-the-peace']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   county_judge: new Set(['trial-judge']),
-  city_judge: new Set(['trial-judge']),
 };
 
 /** Canonical elected officer families that legitimately sit on multi-seat boards or offices. */
@@ -1409,6 +1421,13 @@ function cleanRolePhrase(raw: string): string {
     .trim();
 }
 
+const CONSOLIDATED_UNIT_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  'baton rouge': ['east baton rouge parish', 'east baton rouge'],
+  lafayette: ['lafayette parish'],
+  houma: ['terrebonne parish', 'terrebonne'],
+  'new orleans': ['orleans parish', 'orleans'],
+};
+
 function stripJurisdictionFromOfficeTitle(
   officeTitle: string,
   unitName: string | undefined,
@@ -1422,7 +1441,7 @@ function stripJurisdictionFromOfficeTitle(
     if (unitName !== undefined && directoryPlaceKey(after) === directoryPlaceKey(unitName)) {
       text = before;
     } else if (
-      /^(?:north(?:ern)?|south(?:ern)?|east(?:ern)?|west(?:ern)?|district|division|place|post|seat|ward|precinct|area|zone)\b/u.test(
+      /^(?:north(?:ern)?|south(?:ern)?|east(?:ern)?|west(?:ern)?|districts?|divisions?|place|post|seat|wards?|precinct|area|zone|sections?|election\s+(?:district|section)|\d+(?:st|nd|rd|th)\s+(?:city|justice|parish)\s+court)\b/u.test(
         after,
       )
     ) {
@@ -1437,7 +1456,8 @@ function stripJurisdictionFromOfficeTitle(
         '',
       )
       .trim();
-    const candidates = [cleanUnit, bareUnit]
+    const aliases = CONSOLIDATED_UNIT_ALIASES[bareUnit] ?? [];
+    const candidates = [cleanUnit, bareUnit, ...aliases]
       .filter((s) => s !== '')
       .sort((a, b) => b.length - a.length);
     for (const candidate of candidates) {
@@ -1583,7 +1603,15 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     /^(?:(?:county|district)\s+)?(?:school\s+superintendent|superintendent\s+of\s+(?:schools|education))$/u,
     'school_superintendent',
   ],
-  [/^(?:(?:county|city|town|first)\s+)?constable$/u, 'constable'],
+  [/^(?:(?:county|parish|city|town|first)\s+)?constable$/u, 'constable'],
+  [/^justices?\s+of\s+the\s+peace$/u, 'justice_of_the_peace'],
+  [/^(?:(?:city|1st\s+city|2nd\s+city)\s+court\s+judge|city\s+judge)$/u, 'city_judge'],
+  [/^city\s+marshal$/u, 'city_marshal'],
+  [/^clerk\s+of\s+city\s+courts?$/u, 'city_court_clerk'],
+  [/^(?:(?:1st|2nd)\s+)?parish\s+court\s+judge$/u, 'parish_court_judge'],
+  [/^juvenile\s+court\s+judge$/u, 'juvenile_court_judge'],
+  [/^family\s+court\s+judge$/u, 'family_court_judge'],
+  [/^municipal\s+and\s+traffic\s+court\s+judge$/u, 'municipal_traffic_judge'],
   [/^(?:town\s+)?moderator$/u, 'moderator'],
   [
     /^(?:town(?:ship)?\s+)?(?:highway\s+(?:commissioner|superintendent)|superintendent\s+of\s+highways)$/u,
@@ -1783,8 +1811,13 @@ function rowSeatMatchesOffice(rowSeat: string, office: BodyOffice, officeTitle: 
   const normRow = normalizeDirectionalSeat(rowSeat);
   if (normRow === '') return false;
   if (office.label !== null && normalizeDirectionalSeat(office.label) === normRow) return true;
+  const firstComma = officeTitle.indexOf(',');
+  if (firstComma !== -1) {
+    const rest = normalizeDirectionalSeat(officeTitle.slice(firstComma + 1));
+    if (rest !== '' && rest === normRow) return true;
+  }
   const commaIdx = officeTitle.lastIndexOf(',');
-  if (commaIdx !== -1) {
+  if (commaIdx !== -1 && commaIdx !== firstComma) {
     const suffix = normalizeDirectionalSeat(officeTitle.slice(commaIdx + 1));
     if (suffix !== '' && suffix === normRow) return true;
   }
@@ -1869,7 +1902,11 @@ export function matchCanonicalRowOfficer(input: {
       return rowSeatMatchesOffice(input.seat ?? '', office, title);
     });
     if (bySeat.length === 1 && bySeat[0] !== undefined) {
-      return { slug: bySeat[0].slug, seat: bySeat[0].label ?? input.seat };
+      const matched = bySeat[0];
+      const useOfficeLabel =
+        matched.label !== null &&
+        normalizeDirectionalSeat(matched.label) === normalizeDirectionalSeat(input.seat);
+      return { slug: matched.slug, seat: useOfficeLabel ? matched.label : input.seat };
     }
     // If the row specifies a seat (e.g. Aroostook Register of Deeds North/South) and multiple
     // seats exist without a unique seat match, refuse to guess.

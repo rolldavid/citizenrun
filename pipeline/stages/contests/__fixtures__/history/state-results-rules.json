@@ -820,6 +820,146 @@
       "jurisdiction_text": "DuPage County",
       "county_fips": "17043",
       "key": "IL|census:140043|county-assessor|all"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "City Judge",
+      "district_text": null,
+      "jurisdiction_text": "City of Crowley",
+      "county_fips": "22001",
+      "key": "LA|census:940071|trial-judge|all"
+    },
+    {
+      "state": "LA",
+      "source": "la-results",
+      "year": 2026,
+      "office_text": "City Marshal",
+      "district_text": null,
+      "jurisdiction_text": "City of Crowley",
+      "county_fips": "22001",
+      "key": "LA|census:940071|city-officer|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Agricultural Extension Council",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|special-district-other|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Public Hospital Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|hospital-district-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Broadlawns Medical Center Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|hospital-district-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Sunnycrest Manor Hospital Trustees",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|hospital-district-board|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Board of Supervisors District 1",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|county-commission|1"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Board of Supervisors",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|county-commission|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Auditor",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|county-clerk|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Sheriff",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|sheriff|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Treasurer",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|county-treasurer|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Recorder",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|county-row-other|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Attorney",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190153|district-attorney|all"
+    },
+    {
+      "state": "IA",
+      "source": "clarity-enr",
+      "year": 2026,
+      "office_text": "Polk County Soil and Water Conservation District Commissioners",
+      "district_text": null,
+      "jurisdiction_text": "Polk County",
+      "county_fips": "19153",
+      "key": "IA|census:190901|soil-water-conservation-board|all"
     }
   ],
   "unplaced": [
@@ -1163,6 +1303,24 @@
       "name": "DuPage County",
       "county_geoids": [
         "17043"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:190153",
+      "kind": "county",
+      "name": "Polk County",
+      "county_geoids": [
+        "19153"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:190901",
+      "kind": "special_district",
+      "name": "Polk County Soil and Water Conservation District",
+      "county_geoids": [
+        "19153"
       ],
       "active": true
     }

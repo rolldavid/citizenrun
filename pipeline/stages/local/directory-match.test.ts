@@ -3972,6 +3972,92 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     });
   });
 
+  it('matches Louisiana justice of the peace and constable compound seats without coroner collision', () => {
+    const unitKey = 'census:166054';
+    const jp1 = bodyOfficeOf({
+      slug: 'la-ebr-jp-w2-d1',
+      jurisdiction_key: unitKey,
+      office_type_id: 'justice-of-the-peace',
+      seats: 1,
+      title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+      district_key: 'parent_fallback:census:166054:ward-2-district-1',
+    });
+    const jp2 = bodyOfficeOf({
+      slug: 'la-ebr-jp-w2-d2',
+      jurisdiction_key: unitKey,
+      office_type_id: 'justice-of-the-peace',
+      seats: 1,
+      title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 2',
+      district_key: 'parent_fallback:census:166054:ward-2-district-2',
+    });
+    const constable1 = bodyOfficeOf({
+      slug: 'la-ebr-constable-w2-d1',
+      jurisdiction_key: unitKey,
+      office_type_id: 'county-row-other',
+      seats: 1,
+      title: 'East Baton Rouge Parish Constable, Ward 2, District 1',
+      district_key: 'parent_fallback:census:166054:ward-2-district-1',
+    });
+    const coroner = bodyOfficeOf({
+      slug: 'la-ebr-coroner',
+      jurisdiction_key: unitKey,
+      office_type_id: 'county-row-other',
+      seats: 1,
+      title: 'East Baton Rouge Parish Coroner',
+      district_key: 'county_union:LA:east-baton-rouge-parish',
+    });
+    const records = new Map([
+      [
+        jp1.slug,
+        {
+          title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+          placeholder: false,
+        },
+      ],
+      [
+        jp2.slug,
+        {
+          title: 'East Baton Rouge Parish Justice of the Peace, Ward 2, District 2',
+          placeholder: false,
+        },
+      ],
+      [
+        constable1.slug,
+        { title: 'East Baton Rouge Parish Constable, Ward 2, District 1', placeholder: false },
+      ],
+      [coroner.slug, { title: 'East Baton Rouge Parish Coroner', placeholder: false }],
+    ]);
+    const unitOffices = [jp1, jp2, constable1, coroner];
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: 'Ward 2, District 1',
+        unitName: 'Baton Rouge city',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'la-ebr-jp-w2-d1', seat: 'Ward 2, District 1' });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Constable',
+        seat: 'Ward 2, District 1',
+        unitName: 'Baton Rouge city',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'la-ebr-constable-w2-d1', seat: 'Ward 2, District 1' });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Coroner',
+        seat: null,
+        unitName: 'Baton Rouge city',
+        unitOffices,
+        records,
+      }),
+    ).toEqual({ slug: 'la-ebr-coroner', seat: null });
+  });
+
   it('expands Texas CISD abbreviations to Consolidated Independent School District', () => {
     const txUnits = [
       {

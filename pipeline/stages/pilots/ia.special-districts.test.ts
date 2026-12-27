@@ -62,6 +62,9 @@ const CENTRAL_IOWA_HOUSING = 'census:147923';
 const FAMILY_KEYS = new Set([
   'county-agricultural-extension-council',
   'county-public-hospital-trustees',
+  'county-public-hospital-trustees-five',
+  'county-public-hospital-trustees-polk',
+  'county-public-hospital-trustees-placeholder',
   'benefited-water-district-trustees',
   'soil-and-water-conservation-district-commissioners',
   'rural-improvement-zone-trustees',
@@ -229,7 +232,7 @@ describe('Iowa special districts', () => {
 
   it('a county gets its extension council, except Pottawattamie', () => {
     // 176A.4 and 176A.5: nine members for each county but Pottawattamie, whose two extension
-    // districts are not units.
+    // districts are not units. Polk also elects seven hospital trustees for six-year terms (347.9(3)).
     expect(offices(POLK)).toEqual([
       [
         'Polk County Agricultural Extension Council',
@@ -238,13 +241,14 @@ describe('Iowa special districts', () => {
         false,
         'tiger:county:19153',
       ],
+      ['Polk County Hospital Trustees', 'hospital-district-board', 7, false, 'tiger:county:19153'],
     ]);
     expect(offices(POTTAWATTAMIE)).toEqual([]);
   });
 
-  it('a county whose elected hospital board is confirmed gets its placeholder trustees', () => {
-    // 347.9 and 347.25: elected trustees, five or seven as set per hospital, so one placeholder
-    // office on the county's own district, with the general election's schedule and track set.
+  it('a county whose elected hospital board size is confirmed gets its non-placeholder trustees', () => {
+    // 347.9 and 347.25: elected trustees, five or seven as verified per county hospital, on the
+    // county's own district, with the general election's schedule and track set.
     expect(offices(WAYNE)).toEqual([
       [
         'Wayne County Agricultural Extension Council',
@@ -253,20 +257,23 @@ describe('Iowa special districts', () => {
         false,
         'tiger:county:19185',
       ],
-      ['Wayne County Hospital Trustees', 'hospital-district-board', 1, true, 'tiger:county:19185'],
+      ['Wayne County Hospital Trustees', 'hospital-district-board', 7, false, 'tiger:county:19185'],
     ]);
     const [trustees] = familyOffices(WAYNE).filter(
       (o) => o.office_type_id === 'hospital-district-board',
     );
     expect(trustees?.partisan).toBe(false);
+    expect(trustees?.term_years).toBe(4);
     expect(trustees?.seats_up_next).toBeNull();
     expect(trustees === undefined ? [] : electionsOf(run, trustees.slug)).toHaveLength(
       GENERALS.length,
     );
-    // Polk's board is not confirmed on the county's own host: no office.
-    expect(
-      officesOf(run, POLK).filter((o) => o.office_type_id === 'hospital-district-board'),
-    ).toEqual([]);
+    const [polkTrustees] = familyOffices(POLK).filter(
+      (o) => o.office_type_id === 'hospital-district-board',
+    );
+    expect(polkTrustees?.seats).toBe(7);
+    expect(polkTrustees?.term_years).toBe(6);
+    expect(polkTrustees?.placeholder).toBe(false);
   });
 
   it('a voter-elected board with no statutory date gets its trustees', () => {
@@ -342,13 +349,18 @@ describe('Iowa special districts', () => {
   });
 
   it('elections follow the schedules: every general election, part of the board', () => {
-    // Commissioners and council members are elected in part at each general election with no
-    // source giving a unit's split (D-993 item 1): every general election, seats up unknown.
-    for (const key of [POLK_SWCD, EAST_POTTAWATTAMIE_SWCD, POLK]) {
+    // Commissioners, council members, and hospital trustees are elected in part at each general
+    // election with no source giving a unit's split (D-993 item 1): every general election, seats
+    // up unknown.
+    for (const key of [POLK_SWCD, EAST_POTTAWATTAMIE_SWCD]) {
       expect(elections(key), key).toEqual(GENERALS);
       for (const office of familyOffices(key)) {
         expect(office.seats_up_next, key).toBeNull();
       }
+    }
+    expect(elections(POLK), POLK).toEqual([...GENERALS, ...GENERALS]);
+    for (const office of familyOffices(POLK)) {
+      expect(office.seats_up_next, POLK).toBeNull();
     }
     // Locally dated boards and the placeholders have no election.
     for (const key of [FOX_CREEK_WATER, LAKE_PANORAMA_RIZ, LINN_FIRE_1, METRO_WASTE]) {
@@ -501,14 +513,32 @@ describe('Iowa statute pass, special-district', () => {
     expect(
       powersOf(LAKE_PANORAMA_RIZ, 'Lake Panorama Rural Improvement Zone Board of Trustees'),
     ).toEqual(ZONE_POWERS);
-    // 347.13: the hospital trustees' entry carries its three powers, but the entry is a
-    // placeholder, whose office takes no power row (PIPE-expand step 2).
+    // 347.13: verified non-placeholder hospital boards carry their three statutory powers.
     expect(hospitalEntry()?.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
       ['public-hospital-governance', 3, 'Iowa Code § 347.13(1)'],
       ['property-tax-levy', 3, 'Iowa Code § 347.13(12)'],
       ['public-fund-investment', 3, 'Iowa Code § 347.13(7)'],
     ]);
-    expect(powersOf(WAYNE, 'Wayne County Hospital Trustees')).toEqual([]);
+    expect(powersOf(WAYNE, 'Wayne County Hospital Trustees')).toEqual([
+      [
+        'property-tax-levy',
+        3,
+        'Fix the amount necessary for the improvement and maintenance of the hospital and for support of ambulance service during the ensuing fiscal year, and certify the amount to the county auditor before April 30 of each year, subject to any limitation in section 347.7.',
+        `${CODE}347.pdf`,
+      ],
+      [
+        'public-fund-investment',
+        3,
+        'Manage and control the hospital’s funds in accordance with chapter 540A. In addition to investments permitted under section 12B.10, county hospital investments may include common stocks.',
+        `${CODE}347.pdf`,
+      ],
+      [
+        'public-hospital-governance',
+        3,
+        'A board of hospital trustees’ duties shall include all of the following: 1. Engage in all activities necessary to manage, control, and govern the hospital unless otherwise prohibited under this chapter.',
+        `${CODE}347.pdf`,
+      ],
+    ]);
   });
 
   it('terms start as the law says', () => {
@@ -529,6 +559,9 @@ describe('Iowa statute pass, special-district', () => {
       'soil-and-water-conservation-district-commissioners',
       'county-agricultural-extension-council',
       'county-public-hospital-trustees',
+      'county-public-hospital-trustees-five',
+      'county-public-hospital-trustees-polk',
+      'county-public-hospital-trustees-placeholder',
     ]);
     for (const entry of entries) {
       if (rollKeys.has(entry.key)) {
@@ -548,19 +581,18 @@ describe('Iowa statute pass, special-district', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // 161A.6(3), 176A.9(6), 357.25 and 357H.7: each board serves without pay, as its statute
-    // states; none sets a maximum.
+    // 161A.6(3), 176A.9(6), 347.19, 357.25 and 357H.7: each board serves without pay, as its
+    // statute states; none sets a maximum.
     for (const [key, title] of [
       [POLK_SWCD, 'Polk County Soil Conservation District Commissioners'],
       [POLK, 'Polk County Agricultural Extension Council'],
+      [POLK, 'Polk County Hospital Trustees'],
+      [WAYNE, 'Wayne County Hospital Trustees'],
       [FOX_CREEK_WATER, 'Fox Creek Benefited Water District Board of Trustees'],
       [LAKE_PANORAMA_RIZ, 'Lake Panorama Rural Improvement Zone Board of Trustees'],
     ] as const) {
       expect(payOf(key, title), title).toEqual(['none', 0, 'year', null, null]);
     }
-    // 347.19: the trustees serve without pay, cited on the entry; the placeholder office takes no
-    // pay column.
     expect(hospitalEntry()?.pay).toEqual(HOSPITAL_PAY);
-    expect(payOf(WAYNE, 'Wayne County Hospital Trustees')).toEqual([null, null, null, null, null]);
   });
 });

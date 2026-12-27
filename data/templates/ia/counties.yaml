@@ -1588,6 +1588,456 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: plan-3-supervisors-3
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Bremer|Butler|Calhoun|Cerro Gordo|Floyd|Franklin|Hamilton|Howard|Ida|Linn|Madison|Monona|Sac|Taylor|Winnebago|Worth) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://www.legis.iowa.gov/docs/code/331.206.pdf
+            quote: Plan “three”. Election from single-member equal-population districts, in which the electors of each district shall elect one member who must reside in that district.
+            citation: Iowa Code § 331.206(1)(c)
+          label_pattern: District {n}
+        body_size:
+          value: 3
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: The board shall consist of three members unless the membership is increased to five
+          citation: Iowa Code § 331.201(1)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: 4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.
+          citation: Iowa Code § 331.201(4)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
+        schedule: ia_county_supervisor_district
+        track_set: ia_county_partisan
+        partisan:
+          value: true
+          source_url: https://www.legis.iowa.gov/docs/code/43.3.pdf
+          quote: Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.
+          citation: Iowa Code § 43.3
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/335.3.pdf
+            quote: Subject to section 335.2, the board of supervisors may by ordinance regulate and restrict the height, number of structures, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes, and may regulate, restrict, and prohibit the use for residential purposes of tents, trailers, and portable or potentially portable structures.
+            citation: Iowa Code § 335.3(1)
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.304.pdf
+            quote: 'The power to adopt, administer, and enforce the state building code shall be exercised in accordance with chapter 103A. The power to adopt by ordinance, administer, and enforce a county building code, is subject to the following restrictions:'
+            citation: Iowa Code § 331.304(2)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/427B.1.pdf
+            quote: A city council, or a county board of supervisors as authorized by section 427B.2, may provide by ordinance for a partial exemption from property taxation of the actual value added to industrial real estate by the new construction of industrial real estate, research-service facilities, warehouses, distribution centers and the acquisition of or improvement to machinery and equipment assessed as real estate pursuant to section 427A.1, subsection 1, paragraph “e”.
+            citation: Iowa Code § 427B.1(2)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.658.pdf
+            quote: The county shall pay the costs of the board and care of the prisoners in the county jail, which costs, in the board’s judgment, are necessary to enable the sheriff to carry out the sheriff’s duties under this section.
+            citation: Iowa Code § 331.658(2)
+          - power: public-health-programs
+            relevance: 1
+            source_url: https://www.legis.iowa.gov/docs/code/137.105.pdf
+            quote: All members of a county board shall be appointed by the county board of supervisors.
+            citation: Iowa Code § 137.105(1)(b) (the county board of health)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/309.67.pdf
+            quote: The county board of supervisors is charged with the duty of establishing policies and providing adequate funds to properly maintain the secondary road system.
+            citation: Iowa Code § 309.67
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.423.pdf
+            quote: 'Annually, the board may certify basic levies, subject to the following limits:'
+            citation: Iowa Code § 331.423
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/20.9.pdf
+            quote: For negotiations regarding a bargaining unit that does not have at least thirty percent of members who are public safety employees, the public employer and the employee organization shall meet at reasonable times, including meetings reasonably in advance of the public employer’s budget-making process, to negotiate in good faith with respect to base wages and other matters mutually agreed upon.
+            citation: Iowa Code § 20.9(1); a county is a public employer (§ 20.3(10)), and a power of a county is vested in the board (§ 331.301(2))
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.383.pdf
+            quote: The board shall ensure that the county commissioner of elections conducts primary, general, city, school, and special elections in accordance with applicable state law.
+            citation: Iowa Code § 331.383
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: registered voter of the county or of the supervisor district the supervisor represents
+            source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+            quote: 2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.
+            citation: Iowa Code § 331.201(2)
+          - kind: residency
+            value: must reside in the single-member supervisor district
+            source_url: https://www.legis.iowa.gov/docs/code/331.206.pdf
+            quote: Plan “three”. Election from single-member equal-population districts, in which the electors of each district shall elect one member who must reside in that district.
+            citation: Iowa Code § 331.206(1)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: plan-3-supervisors-5
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Adair|Adams|Cass|Chickasaw|Dickinson|Grundy|Guthrie|Humboldt|Kossuth|Lee|Lyon|Mitchell|Montgomery|Osceola|Palo Alto|Pocahontas|Sioux|Tama|Warren|Washington|Webster|Winneshiek) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.legis.iowa.gov/docs/code/331.206.pdf
+            quote: Plan “three”. Election from single-member equal-population districts, in which the electors of each district shall elect one member who must reside in that district.
+            citation: Iowa Code § 331.206(1)(c)
+          label_pattern: District {n}
+        body_size:
+          value: 5
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: The board shall consist of three members unless the membership is increased to five
+          citation: Iowa Code § 331.201(1)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: 4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.
+          citation: Iowa Code § 331.201(4)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
+        schedule: ia_county_supervisor_district
+        track_set: ia_county_partisan
+        partisan:
+          value: true
+          source_url: https://www.legis.iowa.gov/docs/code/43.3.pdf
+          quote: Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.
+          citation: Iowa Code § 43.3
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/335.3.pdf
+            quote: Subject to section 335.2, the board of supervisors may by ordinance regulate and restrict the height, number of structures, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes, and may regulate, restrict, and prohibit the use for residential purposes of tents, trailers, and portable or potentially portable structures.
+            citation: Iowa Code § 335.3(1)
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.304.pdf
+            quote: 'The power to adopt, administer, and enforce the state building code shall be exercised in accordance with chapter 103A. The power to adopt by ordinance, administer, and enforce a county building code, is subject to the following restrictions:'
+            citation: Iowa Code § 331.304(2)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/427B.1.pdf
+            quote: A city council, or a county board of supervisors as authorized by section 427B.2, may provide by ordinance for a partial exemption from property taxation of the actual value added to industrial real estate by the new construction of industrial real estate, research-service facilities, warehouses, distribution centers and the acquisition of or improvement to machinery and equipment assessed as real estate pursuant to section 427A.1, subsection 1, paragraph “e”.
+            citation: Iowa Code § 427B.1(2)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.658.pdf
+            quote: The county shall pay the costs of the board and care of the prisoners in the county jail, which costs, in the board’s judgment, are necessary to enable the sheriff to carry out the sheriff’s duties under this section.
+            citation: Iowa Code § 331.658(2)
+          - power: public-health-programs
+            relevance: 1
+            source_url: https://www.legis.iowa.gov/docs/code/137.105.pdf
+            quote: All members of a county board shall be appointed by the county board of supervisors.
+            citation: Iowa Code § 137.105(1)(b) (the county board of health)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/309.67.pdf
+            quote: The county board of supervisors is charged with the duty of establishing policies and providing adequate funds to properly maintain the secondary road system.
+            citation: Iowa Code § 309.67
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.423.pdf
+            quote: 'Annually, the board may certify basic levies, subject to the following limits:'
+            citation: Iowa Code § 331.423
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/20.9.pdf
+            quote: For negotiations regarding a bargaining unit that does not have at least thirty percent of members who are public safety employees, the public employer and the employee organization shall meet at reasonable times, including meetings reasonably in advance of the public employer’s budget-making process, to negotiate in good faith with respect to base wages and other matters mutually agreed upon.
+            citation: Iowa Code § 20.9(1); a county is a public employer (§ 20.3(10)), and a power of a county is vested in the board (§ 331.301(2))
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.383.pdf
+            quote: The board shall ensure that the county commissioner of elections conducts primary, general, city, school, and special elections in accordance with applicable state law.
+            citation: Iowa Code § 331.383
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: registered voter of the county or of the supervisor district the supervisor represents
+            source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+            quote: 2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.
+            citation: Iowa Code § 331.201(2)
+          - kind: residency
+            value: must reside in the single-member supervisor district
+            source_url: https://www.legis.iowa.gov/docs/code/331.206.pdf
+            quote: Plan “three”. Election from single-member equal-population districts, in which the electors of each district shall elect one member who must reside in that district.
+            citation: Iowa Code § 331.206(1)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: plan-2-supervisors-3
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Benton|Clarke|Delaware|Jackson) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+            quote: The board shall consist of three members unless the membership is increased to five
+            citation: Iowa Code § 331.201(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: The board shall consist of three members unless the membership is increased to five
+          citation: Iowa Code § 331.201(1)
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: https://www.legis.iowa.gov/docs/code/39.18.pdf
+          quote: There shall be elected biennially in counties, members of the board of supervisors to succeed those whose terms of office will expire on the first day of January following the election which is not a Sunday or legal holiday.
+          citation: Iowa Code § 39.18
+        term_years:
+          value: 4
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: 4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.
+          citation: Iowa Code § 331.201(4)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
+        schedule: ia_county_partisan
+        track_set: ia_county_partisan
+        partisan:
+          value: true
+          source_url: https://www.legis.iowa.gov/docs/code/43.3.pdf
+          quote: Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.
+          citation: Iowa Code § 43.3
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/335.3.pdf
+            quote: Subject to section 335.2, the board of supervisors may by ordinance regulate and restrict the height, number of structures, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes, and may regulate, restrict, and prohibit the use for residential purposes of tents, trailers, and portable or potentially portable structures.
+            citation: Iowa Code § 335.3(1)
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.304.pdf
+            quote: 'The power to adopt, administer, and enforce the state building code shall be exercised in accordance with chapter 103A. The power to adopt by ordinance, administer, and enforce a county building code, is subject to the following restrictions:'
+            citation: Iowa Code § 331.304(2)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/427B.1.pdf
+            quote: A city council, or a county board of supervisors as authorized by section 427B.2, may provide by ordinance for a partial exemption from property taxation of the actual value added to industrial real estate by the new construction of industrial real estate, research-service facilities, warehouses, distribution centers and the acquisition of or improvement to machinery and equipment assessed as real estate pursuant to section 427A.1, subsection 1, paragraph “e”.
+            citation: Iowa Code § 427B.1(2)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.658.pdf
+            quote: The county shall pay the costs of the board and care of the prisoners in the county jail, which costs, in the board’s judgment, are necessary to enable the sheriff to carry out the sheriff’s duties under this section.
+            citation: Iowa Code § 331.658(2)
+          - power: public-health-programs
+            relevance: 1
+            source_url: https://www.legis.iowa.gov/docs/code/137.105.pdf
+            quote: All members of a county board shall be appointed by the county board of supervisors.
+            citation: Iowa Code § 137.105(1)(b) (the county board of health)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/309.67.pdf
+            quote: The county board of supervisors is charged with the duty of establishing policies and providing adequate funds to properly maintain the secondary road system.
+            citation: Iowa Code § 309.67
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.423.pdf
+            quote: 'Annually, the board may certify basic levies, subject to the following limits:'
+            citation: Iowa Code § 331.423
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/20.9.pdf
+            quote: For negotiations regarding a bargaining unit that does not have at least thirty percent of members who are public safety employees, the public employer and the employee organization shall meet at reasonable times, including meetings reasonably in advance of the public employer’s budget-making process, to negotiate in good faith with respect to base wages and other matters mutually agreed upon.
+            citation: Iowa Code § 20.9(1); a county is a public employer (§ 20.3(10)), and a power of a county is vested in the board (§ 331.301(2))
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.383.pdf
+            quote: The board shall ensure that the county commissioner of elections conducts primary, general, city, school, and special elections in accordance with applicable state law.
+            citation: Iowa Code § 331.383
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: registered voter of the county or of the supervisor district the supervisor represents
+            source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+            quote: 2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.
+            citation: Iowa Code § 331.201(2)
+          - kind: residency
+            value: elected at large by countywide voters with equal-population supervisor residence district requirements
+            source_url: https://www.legis.iowa.gov/docs/code/331.206.pdf
+            quote: Plan “two”. Election at large but with equal-population district residence requirements for the members.
+            citation: Iowa Code § 331.206(1)(b)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: plan-2-supervisors-5
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Buena Vista|Carroll|Cherokee|Dallas|Greene|Jones|Muscatine|O'Brien|Page|Plymouth|Woodbury|Wright) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+            quote: The board shall consist of three members unless the membership is increased to five
+            citation: Iowa Code § 331.201(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: The board shall consist of three members unless the membership is increased to five
+          citation: Iowa Code § 331.201(1)
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: https://www.legis.iowa.gov/docs/code/39.18.pdf
+          quote: There shall be elected biennially in counties, members of the board of supervisors to succeed those whose terms of office will expire on the first day of January following the election which is not a Sunday or legal holiday.
+          citation: Iowa Code § 39.18
+        term_years:
+          value: 4
+          source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+          quote: 4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.
+          citation: Iowa Code § 331.201(4)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
+        schedule: ia_county_partisan
+        track_set: ia_county_partisan
+        partisan:
+          value: true
+          source_url: https://www.legis.iowa.gov/docs/code/43.3.pdf
+          quote: Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.
+          citation: Iowa Code § 43.3
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/335.3.pdf
+            quote: Subject to section 335.2, the board of supervisors may by ordinance regulate and restrict the height, number of structures, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes, and may regulate, restrict, and prohibit the use for residential purposes of tents, trailers, and portable or potentially portable structures.
+            citation: Iowa Code § 335.3(1)
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.304.pdf
+            quote: 'The power to adopt, administer, and enforce the state building code shall be exercised in accordance with chapter 103A. The power to adopt by ordinance, administer, and enforce a county building code, is subject to the following restrictions:'
+            citation: Iowa Code § 331.304(2)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/427B.1.pdf
+            quote: A city council, or a county board of supervisors as authorized by section 427B.2, may provide by ordinance for a partial exemption from property taxation of the actual value added to industrial real estate by the new construction of industrial real estate, research-service facilities, warehouses, distribution centers and the acquisition of or improvement to machinery and equipment assessed as real estate pursuant to section 427A.1, subsection 1, paragraph “e”.
+            citation: Iowa Code § 427B.1(2)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.658.pdf
+            quote: The county shall pay the costs of the board and care of the prisoners in the county jail, which costs, in the board’s judgment, are necessary to enable the sheriff to carry out the sheriff’s duties under this section.
+            citation: Iowa Code § 331.658(2)
+          - power: public-health-programs
+            relevance: 1
+            source_url: https://www.legis.iowa.gov/docs/code/137.105.pdf
+            quote: All members of a county board shall be appointed by the county board of supervisors.
+            citation: Iowa Code § 137.105(1)(b) (the county board of health)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/309.67.pdf
+            quote: The county board of supervisors is charged with the duty of establishing policies and providing adequate funds to properly maintain the secondary road system.
+            citation: Iowa Code § 309.67
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.423.pdf
+            quote: 'Annually, the board may certify basic levies, subject to the following limits:'
+            citation: Iowa Code § 331.423
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/20.9.pdf
+            quote: For negotiations regarding a bargaining unit that does not have at least thirty percent of members who are public safety employees, the public employer and the employee organization shall meet at reasonable times, including meetings reasonably in advance of the public employer’s budget-making process, to negotiate in good faith with respect to base wages and other matters mutually agreed upon.
+            citation: Iowa Code § 20.9(1); a county is a public employer (§ 20.3(10)), and a power of a county is vested in the board (§ 331.301(2))
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/331.383.pdf
+            quote: The board shall ensure that the county commissioner of elections conducts primary, general, city, school, and special elections in accordance with applicable state law.
+            citation: Iowa Code § 331.383
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: registered voter of the county or of the supervisor district the supervisor represents
+            source_url: https://www.legis.iowa.gov/docs/code/331.201.pdf
+            quote: 2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.
+            citation: Iowa Code § 331.201(2)
+          - kind: residency
+            value: elected at large by countywide voters with equal-population supervisor residence district requirements
+            source_url: https://www.legis.iowa.gov/docs/code/331.206.pdf
+            quote: Plan “two”. Election at large but with equal-population district residence requirements for the members.
+            citation: Iowa Code § 331.206(1)(b)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'county-auditor'
         office_type: 'county-clerk'
         applies_to: null

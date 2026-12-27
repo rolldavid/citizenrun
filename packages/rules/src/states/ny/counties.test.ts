@@ -315,6 +315,20 @@ describe('New York counties family rules', () => {
     expect([2024, 2025, 2026, 2027].filter((y) => evenYearActElects(annual, y))).toEqual([
       2024, 2025, 2026, 2027,
     ]);
+    const probe = { first: 2026, every: 1, citation: anchor };
+    expect([2024, 2025, 2026, 2027].map((y) => evenYearActElects(probe, y))).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    const probedOffice = onSchedule(
+      NY_COUNTY_EVEN_YEAR,
+      'county-legislature',
+      'county-commission',
+      { first: 2026, every: 1 },
+    );
+    expect(refs(rules.contests({ office: probedOffice, year: 2026 })).length).toBeGreaterThan(0);
   });
 
   it("New York City's county officers are elected in odd years on their cited cycles", () => {

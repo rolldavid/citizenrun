@@ -584,7 +584,7 @@ describe('validateTemplateText', () => {
     expect(paths(mixed, zzContext())).toEqual(['government_types.1.offices.0.seats.per_district']);
   });
 
-  it('120 entries validate, 121 fail', () => {
+  it('250 entries validate, 251 fail', () => {
     const withEntries = (n: number) =>
       brokenZz((t) => {
         const sheriff = at(t, 'government_types', 0, 'offices', 1);
@@ -593,8 +593,36 @@ describe('validateTemplateText', () => {
           key: `fixture-office-${String(i + 1)}`,
         }));
       });
-    expect(paths(withEntries(120), zzContext())).toEqual([]);
-    expect(paths(withEntries(121), zzContext())).toEqual(['government_types.0.offices']);
+    expect(paths(withEntries(250), zzContext())).toEqual([]);
+    expect(paths(withEntries(251), zzContext())).toEqual(['government_types.0.offices']);
+  });
+
+  it('district_labels accepts non-contiguous string and multi-seat entries on by_district offices', () => {
+    const valid = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council.seats = {
+        arrangement: 'by_district',
+        count: null,
+        district_count: fixtureCited(2),
+        district_labels: ['Ward 1', { label: 'District 3', seats: 2 }],
+        label_pattern: null,
+      };
+    });
+    expect(paths(valid, zzContext())).toEqual([]);
+
+    const duplicate = brokenZz((t) => {
+      const council = at(t, 'government_types', 1, 'offices', 0);
+      council.seats = {
+        arrangement: 'by_district',
+        count: null,
+        district_count: fixtureCited(2),
+        district_labels: ['Ward 1', 'ward 1'],
+        label_pattern: null,
+      };
+    });
+    expect(paths(duplicate, zzContext())).toEqual([
+      'government_types.1.offices.0.seats.district_labels',
+    ]);
   });
 
   it('a special-district block of 20 offices validates, 21 fail (D-962)', () => {

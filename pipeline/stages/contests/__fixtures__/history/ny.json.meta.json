@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "98de26417ce3ef897152ebc79e3e2ec278abee2118e4f12f3cb9b7395db2cdba",
+  "sha256": "a38967c3398d9d348b34548da80b416e7ee54e9a35097a0359e5d198edc7bc44",
   "contentType": "application/json",
   "description": "NY's local contest groups in MEDSL's precinct returns of 2022 and 2024, by year, as data/local-contests.yaml places them or leaves them unplaced",
   "inputs": [

@@ -213,20 +213,27 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'community-college',
     test: rx(
-      String.raw`(?:(?<d1>(?:college of [a-z ]+|[a-z ]+? college)) (?:board of )?trustees?|community college(?: trustee)?,? (?<d2>.+?))(?:(?:,? | - )(?:zone|seat|district) 0*\d{1,2})?`,
+      String.raw`(?:(?<d1>(?:college of [a-z ]+|[a-z ]+? college)(?: district)?) (?:board of )?trustees?|community college(?: trustee)?(?: - |,? )(?<d2>.+?)|(?:board of )?trustees?(?: - |,? )(?:trustee )?(?:zone|seat|district) 0*\d{1,2}(?: - |,? )(?<d3>(?:college of [a-z ]+|[a-z ]+? college)(?: district)?)|(?<bonn>college district)(?: (?:trustee )?(?:zone|seat|district))? 0*\d{1,2})(?:(?: - |,? )(?:trustee )?(?:zone|seat|district) 0*\d{1,2})?`,
     ),
-    officeText: (m) => {
-      const dist = (group(m, 'd1') || group(m, 'd2')).trim();
+    officeText: (m, county) => {
+      if (group(m, 'bonn') !== '') {
+        return county !== null && normaliseOfficeText(county) === 'bonneville'
+          ? 'Community College, College of Eastern Idaho'
+          : null;
+      }
+      const dist = (group(m, 'd1') || group(m, 'd2') || group(m, 'd3'))
+        .replace(/\s+district$/u, '')
+        .trim();
       return dist === '' ? null : `Community College, ${dist}`;
     },
   },
   {
     id: 'highway-district',
     test: rx(
-      String.raw`(?:(?<d1>.+? highway district) (?:board of )?commissioners?|highway district commissioner(?: \(county wide\))?,? (?<d2>.+?))(?:(?:,? | - )(?:subdistrict|zone|seat|district) 0*\d{1,2})?`,
+      String.raw`(?:highway district commissioner(?: \(county wide\))?(?: - |,? )(?<d2>.+?)|(?<d1>.+? highway district)(?: (?:board of )?commissioners?(?: \(county wide\))?)?)(?:(?: - |,? )(?:subdistrict|zone|seat|district) 0*\d{1,2})?`,
     ),
     officeText: (m) => {
-      const dist = (group(m, 'd1') || group(m, 'd2')).trim();
+      const dist = (group(m, 'd2') || group(m, 'd1')).trim();
       return dist === '' ? null : `Highway District Commissioner, ${dist}`;
     },
   },
@@ -272,6 +279,32 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
             !office.placeholder &&
             office.officeTypeId === 'city-council' &&
             normaliseOfficeText(office.title) === expected,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-council',
+    test: rx(
+      String.raw`(?:(?:city of )?(?<c1>[a-z][a-z .'-]+?) (?:(?:city )?council(?: member|man|person)?s?|alderm[ae]n)|(?:(?:city )?council(?: member|man|person)?s?|alderm[ae]n)(?: - | of |,? )(?:city of )?(?<c2>[a-z][a-z .'-]+?))(?:(?: - |,? )(?:seat|dist(?:rict|\.)?|pos(?:ition)?) ?#?0*\d{1,2})?`,
+    ),
+    officeText: () => null,
+    resolve: (m, row, parse) => {
+      const wanted = stripCityName(group(m, 'c1') || group(m, 'c2'));
+      if (wanted === '') return null;
+      const units = parse.jurisdictions.filter(
+        (unit) => unit.kind === 'city' && stripCityName(unit.name) === wanted,
+      );
+      const [unit] = units;
+      if (units.length !== 1 || unit === undefined) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === unit.key &&
+            office.officeTypeId === 'city-council',
         ),
         row,
         parse,

@@ -484,13 +484,16 @@ describe('New York municipal family', () => {
     expect(contestsOf(SUPERVISOR, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
     expect(contestsOf(SUPERVISOR, 2027)).toEqual([]);
     expect(contestsOf(SUPERVISOR, 2028)).toEqual(partisanYear('2028-06-27', '2028-11-07'));
-    // Town council seats elected to four-year terms in 2023 complete their transition election in
-    // 2027 under L. 2023, ch. 741, § 5 (22 June primary, 2 November general) and keep even years.
+    // Town council seats serve four-year terms under Town Law § 24: seats elected in 2023 hold
+    // their transitional election in 2027 (L. 2023, ch. 741, § 5) and seats elected in 2025 vote
+    // in 2028; no regular four-year town council seat voted on November 3, 2026.
+    expect(contestsOf(TOWN_COUNCIL, 2023)).toEqual(partisanYear('2023-06-27', '2023-11-07'));
     expect(contestsOf(TOWN_COUNCIL, 2025)).toEqual([]);
-    expect(contestsOf(TOWN_COUNCIL, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
+    expect(contestsOf(TOWN_COUNCIL, 2026)).toEqual([]);
     expect(contestsOf(TOWN_COUNCIL, 2027)).toEqual(partisanYear('2027-06-22', '2027-11-02'));
     expect(contestsOf(TOWN_COUNCIL, 2028)).toEqual(partisanYear('2028-06-27', '2028-11-07'));
     expect(contestsOf(TOWN_COUNCIL, 2029)).toEqual([]);
+    expect(contestsOf(TOWN_COUNCIL, 2030)).toEqual(partisanYear('2030-06-25', '2030-11-05'));
     const [councilGeneral2027] = rules
       .contests({ office: TOWN_COUNCIL, year: 2027 })
       .filter((c) => c.kind === 'general');
@@ -706,6 +709,65 @@ describe('New York municipal family', () => {
         contest: { date: '2026-06-23', kind: 'primary', party: 'democratic' },
       }),
     ).toBeNull();
+  });
+
+  it('filed NY town local laws govern four-year terms and effective-dated appointed offices', () => {
+    // Western LL 2/2026: four-year supervisor term begins with the 2026 election (effective 2027-01-01).
+    const westernSup = office({ jurisdictionKey: 'census:170911', termYears: 4 });
+    expect(contestsOf(westernSup, 2025)).toEqual(partisanYear('2025-06-24', '2025-11-04'));
+    expect(contestsOf(westernSup, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
+    expect(contestsOf(westernSup, 2028)).toEqual([]);
+    expect(contestsOf(westernSup, 2030)).toEqual(partisanYear('2030-06-25', '2030-11-05'));
+
+    // Virgil LL 3/2026: 2026 remains a two-year term; four-year term starts with the 2028 election.
+    const virgilSup = office({ jurisdictionKey: 'census:170782' });
+    expect(contestsOf(virgilSup, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
+    expect(contestsOf(virgilSup, 2028)).toEqual(partisanYear('2028-06-27', '2028-11-07'));
+    expect(contestsOf(virgilSup, 2030)).toEqual([]);
+    expect(contestsOf(virgilSup, 2032)).toEqual(partisanYear('2032-06-22', '2032-11-02'));
+
+    // Poughkeepsie LL 15/2025: four-year clerk term began with the 2025 election -> transitional
+    // three-year term ending 2028, so no 2026 vote and next regular election in 2028.
+    const poughkeepsieClerk = office({
+      jurisdictionKey: 'census:170798',
+      templateKey: 'town-clerk',
+      officeTypeId: 'township-officer',
+      termYears: 4,
+    });
+    expect(contestsOf(poughkeepsieClerk, 2025)).toEqual(partisanYear('2025-06-24', '2025-11-04'));
+    expect(contestsOf(poughkeepsieClerk, 2026)).toEqual([]);
+    expect(contestsOf(poughkeepsieClerk, 2028)).toEqual(partisanYear('2028-06-27', '2028-11-07'));
+
+    // Gainesville LL 2/2024: four-year highway superintendent elected in 2023 -> 2027 transition -> 2030.
+    const gainesvilleHwy = office({
+      jurisdictionKey: 'census:205012',
+      templateKey: 'town-highway-superintendent',
+      officeTypeId: 'township-officer',
+      termYears: 4,
+    });
+    expect(contestsOf(gainesvilleHwy, 2025)).toEqual([]);
+    expect(contestsOf(gainesvilleHwy, 2026)).toEqual([]);
+    expect(contestsOf(gainesvilleHwy, 2027)).toEqual(partisanYear('2027-06-22', '2027-11-02'));
+    expect(contestsOf(gainesvilleHwy, 2030)).toEqual(partisanYear('2030-06-25', '2030-11-05'));
+
+    // Santa Clara LL 2/2026: elective town clerk abolished effective 2027-01-01 -> no 2026+ election.
+    const santaClaraClerk = office({
+      jurisdictionKey: 'census:131355',
+      templateKey: 'town-clerk',
+      officeTypeId: 'township-officer',
+    });
+    expect(contestsOf(santaClaraClerk, 2025)).toEqual(partisanYear('2025-06-24', '2025-11-04'));
+    expect(contestsOf(santaClaraClerk, 2026)).toEqual([]);
+    expect(contestsOf(santaClaraClerk, 2028)).toEqual([]);
+
+    // Romulus LL 1/2025: elective town clerk continues through 2027-12-31, appointed from 2028-01-01.
+    const romulusClerk = office({
+      jurisdictionKey: 'census:171006',
+      templateKey: 'town-clerk',
+      officeTypeId: 'township-officer',
+    });
+    expect(contestsOf(romulusClerk, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
+    expect(contestsOf(romulusClerk, 2028)).toEqual([]);
   });
 
   it('no computed 2028 date in a fixture', () => {

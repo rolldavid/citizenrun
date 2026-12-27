@@ -1131,6 +1131,7 @@ sources:
   - url: https://electionresultsfiles.sos.mn.gov/20251104/local.txt
   - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf
     quote: Charles City At Large ( Special Election in Nov 26 ) 1 1 District One 1 1 District Two 1 1 District Three 1 1
+  - url: https://tooeleco.gov/council/council_members.php
 sizes:
   - state: AL
     unit_key: census:122559
@@ -125242,11 +125243,11 @@ sizes:
   - state: UT
     unit_key: census:176441
     office_type_id: county-commission
-    seats: 3
-    basis: official_source
-    source: 667
-    derived_from: 'county association count of 2015 plus the 1992 census: 3 in both; right in 153 of 162 counties with a newer source'
-    grade: B
+    seats: 5
+    basis: charter_or_official_record
+    source: 784
+    derived_from: 'own page and 2024/2026 Utah general election ballots: five County Council members representing Districts 1 through 5'
+    grade: A
   - state: VA
     unit_key: census:191744
     office_type_id: county-commission

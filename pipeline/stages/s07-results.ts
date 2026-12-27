@@ -94,18 +94,28 @@ import type { PastLayer } from '../sources/tiger-past.ts';
 import {
   ContestTally,
   ModeCheck,
+  StateFileFederalAccumulator,
   TOTAL_MODE,
+  assessStateFileCompleteness,
   buildContestResult,
   candidatesCut,
   contestMagnitude,
   countedVotes,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
+  markIncompleteFileContests,
   medslCandidateParty,
   medslKind,
   resultKey,
 } from './s07-results-aggregate.ts';
-import type { BuiltContest, ModeConflict, ModeSums } from './s07-results-aggregate.ts';
+import type {
+  BuiltContest,
+  HouseClerkBenchmark,
+  ModeConflict,
+  ModeSums,
+  StateFileCompleteness,
+  StateFileFederalSummary,
+} from './s07-results-aggregate.ts';
 import { medslLabelRule } from '../sources/medsl-labels/index.ts';
 import type { LabelFeature } from '../sources/medsl-labels/index.ts';
 import {
@@ -215,6 +225,8 @@ export type S07ResultsDeps = {
   readonly historyDate?: string;
   /** One source's past election; runHistory unless a test gives another. */
   readonly runHistory?: typeof runHistory;
+  /** Optional official House Clerk top federal contest benchmarks for precinct file completeness checks. */
+  readonly houseClerkBenchmarks?: readonly HouseClerkBenchmark[];
 };
 
 /** The check of a history run, with its counts as JSON (`results_history:<ST>` and per source). */
@@ -298,6 +310,8 @@ type YearRead = {
   modeConflicts: readonly ModeConflict[];
   /** Who won the seats of the legislature, by the district numbers of the year. */
   seats: SeatVotes;
+  /** Summed top federal contest totals and distinct county count for this state-year file. */
+  federal: StateFileFederalSummary;
   rows: number;
 };
 
@@ -680,6 +694,7 @@ function sourceKind(datasetId: string, item: MedslRow): ElectionKind | null {
 async function readYear(
   source: Extract<MedslYearSource, { status: 'ok' }>,
   x: {
+    year: MedslYear;
     state: string;
     map: MapContext;
     levels: ReadonlyMap<string, string>;
@@ -688,9 +703,16 @@ async function readYear(
     retention: ReadonlyMap<string, RetentionOffice>;
     /** The office of a LOCAL row through the contest inventory (D-942 O-B). */
     local: (row: MedslLocalRow) => LocalOffice;
+    /** True when a presidential completeness benchmark is active for this state and year. */
+    scanPresident?: boolean;
   },
 ): Promise<YearRead> {
   const scan = await scanPrecincts(source.lines(), x.state);
+  const presidentScan =
+    x.scanPresident === true
+      ? await scanPrecincts(source.lines(), x.state, PRESIDENT_DATAVERSES)
+      : null;
+  const federalAcc = new StateFileFederalAccumulator(x.state, x.year);
   const read: YearRead = {
     contests: new Map(),
     unmapped: new Map(),
@@ -698,6 +720,7 @@ async function readYear(
     dates: new Map(),
     modeConflicts: scan.modes.conflicts,
     seats: new SeatVotes(),
+    federal: federalAcc.summary(),
     rows: 0,
   };
   // A1: the year is read whatever its modes; a conflicting contest alone is skipped.
@@ -707,6 +730,7 @@ async function readYear(
   // The national local file has no federal or state ballot to scan a second time.
   if (source.datasetId === MEDSL_LOCAL_2018.datasetId) {
     await readLocalRows(source, scan, x, read);
+    read.federal = federalAcc.summary();
     return read;
   }
   let hasLocal = false;
@@ -716,9 +740,19 @@ async function readYear(
       bump(read.counts, `rows_skipped:${item.skip}`);
       continue;
     }
+    if (item.precinctKey !== null) {
+      federalAcc.noteCounty(item.precinctKey.split('|')[0]);
+    }
     const seen = read.dates.get(item.date) ?? emptyDateOffices();
     noteDateOffice(seen, item, x.map.officeMap, x.levels);
     read.dates.set(item.date, seen);
+    if (
+      presidentScan !== null &&
+      item.dataverse === PRESIDENT_DATAVERSE &&
+      presidentScan.verdict(item) === 'count'
+    ) {
+      federalAcc.addRow(item);
+    }
     // LOCAL rows are read below, with their place columns.
     if (!READ_DATAVERSES.has(item.dataverse) || item.dataverse === MEDSL_LOCAL_DATAVERSE) {
       hasLocal ||= readsAsLocal(item);
@@ -729,6 +763,7 @@ async function readYear(
       bump(read.counts, `rows_skipped:${verdict}`);
       continue;
     }
+    federalAcc.addRow(item);
     const medsl = sourceKind(source.datasetId, item);
     if (medsl === null) {
       bump(read.counts, `rows_skipped:stage:${item.stage}`);
@@ -748,6 +783,7 @@ async function readYear(
     accumulate(read, item, kind, resolved.slug, source, x);
   }
   if (hasLocal) await readLocalRows(source, scan, x, read);
+  read.federal = federalAcc.summary();
   return read;
 }
 
@@ -2085,7 +2121,23 @@ async function medslPart(
     pastFeatures,
     pastNames,
   });
-  const local = localOfficeLookup(inputs.local);
+  const titleMismatches = new Map<
+    string,
+    { readonly contestRole: string; readonly officeRole: string; readonly officeSlug: string }
+  >();
+  const local = localOfficeLookup({
+    ...inputs.local,
+    onTitleMismatch: (mismatch) => {
+      const id = `${mismatch.key}|${mismatch.officeSlug}|${mismatch.contestRole}|${mismatch.officeRole}`;
+      if (!titleMismatches.has(id)) {
+        titleMismatches.set(id, {
+          contestRole: mismatch.contestRole,
+          officeRole: mismatch.officeRole,
+          officeSlug: mismatch.officeSlug,
+        });
+      }
+    },
+  });
   const seats = new Map(refs.map((ref) => [ref.slug, ref.seats]));
 
   // 4 to 8. Rows per year, aggregated by contest.
@@ -2101,6 +2153,12 @@ async function medslPart(
   const checkedAt = ctx.now.toISOString();
   const yearsRead = new Set<MedslYear>();
   const failedMedslDatasets: string[] = [];
+  const federalSummaries = new Map<MedslYear, StateFileFederalSummary>();
+  const presidentBenchmarkYears = new Set(
+    (deps.houseClerkBenchmarks ?? [])
+      .filter((b) => b.state === state && b.contest === 'president')
+      .map((b) => b.year),
+  );
   for (const { year, source } of sources) {
     const history = HISTORY_DATASETS.has(source.datasetId);
     let detail = yearDetail(source);
@@ -2108,6 +2166,7 @@ async function medslPart(
     if (source.status === 'ok') {
       try {
         const read = await readYear(source, {
+          year,
           state,
           map,
           levels,
@@ -2115,7 +2174,11 @@ async function medslPart(
           retention,
           local,
           seats,
+          scanPresident: !history && presidentBenchmarkYears.has(year),
         });
+        if (!history) {
+          federalSummaries.set(year, read.federal);
+        }
         bump(counts, `rows_read:${String(year)}`, read.rows);
         if (history) {
           bump(counts, `rows_read:${source.datasetId}`, read.rows);
@@ -2207,6 +2270,16 @@ async function medslPart(
     detail:
       yearsRead.size === 0 ? 'none' : MEDSL_YEARS.filter((year) => yearsRead.has(year)).join(','),
   });
+  if (titleMismatches.size > 0) {
+    bump(counts, 'local_title_mismatch', titleMismatches.size);
+    ctx.log.info('s07_results.local_title_mismatch', {
+      state,
+      mismatches: titleMismatches.size,
+      sample: [...titleMismatches.values()]
+        .slice(0, 10)
+        .map((m) => `${m.officeSlug}:${m.contestRole}!=${m.officeRole}`),
+    });
+  }
   if (yearsRead.size === 0) {
     // The state keeps its last good output.
     return { kind: 'failed', result: { files: [], checks, datasets } };
@@ -2284,7 +2357,38 @@ async function medslPart(
   }
   const unique = dropDuplicateContests(kept);
   bump(counts, 'duplicate_contest', unique.dropped);
-  const results = unique.kept
+  const completenessAssessments: StateFileCompleteness[] = [];
+  for (const benchmark of deps.houseClerkBenchmarks ?? []) {
+    if (benchmark.state !== state) continue;
+    const summary = federalSummaries.get(benchmark.year as MedslYear);
+    if (summary === undefined) continue;
+    const assessed = assessStateFileCompleteness(summary, benchmark);
+    if (assessed === null) continue;
+    completenessAssessments.push(assessed);
+    checks.push({
+      name: `precinct_file_completeness:${String(assessed.year)}`,
+      passed: assessed.complete,
+      detail: JSON.stringify({
+        contest: assessed.contest,
+        share_pct: assessed.sharePct,
+        file_votes: assessed.fileVotes,
+        benchmark_votes: assessed.benchmarkVotes,
+        county_count: assessed.countyCount,
+        expected_counties: assessed.expectedCounties,
+        complete: assessed.complete,
+      }),
+    });
+  }
+  const completenessApplied = markIncompleteFileContests(unique.kept, completenessAssessments);
+  if (completenessApplied.marked > 0) {
+    bump(counts, 'incomplete_file_rows', completenessApplied.marked);
+    ctx.log.warn('s07_results.incomplete_file', {
+      state,
+      years: completenessApplied.incompleteYears,
+      marked: completenessApplied.marked,
+    });
+  }
+  const results = completenessApplied.contests
     .map(({ row }) => row)
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
   const historyKeys = new Set(

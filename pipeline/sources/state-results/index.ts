@@ -40,7 +40,9 @@ import {
   resolveContestMagnitude,
   resultSourceKey,
   tallyToResult,
+  tallyTotalVotes,
 } from './aggregate.ts';
+import type { StaggerScheduleGroup } from './aggregate.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
@@ -89,6 +91,7 @@ import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
+import { SOURCE as msSosResults } from './ms.ts';
 import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
@@ -103,8 +106,10 @@ import { SOURCE as nySboeResults } from './ny.ts';
 import { nyOtsegoResults } from './ny-otsego.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
+import { ohCountyResults } from './oh-county-results.ts';
 import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as orSosResults } from './or.ts';
+import { orCountyResults } from './or-county.ts';
 import { SOURCE as paDosResults } from './pa.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
@@ -145,6 +150,7 @@ export type { InventoryResolveContext } from './contest.ts';
 
 /** The states whose county Clarity sites data/clarity-elections.yaml lists (`clarity-enr`). */
 export const CLARITY_COUNTY_STATES = [
+  'IA',
   'IL',
   'MI',
   'NJ',
@@ -203,6 +209,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MI: [miSosResults],
   MN: [mnSosResults],
   MO: [moSosResults],
+  MS: [msSosResults],
   MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
@@ -212,9 +219,9 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
   NY: [nySboeResults, nycSource, nyOtsegoResults],
-  OH: [ohSosResults],
+  OH: [ohSosResults, ohCountyResults],
   OK: [okSosResults],
-  OR: [orSosResults],
+  OR: [orSosResults, orCountyResults],
   PA: [paDosResults],
   RI: [riBoeResults],
   SC: [scResults],
@@ -381,21 +388,40 @@ async function stateZone(state: ResultsState): Promise<string> {
   return (await zones).get(state) ?? FALLBACK_ZONE;
 }
 
-const OfficeSeatsFields = z.object({ slug: z.string(), seats_up_next: z.int().nullable() });
+const OfficeSeatsFields = z.object({
+  slug: z.string(),
+  seats_up_next: z.int().nullable(),
+  seats_known: z.boolean().optional(),
+  seat_count_known: z.boolean().optional(),
+});
+const OfficeRefScheduleFields = z.object({
+  slug: z.string(),
+  stagger: z
+    .array(
+      z.object({
+        seats: z.int().min(1),
+        every: z.int().min(1),
+        first: z.int(),
+      }),
+    )
+    .optional(),
+  seat_count_known: z.boolean().optional(),
+});
 const ElectionClassFields = z.object({ source_key: z.string(), turnout_class: TurnoutClassSchema });
 
-/** Rows of one s04-expand file of the state, or none when its output is absent or incomplete. */
-async function expandRows<T>(
+/** Rows of one stage file of the state, or none when its output is absent or incomplete. */
+async function stageRows<T>(
   ctx: RunContext,
+  stage: 's02-known' | 's04-expand',
   state: string,
   name: string,
   schema: z.ZodType<T>,
 ): Promise<T[]> {
   try {
-    const meta = await readStageMeta(ctx.bucket, 's04-expand', state);
+    const meta = await readStageMeta(ctx.bucket, stage, state);
     if (meta === null || !meta.files.some((file) => file.name === name)) return [];
     const rows: T[] = [];
-    for await (const row of readStageRows(ctx.bucket, 's04-expand', state, name, schema)) {
+    for await (const row of readStageRows(ctx.bucket, stage, state, name, schema)) {
       rows.push(row);
     }
     return rows;
@@ -413,18 +439,41 @@ async function expandRows<T>(
   }
 }
 
-/** The offices' seats up next and the elections' turnout classes, which the parse context does not carry. */
+/** The offices' seats up next, stagger groups, seat-count certainty, and elections' turnout classes. */
 async function expandFacts(
   ctx: RunContext,
   state: string,
 ): Promise<{
   readonly seatsUpNext: ReadonlyMap<string, number | null>;
+  readonly stagger: ReadonlyMap<string, readonly StaggerScheduleGroup[]>;
+  readonly seatCountKnown: ReadonlyMap<string, boolean>;
   readonly turnout: ReadonlyMap<string, TurnoutClass>;
 }> {
-  const offices = await expandRows(ctx, state, 'offices', OfficeSeatsFields);
-  const elections = await expandRows(ctx, state, 'elections', ElectionClassFields);
+  const offices = await stageRows(ctx, 's04-expand', state, 'offices', OfficeSeatsFields);
+  const elections = await stageRows(ctx, 's04-expand', state, 'elections', ElectionClassFields);
+  const refs = [
+    ...(await stageRows(ctx, 's02-known', state, 'office_refs', OfficeRefScheduleFields)),
+    ...(await stageRows(ctx, 's04-expand', state, 'office_refs', OfficeRefScheduleFields)),
+  ];
+  const stagger = new Map<string, readonly StaggerScheduleGroup[]>();
+  const seatCountKnown = new Map<string, boolean>();
+  for (const row of offices) {
+    if (row.seats_known === false || row.seat_count_known === false) {
+      seatCountKnown.set(row.slug, false);
+    }
+  }
+  for (const ref of refs) {
+    if (ref.stagger !== undefined && ref.stagger.length > 0) {
+      stagger.set(ref.slug, ref.stagger);
+    }
+    if (ref.seat_count_known === false) {
+      seatCountKnown.set(ref.slug, false);
+    }
+  }
   return {
     seatsUpNext: new Map(offices.map((row) => [row.slug, row.seats_up_next])),
+    stagger,
+    seatCountKnown,
     turnout: new Map(elections.map((row) => [row.source_key, row.turnout_class])),
   };
 }
@@ -593,7 +642,11 @@ export function certifiedOf(input: {
       : input.fetchedAt;
   const fetchedDate = effectiveAt.slice(0, 10);
   const certifiedOn =
-    contest.electionKey === null ? undefined : input.certification.get(contest.electionKey);
+    contest.electionKey === null
+      ? contest.kind === 'special'
+        ? input.certification.get(resultSourceKey(contest.officeSlug, input.date, 'general', null))
+        : undefined
+      : input.certification.get(contest.electionKey);
   if (certifiedOn !== undefined) {
     return today > certifiedOn && fetchedDate > certifiedOn;
   }
@@ -601,13 +654,27 @@ export function certifiedOf(input: {
     return true;
   }
   if (!isArchivedDate(input.date, today)) return false;
-  const ruled =
+  const directRuled =
     input.archivedCertification?.({
       officeSlug: contest.officeSlug,
       date: input.date,
       kind: contest.kind,
       party: contest.party,
     }) ?? null;
+  const year = Number(input.date.slice(0, 4));
+  const sameDayGeneral =
+    directRuled === null &&
+    contest.kind === 'special' &&
+    year % 2 === 0 &&
+    input.date === novemberElectionDay(year)
+      ? (input.archivedCertification?.({
+          officeSlug: contest.officeSlug,
+          date: input.date,
+          kind: 'general',
+          party: null,
+        }) ?? null)
+      : null;
+  const ruled = directRuled ?? sameDayGeneral;
   return ruled !== null && today > ruled && fetchedDate > ruled;
 }
 
@@ -855,8 +922,56 @@ function rowsOfDate(input: {
   const builtWithFile: {
     readonly fileKey: string;
     readonly scopeKey: string;
+    readonly jointContestKey: string | null;
     readonly row: BResult;
   }[] = [];
+
+  const unitBenchmarkKey = (
+    jurisdictionKey: string,
+    contest: Pick<ResolvedResultContest, 'kind' | 'party'>,
+  ): string =>
+    `${jurisdictionKey}|${contest.kind}|${
+      contest.kind === 'primary' || contest.kind === 'primary_runoff' ? (contest.party ?? '') : ''
+    }`;
+
+  // Busiest known single-seat contest per unit on this ballot, used as the 1.1x vote benchmark
+  // when a local board contest carries no seat count in its export or title.
+  const unitSingleSeatMaxVotes = new Map<string, number>();
+  const noteSingleSeatBenchmark = (
+    tally: ReadExport['tallies'][number],
+    contest: ResolvedResultContest,
+  ): void => {
+    if (classifyYesNoTally(tally) !== null) return;
+    const office = input.offices.get(contest.officeSlug);
+    if (office === undefined) return;
+    const baseMagnitude = resolveContestMagnitude({
+      tally,
+      seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
+      officeSeats: office.seats,
+      electionDate: date,
+      stagger: input.facts.stagger.get(contest.officeSlug),
+      seatCountKnown: input.facts.seatCountKnown.get(contest.officeSlug),
+      officePlaceholder: office.placeholder,
+    });
+    if (baseMagnitude !== 1) return;
+    const votes = tallyTotalVotes(tally);
+    if (votes <= 0) return;
+    const key = unitBenchmarkKey(office.jurisdictionKey, contest);
+    const prev = unitSingleSeatMaxVotes.get(key) ?? 0;
+    if (votes > prev) {
+      unitSingleSeatMaxVotes.set(key, votes);
+    }
+  };
+
+  const repeated = repeatedResults(date, partition.ordinary);
+  for (const { tally, contest } of partition.ordinary) {
+    if (!repeated(contest)) {
+      noteSingleSeatBenchmark(tally, contest);
+    }
+  }
+  for (const group of partition.combined) {
+    noteSingleSeatBenchmark(group.tally, group.contest);
+  }
 
   const emitRow = (
     fileKey: string,
@@ -876,6 +991,15 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      electionDate: date,
+      stagger: input.facts.stagger.get(contest.officeSlug),
+      seatCountKnown: input.facts.seatCountKnown.get(contest.officeSlug),
+      officePlaceholder: office?.placeholder,
+      contestTotalVotes: tallyTotalVotes(tally),
+      unitSingleSeatMaxVotes:
+        office === undefined
+          ? null
+          : (unitSingleSeatMaxVotes.get(unitBenchmarkKey(office.jurisdictionKey, contest)) ?? null),
       allowOfficeSizeFallback: allowsOfficeSizeFallback(input.source, tally),
     });
     let turnoutClass: TurnoutClass | null =
@@ -931,7 +1055,12 @@ function rowsOfDate(input: {
           checked_at: ctx.now.toISOString(),
         });
         counts.mapped += 1;
-        builtWithFile.push({ fileKey, scopeKey, row });
+        builtWithFile.push({
+          fileKey,
+          scopeKey,
+          jointContestKey: tally.jointContestKey ?? null,
+          row,
+        });
         return;
       }
       counts.unplaced.unresolved += 1;
@@ -942,6 +1071,7 @@ function rowsOfDate(input: {
     const built = tallyToResult({
       tally,
       officeSlug: contest.officeSlug,
+      officeTypeId: office?.officeTypeId ?? null,
       electionDate: date,
       kind: contest.kind,
       party: contest.party,
@@ -965,7 +1095,12 @@ function rowsOfDate(input: {
       bumpYear(input.years, date, 'skipped');
       return;
     }
-    builtWithFile.push({ fileKey, scopeKey, row: built });
+    builtWithFile.push({
+      fileKey,
+      scopeKey,
+      jointContestKey: tally.jointContestKey ?? null,
+      row: built,
+    });
   };
 
   // Multi-county shared districts on county-scoped sources: emit only contests where every
@@ -977,7 +1112,6 @@ function rowsOfDate(input: {
     emitRow('__cross_county__', group.tally, group.contest, allCertified, first.item.stored.url);
   }
 
-  const repeated = repeatedResults(date, partition.ordinary);
   for (const { item, tally, contest } of partition.ordinary) {
     if (repeated(contest)) {
       counts.unplaced.sharedKey++;
@@ -991,16 +1125,21 @@ function rowsOfDate(input: {
   // page furniture, or winning three or more distinct offices within the same county/jurisdiction scope.
   const byFile = new Map<
     string,
-    { readonly row: BResult; readonly scopeKey: string; readonly winners: readonly string[] }[]
+    {
+      readonly row: BResult;
+      readonly scopeKey: string;
+      readonly jointContestKey: string | null;
+      readonly winners: readonly string[];
+    }[]
   >();
-  for (const { fileKey, scopeKey, row } of builtWithFile) {
+  for (const { fileKey, scopeKey, jointContestKey, row } of builtWithFile) {
     const winners = (row.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
     let list = byFile.get(fileKey);
     if (list === undefined) {
       list = [];
       byFile.set(fileKey, list);
     }
-    list.push({ row, scopeKey, winners });
+    list.push({ row, scopeKey, jointContestKey, winners });
   }
   const rows: BResult[] = [];
   let refusedSuspicious = 0;
@@ -1008,7 +1147,7 @@ function rowsOfDate(input: {
   for (const entries of byFile.values()) {
     const repeatedByScope = repeatedScopedWinners(
       entries.map((entry) => ({
-        contestKey: entry.row.office_key,
+        contestKey: entry.jointContestKey ?? entry.row.office_key,
         scopeKey: entry.scopeKey,
         winners: entry.winners,
       })),
@@ -1533,7 +1672,12 @@ export async function runStateResults(
     zone: live ? await stateZone(state) : FALLBACK_ZONE,
     facts: live
       ? await expandFacts(ctx, state)
-      : { seatsUpNext: new Map<string, number | null>(), turnout: new Map<string, TurnoutClass>() },
+      : {
+          seatsUpNext: new Map<string, number | null>(),
+          stagger: new Map<string, readonly StaggerScheduleGroup[]>(),
+          seatCountKnown: new Map<string, boolean>(),
+          turnout: new Map<string, TurnoutClass>(),
+        },
     offices: new Map(input.parseContext.offices.map((office) => [office.slug, office])),
   };
   const runs: SourceRun[] = [];

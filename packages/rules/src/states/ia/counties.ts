@@ -6,6 +6,7 @@
 // each district's years have those years here, by template key; a district whose years no source
 // gives has no contest (D-923). No write-in track is given: no section read asks a write-in
 // candidate to file.
+import { cycleOf, inCycle } from '../../cycles.ts';
 import { localNominationFee } from './local-fee.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
@@ -180,6 +181,12 @@ function districtElected(templateKey: string, year: number): boolean {
   return year === FIRST_DISTRICT_YEAR || (year >= years.then && (year - years.then) % 4 === 0);
 }
 
+/** A supervisor district with no published years table is elected in its derived cycle (D-942). */
+function inDerivedCycle(office: OfficeRef, year: number): boolean {
+  const cycle = cycleOf(office, undefined);
+  return cycle !== undefined && inCycle(cycle, year);
+}
+
 function assertServed(year: number): void {
   if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {
     throw new RangeError(`ia counties: no rules for ${String(year)}`);
@@ -220,7 +227,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case IA_COUNTY_PARTISAN:
       return evenYearContests(year);
     case IA_COUNTY_SUPERVISOR_DISTRICT:
-      return districtElected(office.templateKey, year) ? evenYearContests(year) : [];
+      return districtElected(office.templateKey, year) || inDerivedCycle(office, year)
+        ? evenYearContests(year)
+        : [];
     default:
       return [];
   }
@@ -304,6 +313,8 @@ const COUNTYWIDE_KEYS: ReadonlySet<string> = new Set([
   'county-treasurer',
   'county-recorder',
   'county-attorney',
+  'plan-2-supervisors-3',
+  'plan-2-supervisors-5',
 ]);
 
 /**

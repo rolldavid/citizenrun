@@ -88,6 +88,15 @@ describe('verified board sizes', () => {
     expect(
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
+    // Tooele County, Utah operates a five-member county council (Districts 1-5), not three.
+    expect(
+      file.sizes.find(
+        (r) =>
+          r.state === 'UT' &&
+          r.unit_key === 'census:176441' &&
+          r.office_type_id === 'county-commission',
+      )?.seats,
+    ).toBe(5);
     expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {

@@ -2,7 +2,11 @@
 // election since the year given is asked for and read, an archived row is certified only as A1
 // says, and each year's counts are reported. The detail XMLs are made-up fixtures.
 import { describe, expect, it, vi } from 'vitest';
+import { office } from '../../bundle/testing/rows.ts';
 import type { ParseContext } from '../../filings/types.ts';
+import { encodeNdjsonGz } from '../../lib/ndjson.ts';
+import { StageMetaSchema } from '../../lib/runner.ts';
+import { deriveHolders } from '../../stages/derive/holders.ts';
 import type { PipelineEnv } from '../../env.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
@@ -1871,5 +1875,744 @@ describe('results stage winner guard and shared-district guard', () => {
       ['mn-hennepin-county-sheriff|2025-11-04|general|', 320000, 120000],
       ['mn-hennepin-county-sheriff|2026-11-03|general|', 320000, 120000],
     ]);
+  });
+
+  it('holds November El Paso plurality leaders and seats the December 12 runoff winners', async () => {
+    const bucket = createMemoryBucket();
+    const elPasoUnit = 'census:4824000';
+    const districts = [1, 6, 8] as const;
+    const slugFor = (d: number) => `tx-el-paso-city-representative-district-${String(d)}`;
+
+    const novSummary = JSON.stringify([
+      {
+        C: 'City of El Paso Representative District 1',
+        VF: 1,
+        CH: ['Nov Leader One', 'Runner Up One', 'Third One'],
+        V: [4100, 3600, 2300],
+      },
+      {
+        C: 'City of El Paso Representative District 6',
+        VF: 1,
+        CH: ['Nov Leader Six', 'Runoff Winner Six', 'Third Six'],
+        V: [4400, 3900, 1700],
+      },
+      {
+        C: 'City of El Paso Representative District 8',
+        VF: 1,
+        CH: ['Nov Leader Eight', 'Runner Up Eight', 'Third Eight'],
+        V: [4000, 3500, 2500],
+      },
+    ]);
+    const decSummary = JSON.stringify([
+      {
+        C: 'City of El Paso Representative District 1',
+        VF: 1,
+        CH: ['Nov Leader One', 'Runner Up One'],
+        V: [3100, 2700],
+      },
+      {
+        C: 'City of El Paso Representative District 6',
+        VF: 1,
+        CH: ['Runoff Winner Six', 'Nov Leader Six'],
+        V: [3300, 2900],
+      },
+      {
+        C: 'City of El Paso Representative District 8',
+        VF: 1,
+        CH: ['Nov Leader Eight', 'Runner Up Eight'],
+        V: [2800, 2400],
+      },
+    ]);
+
+    const txSource = claritySource(
+      'TX',
+      'county',
+      () =>
+        Promise.resolve([
+          {
+            state: 'TX',
+            county_fips: '48141',
+            election_date: '2026-11-03',
+            kind: 'General and Special Election',
+            site_url: 'https://results.enr.clarityelections.com/TX/El_Paso/127348/',
+            found_on: 'https://epcountyvotestx.gov/election-archives',
+            found_on_read: '2026-12-14',
+          },
+          {
+            state: 'TX',
+            county_fips: '48141',
+            election_date: '2026-12-12',
+            kind: 'City of El Paso Runoff Election',
+            site_url: 'https://results.enr.clarityelections.com/TX/El_Paso/127876/',
+            found_on: 'https://epcountyvotestx.gov/election-archives',
+            found_on_read: '2026-12-26',
+          },
+        ]),
+      null,
+    );
+
+    const storeSummary = async (
+      date: string,
+      electionId: string,
+      version: string,
+      body: string,
+      fetchedAt: string,
+    ) => {
+      const objectKey = exportKey(
+        txSource,
+        date,
+        fetchedAt.slice(0, 10),
+        `48141-${electionId}-summary.json`,
+      );
+      const written = await bucket.putBytes(
+        objectKey,
+        Buffer.from(body, 'utf8'),
+        'application/json',
+      );
+      await bucket.putJson(
+        `${objectKey}.json`,
+        {
+          url: `https://results.enr.clarityelections.com/TX/El_Paso/${electionId}/${version}/json/en/summary.json`,
+          fetched_at: fetchedAt,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    await storeSummary('2026-11-03', '127348', '385000', novSummary, '2026-11-25T12:00:00.000Z');
+    await storeSummary('2026-12-12', '127876', '387740', decSummary, '2026-12-23T12:00:00.000Z');
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const txParse: ParseContext = {
+      state: 'TX',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: districts.map((d) => ({
+        slug: slugFor(d),
+        title: `City Representative District ${String(d)}`,
+        jurisdictionKey: elPasoUnit,
+        districtKey: `city:4824000:district:${String(d)}`,
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      })),
+      elections: districts.flatMap((d) => [
+        {
+          key: `${slugFor(d)}|2026-11-03|general|`,
+          officeSlug: slugFor(d),
+          date: '2026-11-03',
+          kind: 'general' as const,
+          party: null,
+        },
+        {
+          key: `${slugFor(d)}|2026-12-12|general_runoff|`,
+          officeSlug: slugFor(d),
+          date: '2026-12-12',
+          kind: 'general_runoff' as const,
+          party: null,
+        },
+      ]),
+      tracks: [],
+      officeholders: [],
+    };
+    const txInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'TX',
+          source: 'clarity-enr',
+          office_pattern: '^City of (?<unit>.+) Representative (?<seat>District \\d+)$',
+          office_type_id: 'city-council',
+          unit_kind: 'city',
+          unit_from: 'unit',
+          strip_words: ['city'],
+          district_from: 'seat',
+          title: 'City Representative',
+        },
+      ],
+      units: [
+        {
+          key: elPasoUnit,
+          kind: 'city',
+          name: 'El Paso city',
+          folded: foldUnitName('El Paso city', []),
+          countyGeoids: ['48141'],
+          active: true,
+        },
+      ],
+      offices: districts.map((d) => ({
+        slug: slugFor(d),
+        identity: `contest:TX|${elPasoUnit}|city-council|district-${String(d)}`,
+        jurisdiction_key: elPasoUnit,
+        office_type_id: 'city-council',
+        district_key: `parent_fallback:${elPasoUnit}:district-${String(d)}`,
+        title: `City Representative District ${String(d)}`,
+      })),
+    };
+    const certs = new Map<string, string>(
+      districts.flatMap((d) => [
+        [`${slugFor(d)}|2026-11-03|general|`, '2026-11-20'],
+        [`${slugFor(d)}|2026-12-12|general_runoff|`, '2026-12-21'],
+      ]),
+    );
+
+    const outcome = await runStateResults(
+      createRunContext({
+        env: ENV,
+        now: new Date('2026-12-26T17:00:00.000Z'),
+        bucket,
+        fetcher: NO_FETCHER,
+        log: ctx.log,
+      }),
+      'TX',
+      {
+        parseContext: txParse,
+        certificationByElectionKey: certs,
+        inventory: txInventory,
+        sources: [
+          {
+            ...txSource,
+            listDates: () => Promise.resolve([]),
+            fetchDate: () => Promise.resolve(null),
+          },
+        ],
+      },
+    );
+
+    // November rows hold all leaders (under 50% with 3 candidates).
+    for (const d of districts) {
+      const nov = outcome.rows.find(
+        (r) => r.office_key === slugFor(d) && r.election_date === '2026-11-03',
+      );
+      expect(nov?.certified).toBe(true);
+      expect(nov?.candidates?.every((c) => !c.winner)).toBe(true);
+      expect(nov?.winner_votes).toBeNull();
+    }
+
+    // December 12 runoff rows name the runoff winners, including the District 6 upset.
+    const decWinners = districts.map((d) => {
+      const dec = outcome.rows.find(
+        (r) => r.office_key === slugFor(d) && r.election_date === '2026-12-12',
+      );
+      return [d, dec?.candidates?.filter((c) => c.winner).map((c) => c.name)];
+    });
+    expect(decWinners).toEqual([
+      [1, ['Nov Leader One']],
+      [6, ['Runoff Winner Six']],
+      [8, ['Nov Leader Eight']],
+    ]);
+
+    // Deriving officeholders on 2027-04-01 seats the runoff winners, never the November leaders.
+    const bOffices = districts.map((d) =>
+      office(slugFor(d), {
+        title: `City Representative District ${String(d)}`,
+        office_type_id: 'city-council',
+        jurisdiction_key: elPasoUnit,
+        district_key: `parent_fallback:${elPasoUnit}:district-${String(d)}`,
+        seats: 1,
+        term_years: 4,
+        seats_up_next: 1,
+      }),
+    );
+
+    // Before the runoff file exists, nobody is seated from November alone.
+    const novOnlyDerived = deriveHolders({
+      today: '2027-04-01',
+      state: 'TX',
+      offices: bOffices,
+      results: outcome.rows.filter((r) => r.election_date === '2026-11-03'),
+      resultsCheckedAt: '2026-12-26T17:00:00.000Z',
+      datasetOf: () => 'clarity-enr',
+      holders: [],
+      people: new Map(),
+    });
+    expect(novOnlyDerived.officeholders).toEqual([]);
+
+    // With both November and December 12 runoff results, all three runoff winners are seated.
+    const derived = deriveHolders({
+      today: '2027-04-01',
+      state: 'TX',
+      offices: bOffices,
+      results: outcome.rows,
+      resultsCheckedAt: '2026-12-26T17:00:00.000Z',
+      datasetOf: () => 'clarity-enr',
+      holders: [],
+      people: new Map(),
+    });
+    const personByKey = new Map(derived.people.map((p) => [p.source_key, p.name]));
+    expect(
+      derived.officeholders
+        .map((h) => [h.office_key, personByKey.get(h.person_key)])
+        .sort(([a], [b]) => (a ?? '').localeCompare(b ?? '')),
+    ).toEqual([
+      [slugFor(1), 'Nov Leader One'],
+      [slugFor(6), 'Runoff Winner Six'],
+      [slugFor(8), 'Nov Leader Eight'],
+    ]);
+  });
+
+  it('gives four Minnesota cities the right winner counts using title, 1.1x mayor benchmark, and explicit seat counts', async () => {
+    const bucket = createMemoryBucket();
+    const cities = [
+      { key: 'census:2700928', name: 'Alexandria city', slug: 'alexandria', fips: '27041' },
+      { key: 'census:2705068', name: 'Bemidji city', slug: 'bemidji', fips: '27007' },
+      { key: 'census:2710972', name: 'Chaska city', slug: 'chaska', fips: '27019' },
+      { key: 'census:2717000', name: 'Duluth city', slug: 'duluth', fips: '27137' },
+    ] as const;
+
+    const mnCustomSource: StateResultsSource = {
+      id: 'mn-sos-results',
+      state: 'MN',
+      status: 'export',
+      resolver: 'inventory',
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          // City 1: Alexandria — Ward 1 names one seat in its title -> 1 winner.
+          {
+            contestName: 'Mayor (City of Alexandria)',
+            jurisdictionText: 'City of Alexandria',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Alex Mayor A', partyText: null, votes: 1200, writeIn: false },
+              { name: 'Alex Mayor B', partyText: null, votes: 800, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          {
+            contestName: 'Council Member Ward 1 (City of Alexandria)',
+            jurisdictionText: 'City of Alexandria',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: null,
+            candidates: [
+              { name: 'Alex Ward Winner', partyText: null, votes: 310, writeIn: false },
+              { name: 'Alex Ward Runner', partyText: null, votes: 210, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          // City 2: Bemidji — un-numbered council draws 1.04x Mayor votes (<= 1.1x) -> 1 winner.
+          {
+            contestName: 'Mayor (City of Bemidji)',
+            jurisdictionText: 'City of Bemidji',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Bemidji Mayor A', partyText: null, votes: 600, writeIn: false },
+              { name: 'Bemidji Mayor B', partyText: null, votes: 400, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          {
+            contestName: 'Council Member (City of Bemidji)',
+            jurisdictionText: 'City of Bemidji',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: null,
+            candidates: [
+              { name: 'Bemidji Council A', partyText: null, votes: 580, writeIn: false },
+              { name: 'Bemidji Council B', partyText: null, votes: 460, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          // City 3: Chaska — un-numbered council draws 1.18x Mayor votes (> 1.15x) -> stays unknown (0 winners).
+          {
+            contestName: 'Mayor (City of Chaska)',
+            jurisdictionText: 'City of Chaska',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Chaska Mayor A', partyText: null, votes: 550, writeIn: false },
+              { name: 'Chaska Mayor B', partyText: null, votes: 450, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          {
+            contestName: 'Council Member (City of Chaska)',
+            jurisdictionText: 'City of Chaska',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: null,
+            candidates: [
+              { name: 'Chaska Council A', partyText: null, votes: 460, writeIn: false },
+              { name: 'Chaska Council B', partyText: null, votes: 410, writeIn: false },
+              { name: 'Chaska Council C', partyText: null, votes: 310, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          // City 4: Duluth — explicit (Elect 2) -> 2 winners.
+          {
+            contestName: 'Mayor (City of Duluth)',
+            jurisdictionText: 'City of Duluth',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Duluth Mayor A', partyText: null, votes: 900, writeIn: false },
+              { name: 'Duluth Mayor B', partyText: null, votes: 700, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          {
+            contestName: 'Council Member (City of Duluth) (Elect 2)',
+            jurisdictionText: 'City of Duluth',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: null,
+            candidates: [
+              { name: 'Duluth Council A', partyText: null, votes: 1000, writeIn: false },
+              { name: 'Duluth Council B', partyText: null, votes: 900, writeIn: false },
+              { name: 'Duluth Council C', partyText: null, votes: 600, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+
+    const objectKey = exportKey(mnCustomSource, '2026-11-03', '2026-11-25', 'local.txt');
+    const written = await bucket.putBytes(objectKey, Buffer.from('fixture', 'utf8'), 'text/plain');
+    await bucket.putJson(
+      `${objectKey}.json`,
+      {
+        url: 'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+        fetched_at: '2026-11-25T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const mnParse: ParseContext = {
+      state: 'MN',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: cities.flatMap((c) => [
+        {
+          slug: `mn-${c.slug}-city-mayor`,
+          title: 'Mayor',
+          jurisdictionKey: c.key,
+          districtKey: `tiger:place:${c.key.slice('census:'.length)}`,
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: `mn-${c.slug}-city-council`,
+          title: 'City Council',
+          jurisdictionKey: c.key,
+          districtKey: `tiger:place:${c.key.slice('census:'.length)}`,
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+      ]),
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const mnInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'MN',
+          source: 'mn-sos-results',
+          office_pattern: '^Mayor \\(City of (?<unit>.+)\\)$',
+          office_type_id: 'mayor',
+          unit_kind: 'city',
+          unit_from: 'unit',
+          strip_words: ['city'],
+          district_from: 'none',
+          title: 'Mayor',
+        },
+        {
+          state: 'MN',
+          source: 'mn-sos-results',
+          office_pattern:
+            '^Council Member(?: Ward \\d+)? \\(City of (?<unit>[^()]+)\\)(?: \\(Elect \\d+\\))?$',
+          office_type_id: 'city-council',
+          unit_kind: 'city',
+          unit_from: 'unit',
+          strip_words: ['city'],
+          district_from: 'none',
+          title: 'City Council',
+        },
+      ],
+      units: cities.map((c) => ({
+        key: c.key,
+        kind: 'city',
+        name: c.name,
+        folded: foldUnitName(c.name, []),
+        countyGeoids: [c.fips],
+        active: true,
+      })),
+      offices: cities.flatMap((c) => [
+        {
+          slug: `mn-${c.slug}-city-mayor`,
+          identity: `${c.key}|mayor|tiger:place:${c.key.slice('census:'.length)}`,
+          jurisdiction_key: c.key,
+          office_type_id: 'mayor',
+          district_key: `tiger:place:${c.key.slice('census:'.length)}`,
+          title: 'Mayor',
+        },
+        {
+          slug: `mn-${c.slug}-city-council`,
+          identity: `${c.key}|city-council|tiger:place:${c.key.slice('census:'.length)}`,
+          jurisdiction_key: c.key,
+          office_type_id: 'city-council',
+          district_key: `tiger:place:${c.key.slice('census:'.length)}`,
+          title: 'City Council',
+        },
+      ]),
+    };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'MN', {
+      parseContext: mnParse,
+      certificationByElectionKey: new Map(),
+      inventory: mnInventory,
+      sources: [mnCustomSource],
+    });
+
+    const councilWinners = (city: string) =>
+      outcome.rows
+        .find((r) => r.office_key === `mn-${city}-city-council`)
+        ?.candidates?.filter((c) => c.winner)
+        .map((c) => c.name);
+
+    expect(councilWinners('alexandria')).toEqual(['Alex Ward Winner']);
+    expect(councilWinners('bemidji')).toEqual(['Bemidji Council A']);
+    expect(councilWinners('chaska')).toEqual([]);
+    expect(councilWinners('duluth')).toEqual(['Duluth Council A', 'Duluth Council B']);
+  });
+
+  it('uses the contest date stagger group from stage 4 office_refs for unequal staggered boards', async () => {
+    const bucket = createMemoryBucket();
+    const officesKey = bucketKeys.stageOut('s04-expand', 'OH', 'offices.ndjson.gz');
+    const refsKey = bucketKeys.stageOut('s04-expand', 'OH', 'office_refs.ndjson.gz');
+    const writtenOffices = await bucket.putBytes(
+      officesKey,
+      encodeNdjsonGz([
+        { slug: 'oh-unequal-city-council', seats_up_next: 2 },
+        { slug: 'oh-equal-city-council', seats_up_next: 2 },
+      ]),
+      'application/gzip',
+    );
+    const writtenRefs = await bucket.putBytes(
+      refsKey,
+      encodeNdjsonGz([
+        {
+          slug: 'oh-unequal-city-council',
+          stagger: [
+            { seats: 3, every: 4, first: 2023 },
+            { seats: 2, every: 4, first: 2025 },
+          ],
+        },
+        {
+          slug: 'oh-equal-city-council',
+          stagger: [
+            { seats: 2, every: 4, first: 2023 },
+            { seats: 2, every: 4, first: 2025 },
+          ],
+        },
+      ]),
+      'application/gzip',
+    );
+    await bucket.putJson(
+      bucketKeys.stageMeta('s04-expand', 'OH'),
+      {
+        stage: 's04-expand',
+        state: 'OH',
+        run_id: 'fixture',
+        started_at: NOW,
+        finished_at: NOW,
+        git_sha: null,
+        datasets: {},
+        files: [
+          { name: 'offices', rows: 2, sha256: writtenOffices.sha256 },
+          { name: 'office_refs', rows: 2, sha256: writtenRefs.sha256 },
+        ],
+        checks: [],
+      },
+      StageMetaSchema,
+    );
+
+    const ohSource: StateResultsSource = {
+      id: 'oh-sos-results',
+      state: 'OH',
+      status: 'export',
+      resolver: 'inventory',
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          {
+            contestName: 'Unequal City Council',
+            jurisdictionText: 'Unequal city',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: null,
+            candidates: [
+              { name: 'Unequal Alpha', partyText: null, votes: 400, writeIn: false },
+              { name: 'Unequal Bravo', partyText: null, votes: 350, writeIn: false },
+              { name: 'Unequal Charlie', partyText: null, votes: 300, writeIn: false },
+              { name: 'Unequal Delta', partyText: null, votes: 200, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+          {
+            contestName: 'Equal City Council',
+            jurisdictionText: 'Equal city',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General Election',
+            magnitude: null,
+            candidates: [
+              { name: 'Equal Alpha', partyText: null, votes: 400, writeIn: false },
+              { name: 'Equal Bravo', partyText: null, votes: 350, writeIn: false },
+              { name: 'Equal Charlie', partyText: null, votes: 200, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+
+    const objectKey = exportKey(ohSource, '2023-11-07', '2023-12-10', 'canvass.csv');
+    const written = await bucket.putBytes(objectKey, Buffer.from('fixture', 'utf8'), 'text/csv');
+    await bucket.putJson(
+      `${objectKey}.json`,
+      {
+        url: 'https://www.ohiosos.gov/2023/canvass.csv',
+        fetched_at: '2023-12-10T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'OH', {
+      parseContext: {
+        state: 'OH',
+        today: ctx.today,
+        checkedAt: ctx.now.toISOString(),
+        jurisdictions: [],
+        districts: [],
+        offices: [
+          {
+            slug: 'oh-unequal-city-council',
+            title: 'City Council',
+            jurisdictionKey: 'census:3900001',
+            districtKey: 'tiger:place:3900001',
+            officeTypeId: 'city-council',
+            seats: 5,
+            placeholder: false,
+          },
+          {
+            slug: 'oh-equal-city-council',
+            title: 'City Council',
+            jurisdictionKey: 'census:3900002',
+            districtKey: 'tiger:place:3900002',
+            officeTypeId: 'city-council',
+            seats: 4,
+            placeholder: false,
+          },
+        ],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      },
+      certificationByElectionKey: new Map(),
+      inventory: {
+        rules: [
+          {
+            state: 'OH',
+            source: 'oh-sos-results',
+            office_pattern: '^(?<unit>.+) City Council$',
+            office_type_id: 'city-council',
+            unit_kind: 'city',
+            unit_from: 'unit',
+            strip_words: ['city'],
+            district_from: 'none',
+            title: 'City Council',
+          },
+        ],
+        units: [
+          {
+            key: 'census:3900001',
+            kind: 'city',
+            name: 'Unequal city',
+            folded: foldUnitName('Unequal city', []),
+            countyGeoids: ['39001'],
+            active: true,
+          },
+          {
+            key: 'census:3900002',
+            kind: 'city',
+            name: 'Equal city',
+            folded: foldUnitName('Equal city', []),
+            countyGeoids: ['39001'],
+            active: true,
+          },
+        ],
+        offices: [
+          {
+            slug: 'oh-unequal-city-council',
+            identity: 'census:3900001|city-council|tiger:place:3900001',
+            jurisdiction_key: 'census:3900001',
+            office_type_id: 'city-council',
+            district_key: 'tiger:place:3900001',
+            title: 'City Council',
+          },
+          {
+            slug: 'oh-equal-city-council',
+            identity: 'census:3900002|city-council|tiger:place:3900002',
+            jurisdiction_key: 'census:3900002',
+            office_type_id: 'city-council',
+            district_key: 'tiger:place:3900002',
+            title: 'City Council',
+          },
+        ],
+      },
+      sources: [ohSource],
+    });
+
+    expect(
+      outcome.rows
+        .find((r) => r.office_key === 'oh-unequal-city-council')
+        ?.candidates?.filter((c) => c.winner)
+        .map((c) => c.name),
+    ).toEqual(['Unequal Alpha', 'Unequal Bravo', 'Unequal Charlie']);
+    expect(
+      outcome.rows
+        .find((r) => r.office_key === 'oh-equal-city-council')
+        ?.candidates?.filter((c) => c.winner)
+        .map((c) => c.name),
+    ).toEqual(['Equal Alpha', 'Equal Bravo']);
   });
 });

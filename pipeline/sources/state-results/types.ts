@@ -29,6 +29,8 @@ export type ContestTally = {
   readonly retentionCandidate?: string | null | undefined;
   /** True when the contest is a verified unopposed winner with no published vote total. */
   readonly unopposedNoVotes?: boolean | undefined;
+  /** Original joined ballot heading when one multi-post contest is expanded into separate office tallies. */
+  readonly jointContestKey?: string | null | undefined;
   /** Official certified winner names (e.g. RCV final round or certified write-in) that beat the first-round count. */
   readonly certifiedWinners?: readonly string[] | undefined;
   /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
@@ -97,6 +99,7 @@ export type ResultsSourceId =
   | 'md-sbe-results-np'
   | 'mi-sos-results'
   | 'mo-sos-results'
+  | 'ms-sos-results'
   | 'nd-results'
   | 'nd-enr-results'
   | 'nh-sos-results'

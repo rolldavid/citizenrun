@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { resolveDeMunicipalFiling } from '@citizenrun/rules/states/de/charter-filing';
 import { federalHolidays } from '@citizenrun/rules';
-import { parseDeMunicipalityIndex, parseDeSolicitationNotice } from './de-municipal-notices.ts';
+import {
+  parseDeCancellationIndex,
+  parseDeCancellationNotice,
+  parseDeMunicipalityIndex,
+  parseDeSolicitationNotice,
+} from './de-municipal-notices.ts';
 
 describe('Delaware municipal Candidate Solicitation Notice parser', () => {
   it('discovers Candidate Solicitation Notice PDFs from the state municipality portal', () => {
@@ -96,6 +101,136 @@ describe('Delaware municipal Candidate Solicitation Notice parser', () => {
     expect(parsed.seats).toEqual([
       { officeTitle: 'Council members', seatCount: 2, termYears: 2 },
       { officeTitle: 'Mayor', seatCount: 1, termYears: 2 },
+    ]);
+  });
+
+  it('discovers municipal cancellation notices without colliding with solicitation notices', () => {
+    const html = `<!doctype html><html><body>
+      <ul>
+        <li><a href="/municipality/frankford/2027_FrankfordCandidateSolicitationNotice.pdf">Town of Frankford 2027 Candidate Solicitation Notice</a></li>
+        <li><a href="/municipality/greenwood/2027_GreenwoodElectionCanceled.pdf">Town of Greenwood 2027 Election Canceled</a></li>
+        <li><a href="/municipality/magnolia/2027_MagnoliaCancellationNotice.pdf">Town of Magnolia 2027 Notice of Election Cancellation</a></li>
+      </ul>
+    </body></html>`;
+
+    expect(parseDeCancellationIndex(html)).toEqual([
+      {
+        municipality: 'greenwood',
+        slug: 'greenwood',
+        year: 2027,
+        title: 'Town of Greenwood 2027 Election Canceled',
+        url: 'https://elections.delaware.gov/municipality/greenwood/2027_GreenwoodElectionCanceled.pdf',
+      },
+      {
+        municipality: 'magnolia',
+        slug: 'magnolia',
+        year: 2027,
+        title: 'Town of Magnolia 2027 Notice of Election Cancellation',
+        url: 'https://elections.delaware.gov/municipality/magnolia/2027_MagnoliaCancellationNotice.pdf',
+      },
+    ]);
+    expect(parseDeMunicipalityIndex(html)).toHaveLength(1);
+  });
+
+  it('parses Greenwood cancellation notice with exact February 10, 2027 oath date and strips contact PII', () => {
+    const noticeText = [
+      'TOWN OF GREENWOOD',
+      'NOTICE OF CANCELLATION OF MUNICIPAL ELECTION',
+      'The annual municipal election scheduled for January 16, 2027 has been canceled because the number of candidates filed equals the number of seats available.',
+      'The following unopposed candidates are declared elected to two (2) year terms on the Town Council:',
+      '- Jordan Ellis - Town Council (2-year term)',
+      '- Taylor Brooks - Town Council (2-year term)',
+      'Both members will take the oath of office on February 10, 2027 at the Town Hall.',
+      'For more information call 302-555-0144 or email clerk@greenwood.delaware.gov.',
+    ].join('\n');
+
+    const parsed = parseDeCancellationNotice(
+      noticeText,
+      'https://elections.delaware.gov/municipality/greenwood/2027_GreenwoodElectionCanceled.pdf',
+    );
+    expect(parsed.municipality).toBe('Greenwood');
+    expect(parsed.slug).toBe('greenwood');
+    expect(parsed.canceled).toBe(true);
+    expect(parsed.scheduledElectionDate).toBe('2027-01-16');
+    expect(parsed.oathDate).toBe('2027-02-10');
+    expect(parsed.termStartsMonth).toBe('2027-02');
+    expect(parsed.winners).toEqual([
+      {
+        name: 'Jordan Ellis',
+        officeTitle: 'Town Council',
+        termYears: 2,
+        termStartsOn: '2027-02-10',
+        termStartsMonth: '2027-02',
+        incumbent: null,
+      },
+      {
+        name: 'Taylor Brooks',
+        officeTitle: 'Town Council',
+        termYears: 2,
+        termStartsOn: '2027-02-10',
+        termStartsMonth: '2027-02',
+        incumbent: null,
+      },
+    ]);
+  });
+
+  it('parses Magnolia cancellation notice with February 2027 term starts and never defaults to January', () => {
+    const noticeText = [
+      'Town of Magnolia',
+      '2027 Municipal Election Canceled',
+      'Because no more candidates filed than open seats, no election will be held on January 11, 2027.',
+      'Incumbents Morgan Reed and Casey Vance filed unopposed for two (2) Town Council seats for two-year terms beginning in February 2027.',
+    ].join('\n');
+
+    const parsed = parseDeCancellationNotice(
+      noticeText,
+      'https://elections.delaware.gov/municipality/magnolia/2027_MagnoliaCancellationNotice.pdf',
+    );
+    expect(parsed.municipality).toBe('Magnolia');
+    expect(parsed.canceled).toBe(true);
+    expect(parsed.scheduledElectionDate).toBe('2027-01-11');
+    expect(parsed.oathDate).toBeNull();
+    expect(parsed.termStartsMonth).toBe('2027-02');
+    expect(parsed.winners).toEqual([
+      {
+        name: 'Morgan Reed',
+        officeTitle: 'Town Council',
+        termYears: 2,
+        termStartsOn: null,
+        termStartsMonth: '2027-02',
+        incumbent: true,
+      },
+      {
+        name: 'Casey Vance',
+        officeTitle: 'Town Council',
+        termYears: 2,
+        termStartsOn: null,
+        termStartsMonth: '2027-02',
+        incumbent: true,
+      },
+    ]);
+
+    // When no oath or start month is printed, never assume January.
+    const undated = parseDeCancellationNotice(
+      [
+        'Town of Camden',
+        'Notice of Election Cancellation',
+        'Candidates declared elected:',
+        'Mayor: Pat Quinn (2-year term)',
+      ].join('\n'),
+      'https://elections.delaware.gov/municipality/camden/2027_CamdenCanceled.pdf',
+    );
+    expect(undated.oathDate).toBeNull();
+    expect(undated.termStartsMonth).toBeNull();
+    expect(undated.winners).toEqual([
+      {
+        name: 'Pat Quinn',
+        officeTitle: 'Mayor',
+        termYears: 2,
+        termStartsOn: null,
+        termStartsMonth: null,
+        incumbent: null,
+      },
     ]);
   });
 });

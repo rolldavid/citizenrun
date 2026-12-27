@@ -5984,7 +5984,7 @@
   attribution: null
   robots_checked_on: 2026-12-05
   ci_status: unknown
-  hosts: [results.enr.clarityelections.com]
+  hosts: [results.enr.clarityelections.com, electionresults.iowa.gov]
   results_host: true
   robots_decisions:
     - {
@@ -6340,9 +6340,10 @@
   attribution: null
   robots_checked_on: 2026-12-14
   ci_status: unknown
-  hosts: [elections.delaware.gov]
+  hosts: [elections.delaware.gov, data.delaware.gov]
   results_host: true
   state: DE
+  certified_label: Official Results
   robots_decisions:
     - {
         url: 'https://elections.delaware.gov/elections/election_archive.html',
@@ -6350,8 +6351,14 @@
         rule: null,
         checked_on: 2026-12-14,
       }
+    - {
+        url: 'https://data.delaware.gov/resource/4hbv-7brf.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
   fetch_class: adapter
-  notes: "Robots, elections.delaware.gov: /robots.txt disallows only /Z_TEST_Z/. The election archive page links each election's CSV report (/reports/<code>.csv or /results/enr/<code>.csv) from 2020; the 2018 results (HTML and text) and the special elections published only as PDFs are not read, and school board rows inside a cumulative CSV are not listed as elections of their own. Election-night reading: none is allowed."
+  notes: 'Robots, elections.delaware.gov: /robots.txt disallows only /Z_TEST_Z/. Robots, data.delaware.gov: /robots.txt allows /resource/. The election archive page links general and primary reports (/reports/<code>.html, /results/enr/<code>.html) backed by static CSVs or the Delaware Open Data table (4hbv-7brf.csv, queried with a high row limit), as well as special election HTML and PDF reports under /elections/special/. Official certification status is checked from the Official Results heading on the report or certificate page. Election-night reading: none is allowed.'
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -6372,6 +6379,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   robots_decisions:
     - {
         url: 'https://elections.maryland.gov/elections/archive/2022/election_data/index.html',
@@ -6380,7 +6388,7 @@
         checked_on: 2026-12-14,
       }
   fetch_class: adapter
-  notes: "Robots, elections.maryland.gov: /robots.txt disallows /elections/results_data/, /search/ and a few other folders; no line matches the election data pages (/elections/archive/<year>/election_data/index.html and /elections/<year>/election_data/index.html) or the precinct CSVs they link. One of four Maryland results sources, one file per date: the general's statewide precinct file, from the 2020 general (the 2018 precinct files hold election-night votes only). Three header layouts: the 2022 and 2024 generals sum five channel columns, the 2020 general reads Total Votes. A retention vote is left out. Contests are merged across counties by candidate signature. Election-night reading: none is allowed."
+  notes: "Robots, elections.maryland.gov: /robots.txt disallows /elections/results_data/, /search/ and a few other folders; no line matches the election data pages (/elections/archive/<year>/election_data/index.html and /elections/<year>/election_data/index.html), the precinct CSVs they link, or the official results summary pages (/elections/<year>/general_results/index.html and primary_results/index.html). One of four Maryland results sources, one file per date: the general's statewide precinct file, from the 2020 general (the 2018 precinct files hold election-night votes only). Reads the Winner column to mark winning candidates and count the seats filled by each contest. A retention vote is left out. Contests are merged across counties by candidate signature. Election-night reading: none is allowed."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -6401,6 +6409,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   fetch_class: adapter
   notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the Democratic primary ballots of each gubernatorial and presidential primary the election data pages link, from 2022 (the 2020 primaries have no statewide precinct file). Election-night reading: none is allowed.'
   cadence: on_publication
@@ -6423,6 +6432,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   fetch_class: adapter
   notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the Republican primary ballots of each gubernatorial and presidential primary the election data pages link, from 2022 (the 2020 primaries have no statewide precinct file). Election-night reading: none is allowed.'
   cadence: on_publication
@@ -6445,6 +6455,7 @@
   hosts: [elections.maryland.gov]
   results_host: true
   state: MD
+  certified_label: Official
   fetch_class: adapter
   notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the non-partisan primary ballots (the school board contests) of each primary the election data pages link, from 2022. Election-night reading: none is allowed.'
   cadence: on_publication
@@ -6951,9 +6962,10 @@
   attribution: Office of the Lieutenant Governor of Utah
   robots_checked_on: 2026-12-23
   ci_status: unknown
-  hosts: [electionresults.utah.gov]
+  hosts: [electionresults.utah.gov, vote.utah.gov]
   results_host: true
   state: UT
+  certified_label: Official Canvass
   robots_decisions:
     - {
         url: 'https://electionresults.utah.gov/results/public/api/jurisdictions/Utah',
@@ -6967,7 +6979,13 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists official elections from 2023 on; each election /data JSON returns contests, candidate parties, write-ins, and isOfficialResults (verified live on general11052024 with 145 contests and 303 candidates, primary06252024 with 34 contests, and General11032026 with 135 contests). Election-night reading: none is allowed.'
+    - {
+        url: 'https://vote.utah.gov/county-canvass-certifications-and-results-2025-municipal-general-election/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Robots, vote.utah.gov: /robots.txt has an empty Disallow, so every path is allowed. The jurisdiction endpoint lists elections from 2023 on; each election /data JSON links the full CDN export containing statewide and county localResults contests. Official certification status comes from the state canvass certification pages on vote.utah.gov rather than the vendor export flag. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -63691,6 +63709,60 @@
       none: 'Curated official county officeholder page reader invoked during local roster updates.',
     }
 
+- id: ms-sos-results
+  kind: adapter
+  name: Mississippi official judicial election results
+  publisher: Mississippi Secretary of State
+  url: https://www.sos.ms.gov/elections-voting/election-results/2026/2026-general-election-results
+  terms_url: https://www.sos.ms.gov/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public government records; the HTML results index challenged automated requests, so no automated network fetch is made.'
+  licence_spdx: null
+  attribution: Mississippi Secretary of State
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts: [www.sos.ms.gov]
+  results_host: true
+  state: MS
+  notes: 'Offline parser for official Mississippi judicial election returns and sample ballot unopposed notices (Court of Appeals, Circuit Court, Chancery Court, County Court). Enforces the statutory majority requirement under Miss. Code Ann. 23-15-981 and holds judicial seats advancing to a runoff empty until certified runoff returns are read.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'Not fetched: the results index challenged automated requests; official exports are read offline.',
+    }
+  publication: { name: 'Official general and runoff judicial election returns', every_days: 365 }
+
+- id: oh-county-results
+  kind: adapter
+  name: Ohio county 2023 general election results
+  publisher: Ohio County Boards of Elections
+  url: https://www.boe.ohio.gov/
+  terms_url: https://www.boe.ohio.gov/
+  terms_read_on: 2026-12-26
+  basis: Official public election summary PDFs and SmartResults XML returns published by Ohio county Boards of Elections under Ohio public records law (R.C. 149.43).
+  licence_spdx: null
+  attribution: Ohio County Boards of Elections
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  hosts:
+    - www.boe.ohio.gov
+    - liveresults.boe.ohio.gov
+    - columbiana.boe.ohio.gov
+    - boe.ottawa.oh.gov
+    - boe.guernseycounty.gov
+    - www.unioncountyohio.gov
+    - vote.franklincountyohio.gov
+    - vote.delawarecountyohio.gov
+    - boe.clermontcountyohio.gov
+  results_host: true
+  state: OH
+  notes: 'Reads November 7, 2023 county election results across 35 Ohio counties (22 state-host BOE PDFs skipping image-only scans, 7 county-hosted canvass PDFs, and 6 SmartResults XML feeds with election-night snapshots kept uncertified), county-scoped onto municipal council, mayor, village, and township offices.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Ohio county Board of Elections general election results', every_days: 365 }
+
 - id: mt-county-results
   kind: adapter
   name: Montana county election results
@@ -63778,6 +63850,30 @@
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'Clark County Election Department summary results report', every_days: 365 }
+
+- id: or-county-results
+  kind: adapter
+  name: Oregon county odd-year May special district and school board election results
+  publisher: Oregon County Clerks and Elections Divisions
+  url: https://www.co.marion.or.us/CO/elections/VoterPamphlet/Documents/Cumulative%20Results-6-8-2023%2009-46-36%20AM.pdf
+  terms_url: https://www.co.marion.or.us/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-26
+  basis: Official public election records published by Oregon county clerks under Oregon public records law and ORS 255.335 for odd-year May regular district elections.
+  licence_spdx: null
+  attribution: Oregon County Clerks and Elections Divisions
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  results_host: true
+  state: OR
+  notes: 'Reads certified May 2023 (2023-05-16) and May 2025 (2025-05-20) county election result PDFs across 15 Oregon counties (Baker, Benton, Clackamas, Columbia, Coos, Gilliam, Grant, Josephine, Marion, Multnomah, Sherman, Union, Wasco, Washington, Yamhill) with county-scoped district guards and arithmetic verification; excludes Mount Angel Rural Fire Protection District (dissolving December 31, 2026) and dissolved Wasco County Columbia Rural Fire Protection District.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Certified Oregon county odd-year May special district and school board election results',
+      every_days: 730,
+    }
 
 - id: ny-boe-uncontested
   kind: adapter
