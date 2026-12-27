@@ -64241,3 +64241,62 @@
   notes: 'Reads the statewide precinct chairs table (grdPC) via one ASP.NET WebForms POST (rblParty=0, btnPC=+) for the 151 counties in the reviewed 2026 primary precinct map. Keeps only County, Party, Precinct #, and Chair Name (zero PII); drops TEST, STATE PARTY, blank-party, non-numeric, and conflicting duplicate rows; never combined with a county party directory for the same county and party.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civic-data
+  kind: dataset
+  credit: false
+  name: Civic-Data municipal officeholder and post archive
+  publisher: CivicMirror
+  url: https://codeload.github.com/CivicMirror/Civic-Data/tar.gz/HEAD
+  terms_url: https://github.com/CivicMirror/Civic-Data/blob/HEAD/LICENSE
+  terms_read_on: 2026-12-27
+  basis: The repository is published under CC0-1.0. Used strictly as a lead index (name, post, candidate town page URL, and term-end year); no person is published from the archive without live verification on the municipality's own official page.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: codeload.github.com has no robots.txt (404). Tarball is fetched with conditional caching (ETag/Last-Modified) and parsed strictly on allowlisted public fields; person contact, addresses, image, and candidacy fields are dropped at parse.
+  hosts: [codeload.github.com, github.com]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: id'
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: name'
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: website'
+    - 'data/us/<st>/jurisdictions/<tier>/*.yaml: site_intelligence.officials_directory_url'
+    - 'data/us/<st>/organizations/<tier>/*.yaml: id'
+    - 'data/us/<st>/organizations/<tier>/*.yaml: name'
+    - 'data/us/<st>/organizations/<tier>/*.yaml: jurisdiction_id'
+    - 'data/us/<st>/posts/<tier>/*.yaml: id'
+    - 'data/us/<st>/posts/<tier>/*.yaml: organization_id'
+    - 'data/us/<st>/posts/<tier>/*.yaml: title'
+    - 'data/us/<st>/posts/<tier>/*.yaml: seats'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: person_id'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: organization_id'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: post_id'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: role'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: seat'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: start'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: end'
+    - 'data/us/<st>/memberships/<tier>/*.yaml: how_seated'
+    - 'data/us/<st>/people/<tier>/*.yaml: id'
+    - 'data/us/<st>/people/<tier>/*.yaml: name'
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-town-boards
+  kind: crawl_host
+  name: Massachusetts Municipal Town Board Pages
+  publisher: Massachusetts Cities and Towns
+  url: https://github.com/CivicMirror/Civic-Data/tree/main/data/us/ma
+  terms_url: null
+  terms_read_on: null
+  basis: Public municipal board and elected official pages published on each Massachusetts city or town's own official website. Candidate page URLs discovered via civic-data leads are fetched strictly in memory through the fetcher respecting robots.txt and denied-host rules, and a name is published only when verified beside its post on the town's own page.
+  licence_spdx: null
+  attribution: Massachusetts Cities and Towns
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  fetch_class: crawl
+  notes: 'URL pattern: per Massachusetts municipality, official town board and elected-official pages discovered from civic-data leads. Streams HTML and text-layer PDF pages strictly in memory (`transientStream: true`), drops all contact fields, records scanned PDFs, script shells, and refused hosts in structured diagnostics without publishing unverified leads, and distinguishes printed vs election-cycle-derived term-end years.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
