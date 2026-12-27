@@ -214,6 +214,7 @@ describe('local-cycles --check and the page cycles', () => {
       results: new Map(),
       pages: pages.cycles,
       now: NOW,
+      held: new Map(),
     });
     expect(merged.counts).toEqual({
       result_cycle_offices: 0,
@@ -233,6 +234,7 @@ describe('local-cycles --check and the page cycles', () => {
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
     expect(out.elections.map((e) => [e.election_date, e.kind])).toEqual([
       ['2028-03-07', 'primary'],
@@ -256,6 +258,7 @@ describe('local-cycles --check and the page cycles', () => {
       today: TODAY,
       now: NOW,
       newestRetrievedOn: null,
+      heldCycles: new Map(),
     });
     expect(none.elections).toEqual([]);
     expect(none.yearsUnknown).toBe(1);
@@ -371,6 +374,7 @@ describe('mergeCycles', () => {
       results: new Map([[SLUG, resultCycle(2024, 4)]]),
       pages: new Map([[SLUG, page]]),
       now: NOW,
+      held: new Map(),
     });
     expect(merged.cycles.get(SLUG)).toEqual(resultCycle(2024, 4));
     expect(merged.conflicts).toEqual([]);
@@ -388,6 +392,7 @@ describe('mergeCycles', () => {
         results: new Map([[SLUG, result]]),
         pages: new Map([[SLUG, page]]),
         now: NOW,
+        held: new Map(),
       });
       expect(merged.cycles.size).toBe(0);
       expect(merged.counts).toMatchObject({ cycle_conflicts: 1, result_cycle_offices: 0 });
@@ -418,9 +423,35 @@ describe('mergeCycles', () => {
         today: TODAY,
         now: NOW,
         newestRetrievedOn: null,
+        heldCycles: new Map(),
       });
       expect(out.yearsUnknown).toBe(1);
     }
+  });
+
+  it('a page that agrees with another class of the board gives that class', () => {
+    const merge = (onlyFirst: boolean) =>
+      mergeCycles({
+        refs: [supervisor({ seats: 5 })],
+        results: new Map([[SLUG, resultCycle(2022, 4)]]),
+        pages: new Map([[SLUG, page]]),
+        held: new Map([
+          [
+            SLUG,
+            [
+              { cycle: resultCycle(2022, 4), onlyFirst: false },
+              { cycle: resultCycle(2024, 4), onlyFirst },
+            ],
+          ],
+        ]),
+        now: NOW,
+      });
+    const merged = merge(false);
+    expect(merged.cycles.get(SLUG)).toEqual(resultCycle(2024, 4));
+    expect(merged.conflicts).toEqual([]);
+    expect(merged.counts).toMatchObject({ result_cycle_offices: 1, page_cycle_agreed: 1 });
+    // A class that does not vote again is not one the page can name.
+    expect(merge(true).counts).toMatchObject({ result_cycle_offices: 0, cycle_conflicts: 1 });
   });
 
   it('a page cycle stands alone and a result cycle stands alone', () => {
@@ -429,6 +460,7 @@ describe('mergeCycles', () => {
       results: new Map([['zz-other', resultCycle(2024, 4)]]),
       pages: new Map([[SLUG, page]]),
       now: NOW,
+      held: new Map(),
     });
     expect(merged.cycles.get(SLUG)).toBe(page);
     expect(merged.cycles.get('zz-other')?.basis).toBe('result');

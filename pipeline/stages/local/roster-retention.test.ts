@@ -2,12 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   CARRIED_DIRECTORY_OUTCOMES,
   ROSTER_UNCONFIRMED_DAYS,
+  compareDirectoryEditionsByBody,
+  evaluateLocalTermHold,
+  isDirectoryEditionCurrent,
   isRosterAgeUnconfirmed,
   isRosterReadKept,
+  isTermCurrentForElection,
+  normalizeTermEndIso,
+  normalizeTermEndWritten,
   resolveDirectoryCheck,
   resolveDirectoryCheckOnDay,
   shouldKeepPreviousDirectoryRows,
 } from './roster-retention.ts';
+import { leagueFallback } from './municipal-mayors.ts';
 import { mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { DirectoryHolder, StoredDirectories } from './state.ts';
@@ -289,5 +296,70 @@ describe('roster retention helpers', () => {
       holdings: sevenCarried,
     });
     expect(withUnlabeledVacancy.officeholders).toHaveLength(6);
+  });
+
+  it('parses MM/YYYY term ends (11/2024) and refuses pre-election editions and expired terms', () => {
+    expect(normalizeTermEndWritten('11/2024')).toBe('2024-11');
+    expect(normalizeTermEndWritten('12/11/2026')).toBe('2026-12-11');
+    expect(normalizeTermEndWritten('13/2024')).toBeNull();
+    expect(normalizeTermEndIso('11/2024')).toBe('2024-11-30');
+    expect(evaluateLocalTermHold('11/2024', '2026-12-26')).toEqual({ status: 'expired' });
+    expect(evaluateLocalTermHold('12/2026', '2026-12-26')).toEqual({ status: 'current' });
+
+    // Pre-election edition refusal (Benzie MI revised 2024-04-18 vs 2024-11-05 election).
+    expect(isDirectoryEditionCurrent('2024-04-18', '2024-11-05')).toBe(false);
+    expect(isDirectoryEditionCurrent('2024-12-01', '2024-11-05')).toBe(true);
+    expect(isDirectoryEditionCurrent('05/2025', '2026-06-02')).toBe(false);
+
+    // Individual term checks against today and last election.
+    expect(isTermCurrentForElection('11/2024', '2024-11-05', '2026-12-26')).toBe(false);
+    expect(isTermCurrentForElection('11/2024', null, '2026-12-26')).toBe(false);
+    expect(isTermCurrentForElection('2028-12-08', '2026-11-03', '2026-12-26')).toBe(true);
+  });
+
+  it('compares directory editions body by body and retains any missing board on its own', () => {
+    const previous = [
+      { body: 'gratton-school', name: 'A' },
+      { body: 'gratton-school', name: 'B' },
+      { body: 'salida-school', name: 'C' },
+      { body: 'salida-school', name: 'D' },
+    ];
+    const current = [
+      { body: 'gratton-school', name: 'A' },
+      { body: 'gratton-school', name: 'E' },
+      { body: 'waterford-city', name: 'F' },
+    ];
+
+    const diff = compareDirectoryEditionsByBody(previous, current, (r) => r.body);
+    expect(diff.retainedBodies).toEqual(['salida-school']);
+    expect(diff.addedBodies).toEqual(['waterford-city']);
+    expect(diff.reducedBodies).toEqual([
+      {
+        bodyKey: 'salida-school',
+        previousCount: 2,
+        currentCount: 0,
+        retainedPrevious: true,
+      },
+    ]);
+    expect(diff.merged.map((r) => `${r.body}:${r.name}`)).toEqual([
+      'gratton-school:A',
+      'gratton-school:E',
+      'salida-school:C',
+      'salida-school:D',
+      'waterford-city:F',
+    ]);
+  });
+
+  it('uses leagueFallback with configurable county directory keys so a 5-seat board stays at 5 names', () => {
+    const board = 'zz-five-seat-board';
+    const primary = ['One A', 'Two B', 'Three C', 'Four D', 'Five E'].map((name) =>
+      makeHolding(board, name, { directory: 'zz-primary-roster' }),
+    );
+    const county = makeHolding(board, 'Six Extra', { directory: 'zz-county-list' });
+    const fallbackKeys = new Set(['zz-county-list']);
+
+    const filtered = leagueFallback([...primary, county], [], [], fallbackKeys);
+    expect(filtered).toHaveLength(5);
+    expect(filtered.map((h) => h.name)).not.toContain('Six Extra');
   });
 });

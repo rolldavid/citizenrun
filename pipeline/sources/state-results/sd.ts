@@ -11,11 +11,12 @@ import { ContestAccumulator, cleanCell, countCell, decodeText, sortTallies } fro
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 
-export type SdPart = 'statewide' | 'legislative';
+export type SdPart = 'statewide' | 'legislative' | 'municipal';
 
 const PART_IDS: Readonly<Record<SdPart, string>> = {
   statewide: 'sd-sos-results',
   legislative: 'sd-sos-results-leg',
+  municipal: 'sd-sos-results',
 };
 
 export const SOURCE_IDS = [PART_IDS.statewide, PART_IDS.legislative] as const;
@@ -47,7 +48,12 @@ export function sdResultsUrl(date: string, part: SdPart): string | null {
   const entry = SD_ELECTIONS[date];
   if (entry === undefined) return null;
   if (part === 'legislative' && !entry.hasLeg) return null;
-  const query = part === 'statewide' ? 'type=SWR&map=CTY' : 'type=LEG&map=DIST';
+  const query =
+    part === 'statewide'
+      ? 'type=SWR&map=CTY'
+      : part === 'legislative'
+        ? 'type=LEG&map=DIST'
+        : 'type=mun&map=CTY';
   return entry.eid === null
     ? `${HOST_URL}/resultsSW.aspx?${query}`
     : `${HOST_URL}/resultsSW.aspx?${query}&eid=${entry.eid}`;
@@ -72,6 +78,65 @@ const HEADING_DATE =
   /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})\b/iu;
 const DISTRICT_SUFFIX = /\s+-\s+(District\s+\d+[A-Z]?)$/iu;
 const PRIMARY_LABEL = /\bprimary\b/iu;
+const RUNOFF_LABEL = /\brun[\s-]?off\b/iu;
+const SCHOOL_CONTEST = /\bschool(?:\s+board|\s+district)?\b/iu;
+const CITY_CONTEST =
+  /\b(?:mayor|city\s+council|council\s+member|council\s+at[\s-]?large|alderman|ward\s+\d+|city\s+commission(?:er)?|town\s+(?:board|trustee)|municipal)\b/iu;
+
+/** Cities whose municipal ordinances are known to require a runoff when no candidate wins >50%. */
+const MANDATORY_RUNOFF_CITIES: ReadonlySet<string> = new Set(['sioux falls']);
+
+/**
+ * True when a South Dakota contest title refers to a city/municipal contest rather than a school
+ * district, county, legislative, or statewide contest. School contests never require a majority.
+ */
+export function isSdCityContestTitle(contestName: string, part: SdPart): boolean {
+  if (SCHOOL_CONTEST.test(contestName)) return false;
+  if (part === 'municipal') return true;
+  return CITY_CONTEST.test(contestName);
+}
+
+/**
+ * True when a South Dakota city contest winner from the state portal must be held until the
+ * city's runoff rule is verified: 3 or more candidates ran and the leader has <= 50% of votes
+ * (SDCL 9-13-25; Sioux Falls Code 38.010). School board contests, runoffs, 2-candidate races,
+ * and strict-majority (>50%) winners are never held.
+ */
+export function shouldHoldSdCityWinner(input: {
+  readonly contestName: string;
+  readonly electionLabel: string | null;
+  readonly part: SdPart;
+  readonly candidates: readonly { readonly votes: number; readonly writeIn: boolean }[];
+  readonly writeInTotal: number;
+  readonly verifiedPluralityCities?: ReadonlySet<string> | undefined;
+}): boolean {
+  if (RUNOFF_LABEL.test(input.electionLabel ?? '') || RUNOFF_LABEL.test(input.contestName)) {
+    return false;
+  }
+  if (!isSdCityContestTitle(input.contestName, input.part)) {
+    return false;
+  }
+  const lowerTitle = input.contestName.toLowerCase();
+  const isMandatoryRunoff = [...MANDATORY_RUNOFF_CITIES].some((city) => lowerTitle.includes(city));
+  if (!isMandatoryRunoff && input.verifiedPluralityCities !== undefined) {
+    for (const city of input.verifiedPluralityCities) {
+      const norm = city.trim().toLowerCase();
+      if (norm !== '' && !MANDATORY_RUNOFF_CITIES.has(norm) && lowerTitle.includes(norm)) {
+        return false;
+      }
+    }
+  }
+  const ballotCandidates = input.candidates.filter((candidate) => !candidate.writeIn);
+  if (ballotCandidates.length < 3) return false;
+  const totalVotes =
+    input.candidates.reduce((sum, candidate) => sum + candidate.votes, 0) + input.writeInTotal;
+  if (totalVotes <= 0) return true;
+  const leaderVotes = ballotCandidates.reduce(
+    (max, candidate) => Math.max(max, candidate.votes),
+    0,
+  );
+  return leaderVotes * 2 <= totalVotes;
+}
 
 /** Extracts the ISO election date from a South Dakota results heading (`General Election November 5, 2024`). */
 export function parseSdHeadingDate(heading: string): string | null {
@@ -187,7 +252,15 @@ export function parseSdHtml(html: string, date: string, part: SdPart): readonly 
         magnitude: null,
       });
     }
-    tallies.push(accumulator.tally(sourceId));
+    const tally = accumulator.tally(sourceId);
+    const holdWinner = shouldHoldSdCityWinner({
+      contestName: tally.contestName,
+      electionLabel: tally.electionLabel,
+      part,
+      candidates: tally.candidates,
+      writeInTotal: tally.writeInTotal,
+    });
+    tallies.push(holdWinner ? { ...tally, holdWinner: true } : tally);
   });
 
   if (tallies.length === 0) {
@@ -196,14 +269,14 @@ export function parseSdHtml(html: string, date: string, part: SdPart): readonly 
   return sortTallies(tallies);
 }
 
-function sdSource(part: SdPart): StateResultsSource {
+function sdSource(part: 'statewide' | 'legislative'): StateResultsSource {
   const source: StateResultsSource = {
     id: PART_IDS[part] as ResultsSourceId,
     state: 'SD',
     status: 'export',
     resolver: 'inventory',
     certifiedLabel: null,
-    parserVersion: 1,
+    parserVersion: 2,
 
     listDates(): Promise<readonly string[] | null> {
       const dates = Object.entries(SD_ELECTIONS)

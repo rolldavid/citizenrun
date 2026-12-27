@@ -212,7 +212,9 @@ export function contestRow(
   electionDate: string,
   sourceUrl: string,
 ): AllowedFilingRow {
-  const first = tally.candidates.find((candidate) => !candidate.writeIn);
+  const first =
+    tally.candidates.find((candidate) => !candidate.writeIn) ??
+    tally.candidates.find((candidate) => candidate.isWinner === true);
   return {
     name: first?.name ?? '',
     first_name: null,
@@ -772,7 +774,7 @@ export function resolveResultContest(
   source?: ResultContestSource,
   inventory: InventoryResolveContext | null = null,
 ): ResolvedResultContest | null {
-  if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
+  if (!tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)) {
     return null;
   }
   if (source?.id === 'mt-county-results' && state === 'MT') {

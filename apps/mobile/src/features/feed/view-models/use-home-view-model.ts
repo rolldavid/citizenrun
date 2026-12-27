@@ -493,8 +493,20 @@ export function useHomeViewModel(): HomeViewModel {
   }, [showsFeedAside, deadlinesList, suggestionsList, blockedUserIds, binders, getAppCard.show]);
 
   // A refused post is asked for back, and Create takes it as it opens (SCR-create rule 9).
+  // Once it is sent, the row stays until the server has finished it: only then is it in the feed.
   const { state: uploadState } = upload;
+  const finishingId =
+    own.posts.find((post) => post.status === 'processing' && !deletedPostIds.has(post.id))?.id ??
+    null;
   const uploadRow = useMemo<HomeData['upload']>(() => {
+    if (uploadState === null && finishingId !== null) {
+      return {
+        status: 'finishing',
+        onDiscard: () => {
+          askDelete(finishingId, null);
+        },
+      };
+    }
     if (uploadState?.status !== 'failed' || uploadState.onEdit === null) return uploadState;
     const { onEdit } = uploadState;
     return {
@@ -504,13 +516,18 @@ export function useHomeViewModel(): HomeViewModel {
         openCreate(breakpoint);
       },
     };
-  }, [uploadState, breakpoint]);
+  }, [uploadState, finishingId, askDelete, breakpoint]);
 
-  // 18. The upload row and the viewer's new posts, each until a loaded item holds it.
+  // 18. The viewer's new posts, each from when it is finished until a loaded item holds it.
   const ownNewPosts = useMemo<HomeData['ownNewPosts']>(
     () =>
       own.posts
-        .filter((post) => !deletedPostIds.has(post.id) && ownNewPostPending(post.id, flat))
+        .filter(
+          (post) =>
+            post.status !== 'processing' &&
+            !deletedPostIds.has(post.id) &&
+            ownNewPostPending(post.id, flat),
+        )
         .map((post) => binders.post(post, null)),
     [own.posts, deletedPostIds, flat, binders],
   );

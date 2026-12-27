@@ -29,7 +29,11 @@ export function UploadSaid({
   // The typed t accepts catalog keys only; the presenter passes each key as a plain string.
   const t = typed as unknown as TFunction;
   const { announce, region } = useAnnouncer('feed.upload-said');
-  const going = upload === null || upload.status === 'failed' ? null : uploadSentence(upload, t);
+  // A post the server is finishing has been sent, and that is what was said last.
+  const going =
+    upload === null || upload.status === 'failed' || upload.status === 'finishing'
+      ? null
+      : uploadSentence(upload, t);
   const failure = upload?.status === 'failed' ? uploadFailureText(upload.failure, t) : null;
 
   const heard = useRef(postedSeq);

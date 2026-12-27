@@ -43,7 +43,7 @@ describe('la-mayors', () => {
       kind: 'village',
       county: 'St. Landry Parish',
     });
-    expect(morse?.holder?.full).toBe("'Casey' Fixture");
+    expect(morse?.holder?.full).toBe('Casey Fixture');
     expect(morse?.party).toBe('No Party');
 
     for (const row of result.rows) {

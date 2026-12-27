@@ -1,0 +1,1729 @@
+# Table-driven register of county-published directories of local elected officials.
+# One entry per county list with its own unique directory key, landing page URL, edition link
+# discovery rule, layout shape, term-date order, skip words, and expected refresh deadline.
+
+- directory: ca-alameda-local-directory
+  state: CA
+  county: Alameda
+  county_geoid: '06001'
+  publisher: Alameda County Registrar of Voters
+  landing_url: https://alamedacountyca.gov/rov_app/electedofficials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://alamedacountyca.gov/rov_app/electedofficials
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - governor
+    - superior court
+    - judge
+    - justice
+    - central committee
+    - planning commission
+    - zoning
+    - municipal advisory council
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: HTML directory covering cities, school districts, and special districts with terms through 2030.
+
+- directory: ca-butte-local-directory
+  state: CA
+  county: Butte
+  county_geoid: '06007'
+  publisher: Butte County Clerk-Recorder / Registrar of Voters
+  landing_url: https://www.buttevotes.ca.gov/
+  edition_link:
+    href_pattern: 'DocumentCenter/View/.*Elected[-_ ]?Officials'
+    text_pattern: 'Elected\s+Officials'
+    direct_url: https://www.buttevotes.ca.gov/DocumentCenter/View/1507/Elected-Officials-2025?bidId=
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2025'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: PDF directory; terms ending in 2026 expired in December 2026 and are filtered per row.
+
+- directory: ca-madera-local-directory
+  state: CA
+  county: Madera
+  county_geoid: '06039'
+  publisher: Madera County Clerk-Recorder / Elections Division
+  landing_url: https://votemadera.com/candidate-campaign-information/elected-officials-list/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://votemadera.com/candidate-campaign-information/elected-officials-list/
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: HTML directory of school and special district boards; prints no term dates.
+
+- directory: ca-mariposa-local-directory
+  state: CA
+  county: Mariposa
+  county_geoid: '06043'
+  publisher: Mariposa County Clerk / Elections
+  landing_url: https://www.mariposacounty.gov/
+  edition_link:
+    href_pattern: 'DocumentCenter/View/.*(?:Office[-_ ]?Holders|Blue[-_ ]?Book)'
+    text_pattern: '(?:Office\s*Holders|Blue\s*Book)'
+    direct_url: https://www.mariposacounty.gov/DocumentCenter/View/59879/Current-Office-Holders---Blue-Book
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Mariposa County Blue Book PDF covering school and special district boards.
+
+- directory: ca-placer-local-directory
+  state: CA
+  county: Placer
+  county_geoid: '06061'
+  publisher: Placer County Office of Elections
+  landing_url: https://www.placercountyelections.gov/
+  edition_link:
+    href_pattern: 'Uploads/documents/.*Elected[-_ ]?Official[-_ ]?Index.*\.pdf'
+    text_pattern: 'Elected\s+Official'
+    direct_url: https://www.placercountyelections.gov/Uploads/documents/05132026_Elected_Official_Index_FINAL.pdf
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - municipal advisory council
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-05-13'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: PDF Elected Official Index; rows with terms ending in 2026 expired in December 2026 and are filtered per row.
+
+- directory: ca-san-mateo-school-directory
+  state: CA
+  county: San Mateo
+  county_geoid: '06081'
+  publisher: San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer
+  landing_url: https://smcacre.gov/elections/school-offices
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://smcacre.gov/elections/school-offices
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - superintendent
+    - appointed
+    - secretary
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  notes: San Mateo County school district offices page with terms through 2030.
+
+- directory: ca-san-mateo-special-district-directory
+  state: CA
+  county: San Mateo
+  county_geoid: '06081'
+  publisher: San Mateo County Assessor-County Clerk-Recorder & Chief Elections Officer
+  landing_url: https://smcacre.gov/elections/special-district-offices
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://smcacre.gov/elections/special-district-offices
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - general manager
+    - appointed
+    - secretary
+    - advisory
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: San Mateo County special district offices page with terms through 2030.
+
+- directory: ca-stanislaus-local-directory
+  state: CA
+  county: Stanislaus
+  county_geoid: '06099'
+  publisher: Stanislaus County Clerk-Recorder & Registrar of Voters
+  landing_url: https://www.stanvote.gov/
+  edition_link:
+    href_pattern: 'pdf/elected-officials-list.*\.pdf'
+    text_pattern: 'Elected\s+Officials'
+    direct_url: https://www.stanvote.gov/pdf/elected-officials-list.pdf
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - municipal advisory council
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026-12-11'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Stanislaus County Elected Officials List PDF; cities (including Waterford), school districts, and special districts.
+
+- directory: ca-yolo-local-directory
+  state: CA
+  county: Yolo
+  county_geoid: '06113'
+  publisher: Yolo County Elections Office
+  landing_url: https://elections.yolocounty.gov/330/All-Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://elections.yolocounty.gov/330/All-Elected-Officials
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - superior court
+    - judge
+    - central committee
+    - planning commission
+    - zoning
+    - advisory
+    - appointed
+    - superintendent
+    - general manager
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+    - special_district
+  column_split: false
+  name_order: first_last
+  notes: Yolo County All Elected Officials page; rows with terms ending in 2026 expired in December 2026 and are filtered per row.
+
+- directory: wi-ashland-local-directory
+  state: WI
+  county: Ashland
+  county_geoid: '55003'
+  publisher: Ashland County Clerk
+  landing_url: https://ashlandcountywi.gov/vertical/sites/%7B215E4EAC-21AA-4D0B-8377-85A847C0D0ED%7D/uploads/2026-2027_Directory3.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ashlandcountywi.gov/vertical/sites/%7B215E4EAC-21AA-4D0B-8377-85A847C0D0ED%7D/uploads/2026-2027_Directory3.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Ashland County 2026-2027 directory PDF covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-bayfield-local-directory
+  state: WI
+  county: Bayfield
+  county_geoid: '55007'
+  publisher: Bayfield County Clerk
+  landing_url: https://www.bayfieldcounty.wi.gov/DocumentCenter/View/21879/Official-County-Directory-2026-2027
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.bayfieldcounty.wi.gov/DocumentCenter/View/21879/Official-County-Directory-2026-2027
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-07-16'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 13
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Bayfield County 2026-2027 Official County Directory PDF covering towns, villages, cities, and 13 county supervisory districts.
+
+- directory: wi-brown-local-directory
+  state: WI
+  county: Brown
+  county_geoid: '55009'
+  publisher: Brown County Clerk
+  landing_url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-17-26%20.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.browncountywi.gov/i/f/files/County-Clerk/Directory/2026-27%20%20BROWN%20COUNTY%20DIRECTORY%2012-17-26%20.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-12-18'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Brown County 2026-2027 directory PDF covering towns, villages, and cities.
+
+- directory: wi-burnett-local-directory
+  state: WI
+  county: Burnett
+  county_geoid: '55013'
+  publisher: Burnett County Clerk
+  landing_url: https://www.burnettcountywi.gov/DocumentCenter/View/18333/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.burnettcountywi.gov/DocumentCenter/View/18333/
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-05-21'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 25
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Burnett County 2026 directory PDF covering towns, villages, cities, and 25 county supervisory districts.
+
+- directory: wi-calumet-local-directory
+  state: WI
+  county: Calumet
+  county_geoid: '55015'
+  publisher: Calumet County Clerk
+  landing_url: https://www.calumetcounty.org/692/County-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.calumetcounty.org/692/County-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-09-03'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Calumet County directory PDF (name-then-title lines) covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-chippewa-local-directory
+  state: WI
+  county: Chippewa
+  county_geoid: '55017'
+  publisher: Chippewa County Clerk
+  landing_url: https://www.chippewacountywi.gov/DocumentCenter/View/366/County-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.chippewacountywi.gov/DocumentCenter/View/366/County-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Chippewa County directory PDF covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-clark-local-directory
+  state: WI
+  county: Clark
+  county_geoid: '55019'
+  publisher: Clark County Clerk
+  landing_url: https://www.clarkcountywi.gov/_files/ugd/02a99f_c46d29ba61a748bf9c2bafa592d7461c.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.clarkcountywi.gov/_files/ugd/02a99f_c46d29ba61a748bf9c2bafa592d7461c.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Clark County directory PDF covering towns, villages, and cities.
+
+- directory: wi-columbia-local-directory
+  state: WI
+  county: Columbia
+  county_geoid: '55021'
+  publisher: Columbia County Clerk
+  landing_url: https://www.co.columbia.wi.us/ColumbiaCounty/Portals/2/CountyClerkFiles/Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.columbia.wi.us/ColumbiaCounty/Portals/2/CountyClerkFiles/Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-12-03'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 28
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Columbia County directory PDF covering all 21 towns (including Town Board Chair), villages, cities, and 28 county supervisory districts.
+
+- directory: wi-crawford-local-directory
+  state: WI
+  county: Crawford
+  county_geoid: '55023'
+  publisher: Crawford County Clerk
+  landing_url: https://www.crawfordcountywi.gov/municipalities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.crawfordcountywi.gov/municipalities
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Crawford County municipalities HTML directory covering towns, villages, and cities.
+
+- directory: wi-door-local-directory
+  state: WI
+  county: Door
+  county_geoid: '55029'
+  publisher: Door County Clerk
+  landing_url: https://co.door.wi.gov/DocumentCenter/View/967/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://co.door.wi.gov/DocumentCenter/View/967/
+    pick: direct
+  format: pdf
+  shape: staff_cards
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-07-07'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Door County directory PDF covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-grant-local-directory
+  state: WI
+  county: Grant
+  county_geoid: '55043'
+  publisher: Grant County Clerk
+  landing_url: https://gcinternetwebsite.co.grant.wi.gov/wp-content/uploads/simple-file-list/County-Clerk/2026-2027-Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://gcinternetwebsite.co.grant.wi.gov/wp-content/uploads/simple-file-list/County-Clerk/2026-2027-Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-12-10'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 17
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Grant County 2026-2027 directory PDF covering 33 towns, 19 cities/villages, and 17 county supervisory districts.
+
+- directory: wi-jefferson-local-directory
+  state: WI
+  county: Jefferson
+  county_geoid: '55055'
+  publisher: Jefferson County Clerk
+  landing_url: https://www.jeffersoncountywi.gov/County%20Clerk/JeffersonCountyDirectory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jeffersoncountywi.gov/County%20Clerk/JeffersonCountyDirectory.pdf
+    pick: direct
+  format: pdf
+  shape: staff_cards
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-10-28'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Jefferson County directory PDF covering towns, villages, and cities.
+
+- directory: wi-juneau-local-directory
+  state: WI
+  county: Juneau
+  county_geoid: '55057'
+  publisher: Juneau County Clerk
+  landing_url: https://cms2.revize.com/revize/juneaucountywi/Department/County%20Clerk/Master%20Directory%202026-2027%20Digital%203.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms2.revize.com/revize/juneaucountywi/Department/County%20Clerk/Master%20Directory%202026-2027%20Digital%203.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-05-28'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Juneau County 2026-2027 Master Directory PDF covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-kewaunee-local-directory
+  state: WI
+  county: Kewaunee
+  county_geoid: '55061'
+  publisher: Kewaunee County Clerk
+  landing_url: https://www.kewauneeco.org/i/f/files/2026-2027%20Official%20Directory%20FINAL%205_5_26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.kewauneeco.org/i/f/files/2026-2027%20Official%20Directory%20FINAL%205_5_26.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-05-05'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Kewaunee County 2026-2027 Official Directory PDF covering towns, villages, and cities.
+
+- directory: wi-marinette-local-directory
+  state: WI
+  county: Marinette
+  county_geoid: '55075'
+  publisher: Marinette County Clerk
+  landing_url: https://www.marinettecountywi.gov/i/f/files/County%20Clerk/ELECTIONS/DIRECTORY/Directory%202026%20updated%2011-20-26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.marinettecountywi.gov/i/f/files/County%20Clerk/ELECTIONS/DIRECTORY/Directory%202026%20updated%2011-20-26.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-11-20'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Marinette County 2026 directory PDF (updated November 20, 2026) covering towns, villages, and cities.
+
+- directory: wi-oneida-local-directory
+  state: WI
+  county: Oneida
+  county_geoid: '55085'
+  publisher: Oneida County Clerk
+  landing_url: https://www.oneidacountywi.gov/wp-content/uploads/2018/08/2026-Directory-Final-Website.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.oneidacountywi.gov/wp-content/uploads/2018/08/2026-Directory-Final-Website.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Oneida County 2026 directory PDF covering towns and cities.
+
+- directory: wi-ozaukee-local-directory
+  state: WI
+  county: Ozaukee
+  county_geoid: '55089'
+  publisher: Ozaukee County Clerk
+  landing_url: https://ozaukeecounty.gov/DocumentCenter/View/57/Enhanced-Directorypdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ozaukeecounty.gov/DocumentCenter/View/57/Enhanced-Directorypdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 26
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Ozaukee County Enhanced Directory PDF covering towns, villages, cities, and 26 county supervisory districts.
+
+- directory: wi-pepin-local-directory
+  state: WI
+  county: Pepin
+  county_geoid: '55091'
+  publisher: Pepin County Clerk
+  landing_url: https://www.co.pepin.wi.us/uploads/dm/11493/Pepin_County_Directory__7242026
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.pepin.wi.us/uploads/dm/11493/Pepin_County_Directory__7242026
+    pick: direct
+  format: pdf
+  shape: staff_cards
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-07-24'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 12
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Pepin County 2026 directory PDF covering towns, villages, cities, and 12 county supervisory districts.
+
+- directory: wi-pierce-local-directory
+  state: WI
+  county: Pierce
+  county_geoid: '55093'
+  publisher: Pierce County Clerk
+  landing_url: https://cms5.revize.com/revize/piercewi/Agendas%20and%20Minutes/Government/Board%20of%20Supervisor/2026%20Directory_Pierce%20County.pdf?t=202601051423110
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms5.revize.com/revize/piercewi/Agendas%20and%20Minutes/Government/Board%20of%20Supervisor/2026%20Directory_Pierce%20County.pdf?t=202601051423110
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 17
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Pierce County 2026 directory PDF covering towns, villages, cities, and 17 county supervisory districts.
+
+- directory: wi-polk-local-directory
+  state: WI
+  county: Polk
+  county_geoid: '55095'
+  publisher: Polk County Clerk
+  landing_url: https://cms5.revize.com/revize/polk/Document%20_Center/Government/Elected%20Officials/County%20Clerk/Staff%20Directory/2026%20%20Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms5.revize.com/revize/polk/Document%20_Center/Government/Elected%20Officials/County%20Clerk/Staff%20Directory/2026%20%20Directory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 15
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Polk County 2026 directory PDF covering towns, villages, cities, and 15 county supervisory districts.
+
+- directory: wi-portage-local-directory
+  state: WI
+  county: Portage
+  county_geoid: '55097'
+  publisher: Portage County Clerk
+  landing_url: https://www.co.portage.wi.gov/640/Portage-County-Official-Directory
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.portage.wi.gov/640/Portage-County-Official-Directory
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 29
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Portage County Official Directory PDF covering towns, villages, cities, and 29 county supervisory districts.
+
+- directory: wi-richland-local-directory
+  state: WI
+  county: Richland
+  county_geoid: '55103'
+  publisher: Richland County Clerk
+  landing_url: https://richlandcounty2024.govoffice.com/uploads/dm/27381/officialDirectory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://richlandcounty2024.govoffice.com/uploads/dm/27381/officialDirectory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-11-20'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Richland County 2026 official directory PDF covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-rusk-local-directory
+  state: WI
+  county: Rusk
+  county_geoid: '55107'
+  publisher: Rusk County Clerk
+  landing_url: https://ruskcounty.org/vertical/sites/%7B0E3C6206-148D-4975-AF41-4ECFC3FF0AF0%7D/uploads/2026-2027_Start_County_Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ruskcounty.org/vertical/sites/%7B0E3C6206-148D-4975-AF41-4ECFC3FF0AF0%7D/uploads/2026-2027_Start_County_Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-05-29'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 19
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Rusk County 2026-2027 directory PDF covering towns, villages, cities, and 19 county supervisory districts.
+
+- directory: wi-sauk-local-directory
+  state: WI
+  county: Sauk
+  county_geoid: '55111'
+  publisher: Sauk County Clerk
+  landing_url: https://www.co.sauk.wi.us/sites/default/files/fileattachments/county_clerk/page/2101/saukdirectory2026to2027.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.sauk.wi.us/sites/default/files/fileattachments/county_clerk/page/2101/saukdirectory2026to2027.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-12-23'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Sauk County 2026-2027 directory PDF covering towns, villages, and cities.
+
+- directory: wi-shawano-local-directory
+  state: WI
+  county: Shawano
+  county_geoid: '55115'
+  publisher: Shawano County Clerk
+  landing_url: https://www.co.shawano.wi.us/i_shawano/d/County_Clerk/shawano_county_directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.shawano.wi.us/i_shawano/d/County_Clerk/shawano_county_directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-12-17'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 19
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Shawano County directory PDF covering towns, villages, cities, and 19 county supervisory districts.
+
+- directory: wi-vernon-local-directory
+  state: WI
+  county: Vernon
+  county_geoid: '55123'
+  publisher: Vernon County Clerk
+  landing_url: https://www.vernoncountywi.gov/County%20Clerk/Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.vernoncountywi.gov/County%20Clerk/Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 19
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Vernon County directory PDF covering towns, villages, cities, and 19 county supervisory districts.
+
+- directory: wi-walworth-local-directory
+  state: WI
+  county: Walworth
+  county_geoid: '55127'
+  publisher: Walworth County Clerk
+  landing_url: https://www.co.walworth.wi.us/DocumentCenter/View/20494/Municipal-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.walworth.wi.us/DocumentCenter/View/20494/Municipal-Officials
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: Walworth County Municipal Officials PDF covering towns, villages, and cities.
+
+- directory: wi-washburn-local-directory
+  state: WI
+  county: Washburn
+  county_geoid: '55129'
+  publisher: Washburn County Clerk
+  landing_url: https://co.washburn.wi.us/wp-content/uploads/2026/07/information-directory-2026-original.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://co.washburn.wi.us/wp-content/uploads/2026/07/information-directory-2026-original.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-07-24'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Washburn County 2026 Information Directory PDF covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-washington-local-directory
+  state: WI
+  county: Washington
+  county_geoid: '55131'
+  publisher: Washington County Clerk
+  landing_url: https://www.washcowisco.gov/UserFiles/Servers/Server_16227954/Image/2026%20Washington%20County%20Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.washcowisco.gov/UserFiles/Servers/Server_16227954/Image/2026%20Washington%20County%20Directory.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-05-28'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 21
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Washington County 2026 directory PDF covering towns, villages, cities, and 21 county supervisory districts.
+
+- directory: wi-waukesha-local-directory
+  state: WI
+  county: Waukesha
+  county_geoid: '55133'
+  publisher: Waukesha County Clerk
+  landing_url: https://www.waukeshacounty.gov/media/vcmhmesm/2026-directory-final.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.waukeshacounty.gov/media/vcmhmesm/2026-directory-final.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 25
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Waukesha County 2026 directory PDF covering towns, villages, cities, and 25 county supervisory districts.
+
+- directory: wi-wood-local-directory
+  state: WI
+  county: Wood
+  county_geoid: '55141'
+  publisher: Wood County Clerk
+  landing_url: https://woodcountywi.gov/Departments/Clerk/Doc/WoodCountyDirectory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://woodcountywi.gov/Departments/Clerk/Doc/WoodCountyDirectory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - federal
+    - state
+    - congress
+    - assembly
+    - state senate
+    - circuit court
+    - judge
+    - assessor
+    - appointed
+    - superintendent
+    - planning commission
+    - zoning
+    - advisory
+    - library board
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026-07-28'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 19
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  notes: Wood County directory PDF covering towns, villages, cities, and 19 county supervisory districts.

@@ -39,6 +39,7 @@ import {
   normalizePartyTitle,
   schoolDistrictFallbackKey,
   schoolDistrictKey,
+  unsizedMultiSeatOfficerLimit,
 } from './directory-match.ts';
 import type { DirectoryUnitRef } from './directory-match.ts';
 import { seatLabel } from './match.ts';
@@ -4073,5 +4074,433 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         txUnits,
       ),
     ).toBe('census:480001');
+  });
+
+  it('cleans NJ doubled municipal words and matches numbered NJ fire districts across municipal-kind variants within county scope', () => {
+    expect(directoryPlaceKey('Harding Twp. Township')).toBe(directoryPlaceKey('Harding township'));
+    expect(directoryPlaceKey('Glen Ridge Borough Township')).toBe(
+      directoryPlaceKey('Glen Ridge borough'),
+    );
+    expect(directoryPlaceKey('South Orange Village Township')).toBe(
+      directoryPlaceKey('South Orange village'),
+    );
+
+    const njUnits: readonly DirectoryUnitRef[] = [
+      {
+        source_key: 'census:340001',
+        kind: 'township',
+        name: 'Harding township',
+        state: 'NJ',
+        county: 'Morris County',
+      },
+      {
+        source_key: 'census:340002',
+        kind: 'city',
+        name: 'Glen Ridge borough',
+        state: 'NJ',
+        county: 'Essex County',
+      },
+      {
+        source_key: 'census:340101',
+        kind: 'special_district',
+        name: 'Woodbridge Township Fire District No. 1',
+        state: 'NJ',
+        county: 'Middlesex County',
+      },
+      {
+        source_key: 'census:340102',
+        kind: 'special_district',
+        name: 'Woodbridge Township Fire District No. 2',
+        state: 'NJ',
+        county: 'Middlesex County',
+      },
+      {
+        source_key: 'census:340103',
+        kind: 'special_district',
+        name: 'Franklin Township FD No. 1',
+        state: 'NJ',
+        county: 'Somerset County',
+      },
+      {
+        source_key: 'census:340104',
+        kind: 'special_district',
+        name: 'Franklin Township FD No. 1',
+        state: 'NJ',
+        county: 'Gloucester County',
+      },
+    ];
+
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Harding Twp. Township',
+          unit_kind: 'township',
+          unit_county: 'Morris',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340001');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Glen Ridge Borough Township',
+          unit_kind: 'borough',
+          unit_county: 'Essex',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340002');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Woodbridge Fire District No. 1',
+          unit_kind: 'special_district',
+          unit_county: 'Middlesex',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340101');
+    // Different district numbers never cross-match.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Woodbridge Fire District No. 9',
+          unit_kind: 'special_district',
+          unit_county: 'Middlesex',
+        },
+        njUnits,
+      ),
+    ).toBeNull();
+    // Same-named fire districts in different counties disambiguate cleanly by county and fail closed without county.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Franklin Fire District No. 1',
+          unit_kind: 'special_district',
+          unit_county: 'Somerset',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340103');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Franklin Fire District No. 1',
+          unit_kind: 'special_district',
+          unit_county: 'Gloucester',
+        },
+        njUnits,
+      ),
+    ).toBe('census:340104');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Franklin Fire District No. 1',
+          unit_kind: 'special_district',
+        },
+        njUnits,
+      ),
+    ).toBeNull();
+  });
+
+  it('matches Texas/statewide justices of the peace and enforces narrow unsized multi-seat officer limits', () => {
+    const txJpOffice = bodyOfficeOf({
+      slug: 'tx-harris-county-justice-of-the-peace',
+      jurisdiction_key: 'county:48201',
+      office_type_id: 'trial-judge',
+      seats: 1,
+      title: 'Harris County Justice of the Peace',
+      district_key: 'tiger:county:48201',
+    });
+    const msJpOffice = bodyOfficeOf({
+      slug: 'ms-adams-county-justice-court-judge',
+      jurisdiction_key: 'county:28001',
+      office_type_id: 'justice-of-the-peace',
+      seats: 2,
+      title: 'Adams County Justice Court Judge',
+      district_key: 'tiger:county:28001',
+    });
+    const nvJpOffice = bodyOfficeOf({
+      slug: 'nv-clark-county-justice-of-the-peace',
+      jurisdiction_key: 'county:32003',
+      office_type_id: 'justice-of-the-peace',
+      seats: 1,
+      title: 'Clark County Justice of the Peace',
+      district_key: 'tiger:county:32003',
+    });
+    const records = new Map<string, DirectoryOfficeRecord>([
+      [txJpOffice.slug, { title: 'Harris County Justice of the Peace', placeholder: true }],
+      [msJpOffice.slug, { title: 'Adams County Justice Court Judge', placeholder: false }],
+      [
+        nvJpOffice.slug,
+        { title: 'Clark County Justice of the Peace', placeholder: false, seat_count_known: false },
+      ],
+    ]);
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: 'Precinct 1, Place 1',
+        unitName: 'Harris County',
+        unitOffices: [txJpOffice],
+        records,
+      }),
+    ).toEqual({ slug: txJpOffice.slug, seat: 'Precinct 1, Place 1' });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice Court Judge',
+        seat: 'District 1',
+        unitName: 'Adams County',
+        unitOffices: [msJpOffice],
+        records,
+      }),
+    ).toEqual({ slug: msJpOffice.slug, seat: null });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: 'Department 3',
+        unitName: 'Clark County',
+        unitOffices: [nvJpOffice],
+        records,
+      }),
+    ).toEqual({ slug: nvJpOffice.slug, seat: 'Department 3' });
+
+    // Unsized multi-seat limits apply ONLY to constables (15), justices of the peace (16), and
+    // town/village justices (2) — never broadly to mayors, clerks, sheriffs, or superintendents.
+    expect(
+      unsizedMultiSeatOfficerLimit('county-row-other', 'Harris County Constable', 'Harris County'),
+    ).toBe(15);
+    expect(
+      unsizedMultiSeatOfficerLimit(
+        'trial-judge',
+        'Harris County Justice of the Peace',
+        'Harris County',
+      ),
+    ).toBe(16);
+    expect(
+      unsizedMultiSeatOfficerLimit(
+        'justice-of-the-peace',
+        'Adams County Justice Court Judge',
+        'Adams County',
+      ),
+    ).toBe(16);
+    expect(
+      unsizedMultiSeatOfficerLimit(
+        'trial-judge',
+        'Village Justice of Fredonia village',
+        'Fredonia village',
+      ),
+    ).toBe(2);
+    expect(
+      unsizedMultiSeatOfficerLimit('mayor', 'Mayor of Franklin city', 'Franklin city'),
+    ).toBeNull();
+    expect(
+      unsizedMultiSeatOfficerLimit('county-clerk', 'Pulaski County Clerk', 'Pulaski County'),
+    ).toBeNull();
+    expect(
+      unsizedMultiSeatOfficerLimit(
+        'school-superintendent',
+        'Alameda County Superintendent of Schools',
+        'Alameda County',
+      ),
+    ).toBeNull();
+    expect(
+      unsizedMultiSeatOfficerLimit('sheriff', 'Harris County Sheriff', 'Harris County'),
+    ).toBeNull();
+  });
+
+  it('routes NY County Judge away from County Executive and matches NY town/village justices, county judges, and city judges while refusing acting, associate, clerk, appointed, and Supreme Court titles', () => {
+    // New York County Judge is a trial judge, never the County Executive; TX/AR/KY stay executive.
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'County Judge', body_name: null, role: null },
+        'county',
+        'NY',
+      ),
+    ).toBeNull();
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'County Judge', body_name: null, role: null },
+        'county',
+        'TX',
+      ),
+    ).toBe('executive');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'County Judge-Executive', body_name: null, role: null },
+        'county',
+        'KY',
+      ),
+    ).toBe('executive');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'County Executive', body_name: null, role: null },
+        'county',
+        'NY',
+      ),
+    ).toBe('executive');
+
+    const countyExec = bodyOfficeOf({
+      slug: 'ny-monroe-county-executive',
+      jurisdiction_key: 'county:36055',
+      office_type_id: 'county-executive',
+      seats: 1,
+      title: 'Monroe County Executive',
+      district_key: 'tiger:county:36055',
+    });
+    const countyJudge = bodyOfficeOf({
+      slug: 'ny-monroe-county-court-judge',
+      jurisdiction_key: 'county:36055',
+      office_type_id: 'trial-judge',
+      seats: 6,
+      title: 'Monroe County Court Judge',
+      district_key: 'tiger:county:36055',
+    });
+    const familyJudge = bodyOfficeOf({
+      slug: 'ny-monroe-county-family-court-judge',
+      jurisdiction_key: 'county:36055',
+      office_type_id: 'trial-judge',
+      seats: 6,
+      title: 'Monroe County Family Court Judge',
+      district_key: 'tiger:county:36055',
+    });
+    const townJustice = bodyOfficeOf({
+      slug: 'ny-town-justice-of-ellington-town',
+      jurisdiction_key: 'census:139368',
+      office_type_id: 'trial-judge',
+      seats: 2,
+      title: 'Town Justice of Ellington town',
+      district_key: 'tiger:cousub:3601324042',
+    });
+    const villageJustice = bodyOfficeOf({
+      slug: 'ny-village-justice-of-fredonia-village',
+      jurisdiction_key: 'census:139999',
+      office_type_id: 'trial-judge',
+      seats: 1,
+      title: 'Village Justice of Fredonia village',
+      district_key: 'tiger:place:3627419',
+    });
+    const cityJudge = bodyOfficeOf({
+      slug: 'ny-city-court-judge-of-troy-city',
+      jurisdiction_key: 'census:140001',
+      office_type_id: 'trial-judge',
+      seats: 2,
+      title: 'City Court Judge of Troy city',
+      district_key: 'tiger:place:3675484',
+    });
+    const partTimeCityJudge = bodyOfficeOf({
+      slug: 'ny-part-time-city-court-judge-of-troy-city',
+      jurisdiction_key: 'census:140001',
+      office_type_id: 'trial-judge',
+      seats: 1,
+      title: 'Part-Time City Court Judge of Troy city',
+      district_key: 'tiger:place:3675484',
+    });
+    const records = new Map<string, DirectoryOfficeRecord>([
+      [countyExec.slug, { title: 'Monroe County Executive', placeholder: false }],
+      [countyJudge.slug, { title: 'Monroe County Court Judge', placeholder: false }],
+      [familyJudge.slug, { title: 'Monroe County Family Court Judge', placeholder: false }],
+      [townJustice.slug, { title: 'Town Justice of Ellington town', placeholder: false }],
+      [villageJustice.slug, { title: 'Village Justice of Fredonia village', placeholder: false }],
+      [cityJudge.slug, { title: 'City Court Judge of Troy city', placeholder: false }],
+      [
+        partTimeCityJudge.slug,
+        { title: 'Part-Time City Court Judge of Troy city', placeholder: false },
+      ],
+    ]);
+
+    // County Judge / County Court Judge lands ONLY on Monroe County Court Judge.
+    for (const title of ['County Judge', 'County Court Judge', 'Monroe County Judge']) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle: title,
+          seat: null,
+          unitName: 'Monroe County',
+          unitOffices: [countyExec, countyJudge, familyJudge],
+          records,
+        }),
+      ).toEqual({ slug: countyJudge.slug, seat: null });
+    }
+
+    // Town Justice and bare Justice on a town point ONLY at the town's justice office.
+    for (const title of ['Town Justice', 'Ellington Town Justice', 'Justice']) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle: title,
+          seat: null,
+          unitName: 'Ellington town',
+          unitOffices: [townJustice],
+          records,
+        }),
+      ).toEqual({ slug: townJustice.slug, seat: null });
+    }
+    // Bare "Justice" on a county never lands on County Court Judge.
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice',
+        seat: null,
+        unitName: 'Monroe County',
+        unitOffices: [countyExec, countyJudge, familyJudge],
+        records,
+      }),
+    ).toBeNull();
+
+    // Village Justice lands on the village's court office (not town justice).
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Village Justice',
+        seat: null,
+        unitName: 'Fredonia village',
+        unitOffices: [villageJustice],
+        records,
+      }),
+    ).toEqual({ slug: villageJustice.slug, seat: null });
+
+    // City Court Judge lands on the elected full-time city court judge office, never part-time or appointed.
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'City Court Judge',
+        seat: null,
+        unitName: 'Troy city',
+        unitOffices: [cityJudge, partTimeCityJudge],
+        records,
+      }),
+    ).toEqual({ slug: cityJudge.slug, seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'City Court Judge',
+        seat: null,
+        unitName: 'Troy city',
+        unitOffices: [cityJudge],
+        records,
+        holderName: 'Jordan Mercer (Appointed)',
+      }),
+    ).toBeNull();
+
+    // Acting, associate, clerk, Justice Court, and Supreme Court titles are strictly refused.
+    for (const bad of [
+      { officeTitle: 'Acting Town Justice', holderName: 'Riley Ellis', role: null },
+      { officeTitle: 'Associate Town Justice', holderName: 'Riley Ellis', role: null },
+      { officeTitle: 'Town Justice Clerk', holderName: 'Riley Ellis', role: null },
+      { officeTitle: 'Justice Court Clerk', holderName: 'Riley Ellis', role: null },
+      { officeTitle: 'Justice Court', holderName: 'Riley Ellis', role: null },
+      { officeTitle: 'Supreme Court Justice', holderName: 'Riley Ellis', role: null },
+      { officeTitle: 'Town Justice', holderName: 'Riley Ellis (ACTING)', role: null },
+      { officeTitle: 'Town Justice', holderName: 'Riley Ellis', role: 'Acting' },
+    ]) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle: bad.officeTitle,
+          seat: null,
+          unitName: 'Ellington town',
+          unitOffices: [townJustice],
+          records,
+          holderName: bad.holderName,
+          role: bad.role,
+        }),
+      ).toBeNull();
+    }
   });
 });

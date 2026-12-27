@@ -16,7 +16,13 @@ import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { runAgainstFitProblems } from '../regions/fit.ts';
 import { dataOf, deadlineOn, modelOf, officeWith, t } from '../regions/testing/support.ts';
 import { officeSourceLines } from '../text/source-line.ts';
-import { altText, altTextSentences, buildRunAgainstModel, WIN_LINE_STYLE } from './run-against.ts';
+import {
+  altText,
+  altTextSentences,
+  buildRunAgainstModel,
+  drawsMoneyOrRecord,
+  WIN_LINE_STYLE,
+} from './run-against.ts';
 import type { RunAgainstData } from './run-against.ts';
 
 beforeAll(() => {
@@ -303,6 +309,24 @@ describe('the win line', () => {
             },
     });
     expect(wide).toBeNull();
+  });
+
+  it('says whether the drawn line states money or a record', () => {
+    const drawn = (winLine: OfficeSummary['winLine'], over: Partial<OfficeSummary> = {}): boolean =>
+      drawsMoneyOrRecord(officeWith({ winLine, ...over }), t, FIXTURE_CTX);
+    const { money, record } = MONEY_RECORD_LINE;
+    const none = { ...CIVIC_LINE, result: null, turnout: null, votes: null, ballot: null };
+    const raised = {
+      ...none,
+      money: money === null ? null : { ...money, benchmarkCents: null },
+    };
+    expect(drawn(raised)).toBe(true);
+    expect(drawn({ ...none, record })).toBe(true);
+    expect(drawn(CIVIC_LINE)).toBe(false);
+    // Both clauses are left out of a line that is too wide with them, and of an ended office.
+    expect(winLineOf(MONEY_RECORD_LINE)).not.toMatch(/raised|Voted/u);
+    expect(drawn(MONEY_RECORD_LINE)).toBe(false);
+    expect(drawn(raised, { endedOn: '2026-01-01' })).toBe(false);
   });
 
   it('no win line draws nothing', () => {

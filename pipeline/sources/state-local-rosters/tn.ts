@@ -51,26 +51,28 @@ export const TN_SHERIFFS: DirectorySource = {
   notes: 'Read the sheriff and county headings within each directory entry.',
 };
 
-// Consolidated governments and listings with conflicting names need a separate review.
-const consolidated = new Set(['Davidson County', 'Moore County', 'Trousdale County']);
-const held = new Set([
-  'Macon County Assessor of Property',
-  'Crockett County Trustee',
-  'Hancock County Trustee',
-  'Polk County Trustee',
-  'Cannon County Sheriff',
-  // Preserve occupied seats pending comparison with the existing roster.
-  'Loudon County Assessor of Property',
-  'Loudon County Trustee',
-  'Loudon County Sheriff',
-  'Sevier County Sheriff',
+// Consolidated Davidson County and listings with confirmed multi-list conflicts remain held.
+// Moore and Trousdale route to their consolidated metropolitan government offices; Hancock,
+// Polk, Cannon, Loudon, and Sevier were released after cross-checking against the UT CTAS list.
+const consolidated = new Set(['Davidson County']);
+const METRO_TITLES = new Map<string, string>([
+  ['Moore County', 'Lynchburg, Moore County metropolitan government'],
+  ['Trousdale County', 'Hartsville/Trousdale County'],
 ]);
+const METRO_UNITS = new Set(METRO_TITLES.values());
+const held = new Set(['Macon County Assessor of Property', 'Crockett County Trustee']);
 
 export function tennesseeOfficeTitle(county: string, role: string): string | null {
-  if (!/^[A-Z][a-zA-Z]+(?: [A-Z][a-z]+)? County$/u.test(county) || consolidated.has(county))
-    return null;
   if (role !== 'Sheriff' && role !== 'Assessor' && role !== 'Trustee') return null;
-  const title = county + ' ' + (role === 'Assessor' ? 'Assessor of Property' : role);
+  const roleLabel = role === 'Assessor' ? 'Assessor of Property' : role;
+  if (METRO_UNITS.has(county)) {
+    return `${county} ${roleLabel}`;
+  }
+  if (!/^[A-Z][a-zA-Z]+(?: [A-Z][a-z]+)? County$/u.test(county) || consolidated.has(county)) {
+    return null;
+  }
+  const metro = METRO_TITLES.get(county);
+  const title = `${metro ?? county} ${roleLabel}`;
   return held.has(title) ? null : title;
 }
 
@@ -96,9 +98,11 @@ function isAcceptableComptrollerYear(yearText: string, today: string): boolean {
 
 export function inTennesseeScope(row: TennesseeRow, today: string): boolean {
   const role = row.office_title;
+  const validKind =
+    row.unit_kind === 'county' || (row.unit_kind === 'city' && METRO_UNITS.has(row.unit_name));
   if (
     !role ||
-    row.unit_kind !== 'county' ||
+    !validKind ||
     tennesseeOfficeTitle(row.unit_name, role) === null ||
     row.read_on > today ||
     row.read_on < '2026-12-17' ||

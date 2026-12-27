@@ -60,6 +60,8 @@ const ContestTallySchema = z.strictObject({
   ),
   writeInTotal: z.int().min(0),
   retentionCandidate: z.string().min(1).max(300).nullable().optional(),
+  certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
+  holdWinner: z.boolean().optional(),
 });
 
 /** One stored export's tallies with its hash, the parser version and what it states about certification. */

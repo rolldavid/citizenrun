@@ -63,7 +63,7 @@ export const NY_BATCH23_CONFIGS: readonly NySourceConfig[] = [
 ];
 
 const NY_APPOINTED_SKIP =
-  /\b(?:attorney|code\s+enforcement|dog\s+warden|historian|health\s+officer|planning\s+board|zoning|deputy|assessor|police\s+chief|fire\s+chief|registrar|supervisor['’]s\s+clerk|legislature\s+clerk|board\s+of\s+elections|commissioner\s+of|administrative|director|treasurer['’]s|engineer|building|water\s+superintendent)\b/iu;
+  /\b(?:acting|associate|attorney|code\s+enforcement|court\s+clerk|justice\s+(?:court\s+)?clerk|dog\s+warden|historian|health\s+officer|planning\s+board|zoning|deputy|assessor|police\s+chief|fire\s+chief|registrar|supervisor['’]s\s+clerk|legislature\s+clerk|board\s+of\s+elections|commissioner\s+of|administrative|director|treasurer['’]s|engineer|building|water\s+superintendent)\b/iu;
 
 /**
  * Parses Chautauqua County's 73-page Municipal Directory PDF (uniform 3-column grid:
@@ -97,7 +97,7 @@ export function parseChautauquaLines(
       const isContinuation =
         entries.length > 0 &&
         (mid === '' ||
-          /\d|P\.?O\.?\s*BOX|STREET|ROAD|AVE|BLVD|LANE|DR\b|RT\b|HWY|NY\s+\d{5}|COUNTY|GERACE|MUNICIPAL/iu.test(
+          /\d|P\.?O\.?\s*BOX|\b(?:STREET|ROAD|AVE|BLVD|LANE|DR|RT|HWY)\b|NY\s+\d{5}|COUNTY|GERACE|MUNICIPAL/iu.test(
             mid,
           ));
 
@@ -151,7 +151,9 @@ export function parseChautauquaLines(
         officeTitle = 'Sheriff';
       } else if (/COUNTY DISTRICT ATTORNEY/iu.test(label)) {
         officeTitle = 'District Attorney';
-      } else if (/COUNTY COURT JUDGE|FAMILY COURT JUDGE|SURROGATE/iu.test(label)) {
+      } else if (/COUNTY COURT JUDGE/iu.test(label)) {
+        officeTitle = 'County Court Judge';
+      } else if (/FAMILY COURT JUDGE|SURROGATE/iu.test(label)) {
         officeTitle = words(label.replace(/^COUNTY\s+/iu, ''));
       } else {
         continue;
@@ -187,7 +189,8 @@ export function parseChautauquaLines(
               : 'Clerk';
       } else if (/^HIGHWAY\s+SUPERINTENDENT|SUPERINTENDENT\s+OF\s+HIGHWAYS$/iu.test(off)) {
         officeTitle = 'Highway Superintendent';
-      } else if (/^(?:JUSTICE|ASSOCIATE\s+JUSTICE|COURT\s+JUDGE)$/iu.test(off)) {
+      } else if (/^(?:JUSTICE|COURT\s+JUDGE)$/iu.test(off)) {
+        if (unitKind === 'city' && /\b(?:appointed|appt\.?)\b/iu.test(entry.name)) continue;
         officeTitle =
           unitKind === 'town'
             ? 'Town Justice'

@@ -1252,6 +1252,11 @@ export const uploadProgress = withUpload({
   onDiscard: noop,
 }) satisfies HomeViewModel;
 
+export const uploadFinishing = withUpload({
+  status: 'finishing',
+  onDiscard: noop,
+}) satisfies HomeViewModel;
+
 export const uploadFailed = withUpload({
   status: 'failed',
   failure: 'upload_failed',

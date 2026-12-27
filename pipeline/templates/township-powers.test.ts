@@ -29,6 +29,7 @@ const scopes: Record<string, Record<string, string[]>> = {
   },
   WI: {
     'wi-muni-town-board': [bank],
+    'wi-muni-town-board-5': [bank],
     'wi-muni-town-treasurer': [bank],
     'wi-muni-town-clerk': [elections],
   },

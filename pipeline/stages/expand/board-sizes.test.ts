@@ -155,6 +155,18 @@ describe('verified board sizes', () => {
     expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
       20,
     );
+    // Charles City County expanded its Board of Supervisors to 4 seats (At Large + 3 districts).
+    const charlesCity = file.sizes.find(
+      (r) =>
+        r.state === 'VA' &&
+        r.unit_key === 'census:191744' &&
+        r.office_type_id === 'county-commission',
+    );
+    expect(charlesCity?.seats).toBe(4);
+    expect(charlesCity?.grade).toBe('A');
+    expect(file.sources[charlesCity?.source ?? -1]?.url).toBe(
+      'https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf',
+    );
   });
 
   it('flags every row whose derived_from or quote states + 1 mayor with mayor_in_number: true', async () => {
