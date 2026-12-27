@@ -32,6 +32,8 @@ export type WinnerFirstDayInput = {
 export type WinnerFirstDayOutput = {
   readonly officeholders: readonly BOfficeholder[];
   readonly people: readonly BPerson[];
+  /** The key each renamed person has now, by the key the list gave. */
+  readonly newKeys: ReadonlyMap<string, string>;
   readonly counts: Readonly<Record<string, number>>;
 };
 
@@ -180,7 +182,12 @@ export function keepWinnerFirstDays(input: WinnerFirstDayInput): WinnerFirstDayO
     };
   });
   if (Object.keys(counts).length === 0) {
-    return { officeholders: input.officeholders, people: input.people, counts };
+    return {
+      officeholders: input.officeholders,
+      people: input.people,
+      newKeys: new Map(),
+      counts,
+    };
   }
   return {
     officeholders,
@@ -190,6 +197,7 @@ export function keepWinnerFirstDays(input: WinnerFirstDayInput): WinnerFirstDayO
       const { source_key: key, slug } = shown.person;
       return { ...person, source_key: key, slug, origin: { ...person.origin, key } };
     }),
+    newKeys: new Map([...newKeys].map(([key, shown]) => [key, shown.person.source_key])),
     counts,
   };
 }

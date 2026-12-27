@@ -152,6 +152,7 @@ describe('a list that begins to name the winner shown from the vote', () => {
       expect(out.people).toMatchObject([
         { source_key: shown?.person_key, slug: voted.people[0]?.slug, name },
       ]);
+      expect([...out.newKeys]).toEqual([[tonight.people[0]?.source_key, shown?.person_key]]);
       // Stage 10 names nobody any more once a list does.
       listed = out;
       before = NOBODY;

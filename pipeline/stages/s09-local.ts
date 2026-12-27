@@ -10240,7 +10240,10 @@ async function runRosters(
     facts,
     meetingRules,
     listed,
-    partyConflicts: merged.partyConflicts ?? [],
+    partyConflicts: (merged.partyConflicts ?? []).map((row) => ({
+      ...row,
+      row_key: kept.newKeys.get(row.row_key) ?? row.row_key,
+    })),
     elections: electionRows,
     counts,
     checks,
