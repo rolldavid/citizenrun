@@ -618,6 +618,18 @@ describe('J-ml.export', () => {
     const unknownSeats = await insertOffice(db, { seats: 1, seatsKnown: false });
     await insertResult(db, { officeId: unknownSeats.id, electionDate: '2025-11-04' });
 
+    // Two seats of one day: one of a ward, one that the whole office votes on.
+    const wards = await insertOffice(db, { seats: 5 });
+    const ofWards = { officeId: wards.id, electionDate: '2025-11-04', totalVotes: 800 };
+    await insertResult(db, { ...ofWards, seat: 'ward-1', winnerVotes: 800, contested: false });
+    await insertResult(db, {
+      ...ofWards,
+      seat: 'seat-1',
+      winnerVotes: 500,
+      marginVotes: 200,
+      contested: true,
+    });
+
     // Ease: four elections of one office.
     const easeOffice = await insertOffice(db);
     const election = async (date: string, certified: boolean): Promise<string> => {
@@ -740,6 +752,16 @@ describe('J-ml.export', () => {
         .filter((line) => line.office_id === unknownSeats.id)
         .map((line) => line.seats),
     ).toEqual([null]);
+    // The votes on a ward are no share of the whole office's voters.
+    expect(
+      (read.files['votes.ndjson.gz'] ?? [])
+        .filter((line) => line.office_id === wards.id)
+        .map((line) => [line.contested, line.total_votes, line.winner_votes, line.margin_votes])
+        .sort((a, b) => Number(a[0]) - Number(b[0])),
+    ).toEqual([
+      [false, null, null, null],
+      [true, 800, 500, 200],
+    ]);
 
     const ease = read.files['ease.ndjson.gz'] ?? [];
     const easeOf = (electionId: string): Line | undefined =>

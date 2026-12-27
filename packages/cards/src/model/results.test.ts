@@ -18,6 +18,7 @@ const RESULT: ResultView = {
   electionDate: '2026-11-03',
   kind: 'general',
   party: null,
+  seat: null,
   turnoutClass: 'midterm_general',
   totalVotes: 9800,
   turnoutPct: 41,

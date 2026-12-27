@@ -37,6 +37,7 @@ import { votesWithinSql } from './next-votes.ts';
 import { openOfficeIdsSql, openOfficesSql, openSeatSql } from './open-seat.ts';
 import type { OpenSeatReason } from './open-seat.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
+import { closestContestSql, wholeElectorateSql } from './result-seat.ts';
 import { withBoundedReads } from './search.ts';
 import { personTakenDown } from './taken-down.ts';
 import { visibleUser } from './visibility.ts';
@@ -479,6 +480,9 @@ type OfficeSummaryDbRow = Omit<
   districtTileId: NumericText;
   districtOutlineBbox: NumericText[] | null;
   featuredHolderCashOnHandCents: NumericText | null;
+  /** False where the result is of a seat that not every voter of the office may have voted on. */
+  lastResultWholeElectorate: boolean | null;
+  retentionWholeElectorate: boolean | null;
   turnoutRegistrations: StoredTurnoutRegistration[] | null;
   retentionRegistrations: StoredTurnoutRegistration[] | null;
   districtPopulation18: number | null;
@@ -714,6 +718,7 @@ export async function officeSummaryRows(
           lr.certified as "lastResultCertified",
           lr.source_url as "lastResultSourceUrl",
           ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt",
+          lr.whole_electorate as "lastResultWholeElectorate",
           tr.registrations as "turnoutRegistrations",
           d.population_18 as "districtPopulation18",
           d.field_meta -> 'population_18' ->> 'source_url' as "districtPopulation18SourceUrl",
@@ -726,6 +731,7 @@ export async function officeSummaryRows(
           rr.total_votes as "retentionTotalVotes",
           rr.certified as "retentionCertified",
           rr.retained as "retentionRetained",
+          rr.whole_electorate as "retentionWholeElectorate",
           rr.source_url as "retentionSourceUrl",
           ${isoInstant(sql`rr.checked_at`)} as "retentionCheckedAt",
           rtr.registrations as "retentionRegistrations",
@@ -853,16 +859,18 @@ export async function officeSummaryRows(
         ) fh on true
         left join lateral (
           select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
-                 r.certified, r.source_url, r.checked_at
+                 r.certified, r.source_url, r.checked_at,
+                 ${wholeElectorateSql(sql`r`)} as whole_electorate
           from results r
           where r.office_id = o.id and r.kind = 'general'
-          order by r.election_date desc, r.certified desc, r.id
+          order by r.election_date desc, r.certified desc, ${closestContestSql(sql`r`)}
           limit 1
         ) lr on true
         left join lateral (${registrationsSql(sql`lr.election_date`)}) tr on true
         left join lateral (
           select r.id, r.election_date, r.yes_votes, r.no_votes, r.total_votes, r.certified,
-                 r.retained, r.source_url, r.checked_at
+                 r.retained, r.source_url, r.checked_at,
+                 ${wholeElectorateSql(sql`r`)} as whole_electorate
           from results r
           where r.office_id = o.id and r.kind = 'retention'
           order by r.election_date desc, r.certified desc, r.id
@@ -903,6 +911,8 @@ export async function officeSummaryRows(
   );
   const summaries = rows.map((stored) => {
     const {
+      lastResultWholeElectorate,
+      retentionWholeElectorate,
       turnoutRegistrations,
       retentionRegistrations,
       districtPopulation18,
@@ -926,7 +936,7 @@ export async function officeSummaryRows(
     };
     // Step 8c: the retention result's denominator is read the way step 8b reads the general's.
     const retention = turnoutDenominatorOf({
-      hasLastResult: row.retentionResultId !== null,
+      hasLastResult: row.retentionResultId !== null && retentionWholeElectorate !== false,
       registrations: toTurnoutRegistrations(retentionRegistrations),
       ...adults,
     });
@@ -937,7 +947,7 @@ export async function officeSummaryRows(
     return {
       ...row,
       ...turnoutDenominatorOf({
-        hasLastResult: row.lastResultId !== null,
+        hasLastResult: row.lastResultId !== null && lastResultWholeElectorate !== false,
         registrations: toTurnoutRegistrations(turnoutRegistrations),
         ...adults,
       }),

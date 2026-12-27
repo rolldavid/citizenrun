@@ -53,6 +53,8 @@ async function resultBundle(
     recorded?: boolean;
     kind?: 'general' | 'primary';
     electionId?: string;
+    seat?: string;
+    sourceKey?: string;
   } = {},
 ): Promise<{ bundleId: string; sourceKey: string }> {
   const bundle = await insertDataBundle(db);
@@ -62,6 +64,8 @@ async function resultBundle(
     electionId: options.electionId ?? zz.electionId,
     electionDate: ELECTION_DATE,
     kind,
+    seat: options.seat ?? null,
+    ...(options.sourceKey === undefined ? {} : { sourceKey: options.sourceKey }),
     certified: options.certified ?? true,
     candidates: [...entries],
     sourceUrl: RESULTS_URL,
@@ -122,6 +126,69 @@ describe('closeFromResults', () => {
       status_history: [{ status: 'lost', on: ELECTION_DATE, source_url: RESULTS_URL }],
     });
     expect(await changeCount(bundleId, 'candidacies')).toBe(2);
+  });
+
+  it('two seats of one day close the candidacies of both, and who won either has won', async () => {
+    const both = await candidate('Jane Winner');
+    const other = await candidate('Rosa Second');
+    const neither = await candidate('John Loser');
+    const votes = (name: string, winner: boolean): Entry => ({
+      name,
+      party: null,
+      votes: winner ? 900 : 400,
+      winner,
+    });
+    const full = await resultBundle([votes('Jane Winner', true), votes('John Loser', false)], {
+      seat: 'seat-1',
+    });
+    const short = await resultBundle(
+      [votes('Rosa Second', true), votes('Jane Winner', false), votes('John Loser', false)],
+      { seat: 'short-term' },
+    );
+    expect(await closeFromResults(db, full.bundleId, { now: NOW, today: TODAY })).toBe(2);
+    expect(await closeFromResults(db, short.bundleId, { now: NOW, today: TODAY })).toBe(1);
+    expect((await statusOf(both))?.status).toBe('won');
+    expect((await statusOf(other))?.status).toBe('won');
+    expect((await statusOf(neither))?.status).toBe('lost');
+    // Corrected: the other contest no longer names them, so the loss stands.
+    await db.execute(
+      sql`update results set candidates = '[]' where source_key = ${full.sourceKey}`,
+      'objects',
+    );
+    expect(await closeFromResults(db, short.bundleId, { now: NOW, today: TODAY })).toBe(1);
+    expect((await statusOf(both))?.status).toBe('lost');
+  });
+
+  it('a contest that comes back by seat closes nothing twice and asks about no name again', async () => {
+    const winner = await candidate('Jane Winner');
+    const entries: Entry[] = [
+      { name: 'Jane Winner', party: null, votes: 900, winner: true },
+      { name: 'Zed Nobody', party: null, votes: 12, winner: false },
+    ];
+    const ended = await insertDeclaration(db, {
+      officeId: zz.officeId,
+      electionId: zz.electionId,
+    });
+    const before = await resultBundle(entries, { sourceKey: 'fixture-board|2026-11-03|general|' });
+    await closeFromResults(db, before.bundleId, { now: NOW, today: TODAY });
+    const read = () =>
+      db.execute(
+        sql`select (select count(*)::int from unmatched_filings) as asked,
+                   (select ended_at from declarations where id = ${ended.id}::uuid) as ended,
+                   (select jsonb_array_length(status_history) from candidacies
+                    where id = ${winner}::uuid) as steps`,
+        'objects',
+      );
+    const first = await read();
+    expect(first).toMatchObject([{ asked: 1, steps: 1 }]);
+    await db.execute(sql`delete from results where source_key = ${before.sourceKey}`);
+    const after = await resultBundle(entries, {
+      sourceKey: `${before.sourceKey}|ward-1`,
+      seat: 'ward-1',
+    });
+    const later = new Date('2027-01-16T18:00:00Z');
+    expect(await closeFromResults(db, after.bundleId, { now: later, today: TODAY })).toBe(0);
+    expect(await read()).toEqual(first);
   });
 
   it('an unofficial result changes nothing', async () => {

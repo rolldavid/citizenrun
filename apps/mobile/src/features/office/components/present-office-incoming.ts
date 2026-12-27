@@ -2,6 +2,7 @@ import type { CardContext } from '@citizenrun/cards';
 import { formatDate, sentOrNull, termHasRun } from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { PersonRowProps } from '@/ui/components/person-row';
 import type { SourceLinkProps } from '@/ui/components/source-link';
 import { sourceDomain, sourceLine } from '@/ui/present';
@@ -9,6 +10,8 @@ import { sourceDomain, sourceLine } from '@/ui/present';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { plainProof } from './present-office';
 import type { OfficePageActions } from './present-office';
+
+type IncomingDay = Omit<NonNullable<OfficeDetail['incomingWinners']>, 'earlier'>;
 
 export type IncomingRows = {
   people: PersonRowProps[];
@@ -32,54 +35,77 @@ export function presentIncoming(
   if (incoming === null) {
     return null;
   }
-  const { names, takesOfficeOn, sourceUrl, checkedAt } = incoming;
-  let line: string;
-  if (takesOfficeOn === null) {
-    line = t('office:incoming.notKnown');
-  } else {
+  // The seats of a board can be won in the general and in a runoff after it: each day has its own page.
+  const days: IncomingDay[] = [incoming, ...(sentOrNull(incoming.earlier) ?? [])];
+  const names = days.flatMap((day) => day.names);
+  const lineOf = ({ takesOfficeOn }: IncomingDay): string => {
+    if (takesOfficeOn === null) {
+      return t('office:incoming.notKnown');
+    }
     const date = formatDate(takesOfficeOn, ctx.locale, 'medium');
-    line = termHasRun(takesOfficeOn, office.jurisdiction.timezone, ctx.now)
+    return termHasRun(takesOfficeOn, office.jurisdiction.timezone, ctx.now)
       ? t('office:incoming.began', { date })
       : t('office:incoming.termBegins', { date });
-  }
-  const host = sourceDomain(sourceUrl);
+  };
+  const paged = days.find((day) => sourceDomain(day.sourceUrl) !== null);
+  const proofOfDay = ({ names: won, sourceUrl, checkedAt }: IncomingDay): FieldProofProps =>
+    plainProof(
+      {
+        label: t('office:incoming.result'),
+        value: won.join(', '),
+        sourceUrl,
+        quote: null,
+        checkedAt,
+        confidence: null,
+      },
+      t,
+      ctx,
+      page.proofBind(null),
+    );
   return {
-    people: names.map((name, index) => ({
-      image: null,
-      name,
-      handle: null,
-      line,
-      tag: null,
-      action: null,
-      // The name comes from the election result, which has no page of the person.
-      href: null,
-      testID: `${OFFICE_TEST_IDS.incoming}-${String(index + 1)}`,
-    })),
+    people: days
+      .flatMap((day) => day.names.map((name) => ({ name, line: lineOf(day) })))
+      .map(({ name, line }, index) => ({
+        image: null,
+        name,
+        handle: null,
+        line,
+        tag: null,
+        action: null,
+        // The name comes from the election result, which has no page of the person.
+        href: null,
+        testID: `${OFFICE_TEST_IDS.incoming}-${String(index + 1)}`,
+      })),
     source:
-      host === null
+      paged === undefined
         ? null
         : {
             confidence: null,
             text:
-              checkedAt === null
-                ? host
-                : sourceLine({ sourceUrl, checkedAt, ruleCitation: null }, t, ctx),
+              paged.checkedAt === null
+                ? (sourceDomain(paged.sourceUrl) ?? '')
+                : sourceLine(
+                    { sourceUrl: paged.sourceUrl, checkedAt: paged.checkedAt, ruleCitation: null },
+                    t,
+                    ctx,
+                  ),
             onPress: () => {
               // The page stands behind the result, and not behind the first day.
+              const proof = proofOfDay(incoming);
               page.openProof(
-                plainProof(
-                  {
-                    label: t('office:incoming.result'),
-                    value: names.join(', '),
-                    sourceUrl,
-                    quote: null,
-                    checkedAt,
-                    confidence: null,
-                  },
-                  t,
-                  ctx,
-                  page.proofBind(null),
-                ),
+                days.length === 1
+                  ? proof
+                  : {
+                      ...proof,
+                      value: names.join(', '),
+                      // Each page says whom it names.
+                      sources: days.flatMap((day) =>
+                        proofOfDay(day).sources.map((source) => ({
+                          ...source,
+                          value: day.names.join(', '),
+                        })),
+                      ),
+                    },
               );
             },
             testID: OFFICE_TEST_IDS.incomingSource,

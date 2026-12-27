@@ -6055,3 +6055,50 @@ describe('the lobbying switch migration', () => {
     expect(await stored()).toEqual([{ enabled: true, message: null }]);
   });
 });
+
+describe('the seat of a result (T-results)', () => {
+  it('is added to a filled table with no change to a row, and joins the key of a contest', async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const own = names.find((name) => name.endsWith('_add_result_seat')) ?? '';
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    for (const name of names.filter((other) => other >= own)) {
+      rmSync(join(folder, name), { recursive: true, force: true });
+    }
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      // The rows need no office of their own: the key is what is tested.
+      await client.query('alter table results drop constraint results_office_id_fkey');
+      const office = newId();
+      const insert = (key: string, columns = '', values = ''): Promise<unknown> =>
+        client.query(
+          `insert into results (id, source_key, office_id, election_date, kind, turnout_class${columns})
+           values ($1, $2, $3, '2026-11-03', 'general', 'midterm_general'${values})`,
+          [newId(), key, office],
+        );
+      await insert('old');
+      await client.query(
+        `insert into results (id, source_key, office_id, election_date, kind, turnout_class)
+         select gen_random_uuid(), 'many-' || n, gen_random_uuid(), '2024-11-05', 'general', 'midterm_general'
+         from generate_series(1, 2000) n`,
+      );
+      await runMigrations(url, { migrationsFolder: source });
+      const stored = await client.query<{ all: number; seats: number }>(
+        `select count(*)::int as all, count(seat)::int as seats from results`,
+      );
+      expect(stored.rows).toEqual([{ all: 2001, seats: 0 }]);
+      const refusal = { code: '23505', constraint: 'results_contest_key' };
+      // The previous code's insert, which names no seat, is refused as it was.
+      await expect(insert('again')).rejects.toMatchObject(refusal);
+      await insert('ward-1', ', seat', ", 'ward-1'");
+      await insert('ward-2', ', seat', ", 'ward-2'");
+      await expect(insert('ward-2 again', ', seat', ", 'ward-2'")).rejects.toMatchObject(refusal);
+    } finally {
+      await client.end();
+    }
+  });
+});

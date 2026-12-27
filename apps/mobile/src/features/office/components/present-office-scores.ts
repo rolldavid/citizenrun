@@ -9,6 +9,7 @@ import {
   leanLabel,
   partyLabel,
   resultPeople,
+  resultSeatOf,
   seatsNotKnown,
   sentOrNull,
   wholePercentBp,
@@ -20,6 +21,7 @@ import type {
   ImpactLevel,
   Issue,
   OfficeDetail,
+  ResultSeat,
   ResultView,
   TFunction,
 } from '@citizenrun/shared';
@@ -41,7 +43,7 @@ import { size, space } from '@/ui/tokens';
 
 import { OfficeResultPeople } from './office-result-people';
 import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';
-import { OfficeResultWords, OfficeResultYear } from './office-result-year';
+import { OfficeResultSeat, OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import {
   dealPayAndHours,
@@ -286,6 +288,45 @@ function resultYear(result: ResultView, t: TFunction): string {
   }
 }
 
+/**
+ * The seat a result is of, in plain words: "Ward 1", "Seat 2, short term". Null where the board voted
+ * in one contest that day, and for a name nobody has words for.
+ */
+function seatWords(result: ResultView, t: TFunction): string | null {
+  const seat = resultSeatOf(result.seat);
+  if (seat === null) {
+    return null;
+  }
+  const words = seat.part === null ? null : seatPartWords(seat.part, t);
+  if (words === null) {
+    return t('office:results.seat.shortTerm');
+  }
+  return seat.shortTerm ? t('office:results.seat.partShortTerm', { seat: words }) : words;
+}
+
+function seatPartWords(part: NonNullable<ResultSeat['part']>, t: TFunction): string {
+  if (part === 'at_large') {
+    return t('office:results.seat.atLarge');
+  }
+  const { kind, label } = part;
+  switch (kind) {
+    case 'ward':
+      return t('office:results.seat.ward', { label });
+    case 'district':
+      return t('office:results.seat.district', { label });
+    case 'seat':
+      return t('office:results.seat.seat', { label });
+    case 'position':
+      return t('office:results.seat.position', { label });
+    case 'place':
+      return t('office:results.seat.place', { label });
+    case 'post':
+      return t('office:results.seat.post', { label });
+    default:
+      return assertNever(kind);
+  }
+}
+
 /** The names of who won, as the result was sent: a name is data and is never translated. */
 function winnerNames(result: ResultView, t: TFunction): string | null {
   const winners = (result.candidates ?? []).filter((candidate) => candidate.winner);
@@ -492,6 +533,7 @@ export function presentResults(
     ],
     rows: office.results.map((result) => {
       const year = resultYear(result, t);
+      const seat = seatWords(result, t);
       const each = resultDepthOf(depth, result);
       const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
       const kept = retention === null ? null : retentionWords(retention, t, ctx);
@@ -526,12 +568,14 @@ export function presentResults(
       return {
         id: result.id,
         cells: {
-          year: result.certified
-            ? words(year)
-            : createElement(OfficeResultYear, {
-                year,
-                unofficial: t('office:results.unofficial'),
-              }),
+          year:
+            result.certified && seat === null
+              ? words(year)
+              : createElement(OfficeResultYear, {
+                  year,
+                  ...(seat === null ? {} : { seat }),
+                  unofficial: result.certified ? null : t('office:results.unofficial'),
+                }),
           winner: winnerCell,
           margin: marginCell,
           votes: count(result.totalVotes),
@@ -564,16 +608,17 @@ export function presentResults(
                   ctx,
                   page.proofBind(null),
                 );
+                const people =
+                  result.kind === 'retention'
+                    ? null
+                    : createElement(
+                        OfficeResultPeople,
+                        presentResultPeople(office, result, t, ctx),
+                      );
                 page.openProof({
                   ...proof,
                   sources: [...proof.sources, ...turnoutSources(turnout, t, ctx)],
-                  body:
-                    result.kind === 'retention'
-                      ? null
-                      : createElement(
-                          OfficeResultPeople,
-                          presentResultPeople(office, result, t, ctx),
-                        ),
+                  body: seat === null ? people : createElement(OfficeResultSeat, { seat }, people),
                 });
               },
             }),
@@ -614,12 +659,23 @@ export function presentTurnoutNotKnown(
     });
   }
   const years = without.map((result) => result.electionDate.slice(0, 4));
-  // A year with two results names each by its kind, as its row does.
+  // A year with two results names each by its kind and its seat, as its row does.
   const alone = years.every(
     (year) => office.results.filter((each) => each.electionDate.startsWith(year)).length === 1,
   );
+  const named = without.map((result) => {
+    const year = resultYear(result, t);
+    const seat = seatWords(result, t);
+    return seat === null ? year : t('office:results.yearSeat', { year, seat });
+  });
   return t('office:results.turnoutNotKnown', {
-    years: formatList(alone ? years : without.map((result) => resultYear(result, t)), t),
+    // A seat with a name nobody has words for reads as the contest beside it: it is said once.
+    years: formatList(
+      alone
+        ? years
+        : named.filter((each, n) => without[n]?.seat === null || named.indexOf(each) === n),
+      t,
+    ),
   });
 }
 
