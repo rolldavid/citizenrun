@@ -1051,6 +1051,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://grant.okcounties.org/',
     'https://graysondemocrats.org/officers/',
     'https://graysongop.org/grayson-county-precinct-chairs/',
+    'https://greatpaschools.com/school_entity-sitemap.xml',
     'https://greer.okcounties.org/',
     'https://hayscountygop.org/about/precinct-chairs',
     'https://haysdems.org/hays-county-dems-precinct-chairs/',

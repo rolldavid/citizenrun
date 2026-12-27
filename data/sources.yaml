@@ -62334,6 +62334,32 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: pa-school-directors
+  kind: crawl_host
+  name: 'Pennsylvania School Districts — Boards of School Directors'
+  publisher: 'Great PA Schools'
+  url: https://greatpaschools.com/school_entity-sitemap.xml
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Public statewide directory of Pennsylvania school district Boards of School Directors (name, role, and term years under 24 P.S. § 3-303(a)). No licence is stated on the site; facts are stored with per-district source links. Streams strictly in memory (transientStream), excluding Philadelphia, Career & Technical Centers, Intermediate Units, tax firms, and contact PII.'
+  licence_spdx: null
+  attribution: 'Great PA Schools'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: PA
+  hosts: [greatpaschools.com]
+  robots_decisions:
+    - {
+        url: 'https://greatpaschools.com/school_entity-sitemap.xml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified live on 2026-12-26: robots.txt answers 200 and disallows only /wp-content/uploads/wpforms/. Streams the entity sitemap and per-district pages strictly in memory (transientStream: true), qualifying every district by county (disambiguating both Riverside districts), seating up to nine directors with term years, skipping Philadelphia, CTCs, IUs, state-receiver notices, tax firms, and all PII, and preserving the last-good snapshot when a live run falls below 480 districts or 4,200 directors.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: sc-spd-directory
   kind: crawl_host
   name: 'South Carolina Special Purpose Districts Directory (Elected Boards Only)'
