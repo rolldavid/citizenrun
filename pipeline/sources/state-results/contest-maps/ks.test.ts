@@ -31,6 +31,8 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'census:164878', kind: 'city', name: 'Park City city', parentKey: null },
   { key: 'census:164740', kind: 'city', name: 'Park city', parentKey: null },
   { key: 'census:164870', kind: 'city', name: 'Russell city', parentKey: null },
+  { key: 'census:164758', kind: 'city', name: 'Humboldt city', parentKey: null },
+  { key: 'census:164759', kind: 'city', name: 'Hutchinson city', parentKey: null },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -97,6 +99,42 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'ks-humboldt-city-city-council-ward-1-position-1',
+    title: 'Humboldt city City Council, Ward 1 Position 1',
+    jurisdictionKey: 'census:164758',
+    districtKey: 'parent_fallback:census:164758:ward-1-position-1',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ks-humboldt-city-city-council-ward-1-position-2',
+    title: 'Humboldt city City Council, Ward 1 Position 2',
+    jurisdictionKey: 'census:164758',
+    districtKey: 'parent_fallback:census:164758:ward-1-position-2',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ks-hutchinson-city-city-council-northeast-district',
+    title: 'Hutchinson city City Council, Northeast District',
+    jurisdictionKey: 'census:164759',
+    districtKey: 'parent_fallback:census:164759:northeast-district',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ks-hutchinson-city-city-council',
+    title: 'Hutchinson city City Council',
+    jurisdictionKey: 'census:164759',
+    districtKey: 'census:164759',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -136,5 +174,25 @@ describe('KS results contest map municipal resolution', () => {
   it('keeps Park City distinct from Park without stripping the literal word City', () => {
     expect(resolveOffice(row('Park City Mayor'), PARSE)).toBe('ks-park-city-city-mayor');
     expect(resolveOffice(row('Park Mayor'), PARSE)).toBe('ks-park-city-mayor');
+  });
+
+  it('matches compound ward-position and directional seats strictly without falling back to an unrelated ward', () => {
+    expect(resolveOffice(row('Humboldt City Council Ward 1 Position 1'), PARSE)).toBe(
+      'ks-humboldt-city-city-council-ward-1-position-1',
+    );
+    expect(resolveOffice(row('Humboldt City Council Ward 1 Position 2'), PARSE)).toBe(
+      'ks-humboldt-city-city-council-ward-1-position-2',
+    );
+    expect(resolveOffice(row('Hutchinson City Council Northeast District'), PARSE)).toBe(
+      'ks-hutchinson-city-city-council-northeast-district',
+    );
+    expect(resolveOffice(row('Hutchinson City Council At-Large'), PARSE)).toBe(
+      'ks-hutchinson-city-city-council',
+    );
+    // Asking for Ward 3 when only Ward 2 exists must return null, never overwrite Ward 2.
+    expect(resolveOffice(row('Russell City Council Ward 3'), PARSE)).toBeNull();
+    expect(
+      resolveOffice(row('Russell City Council', { district_text: 'Ward 3' }), PARSE),
+    ).toBeNull();
   });
 });
