@@ -1437,7 +1437,7 @@ describe('link previews', () => {
       ids.push((await insertPost(db, { status })).id);
     }
     ids.push((await insertRepost(db)).id);
-    ids.push((await insertOfficeShare(db)).id);
+    ids.push((await insertOfficeShare(db, { status: 'held' })).id);
     const suspended = await insertUser(db, { status: 'suspended', suspendedAt: now });
     ids.push((await insertPost(db, { authorId: suspended.id })).id);
     for (const id of ids) {
@@ -1446,6 +1446,17 @@ describe('link previews', () => {
       expect(response.headers.get('cache-control'), id).toBe('no-store');
     }
   });
+
+  it(
+    "an office share's picture is the office's own frame",
+    async () => {
+      const share = await insertOfficeShare(testApp.deps.db);
+      const response = await send(`/og/post/${share.id}.png`);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('x-robots-tag')).toContain('noindex');
+    },
+    RENDER_TIMEOUT_MS,
+  );
 
   it('the caption is cut at a word boundary', () => {
     const exact = 'a'.repeat(140);

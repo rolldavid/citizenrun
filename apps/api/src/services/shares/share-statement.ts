@@ -96,7 +96,11 @@ export function resultStatement(office: OfficeSummary, result: ResultView): Shar
     };
   }
   const winners = (result.candidates ?? []).filter((candidate) => candidate.winner);
-  const several = seatsNotKnown(office) || winners.length > 1;
+  // Without the names, one winner is known of an office of one seat alone.
+  const several =
+    seatsNotKnown(office) ||
+    winners.length > 1 ||
+    (result.candidates === null && office.seats !== 1);
   const winner = several ? null : (winners[0]?.name ?? null);
   if (result.contested === false) {
     return { template: 'share.result_unopposed', values: { ...values, winner } };
