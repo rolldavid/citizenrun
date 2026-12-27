@@ -833,7 +833,9 @@ function rowsOfDate(input: {
       ? filteredExports
       : input.source.aggregateDateExports(
           filteredExports,
-          expectedCountiesByCity === undefined ? undefined : { expectedCountiesByCity },
+          expectedCountiesByCity === undefined
+            ? { log: ctx.log }
+            : { log: ctx.log, expectedCountiesByCity },
         );
   const resolved: {
     stored: StoredExport;

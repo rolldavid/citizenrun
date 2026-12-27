@@ -26,6 +26,7 @@ const LINKS: ViewStyle = {
   // The words of the outer links end where the content ends.
   marginHorizontal: -space.x3,
 };
+const LEGAL: ViewStyle = { flexDirection: 'row' };
 const WHO: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -111,18 +112,6 @@ export function LandingFooter({
             />
           </>
         ) : null}
-        <FooterLink
-          label={t('settings:row.terms')}
-          href={publicPageUrl('/terms')}
-          external={true}
-          testID="landing.footer-terms"
-        />
-        <FooterLink
-          label={t('settings:row.privacy')}
-          href={publicPageUrl('/privacy')}
-          external={true}
-          testID="landing.footer-privacy"
-        />
         {chrome.onOpenInApp === null ? null : (
           <View ref={getApp}>
             <FooterLink
@@ -132,6 +121,21 @@ export function LandingFooter({
             />
           </View>
         )}
+        {/* The two stay side by side, so neither is left alone on a line. */}
+        <View style={LEGAL}>
+          <FooterLink
+            label={t('settings:row.terms')}
+            href={publicPageUrl('/terms')}
+            external={true}
+            testID="landing.footer-terms"
+          />
+          <FooterLink
+            label={t('settings:row.privacy')}
+            href={publicPageUrl('/privacy')}
+            external={true}
+            testID="landing.footer-privacy"
+          />
+        </View>
       </View>
       <GetAppQrPopover state={chrome.qr} anchor={getApp} testID="landing.qr" />
     </View>

@@ -227,16 +227,16 @@ describe('OnboardingIssuesScreenView', () => {
     expect(chipsPerRow()).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 2, 1]);
   });
 
-  it('three to a row from a tablet up', () => {
+  it('two to a row at every width, in the column of the other steps', () => {
     for (const [width, height] of [
       [820, 1180],
       [1440, 900],
     ] as const) {
       setViewport(width, height);
       draw(fixtures.issuesNone);
-      expect(chipsPerRow()).toEqual([3, 3, 3, 3]);
+      expect(chipsPerRow()).toEqual([2, 2, 2, 2, 2, 2]);
       showAll();
-      expect(chipsPerRow()).toEqual([3, 3, 3, 3, 3, 3, 1]);
+      expect(chipsPerRow()).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 2, 1]);
     }
     setViewport(390, 844);
   });

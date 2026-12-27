@@ -319,6 +319,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     appleButton: hidesAppleSignIn(buildVariants) ? null : providers.appleButton,
     googleButton: providers.googleButton,
     providersDrawn: providers.drawn,
+    onlyEmail: providers.none,
     notice: state.notice,
     legalLinks: { terms: publicPageUrl('/terms'), privacyPolicy: publicPageUrl('/privacy') },
     email: { ...emailCode.email, onSubmit: onSubmitEmail },

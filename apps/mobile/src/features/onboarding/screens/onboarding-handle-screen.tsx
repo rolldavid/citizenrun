@@ -1,5 +1,5 @@
 import { assertNever, formatDate } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -87,6 +87,18 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
   // A check that failed leaves the answer to the server.
   const canContinue = vm.check === 'free' || vm.check === 'failed' || unchanged;
 
+  const sending = vm.submit.status === 'sending';
+
+  // The keyboard's own key was pressed while the check still ran: a free handle is then sent as the
+  // answer comes. Any other answer, and typing on, forget the press.
+  const pressedEarly = useRef(false);
+  const { check, offline, onContinue } = vm;
+  useEffect(() => {
+    if (!pressedEarly.current || check === 'checking') return;
+    pressedEarly.current = false;
+    if (check === 'free' && !sending && !offline) onContinue();
+  }, [check, sending, offline, onContinue]);
+
   return (
     <AuthScreen
       step={3}
@@ -100,7 +112,7 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
         label: canContinue ? t('onboarding:handle.continue') : t('onboarding:handle.needHandle'),
         onPress: vm.onContinue,
         disabled: !canContinue,
-        busy: vm.submit.status === 'sending',
+        busy: sending,
         testID: 'onboarding.handle-continue',
       }}
       testID="onboarding.handle"
@@ -109,12 +121,19 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
         label={t('onboarding:handle.label')}
         value={value}
         onChangeText={(typed) => {
+          pressedEarly.current = false;
           setValue(typed);
           vm.onChange(typed);
         }}
         check={vm.check === 'failed' ? 'invalid' : vm.check}
         statusText={statusText()}
         autoFocus={true}
+        // The handle is all the step asks for, so the keyboard's own key sends it.
+        onSubmit={() => {
+          if (sending || offline) return;
+          if (canContinue) onContinue();
+          else pressedEarly.current = check === 'checking';
+        }}
         testID="onboarding.handle-field"
       />
       <View style={HELPER}>

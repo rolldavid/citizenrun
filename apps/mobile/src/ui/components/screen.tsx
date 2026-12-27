@@ -8,7 +8,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -26,7 +25,7 @@ import type {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DrawnWidthContext, focusRingStyle, useDrawnWidth } from '@/ui/focus';
+import { DrawnWidthContext, useDrawnWidth } from '@/ui/focus';
 import {
   EntranceScope,
   ScreenFocusScope,
@@ -46,12 +45,12 @@ import type { Layout } from '@/ui/shells/use-breakpoint';
 import { useFollowsFocus } from '@/ui/opening-focus';
 import { StatusBar } from '@/ui/status-bar';
 import { useTheme } from '@/ui/theme';
-import { gutter, radius, rule, size, space, z } from '@/ui/tokens';
+import { gutter, size, space, z } from '@/ui/tokens';
 
 import { BannerSlotContext } from './banner-slot';
-import { isElement } from './focus-rest';
 import { FormScroll } from './form-scroll';
 import { Notice } from './notice';
+import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
 
 export type ScreenProps = {
   /** Null where the screen has no app bar. */
@@ -106,11 +105,6 @@ const UNDER_BANNER: ViewStyle = { height: space.feedGap };
 // Above the first item of a feed that has no bar over it: the room the right column keeps above its
 // first module, so the two start on one line. It scrolls away with the feed.
 const FEED_TOP: ViewStyle = { height: space.x6 };
-/**
- * The scroll area fills the box that clips it, so its focus ring is drawn inside its edge, with the
- * ring's gap between the two.
- */
-const RING_INSET = -(rule.focus + rule.focusGap);
 // A state alone on a screen stands a little over the middle, where the eye takes the middle to be.
 const CENTER: ViewStyle = {
   width: '100%',
@@ -120,59 +114,6 @@ const CENTER: ViewStyle = {
 };
 /** The settings list, the column gap and the settings pane, side by side. */
 const SETTINGS_BLOCK = size.settingsList + size.columnGap + size.settingsPane;
-
-/** What the web's scroll element has, and a phone's scroll view has not. */
-type FocusHost = {
-  addEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
-  removeEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
-};
-
-function isFocusHost(host: unknown): host is FocusHost {
-  return (
-    typeof host === 'object' &&
-    host !== null &&
-    'addEventListener' in host &&
-    typeof host.addEventListener === 'function' &&
-    'removeEventListener' in host &&
-    typeof host.removeEventListener === 'function'
-  );
-}
-
-/**
- * True while the screen's scroll area itself has the focus, which on the web a keyboard gives it as
- * it gives any Tab stop (DS-focus). A phone's scroll view hears no such event and stays as it is.
- */
-function useScrollAreaFocus(
-  scrollRef: RefObject<ScrollViewInstance | null>,
-  on: boolean,
-  label: string,
-): boolean {
-  const [focused, setFocused] = useState(false);
-  useLayoutEffect(() => {
-    if (!on) return undefined;
-    const host: unknown = scrollRef.current?.getScrollableNode();
-    if (!isFocusHost(host)) return undefined;
-    // A Tab stop says what it is: the area is a named group, as the scroll element of a list is.
-    if (isElement(host)) {
-      host.setAttribute('role', 'group');
-      host.setAttribute('aria-label', label);
-    }
-    const focus = (): void => {
-      setFocused(true);
-    };
-    const blur = (): void => {
-      setFocused(false);
-    };
-    host.addEventListener('focus', focus);
-    host.addEventListener('blur', blur);
-    return () => {
-      host.removeEventListener('focus', focus);
-      host.removeEventListener('blur', blur);
-      setFocused(false);
-    };
-  }, [scrollRef, on, label]);
-  return focused;
-}
 
 // One key for each visit of a screen: a screen that is opened again is a new visit.
 let visits = 0;
@@ -493,7 +434,12 @@ export function Screen({
   const drawnWidth = useDrawnWidth();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const contentRef = useRef<HostInstance>(null);
-  const scrollFocused = useScrollAreaFocus(scrollRef, scroll, t('ui.screen.scroll'));
+  const scrollNode = useCallback(
+    (): unknown => scrollRef.current?.getScrollableNode() ?? null,
+    [scrollRef],
+  );
+  // The keyboard can reach and scroll a page that holds only text (WCAG 2.1.1).
+  const scrollFocused = useScrollAreaFocus(scrollNode, scroll, t('ui.screen.scroll'));
   // MO-tab-restore: the tab this screen belongs to is the one that was active when it first drew.
   const [tab] = useState(shell.active);
   const [footerHeight, setFooterHeight] = useState(0);
@@ -683,19 +629,9 @@ export function Screen({
                           {scroll ? (
                             <FormScroll
                               ref={scrollRef}
-                              style={
-                                scrollFocused
-                                  ? [
-                                      frame.column,
-                                      focusRingStyle(theme, radius.none),
-                                      { outlineOffset: RING_INSET },
-                                    ]
-                                  : frame.column
-                              }
+                              style={[frame.column, scrollAreaRing(theme, scrollFocused)]}
                               contentContainerStyle={GROW}
                               keyboardShouldPersistTaps="handled"
-                              // A keyboard can reach and scroll the area even when it holds only text (WCAG 2.1.1).
-                              focusable={true}
                               scrollsChildToFocus={followsFocus}
                               testID={`${testID}-scroll`}
                               onScroll={watchesScroll ? onScroll : undefined}

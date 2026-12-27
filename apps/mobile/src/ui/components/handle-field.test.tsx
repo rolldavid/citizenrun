@@ -244,6 +244,31 @@ describe('HandleField', () => {
     expect(input.style.outlineWidth).toBe('0px');
   });
 
+  it('the keyboard’s own key sends the handle, and the field keeps the focus', () => {
+    vi.useFakeTimers();
+    try {
+      const onSubmit = vi.fn<() => void>();
+      const input = draw(probe({ value: 'ada', check: 'free', onSubmit }));
+      expect(input.getAttribute('enterkeyhint')).toBe('next');
+      act(() => {
+        input.focus();
+      });
+      fireEvent.keyDown(input, { key: 'a' });
+      expect(onSubmit).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key: 'Enter' });
+      // The input lets go of the focus a moment after the key, where it does at all.
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(input);
+      // Without a way to send, the key says nothing of one.
+      expect(draw(probe()).getAttribute('enterkeyhint')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('each check', () => {
     for (const theme of ['light', 'dark'] as const) {
       // Idle: an empty line, kept for the answer.

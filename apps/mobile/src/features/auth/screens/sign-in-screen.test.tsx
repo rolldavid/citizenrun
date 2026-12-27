@@ -188,11 +188,7 @@ describe('SignInScreenView', () => {
   it('email first, then the providers, under one heading', () => {
     const root = draw(fixtures.signInMethods);
     expect(title()).toBe('Sign up or log in');
-    expect(
-      within(root).getByText(
-        'One account for the app and the web. New here? The same button makes your account.',
-      ),
-    ).toBeTruthy();
+    expect(within(root).getByText('New here or coming back, start here.')).toBeTruthy();
     expect(waysIn(root)).toEqual([
       'auth.email-field',
       EMAIL,
@@ -283,6 +279,17 @@ describe('SignInScreenView', () => {
         expect(document.activeElement).toBe(field('auth.email-field'));
       }
     });
+  });
+
+  it('an address that is all a phone is asked for has the focus, once a page led here', () => {
+    setViewport(390, 844);
+    draw({ ...fixtures.signInMethodsEmailOnly, canLeave: true });
+    expect(document.activeElement).toBe(field('auth.email-field'));
+    // Who came from a page of the app has seen what it is.
+    expect(screen.queryByTestId('auth.hero-band')).toBeNull();
+    draw({ ...fixtures.signInMethodsEmailOnly, canLeave: false });
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+    expect(screen.getByTestId('auth.hero-band')).toBeTruthy();
   });
 
   it('the hero: a half beside every step of a wide window, a band over the first step elsewhere', () => {
@@ -535,6 +542,23 @@ describe('SignInScreenView', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('the way back from the code finds the address in its field, and a new visit does not', () => {
+    hold(fixtures.signInMethods);
+    type('auth.email-field', 'a@example.test');
+    redraw(fixtures.signInCode);
+    expect(screen.queryByTestId('auth.email-field')).toBeNull();
+    // Back, or an answer that ends the code's step.
+    redraw(fixtures.signInMethodsNotice);
+    expect(field('auth.email-field').value).toBe('a@example.test');
+    // A person who may not go on leaves nothing behind.
+    redraw(fixtures.signInAdultsOnly);
+    redraw(fixtures.signInMethods);
+    expect(field('auth.email-field').value).toBe('');
+    type('auth.email-field', 'a@example.test');
+    draw(fixtures.signInMethods);
+    expect(field('auth.email-field').value).toBe('');
+  });
+
   it('email errors on the field', () => {
     const root = draw(fixtures.signInEmailError);
     const sentence = "We can't send email to that address. Use another one.";
@@ -561,11 +585,11 @@ describe('SignInScreenView', () => {
   it('code submits at six digits', () => {
     const onSubmit = vi.fn<(code: string) => void>();
     const root = draw(withCode(fixtures.signInCode, { onSubmit }));
-    expect(title()).toBe('Enter the 6-digit code');
+    expect(title()).toBe('Check your email');
     // The first box is where the step starts.
     expect(document.activeElement).toBe(field('auth.code-field'));
     expect(
-      within(root).getByText('We sent it to fixture@example.test. It works for 10 minutes.'),
+      within(root).getByText('We sent a code to fixture@example.test. It works for 10 minutes.'),
     ).toBeTruthy();
     const verify = button('auth.code-verify');
     expect(isDisabled(verify)).toBe(true);
@@ -590,7 +614,7 @@ describe('SignInScreenView', () => {
   it('says from the start what to do when no email comes', () => {
     const line = (): string => button('auth.code-no-email').textContent;
     const both =
-      'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or try again tomorrow.';
+      'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or\u00a0try\u00a0again\u00a0tomorrow.';
     // The same words whoever asks and whatever became of the code.
     for (const vm of [
       fixtures.signInCode,
@@ -612,7 +636,7 @@ describe('SignInScreenView', () => {
       googleButton: fixtures.signInMethods.googleButton,
     });
     expect(line()).toBe(
-      'No email after a few minutes? Check your spam folder, go back and use Google, or try again tomorrow.',
+      'No email after a few minutes? Check your spam folder, go back and use Google, or\u00a0try\u00a0again\u00a0tomorrow.',
     );
     draw({
       ...fixtures.signInCode,
@@ -620,10 +644,10 @@ describe('SignInScreenView', () => {
       googleButton: null,
     });
     expect(line()).toBe(
-      'No email after a few minutes? Check your spam folder, go back and use Apple, or try again tomorrow.',
+      'No email after a few minutes? Check your spam folder, go back and use Apple, or\u00a0try\u00a0again\u00a0tomorrow.',
     );
     const emailOnly =
-      'No email after a few minutes? Check your spam folder, or try again tomorrow.';
+      'No email after a few minutes? Check your spam folder, or\u00a0try\u00a0again\u00a0tomorrow.';
     draw({ ...fixtures.signInCode, appleButton: null, googleButton: null });
     expect(line()).toBe(emailOnly);
     // Nor one whose button is not there to go back to.

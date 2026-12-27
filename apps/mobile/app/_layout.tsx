@@ -45,6 +45,7 @@ import { requestSearchFocus } from '@/lib/navigation';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
 import { assertRouterPath } from '@/lib/router-path';
 import { useScreenRestart } from '@/lib/screen-restart';
+import { head } from '@/platform/head';
 import { links } from '@/platform/links';
 import type { PageKeyEvent } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -129,6 +130,7 @@ export default function RootLayout() {
       <I18nextProvider i18n={i18n}>
         <QueryClientProvider client={queryClient.get()}>
           <ThemeProvider choice={vm.themeChoice}>
+            <head.FocusSource />
             <FontsProvider ready={vm.fontsReady}>
               <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
                 <SearchShortcutDefault onNavigate={vm.onNavigate} enabled={vm.shell.searchKey} />

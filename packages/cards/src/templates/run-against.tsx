@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import { Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
+import { G, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { CANVAS, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import { WIN_LINE_STYLE } from '../model/run-against.ts';
@@ -22,7 +22,12 @@ export type RunAgainstCanvasProps = { model: RunAgainstModel; colors: CanvasColo
 
 const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 
-export type RunAgainstBodyProps = { model: RunAgainstModel; colors: CanvasColors };
+export type RunAgainstBodyProps = {
+  model: RunAgainstModel;
+  colors: CanvasColors;
+  /** Default 0: how far the figure tile and all under it stand above their place. */
+  lift?: number;
+};
 
 /**
  * The win line under the top zone: its step under the last line drawn there, and its place under
@@ -56,10 +61,17 @@ export function winLinePlace(model: RunAgainstModel): { x: number; baseline: num
 
 /** The Run-against canvas without its root Svg, in canvas units (1080 by 1350): the ground, then every region. */
 export function RunAgainstBody(props: RunAgainstBodyProps): JSX.Element {
-  const { model, colors } = props;
+  const { model, colors, lift = 0 } = props;
   const id = useCanvasId();
   const sticker = stickerPlacement(model);
   const winLine = winLinePlace(model);
+  const lower = (
+    <>
+      <BigNumberRegion model={model.big} colors={colors} gradientId={`${id}w`} />
+      <FactsRegion facts={model.facts} colors={colors} ground="paper" />
+      <SourcesRegion lines={model.sources} colors={colors} ground="paper" />
+    </>
+  );
   return (
     <>
       <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.surface} />
@@ -84,9 +96,7 @@ export function RunAgainstBody(props: RunAgainstBodyProps): JSX.Element {
           {model.winLine}
         </CanvasText>
       )}
-      <BigNumberRegion model={model.big} colors={colors} gradientId={`${id}w`} />
-      <FactsRegion facts={model.facts} colors={colors} ground="paper" />
-      <SourcesRegion lines={model.sources} colors={colors} ground="paper" />
+      {lift === 0 ? lower : <G transform={`translate(0 ${String(-lift)})`}>{lower}</G>}
     </>
   );
 }
