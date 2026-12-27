@@ -1,4 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
+import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -26,6 +27,8 @@ export function ActivityScreenView({ vm }: { vm: ActivityViewModel }): JSX.Eleme
   // What draws the rows arrives on demand: the loading rows keep their place until then.
   const shown = drawnState(vm, useActivityList());
   const compact = useBreakpoint().breakpoint === 'compact';
+  const titledRef = useRef(false);
+  const title = <ActivityTitle titledRef={titledRef} />;
 
   const content = (): JSX.Element => {
     switch (shown.status) {
@@ -63,7 +66,7 @@ export function ActivityScreenView({ vm }: { vm: ActivityViewModel }): JSX.Eleme
           </View>
         );
       case 'ready':
-        return <shown.parts.ActivityList vm={shown.vm} />;
+        return <shown.parts.ActivityList vm={shown.vm} title={title} />;
       default:
         return assertNever(shown);
     }
@@ -79,7 +82,7 @@ export function ActivityScreenView({ vm }: { vm: ActivityViewModel }): JSX.Eleme
       offline={shown.status === 'ready' && shown.vm.stale}
       testID="activity.screen"
     >
-      {shown.status === 'ready' ? null : <ActivityTitle />}
+      {shown.status === 'ready' ? null : title}
       {content()}
     </Screen>
   );

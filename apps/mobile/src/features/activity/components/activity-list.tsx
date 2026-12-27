@@ -18,7 +18,6 @@ import { space } from '@/ui/tokens';
 import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
 
 import { ActivityPushNotice } from './activity-push-notice';
-import { ActivityTitle } from './activity-title';
 import { ClaimActionButton } from './claim-action-button';
 import { dayLabel } from './day-label';
 import { presentActivityRow } from './present-activity-row';
@@ -102,7 +101,14 @@ function Row({
 }
 
 /** The ready screen: the pinned notices, then each day's rows under its head, in one list. */
-export function ActivityList({ vm }: { vm: ReadyActivity }): JSX.Element {
+export function ActivityList({
+  vm,
+  title,
+}: {
+  vm: ReadyActivity;
+  /** The page's title, which scrolls away with the rows. */
+  title: ReactElement;
+}): JSX.Element {
   const { t, locale } = useActivityT();
   const layout = useBreakpoint();
   const now = useNow();
@@ -170,13 +176,13 @@ export function ActivityList({ vm }: { vm: ReadyActivity }): JSX.Element {
         status={none ? 'ready' : data.list.status}
         header={
           <View style={cell}>
-            <ActivityTitle />
+            {title}
             <View style={TOP}>{notice}</View>
           </View>
         }
         empty={
           <View style={cell}>
-            <ActivityTitle />
+            {title}
             <View style={TOP}>{notice}</View>
             <View style={EMPTY}>
               <EmptyState

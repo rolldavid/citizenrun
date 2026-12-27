@@ -1,6 +1,6 @@
 import { createI18n, relativeAge } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -281,6 +281,36 @@ function expectNamedControls(said: string): void {
 beforeAll(async () => {
   await loadActivityList();
 }, 60_000);
+
+describe('the focus of the page', () => {
+  const page = (vm: ActivityViewModel): ReactElement => (
+    <NowOverrideContext.Provider value={NOW}>
+      <ActivityScreenView vm={vm} />
+    </NowOverrideContext.Provider>
+  );
+  const title = (): HTMLElement => screen.getByRole('heading', { level: 1 });
+
+  it('goes to the title that is drawn first, and is not taken back as the rows arrive', () => {
+    cleanup();
+    setViewport(EXPANDED[0], EXPANDED[1]);
+    const drawn = renderWithProviders(page(fixtures.activityLoading));
+    expect(document.activeElement).toBe(title());
+    const elsewhere = document.body.appendChild(document.createElement('button'));
+    act(() => {
+      elsewhere.focus();
+    });
+    drawn.rerender(page(fixtures.activityMixed));
+    expect(rows().length).toBeGreaterThan(0);
+    expect(title()).toBeTruthy();
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+
+  it('goes to the title over the rows where they are there at once', () => {
+    draw(fixtures.activityMixed, EXPANDED);
+    expect(document.activeElement).toBe(title());
+  });
+});
 
 describe('ActivityScreenView', () => {
   it.each(Object.keys(FIXTURES))('renders every fixture with named controls: %s', (name) => {
