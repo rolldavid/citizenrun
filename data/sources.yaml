@@ -67518,3 +67518,22 @@
   notes: 'Live-checked 2026-12-27: docs.legis.wisconsin.gov/robots.txt (200) disallows only /frame, /scroll/, /feed/, /doc/feed/, /breadcrumbs/, /preferences, /search, and one LRB report PDF; /2027/legislators/* and /2027/related/journals/* are allowed. /2027/legislators/{assembly,senate} return 404 until the session opens on 2027-01-04; structure verified live against /2025/legislators/assembly (99 districts), /2025/legislators/senate (33 districts; 17 odd districts turn over in 2027 while 16 even districts hold over), and the 2025-01-06 opening journals (HTML + two-column PDF fallback).'
   cadence: daily
   schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: ia-clarity-townships
+  kind: crawl_host
+  name: 'Iowa Secretary of State — County Township Election Results'
+  publisher: 'Iowa Secretary of State'
+  url: https://electionresults.iowa.gov/IA/127077/
+  terms_url: https://results.enr.clarityelections.com/IA/
+  terms_read_on: 2026-12-27
+  basis: 'Official Iowa Clarity ENR 99-county general election summary.json exports published via participatingcounties with no terms or licence restrictions on public election results.'
+  licence_spdx: null
+  attribution: 'Iowa Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IA
+  hosts: [electionresults.iowa.gov, results.enr.clarityelections.com]
+  fetch_class: adapter
+  notes: 'Reads all 99 Iowa county Clarity summary.json files via electionsettings.json participatingcounties (or owner-saved snapshots when the host challenges cloud runners) for the 2024 (122322) and 2026 (127077) general elections to identify elected townships and sitting township trustees and clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

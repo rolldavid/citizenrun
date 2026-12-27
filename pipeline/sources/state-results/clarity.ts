@@ -213,6 +213,117 @@ export function summaryJsonUrl(siteUrl: string, version: string): string {
   return new URL(`${version}/json/en/summary.json`, siteUrl).toString();
 }
 
+/** `<site><version>/json/en/electionsettings.json`, holding statewide `participatingcounties`. */
+export function electionSettingsUrl(siteUrl: string, version: string): string {
+  return new URL(`${version}/json/en/electionsettings.json`, siteUrl).toString();
+}
+
+export type ClarityParticipatingCounty = {
+  /** Human-readable county name (`Black Hawk`, `O'Brien`). */
+  readonly county: string;
+  /** Raw county path token as listed in `participatingcounties` (`Black_Hawk`, `O'Brien`). */
+  readonly rawCounty: string;
+  readonly electionId: string;
+  readonly version: string;
+  readonly updatedAt: string | null;
+};
+
+const ParticipatingSettingsSchema = z.object({
+  settings: z.object({
+    electiondetails: z.object({
+      participatingcounties: z.array(z.string()),
+    }),
+  }),
+});
+
+/**
+ * Parses `settings.electiondetails.participatingcounties` from a statewide Clarity
+ * `electionsettings.json` payload. Each entry has the form
+ * `County|electionId|version[|updatedAt[|status]]`.
+ */
+export function parseParticipatingCounties(
+  raw: unknown,
+  source: string = SOURCE_FOR_ERRORS,
+): readonly ClarityParticipatingCounty[] {
+  let parsed: unknown = raw;
+  if (raw instanceof Uint8Array) {
+    try {
+      parsed = JSON.parse(decodeText(raw));
+    } catch {
+      throw new ResultsFormatError(source, 'the electionsettings payload is not valid JSON');
+    }
+  }
+  const checked = ParticipatingSettingsSchema.safeParse(parsed);
+  if (!checked.success) {
+    throw new ResultsFormatError(
+      source,
+      'the electionsettings payload has no participatingcounties list',
+    );
+  }
+  const out: ClarityParticipatingCounty[] = [];
+  const seen = new Set<string>();
+  for (const line of checked.data.settings.electiondetails.participatingcounties) {
+    const parts = line.split('|');
+    const rawCounty = (parts[0] ?? '').trim();
+    const electionId = (parts[1] ?? '').trim();
+    const version = (parts[2] ?? '').trim();
+    const updatedRaw = (parts[3] ?? '').trim();
+    if (rawCounty === '' || !/^\d{1,9}$/u.test(electionId) || !/^\d{1,12}$/u.test(version)) {
+      continue;
+    }
+    const county = rawCounty.replaceAll('%27', "'").replaceAll('_', ' ').trim();
+    if (county === '') continue;
+    const dedupeKey = `${county.toLowerCase()}|${electionId}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    out.push({
+      county,
+      rawCounty,
+      electionId,
+      version,
+      updatedAt: updatedRaw === '' ? null : updatedRaw,
+    });
+  }
+  out.sort((a, b) => a.county.localeCompare(b.county) || a.electionId.localeCompare(b.electionId));
+  return out;
+}
+
+function encodeClarityCountyPath(rawCounty: string): string {
+  // RFC 3986 percent-encoding including apostrophe (`O'Brien` -> `O%27Brien`) so county URLs are
+  // accepted by both strict URL validators and Clarity hosts.
+  return encodeURIComponent(rawCounty).replaceAll("'", '%27');
+}
+
+function participatingCountyBaseUrl(
+  siteUrl: string,
+  county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId' | 'version'>,
+): string {
+  const parsed = new URL(siteUrl);
+  const path = sitePath(siteUrl);
+  if (path === null || path[1] === undefined) {
+    throw new ResultsFormatError(SOURCE_FOR_ERRORS, 'siteUrl is not a Clarity election site');
+  }
+  const state = path[1];
+  const segment = encodeClarityCountyPath(county.rawCounty);
+  return `${parsed.origin}/${state}/${segment}/${county.electionId}/${county.version}/`;
+}
+
+/** `<origin>/<ST>/<County>/<countyId>/<countyVersion>/json/en/summary.json` for a participating county. */
+export function participatingCountySummaryJsonUrl(
+  siteUrl: string,
+  county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId' | 'version'>,
+): string {
+  return `${participatingCountyBaseUrl(siteUrl, county)}json/en/summary.json`;
+}
+
+/** `<origin>/<ST>/<County>/<countyId>/<countyVersion>/reports/detailxml.zip` for a participating county. */
+export function participatingCountyDetailXmlUrl(
+  siteUrl: string,
+  county: Pick<ClarityParticipatingCounty, 'rawCounty' | 'electionId' | 'version'>,
+): string {
+  return `${participatingCountyBaseUrl(siteUrl, county)}reports/detailxml.zip`;
+}
+
 /** The site's published version, as `current_ver.txt` holds it. */
 export function parseCurrentVersion(source: string, text: string): string {
   const version = text.trim();

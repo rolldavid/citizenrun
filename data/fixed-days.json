@@ -2553,6 +2553,38 @@
       "state": "MS",
       "status": "review",
       "notes": "Mississippi county officials roster cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/ia-clarity-townships.ts",
+      "state": "IA",
+      "status": "review",
+      "notes": "Static readOn metadata date for Iowa Clarity township results source terms."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory end date for the 2022-2026 township term cycle."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory start date for the 2027-2031 township term cycle."
+    },
+    {
+      "finder": "line",
+      "day": "2029-01-01",
+      "target": "pipeline/stages/local/iowa-townships.ts",
+      "state": "IA",
+      "status": "law",
+      "notes": "Iowa Code 39.8 statutory end date for the 2024-2028 township term cycle."
     }
   ]
 }
