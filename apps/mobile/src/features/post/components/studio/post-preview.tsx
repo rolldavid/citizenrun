@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ScrollViewInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { CreateMediaItem, StudioSlide } from '@/features/post/view-models/create.types';
 import { video } from '@/platform/video';
@@ -14,6 +15,7 @@ import { PageDots } from '@/ui/components/page-dots';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { useCarouselJumpAnimated } from '@/ui/motion';
+import type { useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
@@ -76,6 +78,8 @@ type Base = {
   small: boolean;
   /** The corner of the picture: the one it had while it was made. */
   corner: number;
+  /** How what stands round the picture comes in, once the picture is on its way. */
+  arrives: ReturnType<typeof useFade>;
   t: TFunction;
 };
 
@@ -87,6 +91,7 @@ function SlidesPreview({
   ratio,
   small,
   corner,
+  arrives,
   onIndexChange,
   t,
 }: Base & {
@@ -208,9 +213,9 @@ function SlidesPreview({
         ) : null}
       </View>
       {many ? (
-        <View style={small ? null : [UNDER, { top: height + space.x3 }]}>
+        <Animated.View style={[small ? null : [UNDER, { top: height + space.x3 }], arrives]}>
           <PageDots count={total} index={index} testID="post.details-preview-dots" />
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );

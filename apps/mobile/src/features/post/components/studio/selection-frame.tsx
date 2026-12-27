@@ -163,7 +163,6 @@ const DISC: ViewStyle = {
 };
 const CHIP: ViewStyle = {
   position: 'absolute',
-  top: space.x3,
   left: 0,
   right: 0,
   alignItems: 'center',
@@ -201,10 +200,19 @@ export function Guide({
 }
 
 /** The angle of a box while it is turned, at the head of the slide; in brand while it is snapped. */
-export function DegreeChip({ text, snapped }: { text: string; snapped: boolean }): JSX.Element {
+export function DegreeChip({
+  top,
+  text,
+  snapped,
+}: {
+  /** Where the slide begins on the stage. */
+  top: number;
+  text: string;
+  snapped: boolean;
+}): JSX.Element {
   const theme = useTheme();
   return (
-    <View style={CHIP} pointerEvents="none" aria-hidden={true}>
+    <View style={[CHIP, { top: top + space.x3 }]} pointerEvents="none" aria-hidden={true}>
       <View
         style={[
           CHIP_FILL,

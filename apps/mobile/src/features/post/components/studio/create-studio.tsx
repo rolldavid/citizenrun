@@ -445,6 +445,7 @@ function DetailsStage({
         ratio={vm.ratio}
         small={phone}
         corner={phone ? radius.small : radius.tile}
+        arrives={arrives}
         t={t}
       />
     </Travel>

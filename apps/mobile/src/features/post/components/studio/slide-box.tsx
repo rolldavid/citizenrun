@@ -121,6 +121,7 @@ export function SlideBoxStop({
   live,
   scale,
   selected,
+  fingers,
   focusTurn,
   label,
   roleLabel,
@@ -135,6 +136,8 @@ export function SlideBoxStop({
   live: LiveBox;
   scale: number;
   selected: boolean;
+  /** A finger has the slide: nothing is drawn round a box, though the focus came back to it. */
+  fingers: boolean;
   /** Takes the focus each time this changes: after typing and after a drag it comes back to the box. */
   focusTurn: number;
   label: string;
@@ -166,7 +169,9 @@ export function SlideBoxStop({
         ref={host}
         style={[
           { width, height },
-          focused && !selected ? focusRingStyle(theme, size.studioFrameRadius) : NO_RING,
+          focused && !selected && !fingers
+            ? focusRingStyle(theme, size.studioFrameRadius)
+            : NO_RING,
         ]}
         focusable={true}
         tabIndex={0}

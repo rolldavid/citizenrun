@@ -30,6 +30,7 @@ import { fixed, gesture as timing, radius, rule, size, space } from '@/ui/tokens
 import { cursorFor } from './box-geometry';
 import type { BoxPlace } from './box-geometry';
 import { useLiveBox, useLivePhoto } from './live-box';
+import { byKeyboard } from './by-keyboard';
 import { pageElement } from './page-element';
 import { PhotoLayer, photoView, Thirds } from './photo-layer';
 import { Bin, DegreeChip, Guide, SelectionFrame, TurnGuide } from './selection-frame';
@@ -701,6 +702,7 @@ export function SlideCanvas({
                   live={live}
                   scale={layout.scale}
                   selected={box.id === selectedBoxId && !fingers}
+                  fingers={fingers}
                   focusTurn={focus?.id === box.id ? focus.turn : 0}
                   label={words(box)}
                   roleLabel={
@@ -752,6 +754,7 @@ export function SlideCanvas({
           )}
           {selected === null || shown.degrees === null || shown.touch ? null : (
             <DegreeChip
+              top={top}
               text={t('post:studio.degrees', { degrees: shown.degrees })}
               snapped={shown.turnSnapped}
             />
@@ -864,8 +867,9 @@ function PhotoStop({
       onAccessibilityAction={(event: AccessibilityActionEvent): void => {
         onKey(event.nativeEvent.actionName === 'increment' ? '+' : '-');
       }}
-      onFocus={() => {
-        setFocused(true);
+      onFocus={(event) => {
+        // A press on what lies over the photo ends here too, and draws nothing round it.
+        setFocused(byKeyboard(event.target));
       }}
       onBlur={() => {
         setFocused(false);
