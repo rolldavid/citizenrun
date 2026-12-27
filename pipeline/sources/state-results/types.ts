@@ -25,6 +25,8 @@ export type ContestTally = {
     readonly isWinner?: boolean | undefined;
   }[]; // summed over precincts and voting modes; writeIn true for a named write-in candidate
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
+  /** True when the numbers the export prints for the contest contradict each other: it is left out. */
+  readonly totalsDisagree?: boolean | undefined;
   /** Judge or official named on a Yes/No retention ballot question, when the export states it. */
   readonly retentionCandidate?: string | null | undefined;
   /** True when the contest is a verified unopposed winner with no published vote total. */

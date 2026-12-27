@@ -388,7 +388,8 @@ describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
       expect(ids).toHaveLength(byOpportunity.length);
       expect([...ids].sort()).toEqual([...byOpportunity].sort());
     }
-  });
+    // It reads every page of every grid, three times as slow beside the other packages' tests.
+  }, 60_000);
 
   it('phases', async () => {
     const home = await homeDistrict();
