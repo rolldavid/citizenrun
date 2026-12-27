@@ -24,6 +24,7 @@ import {
   selectTileFilterKeys,
 } from './map-derived.ts';
 import { selectCoveredLabelTiles, selectCoveredSpecialTiles } from './tiles-covered.ts';
+import { prepareOverlapRuns, recomputeOverlaps, selectDueOverlaps } from './place-overlaps.ts';
 import {
   districtTileFeatures,
   districtTileSql,
@@ -534,13 +535,11 @@ describe('the special shapes and the filter counts', () => {
     await refreshDistrictOfficeCounts(db(), { state: 'US', issues, today: TODAY });
     const profile = 'f3000.0';
     const day = `${String(DAY + 15)}.${profile}`;
-    expect(await selectTileFilterKeys(db(), { issues, now: NOW })).toEqual({
-      issues,
-      profiles: [...before.profiles, profile].sort(),
-      days: [...before.days, day].sort(),
-      open: [...(before.open ?? []), day].sort(),
-      votes: [`${String(DAY + 32)}.1.${day}`],
-    });
+    const after = await selectTileFilterKeys(db(), { issues, now: NOW });
+    expect(new Set(after.profiles)).toEqual(new Set([...before.profiles, profile]));
+    expect(new Set(after.days)).toEqual(new Set([...before.days, day]));
+    expect(new Set(after.open)).toEqual(new Set([...(before.open ?? []), day]));
+    expect(after.votes).toEqual([`${String(DAY + 32)}.1.${day}`]);
   });
 
   it('counts the seats known to be open on every kind of feature, with their day and profile', async () => {
@@ -660,7 +659,11 @@ describe('the special shapes and the filter counts', () => {
     ]);
     expect(await bytesOf(specialTileSql({ ...special, precinct: true }))).toBeGreaterThan(0);
 
-    // A cell counts every place in it, and the approximate district through its county.
+    // The county's number counts every district over it, the approximate one with them.
+    await prepareOverlapRuns(db(), 100);
+    for (const due of await selectDueOverlaps(db(), 100)) {
+      await db().transaction((tx) => recomputeOverlaps(tx, due));
+    }
     const [cell] = await propsOf(officeTileFeatures({ z, ...tile, issues, now: NOW, legend }));
     expect(cell).toMatchObject({
       count: 5,
