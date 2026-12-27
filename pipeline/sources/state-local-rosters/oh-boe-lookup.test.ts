@@ -344,6 +344,112 @@ describe('Ohio BOE lookup parser', () => {
     expect(parsed.rows.map((r) => r.row.holder?.full)).toEqual(['Current Sitting']);
   });
 
+  it('carries heading, seats and term down to the blank cards of one office only', () => {
+    const terms = 'Commences: 1/1/2026 Expires: 12/31/2029 Next Election: 11/6/2029';
+    const line = "<hr class='officeBreak'/>";
+    const blank = (person: string, code = '') =>
+      `<div class="officeWrap">${code === '' ? '' : `<input type="hidden" id="x_hid_office" value="${code}" />`}
+      ${holderDiv(person, terms)}</div>`;
+    const read = (cards: string) =>
+      parseOhioBoeLookupHtml(wrapPage('Lake', cards), {
+        county: 'Lake',
+        sourceUrl: ohioBoeCountyUrl('lake'),
+        readOn: DAY,
+      });
+    const first = officeCard({
+      code: ' 1SVL',
+      title: 'Member of Council (Sampleton Village)',
+      seats: 6,
+      holders: [holderDiv('Avery Example (N)', terms)],
+    }).replace('rep_hid_office_ 1SVL', 'rep_hid_office');
+    const parsed = read(
+      line + first + blank('Blake Fixture (N)') + blank('Casey Sample *Appointed*') + line,
+    );
+    expect(parsed.rows.map((r) => r.row.holder?.full)).toEqual([
+      'Avery Example',
+      'Blake Fixture',
+      'Casey Sample',
+    ]);
+    for (const { row } of parsed.rows) {
+      expect(row).toMatchObject({
+        unit: { name: 'Sampleton', kind: 'village' },
+        officeTitle: 'Village Council Member',
+        termYears: 4,
+        bodySize: 6,
+      });
+    }
+
+    // Behind a break line, or with another office code, a card without a heading is of an office
+    // that is not known.
+    for (const other of [line + blank('Blake Fixture (N)'), blank('Blake Fixture (N)', ' 9ZVL')]) {
+      const changed = read(line + first + other + blank('Casey Sample'));
+      expect(changed.rows.map((r) => r.row.holder?.full)).toEqual(['Avery Example']);
+      expect(changed.counts.noPlace + changed.counts.invalid).toBe(2);
+    }
+    // So is one before the first heading, and any on a page that draws no break between headings.
+    expect(read(blank('Casey Sample') + line + first).rows).toHaveLength(1);
+    const next = officeCard({
+      code: ' 2SVL',
+      title: 'Mayor (Sampleton Village)',
+      holders: [holderDiv('Dana Example (N)', terms)],
+    });
+    const undrawn = read(line + first + blank('Blake Fixture') + next + blank('Casey Sample'));
+    expect(undrawn.rows.map((r) => r.row.holder?.full)).toEqual(['Avery Example', 'Dana Example']);
+    // Three people on the two seats of one office, spread over its cards.
+    const over = read(
+      line + first.replace('Seats:6', 'Seats:2') + blank('Blake Fixture') + blank('Casey Sample'),
+    );
+    expect(over.rows).toHaveLength(0);
+    expect(over.counts.overSeats).toBe(3);
+  });
+
+  it('reads no date from a mistyped year', () => {
+    const read = (dates: string) =>
+      parseOhioBoeLookupHtml(
+        wrapPage(
+          'Lake',
+          officeCard({
+            title: 'Mayor (Sampleton Village)',
+            holders: [holderDiv('Avery Example (N)', dates)],
+          }),
+        ),
+        { county: 'Lake', sourceUrl: ohioBoeCountyUrl('lake'), readOn: DAY },
+      ).rows.map((r) => [r.row.termStart, r.row.termEnd]);
+    expect(read('Commences: 1/2/0026 Expires: 12/31/2029 Next Election: 11/6/2029')).toEqual([
+      [null, '2029-12-31'],
+    ]);
+    expect(read('Commences: 1/2/2026 Expires: 12/31/3029 Next Election: 11/6/2029')).toEqual([]);
+  });
+
+  it('gives a body size only for a heading that covers the whole board', () => {
+    const terms = 'Commences: 1/1/2026 Expires: 12/31/2029 Next Election: 11/6/2029';
+    const sizes = (...cards: readonly (readonly [string, number])[]) =>
+      parseOhioBoeLookupHtml(
+        wrapPage(
+          'Lake',
+          cards
+            .map(([title, seats], i) =>
+              officeCard({
+                code: `C${String(i)}`,
+                title,
+                seats,
+                holders: [holderDiv(i === 0 ? 'Avery Example' : 'Blake Fixture', terms)],
+              }),
+            )
+            .join(''),
+        ),
+        { county: 'Lake', sourceUrl: ohioBoeCountyUrl('lake'), readOn: DAY },
+      ).rows.map((r) => r.row.bodySize);
+    expect(sizes(['SAMPLE LSD BOARD OF EDUCATION', 5])).toEqual([5]);
+    expect(sizes(['SAMPLE LSD BOARD OF EDUCATION', 2])).toEqual([null]);
+    expect(sizes(['Member of Council Ward 1 (Sampleton)', 1])).toEqual([null]);
+    expect(sizes(['Member of Council (Sampleton City)', 7])).toEqual([null]);
+    expect(sizes(['Mayor (Sampleton)', 1])).toEqual([null]);
+    expect(
+      sizes(['SAMPLE TOWNSHIP TRUSTEE', 3], ['SAMPLE TOWNSHIP TRUSTEE (UNEXPIRED TERM)', 1]),
+    ).toEqual([null, null]);
+  });
+
   it('supports officeBreak fallback layout, maintenance detection, and cross-county deduplication', () => {
     expect(isOhioBoeMaintenancePage('<html><body>Site is under maintenance</body></html>')).toBe(
       true,
