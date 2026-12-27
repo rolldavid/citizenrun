@@ -29,6 +29,7 @@ import { repoRoot } from '../shared/repo.ts';
 import { discovery } from './zz-local.fixtures.ts';
 
 const VOTE = '2026-11-03';
+const VOTE_BEFORE = '2022-11-08';
 
 /** The captured merged governments of a state and the offices of its whole template. */
 async function expanded(state: 'GA' | 'KY', rules: StateRules): Promise<PilotRun> {
@@ -46,8 +47,9 @@ async function expanded(state: 'GA' | 'KY', rules: StateRules): Promise<PilotRun
 
 /**
  * One merged government over several nights. `votes` gives the candidates of 3 November 2026 by
- * office title, the winner first; an office without an entry has no result on file. `termStart`
- * stands in for the first day the template cites, null for a template that cites none.
+ * office title, the winner first; an office without an entry has no result on file. `before` does
+ * the same for 8 November 2022. `termStart` stands in for the first day the template cites, null
+ * for a template that cites none.
  */
 async function government(input: {
   readonly state: 'GA' | 'KY';
@@ -55,9 +57,11 @@ async function government(input: {
   readonly unit: string;
   readonly directory: string;
   readonly votes: Readonly<Record<string, readonly string[]>>;
+  readonly before?: Readonly<Record<string, readonly string[]>>;
   readonly termStart?: TermStartRule | null;
 }) {
   const { state, run, unit } = input;
+  const before: Readonly<Record<string, readonly string[]>> = input.before ?? {};
   const bucket = createMemoryBucket();
   const offices = officesOf(run, unit);
   const byTitle = new Map(offices.map((office) => [office.title, office]));
@@ -83,15 +87,22 @@ async function government(input: {
   await writeStageOutput(bucket, 's01-base', state, { jurisdictions });
   await writeStageOutput(bucket, 's04-expand', state, { offices, [OFFICE_REFS_FILE]: refs });
   await writeStageOutput(bucket, 's07-results', state, {
-    results: Object.entries(input.votes).map(([title, names]) =>
-      result(officeOf(title).slug, VOTE, {
-        candidates: names.map((name, i) => ({
-          name,
-          party: null,
-          votes: 900 - i,
-          winner: i === 0,
-        })),
-      }),
+    results: (
+      [
+        [VOTE, input.votes],
+        [VOTE_BEFORE, before],
+      ] as const
+    ).flatMap(([day, votes]) =>
+      Object.entries(votes).map(([title, names]) =>
+        result(officeOf(title).slug, day, {
+          candidates: names.map((name, i) => ({
+            name,
+            party: null,
+            votes: 900 - i,
+            winner: i === 0,
+          })),
+        }),
+      ),
     ),
   });
 
@@ -262,7 +273,7 @@ describe('a merged city-county whose list still names the predecessor', () => {
     });
     expect(await night('2027-01-04', list('2027-01-04', 'Taylor Sample'))).toEqual({
       shown: { ...clerk, 'Fayette County Sheriff': 'Dana Winner (vote, 2027-01-04)' },
-      held: [],
+      held: ['Taylor Sample: term_over'],
     });
   }, 60_000);
 });
@@ -343,13 +354,14 @@ describe('Louisville and Fayette around the first Monday in January 2027', () =>
       'Fayette County Sheriff': 'Kathy Witt (list, no day)',
     },
   };
-  const nightsOf = async (county: County, votes: Votes) => {
+  const nightsOf = async (county: County, votes: Votes, before: Votes = {}) => {
     const { night } = await government({
       state: 'KY',
       run: kentucky,
       unit: county.unit,
       directory: 'ky-kaco-officials',
       votes,
+      before,
     });
     return async (day: string, changed: Names = {}) =>
       (await night(day, kacoRows(county.county, day, { ...county.listed, ...changed }))).shown;
@@ -405,6 +417,47 @@ describe('Louisville and Fayette around the first Monday in January 2027', () =>
       'Jefferson County Sheriff': 'Stephen Yancey (list, no day)',
     });
   }, 60_000);
+
+  // The winners of the term that ends: the sheriff left the office before its end.
+  const WON_2022: Votes = {
+    'Jefferson County Attorney': ["Mike O'Connell"],
+    'Jefferson County Sheriff': ['John Aubrey'],
+  };
+  const withoutThem = Object.fromEntries(
+    Object.entries(LOUISVILLE.sitting).filter(([title]) => !/ (?:Attorney|Sheriff)$/u.test(title)),
+  );
+
+  it('does not bring back the winners of 2022 when the list names only officers whose term is over', async () => {
+    const louisville = await nightsOf(LOUISVILLE, NO_RESULTS, WON_2022);
+    expect(await louisville('2027-01-03')).toEqual(LOUISVILLE.sitting);
+    for (const day of ['2027-01-04', '2027-01-20', '2027-02-28', '2027-03-10']) {
+      expect(await louisville(day), day).toEqual(withoutThem);
+    }
+  }, 60_000);
+
+  it('gives both offices to the winners of 2026 with the results of both votes on file', async () => {
+    const louisville = await nightsOf(LOUISVILLE, LOUISVILLE.votes, WON_2022);
+    expect(await louisville('2027-01-04')).toEqual({
+      ...withoutThem,
+      'Jefferson County Attorney': 'Sarah Martin (vote, 2027-01-04)',
+      'Jefferson County Sheriff': 'Stephen Yancey (vote, 2027-01-04)',
+    });
+  }, 60_000);
+
+  it.each([
+    ['Dave James', "Michael J. O'Connell"],
+    ['Col. David James', "Michael O'Connell"],
+    ['Sheriff David L. James', "Hon. Mike O'Connell"],
+  ])(
+    'knows the officers whose term is over as %s and %s',
+    async (sheriff, attorney) => {
+      const louisville = await nightsOf(LOUISVILLE, NO_RESULTS, WON_2022);
+      const names = { 'County Sheriff': sheriff, 'County Attorney': attorney };
+      expect(Object.keys(await louisville('2027-01-03', names))).toHaveLength(6);
+      expect(await louisville('2027-01-04', names)).toEqual(withoutThem);
+    },
+    60_000,
+  );
 
   it('keeps every officer of Fayette on 4 January, with and without the results on file', async () => {
     for (const votes of [FAYETTE.votes, NO_RESULTS]) {

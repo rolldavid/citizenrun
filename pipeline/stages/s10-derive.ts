@@ -77,7 +77,13 @@ import type { TermStartTemplate } from './shared/term-starts.ts';
 export { resolveTermStarts };
 export type { TermStartTemplate };
 import { VacancyRowSchema } from './local/holders.ts';
-import { LaterVoteRowSchema, ListDayRowSchema } from './local/later-vote-rows.ts';
+import {
+  LaterVoteRowSchema,
+  ListDayRowSchema,
+  ListedNameSchema,
+  OLDER_THAN_VOTE,
+  TERM_OVER,
+} from './local/later-vote-rows.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
@@ -494,6 +500,23 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           S09_LOCAL_FILES.laterVotes,
           LaterVoteRowSchema,
         )) ?? [];
+      // The offices where a list still named somebody whose term is over: stage 9b holds the name
+      // back, and an older winner is not the holder either.
+      const endedOffices = new Set(
+        (
+          (await loadStageRows(
+            ctx,
+            's09-local',
+            state,
+            S09_LOCAL_FILES.listedHolders,
+            ListedNameSchema,
+          )) ?? []
+        ).flatMap((row) =>
+          row.office_key !== null && (row.reason === TERM_OVER || row.reason === OLDER_THAN_VOTE)
+            ? [row.office_key]
+            : [],
+        ),
+      );
 
       // Step 1: derived holders.
       const holdersInput: HoldersInput = {
@@ -512,6 +535,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           ? { vacantOffices: preparedChanges.vacantOffices }
           : {}),
         fullRosterOffices,
+        ...(endedOffices.size > 0 ? { endedOffices } : {}),
         ...(baselineHolderNames !== null && baselineHolderNames.size > 0
           ? { baselineHolderNames }
           : {}),

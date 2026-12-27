@@ -2414,6 +2414,18 @@ describe('derived holders', () => {
     expect(expired.officeholders).toEqual([]);
     expect(expired.counts).toEqual({});
 
+    // Nor is he held where a list has only officers whose term is over.
+    const ended = deriveHolders(
+      input({
+        today: '2027-01-15',
+        offices: [seat],
+        results: [win2024],
+        termStarts,
+        endedOffices: new Set([seat.slug]),
+      }),
+    );
+    expect(ended.officeholders).toEqual([]);
+
     // A stated vacancy still empties the seat even inside the hold window.
     const vacant = deriveHolders(
       input({

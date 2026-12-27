@@ -1,5 +1,7 @@
 import { namesShareKey, type BJurisdiction, type BOffice, type BResult } from '@citizenrun/shared';
+import { namedAmong } from '../derive/moved-seats.ts';
 import { evaluateRosterTurnover, isRosterReadKept } from './roster-retention.ts';
+import { listedNameParts } from './same-on-list.ts';
 import {
   KY_COUNTY_TERM_END,
   kyFact,
@@ -153,21 +155,23 @@ export function kyKacoRowAcceptedAfterTurnover(input: {
  * certified result is not on file. Winners read on 2026-12-26:
  * https://kaco.org/county-information/county-election-center/county-election-results/
  */
-const KY_REPLACED_OFFICERS: Readonly<Record<string, KyCertifiedWinnerName>> = Object.freeze({
-  'Jefferson County|Sheriff': { first: 'David', middle: null, last: 'James', suffix: null },
-  'Jefferson County|Attorney': { first: 'Mike', middle: null, last: "O'Connell", suffix: null },
+const KY_REPLACED_OFFICERS: Readonly<Record<string, string>> = Object.freeze({
+  'Jefferson County|Sheriff': 'David James',
+  'Jefferson County|Attorney': "Mike O'Connell",
 });
 
 /** True when a county association row still names an officer whose elected successor has begun. */
 export function kyKacoNamesReplacedOfficer(
   county: string,
   role: string | null,
-  holder: KyCertifiedWinnerName,
+  name: string,
   today: string,
 ): boolean {
   if (role === null || today < KY_COUNTY_NEW_TERM_START) return false;
   const replaced = KY_REPLACED_OFFICERS[`${county}|${role}`];
-  return replaced !== undefined && kyKacoWinnerAgrees(holder, replaced);
+  if (replaced === undefined) return false;
+  const listed = listedNameParts(name);
+  return namedAmong(listed, [listed], [listedNameParts(replaced)]);
 }
 
 const sources = new Map<string, (typeof kySources)[number]>(kySources.map((s) => [s.key, s]));

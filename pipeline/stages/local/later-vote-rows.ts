@@ -44,11 +44,17 @@ export const LaterVoteRowSchema = z.strictObject({
 });
 export type LaterVoteRow = z.infer<typeof LaterVoteRowSchema>;
 
+/** Reason in `listed_holders`: the term of the officer a list still names is over. */
+export const TERM_OVER = 'term_over';
+/** Reason in `listed_holders`: the office was voted on after the day of the list. */
+export const OLDER_THAN_VOTE = 'older_than_vote';
+
 /** The lines of `listed_holders` as another stage reads them. */
 export const ListedNameSchema = z.looseObject({
   office_key: z.string().max(120).nullable(),
   name: z.string().min(1).max(300),
   source_url: SafeUrlSchema,
+  reason: z.string().optional(),
 });
 export type ListedName = z.infer<typeof ListedNameSchema>;
 

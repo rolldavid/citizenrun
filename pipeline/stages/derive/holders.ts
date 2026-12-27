@@ -144,6 +144,8 @@ export type HoldersInput = {
   readonly jurisdictionNames?: ReadonlyMap<string, string>;
   /** Offices explicitly reported as vacant by a current source. */
   readonly vacantOffices?: ReadonlySet<string>;
+  /** Offices whose list only names officers of an ended term: no older winner is held there. */
+  readonly endedOffices?: ReadonlySet<string>;
   /** Offices covered by a complete current roster read without a holder for the seat. */
   readonly fullRosterOffices?: ReadonlySet<string>;
   /**
@@ -1662,7 +1664,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               holdoverPolicy.mode !== 'no_holdover' &&
               unmarkedLeaderYears.size === 0 &&
               noWinnerElapsed <= DERIVED_TURNOVER_HOLD_DAYS;
-            if (waitingForPending || statutoryHoldoverCitation !== null || withinNoWinnerHold) {
+            if (
+              input.endedOffices?.has(office.slug) !== true &&
+              (waitingForPending || statutoryHoldoverCitation !== null || withinNoWinnerHold)
+            ) {
               heldCandidates.push({
                 result: candidateResult,
                 endedOn: expired.end,
