@@ -436,6 +436,17 @@ describe('the pages of a Kentucky precinct sheet', () => {
     ).toEqual([{ contest: CLERK, votes: { 'Kim TESTER': 45 } }]);
   });
 
+  it('mark a race when a name stands in front of its title on every page', () => {
+    const split = read([
+      page([DAY], precinctContest('SHERIFF', { 'REP Lee DRILL': 1 })),
+      ...['LATONIA #2', 'ELSMERE'].map((name) =>
+        page(['3 Nov 26', name], precinctContest(CLERK, { 'REP Kim TESTER': 40 })),
+      ),
+    ]).filter((tally) => tally.contest !== 'SHERIFF');
+    expect(split).toHaveLength(2);
+    expect(split.every((tally) => tally.leftOut)).toBe(true);
+  });
+
   it('mark a race that a name in front of its title splits', () => {
     // The day is written in a way the reader does not know.
     const split = read([
@@ -499,6 +510,85 @@ describe('the layouts of single counties', () => {
         plain(DAY, ...race('A102 Lower Ward CORONER', { 'REP Kim TESTER': 5 })),
       ]),
     ).toEqual([{ contest: CORONER, votes: { 'Kim TESTER': 45 } }]);
+  });
+
+  it.each([
+    ['A101 Upper Ward UNEXPIRED TERM COUNTY CLERK'],
+    ['A101 Upper Ward SPECIAL COUNTY CLERK'],
+    ['A101 Upper Ward Special COUNTY CLERK'],
+    ['A101 SPECIAL\nCOUNTY CLERK'],
+    ['A101 Upper Ward Unexpired COUNTY CLERK'],
+    ['A101 Upper Ward UNEXPIRED TERM\nCOUNTY CLERK'],
+  ])('never add the votes of "%s" to the race for the full term', (title) => {
+    const pages = [
+      plain(DAY, ...race(title, { 'REP Pat DRILL': 40 })),
+      plain(DAY, 'A102 Lower Ward', ...race(CLERK, { 'REP Kim TESTER': 5 })),
+    ];
+    for (const sheet of [pages, [...pages].reverse()]) {
+      expect(read(sheet).filter((tally) => tally.leftOut !== true)).toEqual([
+        { contest: CLERK, votes: { 'Kim TESTER': 5 } },
+      ]);
+    }
+  });
+
+  it('never add up two races of which only the last words are known', () => {
+    const town = (name: string, votes: number) =>
+      race(`A101 Upper Ward ${name} CITY COUNCIL`, { [`${name} Tester`]: votes });
+    const tallies = read([plain(DAY, ...town('PAINT', 40)), plain(DAY, ...town('WITT', 5))]);
+    expect(tallies).toHaveLength(2);
+    expect(tallies.every((tally) => tally.leftOut)).toBe(true);
+    // With the whole title on another page the place in capitals belongs to it.
+    const known = read([
+      plain(DAY, 'A102 Lower Ward', ...race('PAINT CITY COUNCIL', { 'PAINT Tester': 3 })),
+      plain(DAY, ...town('PAINT', 40)),
+    ]);
+    expect(known).toEqual([{ contest: 'PAINT CITY COUNCIL', votes: { 'PAINT Tester': 43 } }]);
+  });
+
+  it('leave out a race whose title stands over the rows without its number of seats', () => {
+    const [title = '', , ...rows] = race('COUNTY CLERK', { 'REP Lee EXAMPLE': 7 });
+    const [first = '', seats = '', ...others] = race(CORONER, { 'REP Kim TESTER': 5 }, 0);
+    const unexpired = [first, seats, 'UNEXPIRED TERM', ...others];
+    expect(
+      read([plain(DAY, ...race(CORONER, { 'REP Kim TESTER': 5 }, 0), title, ...rows)]),
+    ).toEqual([expect.objectContaining({ contest: CORONER, leftOut: true })]);
+    expect(read([plain(DAY, ...unexpired)])).toMatchObject([{ contest: CORONER, leftOut: true }]);
+  });
+
+  it('count a precinct with its name in capitals, but not over a title that can need the name', () => {
+    const pages = (title: string) => [
+      plain(DAY, 'A101 UPPER WARD', ...race(title, { 'REP Kim TESTER': 40 })),
+      plain(DAY, 'A102 Lower Ward', ...race(title, { 'REP Kim TESTER': 5 })),
+    ];
+    expect(read(pages(CLERK))).toEqual([{ contest: CLERK, votes: { 'Kim TESTER': 45 } }]);
+    const council = read(pages('CITY COUNCIL'));
+    expect(council.every((tally) => tally.leftOut)).toBe(true);
+  });
+
+  it('leave out a race with a line that is a heading of the columns or a candidate', () => {
+    const lines = [CORONER, 'Vote For 1', 'TOTAL Election', 'Early Day 2 3', 'Kim TESTER 5 4'];
+    expect(read([plain(DAY, 'A101 Upper Ward', ...lines)])).toMatchObject([
+      { contest: CORONER, leftOut: true },
+    ]);
+  });
+
+  it('count a candidate whose name is only words of the columns', () => {
+    const rows = (...votes: readonly string[]) =>
+      plain(
+        DAY,
+        'A101 Upper Ward',
+        CORONER,
+        'Vote For 1',
+        'TOTAL Election Mail Walk-in Walk-in Provision',
+        'Day Excuse Early al',
+        ...votes,
+      );
+    expect(
+      read([
+        rows('Ed DAY 5 3 0 0 2 0', 'Al EARLY 2 1 0 0 1 0', 'Total Votes Cast 7 4 0 0 3 0'),
+        rows('Al EARLY 3 3 0 0 0 0', 'Ed DAY 1 1 0 0 0 0', 'Total Votes Cast 4 4 0 0 0 0'),
+      ]),
+    ).toEqual([{ contest: CORONER, votes: { 'Al EARLY': 5, 'Ed DAY': 6 } }]);
   });
 
   it('leave out the whole race when a part of it stands under no title or under an unknown one', () => {
@@ -632,15 +722,61 @@ describe('the name of a write-in candidate', () => {
     ['on its first line', [row('Robin F. (W)', 30), 'Sample'], 'Robin F. Sample'],
     ['on its second line', [row('Robin F.', 30), 'Sample (W)'], 'Robin F. Sample'],
   ])('is whole when it goes on in the next line and the mark stands %s', (_, rows, name) => {
-    for (const end of [[row('Cast Votes:', 120)], []]) {
-      expect(read([council(...rows, ...end)])).toEqual([
-        {
-          contest: 'CITY COMMISSIONER',
-          votes: { 'Kim TESTER': 90, [`${name} (write-in)`]: 30 },
-        },
-        { contest: 'SHERIFF', votes: { 'Pat DRILL': 40 } },
-      ]);
-    }
+    const votes = { 'Kim TESTER': 90, [`${name} (write-in)`]: 30 };
+    expect(read([council(...rows, row('Cast Votes:', 120))])).toEqual([
+      { contest: 'CITY COMMISSIONER', votes },
+      { contest: 'SHERIFF', votes: { 'Pat DRILL': 40 } },
+    ]);
+    // Directly over the next title the line can be a part of it: neither race is used, unless the
+    // mark of a write-in says what it is.
+    const open = read([council(...rows)]);
+    expect(open[0]).toMatchObject({ contest: 'CITY COMMISSIONER', votes });
+    expect(open.map((tally) => tally.leftOut === true)).toEqual(
+      rows[1]?.includes('(W)') === true ? [false, false] : [true, true],
+    );
+  });
+
+  it.each([
+    ['CITY OF LAKEVIEW', 'MAYOR', false],
+    ['LAKEVIEW', 'MAYOR', true],
+    ['LAKEVIEW INDEPENDENT', 'SCHOOL BOARD', true],
+    ['COUNTY CLERK', 'UNEXPIRED TERM', false],
+    ['UNEXPIRED TERM', 'COUNTY CLERK', false],
+  ])('never takes the title "%s" of the next race with it', (first, second, leftOut) => {
+    const tallies = read([
+      page(
+        [DAY, 'A107'],
+        ['CORONER', 'Vote For 1', 'REP Kim TESTER 90 80 0 0 10 0'],
+        ['Write-In: Lee PRACTICE 95 95 0 0 0 0'],
+        [first, second, 'Vote For 1', 'DEM Pat DRILL 40 39 0 0 1 0'],
+      ),
+    ]);
+    const used = tallies.filter((tally) => tally.leftOut !== true);
+    expect(used).toHaveLength(leftOut ? 0 : 2);
+    if (leftOut) return;
+    expect(used).toContainEqual({
+      contest: 'CORONER',
+      votes: { 'Kim TESTER': 90, 'Lee PRACTICE (write-in)': 95 },
+    });
+    expect(used).toContainEqual({ contest: `${first} ${second}`, votes: { 'Pat DRILL': 40 } });
+  });
+
+  it('leaves out a race whose name was cut because its end looks like a title', () => {
+    const cut = page(
+      [DAY, 'A107'],
+      ['CORONER', 'Vote For 1', 'Write-In: Lee 95 95 0 0 0 0', 'MAYOR', 'Not Assigned 1 1 0 0 0 0'],
+    );
+    expect(read([cut])).toMatchObject([{ contest: 'CORONER', leftOut: true }]);
+  });
+
+  it('knows an end at the foot of a page from the other pages', () => {
+    const rows = ['CORONER', 'Vote For 1', 'Write-In: Dana 4 4 0 0 0 0', 'EXAMPLE'];
+    const foot = page([DAY, 'A107'], rows);
+    const middle = page([DAY, 'A108'], [...rows, 'Not Assigned 1 1 0 0 0 0']);
+    expect(read([foot, middle])).toEqual([
+      { contest: 'CORONER', votes: { 'Dana EXAMPLE (write-in)': 8 } },
+    ]);
+    expect(read([foot])).toMatchObject([{ contest: 'CORONER', leftOut: true }]);
   });
 
   it('is whole in a sheet without percentages', () => {

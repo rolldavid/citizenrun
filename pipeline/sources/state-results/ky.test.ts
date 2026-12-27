@@ -936,7 +936,7 @@ describe('ky-sbe-results', () => {
   });
 
   it('matches only the requested year in recap menus, refuses wrong-date recap sheets, and strips trailing dashes from titles', async () => {
-    expect(SOURCE.parserVersion).toBe(5);
+    expect(SOURCE.parserVersion).toBe(6);
 
     const fullMenuWithout2026 = `<!doctype html>
 <html><body>
