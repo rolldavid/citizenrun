@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
 import { useDropKept, useKept, useKeptFocus } from '@/ui/components/kept-text';
+import { ROW_ROOM } from '@/ui/components/row-room';
 import { Text } from '@/ui/components/text';
 import { ZipField } from '@/ui/components/zip-field';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -17,7 +18,14 @@ import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { phoneGrid } from './phone-grid';
 import { useExploreT } from './use-explore-t';
 
-const ANSWER: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
+// The clear button is higher than the row by as much on each side: the row stands far enough under
+// the list's edge that the button and its focus ring are drawn whole.
+const ANSWER: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x2,
+  paddingTop: ROW_ROOM.content.paddingVertical + space.x1,
+};
 // Over a phone's grid with room at its sides the sentence starts where the heading over it starts.
 const INSET: ViewStyle = { paddingHorizontal: space.x3 };
 // The sentence and the way on share a line where both fit; where not, the way on stands under it.
@@ -32,8 +40,9 @@ const LINE: ViewStyle = {
 };
 // A sentence with less room than this beside the button has the button under it.
 const WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 2 * space.x12 };
-// The clear button's round target reaches past the row, so its icon ends where the grid ends.
-const CLEAR: ViewStyle = { margin: -space.x2 };
+// The clear button's round target reaches past the row, so its icon ends near the grid's end. At the
+// side it reaches no further than leaves its focus ring whole.
+const CLEAR: ViewStyle = { margin: -space.x2, marginRight: -space.x1 };
 // The sentence and the field share a line where both fit, and stand one over the other where not.
 const ASK: ViewStyle = {
   flexDirection: 'row',
