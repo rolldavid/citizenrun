@@ -482,7 +482,7 @@ with hits as materialized (
   ${sql.join(readings, sql` union all `)}
 )
 select s.* from (
-  select h.id, h.title, h.state, false as guessed, ${holds} as holds, ${inState} as in_state,
+  select h.id, h.title, j.name as place, h.state, false as guessed, ${holds} as holds, ${inState} as in_state,
          ${named === null ? sql`false` : sql`${ofPlaceSql(named)} and h.search @@ ${typed}`} as placed,
          false as near_state, ${titledSql(normalized, named)} as titled, ${like.title} as title_score,
          greatest(ts_rank_cd(h.search, ${typed}, 32), ${like.title}, ${like.place}, ${like.both}) as score
@@ -586,7 +586,7 @@ with hits as materialized (
   ) r limit ${most}
 ),
 scored as (
-  select h.id, h.title, h.state, j.retired_at is null as live, h.search @@ q.typed as holds,
+  select h.id, h.title, j.name as place, h.state, j.retired_at is null as live, h.search @@ q.typed as holds,
          h.search @@ q.kept or h.search @@ q.fixed or (h.state = ${state}
                                  and (h.search @@ q.rest or h.search @@ q.rest_fixed)) as holds_fixed,
          greatest(ts_rank_cd(h.search, q.typed, 32), ${CORRECTED}::real * ts_rank_cd(h.search, q.kept, 32),
@@ -605,7 +605,7 @@ scored as (
                      ${query(inState?.searches.corrected)} as rest_fixed,
                      ${typedSql(inState?.rest ?? '')} as rest_typed) q
 )
-select s.id, s.title, s.state, s.title_score, s.holds or s.holds_whole as holds, s.in_state, s.placed, s.near_state, s.titled,
+select s.id, s.title, s.place, s.state, s.title_score, s.holds or s.holds_whole as holds, s.in_state, s.placed, s.near_state, s.titled,
        not (s.holds or s.holds_whole or s.near_state or s.title_score >= ${NEAR_MIN}::real
             or s.live and s.place_alone >= ${NEAR_MIN}::real) as guessed,
        greatest(s.words, s.title_score, s.place_alone, s.both_score, s.rest_score) as score
@@ -619,6 +619,8 @@ limit ${PAGE}`;
 export type OfficeNameRow = {
   id: string;
   title: string;
+  /** The name of its jurisdiction. */
+  place: string;
   state: string;
   score: string | number;
   title_score: string | number;

@@ -17,9 +17,10 @@ import {
   titledOffices,
   withBoundedReads,
 } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import type { Db, NameOfficeRow } from '@citizenrun/db';
 import {
   ApiError,
+  beginsOfficeWord,
   isTitleText,
   keptPowers,
   mergeSearch,
@@ -32,6 +33,7 @@ import {
   synonymGroups,
 } from '@citizenrun/shared';
 import type {
+  NameMatch,
   OfficeRef,
   PersonSearchItem,
   PersonSummary,
@@ -283,6 +285,42 @@ async function powerBranch(
   };
 }
 
+/**
+ * The offices that hold the text and the people it names. The last typed word may still be on its
+ * way, for an office as for a person, but only while no office holds every word (`officeHoldsAll`:
+ * one of a power does); and it begins no name where it begins what an office is called.
+ */
+function whoIsNamed(input: {
+  normalized: string;
+  offices: readonly NameOfficeRow[];
+  people: readonly { id: string; name: string }[];
+  officeHoldsAll: boolean;
+  synonyms: SynonymMap;
+}): {
+  wholeOffices: ReadonlySet<string>;
+  matched: (...matches: readonly NameMatch[]) => ReadonlySet<string>;
+} {
+  const { normalized, offices, people, synonyms } = input;
+  const holding = offices.filter((row) => row.holds);
+  const held = input.officeHoldsAll || holding.length > 0;
+  const whole = held
+    ? holding
+    : offices.filter((row) => nameMatch(row.name, normalized) === 'begun');
+  const names = offices.map((row) => row.name);
+  const asksForOffices = held || beginsOfficeWord(normalized, names, synonyms);
+  const matches = people.map(({ id, name }) => {
+    const match = nameMatch(name, normalized);
+    return { id, match: match === 'begun' && asksForOffices ? null : match };
+  });
+  return {
+    wholeOffices: new Set(whole.map((row) => row.officeId)),
+    matched: (...wanted) =>
+      new Set(
+        matches.flatMap(({ id, match }) => (match !== null && wanted.includes(match) ? [id] : [])),
+      ),
+  };
+}
+
 /** The answer to a query with nothing left. */
 function emptyResult(): SearchResult {
   return { searchId: null, intent: 'name', powers: [], items: [] };
@@ -374,13 +412,18 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   const nameIds = nameRows.map((row) => row.officeId);
   const exactOffices = new Set(nameRows.flatMap((row) => (row.exact ? [row.officeId] : [])));
   const guessedOffices = new Set(nameRows.flatMap((row) => (row.guessed ? [row.officeId] : [])));
-  const wholeOffices = new Set(nameRows.flatMap((row) => (row.holds ? [row.officeId] : [])));
-  const matches = people.map(({ id, name }) => ({ id, match: nameMatch(name, normalized) }));
   const placedOffices = new Set(nameRows.flatMap((row) => (row.placed ? [row.officeId] : [])));
   const titled = new Set([
     ...titledIds,
     ...(isTitleText(text) ? nameRows.flatMap((row) => (row.titled ? [row.officeId] : [])) : []),
   ]);
+  const { wholeOffices, matched } = whoIsNamed({
+    normalized,
+    offices: nameRows,
+    people,
+    officeHoldsAll: titled.size > 0,
+    synonyms,
+  });
   const isOfState = (row: (typeof nameRows)[number]): boolean =>
     placeStates.length === 0 ? row.inState : placeStates.includes(row.state);
   const ofState =
@@ -422,9 +465,10 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     powersElsewhere,
     officeBodies,
     wholeOffices,
-    namedPeople: new Set(matches.flatMap((row) => (row.match === null ? [] : [row.id]))),
-    wholePeople: new Set(matches.flatMap((row) => (row.match === 'whole' ? [row.id] : []))),
-    withinPeople: new Set(matches.flatMap((row) => (row.match === 'within' ? [row.id] : []))),
+    namedPeople: matched('whole', 'words', 'begun', 'within'),
+    wholePeople: matched('whole'),
+    withinPeople: matched('within'),
+    begunPeople: matched('begun'),
     people: people.map((row) => row.id),
     users: userIds,
   });

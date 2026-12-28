@@ -418,6 +418,14 @@ describe('mergeSearch', () => {
       expect(ids({ ...both, normalized: 'quist' })).toBe('o1 o2 a b o3 o4 o5 c d e u1');
     });
 
+    it('puts people with a word that is only begun after those who have it', () => {
+      const named = { namedPeople: new Set(['a', 'b', 'c']), begunPeople: new Set(['a', 'b']) };
+      expect(ids(named)).toBe('c a b o1 o2 o3 o4 o5 d e u1');
+      expect(ids({ ...named, normalized: 'quist', wholeOffices: new Set(['o1']) })).toBe(
+        'o1 c a b o2 o3 o4 o5 d e u1',
+      );
+    });
+
     it('takes a whole name beside other words as named, after an office that holds them all', () => {
       const named = {
         normalized: 'mayor marla quist',

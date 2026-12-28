@@ -63,7 +63,8 @@ function mixBodies(ids: readonly string[], bodyOf: (id: string) => string): stri
  * are of one body, as long as there are others.
  *
  * `namedPeople` are the people the text names, `wholePeople` those whose name it is, no word left over,
- * and `withinPeople` those whose whole name stands in it beside other words, as "mayor marla quist";
+ * `withinPeople` those whose whole name stands in it beside other words, as "mayor marla quist", and
+ * `begunPeople` those with a word that its last word only begins, who come after the others;
  * `wholeOffices` are the offices that hold every typed word. A person named by a text of two words or
  * more comes before offices that hold only some of them, and before all but those of the title or the
  * place when the text is the whole name. Where offices and people hold the text alike, as one word that
@@ -87,6 +88,7 @@ export function mergeSearch(input: {
   namedPeople?: ReadonlySet<string>;
   wholePeople?: ReadonlySet<string>;
   withinPeople?: ReadonlySet<string>;
+  begunPeople?: ReadonlySet<string>;
   people: readonly string[];
   users: readonly string[];
 }): { hits: SearchHit[]; powerFirst: boolean } {
@@ -125,7 +127,10 @@ export function mergeSearch(input: {
     officeHoldsAll
       ? manyWords && input.wholePeople?.has(hit.id) === true
       : (manyWords || !powerFirst) && isNamed(hit);
-  const leadPeople = people.filter(leads);
+  // Those with a word that the text only begins come after those who have it: "marla quist".
+  const isBegun = (hit: SearchHit): boolean => input.begunPeople?.has(hit.id) === true;
+  const typedFirst = [...people.filter((hit) => !isBegun(hit)), ...people.filter(isBegun)];
+  const leadPeople = typedFirst.filter(leads);
   // L-search-merge: users are left out of `all` when the query starts with a question word.
   const users = input.users.map((id): SearchHit => ({ type: 'user', id, branch: 'name' }));
   const topicFirst = powerFirst && !elsewhere;
@@ -136,7 +141,7 @@ export function mergeSearch(input: {
   const mixes = (hit: SearchHit): boolean =>
     (!powerFirst && isNamed(hit)) || input.withinPeople?.has(hit.id) === true;
   const mixedPeople =
-    officeHoldsAll && leadPeople.length === 0 ? people.filter(mixes).slice(0, MIXED_LEAD) : [];
+    officeHoldsAll && leadPeople.length === 0 ? typedFirst.filter(mixes).slice(0, MIXED_LEAD) : [];
   const mixedOffices = mixedPeople.length > 0 ? offices.filter(isWhole).slice(0, MIXED_LEAD) : [];
   let ordered: SearchHit[];
   switch (input.type) {

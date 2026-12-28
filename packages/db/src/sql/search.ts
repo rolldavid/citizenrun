@@ -403,10 +403,11 @@ export async function powerOffices(
  * `holds`: it holds every word of the text as typed, the state it names aside.
  * `inState`: it is what the text asks for in the state it names, or like it, or in a place called by
  * the state's name; `placed`: that name is the whole name of the place. `titled`: its title holds
- * every word of the text, the state aside.
+ * every word of the text, the state aside. `name`: its title and its place, for `nameMatch`.
  */
 export type NameOfficeRow = {
   officeId: string;
+  name: string;
   state: string;
   score: number;
   exact: boolean;
@@ -473,6 +474,7 @@ export async function nameOffices(
   const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most), TEXT_READS);
   return rows.map((row) => ({
     officeId: row.id,
+    name: `${row.title} ${row.place}`,
     state: row.state,
     score: toNumber(row.score),
     exact: normalizeQuery(row.title) === normalized,
