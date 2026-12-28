@@ -11,6 +11,7 @@ export const SYSTEM_ADMIN_ACTIONS = [
   'legal_hold.destroy',
   'restore.reconcile',
   'admin.break_glass',
+  'person.parted_kept_down',
 ] as const;
 export type SystemAdminAction = (typeof SYSTEM_ADMIN_ACTIONS)[number];
 export const SystemAdminActionSchema = z.enum(SYSTEM_ADMIN_ACTIONS);

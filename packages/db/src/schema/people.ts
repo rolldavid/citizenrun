@@ -412,8 +412,8 @@ export type NewCommitteeMembershipRow = typeof committeeMemberships.$inferInsert
 
 /**
  * What an admin merge or split, or a pair of keys of an edition, moved, so that it can be undone
- * (T-person_merges). A `split` row means its two people are never matched to each other or merged
- * automatically.
+ * (T-person_merges). The row of an edition's pair goes when it is undone. A `split` row means its two
+ * people are never matched to each other or merged automatically.
  */
 export const personMerges = pgTable(
   'person_merges',

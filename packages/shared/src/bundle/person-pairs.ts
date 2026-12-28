@@ -1,16 +1,18 @@
 import { z } from 'zod';
-import { middleConflict } from '../names/conflicts.ts';
 import { nameKey } from '../names/name-key.ts';
-import { parseName } from '../names/parse.ts';
+import { nicknameHit } from '../names/nickname.ts';
+import type { NicknamePairs } from '../names/nickname.ts';
+import { parseName, readSuffix } from '../names/parse.ts';
 import type { Suffix } from '../names/parse.ts';
+import { surnamesAgree } from '../names/surnames.ts';
 import { SafeUrlSchema, SourceKeySchema, text } from './common.ts';
 
 // Two records of one person (B-person_merges): the key that goes and the key that stays. The page of
 // the first forwards to the page of the second, so a wrong pair sends a reader, and everyone who
-// follows, to somebody else: a father to his son. The rules here say what a pair needs before it is
-// taken. The loader and the bundle writer can both run them; everything they do not settle is a no.
+// follows, to somebody else: a father to his son. Two pages of one person are only untidy. So a pair
+// needs a proof, and even then nothing may speak against it (D-1167).
 
-/** What shows two records to be one person, where their first day in one seat does not show it. */
+/** What shows two records to be one person: one official number, or a page that says so. */
 export const PAIR_PROOFS = ['shared_id', 'official_page'] as const;
 export type PairProof = (typeof PAIR_PROOFS)[number];
 
@@ -25,10 +27,12 @@ export const BPersonMergeSchema = z
     source_key: text(1201),
     old_key: SourceKeySchema,
     new_key: SourceKeySchema,
-    /** `shared_id`: one register names both records. `official_page`: a page of the government says so. */
+    /** `shared_id`: one official number stands in both records. `official_page`: a page says so. */
     proof: z.enum(PAIR_PROOFS).nullable(),
     source_url: SafeUrlSchema.nullable(),
     quote: text(2000).nullable(),
+    /** The surname one of the records still has, where the quoted source says it is a former one. */
+    former_surname: text(100).nullable(),
   })
   .refine(
     (row) => row.source_key === personPairKey(row.old_key, row.new_key),
@@ -38,7 +42,8 @@ export const BPersonMergeSchema = z
   .refine(
     (row) =>
       (row.proof === null) === (row.source_url === null) &&
-      (row.proof === null) === (row.quote === null),
+      (row.proof === null) === (row.quote === null) &&
+      (row.proof !== null || row.former_surname === null),
     'a proof has its source and its words, and nothing else has them',
   );
 export type BPersonMerge = z.infer<typeof BPersonMergeSchema>;
@@ -52,76 +57,75 @@ export type PairSeat = {
   readonly until: string | null;
 };
 
-/** One of the two records: every name and every seat it has. */
+/** One of the two records: its name as written and in its columns, and every seat it has. */
 export type PairSide = {
-  readonly names: readonly {
-    readonly name: string;
-    readonly first: string | null;
-    readonly middle: string | null;
-    readonly last: string | null;
-    readonly suffix: string | null;
-  }[];
-  readonly parties: readonly string[];
+  readonly name: string;
+  readonly first: string | null;
+  readonly middle: string | null;
+  readonly last: string | null;
+  readonly suffix: string | null;
   readonly seats: readonly PairSeat[];
 };
 
 /**
- * Why two records are not taken for one person. `two_people`: their names say so. `other_seat`: they
- * hold different seats at the same time. `other_term`: they came into one seat on different days.
- * `not_proven`: nothing speaks against it, and nothing shows it.
+ * Why two records are not taken for one person. `not_proven`: nothing shows it. `two_people`: their
+ * names say so. `other_seat`: they hold different seats at the same time. `other_term`: they came into
+ * one office on different days, as a son after his father.
  */
-export type PairDoubt = 'two_people' | 'other_seat' | 'other_term' | 'not_proven';
-
-/** First days this far apart are one day written by two sources; further apart, two people's. */
-const ONE_DAY_WITHIN = 7;
-const DAY_MS = 86_400_000;
+export type PairDoubt = 'not_proven' | 'two_people' | 'other_seat' | 'other_term';
 
 type ReadName = {
-  first: string | null;
-  middle: string | null;
-  last: string | null;
-  suffix: Suffix | null;
+  given: readonly string[];
+  surname: readonly string[];
+  nickname: string | null;
+  /** `unread`: a suffix nobody can read, or the name and its column have two. */
+  suffix: Suffix | 'unread' | null;
 };
 
-const SUFFIX_WORDS: Readonly<Record<string, Suffix>> = {
-  jr: 'jr',
-  junior: 'jr',
-  sr: 'sr',
-  senior: 'sr',
-  ii: 'ii',
-  iii: 'iii',
-  iv: 'iv',
-  v: 'v',
-  vi: 'vi',
-};
+const wordsOf = (...parts: readonly (string | null)[]): string[] =>
+  parts.flatMap((part) => nameKey(part, null)?.split(' ') ?? []);
 
-function readName(written: PairSide['names'][number]): ReadName {
-  const parsed = parseName(written.name);
-  const word = (written.suffix ?? '').toLowerCase().replace(/[^a-z]/gu, '');
+function readName(side: PairSide): ReadName {
+  const parsed = parseName(side.name);
+  const column = (side.suffix ?? '').trim();
+  const written = column === '' ? parsed.suffix : (readSuffix(column) ?? 'unread');
   return {
-    first: nameKey(written.first ?? parsed.first, null),
-    middle: written.middle ?? parsed.middle,
-    last: nameKey(null, written.last ?? parsed.last),
-    suffix: SUFFIX_WORDS[word] ?? parsed.suffix,
+    given: wordsOf(side.first ?? parsed.first, side.middle ?? parsed.middle),
+    surname: wordsOf(side.last ?? parsed.last),
+    nickname: parsed.nickname,
+    suffix: parsed.suffix !== null && parsed.suffix !== written ? 'unread' : written,
   };
 }
 
-/**
- * Whether two names cannot be one person's: another suffix, or one on one side alone, which is how a
- * list tells a son from his father, or another middle initial.
- */
-function namesDiffer(a: ReadName, b: ReadName): boolean {
-  return a.suffix !== b.suffix || middleConflict(a.middle, b.middle);
-}
+/** Two words of which one is the other, or its initial. */
+const sameOrInitial = (a: string, b: string): boolean =>
+  a === b || ((a.length === 1 || b.length === 1) && a.charAt(0) === b.charAt(0));
 
-/** Whether two names read as one: the same last name, and one first name the start of the other. */
-function namesAgree(a: ReadName, b: ReadName): boolean {
+/** Whether two names can be one person's; what cannot be read, or is missing, is a no. */
+function canBeOne(
+  a: ReadName,
+  b: ReadName,
+  formerSurname: string | null,
+  nicknames: NicknamePairs,
+): boolean {
+  if (a.suffix !== b.suffix || a.suffix === 'unread') {
+    return false;
+  }
+  const former = wordsOf(formerSurname).join('');
+  const isFormer = ({ surname }: ReadName): boolean => surname.join('') === former;
+  if (
+    !surnamesAgree(a.surname, b.surname) &&
+    !(former !== '' && a.surname.length > 0 && b.surname.length > 0 && (isFormer(a) || isFormer(b)))
+  ) {
+    return false;
+  }
+  const [[firstA, middleA], [firstB, middleB]] = [a.given, b.given];
   return (
-    a.last !== null &&
-    a.last === b.last &&
-    a.first !== null &&
-    b.first !== null &&
-    (a.first.startsWith(b.first) || b.first.startsWith(a.first))
+    firstA !== undefined &&
+    firstB !== undefined &&
+    (sameOrInitial(firstA, firstB) ||
+      nicknameHit(firstA, firstB, a.nickname, b.nickname, nicknames)) &&
+    (middleA === undefined || middleB === undefined || sameOrInitial(middleA, middleB))
   );
 }
 
@@ -149,73 +153,47 @@ function differentSeats(a: PairSeat, b: PairSeat): boolean {
 }
 
 /**
- * Whether the two are in different seats at one time. A seat that both have at that time is no such
- * sign: one record may only know a second seat the other does not.
+ * Whether the two are in different seats at one time, of one body or of two: nothing on file says
+ * which offices one person may hold together. A seat that both have at that time is no such sign: one
+ * record may only know a second seat the other does not.
  */
 function apartAtOneTime(a: readonly PairSeat[], b: readonly PairSeat[]): boolean {
   const shared = (seat: PairSeat, others: readonly PairSeat[]): boolean =>
     others.some((other) => !differentSeats(seat, other) && atOneTime(seat, other));
-  const ownOfA = a.filter((seat) => !shared(seat, b));
   const ownOfB = b.filter((seat) => !shared(seat, a));
-  return ownOfA.some((one) =>
-    ownOfB.some((other) => differentSeats(one, other) && atOneTime(one, other)),
-  );
+  return a
+    .filter((seat) => !shared(seat, b))
+    .some((one) => ownOfB.some((other) => differentSeats(one, other) && atOneTime(one, other)));
 }
 
-const daysApart = (a: string, b: string): number =>
-  Math.abs(Date.parse(a) - Date.parse(b)) / DAY_MS;
+/** Whether there is an office in which each of the two has a first day, and they share none. */
+function otherFirstDays(a: readonly PairSeat[], b: readonly PairSeat[]): boolean {
+  const days = (seats: readonly PairSeat[], office: string): string[] =>
+    seats.flatMap((seat) => (seat.officeKey === office && seat.since !== null ? [seat.since] : []));
+  return a.some(({ officeKey }) => {
+    const [one, other] = [days(a, officeKey), days(b, officeKey)];
+    return one.length > 0 && other.length > 0 && !one.some((day) => other.includes(day));
+  });
+}
 
-/**
- * What the first days of the two in the offices both have held say: `same`, a day they share;
- * `other`, an office in which each has a day and no two are near; null, nothing.
- */
-function firstDays(a: PairSide, b: PairSide): 'same' | 'other' | null {
-  let same = false;
-  for (const office of new Set(a.seats.map((seat) => seat.officeKey))) {
-    const days = (side: PairSide): string[] =>
-      side.seats.flatMap((seat) =>
-        seat.officeKey === office && seat.since !== null ? [seat.since] : [],
-      );
-    const [one, other] = [days(a), days(b)];
-    if (one.length === 0 || other.length === 0) {
-      continue;
-    }
-    if (!one.some((day) => other.some((next) => daysApart(day, next) <= ONE_DAY_WITHIN))) {
-      return 'other';
-    }
-    same = true;
+/** Why the two records of a pair are not taken for one person; null when they are. */
+export function pairDoubt(
+  a: PairSide,
+  b: PairSide,
+  pair: {
+    readonly proof: PairProof | null;
+    readonly formerSurname: string | null;
+    readonly nicknames: NicknamePairs;
+  },
+): PairDoubt | null {
+  if (pair.proof === null) {
+    return 'not_proven';
   }
-  return same ? 'same' : null;
-}
-
-/**
- * Why the two records are not taken for one person; null when they are. What speaks against it counts
- * whatever proof the pair brings. Without a proof the two must have come into one seat on one day,
- * under names that read as one: a father and a son with one name are told apart by nothing else.
- */
-export function pairDoubt(a: PairSide, b: PairSide, proof: PairProof | null): PairDoubt | null {
-  const [namesA, namesB] = [a.names.map(readName), b.names.map(readName)];
-  if (namesA.some((one) => namesB.some((other) => namesDiffer(one, other)))) {
+  if (!canBeOne(readName(a), readName(b), pair.formerSurname, pair.nicknames)) {
     return 'two_people';
   }
   if (apartAtOneTime(a.seats, b.seats)) {
     return 'other_seat';
   }
-  const days = firstDays(a, b);
-  if (days === 'other') {
-    return 'other_term';
-  }
-  if (proof !== null) {
-    return null;
-  }
-  const partiesDiffer =
-    a.parties.length > 0 &&
-    b.parties.length > 0 &&
-    !a.parties.some((party) => b.parties.includes(party));
-  if (partiesDiffer) {
-    return 'two_people';
-  }
-  return days === 'same' && namesA.some((one) => namesB.some((other) => namesAgree(one, other)))
-    ? null
-    : 'not_proven';
+  return otherFirstDays(a.seats, b.seats) ? 'other_term' : null;
 }

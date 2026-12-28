@@ -16,6 +16,7 @@ import {
   fixtureVersion,
   getTestDb,
   insertPost,
+  insertRemovalRequest,
   insertUser,
   loadFixture,
   resetStorage,
@@ -26,6 +27,7 @@ import type { FixtureRows, LoadFixtureOptions } from '../testing/index.ts';
 import { JOINED_PEOPLE_MAX, takeBackPersonMerge } from './join-people.ts';
 import { revertBundle } from './revert.ts';
 import { clearStaging } from './stage.ts';
+import { liftTakedown, takeDown } from './takedown.ts';
 
 // Two records of one person made one by a pair of keys of an edition (T-person_merges). The danger is
 // a wrong pair: whoever opens, follows or shares the first page is sent to somebody else.
@@ -39,7 +41,7 @@ const NEW = 'openstates:ocd-person/00000000-0000-4000-8000-000000000001';
 type Who = {
   key: string;
   name?: string;
-  party?: string | null;
+  website?: string;
   suffix?: string | null;
   rosterOnly?: boolean;
   /** Office key to first day; one seat with no known day by default. */
@@ -62,18 +64,15 @@ function pair(old_key: string, new_key: string, over: Partial<BPersonMerge> = {}
     source_key: personPairKey(old_key, new_key),
     old_key,
     new_key,
-    proof: null,
-    source_url: null,
-    quote: null,
+    proof: 'shared_id',
+    source_url: 'https://example.test/register',
+    quote: 'id 77',
+    former_surname: null,
     ...over,
   };
 }
 
-const PROVEN = {
-  proof: 'shared_id',
-  source_url: 'https://example.test/register',
-  quote: 'id 77',
-} as const;
+const BARE = { proof: null, source_url: null, quote: null } as const;
 
 function files(edition: Edition): FixtureRows {
   const rows = zzBundle({ today: TODAY, offices: 45, electionsPerOffice: 1 });
@@ -91,9 +90,9 @@ function files(edition: Edition): FixtureRows {
       middle_name: null,
       last_name: rest.at(-1),
       suffix: one.suffix ?? null,
-      party: one.party ?? null,
+      party: null,
       photo: null,
-      website: null,
+      website: one.website ?? null,
       roster_only: one.rosterOnly ?? false,
       origin: { created_by: 'bundle', key: one.key, datasets: ['zz-list'] },
     });
@@ -173,6 +172,35 @@ async function expectApart(oldRetired = true): Promise<void> {
 async function expectJoined(): Promise<void> {
   expect(await page(OLD)).toMatchObject({ to: NEW, retired: true });
   expect(await page(NEW)).toMatchObject(LIVE);
+}
+
+/** How many joins and partings are on record. */
+async function recorded(): Promise<{ joins: number; splits: number }> {
+  return one(
+    sql`select count(*) filter (where kind = 'merge')::int as joins,
+               count(*) filter (where kind = 'split')::int as splits from person_merges`,
+  );
+}
+
+async function takeBack(minute: number, adminId: string | null = null): Promise<void> {
+  const { id: mergeId } = await one<{ id: string }>(
+    sql`select id from person_merges where kind = 'merge'`,
+  );
+  await getTestDb().transaction((tx) =>
+    takeBackPersonMerge(tx, { mergeId, adminId, now: at(minute) }),
+  );
+}
+
+async function suppress(
+  table: string,
+  key: string,
+  field = '*',
+  requestId: string | null = null,
+): Promise<void> {
+  await getTestDb().execute(
+    sql`insert into suppressions (id, target_table, target_key, field, reason, request_id)
+        values (${newId()}::uuid, ${table}, ${key}, ${field}, 'legal', ${requestId}::uuid)`,
+  );
 }
 
 async function followersOf(key: string): Promise<string[]> {
@@ -320,51 +348,71 @@ beforeEach(async () => {
   await clearStaging(getTestDb());
 });
 
+const BOTH: Edition = {
+  who: [
+    { key: OLD, seats: day },
+    { key: NEW, seats: day },
+  ],
+};
+const MIDDLE = 'list:alex-example-2';
+
 describe('two people are never taken for one', () => {
   it.each<[string, Edition, Edition, Record<string, number>]>([
     [
-      'a son who followed his father into the seat',
-      { who: [{ key: OLD, seats: { [SEAT]: '2003-01-13' } }] },
+      'two of one council from one day, whose names begin alike',
+      { who: [{ key: OLD, name: 'Don Example', seats: day }] },
+      {
+        who: [{ key: NEW, name: 'Donna Example', seats: day }],
+        pairs: [pair(OLD, NEW, BARE)],
+      },
+      { not_proven: 1 },
+    ],
+    [
+      'the same two, whatever the pair says shows it',
+      { who: [{ key: OLD, name: 'Don Example', seats: day }] },
+      { who: [{ key: NEW, name: 'Donna Example', seats: day }], pairs: [pair(OLD, NEW)] },
+      { two_people: 1 },
+    ],
+    [
+      'a son who came some days after his father left',
+      { who: [{ key: OLD, seats: { [SEAT]: '2023-01-02' } }] },
+      { who: [{ key: NEW, seats: day }], pairs: [pair(OLD, NEW, BARE)] },
+      { not_proven: 1 },
+    ],
+    [
+      'the same two, with something that shows it',
+      { who: [{ key: OLD, seats: { [SEAT]: '2023-01-02' } }] },
       { who: [{ key: NEW, seats: day }], pairs: [pair(OLD, NEW)] },
       { other_term: 1 },
     ],
     [
-      'the same, whatever the pair says shows it',
-      { who: [{ key: OLD, seats: { [SEAT]: '2003-01-13' } }] },
-      { who: [{ key: NEW, seats: day }], pairs: [pair(OLD, NEW, PROVEN)] },
-      { other_term: 1 },
+      'one name in one seat from one day, with nothing that shows it',
+      FIRST,
+      { who: [{ key: NEW, seats: day }], pairs: [pair(OLD, NEW, BARE)] },
+      { not_proven: 1 },
     ],
     [
       'a name with a suffix and the same name without one',
-      { who: [{ key: OLD, name: 'Alex Example', seats: day }] },
-      {
-        who: [{ key: NEW, name: 'Alex Example Jr.', seats: day }],
-        pairs: [pair(OLD, NEW, PROVEN)],
-      },
+      FIRST,
+      { who: [{ key: NEW, name: 'Alex Example Jr.', seats: day }], pairs: [pair(OLD, NEW)] },
       { two_people: 1 },
     ],
     [
-      'one name in one seat, with no day to compare and no proof',
-      { who: [{ key: OLD }] },
-      { who: [{ key: NEW }], pairs: [pair(OLD, NEW)] },
-      { not_proven: 1 },
+      'two other names',
+      { who: [{ key: OLD, name: 'Mary Other', seats: {} }] },
+      { who: [{ key: NEW, seats: {} }], pairs: [pair(OLD, NEW)] },
+      { two_people: 1 },
     ],
     [
       'one name in two seats at one time',
       { who: [{ key: OLD, seats: { [OTHER_SEAT]: '2021-01-04' } }] },
-      { who: [{ key: NEW, seats: day }], pairs: [pair(OLD, NEW, PROVEN)] },
+      { who: [{ key: NEW, seats: day }], pairs: [pair(OLD, NEW)] },
       { other_seat: 1 },
-    ],
-    [
-      'two parties, one day',
-      { who: [{ key: OLD, seats: day, party: 'democratic' }] },
-      { who: [{ key: NEW, seats: day, party: 'republican' }], pairs: [pair(OLD, NEW)] },
-      { two_people: 1 },
     ],
   ])('%s', async (_, first, second, refused) => {
     expect(await refusalOf(first, second)).toEqual(refused);
     await expectApart();
-    expect(await getTestDb().execute(sql`select id from person_merges`, 'objects')).toEqual([]);
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
   });
 
   it('who both stand in one contest', async () => {
@@ -377,6 +425,19 @@ describe('two people are never taken for one', () => {
     expect(await runnerOf(mine)).toBe(OLD);
     expect(await runnerOf(theirs)).toBe(NEW);
   });
+
+  it('but a woman may have taken another surname, where the pair says so', async () => {
+    expect(
+      await refusalOf(
+        { who: [{ key: OLD, name: 'Mary Elm', seats: day }] },
+        {
+          who: [{ key: NEW, name: 'Mary Reyes', seats: day }],
+          pairs: [pair(OLD, NEW, { proof: 'official_page', former_surname: 'Elm' })],
+        },
+      ),
+    ).toEqual({});
+    await expectJoined();
+  });
 });
 
 describe('a pair that cannot be followed', () => {
@@ -384,57 +445,95 @@ describe('a pair that cannot be followed', () => {
     [
       'names a key nobody ever had',
       FIRST,
-      { who: SECOND.who, pairs: [pair('list:nobody', NEW, PROVEN)] },
+      { who: SECOND.who, pairs: [pair('list:nobody', NEW)] },
       { unknown_person: 1 },
     ],
     [
       'leads to a key the edition has not',
       FIRST,
-      { who: [], pairs: [pair(OLD, NEW, PROVEN)] },
+      { who: [], pairs: [pair(OLD, NEW)] },
       { unknown_person: 1 },
     ],
     [
       'is of two people the edition lists both',
       FIRST,
-      {
-        who: [
-          { key: OLD, seats: day },
-          { key: NEW, seats: {} },
-        ],
-        pairs: [pair(OLD, NEW, PROVEN)],
-      },
+      { who: BOTH.who, pairs: [pair(OLD, NEW)] },
       { still_listed: 1 },
     ],
     [
       'leads to somebody on a roster only',
       FIRST,
-      {
-        who: [{ key: NEW, seats: day, rosterOnly: true }],
-        pairs: [pair(OLD, NEW, PROVEN)],
-      },
+      { who: [{ key: NEW, seats: day, rosterOnly: true }], pairs: [pair(OLD, NEW)] },
       { no_page: 1 },
     ],
     [
       'has a second answer beside it',
       FIRST,
       {
-        who: [
-          { key: NEW, seats: day },
-          { key: 'list:third', seats: {} },
-        ],
-        pairs: [pair(OLD, NEW, PROVEN), pair(OLD, 'list:third', PROVEN)],
+        who: [...SECOND.who, { key: MIDDLE, seats: {} }],
+        pairs: [pair(OLD, NEW), pair(OLD, MIDDLE)],
       },
-      { two_answers: 2 },
+      { chain: 2 },
     ],
     [
       'makes a circle with another',
       FIRST,
-      { who: SECOND.who, pairs: [pair(OLD, NEW, PROVEN), pair(NEW, OLD, PROVEN)] },
-      { circle: 2 },
+      { who: SECOND.who, pairs: [pair(OLD, NEW), pair(NEW, OLD)] },
+      { chain: 2 },
+    ],
+    [
+      'goes on in another',
+      { who: [...FIRST.who, { key: MIDDLE, seats: {} }] },
+      { who: SECOND.who, pairs: [pair(OLD, MIDDLE), pair(MIDDLE, NEW)] },
+      { chain: 2 },
+    ],
+    [
+      'leads to one page with another',
+      { who: [...FIRST.who, { key: MIDDLE, seats: {} }] },
+      { who: SECOND.who, pairs: [pair(OLD, NEW), pair(MIDDLE, NEW)] },
+      { chain: 2 },
     ],
   ])('%s', async (_, first, second, refused) => {
     expect(await refusalOf(first, second)).toEqual(refused);
     expect((await page(OLD)).to).toBeNull();
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+  });
+
+  it('comes an edition after the page went, with nothing left to compare', async () => {
+    await load(0, FIRST);
+    await load(1, { who: SECOND.who });
+    const { result } = await load(2, SECOND);
+    expect(result.stats.refused_rows?.person_merges).toEqual({ gone: 1 });
+    await expectApart();
+  });
+
+  it.each([
+    ['the page that stands goes on to a third', pair(NEW, MIDDLE), { key: MIDDLE, seats: {} }],
+    ['a second record goes to the page that stands', pair(MIDDLE, NEW), { key: NEW, seats: day }],
+    ['the page that went goes somewhere else', pair(OLD, MIDDLE), { key: MIDDLE, seats: {} }],
+  ])('is of somebody who is joined already: %s', async (_, next, who) => {
+    await load(0, { who: [...FIRST.who, { key: MIDDLE, seats: {} }] });
+    await load(1, { ...SECOND, who: [...SECOND.who, { key: MIDDLE, seats: {} }] });
+    await expectJoined();
+    const { result } = await load(2, { who: [who], pairs: [next] });
+    expect(result.stats.joined_people).toEqual({ joined: 0, separated: 0 });
+    expect(result.stats.refused_rows?.person_merges).toEqual({ chain: 1 });
+    expect((await page(OLD)).to).toBe(NEW);
+    expect(await recorded()).toEqual({ joins: 1, splits: 0 });
+  });
+
+  it('is of a page an admin sent somewhere else', async () => {
+    await load(0, { who: [...FIRST.who, { key: MIDDLE, seats: {} }] });
+    await getTestDb().execute(
+      sql`update people set retired_at = now(), merged_into = ${civicId('people', MIDDLE)}::uuid
+          where source_key = ${OLD}`,
+    );
+    const { result } = await load(1, {
+      ...SECOND,
+      who: [...SECOND.who, { key: MIDDLE, seats: {} }],
+    });
+    expect(result.stats.refused_rows?.person_merges).toEqual({ chain: 1 });
+    expect((await page(OLD)).to).toBe(MIDDLE);
   });
 
   it('leaves the edition whole when its rows are wrong', async () => {
@@ -444,7 +543,7 @@ describe('a pair that cannot be followed', () => {
       pairs: [
         { ...pair(OLD, NEW), source_key: 'something else' },
         pair(OLD, OLD),
-        { ...pair(OLD, NEW), proof: 'shared_id' },
+        { ...pair(OLD, NEW), source_url: null },
         pair(OLD, NEW),
         pair(OLD, NEW),
       ],
@@ -461,7 +560,7 @@ describe('a pair that cannot be followed', () => {
     await load(0, { who: people('list') });
     const next = {
       who: people('registry'),
-      pairs: many.map((n) => pair(`list:alex-example-${n}`, `registry:alex-example-${n}`, PROVEN)),
+      pairs: many.map((n) => pair(`list:alex-example-${n}`, `registry:alex-example-${n}`)),
     };
     const { result: held } = await load(1, next, { approved: false });
     expect(held.status).toBe('held');
@@ -471,36 +570,60 @@ describe('a pair that cannot be followed', () => {
     expect(approved.status).toBe('loaded');
     expect(approved.stats.joined_people?.joined).toBe(many.length);
   });
+});
 
-  it('is refused for a claimed page, a claim that waits, and a takedown', async () => {
-    const db = getTestDb();
-    await load(0, FIRST);
-    const user = await insertUser(db);
-    await db.execute(
-      sql`insert into claims (id, user_id, person_id, website, sender_email, code)
-          values (${newId()}::uuid, ${user.id}::uuid, ${civicId('people', OLD)}::uuid,
-                  'https://alex.example.test', 'owner@example.test', 'ABCD')`,
+describe('a page somebody decided something about joins nobody', () => {
+  const claim = (status: string) => async (key: string) => {
+    const user = await insertUser(getTestDb());
+    await getTestDb().execute(
+      sql`insert into claims (id, user_id, person_id, website, sender_email, code, status)
+          values (${newId()}::uuid, ${user.id}::uuid, ${civicId('people', key)}::uuid,
+                  'https://alex.example.test', 'owner@example.test', 'ABCD', ${status})`,
     );
-    expect((await load(1, SECOND)).result.stats.refused_rows?.person_merges).toEqual({
-      claimed: 1,
-    });
-    await db.execute(sql`update claims set status = 'approved'`);
-    await db.execute(
-      sql`update people set claimed_by = ${user.id}::uuid where source_key = ${OLD}`,
-    );
-    expect((await load(2, SECOND)).result.stats.refused_rows?.person_merges).toEqual({
-      claimed: 1,
-    });
-    await db.execute(sql`update people set claimed_by = null where source_key = ${OLD}`);
-    await db.execute(sql`delete from claims`);
-    await db.execute(
-      sql`insert into suppressions (id, target_table, target_key, reason)
-          values (${newId()}::uuid, 'people', ${OLD}, 'legal')`,
-    );
-    expect((await load(3, SECOND)).result.stats.refused_rows?.person_merges).toEqual({
-      taken_down: 1,
-    });
-    await expectApart();
+  };
+  const decisions: [string, (key: string) => Promise<unknown>][] = [
+    ['a claim that waits', claim('pending')],
+    ['a claim that was granted', claim('approved')],
+    [
+      'an account that has the page',
+      async (key) => {
+        const user = await insertUser(getTestDb());
+        await getTestDb().execute(
+          sql`update people set claimed_by = ${user.id}::uuid where source_key = ${key}`,
+        );
+      },
+    ],
+    ['a takedown', (key) => suppress('people', key)],
+    ['a removed website', (key) => suppress('people', key, 'website')],
+    ['a removed photo', (key) => suppress('people', key, 'photo_key')],
+    ['a seat taken down', (key) => suppress('officeholders', officeholderKey(SEAT, key, null))],
+    [
+      'an admin’s correction',
+      (key) =>
+        getTestDb().execute(
+          sql`update people set overrides = '{"name": {"role": "admin"}}'::jsonb where source_key = ${key}`,
+        ),
+    ],
+    [
+      'a request for removal nobody has decided yet',
+      (key) =>
+        insertRemovalRequest(getTestDb(), {
+          targetType: 'person',
+          targetId: civicId('people', key),
+        }),
+    ],
+  ];
+  it.each(
+    decisions.flatMap(([what, decide]) =>
+      [OLD, NEW].map((key) => [what, key === OLD ? 'goes' : 'stays', key, decide] as const),
+    ),
+  )('%s, of the page that %s', async (_what, _which, key, decide) => {
+    await load(0, BOTH);
+    await decide(key);
+    const { result } = await load(1, SECOND);
+    expect(result.stats.refused_rows?.person_merges).toEqual({ decided: 1 });
+    expect((await page(OLD)).to).toBeNull();
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
   });
 });
 
@@ -552,72 +675,9 @@ describe('a pair that is one person', () => {
 
   it('is taken with a proof where no day is known', async () => {
     expect(
-      await refusalOf(
-        { who: [{ key: OLD }] },
-        { who: [{ key: NEW }], pairs: [pair(OLD, NEW, PROVEN)] },
-      ),
+      await refusalOf({ who: [{ key: OLD }] }, { who: [{ key: NEW }], pairs: [pair(OLD, NEW)] }),
     ).toEqual({});
     await expectJoined();
-  });
-
-  it('reaches a page that went an edition before the pair came', async () => {
-    const db = getTestDb();
-    await load(0, FIRST);
-    const user = await insertUser(db);
-    await follow(user.id, OLD);
-    await load(1, { who: SECOND.who });
-    await expectApart();
-    await load(2, { who: SECOND.who, pairs: [pair(OLD, NEW, PROVEN)] });
-    await expectJoined();
-    expect(await followersOf(NEW)).toEqual([user.id]);
-  });
-
-  it('follows two pairs in a row to the last page', async () => {
-    const between = 'list:alex-example-2';
-    await load(0, {
-      who: [
-        { key: OLD, seats: day },
-        { key: between, seats: {} },
-      ],
-    });
-    const { result } = await load(1, {
-      who: SECOND.who,
-      pairs: [pair(OLD, between, PROVEN), pair(between, NEW, PROVEN)],
-    });
-    expect(result.stats.joined_people).toEqual({ joined: 2, separated: 0 });
-    expect(await page(OLD)).toMatchObject({ to: NEW });
-    expect(await page(between)).toMatchObject({ to: NEW });
-  });
-
-  it('compares the second record with the first that was joined', async () => {
-    const between = 'list:alex-example-2';
-    await load(0, {
-      who: [
-        { key: OLD, seats: { [OTHER_SEAT]: '2015-01-05' } },
-        { key: between, seats: { 'zz-fixture-seat-003': '2015-01-05' } },
-      ],
-    });
-    const { result } = await load(1, {
-      who: [{ key: NEW, seats: {} }],
-      pairs: [pair(OLD, NEW, PROVEN), pair(between, NEW, PROVEN)],
-    });
-    expect(result.stats.joined_people).toEqual({ joined: 1, separated: 0 });
-    expect(result.stats.refused_rows?.person_merges).toEqual({ other_seat: 1 });
-  });
-
-  it('leaves a page alone that an admin sent somewhere else', async () => {
-    const db = getTestDb();
-    await load(0, { who: [...FIRST.who, { key: 'list:third', seats: {} }] });
-    await db.execute(
-      sql`update people set retired_at = now(), merged_into = ${civicId('people', 'list:third')}::uuid
-          where source_key = ${OLD}`,
-    );
-    const { result } = await load(1, {
-      who: [...SECOND.who, { key: 'list:third', seats: {} }],
-      pairs: [pair(OLD, NEW, PROVEN)],
-    });
-    expect(result.stats.refused_rows?.person_merges).toEqual({ joined_elsewhere: 1 });
-    expect((await page(OLD)).to).toBe('list:third');
   });
 });
 
@@ -658,9 +718,10 @@ describe('a pair that was wrong', () => {
       ),
     ).toEqual({ n: 0 });
 
-    const { result } = await load(3, { who: SECOND.who, pairs: [pair(OLD, NEW, PROVEN)] });
+    const { result } = await load(3, { who: SECOND.who, pairs: [pair(OLD, NEW)] });
     expect(result.stats.refused_rows?.person_merges).toEqual({ taken_back: 1 });
     expect((await page(OLD)).to).toBeNull();
+    expect(await recorded()).toEqual({ joins: 0, splits: 1 });
     // Nothing is left to take back.
     expect(
       await db.transaction((tx) =>
@@ -691,6 +752,12 @@ describe('a pair that was wrong', () => {
             join offices o on o.id = h.office_id where o.source_key = ${OTHER_SEAT}`,
       ),
     ).toEqual({ key: OLD });
+    // The same pair comes again, and they stay two with a follower each.
+    const { result: again } = await load(3, SECOND);
+    expect(again.stats.refused_rows?.person_merges).toEqual({ taken_back: 1 });
+    expect((await page(OLD)).to).toBeNull();
+    expect(await followersOf(OLD)).toEqual([user.id]);
+    expect(await followersOf(NEW)).toEqual([]);
   });
 
   it('is undone with the edition that made it', async () => {
@@ -714,6 +781,22 @@ describe('a pair that was wrong', () => {
     ).toEqual({ key: OLD });
   });
 
+  it('may come again after its edition was undone, and be parted again', async () => {
+    const db = getTestDb();
+    await load(0, BOTH);
+    const [first, between] = [await insertUser(db), await insertUser(db)];
+    await follow(first.id, OLD);
+    const { bundleId } = await load(1, SECOND);
+    await revertBundle(db, bundleId, at(2));
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+    const { result } = await load(3, SECOND);
+    expect(result.stats.joined_people).toEqual({ joined: 1, separated: 0 });
+    await follow(between.id, NEW);
+    await takeBack(4);
+    expect(await followersOf(OLD)).toEqual([first.id]);
+    expect(await followersOf(NEW)).toEqual([between.id]);
+  });
+
   // The father has OLD and the son NEW: what is said of one must not stay with the other.
   const father = (more: string) => ({
     facts: [fact(OLD, `Farmer${more}`)],
@@ -733,19 +816,8 @@ describe('a pair that was wrong', () => {
     links: said.flatMap((one) => one.links ?? []),
     terms: said.flatMap((one) => one.terms ?? []),
   });
-  const APART: Edition = { who: [...FIRST.who, { key: NEW, seats: day }] };
-  const takeBack = async (minute: number): Promise<void> => {
-    const { id: mergeId } = await one<{ id: string }>(
-      sql`select m.id from person_merges m join people p on p.id = m.from_person_id
-          where p.source_key = ${OLD} and m.kind = 'merge'`,
-    );
-    await getTestDb().transaction((tx) =>
-      takeBackPersonMerge(tx, { mergeId, adminId: null, now: at(minute) }),
-    );
-  };
-
   it('takes what is said of the first page along, and gives back exactly that', async () => {
-    await load(0, { ...APART, ...both(father(''), son) });
+    await load(0, { ...BOTH, ...both(father(''), son) });
     expect(await saidOf(OLD)).toEqual(FATHERS);
     // The edition with the pair has none of the three files.
     await load(1, SECOND);
@@ -758,7 +830,7 @@ describe('a pair that was wrong', () => {
   });
 
   it('gives back what came under the first key while they were joined', async () => {
-    await load(0, { ...APART, ...both(father(''), son) });
+    await load(0, { ...BOTH, ...both(father(''), son) });
     await run(OLD, OTHER_SEAT); // so that what is said of him stands without his seat too
     await load(1, { ...SECOND, ...both(father(''), son) });
     await load(2, { ...SECOND, ...both(father(''), father('two'), son) });
@@ -775,7 +847,7 @@ describe('a pair that was wrong', () => {
 
   it('gives back what is said of a filing with the candidacy it is of', async () => {
     const db = getTestDb();
-    await load(0, APART);
+    await load(0, BOTH);
     const candidacy = await run(OLD, OTHER_SEAT);
     const filing = `ZZ|zz-fixture-list|2027-08-03|fixture county commission|Alex Example`;
     await db.execute(
@@ -796,7 +868,7 @@ describe('a pair that was wrong', () => {
   });
 
   it('leaves what is said as it was when the edition with the pair is undone', async () => {
-    await load(0, { ...APART, ...both(father(''), son) });
+    await load(0, { ...BOTH, ...both(father(''), son) });
     const changed = both(father(''), son);
     const { bundleId } = await load(1, {
       ...SECOND,
@@ -809,71 +881,113 @@ describe('a pair that was wrong', () => {
     expect(await saidOf(OLD)).toEqual(FATHERS);
     expect(await saidOf(NEW)).toEqual(SONS);
   });
+});
 
-  it('gives each of two records joined in a row its own back', async () => {
-    const between = 'list:alex-example-2';
-    const middle = {
-      facts: [fact(between, 'Baker')],
-      links: [link(between, 'baker')],
-      terms: [term(between, '2001')],
-    };
-    const BAKERS = ['2001', 'Baker', 'https://baker.example.test/'];
-    await load(0, {
-      who: [...FIRST.who, { key: between, seats: day }, { key: NEW, seats: day }],
-      ...both(father(''), middle, son),
-    });
-    await load(1, {
-      who: [
-        { key: between, seats: day },
-        { key: NEW, seats: day },
-      ],
-      pairs: [pair(OLD, between, PROVEN)],
-    });
-    expect(await saidOf(between)).toEqual([...FATHERS, ...BAKERS].sort());
-    const last = { who: SECOND.who, pairs: [pair(between, NEW, PROVEN)] };
-    await load(2, last);
-    await load(3, { ...last, ...both(father(''), father('two'), middle, son) });
-    const later = ['1992', 'Farmertwo', 'https://farmertwo.example.test/'];
-    expect(await saidOf(NEW)).toEqual([...FATHERS, ...later, ...BAKERS, ...SONS].sort());
-    // Without the second join, the first one still stands.
-    const { id: mergeId } = await one<{ id: string }>(
-      sql`select m.id from person_merges m join people p on p.id = m.from_person_id
-          where p.source_key = ${between}`,
+describe('what was taken down while two were one stays down for both', () => {
+  const WITH_SITES: Edition = {
+    who: [
+      { key: OLD, seats: day, website: 'https://one.example.test' },
+      { key: NEW, seats: day, website: 'https://two.example.test' },
+    ],
+  };
+  const undone: [string, () => Promise<unknown>][] = [
+    ['by an admin', () => takeBack(3)],
+    ['by an edition that lists both', () => load(3, WITH_SITES)],
+    [
+      'with the edition that joined them',
+      async () => {
+        const { id } = await one<{ id: string }>(
+          sql`select bundle_id as id from person_merges where kind = 'merge'`,
+        );
+        await revertBundle(getTestDb(), id, at(3));
+      },
+    ],
+  ];
+  const lines = () =>
+    getTestDb().execute(
+      sql`select admin_id, target from admin_actions where action = 'person.parted_kept_down'`,
+      'objects',
     );
-    await getTestDb().transaction((tx) =>
-      takeBackPersonMerge(tx, { mergeId, adminId: null, now: at(4) }),
+  const line = {
+    admin_id: '00000000-0000-0000-0000-000000000000',
+    target: {
+      type: 'person',
+      id: civicId('people', OLD),
+      other_id: civicId('people', NEW),
+    },
+  };
+  const join = async (): Promise<void> => {
+    await load(0, WITH_SITES);
+    await run(OLD, OTHER_SEAT);
+    await load(1, { ...SECOND, who: WITH_SITES.who.slice(1) });
+    await expectJoined();
+  };
+  const sites = async () =>
+    getTestDb().execute(
+      sql`select source_key as key, website, overrides ? 'website' as marked from people
+          where source_key in (${OLD}, ${NEW}) order by 1`,
+      'objects',
     );
-    expect(await saidOf(NEW)).toEqual(SONS);
-    expect(await saidOf(between)).toEqual([...FATHERS, ...later, ...BAKERS].sort());
-    await takeBack(5);
-    expect(await saidOf(OLD)).toEqual([...FATHERS, ...later].sort());
-    expect(await saidOf(between)).toEqual(BAKERS);
+
+  it.each(undone)('the page: parted %s', async (_, part) => {
+    const db = getTestDb();
+    await join();
+    const { id: requestId } = await insertRemovalRequest(db, {
+      targetType: 'person',
+      targetId: civicId('people', NEW),
+    });
+    await suppress('people', NEW, '*', requestId);
+    await db.transaction((tx) => takeDown(tx, { table: 'people', keys: [NEW], now: at(2) }));
+    await part();
+    expect(await page(OLD)).toMatchObject({ to: null, retired: true });
+    expect(await page(NEW)).toMatchObject({ to: null, retired: true });
+    expect(await lines()).toEqual([line]);
+    // The next edition brings neither back, and lifting the request brings back both.
+    await load(4, WITH_SITES);
+    expect(await page(OLD)).toMatchObject({ retired: true });
+    await db.transaction((tx) => liftTakedown(tx, { requestId }));
+    await load(5, WITH_SITES);
+    await expectApart(false);
   });
 
-  it('brings back what each of two joined records had', async () => {
-    const db = getTestDb();
-    const between = 'list:alex-example-2';
-    await load(0, {
-      who: [
-        { key: OLD, seats: day },
-        { key: between, seats: {} },
-      ],
-    });
-    const user = await insertUser(db);
-    await follow(user.id, OLD);
-    await follow(user.id, between);
-    await load(1, {
-      who: SECOND.who,
-      pairs: [pair(OLD, NEW, PROVEN), pair(between, NEW, PROVEN)],
-    });
-    expect(await followersOf(NEW)).toEqual([user.id]);
-    const { id: mergeId } = await one<{ id: string }>(
-      sql`select m.id from person_merges m join people p on p.id = m.from_person_id
-          where p.source_key = ${OLD}`,
+  it.each(undone)('a part of it: parted %s', async (_, part) => {
+    await join();
+    await suppress('people', NEW, 'website');
+    await getTestDb().execute(
+      sql`update people set website = null, overrides = '{"website": {"suppressed": true}}'::jsonb
+          where source_key = ${NEW}`,
     );
-    await db.transaction((tx) => takeBackPersonMerge(tx, { mergeId, adminId: null, now: at(2) }));
-    // The follow of the other record is on the page still.
-    expect(await followersOf(NEW)).toEqual([user.id]);
-    expect(await followersOf(OLD)).toEqual([user.id]);
+    await part();
+    expect((await page(OLD)).retired).toBe(false);
+    const removed = [
+      { key: OLD, website: null, marked: true },
+      { key: NEW, website: null, marked: true },
+    ];
+    expect(await sites()).toEqual(removed);
+    expect(await lines()).toEqual([line]);
+    await load(4, WITH_SITES);
+    expect(await sites()).toEqual(removed);
+  });
+
+  it.each(undone)('a seat: parted %s', async (_, part) => {
+    await join();
+    await suppress('officeholders', officeholderKey(SEAT, NEW, null));
+    await load(2, { ...SECOND, who: WITH_SITES.who.slice(1) });
+    await part();
+    await load(4, WITH_SITES);
+    expect(
+      await getTestDb().execute(
+        sql`select p.source_key from officeholders h join people p on p.id = h.person_id
+            join offices o on o.id = h.office_id where o.source_key = ${SEAT}`,
+        'objects',
+      ),
+    ).toEqual([]);
+    expect(await lines()).toEqual([line]);
+  });
+
+  it('and nothing is written where nothing was taken down', async () => {
+    await join();
+    await takeBack(3);
+    expect(await lines()).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { PEOPLE_PHOTO_COLUMNS, SUPPRESSION_PAIRS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import type { Tx } from '../client.ts';
 
 // PIPE-loader-suppressions (D-354, T-suppressions): SQL fragments the loader's statements read
 // `suppressions` through, by its natural key (`suppressions_target_key`). Table and field names
@@ -52,4 +53,33 @@ export function suppressedValue(
   valueExpr: SQL,
 ): SQL {
   return sql`case when ${columnSuppressed(table, keyExpr, column)} then null else ${valueExpr} end`;
+}
+
+/** Writes null into every column a suppression names, of the rows `ids`, a query of ids, has. */
+export async function clearSuppressed(
+  tx: Tx,
+  table: 'people' | 'offices',
+  ids: SQL,
+): Promise<void> {
+  for (const field of SUPPRESSION_PAIRS[table] as readonly string[]) {
+    if (field === '*') {
+      continue;
+    }
+    const names: readonly string[] =
+      table === 'people' && field === 'photo_key' ? PEOPLE_PHOTO_COLUMNS : [field];
+    const columns = names.map((name) => sql.identifier(name));
+    // index: <table>_pkey; suppressions_target_key
+    await tx.execute(
+      sql`update ${sql.identifier(table)} t set ${sql.join(
+        columns.map((column) => sql`${column} = null`),
+        sql`, `,
+      )}
+          where t.id in (${ids})
+            and (${sql.join(
+              columns.map((column) => sql`t.${column} is not null`),
+              sql` or `,
+            )})
+            and ${columnSuppressed(table, sql`t.source_key`, field)}`,
+    );
+  }
 }

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BPersonMergeSchema, pairDoubt, personPairKey } from './person-pairs.ts';
-import type { PairSeat, PairSide } from './person-pairs.ts';
+import type { PairProof, PairSeat, PairSide } from './person-pairs.ts';
 
 // A pair sends every reader of one page to another. Each case here is two people whose pages must
-// stay two, beside the one record written twice that the pair is for.
+// stay two, beside the one person written twice that the pair is for.
 
 const seat = (over: Partial<PairSeat> = {}): PairSeat => ({
-  officeKey: 'zz-elm-mayor',
+  officeKey: 'zz-elm-council',
   seatLabel: null,
   since: '2023-01-09',
   until: null,
@@ -16,156 +16,155 @@ const seat = (over: Partial<PairSeat> = {}): PairSeat => ({
 const side = (
   name: string,
   seats: readonly PairSeat[] = [seat()],
-  over: { suffix?: string | null; parties?: string[] } = {},
-): PairSide => ({
-  names: [{ name, first: null, middle: null, last: null, suffix: over.suffix ?? null }],
-  parties: over.parties ?? [],
-  seats,
+  suffix: string | null = null,
+): PairSide => ({ name, first: null, middle: null, last: null, suffix, seats });
+
+const nicknames = new Set([
+  'christina|chris',
+  'christopher|chris',
+  'daniel|dan',
+  'donald|don',
+  'donna|dona',
+  'robert|bob',
+]);
+
+const doubt = (
+  a: PairSide,
+  b: PairSide,
+  proof: PairProof | null = 'shared_id',
+  formerSurname: string | null = null,
+) => pairDoubt(a, b, { proof, formerSurname, nicknames });
+
+describe('without a proof no two records are one person', () => {
+  it.each([
+    ['one name, one seat, one day', side('Tess Holm'), side('Tess Holm')],
+    ['two names that begin alike', side('Don Elm'), side('Donna Elm')],
+    [
+      'a father and the son who came three days after he left',
+      side('Orrin Vale', [seat({ since: '2023-01-02', until: '2023-01-05' })]),
+      side('Orrin Vale', [seat({ since: '2023-01-08' })]),
+    ],
+    ['nothing to compare', side('Tess Holm', []), side('Tess Holm', [])],
+  ])('%s', (_, a, b) => {
+    expect(doubt(a, b, null)).toBe('not_proven');
+    expect(doubt(b, a, null)).toBe('not_proven');
+  });
 });
 
-describe('a father and his son are never one person', () => {
-  const father = side('Orrin Vale', [seat({ since: '2011-01-10', until: '2023-01-09' })]);
-  const son = side('Orrin Vale');
-
-  it('when the son came after his father, with and without a proof', () => {
-    expect(pairDoubt(father, son, null)).toBe('other_term');
-    expect(pairDoubt(father, son, 'shared_id')).toBe('other_term');
-    expect(pairDoubt(father, son, 'official_page')).toBe('other_term');
+describe('names of two people are not taken for one, whatever the proof', () => {
+  it.each([
+    ['Don Elm', 'Donna Elm'],
+    ['Dan Elm', 'Dana Elm'],
+    ['Jo Elm', 'John Elm'],
+    ['John Elm', 'Mary Reyes'],
+    ['Mary Elm', 'Mary Reyes'],
+    ['Joan Elm', 'K. Elm'],
+    // The table has no name that both are short for.
+    ['Don Elm', 'Dona Elm'],
+    // One surname is not the other for a word that many begin with.
+    ['Ana de la Cruz', 'Ana de la Vega'],
+    ['Orrin A. Vale', 'Orrin B. Vale'],
+    ['Orrin Albert Vale', 'Orrin Andrew Vale'],
+    ['Orrin Vale', 'Orrin Vale Jr.'],
+    ['Orrin Vale Sr.', 'Orrin Vale Jr.'],
+    ['Orrin Vale Jr.', 'Orrin Vale II'],
+    ['Orrin Vale 3rd', 'Orrin Vale'],
+    // Nothing says who it is.
+    ['Vale', 'Vale'],
+    ['Vale', 'Orrin Vale'],
+  ])('%s and %s', (a, b) => {
+    for (const proof of ['shared_id', 'official_page'] as const) {
+      expect(doubt(side(a), side(b), proof)).toBe('two_people');
+      expect(doubt(side(b), side(a), proof)).toBe('two_people');
+    }
   });
 
-  it('when the record of the father does not say that he left', () => {
-    expect(pairDoubt(side('Orrin Vale', [seat({ since: '2011-01-10' })]), son, 'shared_id')).toBe(
-      'other_term',
+  it.each([
+    ['2nd', null],
+    ['3rd', null],
+    ['Jr.', 'II'],
+    // Nobody can read it, not even where both have it.
+    ['the younger', null],
+    ['the younger', 'the younger'],
+  ])('with the suffixes %s and %s in their columns', (a, b) => {
+    expect(doubt(side('Orrin Vale', [seat()], a), side('Orrin Vale', [seat()], b))).toBe(
+      'two_people',
     );
   });
 
-  it('when one of the two, or neither, has a first day', () => {
-    const undated = side('Orrin Vale', [seat({ since: null })]);
-    expect(pairDoubt(undated, son, null)).toBe('not_proven');
-    expect(pairDoubt(son, undated, null)).toBe('not_proven');
-    expect(pairDoubt(undated, undated, null)).toBe('not_proven');
-  });
-
-  it('when a suffix stands on one side alone, or is another', () => {
-    expect(pairDoubt(side('Orrin Vale'), side('Orrin Vale Jr.'), 'shared_id')).toBe('two_people');
-    expect(pairDoubt(side('Orrin Vale Sr.'), side('Orrin Vale'), null)).toBe('two_people');
-    expect(pairDoubt(side('Orrin Vale Sr.'), side('Orrin Vale, Jr.'), null)).toBe('two_people');
-    expect(
-      pairDoubt(
-        side('Orrin Vale', [seat()], { suffix: 'III' }),
-        side('Orrin Vale', [seat()], { suffix: 'II' }),
-        'official_page',
-      ),
-    ).toBe('two_people');
-  });
-
-  it('when the middle initials are two', () => {
-    expect(pairDoubt(side('Orrin A. Vale'), side('Orrin B. Vale'), 'shared_id')).toBe('two_people');
-  });
-
-  it('when neither has a seat left to compare', () => {
-    expect(pairDoubt(side('Orrin Vale', []), son, null)).toBe('not_proven');
-    expect(pairDoubt(side('Orrin Vale', []), side('Orrin Vale', []), null)).toBe('not_proven');
-  });
-
-  it('when a name of a record joined earlier says so', () => {
-    const joined: PairSide = {
-      ...son,
-      names: [...son.names, ...side('Orrin Vale Sr.').names],
-    };
-    expect(pairDoubt(side('Orrin Vale'), joined, null)).toBe('two_people');
+  it('with a suffix in the name that the column says otherwise', () => {
+    const torn = side('Orrin Vale Jr.', [seat()], 'III');
+    expect(doubt(torn, side('Orrin Vale III'))).toBe('two_people');
   });
 });
 
-describe('two people with one name are not one person', () => {
-  it.each([null, 'shared_id', 'official_page'] as const)(
-    'when they hold different seats at the same time (%s)',
-    (proof) => {
-      const mayor = side('Tess Holm');
-      expect(
-        pairDoubt(mayor, side('Tess Holm', [seat({ officeKey: 'zz-oak-mayor' })]), proof),
-      ).toBe('other_seat');
-      expect(
-        pairDoubt(
-          side('Tess Holm', [seat({ officeKey: 'zz-elm-council', seatLabel: 'Ward 1' })]),
-          side('Tess Holm', [seat({ officeKey: 'zz-elm-council', seatLabel: 'Ward 2' })]),
-          proof,
-        ),
-      ).toBe('other_seat');
-    },
-  );
+describe('names that can be one person, with a proof', () => {
+  it.each([
+    ['Tess Holm', 'Tess Holm'],
+    ['Tess Holm', 'Tess M. Holm'],
+    ['Tess Marie Holm', 'Tess M. Holm'],
+    ['T. Holm', 'Tess Holm'],
+    ['Bob Vale', 'Robert Vale'],
+    ['Tess Holm', 'Tess Holm-Reyes'],
+    ['Tess Holm Reyes', 'Tess Reyes'],
+    ['Ana de la Cruz', 'Ana Delacruz'],
+    // The table knows Chris for both: the proof decides.
+    ['Chris Elm', 'Christina Elm'],
+  ])('%s and %s', (a, b) => {
+    expect(doubt(side(a), side(b))).toBeNull();
+    expect(doubt(side(b), side(a))).toBeNull();
+  });
+
+  it('and the same suffix, in the name or in its column', () => {
+    expect(doubt(side('Orrin Vale Jr.'), side('Orrin Vale', [seat()], 'Jr'))).toBeNull();
+    expect(doubt(side('Orrin Vale', [seat()], '3rd'), side('Orrin Vale III'))).toBeNull();
+  });
+
+  it('and a surname the pair says one of them had before', () => {
+    const [before, after] = [side('Mary Elm'), side('Mary Reyes')];
+    expect(doubt(before, after, 'official_page', 'Elm')).toBeNull();
+    expect(doubt(after, before, 'official_page', 'Elm')).toBeNull();
+    expect(doubt(before, after, 'official_page', 'Holm')).toBe('two_people');
+    expect(doubt(before, side('John Reyes'), 'official_page', 'Elm')).toBe('two_people');
+  });
+});
+
+describe('seats speak against a proof', () => {
+  it('when they are two at one time', () => {
+    const one = side('Tess Holm', [seat({ seatLabel: 'Ward 1' })]);
+    expect(doubt(one, side('Tess Holm', [seat({ seatLabel: 'Ward 2' })]))).toBe('other_seat');
+    expect(doubt(one, side('Tess Holm', [seat({ officeKey: 'zz-oak-mayor' })]))).toBe('other_seat');
+    expect(doubt(one, side('Tess Holm', [seat({ seatLabel: 'WARD #1' })]))).toBeNull();
+    expect(doubt(one, side('Tess Holm'))).toBeNull();
+  });
 
   it('but one of the two records may know a second seat', () => {
-    const council = seat({ officeKey: 'zz-elm-council' });
     const board = seat({ officeKey: 'zz-elm-water-board' });
     const school = seat({ officeKey: 'zz-elm-school-board' });
-    const one = side('Tess Holm', [council]);
-    expect(pairDoubt(one, side('Tess Holm', [council, board]), 'shared_id')).toBeNull();
-    expect(
-      pairDoubt(
-        side('Tess Holm', [council, school]),
-        side('Tess Holm', [council, board]),
-        'shared_id',
-      ),
-    ).toBe('other_seat');
+    expect(doubt(side('Tess Holm'), side('Tess Holm', [seat(), board]))).toBeNull();
+    expect(doubt(side('Tess Holm', [seat(), school]), side('Tess Holm', [seat(), board]))).toBe(
+      'other_seat',
+    );
   });
 
   it('and a seat whose days are not known counts as held at the same time', () => {
-    expect(
-      pairDoubt(
-        side('Tess Holm', [seat({ officeKey: 'zz-oak-mayor', since: null, until: '2025-01-01' })]),
-        side('Tess Holm'),
-        'shared_id',
-      ),
-    ).toBe('other_seat');
+    const undated = seat({ officeKey: 'zz-oak-mayor', since: null, until: '2025-01-01' });
+    expect(doubt(side('Tess Holm', [undated]), side('Tess Holm'))).toBe('other_seat');
   });
 
-  it('when their parties are two and nothing proves them one', () => {
-    const one = side('Tess Holm', [seat()], { parties: ['democratic'] });
-    const other = side('Tess Holm', [seat()], { parties: ['republican'] });
-    expect(pairDoubt(one, other, null)).toBe('two_people');
-    expect(pairDoubt(one, other, 'shared_id')).toBeNull();
+  it('when both came into one office on different days, however near', () => {
+    const son = side('Orrin Vale');
+    for (const since of ['2011-01-10', '2023-01-06', '2023-01-10']) {
+      expect(doubt(side('Orrin Vale', [seat({ since })]), son)).toBe('other_term');
+    }
+    const father = [seat({ since: '2015-01-05', until: '2018-12-31' }), seat()];
+    expect(doubt(side('Orrin Vale', father), son)).toBeNull();
   });
 
-  it('when a board seated two people on one day', () => {
-    const board = seat({ officeKey: 'zz-elm-council' });
-    expect(pairDoubt(side('Tess Holm', [board]), side('Ivo Holm', [board]), null)).toBe(
-      'not_proven',
-    );
-    expect(pairDoubt(side('Tess Holm', [board]), side('Tess Reyes', [board]), null)).toBe(
-      'not_proven',
-    );
-  });
-});
-
-describe('one person written twice', () => {
-  it('has one seat from one day, or a day a source wrote within a week of it', () => {
-    expect(pairDoubt(side('Tess Holm'), side('Tess Holm'), null)).toBeNull();
-    expect(
-      pairDoubt(side('Tess Holm'), side('Tess M. Holm', [seat({ since: '2023-01-16' })]), null),
-    ).toBeNull();
-    expect(
-      pairDoubt(side('Tess Holm'), side('Tess Holm', [seat({ since: '2023-01-17' })]), null),
-    ).toBe('other_term');
-  });
-
-  it('may have one record with an older term beside the same one', () => {
-    const both = [seat({ since: '2019-01-07', until: '2023-01-09' }), seat()];
-    expect(pairDoubt(side('Tess Holm', both), side('Tess Holm'), null)).toBeNull();
-  });
-
-  it('is told by a proof where the days are not known', () => {
-    const undated = side('Tess Holm', [seat({ since: null })]);
-    expect(pairDoubt(undated, side('Tess Holm'), 'shared_id')).toBeNull();
-    expect(pairDoubt(side('Tess Holm', []), side('Tess Reyes'), 'official_page')).toBeNull();
-  });
-
-  it('may have moved to another seat, which a proof has to say', () => {
-    const before = side('Tess Holm', [
-      seat({ officeKey: 'zz-elm-council', since: '2019-01-07', until: '2023-01-09' }),
-    ]);
-    expect(pairDoubt(before, side('Tess Holm'), null)).toBe('not_proven');
-    expect(pairDoubt(before, side('Tess Holm'), 'shared_id')).toBeNull();
+  it('but not when a day is not known, or the first seat was over before the next', () => {
+    expect(doubt(side('Tess Holm', [seat({ since: null })]), side('Tess Holm'))).toBeNull();
+    const before = seat({ officeKey: 'zz-oak-mayor', since: '2019-01-07', until: '2023-01-09' });
+    expect(doubt(side('Tess Holm', [before]), side('Tess Holm'))).toBeNull();
   });
 });
 
@@ -177,18 +176,16 @@ describe('BPersonMergeSchema', () => {
     proof: null,
     source_url: null,
     quote: null,
+    former_surname: null,
   };
+  const proof = { proof: 'shared_id', source_url: 'https://example.gov/register', quote: 'a = b' };
 
   it('takes a bare pair and a pair with its proof', () => {
     expect(BPersonMergeSchema.safeParse(row).success).toBe(true);
-    expect(
-      BPersonMergeSchema.safeParse({
-        ...row,
-        proof: 'shared_id',
-        source_url: 'https://example.gov/register',
-        quote: 'a = b',
-      }).success,
-    ).toBe(true);
+    expect(BPersonMergeSchema.safeParse({ ...row, ...proof }).success).toBe(true);
+    expect(BPersonMergeSchema.safeParse({ ...row, ...proof, former_surname: 'Elm' }).success).toBe(
+      true,
+    );
   });
 
   it.each([
@@ -196,7 +193,8 @@ describe('BPersonMergeSchema', () => {
     ['one key twice', { source_key: 'list:a|list:a', new_key: 'list:a' }],
     ['a proof without its source', { proof: 'shared_id' }],
     ['a source without a proof', { source_url: 'https://example.gov/register' }],
-    ['an unknown proof', { proof: 'same_name', source_url: 'https://example.gov/', quote: 'x' }],
+    ['a former surname without a source', { former_surname: 'Elm' }],
+    ['an unknown proof', { ...proof, proof: 'same_name' }],
   ])('refuses %s', (_, over) => {
     expect(BPersonMergeSchema.safeParse({ ...row, ...over }).success).toBe(false);
   });
