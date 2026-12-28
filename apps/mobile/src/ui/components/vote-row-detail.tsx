@@ -4,7 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { size, space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_INSET } from './button';
 import { ConfidenceBadge } from './confidence-badge';
 import { useLineTarget } from './line-target';
 import { Link } from './link';
@@ -83,7 +83,12 @@ const ITEM: ViewStyle = {
   paddingVertical: space.x3,
 };
 const LINK_LINE = { role: 'body' } as const;
-const FOOT: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+const FOOT: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: space.x2,
+  marginHorizontal: -QUIET_INSET,
+};
 
 /** One report control as a quiet small button, in the form it arrives in. */
 function ReportButton({

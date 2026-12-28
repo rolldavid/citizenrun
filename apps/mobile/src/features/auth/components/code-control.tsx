@@ -5,11 +5,11 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { SignInViewModel } from '@/features/auth/view-models/sign-in.types';
-import { Button } from '@/ui/components/button';
+import { Button, QUIET_INSET } from '@/ui/components/button';
 import { CodeField } from '@/ui/components/code-field';
 import type { CodeFieldProps } from '@/ui/components/code-field';
 import { Text } from '@/ui/components/text';
-import { rule, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import { AUTH_NAMESPACES } from './auth-translation';
 import type { AuthT } from './auth-translation';
@@ -27,9 +27,7 @@ export type CodeControlProps = {
 
 const SENT_TO: ViewStyle = { marginTop: space.x2 };
 const NO_EMAIL: ViewStyle = { marginTop: space.x3 };
-// A quiet button keeps its words inside its own padding and border; the row moves out by that
-// much, so the words stand on the edge the field and the line above them stand on.
-const QUIET_INSET = space.x2 + rule.hairline;
+// The words stand on the edge the field and the line above them stand on.
 const ACTIONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
