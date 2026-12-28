@@ -10402,13 +10402,12 @@ describe('a directory older than the last certified vote', () => {
 
 describe('site candidate page caps, short as_of dates, and AR unopposed fallback', () => {
   it('allows up to 12 pages per site candidate and caps a site with 5 or 13 pages without schema error', () => {
-    const unit = {
-      source_key: 'census:250001',
+    const unit = rowJurisdiction('census:250001', {
       state: 'MA',
       name: 'Fixture town',
-      kind: 'township' as const,
+      kind: 'township',
       website: 'https://fixturema.gov/',
-    };
+    });
     const makeRows = (count: number) =>
       Array.from({ length: count }, (_, idx) => ({
         directory: 'ma-town-boards',
@@ -10472,6 +10471,7 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
           middle: null,
           last: 'Fixture',
           suffix: null,
+          nickname: null,
         },
         sourceUrl: 'https://example.gov/county-directory.pdf',
         quote: 'Fixture Township — Supervisor: Alex Fixture',
@@ -10505,7 +10505,11 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
     expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('nd-richland-townships-directory')).toBe(true);
     expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('wi-pierce-local-directory')).toBe(true);
     const bucket = createMemoryBucket();
-    const ctx = s09Context(bucket, scriptFetcher(bucket, {}), '2026-12-28');
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-28T00:00:00Z' },
+    );
     const richland = countyLocalDirectories('ND').find(
       (e) => e.directory === 'nd-richland-townships-directory',
     );

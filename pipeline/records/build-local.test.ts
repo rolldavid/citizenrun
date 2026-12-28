@@ -481,7 +481,7 @@ describe('buildMinutesBodies', () => {
             vote_date: '2025-11-01',
             motion: 'Adopt',
             kind: 'passage',
-            yes_relation: 'enact',
+            yes_relation: 'for_measure',
             fast_track_statute: null,
             contest: 'contested',
             yes_count: 1,
