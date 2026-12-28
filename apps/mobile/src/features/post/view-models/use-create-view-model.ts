@@ -23,6 +23,7 @@ import type {
 
 import { nextPostDraft, postUpload, usePostUpload } from '../data/post-upload';
 import type { PostUploadJob } from '../data/post-upload';
+import { useFollowedTags } from '../data/followed-tags';
 import { useTagSearch } from '../data/tag-search';
 
 import { createReducer, initialCreateState, isTextSlide, losesNothing } from './create.machine';
@@ -164,6 +165,11 @@ export function useCreateViewModel(input: {
   const uploadState = usePostUpload().state;
   const uploadBusy = uploadState !== null;
   const search = useTagSearch();
+  const [mentions, setMentions] = useState(false);
+  const followed = useFollowedTags(me?.handle ?? null, mentions);
+  const onMention = useCallback(() => {
+    setMentions(true);
+  }, []);
 
   const [state, setState] = useState<CreateState>(initialCreateState);
   const live = useRef<CreateState>(initialCreateState);
@@ -515,13 +521,13 @@ export function useCreateViewModel(input: {
   const { results } = search;
   const tagFor = useCallback(
     (resultId: string): ChosenTag | null => {
-      const found = results.find((result) => tagOf(result).id === resultId);
+      const found = [...results, ...followed].find((result) => tagOf(result).id === resultId);
       if (found === undefined) return null;
       const now = tagsWith(liveChosen.current, live.current.media);
       const has = now.some((tag) => tag.id === resultId);
       return has || now.length < LIMITS.tagsPerPost ? tagOf(found) : null;
     },
-    [results],
+    [followed, results],
   );
   const hasRoomFor = useCallback((box: StudioBox): boolean => {
     const tag = isSlideSticker(box) ? box.tag : undefined;
@@ -549,6 +555,8 @@ export function useCreateViewModel(input: {
     nextId,
     onAddPhotos: addMore,
     author,
+    followed,
+    onMention,
     tagFor,
     hasRoomFor,
   });
