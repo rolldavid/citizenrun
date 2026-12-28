@@ -142,8 +142,9 @@ describe('the past holders of an office', () => {
   });
 
   it('are ten at first, and every further page goes on where the last one ended', async () => {
-    for (let year = 1980; year < 2003; year += 1) {
-      await term(`Person ${String.fromCharCode(65 + year - 1980)}`, String(year));
+    // From long before anybody living held it: 1870, 1876 and so on.
+    for (let n = 0; n < 23; n += 1) {
+      await term(`Person ${String.fromCharCode(65 + n)}`, String(1870 + n * 6));
     }
     const first = await past();
     expect(first.items).toHaveLength(10);

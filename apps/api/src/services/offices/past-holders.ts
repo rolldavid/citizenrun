@@ -10,6 +10,7 @@ import {
   lastDayOf,
   localDateTimeIn,
   mayBeOneHolder,
+  PAST_FIRST_YEAR,
   PAST_HOLDERS_FIRST,
   sendableAddress,
   toFieldMeta,
@@ -33,6 +34,8 @@ import { takenDownNames } from './taken-down-names.ts';
 const ROWS_MAX = 5000;
 /** How much of a name decides between two terms of the same days. */
 const NAME_KEY_MAX = 40;
+/** Sorts a term whose last day cannot be read after every other. */
+const NO_DAY = '0001-01-01';
 
 type Row = Omit<PastHolderView, 'person' | 'sourceWithheld'> & {
   personId: string | null;
@@ -56,8 +59,8 @@ type Key = z.infer<typeof PastHolderCursorSchema>;
 function keyOf(row: Pick<Row, 'id' | 'name' | 'firstListed' | 'lastListed'>): Key {
   return {
     s: [
-      lastDayOf(row.lastListed) ?? row.lastListed,
-      row.firstListed === null ? null : lastDayOf(row.firstListed),
+      lastDayOf(row.lastListed, PAST_FIRST_YEAR) ?? NO_DAY,
+      row.firstListed === null ? null : lastDayOf(row.firstListed, PAST_FIRST_YEAR),
       kebab(row.name).slice(0, NAME_KEY_MAX),
     ],
     i: row.id,

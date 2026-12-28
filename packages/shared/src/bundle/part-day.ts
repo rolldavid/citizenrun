@@ -7,7 +7,7 @@ export const PartDaySchema = z
   .refine((day) => lastDayOf(day) !== null, 'a day, month or year that exists');
 
 /** The first year a past term may be of. */
-const PAST_FIRST_YEAR = 1700;
+export const PAST_FIRST_YEAR = 1700;
 
 /** A part day of a term long past. */
 export const PastDaySchema = z
