@@ -854,3 +854,113 @@
   verified_on: 2026-12-28
   next_look: 2027-02-10
   notes: 'City Council Place 6 vacated by recall effective November 17, 2026; unexpired term ends May 2028.'
+
+# --- Wyoming (Gillette Mayor, effective January 4, 2027) ---
+
+- id: wy-2026-gillette-mayor
+  state: WY
+  kind: regular_winner
+  office_slug: wy-gillette-city-mayor
+  seat_label: null
+  holder_name: 'Shay Lundvall'
+  party: null
+  effective_on: 2027-01-04
+  term_end: 2031-01-06
+  until: null
+  source_url: https://www.campbellcountywy.gov/DocumentCenter/View/28245/2026-General---Official-Election-Summary-Results
+  quote: 'OFFICIAL RESULTS Campbell County, Wyoming GENERAL ELECTION November 3, 2026 — GILLETTE MAYOR (Vote For 1): SHAY LUNDVALL 3,585, BILLY MONTGOMERY 3,108.'
+  rule_citation: 'Wyo. Stat. § 15-1-103; Campbell County official November 3, 2026 election summary'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Re-elected November 3, 2026; four-year municipal term begins the first Monday in January (January 4, 2027).'
+
+# --- Nevada (Fernley Mayor, sworn in November 18, 2026) ---
+
+- id: nv-2026-fernley-mayor
+  state: NV
+  kind: regular_winner
+  office_slug: nv-fernley-city-mayor
+  seat_label: null
+  holder_name: 'Timothy Bickerton'
+  party: null
+  effective_on: 2026-11-18
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.cityoffernley.org/1319/Mayor-Timothy-Bickerton
+  quote: "Timothy Bickerton was elected to the Mayor's seat in November 2026 and sworn into office on November 18, 2026. His term expires in December 2030."
+  rule_citation: 'City of Fernley official Mayor page; Lyon County official November 3, 2026 general election results'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 general election winner; sworn in November 18, 2026 for a term ending December 2030.'
+
+# --- Nebraska (Grand Island Mayor, sworn in December 8, 2026) ---
+
+- id: ne-2026-grand-island-mayor
+  state: NE
+  kind: regular_winner
+  office_slug: ne-grand-island-city-mayor
+  seat_label: null
+  holder_name: 'Jimmy Reed'
+  party: null
+  effective_on: 2026-12-08
+  term_end: 2030-12-31
+  until: null
+  source_url: https://elections.hallcountyne.gov/results/2026-11-03_final_results.pdf
+  quote: "Hall County 2026 General Election Summary (11/16/2026) — GI Mayor (Vote For 1): Jimmy Reed 6,727 (50.73%), Ryan J. O'Neill 6,455 (48.68%)."
+  rule_citation: 'Neb. Rev. Stat. § 16-302.01; Hall County official November 3, 2026 final results'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 winner; sworn in at the first regular December City Council meeting on December 8, 2026.'
+
+# --- California (Manteca Mayor + Stockton Council Districts 1 & 3) ---
+
+- id: ca-2026-manteca-mayor
+  state: CA
+  kind: regular_winner
+  office_slug: ca-manteca-city-mayor
+  seat_label: null
+  holder_name: 'Jacob Naven'
+  party: null
+  effective_on: 2026-12-08
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.sjgov.org/docs/default-source/registrar-of-voters-documents/elections/gubernatorial-general-election-2026/2026-general-election/statement-of-votes-cast-november-3-2026.pdf?sfvrsn=1a82d186_1
+  quote: 'City of Manteca Mayor - Vote for One: JACOB NAVEN 14,807 (51.81%), GARY SINGH 13,773 (48.19%).'
+  rule_citation: 'San Joaquin County official November 3, 2026 Statement of Votes Cast; Cal. Gov. Code § 36503'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 winner; confirmed seated as Mayor on https://www.manteca.gov/m/directory/employee?eid=71 for the December 2026 - December 2030 term.'
+
+- id: ca-2026-stockton-council-district-1
+  state: CA
+  kind: regular_winner
+  office_slug: ca-stockton-city-council-member
+  seat_label: 'District 1'
+  holder_name: 'Michele Padilla'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.sjgov.org/docs/default-source/registrar-of-voters-documents/elections/gubernatorial-general-election-2026/2026-general-election/statement-of-votes-cast-november-3-2026.pdf?sfvrsn=1a82d186_1
+  quote: 'City of Stockton Member, City Council District 1 - Vote for One: MICHELE PADILLA 8,947 (57.07%), TAMICA SMALL 6,730 (42.93%).'
+  rule_citation: 'San Joaquin County official November 3, 2026 Statement of Votes Cast; Stockton City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 winner; four-year term January 1, 2027 - December 31, 2030 confirmed on https://www.stocktonca.gov/government/city_clerk/elections.php.'
+
+- id: ca-2026-stockton-council-district-3
+  state: CA
+  kind: regular_winner
+  office_slug: ca-stockton-city-council-member
+  seat_label: 'District 3'
+  holder_name: 'Michael Blower'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.sjgov.org/docs/default-source/registrar-of-voters-documents/elections/gubernatorial-general-election-2026/2026-general-election/statement-of-votes-cast-november-3-2026.pdf?sfvrsn=1a82d186_1
+  quote: 'City of Stockton Member, City Council District 3 - Vote for One: MICHAEL BLOWER 7,572 (58.10%), JESSICA TOCCOLI 5,461 (41.90%).'
+  rule_citation: 'San Joaquin County official November 3, 2026 Statement of Votes Cast; Stockton City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 winner; four-year term January 1, 2027 - December 31, 2030 confirmed on https://www.stocktonca.gov/government/city_clerk/elections.php.'

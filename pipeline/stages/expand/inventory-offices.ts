@@ -245,16 +245,22 @@ function chooseRows(input: InventoryOfficesInput): {
     const existing = input.unitOffices.get(unitKey) ?? [];
     const stepThree = existing.filter((o) => o.placeholder && !o.fromPlaceholderEntry);
     if (stepThree.length > 0) {
-      // (1) A unit step 3 gives a placeholder: every row, and replace each placeholder unless it is
-      // a `city-council` placeholder with no `city-council` inventory row (a mayor contest alone
-      // never drops the council).
-      const hasCouncilRow = rows.some((row) => row.office_type_id === 'city-council');
+      // (1) A unit step 3 gives a placeholder: every row not already served by a modeled
+      // non-placeholder office, and replace each placeholder unless it is a `city-council`
+      // placeholder with no `city-council` inventory row (a mayor contest alone never drops
+      // the council).
+      const nonPlaceholder = existing.filter((o) => !o.placeholder);
+      const unservedRows =
+        nonPlaceholder.length === 0
+          ? rows
+          : rows.filter((row) => !isRowServed(row, unit.name, nonPlaceholder));
+      const hasCouncilRow = unservedRows.some((row) => row.office_type_id === 'city-council');
       const replaceable = stepThree.filter(
         (o) => o.officeTypeId !== 'city-council' || hasCouncilRow,
       );
       const inherited =
         replaceable.length === 1 && replaceable[0]?.partisan != null ? replaceable[0] : null;
-      for (const row of rows) {
+      for (const row of unservedRows) {
         chosen.push({
           row,
           unit,

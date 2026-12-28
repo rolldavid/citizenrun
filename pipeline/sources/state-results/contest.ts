@@ -668,6 +668,9 @@ export function kindFromSource(
 ): ElectionKind | null {
   if (state === 'NC') {
     if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
+    if (tally.partyText === null && SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+      return 'special';
+    }
     return tally.partyText === null ? 'general' : 'primary';
   }
   // Minnesota August special primaries carry the label 'Special Primary' even when the contest

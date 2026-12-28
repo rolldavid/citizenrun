@@ -2416,6 +2416,120 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Directly elected municipal mayors confirmed on the November 3, 2026 ENRS ballot.
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          unit_keys:
+            - 'census:110098'
+            - 'census:110110'
+            - 'census:131703'
+            - 'census:131716'
+            - 'census:131756'
+            - 'census:131757'
+            - 'census:131760'
+            - 'census:131782'
+            - 'census:139458'
+            - 'census:171149'
+            - 'census:171150'
+            - 'census:171155'
+            - 'census:171176'
+            - 'census:171194'
+            - 'census:171224'
+            - 'census:171256'
+            - 'census:171267'
+            - 'census:171285'
+            - 'census:171286'
+            - 'census:171294'
+            - 'census:186782'
+            - 'census:186792'
+            - 'census:191047'
+            - 'census:191051'
+            - 'census:193812'
+            - 'census:193819'
+            - 'census:194734'
+            - 'census:194738'
+            - 'census:202303'
+            - 'census:205083'
+            - 'census:208969'
+            - 'census:208980'
+            - 'census:208981'
+            - 'census:211409'
+            - 'census:211803'
+            - 'census:211807'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-66.html
+            quote: 'Unless otherwise provided by its charter, each city shall be governed by a mayor and a council of three members, who shall be elected from the city at large for terms of two years.'
+            citation: G.S. 160A-66
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-68.html
+          quote: not later than the date and time of the first regular meeting of the council in December after the results of the municipal election have been certified
+          citation: G.S. 160A-68
+        schedule: nc_municipal
+        track_set: nc_municipal
+        partisan: null
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-69.html'
+            quote: 'The mayor shall preside at all council meetings, but shall have the right to vote only when there are equal numbers of votes in the affirmative and in the negative.'
+            citation: 'G.S. 160A-69'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-69.html'
+            quote: 'The mayor shall preside at all council meetings, but shall have the right to vote only when there are equal numbers of votes in the affirmative and in the negative.'
+            citation: 'G.S. 160A-69'
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
+        district: null
+        wikidata_position: null
+        roster_url: null
   # County and city administrative units (elementary and secondary): each board is set by G.S. 115C-37
   # or a local act; no unit's local act is written yet, so each unit has its placeholder.
   - key: school-administrative-unit

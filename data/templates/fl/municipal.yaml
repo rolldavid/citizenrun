@@ -1120,3 +1120,62 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+
+      # Directly elected municipal mayors confirmed on the November 3, 2026 general ballot.
+      - key: 'municipal-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: null
+          unit_keys:
+            - 'census:101966'
+            - 'census:124238'
+            - 'census:124245'
+            - 'census:161594'
+            - 'census:161595'
+            - 'census:161642'
+            - 'census:161712'
+            - 'census:161714'
+            - 'census:193144'
+            - 'census:194771'
+            - 'census:212221'
+            - 'census:214785'
+            - 'census:217915'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'Each municipal legislative body shall be elective.'
+            citation: 'Art. VIII, § 2(b), Fla. Const.'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
