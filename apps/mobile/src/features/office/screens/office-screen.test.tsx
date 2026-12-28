@@ -1,5 +1,5 @@
 import { createI18n, officePageMeta, typeRoles } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useContext, useEffect, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
@@ -33,6 +33,7 @@ import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import { resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
+import { emptySections } from '@/test/empty-sections';
 import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -3316,10 +3317,11 @@ describe('the office in depth', () => {
       const pay = screen.getByTestId('office.field-payAmountCents');
       expect(nameOf(pay)).toBe('Pay a year, plus benefits: $52,900. Last confirmed Mar 2.');
       expect(pay.textContent).toContain('$52,900');
-      expect(pay.textContent).toContain('Last confirmed Mar 2.');
+      // The month and the day of a drawn date stay on one line.
+      expect(pay.textContent).toContain('Last confirmed Mar\u00a02.');
       // So does each of the other facts that is past its date.
       expect(screen.getByTestId('office.field-hoursPerWeek').textContent).toContain(
-        'Last confirmed Mar 2.',
+        'Last confirmed Mar\u00a02.',
       );
       // Disputed and stale: the caption says the sources differ, and the value stays.
       const budget = screen.getByTestId('office.proof-open-budget');
@@ -3985,7 +3987,9 @@ describe('what it takes to win, how to run and how to support', () => {
       ],
     ]);
     expect(support.textContent).toContain('example.test');
-    expect(support.textContent).toContain('Links from an official filing, checked Nov 9, 2026.');
+    expect(support.textContent).toContain(
+      'Links from an official filing, checked Nov\u00a09, 2026.',
+    );
     expect(screen.queryByTestId('office.support-1')).toBeNull();
   });
 
@@ -5009,5 +5013,125 @@ describe('sharing from the office page', () => {
     expect(size.buttonSmall + parseFloat(marginTop) + parseFloat(marginBottom)).toBeLessThanOrEqual(
       typeRoles.eyebrow.lineHeight,
     );
+  });
+});
+
+describe('an office with little on file', () => {
+  /** The page as a visitor reads it, who may choose one issue, built from the office alone. */
+  function read(office: OfficeDetail): void {
+    const { posts, share, shareMenu, menu, report, block, repostFlow, publicPage, issues } = dataOf(
+      fixtures.officeSignedOut,
+    );
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...{ posts, share, shareMenu, menu, report, block, repostFlow, office, publicPage },
+        input: {
+          office,
+          now: NOW,
+          issues,
+          signedIn: false,
+          allCandidates: null,
+          fieldReport: { status: 'idle', errorCode: null, submit: vi.fn(), reset: vi.fn() },
+          publicPage,
+          userContentPending: false,
+          declaredRunners: { entries: [], total: 0, onShowAll: null },
+          callbacks: {
+            onRun: vi.fn(),
+            onToggleFollow: vi.fn(),
+            onToggleBookmark: vi.fn(),
+            onToggleFollowPerson: vi.fn(),
+            onShowAll: vi.fn(),
+            onSelectIssue: vi.fn(),
+            onOpenSource: vi.fn(),
+            onOpenContact: () => Promise.resolve('opened'),
+            onSignInToReport: vi.fn(),
+            onRefresh: vi.fn(),
+            onOpenMap: vi.fn(),
+          },
+        },
+      },
+    });
+  }
+  const BARE: OfficeDetail = {
+    ...dataOf(fixtures.officeAllUnknown).office,
+    placeholder: true,
+    completeness: 'minimal',
+    filingStatus: 'no_election',
+    impactMode: 'single_issue',
+    impactIssueId: null,
+    issueRelevance: [],
+    officeholders: [],
+    candidates: [],
+    declaredRunners: [],
+    declaredRunnersCount: 0,
+  };
+
+  beforeEach(() => {
+    setViewport(...COMPACT);
+  });
+
+  it('draws no head and no card around nothing, and one notice', () => {
+    for (const [width, height] of [COMPACT, EXPANDED]) {
+      setViewport(width, height);
+      read(BARE);
+      expect(emptySections()).toEqual([]);
+      expect(screen.queryByTestId('office.deal-line')).toBeNull();
+      expect(screen.queryByText(english('office:section.deal'))).toBeNull();
+      expect(screen.getAllByTestId(/^office\.notice-/u).map((it) => it.dataset['testid'])).toEqual([
+        'office.notice-placeholder',
+      ]);
+      // The line of the hero still says that the election is not known.
+      expect(screen.getByTestId('office.hero').textContent).toContain('Election not known yet');
+    }
+  });
+
+  it('draws a whole section, or none, for each one thing on file', { timeout: 120_000 }, () => {
+    const seen = new Set<string>();
+    let sections = 0;
+    for (const vm of Object.values(FIXTURES)) {
+      if (vm.status !== 'ready') continue;
+      for (const [key, value] of Object.entries(vm.data.office)) {
+        const known = JSON.stringify([key, value]);
+        if (seen.has(known) || value === null) continue;
+        seen.add(known);
+        read({ ...BARE, [key]: value });
+        expect(emptySections(), known.slice(0, 200)).toEqual([]);
+        sections = Math.max(sections, screen.queryAllByRole('heading', { level: 2 }).length);
+      }
+    }
+    expect(sections).toBeGreaterThan(1);
+  });
+
+  it('says once, in its notice, that how many hold it is not known', () => {
+    const holders = dataOf(fixtures.officeReady).office.officeholders;
+    const [holder] = holders;
+    if (holder === undefined) throw new Error('expected a holder');
+    const many = [0, 1, 2].map((index) => ({
+      ...holder,
+      person: { ...holder.person, id: `${holder.person.id}-${String(index)}` },
+    }));
+    for (const officeholders of [[], [holder], many]) {
+      const office = { ...BARE, seatsKnown: false, officeholders };
+      read(office);
+      expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+      expect(emptySections()).toEqual([]);
+      expect(screen.queryByText(english('office:section.holders')) === null).toBe(
+        officeholders.length === 0,
+      );
+      // Where the details of the office are known, the number is a gap of its own.
+      read({ ...office, placeholder: false });
+      expect(screen.getByTestId('office.seats-not-known').textContent).toBe(
+        english('office:holder.seatsNotKnown'),
+      );
+    }
+  });
+
+  it('lets a visitor choose its issue where one is on file', () => {
+    const { issueRelevance } = dataOf(fixtures.officeReady).office;
+    read({ ...BARE, issueRelevance: issueRelevance.slice(0, 1) });
+    expect(screen.getByTestId('office.deal-line').textContent).not.toBe('');
   });
 });

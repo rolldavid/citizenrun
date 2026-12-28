@@ -206,6 +206,8 @@ describe('the notices', () => {
     expect(keysOf({ partySelection: 'caucus' })).toEqual([]);
     expect(keysOf({ partySelection: 'party_meeting' })).toEqual([]);
     expect(keysOf({ partySelection: 'primary_ballot' })).toEqual(['no-election']);
+    // Where none of the details are known, one notice says so for all of them.
+    expect(keysOf({ placeholder: true })).toEqual(['placeholder']);
   });
 
   it('a placeholder with no website offers no clerk', () => {

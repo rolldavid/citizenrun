@@ -1142,11 +1142,12 @@ export function presentNotices(
           }),
     });
   }
-  // Of an office that is no longer listed no date is looked for, and a seat filled at a caucus or a
-  // meeting has none to look for.
+  // Of an office that is no longer listed no date is looked for, a seat filled at a caucus or a
+  // meeting has none to look for, and where none of the details are known the day is one of them.
   if (
     office.filingStatus === 'no_election' &&
     office.retiredAt === null &&
+    !office.placeholder &&
     !filledWithoutFiling(office)
   ) {
     notices.push({
