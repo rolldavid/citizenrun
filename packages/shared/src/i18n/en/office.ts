@@ -335,7 +335,7 @@ export const office = {
     a11y: '{{count}} of {{total}} electoral votes win it.',
     jointTicket: 'Elected on one ticket with the President.',
     states: {
-      show: 'State by state, {{year}}',
+      show: 'How each state voted, {{year}}',
       hide: 'Hide the states',
       caption: 'State results of the {{year}} presidential election',
       state: 'State',
@@ -353,6 +353,13 @@ export const office = {
       winnerNotKnown: 'Winner not known yet',
       missing: 'No result on file yet for {{states}}.',
       notKnown: 'State results are not known yet.',
+    },
+    // The election to come: how many electoral votes each state has in it.
+    nextStates: {
+      show: 'Electoral votes by state, {{year}}',
+      hide: 'Hide the electoral votes',
+      caption: 'Electoral votes of each state in the {{year}} presidential election',
+      missing: 'The electoral votes of {{states}} are not known yet.',
     },
   },
   lean: {

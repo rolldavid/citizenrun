@@ -3406,6 +3406,31 @@ export const officePresident: OfficeViewModel = ready(
   depthData({ ...PRESIDENT_OFFICE, electorContests: electorContestsOf(true) }),
 );
 
+/** The same places before the vote: how many electors each chooses, and who printed it. */
+const NEXT_CONTESTS: readonly Contest[] = electorContestsOf(true).map((contest, index) => ({
+  ...contest,
+  id: `01890000-0000-7000-8000-${String(710000000000 + index)}`,
+  electionDate: '2028-11-07',
+  totalVotes: null,
+  marginVotes: null,
+  marginPoints: null,
+  candidates: null,
+  certified: false,
+  sourceUrl: null,
+  checkedAt: null,
+  fieldMeta: {
+    electoralVotes: proof(ELECTORAL_SOURCE, 'Fixture: the electors of each state.'),
+  },
+}));
+
+// Both elections are on file: the electors of the one to come, and how each state voted last time.
+export const officePresidentNextVote: OfficeViewModel = ready(
+  depthData({
+    ...PRESIDENT_OFFICE,
+    electorContests: [...NEXT_CONTESTS, ...electorContestsOf(true)],
+  }),
+);
+
 // No state's result is on file.
 export const officePresidentStatesNotKnown: OfficeViewModel = ready(depthData(PRESIDENT_OFFICE));
 

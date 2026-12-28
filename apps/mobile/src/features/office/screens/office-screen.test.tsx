@@ -3028,7 +3028,7 @@ describe('the office in depth', () => {
     draw(fixtures.officePresident);
     expect(screen.queryByTestId('office.state-results')).toBeNull();
     const open = screen.getByTestId('office.state-results-open');
-    expect(nameOf(open)).toBe('State by state, 2024');
+    expect(nameOf(open)).toBe('How each state voted, 2024');
     fireEvent.click(open);
     const list = screen.getByTestId('office.state-results');
     expect(within(list).getByText('Nebraska, district 2')).toBeTruthy();
@@ -3051,7 +3051,27 @@ describe('the office in depth', () => {
       ).toHaveLength(count);
     }
 
+    // Before the vote: how many electoral votes each state has, closed too, and with its own source.
+    setViewport(...COMPACT);
+    draw(fixtures.officePresidentNextVote);
+    expect(screen.queryByTestId('office.next-states')).toBeNull();
+    const next = screen.getByTestId('office.next-states-open');
+    expect(nameOf(next)).toBe('Electoral votes by state, 2028');
+    expect(follows(next, screen.getByTestId('office.state-results-open'))).toBe(true);
+    fireEvent.click(next);
+    const states = screen.getByTestId('office.next-states');
+    expect(within(states).getAllByRole('listitem')).toHaveLength(56);
+    expect(within(states).getAllByRole('listitem')[0]?.textContent).toBe(
+      'Alabama9 electoral votes',
+    );
+    expect(screen.getByTestId('office.next-states-source-0').getAttribute('href')).toBe(
+      'https://example.test/fixture-electoral-college',
+    );
+    // The two open apart.
+    expect(screen.queryByTestId('office.state-results')).toBeNull();
+
     draw(fixtures.officePresidentStatesNotKnown);
+    expect(screen.queryByTestId('office.next-states-open')).toBeNull();
     expect(screen.getByTestId('office.state-results-not-known').textContent).toBe(
       'State results are not known yet.',
     );
