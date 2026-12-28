@@ -722,6 +722,13 @@ describe('IASB membership directory', () => {
       { district: 'Oakville Grade SD 46', city: 'Grayslake', zip5: '60030', host: null },
     ];
     expect(iasbTargets(multiInput, multiAgencies, dupZip, locations)).toEqual([]);
+
+    // Ambiguous (number + city) collision across two IASB districts refuses both.
+    const dupCity: IasbDirectoryEntry[] = [
+      { district: 'West Aurora USD 129', city: 'Aurora', zip5: '60506', host: null },
+      { district: 'Aurora West Side SD 129', city: 'Aurora', zip5: '60504', host: null },
+    ];
+    expect(iasbTargets(multiInput, multiAgencies, dupCity, locations)).toEqual([]);
   });
 
   it('resolves all verified irregular IASB menu aliases while still enforcing district-number confirmation', () => {
@@ -905,5 +912,28 @@ describe('IASB membership directory', () => {
     const placed = iasbHoldings(state, targets, blocked, at);
     expect(placed).toHaveLength(6);
     expect(placed.some((h) => /Interim|Superintendent/.test(h.name))).toBe(false);
+  });
+
+  it('guards ZIP5 alignment for null-host entries while keeping legacy host-verified entries aligned', async () => {
+    const zipTarget = { ...target, host: null, city: 'Exampleton', zip5: '60120' };
+    const zipHtml =
+      '<html><head><title>Search Result Styleguide</title></head><body>' +
+      '<div id="search-results"><div class="span7"><b><div>' +
+      district +
+      '</div></b>100 Main St<br>Exampleton,  IL 60120-6543<br></div></div>' +
+      '<table class="borderJumpFull"><thead><tr><td>Name</td><td>Position</td></tr></thead><tbody>' +
+      names.map((n, i) => line(n, 'Board ' + (roles[i] ?? ''))).join('') +
+      '</tbody></table></body></html>';
+    const { state } = await rotateIasb({
+      ...options,
+      targets: [zipTarget],
+      page: () => Promise.resolve({ kind: 'ok', html: zipHtml }),
+    });
+    expect(iasbHoldings(state, [zipTarget], blocked, at)).toHaveLength(7);
+    expect(iasbHoldings(state, [{ ...zipTarget, zip5: '60199' }], blocked, at)).toEqual([]);
+
+    // Legacy host-verified entry without zip5 stays aligned when target gains zip5.
+    const { state: legacyState } = await rotateIasb(options);
+    expect(iasbHoldings(legacyState, [{ ...target, zip5: '60120' }], blocked, at)).toHaveLength(7);
   });
 });

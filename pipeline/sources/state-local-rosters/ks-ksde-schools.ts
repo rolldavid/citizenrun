@@ -74,29 +74,90 @@ const MAX_BOARD_MEMBERS = 7;
 const IsoDateSchema = z.iso.date();
 
 const BOARD_START_RE =
-  /^(?:USD\s+\d+\s+)?(?:Board\s+(?:of\s+Education\s+)?Members|Board\s+of\s+Education|School\s+Board(?:\s+Members)?)\s*:?\s*$/iu;
+  /^(?:USD\s+#?\d+\s+)?(?:Board\s+(?:of\s+Education\s+)?Members|Board\s+of\s+Education|School\s+Board(?:\s+Members)?)\s*:?\s*$/iu;
 
 const BOARD_END_RE =
-  /^(?:Key\s+Staff|Administration|Superintendent|District\s+(?:Office|Contact|Administration|Staff|Information)|Schools|Buildings?|Enrollment|Budget\s+(?:Summary|Profile|at\s+a\s+Glance)|Mill\s+Levy|Assessed\s+Valuation|General\s+Fund|Table\s+of\s+Contents)\b/iu;
+  /^(?:Key\s+(?:Administrative\s+)?Staff|Other\s+Key\s+(?:Staff|Contacts)|Staff\s*:?$|USD\s+#?\d+\s+Leadership\b|Building\s+and\s+Department\s+Contacts\b|Prepared\s+by\s*:?$|Administration\b|Superintendent\b|District\s+(?:Office(?:\s+(?:Budget\s+)?Staff)?|Contact|Administration|Staff|Information)(?:\s*:|\s*$)|Schools\b|Buildings?\b|Enrollment\b|Budget\s+(?:Summary|Profile|at\s+a\s+Glance)\b|Mill\s+Levy\b|Assessed\s+Valuation\b|General\s+Fund\b|Table\s+of\s+Contents\b|Accomplishments\b|The\s+District['’]s\s+Accomplishments\b)/iu;
 
 const STAFF_OR_SKIP_RE =
-  /\b(?:superintendent|assistant\s+superintendent|clerk\s+of\s+the\s+board|board\s+clerk|deputy\s+clerk|district\s+clerk|district\s+treasurer|business\s+manager|finance\s+director|principal|attorney|counsel|secretary|administrative\s+assistant|vacan\w*|unfilled|open|tbd|tba|pending|none|n\/a|unknown|interim|acting|former|resigned)\b/iu;
+  /\b(?:superintendent|assistant\s+superintendent|clerk|treasurer|business\s+manager|finance\s+director|principal|attorney|counsel|secretary|administrative\s+assistant|vacan\w*|unfilled|open|tbd|tba|pending|none|n\/a|unknown|interim|acting|former|resigned)\b/iu;
+
+const TABLE_HEADER_RE =
+  /^(?:position|pos\.?|district|dist\.?|seat|area|name|board\s+members?|members?|role|title|address|phone(?:\s+number)?|email|e-mail|term(?:\s+expir\w*)?)(?:[\s,/|:-]+(?:position|pos\.?|district|dist\.?|seat|area|name|board\s+members?|members?|role|title|address|phone(?:\s+number)?|email|e-mail|term(?:\s+expir\w*)?))+$/iu;
 
 const CONTACT_LINE_RE =
-  /(?:@|https?:\/\/|www\.|\bP\.?\s*O\.?\s*Box\b|\bBox\s+\d+\b|\bRR\s*\d|\bR\.?R\.?\s*\d|\bRoute\s+\d|\bHwy\.?\s+\d|\bKS\s+\d{5}\b|\bKansas\s+\d{5}\b|\(\d{3}\)\s*\d{3}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|^\d{1,6}\s+[A-Za-z])/iu;
-
-const INLINE_CONTACT_CUT_RE =
-  /\s*(?:,?\s*\d{1,6}\s+[A-Za-z0-9.'# -]+(?:\b(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Blvd|Cir|Circle|Way|Pl|Place|Trl|Trail|Ter|Terrace|Pkwy|Hwy|Highway|N|S|E|W)\b\.?)|,?\s*P\.?\s*O\.?\s*Box\b|,?\s*RR\s*\d|,?\s*Box\s+\d+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|\(\d{3}\)\s*\d{3}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|https?:\/\/\S+).*$/iu;
+  /(?:@|https?:\/\/|www\.|\bP\.?\s*O\.?\s*Box\b|\bBox\s+\d+\b|\bRR\s*\d|\bR\.?R\.?\s*\d|\bRoute\s+\d|\bHwy\.?\s+\d|\bKS\.?\s+\d{5}\b|\bKansas\s+\d{5}\b|,\s*(?:KS\.?|Kansas)(?:\b|$)|\b\d{5}(?:-\d{4})?\b|\(\d{3}\)\s*\d{3}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|^\d{3}-\d{4}$|^\d{1,6}\s*[A-Za-z]|^(?:e-?mail|phone|ph\.?#?|cell|fax|address|mailing\s+address)\s*:?\s*$|^e-?mail\s+|\b[a-z0-9-]+\.(?:org|edu|gov|com|net|us)\b)/iu;
 
 const ROLE_PATTERNS: readonly (readonly [RegExp, string])[] = [
-  [/\b(?:Board\s+)?Vice[- ]?President\b/iu, 'Vice President'],
-  [/\b(?:Board\s+)?President\b/iu, 'President'],
+  [/\b(?:Board\s+of\s+Education|Board|BOE)\s+Vice\s*[-–—]?\s*President\b/iu, 'Vice President'],
+  [/\b(?:Board\s+of\s+Education|Board|BOE)\s+President\b/iu, 'President'],
+  [/\bVice\s*[-–—]?\s*President\b/iu, 'Vice President'],
+  [
+    /\b(?:Vice\s*[-–—]?\s*Pres\.?|V\.?\s*Pres\.?|V\.?\s*P\.?)(?=\s|$|[),;:\-–—])/iu,
+    'Vice President',
+  ],
+  [/\bPresident\b/iu, 'President'],
+  [/\bVice\s*[-–—]?\s*Chair(?:person|man|woman)?\b/iu, 'Vice Chair'],
   [/\b(?:Board\s+)?Chair(?:person|man|woman)?\b/iu, 'Chair'],
-  [/\bVice[- ]?Chair(?:person|man|woman)?\b/iu, 'Vice Chair'],
+  [/\(\s*VP\s*\)/iu, 'Vice President'],
+  [/\(\s*P\s*\)/iu, 'President'],
 ];
 
 const SEAT_RE =
-  /\b(At[- ]Large|Position\s+[0-9A-Za-z]+|Sub[- ]?District\s+[0-9A-Za-z]+|District\s+[0-9A-Za-z]+|Member\s+District\s+[0-9A-Za-z]+|Seat\s+[0-9A-Za-z]+|Area\s+[0-9A-Za-z]+)\b/iu;
+  /\b(Member[- ]?At[- ]Large|At[- ]Large|(?:North(?:east|west)?|South(?:east|west)?|East|West)\s+Area|Position\s+#?[0-9A-Za-z]+|Pos\.?\s*#?[0-9A-Za-z]+|Sub[- ]?District\s+#?[0-9A-Za-z]+|Member\s+District\s+#?[0-9A-Za-z]+|District\s+#?[0-9A-Za-z]+|Seat\s+#?[0-9A-Za-z]+|Area\s+#?[0-9A-Za-z]+)\b/iu;
+
+const BOARD_LABEL_RE =
+  /\b(?:Board\s+of\s+Education\s+Members?|Board\s+of\s+Education|Board\s+Members?|Members?|Trustee|BOE|USD\s+#?\d+)\b/giu;
+
+const EDGE_PUNCT_RE =
+  /^[\u2022\u25CF\u25E6\uF075*\-–—~:=,;|/()[\]]+|[\u2022\u25CF\u25E6\uF075*\-–—~:=,;|/()[\]]+$/gu;
+
+function stripInlineContact(raw: string): string {
+  let s = raw;
+  // Strip parenthesized email or phone before cutting trailing contact fields.
+  s = s.replace(/\(\s*[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]*(?:\.[A-Za-z]{2,})?\s*\)/gu, ' ');
+  s = s.replace(/\(\s*(?:\(\d{3}\)\s*|\d{3}[-.\s]?)\d{3}[-.\s]?\d{4}\s*\)/gu, ' ');
+  // Cut trailing email (with optional `Email:` label or split lowercase local-part before `@`).
+  s = s.replace(
+    /(?:[,;:\-–—/|•\uF075~.\u2026\s]+)?\be-?mail\s*:?\s*(?:[A-Za-z0-9._%+-]+\s*)?@.*$/iu,
+    '',
+  );
+  s = s.replace(
+    /(?:[,;:\-–—/|•\uF075~.\u2026\s]+)?(?:\b[a-z][a-z0-9._%+-]*\s+@[A-Za-z0-9.-]*|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]*).*$/u,
+    '',
+  );
+  // Cut trailing phone (with optional `Ph.`, `PH#`, `Phone:`, `Cell:`, `C:` prefix).
+  s = s.replace(
+    /(?:[,;:\-–—/|•\uF075~.\u2026\s]+)?(?:(?:ph\.?#?|phone|cell|tel\.?|[CHW]:)\s*:?\s*)?(?:\(\d{3}\)\s*\d{3}[-.\s]*\d{4}|\b\d{3}[-.\s]+\d{3}[-.\s]+\d{4}\b).*$/iu,
+    '',
+  );
+  // Cut trailing URL, PO Box, rural route, or street address.
+  s = s.replace(/(?:[,;:\-–—/|•\uF075~.\u2026\s]+)?(?:https?:\/\/|www\.)\S+.*$/iu, '');
+  s = s.replace(
+    /(?:[,;:\-–—/|•\uF075~.\u2026\s]+)?(?:\bP\.?\s*O\.?\s*Box\b|\bBox\s+\d+\b|\bR\.?R\.?\s*\d|\bRoute\s+\d).*$/iu,
+    '',
+  );
+  s = s.replace(/(?:\.{3,}|\u2026+)\s*\d{1,6}\s+.*$/u, '');
+  s = s.replace(
+    /(?:[,;:\-–—/|•\uF075~.\u2026\s]+)\d{1,6}\s+[A-Za-z0-9.'#, -]+(?:\b(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Blvd|Cir|Circle|Way|Pl|Place|Trl|Trail|Ter|Terrace|Pkwy|Hwy|Highway|Pass|Loop)\b\.?|,\s*(?:KS\.?|Kansas)\b|\b\d{5}\b).*$/iu,
+    '',
+  );
+  // Cut trailing term-expiration metadata or date ranges.
+  s = s.replace(/(?:[,;:\-–—/|•\s]+)?\b(?:Term\s+Exp(?:ires?|\.?)|Expires?|Exp\.?)\b.*$/iu, '');
+  s = s.replace(
+    /(?:[,;:\-–—/|•\s]+)?\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}.*$/iu,
+    '',
+  );
+  return words(s);
+}
+
+function isRoleOrSeatOnly(seg: string): boolean {
+  let s = seg;
+  for (const [pattern] of ROLE_PATTERNS) s = s.replace(pattern, ' ');
+  for (let i = 0; i < 3; i += 1) s = s.replace(SEAT_RE, ' ');
+  s = s.replace(BOARD_LABEL_RE, ' ');
+  return words(s.replace(/[\u2022\u25CF\u25E6\uF075*\-–—~:=,;|/()[\].\u2026]+/gu, ' ')) === '';
+}
 
 export type KsdeDistrict = {
   readonly orgNo: string;
@@ -206,13 +267,23 @@ function groupPdfLines(items: readonly PdfItem[]): PdfLine[] {
   });
 }
 
+type PdfSegment = {
+  readonly text: string;
+  readonly startX: number;
+  readonly endX: number;
+};
+
 /**
  * Extracts text lines belonging to the `Board Members` column/section on a PDF page, isolating
- * side-by-side `Key Staff` or contact columns when they share the same y-range.
+ * side-by-side `Key Staff` or contact columns when they share the same y-range. Strips inline
+ * contact fields before testing each cell so names sharing a cell with an email, phone, or street
+ * address are preserved while contact-only cells still drop. Returns an empty list when the
+ * section uses a multi-column grid of names so grids are held for review rather than joined.
  */
 export function extractKsdeBoardSectionLines(pages: readonly (readonly PdfItem[])[]): string[] {
   const lines: string[] = [];
   let inSection = false;
+  let multiColNameRows = 0;
 
   for (const page of pages) {
     if (page.length === 0) continue;
@@ -241,34 +312,76 @@ export function extractKsdeBoardSectionLines(pages: readonly (readonly PdfItem[]
         break;
       }
 
-      // If a row prints Name on the left and Address/Phone/Email in a far-right column, keep only
-      // the non-contact cells by checking each item group separated by wide horizontal gaps.
-      const segments: string[] = [];
+      // Split wide horizontal gaps into cells, cut inline contact from each cell before testing
+      // for contact/PII, and drop contact-only cells.
+      const segObjs: PdfSegment[] = [];
       let currentSeg: PdfItem[] = [];
       for (const item of line.items) {
         const prev = currentSeg.at(-1);
         if (prev !== undefined && item.x - (prev.x + prev.width) > 35) {
-          segments.push(words(currentSeg.map((i) => i.str).join(' ')));
+          segObjs.push({
+            text: words(currentSeg.map((i) => i.str).join(' ')),
+            startX: currentSeg[0]?.x ?? 0,
+            endX: prev.x + prev.width,
+          });
           currentSeg = [item];
         } else {
           currentSeg.push(item);
         }
       }
       if (currentSeg.length > 0) {
-        segments.push(words(currentSeg.map((i) => i.str).join(' ')));
+        const last = currentSeg.at(-1);
+        segObjs.push({
+          text: words(currentSeg.map((i) => i.str).join(' ')),
+          startX: currentSeg[0]?.x ?? 0,
+          endX: last !== undefined ? last.x + last.width : 0,
+        });
       }
 
-      const safeSegments = segments.filter(
-        (seg) => seg !== '' && !CONTACT_LINE_RE.test(seg) && !looksPersonal(seg),
-      );
-      if (safeSegments.length > 0) {
-        lines.push(words(safeSegments.join(' ')));
+      const safeSegs: PdfSegment[] = [];
+      for (const segObj of segObjs) {
+        const stripped = stripInlineContact(segObj.text);
+        if (stripped === '' || CONTACT_LINE_RE.test(stripped) || looksPersonal(stripped)) {
+          continue;
+        }
+        safeSegs.push({ ...segObj, text: stripped });
+      }
+      if (safeSegs.length === 0) continue;
+
+      // Hold multi-column name grids (2+ distinct cells on one row that each parse as a name)
+      // rather than joining separate people into one name.
+      const nameSegs = safeSegs.filter((s) => parseMemberLine(s.text) !== null);
+      if (nameSegs.length >= 2) {
+        multiColNameRows += 1;
+        continue;
+      }
+
+      // If an earlier cell already parses as a complete name and a far-right column (> 100pt gap)
+      // carries neither a role nor a seat label (e.g. a bare town name), drop the far-right cell.
+      const kept: string[] = [];
+      let foundNameEndX: number | null = null;
+      for (const seg of safeSegs) {
+        if (
+          foundNameEndX !== null &&
+          seg.startX - foundNameEndX > 100 &&
+          !isRoleOrSeatOnly(seg.text)
+        ) {
+          continue;
+        }
+        kept.push(seg.text);
+        if (foundNameEndX === null && parseMemberLine(seg.text) !== null) {
+          foundNameEndX = seg.endX;
+        }
+      }
+      if (kept.length > 0) {
+        lines.push(words(kept.join(' ')));
       }
     }
 
     if (lines.length > 0 && !inSection) break;
   }
 
+  if (multiColNameRows > 0) return [];
   return lines;
 }
 
@@ -277,10 +390,9 @@ function parseMemberLine(rawLine: string): {
   readonly role: string | null;
   readonly seat: string | null;
 } | null {
-  if (CONTACT_LINE_RE.test(rawLine)) return null;
-
-  let text = words(rawLine.replace(INLINE_CONTACT_CUT_RE, ''));
-  if (text === '' || looksPersonal(text) || STAFF_OR_SKIP_RE.test(text)) return null;
+  let text = stripInlineContact(rawLine);
+  if (text === '' || CONTACT_LINE_RE.test(text) || looksPersonal(text)) return null;
+  if (TABLE_HEADER_RE.test(text) || STAFF_OR_SKIP_RE.test(text)) return null;
 
   let role: string | null = null;
   for (const [pattern, canonical] of ROLE_PATTERNS) {
@@ -292,24 +404,33 @@ function parseMemberLine(rawLine: string): {
   }
 
   let seat: string | null = null;
-  const seatMatch = SEAT_RE.exec(text);
-  if (seatMatch?.[1]) {
-    seat = words(seatMatch[1]).replace(/\bAt-Large\b/iu, 'At-Large');
+  for (let i = 0; i < 3; i += 1) {
+    const seatMatch = SEAT_RE.exec(text);
+    if (!seatMatch?.[1]) break;
+    const foundSeat = words(seatMatch[1]).replace(/\bAt-Large\b/iu, 'At-Large');
+    if (seat === null) seat = foundSeat;
     text = words(text.replace(SEAT_RE, ' '));
   }
 
-  // Strip generic board labels, bullets, punctuation separators, and honorifics.
+  // Strip generic board labels, empty parens/brackets, and dot-leaders; tidy blanks BEFORE
+  // trimming closing commas and punctuation so `Name, Member` keeps `Name`.
   text = words(
     text
-      .replace(/\b(?:Board\s+Member|Member|Trustee|BOE|USD\s+\d+)\b/giu, ' ')
-      .replace(/^(?:Hon\.?|Honorable|Dr\.?|Rev\.?|Mr\.?|Mrs\.?|Ms\.?)\s+/iu, '')
-      .replace(/^[\u2022\u25CF\u25E6*\-–—:,;|/()[\]]+|[\u2022\u25CF\u25E6*\-–—:,;|/()[\]]+$/gu, '')
-      .replace(/\s*[-–—:|/]\s*$/u, '')
-      .replace(/^\s*[-–—:|/]\s*/u, ''),
+      .replace(BOARD_LABEL_RE, ' ')
+      .replace(/\(\s*\)|\[\s*\]/gu, ' ')
+      .replace(/\.{2,}|\u2026+/gu, ' '),
   );
+  text = words(text.replace(EDGE_PUNCT_RE, ''));
+  text = words(
+    text.replace(/^(?:(?:Hon|Dr|Rev|Mr|Mrs|Ms)\.\s*|(?:Hon|Honorable|Dr|Rev|Mr|Mrs|Ms)\s+)/iu, ''),
+  );
+  text = words(text.replace(EDGE_PUNCT_RE, ''));
 
-  // Drop trailing ", City" or ", City, KS" if a town name remained on the line.
-  const commaParts = text.split(',').map((part) => words(part));
+  // Drop trailing ", City" or ", Delegate/Rep" if extra comma-separated metadata remained.
+  const commaParts = text
+    .split(',')
+    .map((part) => words(part))
+    .filter((part) => part !== '');
   if (
     commaParts.length >= 2 &&
     commaParts[0] &&
@@ -318,6 +439,8 @@ function parseMemberLine(rawLine: string): {
   ) {
     text = commaParts[0];
   }
+
+  text = words(text.replace(/[,;:\-–—~=|/()[\]]+$/gu, ''));
 
   if (text === '' || /\d|@/u.test(text) || looksPersonal(text) || STAFF_OR_SKIP_RE.test(text)) {
     return null;
@@ -381,7 +504,7 @@ export function parseKsdeProfileBoard(
     const holder = holderName(member.name);
     if (holder === null) continue;
     const quoteParts = [
-      `USD ${district.usdNumber} ${district.name}`,
+      unitName,
       'Board Members',
       holder.full,
       ...(member.role ? [member.role] : []),

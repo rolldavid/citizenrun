@@ -7,6 +7,9 @@
 // POSITIONS`, `Vote for not more than 3`). Refuses ballot measures, levies, millages, bonds, and
 // titles without explicit term qualifiers; never guesses.
 
+import { parseContestTerm } from './contest-term.ts';
+import type { ParseContestTermOptions } from './contest-term.ts';
+
 export type OhMiTermKind = 'full' | 'short';
 
 export type OhMiLocalContestTerm = {
@@ -41,24 +44,6 @@ const MEASURE_REJECT_RE =
 
 const DATE_GROUP = String.raw`(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})`;
 
-const YEARS_RE =
-  /\b(\d{1,2}|one|two|three|four|five|six|eight)[- ]*(?:\(\d{1,2}\)[- ]*)?(?:year|yr)s?(?:\s+(?:full|unexpired|partial|short))?\s+terms?\b|\b(\d{1,2}|one|two|three|four|five|six|eight)[- ]*(?:year|yr)s?\b/iu;
-
-const SHORT_TERM_RE =
-  /\b(?:unexp(?:ired)?|partial|short|remainder|balance\s+of|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b|\bUTE\b/iu;
-
-const FULL_TERM_RE = /\b(?:full\s+term|FTC)\b/iu;
-
-const START_DATE_RE = new RegExp(
-  String.raw`(?:(?:full\s+)?term\s+)?(?:commencing|beginning|starting|effective|\bFTC)\s*(?:on\s*)?${DATE_GROUP}`,
-  'iu',
-);
-
-const END_DATE_RE = new RegExp(
-  String.raw`(?:(?:unexpired|partial|short)\s+term\s+)?(?:ending|expir(?:ing|es)?|ends|\bUTE)\s*(?:on\s*)?${DATE_GROUP}`,
-  'iu',
-);
-
 const MI_POSITIONS_RE =
   /\(\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s*\)\s*positions?\b|\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+positions?\b/iu;
 
@@ -66,7 +51,7 @@ const VOTE_FOR_RE =
   /\b(?:vote\s+for\s+(?:not\s+more\s+than\s+|up\s+to\s+|no\s+more\s+than\s+)?|elect\s+)(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b/iu;
 
 const SINGLE_SEAT_TERM_QUALIFIER_RE =
-  /\b(?:(?:full\s+)?term\s+commencing|FTC|unexpired\s+term(?:\s+ending)?|UTE|partial\s+term\s+ending|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b/iu;
+  /\b(?:(?:full\s+)?term\s+commencing|unexp\w*\s+term(?:\s+ending)?|unepired\s+term|unexpried\s+term|partial\s+term\s+ending|to\s+fill\s+(?:a\s+|the\s+)?vacancy)\b|(?<![A-Za-z])(?:FTC|UTE|TFV)(?![A-Za-z])/iu;
 
 const STRIP_QUALIFIERS: readonly RegExp[] = [
   /\s+files\s+(?:in\s+.+?\s+|with\s+)county\s*$/iu,
@@ -92,24 +77,6 @@ function parseSmallNumber(raw: string | undefined): number | null {
   return Number.isInteger(parsed) ? parsed : null;
 }
 
-function parseUsDate(match: RegExpExecArray | null): string | null {
-  if (match === null || !match[1] || !match[2] || !match[3]) return null;
-  const month = Number(match[1]);
-  const day = Number(match[2]);
-  const rawYear = Number(match[3]);
-  const year = match[3].length === 2 ? 2000 + rawYear : rawYear;
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  const check = new Date(Date.UTC(year, month - 1, day));
-  if (
-    check.getUTCFullYear() !== year ||
-    check.getUTCMonth() + 1 !== month ||
-    check.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
 /** Strips trailing OH/MI term, position, filing-county, and vote-for qualifiers from a contest heading. */
 export function stripOhMiTermQualifiers(title: string): string {
   let current = title.replace(/\s+/gu, ' ').trim();
@@ -129,23 +96,14 @@ export function stripOhMiTermQualifiers(title: string): string {
  * and seat count from a ballot title. Returns `null` for ballot measures or titles carrying no
  * explicit term or seat-position qualifier.
  */
-export function extractOhMiContestTerm(title: string): OhMiLocalContestTerm | null {
+export function extractOhMiContestTerm(
+  title: string,
+  options?: ParseContestTermOptions,
+): OhMiLocalContestTerm | null {
   const cleaned = title.replace(/\s+/gu, ' ').trim();
   if (cleaned === '' || MEASURE_REJECT_RE.test(cleaned)) return null;
 
-  const yearsMatch = YEARS_RE.exec(cleaned);
-  const rawYears = yearsMatch?.[1] ?? yearsMatch?.[2];
-  let years: number | null = null;
-  if (rawYears !== undefined) {
-    const parsed = parseSmallNumber(rawYears);
-    if (parsed === null || parsed < 1 || parsed > 15) return null;
-    years = parsed;
-  }
-
-  const startDate = parseUsDate(START_DATE_RE.exec(cleaned));
-  const endDate = parseUsDate(END_DATE_RE.exec(cleaned));
-  const isShort = SHORT_TERM_RE.test(cleaned);
-  const isFull = FULL_TERM_RE.test(cleaned);
+  const parsed = parseContestTerm(cleaned, options);
 
   const posMatch = MI_POSITIONS_RE.exec(cleaned);
   const voteForMatch = VOTE_FOR_RE.exec(cleaned);
@@ -156,9 +114,7 @@ export function extractOhMiContestTerm(title: string): OhMiLocalContestTerm | nu
       ? parsedPositions
       : null;
 
-  const hasTermSignal =
-    years !== null || startDate !== null || endDate !== null || isShort || isFull;
-  if (!hasTermSignal && positions === null) {
+  if (parsed === null && positions === null) {
     return null;
   }
 
@@ -166,10 +122,10 @@ export function extractOhMiContestTerm(title: string): OhMiLocalContestTerm | nu
     positions === null && SINGLE_SEAT_TERM_QUALIFIER_RE.test(cleaned);
 
   return {
-    kind: isShort ? 'short' : 'full',
-    years,
-    startDate,
-    endDate,
+    kind: parsed?.kind ?? 'full',
+    years: parsed?.years ?? null,
+    startDate: parsed?.start ?? null,
+    endDate: parsed?.end ?? null,
     positions,
     singleSeatByTermQualifier,
     strippedTitle: stripOhMiTermQualifiers(cleaned),

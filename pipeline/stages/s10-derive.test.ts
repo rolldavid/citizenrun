@@ -1,3 +1,10 @@
+import { repoRoot } from './shared/repo.ts';
+import { evaluateTermStart } from '../templates/term-start.ts';
+import type { StateTemplate } from '../templates/schema.ts';
+import { StateTemplateSchema } from '../templates/schema.ts';
+import { readTemplateFile } from '../templates/load.ts';
+import { parseYamlWith } from '../lib/yaml.ts';
+import { rosterSnapshotKey, rosterStateKey } from './local/state.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -20,11 +27,18 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { TermStartRule } from '../templates/schema.ts';
 import { writeHolderBaseline } from './derive/baseline.ts';
 import { deriveHolders } from './derive/holders.ts';
-import { DerivedFactSchema, ElectRowSchema } from './derive/output.ts';
+import {
+  DerivedFactSchema,
+  ElectRowSchema,
+  S10_DERIVE_FILES,
+  SeatStateRowSchema,
+  TurnoverEvidenceRowSchema,
+} from './derive/output.ts';
 import { UNOPPOSED_WINNERS_FILE, toUnopposedEvidenceRow } from './derive/unopposed-holders.ts';
 import {
   COUNCIL_2,
   COUNCIL_3,
+  COUNCIL_4,
   DEPS,
   DISTRICT_1,
   HOUSE_1,
@@ -43,6 +57,7 @@ import {
   resolveTermStarts,
   s10Derive,
 } from './s10-derive.ts';
+import { CONTEST_TERMS } from './shared/contest-terms.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
@@ -1311,5 +1326,716 @@ describe('s10-derive', () => {
       term_end: '2031-01-04',
     });
     expect(withBaseline.stageCounts['derived_replaced_sourced']).toBe(1);
+  });
+
+  it('loads Stage 7 contest_terms sidecar rows and applies printed ballot-title term_end in deriveHolders', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const { known, results } = fixtureRows();
+    const janStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const shortBoard = 'zz-district-short-term';
+    const shortResultKey = `${shortBoard}|2025-11-04|special|`;
+    await writeOutput(bucket, 's02-known', {
+      ...known,
+      offices: [...known.offices, office(shortBoard, { seats: 1, term_years: 4 })],
+      [OFFICE_REFS_FILE]: [
+        OfficeRefRowSchema.parse({
+          slug: shortBoard,
+          identity: `census:990001|city-council|tiger:place:99001`,
+          origin: 's02-known',
+          template_key: null,
+          office_type_id: 'city-council',
+          jurisdiction_key: 'state:ZZ',
+          jurisdiction_kind: 'state',
+          district_key: 'tiger:place:99001',
+          county_geoid: null,
+          party: null,
+          party_selection: null,
+          partisan: false,
+          schedule: 'zz_city_general',
+          track_set: 'zz_nonpartisan',
+          stagger: [],
+          stagger_group: null,
+          seats: 1,
+          body_size: null,
+          term_years: 4,
+          pay_annual_cents: null,
+          pay_range: null,
+          template_seats: null,
+          population: null,
+          term_start: janStart,
+        }),
+      ],
+    });
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        ...results,
+        result(shortBoard, '2025-11-04', {
+          source_key: shortResultKey,
+          kind: 'special',
+          candidates: [{ name: 'Devon Brooks', party: null, votes: 920, winner: true }],
+        }),
+      ],
+      [CONTEST_TERMS]: [
+        {
+          result_key: shortResultKey,
+          kind: 'short',
+          years: null,
+          start: null,
+          end: '2027-12-31',
+          end_year: 2027,
+        },
+      ],
+    });
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const derived = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    const shortHolder = derived.find((h) => h.office_key === shortBoard);
+    expect(shortHolder).toBeDefined();
+    expect(shortHolder?.since).toBeNull();
+    expect(shortHolder?.term_end).toBe('2027-12-31');
+  });
+
+  it('keeps s02-known settings.yml vacancies empty without writing vacant_seats_up_next or auto-filling after vacant_until', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    await writeOutput(bucket, 's02-known', {
+      offices: [
+        office(HOUSE_1, {
+          office_type_id: 'us-house',
+          seats: 1,
+          seats_up_next: 1,
+          term_years: 2,
+        }),
+      ],
+      officeholders: [],
+      people: [],
+      vacancies: [
+        {
+          office_key: HOUSE_1,
+          source: 'openstates-settings',
+          status: 'vacant',
+          vacated_on: '2026-12-21',
+          vacant_until: '2027-01-03',
+          source_url: 'https://github.com/openstates/people/blob/main/settings.yml',
+          checked_at: '2026-12-27T12:00:00.000Z',
+        },
+      ],
+    });
+    const base = fixtureRows();
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        ...base.results,
+        result(HOUSE_1, '2024-11-05', {
+          candidates: [{ name: 'Alex Prior', party: null, votes: 85000, winner: true }],
+        }),
+      ],
+    });
+    // On 2026-12-27 (before vacant_until): prior winner is NOT re-seated and vacant_seats_up_next is NOT emitted.
+    const decCtx = filingsRunContext({ bucket, now: '2026-12-27T12:00:00.000Z' });
+    expect((await runStage(module, decCtx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const decHolders = (await rows(bucket, 'officeholders', BOfficeholderSchema)).filter(
+      (row) => row.office_key === HOUSE_1,
+    );
+    expect(decHolders).toEqual([]);
+    const decFacts = await rows(bucket, 'facts', DerivedFactSchema);
+    expect(decFacts.filter((f) => f.key === HOUSE_1 && f.field === 'vacant_seats_up_next')).toEqual(
+      [],
+    );
+    expect(await counts(bucket)).toMatchObject({ seat_vacant_active: 1, seat_empty: 1 });
+
+    // On 2027-01-04 (after vacant_until passes): opens a review question without auto-filling the seat.
+    const janCtx = filingsRunContext({ bucket, now: '2027-01-04T12:00:00.000Z' });
+    expect((await runStage(module, janCtx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const janHolders = (await rows(bucket, 'officeholders', BOfficeholderSchema)).filter(
+      (row) => row.office_key === HOUSE_1,
+    );
+    expect(janHolders).toEqual([]);
+    expect(await counts(bucket)).toMatchObject({ seat_vacancy_review_due: 1 });
+  });
+
+  it('passes s09-local stated vacancies into vacantOffices and persists seat_states without touching vacant_seats_up_next for seat events', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const base = fixtureRows();
+    // Add a 2024 certified winner on COUNCIL_4, which has a Legistar stated vacancy from 2027-02-01.
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        ...base.results,
+        result(COUNCIL_4, '2024-11-05', {
+          candidates: [{ name: 'Jordan Prior', party: null, votes: 900, winner: true }],
+        }),
+      ],
+    });
+    const withEvents = makeS10Derive({
+      ...DEPS,
+      seatEvents: () =>
+        Promise.resolve([
+          {
+            office_key: SHERIFF,
+            seat_label: null,
+            state: 'leaves_on',
+            effective_on: '2027-04-01',
+            vacant_until: null,
+            vacant_seats_count: null,
+            person_key: 'legistar:zz-county:101',
+            person_name: 'Alex Morgan',
+            source: 'official-act',
+            basis: 'announced_resignation',
+            source_url: 'https://example.gov/resignations/sheriff',
+            quote: 'Sheriff resigns effective April 1, 2027.',
+            checked_at: '2027-03-19T12:00:00.000Z',
+          },
+          {
+            office_key: HOUSE_1,
+            seat_label: null,
+            state: 'suspended',
+            effective_on: '2027-03-10',
+            vacant_until: null,
+            vacant_seats_count: null,
+            person_key: 'bioguide:Z000001',
+            person_name: 'Pat House',
+            source: 'official-act',
+            basis: 'suspension_order',
+            source_url: 'https://example.gov/orders/suspension',
+            quote: 'Suspended effective March 10, 2027.',
+            checked_at: '2027-03-19T12:00:00.000Z',
+          },
+        ]),
+    });
+
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    expect((await runStage(withEvents, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+
+    // COUNCIL_4 Legistar vacancy blocks prior-winner auto-fill in deriveHolders.
+    const derivedHolders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(derivedHolders.filter((h) => h.office_key === COUNCIL_4)).toEqual([]);
+
+    // All three explicit seat states are stored in seat_states.ndjson.gz with effective day and proof.
+    const seatStates = await rows(bucket, S10_DERIVE_FILES.seatStates, SeatStateRowSchema);
+    expect(seatStates).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          office_key: COUNCIL_4,
+          state: 'empty_since',
+          effective_on: '2027-02-01',
+          vacant_as_of: '2027-02-01',
+          source: 'legistar',
+        }),
+        expect.objectContaining({
+          office_key: SHERIFF,
+          state: 'leaves_on',
+          effective_on: '2027-04-01',
+          vacant_as_of: null,
+          source_url: 'https://example.gov/resignations/sheriff',
+        }),
+        expect.objectContaining({
+          office_key: HOUSE_1,
+          state: 'suspended',
+          effective_on: '2027-03-10',
+          vacant_as_of: null,
+          source_url: 'https://example.gov/orders/suspension',
+        }),
+      ]),
+    );
+
+    // Neither leaves_on nor suspended emits vacant_seats_up_next facts.
+    const facts = await rows(bucket, 'facts', DerivedFactSchema);
+    expect(
+      facts.filter(
+        (f) => (f.key === SHERIFF || f.key === HOUSE_1) && f.field === 'vacant_seats_up_next',
+      ),
+    ).toEqual([]);
+  });
+
+  it('fills baselineHolderNames and turnoverEvidence from the Dec 31 roster snapshot, replaces unchanged incumbents, keeps new names, and writes turnover_evidence', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const firstMondayJan: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const unchangedSlug = 'zz-a-county-treasurer';
+    const updatedSlug = 'zz-a-county-auditor';
+    const unchangedUrl = 'https://example.gov/zz/treasurer-roster';
+    const updatedUrl = 'https://example.gov/zz/auditor-roster';
+
+    const oldTreasurer = person('roster:zz:old-treasurer', {
+      name: 'Bob Prior',
+      first_name: 'Bob',
+      last_name: 'Prior',
+    });
+    const newAuditor = person('roster:zz:new-auditor', {
+      name: 'Carol Appointee',
+      first_name: 'Carol',
+      last_name: 'Appointee',
+    });
+
+    const makeRef = (slug: string, officeTypeId: string): OfficeRefRow =>
+      OfficeRefRowSchema.parse({
+        slug,
+        identity: `census:990001|${officeTypeId}|tiger:county:99001`,
+        origin: 's04-expand',
+        template_key: null,
+        office_type_id: officeTypeId,
+        jurisdiction_key: 'census:990001',
+        jurisdiction_kind: 'county',
+        district_key: 'tiger:county:99001',
+        county_geoid: '99001',
+        party: null,
+        party_selection: null,
+        partisan: true,
+        schedule: null,
+        track_set: null,
+        stagger: [],
+        stagger_group: null,
+        seats: 1,
+        body_size: null,
+        term_years: 4,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: null,
+        population: null,
+        term_start: firstMondayJan,
+      });
+
+    await writeOutput(bucket, 's04-expand', {
+      offices: [
+        office(unchangedSlug, { office_type_id: 'county-treasurer', term_years: 4 }),
+        office(updatedSlug, { office_type_id: 'county-row-other', term_years: 4 }),
+      ],
+      [OFFICE_REFS_FILE]: [
+        makeRef(unchangedSlug, 'county-treasurer'),
+        makeRef(updatedSlug, 'county-row-other'),
+      ],
+      elections: [],
+    });
+    await writeOutput(bucket, 's09-local', {
+      people: [oldTreasurer, newAuditor],
+      officeholders: [
+        holder(unchangedSlug, oldTreasurer.source_key, {
+          since: '2023-01-02',
+          term_end: '2027-01-04',
+          field_meta: {
+            person: {
+              source_url: unchangedUrl,
+              quote: 'Treasurer Bob Prior',
+              confidence: 'medium',
+              checked_at: '2027-01-18T03:17:00.000Z',
+            },
+          },
+        }),
+        holder(updatedSlug, newAuditor.source_key, {
+          since: '2023-01-02',
+          term_end: '2027-01-04',
+          field_meta: {
+            person: {
+              source_url: updatedUrl,
+              quote: 'Auditor Carol Appointee',
+              confidence: 'medium',
+              checked_at: '2027-01-18T03:17:00.000Z',
+            },
+          },
+        }),
+      ],
+      vacancies: [],
+    });
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        result(unchangedSlug, '2026-11-03', {
+          candidates: [{ name: 'Dana Winner', party: null, votes: 3200, winner: true }],
+        }),
+        result(updatedSlug, '2026-11-03', {
+          candidates: [{ name: 'Ellis Winner', party: null, votes: 3100, winner: true }],
+        }),
+      ],
+    });
+
+    const mkDirRow = (
+      sourceUrl: string,
+      title: string,
+      fullName: string,
+      first: string,
+      last: string,
+      readOn: string,
+      firstSeenOn?: string,
+    ) => ({
+      directory: 'zz-counties',
+      unit_name: 'Fixture County',
+      unit_kind: 'county' as const,
+      office_title: title,
+      body_name: null,
+      seat: null,
+      name: fullName,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      role: null,
+      term_start: null,
+      term_end: null,
+      term_years: null,
+      body_size: null,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: sourceUrl,
+      quote: `${title} ${fullName}`,
+      read_on: readOn,
+      ...(firstSeenOn === undefined ? {} : { first_seen_on: firstSeenOn }),
+    });
+
+    // Dec 31 baseline snapshot: Bob Prior (treasurer) and Old Auditor (auditor).
+    await bucket.putBytes(
+      rosterSnapshotKey('2026-12-31', STATE, 'directories'),
+      new TextEncoder().encode(
+        JSON.stringify({
+          state: STATE,
+          source: 'directories',
+          read_on: '2026-12-31',
+          read_at: '2026-12-31T23:17:00.000Z',
+          payload: {
+            rows: [
+              mkDirRow(unchangedUrl, 'Treasurer', 'Bob Prior', 'Bob', 'Prior', '2026-12-31'),
+              mkDirRow(updatedUrl, 'Auditor', 'Old Auditor', 'Old', 'Auditor', '2026-12-31'),
+            ],
+            outcomes: { 'zz-counties': 'ok' },
+          },
+        }),
+      ),
+      'application/json',
+    );
+
+    // Jan 18 current read: treasurer page is unchanged (still Bob Prior); auditor page changed to Carol Appointee.
+    await bucket.putBytes(
+      rosterStateKey(STATE, 'directories'),
+      new TextEncoder().encode(
+        JSON.stringify({
+          state: STATE,
+          source: 'directories',
+          read_on: '2027-01-18',
+          read_at: '2027-01-18T03:17:00.000Z',
+          payload: {
+            rows: [
+              mkDirRow(unchangedUrl, 'Treasurer', 'Bob Prior', 'Bob', 'Prior', '2027-01-18'),
+              mkDirRow(
+                updatedUrl,
+                'Auditor',
+                'Carol Appointee',
+                'Carol',
+                'Appointee',
+                '2027-01-18',
+                '2027-01-12',
+              ),
+            ],
+            outcomes: { 'zz-counties': 'ok' },
+          },
+        }),
+      ),
+      'application/json',
+    );
+
+    const ctx = filingsRunContext({ bucket, now: '2027-01-18T12:00:00.000Z' });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+
+    const derived = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    // Unchanged Dec 31 incumbent Bob Prior IS replaced by certified winner Dana Winner.
+    expect(derived.map((h) => h.office_key)).toEqual([unchangedSlug]);
+    // Genuinely new post-turnover name Carol Appointee is NOT replaced!
+    expect(derived.filter((h) => h.office_key === updatedSlug)).toEqual([]);
+
+    // Turnover evidence rows are persisted for the assembler.
+    const evidenceRows = await rows(
+      bucket,
+      S10_DERIVE_FILES.turnoverEvidence,
+      TurnoverEvidenceRowSchema,
+    );
+    const unchangedEv = evidenceRows.find((r) => r.office_key === unchangedSlug);
+    const updatedEv = evidenceRows.find((r) => r.office_key === updatedSlug);
+    expect(unchangedEv).toMatchObject({
+      office_key: unchangedSlug,
+      baseline_captured_on: '2026-12-31',
+      text_changed_on: null,
+    });
+    expect(unchangedEv?.baseline_text_hash).toBe(unchangedEv?.current_text_hash);
+    expect(unchangedEv?.baseline_holder_names).toContain('bob prior');
+    expect(updatedEv).toMatchObject({
+      office_key: updatedSlug,
+      text_changed_on: '2027-01-12',
+    });
+    expect(updatedEv?.baseline_text_hash).not.toBe(updatedEv?.current_text_hash);
+  });
+
+  it('lets a 2026 newly elected winner take office on term start when s02-known vacancy proof predates term start', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    await writeOutput(bucket, 's02-known', {
+      offices: [
+        office(HOUSE_1, {
+          office_type_id: 'us-house',
+          seats: 1,
+          seats_up_next: 1,
+          term_years: 2,
+        }),
+      ],
+      officeholders: [],
+      people: [],
+      vacancies: [
+        {
+          office_key: HOUSE_1,
+          source: 'openstates-settings',
+          status: 'vacant',
+          vacated_on: '2026-12-21',
+          vacant_until: '2027-01-03',
+          source_url: 'https://github.com/openstates/people/blob/main/settings.yml',
+          checked_at: '2026-12-27T12:00:00.000Z',
+        },
+      ],
+    });
+    const base = fixtureRows();
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        ...base.results,
+        result(HOUSE_1, '2024-11-05', {
+          candidates: [{ name: 'Alex Prior', party: null, votes: 85000, winner: true }],
+        }),
+        result(HOUSE_1, '2026-11-03', {
+          candidates: [{ name: 'Morgan Winner', party: null, votes: 91000, winner: true }],
+        }),
+      ],
+    });
+
+    // On 2026-12-27: 2024 prior winner is blocked; 2026 winner stays elect.
+    const decCtx = filingsRunContext({ bucket, now: '2026-12-27T12:00:00.000Z' });
+    expect((await runStage(module, decCtx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(
+      (await rows(bucket, 'officeholders', BOfficeholderSchema)).filter(
+        (h) => h.office_key === HOUSE_1,
+      ),
+    ).toEqual([]);
+
+    // On 2027-01-04: newly elected 2026 winner takes office cleanly on term start (2027-01-03).
+    const janCtx = filingsRunContext({ bucket, now: '2027-01-04T12:00:00.000Z' });
+    expect((await runStage(module, janCtx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const janHouse = (await rows(bucket, 'officeholders', BOfficeholderSchema)).filter(
+      (h) => h.office_key === HOUSE_1,
+    );
+    expect(janHouse).toHaveLength(1);
+    expect(janHouse[0]).toMatchObject({
+      office_key: HOUSE_1,
+      since: '2027-01-03',
+      term_end: '2029-01-03',
+    });
+  });
+
+  it('resolveTermStarts gives exact January 4 to 18 statutory start days from loaded state templates', async () => {
+    const cases: readonly {
+      readonly state: string;
+      readonly templatePath: string;
+      readonly templateKey: string;
+      readonly slug: string;
+      readonly officeTypeId: string;
+      readonly expected2027: string;
+    }[] = [
+      {
+        state: 'CA',
+        templatePath: 'ca',
+        templateKey: 'attorney-general',
+        slug: 'ca-attorney-general',
+        officeTypeId: 'attorney-general',
+        expected2027: '2027-01-04',
+      },
+      {
+        state: 'CA',
+        templatePath: 'ca',
+        templateKey: 'board-of-equalization',
+        slug: 'ca-board-of-equalization-district-1',
+        officeTypeId: 'statewide-executive-other',
+        expected2027: '2027-01-04',
+      },
+      {
+        state: 'CA',
+        templatePath: 'ca',
+        templateKey: 'supreme-court',
+        slug: 'ca-supreme-court-justice',
+        officeTypeId: 'supreme-court',
+        expected2027: '2027-01-04',
+      },
+      {
+        state: 'AZ',
+        templatePath: 'az',
+        templateKey: 'corporation-commission',
+        slug: 'az-corporation-commission',
+        officeTypeId: 'statewide-executive-other',
+        expected2027: '2027-01-04',
+      },
+      {
+        state: 'MN',
+        templatePath: 'mn',
+        templateKey: 'chief-justice-of-the-supreme-court',
+        slug: 'mn-chief-justice',
+        officeTypeId: 'supreme-court',
+        expected2027: '2027-01-04',
+      },
+      {
+        state: 'NV',
+        templatePath: 'nv',
+        templateKey: 'secretary-of-state',
+        slug: 'nv-secretary-of-state',
+        officeTypeId: 'secretary-of-state',
+        expected2027: '2027-01-04',
+      },
+      {
+        state: 'FL',
+        templatePath: 'fl',
+        templateKey: 'state-attorney-circuit-1',
+        slug: 'fl-state-attorney-circuit-1',
+        officeTypeId: 'district-attorney',
+        expected2027: '2027-01-05',
+      },
+      {
+        state: 'FL',
+        templatePath: 'fl',
+        templateKey: 'county-court-judge-hendry',
+        slug: 'fl-county-court-judge-hendry-county',
+        officeTypeId: 'trial-judge',
+        expected2027: '2027-01-05',
+      },
+      {
+        state: 'SD',
+        templatePath: 'sd',
+        templateKey: 'public-utilities-commissioner',
+        slug: 'sd-public-utilities-commissioner',
+        officeTypeId: 'statewide-executive-other',
+        expected2027: '2027-01-05',
+      },
+      {
+        state: 'SC',
+        templatePath: 'sc',
+        templateKey: 'berkeley-county-supervisor',
+        slug: 'sc-berkeley-county-supervisor',
+        officeTypeId: 'county-executive',
+        expected2027: '2027-01-05',
+      },
+      {
+        state: 'NE',
+        templatePath: 'ne',
+        templateKey: 'attorney-general',
+        slug: 'ne-attorney-general',
+        officeTypeId: 'attorney-general',
+        expected2027: '2027-01-07',
+      },
+      {
+        state: 'VT',
+        templatePath: 'vt',
+        templateKey: 'attorney-general',
+        slug: 'vt-attorney-general',
+        officeTypeId: 'attorney-general',
+        expected2027: '2027-01-07',
+      },
+      {
+        state: 'LA',
+        templatePath: 'la.yaml',
+        templateKey: 'district-attorney-1',
+        slug: 'la-louisiana-district-attorney-1st-judicial-district',
+        officeTypeId: 'district-attorney',
+        expected2027: '2027-01-11',
+      },
+      {
+        state: 'CO',
+        templatePath: 'co',
+        templateKey: 'cu-regent-at-large',
+        slug: 'co-cu-regent-at-large',
+        officeTypeId: 'statewide-executive-other',
+        expected2027: '2027-01-12',
+      },
+      {
+        state: 'SC',
+        templatePath: 'sc',
+        templateKey: 'attorney-general',
+        slug: 'sc-attorney-general',
+        officeTypeId: 'attorney-general',
+        expected2027: '2027-01-13',
+      },
+      {
+        state: 'AL',
+        templatePath: 'al',
+        templateKey: 'supreme-court-chief-justice',
+        slug: 'al-supreme-court-chief-justice',
+        officeTypeId: 'supreme-court',
+        expected2027: '2027-01-18',
+      },
+      {
+        state: 'AL',
+        templatePath: 'al',
+        templateKey: 'district-attorney-circuit-1',
+        slug: 'al-district-attorney-circuit-1',
+        officeTypeId: 'district-attorney',
+        expected2027: '2027-01-18',
+      },
+      {
+        state: 'MD',
+        templatePath: 'md',
+        templateKey: 'comptroller',
+        slug: 'md-comptroller',
+        officeTypeId: 'state-treasurer',
+        expected2027: '2027-01-18',
+      },
+    ];
+    const cache = new Map<string, StateTemplate>();
+    for (const c of cases) {
+      let template = cache.get(c.templatePath);
+      if (template === undefined) {
+        const fullPath = join(repoRoot(), 'data', 'templates', c.templatePath);
+        const text = await readTemplateFile(fullPath);
+        template = parseYamlWith(text, fullPath, StateTemplateSchema);
+        cache.set(c.templatePath, template);
+      }
+      const ref = OfficeRefRowSchema.parse({
+        slug: c.slug,
+        identity: `state:${c.state}|${c.officeTypeId}|tiger:state:00`,
+        origin: 's04-expand',
+        template_key: c.templateKey,
+        office_type_id: c.officeTypeId,
+        jurisdiction_key: `state:${c.state}`,
+        jurisdiction_kind: 'state',
+        district_key: 'tiger:state:00',
+        county_geoid: null,
+        party: null,
+        party_selection: null,
+        partisan: true,
+        schedule: null,
+        track_set: null,
+        stagger: [],
+        stagger_group: null,
+        seats: 1,
+        body_size: 1,
+        term_years: 4,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: 1,
+        population: null,
+      });
+      const resolved = resolveTermStarts(
+        [office(c.slug, { office_type_id: c.officeTypeId, term_years: 4 })],
+        [ref],
+        template,
+      );
+      const rule = resolved.get(c.slug);
+      expect(rule, `${c.state}:${c.templateKey}`).toBeDefined();
+      if (rule === undefined) throw new Error(`missing term_start rule for ${c.slug}`);
+      const evaluated = evaluateTermStart(rule, 2026, { electionDate: '2026-11-03' });
+      expect(evaluated, `${c.state}:${c.templateKey}`).toEqual({
+        kind: 'exact',
+        date: c.expected2027,
+      });
+    }
   });
 });

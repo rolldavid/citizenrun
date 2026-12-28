@@ -416,6 +416,16 @@ statewide:
       quote: 'His or her term of office shall commence when his or her election is declared by the committee appointed by the Senate and House of Representatives to canvass the votes, agreeably with 17 V.S.A. § 2592, or when elected by the General Assembly pursuant to said section, and continue for a term of two years.'
       citation: '3 V.S.A. § 151'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 4
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://legislature.vermont.gov/statutes/section/03/007/00151'
+      quote: 'His or her term of office shall commence when his or her election is declared by the committee appointed by the Senate and House of Representatives to canvass the votes'
+      citation: '3 V.S.A. 151; Vt. Const. ch. II, sec. 48, 49'
     schedule: 'vt_primary_general'
     track_set: 'vt_partisan'
     partisan:

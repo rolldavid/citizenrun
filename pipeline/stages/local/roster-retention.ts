@@ -4,8 +4,9 @@
 // Also provides California statutory handover-date guards (Elections Code §§ 10507, 10554 first
 // Friday in December for special districts; Education Code § 5017 second Friday in December for
 // school and community college boards) and seat-by-seat county-list date guards.
+import { namesShareKey, parseName, type BResult } from '@citizenrun/shared';
 import { z } from 'zod';
-import type { StoredDirectories } from './state.ts';
+import type { DirectoryHolder, StoredDirectories } from './state.ts';
 import {
   LOCAL_TERM_END_HOLD_DAYS,
   evaluateLocalTermHold,
@@ -43,10 +44,206 @@ export const WV_CHARLESTON_TERM_STOP = '2027-01-04';
 /** Total directly elected municipal seats in Charleston, WV (mayor, treasurer, judge, 26 council). */
 export const WV_CHARLESTON_SEAT_COUNT = 29;
 
+/** Maximum lookback (days) before a term end date for a certified election result electing that term. */
+const CERTIFIED_TERM_RESULT_LOOKBACK_DAYS = 120;
 export type RosterTurnoverDecision =
-  | { readonly status: 'current'; readonly reason: 'in_term' | 'dated_after_term_end' }
+  | {
+      readonly status: 'current';
+      readonly reason:
+        | 'in_term'
+        | 'dated_after_term_end'
+        | 'observed_after_term_end'
+        | 'confirmed_by_result'
+        | 'refreshed_list';
+    }
   | { readonly status: 'held'; readonly termEndedOn: string }
   | { readonly status: 'expired' };
+
+export type CertifiedWinnerEntry = {
+  readonly first: string | null;
+  readonly middle: string | null;
+  readonly last: string | null;
+  readonly suffix: string | null;
+  readonly electionDate: string;
+};
+
+export type CertifiedWinnersByOffice = ReadonlyMap<string, readonly CertifiedWinnerEntry[]>;
+
+export type CertifiedTermEndMatch = 'confirmed' | 'contradicted' | 'none';
+
+const CERTIFIED_TERM_RESULT_KINDS: ReadonlySet<BResult['kind']> = new Set([
+  'general',
+  'general_runoff',
+  'special',
+]);
+
+const normTurnoverNameToken = (value: string): string =>
+  value
+    .toLowerCase()
+    .replaceAll('\u2019', "'")
+    .replace(/[^a-z0-9]/gu, '')
+    .trim();
+
+/**
+ * Indexes certified general, runoff, and special election winners by office slug so post-turnover
+ * directory rows can recognize re-elected incumbents and clear their `termEndedOn` hold mark.
+ */
+export function indexCertifiedWinnersByOffice(
+  results: readonly Pick<
+    BResult,
+    'office_key' | 'election_date' | 'kind' | 'certified' | 'candidates'
+  >[],
+): CertifiedWinnersByOffice {
+  const byOffice = new Map<string, CertifiedWinnerEntry[]>();
+  for (const result of results) {
+    if (
+      !result.certified ||
+      !CERTIFIED_TERM_RESULT_KINDS.has(result.kind) ||
+      result.candidates === null
+    ) {
+      continue;
+    }
+    for (const candidate of result.candidates) {
+      if (!candidate.winner) continue;
+      const parsed = parseName(candidate.name);
+      if (parsed.first === null || parsed.last === null) continue;
+      let list = byOffice.get(result.office_key);
+      if (list === undefined) {
+        list = [];
+        byOffice.set(result.office_key, list);
+      }
+      list.push({
+        first: parsed.first,
+        middle: parsed.middle,
+        last: parsed.last,
+        suffix: parsed.suffix,
+        electionDate: result.election_date,
+      });
+    }
+  }
+  return byOffice;
+}
+
+/**
+ * Strict first-and-last name agreement between a directory holder and a certified election winner
+ * (rejecting conflicting suffixes or conflicting full middle names while allowing middle initials).
+ */
+export function certifiedWinnerMatchesHolder(
+  holder: {
+    readonly first: string | null;
+    readonly middle: string | null;
+    readonly last: string | null;
+    readonly suffix: string | null;
+  },
+  winner: {
+    readonly first: string | null;
+    readonly middle: string | null;
+    readonly last: string | null;
+    readonly suffix: string | null;
+  },
+): boolean {
+  if (
+    holder.first === null ||
+    holder.last === null ||
+    winner.first === null ||
+    winner.last === null
+  ) {
+    return false;
+  }
+  if (!namesShareKey(holder, winner)) return false;
+  if (holder.suffix !== null && winner.suffix !== null) {
+    if (normTurnoverNameToken(holder.suffix) !== normTurnoverNameToken(winner.suffix)) {
+      return false;
+    }
+  }
+  if (holder.middle !== null && winner.middle !== null) {
+    const a = normTurnoverNameToken(holder.middle);
+    const b = normTurnoverNameToken(winner.middle);
+    if (a !== '' && b !== '' && a !== b) {
+      const initialMatches = (a.length === 1 || b.length === 1) && a[0] === b[0];
+      if (!initialMatches) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Compares a directory holder against certified election winners for `officeKey` from the election
+ * cycle preceding `termEnd` (within 120 days on or before `termEnd`):
+ * - `'confirmed'`: a certified winner for that office in that cycle matches `holder`.
+ * - `'contradicted'`: certified winner(s) exist for that office in that cycle, none matching `holder`.
+ * - `'none'`: no certified result exists for that office in that cycle.
+ */
+export function matchCertifiedWinnerForTermEnd(input: {
+  readonly officeKey: string;
+  readonly termEnd: string;
+  readonly holder: {
+    readonly first: string | null;
+    readonly middle: string | null;
+    readonly last: string | null;
+    readonly suffix: string | null;
+  };
+  readonly certifiedWinners?: CertifiedWinnersByOffice | undefined;
+}): CertifiedTermEndMatch {
+  const all = input.certifiedWinners?.get(input.officeKey);
+  if (all === undefined || all.length === 0) return 'none';
+  const endedOn = normalizeTermEndIso(input.termEnd);
+  if (endedOn === null) return 'none';
+  const endMs = Date.parse(`${endedOn}T00:00:00.000Z`);
+  if (!Number.isFinite(endMs)) return 'none';
+  const relevant = all.filter((winner) => {
+    const electionMs = Date.parse(`${winner.electionDate}T00:00:00.000Z`);
+    if (!Number.isFinite(electionMs)) return false;
+    const gapDays = (endMs - electionMs) / DAY_MS;
+    return gapDays >= 0 && gapDays <= CERTIFIED_TERM_RESULT_LOOKBACK_DAYS;
+  });
+  if (relevant.length === 0) return 'none';
+  return relevant.some((winner) => certifiedWinnerMatchesHolder(input.holder, winner))
+    ? 'confirmed'
+    : 'contradicted';
+}
+
+/**
+ * True when a state directory list shows evidence of having updated into a fresh post-term edition
+ * after `termEnd` (and on or before `today`): either an explicit `editionChangedOn` date recorded
+ * when the list's holder set changed, or at least one row on the list explicitly dated (`as_of`)
+ * or newly observed (`first_seen_on ?? read_on` on undated rows) after `termEnd`.
+ */
+export function isDirectoryListRefreshedAfter(input: {
+  readonly termEnd: string;
+  readonly today: string;
+  readonly rows: readonly Pick<DirectoryHolder, 'first_seen_on' | 'as_of' | 'read_on'>[];
+  readonly editionChangedOn?: string | null | undefined;
+}): boolean {
+  const endedOn = normalizeTermEndIso(input.termEnd);
+  if (endedOn === null) return false;
+  if (
+    input.editionChangedOn !== null &&
+    input.editionChangedOn !== undefined &&
+    /^\d{4}-\d{2}-\d{2}$/u.test(input.editionChangedOn) &&
+    input.editionChangedOn > endedOn &&
+    input.editionChangedOn <= input.today
+  ) {
+    return true;
+  }
+  for (const row of input.rows) {
+    if (row.as_of !== undefined) {
+      if (
+        /^\d{4}-\d{2}-\d{2}$/u.test(row.as_of) &&
+        row.as_of > endedOn &&
+        row.as_of <= input.today
+      ) {
+        return true;
+      }
+      continue;
+    }
+    const observed = row.first_seen_on ?? row.read_on;
+    if (/^\d{4}-\d{2}-\d{2}$/u.test(observed) && observed > endedOn && observed <= input.today) {
+      return true;
+    }
+  }
+  return false;
+}
 
 export type FixedStopTermResult = { readonly status: 'current' } | { readonly status: 'expired' };
 
@@ -186,27 +383,70 @@ export function isTermCurrentForElection(
 }
 
 /**
- * Evaluates a local directory row across a statutory term boundary:
- * - In term (`today <= termEnd`): current.
- * - Explicitly dated after `termEnd` (`asOf > termEnd` and `asOf <= today`): current.
+ * Evaluates a local directory row across a statutory term boundary per row:
+ * - In term (`today <= termEnd`): current (`in_term`).
+ * - Explicitly dated after `termEnd` (`asOf > termEnd` and `asOf <= today`): current (`dated_after_term_end`).
+ * - Confirmed re-elected by a certified election result for the new term: current (`confirmed_by_result`).
+ * - Undated row newly observed after `termEnd` (`firstSeenOn ?? readOn > termEnd`, not contradicted
+ *   by a certified result): current (`observed_after_term_end`).
+ * - Re-read after `termEnd` on a state roster list that has changed since `termEnd` (not
+ *   contradicted by a certified result): current (`refreshed_list`).
  * - Otherwise within the 60-day post-term hold: held with `termEndedOn`.
- * - Past the hold window without post-term dating: expired.
+ * - Past the hold window without post-term dating, confirmation, or refresh: expired.
  */
 export function evaluateRosterTurnover(input: {
   readonly termEnd: string | null;
   readonly today: string;
   readonly asOf?: string | null;
+  readonly firstSeenOn?: string | null;
+  readonly readOn?: string | null;
+  readonly confirmedByResult?: boolean;
+  readonly contradictedByResult?: boolean;
+  readonly listRefreshedAfterTermEnd?: boolean;
   readonly holdDays?: number;
 }): RosterTurnoverDecision {
-  const { termEnd, today, asOf = null, holdDays = LOCAL_TERM_END_HOLD_DAYS } = input;
+  const {
+    termEnd,
+    today,
+    asOf = null,
+    firstSeenOn = null,
+    readOn = null,
+    confirmedByResult = false,
+    contradictedByResult = false,
+    listRefreshedAfterTermEnd = false,
+    holdDays = LOCAL_TERM_END_HOLD_DAYS,
+  } = input;
   if (termEnd === null) return { status: 'current', reason: 'in_term' };
   const hold = evaluateLocalTermHold(termEnd, today, holdDays);
   if (hold.status === 'current') return { status: 'current', reason: 'in_term' };
-  if (asOf !== null && /^\d{4}-\d{2}-\d{2}$/u.test(asOf) && asOf <= today) {
-    const endedOn = normalizeTermEndIso(termEnd);
-    if (endedOn !== null && asOf > endedOn) {
-      return { status: 'current', reason: 'dated_after_term_end' };
+  const endedOn = normalizeTermEndIso(termEnd);
+  if (endedOn === null) return hold;
+  if (asOf !== null && /^\d{4}-\d{2}-\d{2}$/u.test(asOf) && asOf <= today && asOf > endedOn) {
+    return { status: 'current', reason: 'dated_after_term_end' };
+  }
+  if (confirmedByResult) {
+    return { status: 'current', reason: 'confirmed_by_result' };
+  }
+  if (asOf === null && !contradictedByResult) {
+    const observed = firstSeenOn ?? readOn;
+    if (
+      observed !== null &&
+      /^\d{4}-\d{2}-\d{2}$/u.test(observed) &&
+      observed <= today &&
+      observed > endedOn
+    ) {
+      return { status: 'current', reason: 'observed_after_term_end' };
     }
+  }
+  if (
+    listRefreshedAfterTermEnd &&
+    !contradictedByResult &&
+    readOn !== null &&
+    /^\d{4}-\d{2}-\d{2}$/u.test(readOn) &&
+    readOn <= today &&
+    readOn > endedOn
+  ) {
+    return { status: 'current', reason: 'refreshed_list' };
   }
   return hold;
 }

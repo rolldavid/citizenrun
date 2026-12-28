@@ -42,8 +42,14 @@ import { URGENT_PAGE_KINDS, readChangesWithCursor, writeChangeCursor } from './c
 import type { ChangeEntriesCursorResult } from './changes.ts';
 import { writeManifest, writeOpenMarker } from './batch-files.ts';
 import type { Manifest } from './batch-files.ts';
-import { escalationReasonForEntry, firstOfNextMonthUtc, nextUtcDay } from './escalation.ts';
 import {
+  escalationReasonForEntry,
+  firstOfNextMonthUtc,
+  hasOfficerNames,
+  nextUtcDay,
+} from './escalation.ts';
+import {
+  clearStopped,
   labelsCapOf,
   ledgerMonth,
   readLedgerObjects,
@@ -53,11 +59,12 @@ import {
   writeStopped,
 } from './ledger.ts';
 import type { StopReason } from './ledger.ts';
-import { PipelinePoolContext, keyBudgetsFromEnv } from './pool-state.ts';
+import { PipelinePoolContext } from './pool-state.ts';
 import { fileGroups } from './parallel-files.ts';
 import { PassANothingKept, TextMissing, customIdFor, requestForEntry } from './prompts.ts';
 import {
   compareQueue,
+  inFlightKeys,
   mergeIncoming,
   mergedQueue,
   queueKey,
@@ -84,6 +91,12 @@ export type SubmitDeps = {
   readonly select?: (queue: readonly QueueEntry[]) => readonly QueueEntry[];
   /** `ai-submit --urgent`: only `selectUrgent`'s entries are reserved and batched. */
   readonly urgent?: boolean;
+  /**
+   * `ai-submit --hourly`: reserves and batches open-window notices/calendars plus deferred or
+   * ready escalated pages so pages refused by the daily ceiling go out in the next run of the
+   * same day once open batches settle.
+   */
+  readonly hourly?: boolean;
   /**
    * The entries of the daily crawl's change events, merged with the incoming files; for an
    * `extract` run read via the change-events cursor unless a test gives them. A calibration reads none.
@@ -311,6 +324,55 @@ export function selectUrgent(
 }
 
 /**
+ * The entries `ai-submit --hourly` reserves and batches, in queue order: every urgent notice or
+ * calendar entry plus every escalated entry (such as hard pages deferred earlier the same day when
+ * open reservations hit the daily cap). Clean non-urgent pages stay queued for the daily run.
+ */
+export function selectHourly(
+  entries: readonly QueueEntry[],
+  crawlKinds: ReadonlyMap<string, ReadonlySet<QueuePageKind>> = new Map(),
+  opts: { readonly escalationOn?: boolean } = {},
+): QueueEntry[] {
+  const urgentKeys = new Set(selectUrgent(entries, crawlKinds).map(queueKey));
+  return entries
+    .filter(
+      (entry) =>
+        urgentKeys.has(queueKey(entry)) ||
+        escalationReasonForEntry(entry, {
+          ...(opts.escalationOn === undefined ? {} : { escalationOn: opts.escalationOn }),
+          purpose: 'extract',
+        }) !== null,
+    )
+    .sort(compareQueue);
+}
+
+/** Strips `not_before` from a queue entry so it is eligible on the very next run of the day. */
+function withoutNotBefore(entry: QueueEntry): QueueEntry {
+  if (entry.not_before === undefined) {
+    return entry;
+  }
+  const next = { ...entry };
+  delete next.not_before;
+  return next;
+}
+
+function resolvedNamesRank(entry: QueueEntry, outcome: BuildOutcome): number {
+  if (entry.has_names === true) return 2;
+  if (entry.has_names === false) return 0;
+  if (outcome.kind !== 'ok' || outcome.pageText === null) return 1;
+  if (hasOfficerNames(outcome.pageText)) return 2;
+  // Only demote pages that actually look for holder names or are escalated roster reads;
+  // notice/calendar/salary-only pages stay neutral.
+  if (
+    entry.fields.includes('holder_name') ||
+    entry.page_kind === 'roster' ||
+    entry.escalate !== undefined
+  ) {
+    return 0;
+  }
+  return 1;
+}
+/**
  * Incremental submit: checks the stopped file, merges incoming and change entries (persisting the
  * change cursor after the queue write), then processes queue candidates in bounded chunks. Inside
  * each chunk, requests are built once in bounded parallel, reserved in queue order, and submitted
@@ -323,16 +385,12 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   const month = ledgerMonth(ctx.now);
   const capMicroUsd = shareMicroUsd(deps.budgetUsd);
   const workflow = deps.purpose === 'calibration' ? 'ai-calibrate' : 'ai-submit';
-  const keyConfig = keyBudgetsFromEnv(ctx.env, deps.ai);
-  const maybeTwoKey =
-    isAiPool(deps.ai) &&
-    (deps.ai.keyCount > 1 ||
-      keyConfig.key1BudgetMicroUsd !== null ||
-      keyConfig.key2BudgetMicroUsd !== null);
+  const usesPool = isAiPool(deps.ai);
 
   let initialObjects: Awaited<ReturnType<typeof readLedgerObjects>> | null = null;
   let poolCtx: PipelinePoolContext | null = null;
-  if (maybeTwoKey) {
+  let staleShareStopped = false;
+  if (usesPool) {
     initialObjects = await readLedgerObjects(bucket, month);
     poolCtx = await PipelinePoolContext.open({
       ctx,
@@ -354,17 +412,40 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         exitCode: 0,
       };
     }
+    if (!poolCtx.isTwoKeyMode) {
+      const existing = await readStopped(bucket, month);
+      if (existing?.reason === 'share_exhausted') {
+        staleShareStopped = true;
+      }
+    }
   } else {
     const alreadyStopped = await readStopped(bucket, month);
     if (alreadyStopped !== null) {
-      log.info('ai_submit.stopped', { reason: alreadyStopped.reason });
-      return {
-        reserved: 0,
-        batches: [],
-        droppedTooLarge: 0,
-        stopped: alreadyStopped.reason,
-        exitCode: 0,
-      };
+      if (alreadyStopped.reason !== 'share_exhausted') {
+        log.info('ai_submit.stopped', { reason: alreadyStopped.reason });
+        return {
+          reserved: 0,
+          batches: [],
+          droppedTooLarge: 0,
+          stopped: alreadyStopped.reason,
+          exitCode: 0,
+        };
+      }
+      initialObjects = await readLedgerObjects(bucket, month);
+      const state = monthState(initialObjects);
+      if (state.settledMicroUsd + state.reservedMicroUsd >= capMicroUsd) {
+        log.info('ai_submit.stopped', { reason: alreadyStopped.reason });
+        return {
+          reserved: 0,
+          batches: [],
+          droppedTooLarge: 0,
+          stopped: alreadyStopped.reason,
+          exitCode: 0,
+        };
+      }
+      // The monthly cap is now above settled + reserved spend; resume and clear the stale stop
+      // file once at least one queued entry fits the raised limit.
+      staleShareStopped = true;
     }
   }
 
@@ -379,12 +460,14 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
 
   const dryRun = bucket.dryRun;
   const urgent = deps.urgent === true;
+  const hourly = deps.hourly === true;
+  const urgentChanges = urgent || hourly;
   let changeCursorResult: ChangeEntriesCursorResult | null = null;
   let changes: readonly QueueEntry[];
   if (deps.changes !== undefined) {
-    changes = await deps.changes(ctx, urgent);
+    changes = await deps.changes(ctx, urgentChanges);
   } else if (deps.purpose === 'extract') {
-    changeCursorResult = await readChangesWithCursor(ctx, { urgent });
+    changeCursorResult = await readChangesWithCursor(ctx, { urgent: urgentChanges });
     changes = changeCursorResult.entries;
   } else {
     changes = [];
@@ -396,7 +479,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   } else {
     await mergeIncoming(bucket, log, changes);
     if (changeCursorResult !== null && changeCursorResult.cursorChanged) {
-      await writeChangeCursor(bucket, urgent, changeCursorResult.cursor);
+      await writeChangeCursor(bucket, urgentChanges, changeCursorResult.cursor);
     }
     queueEntries = await readQueue(bucket);
   }
@@ -415,11 +498,23 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   let escalationMonthState = monthState(objects, 'escalation');
   let escalationDayState = dayState(objects, ctx.today, 'escalation');
 
+  // Skip entries already represented by an open batch or pending manifest so a run resuming
+  // after a crash right after createBatch never submits or pays for the same entry twice.
+  const inFlight = await inFlightKeys(bucket);
+  const availableEntries =
+    inFlight.size === 0
+      ? queueEntries
+      : queueEntries.filter((entry) => !inFlight.has(queueKey(entry)));
+
   const candidates = urgent
-    ? selectUrgent(queueEntries, await crawlPageKinds(bucket, queueEntries))
-    : deps.select
-      ? deps.select(queueEntries)
-      : [...queueEntries].sort(compareQueue);
+    ? selectUrgent(availableEntries, await crawlPageKinds(bucket, availableEntries))
+    : hourly
+      ? selectHourly(availableEntries, await crawlPageKinds(bucket, availableEntries), {
+          escalationOn,
+        })
+      : deps.select
+        ? deps.select(availableEntries)
+        : [...availableEntries].sort(compareQueue);
 
   const batches: string[] = [];
   const kept: PreparedItem[] = [];
@@ -455,6 +550,15 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     )) {
       builtOutcomes.push({ entry, outcome });
     }
+    // Prioritize pages with detected person/officer names ahead of empty pages before reserving
+    // against daily and monthly caps, including pre-existing queue entries without `has_names`.
+    builtOutcomes.sort((a, b) => {
+      const resubmit = Number(b.entry.resubmit === true) - Number(a.entry.resubmit === true);
+      if (resubmit !== 0) return resubmit;
+      const names = resolvedNamesRank(b.entry, b.outcome) - resolvedNamesRank(a.entry, a.outcome);
+      if (names !== 0) return names;
+      return compareQueue(a.entry, b.entry);
+    });
 
     const chunkReserved: PreparedItem[] = [];
     const chunkRemoved: string[] = [];
@@ -495,6 +599,11 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
             reservedOutputTokens(EXTRACTION_MAX_TOKENS),
           );
       if (escalated) {
+        const detectedNames =
+          entry.has_names ??
+          (outcome.pageText !== null ? hasOfficerNames(outcome.pageText) : undefined);
+        const withNames = (target: QueueEntry): QueueEntry =>
+          detectedNames === undefined ? target : { ...target, has_names: detectedNames };
         if (
           escalationMonthState.settledMicroUsd +
             escalationMonthState.reservedMicroUsd +
@@ -502,11 +611,22 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
             microUsd >
           escalationMonthlyCapMicroUsd
         ) {
-          chunkDeferred.push({
-            ...entry,
-            escalate: escalationReason,
-            not_before: firstOfNextMonthUtc(ctx.now),
-          });
+          const settledExceedsMonth =
+            escalationMonthState.settledMicroUsd + microUsd > escalationMonthlyCapMicroUsd;
+          chunkDeferred.push(
+            withNames(
+              settledExceedsMonth
+                ? {
+                    ...entry,
+                    escalate: escalationReason,
+                    not_before: firstOfNextMonthUtc(ctx.now),
+                  }
+                : {
+                    ...withoutNotBefore(entry),
+                    escalate: escalationReason,
+                  },
+            ),
+          );
           deferredEscalation += 1;
           continue;
         }
@@ -517,11 +637,25 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
             microUsd >
           escalationDailyCapMicroUsd
         ) {
-          chunkDeferred.push({
-            ...entry,
-            escalate: escalationReason,
-            not_before: nextUtcDay(ctx.now),
-          });
+          // When open reservations pushed today over the daily cap, keep the entry ready for the
+          // next hourly run of the same day after collect settles them at actual cost. Defer to
+          // tomorrow only when already-settled spend leaves no room today.
+          const settledExceedsDay =
+            escalationDayState.settledMicroUsd + microUsd > escalationDailyCapMicroUsd;
+          chunkDeferred.push(
+            withNames(
+              settledExceedsDay
+                ? {
+                    ...entry,
+                    escalate: escalationReason,
+                    not_before: nextUtcDay(ctx.now),
+                  }
+                : {
+                    ...withoutNotBefore(entry),
+                    escalate: escalationReason,
+                  },
+            ),
+          );
           deferredEscalation += 1;
           continue;
         }
@@ -614,6 +748,12 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       continue;
     }
 
+    if (staleShareStopped && groups.length > 0) {
+      await clearStopped(bucket, month);
+      log.info('ai_submit.stopped_cleared', { month });
+      staleShareStopped = false;
+    }
+
     if (chunkRemoved.length > 0 || chunkDeferred.length > 0) {
       for (const key of chunkRemoved) {
         queue.delete(key);
@@ -657,7 +797,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       batchSeq += 1;
       const pendingKey = bucketKeys.aiBatchPendingManifest(ctx.runId, batchSeq);
 
-      if (poolCtx !== null && poolCtx.isTwoKeyMode) {
+      if (poolCtx !== null) {
         const result = await poolCtx.submitBatch({
           items,
           entries: group.map((item) => ({
@@ -863,6 +1003,16 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   if (exitCode === 1 && stopped === 'share_exhausted') {
     stopped = null;
   }
+  if (staleShareStopped && kept.length === 0 && stopped === 'share_exhausted') {
+    log.info('ai_submit.stopped', { reason: 'share_exhausted' });
+    return {
+      reserved: 0,
+      batches: [],
+      droppedTooLarge,
+      stopped: 'share_exhausted',
+      exitCode: 0,
+    };
+  }
   if (stopped === 'share_exhausted') {
     if (poolCtx !== null && poolCtx.isTwoKeyMode) {
       await poolCtx.recordStoppedIfNoRoom('share_exhausted', unplacedMinMicroUsd);
@@ -872,11 +1022,13 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   }
   addRunCounts({
     urgent: urgent ? 1 : 0,
+    hourly: hourly ? 1 : 0,
     reserved: kept.length,
     batches: batches.length,
   });
   log.info('ai_submit.done', {
     urgent,
+    hourly,
     entries: candidates.length,
     reserved: kept.length,
     batches: batches.length,

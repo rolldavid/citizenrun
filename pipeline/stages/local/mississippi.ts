@@ -10,6 +10,8 @@ import {
   MS_AS_OF,
   msCurrent,
   msHeld,
+  msHeldSeatCount,
+  msJusticeCourtExceedsPopulationCap,
   msName,
   msQuote,
   msOffice,
@@ -101,6 +103,30 @@ const counties = new Map([
   ['YALOBUSHA COUNTY', '28161'],
   ['YAZOO COUNTY', '28163'],
 ]);
+
+const MULTI_SEAT_TEMPLATE_PREFIX: Readonly<Record<string, ReadonlySet<string>>> = {
+  constables: new Set([
+    'constables',
+    'constables-2b',
+    'constables-3',
+    'constables-4',
+    'constables-5',
+  ]),
+  'justice-court-judge': new Set([
+    'justice-court-judge',
+    'justice-court-judge-2b',
+    'justice-court-judge-3',
+    'justice-court-judge-4',
+    'justice-court-judge-5',
+  ]),
+};
+
+function templateMatches(refKey: string | null, expected: string, multiSeat: boolean): boolean {
+  if (refKey === null) return false;
+  if (!multiSeat) return refKey === expected;
+  return MULTI_SEAT_TEMPLATE_PREFIX[expected]?.has(refKey) === true;
+}
+
 type Target = { unit: string; slug: string };
 export function mississippiSeats(input: {
   readonly rows: readonly DirectoryHolder[];
@@ -142,23 +168,41 @@ export function mississippiSeats(input: {
     const unit = units.get(county),
       fips = counties.get(county);
     if (!unit || !fips || !first.office_title || msHeld(county, first.office_title)) continue;
-    // This pinned edition lists counties in FIPS order. Harrison has one
-    // extra page. Verified against all 81 parsed headings on 2026-12-20.
+    // The 2026 edition lists counties in FIPS order. Harrison spans two consecutive
+    // sheets (pages 72 and 73), shifting later counties by one page.
     const page = 49 + (Number(fips) - 28001) / 2 + (fips > '28047' ? 1 : 0);
+    const allowedPages = fips === '28047' ? new Set([72, 73]) : new Set([page]);
     const numbered =
       first.office_title === 'Supervisors' || first.office_title === 'Election Commissioners';
+    const multiSeatRole =
+      first.office_title === 'Constables' || first.office_title === 'Justice Court Judges';
     if (
-      rows.length !== (numbered ? 5 : 1) ||
       new Set(rows.map((r) => r.seat)).size !== rows.length ||
       new Set(rows.map((r) => nameKey(r.first, r.last))).size !== rows.length
     )
       continue;
+    if (numbered) {
+      const expected = 5 - msHeldSeatCount(county, first.office_title);
+      if (rows.length !== expected) continue;
+    } else if (multiSeatRole) {
+      if (rows.length < 1 || rows.length > 5) continue;
+      if (
+        first.office_title === 'Justice Court Judges' &&
+        msJusticeCourtExceedsPopulationCap(rows.length, unit.population)
+      )
+        continue;
+    } else if (rows.length !== 1) {
+      continue;
+    }
+
     const placed = new Map<DirectoryHolder, Target>();
+    let multiRefSeats: number | null = null;
     for (const row of rows) {
       if (
         !row.name ||
         !row.office_title ||
         row.unit_kind !== 'county' ||
+        msHeld(county, row.office_title, row.seat) ||
         row.as_of !== MS_AS_OF ||
         row.term_start !== null ||
         row.term_end !== null ||
@@ -169,7 +213,10 @@ export function mississippiSeats(input: {
         row.quote !== msQuote(county, row.office_title, row.seat, row.name)
       )
         continue;
-      if (row.source_url !== MS_DIRECTORY.url + '#page=' + String(page)) continue;
+      const validUrl = [...allowedPages].some(
+        (p) => row.source_url === MS_DIRECTORY.url + '#page=' + String(p),
+      );
+      if (!validUrl) continue;
       const holder = msName(row.name);
       if (
         !holder ||
@@ -185,11 +232,21 @@ export function mississippiSeats(input: {
       if (
         !ref ||
         ref.county_geoid !== fips ||
-        ref.template_key !== descriptor.template ||
-        ref.office_type_id !== descriptor.type ||
-        ref.seats !== 1
+        !templateMatches(ref.template_key, descriptor.template, descriptor.multiSeat) ||
+        ref.office_type_id !== descriptor.type
       )
         continue;
+      if (descriptor.multiSeat) {
+        if (ref.seats < 2 || rows.length > ref.seats) continue;
+        if (
+          row.office_title === 'Justice Court Judges' &&
+          msJusticeCourtExceedsPopulationCap(ref.seats, unit.population)
+        )
+          continue;
+        multiRefSeats = ref.seats;
+      } else if (ref.seats !== 1) {
+        continue;
+      }
       const record = input.records.get(ref.slug);
       const districtMatches = (key: string | undefined): boolean =>
         key !== undefined &&
@@ -206,7 +263,9 @@ export function mississippiSeats(input: {
         continue;
       placed.set(row, { unit: unit.source_key, slug: ref.slug });
     }
-    if (placed.size === rows.length) for (const [row, target] of placed) result.set(row, target);
+    if (placed.size === rows.length && (multiRefSeats === null || placed.size <= multiRefSeats)) {
+      for (const [row, target] of placed) result.set(row, target);
+    }
   }
   return result;
 }

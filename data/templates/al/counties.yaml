@@ -881,6 +881,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -932,6 +942,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -983,6 +1003,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1034,6 +1064,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1085,6 +1125,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1136,6 +1186,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1187,6 +1247,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1238,6 +1308,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1289,6 +1369,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1340,6 +1430,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1391,6 +1491,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1442,6 +1552,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1493,6 +1613,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1544,6 +1674,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1595,6 +1735,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1646,6 +1796,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1697,6 +1857,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1748,6 +1918,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1799,6 +1979,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1850,6 +2040,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1901,6 +2101,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -1952,6 +2162,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2003,6 +2223,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2054,6 +2284,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2105,6 +2345,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2156,6 +2406,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2207,6 +2467,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2258,6 +2528,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2309,6 +2589,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2360,6 +2650,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2411,6 +2711,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2462,6 +2772,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2513,6 +2833,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2564,6 +2894,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2615,6 +2955,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2666,6 +3016,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2717,6 +3077,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2768,6 +3138,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2819,6 +3199,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:
@@ -2870,6 +3260,16 @@ statewide:
       quote: 'District Attorney 6 x x'
       citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-36/36-3-3.html'
+      quote: 'District attorneys shall hold office for the term of six years from the first Monday after the second Tuesday in January next after'
+      citation: 'Ala. Code 36-3-3'
     schedule: 'al_county_partisan'
     track_set: 'al_county_circuit'
     partisan:

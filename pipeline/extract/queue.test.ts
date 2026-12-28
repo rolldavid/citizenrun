@@ -59,6 +59,38 @@ describe('queue order', () => {
     });
     expect([urgent, resubmitted].sort(compareQueue)).toEqual([resubmitted, urgent]);
   });
+
+  it('sorts pages with detected names strictly ahead of pages without names', () => {
+    const emptyHighUrgency = fixtureEntry({
+      text_sha256: HASH_A,
+      urgency_days: 0,
+      population: 1_000_000,
+      has_names: false,
+    });
+    const unknownPage = fixtureEntry({
+      text_sha256: HASH_B,
+      urgency_days: 1,
+      population: 500_000,
+    });
+    const namedLowerUrgency = fixtureEntry({
+      text_sha256: HASH_C,
+      urgency_days: 30,
+      population: 500,
+      has_names: true,
+    });
+    expect([emptyHighUrgency, unknownPage, namedLowerUrgency].sort(compareQueue)).toEqual([
+      namedLowerUrgency,
+      unknownPage,
+      emptyHighUrgency,
+    ]);
+    // Unioning a named entry with an unnamed entry keeps has_names: true.
+    expect(
+      unionEntries(
+        fixtureEntry({ text_sha256: HASH_A, has_names: false }),
+        fixtureEntry({ text_sha256: HASH_A, has_names: true }),
+      ).has_names,
+    ).toBe(true);
+  });
 });
 
 describe('union', () => {

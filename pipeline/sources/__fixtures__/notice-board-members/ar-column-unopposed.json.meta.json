@@ -1,0 +1,11 @@
+{
+  "url": "https://api.column.us/v1/column/default/search/public-notices",
+  "fetchedAt": "2026-12-27T09:00:00.000Z",
+  "sha256": "ed64386a2971c55c3c5be2aa4a24218e18cd3d6b26b5da71d70db91ba634876b",
+  "contentType": "application/json",
+  "originalSha256": "ba4f52dfa4ba38d0ef1c9118a37048d398734019f796ef31c5b7034af92797c4",
+  "transformations": [
+    "Selected 2 county election notices with unopposed sections (Chicot and Van Buren, Nov 2026)",
+    "Removed polling-place street addresses, phone numbers, and contact strings"
+  ]
+}

@@ -1,15 +1,16 @@
-// Vermont Secretary of State, Elections Division. The three releases are
-// dated after the March 2026 annual meetings. Re-review replacements, including
-// possible changes in column layout, before using the next edition.
+// Vermont Secretary of State, Elections Division. Town selectboard, clerk,
+// and treasurer rosters accepted by structural shape and forward-moving date.
 import { createHash } from 'node:crypto';
 import { nameKey } from '@citizenrun/shared';
 import ExcelJS from 'exceljs';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  acceptEdition,
   countsOf,
   directoryRow,
   failureOf,
   holderName,
+  parseMonthDayYear,
   readFailure,
   rowCarriesContact,
   type DirectoryRead,
@@ -53,21 +54,39 @@ export const vtBooks = [
 ] as const;
 type Book = (typeof vtBooks)[number];
 export const vtBook = (id: string) => vtBooks.find((b) => b.key === id);
-// Stop before the annual meeting, including the three preceding days
-// allowed by 17 V.S.A. § 2640(b). No appointment or election is inferred.
-export const vtPeriod = (day: string) => day >= '2026-12-20' && day < '2027-02-27';
+/** Last pre-meeting day before the 2027 annual town meeting window (17 V.S.A. § 2640(b)). */
+export const VT_TOWN_TERM_END = '2027-02-26';
+/** Reading period stays open past annual town meeting so post-meeting editions are accepted. */
+export const vtPeriod = (day: string) => day >= '2026-12-20';
 const publisher = 'Vermont Secretary of State - Elections Division';
 const sep = ' … ';
+const BASELINE_OFFICER_ROWS = 247;
+const BASELINE_SELECTBOARD_ROWS = 792;
+
+/** Parses a Vermont SOS `Last Updated: Month D, YYYY` line into ISO `YYYY-MM-DD`. */
+export function parseVtUpdateDate(text: string): string | null {
+  const m = /^Last Updated:\s*(.+)$/u.exec(text.trim());
+  if (!m?.[1]) return null;
+  return parseMonthDayYear(m[1]);
+}
+
 export function vtMember(
   book: Book,
   town: string,
   county: string | null,
   name: string,
   day: string,
+  edition: { readonly update: string; readonly asOf: string } = {
+    update: book.update,
+    asOf: book.date,
+  },
 ) {
   const holder = holderName(name);
   if (
     !vtPeriod(day) ||
+    edition.asOf < book.date ||
+    edition.asOf > day ||
+    parseVtUpdateDate(edition.update) !== edition.asOf ||
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||
@@ -86,58 +105,97 @@ export function vtMember(
     holder,
     sourceUrl: book.url,
     readOn: day,
-    asOf: book.date,
-    quote: [book.update, county, town, book.role, name].filter(Boolean).join(sep),
+    asOf: edition.asOf,
+    quote: [edition.update, county, town, book.role, name].filter(Boolean).join(sep),
   });
   return rowCarriesContact(row) ? null : row;
 }
 
 export function vtOfficers(book: Book, rows: readonly (readonly string[])[], day: string) {
+  const update = rows[2]?.[0] ?? '';
+  const asOf = parseVtUpdateDate(update);
   if (
     book.role === 'Selectboard' ||
-    rows.length !== 252 ||
+    !vtPeriod(day) ||
+    rows.length < 6 ||
     rows[0]?.[0] !==
       'Vermont Town ' +
         (book.role === 'Town Clerk' ? 'Clerks' : 'Treasurers') +
         "' Contact Information" ||
     rows[1]?.[0] !== publisher ||
-    rows[2]?.[0] !== book.update ||
+    !asOf ||
     rows[4]?.slice(0, 5).join('|') !== 'County|Town Name|Title|First Name|Last Name'
   )
     return null;
+  const dataRows = rows.slice(5);
+  const countCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: book.date,
+    requireEditionDate: true,
+    rowCount: dataRows.length,
+    expectedRowCount: BASELINE_OFFICER_ROWS,
+    maxRowDeltaRatio: 0.1,
+  });
+  if (!countCheck.ok) return null;
+  const edition = { update, asOf };
   const out: DirectoryRow[] = [];
   const seen = new Set<string>();
-  for (const [county, town, title, first, last] of rows.slice(5)) {
+  for (const [county, town, title, first, last] of dataRows) {
     if (!town || !county || seen.has(town)) return null;
     seen.add(town);
     if (title !== book.role || !first || !last) continue;
-    const row = vtMember(book, town, county, first + ' ' + last, day);
+    const row = vtMember(book, town, county, first + ' ' + last, day, edition);
     if (row) out.push(row);
   }
-  return out;
+  const shapeCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: book.date,
+    requireEditionDate: true,
+    rows: out,
+    knownOfficeTitles: new Set([book.role]),
+  });
+  return shapeCheck.ok ? out : null;
 }
 
 export function vtBoards(pages: readonly (readonly PdfItem[])[], day: string) {
   const book = vtBooks[0];
+  const titleLine = pages[0]?.[0]?.str ?? '';
+  const pubLine = pages[0]?.[1]?.str ?? '';
+  const updateLine = pages[0]?.[2]?.str ?? '';
+  const asOf = parseVtUpdateDate(updateLine);
   if (
-    pages.length !== 12 ||
-    pages[0]
-      ?.slice(0, 3)
-      .map((i) => i.str)
-      .join('|') !== ['Vermont Selectboard Members', publisher, book.update].join('|')
+    !vtPeriod(day) ||
+    !pages.length ||
+    titleLine !== 'Vermont Selectboard Members' ||
+    pubLine !== publisher ||
+    !asOf
   )
     return null;
+  const dateCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: book.date,
+    requireEditionDate: true,
+  });
+  if (!dateCheck.ok) return null;
+  const edition = { update: updateLine, asOf };
   const groups = new Map<string, (DirectoryRow | null)[]>();
   let count = 0;
   for (const [index, page] of pages.entries()) {
-    const header = index === 0 ? 552 : 587;
+    const expectedY = index === 0 ? 552 : 587;
     const cols = [44, 107, 238, 322, 372];
-    const first = page.filter((c) => c.y === header && cols.includes(c.x));
-    if (
-      first.map((c) => c.str).join('|') !==
-      'Town/City|Legislative Body|Position|First Name|Last Name'
-    )
-      return null;
+    const headerRowAt = (y: number) =>
+      page
+        .filter((c) => c.y === y && cols.includes(c.x))
+        .sort((a, b) => a.x - b.x)
+        .map((c) => c.str)
+        .join('|') === 'Town/City|Legislative Body|Position|First Name|Last Name';
+    const header = headerRowAt(expectedY)
+      ? expectedY
+      : page.find((c) => c.str === 'Town/City' && headerRowAt(c.y))?.y;
+    if (header === undefined) return null;
     for (const item of page) {
       if (item.x !== 107 || item.y >= header || item.str !== 'Selectboard') continue;
       count++;
@@ -157,12 +215,13 @@ export function vtBoards(pages: readonly (readonly PdfItem[])[], day: string) {
           position,
         );
       group.push(
-        given && family && supported ? vtMember(book, town, null, given + ' ' + family, day) : null,
+        given && family && supported
+          ? vtMember(book, town, null, given + ' ' + family, day, edition)
+          : null,
       );
       groups.set(town, group);
     }
   }
-  if (count !== 792) return null;
   const out: DirectoryRow[] = [];
   for (const group of groups.values()) {
     // 17 V.S.A. §§2649–2650. A five-member list cannot identify which
@@ -173,7 +232,18 @@ export function vtBoards(pages: readonly (readonly PdfItem[])[], day: string) {
     );
     if (names.size === 3 && !names.has(null)) out.push(...group);
   }
-  return out;
+  const shapeCheck = acceptEdition({
+    today: day,
+    editionDate: asOf,
+    minEditionDate: book.date,
+    requireEditionDate: true,
+    rows: out,
+    rowCount: count,
+    expectedRowCount: BASELINE_SELECTBOARD_ROWS,
+    maxRowDeltaRatio: 0.1,
+    knownOfficeTitles: new Set(['Selectboard']),
+  });
+  return shapeCheck.ok ? out : null;
 }
 
 export async function readVtTown(
@@ -217,9 +287,9 @@ export async function readVtTown(
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(Uint8Array.from(bytes).buffer);
       const sheet = wb.worksheets[0];
-      if (!sheet || wb.worksheets.length !== 1 || sheet.rowCount !== 252) return invalid;
+      if (!sheet || wb.worksheets.length !== 1 || sheet.rowCount < 6) return invalid;
       // Only cells A:E. Neither worksheet nor response bytes enter the cache.
-      const fields = Array.from({ length: 252 }, (_, i) =>
+      const fields = Array.from({ length: sheet.rowCount }, (_, i) =>
         [1, 2, 3, 4, 5].map((j) =>
           sheet
             .getRow(i + 1)
@@ -227,6 +297,9 @@ export async function readVtTown(
             .text.trim(),
         ),
       );
+      while (fields.length > 5 && fields[fields.length - 1]?.every((v) => v === '')) {
+        fields.pop();
+      }
       rows = vtOfficers(book, fields, ctx.today);
     }
   } catch {

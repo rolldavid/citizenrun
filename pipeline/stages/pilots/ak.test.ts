@@ -330,11 +330,11 @@ describe('Alaska, the merged template', () => {
       ['Savoonga city City Council', 'city-council', 1, true],
     ]);
 
-    // Schools: five members for a borough or city district of 5,000 or fewer (AS 14.12.030(a)),
+    // Schools: seven members for Haines (AS 14.12.030(a) local ordinance), five for Dillingham,
     // nine on the Lower Kuskokwim regional board; Ilisagvik College's directors are appointed.
     const schools = capture('schools');
     expect(rows(schools, HAINES_SCHOOLS)).toEqual([
-      ['Haines Borough School District School Board', 'school-board', 5, false],
+      ['Haines Borough School District School Board', 'school-board', 7, false],
     ]);
     expect(rows(schools, DILLINGHAM_SCHOOLS)).toEqual([
       ['Dillingham City School District School Board', 'school-board', 5, false],

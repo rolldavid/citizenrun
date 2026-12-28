@@ -605,13 +605,13 @@ describe('Nebraska statute pass, school', () => {
     ]) {
       expect(entries.get(key)?.term_start?.value, key).toEqual(firstThuAfterFirstTue);
     }
-    // Lincoln's Class IV board follows its charter; ESU, regents and state board stay null.
-    for (const key of [
-      'lincoln-board-district-1',
-      'esu-board',
-      'regent-district-1',
-      'state-board-of-education-district-1',
-    ]) {
+    // Neb. Const. art. XVII, § 5: Regents and State Board of Education start first Thursday after first Tuesday in January.
+    for (const key of ['regent-district-1', 'state-board-of-education-district-1']) {
+      expect(entries.get(key)?.term_start?.value, key).toEqual(firstThuAfterFirstTue);
+      expect(entries.get(key)?.term_start?.citation, key).toBe('Neb. Const. art. XVII, sec. 5');
+    }
+    // Lincoln's Class IV board follows its charter; ESU stays null.
+    for (const key of ['lincoln-board-district-1', 'esu-board']) {
       expect(entries.get(key)?.term_start, key).toBeNull();
     }
   });

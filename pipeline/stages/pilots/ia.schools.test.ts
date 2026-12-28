@@ -33,6 +33,10 @@ const OWN_KEYS: ReadonlySet<string> = new Set([
   'school-board',
   'dmacc-board-of-directors',
   'kirkwood-board-of-trustees',
+  'community-college-board-nine-districts',
+  'community-college-board-eight-districts',
+  'community-college-board-seven-districts',
+  'community-college-board-five-districts',
   'community-college-board-placeholder',
 ]);
 
@@ -203,14 +207,70 @@ describe('IA school and education boards', () => {
     expect(seat.body_size).toBe(9);
   });
 
-  it('a community college no source sizes gets the placeholder board', () => {
-    expect(own(HAWKEYE)).toEqual([
-      ['community-college-board', 'Hawkeye Community College Board of Directors', 1, true],
-    ]);
-    const board = officeTitled('Hawkeye Community College Board of Directors');
-    expect(board.body_size).toBeNull();
-    expect(board.term_years).toBeNull();
-    expect(board.partisan).toBe(false);
+  it('every community college expands to one seat per director district', () => {
+    // Hawkeye elects nine directors from nine director districts under Iowa Code 260C.11.
+    expect(own(HAWKEYE)).toEqual(districtSeats('Hawkeye Community College', 'Board of Directors'));
+    const seat = officeTitled('Hawkeye Community College Board of Directors, District 3');
+    expect(seat.district_key).toBe(`parent_fallback:${HAWKEYE}:district-3`);
+    expect(seat.seats).toBe(1);
+    expect(seat.body_size).toBe(9);
+    expect(seat.term_years).toBe(4);
+    expect(seat.partisan).toBe(false);
+    expect(seat.placeholder).toBe(false);
+
+    // All 13 newly sized merged areas match their exact district counts (106 seats total; 124
+    // across all 15 Iowa community colleges) with official citations.
+    const entries = new Map(
+      templateOfficeEntries(fragment.template).map(({ entry }) => [entry.key, entry]),
+    );
+    const expectedColleges: readonly (readonly [string, string, number])[] = [
+      ['Des Moines Area Community College', 'dmacc-board-of-directors', 9],
+      ['Kirkwood Community College', 'kirkwood-board-of-trustees', 9],
+      ['Eastern Iowa Community College', 'community-college-board-nine-districts', 9],
+      ['Hawkeye Community College', 'community-college-board-nine-districts', 9],
+      ['Indian Hills Community College', 'community-college-board-nine-districts', 9],
+      ['Iowa Central Community College', 'community-college-board-nine-districts', 9],
+      ['Iowa Western Community College', 'community-college-board-nine-districts', 9],
+      ['North Iowa Area Community College', 'community-college-board-nine-districts', 9],
+      ['Northeast Iowa Cmnty College District', 'community-college-board-nine-districts', 9],
+      ['Western Iowa Technical Community College', 'community-college-board-nine-districts', 9],
+      ['Southwestern Community College', 'community-college-board-eight-districts', 8],
+      ['Iowa Lakes Community College', 'community-college-board-seven-districts', 7],
+      ['Iowa Valley Community College District', 'community-college-board-seven-districts', 7],
+      ['Northwest Iowa Community College', 'community-college-board-seven-districts', 7],
+      ['Southeastern Community College', 'community-college-board-five-districts', 5],
+    ];
+    const sizedEntries = [
+      'dmacc-board-of-directors',
+      'kirkwood-board-of-trustees',
+      'community-college-board-nine-districts',
+      'community-college-board-eight-districts',
+      'community-college-board-seven-districts',
+      'community-college-board-five-districts',
+    ].map((key) => {
+      const entry = entries.get(key);
+      if (entry === undefined) {
+        throw new Error(`missing entry ${key}`);
+      }
+      expect(entry.seats.arrangement, key).toBe('by_district');
+      expect(entry.seats.district_count?.source_url, key).toBeTruthy();
+      expect(entry.seats.district_count?.quote, key).toBeTruthy();
+      return [key, entry] as const;
+    });
+    let totalSeats = 0;
+    for (const [collegeName, expectedKey, expectedDistricts] of expectedColleges) {
+      const matched = sizedEntries.filter(([, entry]) =>
+        new RegExp(entry.applies_to?.name_pattern ?? '').test(collegeName),
+      );
+      expect(
+        matched.map(([key]) => key),
+        collegeName,
+      ).toEqual([expectedKey]);
+      expect(matched[0]?.[1].seats.district_count?.value, collegeName).toBe(expectedDistricts);
+      expect(matched[0]?.[1].body_size?.value, collegeName).toBe(expectedDistricts);
+      totalSeats += expectedDistricts;
+    }
+    expect(totalSeats).toBe(124);
   });
 
   it('elections follow the schedules', () => {
@@ -250,6 +310,10 @@ describe('Iowa statute pass, school', () => {
   const COLLEGE_KEYS = [
     'dmacc-board-of-directors',
     'kirkwood-board-of-trustees',
+    'community-college-board-nine-districts',
+    'community-college-board-eight-districts',
+    'community-college-board-seven-districts',
+    'community-college-board-five-districts',
     'community-college-board-placeholder',
   ] as const;
   let merged: PilotRun;
@@ -354,10 +418,9 @@ describe('Iowa statute pass, school', () => {
     expect(powersOf('Kirkwood Community College Board of Trustees, District 9')).toEqual(
       listed('kirkwood-board-of-trustees'),
     );
-    // A placeholder board carries no rows (PIPE-expand step 2), its entry's list notwithstanding.
-    const hawkeye = mergedOffice('Hawkeye Community College Board of Directors');
-    expect(hawkeye.placeholder).toBe(true);
-    expect(merged.expand.officePowers.filter((p) => p.office_key === hawkeye.slug)).toEqual([]);
+    expect(powersOf('Hawkeye Community College Board of Directors, District 3')).toEqual(
+      listed('community-college-board-nine-districts'),
+    );
   });
 
   it('defaults are replaced only where the statute speaks', () => {

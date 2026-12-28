@@ -13,6 +13,7 @@ import {
   parseCiveraV1SeatCount,
   parseCiveraV2Csv,
   parseCiveraV2Events,
+  parseCiveraV2OfficeIds,
   parseCiveraVendorCsv,
 } from './civera-archives.ts';
 import type { CiveraArchiveConfig } from './civera-archives.ts';
@@ -717,6 +718,53 @@ describe('civera-archives', () => {
         excludePrimaries: true,
       });
       expect(noPrimaries.map((t) => t.contestName)).toEqual(['School Board Member']);
+    });
+
+    it('avoids double-counting Electionwide - Total alongside component channels and supports officeId URL filters', () => {
+      const sonomaArchive = CIVERA_PUBLIC_ARCHIVES.find((a) => a.tenant === 'sonomaca');
+      if (!sonomaArchive) throw new Error('missing sonomaca archive');
+
+      const sonomaCsv = [
+        'contest_id,election_date,election_type,primary_party,question_text,office_name,office_modifier,district_type,district_name,candidate_id,candidate_name,candidate_party_id,candidate_party_name,division_id,division_type,division_name,vote_channel,is_winner,number_seats,votes',
+        '381,2024-03-05,Presidential Primary,Democratic,,Democratic Party County Central Committee,,Supervisorial,1st,1,Carol Taylor,1,Democratic,10,Precinct,100002,Cumulative - Total,false,5,0',
+        '381,2024-03-05,Presidential Primary,Democratic,,Democratic Party County Central Committee,,Supervisorial,1st,1,Carol Taylor,1,Democratic,10,Precinct,100002,Electionwide - Total,true,5,10396',
+        '381,2024-03-05,Presidential Primary,Democratic,,Democratic Party County Central Committee,,Supervisorial,1st,1,Carol Taylor,1,Democratic,10,Precinct,100002,Vote by Mail,true,5,10095',
+        '381,2024-03-05,Presidential Primary,Democratic,,Democratic Party County Central Committee,,Supervisorial,1st,1,Carol Taylor,1,Democratic,10,Precinct,100002,Vote Center,false,5,222',
+      ].join('\n');
+
+      const tallies = parseCiveraV2Csv(sonomaArchive, sonomaCsv, { date: '2024-03-05' });
+      expect(tallies).toHaveLength(1);
+      expect(tallies[0]?.candidates[0]).toMatchObject({
+        name: 'Carol Taylor',
+        votes: 10396,
+      });
+
+      const url = buildCiveraV2DownloadUrl(sonomaArchive, {
+        eventIds: [25],
+        officeIds: [626, 625],
+      });
+      const decoded = JSON.parse(decodeURIComponent(url.split('search=')[1] ?? '')) as {
+        contests: { offices: { id: number }[] };
+      };
+      expect(decoded.contests.offices).toEqual([{ id: 625 }, { id: 626 }]);
+
+      const searchHtml = `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
+        props: {
+          pageProps: {
+            suggestions: {
+              events: [{ id: 25, name: '2024 Mar 05 - Presidential Primary' }],
+              offices: [
+                { id: 10, name: 'Governor' },
+                { id: 626, name: 'Republican Party County Central Committee' },
+                { id: 625, name: 'Democratic Party County Central Committee' },
+              ],
+            },
+          },
+        },
+      })}</script>`;
+      expect(parseCiveraV2OfficeIds('civera-sonomaca', searchHtml, /central committee/iu)).toEqual([
+        625, 626,
+      ]);
     });
   });
 });

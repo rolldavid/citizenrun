@@ -133,7 +133,7 @@ function aiSetup(
 }
 
 const SUBMIT_USAGE =
-  'ai-submit [--kind pages|label|minutes|donor|summary] [--urgent] [--budget-minutes <1-360>] [--dry-run]';
+  'ai-submit [--kind pages|label|minutes|donor|summary] [--urgent|--hourly] [--budget-minutes <1-360>] [--dry-run]';
 const SUBMIT_KINDS: ReadonlySet<string> = new Set([
   'pages',
   'label',
@@ -141,10 +141,11 @@ const SUBMIT_KINDS: ReadonlySet<string> = new Set([
   'donor',
   'summary',
 ]);
-const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent', 'budget-minutes']);
+const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent', 'hourly', 'budget-minutes']);
 const COLLECT_FLAGS: ReadonlySet<string> = new Set(['budget-minutes']);
-/** `--urgent` takes no value: the command line hands it on as the flag `urgent` with this value. */
+/** `--urgent` and `--hourly` take no value: the command line hands them on with this value. */
 const URGENT = 'urgent';
+const HOURLY = 'hourly';
 const BUDGET_MINUTES_FLAG = 'budget-minutes';
 const MAX_BUDGET_MINUTES = 360;
 const SWITCH_ON = '';
@@ -322,18 +323,22 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
       async run(ctx, args) {
         const kind = args.flags.get('kind') ?? 'pages';
         const urgentFlag = args.flags.get(URGENT);
+        const hourlyFlag = args.flags.get(HOURLY);
         const budgetMinutes = parseBudgetMinutes(args);
         if (
           args.states !== null ||
           [...args.flags.keys()].some((flag) => !SUBMIT_FLAGS.has(flag)) ||
           !SUBMIT_KINDS.has(kind) ||
           (urgentFlag !== undefined && (urgentFlag !== SWITCH_ON || kind !== 'pages')) ||
+          (hourlyFlag !== undefined && (hourlyFlag !== SWITCH_ON || kind !== 'pages')) ||
+          (urgentFlag !== undefined && hourlyFlag !== undefined) ||
           budgetMinutes === undefined ||
           (budgetMinutes !== null && kind !== 'pages')
         ) {
           return usageError(ctx, 'ai-submit', SUBMIT_USAGE);
         }
         const urgent = urgentFlag !== undefined;
+        const hourly = hourlyFlag !== undefined;
         if (kind === 'label') {
           return runLabelSubmitCommand(ctx, deps);
         }
@@ -346,18 +351,23 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
         if (kind === 'summary') {
           return runSummarySubmitCommand(ctx, deps);
         }
-        if (skipWithoutKey(ctx, urgent ? 'ai-submit --urgent' : 'ai-submit')) {
+        const skipName = urgent
+          ? 'ai-submit --urgent'
+          : hourly
+            ? 'ai-submit --hourly'
+            : 'ai-submit';
+        if (skipWithoutKey(ctx, skipName)) {
           return 0;
         }
         const setup = aiSetup(ctx, deps);
         if (setup === 2) {
           return 2;
         }
-        // The hourly run submits only open-window notice and calendar entries under the same ledger.
         const report = await runSubmit(ctx, {
           ...setup,
           purpose: 'extract',
           urgent,
+          hourly,
           ...(budgetMinutes === null ? {} : { budgetMinutes }),
         });
         return report.exitCode;

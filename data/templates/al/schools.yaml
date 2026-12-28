@@ -3648,6 +3648,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:
@@ -3695,6 +3705,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:
@@ -3742,6 +3762,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:
@@ -3789,6 +3819,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:
@@ -3836,6 +3876,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:
@@ -3883,6 +3933,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:
@@ -3930,6 +3990,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:
@@ -3977,6 +4047,16 @@ statewide:
       quote: 'Members of the board shall serve for terms of four years each'
       citation: 'Code of Ala. 1975, § 16-3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://law.onecle.com/alabama/title-16/16-3-1.html'
+      quote: 'Each member shall hold office from the first Monday after the second Tuesday in January next after his or her election and until his or her successor is elected and qualified.'
+      citation: 'Ala. Code 16-3-1'
     schedule: 'al_school_partisan'
     track_set: 'al_school_state'
     partisan:

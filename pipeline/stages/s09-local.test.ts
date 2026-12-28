@@ -1,3 +1,9 @@
+import { DC_ANC, ancTitle } from '../sources/state-local-rosters/dc-anc.ts';
+import { txCourtQuote, txElectedPage } from '../sources/state-local-rosters/tx-courts.ts';
+import { WI_CIRCUIT_CLERKS } from '../sources/state-local-rosters/wi-circuit.ts';
+import { kySources } from '../sources/state-local-rosters/ky.ts';
+import { arCounties, arQuote } from '../sources/state-local-rosters/ar.ts';
+import { indexCertifiedWinnersByOffice } from './local/roster-retention.ts';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -10160,6 +10166,812 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       derived: [],
     });
     expect(emptyOfficeMerged.officeholders).toHaveLength(2);
+  });
+
+  it('handles AR, TX, KY, WI, and DC post-turnover new officers, re-elected incumbents, and per-row 60-day expiry on Jan 5 and March 5', () => {
+    const mustHolder = (row: DirectoryRow) => {
+      const holder = directoryHolderOf(row);
+      if (holder === null) throw new Error(`invalid fixture holder: ${row.holder?.full ?? ''}`);
+      return holder;
+    };
+    // --- Arkansas (AR_COUNTY_TERM_END = 2026-12-31) ---
+    const arSite = arCounties[0];
+    if (arSite === undefined) throw new Error('missing AR county fixture');
+    const arUnit = rowJurisdiction('census:050001', {
+      state: 'AR',
+      kind: 'county',
+      name: arSite.county,
+      census_active: true,
+    });
+    const arJudge = rowOffice('ar-arkansas-county-judge', {
+      jurisdiction_key: arUnit.source_key,
+      district_key: `tiger:county:${arSite.fips}`,
+      office_type_id: 'county-executive',
+      title: `${arSite.county} Judge`,
+      seats: 1,
+      placeholder: false,
+    });
+    const arClerk = rowOffice('ar-arkansas-county-circuit-clerk', {
+      jurisdiction_key: arUnit.source_key,
+      district_key: `tiger:county:${arSite.fips}`,
+      office_type_id: 'county-row-other',
+      title: `${arSite.county} Circuit Clerk`,
+      seats: 1,
+      placeholder: false,
+    });
+    const arRefs = [
+      officeRef(arJudge.slug, {
+        jurisdiction_kind: 'county',
+        jurisdiction_key: arUnit.source_key,
+        district_key: arJudge.district_key,
+        county_geoid: arSite.fips,
+        template_key: 'county-judge',
+        office_type_id: 'county-executive',
+        seats: 1,
+        origin: 's04-expand',
+      }),
+      officeRef(arClerk.slug, {
+        jurisdiction_kind: 'county',
+        jurisdiction_key: arUnit.source_key,
+        district_key: arClerk.district_key,
+        county_geoid: arSite.fips,
+        template_key: 'circuit-clerk',
+        office_type_id: 'county-row-other',
+        seats: 1,
+        origin: 's04-expand',
+      }),
+    ];
+    const arRow = (
+      title: string,
+      first: string,
+      last: string,
+      readOn: string,
+      firstSeenOn?: string,
+    ) => ({
+      ...mustHolder(
+        makeDirectoryRow({
+          directory: arSite.key,
+          unit: { state: 'AR', kind: 'county', name: arSite.county, county: null },
+          officeTitle: title,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: arSite.url,
+          quote: arQuote(arSite.county, title, `${first} ${last}`),
+          readOn,
+        }),
+      ),
+      ...(firstSeenOn !== undefined ? { first_seen_on: firstSeenOn } : {}),
+    });
+    const arBase = {
+      units: [arUnit],
+      offices: [arJudge, arClerk].map(bodyOfficeOf),
+      refs: arRefs,
+      records: new Map([
+        [arJudge.slug, arJudge],
+        [arClerk.slug, arClerk],
+      ]),
+    };
+
+    // AR: Stale unchanged list -> held on Jan 5, expired on March 5.
+    const arStaleRows = [
+      arRow('County Judge', 'Eddie', 'Best', '2027-01-05', '2026-12-28'),
+      arRow('County Circuit Clerk', 'Sarah', 'Merchant', '2027-01-05', '2026-12-28'),
+    ];
+    const arStaleJan5 = placeDirectoryRows({
+      ...arBase,
+      rows: arStaleRows,
+      today: '2027-01-05',
+      checkedAt: '2027-01-05T12:00:00.000Z',
+    }).holdings;
+    expect(arStaleJan5).toHaveLength(2);
+    expect(arStaleJan5.every((h) => h.termEndedOn === '2026-12-31')).toBe(true);
+    expect(
+      placeDirectoryRows({
+        ...arBase,
+        rows: arStaleRows,
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T12:00:00.000Z',
+      }).holdings,
+    ).toEqual([]);
+
+    // AR: Re-elected Judge confirmed by certified Nov 2026 result -> clears termEndedOn on Jan 5
+    // AND survives March 5, while unconfirmed stale Clerk stays held on Jan 5 and drops on March 5!
+    const arCertWinners = indexCertifiedWinnersByOffice([
+      {
+        office_key: arJudge.slug,
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Eddie Best', party: 'republican', votes: 3200, winner: true }],
+      },
+    ]);
+    const arCertJan5 = placeDirectoryRows({
+      ...arBase,
+      rows: arStaleRows,
+      certifiedWinners: arCertWinners,
+      today: '2027-01-05',
+      checkedAt: '2027-01-05T12:00:00.000Z',
+    }).holdings;
+    expect(arCertJan5.find((h) => h.officeKey === arJudge.slug)?.termEndedOn).toBeUndefined();
+    expect(arCertJan5.find((h) => h.officeKey === arClerk.slug)?.termEndedOn).toBe('2026-12-31');
+    const arCertMar5 = placeDirectoryRows({
+      ...arBase,
+      rows: arStaleRows,
+      certifiedWinners: arCertWinners,
+      today: '2027-03-05',
+      checkedAt: '2027-03-05T12:00:00.000Z',
+    }).holdings;
+    expect(arCertMar5.map((h) => [h.officeKey, h.termEndedOn])).toEqual([
+      [arJudge.slug, undefined],
+    ]);
+
+    // AR: Refreshed post-term list (new Circuit Clerk appears after Dec 31, re-elected Judge still
+    // printed on Jan 5) -> BOTH are current (no termEndedOn) on Jan 5 AND stay active on March 5!
+    const arRefreshedRows = [
+      arRow('County Judge', 'Eddie', 'Best', '2027-01-05', '2026-12-28'),
+      arRow('County Circuit Clerk', 'Nora', 'Newcomer', '2027-01-05', '2027-01-05'),
+    ];
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      const placed = placeDirectoryRows({
+        ...arBase,
+        rows: arRefreshedRows,
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(placed, `AR refreshed ${day}`).toHaveLength(2);
+      expect(
+        placed.every((h) => h.termEndedOn === undefined),
+        `AR refreshed ${day}`,
+      ).toBe(true);
+    }
+
+    // --- Texas (TX_COURT_TERM_END = 2026-12-31) ---
+    const txUnit = rowJurisdiction('census:480001', {
+      state: 'TX',
+      kind: 'county',
+      name: 'Travis County',
+      census_active: true,
+    });
+    const txJudge = rowOffice('tx-travis-county-judge', {
+      jurisdiction_key: txUnit.source_key,
+      district_key: 'tiger:county:48453',
+      office_type_id: 'county-executive',
+      title: 'Travis County Judge',
+      seats: 1,
+      placeholder: false,
+    });
+    const txClerk = rowOffice('tx-travis-county-clerk', {
+      jurisdiction_key: txUnit.source_key,
+      district_key: 'tiger:county:48453',
+      office_type_id: 'county-clerk',
+      title: 'Travis County Clerk',
+      seats: 1,
+      placeholder: false,
+    });
+    const txRefs = [
+      officeRef(txJudge.slug, {
+        jurisdiction_kind: 'county',
+        jurisdiction_key: txUnit.source_key,
+        district_key: txJudge.district_key,
+        county_geoid: '48453',
+        template_key: 'county-judge',
+        office_type_id: 'county-executive',
+        seats: 1,
+        origin: 's04-expand',
+      }),
+      officeRef(txClerk.slug, {
+        jurisdiction_kind: 'county',
+        jurisdiction_key: txUnit.source_key,
+        district_key: txClerk.district_key,
+        county_geoid: '48453',
+        template_key: 'county-clerk',
+        office_type_id: 'county-clerk',
+        seats: 1,
+        origin: 's04-expand',
+      }),
+    ];
+    const txRow = (
+      title: 'County Judge' | 'County Clerk',
+      first: string,
+      last: string,
+      readOn: string,
+      firstSeenOn?: string,
+    ) => ({
+      ...mustHolder(
+        makeDirectoryRow({
+          directory: 'tx-oca-county-officers',
+          unit: { state: 'TX', kind: 'county', name: 'Travis County', county: null },
+          officeTitle: title,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: txElectedPage(title, 0),
+          quote: txCourtQuote('Travis County', title, `${first} ${last}`),
+          readOn,
+        }),
+      ),
+      ...(firstSeenOn !== undefined ? { first_seen_on: firstSeenOn } : {}),
+    });
+    const txBase = {
+      units: [txUnit],
+      offices: [txJudge, txClerk].map(bodyOfficeOf),
+      refs: txRefs,
+      records: new Map([
+        [txJudge.slug, txJudge],
+        [txClerk.slug, txClerk],
+      ]),
+    };
+
+    // TX: New judge + re-elected clerk on refreshed list stay current on Jan 5 AND March 5
+    // (previously txCourtHoldPeriod closed the whole list after 60 days!).
+    const txMixedRows = [
+      txRow('County Judge', 'Morgan', 'Newjudge', '2027-01-05', '2027-01-05'),
+      txRow('County Clerk', 'Dyana', 'Limon', '2027-01-05', '2026-12-28'),
+    ];
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      const placed = placeDirectoryRows({
+        ...txBase,
+        rows: txMixedRows,
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(placed, `TX refreshed ${day}`).toHaveLength(2);
+      expect(
+        placed.every((h) => h.termEndedOn === undefined),
+        `TX refreshed ${day}`,
+      ).toBe(true);
+    }
+
+    // TX: Defeated incumbent contradicted by a certified Nov result stays held on Jan 5 and drops
+    // on March 5 even when the state list changed on another office!
+    const txDefeatedCert = indexCertifiedWinnersByOffice([
+      {
+        office_key: txClerk.slug,
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Elena Winner', party: 'democratic', votes: 95000, winner: true }],
+      },
+    ]);
+    const txContradictedJan5 = placeDirectoryRows({
+      ...txBase,
+      rows: txMixedRows,
+      certifiedWinners: txDefeatedCert,
+      today: '2027-01-05',
+      checkedAt: '2027-01-05T12:00:00.000Z',
+    }).holdings;
+    expect(
+      txContradictedJan5.find((h) => h.officeKey === txJudge.slug)?.termEndedOn,
+    ).toBeUndefined();
+    expect(txContradictedJan5.find((h) => h.officeKey === txClerk.slug)?.termEndedOn).toBe(
+      '2026-12-31',
+    );
+    const txContradictedMar5 = placeDirectoryRows({
+      ...txBase,
+      rows: txMixedRows,
+      certifiedWinners: txDefeatedCert,
+      today: '2027-03-05',
+      checkedAt: '2027-03-05T12:00:00.000Z',
+    }).holdings;
+    expect(txContradictedMar5.map((h) => h.officeKey)).toEqual([txJudge.slug]);
+
+    // --- Kentucky (KY_COUNTY_TERM_END = 2027-01-03) ---
+    const kyAg = kySources[0];
+    const kyUnit = rowJurisdiction('census:210001', {
+      state: 'KY',
+      kind: 'county',
+      name: 'Adair County',
+      census_active: true,
+    });
+    const kyAttorney = rowOffice('ky-adair-county-attorney', {
+      jurisdiction_key: kyUnit.source_key,
+      district_key: 'tiger:county:21001',
+      office_type_id: 'district-attorney',
+      title: 'Adair County Attorney',
+      seats: 1,
+      placeholder: false,
+    });
+    const kyRef = officeRef(kyAttorney.slug, {
+      jurisdiction_kind: 'county',
+      jurisdiction_key: kyUnit.source_key,
+      district_key: kyAttorney.district_key,
+      county_geoid: '21001',
+      template_key: 'county-attorney',
+      office_type_id: 'district-attorney',
+      seats: 1,
+      origin: 's04-expand',
+    });
+    const kyRow = (first: string, last: string, readOn: string, firstSeenOn?: string) => ({
+      ...mustHolder(
+        makeDirectoryRow({
+          directory: kyAg.key,
+          unit: { state: 'KY', kind: 'county', name: 'Adair County', county: null },
+          officeTitle: kyAg.title,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: kyAg.url,
+          quote: ['Adair', kyAg.title, `${first} ${last}`].join(' … '),
+          readOn,
+        }),
+      ),
+      ...(firstSeenOn !== undefined ? { first_seen_on: firstSeenOn } : {}),
+    });
+    const kyBase = {
+      units: [kyUnit],
+      offices: [bodyOfficeOf(kyAttorney)],
+      refs: [kyRef],
+      records: new Map([[kyAttorney.slug, kyAttorney]]),
+    };
+    // KY undated new attorney after 2027-01-03 stays current on Jan 5 AND March 5!
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      const placed = placeDirectoryRows({
+        ...kyBase,
+        rows: [kyRow('Jordan', 'Newattorney', day, '2027-01-05')],
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(placed, `KY new ${day}`).toHaveLength(1);
+      expect(placed[0]?.termEndedOn, `KY new ${day}`).toBeUndefined();
+    }
+    // KY re-elected incumbent with editionChangedOn > 2027-01-03 loses termEndedOn on Jan 5 and stays active on March 5.
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      const placed = placeDirectoryRows({
+        ...kyBase,
+        rows: [kyRow('Sam', 'Incumbent', day, '2026-12-28')],
+        editionChangedOn: { [kyAg.key]: '2027-01-05' },
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(placed, `KY refreshed ${day}`).toHaveLength(1);
+      expect(placed[0]?.termEndedOn, `KY refreshed ${day}`).toBeUndefined();
+    }
+    // KY stale unrefreshed incumbent is held on Jan 5 and expired on March 5.
+    expect(
+      placeDirectoryRows({
+        ...kyBase,
+        rows: [kyRow('Sam', 'Incumbent', '2027-01-05', '2026-12-28')],
+        today: '2027-01-05',
+        checkedAt: '2027-01-05T12:00:00.000Z',
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...kyBase,
+        rows: [kyRow('Sam', 'Incumbent', '2027-03-05', '2026-12-28')],
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T12:00:00.000Z',
+      }).holdings,
+    ).toEqual([]);
+
+    // --- Wisconsin Circuit Clerks (WI_CIRCUIT_TERM_END = 2027-01-03) ---
+    const wiUnit = rowJurisdiction('census:550025', {
+      state: 'WI',
+      kind: 'county',
+      name: 'Dane County',
+      census_active: true,
+    });
+    const wiOffice = rowOffice('wi-dane-county-clerk-of-circuit-court', {
+      jurisdiction_key: wiUnit.source_key,
+      district_key: 'tiger:county:55025',
+      office_type_id: 'county-row-other',
+      title: 'Dane County Clerk of Circuit Court',
+      seats: 1,
+      placeholder: false,
+    });
+    const wiRow = (first: string, last: string, readOn: string, firstSeenOn?: string) => ({
+      ...mustHolder(
+        makeDirectoryRow({
+          directory: WI_CIRCUIT_CLERKS.key,
+          unit: { state: 'WI', kind: 'county', name: 'Dane County', county: null },
+          officeTitle: 'Clerk of Circuit Court',
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: WI_CIRCUIT_CLERKS.url,
+          quote: `Dane ${last}, ${first}`,
+          readOn,
+        }),
+      ),
+      ...(firstSeenOn !== undefined ? { first_seen_on: firstSeenOn } : {}),
+    });
+    const wiBase = {
+      units: [wiUnit],
+      offices: [bodyOfficeOf(wiOffice)],
+      records: new Map([[wiOffice.slug, wiOffice]]),
+    };
+    const wiReelected = wiRow('Jeff', 'Okazaki', '2027-01-05', '2026-12-20');
+    const wiCert = indexCertifiedWinnersByOffice([
+      {
+        office_key: wiOffice.slug,
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Jeff Okazaki', party: 'democratic', votes: 180000, winner: true }],
+      },
+    ]);
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      const byCert = placeDirectoryRows({
+        ...wiBase,
+        rows: [wiReelected],
+        certifiedWinners: wiCert,
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(byCert, `WI cert ${day}`).toHaveLength(1);
+      expect(byCert[0]?.termEndedOn, `WI cert ${day}`).toBeUndefined();
+
+      const byRefresh = placeDirectoryRows({
+        ...wiBase,
+        rows: [wiReelected],
+        editionChangedOn: { [WI_CIRCUIT_CLERKS.key]: '2027-01-04' },
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(byRefresh, `WI refreshed ${day}`).toHaveLength(1);
+      expect(byRefresh[0]?.termEndedOn, `WI refreshed ${day}`).toBeUndefined();
+    }
+    expect(
+      placeDirectoryRows({
+        ...wiBase,
+        rows: [wiReelected],
+        today: '2027-01-05',
+        checkedAt: '2027-01-05T12:00:00.000Z',
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...wiBase,
+        rows: [wiReelected],
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T12:00:00.000Z',
+      }).holdings,
+    ).toEqual([]);
+
+    // --- DC ANC (DC_ANC_TERM_END = 2027-01-01) ---
+    const dcUnit = rowJurisdiction('census:124214', {
+      state: 'DC',
+      kind: 'city',
+      name: 'Washington city',
+      census_active: true,
+    });
+    const dcOffice = rowOffice('dc-anc-1a01', {
+      jurisdiction_key: dcUnit.source_key,
+      district_key: 'ward:1150000:1a01',
+      office_type_id: 'city-council',
+      title: ancTitle('1A01'),
+      seats: 1,
+      placeholder: false,
+    });
+    const dcRow = (first: string, last: string, readOn: string, firstSeenOn?: string) => ({
+      ...mustHolder(
+        makeDirectoryRow({
+          directory: DC_ANC.key,
+          unit: { state: 'DC', kind: 'city', name: 'Washington city', county: null },
+          officeTitle: ancTitle('1A01'),
+          seat: '1A01',
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://oanc.dc.gov/anc-profile/anc-1a',
+          quote: `1A01 ${first} ${last}`,
+          readOn,
+        }),
+      ),
+      ...(firstSeenOn !== undefined ? { first_seen_on: firstSeenOn } : {}),
+    });
+    const dcBase = {
+      units: [dcUnit],
+      offices: [bodyOfficeOf(dcOffice)],
+      records: new Map([[dcOffice.slug, dcOffice]]),
+    };
+    const dcReelected = dcRow('Devon', 'Brooks', '2026-12-20', '2026-12-20');
+    const dcRefreshed = dcRow('Devon', 'Brooks', '2027-01-05', '2026-12-20');
+    const dcCert = indexCertifiedWinnersByOffice([
+      {
+        office_key: dcOffice.slug,
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Devon Brooks', party: null, votes: 840, winner: true }],
+      },
+    ]);
+    for (const day of ['2027-01-05', '2027-03-05']) {
+      const byCert = placeDirectoryRows({
+        ...dcBase,
+        rows: [dcReelected],
+        certifiedWinners: dcCert,
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(byCert, `DC cert ${day}`).toHaveLength(1);
+      expect(byCert[0]?.termEndedOn, `DC cert ${day}`).toBeUndefined();
+
+      const byRefresh = placeDirectoryRows({
+        ...dcBase,
+        rows: [dcRefreshed],
+        editionChangedOn: { [DC_ANC.key]: '2027-01-04' },
+        today: day,
+        checkedAt: `${day}T12:00:00.000Z`,
+      }).holdings;
+      expect(byRefresh, `DC refreshed ${day}`).toHaveLength(1);
+      expect(byRefresh[0]?.termEndedOn, `DC refreshed ${day}`).toBeUndefined();
+    }
+    expect(
+      placeDirectoryRows({
+        ...dcBase,
+        rows: [dcReelected],
+        today: '2027-01-05',
+        checkedAt: '2027-01-05T12:00:00.000Z',
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-01');
+    expect(
+      placeDirectoryRows({
+        ...dcBase,
+        rows: [dcReelected],
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T12:00:00.000Z',
+      }).holdings,
+    ).toEqual([]);
+  });
+});
+
+describe('paid strong-model roster names only fill genuinely empty seats', () => {
+  const mayorSlug = 'zz-fixture-city-mayor';
+  const councilSlug = 'zz-fixture-city-council';
+  const vacantSlug = 'zz-fixture-city-clerk';
+  const heldSlug = 'zz-fixture-city-treasurer';
+  const clashSlug = 'zz-fixture-city-assessor';
+  const courtSlug = 'zz-fixture-city-auditor';
+  const emptySlug = 'zz-fixture-city-coroner';
+
+  function strongRow(officeKey: string, name: string, checkedAt: string): HolderRow {
+    return {
+      office_key: officeKey,
+      name,
+      unit_sha256: 'b'.repeat(64),
+      url: 'https://www.fixturecity.gov/officials',
+      quote: `${name} listed on official page`,
+      evidence_kind: 'page',
+      checked_at: checkedAt,
+      model: 'claude-opus-5-6',
+    };
+  }
+
+  function dirHolding(
+    officeKey: string,
+    directory: string,
+    name: string,
+    checkedAt: string,
+  ): RosterHolding {
+    const [first = null, last = null] = name.split(' ');
+    return {
+      kind: 'directory',
+      directory,
+      officeKey,
+      name,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: `https://${directory}.example.gov/roster`,
+        quote: `${name} (${directory})`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+  }
+
+  it('never overwrites an existing listed holder even with a newer reading date, and skips held, vacant, clashed, and winner-hold seats while filling genuinely empty seats', () => {
+    const refs = new Map<string, OfficeRefRow>([
+      [
+        mayorSlug,
+        officeRef(mayorSlug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: 'census:410099',
+          district_key: 'tiger:place:4100099',
+          office_type_id: 'mayor',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        councilSlug,
+        officeRef(councilSlug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: 'census:410099',
+          district_key: 'tiger:place:4100099',
+          office_type_id: 'city-council',
+          seats: 2,
+          body_size: 2,
+        }),
+      ],
+      [
+        vacantSlug,
+        officeRef(vacantSlug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: 'census:410099',
+          district_key: 'tiger:place:4100099',
+          office_type_id: 'city-clerk',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        heldSlug,
+        officeRef(heldSlug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: 'census:410099',
+          district_key: 'tiger:place:4100099',
+          office_type_id: 'treasurer',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        clashSlug,
+        officeRef(clashSlug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: 'census:410099',
+          district_key: 'tiger:place:4100099',
+          office_type_id: 'assessor',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        courtSlug,
+        officeRef(courtSlug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: 'census:410099',
+          district_key: 'tiger:place:4100099',
+          office_type_id: 'auditor',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        emptySlug,
+        officeRef(emptySlug, {
+          jurisdiction_kind: 'city',
+          jurisdiction_key: 'census:410099',
+          district_key: 'tiger:place:4100099',
+          office_type_id: 'coroner',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+    ]);
+
+    const NEWER = '2026-12-27T12:00:00.000Z';
+    const OLDER = '2026-12-10T12:00:00.000Z';
+    const extracted = rosterPageHoldings(
+      [
+        strongRow(mayorSlug, 'Paid Intruder', NEWER),
+        strongRow(councilSlug, 'Paid Councilone', NEWER),
+        strongRow(councilSlug, 'Paid Counciltwo', NEWER),
+        strongRow(vacantSlug, 'Paid Vacancy', NEWER),
+        strongRow(heldSlug, 'Paid Holdname', NEWER),
+        strongRow(clashSlug, 'Paid Clashname', NEWER),
+        strongRow(courtSlug, 'Paid Courtname', NEWER),
+        strongRow(emptySlug, 'Empty Winner', NEWER),
+      ],
+      refs,
+    );
+    expect(extracted.holdings.every((h) => h.extractionModel === 'claude-opus-5-6')).toBe(true);
+
+    // Seed an existing listed mayor and a held past-term-end treasurer from an earlier reading date.
+    const baseline = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        dirHolding(mayorSlug, 'zz-state-dir', 'Existing Mayor', OLDER),
+        {
+          ...dirHolding(heldSlug, 'zz-state-dir', 'Held Treasurer', OLDER),
+          termEndedOn: '2026-12-01',
+          termEndedProof: {
+            source_url: 'https://zz-state-dir.example.gov/roster',
+            quote: 'Term ended 2026-12-01',
+            confidence: 'medium',
+            checked_at: OLDER,
+          },
+        },
+      ],
+      seats: new Map([
+        [mayorSlug, 1],
+        [heldSlug, 1],
+      ]),
+      derived: [],
+    });
+
+    // Regular holdings on this run:
+    // - 2-seat council filled by an older structured directory (last week)
+    // - 1-seat assessor has a clash between two directories (rejected -> intentionally empty)
+    const merged = mergeRosterHolders({
+      people: baseline.people,
+      officeholders: baseline.officeholders,
+      holdings: [
+        dirHolding(councilSlug, 'zz-state-dir', 'Alice Morgan', OLDER),
+        dirHolding(councilSlug, 'zz-state-dir', 'Robert Chen', OLDER),
+        dirHolding(clashSlug, 'zz-dir-a', 'Clara Bennett', OLDER),
+        dirHolding(clashSlug, 'zz-dir-b', 'David Brooks', OLDER),
+        ...extracted.holdings,
+      ],
+      seats: new Map([
+        [mayorSlug, 1],
+        [councilSlug, 2],
+        [vacantSlug, 1],
+        [heldSlug, 1],
+        [clashSlug, 1],
+        [courtSlug, 1],
+        [emptySlug, 1],
+      ]),
+      vacancies: [
+        {
+          office_key: vacantSlug,
+          seat_label: null,
+          source_url: 'https://www.fixturecity.gov/clerk',
+          quote: 'Clerk seat is vacant.',
+          checked_at: OLDER,
+        },
+      ],
+      intentionallyEmptyOffices: new Set([courtSlug]),
+      derived: [],
+    });
+
+    const namesOn = (officeKey: string): string[] => {
+      const byPerson = new Map(merged.people.map((p) => [p.source_key, p.name]));
+      return merged.officeholders
+        .filter((r) => r.office_key === officeKey && r.until === null)
+        .map((r) => byPerson.get(r.person_key) ?? '')
+        .sort();
+    };
+
+    // Existing listed mayor (older reading date) is completely untouched.
+    expect(namesOn(mayorSlug)).toEqual(['Existing Mayor']);
+    // Existing 2-seat council from older structured list is completely untouched (newer paid page never beats it).
+    expect(namesOn(councilSlug)).toEqual(['Alice Morgan', 'Robert Chen']);
+    // Held past-term-end treasurer stays held and is not overwritten.
+    expect(namesOn(heldSlug)).toEqual(['Held Treasurer']);
+    // Vacant clerk, clashed assessor, and court/winner-hold auditor stay empty.
+    expect(namesOn(vacantSlug)).toEqual([]);
+    expect(namesOn(clashSlug)).toEqual([]);
+    expect(namesOn(courtSlug)).toEqual([]);
+    // Only the genuinely empty, unheld, non-vacant, non-clashed coroner seat is filled!
+    expect(namesOn(emptySlug)).toEqual(['Empty Winner']);
   });
 });
 

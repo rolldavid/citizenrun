@@ -52,6 +52,7 @@ describe('data/templates', () => {
       'IL precinct-committeeperson',
       'IN democratic-precinct-committeeman',
       'IN republican-precinct-committeeman',
+      'KS precinct-committee-member',
       'MI precinct-delegate',
       'MT precinct-committee-male',
       'MT precinct-committee-female',
