@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
 import { createElement } from 'react';
-import type { ReactElement } from 'react';
+import type { JSX, ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import type * as GestureHandler from 'react-native-gesture-handler';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1542,6 +1542,84 @@ describe('MapSheet', () => {
     const links = within(screen.getByTestId(`${testID}-group-county`)).getAllByRole('link');
     expect(links).toHaveLength(5);
     expect(document.activeElement).toBe(links[3]);
+  });
+
+  describe.each([
+    ['the desktop panel', EXPANDED],
+    ['the phone sheet', COMPACT],
+  ] as const)('a list with more to come, in %s', (_name, viewport) => {
+    const { half } = STATES;
+    const { testID } = half;
+    const onPress = vi.fn();
+    const more = { label: 'Show more', shown: '3 of 5', busy: false, onPress };
+    const failed = { ...more, label: 'Try again', failed: "The next offices didn't load." };
+    const rows = [0, 1, 2, 3, 4].map((index) => ({
+      ...officeAt(0),
+      id: `fixture-row-${String(index)}`,
+      title: `Fixture Seat ${String(index)}`,
+    }));
+    const listed = (over: Partial<MapSheetProps>): JSX.Element => (
+      <MapSheet {...half} offices={rows.slice(0, 3)} more={more} {...over} />
+    );
+    const open = (): ReturnType<typeof renderWithProviders> => {
+      onPress.mockClear();
+      const shown = draw({ ...half, offices: rows.slice(0, 3), more }, viewport);
+      if (viewport === COMPACT) layOut(testID, BOX);
+      return shown;
+    };
+    const titles = (): string[] =>
+      within(screen.getByTestId(testID))
+        .getAllByRole('link')
+        .map((link) => /Fixture Seat \d/u.exec(link.textContent)?.[0] ?? '');
+
+    it('says how many are shown, and its button asks for the rest', () => {
+      open();
+      expect(screen.getByText('3 of 5')).toBeTruthy();
+      fireEvent.click(part(testID, 'more'));
+      expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    it('a page that fails leaves the rows, is said, and is asked for again from the same button', () => {
+      const shown = open();
+      const button = part(testID, 'more');
+      button.focus();
+      fireEvent.click(button);
+      shown.rerender(listed({ more: { ...more, busy: true } }));
+      shown.rerender(listed({ more: failed }));
+      expect(titles()).toHaveLength(3);
+      const said = screen.getByText("The next offices didn't load.");
+      expect(said.closest('[aria-live="polite"]')).not.toBeNull();
+      // The same element: the focus never left it.
+      expect(part(testID, 'more')).toBe(button);
+      expect(document.activeElement).toBe(button);
+      expect(button.textContent).toBe('Try again');
+      fireEvent.click(button);
+      expect(onPress).toHaveBeenCalledTimes(2);
+      shown.rerender(listed({ offices: rows, more: null }));
+      expect(titles()).toHaveLength(5);
+      expect(screen.queryByTestId(`${testID}-more`)).toBeNull();
+      expect(document.activeElement?.textContent).toContain('Fixture Seat 3');
+    });
+
+    it('rows of another place take no focus, also when the first place comes back whole', () => {
+      const shown = open();
+      const button = part(testID, 'more');
+      button.focus();
+      fireEvent.click(button);
+      const other = rows.map((row) => ({ ...row, id: `other-${row.id}` }));
+      shown.rerender(listed({ offices: other, more: null }));
+      const links = (): HTMLElement[] => within(screen.getByTestId(testID)).getAllByRole('link');
+      expect(links()).not.toContain(document.activeElement);
+      shown.rerender(listed({ offices: rows, more: null }));
+      expect(links()).not.toContain(document.activeElement);
+    });
+
+    it('a first page with nothing on it is not an empty place while more is to come', () => {
+      const shown = open();
+      shown.rerender(listed({ offices: [], more: { ...more, shown: null } }));
+      expect(part(testID, 'more')).toBeTruthy();
+      expect(screen.queryByText(half.emptyText)).toBeNull();
+    });
   });
 
   it('over the map: an icon closes it by the same name, and its box alone casts the shadow', () => {

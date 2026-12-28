@@ -530,6 +530,7 @@ function groupOf(level: ExplorePlaceGroup['level'], count: number): ExplorePlace
     offices: [],
     loading: false,
     failed: false,
+    moreFailed: false,
     more: null,
     onToggle: noop,
     onMore: noop,
