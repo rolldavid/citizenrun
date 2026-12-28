@@ -92,6 +92,9 @@ vi.mock('expo-file-system', () => {
       fs.created.push(this.name);
       fs.files.add(this.name);
     }
+    delete(): void {
+      fs.files.delete(this.name);
+    }
   }
   return { File, Paths: { document: { uri: 'fixture-document-directory' } } };
 });
@@ -790,6 +793,109 @@ class RecordingWebSocket {
 function constructions(): unknown[][] {
   return sockets.map((socket) => socket.args);
 }
+
+describe('the end of a session', () => {
+  const ENDED = 'session-ended-v1';
+  const ENDING_KEY = 'session.ending';
+
+  async function tokensLeft(session: Session): Promise<(string | null)[]> {
+    const ends = await session.unconfirmedEnds();
+    return ends.map((end) => new Headers(end.init.headers).get('Authorization'));
+  }
+
+  it('moves the session on before anything is cleared, and at each new one', async () => {
+    const phone = await load('native');
+    const { sessionGeneration } = await import('@/lib/session-generation');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    const signedIn = sessionGeneration();
+    expect(signedIn).toBeGreaterThan(0);
+    // no new session: an email was added to this one
+    await phone.session.adopt({ token: null, expiresAt: EXPIRES_AT });
+    expect(sessionGeneration()).toBe(signedIn);
+    const seen: number[] = [];
+    vi.spyOn(restoreKey, 'clear').mockImplementation(() => {
+      seen.push(sessionGeneration());
+      return new Promise(() => undefined);
+    });
+    await phone.session.endLocal('logout');
+    expect(seen).toEqual([signedIn + 1]);
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    expect(sessionGeneration()).toBe(signedIn + 2);
+  });
+
+  it('two failed deletions and a restart: the token is not taken up again', async () => {
+    const phone = await load('native');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    secure.failures.delete = 2;
+    await phone.session.endLocal('logout');
+    expect(secure.values.get(TOKEN_KEY)).toBe(TOKEN);
+
+    // The phone still refuses at the next start, and gives way at the one after it.
+    secure.failures.delete = 2;
+    const next = await load('native');
+    const getAuthorization = authorizationOf(next);
+    expect(await next.session.hydrate()).toBe('absent');
+    expect(getAuthorization()).toBeNull();
+    const later = await load('native');
+    expect(await later.session.hydrate()).toBe('absent');
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+    expect(fs.files.has(ENDED)).toBe(false);
+    // Its session can still be ended on the server.
+    expect(await tokensLeft(later.session)).toEqual(['Bearer ' + TOKEN]);
+  });
+
+  it('a logout is told to the server until it is settled, whoever signs in meanwhile', async () => {
+    const phone = await load('native');
+    const getAuthorization = authorizationOf(phone);
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    await phone.session.endLocal('logout');
+    await phone.session.adopt({ token: NEXT_TOKEN, expiresAt: EXPIRES_AT });
+    expect(getAuthorization()).toBe('Bearer ' + NEXT_TOKEN);
+
+    const next = await load('native');
+    expect(await next.session.hydrate()).toBe('present');
+    expect(await tokensLeft(next.session)).toEqual(['Bearer ' + TOKEN]);
+    for (const end of await next.session.unconfirmedEnds()) await end.settle();
+    expect(await next.session.unconfirmedEnds()).toEqual([]);
+    expect(secure.values.has(ENDING_KEY)).toBe(false);
+    expect(secure.values.get(TOKEN_KEY)).toBe(NEXT_TOKEN);
+    expect(await (await load('native')).session.unconfirmedEnds()).toEqual([]);
+  });
+
+  it('a store that fails holds back no try in this process', async () => {
+    const phone = await load('native');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    secure.failures.set = 1;
+    await phone.session.endLocal('logout');
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+    expect(await tokensLeft(phone.session)).toEqual(['Bearer ' + TOKEN]);
+  });
+
+  it('only a logout leaves the server something to be told', async () => {
+    for (const reason of ['logout_all', 'unauthorized', 'account_deleted', 'replaced'] as const) {
+      const phone = await load('native');
+      await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+      await phone.session.endLocal(reason);
+      expect(await phone.session.unconfirmedEnds(), reason).toEqual([]);
+    }
+  });
+
+  it('a sign-in during a slow end keeps its token', async () => {
+    const phone = await load('native');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    const ending = phone.session.endLocal('logout');
+    const adopting = phone.session.adopt({ token: NEXT_TOKEN, expiresAt: EXPIRES_AT });
+    await Promise.all([ending, adopting]);
+    expect(secure.values.get(TOKEN_KEY)).toBe(NEXT_TOKEN);
+    expect(await (await load('native')).session.hydrate()).toBe('present');
+  });
+
+  it('removes the filled forms too', async () => {
+    const phone = await load('native');
+    await phone.session.endLocal('logout');
+    expect(pdfFake.discardedAll()).toBe(1);
+  });
+});
 
 describe('session realtime', () => {
   beforeEach(() => {

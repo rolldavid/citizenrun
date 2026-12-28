@@ -1,9 +1,12 @@
+import { newId } from '@citizenrun/shared';
+
+import { sessionOwner } from '@/lib/session-generation';
 import { PlatformError } from '@/platform/shared';
 
 import { createStorageCore } from './core';
-import { ruleFor, WEB_KEY_PREFIX } from './keys';
-import type { StorageScope } from './keys';
-import type { AppStorage, StorageEntries, StorageKey } from './types';
+import { hasOwner, isOwnedValue, isSessionEpoch, ruleFor, WEB_KEY_PREFIX } from './keys';
+import type { StorageKeyRule, StorageScope } from './keys';
+import type { AppStorage, SessionEpoch, StorageEntries, StorageKey, Unsubscribe } from './types';
 
 /** The part of the browser's Storage this module uses. */
 type WebArea = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
@@ -16,24 +19,123 @@ let lastWriteError: PlatformError | null = null;
 /** The keys whose value is in browser storage: read from it at hydrate() or written to it without error. */
 const onDevice = new Set<StorageKey>();
 
+/** The scope's browser store as the page has it; null where the browser refuses it. */
+function browserArea(scope: StorageScope): WebArea | null {
+  try {
+    const area: unknown =
+      scope === 'persistent' ? globalThis.localStorage : globalThis.sessionStorage;
+    // the global is the browser's Storage when it is an object
+    return typeof area === 'object' && area !== null ? (area as WebArea) : null;
+  } catch {
+    // a private window can throw SecurityError on the property access itself
+    return null;
+  }
+}
+
 /** The scope's browser store, or null when it is missing or has failed this visit. */
 function areaOf(scope: StorageScope): WebArea | null {
   if (unavailable.has(scope)) {
     return null;
   }
-  try {
-    const area: unknown =
-      scope === 'persistent' ? globalThis.localStorage : globalThis.sessionStorage;
-    if (typeof area !== 'object' || area === null) {
-      unavailable.add(scope);
-      return null;
-    }
-    return area as WebArea; // the global is the browser's Storage when it is an object
-  } catch {
-    // a private window can throw SecurityError on the property access itself
+  const area = browserArea(scope);
+  if (area === null) {
     unavailable.add(scope);
+  }
+  return area;
+}
+
+/** The names of this app's keys in a browser store, those another tab has written included. */
+function namesIn(area: WebArea): string[] {
+  const names: string[] = [];
+  for (let i = 0; i < area.length; i += 1) {
+    const name = area.key(i);
+    if (name?.startsWith(WEB_KEY_PREFIX) === true) {
+      names.push(name);
+    }
+  }
+  return names;
+}
+
+const EPOCH_KEY = 'session.epoch';
+
+const NO_EPOCH: SessionEpoch = { id: null, signedInAt: null };
+
+/** The epoch as the browser store holds it now, whichever tab wrote it. */
+function storedEpoch(): SessionEpoch {
+  try {
+    const text = browserArea('persistent')?.getItem(WEB_KEY_PREFIX + EPOCH_KEY);
+    const stored: unknown = JSON.parse(text ?? 'null');
+    return isSessionEpoch(stored) ? stored : NO_EPOCH;
+  } catch {
+    return NO_EPOCH;
+  }
+}
+
+/** The id of the epoch this tab last knew. */
+let knownEpoch: string | null = null;
+
+/** Whether another tab has begun, ended or replaced the session since. */
+function isSessionElsewhere(): boolean {
+  return hydrated && storedEpoch().id !== knownEpoch;
+}
+
+/** Whose value the browser store holds under a name; null when it names nobody. */
+function ownerIn(area: WebArea, name: string): string | null {
+  try {
+    const stored: unknown = JSON.parse(area.getItem(name) ?? 'null');
+    return isOwnedValue(stored) ? stored.owner : null;
+  } catch {
     return null;
   }
+}
+
+/**
+ * Takes a person's keys out of a browser store as it stands now, whichever tab wrote them. A store
+ * that refused a write earlier still lets go of what it holds.
+ */
+function removeUserData(
+  scope: StorageScope,
+  isRemoved: (rule: StorageKeyRule, owner: string | null) => boolean,
+): void {
+  const area = browserArea(scope);
+  if (area === null) {
+    return;
+  }
+  try {
+    for (const name of namesIn(area)) {
+      const rule = ruleFor(name.slice(WEB_KEY_PREFIX.length));
+      if (rule?.userData === true && isRemoved(rule, ownerIn(area, name))) {
+        area.removeItem(name);
+      }
+    }
+  } catch {
+    unavailable.add(scope);
+  }
+}
+
+/** Forgets keys in memory; the browser store is not touched. */
+function forget(keys: readonly StorageKey[]): void {
+  for (const key of keys) {
+    core.remove(key);
+    onDevice.delete(key);
+  }
+}
+
+/** The events that reach a tab when another one writes, and when it is shown again after a sleep. */
+function onSessionChangedElsewhere(listener: () => void): Unsubscribe {
+  const check = (): void => {
+    if (!isSessionElsewhere()) return;
+    stop();
+    listener();
+  };
+  const windowEvents = ['storage', 'focus', 'pageshow'] as const;
+  const stop = (): void => {
+    for (const name of windowEvents) window.removeEventListener(name, check);
+    document.removeEventListener('visibilitychange', check);
+  };
+  for (const name of windowEvents) window.addEventListener(name, check);
+  document.addEventListener('visibilitychange', check);
+  return stop;
 }
 
 function hydrateScope(scope: StorageScope, now: Date): void {
@@ -42,13 +144,7 @@ function hydrateScope(scope: StorageScope, now: Date): void {
     return;
   }
   try {
-    const names: string[] = [];
-    for (let i = 0; i < area.length; i += 1) {
-      const name = area.key(i);
-      if (name?.startsWith(WEB_KEY_PREFIX) === true) {
-        names.push(name);
-      }
-    }
+    const names = namesIn(area);
     const entries: [string, unknown][] = [];
     for (const name of names) {
       const key = name.slice(WEB_KEY_PREFIX.length);
@@ -104,6 +200,7 @@ function load(): Promise<void> {
   const now = new Date();
   hydrateScope('persistent', now);
   hydrateScope('visit', now);
+  knownEpoch = storedEpoch().id;
   hydrated = true;
   return Promise.resolve();
 }
@@ -112,6 +209,12 @@ function load(): Promise<void> {
 function normalized<K extends StorageKey>(key: K, value: StorageEntries[K]): StorageEntries[K] {
   const rule = ruleFor(key);
   return (rule === null ? value : rule.normalize(value)) as StorageEntries[K]; // a rule's normalize keeps the key's shape
+}
+
+/** What a person wrote is no longer this tab's to change once another tab has changed the session. */
+function isLeftToOthers(key: StorageKey): boolean {
+  const rule = ruleFor(key);
+  return rule !== null && hasOwner(rule) && isSessionElsewhere();
 }
 
 export const storage: AppStorage = {
@@ -127,20 +230,40 @@ export const storage: AppStorage = {
   },
   // The write happens in the same call: links.reloadOnce reloads the page right after set().
   set: (key, value) => {
-    const stored = normalized(key, value);
-    core.set(key, stored);
-    writeThrough(key, stored);
+    if (isLeftToOthers(key)) {
+      return;
+    }
+    if (core.set(key, normalized(key, value))) {
+      writeThrough(key, core.stored(key));
+    }
   },
   remove: (key) => {
     core.remove(key);
-    writeThrough(key, undefined);
-  },
-  clearUserData: () => {
-    for (const key of core.userDataKeys()) {
-      core.remove(key);
+    if (!isLeftToOthers(key)) {
       writeThrough(key, undefined);
     }
   },
+  clearUserData: () => {
+    const outgoing = sessionOwner();
+    const isReplaced = isSessionElsewhere();
+    forget(core.userDataKeys());
+    removeUserData('persistent', (_, owner) => !isReplaced || owner === null || owner === outgoing);
+    removeUserData('visit', () => true);
+  },
+  dropOthersData: () => {
+    const here = sessionOwner();
+    forget(core.othersKeys());
+    if (!isSessionElsewhere()) {
+      removeUserData('persistent', (rule, owner) => hasOwner(rule) && owner !== here);
+    }
+  },
+  isSessionElsewhere,
+  announceSession: (signedInAt, isSamePerson = false) => {
+    storage.set(EPOCH_KEY, { id: isSamePerson ? storedEpoch().id : newId(), signedInAt });
+    knownEpoch = storedEpoch().id;
+  },
+  lastSignIn: () => storedEpoch().signedInAt,
+  onSessionChangedElsewhere,
   flush: () => (lastWriteError === null ? Promise.resolve() : Promise.reject(lastWriteError)),
   isPersisted: (key) => onDevice.has(key),
 };
