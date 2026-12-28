@@ -103,23 +103,43 @@ export function newVoteNote(
   return `${alertOfficeNote(note.office, t)} ${rest}`;
 }
 
-/** The person's total of a cycle in whole dollars, and the day it is of where a report states one. */
+/** What a person had raised before their newest report, and the day the reports before it ran to. */
+export type MoneyBefore = { totalReceiptsCents: number; asOf: string };
+
+/**
+ * The person's total of a cycle in whole dollars, and the day it is of where a report states one;
+ * then the total before the newest report with its own day, where the reports give it.
+ */
 export function newMoneySentence(
-  total: { person: string; totalReceiptsCents: number; cycle: number; asOf: string | null },
+  total: {
+    person: string;
+    totalReceiptsCents: number;
+    cycle: number;
+    asOf: string | null;
+    before?: MoneyBefore | null | undefined;
+  },
   t: TFunction,
   locale: string,
 ): string {
-  const dollars = Math.round(total.totalReceiptsCents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR;
+  const amount = (cents: number): string =>
+    formatMoney(Math.round(cents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR, locale);
+  const day = (date: string): string => formatDate(date, locale, 'medium');
   const said = {
     person: total.person,
-    amount: formatMoney(dollars, locale),
+    amount: amount(total.totalReceiptsCents),
     cycle: total.cycle,
   };
-  return total.asOf === null
-    ? t('notifications:newMoney.rowNoDay', said)
-    : t('notifications:newMoney.row', {
-        ...said,
-        date: formatDate(total.asOf, locale, 'medium'),
+  if (total.asOf === null) {
+    return t('notifications:newMoney.rowNoDay', said);
+  }
+  const dated = { ...said, date: day(total.asOf) };
+  const before = total.before ?? null;
+  return before === null
+    ? t('notifications:newMoney.row', dated)
+    : t('notifications:newMoney.rowBefore', {
+        ...dated,
+        before: amount(before.totalReceiptsCents),
+        beforeDate: day(before.asOf),
       });
 }
 

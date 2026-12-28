@@ -790,6 +790,7 @@ describe('renderPush, registrations, votes and money', () => {
       totalReceiptsCents: 123_456_789,
       cycle: 2026,
       asOf: '2027-01-31',
+      before: null,
       ...overrides,
     };
   }
@@ -1045,6 +1046,13 @@ describe('renderPush, registrations, votes and money', () => {
       t: 'new_money',
     });
     expect(push).toMatchObject({ channelId: 'civic', collapseId: `n:new_money:${TREASURER.id}` });
+  });
+
+  it('the money push names the total before the newest report, with its own day', () => {
+    const before = { totalReceiptsCents: 98_765_400, asOf: '2026-12-31' };
+    expect(renderPush([moneyRow({ before })], ctx).body).toBe(
+      'Fixture Holder has raised $1,234,568 in 2025-26, as of Jan 31, 2027. It was $987,654 as of Dec 31, 2026. Fixture County Treasurer.',
+    );
   });
 
   it('the money push names no day where the report states none', () => {

@@ -1,10 +1,12 @@
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
 import { MoneyCoverageSchema, sendableAddress } from '@citizenrun/shared';
 import type {
+  CampaignTotals,
   MoneyCoverage,
   MoneyGifts,
   MoneyOutsideTotal,
   MoneySmallDonors,
+  RaceCampaigns,
   RenderedLine,
 } from '@citizenrun/shared';
 import {
@@ -13,6 +15,7 @@ import {
   giftFigures,
   giftLines,
   outsideTotalLine,
+  shareBp,
   smallDonorFigures,
   smallDonorLine,
 } from '@citizenrun/shared/funding';
@@ -96,6 +99,47 @@ export function giftsOf(pc: MoneyPersonCycleRow, ruleUrl: string | null): MoneyG
 export function smallDonorsOf(pc: MoneyPersonCycleRow): MoneySmallDonors | null {
   const figures = smallDonorFigures(pc);
   return figures === null ? null : { ...figures, line: smallDonorLine(figures) };
+}
+
+type CampaignFigures = Pick<
+  RaceCampaigns['campaigns'][number],
+  'spentCents' | 'cashCents' | 'debtsCents' | 'balancesAsOf'
+>;
+
+export const NO_FIGURES: CampaignFigures = {
+  spentCents: null,
+  cashCents: null,
+  debtsCents: null,
+  balancesAsOf: null,
+};
+
+/** What a campaign spent, held and owed; cash filed below zero is not given, and then not known. */
+export function campaignFiguresOf(pc: MoneyPersonCycleRow): CampaignFigures {
+  const cashCents =
+    pc.cashOnHandCents === null || pc.cashOnHandCents < 0 ? null : pc.cashOnHandCents;
+  return {
+    spentCents: pc.totalSpentCents,
+    cashCents,
+    debtsCents: pc.debtsCents,
+    balancesAsOf: cashCents === null && pc.debtsCents === null ? null : pc.balancesAsOf,
+  };
+}
+
+/** A covered period's totals and the home shares of its named gifts; null with nothing known. */
+export function campaignTotalsOf(pc: MoneyPersonCycleRow): CampaignTotals | null {
+  const base = pc.placeBaseCents;
+  const share = (cents: number | null): number | null =>
+    cents === null || base === null || base <= 0 ? null : shareBp(cents, base);
+  const totals = {
+    ...campaignFiguresOf(pc),
+    loansRepaidCents: pc.candidateLoansRepaidCents,
+    homeStateShareBp: share(pc.homeStateCents),
+    homeDistrictShareBp: share(pc.homeDistrictCents),
+    districtUnsureShareBp: share(pc.districtUnsureCents),
+  };
+  return Object.values(totals).every((value) => value === null)
+    ? null
+    : { ...totals, coveredFrom: pc.coveredFrom };
 }
 
 /**

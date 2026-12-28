@@ -184,6 +184,8 @@ describe('buildWinPathMoney', () => {
       state: o.state,
       sample: 41,
       medianReceiptsCents: 98_000_000,
+      spentSample: 38,
+      medianSpentCents: 91_000_000,
       cycles: [2024, 2022],
     });
     const part = await buildWinPathMoney(
@@ -227,6 +229,8 @@ describe('buildWinPathMoney', () => {
     expect(part.benchmark).toEqual({
       medianReceiptsCents: 98_000_000,
       sample: 41,
+      medianSpentCents: 91_000_000,
+      spentSample: 38,
       cycles: [2024, 2022],
       groupLevel: 'state',
       checkedAt: benchmark.checkedAt.toISOString(),

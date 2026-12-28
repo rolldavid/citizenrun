@@ -14,6 +14,7 @@ import type {
   MoneyPersonCycleRow,
   MoneyScopeRow,
 } from '../schema/money.ts';
+import { personTakenDown } from './taken-down.ts';
 
 // The funding reads (E-FND-01 to E-FND-04, the person's Funding key and the office pointer). Each
 // function is one statement, or none for an empty input, and names the index it uses. Nothing here
@@ -1203,4 +1204,44 @@ export async function stateNamesOf(
     }
   }
   return names;
+}
+
+/** The campaign of a winner or a runner-up in a decided race of a seat. */
+export type SeatCampaignRow = {
+  electionDate: string;
+  cycle: number;
+  finish: 'winner' | 'runner_up';
+  personId: string | null;
+  totalReceiptsCents: number | null;
+  totalSpentCents: number | null;
+  through: string | null;
+  sourceUrl: string;
+};
+
+/**
+ * The campaigns of the winners and runners-up in an office's last races of a scope, the newest race
+ * first and its winner first. A campaign of a person taken down is left out.
+ */
+export async function seatCampaignRows(
+  db: Db | Tx,
+  q: { officeId: string; scope: string; races: number },
+): Promise<SeatCampaignRow[]> {
+  // index: money_seat_cycles_office
+  return db.execute<SeatCampaignRow>(
+    sql`select s.election_date::text as "electionDate", s.cycle, s.finish,
+               s.person_id as "personId",
+               s.total_receipts_cents::float8 as "totalReceiptsCents",
+               s.total_spent_cents::float8 as "totalSpentCents",
+               s.through::text as through, s.source_url as "sourceUrl"
+        from money_seat_cycles s
+        where s.office_id = ${q.officeId}::uuid and s.scope = ${q.scope}
+          and s.election_date in (
+            select distinct l.election_date from money_seat_cycles l
+            where l.office_id = ${q.officeId}::uuid and l.scope = ${q.scope}
+            order by l.election_date desc
+            limit ${q.races})
+          and (s.person_id is null or not ${personTakenDown(sql`s.person_id`)})
+        order by s.election_date desc, s.finish desc, s.source_key`,
+    'objects',
+  );
 }

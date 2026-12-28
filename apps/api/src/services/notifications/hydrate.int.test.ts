@@ -18,6 +18,7 @@ import {
   insertMemberVote,
   insertMoneyLoads,
   insertMoneyPersonCycle,
+  insertMoneyReport,
   insertMoneyScope,
   insertOffice,
   insertPerson,
@@ -216,6 +217,7 @@ describe('hydration of registrations, votes and money', () => {
       cycle: 2026,
       totalReceiptsCents: 4_321_000,
       asOf: '2026-09-30',
+      before: null,
       sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/?cycle=2026',
     });
 
@@ -250,6 +252,62 @@ describe('hydration of registrations, votes and money', () => {
     expect(await items(me.auth)).toMatchObject([
       { type: 'new_money', totalReceiptsCents: 4_321_000, asOf: null },
     ]);
+  });
+
+  it('a money row has the total before the newest report where the reports add up to the total', async () => {
+    const me = await viewer();
+    await setFlag('funding_on', true);
+    await insertMoneyScope(db());
+    const office = await houseOffice();
+    const holder = await insertPerson(db(), { name: 'Fixture Moneyholder' });
+    const person = { id: holder.id, sourceKey: holder.sourceKey };
+    await insertMoneyPersonCycle(db(), {
+      person,
+      cycle: 2026,
+      coverage: 'covered',
+      totalReceiptsCents: 4_321_000,
+      through: '2026-09-30',
+      candidateIds: ['H6ZZ00001'],
+    });
+    await insertFinanceFilerLink(db(), {
+      person,
+      cycle: 2026,
+      filerKind: 'fec_committee',
+      fecCandidateId: 'H6ZZ00001',
+      fecCommitteeId: 'C00000901',
+      committeeName: 'Fixture for Congress',
+      fecCommitteeType: 'H',
+      fecDesignation: 'P',
+      linkKind: 'campaign',
+      campaignGroup: 'house',
+      method: 'linked_committee_match',
+      reviewedOn: '2026-10-01',
+    });
+    for (const [coverageFrom, coverageThrough, receiptsCents] of [
+      ['2025-01-01', '2026-03-31', 1_000_000],
+      ['2026-04-01', '2026-06-30', 2_000_000],
+      ['2026-07-01', '2026-09-30', 1_321_000],
+    ] as const) {
+      await insertMoneyReport(db(), { coverageFrom, coverageThrough, receiptsCents });
+    }
+    const bundle = await insertDataBundle(db(), { kind: 'money' });
+    await write(
+      me.id,
+      newMoneyRow({
+        officeId: office.id,
+        personId: holder.id,
+        bundleId: bundle.id,
+        scope: 'federal',
+        cycle: 2026,
+      }),
+    );
+    expect(await items(me.auth)).toMatchObject([
+      { asOf: '2026-09-30', before: { totalReceiptsCents: 3_000_000, asOf: '2026-06-30' } },
+    ]);
+
+    // A report that is missing, or one that is not of the total's own day, leaves it out.
+    await db().execute(sql`delete from money_reports where coverage_through = '2026-03-31'`);
+    expect(await items(me.auth)).toMatchObject([{ totalReceiptsCents: 4_321_000, before: null }]);
   });
 
   it('a held finance link leaves the money row out', async () => {

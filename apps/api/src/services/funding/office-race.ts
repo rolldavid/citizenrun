@@ -1,10 +1,10 @@
 import type { Db, Tx } from '@citizenrun/db';
-import type { RaceOutsideMoney } from '@citizenrun/shared';
 import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { listRaceCandidates } from '../offices/list-candidates.ts';
-import { federalElectionUrl, raceOutsideMoney } from './race-outside.ts';
+import { federalElectionUrl, raceMoney } from './race-outside.ts';
+import type { RaceMoney } from './race-outside.ts';
 
 const FEDERAL = 'federal';
 
@@ -24,18 +24,18 @@ async function districtKeyOf(tx: Db | Tx, officeId: string): Promise<string | nu
 }
 
 /**
- * The outside spending an office page carries (D-1117): of everyone in the race, not only of the
+ * The money of the race an office page carries (D-1117): of everyone in the race, not only of the
  * candidates the page lists. It reads the scope its Funding pointer
  * reads (officeMoneyScope). The race is not read while nothing of it can show.
  */
-export async function officeRaceOutside(
+export async function officeRaceMoney(
   tx: Db | Tx,
   ctx: RecordContext,
   input: {
     office: { id: string; officeTypeId: string; moneyScope: string; state: string };
     today: string;
   },
-): Promise<RaceOutsideMoney> {
+): Promise<RaceMoney> {
   const { office } = input;
   const scope = office.moneyScope;
   const [{ election, candidates, unread }, districtKey] = fundingShown(ctx, scope)
@@ -48,7 +48,7 @@ export async function officeRaceOutside(
         scope === FEDERAL ? districtKeyOf(tx, office.id) : null,
       ])
     : [{ election: null, candidates: [], unread: 0 }, null];
-  return raceOutsideMoney(tx, ctx, {
+  return raceMoney(tx, ctx, {
     scope,
     election:
       election === null

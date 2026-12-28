@@ -65,7 +65,8 @@ import {
 } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
-import { officeRaceOutside } from '../funding/office-race.ts';
+import { officeRaceMoney } from '../funding/office-race.ts';
+import { loadSeatCampaigns } from '../funding/seat-campaigns.ts';
 import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { answeredSeats, loadSeatFacts, unnamedSeatsOf } from './unnamed-seats.ts';
@@ -585,6 +586,7 @@ export async function loadOfficeDetail(
     readOfficeholders(db, { officeId, viewerId, now, ctx }),
     readCandidates(db, { officeId, today, viewerId, now, ctx }),
   ]);
+  const resultsRead = readResults(db, officeId);
   const viewerIssuesRead = readViewerIssues(db, viewerId);
   const detailRow = readDetailRow(db, officeId);
   // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
@@ -652,7 +654,8 @@ export async function loadOfficeDetail(
     [holders, candidates],
     recordPointers,
     trackRecords,
-    raceOutside,
+    raceMoney,
+    seatCampaigns,
     viewerIssues,
     runners,
     runnersCount,
@@ -673,7 +676,7 @@ export async function loadOfficeDetail(
     readPowers(db, officeId),
     readIssueRelevance(db, officeId),
     readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
-    readResults(db, officeId),
+    resultsRead,
     people,
     // Every person listed gets a record pointer, in one batch after both lists are read.
     listedRead.then(({ context, personIds, sections }) =>
@@ -682,9 +685,12 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, listed, standings }) =>
       loadTrackRecords(db, context, { people: listed, standings }),
     ),
-    // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
+    // The money of the race, of everyone in it, in the candidate list's order (D-1117).
     Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
-      officeRaceOutside(db, context, { office: { ...summary, id: officeId, moneyScope }, today }),
+      officeRaceMoney(db, context, { office: { ...summary, id: officeId, moneyScope }, today }),
+    ),
+    Promise.all([recordCtx, moneyScopeRead, resultsRead]).then(([context, moneyScope, listed]) =>
+      loadSeatCampaigns(db, context, { officeId, moneyScope, results: listed }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
@@ -791,7 +797,8 @@ export async function loadOfficeDetail(
       candidatesCount: candidates.count,
       recordPointers,
       trackRecords,
-      raceOutside,
+      raceMoney,
+      seatCampaigns,
       positions,
       fundingPointer,
       declaredRunners: runners.items,

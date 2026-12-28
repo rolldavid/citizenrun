@@ -69,6 +69,7 @@ import { loadMoneyChanges } from './changes.ts';
 import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
 import type { DisputedPeriods } from './disputed.ts';
 import {
+  campaignTotalsOf,
   coverageFieldsOf,
   coverageOf,
   giftsOf,
@@ -418,6 +419,7 @@ function emptyPeriod(
     platformTotals: [],
     ...sourcesOf(null, null),
     ownMoney: null,
+    totals: null,
     summary: null,
     groups: rows.length === 0 ? [] : groupsOf(personName, sorted(rows), ['others']),
     ownSpending: null,
@@ -544,6 +546,7 @@ async function coveredPeriod(
     platformTotals: lines.platformTotals,
     ...sourcesOf(sources, lines.individualsTotal === null ? null : pc.individualItemisedCents),
     ownMoney: ownMoneyOf(person.name, pc),
+    totals: campaignTotalsOf(pc),
     summary: null,
     groups: groupsOf(person.name, sorted(passedOn.rows)),
     ...periodSpendingOf(
@@ -734,6 +737,7 @@ async function coveredStatePeriod(
     ...sourcesOf(sources, null),
     // A state's file keeps the person's own money in its total and in no figure of its own.
     ownMoney: null,
+    totals: campaignTotalsOf(pc),
     summary: stateSummaryOf(person, input.scope, pc),
     groups: groupsOf(person.name, sorted(built.rows), STATE_GROUP_ORDER),
     ...periodSpendingOf(

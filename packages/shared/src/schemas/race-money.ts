@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MoneyCoverageSchema } from './money-coverage.ts';
 import { RenderedLineSchema } from './record-line.ts';
 
 // What the office page and the race cards say of money (D-1117), alone in its module: importing it
@@ -6,6 +7,9 @@ import { RenderedLineSchema } from './record-line.ts';
 
 const Cents = z.number().int();
 const Day = z.iso.date();
+const Amount = Cents.min(0);
+const ShareBp = z.number().int().min(0).max(10_000);
+const HttpsUrl = z.url().startsWith('https://');
 
 /** Outside spending of one kind and side in a period; never added to another or to money raised (L-29). */
 export const MoneyOutsideTotalSchema = z
@@ -94,7 +98,88 @@ export const RaceOutsideMoneySchema = z
      * The official page the race's spending can be checked on: the FEC's page of the election, or the
      * state's site; null when none is known. An older answer sends none.
      */
-    sourceUrl: z.url().startsWith('https://').nullable(),
+    sourceUrl: HttpsUrl.nullable(),
   })
   .meta({ id: 'RaceOutsideMoney' });
 export type RaceOutsideMoney = z.infer<typeof RaceOutsideMoneySchema>;
+
+/**
+ * What one campaign's own summary says beside what it raised. Each is null when the source does not
+ * give it, and 0 when the campaign reported a zero.
+ */
+export const CampaignFiguresSchema = z.object({
+  /** What was spent, less money moved to the campaign's own other committees. */
+  spentCents: Amount.nullable(),
+  /** Cash and debts as they stood on `balancesAsOf`. */
+  cashCents: Amount.nullable(),
+  debtsCents: Amount.nullable(),
+  balancesAsOf: Day.nullable(),
+});
+
+/** Everyone in a race side by side: each campaign's own money in the period of the election. */
+export const RaceCampaignsSchema = z
+  .object({
+    status: z.enum(['known', 'not_known', 'off']),
+    /** Everyone in the race, in the candidate list's order. */
+    campaigns: z.array(
+      CampaignFiguresSchema.extend({
+        personId: z.uuid(),
+        name: z.string(),
+        /** Null when the person has no public page. */
+        slug: z.string().nullable(),
+        /** Null when the person has no period for the election. */
+        cycle: z.number().int().nullable(),
+        coverage: MoneyCoverageSchema,
+        /** Why nothing is said of the campaign; null for a covered period. */
+        coverageLine: RenderedLineSchema.nullable(),
+        /** The last day the amounts cover. */
+        through: Day.nullable(),
+        raisedCents: Amount.nullable(),
+        /** The share of what was raised that came from committees. */
+        committeeShareBp: ShareBp.nullable(),
+        /** The share of the money from individuals that came from donors who gave $200 or less. */
+        smallDonorShareBp: ShareBp.nullable(),
+        /** What the candidate gave and lent the campaign. */
+        givenCents: Amount.nullable(),
+        lentCents: Amount.nullable(),
+        sourceUrl: HttpsUrl.nullable(),
+      }),
+    ),
+    /** How many more people are in the race than `campaigns` holds. */
+    unread: z.number().int().min(0),
+  })
+  .meta({ id: 'RaceCampaigns' });
+export type RaceCampaigns = z.infer<typeof RaceCampaignsSchema>;
+
+/**
+ * What the campaigns of the winner and the runner-up raised and spent in the last races of a seat,
+ * the newest first. The votes are the result's. No campaign is ranked over another.
+ */
+export const SeatCampaignsSchema = z
+  .object({
+    races: z.array(
+      z.object({
+        electionDate: Day,
+        cycle: z.number().int(),
+        /** The winner's lead as a share of all votes; null when the result does not give it. */
+        marginBp: ShareBp.nullable(),
+        campaigns: z.array(
+          z.object({
+            finish: z.enum(['winner', 'runner_up']),
+            /** Null for a campaign whose person is not known here. */
+            name: z.string().nullable(),
+            slug: z.string().nullable(),
+            raisedCents: Amount.nullable(),
+            spentCents: Amount.nullable(),
+            votes: z.number().int().min(0).nullable(),
+            /** What was spent for each vote received; null with either of the two not known. */
+            spentPerVoteCents: Amount.nullable(),
+            through: Day.nullable(),
+            sourceUrl: HttpsUrl.nullable(),
+          }),
+        ),
+      }),
+    ),
+  })
+  .meta({ id: 'SeatCampaigns' });
+export type SeatCampaigns = z.infer<typeof SeatCampaignsSchema>;

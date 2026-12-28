@@ -307,6 +307,8 @@ function benchmarkOf(row: WinBenchmarkRead | undefined): WinBenchmark | null {
   }
   return {
     medianReceiptsCents: row.medianReceiptsCents,
+    medianSpentCents: row.medianSpentCents,
+    spentSample: row.spentSample,
     sample: row.sample,
     cycles: [...row.cycles].sort((a, b) => b - a),
     groupLevel: row.groupLevel === 'national' ? 'national' : 'state',

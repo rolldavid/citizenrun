@@ -955,6 +955,7 @@ export const office = {
       cash: '{{name}} had {{amount}} on hand on {{date}}.',
       benchmark:
         'Winners of this office usually raise about {{amount}} (median of {{count, number}} winners, {{cycles}}).',
+      benchmarkSpent: 'They usually spend about {{amount}} (median of {{count, number}} winners).',
       benchmarkFew:
         "Too few winners' reports to say what winning usually costs ({{count, number}} found).",
       industries:

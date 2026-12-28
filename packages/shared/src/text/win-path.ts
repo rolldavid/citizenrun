@@ -19,6 +19,7 @@ import type {
   WinVotesPart,
 } from '../schemas/civic.ts';
 import { seatsNotKnown } from './seats-known.ts';
+import { sentOrNull } from './sent-or-null.ts';
 
 // L-win-path (D-943, D-948): the "What it takes to win" sentences, templates only. Every output
 // string is one whole catalog value; numbers, money and dates are formatted before interpolation.
@@ -539,6 +540,14 @@ function moneySentences(
   const lines = part.holders.flatMap((holder) => holderSentences(holder, industryNames, t, locale));
   if (part.benchmark !== null) {
     lines.push(benchmarkSentence(part.benchmark, t, locale));
+    // An older answer says nothing of what the winners spent.
+    const spent = sentOrNull(part.benchmark.medianSpentCents);
+    const count = sentOrNull(part.benchmark.spentSample);
+    if (spent !== null && count !== null) {
+      lines.push(
+        t('office:winPath.money.benchmarkSpent', { amount: dollars(spent, locale), count }),
+      );
+    }
   }
   return lines;
 }

@@ -1058,6 +1058,7 @@ export async function hydrateGroups(
           cycle: parsed.data.cycle,
           totalReceiptsCents: total.totalReceiptsCents,
           asOf: total.asOf,
+          before: total.before,
           sourceUrl: moneySourceUrl(ref, total),
         });
         break;

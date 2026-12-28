@@ -16,7 +16,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
 import { buildPersonMoney } from './person-money.ts';
-import { raceOutsideMoney } from './race-outside.ts';
+import { raceMoney } from './race-outside.ts';
 import type { RaceCandidate } from './race-outside.ts';
 import {
   insertM16FundingFixture,
@@ -67,16 +67,18 @@ async function race(candidates: readonly RaceCandidate[]): Promise<RaceOutsideMo
     date: '2026-05-19',
   };
   return RaceOutsideMoneySchema.parse(
-    await raceOutsideMoney(db, await context(), {
-      scope: 'federal',
-      election,
-      candidates,
-      unread: 0,
-    }),
+    (
+      await raceMoney(db, await context(), {
+        scope: 'federal',
+        election,
+        candidates,
+        unread: 0,
+      })
+    ).outside,
   );
 }
 
-describe('raceOutsideMoney', () => {
+describe('raceMoney', () => {
   it('lists every candidate in the order given, with the race for and against apart', async () => {
     await turnFundingOn(testApp);
     const { massie, gallrein } = w.people;
@@ -191,21 +193,23 @@ describe('raceOutsideMoney', () => {
       url: 'https://data.wa.gov/fixture-report/91',
     });
     const found = RaceOutsideMoneySchema.parse(
-      await raceOutsideMoney(db, await context(), {
-        scope: 'WA',
-        // After the last gift of either campaign.
-        election: {
-          id: w.offices.primary.id,
-          officeId: m.waOfficeId,
-          officeTypeId: 'state-house',
-          date: '2026-11-03',
-        },
-        candidates: [
-          { personId: m.waLegislator.id, name: 'Fixture WA Legislator', slug: null },
-          { personId: rival.id, name: rival.name, slug: rival.slug },
-        ],
-        unread: 0,
-      }),
+      (
+        await raceMoney(db, await context(), {
+          scope: 'WA',
+          // After the last gift of either campaign.
+          election: {
+            id: w.offices.primary.id,
+            officeId: m.waOfficeId,
+            officeTypeId: 'state-house',
+            date: '2026-11-03',
+          },
+          candidates: [
+            { personId: m.waLegislator.id, name: 'Fixture WA Legislator', slug: null },
+            { personId: rival.id, name: rival.name, slug: rival.slug },
+          ],
+          unread: 0,
+        })
+      ).outside,
     );
     expect(found.oppose).toEqual({
       cents: 91_500_000,
@@ -242,7 +246,7 @@ describe('raceOutsideMoney', () => {
   it('is off with no statement while the switch is off', async () => {
     const ctx = await context();
     testApp.resetStatementCount();
-    const found = await raceOutsideMoney(db, ctx, {
+    const { outside: found, campaigns } = await raceMoney(db, ctx, {
       scope: 'federal',
       election: {
         id: w.offices.primary.id,
@@ -261,6 +265,7 @@ describe('raceOutsideMoney', () => {
       counted: null,
       sourceUrl: null,
     });
+    expect(campaigns).toEqual({ status: 'off', campaigns: [], unread: 0 });
     expect(testApp.statementCount()).toBe(0);
   });
 
@@ -275,7 +280,7 @@ describe('raceOutsideMoney', () => {
     };
     const count = async (candidates: RaceCandidate[]) => {
       testApp.resetStatementCount();
-      await raceOutsideMoney(db, ctx, { scope: 'federal', election, candidates, unread: 0 });
+      await raceMoney(db, ctx, { scope: 'federal', election, candidates, unread: 0 });
       return testApp.statementCount();
     };
     const one = await count([listed(w.people.massie)]);

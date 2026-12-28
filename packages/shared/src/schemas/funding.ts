@@ -5,7 +5,7 @@ import { SPENDING_BASES, SPENDING_PURPOSES } from '../funding/vocab.ts';
 import { InstantSchema, pageSchema } from './common.ts';
 import { MoneySourcesSchema } from './funding-sources.ts';
 import { MoneyCoverageSchema } from './money-coverage.ts';
-import { MoneyOutsideTotalSchema } from './race-money.ts';
+import { CampaignFiguresSchema, MoneyOutsideTotalSchema } from './race-money.ts';
 import {
   CorrectionItemSchema,
   ReceiptLinkSchema,
@@ -88,6 +88,7 @@ const PeriodSchema = z.number().int().min(1976).max(2100);
 const CentsSchema = z.number().int();
 const CountSchema = z.number().int().min(0);
 const DateSchema = z.iso.date();
+const BpSchema = z.number().int().min(0).max(10_000);
 const MoneyScopeSchema = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/); // federal, a state or a local scope
 const LinesSchema = z.array(RenderedLineSchema);
 
@@ -324,6 +325,23 @@ export const CampaignCashSchema = z
   .meta({ id: 'CampaignCash' });
 export type CampaignCash = z.infer<typeof CampaignCashSchema>;
 
+/**
+ * What a campaign's own summary says of a period beside what it raised, and where its named gifts
+ * came from. Every amount and share is null when the source does not give it, and never 0 for it.
+ */
+export const CampaignTotalsSchema = CampaignFiguresSchema.extend({
+  /** The first day the amounts cover; the period's `through` is the last. */
+  coveredFrom: DateSchema.nullable(),
+  /** The candidate's loans the campaign paid back. */
+  loansRepaidCents: CentsSchema.min(0).nullable(),
+  /** The shares of the named gifts, of those whose giver's state is filed, by where the giver lives. */
+  homeStateShareBp: BpSchema.nullable(),
+  homeDistrictShareBp: BpSchema.nullable(),
+  /** The share from the own state whose district cannot be told. */
+  districtUnsureShareBp: BpSchema.nullable(),
+}).meta({ id: 'CampaignTotals' });
+export type CampaignTotals = z.infer<typeof CampaignTotalsSchema>;
+
 /** One period of a person's window. */
 export const MoneyPeriodSchema = z
   .object({
@@ -360,12 +378,14 @@ export const MoneyPeriodSchema = z
     sources: MoneySourcesSchema.nullable(),
     // D-948: `sources`' individuals as sent lines; null when no individuals' breakdown is sent.
     sourceLines: MoneySourceLinesSchema.nullable(),
-    // The next four are always sent; only the answer of an older API has no such key.
+    // The next five are always sent; only the answer of an older API has no such key.
     // `sources`' committees as sent lines; null when no committees' breakdown is sent.
     committeeSourceLines: MoneySourceLinesSchema.nullable().optional(),
     // Why `sourceLines` is null: too few people gave, or nobody counted them; else null.
     sourcesWithheld: RenderedLineSchema.nullable().optional(),
     ownMoney: OwnMoneySchema.nullable().optional(),
+    // What was spent, held and owed, and the home shares; null with none of them known.
+    totals: CampaignTotalsSchema.nullable().optional(),
     // The sentence `stateSummary` is for the default period, for each covered period of a state.
     summary: RenderedLineSchema.nullable().optional(),
     groups: z.array(MoneyGroupSchema),
