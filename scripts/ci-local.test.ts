@@ -16,6 +16,7 @@ import {
   MEDIA_TESTS_STEP,
   MIN_FREE_BYTES_FOR_IMAGES,
   NIGHTLY_JOBS,
+  NIGHTLY_ONLY_JOBS,
   NO_LOCAL_FORM,
   PIPELINE_TESTS_COMMANDS,
   UsageError,
@@ -106,7 +107,10 @@ describe('ci-local', () => {
   it('the nightly jobs match the workflow', () => {
     const jobs = workflowJobs('nightly.yml');
     expect(jobs).toContain('bucket-smoke');
-    expect(jobs.filter((name) => !(NO_LOCAL_FORM as readonly string[]).includes(name))).toEqual(
+    // The parts of `verify` exist only on GitHub.
+    expect(NIGHTLY_ONLY_JOBS.filter((name) => !jobs.includes(name))).toEqual([]);
+    const githubOnly: readonly string[] = [...NO_LOCAL_FORM, ...NIGHTLY_ONLY_JOBS];
+    expect(jobs.filter((name) => !githubOnly.includes(name))).toEqual(
       NIGHTLY_JOBS.map((job) => job.name),
     );
     expect(NIGHTLY_JOBS.map((job) => job.name)).toEqual([

@@ -816,6 +816,27 @@ describe('CreateScreenView', () => {
     },
   );
 
+  it('a text that a finger opens keeps the focus: no mouse press follows the touch', async () => {
+    const vm: PostStudioViewModel = { ...withStudio('createTextSelected', {}) };
+    const { redraw } = await draw(vm, {}, COMPACT);
+    const { slides, slideId, boxId } = vm.studio;
+    const at = slides
+      .find((slide) => slide.id === slideId)
+      ?.boxes.findIndex((box) => box.id === boxId);
+    const stop = screen.getByTestId(`post.canvas-box-${String(at)}`);
+    const finger = { identifier: 1, target: stop, clientX: 0, clientY: 0, force: 1 };
+    fireEvent.touchStart(stop, { touches: [finger], changedTouches: [finger] });
+    redraw({ ...vm, studio: { ...vm.studio, typingBoxId: boxId } });
+    // The box that was pressed is gone as the finger leaves, and hears of it all the same.
+    expect(stop.isConnected).toBe(false);
+    expect(fireEvent.touchEnd(stop, { changedTouches: [finger] })).toBe(false);
+    // The field is no part of the slide: a finger in it puts the caret where it presses.
+    const field = screen.getByTestId('post.canvas-typing');
+    const inField = { ...finger, target: field };
+    fireEvent.touchStart(field, { touches: [inField], changedTouches: [inField] });
+    expect(fireEvent.touchEnd(field, { changedTouches: [inField] })).toBe(true);
+  });
+
   it('a sticker is a stop too: the keys move and remove it, and nothing opens it for typing', async () => {
     const onBoxChange = vi.fn();
     const onRemoveBox = vi.fn();

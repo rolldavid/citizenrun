@@ -35,9 +35,27 @@ onFlowComplete:
     when:
       platform: Android
     commands:
-      - tapOn:
-          text: 'Video taken.*'
-          index: 0
+      # The picker can list a clip while it is still being written, finds it empty and never looks at it
+      # again. Then the picker is closed, the clip is added once more and the picker opened again.
+      - retry:
+          maxRetries: 2
+          commands:
+            - runFlow:
+                when:
+                  notVisible: 'Video taken.*'
+                commands:
+                  - back
+                  - addMedia:
+                      - media/video-720p-30s.mp4
+                  - extendedWaitUntil:
+                      visible:
+                        id: 'post.file-input'
+                      timeout: 15000
+                  - tapOn:
+                      id: 'post.file-input'
+            - tapOn:
+                text: 'Video taken.*'
+                index: 0
       # Android 14's picker names its button with the count of the items chosen ("Add (1)").
       - tapOn:
           text: 'Add( \(\d+\))?'

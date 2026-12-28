@@ -29,10 +29,14 @@ export type MapLayout = {
   insets: MapPadding;
   topRowHeight: number;
   legendHeight: number;
-  zoomButtonsShown: boolean;
+  /** How high the bar of controls stands over the credit, with it; 0 on a phone, which has none. */
+  controlsHeight: number;
 };
 
 const FULL_TURN = 360;
+/** MapLibre Native does not hold a box that runs west of the date line. */
+const WEST_END = -180;
+const NO_PADDING: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 /** Web Mercator's tile size in pixels, which the map libraries' zoom is measured against. */
 export const TILE_SIZE = 512;
 
@@ -47,26 +51,57 @@ function eastOf(bounds: LngLatBounds): number {
  * every platform, because MapLibre Native does not hold a box that crosses the antimeridian (PC7B-29, D-823).
  * The library zooms in until the map is inside the box, so where the map is taller than the box at the
  * zoom the region opens at, the box is made as tall: the opening view then shows the region's width. The
- * lower 48 open at the least zoom, and every other region where its own box fits.
- * `lowered` is how far down the middle of what the controls leave free lies under the map's own middle:
- * the box is that much taller at both ends, so a region can stand clear of the controls.
+ * lower 48 open at the least zoom. Every other region opens where its own box fits, and there the box
+ * holds the whole view about the region's middle, so that the map comes back to where it opened.
+ * `controls` is the room the controls take. The box is taller at both ends by as much as the middle
+ * of what they leave free lies from the map's own middle, so a region can stand clear of them.
  */
 export function regionMaxBounds(
   area: MapArea,
   map: { width: number; height: number } | null = null,
-  lowered = 0,
+  controls: ControlsRoom = NO_CONTROLS,
 ): LngLatBounds {
   const max = area === 'alaska' ? ALASKA_MAX_CLAMPED : REGIONS[area].max;
   if (map === null) return max;
   const side = mapStyle.controlInset;
-  const free = { top: 2 * lowered, right: side, bottom: 0, left: side };
-  const opens = area === 'lower48' ? null : fittedZoom(REGIONS[area].fit, map, free, MAX_ZOOM);
-  return asTallAs(max, map.height + 2 * lowered, Math.max(MIN_ZOOM, opens ?? MIN_ZOOM));
+  const height = map.height + 2 * controls.offCentre;
+  if (area === 'lower48') return asTallAs(max, height, MIN_ZOOM);
+  const { fit } = REGIONS[area];
+  const free = { top: controls.taken, right: side, bottom: 0, left: side };
+  const opens = Math.max(MIN_ZOOM, fittedZoom(fit, map, free, MAX_ZOOM) ?? MIN_ZOOM);
+  const view = viewAround(drawnCentre(fit), opens, { width: map.width, height }, NO_PADDING);
+  const west = Math.max(Math.min(max[0], view[0]), WEST_END);
+  return [
+    west,
+    Math.min(max[1], view[1]),
+    // Where the date line stops the box at the west, it is as wide as the map all the same.
+    Math.max(max[2], view[2], west + view[2] - view[0]),
+    Math.max(max[3], view[3]),
+  ];
 }
 
-/** How far the middle of what `padding` leaves free lies under the middle of the map, in points. */
-export function loweredBy(padding: MapPadding): number {
-  return Math.max(0, (padding.top - padding.bottom) / 2);
+/** The room the controls over a map take, in points. */
+export type ControlsRoom = {
+  /** How far the middle of what they leave free lies from the middle of the map. */
+  offCentre: number;
+  /** The height they take at the top and at the bottom together. */
+  taken: number;
+};
+
+export const NO_CONTROLS: ControlsRoom = { offCentre: 0, taken: 0 };
+
+/** The room of `padding` where it is more than `before`: the box a map is held in never shrinks under it. */
+export function controlsRoom(
+  padding: MapPadding,
+  before: ControlsRoom = NO_CONTROLS,
+): ControlsRoom {
+  const offCentre = Math.abs(padding.top - padding.bottom) / 2;
+  const taken = padding.top + padding.bottom;
+  if (offCentre <= before.offCentre && taken <= before.taken) return before;
+  return {
+    offCentre: Math.max(offCentre, before.offCentre),
+    taken: Math.max(taken, before.taken),
+  };
 }
 
 /** The box made as tall as a map of this height at `zoom`, about its own middle; its sides stay. */
@@ -85,13 +120,25 @@ function asTallAs(box: LngLatBounds, height: number, zoom: number): LngLatBounds
 /** MAP-camera's padding: every camera move keeps the selected place clear of the controls. */
 export function cameraPadding(layout: MapLayout): MapPadding {
   const inset = mapStyle.controlInset;
-  const zoomColumn = layout.zoomButtonsShown ? size.target + inset : 0;
   return {
     top: layout.insets.top + inset + layout.topRowHeight + inset,
-    right: layout.insets.right + inset + zoomColumn,
-    bottom: layout.insets.bottom + inset + layout.legendHeight + inset,
+    right: layout.insets.right + inset,
+    bottom:
+      layout.insets.bottom + inset + Math.max(layout.legendHeight, layout.controlsHeight) + inset,
     left: layout.insets.left + inset,
   };
+}
+
+/** The least height a place is shown whole in. */
+const LEAST_FREE = 2 * size.target;
+
+/**
+ * The padding on a map this high. Where the controls leave a very low one no room, as a phone on its
+ * side does, a place is shown whole behind them: cut at the map's edges it would say less.
+ */
+export function paddingOn(height: number | null, padding: MapPadding): MapPadding {
+  if (height === null || height - padding.top - padding.bottom >= LEAST_FREE) return padding;
+  return { ...padding, top: mapStyle.controlInset, bottom: mapStyle.controlInset };
 }
 
 /**
@@ -110,17 +157,25 @@ export function noticeRoom(
     : { ...padding, right: Math.max(padding.right, column) };
 }
 
-/** The room the compact credit takes at the bottom right: the phone's button or the web's chip. */
-const CREDIT_ROOM = 2 * size.target;
-
 /**
  * MAP-legend, MAP-attribution: how far the legend stands above its corner so it never covers the
- * credit. On a map too narrow for both side by side it moves up over the credit; otherwise 0.
+ * credit, nor the bar of controls that stands on the credit's line where there is one. Beside what
+ * it has no room for it moves up over it; otherwise 0.
  */
-export function legendLift(mapWidth: number, legendWidth: number): number {
+export function legendLift(
+  mapWidth: number,
+  legend: { width: number; height: number },
+  credit: { width: number; height: number },
+  bar: { width: number; height: number } | null = null,
+): number {
   const inset = mapStyle.controlInset;
-  const sideBySide = inset + legendWidth + space.x2 + CREDIT_ROOM + inset;
-  return mapWidth < sideBySide ? size.target + space.x2 : 0;
+  const beside = (width: number): boolean =>
+    mapWidth >= inset + legend.width + space.x2 + width + inset;
+  if (bar === null) return beside(credit.width) ? 0 : credit.height + space.x2;
+  // As tall as the credit it stands under the bar, taller beside it.
+  const low = legend.height <= credit.height + space.x1;
+  if (low ? beside(credit.width) : beside(Math.max(bar.width, credit.width))) return 0;
+  return credit.height + space.x2 + (beside(bar.width) ? 0 : bar.height + space.x2);
 }
 
 /** A motion token's duration, or 0 under reduced motion, which PM-map turns into a jump. */
@@ -281,6 +336,11 @@ function cutSides(
   };
 }
 
+/** Whether all of `box` lies in `view`, so that a place with that box is drawn whole. */
+export function isWholeIn(view: LngLatBounds, box: LngLatBounds): boolean {
+  return Object.values(cutSides(box, view)).every((cut) => !cut);
+}
+
 /**
  * The box of a place the map shows a part of. Its tiles hold it only as far as they reach, so a side
  * that runs out of view is set at least as far from the place's own point as the side across from it.
@@ -321,6 +381,8 @@ export function selectionMove(input: {
   point: LngLat | null;
   /** The box round every drawn piece of the district; null when none is drawn. */
   box: LngLatBounds | null;
+  /** The box is the place's own, measured when all of it was drawn. */
+  measured?: boolean;
   pressed: LngLat;
   view: LngLatBounds;
   zoom: number;
@@ -343,7 +405,7 @@ export function selectionMove(input: {
     return { kind: 'fly', center: pressed, zoom };
   return {
     kind: 'fit',
-    bounds: wholeBox(box, view, point, input.limit),
+    bounds: input.measured === true ? box : wholeBox(box, view, point, input.limit),
     maxZoom: SELECT_MAX_ZOOM,
   };
 }

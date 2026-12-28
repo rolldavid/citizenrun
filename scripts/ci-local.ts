@@ -1511,6 +1511,14 @@ async function maestroAndroidJob(ctx: JobContext): Promise<void> {
   }
 }
 
+/** The jobs of nightly.yml that have no local form: the parts `verify` runs here in one piece. */
+export const NIGHTLY_ONLY_JOBS: readonly string[] = [
+  'verify-static',
+  'verify-unit',
+  'verify-integration',
+  'verify-web',
+];
+
 export const NIGHTLY_JOBS: readonly CiJob[] = [
   {
     name: 'verify',

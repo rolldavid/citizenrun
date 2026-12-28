@@ -26,6 +26,19 @@ export function placeLineLayerOf(level: (typeof PLACE_LEVELS)[number]): string {
 export function pictureOf(level: MapLevel | null): MapPicture {
   return level ?? 'all';
 }
+/** The boxes the numbers and the names keep clear of (`cover.ts`). */
+export const COVER_SOURCE = 'cr-cover';
+/** The tiles the names are drawn from. */
+export const LABELS_SOURCE = 'cr-labels';
+/**
+ * The same tiles once more, for the names of states: over the offices, so that a state is named before
+ * the numbers of its counties take the room. Nothing is loaded for it while states have the numbers.
+ */
+export const STATE_NAMES_SOURCE = 'cr-state-names';
+/** Where a source's tiles come from, where that is another source of the map's description. */
+export function tilesOf(source: string): string {
+  return source === STATE_NAMES_SOURCE ? LABELS_SOURCE : source;
+}
 /**
  * The order sources are handed to the surface (PC7B-49). On a phone the layers of one source are
  * drawn together, so under one anchor this is also the order the layers are drawn in, bottom to top.
@@ -38,9 +51,11 @@ export const SOURCE_ORDER = [
   'cr-districts-state',
   'cr-districts-federal',
   'cr-mask',
-  'cr-labels',
+  LABELS_SOURCE,
   'cr-offices',
+  STATE_NAMES_SOURCE,
   'cr-overlay',
+  COVER_SOURCE,
 ] as const;
 /** How many cohorts the pins and bubbles are split into for the staggered entrance (MAP-pins). */
 export const COHORTS = 6;
@@ -76,6 +91,15 @@ export const LABEL_LAYERS = [
 ] as const;
 export type LabelLayer = (typeof LABEL_LAYERS)[number];
 
+/** The name of a state of small islands, over the sea beside them. */
+export const SEA_NAME_LAYER = 'cr-label-state-sea';
+/** The layers of the states' names, bottom to top. */
+export const STATE_NAME_LAYERS: readonly string[] = [
+  'cr-label-state',
+  'cr-label-chosen-state',
+  SEA_NAME_LAYER,
+];
+
 /** The numbers under the pins' first zoom: one layer, so that where two would touch the smaller waits. */
 export const NUMBER_LAYER = 'cr-numbers';
 
@@ -96,6 +120,8 @@ export function levelLineIds(level: MapLevel, hover: boolean): string[] {
 export function dataLayerIds(hover: boolean): string[] {
   return [
     ...MAP_LEVELS.flatMap((level) => [`cr-${level}-fill`, `cr-${level}-sel-fill`]),
+    'cr-mask',
+    'cr-mask-edge',
     'cr-precinct-line',
     'cr-precinct-sel-casing',
     'cr-precinct-sel-line',
@@ -105,9 +131,9 @@ export function dataLayerIds(hover: boolean): string[] {
     ]),
     'cr-overlay-outline-casing',
     'cr-overlay-outline-line',
-    'cr-mask',
-    'cr-mask-edge',
-    ...LABEL_LAYERS.map((name) => `cr-label-${name}`),
+    ...LABEL_LAYERS.map((name) => `cr-label-${name}`).filter(
+      (id) => !STATE_NAME_LAYERS.includes(id),
+    ),
     ...RING_SIZES.flatMap((ring) => [`cr-ring-${ring}-casing`, `cr-ring-${ring}-line`]),
     NUMBER_LAYER,
     'cr-pins-hit',
@@ -115,14 +141,17 @@ export function dataLayerIds(hover: boolean): string[] {
       `cr-pins-${String(cohort)}-disc`,
       `cr-pins-${String(cohort)}-glyph`,
     ]),
+    ...STATE_NAME_LAYERS,
     'cr-sel-label',
+    'cr-cover',
   ];
 }
 
 /** Ids of the name layers, topmost first. */
-export const LABEL_LAYER_IDS: readonly string[] = [...LABEL_LAYERS]
-  .reverse()
-  .map((name) => `cr-label-${name}`);
+export const LABEL_LAYER_IDS: readonly string[] = [
+  SEA_NAME_LAYER,
+  ...[...LABEL_LAYERS].reverse().map((name) => `cr-label-${name}`),
+];
 
 /** The name layers a press or a hover reads: a place with no government of its own opens nothing. */
 const PRESSED_LABEL_IDS: readonly string[] = LABEL_LAYER_IDS.filter(

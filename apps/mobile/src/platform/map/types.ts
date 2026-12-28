@@ -138,6 +138,11 @@ export type MapSurfaceProps = {
    * jump or another size of the map: `onCameraIdle` alone reports it.
    */
   onMoveStart?: () => void;
+  /**
+   * One finger, or the pointer, drags the map: how far it has gone since the drag began, in points,
+   * first with 0 and 0. Said also where the map holds the camera and does not follow. Not of a pinch.
+   */
+  onDrag?: (by: ScreenPoint) => void;
   /** After any camera move ends: a gesture, a handle call, or a flight the person interrupted by touching the map. */
   onCameraIdle?: (camera: MapCamera) => void;
   /**

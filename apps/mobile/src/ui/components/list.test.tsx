@@ -37,6 +37,7 @@ import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
 import { ListCellLayer } from './list-cell-layer';
 import { ListEdgeRoom, useListSideRoom } from './list-side-room';
+import { ListUnderContext } from './list-under';
 import { InteractionPreview } from './pressable';
 import { Screen } from './screen';
 import { Text } from './text';
@@ -2235,6 +2236,28 @@ function pressKey(key: string): void {
     });
   });
 }
+
+describe('a C-List that lies under what its screen draws over it', () => {
+  it('keeps that room free above everything it draws, in every state, and says where it stands', () => {
+    flash.standIn = true;
+    const onScroll = vi.fn<(offset: number, most: number) => void>();
+    const under = (props: ListProps<Row>, room: number): HTMLElement => {
+      draw(
+        <ListUnderContext.Provider value={{ room, onScroll }}>
+          <List<Row> {...props} />
+        </ListUnderContext.Provider>,
+      );
+      return screen.getByTestId(props.testID);
+    };
+    for (const state of [STATES.loading, STATES.ready, STATES.empty]) {
+      expect(under(state, 172).querySelector('[style*="height: 172px"]')).not.toBeNull();
+      expect(under(state, 0).querySelector('[style*="height: 172px"]')).toBeNull();
+    }
+    under(STATES.ready, 172);
+    scrollThread(300, 844, 2844);
+    expect(onScroll).toHaveBeenLastCalledWith(300, 2000);
+  });
+});
 
 describe('C-List keyboard items', () => {
   it('names each cell by its place in the list', () => {

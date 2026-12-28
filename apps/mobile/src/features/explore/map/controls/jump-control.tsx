@@ -15,12 +15,16 @@ import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { radius, size, space } from '@/ui/tokens';
 
+import { BarCell } from './bar-cell';
+
 export type JumpControlProps = {
   /** The region in view. */
   area: MapArea;
   /** The covered areas (E-TILE-06), in any order. */
   covered: readonly MapArea[];
   disabled: boolean;
+  /** True on the bar of controls, false for a button of its own over a phone's map. */
+  inBar: boolean;
   onJump: (area: MapArea) => void;
 };
 
@@ -57,7 +61,13 @@ export function regionName(area: MapArea, t: TFunction): string {
   }
 }
 
-export function JumpControl({ area, covered, disabled, onJump }: JumpControlProps): JSX.Element {
+export function JumpControl({
+  area,
+  covered,
+  disabled,
+  inBar,
+  onJump,
+}: JumpControlProps): JSX.Element {
   const translation = useTranslation(['explore']);
   // regionName takes the catalog-wide function; the catalog check reads every key it uses.
   const t = translation.t as unknown as TFunction;
@@ -65,23 +75,37 @@ export function JumpControl({ area, covered, disabled, onJump }: JumpControlProp
   const [open, setOpen] = useState(false);
   const regions = REGION_ORDER.filter((each) => covered.includes(each));
   const label = t('explore:map.jumpLabel');
+  const show = (): void => {
+    setOpen(true);
+  };
 
   return (
     <>
-      <View ref={anchor} style={ANCHOR}>
-        <Button
-          variant="secondary"
-          size="sm"
+      {inBar ? (
+        <BarCell
+          ref={anchor}
           icon="chevronDown"
-          label={regionName(area, t)}
-          accessibilityLabel={label}
+          opens={true}
+          word={regionName(area, t)}
+          label={label}
           disabled={disabled}
-          onPress={() => {
-            setOpen(true);
-          }}
+          onPress={show}
           testID="explore.map-jump"
         />
-      </View>
+      ) : (
+        <View ref={anchor} style={ANCHOR}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="chevronDown"
+            label={regionName(area, t)}
+            accessibilityLabel={label}
+            disabled={disabled}
+            onPress={show}
+            testID="explore.map-jump"
+          />
+        </View>
+      )}
       <Popover
         open={open}
         onClose={() => {
