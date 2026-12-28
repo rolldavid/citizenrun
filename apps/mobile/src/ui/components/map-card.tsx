@@ -32,10 +32,11 @@ export type MapCardProps = {
   inset?: ReactNode;
   /** What stands in the map's place until the map has drawn, and where there is none. Default: a pin. */
   stillPicture?: ReactNode;
-  /** The live map's credit, drawn under the card while the map is shown. */
+  /**
+   * The live map's credit, under the card from the first draw on: it holds links, and one that came
+   * with the map would come behind a person who goes through the page by keyboard.
+   */
   credit?: ReactNode;
-  /** Holds the credit's place until the map is shown, so what stands under the card never moves. */
-  creditRoom?: ReactNode;
   testID: string;
 };
 
@@ -98,7 +99,6 @@ export function MapCard({
   inset = null,
   stillPicture = null,
   credit = null,
-  creditRoom = null,
   testID,
 }: MapCardProps): JSX.Element {
   const theme = useTheme();
@@ -175,7 +175,7 @@ export function MapCard({
           {face}
         </Pressable>
       )}
-      {drawn ? credit : creditRoom}
+      {credit}
     </View>
   );
 }

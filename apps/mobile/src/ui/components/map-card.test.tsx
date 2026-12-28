@@ -166,30 +166,13 @@ describe('MapCard', () => {
     expect(screen.queryByTestId('gallery.map-card-map-ready-inset')).toBeNull();
   });
 
-  it('the credit stands under the card only while the map is shown', () => {
+  it('the credit stands under the card, outside its button, whether the map has drawn or not', () => {
     const credit = <span data-testid="probe.credit" />;
-    draw({ ...STATES.mapLoading, credit });
-    expect(screen.queryByTestId('probe.credit')).toBeNull();
-    const card = draw({ ...STATES.mapReady, credit });
-    // Outside the button: a credit holds links of its own.
-    expect(card.contains(screen.getByTestId('probe.credit'))).toBe(false);
-    draw({ ...STATES.still, credit });
-    expect(screen.queryByTestId('probe.credit')).toBeNull();
-  });
-
-  it("the credit's place is held until the map is drawn, so nothing under the card moves", () => {
-    const words = {
-      credit: <span data-testid="probe.credit" />,
-      creditRoom: <span data-testid="probe.room" />,
-    };
-    for (const state of ['still', 'mapLoading'] as const) {
-      const card = draw({ ...STATES[state], ...words });
-      expect(screen.queryByTestId('probe.credit'), state).toBeNull();
-      expect(card.contains(screen.getByTestId('probe.room')), state).toBe(false);
+    for (const state of ['still', 'mapLoading', 'mapReady'] as const) {
+      const card = draw({ ...STATES[state], credit });
+      // A credit holds links of its own.
+      expect(card.contains(screen.getByTestId('probe.credit')), state).toBe(false);
     }
-    draw({ ...STATES.mapReady, ...words });
-    expect(screen.getByTestId('probe.credit')).toBeTruthy();
-    expect(screen.queryByTestId('probe.room')).toBeNull();
   });
 
   it('keeps one height of picture whatever it shows, and a higher one on a wider window', () => {

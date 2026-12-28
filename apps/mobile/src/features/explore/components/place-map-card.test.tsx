@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { createElement, useEffect } from 'react';
+import { createElement, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,6 +25,9 @@ const live = vi.hoisted(() => ({
   started: 0,
   tell: (_status: string): void => undefined,
   focused: true,
+  /** Whether the map's code is there, and the way to bring it later. */
+  arrived: true,
+  arrive: (): void => undefined,
   cornerTaken: false,
 }));
 
@@ -48,15 +51,18 @@ vi.mock('./explore-map-loader', () => {
     }, [cornerTaken]);
     return createElement('div', { 'data-testid': testID });
   }
-  const parts = {
-    DistrictMap,
-    DistrictMapCredit: ({ testID }: { testID: string }): ReactElement =>
-      createElement('div', { 'data-testid': testID }),
-  };
+  const parts = { DistrictMap };
   return {
     useExploreMapParts: (wanted: boolean): unknown => {
+      const [, again] = useState(0);
+      useEffect(() => {
+        live.arrive = () => {
+          live.arrived = true;
+          again((times) => times + 1);
+        };
+      }, []);
       if (wanted) live.asked += 1;
-      return wanted ? parts : null;
+      return wanted && live.arrived ? parts : null;
     },
   };
 });
@@ -108,6 +114,7 @@ describe('PlaceMapCard', () => {
     live.asked = 0;
     live.started = 0;
     live.focused = true;
+    live.arrived = true;
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() =>
       DOMRect.fromRect({ x: 0, y: top, width: 358, height: 224 }),
     );
@@ -139,15 +146,31 @@ describe('PlaceMapCard', () => {
     expect(live.started).toBe(1);
   });
 
-  it('keeps its height and its credit’s place from the first draw to the map', () => {
+  it('is the same button with the same credits from the first draw to the map, and after a failure', () => {
+    live.arrived = false;
     draw();
-    const height = (): string => screen.getByTestId(`${ID}-frame`).style.height;
-    expect(height()).toBe('180px');
-    expect(screen.getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
-    tell('ready');
-    expect(height()).toBe('180px');
-    expect(screen.getByTestId(`${ID}-credit`)).toBeTruthy();
-    expect(screen.queryByText('Map data')).toBeNull();
+    const card = screen.getByTestId(ID);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(3);
+    const same = (): void => {
+      expect(screen.getByTestId(ID)).toBe(card);
+      expect(screen.getAllByRole('link')).toEqual(links);
+      expect(screen.getByTestId(`${ID}-frame`).style.height).toBe('180px');
+      expect(document.activeElement).toBe(card);
+    };
+    card.focus();
+    same();
+    // The map's code arrives, then the map stands, then it is given up.
+    act(() => {
+      live.arrive();
+    });
+    expect(screen.getByTestId(`${ID}-map`)).toBeTruthy();
+    same();
+    for (const status of ['loading', 'ready', 'error'] as const) {
+      tell(status);
+      same();
+    }
+    expect(screen.queryByTestId(`${ID}-map`)).toBeNull();
   });
 
   it('shows the state with the place in it: large until the map has drawn, then in its corner', () => {

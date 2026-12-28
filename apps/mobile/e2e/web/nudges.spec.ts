@@ -88,6 +88,18 @@ async function inboxReady(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle');
 }
 
+/**
+ * Reads the office page for accessibility with the row of the first declared runner whole in the
+ * window. A row that the window's edge cuts through shows only some of its words, and read then it
+ * has a name that does not match them.
+ */
+async function expectNoA11yViolationsAtRunners(page: Page): Promise<void> {
+  const row = page.getByTestId(office.declaredRunner.id('0'));
+  await row.scrollIntoViewIfNeeded();
+  await expect(row).toBeInViewport({ ratio: 1 });
+  await expectNoA11yViolations(page);
+}
+
 /** Follows the office and waits until the button says so. */
 async function follow(page: Page): Promise<void> {
   const button = page.getByTestId(office.followButton);
@@ -157,9 +169,10 @@ test.describe('a member who acts', () => {
         STILL_PX,
       );
     }
-    await expectNoA11yViolations(page);
     await expectNoCspViolations(page, 'the office page');
+    // Taken before the page is scrolled to a row of it.
     await shot(page, 'nudges-after-follow-office');
+    await expectNoA11yViolationsAtRunners(page);
   });
 
   test('after_run in run plan block 4', async ({ page }) => {
@@ -321,7 +334,7 @@ test.describe('a member who acts', () => {
     expect(
       boxesIntersect(await boxOf(afterFollow), await boxOf(page.getByTestId(office.actions))),
     ).toBe(false);
-    await expectNoA11yViolations(page);
+    await expectNoA11yViolationsAtRunners(page);
 
     await pressRun(page);
     const afterRun = nudge(page, 'after_run');
