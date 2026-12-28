@@ -61,7 +61,7 @@ export function PlaceMapCard({
   const onStateChange = useCallback((next: MapStatus): void => {
     setTold((last) => ({ ...last, status: next }));
   }, []);
-  const { mapAlt, levelLabel, approximateText, openLabel } = mapCardText(district, t);
+  const { placeName, mapAlt, levelLabel, approximateText, openLabel } = mapCardText(district, t);
   const place = { state, officeTypeId, district, outline };
   const kind = locatePlace(place)?.kind;
   const cornerTaken = kind === 'area' || kind === 'point';
@@ -69,7 +69,7 @@ export function PlaceMapCard({
   return (
     <View ref={ref} collapsable={false}>
       <MapCard
-        placeName={district.name}
+        placeName={placeName}
         levelLabel={levelLabel}
         approximateText={approximateText}
         openLabel={openLabel}
