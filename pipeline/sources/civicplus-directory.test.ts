@@ -4,6 +4,8 @@ import type { RunContext } from '../lib/runner.ts';
 import {
   CIVICPLUS_DIRECTORY_KEY,
   CIVICPLUS_MAX_UNSEATED_ROWS,
+  CIVICPLUS_SPECIAL_DISTRICT_HOST_EXCEPTIONS,
+  civicPlusUnitMismatchReason,
   civicplusDirectoryUrl,
   isCivicPlusDirectoryUrl,
   loadCivicPlusDirectories,
@@ -66,10 +68,47 @@ describe('CivicPlus /m/directory URL helpers and registry', () => {
     expect(isCivicPlusDirectoryUrl('https://www.fixturetown.gov/Directory.aspx')).toBe(false);
   });
 
-  it('loads the verified CivicPlus host registry without contact data', async () => {
+  it('loads the verified CivicPlus host registry without contact data or wrong-body bindings', async () => {
     const entries = await loadCivicPlusDirectories();
     expect(entries.length).toBeGreaterThanOrEqual(2000);
     expect(entries.every((e) => e.host.includes('.') && e.state.length === 2)).toBe(true);
+    expect(entries.every((e) => civicPlusUnitMismatchReason(e) === null)).toBe(true);
+    expect(CIVICPLUS_SPECIAL_DISTRICT_HOST_EXCEPTIONS.has('richlandcountyrecreation.com')).toBe(
+      true,
+    );
+  });
+
+  it('rejects city, town, and county hosts bound to special districts or townships while allowing verified exceptions', () => {
+    expect(
+      civicPlusUnitMismatchReason({
+        host: 'fixturetown-ma.gov',
+        unit: 'FIXTURETOWN HOUSING AUTHORITY',
+      }),
+    ).not.toBeNull();
+    expect(
+      civicPlusUnitMismatchReason({
+        host: 'samplecounty.gov',
+        unit: 'TOWNSHIP OF PINE',
+      }),
+    ).not.toBeNull();
+    expect(
+      civicPlusUnitMismatchReason({
+        host: 'sampletown-pa.org',
+        unit: 'SAMPLETOWN MUNICIPAL AUTHORITY',
+      }),
+    ).not.toBeNull();
+    expect(
+      civicPlusUnitMismatchReason({
+        host: 'richlandcountyrecreation.com',
+        unit: 'RICHLAND COUNTY RECREATION COMMISSION',
+      }),
+    ).toBeNull();
+    expect(
+      civicPlusUnitMismatchReason({
+        host: 'fixturetown-ma.gov',
+        unit: 'TOWN OF FIXTURETOWN',
+      }),
+    ).toBeNull();
   });
 });
 

@@ -1,15 +1,23 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { fixtureContext } from '../../owner-saves/__fixtures__/zz-fixtures.ts';
+import { buildOwnerSavesIndex, writeOwnerSavesIndex } from '../../owner-saves/index-file.ts';
+import { contentTypeOf, extOf, saveIdOf } from '../../owner-saves/match.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   MN_SCHOOL_DISTRICTS,
   MN_SEVEN_SEAT_SCHOOL_DISTRICTS,
   mnSchoolDistrictByCode,
 } from './mn-school-districts.ts';
 import {
+  MN_SOS_RESULTS_OWNER_SAVE_ID,
   MN_SOS_SCHOOL_BOARDS,
   mnDistrictNamesFromUnits,
   mnFederalDistrictId,
   mnSchoolTermStart,
+  mnSdraceDateFromFilename,
   mnSdraceUrl,
   parseMnSdraceFiles,
   readMnSosSchoolBoards,
@@ -361,5 +369,159 @@ describe('Minnesota Secretary of State sdrace.txt school boards reader', () => {
       ['Aitkin Public School District', 7, 'Maria Alvarez'],
       ['South St. Paul Public School District', 7, 'Devon Park'],
     ]);
+  });
+
+  it('reads verified owner-saved sdrace-*.txt files in place of the network, decodes Latin-1 names, guards write-in displacement, and seats Nov 2026 winners on Jan 4 2027 only', async () => {
+    expect(mnSdraceDateFromFilename('mn-sos-results-files-sdrace-20261103.txt')).toBe('2026-11-03');
+    expect(mnSdraceDateFromFilename('mn-sos-results-files-sdrace-20221108.txt')).toBe('2022-11-08');
+    expect(mnSdraceDateFromFilename('mn-sos-results-files-2026-localprct.txt')).toBeNull();
+
+    const bucket = createMemoryBucket();
+    let fetchCalls = 0;
+    const makeCtx = (isoNow: string) => {
+      const ctx = fixtureContext(bucket, { now: new Date(isoNow) });
+      return {
+        ...ctx,
+        fetcher: {
+          fetch: () => {
+            fetchCalls += 1;
+            return Promise.reject(new Error('network must not be called when owner saves exist'));
+          },
+          download: () => Promise.reject(new Error('no download')),
+          stream: () => Promise.reject(new Error('no stream')),
+        },
+      } as unknown as RunContext;
+    };
+
+    // Latin-1 encoded candidate surname (Sörensen -> 0xf6) in 2024 + 2026 cycle for ISD #712 (3 + 4 = 7 seats)
+    const latin1Line = Buffer.from(
+      [
+        sdraceLine({
+          officeId: '5000',
+          title: 'School Board Member (ISD #712) (Elect 3)',
+          candidate: 'ELENA SORENSEN',
+          votes: 820,
+        }).replace('SORENSEN', 'S\u00F6rensen'),
+        sdraceLine({
+          officeId: '5000',
+          title: 'School Board Member (ISD #712) (Elect 3)',
+          candidate: 'FRANK PATEL',
+          votes: 760,
+        }),
+        sdraceLine({
+          officeId: '5000',
+          title: 'School Board Member (ISD #712) (Elect 3)',
+          candidate: 'GRACE CHEN',
+          votes: 710,
+        }),
+        // Multi-seat contest where aggregate write-ins (300) could displace a 100-vote named candidate in Elect 2
+        sdraceLine({
+          officeId: '5001',
+          title: 'School Board Member (ISD #9) (Elect 2)',
+          candidate: 'WRITE-IN**',
+          votes: 300,
+        }),
+        sdraceLine({
+          officeId: '5001',
+          title: 'School Board Member (ISD #9) (Elect 2)',
+          candidate: 'LOW VOTE',
+          votes: 100,
+        }),
+      ].join('\n'),
+      'latin1',
+    );
+    const cycle2026Bytes = new TextEncoder().encode(
+      [
+        sdraceLine({
+          officeId: '5000',
+          title: 'School Board Member (ISD #712) (Elect 4)',
+          candidate: 'HANNAH MERCER',
+          votes: 910,
+        }),
+        sdraceLine({
+          officeId: '5000',
+          title: 'School Board Member (ISD #712) (Elect 4)',
+          candidate: 'ISAAC BROOKS',
+          votes: 880,
+        }),
+        sdraceLine({
+          officeId: '5000',
+          title: 'School Board Member (ISD #712) (Elect 4)',
+          candidate: 'JULIA GOMEZ',
+          votes: 840,
+        }),
+        sdraceLine({
+          officeId: '5000',
+          title: 'School Board Member (ISD #712) (Elect 4)',
+          candidate: 'KEVIN FOSTER',
+          votes: 790,
+        }),
+      ].join('\n'),
+    );
+
+    const stageFiles = [
+      { name: 'mn-sos-results-files-sdrace-20241105.txt', bytes: new Uint8Array(latin1Line) },
+      { name: 'mn-sos-results-files-sdrace-20261103.txt', bytes: cycle2026Bytes },
+    ];
+    const saves = [];
+    for (const file of stageFiles) {
+      const digest = createHash('sha256').update(file.bytes).digest('hex');
+      const saveId = saveIdOf(digest);
+      const written = await bucket.putBytes(
+        bucketKeys.ownerSave('mn', saveId, extOf(file.name)),
+        file.bytes,
+        contentTypeOf(file.name),
+      );
+      saves.push({
+        version: 1 as const,
+        save_id: saveId,
+        name: file.name,
+        folder: 'mn',
+        item_id: MN_SOS_RESULTS_OWNER_SAVE_ID,
+        sha256: written.sha256,
+        bytes: written.bytes,
+        saved_at: '2026-12-27T20:00:00.000Z',
+        content_type: contentTypeOf(file.name),
+        via: 'folder' as const,
+        seeded: null,
+        seed_error: null,
+      });
+    }
+    const indexCtx = makeCtx('2026-12-28T12:00:00.000Z');
+    await writeOwnerSavesIndex(
+      indexCtx,
+      buildOwnerSavesIndex({
+        now: new Date('2026-12-28T12:00:00.000Z'),
+        previous: null,
+        saves,
+        unmatched: [],
+      }),
+    );
+
+    // Before Jan 4, 2027 (on 2027-01-03): only 2024 winners sit; Nov 2026 winners are held; 0 network calls.
+    const beforeJan4 = await readMnSosSchoolBoards(makeCtx('2027-01-03T12:00:00.000Z'));
+    expect(fetchCalls).toBe(0);
+    expect(beforeJan4.kind).toBe('ok');
+    if (beforeJan4.kind === 'ok') {
+      const names = beforeJan4.rows.map((r) => r.holder?.full);
+      expect(names).toContain('ELENA S\u00F6rensen');
+      expect(names).not.toContain('Hannah Mercer');
+      expect(names).not.toContain('Low Vote');
+    }
+
+    // On Jan 4, 2027 (statutory first Monday in January): Nov 2026 winners are seated and two-cycle bodySize = 3 + 4 = 7.
+    const onJan4 = await readMnSosSchoolBoards(makeCtx('2027-01-04T12:00:00.000Z'));
+    expect(fetchCalls).toBe(0);
+    expect(onJan4.kind).toBe('ok');
+    if (onJan4.kind === 'ok') {
+      const names = onJan4.rows.map((r) => r.holder?.full);
+      expect(names).toContain('Hannah Mercer');
+      expect(names).toContain('Kevin Foster');
+      expect(names).not.toContain('Low Vote');
+      expect(onJan4.rows.find((r) => r.holder?.full === 'Hannah Mercer')?.bodySize).toBe(7);
+      expect(onJan4.rows.find((r) => r.holder?.full === 'Hannah Mercer')?.termStart).toBe(
+        '2027-01-04',
+      );
+    }
   });
 });

@@ -7,6 +7,7 @@ import {
   CT_SOTS_BASE_URL,
   CT_SOTS_REGISTER,
   CT_SOTS_REGIONAL_URL,
+  parseCtOfficerNames,
   parseCtRegionalSchoolBoards,
   parseCtRegisterTownPage,
   readCtSotsRegister,
@@ -322,5 +323,31 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
     ]);
     expect(JSON.stringify(parsed.rows)).not.toContain('Skip Alternate');
     expect(JSON.stringify(parsed.rows)).not.toContain('Second Alternate');
+  });
+
+  it('drops staff job titles behind a comma and the staff person in front of them while keeping elected members', () => {
+    const sewer = parseCtOfficerNames(
+      'Alice Fixture, Chm., Bob Staffperson, Business Mgr., Carol Operatorperson, Chief Operator, Dave Elected, Treas.',
+    );
+    expect(sewer.map((p) => [p.full, p.role])).toEqual([
+      ['Alice Fixture', 'Chair'],
+      ['Dave Elected', 'Treasurer'],
+    ]);
+
+    const library = parseCtOfficerNames(
+      'Erin Trustee, Pres., Finley Stafflib, Head Librarian, Gray Trustee',
+    );
+    expect(library.map((p) => [p.full, p.role])).toEqual([
+      ['Erin Trustee', 'President'],
+      ['Gray Trustee', null],
+    ]);
+
+    const finance = parseCtOfficerNames(
+      'Harper Member, Chm., Jordan Finperson, Financial Dir., Morgan Member',
+    );
+    expect(finance.map((p) => [p.full, p.role])).toEqual([
+      ['Harper Member', 'Chair'],
+      ['Morgan Member', null],
+    ]);
   });
 });

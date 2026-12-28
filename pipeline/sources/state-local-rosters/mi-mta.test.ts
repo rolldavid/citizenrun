@@ -153,10 +153,12 @@ it('binds the current elected officials grid and discards sibling contacts and u
     html.replace('Clerk', 'Deputy Clerk'),
     html.replace('Charlie Example', 'private@example.org'),
     html + html,
-    profile(1),
-    profile(3),
+    profile(0),
   ])
     expect(mtaRows(input, township, today)).toBeNull();
+  // One card fewer than a whole board is an empty seat.
+  expect(mtaRows(profile(1), township, today)).toHaveLength(4);
+  expect(mtaRows(profile(3), township, today)).toHaveLength(6);
   expect(
     mtaRows(html.replace('Trustee', 'Trustee and Deputy Supervisor'), township, today),
   ).toHaveLength(3);
@@ -202,7 +204,7 @@ it('keeps the printed duties in evidence but places only the matching primary of
       rows: rows.map((r) => ({ ...r, office_title: r.office_title?.split(' ')[0] ?? null })),
     }).holdings,
   ).toHaveLength(0);
-  expect(placeDirectoryRows({ ...f, rows: rows.slice(0, 4) }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...f, rows: rows.slice(0, 4) }).holdings).toHaveLength(4);
 });
 it('holds unreviewed, reversed, temporary or ambiguous offices and respects board size', () => {
   for (const bad of [
@@ -249,6 +251,26 @@ it('holds unreviewed, reversed, temporary or ambiguous offices and respects boar
     expect(placeDirectoryRows({ ...model(4), rows }).holdings).toHaveLength(7);
     expect(placeDirectoryRows({ ...model(2), rows }).holdings).toHaveLength(3);
   }
+});
+
+it('reads the other seats when one card is blank and accepts a heading without the word charter', () => {
+  const blank = '<div class="official-div"><p><b> <br />\n</b><br />Phone: <br /></p></div>';
+  const html = profile().replace(
+    '<div class="official-div"><p><b>Avery Test<br>Supervisor</b><br>private@example.org</p></div>',
+    blank,
+  );
+  const rows = (mtaRows(html, township, today) ?? [])
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  expect(rows.map((r) => r.office_title)).toEqual(['Clerk', 'Treasurer', 'Trustee', 'Trustee']);
+  expect(placeDirectoryRows({ ...model(), rows }).holdings).toHaveLength(4);
+  const empty = profile(1).replace(/<div class="official-div">.*?<\/div>/gu, blank);
+  expect(mtaRows(empty, township, today)).toBeNull();
+  const charter = { ...township, town: 'Sample charter township' };
+  expect(mtaRows(profile(), charter, today)).toHaveLength(5);
+  expect(
+    mtaRows(profile().replace('Sample Township', 'Other Township'), charter, today),
+  ).toBeNull();
 });
 
 it('needs an active unambiguous township and independently consistent county, FIPS and role capacities', () => {
@@ -508,7 +530,7 @@ it('s09-local retains prior good MTA township officers with original date when M
     { dryRun: false },
   );
   const initialRows = mtaRows(profile(), township, today) ?? [];
-  const runDay = async (day: string, runId: string, respondOk: boolean) => {
+  const runDay = async (day: string, runId: string, respondOk: boolean, answer = initialRows) => {
     const ctx = fixtureContext({
       bucket,
       fetcher,
@@ -532,8 +554,8 @@ it('s09-local retains prior good MTA township officers with original date when M
                   {
                     kind: 'ok' as const,
                     directory,
-                    rows: initialRows,
-                    counts: countsOf(initialRows, 1, 0, 0),
+                    rows: answer,
+                    counts: countsOf(answer, 1, 0, 0),
                     failed: [],
                     refused: [],
                     unreadLines: [],
@@ -588,4 +610,10 @@ it('s09-local retains prior good MTA township officers with original date when M
     expect(retained).toHaveLength(5);
     expect(retained.every((h) => h.field_meta['person']?.checked_at === checkedAt)).toBe(true);
   }
+
+  // A good read of the list in which this township's page is empty keeps its officers and their day.
+  const other = initialRows.map((row) => ({ ...row, sourceUrl: mtaProfile('00507') }));
+  const kept = await runDay('2027-01-10', 'mta-day-21', true, other);
+  expect(kept).toHaveLength(5);
+  expect(kept.every((h) => h.field_meta['person']?.checked_at.startsWith(today))).toBe(true);
 });

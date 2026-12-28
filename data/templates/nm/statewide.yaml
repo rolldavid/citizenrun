@@ -813,6 +813,15 @@ legislature:
       quote: 'those senators from all other counties for the terms of four years, and members of the house of representatives for a term of two years.'
       citation: 'N.M. Const. art. IV, sec. 4'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     partisan:
       value: true
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
@@ -884,6 +893,15 @@ legislature:
       quote: 'those senators from all other counties for the terms of four years, and members of the house of representatives for a term of two years.'
       citation: 'N.M. Const. art. IV, sec. 4'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     partisan:
       value: true
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'

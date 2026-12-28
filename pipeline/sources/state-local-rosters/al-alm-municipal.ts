@@ -183,6 +183,10 @@ export function parseAlmIndexForm(html: string): {
     const name = $(el).attr('name');
     if (!name) continue;
     const selected = $(el).find('option[selected]').first();
+    // A list box with nothing chosen is not sent by a browser. Sending its first option would
+    // filter the directory down to one town.
+    const listBox = $(el).attr('multiple') !== undefined || Number($(el).attr('size') ?? '1') > 1;
+    if (selected.length === 0 && listBox) continue;
     const chosen = selected.length > 0 ? selected : $(el).find('option').first();
     formFields[name] = chosen.attr('value') ?? words(chosen.text());
   }

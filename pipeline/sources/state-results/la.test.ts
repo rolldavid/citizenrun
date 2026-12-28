@@ -1,10 +1,32 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../../env.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { createRunContext } from '../../lib/runner.ts';
 import { writeXlsx } from '../../lib/xlsx.ts';
-import { LA_RESULTS_HEADER, laResults, laWorkbookUrl } from './la.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { LA_RESULTS_HEADER, LA_RUNOFF_OVERDUE_ALARM_DAYS, laResults, laWorkbookUrl } from './la.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
+
+const TEST_ENV: PipelineEnv = Object.freeze({
+  DATA_BUCKET: 'fixture',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'fixture',
+  DATA_SECRET_ACCESS_KEY: 'fixture',
+  S3_FORCE_PATH_STYLE: true,
+  LOG_LEVEL: 'info',
+  PIPELINE_RUN_ID: 'fixture-run',
+  FEC_API_KEY: null,
+  PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
+  AI_LABELS_BUDGET_USD: null,
+  isCi: false,
+});
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/la');
 const DATE = '2026-06-27';
@@ -226,5 +248,76 @@ describe('la-results', () => {
       jurisdictionText: 'Town of Abita Springs',
       magnitude: 5,
     });
+  });
+
+  it('logs HTTP 403 as refused (not not-published), asks at most once per day, and raises an alarm after 14 days', async () => {
+    expect(LA_RUNOFF_OVERDUE_ALARM_DAYS).toBe(14);
+    const bucket = createMemoryBucket();
+    let downloadCalls = 0;
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('not used')),
+      download: () => {
+        downloadCalls += 1;
+        return Promise.resolve({ kind: 'error', status: 403, reason: 'http_status' });
+      },
+      stream: () => Promise.reject(new Error('not used')),
+    };
+
+    const rawOf = (captured: ReturnType<typeof captureLogger>): string =>
+      captured.lines.map((l) => l.raw).join('\n');
+
+    // Day 16 after 2026-12-12 runoff: first call hits S3, logs refused + overdue alarm.
+    const log1 = captureLogger();
+    const ctx1 = createRunContext({
+      env: TEST_ENV,
+      now: new Date('2026-12-28T10:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: log1.log,
+    });
+    expect(await laResults.fetchDate(ctx1, '2026-12-12', null)).toBeNull();
+    expect(downloadCalls).toBe(1);
+    expect(rawOf(log1)).toContain('la_results.workbook_refused');
+    expect(rawOf(log1)).toContain('la_results.runoff_overdue_alarm');
+    expect(rawOf(log1)).toContain('second_vote_not_read');
+
+    // Second call later the same UTC day: daily cooldown skips the network request.
+    const log2 = captureLogger();
+    const ctx2 = createRunContext({
+      env: TEST_ENV,
+      now: new Date('2026-12-28T18:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: log2.log,
+    });
+    expect(await laResults.fetchDate(ctx2, '2026-12-12', null)).toBeNull();
+    expect(downloadCalls).toBe(1);
+    expect(rawOf(log2)).toContain('la_results.workbook_refused_cooldown');
+    expect(rawOf(log2)).toContain('la_results.runoff_overdue_alarm');
+
+    // Next UTC day: asks once again.
+    const log3 = captureLogger();
+    const ctx3 = createRunContext({
+      env: TEST_ENV,
+      now: new Date('2026-12-29T10:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: log3.log,
+    });
+    expect(await laResults.fetchDate(ctx3, '2026-12-12', null)).toBeNull();
+    expect(downloadCalls).toBe(2);
+
+    // A younger refused date (< 14 days old) logs refused without raising the overdue alarm.
+    const logYoung = captureLogger();
+    const ctxYoung = createRunContext({
+      env: TEST_ENV,
+      now: new Date('2026-12-20T10:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: logYoung.log,
+    });
+    expect(await laResults.fetchDate(ctxYoung, '2026-12-12', null)).toBeNull();
+    expect(rawOf(logYoung)).toContain('la_results.workbook_refused');
+    expect(rawOf(logYoung)).not.toContain('la_results.runoff_overdue_alarm');
   });
 });

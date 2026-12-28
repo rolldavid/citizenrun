@@ -132,6 +132,7 @@ import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
 import * as pendingActionRowFixtures from '@/ui/components/pending-action-row.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
+import * as quietRowFixtures from '@/ui/components/quiet-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
@@ -358,6 +359,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   },
   { id: 'C-ListRow', slug: 'list-row', states: Object.keys(listRowFixtures.STATES) },
   { id: 'C-PersonRow', slug: 'person-row', states: Object.keys(personRowFixtures.STATES) },
+  { id: 'C-QuietRow', slug: 'quiet-row', states: Object.keys(quietRowFixtures.STATES) },
   { id: 'C-OfficeRow', slug: 'office-row', states: Object.keys(officeRowFixtures.STATES) },
   { id: 'C-FactRow', slug: 'fact-row', states: Object.keys(factRowFixtures.STATES) },
   { id: 'C-Table', slug: 'table', states: Object.keys(tableFixtures.STATES) },
@@ -901,6 +903,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-SectionHeader',
       'C-ListRow',
       'C-PersonRow',
+      'C-QuietRow',
       'C-OfficeRow',
       'C-FactRow',
       'C-Table',

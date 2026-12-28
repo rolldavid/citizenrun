@@ -690,10 +690,11 @@ describe('Connecticut statute pass, statewide', () => {
       '2025-01-08',
       '2027-01-13',
     ]);
-    expect([chamber('state-senate').term_start, chamber('state-house').term_start]).toEqual([
-      null,
-      null,
-    ]);
+    expect(
+      [chamber('state-senate').term_start, chamber('state-house').term_start].map((rule) =>
+        rule === null ? null : termStartDate(rule.value, 2026),
+      ),
+    ).toEqual(['2027-01-06', '2027-01-06']);
     // § 10-183l(a)(2): the two active teachers elected on or before 15 June serve "for terms of
     // four years beginning July first following such election", 1 July of the election year. The
     // other three elections may be held on 1 July or 1 October itself, the day their terms begin,

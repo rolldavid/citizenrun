@@ -1324,9 +1324,17 @@ function resolveResultContestUnchecked(
     state === 'MN' &&
     ((tally.electionLabel !== null && /\bspecial\s+primary\b/iu.test(tally.electionLabel)) ||
       /\bspecial\s+primary\b/iu.test(tally.contestName));
+  const isGaSpecialContest =
+    state === 'GA' &&
+    (/^(?:special\b)/iu.test(tally.contestName.trim()) ||
+      /\((?:s|se)\)\s*$/iu.test(tally.contestName.trim()));
   // Keep a vacancy/unexpired contest distinct from the regular general on the same ballot date
   // so neither collides on the general result key or inherits a full-term general election key.
-  if (SPECIAL_CONTEST_TITLE.test(tally.contestName) && party === null && !isMnSpecialPrimary) {
+  if (
+    (SPECIAL_CONTEST_TITLE.test(tally.contestName) || isGaSpecialContest) &&
+    party === null &&
+    !isMnSpecialPrimary
+  ) {
     const specialElections = elections.filter(
       (election) => election.kind === 'special' && election.party === null,
     );

@@ -4,6 +4,7 @@
 import type { RunContext } from '../../lib/runner.ts';
 import {
   CIVICPLUS_DIRECTORY_KEY,
+  civicPlusUnitMismatchReason,
   loadCivicPlusDirectories,
   readCivicPlusDirectory,
 } from '../../sources/civicplus-directory.ts';
@@ -150,6 +151,9 @@ export async function readSharedSystemDirectories(
     for (const entry of matched) {
       const unit = bySourceKey.get(`census:${entry.censusPid6}`);
       if (unit === undefined) continue;
+      if (civicPlusUnitMismatchReason({ host: entry.host, unit: unit.name }) !== null) {
+        continue;
+      }
       try {
         const read = await readCivicPlusDirectory(ctx, {
           host: entry.host,

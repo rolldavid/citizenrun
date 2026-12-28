@@ -65,10 +65,85 @@ const CivicPlusRegistrySchema = z.object({
 
 export type CivicPlusDirectoryEntry = z.infer<typeof CivicPlusEntrySchema>;
 
+/**
+ * Verified special-district hosts whose domain names also include a county/city word
+ * (e.g. `richlandcountyrecreation.com` is genuinely Richland County Recreation Commission).
+ */
+export const CIVICPLUS_SPECIAL_DISTRICT_HOST_EXCEPTIONS: ReadonlySet<string> = new Set([
+  'richlandcountyrecreation.com',
+]);
+
+const SPECIAL_DISTRICT_UNIT_RE =
+  /\b(?:AUTHORITY|DISTRICT|COMMISSION|CORPORATION|TRUST|AGENCY|BUREAU|UTILITY|UTILITIES|TRANSIT|HOUSING|REDEVELOPMENT|CONSERVATION|WATERSHED|CEMETERY|FIRE|PARK\s+AUTHORITY|RECREATION|MOSQUITO|SOLID\s+WASTE|STORMWATER|SEWER|WATER|SANITATION|HOSPITAL|LIBRARY|AIRPORT|PORT\b|TELEVISION|E911)\b/iu;
+
+const SPECIAL_DISTRICT_HOST_RE =
+  /(?:water|fire|rec(?:reation)?|transit|mud|pud|csd|ws[ad]?|wd|sd|housing|port|hospital|library|sewer|stormwater|cleanair|pool|jail|bus|parks?|health|habitat|waste|sanit|solid|drain|levee|conserv|mosquito|cemetery|utility|utilities|airport|e911|authority|district|dam|river|fd(?:[a-z]{2})?\.|gettysburgma\.|rta|cta|mta|ctc|wra|hra|cda|cab|fpd|rpd|rcd|esd|fwsd|lid|jipsd|fipsd|bjwsa|lcrac|msank|tawcbus|rvra|wvarj|hrtac|gowata|netchd|swssd|wciapool|cprd|tvfr|bbrd|ecua|fkaa|ccwa|dmmwra|apcha|acwd|hdwd|mswd|mvwd|rvsd|sfid|sid|slvwd|swalco|mycmpd|ntmwd|msd\.|mhaks|mtclib|cfpua|avrrdd|sbrsa|mybrary)/iu;
+
+const GENERAL_GOV_UNIT_RE = /^(?:CITY|TOWN|VILLAGE|BOROUGH|COUNTY|TOWNSHIP|PARISH)\s+OF\b/iu;
+
+const GENERAL_GOV_HOST_RE =
+  /(?:\.(?:gov|us)$|city|town|village|borough|boro|county|^co\.|co[a-z]{2}\.(?:us|gov|org)$|twp|gov\.)/iu;
+
+const COUNTY_HOST_RE = /(?:^co\.|county|co[a-z]{2}\.(?:us|gov|org)$)/iu;
+const TOWNSHIP_UNIT_RE = /^TOWNSHIP\s+OF\b/iu;
+
+function hostMatchesSpecialDistrictPlacePrefix(host: string, unit: string): boolean {
+  const rootLabel = (host.split('.')[0] ?? '').replace(/[^a-z0-9]/gu, '');
+  if (rootLabel.length < 5) return false;
+  const placePrefix = unit
+    .replace(
+      /\s+(?:HOUSING|REDEVELOPMENT|COMMUNITY\s+DEVELOPMENT|STORMWATER|MUNICIPAL|NEW\s+COMMUNITY|PUBLIC\s+PARK|SOLID\s+WASTE|CONSERVATION|CEMETERY|FIRE|MOSQUITO|WATERSHED|TELEVISION|TRANSIT|E911|REFUSE|BOROUGH\s+REDEVELOPMENT)\b.*$/iu,
+      '',
+    )
+    .toLowerCase()
+    .replace(/[^a-z0-9]/gu, '');
+  return (
+    placePrefix.length >= 5 && (rootLabel === placePrefix || rootLabel.startsWith(placePrefix))
+  );
+}
+
+/**
+ * Returns a mismatch reason when a CivicPlus registry entry binds a general-purpose city, town,
+ * or county host to a special district, housing/redevelopment authority, or unrelated township;
+ * returns `null` when the entry is aligned or explicitly listed in
+ * `CIVICPLUS_SPECIAL_DISTRICT_HOST_EXCEPTIONS`.
+ */
+export function civicPlusUnitMismatchReason(entry: {
+  readonly host: string;
+  readonly unit: string;
+}): string | null {
+  const host = entry.host
+    .trim()
+    .toLowerCase()
+    .replace(/^www\./u, '');
+  if (CIVICPLUS_SPECIAL_DISTRICT_HOST_EXCEPTIONS.has(host)) return null;
+  const unit = entry.unit.trim();
+  const isGeneralGovUnit = GENERAL_GOV_UNIT_RE.test(unit);
+  if (!isGeneralGovUnit && SPECIAL_DISTRICT_UNIT_RE.test(unit)) {
+    if (
+      !SPECIAL_DISTRICT_HOST_RE.test(host) &&
+      (GENERAL_GOV_HOST_RE.test(host) || hostMatchesSpecialDistrictPlacePrefix(host, unit))
+    ) {
+      return `general-purpose host ${host} is bound to special district/authority unit "${unit}"`;
+    }
+  }
+  if (COUNTY_HOST_RE.test(host) && TOWNSHIP_UNIT_RE.test(unit)) {
+    return `county host ${host} is bound to township unit "${unit}"`;
+  }
+  return null;
+}
+
 /** Loads the verified CivicPlus `/m/directory` host registry from `data/civicplus-directories.json`. */
 export async function loadCivicPlusDirectories(): Promise<readonly CivicPlusDirectoryEntry[]> {
   const raw = await readFile(join(dataDir(), 'civicplus-directories.json'), 'utf8');
-  return CivicPlusRegistrySchema.parse(JSON.parse(raw)).entries;
+  const entries = CivicPlusRegistrySchema.parse(JSON.parse(raw)).entries;
+  for (const entry of entries) {
+    const mismatch = civicPlusUnitMismatchReason(entry);
+    if (mismatch !== null) {
+      throw new Error(`CivicPlus registry mismatch: ${mismatch}`);
+    }
+  }
+  return entries;
 }
 
 /** Normalizes a host or URL into its canonical CivicPlus `/m/directory` HTTPS URL. */

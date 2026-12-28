@@ -143,8 +143,7 @@ export function mtaSeats(
     }
   for (const target of mtaTargets(input)) {
     const rows = groups.get(mtaProfile(target.fips));
-    if (!rows || ![3, 5, 7].includes(rows.length) || new Set(rows.map((r) => r.read_on)).size !== 1)
-      continue;
+    if (!rows || rows.length > 7 || new Set(rows.map((r) => r.read_on)).size !== 1) continue;
     const names = new Set<string>(),
       byRole = new Map<MtaRole, DirectoryHolder[]>();
     for (const r of rows) {
@@ -185,14 +184,15 @@ export function mtaSeats(
     }
     if (
       names.size !== rows.length ||
-      mtaRoles.slice(0, 3).some((role) => byRole.get(role)?.length !== 1)
+      mtaRoles.slice(0, 3).some((role) => (byRole.get(role)?.length ?? 0) > 1)
     )
       continue;
     for (const [role, group] of byRole) {
       const ref = target.offices.get(role);
       // The municipality's verified current register takes precedence over
       // this association. A second roster must not displace a known officer.
-      if (!ref || existing.has(ref.slug) || ref.seats !== group.length) continue;
+      // Fewer trustees than seats is a vacancy; more is another board.
+      if (!ref || existing.has(ref.slug) || group.length > ref.seats) continue;
       for (const row of group) placed.set(row, { unit: target.unit, slug: ref.slug });
     }
   }
