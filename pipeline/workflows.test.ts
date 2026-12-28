@@ -4995,6 +4995,8 @@ describe('the governing-body discovery jobs of pipeline-crawl.yml', () => {
  * (judicial-disclosures.ts).
  */
 const BZIP2_INSTALL = 'apt-get update && apt-get install -y --no-install-recommends bzip2';
+const LOCAL_BODIES_APT_INSTALL =
+  'apt-get update && apt-get install -y --no-install-recommends bzip2 poppler-utils tesseract-ocr';
 /** The calls that can reach a CourtListener bulk file. */
 const BZIP2_READERS = [/pipeline local-bodies --state "\$STATE"/, /\bargs=\(records-documents /];
 
@@ -5015,7 +5017,9 @@ describe('the jobs that unpack CourtListener bulk files', () => {
         // On the runner the image has bzip2; the Playwright container does not.
         if (entry.container === undefined) continue;
         contained.push(`${file} ${id}`);
-        const installs = steps.findIndex((step) => step.run === BZIP2_INSTALL);
+        const installs = steps.findIndex(
+          (step) => step.run === BZIP2_INSTALL || step.run === LOCAL_BODIES_APT_INSTALL,
+        );
         expect(installs, `${file} ${id}`).toBeGreaterThan(-1);
         expect(installs, `${file} ${id}`).toBeLessThan(reads);
       }
@@ -5247,7 +5251,7 @@ describe('pipeline-local.yml', () => {
       ...DATA_ENV,
       PIPELINE_BROWSER: '1',
     });
-    expect(matrix.steps[2]?.run).toBe(BZIP2_INSTALL);
+    expect(matrix.steps[2]?.run).toBe(LOCAL_BODIES_APT_INSTALL);
     expect(matrix.steps[3]?.env).toEqual({
       STATE: '${{ matrix.state }}',
       LEGISTAR_BUDGET: '${{ needs.plan.outputs.budget }}',

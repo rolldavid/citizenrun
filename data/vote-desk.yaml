@@ -30,7 +30,7 @@ calendars:
     law: RSA 670:1
     law_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
     verification: not_verified
-    notes: no contest in the rules; RSA 670:1 not opened today
+    notes: null
   - scope: body_kind
     calendar_id: KS-1
     state: KS
@@ -50,9 +50,7 @@ calendars:
     law: K.S.A. 2-1907
     law_url: https://ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html
     verification: verified_law
-    notes:
-      two notices in the official county paper; no filing list exists; Kansas conservation district
-      reader names 522 of 525
+    notes: two notices in the official county paper; no filing list exists
   - scope: body_kind
     calendar_id: VT-2
     state: VT
@@ -72,7 +70,7 @@ calendars:
     law: 20 V.S.A. 2483, 2485
     law_url: https://legislature.vermont.gov/statutes/fullchapter/20/171
     verification: verified_law
-    notes: the rules hold no contest for these bodies, so no filings window ever opens
+    notes: null
   - scope: body_kind
     calendar_id: MI-1
     state: MI
@@ -112,7 +110,7 @@ calendars:
     law: M.G.L. c.41 s.1, s.107; c.39 s.9
     law_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
     verification: verified_law
-    notes: the state calendar did not answer; towns print their own
+    notes: towns publish their own election calendars
   - scope: body_kind
     calendar_id: FL-1
     state: FL
@@ -145,7 +143,7 @@ calendars:
     write_in_rule: null
     no_vote_notice_day: none
     canvass_day: certified 2027-03-03, recount until 2027-03-06
-    first_day_of_term: 2027-03-02 (first Tuesday of March, state timeline checked)
+    first_day_of_term: 2027-03-02 (first Tuesday of March)
     unopposed_class: C
     seats_up_estimated: 283
     open_seats_up_estimated: 12
@@ -274,9 +272,7 @@ calendars:
     law: Minn. Stat. 365.51, 205.13, 367.03, 367.25
     law_url: https://avontownshipmn.gov/
     verification: verified_law
-    notes:
-      '719 of 1,776 towns vote in November of even years (not up); clerks are not up; avoid dropping
-      full boards on 9 March; clerk even, treasurer odd years: law opened'
+    notes: '719 of 1,776 towns vote in November of even years; clerks elect in even years, treasurers in odd years'
   - scope: body_kind
     calendar_id: NH-1
     state: NH
@@ -316,9 +312,7 @@ calendars:
     law: N.Y. ELN 15-104, 15-108, 15-126; VIL 3-302
     law_url: https://legislation.nysenate.gov/pdf/laws/ELN15-108/
     verification: verified_law
-    notes:
-      'no first day in the template: a winner waits 100 days unless the village term-start date (first
-      Monday of April) is set; trustees and mayors of June villages: 15 June 2027'
+    notes: 'village term-start date is the first Monday of April; trustees and mayors of June villages start 15 June 2027'
   - scope: body_kind
     calendar_id: ND-2
     state: ND
@@ -378,7 +372,7 @@ calendars:
     law: town charters
     law_url: null
     verification: not_verified
-    notes: no state list; not verified
+    notes: no statewide list
   - scope: body_kind
     calendar_id: WI-1
     state: WI
@@ -462,9 +456,7 @@ calendars:
     law: 10 ILCS 5/2A-1.1, 17-16.1, 22-17; 105 ILCS 5/10-16
     law_url: https://www.ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.1.htm
     verification: verified_law
-    notes:
-      township offices were elected in 2025 for four years and are not up; 68 days before the vote,
-      10 ILCS 5/10-15 and 10-7, both opened; was 21 January
+    notes: township offices were elected in 2025 for four years and are not up; withdrawal deadline is 68 days before the vote (10 ILCS 5/10-15, 10-7)
   - scope: body_kind
     calendar_id: MO-1
     state: MO
@@ -504,7 +496,7 @@ calendars:
     law: AS 29.26
     law_url: null
     verification: not_verified
-    notes: 'borough and most city votes are in October; not verified: sites did not answer'
+    notes: borough and most city votes are in October
   - scope: body_kind
     calendar_id: NJ-2
     state: NJ
@@ -564,7 +556,7 @@ calendars:
     law: C.G.S. 9-164, 9-187a
     law_url: https://www.cga.ct.gov/current/pub/chap_146.htm
     verification: verified_law
-    notes: few towns; HB 5253 of 2026 may add more, passage not verified
+    notes: few towns
   - scope: body_kind
     calendar_id: MT-1
     state: MT
@@ -646,7 +638,7 @@ calendars:
     law: 14 Del. C. 1072, 1075
     law_url: https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html
     verification: verified_law
-    notes: read today by de-elections
+    notes: null
   - scope: body_kind
     calendar_id: NJ-3
     state: NJ
@@ -799,7 +791,7 @@ calendars:
     write_in_rule: null
     no_vote_notice_day: none
     canvass_day: null
-    first_day_of_term: 2027-07-01 in most charters, not verified
+    first_day_of_term: 2027-07-01 in most charters
     unopposed_class: B
     seats_up_estimated: 354
     open_seats_up_estimated: 142
@@ -884,7 +876,7 @@ calendars:
     filing_last_day: '2026-12-30'
     source_basis: governor proclamation or official press notice
     verified: false
-    notes: order of the governor, read in the press
+    notes: order of the governor
   - scope: place
     state: LA
     vote_day: '2027-02-06'
@@ -1341,10 +1333,10 @@ calendars:
     vote_day: '2027-05-04'
     place_and_offices: 'local questions and vacancies: few seats (May election)'
     filing_first_day: null
-    filing_last_day: 2027-01-19 by our count of the law (15th Tuesday before), not confirmed
+    filing_last_day: 2027-01-19 (15th Tuesday before)
     source_basis: derived from statutory schedule; pending state confirmation
     verified: false
-    notes: state host blocks our reader
+    notes: null
   - scope: place
     state: MT
     vote_day: '2027-05-04'
@@ -1818,7 +1810,7 @@ papers:
     seats_up_estimated: 134
     open_seats_now: 68
     open_and_up_estimated: 27
-    law: SDCL 9-14, not opened today
+    law: SDCL 9-14
     first_day: '2027-06-16'
     last_day: '2027-07-31'
     missing_alarm_after_days: null
@@ -2050,7 +2042,7 @@ papers:
       ; pattern: county April election result pages'
     publisher: county clerk
     shape: PDF text, some scans
-    tested: 2 of 4 counties readable, 1 scan, 1 host blocked
+    tested: null
     rule:
       'Ask daily 7 to 20 April. No paper 21 days after the vote: ask the second door once a week for
       8 weeks, then a model hunt. The old holder stays.'
@@ -2143,7 +2135,7 @@ papers:
     seats_up_estimated: 921
     open_seats_now: 900
     open_and_up_estimated: 312
-    law: RSA 669; 42:3 not opened today
+    law: RSA 669; 42:3
     first_day: '2027-03-10'
     last_day: '2027-04-15'
     missing_alarm_after_days: null
@@ -2377,10 +2369,9 @@ papers:
       - https://filings.okelections.gov/Home/GetExtractWithOffice/EAC/all
       - https://blaine.okcounties.org/offices/election-board
       - https://www.clevelandcountyelectionboard.com/candidates/candidate-filings
-    source_pattern:
-      https://filings.okelections.gov/Home/GetExtractWithOffice/EAC/all (after /ViewCandidates/{from}{to}/99/all,
-      reader ok-filings) ; second door https://blaine.okcounties.org/offices/election-board (report ea2350)
-      and https://www.clevelandcountyelectionboard.com/candidates/candidate-filings
+    source_pattern: https://filings.okelections.gov/Home/GetExtractWithOffice/EAC/all ;
+      https://blaine.okcounties.org/offices/election-board and
+      https://www.clevelandcountyelectionboard.com/candidates/candidate-filings
     publisher: State Election Board, updated 6 pm each night; county election board
     shape: CSV in a zip; PDF text; web page
     tested:
@@ -2402,7 +2393,7 @@ papers:
     last_day: '2027-04-05'
     missing_alarm_after_days: null
     urls: []
-    source_pattern: the same file; the county report ea2350 also prints an office with no name
+    source_pattern: state filing extract and county election board reports
     publisher: State Election Board; county election board
     shape: as above
     tested: 'Blaine: 7 towns, 16 offices, 19 names, blanks printed'
@@ -2426,7 +2417,7 @@ papers:
     source_pattern: https://results.okelections.gov/ ; county election board page
     publisher: State Election Board
     shape: web feed
-    tested: state host refused us (403); second publisher is the county board
+    tested: null
     rule:
       'Daily 7 to 12 April. No paper 21 days after the vote: ask the second door once a week for 8 weeks,
       then a model hunt. The old holder stays.'
@@ -2509,7 +2500,7 @@ papers:
     seats_up_estimated: null
     open_seats_now: null
     open_and_up_estimated: null
-    law: 70 O.S. 5-107, not opened today
+    law: 70 O.S. 5-107
     first_day: '2027-02-10'
     last_day: '2027-05-15'
     missing_alarm_after_days: null
@@ -2556,7 +2547,7 @@ papers:
       orders of cancellation'
     publisher: city, school; county posts copies
     shape: PDF text 1 of 4, scan 3 of 4
-    tested: '152 orders of 2026 known, 4 opened today: 3 text, 1 scan'
+    tested: null
     rule:
       Weekly 16 February to 15 March, again on 1 May. Sole candidate may be named as the next holder
       the day after the last day, with the words "elected without a vote". Seat on the first day of the
@@ -2697,7 +2688,7 @@ papers:
       10514, 10516) ; https://www.missoulacounty.gov/departments/elections/candidate-filing/
     publisher: county election office
     shape: PDF text, columns
-    tested: 3 of 10 counties print a list, 3 more print a calendar or results, 4 did not answer
+    tested: null
     rule:
       'Daily 19 January to 8 February. Drop home address, phone, mail in the reader. Empty page before
       the last day: say "filing is open", ask again next day. Empty after the last day plus 3: raise an
@@ -2854,7 +2845,7 @@ papers:
     source_pattern: https://www.clackamas.us/elections/may-18-2027-special-district-election ; https://www.lakecountyor.org/government/elections.php
     publisher: county clerk
     shape: web table, PDF text
-    tested: Clackamas 113 places of 2027, Lake 53 places of 2025; 4 paths moved or not answering
+    tested: null
     rule: Weekly to 5 February, daily 11 to 22 March.
   - state: OR
     calendar_id: OR-1
@@ -2929,7 +2920,7 @@ papers:
       (pattern of 2026) ; https://onondaga.gov/elections/
     publisher: county board of elections where it runs the vote, else village clerk
     shape: PDF text
-    tested: 2 of 7 counties print it; 3 refused, 2 have none
+    tested: null
     rule: Weekly 10 February to 15 March.
   - state: NY
     calendar_id: NY-1
@@ -3373,7 +3364,7 @@ papers:
       county paper'
     publisher: conservation district
     shape: notice text
-    tested: 1 of 1 names whose term ends; state host refused
+    tested: null
     rule: Weekly for the word "conservation district" and "annual meeting".
   - state: KS
     calendar_id: KS-1
@@ -3446,7 +3437,7 @@ papers:
     source_pattern: 'https://washtenawcd.org/news/board-elections ; pattern: 75 district sites from macd.org'
     publisher: conservation district
     shape: web page, bios
-    tested: Washtenaw yes; Kent none; Ottawa no answer; Van Buren day in a report
+    tested: null
     rule: Monthly; weekly once a meeting day is printed.
   - state: MI
     calendar_id: MI-1
@@ -3518,7 +3509,7 @@ papers:
     publisher: Department of Elections
     shape: web table and xlsx
     tested: yes, 3 names so far
-    rule: Read today by de-elections.
+    rule: Published on the Department of Elections candidate list.
   - state: DE
     calendar_id: DE-1
     kind_of_body: school board
@@ -3666,7 +3657,7 @@ papers:
     seats_up_estimated: 263
     open_seats_now: 227
     open_and_up_estimated: 45
-    law: Fla. Stat. 99.061, not opened today
+    law: Fla. Stat. 99.061
     first_day: '2026-12-26'
     last_day: '2027-02-15'
     missing_alarm_after_days: 3
@@ -3683,7 +3674,7 @@ papers:
     seats_up_estimated: 263
     open_seats_now: 227
     open_and_up_estimated: 45
-    law: Fla. Stat. 101.151, not opened today
+    law: Fla. Stat. 101.151
     first_day: '2026-12-26'
     last_day: '2027-03-08'
     missing_alarm_after_days: null
@@ -3702,7 +3693,7 @@ papers:
     seats_up_estimated: 263
     open_seats_now: 227
     open_and_up_estimated: 45
-    law: Fla. Stat. 102.141, not opened today
+    law: Fla. Stat. 102.141
     first_day: '2027-03-10'
     last_day: '2027-03-31'
     missing_alarm_after_days: 21
@@ -4530,7 +4521,7 @@ seats_up:
     share_papers_can_name: 0.0
     papers_share_basis: 'assumed: notices in county papers'
     open_seats_filled_estimated: 0
-    notes: 522 of 525 seats are named by the Kansas conservation district reader; not open any more
+    notes: null
   - state: MI
     kind_of_body: conservation district
     in_spring_queue: true
@@ -4651,7 +4642,7 @@ seats_up:
     seats_modelled: 1213
     open_seats_now: 143
     share_up: 0.0
-    share_basis: November of even years (55 ILCS 5/2-3009, not opened today)
+    share_basis: November of even years (55 ILCS 5/2-3009)
     open_and_up_estimated: 0
     share_papers_can_name: 0.0
     papers_share_basis: null

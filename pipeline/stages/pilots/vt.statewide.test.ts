@@ -605,7 +605,11 @@ describe('Vermont statute pass, statewide', () => {
       '2025-01-08',
       '2027-01-13',
     ]);
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    expect(
+      merged.template.template.legislature.map((c) =>
+        c.term_start === null ? null : termStartDate(c.term_start.value, 2026),
+      ),
+    ).toEqual(['2027-01-06', '2027-01-06']);
     // The Governor, Lieutenant Governor and Treasurer begin "when they shall be chosen and
     // qualified" (§ 49), the Attorney General when the canvass declares the election (3 V.S.A.
     // § 151); no section read fixes a day for the Secretary of State, the Auditor or the pension

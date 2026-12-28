@@ -138,6 +138,20 @@ export function isStrikeMarker(marker: ChallengeMarker | null | undefined): bool
   return marker !== null && marker !== undefined && STRIKE_MARKERS.has(marker);
 }
 
+/** A short HTML body under HTTP 202 is a check page in the place of the document. */
+export const ACCEPTED_CHECK_PAGE_BYTES = 1024;
+
+/** True when an HTTP 202 answer carries only a short HTML page, never the requested document. */
+export function isAcceptedCheckPage(status: number, bytes: Uint8Array): boolean {
+  if (status !== 202 || bytes.byteLength > ACCEPTED_CHECK_PAGE_BYTES) return false;
+  return looksLikeHtml(
+    Buffer.from(bytes)
+      .toString('utf8')
+      .replace(/^\uFEFF/u, '')
+      .trimStart(),
+  );
+}
+
 /**
  * True when an answer is a rate limit: any 429, or a 403 whose `x-ratelimit-remaining` is 0 or that
  * carries `Retry-After`. A rate limit is backed off from; it never strikes or blocks a host.

@@ -3759,6 +3759,7 @@
     - special_district
   county_board: null
   column_split: false
+  title_after_name: true
   name_order: first_last
   notes: DeWitt County Tax Code 26.16 governing body HTML page covering cities, towns, school districts, hospital, and water boards behind fallback protection.
 

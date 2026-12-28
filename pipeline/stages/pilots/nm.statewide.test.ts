@@ -515,10 +515,12 @@ describe('New Mexico statute pass, statewide', () => {
       expect(rule?.citation, key).toBe('N.M. Const. art. V, sec. 1');
       expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-01');
     }
-    // Art. IV, sec. 4 states the legislators' terms and election day and no start, and
-    // § 10-11-130(D) states when some PERA terms expire, not when any begins: no rule is written
-    // for either.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // N.M. Const. art. XX, § 3(A): legislators' terms begin January 1 next after election.
+    expect(
+      merged.template.template.legislature.map((c) =>
+        c.term_start === null ? null : termStartDate(c.term_start.value, 2026),
+      ),
+    ).toEqual(['2027-01-01', '2027-01-01']);
     expect(
       merged.template.template.statewide
         .filter((e) => e.office_type === 'pension-board')

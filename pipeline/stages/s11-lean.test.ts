@@ -423,25 +423,52 @@ describe('the stage', () => {
     });
   });
 
-  it("a failed VEST read keeps the state's last output", async () => {
+  it('falls back to the stored block edition on a failed VEST fetch, passes without exact lean when none exists, and still blocks on bad columns or votes', async () => {
     const bucket = createMemoryBucket();
     await run(bucket, newWorld());
+    const firstFacts = await facts(bucket);
     const before = await readStageMeta(bucket, 's11-lean', 'ZZ');
-    const second = await run(
+
+    // Stored block cache exists: VEST fetch failure falls back cleanly and keeps lean facts.
+    const fallback = await run(
       bucket,
       newWorld(),
       { vest: { status: 'failed', detail: 'http_status;file=zz_2020.zip' } },
       { runId: 'run-2' },
     );
-    expect(second.exitCode).toBe(1);
-    expect(await readStageMeta(bucket, 's11-lean', 'ZZ')).toEqual(before);
-    const failed = await bucket.getBytes(bucketKeys.stageFailed('s11-lean', 'ZZ', 'run-2'));
-    expect(JSON.parse(Buffer.from(failed ?? new Uint8Array()).toString('utf8'))).toMatchObject({
-      checks: expect.arrayContaining([
-        { name: 'dataset_unavailable:vest', passed: false, detail: 'http_status;file=zz_2020.zip' },
-      ]),
+    expect(fallback.exitCode).toBe(0);
+    expect(leans(await facts(bucket))).toEqual(leans(firstFacts));
+    expect((await coverage(bucket)).cache_reused).toBe(1);
+    const fallbackMeta = await readStageMeta(bucket, 's11-lean', 'ZZ');
+    expect(fallbackMeta?.checks.find((c) => c.name === 'dataset:vest')).toMatchObject({
+      passed: true,
+      detail: expect.stringContaining('fallback;edition='),
     });
-    // The same holds for fields that are not one of each, and for a bad vote value.
+
+    // No stored edition or cache at all: VEST failure leaves exact lean out and keeps the state passing.
+    const emptyBucket = createMemoryBucket();
+    const noStored = await run(
+      emptyBucket,
+      newWorld(),
+      { vest: { status: 'failed', detail: 'metadata:challenge' } },
+      { runId: 'run-empty' },
+    );
+    expect(noStored.exitCode).toBe(0);
+    const noStoredFacts = await facts(emptyBucket);
+    expect(
+      noStoredFacts.some((f) => f.field === 'lean_basis' && f.value === LEAN_BASIS_EXACT),
+    ).toBe(false);
+    const noStoredMeta = await readStageMeta(emptyBucket, 's11-lean', 'ZZ');
+    expect(noStoredMeta?.checks.find((c) => c.name === 'dataset:vest')).toEqual({
+      name: 'dataset:vest',
+      passed: false,
+      detail: 'failed:metadata:challenge',
+    });
+
+    // Fields that are not one of each, and bad vote values, still block and keep the last output.
+    const latestMeta = await readStageMeta(bucket, 's11-lean', 'ZZ');
+    expect(latestMeta).not.toBeNull();
+    expect(before).not.toBeNull();
     for (const [vest, name] of [
       [{ status: 'columns', detail: 'dem_count:' }, 'lean_columns'],
       [{ status: 'votes', detail: 'precincts=1' }, 'lean_votes'],
@@ -453,7 +480,7 @@ describe('the stage', () => {
         { runId: `run-${String(name.length)}` },
       );
       expect(result.exitCode, name).toBe(1);
-      expect(await readStageMeta(bucket, 's11-lean', 'ZZ')).toEqual(before);
+      expect(await readStageMeta(bucket, 's11-lean', 'ZZ')).toEqual(latestMeta);
     }
   });
 
