@@ -133,6 +133,11 @@ describe('the sources of the past holders', () => {
       bind,
     ).sources;
     expect(two?.value).toBe('A · 2015 to 2019\n\nB · 2015 to 2019\n“B, sheriff”');
+    // With no quote left the names stand line by line.
+    const plain = [own('A', 'A, 2015 to 2019'), own('B', 'B, 2015 to 2019')];
+    expect(presentPastProof(past(plain), t, ctx, bind).sources[0]?.value).toBe(
+      'A · 2015 to 2019\nB · 2015 to 2019',
+    );
     const [one] = presentPastProof(past([own('A', 'A, 2015 to 2019')]), t, ctx, bind).sources;
     expect(one).toMatchObject({ quote: null, value: 'A · 2015 to 2019' });
   });

@@ -80,6 +80,7 @@ function chosenWords(chosen: PastHolderEntry['chosen'], t: TFunction): string | 
       return t('office:past.elected');
     case 'appointed':
       return t('office:past.appointed');
+    case null:
     default:
       return null;
   }
@@ -104,15 +105,15 @@ function saidOf(entry: PastHolderEntry, t: TFunction, ctx: ProofCtx): string {
 /** The people one page names: a line each, with the words of the page where they differ by person. */
 function namedOn(people: readonly PastHolderEntry[], t: TFunction, ctx: ProofCtx): string {
   const together = new Set(people.map(({ source }) => source.quote)).size === 1;
-  return people
-    .map((entry) => {
-      const said = saidOf(entry, t, ctx);
-      const quote = quoteBeside(entry.source.quote, [said]);
-      return together || quote === null
-        ? said
-        : `${said}\n${t('common:ui.sources.quote', { quote })}`;
-    })
-    .join(together ? '\n' : '\n\n');
+  const lines = people.map((entry) => {
+    const said = saidOf(entry, t, ctx);
+    return { said, quote: together ? null : quoteBeside(entry.source.quote, [said]) };
+  });
+  return lines
+    .map(({ said, quote }) =>
+      quote === null ? said : `${said}\n${t('common:ui.sources.quote', { quote })}`,
+    )
+    .join(lines.some(({ quote }) => quote !== null) ? '\n\n' : '\n');
 }
 
 /**

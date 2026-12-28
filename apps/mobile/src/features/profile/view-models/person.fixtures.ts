@@ -1441,6 +1441,7 @@ export const personRoleStale: PersonViewModel = ready(
           roles: [
             {
               ...BOARD_PRESIDENT,
+              since: '2023-01',
               meta: {
                 ...BOARD_PRESIDENT.meta,
                 checkedAt: '2023-02-03T15:00:00.000Z',

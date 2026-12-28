@@ -1,14 +1,18 @@
-import { onlineManager } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import type { JSX } from 'react';
-import { Text } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { onDemand } from '@/lib/on-demand';
 import { renderWithProviders } from '@/test/render';
+import { Text } from '@/ui/components/text';
 
 import { LatePart } from './late-part';
 
+const connection = vi.hoisted(() => ({ online: true }));
+vi.mock('@/lib/view-models/query', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsOnline: () => connection.online,
+}));
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (): never => {
@@ -22,15 +26,15 @@ function draw(load: () => Promise<Parts>): void {
   cleanup();
   const source = onDemand(load);
   const Page = (): JSX.Element => (
-    <LatePart source={source} waiting={<Text>waiting</Text>} testID="late">
-      {({ words }) => <Text>{words}</Text>}
+    <LatePart source={source} waiting={<Text role="caption">waiting</Text>} testID="late">
+      {({ words }) => <Text role="caption">{words}</Text>}
     </LatePart>
   );
   renderWithProviders(<Page />);
 }
 
 afterEach(() => {
-  onlineManager.setOnline(true);
+  connection.online = true;
 });
 
 describe('a part of a block whose code comes when it is opened', () => {
@@ -53,7 +57,7 @@ describe('a part of a block whose code comes when it is opened', () => {
   });
 
   it('says that there is no connection where that is why', async () => {
-    onlineManager.setOnline(false);
+    connection.online = false;
     draw(() => Promise.reject(new Error('no connection')));
     expect(await screen.findByText('No connection.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
