@@ -24,6 +24,7 @@ import { useDialogFocus, useRouteDialogFocus } from './dialog-focus';
 import { keepFocusHere } from './form-scroll';
 import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
+import { SheetOpenContext } from './sheet-open';
 import { Text } from './text';
 import { ToastOutlet } from './toast';
 import { useKeptForm } from './use-kept-form';
@@ -342,24 +343,21 @@ export function Sheet({
   useOverlay('sheet', open, onClose);
   usePageOverlay(open, onClose, dismissible);
 
-  if (inSheet) {
-    return (
-      <CompactSheet
-        open={open}
-        onClose={onClose}
-        detents={detents}
-        dismissible={dismissible}
-        testID={testID}
-        {...(title === undefined ? {} : { title })}
-        {...(label === undefined ? {} : { label })}
-        {...(footer === undefined ? {} : { footer })}
-        {...(pull === undefined ? {} : { pull })}
-      >
-        {children}
-      </CompactSheet>
-    );
-  }
-  return (
+  const form = inSheet ? (
+    <CompactSheet
+      open={open}
+      onClose={onClose}
+      detents={detents}
+      dismissible={dismissible}
+      testID={testID}
+      {...(title === undefined ? {} : { title })}
+      {...(label === undefined ? {} : { label })}
+      {...(footer === undefined ? {} : { footer })}
+      {...(pull === undefined ? {} : { pull })}
+    >
+      {children}
+    </CompactSheet>
+  ) : (
     <DialogFrame
       open={open}
       onClose={onClose}
@@ -375,6 +373,7 @@ export function Sheet({
       {hasContent(footer) ? <View style={DIALOG_FOOTER}>{footer}</View> : null}
     </DialogFrame>
   );
+  return <SheetOpenContext.Provider value={open}>{form}</SheetOpenContext.Provider>;
 }
 
 export type RouteSheetProps = {

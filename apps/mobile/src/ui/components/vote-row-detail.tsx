@@ -13,6 +13,7 @@ import { ListRow } from './list-row';
 import { ROW_ROOM } from './row-room';
 import { Rule } from './rule';
 import { Sheet } from './sheet';
+import { useSheetOpen } from './sheet-open';
 import { Text } from './text';
 
 /**
@@ -104,7 +105,7 @@ function ShareControl({
   share: NonNullable<VoteRowDetailProps['share']>;
   testID: string;
 }): JSX.Element {
-  const { waiting, press } = useSharePress(share.onPress, share.onStands);
+  const { waiting, press } = useSharePress(share.onPress, share.onStands, useSheetOpen());
   return (
     <Button
       variant={share.main === true ? 'secondary' : 'quiet'}

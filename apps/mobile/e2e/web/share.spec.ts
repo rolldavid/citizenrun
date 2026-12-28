@@ -19,7 +19,13 @@ import { shot } from './helpers/shot.ts';
 
 const { feed, share, votes } = SELECTORS;
 const SHARER = 'seed_user_05';
-const FOLLOWER = 'seed_user_06';
+/** The follower of each project: the feed may be read so many times a minute by one account. */
+const FOLLOWERS: Readonly<Record<string, string>> = {
+  'phone-light': 'seed_user_06',
+  'phone-dark': 'seed_user_13',
+  'desktop-light': 'seed_user_14',
+  'desktop-dark': 'seed_user_15',
+};
 /** How long the server may keep the switch it read before. */
 const SWITCH_WAIT_MS = 45_000;
 const SWITCH_EVERY_MS = 3_000;
@@ -56,13 +62,16 @@ async function votesAreShown(member: Member, personId: string): Promise<boolean>
 
 test('a vote is shared in two presses and read in the feed', async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
-  const desktop = testInfo.project.name.startsWith('desktop');
+  const project = testInfo.project.name;
+  const desktop = project.startsWith('desktop');
+  const followedBy = FOLLOWERS[project];
+  if (followedBy === undefined) throw new Error(`${project} has no follower`);
   // The committed sample holds no records: the journey then makes the votes it shares.
   const seeded = readRecordFacts().recordDirected;
   const person = seeded ?? setSampleVotes('on');
   setSharing('on');
   const sharer = await memberFor(browser, SHARER);
-  const follower = await memberFor(browser, FOLLOWER);
+  const follower = await memberFor(browser, followedBy);
   let postId: string | null = null;
   try {
     await expect
@@ -90,31 +99,41 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
     await page.goto(`/c/${person.slug}/record/votes`);
     const rows = PersonVoteRowPageSchema.parse(await (await listed).json()).items;
     // A vote that is checked, and that the record names: any other cannot be shared.
-    const index = rows.findIndex(
-      (row) =>
-        !row.underReview &&
-        row.option !== null &&
-        row.voteBasis !== 'tally_derived' &&
-        row.reportTargets.some((target) => target.targetType === 'member_vote'),
+    const [index = -1, other = -1] = rows.flatMap((row, i) =>
+      !row.underReview &&
+      row.option !== null &&
+      row.voteBasis !== 'tally_derived' &&
+      row.reportTargets.some((target) => target.targetType === 'member_vote')
+        ? [i]
+        : [],
     );
-    expect(index, 'the list has a vote that can be shared').toBeGreaterThanOrEqual(0);
+    expect(other, 'the list has two votes that can be shared').toBeGreaterThan(0);
     const at = String(index);
 
     // While the window is on its way the pressed control says so, and an open vote stays open.
     // The first press: the icon of the row under the pointer, and on a phone the open vote's button.
     const receipt = page.getByTestId(votes.rowReceipt.id(at));
     if (desktop) {
-      await receipt.hover();
-      const icon = page.getByTestId(votes.rowShare.id(at));
-      await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1');
-      await icon.click();
-      await expect(icon).toHaveAttribute('aria-busy', 'true');
+      // Of two presses while the window is on its way the last one counts.
+      for (const row of [String(other), at]) {
+        await page.getByTestId(votes.rowReceipt.id(row)).hover();
+        const icon = page.getByTestId(votes.rowShare.id(row));
+        await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1');
+        await icon.click();
+        await expect(icon).toHaveAttribute('aria-busy', 'true');
+      }
       letWindowCome();
     } else {
       await receipt.click();
       await expect(page.getByTestId(votes.detail)).toBeVisible();
       await shot(page, 'share-detail');
       const button = page.getByTestId(votes.detailShare.id('share'));
+      await button.click();
+      await expect(button).toHaveAttribute('aria-busy', 'true');
+      // Escape closes the vote and ends the wait, so the same press can be made again.
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId(votes.detail)).toBeHidden();
+      await receipt.click();
       await button.click();
       await expect(button).toHaveAttribute('aria-busy', 'true');
       letWindowCome();
