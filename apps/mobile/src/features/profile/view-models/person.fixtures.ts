@@ -1355,3 +1355,115 @@ export const personSupportLinks: PersonViewModel = ready(
     true,
   ),
 );
+
+const FACTS_PAGE = 'https://wrencounty.example/officials/carol-wynn';
+type Fact = PersonDetail['facts'][number];
+
+/** One fact about the person of the fixtures, in the words of a page of the county. */
+function fact(kind: Fact['kind'], values: string[], input: Partial<Fact> = {}): Fact {
+  return {
+    kind,
+    values,
+    issuer: null,
+    year: null,
+    statedBy: 'official_page',
+    sourceUrl: FACTS_PAGE,
+    sourceWithheld: false,
+    quote: values.join(', '),
+    confidence: 'high',
+    checkedAt: '2026-11-09T15:00:00.000Z',
+    ...input,
+  };
+}
+
+const JOB = fact('job', ['Certified public accountant'], { statedBy: 'ballot' });
+const EDUCATION = [
+  fact('education', ['Master of Public Policy'], {
+    issuer: 'Fixture State University',
+    year: 2004,
+    quote: 'M.P.P., Fixture State University, 2004',
+  }),
+  fact('education', ['B.A. in economics'], { issuer: 'Wren College', year: 1998 }),
+];
+const FACTS: Fact[] = [
+  JOB,
+  ...EDUCATION,
+  fact('military_service', ['Captain'], { issuer: 'Fixture Coast Guard Reserve', year: 2001 }),
+  fact('public_service', ['Library board', 'Planning commission', 'Fire district'], {
+    statedBy: 'person',
+  }),
+  fact('official_evaluation', ['Meets performance standards'], {
+    issuer: 'Fixture Commission on Judicial Performance',
+    year: 2024,
+  }),
+];
+
+type Role = NonNullable<Seat['roles']>[number];
+/** One role of the person of the fixtures. */
+function role(written: string, input: Partial<Role> = {}): Role {
+  return {
+    role: 'other',
+    roleAsWritten: written,
+    chosenBy: null,
+    since: null,
+    until: null,
+    pay: null,
+    meta: depthProof('https://wrencounty.example/board/roster', `Carol Wynn, ${written}`),
+    ...input,
+  };
+}
+const BOARD_PRESIDENT = role('Board president', {
+  role: 'presiding',
+  chosenBy: 'the board',
+  since: '2026-01',
+});
+
+/** A role in the body, and every kind of fact: three lines stand, the rest is one press away. */
+export const personFacts: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [{ ...TREASURER_SEAT, roles: [BOARD_PRESIDENT] }, DEPUTY_SEAT],
+      facts: FACTS,
+    },
+    true,
+  ),
+);
+
+/** One fact alone. */
+export const personFactOne: PersonViewModel = ready(dataOf({ ...CAROL_WYNN, facts: [JOB] }, true));
+
+/** A person of long words: three roles, many jobs, and a source whose address is kept back. */
+export const personFactsLong: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          roles: [
+            BOARD_PRESIDENT,
+            role('Chair of the Joint Committee on Water, Sewers and the Lower Alder Reservoir'),
+            role('Clerk of the Pension Board'),
+          ],
+        },
+      ],
+      facts: [
+        fact(
+          'job',
+          ['Farmer', 'Insurance agent', 'School bus driver', 'Volunteer firefighter', 'Bookkeeper'],
+          { statedBy: 'person', sourceUrl: null, sourceWithheld: true, confidence: 'medium' },
+        ),
+        fact('education', ['Doctor of Philosophy in the History of Land Records and Assessment'], {
+          issuer: 'Fixture Consolidated University of Wren and the Lower Alder Vale',
+          year: 1988,
+        }),
+        fact('official_evaluation', ['Recommended for retention'], {
+          issuer: null,
+          statedBy: 'dataset',
+        }),
+      ],
+    },
+    true,
+  ),
+);

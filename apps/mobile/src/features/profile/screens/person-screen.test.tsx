@@ -308,7 +308,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(62);
+    expect(Object.keys(FIXTURES)).toHaveLength(65);
     drawsEveryFixture(COMPACT, 'light');
   });
 
