@@ -7,7 +7,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_EDGE } from './button';
 import { Popover } from './popover';
 import { SectionHeader } from './section-header';
 import { ROW_ROOM } from './row-room';
@@ -152,13 +152,15 @@ export function FilterSheet({
           <Sections sections={sections} close={true} />
         </ScrollView>
         <View style={[POPOVER_FOOT, { borderTopColor: theme.color.ruleSoft }]}>
-          <Button
-            variant="quiet"
-            size="lg"
-            label={clearLabel}
-            onPress={onClear}
-            testID={`${testID}-clear`}
-          />
+          <View style={QUIET_EDGE}>
+            <Button
+              variant="quiet"
+              size="lg"
+              label={clearLabel}
+              onPress={onClear}
+              testID={`${testID}-clear`}
+            />
+          </View>
           <View style={APPLY}>
             <Button
               variant="primary"
@@ -182,6 +184,7 @@ export function FilterSheet({
       footer={
         <SheetFoot>
           <StickyFooter
+            ground="surface"
             primary={{ label: applyLabel, onPress: onApply, testID: `${testID}-apply` }}
             secondary={{
               label: clearLabel,
