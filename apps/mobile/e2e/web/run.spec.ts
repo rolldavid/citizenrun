@@ -24,7 +24,11 @@ import type { Browser, Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
-import { expectNoA11yViolations } from './helpers/a11y.ts';
+import {
+  bringRunnersIntoView,
+  expectNoA11yViolations,
+  expectNoA11yViolationsAtRunners,
+} from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
@@ -276,6 +280,8 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
       const running = name.startsWith(common.ui.actions.running);
       // The press asks first, and "Not now" leaves everything as it was.
       if (!running) {
+        // The page is read with the question over it, and keeps its place behind it.
+        await bringRunnersIntoView(page);
         await runButton.click();
         await expect(page.getByTestId(run.question)).toBeVisible();
         await expectNoA11yViolations(page);
@@ -372,7 +378,7 @@ test('the run journey: plan, deadlines, sources, public listing and calendar', a
       await expect(declared).toContainText(SEED_USER.handle);
       await expect(declared).toContainText(t('office:running.declared'));
       await declared.scrollIntoViewIfNeeded();
-      await expectNoA11yViolations(page);
+      await expectNoA11yViolationsAtRunners(page);
       await shot(page, 'run-public');
     }
 

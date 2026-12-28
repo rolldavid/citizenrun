@@ -6,7 +6,7 @@ import type { Browser, Page, TestInfo } from '@playwright/test';
 import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
-import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { expectNoA11yViolations, expectNoA11yViolationsAtRunners } from './helpers/a11y.ts';
 import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
@@ -86,18 +86,6 @@ async function openInbox(page: Page): Promise<void> {
 async function inboxReady(page: Page): Promise<void> {
   await expect(page.getByTestId(messages.row).first()).toBeVisible();
   await page.waitForLoadState('networkidle');
-}
-
-/**
- * Reads the office page for accessibility with the row of the first declared runner whole in the
- * window. A row that the window's edge cuts through shows only some of its words, and read then it
- * has a name that does not match them.
- */
-async function expectNoA11yViolationsAtRunners(page: Page): Promise<void> {
-  const row = page.getByTestId(office.declaredRunner.id('0'));
-  await row.scrollIntoViewIfNeeded();
-  await expect(row).toBeInViewport({ ratio: 1 });
-  await expectNoA11yViolations(page);
 }
 
 /** Follows the office and waits until the button says so. */
