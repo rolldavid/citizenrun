@@ -297,4 +297,29 @@ describe('turnover freshness and undated-page hold', () => {
       ).toEqual({ status: 'expired', reason: 'statutory_no_holdover' });
     }
   });
+
+  it('expires pre-vacancy roster claims on or after a verified mid-term recall vacancy date', () => {
+    expect(
+      evaluateTurnoverFreshness({
+        today: '2026-12-28',
+        termStartedOn: null,
+        evidenceDate: '2026-10-01',
+        hasBaselineComparison: false,
+        hasCertifiedWinner: false,
+        vacatedOn: '2026-11-17',
+      }),
+    ).toEqual({ status: 'expired', reason: 'vacated_by_official_act' });
+
+    // Evidence dated on or after the vacancy date is not invalidated by the prior vacancy.
+    expect(
+      evaluateTurnoverFreshness({
+        today: '2027-02-15',
+        termStartedOn: null,
+        evidenceDate: '2027-02-05',
+        hasBaselineComparison: false,
+        hasCertifiedWinner: false,
+        vacatedOn: '2026-11-17',
+      }),
+    ).toEqual({ status: 'current', reason: 'within_review_window' });
+  });
 });

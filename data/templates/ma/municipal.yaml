@@ -798,6 +798,130 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: somerville-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Somerville city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.somervillema.gov/departments/city-council
+            quote: 'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors (Wards 1 through 7).'
+            citation: City of Somerville, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.somervillema.gov/departments/city-council
+          quote: 'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors (Wards 1 through 7).'
+          citation: City of Somerville, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: M.G.L. c. 150E, § 1
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.somervillema.gov/departments/city-council
+      - key: somerville-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Somerville city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.somervillema.gov/departments/city-council
+            quote: 'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors (Wards 1 through 7).'
+            citation: City of Somerville, City Council
+          label_pattern: Ward {n}
+        body_size:
+          value: 11
+          source_url: https://www.somervillema.gov/departments/city-council
+          quote: 'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors (Wards 1 through 7).'
+          citation: City of Somerville, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: M.G.L. c. 150E, § 1
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.somervillema.gov/departments/city-council
       - key: city-council
         office_type: city-council
         applies_to: null

@@ -1652,6 +1652,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/sd.ts",
+      "state": "SD",
+      "status": "review",
+      "notes": "South Dakota county commissioner 2022/2026 term end (day before first Tuesday of January 2027, SDCL 7-8-1); certified 2026 winners supersede the December 2025 Blue Book."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-03",
       "target": "pipeline/sources/state-local-rosters/wi-circuit.ts",
       "state": "WI",

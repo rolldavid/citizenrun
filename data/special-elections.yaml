@@ -1524,7 +1524,7 @@
   verified_on: 2026-12-24
   notes: 'Verified on Miami-Dade County 2027 election calendar.'
 
-# --- Texas (1 verified legislative special election) ---
+# --- Texas (5 verified special elections: HD 93 + Schertz, Kyle, Fate municipal specials) ---
 
 - id: tx-2027-house-93
   state: TX
@@ -1554,6 +1554,131 @@
   rule_citation: null
   verified_on: 2026-12-25
   notes: 'Proclamation issued December 21, 2026 (scanned PDF without text layer); dates verified from the proclamation and Tarrant County election notice.'
+
+- id: tx-2027-schertz-city-council-place-4
+  state: TX
+  election_date: 2027-01-23
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Schertz'
+    jurisdiction_kind: city
+    seat_label: 'Place 4'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Schertz City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.schertz.com/government/city_leadership/city_council/elections/november_3_2026_general_election.php
+  quote: 'Special election on January 23, 2027 for City of Schertz Councilmember Place 4 (unexpired term).'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Verified from City of Schertz official elections page.'
+
+- id: tx-2027-kyle-city-council-district-3
+  state: TX
+  election_date: 2027-01-23
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Kyle'
+    jurisdiction_kind: city
+    seat_label: 'District 3'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Kyle City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.cityofkyle.gov/city-hall/elections/2026-runoff-for-special-election-district-3/
+  quote: 'Runoff election for the City of Kyle District 3 special election (unexpired term) on Saturday, January 23, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Second round (runoff) following the December 12, 2026 special election; ballot carries only the two runoff finalists.'
+
+- id: tx-2027-fate-mayor
+  state: TX
+  election_date: 2027-01-30
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: tx-fate-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Fate'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Fate City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a special election on January 30, 2027 to fill vacancies resulting from recall for Mayor and City Council Places 4, 5, and 6.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Unexpired mayoral term ends May 2028; seat vacant since November 17, 2026 recall. Resolution PDF is a scan without embedded text; filing deadline not printed in reviewed pages and left null.'
+
+- id: tx-2027-fate-city-council
+  state: TX
+  election_date: 2027-01-30
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: tx-fate-city-governing-body
+    office_type_id: city-council
+    jurisdiction_name: 'Fate'
+    jurisdiction_kind: city
+    seat_label: 'Places 4, 5, and 6'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Fate City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a special election on January 30, 2027 to fill vacancies resulting from recall for Mayor and City Council Places 4, 5, and 6.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Three unexpired council seats (Places 4 and 6 end May 2028; Place 5 ends May 2027), all vacant since November 17, 2026 recall. Resolution PDF is a scan; filing deadline not reached and left null.'
 
 # --- Maine (1 verified legislative special election) ---
 
@@ -3182,3 +3307,67 @@
   rule_citation: null
   verified_on: 2026-12-27
   notes: 'Corroborated by signed March 2, 2027 Special Municipal Election Warrant (https://www.cityofattleboro.us/DocumentCenter/View/15447/20270302-Special-Municipal-Election-Warrant).'
+
+- id: ma-2027-somerville-city-council-ward-2-preliminary
+  state: MA
+  kind: primary
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Somerville'
+    jurisdiction_kind: city
+    seat_label: 'Ward 2'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2026-12-09
+      closes_time: null
+      petition_opens: null
+      petition_due: 2026-12-09
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Somerville Election Department'
+      basis: scraped
+      rule_citation: null
+  source_url: https://s3.amazonaws.com/somervillema-live/s3fs-public/election-calendar-2026.pdf
+  quote: 'Special Municipal Preliminary Election on Tuesday, February 2, 2027 for Somerville City Council Ward 2; nomination papers closed December 9, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Scanned Somerville election calendar prints the preliminary election as Tuesday, February 2, 2027 and prints the final election as Wednesday, March 24, 2027 (with March 25 in a side note); confirm final day on city page before emitting the final contest.'
+
+- id: ma-2027-somerville-city-council-ward-3-preliminary
+  state: MA
+  kind: primary
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Somerville'
+    jurisdiction_kind: city
+    seat_label: 'Ward 3'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2026-12-09
+      closes_time: null
+      petition_opens: null
+      petition_due: 2026-12-09
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Somerville Election Department'
+      basis: scraped
+      rule_citation: null
+  source_url: https://s3.amazonaws.com/somervillema-live/s3fs-public/election-calendar-2026.pdf
+  quote: 'Special Municipal Preliminary Election on Tuesday, February 2, 2027 for Somerville City Council Ward 3; nomination papers closed December 9, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Scanned Somerville election calendar prints the preliminary election as Tuesday, February 2, 2027 and prints the final election as Wednesday, March 24, 2027 (with March 25 in a side note); confirm final day on city page before emitting the final contest.'

@@ -4270,6 +4270,30 @@ export function placeDirectoryRows(input: {
           return { slug: atLarge[0].slug, seat: 'At-Large' };
         }
       }
+      if (
+        row.directory === SD_MANUAL.key &&
+        row.office_title === 'Commissioner' &&
+        input.records !== undefined
+      ) {
+        const target =
+          southDakotaOfficeTitle(unit?.name ?? row.unit_name, row.office_title) ??
+          southDakotaOfficeTitle(row.unit_name, row.office_title);
+        if (target !== null) {
+          const board = unitOffices.filter((o) => {
+            const rec = input.records?.get(o.slug);
+            return (
+              rec !== undefined &&
+              !rec.placeholder &&
+              o.seats > 1 &&
+              normalizeExactTitle(rec.title) === normalizeExactTitle(target)
+            );
+          });
+          if (board.length === 1 && board[0] !== undefined) {
+            return { slug: board[0].slug, seat: null };
+          }
+        }
+        return { listed: 'no_office' };
+      }
       if (fallbackExactTarget !== null) {
         return exactDirectorySeat(fallbackExactTarget, unitOffices, input.records);
       }

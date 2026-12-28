@@ -780,3 +780,77 @@
   verified_on: 2026-12-28
   next_look: 2027-01-15
   notes: 'Six-year term on the seven-member Grand Rapids Public Library Board beginning January 1, 2027.'
+
+# --- Texas (4 recall vacancies in Fate effective November 17, 2026) ---
+
+- id: tx-2026-fate-mayor-recall-vacancy
+  state: TX
+  kind: vacancy
+  office_slug: tx-fate-city-mayor
+  office_type_id: mayor
+  seat_label: null
+  holder_name: null
+  party: null
+  effective_on: 2026-11-17
+  term_end: null
+  until: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a January 30, 2027 special election to fill the Mayor vacancy resulting from the recall effective November 17, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  next_look: 2027-02-10
+  notes: 'Mayor seat vacated by recall effective November 17, 2026; special election scheduled for January 30, 2027.'
+
+- id: tx-2026-fate-council-place-4-recall-vacancy
+  state: TX
+  kind: vacancy
+  office_slug: tx-fate-city-governing-body
+  office_type_id: city-council
+  seat_label: 'Place 4'
+  holder_name: null
+  party: null
+  effective_on: 2026-11-17
+  term_end: null
+  until: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a January 30, 2027 special election to fill the City Council Place 4 vacancy resulting from the recall effective November 17, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  next_look: 2027-02-10
+  notes: 'City Council Place 4 vacated by recall effective November 17, 2026; unexpired term ends May 2028.'
+
+- id: tx-2026-fate-council-place-5-recall-vacancy
+  state: TX
+  kind: vacancy
+  office_slug: tx-fate-city-governing-body
+  office_type_id: city-council
+  seat_label: 'Place 5'
+  holder_name: null
+  party: null
+  effective_on: 2026-11-17
+  term_end: null
+  until: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a January 30, 2027 special election to fill the City Council Place 5 vacancy resulting from the recall effective November 17, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  next_look: 2027-02-10
+  notes: 'City Council Place 5 vacated by recall effective November 17, 2026; unexpired term ends May 2027.'
+
+- id: tx-2026-fate-council-place-6-recall-vacancy
+  state: TX
+  kind: vacancy
+  office_slug: tx-fate-city-governing-body
+  office_type_id: city-council
+  seat_label: 'Place 6'
+  holder_name: null
+  party: null
+  effective_on: 2026-11-17
+  term_end: null
+  until: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a January 30, 2027 special election to fill the City Council Place 6 vacancy resulting from the recall effective November 17, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  next_look: 2027-02-10
+  notes: 'City Council Place 6 vacated by recall effective November 17, 2026; unexpired term ends May 2028.'
