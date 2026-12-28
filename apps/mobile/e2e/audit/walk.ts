@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import type { Page } from '@playwright/test';
 
+import { drawnRingShows } from '../drawn-ring.ts';
 import { parseAriaLine } from './aria-line.ts';
 
 export { parseAriaLine };
@@ -131,6 +132,7 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
     if (read === 'body' || read === 'visited') {
       break;
     }
+    const ringVisible = read.ring || (await drawnRingShows(page));
     const element = page.locator(`[${STOP_ATTRIBUTE}="${String(index)}"]`);
     const { role, name } = parseAriaLine(await element.ariaSnapshot({ timeout: READ_TIMEOUT_MS }));
     const box = await element.boundingBox({ timeout: READ_TIMEOUT_MS });
@@ -140,7 +142,7 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
       role,
       name: name === '' ? read.summaryName : name,
       box,
-      ringVisible: read.ring,
+      ringVisible,
       tabIndex: read.tabIndex,
     });
   }
