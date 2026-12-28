@@ -485,29 +485,29 @@ describe('VideoPlayer', () => {
   it('the focused state draws the ring inside the box, which cuts what leaves it', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { root } = draw(STATES.activeAutoplay, { theme });
-      const ring = (): HTMLElement | null =>
-        screen.queryByTestId(`${STATES.activeAutoplay.testID}-focus-ring`);
       expect(root.style.overflow).toBe('hidden');
-      expect(ring()).toBeNull();
       const media = part(STATES.activeAutoplay, 'media');
       if (media === null) {
         throw new Error('the player draws no press target');
       }
-      fireEvent.focus(media);
-      const drawn = ring();
-      expect(drawn).not.toBeNull();
-      // The ring of the focus color, inside the box's edge by the ring's width and its gap.
-      expect(drawn?.style.outlineStyle).toBe('solid');
-      expect(drawn?.style.outlineWidth).toBe(`${String(rule.focus)}px`);
-      expect(drawn?.style.outlineColor).toBe(written(color[theme].focusRing));
-      expect(drawn?.style.outlineOffset).toBe(`${String(-(rule.focus + rule.focusGap))}px`);
+      const ringed = (): boolean =>
+        (media.lastElementChild as HTMLElement).style.borderTopWidth === `${String(rule.focus)}px`;
+      expect(ringed()).toBe(false);
+      act(() => {
+        media.focus();
+      });
+      // The last thing in the press target, so it lies over the video.
+      expect(ringed()).toBe(true);
+      const ring = media.lastElementChild as HTMLElement;
+      expect(ring.style.borderTopColor).toBe(written(color[theme].focusRing));
       // It takes no press, no screen reader meets it, and the controls are not inside it.
-      expect(window.getComputedStyle(drawn as HTMLElement).pointerEvents).toBe('none');
-      expect(drawn?.getAttribute('aria-hidden')).toBe('true');
-      expect(root.contains(drawn)).toBe(true);
-      expect(drawn?.contains(part(STATES.activeAutoplay, 'mute'))).toBe(false);
-      fireEvent.blur(media);
-      expect(ring()).toBeNull();
+      expect(window.getComputedStyle(ring).pointerEvents).toBe('none');
+      expect(ring.getAttribute('aria-hidden')).toBe('true');
+      expect(media.contains(part(STATES.activeAutoplay, 'mute'))).toBe(false);
+      act(() => {
+        media.blur();
+      });
+      expect(ringed()).toBe(false);
     }
   });
 

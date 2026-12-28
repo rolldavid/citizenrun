@@ -673,24 +673,28 @@ describe('MediaGrid', () => {
   });
 
   it('the focus ring stands inside a cell where the grid touches the edges of the window', () => {
-    const offsetOf = (state: Parameters<typeof draw>[0], width: number): string => {
+    /** How the cell that has the focus is ringed: inside it, over what it shows, or round it. */
+    const ringOf = (state: Parameters<typeof draw>[0], width: number): string => {
       const [cell] = cellsOf(draw(state, width, {}, { focused: true }), state);
-      const ringed = [cell, ...(cell?.querySelectorAll<HTMLElement>('*') ?? [])].find(
-        (part) => part?.style.outlineOffset !== undefined && part.style.outlineOffset !== '',
-      );
-      return ringed?.style.outlineOffset ?? 'none';
+      if (cell === undefined) throw new Error('the grid draws no cell');
+      if (outlinesIn(cell, rule.focus).length > 0) return 'inside';
+      const parts = [cell, ...cell.querySelectorAll<HTMLElement>('*')];
+      return parts.some((part) => part.style.outlineOffset === `${String(rule.focusGap)}px`)
+        ? 'round'
+        : 'none';
     };
     setViewport(390, 844);
-    expect(offsetOf(STATES.explore, 390)).toBe(`-${String(rule.focus)}px`);
-    // What the cell shows would hide the ring under it, so the cell's own line is drawn as the ring.
+    expect(ringOf(STATES.explore, 390)).toBe('inside');
+    // One ring to a cell, and no line of the cell's own beside it.
     for (const cell of cellsOf(screen.getByTestId(STATES.explore.testID), STATES.explore)) {
       expect(outlinesIn(cell)).toHaveLength(0);
-      const [outline] = outlinesIn(cell, rule.focus);
-      expect(outline?.style.borderTopColor).toBe(written(color.light.focusRing));
+      const rings = outlinesIn(cell, rule.focus);
+      expect(rings).toHaveLength(1);
+      expect(rings[0]?.style.borderTopColor).toBe(written(color.light.focusRing));
     }
-    expect(offsetOf(STATES.explore, 358)).toBe(`${String(rule.focusGap)}px`);
+    expect(ringOf(STATES.explore, 358)).toBe('round');
     setViewport(1024, 768);
-    expect(offsetOf(STATES.explore, 390)).toBe(`${String(rule.focusGap)}px`);
+    expect(ringOf(STATES.explore, 390)).toBe('round');
   });
 
   it('the hover outline', () => {

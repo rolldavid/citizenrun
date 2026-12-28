@@ -241,8 +241,10 @@ function toggledState(
 
 const STRETCH: ViewStyle = { flexGrow: 1 };
 const WITHIN: ViewStyle = { maxWidth: '100%' };
-/** The target's place over its picture. */
+/** The target's place over its picture, and the ring's over the target. */
 const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+/** A control whose ring stands inside it draws that itself, and the browser none of its own. */
+const NO_OUTLINE: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
 /**
  * C-Pressable: the one press target. Pressed runs MO-press on its content (a scale, never a move),
@@ -400,11 +402,10 @@ export function Pressable({
   // The room the box takes at its sides is given back to the content inside it.
   const inset: ViewStyle | undefined = outset === 0 ? undefined : { paddingHorizontal: outset };
   // On a gradient surface the ring is drawn in the color that shows there.
-  const ring: ViewStyle = {
-    ...focusRingStyle(theme, corner),
-    ...(onGradient ? { outlineColor: theme.color.focusRingOnHero } : {}),
-    ...(ringInside ? { outlineOffset: -rule.focus } : {}),
-  };
+  const ringColor = onGradient ? theme.color.focusRingOnHero : theme.color.focusRing;
+  const ring: ViewStyle = ringInside
+    ? NO_OUTLINE
+    : { ...focusRingStyle(theme, corner), outlineColor: ringColor };
   // One plain object: the router's link refuses a child whose style is a list.
   const style: ViewStyle = {
     borderRadius: corner,
@@ -478,6 +479,16 @@ export function Pressable({
       ) : (
         content
       )}
+      {/* Over the content: an outline inside the box would lie under whatever ground that has. */}
+      {ringInside && marked ? (
+        <View
+          style={[OVER, { borderWidth: rule.focus, borderColor: ringColor, borderRadius: corner }]}
+          pointerEvents="none"
+          aria-hidden={true}
+          accessibilityElementsHidden={true}
+          importantForAccessibility="no-hide-descendants"
+        />
+      ) : null}
     </NativePressable>
   );
 

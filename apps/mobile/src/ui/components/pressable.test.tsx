@@ -676,8 +676,10 @@ describe('Pressable', () => {
       </InteractionPreview>,
     );
     const atEdge = screen.getByTestId('probe.edge');
-    expect(atEdge.style.outlineWidth).toBe('3px');
-    expect(atEdge.style.outlineOffset).toBe('-3px');
+    expect(atEdge.style.outlineWidth).toBe('0px');
+    const inside = atEdge.lastElementChild as HTMLElement;
+    expect(inside.style.borderTopWidth).toBe('3px');
+    expect(inside.style.borderTopColor).toBe(written('#7A3FF2'));
 
     // Real focus draws the same ring, and it goes with the focus.
     const element = drawState('idle');
@@ -692,6 +694,48 @@ describe('Pressable', () => {
       element.blur();
     });
     expect(element.style.outlineStyle).toBe('');
+  });
+
+  it('a ring inside the control lies over what the control holds, for the keyboard alone', () => {
+    const target = draw({ ringInside: true, radius: 8, children: line });
+    const matches = target.matches.bind(target);
+    let byKeyboard = false;
+    vi.spyOn(target, 'matches').mockImplementation((selector: string) =>
+      selector === KEYBOARD_FOCUS ? byKeyboard : matches(selector),
+    );
+    const held = target.childElementCount;
+    act(() => {
+      target.focus();
+    });
+    // A press left the focus here.
+    expect(target.childElementCount).toBe(held);
+    act(() => {
+      target.blur();
+    });
+    byKeyboard = true;
+    act(() => {
+      target.focus();
+    });
+    // The last thing drawn: a ground of the content, however solid, lies under it.
+    expect(target.childElementCount).toBe(held + 1);
+    const ring = target.lastElementChild as HTMLElement;
+    expect(ring.style.position).toBe('absolute');
+    expect([ring.style.top, ring.style.right, ring.style.bottom, ring.style.left]).toEqual([
+      '0px',
+      '0px',
+      '0px',
+      '0px',
+    ]);
+    expect(ring.style.borderTopWidth).toBe('3px');
+    expect(ring.style.borderRadius).toBe('8px');
+    expect(ring.getAttribute('aria-hidden')).toBe('true');
+    expect(window.getComputedStyle(ring).pointerEvents).toBe('none');
+    // The browser draws none of its own beside it.
+    expect(target.style.outlineWidth).toBe('0px');
+    act(() => {
+      target.blur();
+    });
+    expect(target.childElementCount).toBe(held);
   });
 
   it('the radius is the corner of the box, the fills and the ring', () => {

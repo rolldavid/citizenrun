@@ -7,10 +7,9 @@ import type { ViewStyle } from 'react-native';
 
 import { video } from '@/platform/video';
 import { averageColor } from '@/ui/blurhash-color';
-import { focusRingStyle } from '@/ui/focus';
 import { motion, useReducedMotion, useVideoAutoplayAllowed } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { MediaBoxContext, MediaImage, MediaTapLayer } from './media-tap-layer';
@@ -65,9 +64,6 @@ const ROOT: ViewStyle = { width: '100%', aspectRatio: BOX_RATIO, overflow: 'hidd
 const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 // Typed by what it holds: the same box is the style of a view and of an image.
 const COVER = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
-// The box cuts what leaves it, and the layer that plays and pauses fills the box: the ring of that
-// layer is drawn inside the box's edge, with the ring's gap between the two.
-const RING_INSET = -(rule.focus + rule.focusGap);
 const MUTE_PLACE: ViewStyle = {
   position: 'absolute',
   right: size.mediaControlInset,
@@ -129,7 +125,6 @@ export function VideoPlayer({
   const [playback, setPlayback] = useRecyclingState<Playback>(AT_REST, [source.key, active]);
   const { playRequested, pausedByUser, blocked, failed, retry, firstFrame } = playback;
   // The layer that plays and pauses has the focus. Nothing a list lays out depends on it.
-  const [layerFocused, setLayerFocused] = useRecyclingState(false, [source.key]);
 
   /** Changes what the cell remembers. Nothing a list lays out depends on it. */
   const change = (next: Partial<Playback>): void => {
@@ -167,14 +162,7 @@ export function VideoPlayer({
       style={[ROOT, { backgroundColor: ground }, corner > 0 ? { borderRadius: corner } : null]}
       testID={testID}
     >
-      <MediaTapLayer
-        label={alt}
-        onSingle={togglePlay}
-        onFocusChange={(focused) => {
-          setLayerFocused(focused, true);
-        }}
-        testID={`${testID}-media`}
-      >
+      <MediaTapLayer label={alt} onSingle={togglePlay} testID={`${testID}-media`}>
         {firstFrame ? null : (
           // The poster reaches no screen reader: the box says its name.
           <View
@@ -221,21 +209,6 @@ export function VideoPlayer({
           </View>
         ) : null}
       </MediaTapLayer>
-      {layerFocused ? (
-        // Over the video and under its controls; it takes no press and no screen reader meets it.
-        <View
-          style={[
-            FILL,
-            focusRingStyle(theme, Math.max(corner, radius.small)),
-            { outlineOffset: RING_INSET },
-          ]}
-          pointerEvents="none"
-          aria-hidden={true}
-          accessibilityElementsHidden={true}
-          importantForAccessibility="no-hide-descendants"
-          testID={`${testID}-focus-ring`}
-        />
-      ) : null}
       {surfaceMounted ? (
         <View style={MUTE_PLACE}>
           <Pressable
