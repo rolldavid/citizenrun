@@ -444,13 +444,13 @@ export function MediaGrid({
       ? {
           box: { width: cellWidth, aspectRatio: 1 },
           corners: squareCorners({ index, count: items.length, columns, radius: outer }),
-          ring: radius.none,
+          ring: radius.small,
           ringInside: touches,
         }
       : {
           box: { width: cellWidth, aspectRatio: CELL_RATIO },
           corners: { borderRadius: corner },
-          ring: corner,
+          ring: Math.max(corner, radius.small),
           ringInside: touches,
         };
   return (

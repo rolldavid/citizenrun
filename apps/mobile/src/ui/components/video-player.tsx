@@ -224,7 +224,11 @@ export function VideoPlayer({
       {layerFocused ? (
         // Over the video and under its controls; it takes no press and no screen reader meets it.
         <View
-          style={[FILL, focusRingStyle(theme, corner), { outlineOffset: RING_INSET }]}
+          style={[
+            FILL,
+            focusRingStyle(theme, Math.max(corner, radius.small)),
+            { outlineOffset: RING_INSET },
+          ]}
           pointerEvents="none"
           aria-hidden={true}
           accessibilityElementsHidden={true}

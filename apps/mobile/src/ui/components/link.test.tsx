@@ -3,9 +3,10 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { color, radius, size } from '@/ui/tokens';
 
 import { Link } from './link';
 import type { LinkProps } from './link';
@@ -424,10 +425,10 @@ describe('Link', () => {
     expect(hovered.querySelectorAll('[style*="border-bottom"]')).toHaveLength(0);
   });
 
-  it('takes no fill and a square focus ring', () => {
+  it('takes no fill, and a focus ring with round corners', () => {
     const anchor = drawState('inline', {}, { hovered: true, pressed: true, focused: true });
     expect(anchor.style.backgroundColor).toBe('');
-    expect(anchor.style.borderRadius).toBe('0px');
+    expect(anchor.style.borderRadius).toBe(`${String(radius.small)}px`);
     expect(anchor.style.outlineStyle).toBe('solid');
     expect(anchor.style.outlineWidth).toBe('3px');
   });
@@ -468,7 +469,14 @@ describe('Link', () => {
     fireEvent.mouseLeave(hovered);
     expect(hovered.style.textDecorationThickness).toBe('1px');
 
-    // Focus thickens it and draws the square ring; both go when focus leaves.
+    // A touch is told as a mouse that enters and never leaves: it marks nothing.
+    linksFake.setFinePointer(false);
+    const touched = drawInSentence().link;
+    fireEvent.mouseEnter(touched);
+    expect(touched.style.textDecorationThickness).toBe('1px');
+    linksFake.setFinePointer(true);
+
+    // Focus thickens it and draws the ring; both go when focus leaves.
     const focused = drawInSentence().link;
     act(() => {
       focused.focus();
@@ -476,7 +484,7 @@ describe('Link', () => {
     expect(focused.style.textDecorationThickness).toBe('2px');
     expect(focused.style.outlineStyle).toBe('solid');
     expect(focused.style.outlineWidth).toBe('3px');
-    expect(focused.style.borderRadius).toBe('0px');
+    expect(focused.style.borderRadius).toBe(`${String(radius.small)}px`);
     act(() => {
       focused.blur();
     });

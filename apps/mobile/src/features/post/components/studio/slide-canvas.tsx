@@ -802,6 +802,8 @@ export function SlideCanvas({
 }
 
 const PRESS: ViewStyle = { cursor: 'pointer' };
+// The slide cuts what leaves it, so its ring stands inside it.
+const RING_INSIDE: ViewStyle = { outlineOffset: -rule.focus };
 
 /** What a text slide with no words says, in the color its words would have. */
 function EmptySlide({
@@ -819,7 +821,12 @@ function EmptySlide({
   const [focused, setFocused] = useState(false);
   return (
     <View
-      style={[COVER, CENTRED, PRESS, focused ? focusRingStyle(theme, radius.none) : null]}
+      style={[
+        COVER,
+        CENTRED,
+        PRESS,
+        focused ? { ...focusRingStyle(theme, radius.tile), ...RING_INSIDE } : null,
+      ]}
       focusable={true}
       tabIndex={0}
       accessible={true}

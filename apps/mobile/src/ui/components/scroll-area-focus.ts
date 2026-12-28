@@ -12,7 +12,7 @@ const RING_INSET = -(rule.focus + rule.focusGap);
 
 /** The focus ring of a scroll area (DS-focus), or null while it shows none. */
 export function scrollAreaRing(theme: Theme, focused: boolean): ViewStyle | null {
-  return focused ? { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET } : null;
+  return focused ? { ...focusRingStyle(theme, radius.small), outlineOffset: RING_INSET } : null;
 }
 
 /** What the web's scroll element has, and a phone's scroll view has not. */

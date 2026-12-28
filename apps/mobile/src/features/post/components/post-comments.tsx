@@ -246,7 +246,7 @@ export function SignInLine({
         onPress={onPress}
         feedback="none"
         hover="none"
-        radius={radius.none}
+        radius={radius.small}
         testID="post.sign-in"
       >
         {({ hovered, focused }) => {

@@ -172,7 +172,7 @@ function SourcedSentence({ text, onPress, testID }: SourcedSentenceProps): JSX.E
       ref={sayButton}
       accessibilityHint={t('proof.hint')}
       testID={testID}
-      style={[underlined ? underline : null, focused ? focusRingStyle(theme, radius.none) : null]}
+      style={[underlined ? underline : null, focused ? focusRingStyle(theme, radius.small) : null]}
       onPress={onPress}
       {...keyboardAndPointer}
     >

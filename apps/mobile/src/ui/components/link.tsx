@@ -4,10 +4,11 @@ import { useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text as NativeText, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import type { FocusEvent, TextStyle, ViewStyle } from 'react-native';
 
+import { hasFinePointer } from '@/lib/pointer';
 import { assertRouterPath } from '@/lib/router-path';
-import { focusRingStyle } from '@/ui/focus';
+import { focusRingStyle, isKeyboardFocus } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule } from '@/ui/tokens';
 
@@ -151,23 +152,27 @@ function RunLink({
   const preview = useInteractionPreview();
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
+  const [byKeyboard, setByKeyboard] = useState(false);
   const focused = isFocused || preview.focused === true;
-  const thick = isHovered || preview.hovered === true || focused;
+  const thick =
+    isHovered || preview.hovered === true || (isFocused && byKeyboard) || preview.focused === true;
   const style: TextStyle & WebRunStyle = {
     ...runUnderline(theme, inverse, thick),
-    ...(focused ? focusRingStyle(theme, radius.none) : {}),
+    ...(focused ? focusRingStyle(theme, radius.small) : {}),
     ...(focused && onGradient ? { outlineColor: theme.color.focusRingOnHero } : {}),
   };
   // The web's text reports a pointer and its focus; a phone's text has neither and reads none of these.
   const pointerAndFocus = {
     onMouseEnter: (): void => {
-      setHovered(true);
+      // A touch is told as a mouse as well, and nothing says when it has left.
+      setHovered(hasFinePointer());
     },
     onMouseLeave: (): void => {
       setHovered(false);
     },
-    onFocus: (): void => {
+    onFocus: (event: FocusEvent): void => {
       setFocused(true);
+      setByKeyboard(isKeyboardFocus(event.target));
     },
     onBlur: (): void => {
       setFocused(false);
@@ -286,7 +291,7 @@ export function Link({
       external={external}
       feedback="none"
       hover="none"
-      radius={radius.none}
+      radius={radius.small}
       within={line !== undefined}
       label={accessibleName}
       {...(drawn === undefined ? {} : { drawn })}
