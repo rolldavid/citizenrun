@@ -1788,6 +1788,21 @@ describe('RunPlanScreenView', () => {
     ).toBeTruthy();
     expect(screen.queryByTestId('run.deadline-live')).toBeNull();
 
+    // Of an office that is no longer listed none is looked for.
+    const { declaration } = planOf(fixtures.runPlanNoElection);
+    draw(
+      planWith(fixtures.runPlanNoElection, {
+        declaration: {
+          ...declaration,
+          office: { ...declaration.office, retiredAt: '2026-10-01T00:00:00.000Z' },
+        },
+      }),
+    );
+    expect(screen.getByTestId('run.notice-retired').textContent).toBe(
+      'This office is no longer listed.',
+    );
+    expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
+
     draw(fixtures.runPlanHidden);
     expect(screen.getByText('This listing was hidden by a moderator.')).toBeTruthy();
 
@@ -1814,7 +1829,7 @@ describe('RunPlanScreenView', () => {
 
     draw(fixtures.runPlanGovernmentEndsNoElection);
     expect(screen.getByTestId('run.notice-government-ends').textContent).toContain(
-      'No election is scheduled for this line before then.',
+      'We know of no election for this line before then.',
     );
     expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
 

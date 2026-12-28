@@ -105,7 +105,8 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
   if (election === null) {
     switch (office.filingStatus) {
       case 'no_election':
-        return t('cards:election.none');
+        // Of an office that is no longer listed no next election is looked for.
+        return office.retiredAt === null ? t('cards:election.none') : '';
       case 'closed':
         return t('cards:election.filingClosed');
       case 'dates_not_known':

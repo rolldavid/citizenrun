@@ -111,6 +111,17 @@ describe('office text', () => {
       ),
     ).toBe('Election not known yet');
     expect(
+      electionLineText(
+        officeWith({
+          nextElection: null,
+          filingStatus: 'no_election',
+          retiredAt: '2026-10-01T00:00:00.000Z',
+        }),
+        t,
+        FIXTURE_CTX,
+      ),
+    ).toBe('');
+    expect(
       electionLineText(officeWith({ nextElection: null, filingStatus: 'closed' }), t, FIXTURE_CTX),
     ).toBe('Filing has closed');
     // With no election and no word on why, the line says nothing: never that filing has closed.

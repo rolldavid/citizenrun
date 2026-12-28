@@ -473,6 +473,15 @@ describe('presentOfficeCard', () => {
     const none = present({ filingStatus: 'no_election', filingDeadline: null, nextElection: null });
     expect(none.closingLine).toBe(closingLineText({ state: 'none', date: null, time: null }, t));
     expect(none.closingLine).toBe('Next election not known yet.');
+    // None is looked for of an office that is no longer listed: the Run button says that it is not.
+    expect(
+      present({
+        retiredAt: '2026-10-01T00:00:00.000Z',
+        filingStatus: 'no_election',
+        filingDeadline: null,
+        nextElection: null,
+      }).closingLine,
+    ).toBeNull();
 
     // Of a government that has ended the day is known, and no next election is awaited.
     const ended = present({

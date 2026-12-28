@@ -140,6 +140,10 @@ function closingAndCost(
     const date = formatDate(endedOn, ctx.locale, 'long');
     return { closingLine: t('office:notice.ended', { date }), costLine: cost };
   }
+  // Nor of an office that is no longer listed, which the Run button says.
+  if (closing.state === 'none' && office.retiredAt !== null) {
+    return { closingLine: null, costLine: cost };
+  }
   if (closing.state !== 'open' || canvasCloses === undefined || canvasCloses === null) {
     return { closingLine: closingLineText(closing, t), costLine: cost };
   }

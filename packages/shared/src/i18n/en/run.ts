@@ -9,7 +9,7 @@ export const run = {
     governmentEnded: 'This government ended on {{date}}. No one can run for this office.',
     governmentEnds: 'This government ends on {{date}}.',
     governmentEndsNoElection:
-      'This government ends on {{date}}. No election is scheduled for this line before then.',
+      'This government ends on {{date}}. We know of no election for this line before then.',
   },
   track: {
     incumbent: 'For the current officeholder',
