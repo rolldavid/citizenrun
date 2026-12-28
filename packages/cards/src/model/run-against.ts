@@ -384,8 +384,9 @@ function votesSentence(office: OfficeSummary, t: TFunction): string {
 }
 
 /**
- * The deadline sentence says what the canvas shows: a day count, never without its date, or for a
- * deadline too far off for the canvas to count its date alone.
+ * The deadline sentence says what the canvas shows: a day count, never without its date; for a
+ * deadline too far off for the canvas to count, or filing not known to be open, its date alone; and
+ * before filing opens both of its days.
  */
 export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const filing = filingCount(office, ctx);
@@ -400,6 +401,13 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
             count: filing.days,
             date: formatDate(filing.date, ctx.locale, 'weekday'),
           });
+    case 'opens':
+      return t('cards:alt.opensAndCloses', {
+        opens: formatDate(filing.opensOn, ctx.locale, 'weekday'),
+        closes: formatDate(filing.date, ctx.locale, 'weekday'),
+      });
+    case 'closes':
+      return t('cards:alt.closesOn', { date: formatDate(filing.date, ctx.locale, 'weekday') });
     case 'closed':
       return t('cards:alt.deadlineClosed');
     case 'noElection':

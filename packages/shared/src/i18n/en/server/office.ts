@@ -19,6 +19,8 @@ export const office = {
     holderLastKnown: '{{name}} (last known holder)',
     noneFiled: 'No one has filed yet',
     deadlineAt: '{{date}} at {{time}}',
+    // Before filing opens: the closing day, then the day it opens.
+    deadlineNotOpen: '{{when}}. Filing opens {{opens}}.',
     lastBallot: '{{date}}: {{names}}. The results are not known yet.',
     lastBallotNoCount: '{{date}}: {{names}}. The vote count is not known yet.',
     candidateCommitteeRegistered: '{{name}}, registered a campaign committee',

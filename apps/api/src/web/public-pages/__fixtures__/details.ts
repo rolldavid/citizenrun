@@ -200,6 +200,7 @@ export const officeDetailFixture: OfficeDetail = {
   votesEstimated: null,
   nextElection: null,
   nextVote: null,
+  filingOpens: null,
   filingDeadline: null,
   filingStatus: 'dates_not_known',
   headlineIssueId: null,

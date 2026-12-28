@@ -18,6 +18,7 @@ const TRACK: FilingTrack = {
   id: 'fixture-track-1',
   track: 'party_primary',
   opensOn: '2026-10-01',
+  openingBasis: null,
   closesOn: '2026-11-20',
   closesTime: null,
   timezone: ZONE,
@@ -90,6 +91,7 @@ describe('buildDeadlineModel', () => {
     expect(buildDeadlineModel(data(), t, FIXTURE_CTX)).toEqual({
       kickerLabel: 'Filing deadline',
       days: 5,
+      open: true,
       caption: 'days left to file',
       closes: 'Filing closes Fri, Nov 20',
       office: 'County Treasurer',
@@ -152,9 +154,31 @@ describe('buildDeadlineModel', () => {
     expect(at('2026-11-16T08:00:00Z')).toBeNull();
   });
 
-  it('counts down to the deadline before the filing window opens', () => {
+  it('counts no days left to file before filing opens, and does once its day has come', () => {
     const item = data({ filingOpens: '2026-11-16', filingStatus: 'not_open_yet' });
-    expect(buildDeadlineModel(item, t, FIXTURE_CTX)?.days).toBe(5);
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toBeNull();
+    expect(altTextSentences(item, t, FIXTURE_CTX)).toEqual([]);
+    const opened = { ...FIXTURE_CTX, now: new Date('2026-11-16T08:00:00Z') };
+    expect(buildDeadlineModel(item, t, opened)).toMatchObject({
+      days: 4,
+      caption: 'days left to file',
+    });
+  });
+
+  it('counts to the closing day in neutral words where the opening is not known', () => {
+    const item = data({ filingOpens: null, filingStatus: 'opens_not_known' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toMatchObject({
+      days: 5,
+      caption: 'days to go',
+      open: false,
+      closes: 'Filing closes Fri, Nov 20',
+    });
+    expect(altTextSentences(item, t, FIXTURE_CTX)[0]).toBe(
+      'Filing for County Treasurer, Fixture Wren County, ZZ, closes in 5 days.',
+    );
+    // The law sets no opening: filing is open, and the days to file are counted.
+    const noOpening = data({ filingOpens: null, filingStatus: 'open' });
+    expect(buildDeadlineModel(noOpening, t, FIXTURE_CTX)?.caption).toBe('days left to file');
   });
 
   it('the kicker by trigger', () => {

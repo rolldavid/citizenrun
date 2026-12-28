@@ -431,6 +431,13 @@ describe('altText', () => {
     expect(sentences({ filingDeadline: deadlineOn('2026-11-14') }).at(-1)).toBe(
       'Filing is closed.',
     );
+    const near = { filingDeadline: deadlineOn('2026-11-19') };
+    expect(
+      sentences({ ...near, filingStatus: 'not_open_yet', filingOpens: '2026-11-17' }).at(-1),
+    ).toBe('Filing opens Tuesday, November 17, 2026 and closes Thursday, November 19, 2026.');
+    expect(sentences({ ...near, filingStatus: 'opens_not_known' }).at(-1)).toBe(
+      'Filing closes Thursday, November 19, 2026.',
+    );
     // The last day after the closing hour: the status is closed while the date is still today.
     expect(
       sentences({ filingDeadline: deadlineOn('2026-11-15'), filingStatus: 'closed' }).at(-1),

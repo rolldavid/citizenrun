@@ -1,6 +1,6 @@
 import {
   assertNever,
-  filingWindowState,
+  filingStanding,
   formatDate,
   formatLocalTime,
   isAbout,
@@ -22,6 +22,8 @@ import type { FactModel, SourceLines } from './region-models.ts';
 export type DeadlineModel = {
   kickerLabel: string;
   days: number;
+  /** Filing is known to be open: the days are days to file, and the last seven stand on the flag. */
+  open: boolean;
   caption: string;
   closes: string;
   office: string;
@@ -30,27 +32,42 @@ export type DeadlineModel = {
   sources: SourceLines;
 };
 
-/** The deadline and its day count, or null when there is none or it has passed. */
+/**
+ * The deadline and the days to it, and whether filing is known to be open; null when there is no
+ * deadline, when it has passed and before filing opens. A cached election can cross its closing hour
+ * before the next refresh.
+ */
 function countOf(
   data: DeadlineData,
   ctx: CardContext,
-): { deadline: LocalDeadline; days: number } | null {
-  const deadline = data.election.filingDeadline;
-  if (deadline === null || data.election.filingStatus === 'closed') {
+): { deadline: LocalDeadline; days: number; open: boolean } | null {
+  const { filingDeadline: deadline, filingOpens, filingStatus } = data.election;
+  if (deadline === null) {
     return null;
   }
-  // A cached election can cross its closing hour before the next refresh.
-  const window = filingWindowState(
+  const standing = filingStanding(
     {
-      opensOn: data.election.filingOpens,
+      status: filingStatus,
+      opensOn: filingOpens,
       closesOn: deadline.date,
       closesTime: deadline.time,
       zone: deadline.timezone,
     },
     ctx.now,
   );
-  if (window.state === 'closed' || window.state === 'unknown') return null;
-  return { deadline, days: window.state === 'open' ? window.daysLeft : window.closesInDays };
+  switch (standing.state) {
+    case 'open':
+      return { deadline, days: standing.daysLeft, open: true };
+    case 'closes':
+      return { deadline, days: standing.closesInDays, open: false };
+    case 'opens':
+    case 'closed':
+    case 'unknown':
+    case 'none':
+      return null;
+    default:
+      return assertNever(standing);
+  }
 }
 
 /** The headline track: the first whose closing date is the election's filing deadline. */
@@ -152,8 +169,8 @@ function sourcesOf(track: FilingTrack | null, t: TFunction, ctx: CardContext): S
 }
 
 /**
- * The model of the Deadline canvas; null when the election has no filing deadline or it has passed,
- * where the item shows the office's Run-against page instead.
+ * The model of the Deadline canvas; null when the election has no filing deadline, when it has passed
+ * and before filing opens, where the item shows the office's Run-against page instead.
  */
 export function buildDeadlineModel(
   data: DeadlineData,
@@ -164,13 +181,16 @@ export function buildDeadlineModel(
   if (count === null) {
     return null;
   }
-  const { deadline, days } = count;
+  const { deadline, days, open } = count;
   const { office, election } = data;
   const track = headlineTrack(data, deadline);
   return {
     kickerLabel: kickerLabel(data, t),
     days,
-    caption: t('cards:deadline.daysLeft', { count: days }),
+    open,
+    caption: open
+      ? t('cards:deadline.daysLeft', { count: days })
+      : t('cards:deadline.daysToClose', { count: days }),
     closes: closesText(deadline, t, ctx),
     office: officeTitleText(office, t),
     place: t('cards:deadline.placeElection', {
@@ -202,18 +222,15 @@ export function altTextSentences(data: DeadlineData, t: TFunction, ctx: CardCont
   if (count === null) {
     return [];
   }
-  const { deadline, days } = count;
+  const { deadline, days, open } = count;
   const { office } = data;
   const track = headlineTrack(data, deadline);
   const date = formatDate(deadline.date, ctx.locale, 'weekday');
   const signatures = track?.signatures ?? null;
   const fee = feeOf(data, track);
+  const words = { count: days, office: office.title, place: placeAltText(office, t) };
   return [
-    t('cards:alt.deadlineCard', {
-      count: days,
-      office: office.title,
-      place: placeAltText(office, t),
-    }),
+    open ? t('cards:alt.deadlineCard', words) : t('cards:alt.deadlineCardCloses', words),
     deadline.time === null
       ? t('cards:alt.closesOn', { date })
       : t('cards:alt.closesOnAt', {

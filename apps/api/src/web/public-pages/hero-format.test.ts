@@ -321,6 +321,20 @@ describe('the office facts', () => {
     expect(low).toBe(
       'Wednesday, March 3, 2027 <span class="os-hero__confidence">Low confidence</span>',
     );
+    // January 20: filing opens on February 1, and it is never said to be open before.
+    const window = {
+      filingDeadline: { date: '2027-03-03', time: '17:00', timezone: 'America/Chicago' },
+      filingOpens: '2027-02-01',
+    } as const;
+    expect(fact('Filing deadline', { ...window, filingStatus: 'not_open_yet' })).toBe(
+      'Wednesday, March 3, 2027 at 5:00 pm Central. Filing opens Monday, February 1, 2027.',
+    );
+    expect(
+      fact('Filing deadline', { ...window, filingOpens: null, filingStatus: 'opens_not_known' }),
+    ).toBe('Wednesday, March 3, 2027 at 5:00 pm Central');
+    expect(fact('Filing deadline', { ...window, filingStatus: 'closed' })).toBe(
+      'Filing closed Wednesday, March 3, 2027.',
+    );
     expect(fact('Filing deadline', { filingStatus: 'closed' })).toBe('Filing closed');
     expect(fact('Filing deadline', { filingStatus: 'no_election' })).toBe(
       'Next election not known yet.',

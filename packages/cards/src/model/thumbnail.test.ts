@@ -352,7 +352,40 @@ describe('buildOfficeThumb', () => {
     // Past a year a count says nothing: the month and its year, alone.
     expect(dateOn('2027-11-15')?.text).toBe('Nov 15, 2027');
     expect(dateOn('2027-11-16')).toEqual({ text: 'Nov 2027', soon: false });
-    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).date).toEqual({ text: 'Aug 2029', soon: false });
+    // That one is not known to be open: the day has its word.
+    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).date).toEqual({
+      text: 'Closes Aug 2029',
+      soon: false,
+    });
+  });
+
+  it('no count while filing is not known to be open: the day it opens, or the day it closes', () => {
+    const dateOf = (over: Partial<OfficeSummary>): OfficeThumbModel['date'] =>
+      thumbOf(dataWith({ filingDeadline: deadlineOn('2026-11-19'), ...over })).date;
+    expect(dateOf({ filingStatus: 'not_open_yet', filingOpens: '2026-11-17' })).toEqual({
+      text: 'Opens Nov 17',
+      soon: false,
+    });
+    expect(dateOf({ filingStatus: 'opens_not_known' })).toEqual({
+      text: 'Closes Nov 19',
+      soon: false,
+    });
+    expect(dateOf({ filingStatus: 'not_open_yet' })).toEqual({
+      text: 'Closes Nov 19',
+      soon: false,
+    });
+    // The law sets no opening.
+    expect(dateOf({ filingStatus: 'open', filingOpens: null })).toEqual({
+      text: '4 days · Nov 19',
+      soon: true,
+    });
+    // The longest of them, with its year, fits the pill whole.
+    const longest = dateOf({
+      filingStatus: 'opens_not_known',
+      filingDeadline: deadlineOn('2027-10-28'),
+    });
+    expect(longest?.text).toBe('Closes Oct 28, 2027');
+    expect(measureText(longest?.text ?? '', TILE_WORDS)).toBeLessThanOrEqual(DATE_WIDTH);
   });
 
   it('the day count is the jurisdiction’s, not the clock’s', () => {
@@ -574,7 +607,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(35);
+    expect(Object.keys(cards.thumb)).toHaveLength(36);
   });
 });
 

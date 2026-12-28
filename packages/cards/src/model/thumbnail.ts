@@ -322,21 +322,36 @@ function openSeatWhy(openSeat: NonNullable<OfficeSummary['openSeat']>, t: TFunct
   }
 }
 
+/** A day in the width of the pill: past a year its month and its year, near it no year at all. */
+function pillDay(day: string, days: number, ctx: CardContext): string {
+  if (isFarDeadline(days)) return formatDate(day, ctx.locale, 'monthYear');
+  return formatDate(day, ctx.locale, days >= YEAR_FROM_DAYS ? 'medium' : 'short');
+}
+
 /**
  * When filing closes, as the pill says it: the day count with its date; past a year, the month and
  * the year with no count. A count never goes without its date, and a date is never cut: where both
- * do not fit, the date stands alone.
+ * do not fit, the date stands alone. Before filing opens the pill says the day it opens, and where it
+ * is not known to be open the closing day alone, each with its word.
  */
 function dateOf(office: OfficeSummary, t: TFunction, ctx: CardContext): OfficeThumbModel['date'] {
   const filing = filingCount(office, ctx);
+  if (filing.kind === 'opens') {
+    const date = pillDay(filing.opensOn, filing.opensInDays, ctx);
+    return { text: t('cards:thumb.opens', { date }), soon: false };
+  }
+  if (filing.kind === 'closes') {
+    const date = pillDay(filing.date, filing.days, ctx);
+    return { text: t('cards:thumb.closes', { date }), soon: false };
+  }
   if (filing.kind !== 'countable') {
     return null;
   }
   const { days } = filing;
+  const date = pillDay(filing.date, days, ctx);
   if (isFarDeadline(days)) {
-    return { text: formatDate(filing.date, ctx.locale, 'monthYear'), soon: false };
+    return { text: date, soon: false };
   }
-  const date = formatDate(filing.date, ctx.locale, days >= YEAR_FROM_DAYS ? 'medium' : 'short');
   const whole = t('cards:thumb.daysDate', { count: days, date });
   return {
     text: measureText(whole, TILE_WORDS) > DATE_WIDTH ? date : whole,

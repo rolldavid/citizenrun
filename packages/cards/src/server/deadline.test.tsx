@@ -232,6 +232,12 @@ describe('deadline checks', () => {
         expect(fact.kind === 'figure' && fact.flag, name).toBe(false);
       }
     }
+    // Nor is a closing day five days off, where filing is not known to be open.
+    expect(layoutDeadline(modelOf('fiveDaysOpeningUnknown')).caption).toMatchObject({
+      text: 'days to go',
+      flag: null,
+    });
+    expect(markupOf('fiveDaysOpeningUnknown', 'light')).not.toContain(`fill="${colors.highlight}"`);
     // At eight days and over the caption is plain text, and nothing on the canvas is coral.
     expect(layoutDeadline({ ...modelOf('twelveDays'), days: 7 }).caption.flag).not.toBeNull();
     expect(layoutDeadline({ ...modelOf('twelveDays'), days: 8 }).caption.flag).toBeNull();

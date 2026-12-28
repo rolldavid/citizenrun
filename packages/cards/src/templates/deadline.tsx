@@ -20,7 +20,7 @@ import { SourcesRegion } from '../regions/sources.tsx';
 // a wash panel holding the ring with the day count inside it and, beside it, what the count means
 // and when filing closes, then the office and its place, the two fact tiles, and the source lines.
 // The ring is a track and one arc for the days left out of thirty; it never changes color. At seven
-// days or fewer the caption sits on the canvas's one coral pill.
+// days or fewer of open filing the caption sits on the canvas's one coral pill.
 
 export type DeadlineCanvasProps = { model: DeadlineModel; colors: CanvasColors; width: number };
 
@@ -132,7 +132,7 @@ export function layoutDeadline(model: DeadlineModel): DeadlineLayout {
   const captionBaseline = RING.cy - blockHeight / 2 + BLOCK.captionBaseline;
   const closesFirst = captionBaseline + BLOCK.gap + closesSize;
 
-  const flagged = model.days <= FLAG_DAYS;
+  const flagged = model.open && model.days <= FLAG_DAYS;
   const captionSize = flagged
     ? fitOneLine(model.caption, 'medium', FLAG_SIZES, SIDE_WIDTH - FLAG.room)
     : fitOneLine(model.caption, 'medium', CAPTION_SIZES, SIDE_WIDTH);

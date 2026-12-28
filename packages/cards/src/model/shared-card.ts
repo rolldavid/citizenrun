@@ -338,7 +338,8 @@ function officeModel(
       ...(filing.length > 0 ? filing.map((line) => line.line) : sourceLine(shared.source, t, ctx)),
       t('common:confirmBeforeFiling'),
     ];
-    // Nobody counts to a day months away: there the day itself leads. An estimated day has no count.
+    // Nobody counts to a day months away, nor while filing is not known to be open: there the day
+    // itself leads. An estimated day has no count.
     const near =
       count.kind === 'countable' && count.date === closesOn && !saysDate(count.days)
         ? count.days
@@ -355,6 +356,17 @@ function officeModel(
             ? t('cards:deadline.closesToday')
             : t('cards:deadline.closesIn', { count: near });
     const soon = counted && near <= FLAG_DAYS;
+    // Before filing opens, the day it does stands over the day it closes.
+    const opens =
+      count.kind === 'opens' && count.date === closesOn
+        ? [
+            strong(
+              t('cards:deadline.opensOn', {
+                date: formatDate(count.opensOn, ctx.locale, 'medium'),
+              }),
+            ),
+          ]
+        : [];
     return {
       ...base,
       third: payLine(office, t, ctx),
@@ -364,7 +376,7 @@ function officeModel(
       lines: soon
         ? [strong(day)]
         : near === null && !closed
-          ? [strong(lead)]
+          ? [...opens, strong(lead)]
           : [strong(lead), strong(day)],
       soon,
       sources,

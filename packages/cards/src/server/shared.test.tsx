@@ -212,6 +212,28 @@ describe('the words of a shared thing', () => {
     expect(row('2028-01-14')).toBe('Filing closes Jan 14, 2028');
   });
 
+  it('counts no days while filing is not known to be open', () => {
+    const cardOf = (filing: Parameters<typeof officeClosingOn>[1]) => {
+      const model = buildSharedCard(
+        officeClosingOn('2027-01-20', filing),
+        tEn,
+        SHARED_CTX,
+        WITH_PHOTO,
+      );
+      if (model.kind !== 'poster') throw new Error('An office is drawn as a poster.');
+      return { soon: model.soon, lines: model.lines.map((line) => line.text) };
+    };
+    expect(cardOf({ filingStatus: 'open' }).soon).toBe(true);
+    expect(cardOf({ filingStatus: 'not_open_yet', filingOpens: '2027-01-18' })).toEqual({
+      soon: false,
+      lines: ['Filing opens Jan 18, 2027', 'Filing closes Jan 20, 2027'],
+    });
+    expect(cardOf({ filingStatus: 'opens_not_known' })).toEqual({
+      soon: false,
+      lines: ['Filing closes Jan 20, 2027'],
+    });
+  });
+
   it('every row says what is shared, and who or where', () => {
     const rowOf = (name: SharedFixtureName) => buildSharedRow(sharedOf(name), tEn, SHARED_CTX);
     expect(rowOf('officeOpen')).toMatchObject({
