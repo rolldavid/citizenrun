@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { MeSchema, PersonVoteRowPageSchema } from '@citizenrun/shared';
+import { MeSchema, PersonDetailSchema, PersonVoteRowPageSchema } from '@citizenrun/shared';
 import type { FeedItem } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 
@@ -32,6 +32,14 @@ async function sharingIsOpen(member: Member): Promise<boolean> {
   return MeSchema.parse(await answer.json()).flags.sharesOpen.enabled;
 }
 
+/** Whether the member's votes can be read, which has a switch and a wait of its own. */
+async function votesAreShown(member: Member, personId: string): Promise<boolean> {
+  const answer = await member.context.request.get(pathOf('getPerson', personId), {
+    headers: await apiHeaders(member.page),
+  });
+  return PersonDetailSchema.parse(await answer.json()).trackRecord.votes.status === 'known';
+}
+
 test('a vote is shared in two presses and read in the feed', async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
   const desktop = testInfo.project.name.startsWith('desktop');
@@ -45,6 +53,12 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
   try {
     await expect
       .poll(() => sharingIsOpen(sharer), { intervals: [SWITCH_EVERY_MS], timeout: SWITCH_WAIT_MS })
+      .toBe(true);
+    await expect
+      .poll(() => votesAreShown(sharer, person.id), {
+        intervals: [SWITCH_EVERY_MS],
+        timeout: SWITCH_WAIT_MS,
+      })
       .toBe(true);
     // The sharer keeps the real clock: the app makes the share's id from the time.
     await freezeClock(follower.page);
@@ -65,6 +79,7 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
       (row) =>
         !row.underReview &&
         row.option !== null &&
+        row.voteBasis !== 'tally_derived' &&
         row.reportTargets.some((target) => target.targetType === 'member_vote'),
     );
     expect(index, 'the list has a vote that can be shared').toBeGreaterThanOrEqual(0);
