@@ -221,7 +221,7 @@ function pastResults(contested: boolean): ResultView[] {
       seat: null,
       noVote: null,
       turnoutClass: 'presidential_general',
-      totalVotes: 34505,
+      totalVotes: contested ? 34505 : 18204,
       turnoutPct: null,
       winnerVotes: 18204,
       marginVotes: contested ? 1903 : null,
