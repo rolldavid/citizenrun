@@ -8,7 +8,15 @@ import { z } from 'zod';
 import { readInMemory } from '../../lib/fetch/recipes/json-export.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { byteOrder, parseRosterPerson, titleCasePlace } from './pdf-roster-helpers.ts';
-import { cleanRows, countsOf, directoryRow, failureOf, readFailure, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  isTermEndBeyondReaderFloor,
+  readFailure,
+  words,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['ma-dls-officials'] as const;
@@ -143,10 +151,7 @@ export function parseMaDlsDate(raw: string | null): string | null {
 }
 
 function isTermActive(termEnd: string, today: string): boolean {
-  if (/^\d{4}$/u.test(termEnd)) {
-    return termEnd >= today.slice(0, 4);
-  }
-  return termEnd >= today;
+  return !isTermEndBeyondReaderFloor(termEnd, today);
 }
 
 function normalizeMunicipalityName(raw: string): string {

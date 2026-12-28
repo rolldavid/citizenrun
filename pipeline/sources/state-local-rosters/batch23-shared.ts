@@ -9,6 +9,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   rowCarriesContact,
   words,
   withoutContact,
@@ -309,7 +310,8 @@ export function parseTermDate(raw: string | null | undefined): string | null {
 }
 
 /**
- * True when `termEnd` has not expired before `today` (`YYYY-MM-DD`).
+ * True when `termEnd` is current or ended within the one-year reader floor relative to `today`
+ * (`YYYY-MM-DD`). Stage 9 handles the 60-day past-term hold for recently ended terms.
  * When `requireTermEnd` is true (e.g. a directory file predating the last election), rows with no
  * printed term end are refused rather than assumed current.
  */
@@ -319,9 +321,9 @@ export function isTermActive(
   requireTermEnd = false,
 ): boolean {
   if (termEnd === null) return !requireTermEnd;
-  if (termEnd.length === 10) return termEnd >= today;
-  if (termEnd.length === 7) return termEnd >= today.slice(0, 7);
-  if (termEnd.length === 4) return termEnd >= today.slice(0, 4);
+  if (termEnd.length === 10 || termEnd.length === 7 || termEnd.length === 4) {
+    return !isTermEndBeyondReaderFloor(termEnd, today);
+  }
   return !requireTermEnd;
 }
 

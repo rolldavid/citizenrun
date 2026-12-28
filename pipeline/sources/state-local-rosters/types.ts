@@ -151,6 +151,31 @@ export function words(value: string): string {
   return value.replace(/\s+/gu, ' ').trim();
 }
 
+/**
+ * Returns the ISO date one calendar year before `readOn` (`YYYY-MM-DD`), clamping Feb 29 to Feb 28.
+ */
+export function readerTermFloorDate(readOn: string): string {
+  const year = Number(readOn.slice(0, 4)) - 1;
+  const month = Number(readOn.slice(5, 7));
+  const day = Number(readOn.slice(8, 10));
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
+}
+
+/**
+ * True when a printed `termEnd` (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) ended strictly more than one
+ * year before `readOn`. Roster readers drop only rows older than this one-year floor so stage 9
+ * decides the 60-day past-term hold and turnover placement for recently ended terms.
+ */
+export function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
+  if (termEnd === null) return false;
+  const floor = readerTermFloorDate(readOn);
+  if (termEnd.length === 10) return termEnd < floor;
+  if (termEnd.length === 7) return termEnd < floor.slice(0, 7);
+  if (termEnd.length === 4) return termEnd < floor.slice(0, 4);
+  return false;
+}
+
 const NAME_WORD =
   /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|el|la|las|le|los|van|von|st\.?|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|(?:al|el)-[\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['‘][\p{L}'’.-]+['’]\)?|\([\p{L}'’.-]+\))$/u;
 

@@ -478,7 +478,7 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
         <tr><td>VP</td><td>MORGAN REID, Vice President</td><td>Way Chosen:</td><td>Elected</td></tr>
         <tr><td>SEC</td><td>CASEY LANE, Secretary</td><td>Way Chosen:</td><td>Elected</td></tr>
         <tr><td>DIR</td><td>AVERY BROOKS, Director</td><td>Way Chosen:</td><td>Elected</td></tr>
-        <tr><td>DIR</td><td>ENDED PERSON, Director</td><td>Term Expires:</td><td>05/02/2026</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>DIR</td><td>ENDED PERSON, Director</td><td>Term Expires:</td><td>05/02/2025</td><td>Way Chosen:</td><td>Elected</td></tr>
       </table>
     `;
     const parsed = parseTxTceqWaterReportHtml(fullBoardHtml, {
@@ -496,8 +496,9 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
       ['Morgan Reid', null],
     ]);
 
-    // Stale report guard: newest term is May 2026 -> refuse full-board fill!
-    const staleMay2026Html = fullBoardHtml.replace('05/06/2028', '05/02/2026');
+    // Stale report guard: newest term is May 2026 -> refuse full-board fill (undated members stay
+    // excluded), while a >1-year-old dated term is dropped by the reader floor.
+    const staleMay2026Html = fullBoardHtml.replace('05/06/2028', '05/02/2025');
     const staleParsed = parseTxTceqWaterReportHtml(staleMay2026Html, {
       districtNumber: '60102',
       sourceUrl: tceqDistrictReportUrl('60102'),

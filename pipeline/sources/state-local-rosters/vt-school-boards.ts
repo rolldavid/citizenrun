@@ -19,6 +19,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -730,17 +731,11 @@ export function parseVtSchoolBoardHtml(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
-  const currentYear = source.readOn.slice(0, 4);
-  const currentMonth = source.readOn.slice(0, 7);
 
   for (const entry of rawEntries) {
     if (EXCLUDED_LINE_RE.test(entry.contextText) || EXCLUDED_LINE_RE.test(entry.rawName)) continue;
 
-    if (entry.termEnd !== null) {
-      const expired =
-        entry.termEnd.length === 7 ? entry.termEnd < currentMonth : entry.termEnd < currentYear;
-      if (expired) continue;
-    }
+    if (isTermEndBeyondReaderFloor(entry.termEnd, source.readOn)) continue;
 
     const candidateText = cleanPersonName(entry.rawName);
     if (candidateText === null) continue;
