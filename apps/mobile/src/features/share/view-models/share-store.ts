@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { sharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
@@ -42,11 +43,17 @@ export function useShareWindow(): Shown {
   return useSyncExternalStore(subscribe, shareWindow, shareWindow);
 }
 
-/** Opens the share window on a thing. A second press while it is open changes nothing. */
-export function openShare(target: ShareTarget): void {
-  if (shown.open) return;
-  lastSeq += 1;
-  publish({ opening: { seq: lastSeq, target }, open: true });
+/**
+ * Opens the share window on a thing, and says whether the press was taken: while sharing is closed
+ * nothing opens, and the page does what it did before. A second press while it is open changes nothing.
+ */
+export function openShare(target: ShareTarget): boolean {
+  if (!sharesOpen()) return false;
+  if (!shown.open) {
+    lastSeq += 1;
+    publish({ opening: { seq: lastSeq, target }, open: true });
+  }
+  return true;
 }
 
 /** Closes the window. A share that got no answer is not waited for any longer. */
@@ -142,6 +149,6 @@ export function resetShareStore(): void {
 const OPENER = { open: openShare } as const;
 
 /** What a page opens the window with. The same object at every render. */
-export function useShare(): { open: (target: ShareTarget) => void } {
+export function useShare(): { open: (target: ShareTarget) => boolean } {
   return OPENER;
 }

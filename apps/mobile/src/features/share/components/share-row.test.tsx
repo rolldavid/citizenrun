@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { showSharesOpen } from '@/lib/shares-open';
 import { renderWithProviders } from '@/test/render';
 import { Pressable } from '@/ui/components/pressable';
 
@@ -18,15 +19,14 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 const TARGET: ShareTarget = { type: 'person', key: 'one' };
-const flags = vi.hoisted(() => ({ sharesOpen: true }));
-vi.mock('@/features/system', () => ({
-  useMe: () => ({ me: { flags: { sharesOpen: { enabled: flags.sharesOpen } } } }),
-}));
 const held: { longPress: () => void } = { longPress: () => undefined };
 
+beforeEach(() => {
+  showSharesOpen(true);
+});
 afterEach(() => {
   resetShareStore();
-  flags.sharesOpen = true;
+  showSharesOpen(null);
 });
 
 function drawRow(): HTMLElement {
@@ -94,7 +94,7 @@ describe('ShareRow', () => {
   });
 
   it('while sharing is off no control stands and a long press opens nothing', () => {
-    flags.sharesOpen = false;
+    showSharesOpen(null);
     renderWithProviders(<ShareButton target={TARGET} testID="share" />);
     expect(screen.queryByTestId('share')).toBeNull();
     renderWithProviders(

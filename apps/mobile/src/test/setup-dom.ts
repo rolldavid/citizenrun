@@ -15,6 +15,7 @@ import { resetHapticGap } from '@/ui/haptic';
 
 import { resetPlatformFakes } from './platform';
 import { setNavigators, setScreenFocused } from './router';
+import { resetSharing } from './shares';
 
 vi.mock('@/platform/session', () => import('./platform/session'));
 vi.mock('@/platform/map', () => import('./platform/map'));
@@ -81,6 +82,7 @@ beforeEach(() => {
 // Vitest's globals are off, so the library's automatic cleanup does not run.
 afterEach(() => {
   cleanup();
+  resetSharing();
 });
 
 // A screen that asks for the gesture parts loads them with a dynamic import; the file waits for it

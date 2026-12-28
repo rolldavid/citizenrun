@@ -9,7 +9,6 @@ import { space } from '@/ui/tokens';
 
 import { openShare } from '../view-models/share-store';
 import type { ShareTarget } from '../view-models/share-sheet.types';
-import { useSharesOpen } from '../view-models/use-shares-open';
 
 import { ShareButton } from './share-button';
 
@@ -28,10 +27,14 @@ export type ShareRowProps = {
   /** What the row says, for the control's name: "Share Dana Okafor". */
   name: string;
   testID: string;
+  /** The row puts the icon in a place of its own. Left out, it stands over the row's end, in the middle. */
+  own?: boolean;
   /** The row. Its press target takes both, so the icon stands while the keyboard is on the row too. */
   children: (row: {
     onLongPress: () => void;
     onFocusChange: (focused: boolean) => void;
+    /** The icon, for a row with a place of its own for it. */
+    icon: ReactNode;
   }) => ReactNode;
 };
 
@@ -66,28 +69,40 @@ function useStandsForReader(): readonly [boolean, (host: ViewInstance | null) =>
  * icon stands at its end; a long press opens the window on a phone; and a screen reader meets a
  * button that names what it shares.
  */
-export function ShareRow({ target, name, testID, children }: ShareRowProps): JSX.Element {
+export function ShareRow({
+  target,
+  name,
+  testID,
+  own = false,
+  children,
+}: ShareRowProps): JSX.Element {
   const within = useHoverOrFocusWithin(`${target.type}|${target.key}`);
   const [stands, hold] = useStandsForReader();
-  const sharesOpen = useSharesOpen();
+  const icon = (
+    <View
+      style={[own ? null : PLACE, within.visible || stands ? SHOWN : HIDDEN]}
+      testID={`${testID}-place`}
+    >
+      <ShareButton
+        target={target}
+        name={name}
+        variant="framed"
+        size="sm"
+        onFocusChange={within.onFocusChange}
+        testID={testID}
+      />
+    </View>
+  );
   return (
     <View ref={hold} {...within.rootProps}>
       {children({
         onLongPress: () => {
-          if (sharesOpen) openShare(target);
+          openShare(target);
         },
         onFocusChange: within.onFocusChange,
+        icon: own ? icon : null,
       })}
-      <View style={[PLACE, within.visible || stands ? SHOWN : HIDDEN]} testID={`${testID}-place`}>
-        <ShareButton
-          target={target}
-          name={name}
-          variant="framed"
-          size="sm"
-          onFocusChange={within.onFocusChange}
-          testID={testID}
-        />
-      </View>
+      {own ? null : icon}
     </View>
   );
 }

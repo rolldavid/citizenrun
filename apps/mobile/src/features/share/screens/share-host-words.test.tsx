@@ -2,6 +2,7 @@ import { act, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
+import { showSharesOpen } from '@/lib/shares-open';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -33,6 +34,7 @@ vi.mock('@citizenrun/shared', async (importOriginal) => ({
 }));
 
 afterEach(() => {
+  showSharesOpen(null);
   act(resetShareStore);
 });
 
@@ -55,6 +57,7 @@ it('the window waits for its words, so it never shows a key in their place', asy
     </WithTestClient>,
   );
   act(() => {
+    showSharesOpen(true);
     openShare({ type: 'office', key: sharedOffice.key, known: sharedOffice });
   });
   // The code of the window has had its time to arrive.

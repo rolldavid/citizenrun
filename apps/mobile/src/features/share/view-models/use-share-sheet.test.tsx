@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigateTo, resetNavigationState, setFeedEventSink } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
+import { showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { sharedOffice, sharedPerson } from '@/ui/present/shared-thing.fixtures';
@@ -47,6 +48,7 @@ const onNews = (each: ShareNews): void => {
 };
 
 beforeEach(() => {
+  showSharesOpen(true);
   configureTestApiClient();
   setSessionPresence('present');
   shareFake.setCapabilities({ nativeSheetSupported: true, copySupported: true });
@@ -59,6 +61,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  showSharesOpen(null);
   news.length = 0;
   stubSend = null;
   resetShareStore();

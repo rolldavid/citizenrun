@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { useMe } from '@/features/system';
 import { useSessionPresence } from '@/lib/session-state';
+import { useSharesOpen } from '@/lib/shares-open';
 
 import { followWaiting, openShare, resetShareStore, shareWindow, takeWaiting } from './share-store';
 
@@ -19,7 +20,9 @@ export function useWaitingShare(): void {
   const before = useRef(presence);
   const routeClass = routeClassOf(path);
   const inSignIn = routeClass === 'auth' || routeClass === 'onboarding';
-  const landed = me?.onboardingStep === 'done' && !inSignIn;
+  // While sharing is closed the share waits on, for as long as its words are kept.
+  const open = useSharesOpen();
+  const landed = me?.onboardingStep === 'done' && open && !inSignIn;
 
   useEffect(() => {
     const last = before.current;

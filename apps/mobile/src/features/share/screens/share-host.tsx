@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useMe } from '@/features/system';
 import { onDemand } from '@/lib/on-demand';
+import { setSharesOpen } from '@/lib/shares-open';
 import { showToast } from '@/ui/components/toast';
 
 import { closeShare, openShare, shareWindow, useShareWindow } from '../view-models/share-store';
@@ -24,6 +26,11 @@ export function ShareHost(): JSX.Element | null {
   const { t } = useTranslation(['common', 'errors']);
   const { opening, open } = useShareWindow();
   const { parts, failed, retry } = windowCode.useParts(open);
+  const sharesOpen = useMe().me?.flags.sharesOpen.enabled ?? false;
+  // Told to the pages before a waiting share is opened again.
+  useEffect(() => {
+    setSharesOpen(sharesOpen);
+  }, [sharesOpen]);
   useWaitingShare();
 
   useEffect(() => {

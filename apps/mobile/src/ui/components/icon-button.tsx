@@ -28,8 +28,8 @@ export type IconButtonProps = {
    * a gradient surface only. 'media': the disc of a control that stands on a photo.
    */
   variant?: 'plain' | 'framed' | 'primary' | 'glass' | 'media';
-  /** 'danger': the icon of an action that removes something. */
-  tone?: 'danger';
+  /** 'danger': the icon of an action that removes something. 'brand': a quiet icon in the color of a link. */
+  tone?: 'danger' | 'brand';
   /** The full target around a standard icon (default), or the small drawing around a medium icon. */
   size?: 'md' | 'sm';
   /** The accessible name. It carries the count when there is a badge. */

@@ -1,9 +1,10 @@
 import type { SharePreview } from '@citizenrun/shared';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigateTo } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
+import { sharesOpen, showSharesOpen } from '@/lib/shares-open';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -27,13 +28,15 @@ vi.mock('@/lib/navigation', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   navigateTo: vi.fn(),
 }));
-vi.mock('@/features/system', () => ({ useMe: () => ({ me: null }) }));
+const account = vi.hoisted(() => ({ me: null as object | null }));
+vi.mock('@/features/system', () => ({ useMe: () => ({ me: account.me }) }));
 
 const PREVIEW: SharePreview = { shared: sharedOffice, refusal: null, earlier: null, open: true };
 const POST = fixturePost();
 
 beforeEach(() => {
   setViewport(430, 932);
+  showSharesOpen(true);
   configureTestApiClient();
   setSessionPresence('present');
   shareFake.setCapabilities({ nativeSheetSupported: true, copySupported: true });
@@ -55,6 +58,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(resetShareStore);
+  showSharesOpen(null);
   vi.mocked(navigateTo).mockClear();
 });
 
@@ -85,5 +89,27 @@ describe('ShareHost', () => {
     await waitFor(() => {
       expect(screen.getByText('Link copied')).toBeTruthy();
     });
+  });
+});
+
+describe('whether sharing is open', () => {
+  it('is what the account says, and closed without one', () => {
+    showSharesOpen(null);
+    expect(sharesOpen()).toBe(false);
+    cleanup();
+    account.me = { onboardingStep: 'done', flags: { sharesOpen: { enabled: true } } };
+    const drawn = renderWithProviders(
+      <WithTestClient>
+        <ShareHost />
+      </WithTestClient>,
+    );
+    expect(sharesOpen()).toBe(true);
+    account.me = null;
+    drawn.rerender(
+      <WithTestClient>
+        <ShareHost />
+      </WithTestClient>,
+    );
+    expect(sharesOpen()).toBe(false);
   });
 });

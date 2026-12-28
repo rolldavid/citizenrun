@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
+import { showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
@@ -28,9 +29,13 @@ const OFFICE: ShareTarget = { type: 'office', key: 'one' };
 beforeEach(() => {
   where.path = '/office/fixture';
   where.step = null;
+  showSharesOpen(true);
   setSessionPresence('absent');
 });
-afterEach(resetShareStore);
+afterEach(() => {
+  resetShareStore();
+  showSharesOpen(null);
+});
 
 function mount() {
   const hook = renderHook(() => {
@@ -73,6 +78,20 @@ describe('useWaitingShare', () => {
     page.go('/office/fixture', 'done');
     expect(shareWindow()).toMatchObject({ open: true, opening: { target: OFFICE } });
     expect(keptWords(OFFICE)).toBe('Worth a look.');
+  });
+
+  it('waits while sharing is closed, and opens once it is open', () => {
+    showSharesOpen(null);
+    const page = mount();
+    waitForAccount(OFFICE);
+    page.go('/sign-in');
+    page.go('/office/fixture', 'done');
+    expect(shareWindow().open).toBe(false);
+    expect(storage.get('share.waiting')).not.toBeNull();
+    act(() => {
+      showSharesOpen(true);
+    });
+    expect(shareWindow()).toMatchObject({ open: true, opening: { target: OFFICE } });
   });
 
   it('takes nothing from under an open window', () => {

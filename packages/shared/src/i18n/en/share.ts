@@ -3,6 +3,11 @@
 export const share = {
   button: 'Share',
   buttonNamed: 'Share {{name}}',
+  // After a person follows an office, once in a visit.
+  seat: {
+    ask: 'Know someone who should run?',
+    share: 'Share this seat',
+  },
   cardFailed: 'The card did not load.',
   // Names a tile of a grid until its card's own words have come.
   tile: 'What {{name}} shared',

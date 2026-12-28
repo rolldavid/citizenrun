@@ -1,4 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
+import { useEffect } from 'react';
 import type { JSX } from 'react';
 
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
@@ -19,6 +20,7 @@ import {
 } from '@/features/system/fixtures';
 import type { RootViewModel } from '@/features/system';
 import { useRecordCatalogs } from '@/lib/record-catalogs';
+import { showSharesOpen } from '@/lib/shares-open';
 import { ToastOutlet } from '@/ui/components/toast';
 import { AppShell } from '@/ui/shells/app-shell';
 import { ACCOUNT } from '@/ui/shells/viewer.fixtures';
@@ -35,6 +37,8 @@ export type FixtureViewProps = {
 export type FixtureScreenProps = FixtureViewProps & {
   /** The `textScale` query value as the route read it; anything but a number from 1 to 1.3 is 1. */
   textScale?: string | undefined;
+  /** `shares=open` draws the controls of the share window, which are closed without an account. */
+  shares?: string | undefined;
 };
 
 const BARE: ScreenShell = { mode: 'bare' };
@@ -132,11 +136,18 @@ export function FixtureScreen({
   fixture,
   registry = SCREEN_FIXTURES,
   textScale: rawTextScale,
+  shares,
 }: FixtureScreenProps): JSX.Element {
   const theme = useTheme();
   // Every fixture waits for the catalogs that load on demand, so a money screen never shows a key.
   const catalogs = useRecordCatalogs();
   const scale = scaleOf(rawTextScale);
+  useEffect(() => {
+    showSharesOpen(shares === 'open' ? true : null);
+    return () => {
+      showSharesOpen(null);
+    };
+  }, [shares]);
   if (!catalogs) {
     return <></>;
   }

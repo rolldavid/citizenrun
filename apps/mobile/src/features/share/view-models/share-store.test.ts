@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
@@ -18,7 +19,24 @@ import {
 const OFFICE: ShareTarget = { type: 'office', key: 'one' };
 const OTHER: ShareTarget = { type: 'office', key: 'two' };
 
-afterEach(resetShareStore);
+beforeEach(() => {
+  showSharesOpen(true);
+});
+afterEach(() => {
+  resetShareStore();
+  showSharesOpen(null);
+});
+
+describe('while sharing is closed', () => {
+  it('nothing opens, and the page is told so', () => {
+    showSharesOpen(null);
+    expect(openShare(OFFICE)).toBe(false);
+    expect(shareWindow()).toMatchObject({ open: false });
+    showSharesOpen(true);
+    expect(openShare(OFFICE)).toBe(true);
+    expect(shareWindow()).toMatchObject({ open: true });
+  });
+});
 
 describe('the open window', () => {
   it('a second press while it is open changes nothing', () => {
