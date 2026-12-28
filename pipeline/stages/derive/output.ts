@@ -24,6 +24,7 @@ export const S10_DERIVE_FILES = {
   officeholders: 'officeholders',
   elects: 'elects',
   facts: 'facts',
+  supersededSourced: 'superseded_sourced',
 } as const;
 
 /** The counters of PIPE-derived's outputs, in the order the `derive` check lists them. */
@@ -65,6 +66,16 @@ export const ElectRowSchema = z.strictObject({
   checked_at: IsoInstantSchema,
 });
 export type ElectRow = z.infer<typeof ElectRowSchema>;
+
+/**
+ * One line of the stage's `superseded_sourced` file: a sourced officeholder key superseded by an
+ * active verified holder change (appointment, special winner, or stated vacancy) so bundle
+ * assembly removes the stale sourced row before merging derived placements.
+ */
+export const SupersededSourcedRowSchema = z.strictObject({
+  holder_key: SourceKeySchema,
+});
+export type SupersededSourcedRow = z.infer<typeof SupersededSourcedRowSchema>;
 
 export type Counts = Record<string, number>;
 

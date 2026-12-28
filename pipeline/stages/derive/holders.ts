@@ -139,6 +139,11 @@ export type HoldersInput = {
   readonly people: ReadonlyMap<string, BPerson>;
   /** Optional pre-turnover baseline holder name keys by office slug (e.g. from a Dec 31 snapshot). */
   readonly baselineHolderNames?: ReadonlyMap<string, ReadonlySet<string>>;
+  /**
+   * ISO date (`YYYY-MM-DD`) of the `baselineHolderNames` snapshot (defaults to `<year-1>-12-31`).
+   * The baseline snapshot is only applied to winners whose term starts strictly after this date.
+   */
+  readonly baselinePeriod?: string;
   /** Optional page/roster evidence metadata by officeholder source_key or office slug. */
   readonly turnoverEvidence?: ReadonlyMap<string, EvidenceDateInput>;
   /** Optional pre-matched unopposed/cancelled-election winners to derive alongside certified results. */
@@ -568,6 +573,7 @@ function classifyZeroWinnerResult(result: BResult): 'no_winner' | 'unmarked_lead
 export function canReplaceSourcedHolder(input: {
   readonly holder: BOfficeholder;
   readonly officeSeats: number;
+  readonly seatCountKnown?: boolean;
   readonly claimFrom: string;
   readonly electionDate: string;
   readonly winnerCount: number;
@@ -579,6 +585,7 @@ export function canReplaceSourcedHolder(input: {
   readonly turnoverEvidence?: EvidenceDateInput;
 }): boolean {
   if (!input.hasCitedTermStart) return false;
+  if (input.seatCountKnown === false) return false;
   if (input.today < input.claimFrom) return false;
   const { holder } = input;
   const heldPastEnd =
@@ -2067,8 +2074,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const winnerNameReadings = new Set(
       stackedWinners.flatMap((entry) => winnerReadings(entry.winner)),
     );
+    const baselineCutoff =
+      input.baselinePeriod ??
+      `${String(Number(input.today.slice(0, 4)) - 1).padStart(4, '0')}-12-31`;
+    const useBaselineForTerm = newestClaim !== null && newestClaim.from > baselineCutoff;
     const priorHolderNameReadings = new Set<string>(
-      input.baselineHolderNames?.get(office.slug) ?? [],
+      useBaselineForTerm ? (input.baselineHolderNames?.get(office.slug) ?? []) : [],
     );
     for (const priorResult of electingResults) {
       if (priorResult.election_date < general.election_date) {
@@ -2086,9 +2097,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         priorHolderNameReadings.add(reading);
       }
     }
+    const seatCountKnown = !office.placeholder && office.seat_count_known !== false;
     const replacingSourced =
       sourced.length > 0 &&
       !precinct &&
+      seatCountKnown &&
       rule !== null &&
       newestClaim !== null &&
       newestClaim.basis === 'cited_term_start' &&
@@ -2099,6 +2112,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         return canReplaceSourcedHolder({
           holder,
           officeSeats: office.seats,
+          seatCountKnown,
           claimFrom: newestClaim.from,
           electionDate: general.election_date,
           winnerCount: stackedWinners.length,

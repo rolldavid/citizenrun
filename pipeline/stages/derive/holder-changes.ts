@@ -29,6 +29,8 @@ import { byteOrder, isCurrentHolder } from './output.ts';
 export type PreparedHolderChanges = {
   /** Sourced holders with stale pre-change rows filtered out where an active verified change applies. */
   readonly sourced: readonly BOfficeholder[];
+  /** Source keys of stale sourced holders ended by an active verified change (for bundle assembly). */
+  readonly supersededSourcedKeys: readonly string[];
   /** Single-seat office slugs with an active verified vacancy on `today`. */
   readonly vacantOffices: ReadonlySet<string>;
   /** Matched active `appointment`, `special_winner`, and `regular_winner` entries ready to emit after `deriveHolders`. */
@@ -141,6 +143,7 @@ export function prepareVerifiedHolderChanges(input: {
   if (stateChanges.length === 0) {
     return {
       sourced: input.sourced,
+      supersededSourcedKeys: [],
       vacantOffices: new Set(),
       activePlacements: [],
       vacancyCount: 0,
@@ -190,17 +193,21 @@ export function prepareVerifiedHolderChanges(input: {
     }
   }
 
+  const supersededKeySet = new Set<string>();
   const filteredSourced =
     supersedeCutoffByOffice.size === 0
       ? input.sourced
       : input.sourced.filter((holder) => {
           const cutoff = supersedeCutoffByOffice.get(holder.office_key);
           if (cutoff === undefined) return true;
-          return holder.since !== null && holder.since >= cutoff;
+          const keep = holder.since !== null && holder.since >= cutoff;
+          if (!keep) supersededKeySet.add(holder.source_key);
+          return keep;
         });
 
   return {
     sourced: filteredSourced,
+    supersededSourcedKeys: [...supersededKeySet].sort(byteOrder),
     vacantOffices,
     activePlacements,
     vacancyCount: vacantOffices.size,

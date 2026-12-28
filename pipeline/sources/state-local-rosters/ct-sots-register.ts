@@ -195,7 +195,7 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
       /^(?:(?:Board\s+of\s+)?(?:Police|Fire)(?:\s+(?:and|&)\s+(?:Fire|Police))?\s+Commission(?:ers)?|Public\s+Safety\s+Commission)$/iu,
     officeTitle: 'Police and Fire Commission Member',
     bodyName: 'Police and Fire Commission',
-    maxSeats: 32,
+    maxSeats: 12,
   },
   {
     pattern:
@@ -401,6 +401,40 @@ type ParsedPerson = {
 const ROLE_SUFFIX_RE =
   /,?\s*\b(First\s+Select(?:man|woman|person)|Mayor\s+Pro\s+Tem|Chm\.?|Chair(?:man|woman|person)?|Pres\.?|President|Vice\s+Pres\.?|Vice\s+Chair(?:man|woman|person)?|Secy\.?|Secretary|Deputy\s+Mayor|Moderator|Clerk|Treas\.?|Treasurer|Alt\.?|Alternate)\b\.?$/iu;
 
+/**
+ * Staff/administrative job titles printed behind a comma on CT Register board entries
+ * (e.g. `Business Mgr.`, `Chief Operator`, `Head Librarian`, `Financial Dir.`, `Exec. Dir.`,
+ * `Town Engineer`, `Supt.`). Neither the job title nor the staff person preceding it is an
+ * elected board member.
+ */
+const CT_STAFF_TITLE_QUALIFIER =
+  "(?:Acting|Admin(?:istrative)?|Assistant|Asst\\.?|Associate|Assoc\\.?|Board|Building|Business|Chief|Children'?s|City|Deputy|Dep\\.?|District|Division|Exec(?:utive)?|Facilities|Finance|Financial|Fire|General|Head|Health|Human\\s+Resources|Interim|Library|Managing|Municipal|Office|Operations?|Plant|Police|Program|Project|Public\\s+Works|Recording|Reference|Senior|Sewer|Staff|Technical|Town|Utilities?|Utility|Wastewater|Water|WPCA|Zoning)";
+const CT_STAFF_TITLE_NOUN =
+  '(?:Accountant|Admin(?:istrator)?|Advisor|Agent|Analyst|Attorney|Bookkeeper|Chief|Comptroller|Consultant|Controller|Coord(?:inator)?|Counsel|Dir(?:ector)?|Enforcement\\s+Officer|Engineer|Foreman|Inspector|Liaison|Librarian|Manager|Mgr\\.?|Marshal|Officer|Operator|Planner|Recording\\s+(?:Clerk|Secy\\.?|Secretary)|Specialist|Staff|Superintendent|Supt\\.?|Supervisor|Technician)';
+
+const CT_STAFF_TITLE_ONLY_RE = new RegExp(
+  `^(?:(?:${CT_STAFF_TITLE_QUALIFIER}\\s+){0,3}${CT_STAFF_TITLE_NOUN}(?:\\s+(?:of|to|for)\\s+[A-Za-z&.' -]+)?|(?:${CT_STAFF_TITLE_QUALIFIER}\\s+){1,2}(?:Secy\\.?|Secretary|Clerk))$`,
+  'iu',
+);
+
+const CT_LEADING_STAFF_COLON_RE = new RegExp(
+  `^(?:${CT_STAFF_TITLE_QUALIFIER}\\s+){0,3}${CT_STAFF_TITLE_NOUN}\\s*:`,
+  'iu',
+);
+
+function isCtStaffTitleSegment(raw: string): boolean {
+  const cleaned = words(
+    raw
+      .replace(/[[(]\s*[DRUIWGL]\s*[\])]/gu, ' ')
+      .replace(/\([^)]*\)/gu, ' ')
+      .replace(/\b20\d{2}\b/gu, ' '),
+  )
+    .replace(/^[,;.\s-]+|[,;.\s-]+$/gu, '')
+    .trim();
+  if (cleaned === '') return false;
+  return CT_STAFF_TITLE_ONLY_RE.test(cleaned);
+}
+
 function normalizeRole(raw: string): string {
   const cleaned = words(raw).replace(/\.$/u, '');
   if (/^1st(?:\s+Select(?:man|woman|person))?$/iu.test(cleaned)) return 'First Selectman';
@@ -431,13 +465,33 @@ export function parseCtOfficerNames(rawMembers: string): ParsedPerson[] {
     '$1$2: ',
   );
 
-  // Split on semicolons, or commas NOT followed by a generational suffix or role abbreviation.
-  const segments = withRoleColons
-    .split(
-      /;\s*|,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV|V|VI|Chm\.?|Chair(?:man|woman|person)?|Pres\.?|President|Vice\s+Pres\.?|Vice\s+Chair(?:man|woman|person)?|Secy\.?|Secretary|First\s+Select(?:man|woman|person)|Mayor\s+Pro\s+Tem|Deputy\s+Mayor|Clerk|Treas\.?|Treasurer)\b)/iu,
-    )
-    .map((s) => words(s))
-    .filter((s) => s !== '');
+  // Split first on semicolons, then on commas NOT followed by a generational suffix or elected board role,
+  // tracking semicolon boundaries so a staff title after a comma drops both the title and the staff
+  // person immediately preceding it within the same comma-delimited group.
+  const commaSplitRe =
+    /,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV|V|VI|Chm\.?|Chair(?:man|woman|person)?|Pres\.?|President|Vice\s+Pres\.?|Vice\s+Chair(?:man|woman|person)?|Secy\.?|Secretary|First\s+Select(?:man|woman|person)|Mayor\s+Pro\s+Tem|Deputy\s+Mayor|Clerk|Treas\.?|Treasurer)\b)/iu;
+
+  const segments: string[] = [];
+  for (const semiGroup of withRoleColons.split(/;\s*/u)) {
+    const parts = semiGroup
+      .split(commaSplitRe)
+      .map((s) => words(s))
+      .filter((s) => s !== '');
+    for (let i = 0; i < parts.length; i += 1) {
+      const part = parts[i] ?? '';
+      if (CT_LEADING_STAFF_COLON_RE.test(part)) continue;
+      if (isCtStaffTitleSegment(part)) {
+        // Drop the staff person listed right before this staff title (unless that prior entry
+        // already carried an elected board role such as Chair or Vice Chair).
+        const prev = segments[segments.length - 1];
+        if (i > 0 && prev !== undefined && !ROLE_SUFFIX_RE.test(prev) && !prev.includes(':')) {
+          segments.pop();
+        }
+        continue;
+      }
+      segments.push(part);
+    }
+  }
 
   const out: ParsedPerson[] = [];
   for (const seg of segments) {
@@ -477,7 +531,13 @@ export function parseCtOfficerNames(rawMembers: string): ParsedPerson[] {
     // Strip trailing date notes like `2027` or `(term ends 2027)`.
     working = words(working.replace(/\([^)]*\)/gu, ' ').replace(/\b20\d{2}\b/gu, ' '));
     working = working.replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
-    if (working === '' || VACANT_OR_PLACEHOLDER_RE.test(working)) continue;
+    if (
+      working === '' ||
+      VACANT_OR_PLACEHOLDER_RE.test(working) ||
+      isCtStaffTitleSegment(working)
+    ) {
+      continue;
+    }
 
     const holder = holderName(working);
     if (holder === null || hasUnsafeComma(working, holder)) continue;

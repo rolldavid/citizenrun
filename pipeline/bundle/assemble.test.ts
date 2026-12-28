@@ -12,6 +12,11 @@ import type { SourceSnapshot } from '../filings/state-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { fixtureFilingRow } from '../testing/filings.ts';
 import {
+  mergeVerifiedHolderPlacements,
+  prepareVerifiedHolderChanges,
+} from '../stages/derive/holder-changes.ts';
+import type { VerifiedHolderChangeEntry } from '../lib/data-files.ts';
+import {
   assemble,
   combineRows,
   mergeElectorContests,
@@ -1727,5 +1732,195 @@ describe('the body-level record count', () => {
       const offices = assemble(without).states[0]?.rows.offices ?? [];
       expect(offices.some((row) => Object.hasOwn(row, 'record_activity'))).toBe(false);
     }
+  });
+});
+
+describe('assemble verified holder changes and unknown-size board protection', () => {
+  it('removes a stale sourced holder superseded by a verified special winner (Mississippi House 70) and verified vacancy across Dec 31, Jan 2, Jan 6', () => {
+    const house70 = office('ms-house-70', {
+      title: 'Mississippi House District 70',
+      office_type_id: 'state-house',
+      district_key: 'tiger:sldl:28070',
+      seats: 1,
+    });
+    const senate45 = office('ms-senate-45', {
+      title: 'Mississippi Senate District 45',
+      office_type_id: 'state-senate',
+      district_key: 'tiger:sldu:28045',
+      seats: 1,
+    });
+    const staleRep = person('openstates:ms-old-70', {
+      name: 'Taylor Predecessor',
+      first_name: 'Taylor',
+      last_name: 'Predecessor',
+    });
+    const staleRepHolder = holder(house70.slug, staleRep.source_key, {
+      since: '2024-01-02',
+      term_end: '2028-01-04',
+      field_meta: { person: proof({ checked_at: '2026-12-28T05:00:00.000Z' }) },
+    });
+    const staleSen = person('openstates:ms-old-45', {
+      name: 'Morgan Departed',
+      first_name: 'Morgan',
+      last_name: 'Departed',
+    });
+    const staleSenHolder = holder(senate45.slug, staleSen.source_key, {
+      since: '2024-01-02',
+      term_end: '2028-01-04',
+      field_meta: { person: proof({ checked_at: '2026-12-28T05:00:00.000Z' }) },
+    });
+
+    const changes: VerifiedHolderChangeEntry[] = [
+      {
+        id: 'ms-fixture-house-70-winner',
+        state: 'MS',
+        kind: 'special_winner',
+        office_type_id: 'state-house',
+        district_key: 'tiger:sldl:28070',
+        seat_label: null,
+        holder_name: 'Jordan Specialwinner',
+        party: null,
+        effective_on: '2026-12-09',
+        term_end: '2028-01-04',
+        until: null,
+        source_url: 'https://example.gov/ms/runoff',
+        quote: 'Certified special runoff winner for Mississippi House District 70.',
+        rule_citation: 'Miss. Code Ann. 23-15-851',
+        verified_on: '2026-12-27',
+        next_look: '2027-01-15',
+        notes: null,
+      },
+      {
+        id: 'ms-fixture-senate-45-vacancy',
+        state: 'MS',
+        kind: 'vacancy',
+        office_type_id: 'state-senate',
+        district_key: 'tiger:sldu:28045',
+        seat_label: null,
+        holder_name: null,
+        party: null,
+        effective_on: '2027-01-02',
+        term_end: null,
+        until: null,
+        source_url: 'https://example.gov/ms/senate-vacancy',
+        quote: 'Seat declared vacant effective January 2, 2027.',
+        rule_citation: 'Miss. Code Ann. 23-15-851',
+        verified_on: '2026-12-27',
+        next_look: '2027-01-15',
+        notes: null,
+      },
+    ];
+
+    const runDay = (day: string) => {
+      const sourced = [staleRepHolder, staleSenHolder];
+      const sourcedPeople = new Map([
+        [staleRep.source_key, staleRep],
+        [staleSen.source_key, staleSen],
+      ]);
+      const prepared = prepareVerifiedHolderChanges({
+        state: 'MS',
+        today: day,
+        offices: [house70, senate45],
+        officeRefs: [],
+        sourced,
+        changes,
+      });
+      const merged = mergeVerifiedHolderPlacements({
+        today: day,
+        placements: prepared.activePlacements,
+        sourced: prepared.sourced,
+        sourcedPeople,
+        derivedPeople: [],
+        derivedAliases: [],
+        derivedHolders: [],
+      });
+      const assembled = assemble(
+        inputs({
+          ...stateInputs({
+            state: 'MS',
+            expand: { offices: [house70, senate45] },
+          }),
+          people: {
+            meta: stageMeta('s09-people', 'MS'),
+            people: [staleRep, staleSen],
+            person_aliases: [],
+            officeholders: sourced,
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive', 'MS'),
+            people: merged.people,
+            person_aliases: merged.aliases,
+            officeholders: merged.officeholders,
+            facts: [],
+            superseded_sourced: prepared.supersededSourcedKeys.map((holder_key) => ({
+              holder_key,
+            })),
+          },
+        }),
+        day,
+      );
+      return assembled.states[0]?.rows.officeholders ?? [];
+    };
+
+    // On Dec 31: House 70 already has the special winner (old rep removed); Senate 45 vacancy has not begun yet.
+    expect(runDay('2026-12-31').map((h) => [h.office_key, h.person_key])).toEqual([
+      ['ms-senate-45', 'openstates:ms-old-45'],
+      ['ms-house-70', 'verified:ms-house-70:jordan specialwinner'],
+    ]);
+    // On Jan 2 and Jan 6: House 70 keeps the special winner and Senate 45 is empty.
+    for (const day of ['2027-01-02', '2027-01-06']) {
+      expect(runDay(day).map((h) => [h.office_key, h.person_key])).toEqual([
+        ['ms-house-70', 'verified:ms-house-70:jordan specialwinner'],
+      ]);
+    }
+  });
+
+  it('never clears a board with seat_count_known false when a derived winner arrives', () => {
+    const board = office('zz-council-unknown', {
+      seats: 1,
+      seat_count_known: false,
+      placeholder: false,
+    });
+    const sitting = [person('p1'), person('p2'), person('p3')];
+    const sittingHolders = sitting.map((p) =>
+      holder(board.slug, p.source_key, {
+        since: null,
+        term_end: '2027-01-01',
+        field_meta: { person: proof({ checked_at: '2026-12-20T05:00:00.000Z' }) },
+      }),
+    );
+    const winner = person('result:zz-council-unknown:alex winner', {
+      name: 'Alex Winner',
+      first_name: 'Alex',
+      last_name: 'Winner',
+    });
+    const derivedWinner = holder(board.slug, winner.source_key, {
+      since: '2027-01-01',
+      term_end: '2031-01-01',
+    });
+
+    const out = assemble(
+      inputs({
+        ...stateInputs({ state: 'ZZ', expand: { offices: [board] } }),
+        local: {
+          meta: stageMeta('s09-local', 'ZZ'),
+          people: sitting,
+          person_aliases: [],
+          officeholders: sittingHolders,
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ'),
+          people: [winner],
+          person_aliases: [],
+          officeholders: [derivedWinner],
+          facts: [],
+        },
+      }),
+      '2027-01-02',
+    );
+    expect(out.states[0]?.rows.officeholders.map((h) => h.person_key)).toEqual(['p1', 'p2', 'p3']);
   });
 });

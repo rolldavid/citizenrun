@@ -3232,4 +3232,151 @@ describe('derived holders', () => {
     expect(out.officeholders).toEqual([]);
     expect(out.elects).toEqual([]);
   });
+
+  it('applies the Dec 31 baseline snapshot only to winners whose term starts after the copy date (Dec 31, Jan 2, Jan 6)', () => {
+    const slug = 'zz-county-auditor';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map<string, TermStartRule>([[slug, jan1]]);
+    const targetOffice = office(slug, { term_years: 4, seats: 1 });
+
+    // Case A: 2024 winner left; an appointee stands on the list and in the Dec 31, 2026 baseline.
+    // On Dec 31, Jan 2, and Jan 6, the 2024 winner (term start 2025-01-01 <= 2026-12-31) must NOT
+    // use the Dec 31, 2026 copy to push out the appointee.
+    const appointeePerson = person('roster:zz:sam-appointee', {
+      name: 'Sam Appointee',
+      first_name: 'Sam',
+      last_name: 'Appointee',
+    });
+    const appointeeHolder = holder(slug, appointeePerson.source_key, {
+      since: null,
+      term_end: null,
+      field_meta: { person: proof({ checked_at: '2027-01-02T05:00:00.000Z' }) },
+    });
+    const win2024 = result(slug, '2024-11-05', {
+      candidates: [{ name: 'Alex Departed', party: null, votes: 900, winner: true }],
+    });
+    const baseline = new Map<string, ReadonlySet<string>>([[slug, new Set(['sam appointee'])]]);
+
+    for (const day of ['2026-12-31', '2027-01-02', '2027-01-06']) {
+      const out = deriveHolders(
+        input({
+          today: day,
+          offices: [targetOffice],
+          results: [win2024],
+          termStarts,
+          holders: [appointeeHolder],
+          people: peopleOf(appointeePerson),
+          baselineHolderNames: baseline,
+          baselinePeriod: '2026-12-31',
+        }),
+      );
+      expect(out.officeholders, `2024 winner must not return on ${day}`).toEqual([]);
+    }
+
+    // Case B: 2026 winner starts 2027-01-01 (strictly after 2026-12-31 copy).
+    // On Dec 31, handover has not arrived yet; on Jan 2 and Jan 6, the Dec 31 copy lets the 2026
+    // winner replace the retiring incumbent listed on an undated roster.
+    const retiringPerson = person('roster:zz:morgan-retiring', {
+      name: 'Morgan Retiring',
+      first_name: 'Morgan',
+      last_name: 'Retiring',
+    });
+    const retiringHolder = holder(slug, retiringPerson.source_key, {
+      since: null,
+      term_end: null,
+      field_meta: { person: proof({ checked_at: '2027-01-02T05:00:00.000Z' }) },
+    });
+    const win2026 = result(slug, '2026-11-03', {
+      candidates: [{ name: 'Jordan Incoming', party: null, votes: 1100, winner: true }],
+    });
+    const retiringBaseline = new Map<string, ReadonlySet<string>>([
+      [slug, new Set(['morgan retiring'])],
+    ]);
+
+    const onDec31 = deriveHolders(
+      input({
+        today: '2026-12-31',
+        offices: [targetOffice],
+        results: [win2026],
+        termStarts,
+        holders: [retiringHolder],
+        people: peopleOf(retiringPerson),
+        baselineHolderNames: retiringBaseline,
+        baselinePeriod: '2026-12-31',
+      }),
+    );
+    expect(onDec31.officeholders).toEqual([]);
+
+    for (const day of ['2027-01-02', '2027-01-06']) {
+      const afterHandover = deriveHolders(
+        input({
+          today: day,
+          offices: [targetOffice],
+          results: [win2026],
+          termStarts,
+          holders: [retiringHolder],
+          people: peopleOf(retiringPerson),
+          baselineHolderNames: retiringBaseline,
+          baselinePeriod: '2026-12-31',
+        }),
+      );
+      expect(afterHandover.officeholders, `2026 winner seats on ${day}`).toEqual([
+        expect.objectContaining({
+          office_key: slug,
+          person_key: `result:${slug}:jordan incoming`,
+          since: '2027-01-01',
+        }),
+      ]);
+    }
+  });
+
+  it('never clears a board whose seat count is unknown (seat_count_known false or placeholder)', () => {
+    const slug = 'zz-unknown-size-council';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map<string, TermStartRule>([[slug, jan1]]);
+
+    const listedPeople = [
+      'Avery One',
+      'Bailey Two',
+      'Casey Three',
+      'Devon Four',
+      'Ellis Five',
+      'Finley Six',
+    ].map((name, idx) => {
+      const [first, last] = name.split(' ') as [string, string];
+      return person(`roster:zz:${String(idx)}`, { name, first_name: first, last_name: last });
+    });
+    const listedHolders = listedPeople.map((p) =>
+      holder(slug, p.source_key, {
+        since: null,
+        term_end: null,
+        field_meta: { person: proof({ checked_at: '2026-12-28T05:00:00.000Z' }) },
+      }),
+    );
+    const wardWinner = result(slug, '2026-11-03', {
+      candidates: [{ name: 'Harper Winner', party: null, votes: 600, winner: true }],
+    });
+    const baseline = new Map<string, ReadonlySet<string>>([
+      [slug, new Set(listedPeople.map((p) => p.name.toLowerCase()))],
+    ]);
+
+    for (const officeAttrs of [
+      { seats: 1, seat_count_known: false, placeholder: false },
+      { seats: 1, placeholder: true },
+    ]) {
+      const out = deriveHolders(
+        input({
+          today: '2027-01-02',
+          offices: [office(slug, { term_years: 4, ...officeAttrs })],
+          results: [wardWinner],
+          termStarts,
+          holders: listedHolders,
+          people: peopleOf(...listedPeople),
+          baselineHolderNames: baseline,
+          baselinePeriod: '2026-12-31',
+        }),
+      );
+      expect(out.officeholders).toEqual([]);
+    }
+  });
 });
