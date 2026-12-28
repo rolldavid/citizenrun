@@ -6699,6 +6699,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 256
+          },
+          "signedInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "again": {
+            "type": "boolean"
           }
         }
       },

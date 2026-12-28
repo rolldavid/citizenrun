@@ -12,7 +12,9 @@ const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
 /**
  * E-AUTH-09 `POST /v1/auth/logout`: ends this session and deletes this device's push token; on the
- * web the cookie is cleared.
+ * web the cookie is cleared. With `signedInAt` it ends only the session signed in at that moment:
+ * another one belongs to whoever came since, and nothing of it changes. An answer to a later try
+ * (`again`) sets no cookie, because the browser may have a new one by the time it arrives.
  */
 export const logoutRoute = defineRoute({
   method: 'post',
@@ -52,12 +54,23 @@ export function logoutHandler(deps: Deps): Handler<RouterEnv, string, LogoutInpu
     const body = c.req.valid('json');
     const session = c.get('session');
     const viewer = c.get('viewer');
-    await logout(
-      deps.db,
-      session === null || viewer === null ? null : { sessionId: session.id, userId: viewer.userId },
-      body.pushToken ?? null,
-    );
-    if (c.get('client')?.value.platform === 'web') {
+    const isAnother =
+      viewer !== null &&
+      body.signedInAt !== undefined &&
+      viewer.authenticatedAt.getTime() !== Date.parse(body.signedInAt);
+    if (!isAnother) {
+      await logout(
+        deps.db,
+        session === null || viewer === null
+          ? null
+          : { sessionId: session.id, userId: viewer.userId },
+        body.pushToken ?? null,
+      );
+    }
+    if (body.again === true) {
+      // The session middleware may have set one: the cleared cookie of a session that is over.
+      c.header('Set-Cookie', undefined);
+    } else if (!isAnother && c.get('client')?.value.platform === 'web') {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }
     return c.body(null, 204);

@@ -471,6 +471,10 @@ describe('logout bodies', () => {
     expect(LogoutBodySchema.parse({ pushToken: token })).toEqual({ pushToken: token });
     expect(LogoutBodySchema.safeParse({ pushToken: `${token}a` }).success).toBe(false);
     expect(LogoutBodySchema.safeParse({ pushToken: '' }).success).toBe(false);
+    const later = { signedInAt: '2027-03-10T12:00:00.000Z', again: true };
+    expect(LogoutBodySchema.parse(later)).toEqual(later);
+    expect(LogoutBodySchema.safeParse({ signedInAt: 'yesterday' }).success).toBe(false);
+    expect(LogoutBodySchema.safeParse({ again: 'yes' }).success).toBe(false);
   });
 
   it('logout-all body is empty', () => {
