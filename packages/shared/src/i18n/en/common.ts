@@ -54,6 +54,8 @@ export const common = {
     closesOn: 'Closes {{date}}.',
     closesOnAt: 'Closes {{date}} at {{time}}.',
     opensOn: 'Opens {{date}}.',
+    /** Under a closing day where nobody knows the day filing opens. */
+    opensUnknown: 'The day filing opens is not known yet.',
     closedOn: 'Closed {{date}}.',
     conflict:
       'Two sources give different dates: {{computed}} under {{citation}}, and {{scraped}} from {{domain}}. The earlier date is shown.',
@@ -629,11 +631,11 @@ export const common = {
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
     ledger: {
-      row_one: '{{office}}, {{line}}. {{count}} day left to file.',
-      row_other: '{{office}}, {{line}}. {{count}} days left to file.',
+      row_one: '{{office}}, {{line}}, in {{count}} day.',
+      row_other: '{{office}}, {{line}}, in {{count}} days.',
       today: '{{office}}, {{line}}. Today.',
-      left_one: '{{count}} day left',
-      left_other: '{{count}} days left',
+      left_one: 'Closes in {{count}} day',
+      left_other: 'Closes in {{count}} days',
       leftToday: 'Closes today',
       see: 'See this seat',
     },

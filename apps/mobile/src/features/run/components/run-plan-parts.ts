@@ -1,9 +1,9 @@
-import type { ErrorCode, TFunction } from '@citizenrun/shared';
+import type { ErrorCode, FilingWindowInput, TFunction } from '@citizenrun/shared';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FocusEvent, ViewStyle } from 'react-native';
 
-import { useNow } from '@/lib/now';
+import { useFilingNow } from '@/lib/filing-clock';
 import { ROW_ROOM } from '@/ui/components/row-room';
 import { useKeptForm } from '@/ui/components/use-kept-form';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -36,10 +36,15 @@ export const ROWS: ViewStyle = { gap: space.x2 };
 // A section's source row, on the page's ground under its cards.
 export const SOURCE: ViewStyle = { marginTop: space.x1 };
 
-/** The plan's translate function as the presenters take it, with the locale and the time they format for. */
-export function useRunPresent(): { t: TFunction; ctx: PresentCtx } {
+const NO_WINDOWS: readonly FilingWindowInput[] = [];
+
+/**
+ * The plan's translate function as the presenters take it, with the locale and the time they format
+ * for, which moves at each change of `windows`.
+ */
+export function useRunPresent(windows = NO_WINDOWS): { t: TFunction; ctx: PresentCtx } {
   const { t, i18n } = useTranslation(RUN_NAMESPACES);
-  const now = useNow();
+  const now = useFilingNow(windows);
   const locale = i18n.language;
   const ctx = useMemo<PresentCtx>(() => ({ locale, now }), [locale, now]);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.

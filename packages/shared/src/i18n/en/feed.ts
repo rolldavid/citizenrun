@@ -71,7 +71,7 @@ export const feed = {
     account: 'Account',
     noAccount: 'No account needed. Or <all>explore the whole country</all>.',
     soonTitle: 'Filing closes soon',
-    soonBody: 'Pay on record, and time left to file.',
+    soonBody: 'Pay on record, and a filing deadline coming up.',
     exploreAll: 'Explore all offices',
     raceTitle: 'Every race is a feed.',
     raceBody:

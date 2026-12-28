@@ -1,6 +1,8 @@
 import type { CardContext } from '@citizenrun/cards';
 import {
   daysUntil,
+  filingStanding,
+  filingWindowState,
   formatDate,
   formatLocalTime,
   formatMoney,
@@ -11,6 +13,7 @@ import type {
   BallotLine,
   FieldMeta,
   FilingTrack,
+  FilingWindowInput,
   FormView,
   RunPlan,
   RunPlanStep,
@@ -136,11 +139,12 @@ export function stepBody(stepId: string, t: TFunction, line: BallotLine | null =
 
 /**
  * A step's date as C-ChecklistStep draws it: null for a step with no date, the unknown words for a
- * date nobody knows, and a flag while seven days or fewer remain. The hour is said only where the
- * source states one, in its own zone.
+ * date nobody knows, and a flag while filing is open and seven days or fewer remain. The hour is said
+ * only where the source states one, in its own zone.
  */
 export function stepDeadline(
   step: RunPlanStep,
+  filingOpen: boolean,
   t: TFunction,
   ctx: PresentCtx,
 ): ChecklistStepProps['deadline'] {
@@ -152,7 +156,14 @@ export function stepDeadline(
     return { text: t('run:steps.dateUnknown'), flagLabel: null };
   }
   const date = deadlineDate(deadline.date, deadline.timezone, ctx);
-  if (step.passed) {
+  const window = {
+    opensOn: null,
+    closesOn: deadline.date,
+    closesTime: deadline.time,
+    zone: deadline.timezone,
+  };
+  // The plan can outlast the hour on an open screen.
+  if (step.passed || filingWindowState(window, ctx.now).state === 'closed') {
     return { text: t('run:steps.wasDue', { date }), flagLabel: null };
   }
   const text =
@@ -166,7 +177,9 @@ export function stepDeadline(
   return {
     text,
     flagLabel:
-      days >= 0 && days <= FLAG_FROM_DAYS ? t('common:deadline.flag', { count: days }) : null,
+      filingOpen && days >= 0 && days <= FLAG_FROM_DAYS
+        ? t('common:deadline.flag', { count: days })
+        : null,
   };
 }
 
@@ -558,6 +571,43 @@ export function planDeadline(
     ...deadlineInputOfElection(plan.election, declaration.office),
     conflict: plan.deadlineConflict,
   };
+}
+
+/** Every day of the plan that can pass while it is open: the filing window's and each step's. */
+export function planWindows(data: Pick<PlanData, 'declaration' | 'plan'>): FilingWindowInput[] {
+  const deadline = planDeadline(data);
+  return [
+    ...(deadline === null ? [] : [deadline.window]),
+    ...data.plan.steps.flatMap((step) =>
+      step.deadline === null
+        ? []
+        : [
+            {
+              opensOn: null,
+              closesOn: step.deadline.date,
+              closesTime: step.deadline.time,
+              zone: step.deadline.timezone,
+            },
+          ],
+    ),
+  ];
+}
+
+/** Where the plan's filing stands: closed once its hour has passed, whatever the answer said. */
+export function planPhase(
+  data: Pick<PlanData, 'declaration' | 'plan'>,
+  now: Date,
+): RunPlan['phase'] {
+  const deadline = planDeadline(data);
+  return deadline !== null && filingStanding(deadline.window, now).state === 'closed'
+    ? 'closed'
+    : data.plan.phase;
+}
+
+/** Whether filing is open on the plan's line: only then are days to file counted. */
+export function planFilingOpen(data: Pick<PlanData, 'declaration' | 'plan'>, now: Date): boolean {
+  const deadline = planDeadline(data);
+  return deadline !== null && filingStanding(deadline.window, now).state === 'open';
 }
 
 export type TrackFact = { key: string; label: string; value: DisplayValue };

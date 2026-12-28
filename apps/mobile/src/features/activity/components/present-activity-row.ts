@@ -2,6 +2,7 @@ import { illustrationFor } from '@citizenrun/cards';
 import {
   alertOfficeNote,
   daysUntil,
+  filingWindowState,
   formatDate,
   formatLocalTime,
   localDateTimeIn,
@@ -10,7 +11,12 @@ import {
   newVoteSentence,
   relativeAge,
 } from '@citizenrun/shared';
-import type { NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
+import type {
+  FilingWindowInput,
+  NotificationView,
+  TFunction,
+  UserSummary,
+} from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { FollowButtonProps } from '@/ui/components/follow-button';
@@ -44,6 +50,23 @@ type Leading = NotificationRowProps['leading'];
 type Sentence = Pick<NotificationRowProps, 'text' | 'accessibleText'>;
 type Parts = Sentence & { leading: Leading; note?: string | null };
 type Notice = Extract<NotificationView, { type: 'account_notice' }>;
+
+/** The closing a reminder names, in the office's own zone. */
+function closingWindow(
+  n: Extract<NotificationView, { type: 'deadline_reminder' }>,
+): FilingWindowInput {
+  return { opensOn: null, closesOn: n.closesOn, closesTime: n.closesTime, zone: n.timezone };
+}
+
+/** The days whose passing changes what a row says: a closing it reminds of, a government's last day. */
+export function activityWindows(rows: readonly ActivityRow[]): FilingWindowInput[] {
+  return rows.flatMap(({ notification: n }): FilingWindowInput[] => {
+    if (n.type === 'deadline_reminder') return [closingWindow(n)];
+    return n.type === 'government_ends'
+      ? [{ opensOn: null, closesOn: n.endsOn, closesTime: null, zone: n.timezone }]
+      : [];
+  });
+}
 
 const YEAR_LENGTH = 4;
 /** How many people a row's leading element draws. */
@@ -293,7 +316,7 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       };
       // The row says the date it was written for, never a count of days: it is read days later.
       const date = closingDate(n.closesOn, n.timezone, ctx);
-      if (daysUntil(n.closesOn, n.timezone, ctx.now) < 0) {
+      if (filingWindowState(closingWindow(n), ctx.now).state === 'closed') {
         return {
           leading,
           ...sentence((name) =>

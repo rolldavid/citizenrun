@@ -86,7 +86,7 @@ export function LandingSoon({
   loading: boolean;
   layout: LandingLayout;
 }): JSX.Element {
-  const { t, ctx } = useLandingText();
+  const { t, ctx } = useLandingText(entries.map(({ office }) => office));
   const colors = useCanvasColors();
   const { columns, tile, tileGap, side, content } = layout;
   const theme = useTheme();

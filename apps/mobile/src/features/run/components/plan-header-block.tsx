@@ -17,7 +17,7 @@ import { presentElectionOffice } from '@/ui/present/present-election-office';
 import { size, space } from '@/ui/tokens';
 
 import { KnownFacts } from './known-facts';
-import { planDeadline, presentTrackFacts } from './present-run-plan';
+import { planDeadline, planPhase, presentTrackFacts } from './present-run-plan';
 import type { BlockProps } from './run-plan-parts';
 import { SheetSource } from './source-row';
 
@@ -113,7 +113,7 @@ export function PlanHeaderBlock({
       ),
     });
   }
-  if (endedOn === null && plan.phase === 'closed') {
+  if (endedOn === null && planPhase(data, ctx.now) === 'closed') {
     notices.push({ key: 'closed', kind: 'warning', text: t('run:notice.deadlinePassed') });
   }
   // Of an office that is no longer listed no election is looked for.

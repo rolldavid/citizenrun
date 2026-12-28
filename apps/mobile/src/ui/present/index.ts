@@ -45,6 +45,7 @@ export { presentElectionOffice } from './present-election-office';
 export { presentLastResult } from './present-last-result';
 export { presentOfficeCard } from './present-office-card';
 export type { OfficeCardContext } from './present-office-card';
+export { closingAhead } from './office-closing';
 export { officeRowClosing, officeRowLine, officeRowPlace } from './office-row-parts';
 export { presentOfficeRow } from './present-office-row';
 export { presentRowCard } from './present-row-card';

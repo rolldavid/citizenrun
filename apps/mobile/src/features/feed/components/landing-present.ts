@@ -6,7 +6,7 @@ import {
   runAgainstAltText,
 } from '@citizenrun/cards';
 import type { CardContext, RunAgainstModel } from '@citizenrun/cards';
-import { RESOURCES, filingWindowState, landingPromise } from '@citizenrun/shared';
+import { RESOURCES, landingPromise, officeFilingStanding } from '@citizenrun/shared';
 import type { LandingPromise, OfficeSummary, TFunction } from '@citizenrun/shared';
 
 import { issueShortName } from '@/ui/present/issue-short-name';
@@ -45,22 +45,11 @@ export function presentPromise(
 
 /** The card's own first line: the days left to file, or where filing stands. */
 function filingLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
-  const { filingDeadline, filingStatus } = office;
-  if (filingDeadline !== null && filingStatus !== 'closed' && filingStatus !== 'no_election') {
-    const window = filingWindowState(
-      {
-        opensOn: null,
-        closesOn: filingDeadline.date,
-        closesTime: filingDeadline.time,
-        zone: filingDeadline.timezone,
-      },
-      ctx.now,
-    );
-    if (window.state === 'open') {
-      return window.daysLeft === 0
-        ? t('cards:deadline.closesToday')
-        : t('cards:deadline.closesIn', { count: window.daysLeft });
-    }
+  const standing = officeFilingStanding(office, ctx.now);
+  if (standing.state === 'open') {
+    return standing.daysLeft === 0
+      ? t('cards:deadline.closesToday')
+      : t('cards:deadline.closesIn', { count: standing.daysLeft });
   }
   return officeRowClosing(office, t, ctx).text;
 }

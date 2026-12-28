@@ -22,7 +22,7 @@ import { FormSheet } from './form-sheet';
 import { PaperworkBlock } from './paperwork-block';
 import { PetitionBlock } from './petition-block';
 import { PlanHeaderBlock } from './plan-header-block';
-import { planDeadline } from './present-run-plan';
+import { planDeadline, planWindows } from './present-run-plan';
 import type { PlanData } from './present-run-plan';
 import { PublicBlock } from './public-block';
 import { errorSentence, useRunPresent } from './run-plan-parts';
@@ -99,7 +99,7 @@ export function RunPlanContent({
   inSheet,
   breakpoint,
 }: RunPlanContentProps): JSX.Element {
-  const { t, ctx } = useRunPresent();
+  const { t, ctx } = useRunPresent(planWindows(data));
   const [sources, setSources] = useState<{ kind: 'deadline' | 'fee'; open: boolean } | null>(null);
   const { plan, declaration } = data;
   const checklist = useChecklist(plan);

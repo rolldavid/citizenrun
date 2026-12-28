@@ -14,13 +14,17 @@ export type DeadlineLineProps = {
   variant: 'card' | 'row';
   /** The line, already translated: `closingLineText` builds a card's, `closingRowText` a row's. */
   text: string;
-  /** Row: "5 days to file", drawn as a flag before the date at seven days or fewer. */
+  /** Row: "5 days to file", drawn as a flag before the date at seven days or fewer of open filing. */
   flagLabel?: string | null;
   testID?: string;
 };
 
 export type ClosingInput = {
-  state: 'unknown' | 'not_open' | 'open' | 'closed' | 'none';
+  /**
+   * Where filing stands (filingStanding). `opens` names the day filing opens and every other state
+   * the day it closes; `closes` is the closing day where filing is not known to be open.
+   */
+  state: 'none' | 'unknown' | 'opens' | 'closes' | 'open' | 'closed';
   date: string | null;
   time: string | null;
 };
@@ -28,20 +32,21 @@ export type ClosingInput = {
 /** The date of a state that names one. */
 function dateOf(input: ClosingInput): string {
   if (input.date === null) {
-    throw new RangeError('An open, not-open or closed filing window needs its date.');
+    throw new RangeError('A filing window with a known day needs its date.');
   }
   return input.date;
 }
 
-/** The closing line under every office card; `date` and `time` arrive formatted (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when an open, not-open or closed state has no date. */
+/** The closing line under every office card; `date` and `time` arrive formatted (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when a state that names a day has no date. */
 export function closingLineText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
+    case 'closes':
       // A closing time is said only when a source states one.
       return input.time === null
         ? t('common:ui.closing.closes', { date: dateOf(input) })
         : t('common:ui.closing.closesAt', { date: dateOf(input), time: input.time });
-    case 'not_open':
+    case 'opens':
       return t('common:ui.closing.opens', { date: dateOf(input) });
     case 'closed':
       return t('common:ui.closing.closed', { date: dateOf(input) });
@@ -58,11 +63,12 @@ export function closingLineText(input: ClosingInput, t: TFunction): string {
 export function closingRowText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
+    case 'closes':
       // A closing time is said only when a source states one (D-641).
       return input.time === null
         ? t('common:ui.closingRow.closes', { date: dateOf(input) })
         : t('common:ui.closingRow.closesAt', { date: dateOf(input), time: input.time });
-    case 'not_open':
+    case 'opens':
       return t('common:ui.closingRow.opens', { date: dateOf(input) });
     case 'closed':
       return t('common:ui.closingRow.closed', { date: dateOf(input) });
@@ -79,10 +85,11 @@ export function closingRowText(input: ClosingInput, t: TFunction): string {
 export function closingPartText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
+    case 'closes':
       return input.time === null
         ? t('common:ui.closingPart.closes', { date: dateOf(input) })
         : t('common:ui.closingPart.closesAt', { date: dateOf(input), time: input.time });
-    case 'not_open':
+    case 'opens':
       return t('common:ui.closingPart.opens', { date: dateOf(input) });
     case 'closed':
       return t('common:ui.closingPart.closed', { date: dateOf(input) });

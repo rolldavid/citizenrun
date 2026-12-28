@@ -34,6 +34,7 @@ const PROOF: FieldMeta = {
 function input(window: Partial<DeadlineInput['window']>, over: Partial<DeadlineInput> = {}) {
   const whole: DeadlineInput = {
     window: {
+      status: 'open',
       opensOn: null,
       closesOn: '2026-11-27',
       closesTime: null,
@@ -121,6 +122,29 @@ describe('presentDeadlineBlock', () => {
     expect(props.headline).toBe('Filing opens in 16 days');
     expect(props.lines).toEqual(['Opens Tue, Dec 1.', 'Closes Tue, Dec 15.']);
     expect(props.source).not.toBeNull();
+  });
+
+  it('an opening nobody knows: the closing day, that it is not known, and no count', () => {
+    const near = { closesOn: '2026-11-20', closesTime: '17:00' };
+    const expected = {
+      state: 'closes',
+      daysLeft: null,
+      headline: 'Closes Fri, Nov 20 at 5:00 pm Eastern.',
+      flagLabel: null,
+      lines: ['The day filing opens is not known yet.'],
+    };
+    const status = 'opens_not_known';
+    expect(presentDeadlineBlock(input({ ...near, status }), t, ctx)).toMatchObject(expected);
+    // A track has no status of its own: its closing day alone does not say that filing is open.
+    expect(presentDeadlineBlock(input({ ...near, status: null }), t, ctx)).toMatchObject(expected);
+    // Its opening does once it has passed, and so does a law that sets none.
+    const opened = input({ ...near, status: null, opensOn: '2026-11-02' });
+    expect(presentDeadlineBlock(opened, t, ctx)).toMatchObject({ state: 'open', daysLeft: 5 });
+    const byLaw = input({ ...near, status: null, openingBasis: 'not_set_by_law' });
+    expect(presentDeadlineBlock(byLaw, t, ctx)).toMatchObject({
+      state: 'open',
+      flagLabel: '5 days to file',
+    });
   });
 
   it('a window too far ahead to count its days says its dates alone', () => {
@@ -239,6 +263,7 @@ describe('the deadline inputs', () => {
     id: '01890000-0000-7000-8000-000000000105',
     track: 'nonpartisan',
     opensOn: '2026-11-02',
+    openingBasis: null,
     closesOn: '2026-11-27',
     closesTime: '17:00',
     timezone: 'America/Chicago',
@@ -287,6 +312,7 @@ describe('the deadline inputs', () => {
   it('an election gives its headline window, the office its proof', () => {
     expect(deadlineInputOfElection(ELECTION, OFFICE)).toEqual({
       window: {
+        status: 'open',
         opensOn: '2026-11-02',
         closesOn: '2026-11-27',
         closesTime: '17:00',
@@ -303,6 +329,7 @@ describe('the deadline inputs', () => {
       ),
     ).toEqual({
       window: {
+        status: 'open',
         opensOn: '2026-11-02',
         closesOn: null,
         closesTime: null,
@@ -323,6 +350,8 @@ describe('the deadline inputs', () => {
   it('a track gives its own window and proof, and no conflict', () => {
     expect(deadlineInputOfTrack(TRACK)).toEqual({
       window: {
+        status: null,
+        openingBasis: null,
         opensOn: '2026-11-02',
         closesOn: '2026-11-27',
         closesTime: '17:00',

@@ -6,7 +6,7 @@ import { usePublicPageChrome } from '@/features/nudges';
 import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import type { ContactTarget } from '@/lib/contact-target';
-import { nextFilingChange } from '@/lib/filing-clock';
+import { useOfficeNow } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
 import {
   navigateTo,
@@ -15,7 +15,6 @@ import {
   signInHref,
   useFeedOriginReporter,
 } from '@/lib/navigation';
-import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
 import { useAssumedPresence, useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
@@ -43,7 +42,7 @@ import { useRunOffice } from '../data/use-run-office';
 
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
-import { officeActionEvent, officeAt, runWindowOf } from './office-answer';
+import { officeActionEvent, officeAt } from './office-answer';
 import type { OfficeAnswer, OfficeAnsweredData, OfficeReadyData } from './office.types';
 
 /** The page's own menu: Share alone; a declaration is reported from its row. */
@@ -158,16 +157,10 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
           onRetryMore: postPages.onRetryMore,
         };
 
-  // An open page takes Run away at the closing minute; it waits for no focus and no new answer.
+  // An open page changes at the closing minute and at each midnight there: what filing says, and Run.
+  // It waits for no focus and no new answer.
   const loaded = office.data;
-  const nextChange = useCallback(
-    (at: Date) => {
-      const window = loaded === undefined ? null : runWindowOf(loaded);
-      return window === null ? null : nextFilingChange([window], at);
-    },
-    [loaded],
-  );
-  const now = useNow(nextChange);
+  const now = useOfficeNow(loaded === undefined ? [] : [loaded]);
   const detail = useMemo(
     () => (loaded === undefined ? undefined : officeAt(loaded, now)),
     [loaded, now],

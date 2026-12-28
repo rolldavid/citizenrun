@@ -9,7 +9,7 @@ import {
   comingVoteLine,
   contactLinkLabel,
   daysUntil,
-  filingWindowState,
+  filingStanding,
   filledAt,
   firstSentence,
   formatCompact,
@@ -61,7 +61,6 @@ import type { ActionRowProps } from '@/ui/components/action-row';
 import type { BigNumberProps } from '@/ui/components/big-number';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
 import { closingLineText } from '@/ui/components/deadline-line';
-import type { ClosingInput } from '@/ui/components/deadline-line';
 import type { FactRowProps } from '@/ui/components/fact-row';
 import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
@@ -3539,7 +3538,7 @@ export type ActionCardProps = {
 
 export type DaysLeft = { count: string | null; words: string };
 
-/** The date filing closes, its closing line and the days left while it is open. */
+/** The days left while filing is open, the day it closes until it has or a day it opens is said, and the line. */
 type Closing = { days: DaysLeft | null; closesOn: string | null; closingLine: string | null };
 
 /** Where filing stands: the day count while it is open, and the closing line where a date is known. */
@@ -3549,36 +3548,34 @@ function closingOf(office: OfficeDetail, t: TFunction, ctx: CardContext): Closin
     return { days: null, closesOn: null, closingLine: null };
   }
   const { window } = deadlineInputOfElection(election, office);
-  let state: ClosingInput['state'];
-  let daysLeft: number | null = null;
-  if (window.closesOn === null) {
+  // The office can have closed since its answer was read, and the election's own status not know it.
+  const status = office.filingStatus === 'closed' ? 'closed' : window.status;
+  const standing = filingStanding({ ...window, status }, ctx.now);
+  if (window.closesOn === null || standing.state === 'none' || standing.state === 'unknown') {
     return { days: null, closesOn: null, closingLine: null };
-  } else if (office.filingStatus === 'closed') {
-    state = 'closed';
-  } else {
-    const stands = filingWindowState(window, ctx.now);
-    state = stands.state;
-    daysLeft = stands.state === 'open' ? stands.daysLeft : null;
   }
-  // A window that is not open yet names the day it opens.
-  const date = state === 'not_open' ? window.opensOn : window.closesOn;
   let days: DaysLeft | null = null;
-  if (daysLeft !== null && daysLeft <= COUNTED_DAYS) {
+  if (standing.state === 'open' && standing.daysLeft <= COUNTED_DAYS) {
     days =
-      daysLeft === 0
+      standing.daysLeft === 0
         ? { count: null, words: t('office:actionCard.lastDay') }
         : {
-            count: formatNumber(daysLeft, ctx.locale),
-            words: t('office:actionCard.left', { count: daysLeft }),
+            count: formatNumber(standing.daysLeft, ctx.locale),
+            words: t('office:actionCard.left', { count: standing.daysLeft }),
           };
   }
+  // A window that is not open yet names the day it opens.
+  const date = (standing.state === 'opens' ? window.opensOn : null) ?? window.closesOn;
   return {
     days,
-    closesOn: state === 'open' ? deadlineDate(window.closesOn, window.zone, ctx) : null,
+    closesOn:
+      standing.state === 'open' || standing.state === 'closes'
+        ? deadlineDate(window.closesOn, window.zone, ctx)
+        : null,
     closingLine: closingLineText(
       {
-        state,
-        date: date === null ? null : deadlineDate(date, window.zone, ctx),
+        state: standing.state,
+        date: deadlineDate(date, window.zone, ctx),
         time:
           window.closesTime === null ? null : formatLocalTime(window.closesTime, window.zone, t),
       },

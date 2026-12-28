@@ -62,6 +62,7 @@ import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { SeatLine, useSeatOffer } from '@/features/share';
 import { RaceOutsideBlock } from '@/features/track-record';
+import { useOfficeNow } from '@/lib/filing-clock';
 import { nextDayIn, useNow } from '@/lib/now';
 import { raceOutsideOf } from '@/lib/view-models/listed-money';
 import { ActionRow } from '@/ui/components/action-row';
@@ -249,6 +250,8 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
     (from: Date): Date | null => (zone === null ? null : nextDayIn(zone, from)),
     [zone],
   );
+  // What the page says of filing turns at its closing hour, and at each midnight there.
+  useOfficeNow([vm.data.office]);
   const now = useNow(nextDay);
   const ctx = useMemo<ProofCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
   const scrollRef = useRef<ScrollViewInstance>(null);

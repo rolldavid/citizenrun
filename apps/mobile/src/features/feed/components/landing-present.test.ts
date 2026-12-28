@@ -173,3 +173,41 @@ describe('presentLandingCard', () => {
     );
   });
 });
+
+describe('what the landing page says of filing', () => {
+  // Noon on Sunday, January 3, in New York; filing closes on Thursday at five.
+  const NOW = new Date('2027-01-03T17:00:00.000Z');
+  const CLOSES = 'Closes Thu, Jan 7 at 5:00 pm Eastern';
+  const said = (over: Partial<OfficeSummary>, now = NOW) => {
+    const filingDeadline = { date: '2027-01-07', time: '17:00', timezone: 'America/New_York' };
+    const office = { ...TREASURER, filingOpens: null, filingDeadline, ...over };
+    const { line, alt } = presentLandingCard(office, t, { locale: 'en', now });
+    return { line, alt };
+  };
+
+  it('counts the days in its line and its name only while filing is open', () => {
+    const open = said({ filingStatus: 'open' });
+    expect(open.line).toBe('Filing closes in 4 days');
+    expect(open.alt).toMatch(/4 days/u);
+
+    const words = [
+      [{ filingStatus: 'not_open_yet', filingOpens: '2027-01-05' }, 'Opens Tue, Jan 5'],
+      // An older server sends the status and no opening day.
+      [{ filingStatus: 'not_open_yet' }, CLOSES],
+      [{ filingStatus: 'opens_not_known' }, CLOSES],
+      [{ filingStatus: 'closed' }, 'Closed Thu, Jan 7'],
+    ] as const;
+    for (const [over, line] of words) {
+      const drawn = said(over);
+      expect(drawn.line).toBe(line);
+      expect(drawn.alt, line).not.toMatch(/\b\d+ days?\b/u);
+    }
+  });
+
+  it('is closed at its hour, whatever its status was', () => {
+    const at = new Date('2027-01-07T22:00:00.000Z');
+    for (const filingStatus of ['open', 'not_open_yet', 'opens_not_known'] as const) {
+      expect(said({ filingStatus }, at).line, filingStatus).toBe('Closed Thu, Jan 7');
+    }
+  });
+});

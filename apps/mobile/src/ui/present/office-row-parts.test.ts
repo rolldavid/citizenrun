@@ -76,7 +76,8 @@ function cardClosingState(of: OfficeSummary): ClosingInput['state'] {
   if (line === null) throw new Error('A card whose canvas states no date has its closing line.');
   // The words of the two date-free states, and the opening words of the three that name a date.
   const DATE = '\u0000';
-  const states: ClosingInput['state'][] = ['open', 'not_open', 'closed', 'unknown', 'none'];
+  // A closing day reads the same whether filing is known to be open or not.
+  const states: ClosingInput['state'][] = ['open', 'opens', 'closed', 'unknown', 'none'];
   const matches = states.filter((state) => {
     const [head = ''] = closingLineText({ state, date: DATE, time: null }, t).split(DATE);
     return line.startsWith(head);
@@ -477,10 +478,12 @@ describe('officeRowClosing', () => {
       office({ filingDeadline: { date: '2026-11-06', time: null, timezone: ZONE } }),
       office({ filingDeadline: { date: '2027-02-05', time: '17:00', timezone: null } }),
       office({ filingStatus: 'not_open_yet' }),
+      office({ filingStatus: 'not_open_yet', filingOpens: '2026-11-20' }),
       office({ filingStatus: 'opens_not_known', filingDeadline: null }),
     ];
     for (const of of offices) {
-      expect(officeRowClosing(of, t, ctx).state, `${of.title} ${of.filingStatus}`).toBe(
+      const { state } = officeRowClosing(of, t, ctx);
+      expect(state === 'closes' ? 'open' : state, `${of.title} ${of.filingStatus}`).toBe(
         cardClosingState(of),
       );
     }
