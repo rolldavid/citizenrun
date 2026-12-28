@@ -1,4 +1,3 @@
-import { listMyDeclarations } from '@citizenrun/shared/api';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
@@ -12,9 +11,6 @@ import { calendar } from '@/platform/calendar';
 export type LeftDates = 'left' | 'kept';
 
 const listeners = new Set<(left: LeftDates) => void>();
-
-/** The person's runs that are over, the latest first and the most one read gives. */
-const ENDED_RUNS = { status: 'ended', limit: 50 } as const;
 
 /** Takes the phone's events of an ended run away. Nothing waits for it. */
 export async function removeRunDates(declarationId: string): Promise<void> {
@@ -34,8 +30,9 @@ async function removeDatesOfEndedRuns(): Promise<void> {
     return;
   }
   try {
-    const { items } = await listMyDeclarations(ENDED_RUNS);
-    for (const { id } of items) {
+    // Not part of what every page loads first: only a phone with dates of a run needs it.
+    const { endedRunIds } = await import('./ended-runs');
+    for (const id of await endedRunIds()) {
       if (dated.includes(id)) await removeRunDates(id);
     }
   } catch {
