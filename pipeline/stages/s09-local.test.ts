@@ -10594,4 +10594,453 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
     });
     expect(merged.officeholders).toHaveLength(6);
   });
+
+  it('excludes only a uniquely identified mayor or village president from an overfull roster page when the unit has an own mayor office, and holds all trap cases', () => {
+    const councilSlug = 'tx-amarillo-fixture-city-council';
+    const mayorSlug = 'tx-amarillo-fixture-mayor';
+    const councilRef = cityRef(councilSlug, 'city-council', 4);
+    const mayorRef = cityRef(mayorSlug, 'mayor', 1);
+    const refsWithMayor = new Map([
+      [councilSlug, councilRef],
+      [mayorSlug, mayorRef],
+    ]);
+    const refsWithoutMayor = new Map([[councilSlug, councilRef]]);
+    const url = 'https://fixture-city.example.gov/council';
+    const rowOf = (
+      officeKey: string,
+      name: string,
+      quote: string,
+      opts?: { checkedAt?: string; rowUrl?: string; seatLabel?: string },
+    ) => ({
+      name,
+      office_key: officeKey,
+      checked_at: opts?.checkedAt ?? '2026-12-26T12:00:00.000Z',
+      unit_sha256: 'a'.repeat(64),
+      quote,
+      url: opts?.rowUrl ?? url,
+      evidence_kind: 'page' as const,
+      ...(opts?.seatLabel === undefined ? {} : { seat_label: opts.seatLabel }),
+    });
+    const fourMembers = [
+      rowOf(councilSlug, 'Avery Quill', 'Council Member Avery Quill'),
+      rowOf(councilSlug, 'Blake Marrow', 'Council Member Blake Marrow'),
+      rowOf(councilSlug, 'Casey Birch', 'Council Member Casey Birch'),
+      rowOf(councilSlug, 'Dana Elm', 'Council Member Dana Elm'),
+    ];
+
+    // 1) Amarillo / Lake Placid / Huxley / Edgar: Mayor or Village President + full council fills.
+    for (const prefix of ['Mayor', 'Village President', 'Borough President', 'Burgess']) {
+      const out = rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', `${prefix} Emery Pine`), ...fourMembers],
+        refsWithMayor,
+      );
+      expect(out.holdings.map((h) => h.name).sort(), prefix).toEqual([
+        'Avery Quill',
+        'Blake Marrow',
+        'Casey Birch',
+        'Dana Elm',
+      ]);
+      expect(out.overfullHolds, prefix).toEqual([]);
+    }
+
+    // 2) Known holder on own mayor office read same day or later excludes even when "(4 Year Term)"
+    // sits between title and name, whereas an older mayor read holds the board.
+    const withOwnMayorSameDay = rosterPageHoldings(
+      [
+        rowOf(mayorSlug, 'Emery Pine', 'Mayor Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        rowOf(councilSlug, 'Emery Pine', 'Mayor (4 Year Term) Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        ...fourMembers,
+      ],
+      refsWithMayor,
+    );
+    expect(
+      withOwnMayorSameDay.holdings
+        .filter((h) => h.officeKey === councilSlug)
+        .map((h) => h.name)
+        .sort(),
+    ).toEqual(['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm']);
+    expect(withOwnMayorSameDay.overfullHolds).toEqual([]);
+
+    const withOlderMayorRead = rosterPageHoldings(
+      [
+        rowOf(mayorSlug, 'Emery Pine', 'Mayor Emery Pine', {
+          checkedAt: '2026-11-01T12:00:00.000Z',
+        }),
+        rowOf(councilSlug, 'Emery Pine', 'Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        ...fourMembers,
+      ],
+      refsWithMayor,
+    );
+    expect(withOlderMayorRead.holdings.filter((h) => h.officeKey === councilSlug)).toEqual([]);
+    expect(withOlderMayorRead.overfullHolds).toHaveLength(1);
+
+    // 3) Trap: five plain members -> held.
+    expect(
+      rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', 'Council Member Emery Pine'), ...fourMembers],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 4) Trap: Mayor Pro Tem, Deputy Mayor, Council President -> held.
+    for (const badTitle of [
+      'Mayor Pro Tem Emery Pine',
+      'Deputy Mayor Emery Pine',
+      'Council President Emery Pine',
+      'Former Mayor Emery Pine',
+      'Mayor Emery Pine (2018-2022)',
+      'Mayor Emery Pine, former mayor',
+      'Mayor-Elect Emery Pine',
+      'Assistant to the Mayor Emery Pine',
+      'Council Member Emery Pine (appointed by Mayor Jordan Vale)',
+      'Mayor Jordan Vale and Council Member Emery Pine',
+    ]) {
+      const trapped = rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', badTitle), ...fourMembers],
+        refsWithMayor,
+      );
+      expect(trapped.holdings, badTitle).toEqual([]);
+      expect(trapped.overfullHolds, badTitle).toHaveLength(1);
+    }
+
+    // 5) Trap: two people called Mayor -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Finley Oak', 'Mayor Finley Oak'),
+          ...fourMembers.slice(0, 3),
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 6) Trap: clerk in the list while one member is missing -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Glenn Cedar', 'City Clerk Glenn Cedar'),
+          ...fourMembers.slice(0, 3),
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 7) Trap: Sulphur Springs (unit without own mayor office, or mayor in Place 5) -> held.
+    expect(
+      rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'), ...fourMembers],
+        refsWithoutMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine, Place 5', { seatLabel: 'Place 5' }),
+          ...fourMembers,
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 8) Trap: two too many (Mayor + one extra) -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Finley Oak', 'Council Member Finley Oak'),
+          ...fourMembers,
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 9) Trap: page lists exactly seats with mayor -> untouched; second page adds old member -> held.
+    const exactFit = rosterPageHoldings(
+      [rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'), ...fourMembers.slice(0, 3)],
+      refsWithMayor,
+    );
+    expect(exactFit.holdings).toHaveLength(4);
+    expect(exactFit.overfullHolds).toEqual([]);
+
+    const twoPagesWithExactMayor = rosterPageHoldings(
+      [
+        rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine', { rowUrl: `${url}/current` }),
+        ...fourMembers.slice(0, 3).map((r) => ({ ...r, url: `${url}/current` })),
+        rowOf(councilSlug, 'Finley Oak', 'Council Member Finley Oak', {
+          rowUrl: `${url}/archive`,
+        }),
+      ],
+      refsWithMayor,
+    );
+    expect(twoPagesWithExactMayor.holdings).toEqual([]);
+    expect(twoPagesWithExactMayor.overfullHolds).toHaveLength(1);
+  });
+
+  it('keeps all members on multi-seat At Large and multi-seat ward labels and counts multiple labeled vacancies per ward', () => {
+    const atLargeOffice = 'va-fixture-board-at-large';
+    const mk = (
+      officeKey: string,
+      full: string,
+      opts?: {
+        seatLabel?: string | null;
+        carried?: boolean;
+        directory?: string;
+        since?: string | null;
+        checkedAt?: string;
+      },
+    ): RosterHolding => {
+      const [first = full, last = 'Fixture'] = full.split(' ');
+      const checkedAt = opts?.checkedAt ?? '2026-12-26T12:00:00.000Z';
+      return {
+        kind: 'directory',
+        directory: opts?.directory ?? 'va-fixture-roster',
+        officeKey,
+        name: full,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: opts?.seatLabel ?? null,
+        since: opts?.since ?? null,
+        sinceProof:
+          opts?.since == null
+            ? null
+            : {
+                source_url: 'https://fixture.example.gov/roster',
+                quote: `${full} since ${opts.since}`,
+                confidence: 'medium',
+                checked_at: checkedAt,
+              },
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        ...(opts?.carried === true ? { carried: true as const } : {}),
+        proof: {
+          source_url: 'https://fixture.example.gov/roster',
+          quote: full,
+          confidence: 'medium',
+          checked_at: checkedAt,
+        },
+      };
+    };
+
+    // Board of 5 labelled "At Large": 1 new member + 4 carried keeps all 5 (not 1 of 5).
+    const atLargeMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[atLargeOffice, 5]]),
+      holdings: [
+        mk(atLargeOffice, 'Avery One', { seatLabel: 'At Large', directory: 'list-new' }),
+        mk(atLargeOffice, 'Bailey Two', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Casey Three', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Devon Four', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Ellis Five', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+      ],
+      derived: [],
+    });
+    expect(atLargeMerged.officeholders).toHaveLength(5);
+
+    // Two-seat ward ("Ward 1", seats: 2): keeps both members, and with 1 vacancy keeps its 1
+    // member from a gap-fill-only list (va-election-winners); with 2 vacancies in Ward 1 keeps 0.
+    const wardOffice = 'va-fixture-council-ward-1';
+    const wardBoth = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-current' }),
+        mk(wardOffice, 'Bailey Two', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardBoth.officeholders).toHaveLength(2);
+
+    const makeVacancy = (officeKey: string, seatLabel: string) =>
+      VacancyRowSchema.parse({
+        office_key: officeKey,
+        seat_label: seatLabel,
+        start: '2026-12-01',
+        end: null,
+        source_url: 'https://fixture.example.gov/vacancies',
+        checked_at: '2026-12-26T12:00:00.000Z',
+      });
+
+    const wardOneEmpty = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      vacancies: [makeVacancy(wardOffice, 'Ward 1')],
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+        mk(wardOffice, 'Bailey Two', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardOneEmpty.officeholders).toHaveLength(1);
+
+    const wardTwoEmpty = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      vacancies: [makeVacancy(wardOffice, 'Ward 1'), makeVacancy(wardOffice, 'Ward 1')],
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardTwoEmpty.officeholders).toHaveLength(0);
+
+    // Single-seat numbered slots still supersede the old holder of that exact single seat.
+    const slottedOffice = 'va-fixture-board-slotted';
+    const slottedMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[slottedOffice, 3]]),
+      holdings: [
+        mk(slottedOffice, 'Avery New', {
+          seatLabel: 'Seat 1',
+          since: '2026-07-01',
+          directory: 'list-b',
+        }),
+        mk(slottedOffice, 'Avery Old', {
+          seatLabel: 'Seat 1',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+        mk(slottedOffice, 'Bailey Two', {
+          seatLabel: 'Seat 2',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+        mk(slottedOffice, 'Casey Three', {
+          seatLabel: 'Seat 3',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+      ],
+      derived: [],
+    });
+    expect(slottedMerged.people.map((p) => p.name).sort()).toEqual([
+      'Avery New',
+      'Bailey Two',
+      'Casey Three',
+    ]);
+  });
+
+  it('keeps father and son (Jr.) as two holders within one list without changing keys of stored single people', () => {
+    const officeKey = 'me-north-berwick-select-board';
+    const ref = cityRef(officeKey, 'township-board', 5);
+    const url = 'https://fixture-northberwick.example.gov/board';
+
+    // Page side: father and son on the same page stay two distinct holdings.
+    const pageOut = rosterPageHoldings(
+      [
+        {
+          name: 'Arthur Lane',
+          office_key: officeKey,
+          checked_at: '2026-12-26T12:00:00.000Z',
+          unit_sha256: 'c'.repeat(64),
+          quote: 'Arthur Lane, Selectman',
+          url,
+          evidence_kind: 'page',
+        },
+        {
+          name: 'Arthur Lane Jr.',
+          office_key: officeKey,
+          checked_at: '2026-12-26T12:00:00.000Z',
+          unit_sha256: 'c'.repeat(64),
+          quote: 'Arthur Lane Jr., Selectman',
+          url,
+          evidence_kind: 'page',
+        },
+      ],
+      new Map([[officeKey, ref]]),
+    );
+    expect(pageOut.holdings.map((h) => h.name).sort()).toEqual(['Arthur Lane', 'Arthur Lane Jr.']);
+
+    // Merge side: same list keeps both, preserving father's plain person key and adding suffix to son.
+    const mergedSameList = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: pageOut.holdings,
+      derived: [],
+    });
+    expect(mergedSameList.officeholders).toHaveLength(2);
+    expect(
+      mergedSameList.people
+        .map((p) => [p.name, p.source_key] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['Arthur Lane', `roster:${officeKey}:arthur lane`],
+      ['Arthur Lane Jr.', `roster:${officeKey}:arthur lane|jr`],
+    ]);
+
+    // Two DIFFERENT lists that differ only in suffix still collapse to one holder and preserve the plain key.
+    const fatherHolding = pageOut.holdings[0];
+    const sonHolding = pageOut.holdings[1];
+    if (fatherHolding === undefined || sonHolding === undefined) {
+      throw new Error('expected two holdings');
+    }
+    const mergedTwoLists = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: [
+        {
+          ...fatherHolding,
+          proof: {
+            ...fatherHolding.proof,
+            source_url: 'https://site-a.example.gov/board',
+          },
+        },
+        {
+          ...sonHolding,
+          proof: {
+            ...sonHolding.proof,
+            source_url: 'https://site-b.example.gov/board',
+          },
+        },
+      ],
+      derived: [],
+    });
+    expect(mergedTwoLists.officeholders).toHaveLength(1);
+    expect(mergedTwoLists.people.map((p) => p.source_key)).toEqual([
+      `roster:${officeKey}:arthur lane`,
+    ]);
+
+    // A single Jr. alone on a board keeps the exact existing plain person key (no key churn).
+    const singleJr = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: [sonHolding],
+      derived: [],
+    });
+    expect(singleJr.people.map((p) => p.source_key)).toEqual([`roster:${officeKey}:arthur lane`]);
+  });
 });

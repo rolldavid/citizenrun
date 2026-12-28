@@ -1522,7 +1522,7 @@ import { coloradoNotices } from './local/co-notices.ts';
 import { CO_DISTRICT_SITES_SOURCE } from '../sources/state-local-rosters/co-district-sites.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
-import { buildOverfullRosterHold } from './local/overfull-hold.ts';
+import { buildOverfullRosterHold, overfullRosterHoldLogFields } from './local/overfull-hold.ts';
 import type { OverfullRosterHold } from './local/overfull-hold.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type {
@@ -2368,6 +2368,15 @@ function holderNameKey(first: string | null, last: string | null, name: string):
   }
   const parts = parseName(name, 'auto');
   return nameKey(parts.first, parts.last);
+}
+
+function normalizedSuffixKey(suffix: string | null | undefined): string | null {
+  if (suffix === null || suffix === undefined) return null;
+  const cleaned = suffix
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/gu, '');
+  return cleaned === '' ? null : cleaned;
 }
 
 /** The person key of a roster holder: the stage 6 roster key, so one person is one row (PIPE-people-photos). */
@@ -5065,12 +5074,93 @@ export function districtHoldings(
   return holdings;
 }
 
+export type KnownUnitMayor = {
+  readonly nameKey: string;
+  /** `YYYY-MM-DD`: the day the unit's own mayor office was read. */
+  readonly readOn: string;
+};
+
 export type RosterPageHoldingsOptions = {
   readonly slugRegistry?: SlugRegistry | undefined;
   readonly slugIndex?: SlugIdentityIndex | undefined;
   readonly winnerSeats?: WinnerSeatIndex | undefined;
   readonly officeTitles?: ReadonlyMap<string, string> | undefined;
+  /** Known holders of a unit's own elected mayor office, keyed by unit `source_key`. */
+  readonly knownMayors?: ReadonlyMap<string, KnownUnitMayor> | undefined;
 };
+
+const PAGE_MAYOR_TITLE_BEFORE_NAME_RE =
+  /(?:^|[\s|,;•·—–(/-])(?:(?:the\s+)?honorable\s+)?(?:mayor|village\s+president|borough\s+president|burgess)$/iu;
+const PAGE_MAYOR_DISQUALIFYING_PREFIX_RE =
+  /\b(?:former|past|ex-?|retired|emerit(?:us|a)|vice|deputy|assistant|asst\.?|acting|interim|elect|council|board|by|to|of|with|and)\s+(?:the\s+)?(?:mayor|village\s+president|borough\s+president|burgess)$/iu;
+const PAGE_MAYOR_DISQUALIFYING_AFTER_RE =
+  /\b(?:former|past|ex-?|retired|emerit(?:us|a)|elect|pro[-\s]?tem(?:pore)?|acting|interim|assistant|asst\.?)\b|\b(?:19|20)\d{2}\b/iu;
+const PAGE_ROW_SEAT_NUMBER_RE =
+  /\b(?:place|seat|post|position|pos\.?|ward|district|dist\.?|zone|division|precinct)\s*(?:no\.?\s*|#\s*)?(?:\d+|[a-z])\b/iu;
+const PAGE_NON_MEMBER_ROLE_RE =
+  /(?:^|[\s|,;•·—–(/-])(?:(?:city|town|village|borough|municipal|deputy|assistant|asst\.?)\s+)?(?:clerk|manager|administrator|attorney|solicitor|finance\s+director|chief\s+of\s+police|police\s+chief|fire\s+chief)\b/iu;
+
+function escapeRegexLiteral(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+}
+
+function pageRowHasSeatNumber(row: HolderRow): boolean {
+  if (
+    row.seat_label !== undefined &&
+    row.seat_label.trim() !== '' &&
+    !/^at[-\s]+large$/iu.test(row.seat_label.trim())
+  ) {
+    return true;
+  }
+  return PAGE_ROW_SEAT_NUMBER_RE.test(row.quote);
+}
+
+/**
+ * True when a roster-page row's own quote places a qualifying chief-executive title (`Mayor`,
+ * `Village President`, `Borough President`, or `Burgess`) immediately in front of the person's own
+ * name, with no disqualifying qualifier (`former`, `deputy`, `vice`, `pro tem`, `assistant`,
+ * `elect`, `council`), no seat number, and no year behind the name.
+ */
+function pageRowHasMayorTitleBeforeOwnName(row: HolderRow): boolean {
+  if (pageRowHasSeatNumber(row)) return false;
+  const cleanedName = row.name.trim().replace(/\s+/gu, ' ');
+  if (cleanedName === '') return false;
+  const quote = row.quote.replace(/\s+/gu, ' ').trim();
+  if (quote === '') return false;
+  const namePattern = new RegExp(
+    `(?<![A-Za-z])${escapeRegexLiteral(cleanedName)}(?![A-Za-z])`,
+    'iu',
+  );
+  const match = namePattern.exec(quote);
+  if (match === null) return false;
+  const before = quote
+    .slice(0, match.index)
+    .replace(/[\s:,\-–—]+$/u, '')
+    .trim();
+  const afterRaw = quote.slice(match.index + match[0].length);
+  // Inspect the tail of this person's own segment (stopping before a sibling record separator).
+  const afterSegment = (afterRaw.split(/[|;\n•·]/u)[0] ?? '').trim();
+  if (before === '') return false;
+  if (!PAGE_MAYOR_TITLE_BEFORE_NAME_RE.test(before)) return false;
+  if (PAGE_MAYOR_DISQUALIFYING_PREFIX_RE.test(before)) return false;
+  if (PAGE_MAYOR_DISQUALIFYING_AFTER_RE.test(afterSegment)) return false;
+  return true;
+}
+
+/** True when a council page row labels a non-member staff/officer role (such as Clerk or Manager). */
+function pageRowLooksLikeNonMemberRole(row: HolderRow): boolean {
+  const cleanedName = row.name.trim().replace(/\s+/gu, ' ');
+  const quote = row.quote.replace(/\s+/gu, ' ').trim();
+  if (quote === '') return false;
+  const withoutOwnName =
+    cleanedName === ''
+      ? quote
+      : quote.replace(
+          new RegExp(`(?<![A-Za-z])${escapeRegexLiteral(cleanedName)}(?![A-Za-z])`, 'giu'),
+          ' ',
+        );
+  return PAGE_NON_MEMBER_ROLE_RE.test(withoutOwnName);
+}
 
 /**
  * The holdings of stage 6's roster pages for the state's local offices (B3, B4): the page's seat
@@ -5110,18 +5200,32 @@ export function rosterPageHoldings(
       ? buildSlugIdentityIndex(options.slugRegistry)
       : undefined);
   const refsByUnit = new Map<string, OfficeRefRow[]>();
-  if (slugIndex !== undefined && slugIndex.size > 0) {
-    for (const ref of refs.values()) {
-      if (ref.origin !== 's04-expand' || ref.jurisdiction_kind === 'state') continue;
+  const mayorRefsByUnit = new Map<string, OfficeRefRow[]>();
+  for (const ref of refs.values()) {
+    if (ref.origin !== 's04-expand' || ref.jurisdiction_kind === 'state') continue;
+    if (slugIndex !== undefined && slugIndex.size > 0) {
       const list = refsByUnit.get(ref.jurisdiction_key) ?? [];
       list.push(ref);
       refsByUnit.set(ref.jurisdiction_key, list);
+    }
+    if (ref.office_type_id === 'mayor') {
+      const list = mayorRefsByUnit.get(ref.jurisdiction_key) ?? [];
+      list.push(ref);
+      mayorRefsByUnit.set(ref.jurisdiction_key, list);
     }
   }
   const byOffice = new Map<string, Map<string, HolderRow>>();
   const rowsByPage = new Map<string, Map<string, Map<string, HolderRow>>>();
   const remappedSlotKeys = new Set<string>();
   const attemptedByOffice = new Map<string, { checked: string; urls: Set<string> }>();
+  type AcceptedPageRow = {
+    readonly effectiveOfficeKey: string;
+    readonly remapped: boolean;
+    readonly resolvedRow: HolderRow;
+    readonly baseKey: string;
+    readonly suffix: string | null;
+  };
+  const acceptedRows: AcceptedPageRow[] = [];
   for (const row of [...rows].sort(
     (a, b) =>
       byteOrder(a.office_key, b.office_key) || byteOrder(a.name, b.name) || byteOrder(a.url, b.url),
@@ -5183,13 +5287,52 @@ export function rosterPageHoldings(
       counts['roster_page_skipped_scan'] = (counts['roster_page_skipped_scan'] ?? 0) + 1;
       continue;
     }
-    const key = holderNameKey(null, null, row.name);
-    if (key === null) continue;
-    const slotKey = `${effectiveOfficeKey}\0${key}`;
+    const baseKey = holderNameKey(null, null, row.name);
+    if (baseKey === null) continue;
+    const suffix = normalizedSuffixKey(
+      parseName(row.name.trim().replace(/\s+/gu, ' '), 'auto').suffix,
+    );
     const resolvedRow: HolderRow =
       effectiveSeatLabel !== null && row.seat_label === undefined
         ? { ...row, seat_label: effectiveSeatLabel }
         : row;
+    acceptedRows.push({
+      effectiveOfficeKey,
+      remapped,
+      resolvedRow,
+      baseKey,
+      suffix,
+    });
+  }
+  // Keep father and son (distinct suffixes such as Jr./Sr.) separate when both appear on one page.
+  const suffixesPerPageBase = new Map<string, Set<string | null>>();
+  for (const item of acceptedRows) {
+    const pageBaseKey = `${item.effectiveOfficeKey}\0${item.resolvedRow.url}\0${item.baseKey}`;
+    const set = suffixesPerPageBase.get(pageBaseKey) ?? new Set<string | null>();
+    set.add(item.suffix);
+    suffixesPerPageBase.set(pageBaseKey, set);
+  }
+  const pageDisambiguatedSuffixes = new Map<string, Set<string>>();
+  for (const [pageBaseKey, suffixes] of suffixesPerPageBase) {
+    if (suffixes.size <= 1) continue;
+    const [effectiveOfficeKey, , baseKey] = pageBaseKey.split('\0');
+    const obKey = `${effectiveOfficeKey ?? ''}\0${baseKey ?? ''}`;
+    const ordered = [...suffixes].sort((a, b) =>
+      a === null ? -1 : b === null ? 1 : a.localeCompare(b),
+    );
+    const extra = pageDisambiguatedSuffixes.get(obKey) ?? new Set<string>();
+    for (const suf of ordered.slice(1)) {
+      if (suf !== null) extra.add(suf);
+    }
+    pageDisambiguatedSuffixes.set(obKey, extra);
+  }
+  for (const { effectiveOfficeKey, remapped, resolvedRow, baseKey, suffix } of acceptedRows) {
+    const obKey = `${effectiveOfficeKey}\0${baseKey}`;
+    const key =
+      suffix !== null && pageDisambiguatedSuffixes.get(obKey)?.has(suffix) === true
+        ? `${baseKey}|${suffix}`
+        : baseKey;
+    const slotKey = `${effectiveOfficeKey}\0${key}`;
     const names = byOffice.get(effectiveOfficeKey) ?? new Map<string, HolderRow>();
     const canReplace = !names.has(key) || (remappedSlotKeys.has(slotKey) && !remapped);
     if (canReplace) {
@@ -5200,10 +5343,26 @@ export function rosterPageHoldings(
     byOffice.set(effectiveOfficeKey, names);
     const officePages =
       rowsByPage.get(effectiveOfficeKey) ?? new Map<string, Map<string, HolderRow>>();
-    const pageRows = officePages.get(row.url) ?? new Map<string, HolderRow>();
+    const pageRows = officePages.get(resolvedRow.url) ?? new Map<string, HolderRow>();
     if (!pageRows.has(key) || !remapped) pageRows.set(key, resolvedRow);
-    officePages.set(row.url, pageRows);
+    officePages.set(resolvedRow.url, pageRows);
     rowsByPage.set(effectiveOfficeKey, officePages);
+  }
+  // Index single-holder mayor rows by unit so council pages can exclude a confirmed mayor.
+  const pageMayorsByUnit = new Map<string, KnownUnitMayor>();
+  for (const [unitKey, mayorRefs] of mayorRefsByUnit) {
+    const candidates: KnownUnitMayor[] = [];
+    for (const mayorRef of mayorRefs) {
+      const mayorNames = byOffice.get(mayorRef.slug);
+      if (mayorNames === undefined || mayorNames.size !== 1) continue;
+      const entry = [...mayorNames.entries()][0];
+      if (entry === undefined) continue;
+      const [mayorNameKey, mayorRow] = entry;
+      candidates.push({ nameKey: mayorNameKey, readOn: mayorRow.checked_at.slice(0, 10) });
+    }
+    if (candidates.length === 1 && candidates[0] !== undefined) {
+      pageMayorsByUnit.set(unitKey, candidates[0]);
+    }
   }
   const holdings: RosterHolding[] = [];
   const placedOffices = new Set<string>();
@@ -5212,71 +5371,129 @@ export function rosterPageHoldings(
     if (!ref) continue;
     let chosenRows: ReadonlyMap<string, HolderRow> = names;
     if (names.size > ref.seats) {
-      capacity.push(capacityCheck(ref, names));
       const officePages = rowsByPage.get(officeKey);
-      const placeholderEligible =
-        placeholderBodies?.has(officeKey) === true &&
-        ref.seats === 1 &&
-        (ref.body_size ?? null) === null &&
-        PLACEHOLDER_PAGE_OFFICE_TYPES.has(ref.office_type_id);
-      let selected: ReadonlyMap<string, HolderRow> | null = null;
-      if (placeholderEligible && officePages !== undefined && officePages.size > 0) {
-        if (
-          names.size <= PLACEHOLDER_BODY_MAX_SEATS &&
-          (officePages.size === 1 ||
-            [...officePages.values()].every((pageMap) => pageMap.size === names.size))
-        ) {
-          selected = names;
-        } else if (officePages.size > 1) {
-          // When one primary roster page holds a full board and a secondary notice page mentions a
-          // stray name, seat the unique richest roster page rather than dropping the whole board.
-          const ranked = [...officePages.values()].sort((a, b) => b.size - a.size);
-          const best = ranked[0];
-          const second = ranked[1];
-          if (
-            best !== undefined &&
-            second !== undefined &&
-            best.size >= 2 &&
-            best.size <= PLACEHOLDER_BODY_MAX_SEATS &&
-            best.size > second.size
-          ) {
-            selected = best;
+      let excludedMayor: { readonly key: string; readonly row: HolderRow } | null = null;
+      if (
+        names.size === ref.seats + 1 &&
+        ref.seats >= 2 &&
+        ref.office_type_id === 'city-council' &&
+        mayorRefsByUnit.has(ref.jurisdiction_key)
+      ) {
+        const knownMayor =
+          pageMayorsByUnit.get(ref.jurisdiction_key) ??
+          options?.knownMayors?.get(ref.jurisdiction_key);
+        const matchingKeys: { readonly key: string; readonly row: HolderRow }[] = [];
+        for (const [key, row] of names) {
+          const rowDate = row.checked_at.slice(0, 10);
+          const matchesKnownMayor =
+            knownMayor !== undefined &&
+            knownMayor.nameKey === key &&
+            knownMayor.readOn >= rowDate &&
+            !pageRowHasSeatNumber(row);
+          const matchesTitle = pageRowHasMayorTitleBeforeOwnName(row);
+          if (matchesKnownMayor || matchesTitle) {
+            matchingKeys.push({ key, row });
+          }
+        }
+        const onlyMatch = matchingKeys.length === 1 ? matchingKeys[0] : undefined;
+        if (onlyMatch !== undefined) {
+          const includedInExactSizePage =
+            officePages !== undefined &&
+            [...officePages.values()].some(
+              (pageMap) => pageMap.size === ref.seats && pageMap.has(onlyMatch.key),
+            );
+          const otherRowIsNonMember = [...names.entries()].some(
+            ([k, r]) => k !== onlyMatch.key && pageRowLooksLikeNonMemberRole(r),
+          );
+          if (!includedInExactSizePage && !otherRowIsNonMember) {
+            excludedMayor = onlyMatch;
           }
         }
       }
-      if (selected === null) {
-        counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
-        let heldCount = 0;
-        for (const row of names.values()) {
-          const cleanedName = row.name.trim().replace(/\s+/g, ' ');
-          if (cleanedName === '') continue;
+      if (excludedMayor !== null) {
+        const filtered = new Map<string, HolderRow>();
+        for (const [k, r] of names) {
+          if (k !== excludedMayor.key) filtered.set(k, r);
+        }
+        const cleanedExcluded = excludedMayor.row.name.trim().replace(/\s+/gu, ' ');
+        if (cleanedExcluded !== '') {
           listed.push({
             source: 'roster_page',
             unit_key: ref.jurisdiction_key,
             office_key: officeKey,
-            name: cleanedName,
-            seat_label: row.seat_label ?? null,
+            name: cleanedExcluded,
+            seat_label: excludedMayor.row.seat_label ?? null,
             reason: 'over_seats',
-            source_url: row.url,
+            source_url: excludedMayor.row.url,
           });
-          heldCount += 1;
         }
-        if (heldCount > 0) {
-          counts['roster_page_overfull_held'] = (counts['roster_page_overfull_held'] ?? 0) + 1;
-          overfullHolds.push(
-            buildOverfullRosterHold({
-              officeKey,
-              seats: ref.seats,
-              listedCount: names.size,
-              heldCount,
-              stage: 'roster_page',
-              sourceKinds: ['roster_page'],
-            }),
-          );
+        chosenRows = filtered;
+      } else {
+        capacity.push(capacityCheck(ref, names));
+        const placeholderEligible =
+          placeholderBodies?.has(officeKey) === true &&
+          ref.seats === 1 &&
+          (ref.body_size ?? null) === null &&
+          PLACEHOLDER_PAGE_OFFICE_TYPES.has(ref.office_type_id);
+        let selected: ReadonlyMap<string, HolderRow> | null = null;
+        if (placeholderEligible && officePages !== undefined && officePages.size > 0) {
+          if (
+            names.size <= PLACEHOLDER_BODY_MAX_SEATS &&
+            (officePages.size === 1 ||
+              [...officePages.values()].every((pageMap) => pageMap.size === names.size))
+          ) {
+            selected = names;
+          } else if (officePages.size > 1) {
+            // When one primary roster page holds a full board and a secondary notice page mentions a
+            // stray name, seat the unique richest roster page rather than dropping the whole board.
+            const ranked = [...officePages.values()].sort((a, b) => b.size - a.size);
+            const best = ranked[0];
+            const second = ranked[1];
+            if (
+              best !== undefined &&
+              second !== undefined &&
+              best.size >= 2 &&
+              best.size <= PLACEHOLDER_BODY_MAX_SEATS &&
+              best.size > second.size
+            ) {
+              selected = best;
+            }
+          }
         }
-        continue;
+        if (selected === null) {
+          counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
+          let heldCount = 0;
+          for (const row of names.values()) {
+            const cleanedName = row.name.trim().replace(/\s+/g, ' ');
+            if (cleanedName === '') continue;
+            listed.push({
+              source: 'roster_page',
+              unit_key: ref.jurisdiction_key,
+              office_key: officeKey,
+              name: cleanedName,
+              seat_label: row.seat_label ?? null,
+              reason: 'over_seats',
+              source_url: row.url,
+            });
+            heldCount += 1;
+          }
+          if (heldCount > 0) {
+            counts['roster_page_overfull_held'] = (counts['roster_page_overfull_held'] ?? 0) + 1;
+            overfullHolds.push(
+              buildOverfullRosterHold({
+                officeKey,
+                seats: ref.seats,
+                listedCount: names.size,
+                heldCount,
+                stage: 'roster_page',
+                sourceKinds: ['roster_page'],
+              }),
+            );
+          }
+          continue;
+        }
+        chosenRows = selected;
       }
-      chosenRows = selected;
     }
     placedOffices.add(officeKey);
     const caPageCategory: CaliforniaTermCategory | null = !officeKey.startsWith('ca-')
@@ -5412,6 +5629,15 @@ export function collectPartyPrecinctOffices(input: {
   return out;
 }
 
+export type UnitPresidingOffices = {
+  /** Separate elected `mayor` offices on the unit (with `isPresidency` when titled President/Burgess). */
+  readonly mayorOffices?: readonly { readonly slug: string; readonly isPresidency: boolean }[];
+  /** True when the unit has its own separately elected Vice Mayor / Deputy Mayor office. */
+  readonly hasViceMayorOffice?: boolean;
+  /** True when the unit has its own separately elected Council President / President of Council office. */
+  readonly hasCouncilPresidentOffice?: boolean;
+};
+
 export type RosterMergeInput = {
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
@@ -5465,6 +5691,10 @@ export type RosterMergeInput = {
   readonly previousPeople?: readonly BPerson[];
   /** Registered person keys from the frozen people slug registry, when available. */
   readonly registeredPersonKeys?: ReadonlySet<string>;
+  /** Unit `source_key` for each office slug, used to check separate elected presiding-officer offices. */
+  readonly officeUnitBySlug?: ReadonlyMap<string, string>;
+  /** Separate elected presiding-officer offices keyed by unit `source_key`. */
+  readonly unitPresidingOffices?: ReadonlyMap<string, UnitPresidingOffices>;
 };
 
 export type RosterMergeOutput = {
@@ -5725,11 +5955,77 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     return byNewKey.get(normalizedKey);
   };
   const rows = new Map(input.officeholders.map((row) => [row.source_key, row]));
-  const keyOf = (personKey: string): string | null => {
+  const listKeyOfHolding = (holding: RosterHolding): string => {
+    if (holding.kind === 'directory') {
+      return `directory:${holding.directory ?? hostName(holding.proof.source_url) ?? holding.proof.source_url ?? 'unknown'}`;
+    }
+    return `site:${hostName(holding.proof.source_url) ?? holding.proof.source_url ?? holding.kind}`;
+  };
+  const listKeyOfPrior = (row: BOfficeholder): string => {
+    const url = row.field_meta['person']?.source_url ?? null;
+    return `site:${hostName(url) ?? row.source_key}`;
+  };
+  // Disambiguate father and son (distinct generational suffixes such as Jr./Sr.) ONLY when two
+  // people sharing a first+last key appear within a single list on the same office, keeping keys
+  // of already-stored single people completely unchanged.
+  const suffixesPerListBase = new Map<string, Set<string | null>>();
+  const noteListSuffix = (
+    officeKey: string,
+    listKey: string,
+    baseKey: string | null,
+    suffix: string | null | undefined,
+  ): void => {
+    if (baseKey === null) return;
+    const key = `${officeKey}\0${listKey}\0${baseKey}`;
+    const set = suffixesPerListBase.get(key) ?? new Set<string | null>();
+    set.add(normalizedSuffixKey(suffix));
+    suffixesPerListBase.set(key, set);
+  };
+  for (const row of input.officeholders) {
+    if (row.until !== null) continue;
+    const person = people.get(row.person_key);
+    if (person === undefined) continue;
+    const base = holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+    const suf = person.suffix ?? parseName(person.name, 'auto').suffix;
+    noteListSuffix(row.office_key, listKeyOfPrior(row), base, suf);
+  }
+  for (const holding of input.holdings) {
+    const base = holderNameKey(holding.first, holding.last, holding.name);
+    const suf = holding.suffix ?? parseName(holding.name, 'auto').suffix;
+    noteListSuffix(holding.officeKey, listKeyOfHolding(holding), base, suf);
+  }
+  const disambiguatedSuffixesByOfficeBase = new Map<string, Set<string>>();
+  for (const [listBaseKey, suffixes] of suffixesPerListBase) {
+    if (suffixes.size <= 1) continue;
+    const [officeKey, , baseKey] = listBaseKey.split('\0');
+    const obKey = `${officeKey ?? ''}\0${baseKey ?? ''}`;
+    const ordered = [...suffixes].sort((a, b) =>
+      a === null ? -1 : b === null ? 1 : a.localeCompare(b),
+    );
+    const extra = disambiguatedSuffixesByOfficeBase.get(obKey) ?? new Set<string>();
+    for (const suf of ordered.slice(1)) {
+      if (suf !== null) extra.add(suf);
+    }
+    disambiguatedSuffixesByOfficeBase.set(obKey, extra);
+  }
+  const disambiguatedKey = (
+    officeKey: string,
+    baseKey: string | null,
+    suffix: string | null | undefined,
+  ): string | null => {
+    if (baseKey === null) return null;
+    const suf = normalizedSuffixKey(suffix);
+    if (suf === null) return baseKey;
+    return disambiguatedSuffixesByOfficeBase.get(`${officeKey}\0${baseKey}`)?.has(suf) === true
+      ? `${baseKey}|${suf}`
+      : baseKey;
+  };
+  const keyOf = (officeKey: string, personKey: string): string | null => {
     const person = people.get(personKey);
-    return person === undefined
-      ? null
-      : holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+    if (person === undefined) return null;
+    const base = holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+    const suf = person.suffix ?? parseName(person.name, 'auto').suffix;
+    return disambiguatedKey(officeKey, base, suf);
   };
   // A statewide register can contain thousands of positions. Index only current
   // keys, and resolve the row on use so later confirmations see updated evidence.
@@ -5791,16 +6087,6 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (host === '' || host.endsWith('wikidata.org') || host.endsWith('wikipedia.org')) return 0;
     return 2;
   };
-  const listKeyOfHolding = (holding: RosterHolding): string => {
-    if (holding.kind === 'directory') {
-      return `directory:${holding.directory ?? hostName(holding.proof.source_url) ?? holding.proof.source_url ?? 'unknown'}`;
-    }
-    return `site:${hostName(holding.proof.source_url) ?? holding.proof.source_url ?? holding.kind}`;
-  };
-  const listKeyOfPrior = (row: BOfficeholder): string => {
-    const url = row.field_meta['person']?.source_url ?? null;
-    return `site:${hostName(url) ?? row.source_key}`;
-  };
   const officeLists = new Map<string, Map<string, OfficeList>>();
   const recordListMember = (
     office: string,
@@ -5828,7 +6114,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   };
   for (const row of input.officeholders) {
     if (row.until !== null) continue;
-    const nk = keyOf(row.person_key);
+    const nk = keyOf(row.office_key, row.person_key);
     if (nk === null) continue;
     recordListMember(
       row.office_key,
@@ -5842,21 +6128,28 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   // a raised confidence level.
   const preConfirmMeta = new Map<string, FieldMetaRow>();
   const preConfirmHighBumped = new Set<string>();
-  const presidingKindByRow = new Map<string, 'mayor' | 'vice_mayor' | 'council_president'>();
+  type PresidingOfficerKind =
+    'mayor' | 'village_president' | 'bare_president' | 'vice_mayor' | 'council_president';
+  const presidingKindByRow = new Map<string, PresidingOfficerKind>();
+  const PRESIDING_DISQUALIFIER_RE =
+    /\b(?:former|past|ex-?|retired|emerit(?:us|a)|assistant|asst\.?|elect|acting|interim)\b/iu;
   const VICE_MAYOR_RE = /\b(?:vice|deputy)[-\s]+mayor\b/iu;
   const MAYOR_PRO_TEM_RE = /\bmayor\s+pro[-\s]?tem(?:pore)?\b/iu;
+  const PRESIDENT_PRO_TEM_RE = /\bpresident\s+pro[-\s]?tem(?:pore)?\b/iu;
+  const VICE_PRESIDENT_RE = /\b(?:vice|deputy)[-\s]+president\b/iu;
   const COUNCIL_PRESIDENT_RE =
-    /\b(?:council\s+president|president\s+of\s+(?:the\s+)?(?:(?:city|town|village|metro(?:politan)?)\s+)?council)\b/iu;
+    /\b(?:council\s+president|president\s+of\s+(?:the\s+)?(?:(?:city|town|village|county|common|metro(?:politan)?)\s+)?council)\b/iu;
+  const VILLAGE_PRESIDENT_RE =
+    /^(?:village\s+president|borough\s+president|board\s+president|president\s+of\s+(?:the\s+)?board(?:\s+of\s+trustees)?|burgess)$/iu;
+  const BARE_PRESIDENT_RE = /^president$/iu;
   const MAYOR_AND_COUNCIL_RE =
     /\bmayor\s*(?:&|and)\s*(?:(?:city|town|village|borough|municipal)\s+)?(?:council|board|alder|commission)/iu;
-  const presidingOfficerKind = (
-    holding: RosterHolding,
-  ): 'mayor' | 'vice_mayor' | 'council_president' | null => {
+  const presidingOfficerKind = (holding: RosterHolding): PresidingOfficerKind | null => {
     if (holding.placedAsMayorFallback === true) return 'mayor';
     const fields = [holding.role ?? '', holding.officeTitle ?? ''];
     for (const field of fields) {
       const text = field.trim();
-      if (text === '') continue;
+      if (text === '' || PRESIDING_DISQUALIFIER_RE.test(text)) continue;
       if (
         /\bmayor\b/iu.test(text) &&
         !VICE_MAYOR_RE.test(text) &&
@@ -5868,13 +6161,38 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     for (const field of fields) {
       const text = field.trim();
-      if (text !== '' && VICE_MAYOR_RE.test(text)) {
+      if (
+        text !== '' &&
+        !PRESIDING_DISQUALIFIER_RE.test(text) &&
+        !VICE_PRESIDENT_RE.test(text) &&
+        !PRESIDENT_PRO_TEM_RE.test(text) &&
+        !COUNCIL_PRESIDENT_RE.test(text) &&
+        VILLAGE_PRESIDENT_RE.test(text)
+      ) {
+        return 'village_president';
+      }
+    }
+    for (const field of fields) {
+      const text = field.trim();
+      if (text !== '' && !PRESIDING_DISQUALIFIER_RE.test(text) && BARE_PRESIDENT_RE.test(text)) {
+        return 'bare_president';
+      }
+    }
+    for (const field of fields) {
+      const text = field.trim();
+      if (text !== '' && !PRESIDING_DISQUALIFIER_RE.test(text) && VICE_MAYOR_RE.test(text)) {
         return 'vice_mayor';
       }
     }
     for (const field of fields) {
       const text = field.trim();
-      if (text !== '' && COUNCIL_PRESIDENT_RE.test(text)) {
+      if (
+        text !== '' &&
+        !PRESIDING_DISQUALIFIER_RE.test(text) &&
+        !VICE_PRESIDENT_RE.test(text) &&
+        !PRESIDENT_PRO_TEM_RE.test(text) &&
+        COUNCIL_PRESIDENT_RE.test(text)
+      ) {
         return 'council_president';
       }
     }
@@ -6066,16 +6384,52 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     input.officeholders.filter((r) => r.until === null).map((r) => r.office_key),
   );
   const occupied = new Set(priorOccupied);
-  const nonCarriedSeatsByOffice = new Map<string, Set<string>>();
-  const noteNonCarriedSeat = (officeKey: string, label: string | null | undefined): void => {
+  const nonCarriedSeatPeopleByOffice = new Map<string, Map<string, Set<string>>>();
+  const noteNonCarriedSeat = (
+    officeKey: string,
+    label: string | null | undefined,
+    personNameKey: string | null,
+  ): void => {
     const seat = normSeat(label);
     if (seat === null) return;
-    const set = nonCarriedSeatsByOffice.get(officeKey) ?? new Set<string>();
-    set.add(seat);
-    nonCarriedSeatsByOffice.set(officeKey, set);
+    let byLabel = nonCarriedSeatPeopleByOffice.get(officeKey);
+    if (byLabel === undefined) {
+      byLabel = new Map<string, Set<string>>();
+      nonCarriedSeatPeopleByOffice.set(officeKey, byLabel);
+    }
+    const members = byLabel.get(seat) ?? new Set<string>();
+    members.add(personNameKey ?? `anon:${String(members.size)}`);
+    byLabel.set(seat, members);
+  };
+  const allLabelsByOffice = new Map<string, Set<string>>();
+  const hasUnlabeledByOffice = new Set<string>();
+  const perListLabelPeople = new Map<string, Set<string>>();
+  const noteOfficeLabelUsage = (
+    officeKey: string,
+    listKey: string,
+    label: string | null | undefined,
+    personNameKey: string | null,
+  ): void => {
+    const seat = normSeat(label);
+    if (seat === null) {
+      hasUnlabeledByOffice.add(officeKey);
+      return;
+    }
+    const labels = allLabelsByOffice.get(officeKey) ?? new Set<string>();
+    labels.add(seat);
+    allLabelsByOffice.set(officeKey, labels);
+    if (personNameKey !== null) {
+      const bucketKey = `${officeKey}\0${listKey}\0${seat}`;
+      const members = perListLabelPeople.get(bucketKey) ?? new Set<string>();
+      members.add(personNameKey);
+      perListLabelPeople.set(bucketKey, members);
+    }
   };
   for (const row of input.officeholders) {
-    if (row.until === null) noteNonCarriedSeat(row.office_key, row.seat_label);
+    if (row.until !== null) continue;
+    const nk = keyOf(row.office_key, row.person_key);
+    noteNonCarriedSeat(row.office_key, row.seat_label, nk);
+    noteOfficeLabelUsage(row.office_key, listKeyOfPrior(row), row.seat_label, nk);
   }
   /**
    * Directories whose rows lag behind current-year rosters or certified results (such as annual
@@ -6106,27 +6460,95 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     holding.directory !== undefined &&
     FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
   for (const row of input.holdings) {
+    const rowSuffix = row.suffix ?? parseName(row.name, 'auto').suffix;
+    const nk = disambiguatedKey(
+      row.officeKey,
+      holderNameKey(row.first, row.last, row.name),
+      rowSuffix,
+    );
+    noteOfficeLabelUsage(row.officeKey, listKeyOfHolding(row), row.seatLabel, nk);
     if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);
-      noteNonCarriedSeat(row.officeKey, row.seatLabel);
+      noteNonCarriedSeat(row.officeKey, row.seatLabel, nk);
     }
   }
-  const labeledVacanciesByOffice = new Map<string, Set<string>>();
+  const labeledVacanciesByOffice = new Map<string, Map<string, number>>();
   const unlabeledVacanciesByOffice = new Map<string, number>();
   for (const row of input.vacancies ?? []) {
     occupied.add(row.office_key);
     const seat = normSeat(row.seat_label);
     if (seat !== null) {
-      const set = labeledVacanciesByOffice.get(row.office_key) ?? new Set<string>();
-      set.add(seat);
-      labeledVacanciesByOffice.set(row.office_key, set);
+      let countsMap = labeledVacanciesByOffice.get(row.office_key);
+      if (countsMap === undefined) {
+        countsMap = new Map<string, number>();
+        labeledVacanciesByOffice.set(row.office_key, countsMap);
+      }
+      countsMap.set(seat, (countsMap.get(seat) ?? 0) + 1);
+      const labels = allLabelsByOffice.get(row.office_key) ?? new Set<string>();
+      labels.add(seat);
+      allLabelsByOffice.set(row.office_key, labels);
     } else {
+      hasUnlabeledByOffice.add(row.office_key);
       unlabeledVacanciesByOffice.set(
         row.office_key,
         (unlabeledVacanciesByOffice.get(row.office_key) ?? 0) + 1,
       );
     }
   }
+  const maxSingleListPerLabel = new Map<string, number>();
+  for (const [bucketKey, members] of perListLabelPeople) {
+    const [officeKey, , seat] = bucketKey.split('\0');
+    const olKey = `${officeKey ?? ''}\0${seat ?? ''}`;
+    const prev = maxSingleListPerLabel.get(olKey) ?? 0;
+    if (members.size > prev) maxSingleListPerLabel.set(olKey, members.size);
+  }
+  const totalLabeledVacanciesOf = (officeKey: string): number => {
+    const map = labeledVacanciesByOffice.get(officeKey);
+    if (map === undefined) return 0;
+    let sum = 0;
+    for (const n of map.values()) sum += n;
+    return sum;
+  };
+  const BARE_AT_LARGE_RE = /^at[-\s]+large$/u;
+  const INDIVIDUAL_SLOT_LABEL_RE = /\b(?:seat|place|post|position|pos\.?|slot)\s+[a-z0-9-]+$/u;
+  /**
+   * Returns how many seats a printed label represents on `officeKey`. A bare `At Large` label,
+   * any label carrying 2+ people within a single list or 2+ vacancies, or the sole non-slot label
+   * on a multi-seat office (such as a 2-seat ward office) represents multiple seats rather than 1.
+   */
+  const labelSeatCapacity = (officeKey: string, seat: string): number => {
+    const officeSeats = input.seats.get(officeKey) ?? 1;
+    if (officeSeats <= 1) return 1;
+    const allLabels = allLabelsByOffice.get(officeKey);
+    const vacCount = labeledVacanciesByOffice.get(officeKey)?.get(seat) ?? 0;
+    const maxPerList = maxSingleListPerLabel.get(`${officeKey}\0${seat}`) ?? 0;
+    if (BARE_AT_LARGE_RE.test(seat)) {
+      const otherLabels =
+        allLabels === undefined ? 0 : allLabels.size - (allLabels.has(seat) ? 1 : 0);
+      return Math.max(1, officeSeats - otherLabels);
+    }
+    if (maxPerList >= 2 || vacCount >= 2) {
+      if (allLabels === undefined || allLabels.size <= 1) return officeSeats;
+      return Math.min(officeSeats, Math.max(maxPerList, vacCount));
+    }
+    if (
+      (allLabels === undefined || allLabels.size <= 1) &&
+      !hasUnlabeledByOffice.has(officeKey) &&
+      !INDIVIDUAL_SLOT_LABEL_RE.test(seat)
+    ) {
+      return officeSeats;
+    }
+    return 1;
+  };
+  const isSingleSeatLabel = (officeKey: string, seat: string): boolean =>
+    labelSeatCapacity(officeKey, seat) === 1;
+  const currentCountForLabel = (officeKey: string, seat: string): number => {
+    let n = 0;
+    for (const row of currentOn(officeKey)) {
+      if (normSeat(row.seat_label) === seat) n += 1;
+    }
+    return n;
+  };
   // When both a directory (or special-district register) and an official/extracted page report on
   // an unsized placeholder board or county party precinct office, the directory wins so page
   // mismatches never empty the board.
@@ -6188,25 +6610,35 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         const seat = normSeat(found.seatLabel);
         const labeledVacancies = labeledVacanciesByOffice.get(found.officeKey);
         const unlabeledVacancies = unlabeledVacanciesByOffice.get(found.officeKey) ?? 0;
-        const nonCarriedSeats = nonCarriedSeatsByOffice.get(found.officeKey);
+        const foundSuffix = found.suffix ?? parseName(found.name, 'auto').suffix;
+        const cleanedKey = disambiguatedKey(
+          found.officeKey,
+          holderNameKey(found.first, found.last, found.name),
+          foundSuffix,
+        );
         if (
-          seat !== null &&
-          (labeledVacancies?.has(seat) === true || nonCarriedSeats?.has(seat) === true)
+          cleanedKey !== null &&
+          currentOn(found.officeKey).some(
+            (row) => keyOf(found.officeKey, row.person_key) === cleanedKey,
+          )
         ) {
           bump('roster_retained_superseded');
           continue;
         }
-        const cleanedKey = holderNameKey(found.first, found.last, found.name);
-        if (
-          cleanedKey !== null &&
-          currentOn(found.officeKey).some((row) => keyOf(row.person_key) === cleanedKey)
-        ) {
-          bump('roster_retained_superseded');
-          continue;
+        if (seat !== null) {
+          const cap = labelSeatCapacity(found.officeKey, seat);
+          const vacOnLabel = labeledVacancies?.get(seat) ?? 0;
+          const nonCarriedOnLabel =
+            nonCarriedSeatPeopleByOffice.get(found.officeKey)?.get(seat)?.size ?? 0;
+          const currentOnLabel = currentCountForLabel(found.officeKey, seat);
+          if (Math.max(nonCarriedOnLabel, currentOnLabel) + vacOnLabel >= cap) {
+            bump('roster_retained_superseded');
+            continue;
+          }
         }
         const maxNamedSeats = Math.max(
           0,
-          officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies,
+          officeSeats - totalLabeledVacanciesOf(found.officeKey) - unlabeledVacancies,
         );
         if (currentOn(found.officeKey).length >= maxNamedSeats) {
           bump('roster_retained_superseded');
@@ -6220,7 +6652,12 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       continue;
     }
     if (holding !== found) bump('roster_contact_trimmed');
-    const key = holderNameKey(holding.first, holding.last, holding.name);
+    const holdingSuffix = holding.suffix ?? parseName(holding.name, 'auto').suffix;
+    const key = disambiguatedKey(
+      holding.officeKey,
+      holderNameKey(holding.first, holding.last, holding.name),
+      holdingSuffix,
+    );
     if (key === null) continue;
     const listKey = listKeyOfHolding(holding);
     const listAuthority = authorityOfHolding(holding);
@@ -6245,7 +6682,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const keyJoin = keyJoinFor(holding.officeKey, key);
     const same = currentOn(holding.officeKey).filter(
       (row) =>
-        keyOf(row.person_key) === key ||
+        keyOf(holding.officeKey, row.person_key) === key ||
         (keyJoin !== undefined && row.person_key === keyJoin.oldPersonKey),
     );
     if (same.length > 0) {
@@ -6285,23 +6722,28 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       } else {
         const maxNamedSeats = Math.max(
           0,
-          officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies,
+          officeSeats - totalLabeledVacanciesOf(holding.officeKey) - unlabeledVacancies,
         );
-        if (
-          existingRows.length >= maxNamedSeats ||
-          (seat !== null &&
-            (nonCarriedSeatsByOffice.get(holding.officeKey)?.has(seat) === true ||
-              labeledVacancies?.has(seat) === true))
-        ) {
+        const labelFull =
+          seat !== null &&
+          (() => {
+            const cap = labelSeatCapacity(holding.officeKey, seat);
+            const vacOnLabel = labeledVacancies?.get(seat) ?? 0;
+            const nonCarriedOnLabel =
+              nonCarriedSeatPeopleByOffice.get(holding.officeKey)?.get(seat)?.size ?? 0;
+            const currentOnLabel = currentCountForLabel(holding.officeKey, seat);
+            return Math.max(nonCarriedOnLabel, currentOnLabel) + vacOnLabel >= cap;
+          })();
+        if (existingRows.length >= maxNamedSeats || labelFull) {
           bump('roster_fallback_superseded');
           continue;
         }
       }
     }
+    const sharedOfficeKey = holding.sharedPersonOfficeKey;
     const primaryMatches =
-      holding.sharedPersonOfficeKey !== undefined &&
-      holding.sharedPersonOfficeKey !== holding.officeKey
-        ? currentOn(holding.sharedPersonOfficeKey).filter((row) => keyOf(row.person_key) === key)
+      sharedOfficeKey !== undefined && sharedOfficeKey !== holding.officeKey
+        ? currentOn(sharedOfficeKey).filter((row) => keyOf(sharedOfficeKey, row.person_key) === key)
         : [];
     const defaultPersonKey =
       primaryMatches[0]?.person_key ??
@@ -6443,7 +6885,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           if (nonHeldSeats.size > 0) {
             dropHeld = heldRows.filter((row) => {
               const seat = normSeat(row.seat_label);
-              return seat !== null && nonHeldSeats.has(seat);
+              return seat !== null && nonHeldSeats.has(seat) && isSingleSeatLabel(office, seat);
             });
           }
         }
@@ -6459,7 +6901,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           rejected = false;
           keepOnlyNameKeys = new Set(
             [...nonHeldRows, ...remainingHeld]
-              .map((row) => keyOf(row.person_key))
+              .map((row) => keyOf(office, row.person_key))
               .filter((nk): nk is string => nk !== null),
           );
         } else {
@@ -6469,7 +6911,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           const listsForOffice = [...(officeLists.get(office)?.values() ?? [])];
           const heldNameKeys = new Set(
             remainingHeld
-              .map((row) => keyOf(row.person_key))
+              .map((row) => keyOf(office, row.person_key))
               .filter((nk): nk is string => nk !== null),
           );
           const sameListAsHeld = new Set<string>();
@@ -6488,7 +6930,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           const preservedRows = [
             ...remainingHeld,
             ...nonHeldRows.filter((row) => {
-              const nk = keyOf(row.person_key);
+              const nk = keyOf(office, row.person_key);
               return !keys.has(row.source_key) || (nk !== null && sameListAsHeld.has(nk));
             }),
           ];
@@ -6496,7 +6938,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
             rejected = false;
             keepOnlyNameKeys = new Set(
               preservedRows
-                .map((row) => keyOf(row.person_key))
+                .map((row) => keyOf(office, row.person_key))
                 .filter((nk): nk is string => nk !== null),
             );
           } else {
@@ -6509,7 +6951,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
             rejected = false;
             keepOnlyNameKeys = new Set(
               nonHeldRows
-                .map((row) => keyOf(row.person_key))
+                .map((row) => keyOf(office, row.person_key))
                 .filter((nk): nk is string => nk !== null),
             );
           }
@@ -6813,27 +7255,64 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
-      // Presiding-officer holdback: the lists together name `seats + 1` people, and one of them is
-      // the mayor (else the only vice mayor or council president). The officer is held back unless a
-      // list of exactly `seats` names counts the officer as a member; then the two-list rule decides.
+      // Presiding-officer holdback: the lists together name `seats + 1` people. Drop a non-mayor
+      // presiding officer (Vice Mayor, Deputy Mayor, Council President, Village/Borough/Board
+      // President, Burgess) ONLY when the unit has its own separate elected office of that exact
+      // kind; keep the plain Mayor holdback as-is; and also recognize the confirmed holder of the
+      // unit's own mayor office. Never drop when a list of exactly `seats` names counts the
+      // officer as a member (unless two lists agree on more names than seats).
       const liveRows = currentOn(office);
       const lists = [...(officeLists.get(office)?.values() ?? [])];
       if (liveRows.length === seats + 1) {
-        const ofKind = (mayor: boolean): BOfficeholder[] =>
-          liveRows.filter((row) => {
-            const kind = presidingKindByRow.get(row.source_key);
-            return kind !== undefined && (kind === 'mayor') === mayor;
-          });
-        const mayors = ofKind(true);
-        const candidates = mayors.length > 0 ? mayors : ofKind(false);
+        const unitKey = input.officeUnitBySlug?.get(office);
+        const unitPresiding =
+          unitKey !== undefined ? input.unitPresidingOffices?.get(unitKey) : undefined;
+        const unitMayorOffices = unitPresiding?.mayorOffices ?? [];
+        const hasOwnMayorOffice = unitMayorOffices.length > 0;
+        const hasOwnPresidencyMayorOffice = unitMayorOffices.some((m) => m.isPresidency);
+        const matchesOwnMayorHolder = (row: BOfficeholder): boolean => {
+          if (!hasOwnMayorOffice) return false;
+          const rowKey = keyOf(office, row.person_key);
+          if (rowKey === null) return false;
+          const rowDate = (row.field_meta['person']?.checked_at ?? '').slice(0, 10);
+          for (const mayorOffice of unitMayorOffices) {
+            const mayorHolders = currentOn(mayorOffice.slug);
+            if (mayorHolders.length !== 1) continue;
+            const holder = mayorHolders[0];
+            if (holder === undefined) continue;
+            const holderKey = keyOf(mayorOffice.slug, holder.person_key);
+            if (holderKey !== rowKey) continue;
+            const mayorDate = (holder.field_meta['person']?.checked_at ?? '').slice(0, 10);
+            if (mayorDate === '' || rowDate === '' || mayorDate >= rowDate) {
+              return true;
+            }
+          }
+          return false;
+        };
+        const mayorSide = liveRows.filter((row) => {
+          if (matchesOwnMayorHolder(row)) return true;
+          const kind = presidingKindByRow.get(row.source_key);
+          if (kind === 'mayor') return true;
+          if (kind === 'village_president') return hasOwnMayorOffice;
+          if (kind === 'bare_president') return hasOwnPresidencyMayorOffice;
+          return false;
+        });
+        const councilHeadSide = liveRows.filter((row) => {
+          const kind = presidingKindByRow.get(row.source_key);
+          if (kind === 'vice_mayor') return unitPresiding?.hasViceMayorOffice === true;
+          if (kind === 'council_president')
+            return unitPresiding?.hasCouncilPresidentOffice === true;
+          return false;
+        });
+        const candidates = mayorSide.length > 0 ? mayorSide : councilHeadSide;
         const extra = candidates.length === 1 ? candidates[0] : undefined;
-        const extraName = extra === undefined ? null : keyOf(extra.person_key);
+        const extraName = extra === undefined ? null : keyOf(office, extra.person_key);
         const namedByListOf = (size: number): boolean =>
           extraName !== null &&
           lists.some((list) => list.members.size === size && list.members.has(extraName));
         // That rule has no answer when two lists agree on more names than there are seats.
         const agreed = liveRows.filter((row) => {
-          const nk = keyOf(row.person_key);
+          const nk = keyOf(office, row.person_key);
           return nk !== null && lists.filter((list) => list.members.has(nk)).length >= 2;
         }).length;
         if (
@@ -6845,7 +7324,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           keepOnlyNameKeys = new Set(
             liveRows
               .filter((row) => row.source_key !== extra.source_key)
-              .map((row) => keyOf(row.person_key))
+              .map((row) => keyOf(office, row.person_key))
               .filter((nk): nk is string => nk !== null),
           );
           if (!keys.has(extra.source_key)) {
@@ -6858,9 +7337,10 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
       // Seat-by-seat resolution by later first day (`since`): when multiple rows compete for the
-      // same normalized seat label and every competing seat carries distinct `since` dates, keep
-      // the holder with the strictly later first day on each seat independently rather than
-      // letting a whole-board newest scrape date overwrite a sitting appointee.
+      // same single-seat normalized seat label and every competing seat carries distinct `since`
+      // dates, keep the holder with the strictly later first day on each seat independently rather
+      // than letting a whole-board newest scrape date overwrite a sitting appointee. Never collapse
+      // multi-seat shared labels (such as `At Large` or a 2-seat ward) down to one member.
       const liveRows = currentOn(office);
       const seatBuckets = new Map<string, BOfficeholder[]>();
       let allLabeled = liveRows.length > 0;
@@ -6879,11 +7359,15 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         const seatDropped: BOfficeholder[] = [];
         let resolvedAllSeats = true;
         let hadDisputedSeat = false;
-        for (const bucket of seatBuckets.values()) {
+        for (const [label, bucket] of seatBuckets) {
           if (bucket.length === 1) {
             const only = bucket[0];
             if (only !== undefined) seatWinners.add(only.source_key);
             continue;
+          }
+          if (!isSingleSeatLabel(office, label)) {
+            resolvedAllSeats = false;
+            break;
           }
           hadDisputedSeat = true;
           const dated = bucket.filter((r) => r.since !== null);
@@ -6920,7 +7404,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           keepOnlyNameKeys = new Set(
             liveRows
               .filter((r) => seatWinners.has(r.source_key))
-              .map((r) => keyOf(r.person_key))
+              .map((r) => keyOf(office, r.person_key))
               .filter((nk): nk is string => nk !== null),
           );
         }
@@ -6979,7 +7463,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
             const disputedKeptKeys: string[] = [];
             const droppedRows: BOfficeholder[] = [];
             for (const row of currentRows) {
-              const nk = keyOf(row.person_key);
+              const nk = keyOf(office, row.person_key);
               if (nk !== null && keptNames.has(nk)) {
                 keptKeys.add(row.source_key);
                 if (!intersection.has(nk)) disputedKeptKeys.push(row.source_key);
@@ -7100,7 +7584,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     for (const [key, { kind }] of keys) {
       const row = rows.get(key);
       if (row === undefined) continue;
-      const rowNameKey = keyOf(row.person_key);
+      const rowNameKey = keyOf(office, row.person_key);
       const rowRejected =
         rejected ||
         (keepOnlyNameKeys !== null && (rowNameKey === null || !keepOnlyNameKeys.has(rowNameKey)));
@@ -7152,7 +7636,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   // Official/extracted pages on a directory-covered unsized placeholder confirm matching seated
   // holders but never displace or empty the directory's roster.
   for (const { holding, key } of deferredPageHoldings) {
-    const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
+    const same = currentOn(holding.officeKey).filter(
+      (row) => keyOf(holding.officeKey, row.person_key) === key,
+    );
     if (same.length > 0) {
       for (const row of same) confirm(row.source_key, holding.proof.source_url ?? '', holding);
       bump('roster_confirmed');
@@ -7165,7 +7651,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   for (const derived of input.derived) {
     const allowRaise = !resolvedClashOffices.has(derived.officeKey);
     for (const row of currentOn(derived.officeKey)) {
-      if (keyOf(row.person_key) === derived.nameKey) {
+      if (keyOf(derived.officeKey, row.person_key) === derived.nameKey) {
         confirm(row.source_key, derived.sourceUrl, null, allowRaise);
         bump('derived_confirmed');
       }
@@ -7689,6 +8175,7 @@ async function runRosters(
   for (const u of units)
     if (u.kind === 'school_district')
       schoolUnits.set(u.source_key, schoolUnits.has(u.source_key) ? undefined : u);
+  const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
   const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
     const row = titles.get(ref.slug);
     const title = row?.title ?? null;
@@ -7707,15 +8194,18 @@ async function runRosters(
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
       seats: ref.seats,
-      label: seatLabel ?? rawLabel ?? namedSeatLabel(title, ref.office_type_id),
+      label:
+        seatLabel ??
+        rawLabel ??
+        namedSeatLabel(title, ref.office_type_id, unitNameByKey.get(ref.jurisdiction_key)),
       ...(rawLabel !== null && seatLabel === null
         ? { jurisdictionDistrictLabel: true as const }
         : {}),
       ...(title !== null && title !== '' ? { title } : {}),
+      ...(row?.placeholder === true ? { placeholder: true as const } : {}),
     };
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
-  const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
   const placeholderBodies = new Set<string>();
   const placeholderPageBodies = new Set<string>();
   const placeholderPartyBodies = new Set<string>();
@@ -9445,6 +9935,36 @@ async function runRosters(
   }
 
   // Stage 6's roster pages.
+  const knownPageMayors = new Map<string, KnownUnitMayor>();
+  const priorPeopleByKey = new Map(people.map((person) => [person.source_key, person]));
+  const recordKnownMayor = (unitKey: string, nameKeyVal: string | null, readOn: string): void => {
+    if (nameKeyVal === null || readOn === '') return;
+    const prev = knownPageMayors.get(unitKey);
+    if (prev === undefined || readOn > prev.readOn) {
+      knownPageMayors.set(unitKey, { nameKey: nameKeyVal, readOn });
+    }
+  };
+  for (const row of officeholders) {
+    if (row.until !== null) continue;
+    const ref = refBySlug.get(row.office_key);
+    if (ref?.office_type_id !== 'mayor') continue;
+    const person = priorPeopleByKey.get(row.person_key);
+    if (person === undefined) continue;
+    recordKnownMayor(
+      ref.jurisdiction_key,
+      holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name),
+      (row.field_meta['person']?.checked_at ?? '').slice(0, 10),
+    );
+  }
+  for (const holding of holdings) {
+    const ref = refBySlug.get(holding.officeKey);
+    if (ref?.office_type_id !== 'mayor') continue;
+    recordKnownMayor(
+      ref.jurisdiction_key,
+      holderNameKey(holding.first, holding.last, holding.name),
+      holding.proof.checked_at.slice(0, 10),
+    );
+  }
   const pages = rosterPageHoldings(
     await rowsOf(ctx, 's06-extract', state, S06_EXTRACT_FILES.holders, HolderRowSchema),
     refBySlug,
@@ -9453,20 +9973,13 @@ async function runRosters(
       slugIndex: slugIdentityIndex,
       winnerSeats,
       officeTitles: officeTitleBySlug,
+      knownMayors: knownPageMayors,
     },
   );
   add('', pages.counts);
   appendAll(listed, pages.listed);
   for (const hold of pages.overfullHolds) {
-    ctx.log.warn('local.overfull_roster_hold', {
-      state,
-      office: hold.officeKey,
-      seats: hold.seats,
-      listed: hold.listedCount,
-      held: hold.heldCount,
-      stage: hold.stage,
-      line: hold.line,
-    });
+    ctx.log.warn('local.overfull_roster_hold', overfullRosterHoldLogFields(state, hold));
   }
   appendAll(
     holdings,
@@ -10206,6 +10719,55 @@ async function runRosters(
     });
   }
 
+  const OWN_COUNCIL_PRESIDENT_TITLE_RE =
+    /\b(?:council\s+president|president\s+of\s+(?:the\s+)?(?:(?:city|town|village|county|common|metro(?:politan)?)\s+)?council|president\s+of\s+the\s+.+\s+council)\b/iu;
+  const OWN_VICE_MAYOR_TITLE_RE = /\b(?:vice|deputy)[-\s]+mayor\b/iu;
+  const officeUnitBySlug = new Map<string, string>(
+    bodyOffices.map((office) => [office.slug, office.jurisdictionKey]),
+  );
+  const unitPresidingOffices = new Map<
+    string,
+    {
+      mayorOffices: { readonly slug: string; readonly isPresidency: boolean }[];
+      hasViceMayorOffice: boolean;
+      hasCouncilPresidentOffice: boolean;
+    }
+  >();
+  const ensureUnitPresiding = (unitKey: string) => {
+    let entry = unitPresidingOffices.get(unitKey);
+    if (entry === undefined) {
+      entry = {
+        mayorOffices: [],
+        hasViceMayorOffice: false,
+        hasCouncilPresidentOffice: false,
+      };
+      unitPresidingOffices.set(unitKey, entry);
+    }
+    return entry;
+  };
+  for (const office of bodyOffices) {
+    const row = titles.get(office.slug);
+    if (row?.placeholder === true) continue;
+    const title = row?.title ?? office.title ?? '';
+    if (office.officeTypeId === 'mayor') {
+      ensureUnitPresiding(office.jurisdictionKey).mayorOffices.push({
+        slug: office.slug,
+        isPresidency: /\b(?:president|burgess)\b/iu.test(title),
+      });
+    }
+    if (office.seats === 1 && OWN_COUNCIL_PRESIDENT_TITLE_RE.test(title)) {
+      ensureUnitPresiding(office.jurisdictionKey).hasCouncilPresidentOffice = true;
+    }
+    if (office.seats === 1 && OWN_VICE_MAYOR_TITLE_RE.test(title)) {
+      ensureUnitPresiding(office.jurisdictionKey).hasViceMayorOffice = true;
+    }
+  }
+  for (const u of units) {
+    if (u.state === 'TN' && u.name === 'Nashville-Davidson metropolitan government') {
+      ensureUnitPresiding(u.source_key).hasViceMayorOffice = true;
+    }
+  }
+
   const merged = mergeRosterHolders({
     people,
     officeholders,
@@ -10219,6 +10781,8 @@ async function runRosters(
     placeholderMaxSeats,
     derived,
     vacancies: input.vacancies,
+    officeUnitBySlug,
+    unitPresidingOffices,
     ...(waPdcKeyChanges.length > 0 ? { personKeyChanges: waPdcKeyChanges } : {}),
     ...(input.previousPeople !== undefined ? { previousPeople: input.previousPeople } : {}),
     ...(registeredPersonKeys !== undefined && registeredPersonKeys.size > 0
@@ -10228,15 +10792,7 @@ async function runRosters(
   add('', merged.counts);
   appendAll(listed, merged.listed);
   for (const hold of merged.overfullHolds) {
-    ctx.log.warn('local.overfull_roster_hold', {
-      state,
-      office: hold.officeKey,
-      seats: hold.seats,
-      listed: hold.listedCount,
-      held: hold.heldCount,
-      stage: hold.stage,
-      line: hold.line,
-    });
+    ctx.log.warn('local.overfull_roster_hold', overfullRosterHoldLogFields(state, hold));
   }
 
   // A list older than the last certified vote for a seat never beats the winner of that vote.

@@ -11,6 +11,7 @@ import {
 import { seatKey, seatLabelOf } from '../../crawlers/parsers/bodies/index.ts';
 import { directoryRow as makeDirectoryRow } from '../../sources/state-local-rosters/types.ts';
 import { MD_MANUAL } from '../../sources/state-local-rosters/md.ts';
+import { illinoisOfficials } from '../../sources/state-local-rosters/il-comptroller.ts';
 import { NC_NCARD_REGISTERS } from '../../sources/state-local-rosters/nc-ncard-registers.ts';
 import { TX_DALLAS_DEMOCRATIC_CHAIRS } from '../../sources/state-local-rosters/tx-party-batch5.ts';
 import { TX_OCA_ATTORNEYS } from '../../sources/state-local-rosters/tx-oca-attorneys.ts';
@@ -6014,5 +6015,322 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         'FL',
       ),
     ).toBeNull();
+  });
+
+  it('matches Township/Town/Plantation row-officer titles, Illinois Super./Treas., and NH village/fire/water district clerks without touching NJ Township Committee', () => {
+    // Township Treasurer, Township Fiscal Officer, Township Assessor across KS/MI/MN/ND/SD/OH/IL.
+    expect(canonicalRowOfficerFamily('Township Treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Township Fiscal Officer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Township Assessor')).toBe('assessor');
+    expect(canonicalRowOfficerFamily('Township Tax Collector')).toBe('tax_collector');
+    expect(canonicalRowOfficerFamily('Township Constable')).toBe('constable');
+    expect(canonicalRowOfficerFamily('Town First Constable')).toBe('constable');
+    expect(canonicalRowOfficerFamily('Town Justice of the Peace')).toBe('justice_of_the_peace');
+    expect(canonicalRowOfficerFamily('Plantation Clerk')).toBe('county_clerk');
+    expect(canonicalRowOfficerFamily('Plantation Treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Plantation Collector')).toBe('tax_collector');
+    expect(canonicalRowOfficerFamily('Village District Clerk')).toBe('county_clerk');
+    expect(canonicalRowOfficerFamily('Precinct Clerk')).toBe('county_clerk');
+    expect(canonicalRowOfficerFamily('District Clerk')).toBe('district_court_clerk');
+
+    // End-to-end township treasurer placement across KS, MI, MN, ND, SD, OH, IL.
+    for (const [state, officeTitle, printedTitle] of [
+      ['KS', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['MI', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['MN', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['ND', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['SD', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['OH', 'Fixture Township Fiscal Officer', 'Township Fiscal Officer'],
+      ['IL', 'Fixture Township Assessor', 'Township Assessor'],
+      ['ND', 'Fixture Township Assessor', 'Township Assessor'],
+      ['PA', 'Fixture Township Tax Collector', 'Township Tax Collector'],
+      ['PA', 'Fixture Township Constable', 'Township Constable'],
+      ['VT', 'First constable, Fixture town', 'Town First Constable'],
+      ['ME', 'Fixture Plantation Clerk', 'Plantation Clerk'],
+      ['ME', 'Fixture Plantation Treasurer', 'Plantation Treasurer'],
+      ['ME', 'Fixture Plantation Collector of Taxes', 'Plantation Collector'],
+    ] as const) {
+      const unitKey = `census:99${String(state.charCodeAt(0))}${String(state.charCodeAt(1))}`;
+      const unitName = state === 'ME' ? 'Fixture Plantation' : 'Fixture Township';
+      const unit = rowJurisdiction(unitKey, { name: unitName, state, kind: 'township' });
+      const slug = `${state.toLowerCase()}-fixture-${printedTitle.toLowerCase().replace(/[^a-z]+/gu, '-')}`;
+      const rawOffice = rowOffice(slug, {
+        jurisdiction_key: unitKey,
+        title: officeTitle,
+        office_type_id: 'township-officer',
+        seats: 1,
+        body_size: 1,
+        placeholder: false,
+      });
+      const rec: DirectoryOfficeRecord = {
+        slug,
+        title: officeTitle,
+        office_type_id: 'township-officer',
+        district_key: rawOffice.district_key,
+        seats: 1,
+        body_size: 1,
+        placeholder: false,
+        partisan: false,
+      };
+      const row = directoryHolderOf(
+        makeDirectoryRow({
+          directory: `${state.toLowerCase()}-townships`,
+          unit: { state, name: unitName, kind: 'township', county: null },
+          officeTitle: printedTitle,
+          holder: {
+            full: 'Elena Morales',
+            first: 'Elena',
+            middle: null,
+            last: 'Morales',
+            suffix: null,
+          },
+          selection: 'elected',
+          sourceUrl: 'https://fixture.example.gov/townships',
+          quote: `${unitName} | ${printedTitle} | Elena Morales`,
+          readOn: '2026-12-26',
+        }),
+      );
+      if (row === null) throw new Error(`expected holder for ${state} ${printedTitle}`);
+      const placed = placeDirectoryRows({
+        rows: [row],
+        units: [unit],
+        offices: [bodyOfficeOf({ ...rawOffice, unit_name: unitName })],
+        records: new Map([[slug, rec]]),
+        checkedAt: '2026-12-26T12:00:00.000Z',
+        today: '2026-12-26',
+      });
+      expect(
+        placed.holdings.map((h) => h.officeKey),
+        `${state} ${printedTitle}`,
+      ).toEqual([slug]);
+    }
+
+    // Vermont Town Justice of the Peace (`trial-judge` office type).
+    const vtUnit = rowJurisdiction('census:509901', {
+      name: 'Fixture town',
+      state: 'VT',
+      kind: 'township',
+    });
+    const vtJpSlug = 'vt-fixture-town-justice-of-the-peace';
+    const vtJpRaw = rowOffice(vtJpSlug, {
+      jurisdiction_key: vtUnit.source_key,
+      title: 'Justice of the peace, Fixture town',
+      office_type_id: 'trial-judge',
+      seats: 5,
+      body_size: 5,
+      placeholder: false,
+    });
+    const vtJpRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'vt-towns',
+        unit: { state: 'VT', name: 'Fixture town', kind: 'township', county: null },
+        officeTitle: 'Town Justice of the Peace',
+        holder: {
+          full: 'Caleb Foster',
+          first: 'Caleb',
+          middle: null,
+          last: 'Foster',
+          suffix: null,
+        },
+        selection: 'elected',
+        sourceUrl: 'https://fixture.vt.gov/town',
+        quote: 'Fixture town | Town Justice of the Peace | Caleb Foster',
+        readOn: '2026-12-26',
+      }),
+    );
+    if (vtJpRow === null) throw new Error('expected VT JP holder');
+    const vtPlaced = placeDirectoryRows({
+      rows: [vtJpRow],
+      units: [vtUnit],
+      offices: [bodyOfficeOf({ ...vtJpRaw, unit_name: vtUnit.name })],
+      records: new Map([
+        [
+          vtJpSlug,
+          {
+            slug: vtJpSlug,
+            title: vtJpRaw.title,
+            office_type_id: 'trial-judge',
+            district_key: vtJpRaw.district_key,
+            seats: 5,
+            body_size: 5,
+            placeholder: false,
+            partisan: false,
+          },
+        ],
+      ]),
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      today: '2026-12-26',
+    });
+    expect(vtPlaced.holdings.map((h) => h.officeKey)).toEqual([vtJpSlug]);
+
+    // Illinois township head `Super./Treas.` places onto Supervisor and is accepted by il-comptroller.
+    expect(isTownSupervisorTitle('Super./Treas.')).toBe(true);
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Super./Treas.', body_name: null, role: null, unit_name: 'Oak Township' },
+        'township',
+        'IL',
+      ),
+    ).toBe('member');
+    const headers = [
+      'County',
+      'UnitName',
+      'Description',
+      'Code',
+      'FirstName',
+      'LastName',
+      'Title',
+      'CEOFName',
+      'CEOLName',
+      'CEOTitle',
+      'CFOFName',
+      'CFOLName',
+      'CFOTitle',
+      'PAFName',
+      'PALName',
+      'PATitle',
+      'TIFFName',
+      'TIFLName',
+      'TIFTitle',
+      'FOIAFName',
+      'FOIALName',
+      'FOIATitle',
+      ...Array.from({ length: 48 }, (_, i) => `Extra${String(i + 1)}`),
+    ];
+    const rowCells = new Array<string>(70).fill('');
+    rowCells[0] = 'Adams';
+    rowCells[1] = 'Oak';
+    rowCells[2] = 'Township';
+    rowCells[3] = '001/002/01';
+    rowCells[7] = 'Jordan';
+    rowCells[8] = 'Vance';
+    rowCells[9] = 'Super./Treas.';
+    const ilParsed = illinoisOfficials(`${headers.join(',')}\n${rowCells.join(',')}`);
+    expect(ilParsed).toEqual([
+      expect.objectContaining({
+        unit: 'Oak',
+        kind: 'Township',
+        title: 'Super./Treas.',
+        first: 'Jordan',
+        last: 'Vance',
+      }),
+    ]);
+
+    // Critical guard: New Jersey Township Committee keeps "Township" intact and places as member.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Township Committee',
+          body_name: 'Township Committee',
+          role: null,
+          unit_name: 'Cedar Township',
+        },
+        'township',
+        'NJ',
+      ),
+    ).toBe('member');
+
+    // New Hampshire 64 village/water/fire districts: Clerk never lands on Commissioners board.
+    const nhUnit = rowJurisdiction('census:330901', {
+      name: 'New Hampton Village Precinct',
+      state: 'NH',
+      kind: 'special_district',
+    });
+    const nhCommRaw = rowOffice('nh-new-hampton-commissioner', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Commissioner, New Hampton Village Precinct',
+      office_type_id: 'water-district-board',
+      seats: 3,
+      body_size: 3,
+      placeholder: false,
+    });
+    const nhClerkRaw = rowOffice('nh-new-hampton-clerk', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Clerk, New Hampton Village Precinct',
+      office_type_id: 'special-district-other',
+      seats: 1,
+      body_size: 1,
+      placeholder: false,
+    });
+    const nhTreasRaw = rowOffice('nh-new-hampton-treasurer', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Treasurer, New Hampton Village Precinct',
+      office_type_id: 'special-district-other',
+      seats: 1,
+      body_size: 1,
+      placeholder: false,
+    });
+    const nhModRaw = rowOffice('nh-new-hampton-moderator', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Moderator, New Hampton Village Precinct',
+      office_type_id: 'special-district-other',
+      seats: 1,
+      body_size: 1,
+      placeholder: false,
+    });
+    const nhOffices = [nhCommRaw, nhClerkRaw, nhTreasRaw, nhModRaw].map((o) =>
+      bodyOfficeOf({ ...o, unit_name: nhUnit.name }),
+    );
+    expect(nhOffices.every((o) => o.label === null)).toBe(true);
+    const nhRecords = new Map<string, DirectoryOfficeRecord>(
+      [nhCommRaw, nhClerkRaw, nhTreasRaw, nhModRaw].map((o) => [
+        o.slug,
+        {
+          slug: o.slug,
+          title: o.title,
+          office_type_id: o.office_type_id,
+          district_key: o.district_key,
+          seats: o.seats,
+          body_size: o.body_size ?? o.seats,
+          placeholder: false,
+          partisan: false,
+        },
+      ]),
+    );
+    const nhRow = (officeTitle: string, full: string) => {
+      const [first = full, last = 'Fixture'] = full.split(' ');
+      const holder = directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'nh-village-districts',
+          unit: {
+            state: 'NH',
+            name: 'New Hampton Village Precinct',
+            kind: 'special_district',
+            county: null,
+          },
+          officeTitle,
+          holder: { full, first, middle: null, last, suffix: null },
+          selection: 'elected',
+          sourceUrl: 'https://fixture.nh.gov/precinct',
+          quote: `New Hampton Village Precinct | ${officeTitle} | ${full}`,
+          readOn: '2026-12-26',
+        }),
+      );
+      if (holder === null) throw new Error(`expected NH holder for ${officeTitle}`);
+      return holder;
+    };
+    const nhPlaced = placeDirectoryRows({
+      rows: [
+        nhRow('Clerk, New Hampton Village Precinct', 'Hannah Patel'),
+        nhRow('Treasurer, New Hampton Village Precinct', 'Devon Brooks'),
+        nhRow('Moderator, New Hampton Village Precinct', 'Priya Nair'),
+        nhRow('Commissioner, New Hampton Village Precinct', 'Caleb Foster'),
+      ],
+      units: [nhUnit],
+      offices: nhOffices,
+      records: nhRecords,
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      today: '2026-12-26',
+    });
+    expect(
+      nhPlaced.holdings
+        .map((h) => [h.name, h.officeKey] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['Caleb Foster', 'nh-new-hampton-commissioner'],
+      ['Devon Brooks', 'nh-new-hampton-treasurer'],
+      ['Hannah Patel', 'nh-new-hampton-clerk'],
+      ['Priya Nair', 'nh-new-hampton-moderator'],
+    ]);
   });
 });
