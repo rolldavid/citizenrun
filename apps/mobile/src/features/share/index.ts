@@ -4,7 +4,7 @@
 export { openShare, useShare } from './view-models/share-store';
 export { ShareButton } from './components/share-button';
 export type { ShareButtonProps } from './components/share-button';
-export { SeatLine, useSeatOffered } from './components/seat-line';
+export { SeatLine, useSeatOffer } from './components/seat-line';
 export { endSeatLine, offerSeat } from './view-models/seat-line';
 export { ShareRow } from './components/share-row';
 export type { ShareRowProps } from './components/share-row';

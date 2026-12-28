@@ -11,7 +11,8 @@ import { Button } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
-import { endSeatLine, followSeatPage, useSeatLine } from '../view-models/seat-line';
+import { followSeatPage, useSeatPlace } from '../view-models/seat-line';
+import type { SeatPlace } from '../view-models/seat-line';
 import { openShare } from '../view-models/share-store';
 
 const LINE: ViewStyle = {
@@ -21,16 +22,20 @@ const LINE: ViewStyle = {
   columnGap: space.x1,
 };
 
-/** Whether the line stands under this office now; the page then holds its other notice back. */
-export function useSeatOffered(officeId: string): boolean {
-  const stands = useSeatLine(officeId);
-  return useSharesOpen() && stands;
+/**
+ * What stands in the line's place under this office, where somebody `canRun` for it. Where the line
+ * stands or has stood, the page holds its other notice back: it asks for one thing alone.
+ */
+export function useSeatOffer(officeId: string, canRun: boolean): SeatPlace {
+  const place = useSeatPlace(officeId);
+  const open = useSharesOpen();
+  return place === 'line' && !(open && canRun) ? null : place;
 }
 
-/** "Know someone who should run?", with the seat's share beside it. It goes with the page and with a press. */
+/** "Know someone who should run?", with the seat's share beside it. It goes with the page. */
 export function SeatLine({ office }: { office: OfficeSummary }): JSX.Element {
   const { t } = useTranslation('share');
-  useEffect(followSeatPage, []);
+  useEffect(() => followSeatPage(office.id), [office.id]);
   return (
     <View style={LINE} role="status" testID="share.seat-line">
       <Text role="caption" tone="secondary">
@@ -41,7 +46,7 @@ export function SeatLine({ office }: { office: OfficeSummary }): JSX.Element {
         size="sm"
         label={t('seat.share')}
         onPress={() => {
-          if (openShare(officeShareTarget(office))) endSeatLine();
+          openShare(officeShareTarget(office));
         }}
         testID="share.seat-line-button"
       />

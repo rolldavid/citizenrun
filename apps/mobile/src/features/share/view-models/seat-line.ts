@@ -3,32 +3,43 @@ import { useSyncExternalStore } from 'react';
 import { sharesOpen } from '@/lib/shares-open';
 
 // The one line after a person follows an office, which offers its seat to be shared: once in a visit,
-// the first time, and never about a person, a vote or money.
+// and never about a person, a vote or money. A follow asks for it; only a page that draws it spends it,
+// so a follow in the feed or of an office nobody can file for leaves it to the next one.
 
-let offered: string | null = null;
+type Line = {
+  /** The office the line is asked for; null for none. */
+  asked: string | null;
+  /** The office whose page drew the line: the visit's one chance is spent there. */
+  drawnOn: string | null;
+};
+
+const NONE: Line = { asked: null, drawnOn: null };
+
+let line = NONE;
 const listeners = new Set<() => void>();
 
-function change(officeId: string | null): void {
-  offered = officeId;
+function change(next: Partial<Line>): void {
+  line = { ...line, ...next };
   for (const listener of [...listeners]) listener();
 }
 
-/** Asks for the line under the office just followed; the visit's first office alone gets it. */
+/** Asks for the line under the office just followed, until it was drawn once in the visit. */
 export function offerSeat(officeId: string): void {
-  if (offered === null && sharesOpen()) change(officeId);
+  if (line.drawnOn === null && sharesOpen()) change({ asked: officeId });
 }
 
-/** Takes the line away, for the rest of the visit too. */
+/** Takes the line away: its office is no longer followed, or its page has gone. */
 export function endSeatLine(): void {
-  if (offered !== null) change('');
+  if (line.asked !== null) change({ asked: null });
 }
 
 let leaving: ReturnType<typeof setTimeout> | null = null;
 
 /** Follows the page that draws the line: it goes with the page, and stays where the page is only drawn anew. */
-export function followSeatPage(): () => void {
+export function followSeatPage(officeId: string): () => void {
   if (leaving !== null) clearTimeout(leaving);
   leaving = null;
+  change({ drawnOn: officeId });
   return () => {
     leaving = setTimeout(endSeatLine, 0);
   };
@@ -36,7 +47,7 @@ export function followSeatPage(): () => void {
 
 /** Test seam: a new visit. */
 export function resetSeatLine(): void {
-  change(null);
+  change(NONE);
 }
 
 function subscribe(listener: () => void): () => void {
@@ -46,11 +57,18 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** Whether the line stands on this office's page. */
-export function useSeatLine(officeId: string): boolean {
+/** What the place of the line on an office's page holds: the line, nothing once it has stood there, or null. */
+export type SeatPlace = 'line' | 'empty' | null;
+
+function placeOn(officeId: string): SeatPlace {
+  if (line.asked === officeId) return 'line';
+  return line.drawnOn === officeId ? 'empty' : null;
+}
+
+export function useSeatPlace(officeId: string): SeatPlace {
   return useSyncExternalStore(
     subscribe,
-    () => offered === officeId,
-    () => false,
+    () => placeOn(officeId),
+    () => null,
   );
 }

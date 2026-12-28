@@ -52,7 +52,7 @@ import type {
 import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
-import { SeatLine, useSeatOffered } from '@/features/share';
+import { SeatLine, useSeatOffer } from '@/features/share';
 import { RaceOutsideBlock } from '@/features/track-record';
 import { nextDayIn, useNow } from '@/lib/now';
 import { raceOutsideOf } from '@/lib/view-models/listed-money';
@@ -341,13 +341,13 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
   // The card never hangs past the page's end.
   const columns: ViewStyle = wide ? { ...frame.columns, minHeight: cardHeight } : frame.columns;
   // The nudge of a person who can follow. A visitor follows nothing before they have an account.
-  // One notice at a time: the app's own waits for another page while the seat is offered to be shared.
-  // It is offered only where somebody can still file for it, or will.
+  // The page asks one thing: where the seat was offered to be shared, the app's own notice waits for
+  // another page. The seat is offered only where somebody can still file for it, or will.
   const canRun =
     office.retiredAt === null && office.endedOn === null && office.filingStatus !== 'closed';
-  const seatOffered = useSeatOffered(office.id) && canRun;
+  const seat = useSeatOffer(office.id, canRun);
   const nudge =
-    data.publicPage !== null ? null : seatOffered ? (
+    data.publicPage !== null || seat === 'empty' ? null : seat === 'line' ? (
       <SeatLine office={office} />
     ) : (
       <NudgeSlot slot="after_follow_office" eligible={true} />
