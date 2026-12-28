@@ -1,4 +1,9 @@
-import { governmentEndedOnSql, personTakenDown, pastHolderSuppressed } from '@citizenrun/db';
+import {
+  governmentEndedOnSql,
+  pastHolderSuppressed,
+  personTakenDown,
+  standingPerson,
+} from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   addressOf,
@@ -22,9 +27,11 @@ import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { GOVERNMENT_SITES_SQL, ownSitesSql } from '../civic/own-site.ts';
 import { personNames } from '../civic/person-summary.ts';
+import { nicknamePairsOf } from './incoming-winners.ts';
 import { holderNameProof } from './office-detail.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 import { takenDownNames } from './taken-down-names.ts';
+import { mayBePerson, wordsOfNames } from './winner-names.ts';
 
 // Who held an office before: the seats with a last day (T-officeholders) and the terms known from lists
 // and registers (T-office_past_terms), as one list, the newest first. A name without a page stands
@@ -77,9 +84,10 @@ function newestFirst(a: Key, b: Key): number {
 
 async function readRows(db: Db, officeId: string, today: string): Promise<Row[]> {
   const governmentEndedOn = governmentEndedOnSql('j', sql`${today}::date`);
-  // index: office_past_terms_office; officeholders_office; people_pkey, offices_pkey, jurisdictions_pkey
+  // index: office_past_terms_office; officeholders_office; people_pkey, offices_pkey, jurisdictions_pkey;
+  // suppressions_target_key (prefix)
   return db.execute<Row>(
-    sql`select t.id, t.name, t.person_id as "personId", t.seat_label as "seatLabel",
+    sql`select t.id, t.name, p.id as "personId", t.seat_label as "seatLabel",
                t.first_listed as "firstListed", t.last_listed as "lastListed",
                t.next_listed as "nextListed", t.basis, t.chosen,
                t.source_url as "sourceUrl", t.next_source_url as "nextSourceUrl", t.quote,
@@ -88,12 +96,14 @@ async function readRows(db: Db, officeId: string, today: string): Promise<Row[]>
                null::text[] as "ownSites", null::text[] as "governmentSites"
         from office_past_terms t
         join offices o on o.id = t.office_id
-        left join people p on p.id = t.person_id
+        left join people p on p.id = ${standingPerson(sql`t.person_id`)}
         where t.office_id = ${officeId}::uuid
           and not ${pastHolderSuppressed(sql`t.source_key`)}
-          and (t.person_id is null
-               or not (${personTakenDown(sql`t.person_id`)}
-                       or (p.merged_into is not null and ${personTakenDown(sql`p.merged_into`)})))
+          and (p.id is null
+               or not (${personTakenDown(sql`p.id`)}
+                       or exists (select 1 from suppressions x
+                                  where x.target_table = 'officeholders' and x.field = '*'
+                                    and starts_with(x.target_key, o.source_key || '|' || p.source_key || '|'))))
         union all
         select oh.id, p.name, oh.person_id, oh.seat_label, oh.since::text, oh.until::text, null, 'seat',
                null, null, null, null, null, o.source_key, oh.field_meta,
@@ -154,7 +164,12 @@ async function pastHolderRows(db: Db, officeId: string, today: string): Promise<
     readHolders(db, officeId, today),
     takenDownNames(db, officeKey),
   ]);
-  const hidden = takenDown?.flatMap((person) => [person.name, ...person.aliases]) ?? [];
+  const hidden = takenDown ?? [];
+  const named = read.filter((row) => row.personId === null).map((row) => row.name);
+  const nicknames =
+    named.length === 0 || hidden.length === 0
+      ? new Set<string>()
+      : await nicknamePairsOf(db, wordsOfNames(named, hidden));
   const seats = read.filter((row) => row.basis === 'seat');
   return read
     .filter(
@@ -164,7 +179,8 @@ async function pastHolderRows(db: Db, officeId: string, today: string): Promise<
         ) &&
         // A name without a page can be that of anybody a takedown keeps out.
         (row.personId !== null ||
-          (takenDown !== null && !hidden.some((name) => mayBeOneHolder(name, row.name)))) &&
+          (takenDown !== null &&
+            !hidden.some((person) => mayBePerson(row.name, person, nicknames)))) &&
         (row.basis === 'seat' || !toldBySeat(row, seats)),
     )
     .sort((a, b) => newestFirst(keyOf(a), keyOf(b)));

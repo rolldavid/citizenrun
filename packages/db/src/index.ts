@@ -160,7 +160,7 @@ export {
   vacancyAwaitsChoiceSql,
 } from './sql/open-seat.ts';
 export { closestContestSql, shortTermSeatSql, wholeElectorateSql } from './sql/result-seat.ts';
-export { personTakenDown } from './sql/taken-down.ts';
+export { personTakenDown, standingPerson } from './sql/taken-down.ts';
 export { liveSeatFactsSql } from './sql/seat-facts.ts';
 export type { SeatFactRow } from './sql/seat-facts.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';

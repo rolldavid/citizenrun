@@ -2,7 +2,7 @@ import { bodyOfOffice, mayBeOneHolder, roleIsOpen, roleStands } from '@citizenru
 import type { BHolderRole } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
 import { recordLeftOut, refuseRow } from './stage.ts';
 import type { StageReport } from './stage.ts';
 
@@ -16,7 +16,7 @@ const PAGE_ROWS = 1000;
 const FILES = ['person_facts', 'office_past_terms', 'person_merges'] as const;
 
 /** Runs a statement that deletes or updates rows and answers how many. */
-async function written(db: Db, statement: SQL): Promise<number> {
+async function written(db: Db | Tx, statement: SQL): Promise<number> {
   const [row] = await db.execute<{ n: number }>(
     sql`with done as (${statement} returning 1) select count(*)::int as n from done`,
     'objects',
@@ -26,7 +26,7 @@ async function written(db: Db, statement: SQL): Promise<number> {
 
 /** Takes the staged rows a query of lines names out of `file` and counts them. */
 async function refuseWhere(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   report: StageReport,
   input: { readonly file: string; readonly reason: string; readonly where: SQL },
@@ -55,7 +55,7 @@ function nowhere(bundleId: string, file: 'people' | 'offices', key: SQL): SQL {
  * An office of the edition alone counts where it has the file, since the others are retired by it.
  */
 export async function refusePeopleRows(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   files: ReadonlySet<string>,
   report: StageReport,
@@ -97,6 +97,7 @@ export async function refusePeopleRows(
                             and k.file = 'offices' and k.source_key = ${office})`
         : sql`not exists (select 1 from offices k where k.source_key = ${office})`,
     });
+    await refuseTakenDown(db, bundleId, report);
     // index: bundle_rows pkey (bundle_id, file prefix); bundle_rows_key; people_source_key_key
     const unlinked = await written(
       db,
@@ -112,6 +113,29 @@ export async function refusePeopleRows(
   }
 }
 
+/**
+ * Leaves out the past terms that name, by key, somebody a takedown keeps out: the person, the page they
+ * were joined to, or their seat in the office. The name alone would show them again.
+ */
+async function refuseTakenDown(db: Db | Tx, bundleId: string, report: StageReport): Promise<void> {
+  // index: suppressions_target_key; people_source_key_key; no index for people.merged_into: one read
+  // for each step of a chain
+  await refuseWhere(db, bundleId, report, {
+    file: 'office_past_terms',
+    reason: 'taken_down',
+    where: sql`(r.data ->> 'person_key') in (
+        with recursive gone (id, key) as (
+          select p.id, x.target_key from suppressions x left join people p on p.source_key = x.target_key
+          where x.target_table = 'people' and x.field = '*' and p.claimed_by is null
+          union
+          select p.id, p.source_key from gone g join people p on p.merged_into = g.id)
+        select key from gone)
+      or ((r.data ->> 'office_key') || '|' || (r.data ->> 'person_key')) in (
+        select regexp_replace(x.target_key, '[|][^|]*$', '') from suppressions x
+        where x.target_table = 'officeholders' and x.field = '*')`,
+  });
+}
+
 type TermRow = {
   line: number;
   name: string;
@@ -121,7 +145,7 @@ type TermRow = {
 
 /** Leaves out the past terms of whoever holds the office today, by their key or by their name. */
 async function refusePresentHolders(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   holdersStaged: boolean,
   report: StageReport,
@@ -192,7 +216,7 @@ type RolesRow = {
  * role of a body in which two people have one: only one of them can preside, and nothing says who.
  */
 export async function fitRoles(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   report: StageReport,
   today: string,

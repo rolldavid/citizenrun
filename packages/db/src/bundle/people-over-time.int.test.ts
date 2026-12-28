@@ -321,6 +321,41 @@ describe('the past terms of an office', () => {
     expect((await terms()).map((row) => row.name)).toEqual(['Alex Example', 'Fixture Holder 002']);
   });
 
+  it('never name by key somebody a takedown keeps out, whatever name they give', async () => {
+    const db = getTestDb();
+    const [gone, before, seat] = [holderKey(2), holderKey(3), holderKey(4)];
+    await load(0, {});
+    // One page was joined to the page that was taken down, and one lost the seat alone.
+    await db.execute(
+      sql`update people set merged_into = (select id from people where source_key = ${gone})
+          where source_key = ${before}`,
+    );
+    for (const [table, key] of [
+      ['people', gone],
+      ['officeholders', `${SEAT}|${seat}|2001-01-01`],
+    ] as const) {
+      await db.execute(
+        sql`insert into suppressions (id, target_table, target_key, reason)
+            values (${newId()}::uuid, ${table}, ${key}, 'other')`,
+      );
+    }
+    const others = { office_key: 'zz-fixture-seat-002', person_key: seat };
+    const { result } = await load(1, {
+      terms: [
+        term('Bo Sample', { person_key: gone }),
+        term('Cy Instance', { person_key: before }),
+        term('Di Specimen', { person_key: seat }),
+        term('Di Specimen', others),
+        term('Alex Example'),
+      ],
+    });
+    expect(result.stats.refused_rows?.office_past_terms).toEqual({ taken_down: 3 });
+    expect(await terms()).toEqual([
+      { name: 'Alex Example', last: '2003', person: null },
+      { name: 'Di Specimen', last: '2003', person: seat },
+    ]);
+  });
+
   it('stop an edition that has lost many of them', async () => {
     const many = Array.from({ length: 30 }, (_, n) =>
       term('Alex Example', {

@@ -1,6 +1,7 @@
 import { officePastTerms, people } from '@citizenrun/db';
 import type { NewOfficePastTermRow } from '@citizenrun/db';
 import {
+  insertGivenNameAlias,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -227,6 +228,51 @@ describe('the past holders of an office', () => {
       expect(body).not.toContain('Kim Fixture');
       expect(body).not.toContain('Alex Example');
     }
+  });
+
+  it('leave out every usual form of the name of somebody taken down', async () => {
+    const { db } = testApp.deps;
+    await insertGivenNameAlias(db, { canonical: 'william', alias: 'bill' });
+    const forms = ['William Miller', 'Bill Miller', 'W. Miller', 'William Miller Jr.'];
+    for (const [n, name] of [...forms, 'William Q. Miller', 'MILLER WILLIAM'].entries()) {
+      await term(name, String(1990 + n));
+    }
+    await term('Wanda Miller', '1989');
+    await term('William Mills', '1988');
+    const gone = await insertPerson(db, { name: 'William Miller' });
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: gone.sourceKey,
+      field: '*',
+    });
+    expect(namesOf(await past())).toEqual(['Wanda Miller', 'William Mills']);
+  });
+
+  it('leave out a term of a page that leads, by any number of steps, to one taken down', async () => {
+    const { db } = testApp.deps;
+    const last = await insertPerson(db, { name: 'Carla Miller' });
+    const between = await insertPerson(db, { name: 'Bea Miller', mergedInto: last.id });
+    const first = await insertPerson(db, { name: 'Anna Miller', mergedInto: between.id });
+    await term('Anna Miller', '2003', { personId: first.id });
+    expect((await past()).items).toMatchObject([{ person: { id: last.id, slug: last.slug } }]);
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: last.sourceKey,
+      field: '*',
+    });
+    expect(await past()).toEqual({ items: [], count: 0, nextCursor: null });
+  });
+
+  it('leave out a term of somebody whose seat in the office was taken down', async () => {
+    const { db } = testApp.deps;
+    const person = await insertPerson(db, { name: 'Rosa Vale' });
+    await term('R. Vale', '2003', { personId: person.id });
+    await insertSuppression(db, {
+      targetTable: 'officeholders',
+      targetKey: `${office.sourceKey}|${person.sourceKey}|2001-01-01`,
+      field: '*',
+    });
+    expect(namesOf(await past())).toEqual([]);
   });
 
   it('name nobody without a page where a seat was taken down that nobody can be matched to', async () => {
