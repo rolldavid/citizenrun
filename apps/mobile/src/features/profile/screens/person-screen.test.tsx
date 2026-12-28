@@ -911,7 +911,7 @@ describe('PersonScreenView', () => {
     // The page has one sheet, whatever opened it.
     expect(screen.getAllByTestId('common.field-proof-sheet')).toHaveLength(1);
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);
     });
@@ -1026,7 +1026,7 @@ describe('PersonScreenView', () => {
     ).toBe('https://wrencounty.example/elections/calendar');
     // Another tile takes the same sheet over.
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);
     });

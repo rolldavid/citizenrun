@@ -366,7 +366,7 @@ describe('WinPath', () => {
     );
     // Closing the sheet tells the page that bound the proof.
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     // The keyboard presses a sentence as a pointer does.
     fireEvent.keyDown(screen.getByTestId(`${props.testID}-headline-2`), { key: 'Enter' });

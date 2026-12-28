@@ -316,7 +316,7 @@ describe('RunPlanScreenView', () => {
     };
     const pressEscape = (): void => {
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     };
     beforeEach(() => {
       vi.useFakeTimers();
@@ -2028,7 +2028,7 @@ describe('RunPlanScreenView', () => {
   it('the filing question hands each answer to the plan', () => {
     const pressEscape = (): void => {
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     };
     const answers = [
       ['run.survey-yes', 'yes'],
@@ -2071,7 +2071,7 @@ describe('RunPlanScreenView', () => {
     };
     const pressEscape = (): void => {
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     };
     const onWithdraw = vi.fn();
     const onSetPublic = vi.fn();

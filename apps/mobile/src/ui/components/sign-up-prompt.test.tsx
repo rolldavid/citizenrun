@@ -102,7 +102,7 @@ describe('SignUpPrompt', () => {
     fireEvent.click(screen.getByTestId(`${STATES.run.testID}-close`));
     expect(onClose).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 

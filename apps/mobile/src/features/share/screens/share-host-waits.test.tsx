@@ -141,7 +141,7 @@ const busy = (testID: string): boolean =>
 const WAYS = {
   Escape: () => {
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
   },
   'a press beside it': () => fireEvent.click(screen.getByTestId('page.sheet-scrim')),
   'its own button': () => fireEvent.click(screen.getByTestId('page.sheet-grabber')),
