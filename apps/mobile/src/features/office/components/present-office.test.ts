@@ -228,7 +228,7 @@ describe('the notices', () => {
     source?.onPress?.();
     expect(page.openSources).toHaveBeenCalledWith(expect.any(String), [
       expect.objectContaining({
-        fields: 'When the election is held',
+        covers: 'When the election is held',
         quote: expect.stringContaining('January or February') as string,
       }),
     ]);
