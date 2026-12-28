@@ -1131,5 +1131,11 @@ export function unitOffices(
   if (drafts.length === 0) {
     return placeholder();
   }
+  // A city whose template entries add a separately elected mayor (or other officer) without any
+  // governing-body council entry still retains its step-3 council placeholder so adding a mayor
+  // never removes a city's council office.
+  if (unit.kind === 'city' && !drafts.some((d) => d.office.office_type_id === 'city-council')) {
+    drafts.push(placeholderOffice(unit));
+  }
   return { drafts, fallbacks, staggerUnmapped, outcome: 'offices' };
 }

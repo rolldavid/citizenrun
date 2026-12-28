@@ -883,4 +883,21 @@ describe('inventoryOffices', () => {
     expect(out.offices).toHaveLength(1);
     expect(out.offices[0]?.title).toBe('Acadia Parish Constable, Ward 2');
   });
+
+  it('never creates a duplicate mayor or drops a council placeholder when a modeled template mayor already exists', () => {
+    const out = plan({
+      rows: [MAYOR],
+      unitOffices: new Map([
+        [
+          CITY.key,
+          [
+            office('zz-fixture-city-mayor', 'mayor', 'template'),
+            office('zz-fixture-city', 'city-council', 'placeholder'),
+          ],
+        ],
+      ]),
+    });
+    expect(out.offices).toEqual([]);
+    expect(out.replacedPlaceholders).toEqual([]);
+  });
 });
