@@ -15,7 +15,7 @@ import { Icon } from './icon';
 import { List } from './list';
 import type { ListProps } from './list';
 import { ListEdgeRoom } from './list-side-room';
-import { mediaGridLayout, squareCorners } from './media-grid-layout';
+import { atWindowEdges, mediaGridLayout, squareCorners } from './media-grid-layout';
 import { GridSkeletons } from './media-grid-loading';
 import { Pressable } from './pressable';
 import { SharedItemCard } from './shared-item-card';
@@ -49,7 +49,8 @@ type PhotoCell = {
 
 export type MediaGridProps = {
   /**
-   * Default 'tiles': rounded 4:5 cells, each by itself. 'squares': square cells that stand close
+   * Default 'tiles': 4:5 cells, each by itself, rounded except where the grid runs across a
+   * phone's whole window. 'squares': square cells that stand close
    * together as one shape, rounded at its outer corners from medium up and edge to edge on a phone.
    */
   form?: 'tiles' | 'squares';
@@ -89,6 +90,8 @@ const CELL_RATIO = 4 / 5;
 const RING_ROOM = rule.focus + rule.focusGap;
 
 const ROOT: ViewStyle = { flex: 1, alignSelf: 'stretch' };
+// The line of a cell under a pointer or with the focus. Where the focus ring is drawn inside the
+// cell it lies on that ring, over what the cell shows, and is drawn as the ring.
 const OUTLINE: ViewStyle = {
   position: 'absolute',
   top: 0,
@@ -119,6 +122,8 @@ type CellShape = {
   box: Pick<ViewStyle, 'width' | 'aspectRatio'>;
   corners: ViewStyle;
   ring: number;
+  /** The grid touches the window's edges, which would cut a ring round a cell. */
+  ringInside: boolean;
 };
 // Typed by what it holds: the same box is the style of a view and of an image.
 const PHOTO = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
@@ -201,6 +206,7 @@ function CanvasCellView({
           // MO-press moves the whole cell, above; the link's own box stays still over it.
           feedback="none"
           radius={shape.ring}
+          ringInside={shape.ringInside}
           testID={testID}
         >
           {({ pressed: down, hovered, focused }) => (
@@ -210,7 +216,15 @@ function CanvasCellView({
                 <HoverReport id={cell.id} onHover={onHover} />
               ) : null}
               {hovered || focused || marked ? (
-                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.text }]} />
+                <View
+                  style={[
+                    OUTLINE,
+                    shape.corners,
+                    focused && shape.ringInside
+                      ? { borderWidth: rule.focus, borderColor: theme.color.focusRing }
+                      : { borderColor: theme.color.text },
+                  ]}
+                />
               ) : null}
             </View>
           )}
@@ -274,6 +288,7 @@ function PhotoCellView({
       hover="none"
       feedback="move"
       radius={shape.ring}
+      ringInside={shape.ringInside}
       testID={testID}
     >
       {({ hovered, focused }) => (
@@ -314,7 +329,15 @@ function PhotoCellView({
               </View>
             )}
             {hovered || focused ? (
-              <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
+              <View
+                style={[
+                  OUTLINE,
+                  shape.corners,
+                  focused && shape.ringInside
+                    ? { borderWidth: rule.focus, borderColor: theme.color.focusRing }
+                    : { borderColor: theme.color.rule },
+                ]}
+              />
             ) : null}
           </View>
         </HeroSourceView>
@@ -382,6 +405,10 @@ export function MediaGrid({
 
   const { cellWidth, narrow: tight } = mediaGridLayout({ width, columns, gap });
   const narrow = tight && !square;
+  // Tiles that touch the window's edges have square corners, as a phone's squares have.
+  const touches = atWindowEdges(layout, width);
+  const flush = !square && touches;
+  const corner = flush ? radius.none : radius.row;
   // Where cells are narrow a canvas is drawn as its row card and a photo keeps its cell: a grid
   // that is given photos alone waits, and loads more, in the shape of cells.
   const rows = narrow && (cells.length === 0 || cells.some((cell) => cell.kind === 'canvas'));
@@ -398,6 +425,7 @@ export function MediaGrid({
             narrow={rows}
             gap={gap}
             square={square}
+            flush={flush}
           />
         </View>
       </View>
@@ -417,11 +445,13 @@ export function MediaGrid({
           box: { width: cellWidth, aspectRatio: 1 },
           corners: squareCorners({ index, count: items.length, columns, radius: outer }),
           ring: radius.none,
+          ringInside: touches,
         }
       : {
           box: { width: cellWidth, aspectRatio: CELL_RATIO },
-          corners: { borderRadius: radius.row },
-          ring: radius.row,
+          corners: { borderRadius: corner },
+          ring: corner,
+          ringInside: touches,
         };
   return (
     <View style={ROOT} testID={testID} onLayout={onLayout}>

@@ -34,6 +34,8 @@ export const EXPLORE_TEST_IDS = {
   controlRow: 'explore.control-row',
   listRows: 'explore.list-rows',
   searchField: 'explore.search-field',
+  /** Says which result Enter opens, to a screen reader. */
+  searchNext: 'explore.search-next',
   searchCancel: 'explore.search-cancel',
   searchResults: 'explore.search-results',
   searchPlace: 'explore.search-place',

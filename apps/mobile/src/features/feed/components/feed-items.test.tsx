@@ -396,9 +396,9 @@ it('the suggestions module with an office', () => {
   );
   const row = within(module).getByTestId(`feed.suggestions-row-${office.id}`);
   expect(within(row).getByText('Fixture Town Council, Fixture Second County')).toBeTruthy();
-  expect(within(row).getByText('Like offices you follow or bookmark')).toBeTruthy();
+  expect(within(row).getByText('Similar to your offices')).toBeTruthy();
   expect(row.getAttribute('aria-label')).toBe(
-    'Fixture Town Council, Fixture Second County. Like offices you follow or bookmark',
+    'Fixture Town Council, Fixture Second County. Similar to your offices',
   );
   expect(row.getAttribute('href')).toBe(`/office/${office.slug}`);
   const button = within(module).getByTestId(`feed.suggestions-${office.id}`);

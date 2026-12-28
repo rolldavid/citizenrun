@@ -22,11 +22,10 @@ import { CardShell } from './card-shell';
 import { CarouselPagerButtons, useHoverOrFocusWithin } from './carousel-pager';
 import { useListItemFocus } from './list';
 import { SCROLL_SETTLE_MS } from './list-video';
-import { OfficeMeta } from './office-card';
+import { CardSource, OfficeMeta } from './office-card';
 import type { OfficeCardProps } from './office-card';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
-import { SourceLink } from './source-link';
 import type { SourceLinkProps } from './source-link';
 import { Text } from './text';
 
@@ -51,8 +50,6 @@ export type SpotlightCarouselProps = {
   pages: readonly SpotlightPage[];
   /** The title page's one button, which moves to the first office. */
   titleAction: { label: string };
-  /** Where the set's offices are: the title page's line under the row. */
-  scopeLine: string;
   /** The title page's source row. */
   source: Omit<SourceLinkProps, 'testID'>;
   onOpenMenu: (() => void) | null;
@@ -176,8 +173,8 @@ function PagerPage({
  * C-SpotlightCarousel: a set of offices under one title page, in one card whose box pages
  * sideways. Pages snap, one a swipe, and nothing moves inside a canvas (MO-carousel). The header,
  * the action row and the meta rows are the page in view's, and cut to it when a page settles: the
- * title page has the one button that moves to the first office, the scope line and the set's
- * source row; an office page has that office's row and meta rows. The box is a group named by the
+ * title page has the one button that moves to the first office and the set's source row, and where
+ * the set's offices are is on its canvas alone; an office page has that office's row and meta rows. The box is a group named by the
  * position, the page in view is its one element, and a page that comes into view by a swipe or a
  * press is said once. A page's press target stands just inside the page, so the ring round the one
  * a keyboard reached shows inside the pager. From the medium shell up, where there is room beside the box, two pager
@@ -187,7 +184,6 @@ function PagerPage({
 export function SpotlightCarousel({
   pages,
   titleAction,
-  scopeLine,
   source,
   onOpenMenu,
   onPageChange,
@@ -438,12 +434,7 @@ export function SpotlightCarousel({
         }
         meta={
           office === null ? (
-            <>
-              <Text role="caption" testID={`${testID}-scope`}>
-                {scopeLine}
-              </Text>
-              <SourceLink {...source} testID={`${testID}-source`} />
-            </>
+            <CardSource {...source} testID={`${testID}-source`} />
           ) : (
             <OfficeMeta
               key={index}

@@ -315,7 +315,7 @@ describe('DeadlineBlock', () => {
     }
     expect(litOf(ring)).toBe(12);
     // The ring and its lines stand on the progress card's frame.
-    const card = ring.parentElement?.parentElement;
+    const card = ring.parentElement?.parentElement?.parentElement;
     expect(card?.style.borderRadius).toBe(`${String(radius.card)}px`);
     expect(card?.style.boxShadow).toBe(drawnShadow('light', 'card'));
     const headline = within(block).getByText('12 days left to file');

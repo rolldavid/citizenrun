@@ -1,4 +1,9 @@
-import { buildCandidateThumb, CandidateThumbnailCanvas, newFilingAltText } from '@citizenrun/cards';
+import {
+  buildCandidateThumb,
+  CandidateThumbnailCanvas,
+  foldForCanvas,
+  newFilingAltText,
+} from '@citizenrun/cards';
 import type { CanvasColors, CardContext } from '@citizenrun/cards';
 import type { TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
@@ -40,6 +45,16 @@ export function candidateCellParts(
 }
 
 /**
+ * The line under the name: the office with its place, or the title alone where it names the place
+ * itself, because the tile has room for one line.
+ */
+function officeLine(office: CandidateCell['office'], line: string): string {
+  const { name } = office.jurisdiction;
+  const title = foldForCanvas(office.title, 'title');
+  return name !== '' && title !== '' && office.title.includes(name) ? title : line;
+}
+
+/**
  * One candidate as a whole cell of the grid: its parts and the candidate kind of CARD-thumbnail, the
  * person over the office they run for. The grid gives the thumbnail its cell's width.
  */
@@ -50,10 +65,11 @@ export function presentCandidateCell(
   colors: CanvasColors,
 ): CanvasCell {
   const { candidacy, office } = cell;
+  const model = buildCandidateThumb({ office, candidacy }, t);
   return {
     ...candidateCellParts(cell, t, ctx),
     canvas: createElement(CandidateThumbnailCanvas, {
-      model: buildCandidateThumb({ office, candidacy }, t),
+      model: { ...model, line: officeLine(office, model.line) },
       colors,
       width: 0,
     }),

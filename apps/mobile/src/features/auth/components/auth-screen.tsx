@@ -12,6 +12,7 @@ import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/ui/components/button';
@@ -21,6 +22,7 @@ import { Progress } from '@/ui/components/progress';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
 import { useCountedHeading, useFocusOnMount } from '@/ui/focus';
+import { useEntrance } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
@@ -52,6 +54,10 @@ export type AuthHalvesValue = {
   waiting: ReactNode;
   /** Reads the kept press again: a step that opens asks for it. */
   onStep: () => void;
+  /** Real offices for the hero; null while they are on their way. */
+  offices: readonly OfficeSummary[] | null;
+  /** The hero has room for offices: they are read from then on. */
+  onHeroRoom: () => void;
 };
 
 const AuthHalvesContext = createContext<AuthHalvesValue | null>(null);
@@ -95,6 +101,7 @@ export function AuthHalvesFrame({
   offices,
   waiting,
   onStep,
+  onHeroRoom,
   children,
 }: {
   /** What the panel's words are about. */
@@ -103,6 +110,7 @@ export function AuthHalvesFrame({
   offices: readonly OfficeSummary[] | null;
   waiting: ReactNode;
   onStep: () => void;
+  onHeroRoom: () => void;
   children: ReactNode;
 }): JSX.Element {
   const theme = useTheme();
@@ -118,8 +126,10 @@ export function AuthHalvesFrame({
       },
       waiting,
       onStep,
+      offices,
+      onHeroRoom,
     }),
-    [waiting, onStep],
+    [waiting, onStep, offices, onHeroRoom],
   );
   return (
     <AuthHalvesContext.Provider value={value}>
@@ -230,7 +240,14 @@ const QUIET: ViewStyle = {
   marginTop: space.x3,
 };
 const FOOT_ROOM: ViewStyle = { paddingBottom: space.x8 };
-const BAND: ViewStyle = { marginTop: space.x3, marginBottom: space.x6 };
+const ABOVE: ViewStyle = { marginTop: space.x3, marginBottom: space.x6 };
+/** The band takes what the form leaves of the window's height. */
+const BAND: ViewStyle = { ...ABOVE, flexGrow: 1 };
+const FILL: ViewStyle = { flexGrow: 1 };
+/** A tablet's window has more height than the band can use: the form stands in the middle of its part. */
+const MIDDLE: ViewStyle = { flexGrow: 1, justifyContent: 'center' };
+const BAND_SHARE: ViewStyle = { flexGrow: 2 };
+const NO_ROOM_NEEDED = (): void => undefined;
 
 /** The heading of a step whose control takes the focus as it opens. */
 function QuietTitle({ title }: { title: string }): JSX.Element {
@@ -251,6 +268,34 @@ function AnnouncedTitle({ title }: { title: string }): JSX.Element {
     <Text ref={titleRef} role="title" heading={1}>
       {title}
     </Text>
+  );
+}
+
+/**
+ * The first screen: in one column the band, and the form under it at the foot of the window. It is
+ * the same tree without a band, so a window that turns keeps the form and what is typed in it.
+ */
+function FirstScreen({
+  band,
+  reach,
+  children,
+}: {
+  band: JSX.Element | null;
+  reach: ViewStyle;
+  children: JSX.Element;
+}): JSX.Element {
+  const medium = useBreakpoint().breakpoint === 'medium';
+  const bandEnters = useEntrance(0);
+  const formEnters = useEntrance(band === null ? 0 : 1);
+  return (
+    <View style={FILL}>
+      {band === null ? null : (
+        <Animated.View style={[BAND, medium ? BAND_SHARE : null, reach, bandEnters]}>
+          {band}
+        </Animated.View>
+      )}
+      <Animated.View style={[medium ? MIDDLE : null, formEnters]}>{children}</Animated.View>
+    </View>
   );
 }
 
@@ -296,6 +341,7 @@ export function AuthScreen({
     onStep?.();
   }, [onStep]);
 
+  const band = !wide && first && !(compact && onBack !== null);
   // The half's own width, less a gutter at each side: a panel never reaches the hero or the edge.
   const panel: ViewStyle = {
     ...(wide
@@ -303,9 +349,8 @@ export function AuthScreen({
       : { width: '100%', maxWidth: PANEL_WIDTH[width] }),
     alignSelf: 'center',
     // In the middle of the window's height a map's own step has the same room over and under it.
-    ...(ownHalf ? {} : FOOT_ROOM),
+    ...(ownHalf ? {} : band ? { paddingBottom: insets.bottom + space.x4 } : FOOT_ROOM),
   };
-  const band = !wide && first && !(compact && onBack !== null);
   // Where the heading's row starts. A wide window measures it from the hero's own headline.
   const over = stepTop(layout.freeHeight) - insets.top - size.target - HEAD_UNDER;
   const top: ViewStyle | null =
@@ -345,6 +390,61 @@ export function AuthScreen({
   ) : group === null ? (
     <AuthHeroHalf step={step ?? 1} offices={NO_OFFICES} />
   ) : null;
+  const stepBlock = (
+    <View style={[panel, top]}>
+      {headRow}
+      {waiting === null ? null : <View style={WAITING}>{waiting}</View>}
+      {typeof title !== 'string' ? (
+        title
+      ) : controlTakesFocus ? (
+        <QuietTitle title={title} />
+      ) : (
+        <AnnouncedTitle title={title} />
+      )}
+      {body === undefined ? null : (
+        <View style={BODY}>
+          <Text role="body" tone="secondary">
+            {body}
+          </Text>
+        </View>
+      )}
+      <View style={CONTROL}>{children}</View>
+      {notice === null ? null : (
+        <View style={NOTICE}>
+          <Notice
+            kind={notice.kind ?? 'error'}
+            text={notice.text}
+            {...(notice.action === undefined ? {} : { action: notice.action })}
+          />
+        </View>
+      )}
+      {action === null ? null : (
+        <View style={ACTION}>
+          {offline ? (
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth={true}
+              label={t('common:states.offlineAction')}
+              disabled={true}
+              testID={action.testID}
+            />
+          ) : (
+            <Button variant="primary" size="lg" fullWidth={true} {...action} />
+          )}
+        </View>
+      )}
+      {otherWay}
+      {quiet.length === 0 || offline ? null : (
+        <View style={QUIET}>
+          {quiet.map((way) => (
+            <Button key={way.testID} variant="quiet" {...way} />
+          ))}
+        </View>
+      )}
+      {after}
+    </View>
+  );
   // The band and the map reach nearer the edges than the words under them.
   const reach: ViewStyle = { marginHorizontal: space.x3 - layout.gutter };
   return (
@@ -356,67 +456,27 @@ export function AuthScreen({
           width={ownHalf ? 'center' : 'full'}
           offline={offline}
           footer={footer}
+          fills={first}
           testID={testID}
         >
-          {band ? (
-            <View style={[BAND, reach]}>
-              <AuthHeroBand />
-            </View>
-          ) : null}
-          {!wide && hasAbove ? <View style={[BAND, reach]}>{above}</View> : null}
-          <View style={[panel, top]}>
-            {headRow}
-            {waiting === null ? null : <View style={WAITING}>{waiting}</View>}
-            {typeof title !== 'string' ? (
-              title
-            ) : controlTakesFocus ? (
-              <QuietTitle title={title} />
-            ) : (
-              <AnnouncedTitle title={title} />
-            )}
-            {body === undefined ? null : (
-              <View style={BODY}>
-                <Text role="body" tone="secondary">
-                  {body}
-                </Text>
-              </View>
-            )}
-            <View style={CONTROL}>{children}</View>
-            {notice === null ? null : (
-              <View style={NOTICE}>
-                <Notice
-                  kind={notice.kind ?? 'error'}
-                  text={notice.text}
-                  {...(notice.action === undefined ? {} : { action: notice.action })}
-                />
-              </View>
-            )}
-            {action === null ? null : (
-              <View style={ACTION}>
-                {offline ? (
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    fullWidth={true}
-                    label={t('common:states.offlineAction')}
-                    disabled={true}
-                    testID={action.testID}
+          {!wide && hasAbove ? <View style={[ABOVE, reach]}>{above}</View> : null}
+          {first ? (
+            <FirstScreen
+              band={
+                band ? (
+                  <AuthHeroBand
+                    offices={group === null ? NO_OFFICES : group.offices}
+                    onRoom={group === null ? NO_ROOM_NEEDED : group.onHeroRoom}
                   />
-                ) : (
-                  <Button variant="primary" size="lg" fullWidth={true} {...action} />
-                )}
-              </View>
-            )}
-            {otherWay}
-            {quiet.length === 0 || offline ? null : (
-              <View style={QUIET}>
-                {quiet.map((way) => (
-                  <Button key={way.testID} variant="quiet" {...way} />
-                ))}
-              </View>
-            )}
-            {after}
-          </View>
+                ) : null
+              }
+              reach={reach}
+            >
+              {stepBlock}
+            </FirstScreen>
+          ) : (
+            stepBlock
+          )}
         </Screen>
       </View>
     </View>

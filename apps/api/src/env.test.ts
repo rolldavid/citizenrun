@@ -506,6 +506,7 @@ describe('loadEnv', () => {
       ['LEGAL_BUCKET', 'x'],
       ['LEGAL_ACCESS_KEY_ID', 'x'],
       ['ANTHROPIC_API_KEY', 'x'],
+      ['ANTHROPIC_API_KEY_2', 'x'],
       ['AI_BUDGET_USD', '8'],
     ] as const) {
       expect(refusal(infra('local', { [name]: value })).variables).toEqual([name]);

@@ -10,6 +10,8 @@ export const explore = {
     people: 'People',
     accounts: 'Accounts',
     empty: 'No matches',
+    // Said to a screen reader as the answer to what is typed arrives.
+    enterOpens: 'Enter opens {{name}}.',
     kinds: 'Filter search results',
     all: 'All',
     prompt: 'Search for a place, office or account.',
@@ -30,6 +32,11 @@ export const explore = {
     onBallot: 'On the ballot',
     advancedOn: 'Advanced {{date}}',
     advanced: 'Advanced',
+  },
+  tile: {
+    // In the pill on a tile's picture, and in its row: why is said in the row and in the tile's name.
+    likelyOpen: 'Likely open seat',
+    openNotRunning: 'Likely open seat: the holder is not on the candidate list',
   },
   chips: { label: 'Issues', mine: 'My issues', all: 'All issues', more: 'More' },
   mode: { label: 'View', grid: 'Grid', map: 'Map' },

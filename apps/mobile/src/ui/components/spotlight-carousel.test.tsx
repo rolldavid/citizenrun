@@ -13,7 +13,6 @@ import { layoutFor } from '@/ui/shells/use-breakpoint';
 import { useActiveShortcuts } from '@/ui/shortcuts';
 import { color, rule, size } from '@/ui/tokens';
 import { HeroSourceScope, HeroTransitionProvider } from '@/ui/transition';
-import { typography } from '@/ui/typography';
 
 import {
   FIXTURE_STRINGS,
@@ -314,16 +313,11 @@ describe('SpotlightCarousel', () => {
         const props = ALL[state];
         const card = draw(props, { theme, textScale: scale });
         const name = `${state} ${theme}`;
-        // The title page's header, its one button, the scope line and the source row.
+        // The title page's header, its one button and the source row.
         const reason = within(headerOf(card)).getByText(pageOf(props, 0).header.reason);
         expect(reason.style.color, name).toBe(written(color[theme].text));
         expect(screen.getByTestId(`${props.testID}-action`).textContent, name).toBe(
           props.titleAction.label,
-        );
-        const scope = screen.getByTestId(`${props.testID}-scope`);
-        expect(scope.textContent, name).toBe(props.scopeLine);
-        expect(parseFloat(scope.style.fontSize), name).toBeCloseTo(
-          (typography.caption.style.fontSize ?? 0) * scale,
         );
         expect(screen.getByTestId(`${props.testID}-source`), name).toBeTruthy();
         // Every page stands in the pager, each with its canvas; a canvas not drawn yet is a skeleton.
@@ -372,9 +366,6 @@ describe('SpotlightCarousel', () => {
     expect(STATES.spotlightTitle.titleAction.label).toBe(FIXTURE_STRINGS.seeOffices);
     expect(STATES.paidOffices.titleAction.label).toBe('See the 3 offices');
     expect(STATES.nationwideStory.titleAction.label).toBe(FIXTURE_STRINGS.seeStates);
-    expect(STATES.spotlightTitle.scopeLine).toBe(SCOPE);
-    expect(STATES.paidOffices.scopeLine).toBe('In your state');
-    expect(STATES.nationwideStory.scopeLine).toBe('Across the country');
     // The header says why the set is shown, then where the page stands, then the match.
     expect(STATES.spotlightTitle.pages.map((each) => each.header.reason)).toEqual(
       Array.from({ length: 6 }, () => REASON),
@@ -562,7 +553,7 @@ describe('SpotlightCarousel', () => {
     }
   });
 
-  it('the title page shows the single action row and the scope line', () => {
+  it('the title page shows the single action row and says its scope once, on its canvas', () => {
     const card = draw(SET);
     // One button across the two slots, and nothing in the third.
     const action = screen.getByRole('button', { name: FIXTURE_STRINGS.seeOffices });
@@ -572,13 +563,12 @@ describe('SpotlightCarousel', () => {
     expect(screen.queryByTestId(`${ID}-actions-run`)).toBeNull();
     expect(screen.queryByTestId(`${ID}-actions-follow`)).toBeNull();
     expect(screen.queryByTestId(`${ID}-actions-bookmark`)).toBeNull();
-    // The scope line, then the set's source row; no meter and no closing line.
-    const scope = screen.getByTestId(`${ID}-scope`);
-    expect(scope.textContent).toBe(SCOPE);
-    expect(scope.style.color).toBe(written(color.light.text));
-    const source = screen.getByTestId(`${ID}-source`);
-    expect((scope.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(
-      true,
+    // The set's source row; no meter, no closing line, and no second saying of where the offices
+    // are: the canvas draws it, and its alt text says it.
+    expect(screen.getByTestId(`${ID}-source`)).toBeTruthy();
+    expect(screen.queryByText(SCOPE, { selector: 'span, div' })).toBeNull();
+    expect(screen.getByTestId(`${ID}-page-0`).getAttribute('aria-label')).toMatch(
+      /in your districts/iu,
     );
     expect(screen.queryByTestId(`${ID}-ease`)).toBeNull();
     expect(screen.queryByTestId(`${ID}-impact`)).toBeNull();
@@ -617,7 +607,7 @@ describe('SpotlightCarousel', () => {
     expect(screen.getByTestId(`${ID}-actions-bookmark`)).toBeTruthy();
     fireEvent.click(screen.getByTestId(`${ID}-actions-follow`));
     expect(onToggleFollow).toHaveBeenCalledTimes(1);
-    // Its meters, its closing line, its cost line and its own source row; no scope line.
+    // Its meters, its closing line, its cost line and its own source row.
     expect(screen.getByTestId(`${ID}-ease`)).toBeTruthy();
     expect(screen.getByTestId(`${ID}-impact`)).toBeTruthy();
     expect(screen.getByTestId(`${ID}-closing`).textContent).toBe(
@@ -625,7 +615,6 @@ describe('SpotlightCarousel', () => {
     );
     expect(screen.getByTestId(`${ID}-cost`).textContent).toBe('$50 to file.');
     expect(screen.getByTestId(`${ID}-source`)).toBeTruthy();
-    expect(screen.queryByTestId(`${ID}-scope`)).toBeNull();
     expect(secondLine(card, REASON)).toBe('2 of 6 · Matches Data centers');
     // The next page's row acts on the next page's office, never on this one's.
     swipeTo(2, width);

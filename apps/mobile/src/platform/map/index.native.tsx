@@ -408,6 +408,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           .removeFeatureState({ id: target.id, sourceLayer: target.sourceLayer }, key)
           .catch(() => undefined);
       },
+      bareGround: () => [],
       async queryRenderedFeatures(at, layerIds, radius = 0) {
         const view = mapRef.current;
         if (view === null) return null;

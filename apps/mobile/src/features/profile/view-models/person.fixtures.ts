@@ -395,6 +395,8 @@ export const personMessage: PersonViewModel = ready({
 });
 
 const seatMap: DistrictMapModel = {
+  state: 'ZZ',
+  officeTypeId: 'county-treasurer',
   district: {
     id: '01890000-0000-7000-8000-000000000101',
     tileId: 101,

@@ -407,11 +407,11 @@ describe('presentMeasure', () => {
       line: line('record.correction_in_force', { date: '2026-11-18' }),
     };
     const made = presentMeasure(measure({ changes: [CHANGE, second] }), t, ctx);
-    // Each row is exactly what the change log's own presenter makes, in the order sent.
-    expect(made.changes).toEqual([
-      presentCorrection(CHANGE, t, ctx),
-      presentCorrection(second, t, ctx),
-    ]);
+    // Each row is what the change log's own presenter makes, in the order sent, with no link to the
+    // page it stands on.
+    expect(made.changes).toEqual(
+      [CHANGE, second].map((change) => ({ ...presentCorrection(change, t, ctx), subject: null })),
+    );
     expect(made.changes.map((row) => row.date)).toEqual([
       'Tuesday, December 1, 2026',
       'Wednesday, November 18, 2026',
@@ -426,7 +426,7 @@ describe('presentMeasure', () => {
       t,
       ctx,
     );
-    expect(newer.changes).toEqual([presentCorrection(second, t, ctx)]);
+    expect(newer.changes).toEqual([{ ...presentCorrection(second, t, ctx), subject: null }]);
     expect(newer.dropped).toBe(1);
     expect(presentMeasure(measure({ changes: [] }), t, ctx).changes).toEqual([]);
   });

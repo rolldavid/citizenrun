@@ -65,14 +65,17 @@ export type ExploreSheetProps = {
 
 /** The least of the window's height a chosen place leaves the map, between the level bar and the sheet. */
 const MAP_SHARE = 0.45;
-/** And the least of its own box the sheet takes on a very low window. */
+/** What the sheet needs to show its heading and one whole office, before the map gets its share. */
+const SHEET_LEAST = 212;
+/** And the least of its own box it takes where that is more than half of the box. */
 const SHEET_SHARE = 0.3;
 /** What the level bar takes of the map's top, with the gap over it. */
 const LEVEL_BAR = mapStyle.controlInset + size.target + 2 * (space.x1 - rule.hairline);
 
 /** How high a sheet first stands in a box of `room`: half of it, or less where the map would have too little. */
 export function sheetHeight(room: number, windowHeight: number): number {
-  const spare = Math.max(room - LEVEL_BAR - MAP_SHARE * windowHeight, room * SHEET_SHARE);
+  const least = SHEET_LEAST <= room / 2 ? SHEET_LEAST : room * SHEET_SHARE;
+  const spare = Math.max(room - LEVEL_BAR - MAP_SHARE * windowHeight, least);
   return Math.round(Math.min(room / 2, spare));
 }
 

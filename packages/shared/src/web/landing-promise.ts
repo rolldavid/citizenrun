@@ -1,7 +1,7 @@
 // The landing page's sentence about its featured office. The server writes it into the page and the
 // app draws it again when it takes the page over, so both read it from here.
 import { assertNever } from '../errors.ts';
-import { formatMoney } from '../i18n/format/money.ts';
+import { formatWholeMoney } from '../i18n/format/money.ts';
 import { formatNumber } from '../i18n/format/number.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import { impactLevel } from '../scoring/impact-level.ts';
@@ -39,7 +39,7 @@ function payOf(
   const cents = yearly ?? (office.payPeriod === null ? null : office.payAmountCents);
   if (cents === null) return null;
   const proof = (yearly === null ? fieldMeta.payAmountCents : fieldMeta.payAnnualCents) ?? null;
-  const money = formatMoney(cents, locale);
+  const money = formatWholeMoney(cents, locale);
   const pay = isAbout(cents, proof, null) ? [t('common:about'), money].join(' ') : money;
   const period = yearly === null ? office.payPeriod : 'year';
   switch (period) {

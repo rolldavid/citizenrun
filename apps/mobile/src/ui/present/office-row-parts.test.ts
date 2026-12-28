@@ -73,6 +73,7 @@ function cardClosingState(of: OfficeSummary): ClosingInput['state'] {
       testID: 'probe.card',
     },
   ).closingLine;
+  if (line === null) throw new Error('A card whose canvas states no date has its closing line.');
   // The words of the two date-free states, and the opening words of the three that name a date.
   const DATE = '\u0000';
   const states: ClosingInput['state'][] = ['open', 'not_open', 'closed', 'unknown', 'none'];

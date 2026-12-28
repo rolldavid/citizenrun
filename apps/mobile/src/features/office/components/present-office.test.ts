@@ -45,7 +45,7 @@ import {
   presentRun,
   presentRunning,
   presentTracks,
-  presentWhere,
+  presentMembersLine,
   reportFieldLabel,
 } from './present-office';
 import type { Fact, OfficePageActions } from './present-office';
@@ -171,24 +171,11 @@ describe('the deal', () => {
 });
 
 describe('where it is', () => {
-  it('the map row, and the line for an office only members vote for', () => {
-    const onOpen = vi.fn();
-    const where = presentWhere(OFFICE, { ...dataOf(fixtures.officeReady).where, onOpen }, t);
-    expect(where.map).toMatchObject({
-      outline: OFFICE.outline,
-      placeName: OFFICE.district.name,
-      levelLabel: 'the level',
-      onPress: onOpen,
-      testID: 'office.mini-map',
-    });
-    expect(where.membersLine).toBeNull();
-    expect(
-      presentWhere(
-        dataOf(fixtures.officeMembersOnly).office,
-        { ...dataOf(fixtures.officeMembersOnly).where, onOpen: null },
-        t,
-      ).membersLine,
-    ).toBe('Only members vote in this election.');
+  it('the line for an office only members vote for', () => {
+    expect(presentMembersLine(OFFICE, t)).toBeNull();
+    expect(presentMembersLine(dataOf(fixtures.officeMembersOnly).office, t)).toBe(
+      'Only members vote in this election.',
+    );
   });
 });
 
@@ -455,7 +442,7 @@ describe('pay and time', () => {
     expect(unknown.rows.find((row) => row.key === 'termYears')?.onPress).toBeUndefined();
   });
 
-  it('one source row per distinct link', () => {
+  it('one source row for the section, whatever number of links it has', () => {
     const page = pageActions();
     const payProof = OFFICE.fieldMeta.payAmountCents ?? OFFICE.fieldMeta.payAnnualCents;
     const termProof = OFFICE.fieldMeta.termYears;
@@ -471,12 +458,11 @@ describe('pay and time', () => {
       },
     });
     const { sources } = presentPay(office, t, ctx, page);
-    expect(sources.map((source) => source.testID)).toEqual([
-      'office.source-link-pay-1',
-      'office.source-link-pay-2',
+    expect(sources.map((source) => [source.testID, source.text])).toEqual([
+      ['office.source-link-pay-1', 'View all 2 sources'],
     ]);
-    // Each row opens the sheet with every source of the section.
-    sources[1]?.onPress();
+    // The row opens the sheet with every source of the section.
+    sources[0]?.onPress();
     expect(page.openSources).toHaveBeenCalledWith('Sources', [
       expect.objectContaining({ url: payProof.sourceUrl }),
       expect.objectContaining({ url: 'https://wrencounty.example/code/terms' }),
@@ -637,16 +623,10 @@ describe('the board and filing', () => {
       ['Signatures', '25'],
       ['Where to file', OFFICE.whereToFile],
       ['Next vote', 'Tuesday, April 6, 2027'],
-      ['Cost to run', '$6,950'],
       ['Who can run', 'Age 18 or over, residence, and other rules'],
     ]);
-    // The cost to run is an estimate: it reads "about" and opens no source.
-    const cost = filing.rows.find((row) => row.key === 'costToRunCents');
-    expect(cost?.value.about).toBe(true);
-    expect(cost?.testID).toBe('office.field-costToRunCents');
-    expect(cost?.onPress).toBeUndefined();
-    const noEstimate = presentFiling(officeWith({ effort: null }), t, ctx, page);
-    expect(noEstimate.rows.some((row) => row.key === 'costToRunCents')).toBe(false);
+    // What a campaign costs is no rule of filing: it stands with the other estimates.
+    expect(filing.rows.some((row) => row.key === 'costToRunCents')).toBe(false);
     expect(filing.steps?.label).toBe('See the filing steps');
     filing.steps?.onPress();
     expect(page.openSteps).toHaveBeenCalledTimes(1);
@@ -1044,23 +1024,11 @@ describe('who is running, and the action card', () => {
       head: 'Filing closes Fri, Nov 27',
       caution: 'Confirm with your election office.',
     });
-    // Each meter carries its score and the words an office card says beside it.
-    expect(open.meters.map(({ panel }) => panel)).toEqual(['ease', 'impact']);
-    expect(open.meters[0]?.meter).toMatchObject({
-      score: 64,
-      phrase: 'Average to win',
-      itemKey: `office:${OFFICE.id}:ease`,
-      testID: 'office.action-card-ease',
-    });
-    expect(open.meters[1]?.meter).toMatchObject({
-      score: 72,
-      phrase: 'High on Property taxes',
-      itemKey: `office:${OFFICE.id}:impact`,
-      testID: 'office.action-card-impact',
-    });
+    // The deadline is all it says: the scores stand in the page, beside what they are made of.
+    expect(Object.keys(open)).toEqual(['filing']);
     // What nobody knows is not on the card.
     const unscored = presentActionCard(dataOf(fixtures.officeAllUnknown).office, t, ctx);
-    expect(unscored).toEqual({ filing: null, meters: [] });
+    expect(unscored).toEqual({ filing: null });
     expect(presentActionCard(dataOf(fixtures.officeNoElection).office, t, ctx).filing).toBeNull();
 
     // No day count where filing is not open: the closing line stands alone.
@@ -1132,19 +1100,16 @@ describe('the first facts', () => {
     }
   });
 
-  it('one source row, as sure as the least sure source under it', () => {
+  it('one source row for the first facts, as sure as the least sure source under it', () => {
     const page = pageActions();
-    const [payProof, deadlineProof] = [
-      OFFICE.fieldMeta.payAmountCents ?? OFFICE.fieldMeta.payAnnualCents,
-      OFFICE.fieldMeta.filingDeadline,
-    ];
-    if (payProof === undefined || deadlineProof === undefined) {
-      throw new Error('the ready office has both proofs');
+    const payProof = OFFICE.fieldMeta.payAmountCents ?? OFFICE.fieldMeta.payAnnualCents;
+    if (payProof === undefined) {
+      throw new Error('the ready office has a proof for its pay');
     }
     const strong = { ...payProof, confidence: 'high' as const };
     const weak = {
-      ...deadlineProof,
-      sourceUrl: 'https://elections.example/calendar',
+      ...payProof,
+      sourceUrl: 'https://elections.example/terms',
       confidence: 'low' as const,
     };
     const office = officeWith({
@@ -1152,10 +1117,14 @@ describe('the first facts', () => {
         ...OFFICE.fieldMeta,
         payAmountCents: strong,
         payAnnualCents: strong,
-        filingDeadline: weak,
+        termYears: weak,
+        // The deadline names its source in Filing, where its tile leads.
+        filingDeadline: { ...weak, sourceUrl: 'https://elections.example/calendar' },
       },
     });
-    const { source } = heroOf({ ...READY, office }, page);
+    // Where the votes to win are not known the term stands beside the pay.
+    const facts = { ...READY, office, sections: { ...READY.sections, lead: ['pay', 'term'] } };
+    const { source } = heroOf(facts as OfficeReadyData, page);
     expect(source).toMatchObject({ confidence: 'low', text: 'View all 2 sources' });
     source?.onPress();
     expect(page.openSources).toHaveBeenCalledWith('Sources', [
@@ -1189,7 +1158,6 @@ describe('what is not known yet', () => {
       'benefits',
       'meetingTimes',
       'termLimit',
-      'filingDeadline',
       'filingFee',
       'signatures',
       'whereToFile',
@@ -1354,7 +1322,7 @@ describe('the office in depth', () => {
       label: 'Pay',
       value: { text: '$12,000' },
       qualifier: 'upTo',
-      line: 'a year',
+      line: 'a year, the most the law allows',
     });
     expect(hero.source).not.toBeNull();
   });
@@ -1970,15 +1938,8 @@ describe('the office in depth', () => {
       ['In office since Jan 1, 2019', 'Carol Wynn, County Treasurer, took office January 1, 2019.'],
       ['Term ends Jan 4, 2027', 'The present term ends January 4, 2027.'],
     ]);
-    // The hero's holder card says the same line and the same tag.
-    const hero = presentHero(DEPTH, t, ctx, pageActions());
-    expect(hero.holder).toMatchObject({
-      kind: 'person',
-      row: {
-        line: 'Holder since 2019 · term ends Jan 4, 2027',
-        tags: [{ text: 'Democratic', variant: 'neutral' }],
-      },
-    });
+    // The row is the one place that names the holder: the hero does not say it again.
+    expect(presentHero(DEPTH, t, ctx, pageActions()).holder).toBeNull();
   });
 
   const sourcesOf = (vm: OfficeViewModel, zoned = true) => {
@@ -2410,7 +2371,7 @@ describe('the office in depth', () => {
     ).toEqual([]);
   });
 
-  it('a holder whose term ended has the mark on the row, in the footing and in the hero', () => {
+  it('a holder whose term ended has the mark on the row and in the footing', () => {
     const [first] = DEPTH.office.officeholders;
     const termProof = OFFICE.fieldMeta.termYears;
     if (first === undefined || termProof === undefined) {
@@ -2439,17 +2400,10 @@ describe('the office in depth', () => {
     expect(row?.person.note).toContain('Term ended, successor not confirmed');
     expect(row?.proof?.sources.map((source) => source.value)).toContain('Term ran to Jan 4, 2027');
     const parts = { ...DEPTH, office, officeholders, depth };
-    const hero = presentHero(parts, t, ctx, pageActions());
-    expect(hero.holder).toMatchObject({
-      kind: 'person',
-      row: { note: expect.stringContaining('Term ended, successor not confirmed') as string },
-    });
-    // The hero says it too where the holder is not among those listed.
+    expect(presentHero(parts, t, ctx, pageActions()).holder).toBeNull();
+    // The hero says it where the holder is not among those listed.
     const alone = presentHero({ ...parts, officeholders: [] }, t, ctx, pageActions());
-    expect(alone.holder).toMatchObject({
-      kind: 'words',
-      line: 'Term ended, successor not confirmed',
-    });
+    expect(alone.holder).toMatchObject({ line: 'Term ended, successor not confirmed' });
   });
 
   it('a winner says the first day until it has passed, and then never that they took the seat', () => {
@@ -2568,14 +2522,6 @@ describe('the office in depth', () => {
     );
     // The footing words the date as the row does.
     expect(over?.proof?.sources.map((source) => source.value)).toContain('Term ran to Jan 4, 2027');
-    // The hero's holder card says the same line.
-    const hero = presentHero(
-      { ...DEPTH, office: zoned },
-      t,
-      { ...ctx, now: new Date('2027-01-05T17:00:00Z') },
-      pageActions(),
-    );
-    expect(hero.holder).toMatchObject({ row: { line: past } });
   });
 
   it('a term end stays attached to its seat and to a source', () => {
@@ -2896,7 +2842,10 @@ describe('the office in depth', () => {
     expect(pay.figure.proof?.sources[0]?.checked).toBe(
       'Last confirmed Mar 2, 2026, not confirmed since',
     );
-    expect(pay.sources[0]?.text.startsWith('Some facts are out of date ·')).toBe(true);
+    // Each value says its own age, and the one source row under them that some are out of date.
+    expect(pay.sources.map((source) => source.text)).toEqual([
+      'Some facts are out of date · View all 2 sources',
+    ]);
     // Disputed and stale: "Sources differ." is the caption, and the sheet says both.
     const budget = budgetOf(data.office, t, ctx, page, data.depth);
     expect(budget.number.value.text).toBe('$84M');
@@ -3315,7 +3264,7 @@ describe('what it takes to win, how to run and how to support', () => {
     expect(presentRun(noneKnown.run, noneKnown.office, t, ctx, page).afterFiling).toBeNull();
     const empty = presentRun({ ...runWith(null), afterFiling: [] }, OFFICE, t, ctx, page);
     expect(empty.afterFiling).toEqual({
-      head: 'After you file',
+      head: 'Reports due after filing',
       rows: [],
       none: 'No reports are due after filing for this office.',
     });
@@ -3324,8 +3273,8 @@ describe('what it takes to win, how to run and how to support', () => {
     const after = presentRun(due.run, due.office, t, ctx, page).afterFiling;
     expect(after?.none).toBeNull();
     expect(after?.rows.map((row) => [row.label, row.value.text, row.testID])).toEqual([
-      ['Campaign finance report', 'Due Jan 31, 2027', 'office.obligation-1'],
-      ['Pre-election campaign finance report', 'Due Mar 29, 2027', 'office.obligation-2'],
+      ['Campaign finance report', 'Jan 31, 2027', 'office.obligation-1'],
+      ['Pre-election campaign finance report', 'Mar 29, 2027', 'office.obligation-2'],
     ]);
     expect(after?.rows.every((row) => row.mark === null)).toBe(true);
     // A report opens its sources: the statute, and the agency's calendar where one is published.

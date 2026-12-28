@@ -75,7 +75,7 @@ export const run = {
     conflicting: 'Sources disagree on the date',
     hideDone: 'Hide completed',
     showDone: 'Show completed',
-    next: 'Next step · {{done}} of {{total}} done',
+    next: 'Next step',
     progress: '{{done}} of {{total}} done',
     due: 'due {{date}}',
     dueAt: 'due {{date}} at {{time}}',

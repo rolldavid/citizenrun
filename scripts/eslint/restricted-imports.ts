@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { ESLint, Linter, Rule } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { field } from './ast.ts';
+import { LEFT_OUT_NAMES } from './left-out-names.ts';
 import { repoRoot } from '../lib/repo-root.ts';
 
 export type RestrictedRow = {
@@ -472,6 +473,17 @@ export const ROWS: readonly RestrictedRow[] = [
         message: 'Use the component of the same purpose in src/ui.',
       },
     ],
+  },
+  {
+    // Everything the web build bundles. A namespace import or `export *` would hold these names too.
+    id: 'web-left-out',
+    files: ['apps/mobile/**', 'packages/cards/**', 'packages/shared/**', 'packages/rules/**'],
+    paths: Object.entries(LEFT_OUT_NAMES).map(([name, importNames]) => ({
+      name,
+      importNames: [...importNames],
+      message:
+        'The web build leaves this out (apps/mobile/web-build/left-out.cjs): import by name what it keeps.',
+    })),
   },
   {
     id: 'mobile-visual',

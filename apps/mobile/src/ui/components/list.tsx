@@ -355,9 +355,14 @@ export function nextFocusIndex(
   return next === current ? null : next;
 }
 
+/** How far the list may have moved since a jump and still count as standing where it was put. */
+const PLACE_SLACK = size.target;
+
 /**
  * J and K of a C-List with keyboardItems: each puts the item it reaches at the top of the list's
- * viewport with a cut (MO-cut), and focuses its cell once the cell is drawn.
+ * viewport with a cut (MO-cut), and focuses its cell once the cell is drawn. The last loaded items
+ * cannot reach the top while the next page is on its way, because the list ends under them: as the
+ * list grows, the item that still has the focus is put there again, unless the person has scrolled.
  */
 function ListKeys<T>({
   listRef,
@@ -373,6 +378,34 @@ function ListKeys<T>({
 }): null {
   const { t } = useTranslation('common');
   const scope = useListKeyboardScope();
+  // The last jump, and where the list stood once it was over.
+  const jump = useRef<{ key: string; offset: number | null } | null>(null);
+  const place = (key: string, index: number): void => {
+    const made: NonNullable<typeof jump.current> = { key, offset: null };
+    jump.current = made;
+    const list = listRef.current;
+    void Promise.resolve(list?.scrollToIndex({ index, animated: false, viewPosition: 0 })).then(
+      () => {
+        made.offset = list?.getAbsoluteLastScrollOffset() ?? null;
+      },
+    );
+  };
+
+  const count = keys.length;
+  const counted = useRef(count);
+  const focusedKey = scope.focused?.key;
+  useEffect(() => {
+    const grew = count > counted.current;
+    counted.current = count;
+    const last = jump.current;
+    if (!grew || last === null || last.key !== focusedKey) return;
+    const now = listRef.current?.getAbsoluteLastScrollOffset();
+    const left =
+      last.offset !== null && now !== undefined && Math.abs(now - last.offset) > PLACE_SLACK;
+    const index = keys.indexOf(last.key);
+    if (!left && index !== -1) place(last.key, index);
+  });
+
   const move = (delta: 1 | -1): void => {
     const at = scope.focused === null ? -1 : keys.indexOf(scope.focused.key);
     const { indices } = visibleIndices.current;
@@ -381,7 +414,7 @@ function ListKeys<T>({
     if (index === null) return;
     const key = keys[index];
     if (key === undefined) return;
-    void listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
+    place(key, index);
     scope.focusKey(key);
   };
   useShortcut(

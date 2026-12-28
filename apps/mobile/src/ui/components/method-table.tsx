@@ -10,7 +10,7 @@ import { size, space } from '@/ui/tokens';
 
 import { FactRow, WordSpace } from './fact-row';
 import { Link } from './link';
-import { Rule } from './rule';
+import { RowsCard } from './rows-card';
 import { Table } from './table';
 import type { TableProps } from './table';
 import { Tag } from './tag';
@@ -49,7 +49,8 @@ const COLUMN_ROOM = size.target * 3 + space.x4;
 
 const UNKNOWN: DisplayValue = { text: null, about: false };
 
-const BLOCK: ViewStyle = { paddingVertical: space.x3 };
+const BLOCKS: ViewStyle = { gap: space.x2 };
+const BLOCK: ViewStyle = { paddingVertical: space.x2 };
 // A name that opens a page keeps a target's height to itself.
 const NAME_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const NAME_LINE = { role: 'label' } as const;
@@ -81,7 +82,7 @@ export function FactWords({ label, words }: { label: string; words: string }): J
 
 /**
  * C-MethodTable: a small table of published numbers. A table with its caption as its name; on a
- * phone, a table of three columns or more is drawn row by row instead, each row a block under its
+ * phone, a table of three columns or more is drawn row by row instead, each row a card under its
  * first value, so nothing scrolls sideways. A wider window draws it the same way when its columns
  * have no room for the unknown tag in each at the text size in use, so no tag runs into its
  * neighbour or past the table's edge. A value nobody knows is the unknown tag and an estimate
@@ -189,14 +190,15 @@ export function MethodTable({
   };
 
   return (
-    <View role="list" aria-label={caption} testID={testID}>
-      {rows.map((row, index) => (
+    <View role="list" aria-label={caption} style={BLOCKS} testID={testID}>
+      {rows.map((row) => (
         <View key={row.id} role="listitem">
-          {index === 0 ? null : <Rule variant="soft" />}
-          <View style={BLOCK} testID={row.href === undefined ? `${testID}-${row.id}` : undefined}>
-            {nameOf(row)}
-            {rest.map((column) => factOf(row, column))}
-          </View>
+          <RowsCard>
+            <View style={BLOCK} testID={row.href === undefined ? `${testID}-${row.id}` : undefined}>
+              {nameOf(row)}
+              {rest.map((column) => factOf(row, column))}
+            </View>
+          </RowsCard>
         </View>
       ))}
     </View>

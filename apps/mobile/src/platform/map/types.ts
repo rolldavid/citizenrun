@@ -174,6 +174,11 @@ export interface MapHandle {
     layerIds: readonly string[],
     radius?: number,
   ): Promise<readonly MapFeature[] | null>;
+  /**
+   * The parts of the view the base map has no ground for, because its tiles failed: each as the bounds
+   * of one tile. Read it at `onSettled`. Always empty on phones, which report no failure.
+   */
+  bareGround(): readonly LngLatBounds[];
   // PM-map: camera moves
   /** durationMs 0 jumps (reduced motion, D-201). */
   flyTo(

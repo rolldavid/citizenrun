@@ -12,6 +12,12 @@ import { createPortal } from 'react-dom';
 import { StyleSheet, View } from 'react-native';
 import type * as MapLibre from 'maplibre-gl';
 
+import {
+  WEB_MERCATOR_HALF_M,
+  WEB_MERCATOR_WORLD_M,
+  mercatorBoundsToLngLat,
+} from '@citizenrun/shared';
+
 import { PlatformError } from '@/platform/shared';
 
 import { isJump } from './camera-ops';
@@ -26,10 +32,11 @@ import type { DoublePress } from './double-press';
 import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
 import { createMissingParts } from './missing-parts';
-import type { MissingParts } from './missing-parts';
+import type { MissingParts, TileId } from './missing-parts';
 import { createTileRetries } from './tile-retry';
 import type { TileRetries } from './tile-retry';
 import type {
+  LngLatBounds,
   MapCamera,
   MapFeature,
   MapFeatureCollection,
@@ -335,22 +342,38 @@ function markChanged(track: Track, map: GlMap): void {
   }
 }
 
+/** A tile of the view, and how many turns of the world east of the first one it is drawn. */
+type ViewTile = TileId & { wrap: number };
+
+/** The tiles of a source the view is drawn from. */
+function tilesInView(map: GlMap, sourceId: string): { tiles: ViewTile[]; maxzoom: number } {
+  const source = map.getSource(sourceId) as Partial<MapLibre.VectorTileSource> | undefined;
+  const { minzoom = 0, maxzoom = map.getMaxZoom(), tileSize = 512 } = source ?? {};
+  const tiles = map.coveringTiles({ minzoom, maxzoom, tileSize });
+  return {
+    tiles: tiles.map(({ canonical: { z, x, y }, wrap }) => ({ z, x, y, wrap })),
+    maxzoom,
+  };
+}
+
 /** How many parts of the caller's own layers the view lacks; one where the library cannot be asked. */
 function missingFrom(track: Track, map: GlMap, layers: readonly MapLayerSpec[]): number {
   try {
     return track.parts.count({
       zoom: map.getZoom(),
       layers,
-      wanted: (sourceId) => {
-        const source = map.getSource(sourceId) as Partial<MapLibre.VectorTileSource> | undefined;
-        const { minzoom = 0, maxzoom = map.getMaxZoom(), tileSize = 512 } = source ?? {};
-        const tiles = map.coveringTiles({ minzoom, maxzoom, tileSize });
-        return { tiles: tiles.map((tile) => tile.canonical), maxzoom };
-      },
+      wanted: (sourceId) => tilesInView(map, sourceId),
     });
   } catch {
     return 1;
   }
+}
+
+function boundsOfTile({ z, x, y, wrap }: ViewTile): LngLatBounds {
+  const side = WEB_MERCATOR_WORLD_M / 2 ** z;
+  const west = x * side - WEB_MERCATOR_HALF_M + wrap * WEB_MERCATOR_WORLD_M;
+  const north = WEB_MERCATOR_HALF_M - y * side;
+  return mercatorBoundsToLngLat([west, north - side, west + side, north]);
 }
 
 /** Whether the camera is at rest and every tile of the view has arrived or was refused. */
@@ -572,6 +595,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         if (t.ready) {
           tileRetries.failed(event);
           t.parts.failed(event);
+          // A refused tile asks for no frame, and a view that waits for it is settled by a frame.
+          if (t.unsettled) markChanged(t, map);
         }
         const url = (event.error as { url?: unknown } | undefined)?.url;
         fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed', map);
@@ -847,6 +872,21 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       focusCanvas() {
         if (latest.current.focusable)
           track.current.surface?.map.getCanvas().focus({ preventScroll: true });
+      },
+      bareGround() {
+        const { surface: at, parts } = track.current;
+        if (at === null) return [];
+        const { sources: own, geojsonSources: drawn } = latest.current;
+        try {
+          return parts
+            .bare(new Set([...own, ...drawn].map(({ id }) => id)), (sourceId) =>
+              tilesInView(at.map, sourceId),
+            )
+            .map(boundsOfTile);
+        } catch {
+          // Library errors stay inside the module (PM-map).
+          return [];
+        }
       },
       setFeatureState(target, state) {
         const t = track.current;

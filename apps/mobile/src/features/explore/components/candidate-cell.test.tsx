@@ -49,6 +49,24 @@ function first(vm: typeof exploreGrid): CandidateCell {
   return cell;
 }
 
+describe('the line under a candidate', () => {
+  it('leaves the place out where the title of the office names it', () => {
+    const cell = first(exploreGrid);
+    const lineOf = (title: string, name: string): unknown => {
+      const office = { ...cell.office, title, jurisdiction: { ...cell.office.jurisdiction, name } };
+      const drawn = presentCandidateCell(
+        { ...cell, office },
+        t,
+        ctx,
+        canvasColorsFrom('light', color.light, issue),
+      );
+      return (drawn.canvas.props as Partial<CandidateThumbnailCanvasProps>).model?.line;
+    };
+    expect(lineOf('Fixture City Mayor', 'Fixture City')).toBe('Fixture City Mayor');
+    expect(lineOf('Mayor', 'Fixture City')).toBe('Mayor · Fixture City');
+  });
+});
+
 describe('candidateCellParts', () => {
   it('gives the cell a stable id', () => {
     const cells = candidatesOf(exploreGrid);

@@ -20,6 +20,9 @@ const LEADING: ReadonlySet<string> = new Set('da de di do du el la le mc st'.spl
 /** Titles, sure only before two or more words: `DR SMITH` may be a D. R. Smith. */
 const TITLES: ReadonlySet<string> = new Set(['dr', 'mr', 'ms']);
 
+/** Titles a filing prints after the given names: `HOLT, PRESTON P MR.` */
+const TITLES_AFTER: ReadonlySet<string> = new Set('dr mr mrs ms rev hon'.split(' '));
+
 /** Suffixes and letters after a name in the form they are written, by the lower-case word. */
 const AFTER_NAME: ReadonlyMap<string, string> = new Map([
   ['jr', 'Jr'],
@@ -288,6 +291,19 @@ function isNameWord(token: string): boolean {
   return /^[\p{L}\p{M}'’‘ʻ`.‐‑–-]+$/u.test(wordOf(token).core);
 }
 
+/**
+ * True when the last given word is a title. With its period it always is, and `MR` and `MRS` are
+ * without one too. `DR` may then be two initials after a single name, and the others something else.
+ */
+function endsWithTitle(given: readonly string[]): boolean {
+  const { core, after } = wordOf(given.at(-1) ?? '');
+  const key = lowered(core);
+  if (given.length < 2 || !TITLES_AFTER.has(key)) {
+    return false;
+  }
+  return after === '.' || key === 'mr' || key === 'mrs' || (key === 'dr' && given.length > 2);
+}
+
 /** Given name first, from `SMITH, JOHN A` and its variants; null when the comma may mean something else. */
 function givenNameFirst(text: string): string | null {
   const sides = text.split(',').map((side) => side.split(' ').filter((token) => token !== ''));
@@ -314,6 +330,7 @@ function givenNameFirst(text: string): string | null {
   ) {
     suffixes.unshift(given.pop() ?? '');
   }
+  const title = endsWithTitle(given) ? given.splice(-1) : [];
   const keys = given.map(keyOf);
   if (
     suffixes.length > 1 ||
@@ -333,7 +350,7 @@ function givenNameFirst(text: string): string | null {
     surname.length === 1 ||
     surname.slice(0, -1).every(isParticle) ||
     (given.length > 1 && Array.from(keys.at(-1) ?? '').length === 1);
-  return certain ? [...given, ...surname, ...suffixes].join(' ') : null;
+  return certain ? [...title, ...given, ...surname, ...suffixes].join(' ') : null;
 }
 
 /**

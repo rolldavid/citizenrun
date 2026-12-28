@@ -283,6 +283,33 @@ describe('presentExploreCell', () => {
     );
   });
 
+  it('says what it means that a holder is not on the list, and why in the row and the name', () => {
+    const entry = entryOf(0);
+    const cell = presentExploreCell(
+      { ...entry, office: { ...entry.office, openSeat: 'not_running' } },
+      t,
+      ctx,
+      colors,
+    );
+    expect(cell.canvas.props).toMatchObject({ model: { open: 'Likely open seat' } });
+    expect(cell.row.lines[2]).toBe('Likely open seat: the holder is not on the candidate list');
+    expect(cell.altText).toContain('the holder is not on the list of candidates');
+  });
+
+  it('says that the pay is not known where a tile has no figure, and never beside a figure', () => {
+    const unknown = officeEntryOf(
+      FIXTURE_UNKNOWN_OFFICE,
+      { setFollowing: noop, setBookmarked: noop },
+      noop,
+    );
+    expect(presentExploreCell(unknown, t, ctx, colors).canvas.props).toMatchObject({
+      model: { figure: null, missing: 'Pay not known yet' },
+    });
+    expect(presentExploreCell(entryOf(0), t, ctx, colors).canvas.props).toMatchObject({
+      model: { missing: null },
+    });
+  });
+
   it('says the day of the vote where the grid is of the votes to come, and only there', () => {
     const base = entryOf(0);
     const entryWith = (nextVote: OfficeSummary['nextVote']): OfficeEntry => ({

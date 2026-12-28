@@ -5,8 +5,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { Disclosure } from '@/ui/components/disclosure';
-import { FactTile } from '@/ui/components/fact-tile';
-import { FactTiles } from '@/ui/components/fact-tiles';
 import { GroupCard } from '@/ui/components/group-card';
 import { Rule } from '@/ui/components/rule';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -16,6 +14,7 @@ import type { DisplayValue } from '@/ui/display-value';
 import { sourceLine } from '@/ui/present';
 import { space } from '@/ui/tokens';
 
+import { KnownFacts } from './known-facts';
 import { assumptionSentence, feeValue } from './present-run-plan';
 import { SOURCE, UNDER } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
@@ -73,18 +72,7 @@ export function CostBlock({ data, t, ctx, onOpenFeeSources }: CostBlockProps): J
   return (
     <View>
       <SectionHeader label={t('run:section.cost')} />
-      <FactTiles>
-        {facts.map((fact) => (
-          <FactTile
-            key={fact.key}
-            label={fact.label}
-            value={fact.value}
-            valueRole="heading"
-            line={null}
-            testID={`run.cost-${fact.key}`}
-          />
-        ))}
-      </FactTiles>
+      <KnownFacts facts={facts} idPrefix="run.cost" t={t} />
       {plan.fee.meta === null ? null : (
         <View style={SOURCE}>
           <SourceLink

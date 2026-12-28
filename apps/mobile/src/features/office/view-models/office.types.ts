@@ -145,7 +145,6 @@ export type OfficeFactKey =
   | 'whereToFile'
   | 'eligibility'
   | 'electionDate'
-  | 'costToRunCents'
   | 'runSteps'
   | 'lean'
   | 'results'
