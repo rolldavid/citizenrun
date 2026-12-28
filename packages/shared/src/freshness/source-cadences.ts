@@ -2344,6 +2344,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://dca.georgia.gov/document/reports/2022surveymunicipalelectedofficialsfinalpdf/download',
     'https://disclosure.floridaethics.gov/api/PublicFiling/SearchPublicFilers',
     'https://raw.githubusercontent.com/cisagov/dotgov-data/main/current-full.csv',
+    'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024MayGenPri.json',
     'https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Public_Housing_Authorities/FeatureServer/0/query',
     'https://sos.ks.gov/elections/vr-statistics/2026/10-2026-Voter-Registration-Numbers-by-County.xlsx',
     'https://ss.iowacounties.org/',

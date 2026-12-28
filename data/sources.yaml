@@ -72196,3 +72196,21 @@
   notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ga-superior-judges
+  kind: crawl_host
+  name: 'Georgia Superior Court Judges (2024 State Results Archive & 2026 ACCG Results)'
+  publisher: 'OpenElections / Association County Commissioners of Georgia (ACCG)'
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024MayGenPri.json
+  terms_url: https://openelections.net/about/
+  terms_read_on: 2026-12-27
+  basis: 'Public OpenElections source copy of official Georgia Secretary of State May/June 2024 nonpartisan Superior Court election results paired with public ACCG May 2026 county election results CSV exports. Facts only; zero personal contact data retained.'
+  licence_spdx: null
+  attribution: 'OpenElections / Association County Commissioners of Georgia (ACCG)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: GA
+  hosts: [raw.githubusercontent.com, ers.accg.org]
+  fetch_class: adapter
+  notes: 'Robots checked 2026-12-27: raw.githubusercontent.com returns 404 (no robots restrictions), ers.accg.org /robots.txt returns 200 OK with no path disallow rules. Extracts 175 Superior Court judges across Georgia judicial circuits (140 from May/June 2024 + 35 from May 2026), resolving all four June 2024 runoffs and deduplicating county circuit variants.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

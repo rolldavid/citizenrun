@@ -1,0 +1,10 @@
+{
+  "url": "https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/",
+  "fetchedAt": "2026-12-27T13:05:00.000Z",
+  "sha256": "333b61a08d32ab1f4f50ef0494443942eb1fdaf1eb1e724b76a3ad1a82ce9415",
+  "contentType": "text/html",
+  "originalSha256": "f99157f1262ef835d1620b5f63e16db0bdf179e10f557dca42b849df15dacf65",
+  "transformations": [
+    "kept 14 representative elected school, watershed, and SPD rows from 2026 SC CandidateSearch (ElectionId 22596) and replaced candidate names with synthetic placeholders"
+  ]
+}
