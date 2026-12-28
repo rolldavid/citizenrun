@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
   CLOSED_TEST_PROFILE,
   EAS_DISPATCH_PROFILES,
@@ -12,6 +13,7 @@ import {
   checkPerfDispatch,
   checkWorkflowText,
   cronMinutes,
+  migrationBuilds,
   workflowFiles,
 } from './check-workflows.ts';
 import type { Violation } from './check-workflows.ts';
@@ -348,6 +350,27 @@ describe('checkWorkflowText', () => {
     expect(checkWorkflowText('.github/workflows/eas.yml', text)).toEqual([]);
   });
 
+  it('a job that builds the migration tool more than once fails', () => {
+    const building = (...runs: string[]): string =>
+      workflow({ job: job(BASE_JOB, [CHECKOUT, ...runs.map((run) => `      - run: ${run}`)]) });
+    for (const text of [
+      building('pnpm build:api', 'pnpm build:worker'),
+      building('pnpm build:web && pnpm build:api && pnpm build:worker'),
+      building('pnpm build:services', 'pnpm build:worker'),
+      building('pnpm --filter @citizenrun/db run build', 'pnpm build:api'),
+    ]) {
+      expect(rules(checkWorkflowText('sample.yml', text))).toEqual(['service-builds']);
+    }
+    for (const text of [
+      building('pnpm build:services'),
+      building('pnpm build:web && pnpm build:services'),
+      building('pnpm build:api'),
+      building('pnpm build:worker'),
+    ]) {
+      expect(checkWorkflowText('sample.yml', text)).toEqual([]);
+    }
+  });
+
   it('a file that does not parse or lacks a section fails', () => {
     expect(rules(checkWorkflowText('bad.yml', 'name: [unclosed\n'))).toEqual(['parse']);
     expect(rules(checkWorkflowText('bad.yml', 'name: x\non: push\n'))).toEqual(['parse']);
@@ -399,6 +422,28 @@ describe('cronMinutes', () => {
 });
 
 describe('the repository', () => {
+  it('builds every service on its own, and both with one migration tool', () => {
+    const root = repoRoot();
+    const { scripts } = z
+      .object({ scripts: z.record(z.string(), z.string()) })
+      .parse(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')));
+    const built = (name: string): string[] =>
+      [...(scripts[name] ?? '').matchAll(/@citizenrun\/(\w+) run build/g)].map(
+        (match) => match[1] ?? '',
+      );
+    expect(built('build:api')).toEqual(['db', 'api']);
+    expect(built('build:worker')).toEqual(['db', 'worker']);
+    expect(built('build:services')).toEqual(['db', 'api', 'worker']);
+  });
+
+  it('every image that holds a service builds the migration tool once', () => {
+    const root = repoRoot();
+    for (const name of ['api', 'worker', 'backup', 'e2e']) {
+      const text = readFileSync(join(root, `docker/${name}.Dockerfile`), 'utf8');
+      expect(migrationBuilds(text), name).toBe(1);
+    }
+  });
+
   it("the repository's workflows and actions pass", () => {
     const root = repoRoot();
     const { workflows, actions } = workflowFiles(root);

@@ -184,6 +184,16 @@ function jobSecrets(job: YamlMap, workflowSecrets: readonly string[]): string[] 
   return names;
 }
 
+const MIGRATION_BUILD = /\bbuild:(?:api|worker|services)\b|@citizenrun\/db\s+(?:run\s+)?build\b/g;
+
+/**
+ * How often a text's commands build the migration tool: every service script of the root
+ * package.json builds it first, so that each service builds on its own.
+ */
+export function migrationBuilds(text: string): number {
+  return [...text.matchAll(MIGRATION_BUILD)].length;
+}
+
 function checkJob(
   file: string,
   id: string,
@@ -218,6 +228,12 @@ function checkJob(
         }
       }
     }
+  }
+  const commands = (Array.isArray(job.steps) ? job.steps : []).flatMap((step) =>
+    isMap(step) && typeof step.run === 'string' ? [step.run] : [],
+  );
+  if (migrationBuilds(commands.join('\n')) > 1) {
+    add('service-builds', 'builds the migration tool more than once; use pnpm build:services');
   }
   const secrets = jobSecrets(job, workflowSecrets);
   const environment = job.environment;
