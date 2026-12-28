@@ -491,7 +491,9 @@ export async function loadBundle(
       holds.push('deadline_notices');
     }
     // A wrong pair sends a reader to somebody else: many at once wait for a look at the edition.
-    const pairs = files.has('person_merges') ? await planJoins(db, bundleId, files, today) : null;
+    const pairs = files.has('person_merges')
+      ? await planJoins(db, bundleId, { files, today, officesWritten: false })
+      : null;
     if ((pairs?.joins.length ?? 0) > JOINED_PEOPLE_MAX) {
       holds.push('joined_people');
     }

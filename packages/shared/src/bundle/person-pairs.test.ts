@@ -198,6 +198,9 @@ describe('the one seat of an office as the proof', () => {
     ['the names are of two people', holds('Joan Holm')],
     ['a middle initial differs', holds('Tess A. Holm')],
     ['one of them has a suffix', holds('Tess Holm Jr.')],
+    ['a first name is an initial', holds('T. Holm')],
+    ['a first name is two initials', holds('T.M. Holm')],
+    ['a first name is an initial before a middle name', holds('T. Marie Holm')],
   ])('shows nothing where %s', (what, one) => {
     const second = what.startsWith('a middle') ? holds('Tess B. Holm') : other;
     expect(doubt(one, second, 'one_seat')).toBe('not_proven');

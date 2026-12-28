@@ -65,6 +65,8 @@ type Edition = {
     body_size?: number | null;
     placeholder?: boolean;
   };
+  /** How many offices the edition has, and what the row of each says of its seats. */
+  offices?: { count: number; seats: number };
 };
 
 const slugOf = (key: string): string => `alex-example-${key.replace(/[^a-z0-9]/gu, '').slice(-24)}`;
@@ -85,7 +87,11 @@ function pair(old_key: string, new_key: string, over: Partial<BPersonMerge> = {}
 const BARE = { proof: null, source_url: null, quote: null } as const;
 
 function files(edition: Edition): FixtureRows {
-  const rows = zzBundle({ today: TODAY, offices: 45, electionsPerOffice: 1 });
+  const rows = zzBundle({
+    today: TODAY,
+    offices: edition.offices?.count ?? 45,
+    electionsPerOffice: 1,
+  });
   const seats = new Set(edition.who.flatMap((one) => Object.keys(one.seats ?? { [SEAT]: null })));
   rows.officeholders = (rows.officeholders ?? []).filter(
     (row) => !seats.has(String(row.office_key)),
@@ -125,7 +131,11 @@ function files(edition: Edition): FixtureRows {
     }
   }
   for (const row of rows.offices ?? []) {
-    Object.assign(row, row.source_key === SEAT ? edition.office : {});
+    Object.assign(
+      row,
+      edition.offices === undefined ? {} : { seats: edition.offices.seats, seats_known: true },
+      row.source_key === SEAT ? edition.office : {},
+    );
   }
   if (edition.pairs !== undefined) {
     rows.person_merges = edition.pairs.map((row) => ({ ...row }));
@@ -356,14 +366,25 @@ async function holders(): Promise<string[]> {
 }
 
 /** Claims the page of `key`, at the time given or now. */
-async function claim(key: string, status: string, when: Date | null = null): Promise<void> {
+async function claim(
+  key: string,
+  status: string,
+  when: Date | null = null,
+  decided: Date | null = null,
+): Promise<void> {
   const user = await insertUser(getTestDb());
   await getTestDb().execute(
-    sql`insert into claims (id, user_id, person_id, website, sender_email, code, status, created_at)
+    sql`insert into claims (id, user_id, person_id, website, sender_email, code, status, created_at, decided_at)
         values (${newId()}::uuid, ${user.id}::uuid, ${civicId('people', key)}::uuid,
                 'https://alex.example.test', 'owner@example.test', 'ABCD', ${status},
-                coalesce(${when?.toISOString() ?? null}::timestamptz, now()))`,
+                coalesce(${when?.toISOString() ?? null}::timestamptz, now()),
+                ${decided?.toISOString() ?? null}::timestamptz)`,
   );
+  if (decided !== null) {
+    await getTestDb().execute(
+      sql`update people set claimed_by = ${user.id}::uuid where source_key = ${key}`,
+    );
+  }
 }
 
 type Correction = {
@@ -774,7 +795,6 @@ describe('two lists of one office name one holder', () => {
       'the office stands for a board nobody has counted',
       {
         office: { ...mayor, placeholder: true },
-        old: { name: 'A. Example' },
         now: { seats: { [SEAT]: '2023-01-09' } },
       },
     ],
@@ -782,12 +802,63 @@ describe('two lists of one office name one holder', () => {
     ['a third one is in the office', { more: [{ key: MIDDLE, seats: { [SEAT]: '2020-01-06' } }] }],
     ['they hold two offices', { old: { seats: { [OTHER_SEAT]: '2023-01-09' } } }],
     ['the names are of two people', { old: { name: 'Mary Example' } }],
+    ['the first name of one is an initial', { old: { name: 'A. Example' } }],
+    ['both have initials', { old: { name: 'A.B. Example' }, now: { name: 'A.B. Example' } }],
     ['one name has a suffix', { now: { name: 'Alex Example Jr.' } }],
   ])('but not where %s', async (_, shape) => {
     expect(await refusalOf(...editions(shape))).toEqual({ not_proven: 1 });
     expect((await page(OLD)).to).toBeNull();
     expect(await recorded()).toEqual({ joins: 0, splits: 0 });
   });
+
+  it.each<[string, Partial<Who>, Partial<Who>]>([
+    ['a father by his son of the same name', { seats: { [SEAT]: '2023-01-15' } }, {}],
+    ['a husband by his widow', { name: 'J. Example' }, { name: 'Jane Example' }],
+    [
+      'one who was appointed by one who was elected',
+      { name: 'M. Example', seats: { [SEAT]: '2026-12-28' } },
+      { name: 'Mary Example', seats: { [SEAT]: '2027-01-01' } },
+    ],
+  ])('nor where the office changes hands: %s', async (_, old, now) => {
+    const [both, next] = editions({ old, now });
+    expect(await refusalOf({ ...both, who: both.who.slice(0, 1) }, next)).toEqual({
+      not_proven: 1,
+    });
+    expect((await page(OLD)).to).toBeNull();
+  });
+
+  it('nor where the page that stays was on file, but not in this seat', async () => {
+    const [both, next] = editions({});
+    const [old, now] = [both.who[0] ?? { key: OLD }, both.who[1] ?? { key: NEW }];
+    const before = { ...both, who: [old, { ...now, seats: { [OTHER_SEAT]: '2023-01-15' } }] };
+    expect(await refusalOf(before, next)).toEqual({ not_proven: 1 });
+  });
+
+  it('and more than a load joins on its own wait, also where their number of seats comes with it', async () => {
+    const count = JOINED_PEOPLE_MAX + 1;
+    const keys = Array.from({ length: count }, (_, n) => String(n + 2).padStart(3, '0'));
+    const holder = (kind: string, n: string): Who => ({
+      key: `${kind}:alex-example-${n}`,
+      seats: { [`zz-fixture-seat-${n}`]: '2023-01-09' },
+    });
+    const board = { seats: count, seats_known: true };
+    const lists = keys.map((n) => holder('list', n));
+    const registry = keys.map((n) => holder('registry', n));
+    const offices = (seats: number) => ({ offices: { count: count + 1, seats }, office: board });
+    await load(0, { who: [...lists, ...registry], ...offices(5) });
+    const next = {
+      // As many new members of a board, so that the edition has no fewer people.
+      who: [...registry, ...keys.map((n) => ({ key: `list:new-example-${n}` }))],
+      ...offices(1),
+      pairs: keys.map((n) =>
+        pair(`list:alex-example-${n}`, `registry:alex-example-${n}`, ONE_SEAT),
+      ),
+    };
+    const { result: held } = await load(1, next, { approved: false });
+    expect(held.stats.holds).toContain('joined_people');
+    const { result } = await load(2, next);
+    expect(result.stats.joined_people?.joined).toBe(count);
+  }, 120_000);
 
   it('nor where a third one was in the office until this edition', async () => {
     const [both, next] = editions({});
@@ -1216,8 +1287,24 @@ describe('an edition that parted two people is undone', () => {
     expect(result.stats.refused_rows?.person_merges).toEqual({ taken_back: 1 });
   });
 
+  it('and stands again whatever was decided about the page while they were one', async () => {
+    await load(0, BOTH);
+    await load(1, SECOND);
+    await claim(NEW, 'approved', at(2), at(2));
+    await getTestDb().execute(
+      sql`update people set overrides = jsonb_build_object('website', jsonb_build_object(
+            'value', 'https://alex.example.test', 'role', 'owner', 'at', ${at(2).toISOString()}::text))
+          where source_key = ${NEW}`,
+    );
+    const { bundleId } = await load(3, BOTH);
+    await expectApart(false);
+    await revertBundle(getTestDb(), bundleId, at(4));
+    await expectJoined();
+  });
+
   it.each<[string, () => Promise<unknown>]>([
     ['claimed the first page', () => claim(OLD, 'pending', at(3))],
+    ['got the page they had asked for before', () => claim(NEW, 'approved', at(1), at(3))],
     [
       'took one page down',
       async () => {
@@ -1366,10 +1453,30 @@ describe('what comes to the page that goes while the edition is loaded', () => {
     expect(
       await one(sql`select target_id as id from removal_requests where target_type = 'person'`),
     ).toEqual({ id: civicId('people', NEW) });
+    // One that was made for the page that stands stays there.
+    await insertRemovalRequest(db, { targetType: 'person', targetId: civicId('people', NEW) });
     await takeBack(2);
     expect(await followersOf(OLD)).toEqual([early.id, late.id, both.id].sort());
     expect(await followersOf(NEW)).toEqual([both.id]);
     expect(await tagsOf(OLD)).toEqual([tagged]);
+    expect(
+      await db.execute(
+        sql`select target_id as id from removal_requests where target_type = 'person' order by id`,
+        'objects',
+      ),
+    ).toEqual([{ id: civicId('people', OLD) }, { id: civicId('people', NEW) }]);
+  });
+
+  it('holds no page of a pair that is refused', async () => {
+    await load(0, BOTH);
+    const free = { ...SECOND, pairs: [pair(OLD, NEW, BARE)] };
+    const { result } = await getTestDb().transaction(async (tx) => {
+      await tx.execute(
+        sql`select id from people where source_key in (${OLD}, ${NEW}) for key share`,
+      );
+      return load(1, free);
+    });
+    expect(result.stats.refused_rows?.person_merges).toEqual({ not_proven: 1 });
   });
 
   it('goes on with the next load where it came later still', async () => {

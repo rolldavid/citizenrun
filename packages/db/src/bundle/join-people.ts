@@ -6,6 +6,7 @@ import { AUTOMATIC_ADMIN_ID, recordSystemAdminAction } from '../admin-actions.ts
 import type { Db, Tx } from '../client.ts';
 import { standingPerson } from '../sql/taken-down.ts';
 import { loadNicknamePairs } from './match-person.ts';
+import { seatsOverridden } from './holds.ts';
 import { readEverythingNext } from './read-everything.ts';
 import { ANY_FIRST_DAY, clearSuppressed } from './suppressions.ts';
 import { applyTakedowns, seatPerson } from './takedown.ts';
@@ -95,31 +96,38 @@ const namesPerson = (key: SQL, person: SQL): SQL =>
  * SQL: true when somebody decided something about the page of the person `p`, whose key is `key`: a
  * takedown or a removal of the page, a part of it, a seat or a candidacy, a request for one that is
  * open, a claim, or an admin's correction, one of money or record included. With `since`, only what was
- * decided after that moment; an edited column has none, and counts.
+ * decided after that moment.
  */
 function decidedSql(key: SQL, since: SQL | null = null): SQL {
-  const after = (column: string): SQL =>
-    since === null ? sql`` : sql` and x.${sql.identifier(column)} > ${since}`;
-  const edited =
+  const after = (...columns: readonly string[]): SQL =>
     since === null
-      ? sql`p.overrides <> '{}'::jsonb
+      ? sql``
+      : sql` and greatest(${sql.join(
+          columns.map((column) => sql`x.${sql.identifier(column)}`),
+          sql`, `,
+        )}) > ${since}`;
+  // An account has the page through a claim, which has its days.
+  const owned =
+    since === null
+      ? sql`p.claimed_by is not null or p.origin ->> 'created_by' = 'admin' or p.overrides <> '{}'::jsonb
             or exists (select 1 from candidacies x where x.person_id = p.id and x.overrides <> '{}'::jsonb)`
       : sql`exists (select 1 from jsonb_each(p.overrides) e
-                    where e.value -> 'suppressed' is distinct from 'true'::jsonb)`;
+                    where e.value -> 'suppressed' is distinct from 'true'::jsonb
+                      and coalesce((e.value ->> 'at')::timestamptz > ${since}, true))`;
   const corrected = CORRECTIONS.map(
     ({ table, stands }) => sql`exists (select 1 from ${sql.identifier(table)} x where ${stands}
       and (x.person_id = p.id or ${namesPerson(sql`x.target_key`, key)})${after('created_at')})`,
   );
   // index: claims_person; candidacies_person_election_key (prefix); suppressions_target_key; no index for
   // removal_requests, corrections and the key of a person in another: they are few
-  return sql`(coalesce(p.claimed_by is not null or p.origin ->> 'created_by' = 'admin' or ${edited}, false)
+  return sql`(coalesce(${owned}, false)
     or exists (select 1 from claims x where x.person_id = p.id
-                 and x.status in ('pending', 'approved')${after('created_at')})
+                 and x.status in ('pending', 'approved')${after('created_at', 'decided_at')})
     or exists (select 1 from removal_requests x where x.status <> 'rejected'
                  and ((x.target_type = 'person' and x.target_id = p.id)
                       or (x.target_type = 'candidacy'
                           and x.target_id in (select c.id from candidacies c where c.person_id = p.id)))
-                 ${after('created_at')})
+                 ${after('created_at', 'decided_at')})
     or exists (select 1 from suppressions x
                where ((x.target_table = 'people' and x.target_key = ${key})
                       or (x.target_table = 'candidacies' and 'filing:' || x.target_key = ${key})
@@ -173,23 +181,35 @@ type SeatRow = {
   open: boolean;
   /** Of an office that has one seat for sure, everybody in it by the table or by the file; else null. */
   holders: string[] | null;
+  /** Of these, who is in it by the table: before the edition. */
+  before: string[] | null;
 };
 
 /** A seat, with everybody who holds the office it is the one seat of. */
-type Seat = Omit<PairSeat, 'onlySeat'> & { readonly holders: readonly string[] | null };
+type Seat = Omit<PairSeat, 'onlySeat'> & Pick<SeatRow, 'holders' | 'before'>;
+
+/** What the reading of an edition's pairs needs beside them. */
+type Reading = {
+  readonly files: ReadonlySet<string>;
+  /** The day of the load. */
+  readonly today: string;
+  /** The offices of the edition are in the table already, and not only staged. */
+  readonly officesWritten: boolean;
+};
 
 /**
  * The seats of the people of `keys`, by key. Those the edition has are read from its file, everybody
- * else's from the table: the file no longer names the key that goes. A placeholder stands for a board
- * nobody has counted, and is stored with one seat (D-1111).
+ * else's from the table: the file no longer names the key that goes. How many seats an office has is
+ * what the edition says, but for a number an admin has stated. A placeholder stands for a board nobody
+ * has counted, and is stored with one seat (D-1111).
  */
 async function readSeats(
   db: Db | Tx,
   bundleId: string,
   keys: readonly string[],
-  input: { readonly holdersStaged: boolean; readonly today: string },
+  { files, officesWritten, ...input }: Reading,
 ): Promise<Map<string, Seat[]>> {
-  const { holdersStaged } = input;
+  const holdersStaged = files.has('officeholders');
   const today = sql`${input.today}::date`;
   const inFile = sql`${holdersStaged}::boolean and exists (
     select 1 from staging.bundle_rows sp
@@ -212,14 +232,26 @@ async function readSeats(
           where s.bundle_id = ${bundleId}::uuid and s.file = 'officeholders'
             and s.data ->> 'person_key' = any(${texts(keys)})),
         single as materialized (
-          select o.id, o.source_key as office_key from offices o
+          select o.id, o.source_key as office_key
+          from offices o
+          left join staging.bundle_rows s on not ${officesWritten}::boolean
+            and s.bundle_id = ${bundleId}::uuid and s.file = 'offices' and s.source_key = o.source_key
+          cross join lateral (values (s.id is null or ${seatsOverridden('o')})) as stored (seats)
           where o.source_key in (select office_key from seats)
-            and o.seats = 1 and o.seats_known and not o.placeholder and coalesce(o.body_size, 1) = 1),
-        inside as (
+            and case when stored.seats then o.seats else (s.data ->> 'seats')::int end = 1
+            and case when stored.seats then o.seats_known
+                     else coalesce((s.data ->> 'seats_known')::boolean, true) end
+            and not case when s.id is null then o.placeholder
+                         else coalesce((s.data ->> 'placeholder')::boolean, false) end
+            and coalesce(case when s.id is null then o.body_size
+                              else (s.data ->> 'body_size')::int end, 1) = 1),
+        before as materialized (
           select n.office_key, p.source_key as key
           from single n
           join officeholders h on h.office_id = n.id and (h.until is null or h.until >= ${today})
-          join people p on p.id = h.person_id
+          join people p on p.id = h.person_id),
+        inside as (
+          select office_key, key from before
           union
           select n.office_key, s.data ->> 'person_key'
           from staging.bundle_rows s
@@ -228,7 +260,8 @@ async function readSeats(
             and (s.data ->> 'until' is null or (s.data ->> 'until')::date >= ${today}))
         select s.key, s.office_key, s.seat_label, s.since::text as since, s.until::text as until,
                s.until is null and s.term_ended_on is null and coalesce(s.term_end >= ${today}, true) as open,
-               (select array_agg(i.key) from inside i where i.office_key = s.office_key) as holders
+               (select array_agg(i.key) from inside i where i.office_key = s.office_key) as holders,
+               (select array_agg(i.key) from before i where i.office_key = s.office_key) as before
         from seats s`,
     'objects',
   );
@@ -242,6 +275,7 @@ async function readSeats(
       until: row.until,
       open: row.open,
       holders: row.holders,
+      before: row.before,
     });
     seats.set(row.key, list);
   }
@@ -291,13 +325,12 @@ export async function contradictedJoins(db: Db | Tx, bundleId: string): Promise<
 
 /**
  * Judges the staged pairs against the edition and what is live, and writes nothing. A pair that is
- * joined already is no work and no refusal. `today` is the day of the load.
+ * joined already is no work and no refusal.
  */
 export async function planJoins(
   db: Db | Tx,
   bundleId: string,
-  files: ReadonlySet<string>,
-  today: string,
+  reading: Reading,
 ): Promise<JoinPlan> {
   // index: bundle_rows pkey (bundle_id, file prefix)
   const pairs = await db.execute<Pair>(
@@ -314,11 +347,8 @@ export async function planJoins(
   const pairsOf = new Map<string, number>();
   named.forEach((key) => pairsOf.set(key, (pairsOf.get(key) ?? 0) + 1));
   const keys = [...pairsOf.keys()];
-  const people = await readPeople(db, bundleId, keys, files.has('people'));
-  const seats = await readSeats(db, bundleId, keys, {
-    holdersStaged: files.has('officeholders'),
-    today,
-  });
+  const people = await readPeople(db, bundleId, keys, reading.files.has('people'));
+  const seats = await readSeats(db, bundleId, keys, reading);
   const { contests, parted } = await readKeptApart(
     db,
     [...people.values()].map(({ id }) => id),
@@ -327,9 +357,12 @@ export async function planJoins(
 
   /** The seats of `key`, as the pair of the two keys sees them. */
   const seatsIn = ({ old_key, new_key }: Pair, key: string): PairSeat[] =>
-    (seats.get(key) ?? []).map(({ holders, ...seat }) => ({
+    (seats.get(key) ?? []).map(({ holders, before, ...seat }) => ({
       ...seat,
-      onlySeat: holders?.every((holder) => holder === old_key || holder === new_key) === true,
+      // Who is new in the seat with this edition has followed the other one.
+      onlySeat:
+        holders?.every((holder) => holder === old_key || holder === new_key) === true &&
+        [old_key, new_key].every((one) => before?.includes(one) === true),
     }));
 
   /** Why the pair is refused; else whether it is to be joined, or is joined already. */
@@ -389,19 +422,28 @@ export async function planJoins(
 }
 
 /**
- * Locks the people the staged pairs name, in the order of their ids, so that a claim, a merge or a
- * takedown is either seen by the plan or waits for the end of the load.
+ * The plan of the load that writes: whoever it joins is locked, in the order of the ids, and judged
+ * again, so that a claim, a merge or a takedown is either seen by the plan or waits for the end of the
+ * load. The people of a refused pair stay free.
  */
-export async function lockPairs(tx: Tx, bundleId: string): Promise<void> {
-  // index: bundle_rows pkey (bundle_id, file prefix); people_source_key_key
-  await tx.execute(
-    sql`select p.id from people p
-        where p.merged_into is null and p.source_key in (
-          select k.key from staging.bundle_rows s
-          cross join lateral (values (s.data ->> 'old_key'), (s.data ->> 'new_key')) as k (key)
-          where s.bundle_id = ${bundleId}::uuid and s.file = 'person_merges')
-        order by p.id for update`,
-  );
+export async function planJoinsLocked(
+  tx: Tx,
+  bundleId: string,
+  reading: Reading,
+): Promise<JoinPlan> {
+  const locked = new Set<string>();
+  for (;;) {
+    const plan = await planJoins(tx, bundleId, reading);
+    const free = plan.joins.flatMap(({ from, to }) => [from, to]).filter((id) => !locked.has(id));
+    if (free.length === 0) {
+      return plan;
+    }
+    // index: people_pkey
+    await tx.execute(
+      sql`select id from people where id = any(${uuids(free)}) order by id for update`,
+    );
+    free.forEach((id) => locked.add(id));
+  }
 }
 
 /** What is said of a person elsewhere (T-person_facts, T-campaign_links, T-office_past_terms). */
@@ -535,7 +577,7 @@ export async function joinPeople(
     sql`update people p set merged_into = j.to_id, retired_at = ${at}
         from load_joins j where p.id = j.from_id`,
   );
-  await moveFollowers(tx);
+  await gatherLatecomers(tx);
   await scoreOfficesOf(tx, sql`select to_id from load_joins`);
 }
 
@@ -547,8 +589,7 @@ const POINTERS = [
 
 /**
  * Sends the follows and tags of every page an edition joined to another on to the page that stands, and
- * notes them on the join. In the join itself, and once more after the load has committed: until then
- * everybody still sees the page that goes, and follows or tags that one.
+ * notes them on the join.
  */
 async function moveFollowers(tx: Tx): Promise<void> {
   for (const { table, who, list, both } of POINTERS) {
@@ -580,18 +621,30 @@ async function moveFollowers(tx: Tx): Promise<void> {
   }
 }
 
+/** The requests for a removal that waited on the page that went, by id. */
+const REQUESTS = 'request_ids';
+
 /**
- * Sends on what came to a page that went while the load that joined it was being written: follows, tags
- * and requests for a removal that wait. For after the commit; a claim waits for the load by itself.
+ * Sends on what is at a page that went, and notes it on the join: follows, tags and requests for a
+ * removal that wait. In the join itself, and once more after the load has committed, for what came
+ * while it was being written; a claim waits for the load by itself.
  */
 export async function gatherLatecomers(tx: Tx): Promise<void> {
   await moveFollowers(tx);
   // no index: open requests and merges are few; people_pkey
   await tx.execute(
-    sql`update removal_requests q set target_id = m.to_person_id
-        from person_merges m join people p on p.id = m.from_person_id and p.merged_into = m.to_person_id
-        where m.kind = 'merge' and m.bundle_id is not null
-          and q.target_type = 'person' and q.target_id = m.from_person_id and q.status = 'open'`,
+    sql`with moving as (
+          update removal_requests q set target_id = m.to_person_id
+          from person_merges m
+          join people p on p.id = m.from_person_id and p.merged_into = m.to_person_id
+          where m.kind = 'merge' and m.bundle_id is not null
+            and q.target_type = 'person' and q.target_id = m.from_person_id and q.status = 'open'
+          returning m.id as merge_id, q.id as value),
+        noted as (select merge_id, jsonb_agg(value order by value) as list from moving group by 1)
+        update person_merges m
+        set moved = m.moved || jsonb_build_object(
+              ${REQUESTS}::text, coalesce(m.moved -> ${REQUESTS}::text, '[]'::jsonb) || n.list)
+        from noted n where m.id = n.merge_id`,
   );
 }
 
@@ -681,6 +734,12 @@ async function undoJoin(
             and f.${one}::text = any(${moved(list)}) and f.${one}::text <> all(${moved(both)})`,
     );
   }
+  // index: removal_requests_pkey
+  await tx.execute(
+    sql`update removal_requests q set target_id = ${from}
+        where q.target_type = 'person' and q.target_id = ${to} and q.status = 'open'
+          and q.id::text = any(${moved(REQUESTS)})`,
+  );
   // index: people_pkey; officeholders_person; candidacies_person_election_key (prefix)
   await tx.execute(
     sql`update people p

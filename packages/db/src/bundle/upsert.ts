@@ -31,10 +31,9 @@ import {
 import {
   contradictedJoins,
   joinPeople,
-  lockPairs,
   noteLaterTerms,
   partPeople,
-  planJoins,
+  planJoinsLocked,
 } from './join-people.ts';
 import type { JoinPlan } from './join-people.ts';
 import { refreshPowerSearch } from './power-search.ts';
@@ -906,12 +905,7 @@ export function peopleKept(name: string): SQL | null {
   return overrideKept(name);
 }
 
-async function peopleStep(
-  tx: Tx,
-  bound: Bound,
-  ctx: UpsertContext,
-  joins: JoinPlan['joins'],
-): Promise<void> {
+async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
   const { b } = bound;
   const shas: string[] = [];
   const keys: string[] = [];
@@ -965,10 +959,14 @@ async function peopleStep(
       kept: peopleKept,
     }),
   );
-  await joinsStep(tx, ctx, joins);
-  // Only people the bundle created are retired by absence, never a merged row or a survivor a
-  // staged person writes to (PIPE-loader). A '*'-suppressed person is retired whatever created them,
-  // unless their page is claimed, with the mark of a takedown (applyTakedowns).
+}
+
+/**
+ * Retires the people the edition lacks. Only those the bundle created are retired by absence, never a
+ * merged row or a survivor a staged person writes to (PIPE-loader). A '*'-suppressed person is retired
+ * whatever created them, unless their page is claimed, with the mark of a takedown (applyTakedowns).
+ */
+async function retirePeopleStep(tx: Tx, bound: Bound): Promise<void> {
   const takenDown = sql`(t.claimed_by is null and ${rowSuppressed('people', sql`t.source_key`)})`;
   await run(
     tx,
@@ -984,14 +982,18 @@ async function peopleStep(
   );
 }
 
-/** Joins the pairs of the plan, once both of a pair are in the table, and sends their keys on with them. */
-async function joinsStep(
-  tx: Tx,
-  ctx: Pick<UpsertContext, 'bundleId' | 'now'>,
-  joins: JoinPlan['joins'],
-): Promise<void> {
+/**
+ * Joins the pairs of the edition, once both of a pair are in the table and before anybody it lacks is
+ * retired, and sends their keys on with them. Returns why others were refused.
+ */
+async function joinsStep(tx: Tx, ctx: UpsertContext): Promise<JoinPlan['refused']> {
+  const { joins, refused } = await planJoinsLocked(tx, ctx.bundleId, {
+    files: ctx.files,
+    today: localDateTimeIn(HOLD_TODAY_ZONE, ctx.now).date,
+    officesWritten: true,
+  });
   if (joins.length === 0) {
-    return;
+    return refused;
   }
   await joinPeople(tx, joins, ctx);
   await run(
@@ -999,6 +1001,7 @@ async function joinsStep(
     sql`update load_person_targets g set target_id = j.to_id from load_joins j
         where g.target_id = j.from_id`,
   );
+  return refused;
 }
 
 async function personAliasesStep(tx: Tx, bound: Bound): Promise<void> {
@@ -1563,16 +1566,6 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   const parted = has('people')
     ? await partPeople(tx, await contradictedJoins(tx, ctx.bundleId), ctx)
     : 0;
-  let plan: JoinPlan | null = null;
-  if (has('person_merges')) {
-    await lockPairs(tx, ctx.bundleId);
-    plan = await planJoins(
-      tx,
-      ctx.bundleId,
-      ctx.files,
-      localDateTimeIn(HOLD_TODAY_ZONE, ctx.now).date,
-    );
-  }
   if (
     has('people') ||
     has('person_aliases') ||
@@ -1585,10 +1578,12 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await personTargetsStep(tx, bound);
   }
   if (has('people')) {
-    await peopleStep(tx, bound, ctx, plan?.joins ?? []);
+    await peopleStep(tx, bound, ctx);
+  }
+  const refusedPairs = has('person_merges') ? await joinsStep(tx, ctx) : null;
+  if (has('people')) {
+    await retirePeopleStep(tx, bound);
     ctx.progress?.('people_complete');
-  } else {
-    await joinsStep(tx, ctx, plan?.joins ?? []);
   }
   if (has('person_aliases')) {
     await personAliasesStep(tx, bound);
@@ -1637,5 +1632,5 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   const searched = await officeSearchStep(tx, bound, ctx);
   await refreshChangedPowerTops(tx, [ctx.bundleId]);
   await staleDistrictsStep(tx, bound);
-  return { pendingLinks, refusedPairs: plan?.refused ?? null, parted, searched };
+  return { pendingLinks, refusedPairs, parted, searched };
 }

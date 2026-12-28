@@ -14,8 +14,9 @@ import { SafeUrlSchema, SourceKeySchema, text } from './common.ts';
 
 /**
  * What shows two records to be one person: one official number, a page that says so, or the seat: both
- * came into an office of one seat within a week, and nobody else is in it. The last one is not taken
- * from the file: the loader reads it from its own rows (heldByOne).
+ * came into an office of one seat within a week, both were in it together, and nobody else is. The last
+ * one is not taken from the file: the loader reads it from its own rows (heldByOne). Whoever is new in
+ * the seat may have followed the other one: lists give the first day of the term for both.
  */
 export const PAIR_PROOFS = ['shared_id', 'official_page', 'one_seat'] as const;
 export type PairProof = (typeof PAIR_PROOFS)[number];
@@ -64,7 +65,7 @@ export type PairSeat = {
   readonly until: string | null;
   /** No end is on file, neither a last day nor the end of a term that is over. */
   readonly open: boolean;
-  /** The office has one seat, which is known, and nobody but the two of the pair is in it. */
+  /** The office has one seat, which is known; the two of the pair were in it before, and nobody else is. */
   readonly onlySeat: boolean;
 };
 
@@ -87,6 +88,8 @@ export type PairDoubt = 'not_proven' | 'two_people' | 'other_seat' | 'other_term
 
 type ReadName = {
   given: readonly string[];
+  /** The first name is written out, and not an initial or two. */
+  full: boolean;
   surname: readonly string[];
   nickname: string | null;
   /** `unread`: a suffix nobody can read, or the name and its column have two. */
@@ -96,11 +99,16 @@ type ReadName = {
 const wordsOf = (...parts: readonly (string | null)[]): string[] =>
   parts.flatMap((part) => nameKey(part, null)?.split(' ') ?? []);
 
+/** An initial before a period, a space, a hyphen or the end, or two capitals. */
+const INITIALS = /^\p{L}(?:[.\s-]|$)|^\p{Lu}{2}$/u;
+
 function readName(side: PairSide): ReadName {
   const parsed = parseName(side.name);
   const column = (side.suffix ?? '').trim();
   const written = column === '' ? parsed.suffix : (readSuffix(column) ?? 'unread');
+  const first = (side.first ?? parsed.first ?? '').trim();
   return {
+    full: first !== '' && !INITIALS.test(first),
     given: wordsOf(side.first ?? parsed.first, side.middle ?? parsed.middle),
     surname: wordsOf(side.last ?? parsed.last),
     nickname: parsed.nickname,
@@ -224,7 +232,12 @@ export function pairDoubt(
   if (bySeat && office === null) {
     return 'not_proven';
   }
-  if (!canBeOne(readName(a), readName(b), pair.formerSurname, pair.nicknames)) {
+  const names = [readName(a), readName(b)] as const;
+  // A seat says nothing of the name: J. and Jane may be a husband and his widow.
+  if (
+    (bySeat && !names.every(({ full }) => full)) ||
+    !canBeOne(...names, pair.formerSurname, pair.nicknames)
+  ) {
     return bySeat ? 'not_proven' : 'two_people';
   }
   if (apartAtOneTime(a.seats, b.seats)) {

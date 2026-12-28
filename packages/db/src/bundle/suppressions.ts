@@ -16,9 +16,16 @@ type SuppressedTable = 'people' | 'offices' | 'officeholders' | 'contact_points'
  */
 export const ANY_FIRST_DAY = '|*';
 
-/** SQL: the key that stands for the seat of `key` whatever its first day. */
+/** The length of a first day, `YYYY-MM-DD`. */
+const FIRST_DAY_LENGTH = 10;
+
+/**
+ * SQL: the key that stands for the seat of `key` whatever its first day, which ends the key or is
+ * missing there. No pattern: a load asks it of every seat.
+ */
 function anyFirstDay(key: SQL): SQL {
-  return sql`(regexp_replace(${key}, '[|][^|]*$', '') || ${ANY_FIRST_DAY}::text)`;
+  return sql`(case when right(${key}, 1) = '|' then ${key}
+                   else left(${key}, ${-FIRST_DAY_LENGTH}::int) end || '*')`;
 }
 
 function allows(table: keyof typeof SUPPRESSION_PAIRS, field: string): boolean {
@@ -36,11 +43,15 @@ export function suppressionFieldOf(table: 'people' | 'offices', column: string):
 
 function named(table: SuppressedTable, keyExpr: SQL, field: string): SQL {
   // index: suppressions_target_key
-  const keys =
-    table === 'officeholders' ? sql`(${keyExpr}, ${anyFirstDay(keyExpr)})` : sql`(${keyExpr})`;
-  return sql`exists (select 1 from suppressions x
-                     where x.target_table = ${table} and x.target_key in ${keys}
-                       and x.field = ${field})`;
+  if (table !== 'officeholders') {
+    return sql`exists (select 1 from suppressions x
+                       where x.target_table = ${table} and x.target_key = ${keyExpr}
+                         and x.field = ${field})`;
+  }
+  // The few keys of seats are read once each time, not looked up for every seat.
+  const keys = sql`(select x.target_key from suppressions x
+                    where x.target_table = ${table} and x.field = ${field})`;
+  return sql`(${keyExpr} in ${keys} or ${anyFirstDay(keyExpr)} in ${keys})`;
 }
 
 /** SQL: true when a '*' suppression names the row of <table> whose source_key is <keyExpr>. */
