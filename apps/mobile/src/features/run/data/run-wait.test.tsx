@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRunOffice } from '@/features/office';
 import { RunHost } from '@/features/run/root';
 import type * as Loader from '@/features/run/screens/run-moment-loader';
+import type * as OnDemand from '@/lib/on-demand';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
 import { resetRunMoment } from '@/lib/run-request';
@@ -48,6 +49,29 @@ vi.mock('@/features/run/screens/run-moment-loader', async (importOriginal) => {
       });
       if (!arrives) throw new Error('the code did not arrive');
       return loadRunMomentHost();
+    },
+  };
+});
+
+// What is loaded once is held in the module that loads it. Here each test starts it again, as the
+// load of a page does, so the code is not there yet whichever test ran before.
+const loaders = vi.hoisted(() => ({ startAgain: [] as (() => void)[] }));
+vi.mock('@/lib/on-demand', async (importOriginal) => {
+  const real = await importOriginal<typeof OnDemand>();
+  return {
+    ...real,
+    onDemand: <P,>(fetchParts: () => Promise<P>): OnDemand.OnDemand<P> => {
+      let current = real.onDemand(fetchParts);
+      loaders.startAgain.push(() => {
+        current = real.onDemand(fetchParts);
+      });
+      return {
+        load: () => current.load(),
+        useParts: (wanted) => current.useParts(wanted),
+        useAhead: (likely) => {
+          current.useAhead(likely);
+        },
+      };
     },
   };
 });
@@ -121,6 +145,11 @@ async function questionStands(): Promise<void> {
 }
 
 beforeEach(() => {
+  for (const startAgain of loaders.startAgain) {
+    startAgain();
+  }
+  code.asked = 0;
+  code.settle = () => undefined;
   setViewport(1440, 900);
   runsReply = json(200, { items: [], nextCursor: null });
   installApiStub([{ method: 'GET', path: '/v1/me/declarations', reply: () => runsReply }]);
@@ -143,7 +172,6 @@ afterEach(() => {
   resetRouterMock();
 });
 
-// The code loads once for the whole file, so the order of these tests is the order of a visit.
 describe('the wait between a press on Run and its question', () => {
   it('fetches nothing ahead for a visitor, or where no office can be run for', async () => {
     setSessionPresence('absent');
@@ -161,7 +189,7 @@ describe('the wait between a press on Run and its question', () => {
     expect(code.asked).toBe(0);
   });
 
-  it('fetches the code once the page is quiet, and says nothing where it fails', async () => {
+  it('fetches the code once the page is quiet, says nothing where it fails, and the press asks again', async () => {
     mount();
     expect(code.asked).toBe(0);
     beQuiet();
@@ -169,6 +197,12 @@ describe('the wait between a press on Run and its question', () => {
     expect(isBusy('one')).toBe(false);
     await settle(false);
     expect(screen.queryByTestId('run.question-missing')).toBeNull();
+
+    fireEvent.click(button('one'));
+    expect(isBusy('one')).toBe(true);
+    await codeAsked(2);
+    await settle();
+    await questionStands();
   });
 
   it('the pressed button waits at once, and only that one, until the question stands', async () => {
@@ -184,7 +218,7 @@ describe('the wait between a press on Run and its question', () => {
     expect(button('one').getAttribute('aria-label')).toBe('Run for this office');
     expect(document.activeElement).toBe(button('one'));
     expect(button('one').getAttribute('tabindex')).toBe('0');
-    await codeAsked(2);
+    await codeAsked(1);
     await settle();
     await questionStands();
     expect(isBusy('one')).toBe(false);
@@ -196,8 +230,10 @@ describe('the wait between a press on Run and its question', () => {
       open = resolve;
     });
     runsReply = { kind: 'held', ready, reply: runsReply };
-    queryClient.get().clear();
     mount();
+    beQuiet();
+    await codeAsked(1);
+    await settle();
     beQuiet();
     fireEvent.click(button('two'));
     expect(isBusy('two')).toBe(true);
@@ -206,6 +242,6 @@ describe('the wait between a press on Run and its question', () => {
     await questionStands();
     expect(isBusy('two')).toBe(false);
     // Nothing was fetched again.
-    expect(code.asked).toBe(2);
+    expect(code.asked).toBe(1);
   });
 });
