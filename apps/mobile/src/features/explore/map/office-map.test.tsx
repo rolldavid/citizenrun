@@ -266,6 +266,7 @@ describe('OfficeMap', () => {
       'cr-mask',
       'cr-labels',
       'cr-offices',
+      'cr-state-names',
     ]);
     expect(Object.keys(props.geojson)).toEqual(['cr-overlay', 'cr-cover']);
     expect(props.layerIds).toEqual(dataLayerIds(true));

@@ -4,7 +4,7 @@
 import { MATCH_LEVEL_CODES, MATCH_LEVEL_PREFIX, issueKey } from '@citizenrun/shared';
 import type { MapThemeTokens } from '@citizenrun/shared';
 
-import type { StyleExpression } from '@/platform/map';
+import type { StyleExpression, StyleValue } from '@/platform/map';
 
 import { LEVEL_ORDER } from './layer-ids';
 import type { MapLevel } from './layer-ids';
@@ -17,6 +17,7 @@ import {
   PULSE_WITHIN_DAYS,
 } from './map-constants';
 import type { MatchCount } from './match-count';
+import { NAMED_NUMBERS, NAMES_ALONE_FROM, STATE_NAME_ZOOMS } from './state-names';
 
 /** A pin of the chosen level is large; every other pin, and every pin with All, is medium. */
 export type PinSize = 'medium' | 'large';
@@ -282,6 +283,105 @@ export function bubbleTextExpression(n: StyleExpression, thousandSuffix: string)
     ['>=', n, BUBBLE_FOUR_DIGITS],
     ['concat', ['to-string', ['round', ['/', n, BUBBLE_FOUR_DIGITS]]], thousandSuffix],
     ['to-string', n],
+  ];
+}
+
+/** How far above the middle of its point the library sets two lines of these sizes, in points. */
+const LINES_SIT_HIGH = 3;
+
+/**
+ * A value of the numbers that differs where a state's name stands under its number: `named` for those
+ * states, with how far the number moves, and `rest` for every other number.
+ */
+function byNamedNumber(
+  dims: MapThemeTokens['dims'],
+  named: (move: readonly [number, number]) => StyleValue,
+  rest: StyleValue,
+): StyleExpression {
+  const at = (zoom: 3 | 4): StyleExpression => {
+    const { usual, moved } = NAMED_NUMBERS[zoom];
+    return [
+      'case',
+      ['!=', ['get', 'kind'], 'state'],
+      rest,
+      [
+        'match',
+        ['get', 'st'],
+        [...usual],
+        named([0, -dims.numberRise]),
+        ...Object.entries(moved).flatMap(([code, move]) => [code, named(move)]),
+        rest,
+      ],
+    ];
+  };
+  return ['step', ['zoom'], at(3), 4, at(4), NAMES_ALONE_FROM, rest];
+}
+
+/**
+ * MAP-clusters: how a number is written. A state's name is one symbol with its number, so the two come
+ * and go together and are placed as one; it stands only where both fit inside the state.
+ */
+export function numberTextLayout(
+  number: StyleExpression,
+  n: StyleExpression,
+  nameColor: string,
+  dims: MapThemeTokens['dims'],
+): Readonly<Record<string, StyleValue>> {
+  const plain: StyleExpression = ['format', number, {}];
+  const name = {
+    'font-scale': dims.labelStateSize / dims.labelSize,
+    'text-color': nameColor,
+  };
+  const discMoved = ([x, y]: readonly [number, number]): StyleExpression => {
+    // The library multiplies the distance by the size of the disc.
+    const by = (radius: number): StyleExpression => [
+      'literal',
+      [(x * DOT_RADIUS) / radius, (y * DOT_RADIUS) / radius],
+    ];
+    return [
+      'step',
+      n,
+      by(dims.bubbleRadius),
+      BUBBLE_THREE_DIGITS,
+      by(dims.bubbleRadius3),
+      BUBBLE_FOUR_DIGITS,
+      by(dims.bubbleRadius4),
+    ];
+  };
+  return {
+    'icon-offset': byNamedNumber(dims, discMoved, ['literal', [0, 0]]),
+    'text-field': byNamedNumber(
+      dims,
+      () => ['format', number, {}, '\n', {}, ['upcase', ['get', 'name']], name],
+      plain,
+    ),
+    // The middle of the two lines lies half their distance under the number.
+    'text-offset': byNamedNumber(
+      dims,
+      ([x, y]) => [
+        'literal',
+        [x / dims.labelSize, (y + dims.nameUnderNumber / 2 + LINES_SIT_HIGH) / dims.labelSize],
+      ],
+      ['literal', [0, 0]],
+    ),
+    'text-line-height': dims.nameUnderNumber / dims.labelStateSize,
+    'text-letter-spacing': byNamedNumber(dims, () => dims.labelStateTracking, 0),
+    // Never a name in two lines.
+    'text-max-width': dims.numberMaxWidthEms,
+  };
+}
+
+/** MAP-labels: a state is named alone from the zoom its name fits inside it at. */
+export function stateNameFilter(): StyleExpression {
+  return [
+    '>=',
+    ['zoom'],
+    [
+      'match',
+      ['coalesce', ['get', 'st'], ''],
+      ...STATE_NAME_ZOOMS.flatMap(([codes, zoom]) => [[...codes], zoom]),
+      NAMES_ALONE_FROM,
+    ],
   ];
 }
 

@@ -95,6 +95,7 @@ import {
 import {
   LEVEL_ORDER,
   SOURCE_ORDER,
+  tilesOf,
   buildLayers,
   interactiveLayerIds,
   namingLayersOf,
@@ -578,12 +579,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const sources = useMemo(
     () =>
       SOURCE_ORDER.flatMap((id) => {
-        const source = meta.sources.find((each) => each.id === id);
+        const source = meta.sources.find((each) => each.id === tilesOf(id));
         return source === undefined
           ? []
           : [
               {
-                id: source.id,
+                id,
                 tiles: [source.tiles],
                 minzoom: source.minzoom,
                 maxzoom: source.maxzoom,

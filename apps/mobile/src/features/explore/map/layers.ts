@@ -12,6 +12,8 @@ import { levelLine, size, space } from '@/ui/tokens';
 import {
   DOT_IMAGE,
   bubbleTextExpression,
+  numberTextLayout,
+  stateNameFilter,
   idSetFilter,
   kindFilter,
   numberDiscSizeExpression,
@@ -30,8 +32,12 @@ import {
   LABEL_LAYERS,
   LEVEL_ORDER,
   MAP_LEVELS,
+  LABELS_SOURCE,
   NUMBER_LAYER,
   RING_SIZES,
+  SEA_NAME_LAYER,
+  STATE_NAMES_SOURCE,
+  STATE_NAME_LAYERS,
   isPlaceLevel,
   pictureOf,
   placeLineLayerOf,
@@ -40,6 +46,7 @@ import type { LabelLayer, MapLevel, MapPicture } from './layer-ids';
 import type { MapLevelTokens } from './level-tokens';
 import { fadeUnmatched } from './match-count';
 import type { MatchCount } from './match-count';
+import { NAMES_ALONE_FROM, SEA_NAME } from './state-names';
 
 export {
   LEVEL_ORDER,
@@ -47,6 +54,7 @@ export {
   SOURCE_ORDER,
   dataLayerIds,
   interactiveLayerIds,
+  tilesOf,
 } from './layer-ids';
 export type { MapLevel, MapPicture } from './layer-ids';
 
@@ -103,7 +111,6 @@ const OFFICES_LAYER = 'offices';
 const MASK_LAYER = 'mask';
 const PRECINCTS_SOURCE = 'cr-precincts';
 const PRECINCTS_LAYER = 'precincts';
-const LABELS_SOURCE = 'cr-labels';
 const LABELS_LAYER = 'labels';
 const NO_TRANSITION: StyleTransition = { duration: 0, delay: 0 };
 const SHARP_LINE = { 'line-join': 'miter', 'line-cap': 'butt' } as const;
@@ -828,6 +835,69 @@ function labelLayers(
   });
 }
 
+/** The names of the Explore map but those of the states, which stand over the offices. */
+function placeNameLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
+  return labelLayers(state, deps).filter(({ id }) => !STATE_NAME_LAYERS.includes(id));
+}
+
+/**
+ * The names of the states where counties have the numbers: each only where it lies wholly inside its
+ * state, or over the sea beside its islands. Before that a state is named under its own number.
+ */
+function stateNameLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
+  const inside = labelLayers(state, deps)
+    .filter(({ id }) => STATE_NAME_LAYERS.includes(id))
+    .map((spec) => ({
+      ...spec,
+      source: STATE_NAMES_SOURCE,
+      minzoom: NAMES_ALONE_FROM,
+      // A pin wins the place over a name.
+      maxzoom: deps.clusterBelowZoom,
+      filter: ['all', spec.filter, stateNameFilter()],
+    }));
+  const named = inside.find(
+    ({ id }) => id === (state.chosen === 'state' ? 'cr-label-chosen-state' : 'cr-label-state'),
+  );
+  if (named === undefined) return inside;
+  const {
+    'text-variable-anchor': _anchors,
+    'text-radial-offset': _offset,
+    ...layout
+  } = named.layout;
+  const [near, far] = SEA_NAME.south;
+  return [
+    ...inside,
+    {
+      ...named,
+      id: SEA_NAME_LAYER,
+      minzoom: SEA_NAME.from,
+      maxzoom: SEA_NAME.to,
+      filter: [
+        'all',
+        ['==', ['get', 'kind'], 'state'],
+        ['==', ['get', 'st'], SEA_NAME.state],
+        ...(state.selectedDistrict === null
+          ? []
+          : [['!=', ['get', 'district_id'], state.selectedDistrict.districtId]]),
+      ],
+      layout,
+      paint: {
+        ...named.paint,
+        // The distance grows with the island, which a distance in letters would not.
+        'text-translate': [
+          'interpolate',
+          ['exponential', 2],
+          ['zoom'],
+          SEA_NAME.from,
+          ['literal', [0, near]],
+          SEA_NAME.to,
+          ['literal', [0, far]],
+        ],
+      },
+    },
+  ];
+}
+
 function overlayOutlineLayers(tokens: MapThemeTokens): MapLayerSpec[] {
   const T = tokens;
   const D = tokens.dims;
@@ -935,7 +1005,12 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
       // The image has room of its own round the dot. A press beside it finds the ground of the same place.
       // One value a side: MapLibre React Native reads this property as a list on Android.
       'icon-padding': [0, 0, 0, 0],
-      'text-field': bubbleTextExpression(n, deps.strings.thousandSuffix),
+      ...numberTextLayout(
+        bubbleTextExpression(n, deps.strings.thousandSuffix),
+        n,
+        state.chosen === 'state' ? L.color.state : T.labelSecondary,
+        D,
+      ),
       'text-font': [MAP_FONTS.bold],
       'text-size': D.labelSize,
       'symbol-sort-key': ['-', 0, n],
@@ -1079,8 +1154,9 @@ export function buildLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerS
       ...lineLayers(state, deps, level),
     ]),
     ...overlayOutlineLayers(deps.tokens),
-    ...labelLayers(state, deps),
+    ...placeNameLayers(state, deps),
     ...officeLayers(state, deps),
+    ...stateNameLayers(state, deps),
     ...overlayLabelLayers(state, deps.tokens),
     ...coverLayers(),
   ];

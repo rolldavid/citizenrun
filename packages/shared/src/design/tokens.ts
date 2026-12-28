@@ -805,6 +805,10 @@ export const mapStyle = {
   precinctLine: 1,
   precinctDash: 2,
   precinctGap: 2,
+  // A state's name under its number: how far below the number's middle, and how far the number rises for it.
+  nameUnderNumber: 25,
+  numberRise: 10,
+  numberMaxWidthEms: 24,
   labelStateSize: 13,
   labelStateTracking: 0.08,
   labelSelectedSize: 14,
