@@ -31,7 +31,8 @@ export function leadingOf(result: TagResult): ReactElement {
       return (
         <OfficeTile
           illustration={illustrationFor(result.office.officeTypeId)}
-          size="sm"
+          // As wide as the round picture of a person, so the words of all rows share one edge.
+          size="md"
           decorative={true}
         />
       );

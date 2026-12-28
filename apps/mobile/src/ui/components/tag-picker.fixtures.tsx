@@ -13,7 +13,7 @@ const press = (): void => undefined;
 const WARD_3: Result = {
   id: 'office-ward-3',
   kind: 'office',
-  leading: <OfficeTile illustration="city-council" size="sm" />,
+  leading: <OfficeTile illustration="city-council" size="md" />,
   title: 'City Council, Ward 3',
   subtitle: 'City of Alder',
 };
