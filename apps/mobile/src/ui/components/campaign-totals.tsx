@@ -15,6 +15,7 @@ import type { MoneyFactsProps } from './money-facts';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
+import { useLargerText } from './crowded-beside';
 import { WordSpace } from './word-space';
 
 export type CampaignTotalsProps = {
@@ -63,6 +64,8 @@ const DETAIL: ViewStyle = {
 };
 /** The most characters of an amount that stands in its larger size on a phone. */
 const LARGE_MAX = 11;
+/** The same at large text, where each character is wider. */
+const LARGE_MAX_LARGER_TEXT = 9;
 
 /**
  * C-CampaignTotals: the money of one campaign at a glance. What was raised, large, over what was
@@ -81,6 +84,7 @@ export function CampaignTotals({
 }: CampaignTotalsProps): JSX.Element {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const most = useLargerText() ? LARGE_MAX_LARGER_TEXT : LARGE_MAX;
   return (
     <View style={BLOCK} testID={testID}>
       <GradientFill gradient="wash" />
@@ -94,7 +98,7 @@ export function CampaignTotals({
             <Tag variant="unknown" />
           ) : (
             <Text
-              role={raised.value.length > LARGE_MAX ? 'numeralTitle' : 'numeralDisplay'}
+              role={raised.value.length > most ? 'numeralTitle' : 'numeralDisplay'}
               tabular={true}
               selectable={true}
             >

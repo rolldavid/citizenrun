@@ -37,15 +37,16 @@ const GROUPS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   columnGap: space.x8,
-  rowGap: space.x6,
+  // Each group has its room under it, and the last row gives it back.
+  marginBottom: -space.x6,
 };
-const LIST: ViewStyle = {
+const COLUMN: ViewStyle = {
   flexGrow: 1,
   flexShrink: 1,
   flexBasis: size.target * 5,
   maxWidth: size.emptyLine,
-  gap: space.x2,
 };
+const LIST: ViewStyle = { ...COLUMN, gap: space.x2, marginBottom: space.x6 };
 const FACT: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'baseline',
@@ -101,6 +102,10 @@ export function MoneyFacts({ groups, lines, sources }: MoneyFactsProps): JSX.Ele
               </View>
             ))}
           </View>
+        ))}
+        {/* Empty columns fill the last row, so a group alone in it is as wide as those above it. */}
+        {groups.slice(1).map((group) => (
+          <View key={`${group.id}-column`} style={COLUMN} />
         ))}
       </View>
       {lines.length === 0 ? null : (
