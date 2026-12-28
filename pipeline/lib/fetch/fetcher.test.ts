@@ -2911,6 +2911,101 @@ describe('live fetch soft-block and magic-byte guard', () => {
     expect(accepted.kind).toBe('ok');
   });
 
+  it('treats a 202 with a short non-HTML waiting body as an error for a page read, never as the page', async () => {
+    const stub = 'Accepted, queued for processing'.padEnd(200, ' ');
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: (_req, url) => {
+        if (url.pathname === '/robots.txt') return robotsAnswer(url);
+        if (url.pathname === '/whole') return { status: 202, body: 'x'.repeat(4096) };
+        return { status: 202, contentType: 'text/plain', body: stub };
+      },
+    });
+    const waiting = { kind: 'error', status: 202, reason: 'http_status' };
+    expect(
+      await fetcher.fetch({ url: 'https://wait.example.gov/list', class: 'adapter' }),
+    ).toMatchObject(waiting);
+    expect(
+      await fetcher.stream({ url: 'https://wait.example.gov/list.pdf', class: 'adapter' }, () =>
+        Promise.resolve('done' as const),
+      ),
+    ).toMatchObject(waiting);
+    // It is no strike: the host is asked again.
+    expect((await readHostModes(bucket))['wait.example.gov']).toBeUndefined();
+    expect(
+      (await fetcher.fetch({ url: 'https://wait.example.gov/whole', class: 'adapter' })).kind,
+    ).toBe('ok');
+  });
+
+  it('names a short HTML 202 check page as a challenge and never stores it', async () => {
+    const checkPage =
+      '<html><head><meta http-equiv="refresh" content="0;/check/?r=%2Flist%2F"></head></html>';
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: (_req, url) => {
+        if (url.pathname === '/robots.txt') return robotsAnswer(url);
+        return { status: 202, contentType: 'text/html', body: checkPage };
+      },
+    });
+    expect(
+      await fetcher.fetch({ url: 'https://check.example.gov/list', class: 'adapter' }),
+    ).toEqual({ kind: 'challenge', status: 202 });
+    const dlKey = 'raw/check-202-test.html';
+    expect(
+      await fetcher.download({
+        url: 'https://check-dl.example.gov/list',
+        class: 'adapter',
+        key: dlKey,
+      }),
+    ).toEqual({ kind: 'challenge', status: 202 });
+    expect(await bucket.getBytes(dlKey)).toBeNull();
+  });
+
+  it('asks a host with a browser mark again after 1 day in a job without a browser', async () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const t0 = Date.parse('2026-12-01T12:00:00.000Z');
+    const since = new Date(t0).toISOString();
+    for (const [status, cleared] of [
+      [200, true],
+      [404, false],
+    ] as const) {
+      const clock = new TestClock(new Date(t0 + 60 * 60 * 1000).toISOString());
+      const { fetcher, bucket, transport } = await makeFetcher({
+        isCi: true,
+        clock,
+        handler: (_req, url) => {
+          if (url.pathname === '/robots.txt') return robotsAnswer(url);
+          return { status, contentType: 'text/html', body: '<html><body>Officers</body></html>' };
+        },
+      });
+      await bucket.putBytes(
+        bucketKeys.browserHostModes(),
+        Buffer.from(
+          JSON.stringify({
+            'files.example.gov': {
+              mode: 'browser',
+              consecutive_challenges: 0,
+              last_result: 'ok',
+              last_checked_at: since,
+              since,
+              strike_basis: 'challenge_page',
+            },
+          }),
+        ),
+        'application/json',
+      );
+      const ask = (path: string) =>
+        fetcher.fetch({ url: 'https://files.example.gov/' + path, class: 'adapter' });
+      expect(await ask('a')).toEqual({ kind: 'disallowed', reason: 'needs_browser' });
+      expect(transport.requests).toHaveLength(0);
+
+      clock.set(new Date(t0 + DAY_MS).toISOString());
+      expect((await ask('a')).kind).toBe(cleared ? 'ok' : 'error');
+      expect((await readHostModes(bucket))['files.example.gov'] === undefined).toBe(cleared);
+      expect((await ask('b')).kind).toBe(cleared ? 'ok' : 'disallowed');
+    }
+  });
+
   it('re-probes an expired browser-local host once after 1 day and resets it on clean 200 OK', async () => {
     const DAY_MS = 24 * 60 * 60 * 1000;
     const t0 = Date.parse('2026-12-01T12:00:00.000Z');

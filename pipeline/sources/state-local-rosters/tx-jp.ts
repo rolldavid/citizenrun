@@ -114,8 +114,18 @@ export function txJpPre2027TermEnd(
   readOn: string,
 ): string | null {
   if (readOn >= '2027-01-01') return null;
-  const key = `${countyName.toLowerCase()}|${seat.toLowerCase()}`;
-  return TX_JP_2028_SEATS.has(key) ? null : '2026-12-31';
+  const countyLower = countyName.toLowerCase();
+  const seatLower = seat.toLowerCase();
+  if (TX_JP_2028_SEATS.has(`${countyLower}|${seatLower}`)) return null;
+  // Single-place precincts appear as "Precinct N, Place 1" in OCA listings even when the
+  // 2028 cycle list records them as bare "Precinct N". Never match Place 2 or higher.
+  if (
+    seatLower.endsWith(', place 1') &&
+    TX_JP_2028_SEATS.has(`${countyLower}|${seatLower.slice(0, -', place 1'.length)}`)
+  ) {
+    return null;
+  }
+  return '2026-12-31';
 }
 
 const BLOCKED_NAME =
