@@ -434,6 +434,7 @@ describe('OfficeScreenView', () => {
     const reasons = [
       ['officeClosed', 'Filing closed'],
       ['officeNoElection', 'No date yet'],
+      ['officeNoDateWindow', 'No date yet'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
       ['officeEnded', 'Government ended'],
@@ -2664,6 +2665,21 @@ describe('OfficeScreenView', () => {
     expect(notice.textContent).toContain('This government ended on June 30, 2026.');
     expect(notice.textContent).not.toContain('successor');
     expect(screen.queryByTestId('office.notice-successor')).toBeNull();
+  });
+
+  it('an office whose law leaves the day open says when in the year, and opens the law', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeNoDateWindow);
+      const hero = screen.getByTestId('office.hero').textContent;
+      expect(hero).toContain('Yearly election, usually in January or February');
+      expect(hero).not.toContain('Election not known yet');
+      const notice = screen.getByTestId('office.notice-no-election');
+      expect(notice.textContent).toContain('This election is held once a year');
+      fireEvent.click(within(notice).getByTestId('office.source-link-no-date'));
+      const sheet = screen.getByTestId('office.sources-sheet');
+      expect(sheet.textContent).toContain('shall be held in the month of January or February');
+    }
   });
 
   it('a party seat filled at a caucus has no deadline', () => {

@@ -4049,6 +4049,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-no-date-window',
+    path: '/dev/screens/office-slug/officeNoDateWindow',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-placeholder',
     path: '/dev/screens/office-slug/officePlaceholder',
     auth: 'none',
