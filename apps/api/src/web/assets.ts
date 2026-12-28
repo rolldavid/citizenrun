@@ -101,7 +101,7 @@ async function loadWebAssets(
     packDir === null
       ? { ok: false as const, problem: 'pack_missing' as const, file: null }
       : await readPackedExport(root, packDir);
-  if (!packed.ok && packed.problem !== 'pack_missing') {
+  if (!packed.ok && packDir !== null) {
     // The names of the export are public.
     deps.logger.warn('web.pack_refused', { reason: packed.problem, file: packed.file });
   }

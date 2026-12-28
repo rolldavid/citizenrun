@@ -158,6 +158,22 @@ async function runServer(
   return { code, output };
 }
 
+describe('what a start says about the copies', () => {
+  it('names copies that are not there, and stays silent where none are expected', async () => {
+    const said = (testApp: TestApp): unknown[] =>
+      testApp.logs
+        .filter((line) => line.parsed['event'] === 'web.pack_refused')
+        .map((line) => line.parsed['reason']);
+    const withPack = await createTestApp();
+    await webAssetsFor(withPack.deps, join(temporaryDir(), 'none'));
+    expect(said(withPack)).toEqual(['pack_missing']);
+    const without = await createTestApp();
+    const before = said(without).length;
+    await webAssetsFor(without.deps);
+    expect(said(without)).toHaveLength(before);
+  });
+});
+
 describe('a start without the whole web export', () => {
   const host = brandVariant('staging').host;
 
