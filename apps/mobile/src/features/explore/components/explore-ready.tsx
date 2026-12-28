@@ -540,12 +540,15 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
   const inFront = useIsFocused();
   const top = useTopAway(folds, !inFront, controlsHeight);
   const listUnder = folds && !floats && controlsHeight > 0 && rowsHeight > 0;
-  // The whole map, and the other of the two views, open with everything in its place.
+  // The whole map, the other of the two views, and a list that starts anew or has nothing in it open
+  // with everything in its place: none of them says that it was scrolled.
   const { back } = top;
   const whole = sheet === null;
+  const { run, items } = vm.data.grid;
+  const bare = items.length === 0;
   useEffect(() => {
     if (whole) back();
-  }, [back, whole, vm.data.mode]);
+  }, [back, whole, vm.data.mode, run, bare]);
   const Body = layout.breakpoint === 'compact' ? PhoneBody : PairBody;
   // Up to a desktop the screen from edge to edge: what a row lays out past an edge is cut there.
   const edges: ViewStyle | null = expanded

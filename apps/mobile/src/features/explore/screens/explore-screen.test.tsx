@@ -51,7 +51,11 @@ type Handed = {
   ItemSeparatorComponent?: ComponentType | null;
   ListHeaderComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
+  onScroll?: (event: unknown) => void;
 };
+
+/** What the last list drawn does with a scroll. */
+const lists = vi.hoisted(() => ({ onScroll: null as ((event: unknown) => void) | null }));
 
 // jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
 // that draws every item takes its place.
@@ -59,6 +63,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   function StandIn(props: Handed): ReactElement {
     const { ref, data, renderItem, keyExtractor } = props;
+    lists.onScroll = props.onScroll ?? null;
     // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
     useImperativeHandle(
       ref,
@@ -828,6 +833,55 @@ describe('ExploreScreenView', () => {
         screen.getByTestId(EXPLORE_TEST_IDS.sortOpen).focus();
       });
       expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+    });
+
+    it('stands again over every list that starts anew, which says nothing of a scroll', () => {
+      const grid = readyOf(fixtures.exploreGrid).data.grid;
+      const drawn = (change: Partial<typeof grid>, data: Partial<ExploreReadyData> = {}) => (
+        <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+          <ExploreScreenView
+            vm={withData(fixtures.exploreGrid, { ...data, grid: { ...grid, ...change } })}
+          />
+        </NowOverrideContext.Provider>
+      );
+      const cases: Readonly<Record<string, (run: number) => ReactElement>> = {
+        // Another issue, order, filter or ZIP code, whatever it finds.
+        full: (run) => drawn({ run: run + 1 }),
+        'two offices': (run) =>
+          drawn({ run: run + 1, items: grid.items.slice(0, 2), status: 'end' }),
+        none: (run) => drawn({ run: run + 1, items: [], status: 'end' }),
+        failed: (run) => drawn({ run: run + 1, items: [], status: 'moreFailed' }),
+        // The same choice that holds nothing any more, with nothing left to scroll.
+        'none any more': (run) => drawn({ run, items: [], status: 'end' }),
+        'the map': (run) => drawn({ run }, { mode: 'map' }),
+      };
+      for (const [index, [name, next]] of Object.entries(cases).entries()) {
+        // A list keeps its place by its run, so each case has runs of its own.
+        const run = index * 10;
+        cleanup();
+        setViewport(...COMPACT);
+        const view = renderWithProviders(drawn({ run }));
+        layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+        layOut(EXPLORE_TEST_IDS.listRows, COMPACT[0], 112);
+        gridAt(COMPACT[0]);
+        for (const y of [20, 600]) {
+          act(() => {
+            lists.onScroll?.({
+              nativeEvent: {
+                contentOffset: { x: 0, y },
+                layoutMeasurement: { width: COMPACT[0], height: 700 },
+                contentSize: { width: COMPACT[0], height: 4000 },
+              },
+            });
+          });
+        }
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(-52px)');
+        // More of the same list leaves it away.
+        view.rerender(drawn({ run, items: [...grid.items] }));
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(-52px)');
+        view.rerender(next(run));
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(0px)');
+      }
     });
 
     it('stays where it is on a wider screen', () => {

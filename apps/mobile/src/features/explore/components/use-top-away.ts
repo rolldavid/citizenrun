@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { AnimatedStyle } from '@/ui/motion';
 import { useMoveUp } from '@/ui/motion';
+import { useScreenReader } from '@/ui/screen-reader';
 import { useTopFold } from '@/ui/shells/top-fold';
 import { space } from '@/ui/tokens';
 
@@ -28,6 +29,7 @@ export type TopAway = {
  * the map is read, and come back with a small pull back, at the top of the list, or as soon as the
  * keyboard reaches them. What stands under them moves up with them and stays. Under another page
  * (`behind`) the bars are that page's, and the screen keeps its box, so that a map in it does not move.
+ * With a screen reader on it all stays: its cursor finds nothing that is off the screen.
  */
 export function useTopAway(folds: boolean, behind: boolean, controlsHeight: number): TopAway {
   const holds = folds && !behind;
@@ -45,6 +47,11 @@ export function useTopAway(folds: boolean, behind: boolean, controlsHeight: numb
   const back = useCallback(() => {
     fold(0);
   }, [fold]);
+  const read = useScreenReader();
+  useEffect(() => {
+    if (read) back();
+  }, [read, back]);
+  const moves = holds && !read;
   const step = (at: Point): void => {
     const next = stepAway({ away: away > 0, turn: turn.current ?? at }, at);
     turn.current = next.turn;
@@ -56,7 +63,7 @@ export function useTopAway(folds: boolean, behind: boolean, controlsHeight: numb
     distance: away,
     style: useMoveUp(away),
     onScroll: (offset, most) => {
-      if (!holds) return;
+      if (!moves) return;
       const at = { x: 0, y: Math.min(offset, most) };
       if (at.y > whole) {
         step(at);
@@ -67,7 +74,7 @@ export function useTopAway(folds: boolean, behind: boolean, controlsHeight: numb
       if (away > 0) fold(0);
     },
     onDrag: (by) => {
-      if (!holds) return;
+      if (!moves) return;
       if (by.x === 0 && by.y === 0) turn.current = { x: 0, y: 0 };
       else step({ x: 0 - by.x, y: 0 - by.y });
     },
