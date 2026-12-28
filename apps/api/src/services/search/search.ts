@@ -31,6 +31,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   OfficeRef,
+  PersonSearchItem,
   PersonSummary,
   SearchItem,
   SearchResult,
@@ -125,34 +126,47 @@ async function searchPeople(
   );
 }
 
+type NamedOffice = Pick<PersonSearchItem, 'office' | 'officeStatus'>;
+
+const NO_OFFICE: NamedOffice = { office: null, officeStatus: null };
+
 /**
  * For each person, the OfficeRef they are named by, as their page names them: of the race they stand
  * in now (the next one), else of a current seat (`until` null, and the person still named as its
- * holder, D-1111; one still in term first, D-1114, then by `since`, then id), else of their newest
- * candidacy (latest election date, then candidacy id); a person with none is absent. One statement
- * for every person of the page.
+ * holder, D-1111; one still in term first, D-1114, then one whose last day has not passed, then by
+ * `since`, then id), else of their newest candidacy (latest election date, then candidacy id); a
+ * person with none is absent. With it, whether they run for that office or hold it today: neither for
+ * a race that is over, a term that has run out, with the mark or without it, and a retired office.
+ * One statement for every person of the page.
  */
 async function personOffices(
   db: Db,
   personIds: readonly string[],
   now: Date,
-): Promise<Map<string, OfficeRef>> {
-  const found = new Map<string, OfficeRef>();
-  const { shown, inTerm } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, now));
+): Promise<Map<string, NamedOffice>> {
+  const found = new Map<string, NamedOffice>();
+  const today = officeTodaySql(sql`hj.timezone`, now);
+  const { shown, inTerm } = endedTermSql('oh', today);
+  // A last day before the holder took the seat is another term's (termEndOf of @citizenrun/shared).
+  const notRun = sql`(oh.term_end is null or oh.term_end >= ${today}
+                      or coalesce(oh.term_end < oh.since, false))`;
   if (personIds.length === 0) {
     return found;
   }
   // index: candidacies_person_election_key (person prefix), elections_pkey; officeholders_person;
   // offices_pkey; jurisdictions_pkey
-  const rows = await db.execute<OfficeRef & { personId: string }>(
+  const rows = await db.execute<
+    OfficeRef & { personId: string; officeStatus: NamedOffice['officeStatus'] }
+  >(
     sql`select pe.id as "personId", o.id, o.slug, o.title, o.state::text as state,
                j.name as "jurisdictionName",
-               to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt"
+               to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
+               case when o.retired_at is null then chosen.status end as "officeStatus"
         from unnest(${sql.param([...personIds])}::uuid[]) as pe(id)
         join lateral (
-          select pick.office_id
+          select pick.office_id, pick.status
           from (
-            (select e.office_id, 0 as tier
+            (select e.office_id, 0 as tier, 'runs'::text as status
              from candidacies c
              join elections e on e.id = c.election_id
              where c.person_id = pe.id and ${electionStandsAloneSql('e')}
@@ -160,16 +174,17 @@ async function personOffices(
              order by e.election_date, c.id
              limit 1)
             union all
-            (select oh.office_id, 1 as tier
+            (select oh.office_id, 1 as tier,
+                    case when ${inTerm} and ${notRun} then 'holds' end as status
              from officeholders oh
              join offices ho on ho.id = oh.office_id
              join jurisdictions hj on hj.id = ho.jurisdiction_id
              where oh.person_id = pe.id and oh.until is null and ${shown}
-               and (${governmentEndedOnSql('hj', officeTodaySql(sql`hj.timezone`, now))}) is null
-             order by ${inTerm} desc, oh.since asc nulls last, oh.id
+               and (${governmentEndedOnSql('hj', today)}) is null
+             order by ${inTerm} desc, ${notRun} desc, oh.since asc nulls last, oh.id
              limit 1)
             union all
-            (select e.office_id, 2 as tier
+            (select e.office_id, 2 as tier, null::text as status
              from candidacies c
              join elections e on e.id = c.election_id
              where c.person_id = pe.id and ${electionStandsAloneSql('e')}
@@ -183,8 +198,8 @@ async function personOffices(
         join jurisdictions j on j.id = o.jurisdiction_id`,
     'objects',
   );
-  for (const { personId, ...office } of rows) {
-    found.set(personId, office);
+  for (const { personId, officeStatus, ...office } of rows) {
+    found.set(personId, { office, officeStatus });
   }
   return found;
 }
@@ -209,7 +224,7 @@ async function personItems(
   for (const id of ids) {
     const person = people.get(id);
     if (person !== undefined) {
-      items.set(id, { kind: 'person', person, office: offices.get(id) ?? null });
+      items.set(id, { kind: 'person', person, ...(offices.get(id) ?? NO_OFFICE) });
     }
   }
   return items;

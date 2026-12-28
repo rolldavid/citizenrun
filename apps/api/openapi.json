@@ -16334,12 +16334,24 @@
                 ]
               }
             ]
+          },
+          "officeStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "holds",
+              "runs",
+              null
+            ]
           }
         },
         "required": [
           "kind",
           "person",
-          "office"
+          "office",
+          "officeStatus"
         ]
       },
       "PersonService": {

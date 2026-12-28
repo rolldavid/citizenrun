@@ -1745,12 +1745,20 @@ export const OfficeSearchItemSchema = z
 
 export type OfficeSearchItem = z.infer<typeof OfficeSearchItemSchema>;
 
-/** A search hit that is a person, with the office of their newest candidacy, else of a current seat. */
+/**
+ * A search hit that is a person, with the office they are named by: of the race they stand in now,
+ * else of a current seat, else of their newest candidacy.
+ */
 export const PersonSearchItemSchema = z
   .object({
     kind: z.literal('person'),
     person: PersonSummarySchema,
     office: OfficeRefSchema.nullable(),
+    /**
+     * What the person is to `office` today: they hold it, or run for it. Null for a race that is
+     * over or was left, a term whose last day has passed, a retired office, and with no office.
+     */
+    officeStatus: z.enum(['holds', 'runs']).nullable(),
   })
   .meta({ id: 'PersonSearchItem' });
 

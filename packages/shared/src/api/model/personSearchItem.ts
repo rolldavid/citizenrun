@@ -3,10 +3,13 @@
  */
 import type { PersonSearchItemKind } from './personSearchItemKind.ts';
 import type { PersonSearchItemOffice } from './personSearchItemOffice.ts';
+import type { PersonSearchItemOfficeStatus } from './personSearchItemOfficeStatus.ts';
 import type { PersonSummary } from './personSummary.ts';
 
 export interface PersonSearchItem {
   kind: PersonSearchItemKind;
   person: PersonSummary | null;
   office: PersonSearchItemOffice;
+  /** @nullable */
+  officeStatus: PersonSearchItemOfficeStatus;
 }
