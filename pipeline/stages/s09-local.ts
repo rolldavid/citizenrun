@@ -201,6 +201,7 @@ import {
   KY_PVA_NEW_TERM_START,
   kentuckySeats,
   kyCertifiedNov2026WinnersByOffice,
+  kyKacoNamesReplacedOfficer,
   kyKacoRowAcceptedAfterTurnover,
   type KyCertifiedNov2026Winners,
 } from './local/kentucky.ts';
@@ -1457,7 +1458,12 @@ import {
   trackListNames,
 } from './local/later-vote.ts';
 import type { ListDay, ListReading } from './local/later-vote.ts';
-import { ListNamesRowSchema } from './local/later-vote-rows.ts';
+import {
+  ListNamesRowSchema,
+  OLDER_THAN_VOTE,
+  REPLACED,
+  TERM_OVER,
+} from './local/later-vote-rows.ts';
 import type { LaterVoteRow, ListDayRow, ListNamesRow } from './local/later-vote-rows.ts';
 import { rowsBefore, shownBefore } from './local/crawled-winners.ts';
 import { nameParts, samePersonName } from './derive/moved-seats.ts';
@@ -4054,6 +4060,11 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'not_current');
       continue;
     }
+    // A row whose term ended a short time ago is dropped once its office is known: stage 10 compares
+    // the older winners of the office with the names dropped there.
+    let termOver = false;
+    const endedLately = (termEnd: string | null): boolean =>
+      evaluateLocalTermHold(termEnd, input.today).status === 'held';
     // California special-district terms end on the first Friday in December (Cal. Elections Code
     // §§ 10507, 10554) and school/community-college board terms end on the second Friday in
     // December (Cal. Education Code § 5017). Reject ended terms and pre-handover undated rows
@@ -4081,8 +4092,12 @@ export function placeDirectoryRows(input: {
         readOn: row.read_on,
       });
       if (!caGuard.allow) {
-        noteDrop(row, 'not_current');
-        continue;
+        termOver =
+          caGuard.reason === 'pre_handover_without_proof' || endedLately(caGuard.effectiveTermEnd);
+        if (!termOver) {
+          noteDrop(row, 'not_current');
+          continue;
+        }
       }
     }
     if (
@@ -4097,8 +4112,11 @@ export function placeDirectoryRows(input: {
         today: input.today,
       }).status === 'expired'
     ) {
-      noteDrop(row, 'not_current');
-      continue;
+      termOver = row.term_end === null || endedLately(row.term_end);
+      if (!termOver) {
+        noteDrop(row, 'not_current');
+        continue;
+      }
     }
     // Never end an NJ DCA mayor on the state directory's printed term_end date alone; only a
     // finance-register-corroborated term_end governs expiration or turnover holds.
@@ -4110,12 +4128,15 @@ export function placeDirectoryRows(input: {
       termEndHoldDays(row.directory),
     );
     if (rowTermHold.status === 'expired') {
-      noteDrop(row, 'not_current');
-      continue;
+      termOver ||= endedLately(effectiveTermEnd);
+      if (!termOver) {
+        noteDrop(row, 'not_current');
+        continue;
+      }
     }
     const heldTermEndedOn =
       rowTermHold.status === 'held' ? rowTermHold.termEndedOn : periodHeldEndedOn;
-    if (heldTermEndedOn !== null) {
+    if (heldTermEndedOn !== null && !termOver) {
       bump('held_past_term_end');
     }
     // The biennial SPD directory lists entire boards, including appointees.
@@ -4404,6 +4425,10 @@ export function placeDirectoryRows(input: {
       placement = { slug: bodyOffices[0].slug, seat: row.seat };
     }
     if ('listed' in placement) {
+      if (termOver) {
+        noteDrop(row, 'not_current');
+        continue;
+      }
       noteDrop(row, placement.listed);
       if (placement.listed !== 'precinct_vtd_unverified') {
         const zeroTargets =
@@ -4432,6 +4457,23 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'directory_out_of_scope');
       continue;
     }
+    const [placedSlug, listedName] = [placement.slug, row.name];
+    const dropTermOver = (reason = TERM_OVER): void => {
+      noteDrop(row, 'not_current');
+      listed.push({
+        source: 'directory',
+        unit_key: unitKey,
+        office_key: placedSlug,
+        name: listedName,
+        seat_label: row.seat,
+        reason,
+        source_url: row.source_url,
+      });
+    };
+    if (termOver) {
+      dropTermOver();
+      continue;
+    }
     if (row.directory === KY_KACO_OFFICIALS.key) {
       const placedOffice = unitOffices.find((o) => o.slug === placement.slug);
       const isCountyCommissionPlaceholder =
@@ -4442,6 +4484,10 @@ export function placeDirectoryRows(input: {
             .filter((o) => o.officeTypeId === 'county-commission' && o.slug !== placement.slug)
             .map((o) => o.slug)
         : undefined;
+      if (kyKacoNamesReplacedOfficer(row.unit_name, row.office_title, row.name, input.today)) {
+        dropTermOver(REPLACED);
+        continue;
+      }
       if (
         !kyKacoRowAcceptedAfterTurnover({
           today: input.today,
@@ -4457,7 +4503,7 @@ export function placeDirectoryRows(input: {
           fallbackOfficeSlugs,
         })
       ) {
-        noteDrop(row, 'not_current');
+        dropTermOver();
         continue;
       }
     }
@@ -4473,7 +4519,7 @@ export function placeDirectoryRows(input: {
         hasCertifiedElectionResult: row.directory === 'ny-fire-district-winners-2026',
       })
     ) {
-      noteDrop(row, 'not_current');
+      dropTermOver();
       continue;
     }
     if (
@@ -4492,7 +4538,7 @@ export function placeDirectoryRows(input: {
         certifiedNov2026Winners: input.meCertifiedNov2026Winners,
       })
     ) {
-      noteDrop(row, 'not_current');
+      dropTermOver();
       continue;
     }
     bump('placed');
@@ -10170,7 +10216,7 @@ async function runRosters(
       office_key: row.office_key,
       name,
       seat_label: row.seat_label,
-      reason: 'older_than_vote',
+      reason: OLDER_THAN_VOTE,
       source_url: url,
     });
   }

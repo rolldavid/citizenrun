@@ -130,10 +130,10 @@ describe('Georgia sheriff register', () => {
     expect(parseGaSheriffs(html(), book(), '2028-12-31').kind).toBe('ok');
     expect(parseGaSheriffs(html(), book(), '2029-01-01').kind).toBe('format');
   });
-  it('excludes consolidated offices, vacancies, appointments and counties held for suspension review', () => {
+  it('excludes small consolidated offices, vacancies, appointments and counties held for suspension review', () => {
     for (const area of [
-      'BIBB',
-      'CLARKE',
+      'CHATTAHOOCHEE',
+      'WEBSTER',
       'TOWNS',
       'BURKE',
       'HALL',

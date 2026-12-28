@@ -147,11 +147,12 @@ jobs:
   # The field-report correction loop (PIPE-field-report-loop) after the day's crawl: it reads the
   # worker's new exports, production's pulled ones included, and fetches admitted links through the
   # plain fetcher, so it has no browser and no AI key. It writes the AI queue, so it joins the AI
-  # jobs' group. A failed crawl leg skips it that day; the next run reads the same exports. A pull
-  # that was skipped or failed never stops it: the next day's pull covers both days.
+  # jobs' group. A failed or timed-out crawl leg does not stop it; a cancelled run, or a run that
+  # planned no crawl, does. A pull that was skipped or failed never stops it: the next day's pull
+  # covers both days.
   field-reports:
     needs: [crawl, field-reports-pull]
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.crawl.result == 'success' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.crawl.result != 'skipped' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60

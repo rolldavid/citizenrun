@@ -77,7 +77,14 @@ import type { TermStartTemplate } from './shared/term-starts.ts';
 export { resolveTermStarts };
 export type { TermStartTemplate };
 import { VacancyRowSchema } from './local/holders.ts';
-import { LaterVoteRowSchema, ListDayRowSchema } from './local/later-vote-rows.ts';
+import {
+  LaterVoteRowSchema,
+  ListDayRowSchema,
+  ListedNameSchema,
+  OLDER_THAN_VOTE,
+  REPLACED,
+  TERM_OVER,
+} from './local/later-vote-rows.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
 import { stateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
@@ -494,6 +501,26 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           S09_LOCAL_FILES.laterVotes,
           LaterVoteRowSchema,
         )) ?? [];
+      // The names stage 9b holds back: of officers whom others replaced, and of officers whose term
+      // is only over, who are often the older winners themselves.
+      const replacedOffices = new Set<string>();
+      const endedNames = new Map<string, string[]>();
+      for (const row of (await loadStageRows(
+        ctx,
+        's09-local',
+        state,
+        S09_LOCAL_FILES.listedHolders,
+        ListedNameSchema,
+      )) ?? []) {
+        if (row.office_key === null) continue;
+        if (row.reason === REPLACED || row.reason === OLDER_THAN_VOTE) {
+          replacedOffices.add(row.office_key);
+        } else if (row.reason === TERM_OVER) {
+          const names = endedNames.get(row.office_key) ?? [];
+          names.push(row.name);
+          endedNames.set(row.office_key, names);
+        }
+      }
 
       // Step 1: derived holders.
       const holdersInput: HoldersInput = {
@@ -512,6 +539,8 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           ? { vacantOffices: preparedChanges.vacantOffices }
           : {}),
         fullRosterOffices,
+        ...(replacedOffices.size > 0 ? { replacedOffices } : {}),
+        ...(endedNames.size > 0 ? { endedNames } : {}),
         ...(baselineHolderNames !== null && baselineHolderNames.size > 0
           ? { baselineHolderNames }
           : {}),
