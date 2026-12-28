@@ -36,6 +36,7 @@ import { officePlaceholderFromPage } from '../data/office-page-data';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
 import { useOfficeDeclarations } from '../data/use-office-declarations';
+import { useOfficePastHolders } from '../data/use-office-past-holders';
 import { useOfficePageAnswer } from '../data/use-office-page-answer';
 import { useOfficeToggles } from '../data/use-office-toggles';
 import { usePersonFollowToggle } from '../data/use-person-follow-toggle';
@@ -117,6 +118,7 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     first: userContentPending ? NO_RUNNERS : (office.data?.declaredRunners ?? NO_RUNNERS),
     total: userContentPending ? 0 : (office.data?.declaredRunnersCount ?? 0),
   });
+  const pastHolders = useOfficePastHolders(office.data ?? null);
   const report = useFieldReport(officeId);
   const online = useIsOnline();
   const mapStyle = useMapStyle(office.data?.outline != null && online);
@@ -324,6 +326,7 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
           publicPage,
           userContentPending,
           declaredRunners,
+          pastHolders,
           callbacks,
         },
         posts,
