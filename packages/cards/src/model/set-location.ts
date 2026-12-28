@@ -13,7 +13,7 @@ export function buildSetLocationModel(t: TFunction): HeadlineModel {
     middle: {
       kind: 'location',
       paragraph: t('cards:location.paragraph'),
-      youLabel: t('cards:location.you'),
+      mark: 'open',
     },
     bottom: { kind: 'none' },
   };

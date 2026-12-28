@@ -1,6 +1,7 @@
 import { Children, Fragment, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Circle, G, Image, Rect, Svg, Text } from '@citizenrun/cards/primitives';
+import { PLACE_SCENE, PLACE_SCENE_PIN } from '../../art/place-scene.tsx';
 import { CANVAS } from '../../canvas.ts';
 import { inRender } from '../../server/testing/in-render.ts';
 
@@ -142,6 +143,14 @@ export function marginProblems(
         return marginProblems(node.children, canvas);
       }
       const [x, y, scale] = [Number(placed[1]), Number(placed[2]), Number(placed[3])];
+      if (walk(node.children).some((child) => child.props.d === PLACE_SCENE_PIN)) {
+        // The scene of a location prompt has a grid of its own, wider than high.
+        const [top, foot] = [y + PLACE_SCENE.top * scale, y + PLACE_SCENE.ground * scale];
+        const right = x + PLACE_SCENE.width * scale;
+        return inside(x, top, right, foot)
+          ? []
+          : [`a scene from ${String(x)}, ${String(top)} to ${String(right)}, ${String(foot)}`];
+      }
       const isDrawing = walk(node.children).some((child) => child.tag === 'linearGradient');
       const side = (isDrawing ? GRID.drawing : GRID.glyph) * scale;
       return inside(x, y, x + side, y + side)

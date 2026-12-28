@@ -13,7 +13,7 @@ export function buildConfirmDistrictsModel(t: TFunction): HeadlineModel {
     middle: {
       kind: 'location',
       paragraph: t('cards:confirm.paragraph'),
-      youLabel: t('cards:location.you'),
+      mark: 'question',
     },
     bottom: { kind: 'none' },
   };
