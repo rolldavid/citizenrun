@@ -505,6 +505,12 @@ import {
   savedKsConservation,
 } from '../sources/state-local-rosters/ks-conservation.ts';
 import { ksConservationSeats } from './local/ks-conservation.ts';
+import { ksWatershed, savedKsWatershed } from '../sources/state-local-rosters/ks-watershed.ts';
+import { ksWatershedSeats } from './local/ks-watershed.ts';
+import {
+  filterMnNovemberTownUnits,
+  savedPlainsTownships,
+} from '../sources/state-local-rosters/plains-townships-save.ts';
 import {
   ND_COUNTY_AUDITORS,
   ndCountyAuditorTitle,
@@ -7758,6 +7764,31 @@ async function runRosters(
         report.captured_at.slice(0, 4),
       );
     }
+    const watershed = await savedKsWatershed(ctx);
+    if (watershed) {
+      const saved = ksWatershedSeats({
+        report: watershed,
+        refs: input.refs,
+        records: titles,
+        duplicates: duplicateKeys,
+        units,
+        today: ctx.today,
+        now: ctx.now,
+      });
+      const readCount = watershed.districts.reduce((sum, d) => sum + d.members.length, 0);
+      add('ks_watershed_', {
+        districts: watershed.districts.length,
+        read: readCount,
+        placed: saved.length,
+      });
+      appendAll(holdings, saved);
+      record(
+        ksWatershed.key,
+        { read_on: watershed.captured_at.slice(0, 10) },
+        ksWatershed.url,
+        watershed.edition_date?.slice(0, 4) ?? watershed.captured_at.slice(0, 4),
+      );
+    }
   }
   const facts: Fact[] = [];
   const meetingRules: MeetingRuleRow[] = [];
@@ -9077,6 +9108,35 @@ async function runRosters(
       }
       if (newest !== null && live.size === 0) {
         record(OH_BOE_LOOKUP.key, newest, newest.source_url);
+      }
+    }
+    if (state === 'SD' || state === 'ND' || state === 'MN') {
+      const targetUnits =
+        state === 'MN' ? filterMnNovemberTownUnits(directoryUnits) : directoryUnits;
+      for (const saved of await savedPlainsTownships(ctx, state)) {
+        const rows = saved.rows.map(directoryHolderOf).filter((r) => r !== null);
+        const first = rows[0];
+        if (!first) continue;
+        const fromSave = placeDirectoryRows({
+          refs: input.refs,
+          records: titles,
+          rows,
+          outcomes: { [saved.report.item_id]: 'ok' },
+          units: targetUnits,
+          offices: bodyOffices,
+          checkedAt: saved.checkedAt,
+          today: ctx.today,
+        });
+        add('townships_saved_', fromSave.counts);
+        appendAll(holdings, fromSave.holdings);
+        appendAll(facts, fromSave.facts);
+        appendAll(listed, fromSave.listed);
+        record(
+          saved.report.item_id,
+          first,
+          saved.report.source_url,
+          saved.report.edition_year !== null ? String(saved.report.edition_year) : undefined,
+        );
       }
     }
     add('directory_', placed.counts);
