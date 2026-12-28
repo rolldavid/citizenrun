@@ -713,7 +713,7 @@ describe('pdf on phones', () => {
         secure.gate = (asked) => {
           if (asked !== key) return null;
           reached.resolve(null);
-          return held.promise;
+          return held.promise.then(() => undefined);
         };
         const saving = pdf.remember(LONG).then(
           () => 'stored',
