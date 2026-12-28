@@ -293,4 +293,19 @@ describe('officePlace', () => {
     }
     expect(officePlace({ ...seat, outline: null })).toBeNull();
   });
+
+  it('draws no place few readers know by its shape, whole or in part, and every state', () => {
+    const whole = (state: string): OfficeSummary => ({
+      ...seat,
+      state,
+      district: { ...seat.district, name: 'At-large', geometryQuality: 'exact' },
+      outline: { svg: wholeOf(state).svg, bbox: [...wholeOf(state).bbox] },
+    });
+    const drawn = Object.keys(STATE_BOXES).filter((state) => officePlace(whole(state)) !== null);
+    const left = Object.keys(STATE_BOXES).filter((state) => !drawn.includes(state));
+    expect(left).toEqual(['AS', 'DC', 'GU', 'MP', 'VI']);
+    // A ward is no better known by the shape round it.
+    const ward = { ...whole('DC'), district: { ...seat.district, name: 'Ward 3' } };
+    expect(officePlace(ward)).toBeNull();
+  });
 });

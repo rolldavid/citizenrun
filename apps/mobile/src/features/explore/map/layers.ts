@@ -990,7 +990,11 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
   // The number that was pressed answers at once and stays until the camera is there. The one under a
   // pointer, or under the mark a keyboard moves, takes the chosen place's colors.
   const opening = state.openingDistrictId ?? null;
-  const answering = (open: string, under: string, rest: string | StyleExpression): StyleValue => {
+  const answering = <T extends string | number>(
+    open: T,
+    under: T,
+    rest: T | StyleExpression,
+  ): StyleValue => {
     const branches = [
       ...(opening === null ? [] : [['==', ['get', 'district_id'], opening], open]),
       ...(deps.hover ? [HOVERED, under] : []),
@@ -1038,6 +1042,14 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
         T.bubbleText,
         steppingBack(state, T.bubbleText, T.bubbleTextQuiet),
       ),
+      // A chosen level draws its districts over the states, and the name of a state under its number
+      // lies across their lines: it is edged in the color of the disc, where an edge does not show.
+      ...(state.chosen === null || state.chosen === 'state'
+        ? {}
+        : {
+            'text-halo-color': T.bubbleBg,
+            'text-halo-width': answering(0, 0, D.labelHalo),
+          }),
       'text-opacity': shown,
       'text-opacity-transition': E(0),
       'text-translate': translate,

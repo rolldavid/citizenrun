@@ -105,6 +105,7 @@ export function DetailsCaption({
         onChange={onChange}
         maxLength={max}
         lines={lines}
+        autoComplete="off"
         testID="post.caption-field"
       />
       {max - count > NEAR_LIMIT ? null : (

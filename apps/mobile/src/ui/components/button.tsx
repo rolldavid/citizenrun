@@ -164,6 +164,12 @@ function lookOf(variant: ButtonVariant, color: ThemeColors): Look {
   }
 }
 
+/**
+ * How far a quiet button's words stand inside its own box: its side room and its border. A button
+ * under a column of words moves out by this, so its words stand on their edge.
+ */
+export const QUIET_INSET = space.x2 + rule.hairline;
+
 const ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',

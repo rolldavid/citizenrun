@@ -18,7 +18,6 @@ import { radius, size, space } from '@/ui/tokens';
 import {
   BAND_SIDE,
   HALF_EDGE,
-  HERO_PICTURES,
   PANEL_FOOT,
   PANEL_SIDE,
   PICTURES_OVER,
@@ -36,7 +35,7 @@ import type { AuthT } from './auth-translation';
 // The pictures' drawing code is asked for only where a window has the room to show them, and
 // sign-in goes on without them where it does not come.
 type Pictures = {
-  default: ComponentType<{ offices: readonly OfficeSummary[]; tile: BandTile }>;
+  default: ComponentType<{ offices: readonly OfficeSummary[] | null; tile: BandTile }>;
 };
 const HeroOffices = lazy(() =>
   import('./hero-offices').then(
@@ -104,7 +103,7 @@ export function AuthHeroHalf({
   offices,
 }: {
   step?: SignUpStep;
-  /** Null while they are on their way: their place is kept. */
+  /** Null while they are on their way: drawings stand in their place. */
   offices: readonly OfficeSummary[] | null;
 }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
@@ -139,10 +138,10 @@ export function AuthHeroHalf({
                 {line}
               </Text>
             </View>
-            {hasRoom && offices !== null ? (
+            {hasRoom ? (
               <View style={PICTURES}>
                 <Suspense fallback={null}>
-                  <HeroOffices offices={offices.slice(0, HERO_PICTURES)} tile={tile} />
+                  <HeroOffices offices={offices} tile={tile} />
                 </Suspense>
               </View>
             ) : null}
@@ -163,7 +162,7 @@ export function AuthHeroBand({
   offices,
   onRoom,
 }: {
-  /** Null while they are on their way: their place is kept. */
+  /** Null while they are on their way: drawings stand in their place. */
   offices: readonly OfficeSummary[] | null;
   /** The offices have room here: called before they are drawn, and again at every change of size. */
   onRoom: () => void;
@@ -200,7 +199,7 @@ export function AuthHeroBand({
             }}
             testID="auth.hero-spare"
           >
-            {shownOffices === null || tiles === null ? null : (
+            {tiles === null ? null : (
               <Animated.View
                 style={[IN_SPARE, fade]}
                 aria-hidden={!shown}
@@ -208,7 +207,7 @@ export function AuthHeroBand({
                 importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
               >
                 <Suspense fallback={null}>
-                  <HeroOffices offices={shownOffices.slice(0, HERO_PICTURES)} tile={tiles.tile} />
+                  <HeroOffices offices={shownOffices} tile={tiles.tile} />
                 </Suspense>
               </Animated.View>
             )}

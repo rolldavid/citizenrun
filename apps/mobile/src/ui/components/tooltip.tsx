@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
@@ -9,7 +9,7 @@ import { useEscapeListener } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { gesture, radius, size, space, z } from '@/ui/tokens';
 
-import { useRaiseListCell } from './list-cell-layer';
+import { ListFrameContext, useRaiseListCell } from './list-cell-layer';
 import { useOverlay } from './overlay-registry';
 import { Text } from './text';
 
@@ -53,6 +53,7 @@ export function Tooltip({ text, children }: TooltipProps): JSX.Element {
   const theme = useTheme();
   const { width: windowWidth } = useBreakpoint();
   const holder = useRef<HostInstance>(null);
+  const frame = useContext(ListFrameContext);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // True from a press on the control until the focus that press brings, which shows nothing.
   const pressed = useRef(false);
@@ -70,7 +71,18 @@ export function Tooltip({ text, children }: TooltipProps): JSX.Element {
   const show = (): void => {
     stopWaiting();
     holder.current?.measureInWindow((x, _y, width) => {
-      setSide(x + width / 2 > windowWidth / 2 ? 'end' : 'start');
+      const place = (middle: number): void => {
+        setSide(x + width / 2 > middle ? 'end' : 'start');
+      };
+      // A list cuts the bubble at its own edges, wherever in the window it stands.
+      const list = frame?.current ?? null;
+      if (list === null) {
+        place(windowWidth / 2);
+      } else {
+        list.measureInWindow((left, _top, room) => {
+          place(left + room / 2);
+        });
+      }
     });
     setShown(true);
   };

@@ -29,7 +29,8 @@ const ROW: ViewStyle = {
   alignItems: 'center',
   borderRadius: radius.row,
   paddingVertical: space.x2,
-  paddingHorizontal: space.x4,
+  // A row of a list may stand right under it: their words share one edge.
+  paddingHorizontal: space.rowPadding,
 };
 // The sentence takes the room the two buttons leave, and wraps in it.
 const LINE: ViewStyle = { flex: 1, marginRight: space.x3 };

@@ -124,7 +124,6 @@ export function VideoPlayer({
   // each time it stops being the active cell.
   const [playback, setPlayback] = useRecyclingState<Playback>(AT_REST, [source.key, active]);
   const { playRequested, pausedByUser, blocked, failed, retry, firstFrame } = playback;
-  // The layer that plays and pauses has the focus. Nothing a list lays out depends on it.
 
   /** Changes what the cell remembers. Nothing a list lays out depends on it. */
   const change = (next: Partial<Playback>): void => {

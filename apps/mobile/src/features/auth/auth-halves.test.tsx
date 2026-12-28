@@ -226,7 +226,10 @@ describe('AuthHalves', () => {
     // One real office, and a drawing in each of the two places left.
     expect(half.textContent).toContain('School board');
     expect(half.textContent).toContain('City council');
-    expect(half.textContent).not.toContain('Sheriff');
+    // The drawings that stood there meanwhile are gone once it has faded in.
+    await waitFor(() => {
+      expect(half.textContent).not.toContain('Sheriff');
+    });
     act(() => {
       setRoute('/onboarding/location');
     });
@@ -247,7 +250,21 @@ describe('AuthHalves', () => {
         within(half).queryAllByRole('img', { name: (name) => name.includes(board.title) }),
       ).toHaveLength(1);
     });
-    expect(half.textContent).not.toContain('School board');
+    await waitFor(() => {
+      expect(half.textContent).not.toContain('School board');
+    });
+    expect(half.textContent).toContain('City council');
+    expect(half.textContent).toContain('Sheriff');
+  });
+
+  it('drawings stand in the panel while the offices are on their way', async () => {
+    setViewport(1440, 900);
+    stub.use([{ method: 'GET', path: '/v1/landing', reply: { kind: 'hang' } }]);
+    draw();
+    const half = screen.getByTestId('auth.hero-half');
+    await waitFor(() => {
+      expect(half.textContent).toContain('School board');
+    });
     expect(half.textContent).toContain('City council');
     expect(half.textContent).toContain('Sheriff');
   });
@@ -312,7 +329,9 @@ describe('AuthHalves', () => {
       expect(row.textContent).toContain(OFFICE.title);
       expect(row.textContent).toContain('School board');
       expect(row.textContent).toContain('City council');
-      expect(row.textContent).not.toContain('Sheriff');
+      await waitFor(() => {
+        expect(row.textContent).not.toContain('Sheriff');
+      });
       expect(within(row).queryAllByRole('link')).toEqual([]);
     });
 
@@ -321,20 +340,21 @@ describe('AuthHalves', () => {
     };
 
     it('an office on a phone says its place, and its pay where there is room for that too', async () => {
+      highlights(fixtureOfficeSummary({ jurisdiction: { ...OFFICE.jurisdiction, name: 'Alder' } }));
       draw(first());
       leave(170);
       await waitFor(() => {
         expect(office()).toBeTruthy();
       });
       const row = screen.getByTestId(SPARE);
-      expect(row.textContent).toContain('Fixture County');
+      expect(row.textContent).toContain('Alder, ZZ');
       expect(row.textContent).not.toContain('$52,900');
       leave(260);
-      expect(row.textContent).toContain('Fixture County');
+      expect(row.textContent).toContain('Alder, ZZ');
       expect(row.textContent).toContain('$52,900');
     });
 
-    it('a long place is cut at a word, and one word too long gives way to the state', async () => {
+    it('a place too long for its line gives way to its state, and is never cut', async () => {
       const at = (id: string, name: string): OfficeSummary =>
         fixtureOfficeSummary({ id, jurisdiction: { ...OFFICE.jurisdiction, name } });
       highlights(
@@ -347,8 +367,8 @@ describe('AuthHalves', () => {
         expect(screen.getByTestId(SPARE).textContent).toContain(OFFICE.title);
       });
       const row = screen.getByTestId(SPARE);
-      expect(within(row).getByText('Saint…, ZZ')).toBeTruthy();
-      expect(within(row).getByText('ZZ')).toBeTruthy();
+      expect(within(row).getAllByText('ZZ')).toHaveLength(2);
+      expect(row.textContent).not.toContain('…');
     });
 
     it('a room too low for offices has drawings without words, and reads nothing', async () => {

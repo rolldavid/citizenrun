@@ -75,8 +75,8 @@ export async function drawnRingShows(page: Page): Promise<boolean> {
       if (Number.parseFloat(getComputedStyle(at).opacity) < 1) return false;
     }
 
-    // The ring's own line, at its outer and its inner edge: on each side and, in its curve, at each
-    // corner.
+    // The ring's own line, at its outer and its inner edge: on the straight of each side and, in its
+    // curve, at each corner.
     const curve = Math.min(
       Number.parseFloat(getComputedStyle(ring).borderTopLeftRadius) || 0,
       box.width / 2,
@@ -95,8 +95,8 @@ export async function drawnRingShows(page: Page): Promise<boolean> {
         points.push([box.left + curved(near), y], [box.right - curved(far), y]);
       }
       for (const share of [0.25, 0.5, 0.75]) {
-        const x = box.left + box.width * share;
-        const y = box.top + box.height * share;
+        const x = box.left + curve + (box.width - 2 * curve) * share;
+        const y = box.top + curve + (box.height - 2 * curve) * share;
         points.push([x, box.top + near], [x, box.bottom - far]);
         points.push([box.left + near, y], [box.right - far, y]);
       }

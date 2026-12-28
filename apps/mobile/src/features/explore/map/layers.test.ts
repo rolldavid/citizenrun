@@ -612,6 +612,22 @@ describe('layers', () => {
     expect(strings(byId(layers, 'cr-pins-0-glyph').layout['icon-image'])).toContain('level-county');
   });
 
+  it('the name under a number is edged where the districts of a level lie over the states', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const deps = fixtureDeps(theme, false);
+      const edge = (name: Parameters<typeof stateNamed>[0]): unknown[] => {
+        const { paint } = byId(buildLayers(stateNamed(name), deps), NUMBER_LAYER);
+        return [paint['text-halo-color'], paint['text-halo-width']];
+      };
+      for (const name of ['federal', 'county', 'local'] as const) {
+        expect(edge(name), name).toEqual([color[theme].bubbleBg, deps.tokens.dims.labelHalo]);
+      }
+      for (const name of ['all', 'state'] as const) {
+        expect(edge(name), name).toEqual([undefined, undefined]);
+      }
+    }
+  });
+
   it('a level is told by its line as well as its color', () => {
     const layers = buildLayers(stateNamed('local'), fixtureDeps('light', false));
     const styles = LEVEL_ORDER.map((level) => {

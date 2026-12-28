@@ -5,7 +5,7 @@ import type { ViewStyle } from 'react-native';
 import type { ReportControl } from '@/ui/present/present-funding';
 import { size, space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_INSET } from './button';
 import { Link } from './link';
 import { Rule } from './rule';
 import { ROW_ROOM } from './row-room';
@@ -45,7 +45,7 @@ const SPLIT: ViewStyle = { marginTop: space.x3 };
 const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const LINK_LINE = { role: 'label' } as const;
 // The small button keeps its own width.
-const FOOT: ViewStyle = { alignItems: 'flex-start' };
+const FOOT: ViewStyle = { alignItems: 'flex-start', marginHorizontal: -QUIET_INSET };
 
 /**
  * C-BasisSheet: why a committee is on a topic's list, behind a tap. A sheet, and a centered dialog

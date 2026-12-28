@@ -17,3 +17,12 @@ export const ROW_ROOM = {
   area: { marginHorizontal: -SIDE_ROOM, marginVertical: -RING_ROOM },
   content: { paddingHorizontal: SIDE_ROOM, paddingVertical: RING_ROOM },
 } as const satisfies Record<string, ViewStyle>;
+
+/**
+ * The same for the foot of the last scroll area of a C-Sheet, whose last control stands on a shadow:
+ * the area reaches through the room the sheet keeps at its foot, so the shadow is drawn whole.
+ */
+export const FOOT_ROOM = {
+  area: { marginBottom: -space.x6 },
+  content: { paddingBottom: space.x6 },
+} as const satisfies Record<string, ViewStyle>;
