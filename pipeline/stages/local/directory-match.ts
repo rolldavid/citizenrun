@@ -2280,7 +2280,10 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     /^(?:(?:county|district)\s+)?(?:school\s+superintendent|superintendent\s+of\s+(?:schools|education))$/u,
     'school_superintendent',
   ],
-  [/^(?:(?:county|parish|city|town(?:ship)?)\s+)?(?:first\s+)?constables?(?:\s+member)?$/u, 'constable'],
+  [
+    /^(?:(?:county|parish|city|town(?:ship)?)\s+)?(?:first\s+)?constables?(?:\s+member)?$/u,
+    'constable',
+  ],
   [/^(?:town\s+)?justices?\s+of\s+the\s+peace$/u, 'justice_of_the_peace'],
   [/^(?:(?:city|1st\s+city|2nd\s+city)\s+court\s+judge|city\s+judge)$/u, 'city_judge'],
   [/^city\s+marshal$/u, 'city_marshal'],
