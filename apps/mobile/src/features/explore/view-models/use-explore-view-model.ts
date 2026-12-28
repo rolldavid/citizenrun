@@ -857,13 +857,21 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const waitsForPlaces = searched.answersQ && state.placesFor !== searchQ ? searchQ : null;
   useEffect(() => {
     if (waitsForPlaces === null) return;
-    const wait = setTimeout(() => {
-      const live = liveRef.current;
-      // Another text is in the field: its places may be here already.
-      if (live.searchText.trim() !== waitsForPlaces) return;
-      live.placePoints.clear();
-      update({ places: NO_PLACES, placesFor: waitsForPlaces });
-    }, PLACE_WAIT_MS);
+    let wait: ReturnType<typeof setTimeout>;
+    const begin = (): void => {
+      wait = setTimeout(() => {
+        const live = liveRef.current;
+        // Another text is in the field: its places may be here already. The wait begins again, for
+        // a text that is put back before it is searched for.
+        if (live.searchText.trim() !== waitsForPlaces) {
+          begin();
+          return;
+        }
+        live.placePoints.clear();
+        update({ places: NO_PLACES, placesFor: waitsForPlaces });
+      }, PLACE_WAIT_MS);
+    };
+    begin();
     return () => {
       clearTimeout(wait);
     };

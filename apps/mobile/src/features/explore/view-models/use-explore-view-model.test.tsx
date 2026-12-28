@@ -924,6 +924,40 @@ describe('useExploreViewModel', () => {
     }
   });
 
+  it('waits for the places no longer when the text is changed as the wait ends and put back', async () => {
+    const stubbed = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      // The places never answer.
+      if (input.endsWith('/v1/geo/autocomplete')) await new Promise<void>(() => undefined);
+      return stubbed(input, init);
+    });
+    useRoutes({ 'GET /v1/search': () => json(200, searchResult(null)) });
+    const hook = await loaded();
+    const search = (): ExploreSearch => dataOf(hook).search;
+    const type = (text: string): void => {
+      act(() => {
+        search().onQueryChange(text);
+      });
+    };
+    type('ward');
+    let waited = 0;
+    while (search().offices.length === 0 && waited < 1000) {
+      await tick(10);
+      waited += 10;
+    }
+    expect(search().offices).toHaveLength(1);
+    expect(search().answeredText).toBeNull();
+    // Another text stands in the field while the 2 s end, and is gone before it is searched for.
+    for (let gone = 0; gone < 1900; gone += 10) await tick(10);
+    type('wards');
+    for (let gone = 0; gone < 200; gone += 10) await tick(10);
+    type('ward');
+    expect(search().answeredText).toBeNull();
+    for (let gone = 0; gone < 2100; gone += 10) await tick(10);
+    expect(search().answeredText).toBe('ward');
+    expect(search().places).toEqual([]);
+  });
+
   it('asks for places from three characters after 250 ms', async () => {
     const stubbed = globalThis.fetch;
     let release: () => void = () => undefined;
