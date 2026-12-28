@@ -1,4 +1,4 @@
-import { saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
+import { saysSeatsNotKnown, saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
@@ -41,11 +41,7 @@ import {
 } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { presentContact } from '@/features/office/components/present-office-contact';
-import {
-  hasDeal,
-  presentLean,
-  saysSeatsNotKnown,
-} from '@/features/office/components/present-office-scores';
+import { hasDeal, presentLean } from '@/features/office/components/present-office-scores';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
