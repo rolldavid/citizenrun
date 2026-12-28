@@ -124,11 +124,20 @@ function sent(): number {
   return stub.requests.filter((request) => request.path === RUN_PATH).length;
 }
 
+/**
+ * Lets the question open and hear presses. Its code comes first: the file's first question loads it,
+ * and the time in which a press does not count starts only once the question stands.
+ */
+async function letQuestionOpen(): Promise<void> {
+  await pass();
+  // Two frames: the question is laid out, then it is there and the focus is on its yes.
+  await pass(DEAF_MS);
+}
+
 async function pressRun(): Promise<void> {
   screen.getByTestId('page.run').focus();
   fireEvent.click(screen.getByTestId('page.run'));
-  // Two frames: the question is laid out, then it is there and the focus is on its yes.
-  await pass(DEAF_MS);
+  await letQuestionOpen();
 }
 
 /** The same test from the start, on a new page. */
@@ -327,7 +336,7 @@ describe('a visitor', () => {
     });
     routerCalls.length = 0;
     await finishSignIn();
-    await pass(DEAF_MS);
+    await letQuestionOpen();
     expect(question()).not.toBeNull();
     expect(sent()).toBe(0);
     expect(routerCalls).toEqual([]);
