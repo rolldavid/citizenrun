@@ -71,6 +71,7 @@ const DISTRICT = reasonOf('district', 'feed:why.district', { place: 'Fixture Cou
 const POPULAR = reasonOf('popular', 'feed:why.popular');
 const SUGGESTIONS_REASON = reasonOf('popular', 'feed:why.suggestions');
 const SET_LOCATION_REASON = reasonOf('popular', 'feed:why.setLocation');
+const CONFIRM_LOCATION_REASON = reasonOf('popular', 'feed:why.confirmLocation');
 const ISSUE = reasonOf('issue', 'feed:why.issue', { issue: 'property taxes' });
 
 function followsUser(name: string): FeedReasonView {
@@ -536,7 +537,7 @@ function setLocationItem(): Variant<'set_location'> {
 }
 
 function confirmDistrictsItem(): Variant<'confirm_districts'> {
-  return { ...common('confirm_districts', SET_LOCATION_REASON), type: 'confirm_districts' };
+  return { ...common('confirm_districts', CONFIRM_LOCATION_REASON), type: 'confirm_districts' };
 }
 
 function userSuggestion(

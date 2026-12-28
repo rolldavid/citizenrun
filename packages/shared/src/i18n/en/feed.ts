@@ -41,6 +41,7 @@ export const feed = {
     explore: "Something different, so your feed doesn't narrow",
     suggestions: 'People and offices you might follow',
     setLocation: 'Add your location to see your own offices',
+    confirmLocation: 'Confirm your location',
     followUser: 'You follow {{name}}',
     followPerson: 'You follow {{name}}',
     followOffice: 'You follow {{office}}',
