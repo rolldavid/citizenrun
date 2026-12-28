@@ -414,6 +414,37 @@ function georgiaUnopposedPrimaryResults(
   return selected;
 }
 
+/**
+ * True when a certified Georgia June nonpartisan runoff (labeled `primary_runoff` with no party on
+ * the statewide primary runoff ballot) decides the office outright with a majority winner under
+ * O.C.G.A. § 21-2-501(a)(1).
+ */
+function isGeorgiaJuneNonpartisanRunoffWinner(
+  result: BResult,
+  office: Pick<BOffice, 'seats'>,
+  officeState: string,
+): boolean {
+  if (
+    officeState !== 'GA' ||
+    !result.certified ||
+    result.kind !== 'primary_runoff' ||
+    result.party !== null ||
+    result.election_date.slice(5, 7) !== '06' ||
+    UNEXPIRED_KEY.test(result.source_key)
+  ) {
+    return false;
+  }
+  if (office.seats === 1) return hasStrictMajorityWinner(result);
+  const candidates = result.candidates ?? [];
+  const winners = candidates.filter((candidate) => candidate.winner);
+  if (winners.length === 0) return false;
+  const totalVotes =
+    result.total_votes ?? candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
+  if (totalVotes <= 0) return false;
+  const thresholdNumerator = totalVotes / Math.max(1, winners.length);
+  return winners.every((winner) => winner.votes * 2 > thresholdNumerator);
+}
+
 /** True when a certified nonpartisan primary elects outright with a majority winner. */
 function isOutrightPrimaryWinner(
   result: BResult,
@@ -480,12 +511,16 @@ function certifiedElectingDesc(
       !requiresArkansasLocalRunoff(result, office, officeState) &&
       !requiresGeorgiaMayNonpartisanRunoff(result, office, officeState),
   );
+  const gaJuneNonpartisanRunoffs = results.filter((result) =>
+    isGeorgiaJuneNonpartisanRunoffWinner(result, office, officeState),
+  );
+  const decidingGenerals = [...generals, ...gaJuneNonpartisanRunoffs];
   const retentions = results.filter(isCertifiedRetainedJudgeResult);
   const outrightPrimaries = results.filter((result) => {
     if (UNEXPIRED_KEY.test(result.source_key)) return false;
     if (!isOutrightPrimaryWinner(result, officeState, electionsByKey)) return false;
     const primaryDay = dayNumber(result.election_date);
-    const hasSameCycleGeneral = generals.some((g) => {
+    const hasSameCycleGeneral = decidingGenerals.some((g) => {
       const gap = dayNumber(g.election_date) - primaryDay;
       return gap > 0 && gap <= RUNOFF_WINDOW_DAYS;
     });
@@ -494,7 +529,7 @@ function certifiedElectingDesc(
   const gaUnopposed = georgiaUnopposedPrimaryResults(results, office, officeState);
   const gaUnopposedPrimaryKeys = new Set(gaUnopposed.map((r) => r.source_key));
   return {
-    electing: [...generals, ...retentions, ...outrightPrimaries, ...gaUnopposed].sort(
+    electing: [...decidingGenerals, ...retentions, ...outrightPrimaries, ...gaUnopposed].sort(
       compareGeneralDesc,
     ),
     gaUnopposedPrimaryKeys,

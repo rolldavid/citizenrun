@@ -4,7 +4,9 @@ import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { resolveResultContest } from './contest.ts';
 import {
+  GA_ACCG_JUNE_2026_RUNOFF_DATE,
   GA_ACCG_JUNE_2026_RUNOFF_URL,
   GA_ACCG_MAY_2026_URL,
   GA_JURISDICTION_URL,
@@ -633,5 +635,119 @@ describe('Georgia official results reader', () => {
       ['Houston County', 'Jordan Blake', 'primary', false],
       ['Upson County', 'Robin Hale', 'primary_runoff', true],
     ]);
+  });
+
+  it('falls back to the ACCG June 16 runoff CSV when SOS lacks a full export and keeps Special Council contests distinct', async () => {
+    const bucket = createMemoryBucket();
+    const accgCsv = [
+      'County,Race,Candidate,Party,Votes,Winner,Final',
+      'Richmond,Mayor,Alex Example,,14600,Yes,Yes',
+      'Richmond,Mayor,Jordan Fixture,,12300,No,Yes',
+      'Muscogee,Council - District 9 - At Large,Sam Sample,,18600,Yes,Yes',
+      'Muscogee,Special Council - District 9 - At Large,Sam Sample,,18700,Yes,Yes',
+    ].join('\n');
+    const fetcher: Fetcher = {
+      async fetch(req) {
+        if (req.url === GA_JURISDICTION_URL) {
+          const key = 'cache/raw/ga-jurisdiction.json';
+          const written = await bucket.putBytes(
+            key,
+            Buffer.from(JURISDICTION_FIXTURE, 'utf8'),
+            'application/json',
+          );
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: key,
+          };
+        }
+        return { kind: 'error', status: 404, reason: 'http_status' };
+      },
+      async download(req, key) {
+        if (req.url === GA_ACCG_JUNE_2026_RUNOFF_URL) {
+          const written = await bucket.putBytes(key, Buffer.from(accgCsv, 'utf8'), 'text/csv');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/csv',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: key,
+          };
+        }
+        return { kind: 'error', status: 404, reason: 'http_status' };
+      },
+      stream: () => Promise.reject(new Error('not used')),
+    };
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-28T12:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+
+    expect(SOURCE.backfillListedDates).toBe(true);
+    const stored = await SOURCE.fetchDate(ctx, GA_ACCG_JUNE_2026_RUNOFF_DATE, null);
+    expect(stored?.url).toBe(GA_ACCG_JUNE_2026_RUNOFF_URL);
+    const raw = await bucket.getBytes(stored?.objectKey ?? '');
+    if (stored === null || raw === null) throw new Error('expected ACCG June fallback');
+    expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(true);
+    const tallies = await SOURCE.parse(raw, GA_ACCG_JUNE_2026_RUNOFF_DATE);
+    expect(tallies).toHaveLength(3);
+
+    const parse = {
+      state: 'GA' as const,
+      today: '2026-12-28',
+      checkedAt: '2026-12-28T12:00:00Z',
+      jurisdictions: [
+        { key: 'census:130502', kind: 'city' as const, name: 'Columbus city', parentKey: null },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'ga-columbus-post-9',
+          title: 'Columbus city Councilor, Post 9 At Large',
+          jurisdictionKey: 'census:130502',
+          districtKey: 'tiger:place:1319000',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const regular = tallies.find((t) => t.contestName === 'Council - District 9 - At Large');
+    const special = tallies.find(
+      (t) => t.contestName === 'Special Council - District 9 - At Large',
+    );
+    if (regular === undefined || special === undefined) {
+      throw new Error('expected both regular and special Council District 9 tallies');
+    }
+    expect(
+      resolveResultContest('GA', regular, GA_ACCG_JUNE_2026_RUNOFF_DATE, stored.url, parse),
+    ).toMatchObject({
+      officeSlug: 'ga-columbus-post-9',
+      kind: 'primary_runoff',
+      party: null,
+    });
+    expect(
+      resolveResultContest('GA', special, GA_ACCG_JUNE_2026_RUNOFF_DATE, stored.url, parse),
+    ).toMatchObject({
+      officeSlug: 'ga-columbus-post-9',
+      kind: 'special',
+      party: null,
+    });
   });
 });

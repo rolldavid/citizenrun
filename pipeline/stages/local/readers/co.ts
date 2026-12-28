@@ -1,6 +1,7 @@
 import type { DirectoryReader } from './types.ts';
 import {
   CO_OSA_EXEMPTIONS,
+  extractCoOsaPdfPages,
   readCoOsaExemptions,
 } from '../../../sources/audit-rosters/co-osa-exemptions.ts';
 import { CO_COURTS, readCoCourts } from '../../../sources/state-local-rosters/co-courts.ts';
@@ -64,7 +65,11 @@ export const READERS: readonly DirectoryReader[] = [
   [CO_DEMOCRATIC_OFFICERS.key, (ctx) => readCoDemocraticOfficers(ctx)],
   [
     CO_OSA_EXEMPTIONS.key,
-    (ctx, _browser, units) => readCoOsaExemptions(ctx, units !== undefined ? { units } : {}),
+    (ctx, _browser, units) =>
+      readCoOsaExemptions(ctx, {
+        ...(units !== undefined ? { units } : {}),
+        extractPages: extractCoOsaPdfPages,
+      }),
   ],
 ];
 

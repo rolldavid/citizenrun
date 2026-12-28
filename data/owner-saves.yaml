@@ -1112,12 +1112,13 @@
   url: https://voterportal.sos.la.gov/static/
   folder: la
   save_as: 'Election Results (06-27-2026).xlsx'
-  also_named: []
+  also_named:
+    - 'Election Results (12-12-2026).xlsx'
   name_pattern: '^Election Results \((?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])-20(?:1[89]|[2-9][0-9])\)\.xlsx$'
   seed:
     kind: none
-  consumer: null
-  closed: true
+  consumer: { workflow: pipeline-results.yml, job: results }
+  closed: false
 - id: hi-election-results-media
   state: HI
   title: 'Hawaii Office of Elections primary and general election media files from 2024'
