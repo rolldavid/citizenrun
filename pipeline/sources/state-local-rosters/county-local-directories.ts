@@ -2235,6 +2235,12 @@ export type ParseCountyDirectoryOptions = {
   readonly extraPlaceNames?: readonly string[] | undefined;
   readonly expectedPlaces?: readonly ExpectedCensusPlace[] | undefined;
   readonly seatLimits?: ReadonlyMap<string, number> | undefined;
+  /**
+   * When true, drop only the bodies flagged by `overSeatBodies` instead of failing the whole
+   * county directory. Used strictly for directories verified to have clean rows outside the one
+   * over-seat body (e.g. Barry County, MI).
+   */
+  readonly dropOverSeatBodiesOnly?: boolean | undefined;
 };
 
 const MUNICIPAL_TURNOVER_KINDS: ReadonlySet<DirectoryUnitKind> = new Set([
@@ -3063,10 +3069,27 @@ export function parseCountyLocalDirectory(
     }
   }
 
-  const guardFailed = missingPlacesInText.length > 0 || overSeatBodies.length > 0;
+  const dropOverSeatOnly = options.dropOverSeatBodiesOnly === true;
+  let finalRows = rows;
+  if (dropOverSeatOnly && overSeatBodies.length > 0 && missingPlacesInText.length === 0) {
+    const blockedBodies = new Set(
+      overSeatBodies.map(
+        (alarm) =>
+          `${normalizePlaceKey(alarm.unitName)}|${alarm.unitKind ?? ''}|${alarm.officeTitle.toLowerCase()}`,
+      ),
+    );
+    finalRows = rows.filter((row) => {
+      if (row.holder === null || row.officeTitle === null) return true;
+      const key = `${normalizePlaceKey(row.unit.name)}|${row.unit.kind ?? ''}|${row.officeTitle.toLowerCase()}`;
+      return !blockedBodies.has(key);
+    });
+  }
+
+  const guardFailed =
+    missingPlacesInText.length > 0 || (!dropOverSeatOnly && overSeatBodies.length > 0);
 
   return {
-    rows: guardFailed ? [] : rows,
+    rows: guardFailed ? [] : finalRows,
     unreadLines: withoutContact(unreadLines),
     diagnostics: {
       editionDate,
@@ -4635,7 +4658,18 @@ export type ReadCountyDirectoryOptions = {
   readonly units?: readonly BJurisdiction[] | undefined;
   readonly previousRows?: readonly DirectoryRow[] | undefined;
   readonly seatLimits?: ReadonlyMap<string, number> | undefined;
+  readonly dropOverSeatBodiesOnly?: boolean | undefined;
 };
+
+/**
+ * County local directories held until a newer edition or reader cleanup lands:
+ * - `nd-richland-townships-directory`: March 2024 edition predating the March 2026 annual meeting.
+ * - `wi-pierce-local-directory`: held pending layout verification.
+ */
+export const HELD_COUNTY_LOCAL_DIRECTORIES: ReadonlySet<string> = new Set([
+  'nd-richland-townships-directory',
+  'wi-pierce-local-directory',
+]);
 
 /**
  * Reads one configured county local directory through the fetcher, streaming PDFs transiently so
@@ -4648,7 +4682,10 @@ export async function readCountyLocalDirectory(
   options: ReadCountyDirectoryOptions = {},
 ): Promise<DirectoryRead> {
   const readOn = ctx.now.toISOString().slice(0, 10);
-  if (entry.effective_from !== null && entry.effective_from > readOn) {
+  if (
+    HELD_COUNTY_LOCAL_DIRECTORIES.has(entry.directory) ||
+    (entry.effective_from !== null && entry.effective_from > readOn)
+  ) {
     return { kind: 'deferred', directory: entry.directory };
   }
 
@@ -4760,6 +4797,9 @@ export async function readCountyLocalDirectory(
     readOn,
     ...(options.units !== undefined ? { units: options.units } : {}),
     ...(options.seatLimits !== undefined ? { seatLimits: options.seatLimits } : {}),
+    ...(options.dropOverSeatBodiesOnly !== undefined
+      ? { dropOverSeatBodiesOnly: options.dropOverSeatBodiesOnly }
+      : {}),
   });
 
   if (parsed.diagnostics.guardFailed) {

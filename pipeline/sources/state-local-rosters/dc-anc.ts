@@ -24,12 +24,12 @@ import {
   cleanRows,
   countsOf,
   directoryRow,
-  fetchBody,
+  failureOf,
   holderName,
   readFailure,
   words,
 } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource, FetchFailure } from './types.ts';
 
 export const DC_ANC: DirectorySource = {
   key: 'dc-oanc',
@@ -848,8 +848,60 @@ export function readAncProfileMailboxes(
   return out;
 }
 
+type AncStreamResult =
+  | {
+      readonly kind: 'ok';
+      readonly bytes: Uint8Array;
+      readonly contentType: string | null;
+      readonly finalUrl: string;
+    }
+  | FetchFailure;
+
+const MAX_ANC_PAGE_BYTES = 2_000_000;
+
 /**
- * Fetches all 46 OANC commission pages and extracts official `@anc.dc.gov` seat mailboxes.
+ * Streams an OANC commission profile page strictly in memory (`transientStream: true`) so raw
+ * HTML containing commissioners' residential addresses and personal phone numbers is never
+ * written to the data bucket.
+ */
+async function streamAncProfilePage(ctx: RunContext, url: string): Promise<AncStreamResult> {
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  let contentType: string | null = null;
+  const result = await ctx.fetcher.stream(
+    {
+      url,
+      state: 'DC',
+      class: 'adapter',
+      transientStream: true,
+      maxBytes: MAX_ANC_PAGE_BYTES,
+    },
+    async (body, meta) => {
+      contentType = meta.contentType;
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        total += chunk.byteLength;
+        if (total > MAX_ANC_PAGE_BYTES) return 'abort';
+        parts.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (result.kind !== 'streamed') return failureOf(url, result);
+  if (result.aborted || result.status !== 200 || total > MAX_ANC_PAGE_BYTES) {
+    return { kind: 'fetch_error', url };
+  }
+  return {
+    kind: 'ok',
+    bytes: Buffer.concat(parts),
+    contentType,
+    finalUrl: result.finalUrl,
+  };
+}
+
+/**
+ * Fetches all 46 OANC commission pages as transient streams and extracts official `@anc.dc.gov`
+ * seat mailboxes without persisting raw HTML to the bucket.
  * Seat mailboxes belong permanently to each single-member district and do not change across terms.
  */
 export async function fetchDcAncSeatMailboxes(ctx: RunContext): Promise<readonly AncSeatMailbox[]> {
@@ -857,7 +909,7 @@ export async function fetchDcAncSeatMailboxes(ctx: RunContext): Promise<readonly
   const mailboxes: AncSeatMailbox[] = [];
   for (const profile of ancProfiles) {
     const page = ancProfileUrl(profile.id);
-    const body = await fetchBody(ctx, page, { state: 'DC', class: 'adapter', maxBytes: 2000000 });
+    const body = await streamAncProfilePage(ctx, page);
     if (body.kind !== 'ok' || body.finalUrl !== page) continue;
     const read = readAncProfileMailboxes(
       decodeHtml(body.bytes, body.contentType),
@@ -956,7 +1008,7 @@ export async function readAncDirectoryWithTurnover(
     expected = 0;
   for (const profile of ancProfiles) {
     const page = ancProfileUrl(profile.id);
-    const body = await fetchBody(ctx, page, { state: 'DC', class: 'adapter', maxBytes: 2000000 });
+    const body = await streamAncProfilePage(ctx, page);
     if (body.kind !== 'ok') {
       if (body.kind !== 'fetch_error') return readFailure(directory, body);
       failed.push(page);

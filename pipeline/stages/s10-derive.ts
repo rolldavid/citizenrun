@@ -542,7 +542,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ...(replacedOffices.size > 0 ? { replacedOffices } : {}),
         ...(endedNames.size > 0 ? { endedNames } : {}),
         ...(baselineHolderNames !== null && baselineHolderNames.size > 0
-          ? { baselineHolderNames }
+          ? { baselineHolderNames, baselinePeriod }
           : {}),
         ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
         ...(listDays.length > 0
@@ -670,6 +670,10 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         await opts.out.writeRows(S10_DERIVE_FILES.officeholders, mergedChanges.officeholders),
         await opts.out.writeRows(S10_DERIVE_FILES.elects, holders.elects),
         await opts.out.writeRows(S10_DERIVE_FILES.facts, facts),
+        await opts.out.writeRows(
+          S10_DERIVE_FILES.supersededSourced,
+          preparedChanges.supersededSourcedKeys.map((holder_key) => ({ holder_key })),
+        ),
       ];
       return {
         files,
