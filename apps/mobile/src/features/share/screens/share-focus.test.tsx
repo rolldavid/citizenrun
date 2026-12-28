@@ -2,7 +2,7 @@ import type { SharePreview } from '@citizenrun/shared';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import type { JSX } from 'react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { openShare } from '@/lib/shares-open';
 import { setSessionPresence } from '@/lib/session-state';
@@ -67,6 +67,10 @@ function press(testID: string): void {
   fireEvent.click(control);
 }
 
+// The code of the window is fetched before the first test, however long a slow machine takes for it.
+beforeAll(async () => {
+  await Promise.all([import('./share-window-loader'), import('./share-window')]);
+});
 beforeEach(() => {
   openSharing();
   configureTestApiClient();

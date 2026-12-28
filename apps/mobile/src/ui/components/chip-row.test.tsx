@@ -762,7 +762,7 @@ describe('ChipRow', () => {
     fireEvent.click(chip('more'));
     expect(screen.getByTestId(`${PROBE}-popover`)).toBeDefined();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(chip('more').getAttribute('aria-expanded')).toBe('false');
     leave();
     expect(screen.queryByTestId(`${PROBE}-popover`)).toBeNull();

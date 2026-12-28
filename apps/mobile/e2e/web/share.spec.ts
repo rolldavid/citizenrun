@@ -8,7 +8,7 @@ import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
 import { freezeClock } from './helpers/clock.ts';
-import { nextFeedPage, refreshUntil, scrollFeedUntilVisible } from './helpers/feed.ts';
+import { findInSnapshot, nextFeedPage, refreshUntil, scrollToFeedItem } from './helpers/feed.ts';
 import { memberFor } from './helpers/messages.ts';
 import type { Member } from './helpers/messages.ts';
 import { readRecordFacts, setSampleVotes, setSharing } from './helpers/record.ts';
@@ -17,7 +17,7 @@ import { shot } from './helpers/shot.ts';
 // A person shares a vote in two presses, and somebody who follows them reads it in their feed. The
 // switch is off in the seed; the journey opens it for itself and closes it again.
 
-const { feed, share, votes } = SELECTORS;
+const { share, votes } = SELECTORS;
 const SHARER = 'seed_user_05';
 /** The follower of each project: the feed may be read so many times a minute by one account. */
 const FOLLOWERS: Readonly<Record<string, string>> = {
@@ -29,8 +29,8 @@ const FOLLOWERS: Readonly<Record<string, string>> = {
 /** How long the server may keep the switch it read before. */
 const SWITCH_WAIT_MS = 45_000;
 const SWITCH_EVERY_MS = 3_000;
-/** The feed pages the follower turns through before the share must be in view. */
-const TURNS = 20;
+/** The pages of the follower's feed that are read for the share: a whole snapshot. */
+const SNAPSHOT_PAGES = 25;
 
 /** Holds the code of the share window back until it is let go, as a slow connection does. */
 async function holdWindowCode(page: Page): Promise<() => void> {
@@ -166,12 +166,18 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
     await follower.page.goto('/');
     await opening;
     await refreshUntil(follower.page, (found) => found !== null, isShare);
+    // Its place is read from the feed the page shows now, however far down that is.
+    const reopening = nextFeedPage(follower.page, { cursor: false });
     await follower.page.reload();
-    const card = follower.page
-      .getByTestId(feed.item)
-      .filter({ hasText: SHARER })
-      .filter({ hasText: rows[index]?.measure.identifier ?? '' });
-    await scrollFeedUntilVisible(follower.page, card, TURNS);
+    const shown = await reopening;
+    const item = await findInSnapshot(follower.page, shown, isShare, SNAPSHOT_PAGES);
+    if (item === null) {
+      throw new Error(`The feed the page shows (${shown.snapshotId}) does not hold the share`);
+    }
+    testInfo.annotations.push({ type: 'position in the feed', description: String(item.position) });
+    const card = await scrollToFeedItem(follower.page, item.position);
+    await expect(card).toContainText(SHARER);
+    await expect(card).toContainText(rows[index]?.measure.identifier ?? '');
     await expectNoA11yViolations(follower.page);
     await shot(follower.page, 'share-in-feed');
   } finally {

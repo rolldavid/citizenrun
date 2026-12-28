@@ -321,6 +321,10 @@ beforeAll(async () => {
   // Loading it can take longer than a query waits by default on a busy machine.
   await screen.findByTestId('post.comment-field', {}, { timeout: WARM_UP_MS });
   cleanup();
+  // And the drawing of a shared thing: every case then draws the card itself, in any order.
+  draw(fixtures.postShared);
+  await screen.findByTestId('post.card-media', {}, { timeout: WARM_UP_MS });
+  cleanup();
   resetNavigationState();
 });
 
@@ -2189,7 +2193,7 @@ describe('the post as the place a grid photo lands', () => {
     fireEvent.click(screen.getByTestId('post.dialog-scrim'));
     expect(onClose).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(2);
     expect(routerCalls).toHaveLength(0);
     expect(runtime().getState().records).toEqual([]);

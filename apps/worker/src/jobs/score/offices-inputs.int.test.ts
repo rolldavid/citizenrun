@@ -223,6 +223,18 @@ describe('loadScoringBatch', () => {
     expect(entry.input).toMatchObject({ seats: 1, seatsKnown: false, bodySize: null });
   });
 
+  it('the number of seats of a placeholder is not known to scoring, unless an admin stated it', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, { placeholder: true });
+    const stated = await insertOffice(db, {
+      placeholder: true,
+      overrides: { seats: { value: 1 } },
+    });
+    const loaded = await load(null, 10);
+    expect(entryOf(loaded, office.id).input).toMatchObject({ seats: 1, seatsKnown: false });
+    expect(entryOf(loaded, stated.id).input).toMatchObject({ seats: 1, seatsKnown: true });
+  });
+
   it("the deadline proof is the headline track's closes_on entry when stored", async () => {
     const db = getTestDb();
     const office = await insertOffice(db, { officeTypeId: 'city-council' });

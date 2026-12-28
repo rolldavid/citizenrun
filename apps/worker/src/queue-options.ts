@@ -323,7 +323,7 @@ export const QUEUE_OPTIONS: {
       retryDelay: 300, // J-score.offices
       retryBackoff: true, // D-238
       retryDelayMax: 3600, // J-score.offices
-      expireInSeconds: 7200, // J-score.offices
+      expireInSeconds: 14400, // J-score.offices
       heartbeatSeconds: 60, // J-score.offices
       deleteAfterSeconds: 86400, // finished jobs kept 24 hours
       deadLetter: 'ops.dead', // D-238

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSessionPresence } from '@/lib/session-state';
 import { openShare, shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { WithTestClient } from '@/test/render-hook';
 import { routerModule } from '@/test/router-mock';
@@ -29,6 +30,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
+vi.mock('@/lib/on-demand', async (importOriginal) =>
+  (await import('@/test/on-demand')).onDemandAnew(await importOriginal()),
+);
 vi.mock('@/features/system', () => ({
   useMe: () => ({
     me: { onboardingStep: 'done', flags: { sharesOpen: { enabled: true } } },
@@ -37,11 +41,17 @@ vi.mock('@/features/system', () => ({
 
 /** The code of the window, which arrives when the test says so. */
 const code = vi.hoisted(() => {
-  const held = { arrive: (): void => undefined };
-  const arrival = new Promise<void>((resolve) => {
-    held.arrive = resolve;
-  });
-  return Object.assign(held, { arrival });
+  const held = {
+    arrive: (): void => undefined,
+    arrival: Promise.resolve(),
+    /** Before each test: the words are on the way again. */
+    leave: (): void => {
+      held.arrival = new Promise<void>((resolve) => {
+        held.arrive = resolve;
+      });
+    },
+  };
+  return held;
 });
 vi.mock('@citizenrun/shared', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -53,6 +63,8 @@ const PROOF = PROOFS.single.proof;
 const targetOf = (key: string): { type: 'office'; key: string } => ({ type: 'office', key });
 
 beforeEach(() => {
+  forgetLoadedCode();
+  code.leave();
   setViewport(430, 932);
   routerModule.router.push('/');
   configureTestApiClient();
@@ -129,7 +141,7 @@ const busy = (testID: string): boolean =>
 const WAYS = {
   Escape: () => {
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
   },
   'a press beside it': () => fireEvent.click(screen.getByTestId('page.sheet-scrim')),
   'its own button': () => fireEvent.click(screen.getByTestId('page.sheet-grabber')),
@@ -140,7 +152,7 @@ const WAYS = {
   },
 } as const;
 
-// The code of the window stays away until the last test: once it has loaded it is kept.
+// The code of the window is on its way until the test lets it come.
 describe('a sheet that is closed while its share waits', () => {
   for (const holds of ['vote', 'result'] as const) {
     it.each(Object.keys(WAYS) as (keyof typeof WAYS)[])(`of a ${holds}, by %s`, (way) => {
@@ -192,10 +204,7 @@ it('the last press counts: the window that comes stands on the second thing', as
   expect([busy('one'), busy('two')]).toEqual([false, true]);
   await act(async () => {
     code.arrive();
-    await code.arrival;
-    // However slow the machine: the window's own code is here before anything is looked at.
-    await import('./share-window');
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await askedCodeSettles();
   });
   expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();
   expect(shareWindow().opening?.target.key).toBe(sharedOffice.key);

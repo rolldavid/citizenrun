@@ -228,6 +228,47 @@ export async function scrollFeedUntilVisible(
   return state.turned;
 }
 
+/** The turns one item may take when it is higher than a turn, or when the list has to go back to it. */
+const TURNS_PER_ITEM = 3;
+const EXTRA_TURNS = 10;
+
+/** The place of each item of the list that is drawn, from 0, read from its label ("Item 12"). */
+async function drawnPositions(page: PwPage): Promise<number[]> {
+  const labels = await page
+    .getByTestId(SELECTORS.feed.list)
+    .getByRole('group', { name: /^Item [\d,]+$/u })
+    .evaluateAll((items) => items.map((item) => item.getAttribute('aria-label') ?? ''));
+  return labels.map((label) => Number(label.replace(/\D/gu, '')) - 1);
+}
+
+/**
+ * Brings the item at `position` of the feed the page shows into view, stops there and returns it.
+ * It goes by the item's place and not by its words: a card's drawing arrives after its row, and a
+ * wheel that waits for the words runs past it. Turns back when the list has gone past, and fails
+ * with the places it reached when the item is not drawn.
+ */
+export async function scrollToFeedItem(page: PwPage, position: number): Promise<Locator> {
+  const list = page.getByTestId(SELECTORS.feed.list);
+  const place = (position + 1).toLocaleString('en');
+  const item = list.getByRole('group', { name: `Item ${place}`, exact: true });
+  await list.hover();
+  const most = (position + 1) * TURNS_PER_ITEM + EXTRA_TURNS;
+  let drawn: number[] = [];
+  for (let turn = 0; turn < most; turn += 1) {
+    if (await item.isVisible()) {
+      await item.scrollIntoViewIfNeeded();
+      return item;
+    }
+    drawn = await drawnPositions(page);
+    const isPast = drawn.length > 0 && drawn.every((each) => each > position);
+    await page.mouse.wheel(0, isPast ? -WHEEL_TURN_PX : WHEEL_TURN_PX);
+    await page.waitForTimeout(TURN_EVERY_MS);
+  }
+  throw new Error(
+    `The feed did not draw its item ${place} in ${String(most)} turns; it stands at the items ${drawn.map((each) => each + 1).join(', ')}`,
+  );
+}
+
 /** Turns the mouse wheel over the feed's list `turns` times, as `scrollFeedUntilVisible` does. */
 export async function turnFeed(page: PwPage, turns: number): Promise<void> {
   await page.getByTestId(SELECTORS.feed.list).hover();

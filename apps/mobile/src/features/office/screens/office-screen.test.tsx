@@ -2754,7 +2754,7 @@ describe('the office in depth', () => {
   /** Closes the sheet that is open, and lets it leave. Under fake timers. */
   function closeSheet(): void {
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);
     });
