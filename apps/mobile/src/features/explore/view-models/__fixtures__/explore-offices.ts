@@ -268,7 +268,7 @@ const TOWNSHIP_TRUSTEE: OfficeSummary = fixtureOfficeSummary({
   },
 });
 
-/** No election scheduled. */
+/** No next election known. */
 const LIBRARY_BOARD: OfficeSummary = fixtureOfficeSummary({
   id: id(407),
   slug: 'zz-fixture-city-library-board',

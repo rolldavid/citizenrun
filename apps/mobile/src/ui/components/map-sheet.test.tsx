@@ -648,7 +648,7 @@ describe('MapSheet', () => {
       expect(within(link).getByText(office.title), office.title).toBeTruthy();
       expect(within(link).getByText(office.line), office.title).toBeTruthy();
       if (office.deadline === null) {
-        // No closing line where no election is scheduled.
+        // No closing line where no next election is known.
         expect(link.textContent, office.title).not.toMatch(/closes|closed|opens|not known yet/);
       } else {
         expect(within(link).getByText(office.deadline.text), office.title).toBeTruthy();

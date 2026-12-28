@@ -4,8 +4,11 @@ import type { ExploreSearch } from '../view-models/explore.types';
 
 import { firstResult, isAnswered, openResult } from './search-rows';
 
-/** How long an Enter pressed before its answer is kept: longer than a slow answer takes. */
-export const ENTER_KEPT_MS = 5000;
+/**
+ * How long an Enter pressed before its answer is kept: longer than a slow answer takes, with the
+ * wait for the places after it.
+ */
+export const ENTER_KEPT_MS = 7000;
 
 /**
  * Enter in the search field: it opens the first result for the text in the field. Pressed before

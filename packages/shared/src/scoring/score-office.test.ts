@@ -394,7 +394,9 @@ describe('scoreOffice', () => {
       scoreOffice(input, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE1).pivot;
     expect(pivotOf(court)).toBe(1);
     expect(pivotOf({ ...court, seats: 3 })).toBe(1);
-    expect(pivotOf({ ...court, placeholder: true })).toBe(0.75);
+    // A number an admin stated on a placeholder is known.
+    expect(pivotOf({ ...court, placeholder: true })).toBe(1);
+    expect(pivotOf({ ...court, placeholder: true, seatsKnown: false })).toBe(0.75);
     expect(pivotOf({ ...court, seatsKnown: false })).toBe(0.75);
     const officer = { ...court, officeTypeId: 'township-officer' };
     expect(pivotOf(officer)).toBe(1);

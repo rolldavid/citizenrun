@@ -13,6 +13,7 @@ import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { DeadlineBlock } from './deadline-block';
 import type { DeadlineBlockProps } from './deadline-block';
 import { GROUND, PREVIEW, STATES } from './deadline-block.fixtures';
+import { keepDates } from './keep-together';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -338,7 +339,7 @@ describe('DeadlineBlock', () => {
     ] as const) {
       expect(precedes(earlier, later)).toBe(true);
     }
-    expect(source.textContent).toContain(STATES.open.source.text);
+    expect(source.textContent).toContain(keepDates(STATES.open.source.text));
     // Twelve days is not soon: no flag.
     expect(within(block).queryByText('5 days to file')).toBeNull();
   });

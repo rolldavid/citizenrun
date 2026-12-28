@@ -133,7 +133,7 @@ describe('ReportSheetHost', () => {
     expect(input('note').value).toBe('');
     expect(input('source').value).toBe('');
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

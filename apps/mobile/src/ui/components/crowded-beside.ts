@@ -4,7 +4,7 @@ import { useTheme } from '@/ui/theme';
 /**
  * True where an action beside a row's words leaves them a column too narrow to keep a line whole:
  * on a narrow screen, and on any phone with larger text than the type roles are drawn at. C-ListRow
- * and C-PersonRow read it. Internal to the design system.
+ * and C-NotificationRow read it. Internal to the design system.
  */
 export function useCrowdedBeside(besideAction: boolean): boolean {
   const layout = useBreakpoint();
@@ -22,6 +22,20 @@ export function useActionUnder(labelled: boolean): boolean {
   const layout = useBreakpoint();
   const larger = useLargerText();
   return labelled && layout.isNarrow && larger;
+}
+
+/** The narrowest window, in points, whose rows keep a button beside words that can still be read. */
+const BESIDE_FROM = 360;
+
+/**
+ * True where the button beside a row's link may go to a line of its own when the row cannot hold
+ * both: with larger text, and in a window narrower than any phone the app is drawn for, as a page
+ * enlarged to 400% has. C-ListRow reads it. Internal to the design system.
+ */
+export function useActionWraps(): boolean {
+  const layout = useBreakpoint();
+  const larger = useLargerText();
+  return larger || layout.width < BESIDE_FROM;
 }
 
 /**

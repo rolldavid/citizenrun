@@ -127,7 +127,7 @@ describe('buildRunPlan', () => {
     expect(plan.eligibility.hatchActNotice).toBe(true);
   });
 
-  it('no election scheduled', async () => {
+  it('no next election known', async () => {
     const { declaration } = await shapeWithDeclaration('NO_ELECTION');
     const plan = await planOf(declaration);
     expect(plan.election).toBeNull();

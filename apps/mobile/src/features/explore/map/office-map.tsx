@@ -51,6 +51,7 @@ import {
   controlsRoom,
   boundsCentre,
   cameraPadding,
+  clampZoom,
   paddingOn,
   decideCameraRequest,
   drawnCentre,
@@ -69,7 +70,7 @@ import {
   unionBounds,
   viewAround,
 } from './camera';
-import type { RequestDecision } from './camera';
+import type { RequestDecision, SelectionMove } from './camera';
 import { AttributionButton } from './controls/attribution-button';
 import { CentreMark } from './controls/centre-mark';
 import { ControlBar } from './controls/control-bar';
@@ -82,6 +83,8 @@ import { NearMeButton } from './controls/near-me-button';
 import { SelectedPinMarker, useSelectedPinMotion } from './controls/selected-pin-marker';
 import { coverOf } from './cover';
 import type { CoverRect } from './cover';
+import { createFlightGoal } from './flight-goal';
+import type { FlightGoal } from './flight-goal';
 import { firstOpenFlight, openingView } from './home-bounds';
 import type { OpeningView } from './home-bounds';
 import {
@@ -142,6 +145,8 @@ type Aim = {
   leastZoom: number | null;
   /** The place is come back to, or the map has another size: it is shown whole from wherever the map stands. */
   whole?: boolean;
+  /** The person zoomed on the way to the place: it opens in the view they asked for. */
+  stays?: boolean;
 };
 type RegionTarget = Extract<RequestDecision, { kind: 'change-region' }>['target'];
 
@@ -339,10 +344,6 @@ function boxOf(pieces: readonly MapFeature[]): LngLatBounds | null {
   return unionBounds(pieces.map((piece) => piece.bounds).filter((bounds) => bounds !== null));
 }
 
-function clampZoom(zoom: number): number {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
-}
-
 export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const {
     ref,
@@ -376,7 +377,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // The one level of Explore: the control shows it, the counts and the districts follow it.
   const { level } = filter;
   const theme = useTheme();
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, mainWidth } = useBreakpoint();
   const { t } = useTranslation(['explore']);
   const levelPhrases = useLevelPhrases();
   const screenFocused = useScreenFocused();
@@ -392,8 +393,18 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const lastSeq = useRef<number | null>(null);
   // The camera request in flight: acted on, and no camera move has ended since.
   const openRequest = useRef<number | null>(null);
+  // Where a flight the map was asked for is going, while it is on its way.
+  const [goal] = useState(createFlightGoal);
+  // While a flight is sent on to another goal: the surface then says that the first one has ended.
+  const redirecting = useRef(false);
   // The place a request is to choose once the map has come to it.
-  const awaited = useRef<{ point: LngLat; place: string; arrived: boolean } | null>(null);
+  const awaited = useRef<{
+    point: LngLat;
+    place: string;
+    arrived: boolean;
+    /** Whether the person zoomed on the way there. */
+    zoomed: boolean;
+  } | null>(null);
   const pendingJump = useRef<{ area: MapArea; target: RegionTarget } | null>(null);
   const seen = useRef(level);
   // How many camera moves have ended: a view read before a move ended is not put over that move's.
@@ -749,6 +760,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     zoom: number,
     { padding: room, durationMs }: { padding: MapPadding; durationMs: number },
   ): void => {
+    goal.sentTo({ center, zoom, padding: room }, durationMs);
     if (size === null) return;
     const viewport = viewportOf(viewAround(center, zoom, size, room), zoom);
     coverFor(viewport.bounds);
@@ -785,7 +797,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     feature: MapFeature,
     pressed: LngLat,
     cause: SelectionCause,
-    options: { rebuildRing: boolean; leastZoom: number | null },
+    options: Pick<Aim, 'rebuildRing' | 'leastZoom' | 'stays'>,
   ): void => {
     // The tooltip was about what is now chosen: it goes with the press.
     core.hover(null, null);
@@ -804,6 +816,38 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     setAim(chosen);
     playHaptic('selection');
     onSelectionChange(next, cause);
+  };
+
+  /** The camera move of a choice. */
+  const sendTo = (
+    handle: MapHandle,
+    { selection: next, whole: isWhole }: Aim,
+    move: SelectionMove,
+    point: LngLat | null,
+    view: MapCamera,
+  ): void => {
+    firstOpen.otherMove();
+    if (move.kind === 'fly') {
+      fly(
+        handle,
+        { center: move.center, zoom: move.zoom },
+        { durationMs: moveMs(move.zoom - view.zoom), padding },
+      );
+    } else {
+      const fitted = size === null ? null : fittedZoom(move.bounds, size, padding, move.maxZoom);
+      const zoom =
+        next.kind === 'district'
+          ? numbersZoom(next.districtKind, fitted, isWhole === true ? MIN_ZOOM : view.zoom)
+          : null;
+      const durationMs = moveMs((zoom ?? fitted ?? view.zoom) - view.zoom);
+      if (fitted === null || zoom === null) {
+        fit(handle, move.bounds, { durationMs, padding, maxZoom: move.maxZoom });
+      } else {
+        const center = numbersCentre(move.bounds, point, fitted, zoom);
+        fly(handle, { center, zoom }, { durationMs, padding });
+      }
+    }
+    shownAt.current = 'coming';
   };
 
   /** MAP-selection: the one camera move of a choice, to the place's own box, and then its neighbours. */
@@ -858,28 +902,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         point ?? (move.kind === 'fit' ? boundsCentre(move.bounds) : move.center),
       );
     }
-    firstOpen.otherMove();
-    if (move.kind === 'fly') {
-      fly(
-        handle,
-        { center: move.center, zoom: move.zoom },
-        { durationMs: moveMs(move.zoom - view.zoom), padding },
-      );
+    if (chosen.stays === true && chosen.whole !== true) {
+      shownAt.current = null;
+      movedByHand.current = true;
+      core.cameraIdle(viewportOf(view.bounds, view.zoom), onViewportChange);
     } else {
-      const fitted = size === null ? null : fittedZoom(move.bounds, size, padding, move.maxZoom);
-      const zoom =
-        next.kind === 'district'
-          ? numbersZoom(next.districtKind, fitted, chosen.whole === true ? MIN_ZOOM : view.zoom)
-          : null;
-      const durationMs = moveMs((zoom ?? fitted ?? view.zoom) - view.zoom);
-      if (fitted === null || zoom === null) {
-        fit(handle, move.bounds, { durationMs, padding, maxZoom: move.maxZoom });
-      } else {
-        const center = numbersCentre(move.bounds, point, fitted, zoom);
-        fly(handle, { center, zoom }, { durationMs, padding });
-      }
+      sendTo(handle, chosen, move, point, view);
     }
-    shownAt.current = 'coming';
     if (!rebuildRing) return;
     // PC7B-23: the ring is the features of the same kind in view, one layer per query.
     // A district chosen where no shape of it is drawn has no neighbours to step to.
@@ -909,12 +938,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     switch (outcome.kind) {
       case 'none':
         return;
-      case 'expand':
-        mover()?.flyTo(
-          { center: outcome.point, zoom: outcome.zoom },
-          { durationMs: durationOf(motion.duration.levelCrossfade, reduced), padding },
-        );
+      case 'expand': {
+        const target = { center: outcome.point, zoom: outcome.zoom };
+        const durationMs = durationOf(motion.duration.levelCrossfade, reduced);
+        mover()?.flyTo(target, { durationMs, padding });
+        goal.sentTo({ ...target, padding }, durationMs);
         return;
+      }
       case 'select':
         select(outcome.selection, outcome.feature, hit.lngLat, cause, {
           rebuildRing: true,
@@ -942,14 +972,18 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     };
     const under = await handle.queryRenderedFeatures(at, fillLayersOf(level));
     if (surface.current !== handle || under === null) return;
-    const { place: wanted, point } = asked;
+    const { place: wanted, point, zoomed } = asked;
     const feature = fillUnder(
       wanted === 'smallest' ? under : under.filter((each) => each.properties.kind === wanted),
       level,
     );
     const found = feature === null ? null : fillSelectionFrom(feature);
     if (feature === null || found === null) return;
-    select(found, feature, point, 'press', { rebuildRing: true, leastZoom: null });
+    select(found, feature, point, 'press', {
+      rebuildRing: true,
+      leastZoom: null,
+      stays: zoomed,
+    });
   };
 
   // Whether the Escape on its way up from the map has cleared the place: it then closes nothing else.
@@ -1062,6 +1096,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     // The map may have been taken down, or another move may have started, while the camera was read.
     if (surface.current !== handle || core.getSnapshot().firstOpen.phase !== 'waiting') return;
     handle.fitBounds(flight.bounds, flight.opts);
+    const { padding: room, maxZoom, durationMs } = flight.opts;
+    const zoom = size === null ? null : fittedZoom(flight.bounds, size, room, maxZoom);
+    if (zoom !== null) {
+      const center = drawnCentre(flight.bounds);
+      goal.sentTo({ center, zoom: clampZoom(zoom), padding: room }, durationMs);
+    }
     if (start === null) firstOpen.otherMove();
     else firstOpen.flightStarted(start);
   };
@@ -1082,6 +1122,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   const onStatus = (next: MapStatus): void => {
     whole.current = next.kind === 'ready' && next.missing === 0;
+    if (next.kind !== 'ready') goal.over();
     if (!whole.current) forgetView();
     switch (next.kind) {
       case 'loading':
@@ -1120,11 +1161,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onCameraIdle = (next: MapCamera): void => {
+    // A flight that goes on to another goal has not ended: where it was then is no view of the map.
+    if (redirecting.current) return;
     // The view is read again after every move. Until then what was said of it stands where it is the same.
     if (camera === null || !isSameView(camera, next)) forgetView();
     // MAP-first-open-sequence: an idle before the flight, or the stale one of the opening camera,
     // is not a viewport.
     if (!firstOpen.idle(next)) return;
+    goal.over();
     moves.current += 1;
     setCamera({ zoom: next.zoom, bounds: next.bounds });
     coverFor(next.bounds);
@@ -1287,12 +1331,37 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
   };
 
+  /** A flight on its way goes on to a goal one level closer or further, not to a point it passes. */
+  const zoomGoal = (handle: MapHandle, next: FlightGoal, view: MapCamera): void => {
+    // At the map's limit the goal is the same.
+    if (next.zoom === goal.current()?.zoom) return;
+    const { center, zoom } = next;
+    const isNear = isWholeIn(view.bounds, [center[0], center[1], center[0], center[1]]);
+    const durationMs = isNear
+      ? moveMs(zoom - view.zoom)
+      : durationOf(motion.duration.cameraFly, reduced);
+    if (awaited.current !== null) awaited.current = { ...awaited.current, zoomed: true };
+    if (shownAt.current === 'coming') {
+      // The place will not stand as it was shown: from here on the view is the person's own.
+      shownAt.current = null;
+      movedByHand.current = true;
+    }
+    redirecting.current = true;
+    fly(handle, { center, zoom }, { durationMs, padding: next.padding });
+    redirecting.current = false;
+  };
+
   const zoomMap = async (step: 1 | -1): Promise<void> => {
     const handle = surface.current;
     if (handle === null) return;
     const view = await handle.getCamera();
     if (surface.current !== handle) return;
     firstOpen.otherMove();
+    const next = goal.stepped(step);
+    if (next !== null) {
+      zoomGoal(handle, next, view);
+      return;
+    }
     handle.flyTo(
       { center: view.center, zoom: clampZoom(view.zoom + step) },
       { durationMs: durationOf(motion.duration.rise, reduced), padding },
@@ -1439,7 +1508,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     showing.current = null;
     awaited.current =
       cameraRequest.kind === 'point' && cameraRequest.choose !== undefined
-        ? { point: cameraRequest.point, place: cameraRequest.choose, arrived: false }
+        ? { point: cameraRequest.point, place: cameraRequest.choose, arrived: false, zoomed: false }
         : null;
     runDecision(decideCameraRequest(cameraRequest, area, coverage.areas));
   });
@@ -1480,7 +1549,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const known = LEVEL_ORDER.filter((each) => firstZoomOf(each) !== null);
   const drawnLevels = known.length === 0 ? LEVEL_ORDER : known;
   // Larger text needs that much more of the map's width for the same words.
-  const wordRoom = size === null ? Infinity : size.width / theme.textScale;
+  // Until the map is measured it is as wide as the page, so a phone's controls do not change their form.
+  const wordRoom = (size?.width ?? mainWidth) / theme.textScale;
   const wordsBeside = wordRoom >= mapStyle.levelWordsFrom;
   const controlWords = wordRoom >= mapStyle.controlWordsFrom;
   const notesWidth = Math.min(
@@ -1648,6 +1718,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             settleAgain={empty}
             onKeyCommand={(command) => {
               void onKeyCommand(command);
+            }}
+            onZoomKey={(step, isRepeat) => {
+              if (goal.current() === null) return false;
+              // A key held down is one step: its repeats would run to the closest zoom.
+              if (!isRepeat) void zoomMap(step);
+              return true;
             }}
           >
             {place === null ? null : (

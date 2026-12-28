@@ -31,6 +31,8 @@ import { useShareT } from './use-share-t';
 
 const BODY: ViewStyle = { gap: space.x4 };
 const CARD: ViewStyle = { alignItems: 'center' };
+// The scroll area cuts what leaves it: the card's shadow has its room inside.
+const CARD_WITH_SHADOW: ViewStyle = { ...CARD, paddingBottom: space.x4 };
 const FAILED: ViewStyle = { alignItems: 'center', gap: space.x3, paddingVertical: space.x12 };
 const FOOTER: ViewStyle = { gap: space.x4 };
 const ACTIONS: ViewStyle = { flexDirection: 'row', justifyContent: 'center', gap: space.x2 };
@@ -306,7 +308,7 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
               </View>
             </View>
           ) : vm.card.status === 'none' ? null : (
-            <View style={CARD}>
+            <View style={CARD_WITH_SHADOW}>
               <ShareCard
                 shared={vm.card.status === 'ready' ? vm.card.shared : null}
                 width={width}

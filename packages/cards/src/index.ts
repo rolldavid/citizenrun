@@ -28,6 +28,7 @@ export {
   clipText,
   fitNumber,
   fitOneLine,
+  fitTitle,
   fitWrapped,
   layoutText,
   measureText,

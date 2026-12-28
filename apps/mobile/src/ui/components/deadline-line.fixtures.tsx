@@ -35,7 +35,7 @@ export const STATES = {
   },
   rowNone: {
     variant: 'row',
-    text: 'no election scheduled yet',
+    text: 'next election not known yet',
     testID: 'gallery.deadline-line-row-none',
   },
 } as const satisfies Readonly<Record<string, DeadlineLineProps>>;

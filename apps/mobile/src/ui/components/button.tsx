@@ -169,6 +169,8 @@ function lookOf(variant: ButtonVariant, color: ThemeColors): Look {
  * under a column of words moves out by this, so its words stand on their edge.
  */
 export const QUIET_INSET = space.x2 + rule.hairline;
+/** Round a quiet button that stands at either edge of a column of words. */
+export const QUIET_EDGE: ViewStyle = { marginHorizontal: -QUIET_INSET };
 
 const ROW: ViewStyle = {
   flexDirection: 'row',

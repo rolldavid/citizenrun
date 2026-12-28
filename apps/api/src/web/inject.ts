@@ -108,6 +108,21 @@ export function withAppBarPlace(body: string): string {
   return body.replace(HERO_OPEN, `${HERO_OPEN}data-app-bar `);
 }
 
+/** The end of the document's head. A page's own text holds no `<`, so the first one is the head's. */
+const HEAD_END = '</head>';
+
+/**
+ * A shell that says whether its request came with a session, so that the app draws the right frame
+ * at once instead of moving the page when E-ME-01 answers. It names nobody and opens nothing: what a
+ * person may see is decided by each answer of the API.
+ */
+export function withViewer(html: string, viewer: 'account' | 'visitor'): string {
+  return html.replace(
+    HEAD_END,
+    `<meta id="os-viewer" name="os-viewer" content="${viewer}">${HEAD_END}`,
+  );
+}
+
 /** A path to a WebP file, with or without a query. */
 const WEBP_PATH = /^[^?#]*\.webp(?:[?#]|$)/;
 

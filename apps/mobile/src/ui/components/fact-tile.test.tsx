@@ -533,7 +533,7 @@ describe('FactTile', () => {
     expect(within(sheet).getByRole('heading', { name: '$52,900 a year' })).toBeDefined();
     expect(within(sheet).getByText('wrencounty.example')).toBeDefined();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);

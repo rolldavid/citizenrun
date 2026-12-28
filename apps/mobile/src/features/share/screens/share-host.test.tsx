@@ -1,6 +1,6 @@
 import type { SharePreview } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigateTo } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
@@ -34,6 +34,10 @@ vi.mock('@/features/system', () => ({ useMe: () => ({ me: account.me }) }));
 const PREVIEW: SharePreview = { shared: sharedOffice, refusal: null, earlier: null, open: true };
 const POST = fixturePost();
 
+// The code of the window is fetched before the first test, however long a slow machine takes for it.
+beforeAll(async () => {
+  await Promise.all([import('./share-window-loader'), import('./share-window')]);
+});
 beforeEach(() => {
   setViewport(430, 932);
   showSharesOpen(true);

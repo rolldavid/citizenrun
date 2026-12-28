@@ -316,7 +316,7 @@ describe('RunPlanScreenView', () => {
     };
     const pressEscape = (): void => {
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     };
     beforeEach(() => {
       vi.useFakeTimers();
@@ -1781,8 +1781,27 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByText('The filing deadline has passed.')).toBeTruthy();
 
     draw(fixtures.runPlanNoElection);
-    expect(screen.getByText('No election is scheduled for this line yet.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        "We don't know the next election date for this line yet. We are still looking for it.",
+      ),
+    ).toBeTruthy();
     expect(screen.queryByTestId('run.deadline-live')).toBeNull();
+
+    // Of an office that is no longer listed none is looked for.
+    const { declaration } = planOf(fixtures.runPlanNoElection);
+    draw(
+      planWith(fixtures.runPlanNoElection, {
+        declaration: {
+          ...declaration,
+          office: { ...declaration.office, retiredAt: '2026-10-01T00:00:00.000Z' },
+        },
+      }),
+    );
+    expect(screen.getByTestId('run.notice-retired').textContent).toBe(
+      'This office is no longer listed.',
+    );
+    expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
 
     draw(fixtures.runPlanHidden);
     expect(screen.getByText('This listing was hidden by a moderator.')).toBeTruthy();
@@ -1810,7 +1829,7 @@ describe('RunPlanScreenView', () => {
 
     draw(fixtures.runPlanGovernmentEndsNoElection);
     expect(screen.getByTestId('run.notice-government-ends').textContent).toContain(
-      'No election is scheduled for this line before then.',
+      'We know of no election for this line before then.',
     );
     expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
 
@@ -2028,7 +2047,7 @@ describe('RunPlanScreenView', () => {
   it('the filing question hands each answer to the plan', () => {
     const pressEscape = (): void => {
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     };
     const answers = [
       ['run.survey-yes', 'yes'],
@@ -2071,7 +2090,7 @@ describe('RunPlanScreenView', () => {
     };
     const pressEscape = (): void => {
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     };
     const onWithdraw = vi.fn();
     const onSetPublic = vi.fn();

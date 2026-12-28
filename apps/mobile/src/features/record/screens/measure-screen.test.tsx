@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -84,6 +84,9 @@ function stylesOf(roles: readonly Parameters<typeof Text>[0]['role'][]): string[
   return roles.map((role) => styleOf(screen.getByTestId(`sample.${role}`)));
 }
 
+beforeEach(() => {
+  setViewport(...COMPACT);
+});
 afterEach(() => {
   setViewport(...COMPACT);
 });

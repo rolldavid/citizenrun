@@ -4,6 +4,7 @@ import {
   buildOfficeThumb,
   canvasColorsFrom,
   clipText,
+  fitTitle,
   illustrationFor,
   measureText,
   runAgainstAltText,
@@ -68,7 +69,9 @@ const PLATE_TEXT: ViewStyle = { padding: PLATE_INSET };
 const APART: ViewStyle = { justifyContent: 'space-between' };
 const MIDDLE: ViewStyle = { justifyContent: 'center' };
 const LINES: ViewStyle = { gap: PLATE_LINE };
-const TITLE = { face: 'label', size: typeRoles.meta.size } as const;
+/** The title in the face it is drawn in, at its one size, on two lines at most. */
+const TITLE = { face: 'medium', size: typeRoles.meta.size } as const;
+const TITLE_STEPS = [[TITLE.size, 2]] as const;
 const PLACE = { face: 'regular', size: typeRoles.caption.size } as const;
 const PLATE: ViewStyle = {
   ...TILE,
@@ -105,6 +108,18 @@ function placeLine({ text, state, code }: Place, measure: number): string {
   return [text, state].find((line) => measureText(line, PLACE) <= measure) ?? code;
 }
 
+/**
+ * The title, broken into its lines here, so that none is left to break in the middle of a word. A
+ * title too long for them ends after a whole word, and a word too long for a line ends that line.
+ */
+function titleLines(title: string, measure: number): string {
+  const { lines } = fitTitle(title, TITLE_STEPS, measure, TITLE.face);
+  const text = lines.join(' ').replace(/…$/u, '');
+  // Where only a word is too long, nothing is left out after the last line.
+  const kept = text === title ? [...lines.slice(0, -1), lines.at(-1)?.replace(/…$/u, '')] : lines;
+  return kept.map((line) => clipText(line ?? '', TITLE, measure)).join('\n');
+}
+
 type PlateWords = {
   title: string;
   /** Null for a kind of office, which is in no place. */
@@ -132,18 +147,13 @@ function OfficePlate({
   const scale = Math.max(useBreakpoint().fontScale, useTheme().textScale);
   const high = plateWords(says, scale);
   const measure = (tile.width - 2 * PLATE_INSET) / scale;
-  // A word longer than its line is cut with a mark, and never broken in two.
-  const whole = title
-    .split(' ')
-    .map((word) => clipText(word, TITLE, measure))
-    .join(' ');
   return (
     <View style={[SMALL_PLATE, { width: tile.width, height: tile.height }]}>
       <PlatePicture id={id} width={tile.width} height={tile.height - high} />
       <View style={[PLATE_TEXT, { height: high }, says === 'name' ? MIDDLE : APART]}>
         <View style={LINES}>
           <Text role="meta" tone="heroInk" numberOfLines={2}>
-            {whole}
+            {titleLines(title, measure)}
           </Text>
           {place === null ? null : (
             <Text role="caption" tone="heroInk" numberOfLines={1}>

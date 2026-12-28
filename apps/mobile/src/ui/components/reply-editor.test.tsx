@@ -351,7 +351,7 @@ describe('ReplyEditor', () => {
     const onClose = vi.fn();
     draw({ ...STATES.editing, onClose });
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

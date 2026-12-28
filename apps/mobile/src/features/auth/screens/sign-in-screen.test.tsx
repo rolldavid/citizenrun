@@ -123,6 +123,9 @@ beforeEach(() => {
   vi.setSystemTime(FIXTURE_TIME);
 });
 
+beforeEach(() => {
+  setViewport(390, 844);
+});
 afterEach(() => {
   cleanup();
   vi.useRealTimers();

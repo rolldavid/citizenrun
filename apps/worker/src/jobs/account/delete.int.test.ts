@@ -1564,7 +1564,9 @@ describe('J-account.delete', () => {
       );
       await vi.waitFor(
         async () => {
-          const [row] = await blocker.execute<{ waiting: number }>(
+          // Not in the blocker's transaction, which would keep the first answer's list of sessions
+          // and never see a connection a run opens after it.
+          const [row] = await getTestDb().execute<{ waiting: number }>(
             sql`select count(distinct l.pid)::int as waiting from pg_locks l
                 join pg_stat_activity a on a.pid = l.pid
                 where not l.granted and a.datname = current_database()`,
@@ -2246,7 +2248,8 @@ describe('J-account.delete', () => {
       running.push(run(kind.user.id, clock));
       await vi.waitFor(
         async () => {
-          const [row] = await admin.execute<{ waiting: boolean }>(
+          // Not in the admin's transaction, which would keep the first answer's list of sessions.
+          const [row] = await getTestDb().execute<{ waiting: boolean }>(
             sql`select exists (select 1 from pg_locks l
                   join pg_stat_activity a on a.pid = l.pid
                   where not l.granted and a.datname = current_database()) as waiting`,

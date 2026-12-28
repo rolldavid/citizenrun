@@ -10,6 +10,7 @@ import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { color, gutter, opacity, rule, size, space, textScale, z } from '@/ui/tokens';
 
 import { InteractionPreview } from './pressable';
+import { QUIET_INSET } from './button';
 import { StickyFooter } from './sticky-footer';
 import type { StickyFooterProps } from './sticky-footer';
 import { GROUND, PREVIEW, STATES } from './sticky-footer.fixtures';
@@ -355,8 +356,9 @@ describe('StickyFooter', () => {
     expect(skip.parentElement?.style.alignSelf).toBe('flex-start');
     expect(slotOf(both, next).style.flexGrow).toBe('1');
     expect(next.parentElement?.style.alignSelf).toBe('stretch');
-    // The quiet variant draws no box of its own.
+    // The quiet variant draws no box of its own, and its words stand on the page's text edge.
     expect(faceOf(skip).style.backgroundColor).toBe('');
+    expect(slotOf(both, skip).style.marginLeft).toBe(`${String(-QUIET_INSET)}px`);
   });
 
   it('with info the secondary stands before the primary, both at their own width', () => {

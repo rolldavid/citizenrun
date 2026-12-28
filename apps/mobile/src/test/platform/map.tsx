@@ -83,6 +83,7 @@ export type MapFakeSurfaceProps = Omit<
   | 'onCameraIdle'
   | 'onSettled'
   | 'onKeyCommand'
+  | 'onZoomKey'
   | 'handleRef'
   | 'children'
 >;
@@ -113,6 +114,7 @@ const state: {
   lastSurfaceProps: MapFakeSurfaceProps | null;
   mounted: MapSurfaceProps | null;
   mounts: number;
+  stoppedAt: MapCamera | null;
 } = {
   features: [],
   camera: DEFAULT_CAMERA,
@@ -125,6 +127,7 @@ const state: {
   lastSurfaceProps: null,
   mounted: null,
   mounts: 0,
+  stoppedAt: null,
 };
 
 const handle: MapHandle = {
@@ -146,6 +149,9 @@ const handle: MapHandle = {
   bareGround: () => state.bareGround,
   flyTo: (target, opts) => {
     calls.push({ op: 'flyTo', target, opts });
+    const at = state.stoppedAt;
+    state.stoppedAt = null;
+    if (at !== null) state.mounted?.onCameraIdle?.(at);
   },
   fitBounds: (bounds, opts) => {
     calls.push({ op: 'fitBounds', bounds, opts });
@@ -190,6 +196,7 @@ const CALLBACK_PROPS: ReadonlySet<string> = new Set([
   'onCameraIdle',
   'onSettled',
   'onKeyCommand',
+  'onZoomKey',
   'handleRef',
   'children',
 ]);
@@ -310,6 +317,9 @@ export const mapFake = {
   emitKeyCommand: (command: 'select' | 'clear'): void => {
     state.mounted?.onKeyCommand?.(command);
   },
+  /** Calls the mounted surface's onZoomKey: whether the caller zooms the map itself. */
+  emitZoomKey: (step: 1 | -1, isRepeat = false): boolean =>
+    state.mounted?.onZoomKey?.(step, isRepeat) ?? false,
   /** The answer of every queryRenderedFeatures call; null: every read fails. */
   scriptFeatures: (features: readonly MapFeature[] | null): void => {
     state.features = features;
@@ -321,6 +331,13 @@ export const mapFake = {
   /** The answer of every getCamera call. */
   scriptCamera: (camera: MapCamera): void => {
     state.camera = camera;
+  },
+  /**
+   * Where the next `flyTo` stops the flight before it: the surface reports that camera during the call,
+   * as the web's library does.
+   */
+  scriptStoppedAt: (camera: MapCamera): void => {
+    state.stoppedAt = camera;
   },
   /**
    * The module's `hoverSupported`, `keyboardSupported`, `ownAttribution` and `knowsEmptyViews` (true,
@@ -350,6 +367,7 @@ export const mapFake = {
     state.lastSurfaceProps = null;
     state.mounted = null;
     state.mounts = 0;
+    state.stoppedAt = null;
     markerOrder.length = 0;
     markerData.clear();
   },

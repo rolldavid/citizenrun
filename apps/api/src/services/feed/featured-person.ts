@@ -5,6 +5,7 @@ import {
   officesWithLiveRecords,
   officeTodaySql,
   people,
+  seatsKnownSql,
 } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import type { OfficeSummary, PersonSummary } from '@citizenrun/shared';
@@ -59,7 +60,7 @@ async function featuredHolders(
           and ${activePeople(fp)}
           and oh.until is null and ${shown}
           and (${governmentEndedOnSql('j', today)}) is null
-          and ((o.seats_known and o.seats = 1) or oh.seat_up_next is true)
+          and ((${seatsKnownSql('o')} and o.seats = 1) or oh.seat_up_next is true)
         order by oh.office_id, ${inTerm} desc, oh.since asc nulls last, oh.person_id`,
     'objects',
   );

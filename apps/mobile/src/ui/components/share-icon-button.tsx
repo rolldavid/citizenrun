@@ -4,6 +4,7 @@ import { useSharePress } from '@/lib/shares-open';
 
 import { IconButton } from './icon-button';
 import type { IconButtonProps } from './icon-button';
+import { useSheetOpen } from './sheet-open';
 
 export type ShareIconButtonProps = Omit<IconButtonProps, 'icon' | 'busy' | 'href' | 'onPress'> & {
   onPress: () => void;
@@ -17,6 +18,6 @@ export function ShareIconButton({
   onStands,
   ...button
 }: ShareIconButtonProps): JSX.Element {
-  const { waiting, press } = useSharePress(onPress, onStands);
+  const { waiting, press } = useSharePress(onPress, onStands, useSheetOpen());
   return <IconButton {...button} icon="share" busy={waiting} onPress={press} />;
 }

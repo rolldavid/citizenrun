@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { keyCommandFor } from './key-commands';
+import { keyCommandFor, zoomKeyFor } from './key-commands';
 
 describe('keyCommandFor', () => {
   it('Enter selects', () => {
@@ -38,5 +38,21 @@ describe('keyCommandFor', () => {
         metaKey: false,
       }),
     ).toBe('select');
+  });
+});
+
+describe('zoomKeyFor', () => {
+  it('plus is closer and minus is further, with Shift and without', () => {
+    expect(['=', '+', '-', '_'].map((key) => zoomKeyFor({ key }))).toEqual([1, 1, -1, -1]);
+  });
+
+  it('other keys, a modifier and a composing event give nothing', () => {
+    for (const key of ['ArrowUp', 'Enter', 'Escape', '0', ' ']) {
+      expect(zoomKeyFor({ key }), key).toBeNull();
+    }
+    // The browser's own zoom of the page.
+    expect(zoomKeyFor({ key: '=', metaKey: true })).toBeNull();
+    expect(zoomKeyFor({ key: '-', ctrlKey: true })).toBeNull();
+    expect(zoomKeyFor({ key: '+', isComposing: true })).toBeNull();
   });
 });

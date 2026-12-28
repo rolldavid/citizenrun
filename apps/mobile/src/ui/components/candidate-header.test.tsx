@@ -1,7 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -48,6 +48,9 @@ const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const COMPACT = [390, 844] as const;
 const WIDE = [1440, 900] as const;
 
+beforeEach(() => {
+  setViewport(...WIDE);
+});
 afterEach(() => {
   setViewport(...WIDE);
 });
