@@ -240,7 +240,7 @@ describe('GET /v1/declarations/:id', () => {
     expect(paperwork?.deadline?.time).toBeNull();
   });
 
-  it('no election scheduled', async () => {
+  it('no next election known', async () => {
     const { viewer, row } = await declared('NO_ELECTION');
     const { plan, declaration } = await detail(
       row.id,

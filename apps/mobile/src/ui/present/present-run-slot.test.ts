@@ -35,7 +35,7 @@ describe('presentRunSlot', () => {
         ['placeholder', 'No filing details yet'],
         ['ended', 'Government ended'],
         ['retired', 'No longer listed'],
-        ['noElection', 'No election scheduled'],
+        ['noElection', 'Date not known yet'],
         ['closed', 'Filing closed'],
       ] as const
     ).map(([reason, label]) => ({

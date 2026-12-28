@@ -336,7 +336,7 @@ describe('officeRowClosing', () => {
     });
     expect(
       officeRowClosing(office({ filingStatus: 'no_election', filingDeadline: null }), t, now),
-    ).toEqual({ state: 'none', text: 'no election scheduled yet', flagLabel: null });
+    ).toEqual({ state: 'none', text: 'next election not known yet', flagLabel: null });
     expect(
       officeRowClosing(
         office({
@@ -385,7 +385,7 @@ describe('officeRowClosing', () => {
     });
     expect(closing(OFFICE_FIXTURES.noElection)).toEqual({
       state: 'none',
-      text: 'no election scheduled yet',
+      text: 'next election not known yet',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.closed)).toEqual({

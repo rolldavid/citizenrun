@@ -33,7 +33,7 @@ import { useDoneStamp, WidthLock } from './width-lock';
 export type RunSlot =
   | { state: 'idle' }
   | { state: 'running' }
-  /** The label says why: "Filing closed", "No election scheduled". */
+  /** The label says why: "Filing closed", "Date not known yet". */
   | { state: 'unavailable'; label: string };
 
 type Part = 'run' | 'follow' | 'bookmark' | 'like' | 'comment' | 'repost' | 'share' | 'repostCount';

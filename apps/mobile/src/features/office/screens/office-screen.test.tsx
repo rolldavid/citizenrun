@@ -432,7 +432,7 @@ describe('OfficeScreenView', () => {
   it('Run cannot be taken', () => {
     const reasons = [
       ['officeClosed', 'Filing closed'],
-      ['officeNoElection', 'No election scheduled'],
+      ['officeNoElection', 'Date not known yet'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
       ['officeEnded', 'Government ended'],
@@ -2609,7 +2609,7 @@ describe('OfficeScreenView', () => {
       expect(screen.getByTestId('office.source-link-ended').textContent).toContain(
         'wrentown.example',
       );
-      // One notice says it all: not that the office is unlisted, nor that no election is scheduled.
+      // One notice says it all: not that the office is unlisted, nor that a date is looked for.
       expect(screen.getAllByTestId(/^office\.notice-(ended|retired|no-election)$/u)).toHaveLength(
         1,
       );

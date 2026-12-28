@@ -1138,7 +1138,8 @@ export function presentNotices(
           }),
     });
   }
-  if (office.filingStatus === 'no_election') {
+  // Of an office that is no longer listed no date is looked for.
+  if (office.filingStatus === 'no_election' && office.retiredAt === null) {
     notices.push({
       key: 'no-election',
       kind: 'info',
@@ -3519,7 +3520,7 @@ export function presentActions(
 export { errorSentence } from './use-office-t';
 
 export type ActionCardProps = {
-  /** Where filing stands: null where nothing is known of it and where no election is scheduled. */
+  /** Where filing stands: null where nothing is known of it and where no next election is. */
   filing: {
     /** Set while filing is open: the days left, or on the last day its words alone. */
     days: DaysLeft | null;

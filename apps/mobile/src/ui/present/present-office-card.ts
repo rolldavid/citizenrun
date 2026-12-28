@@ -1,11 +1,13 @@
 import {
   assertNever,
   filingWindowState,
+  formatDate,
   formatLocalTime,
   formatMoney,
   isAbout,
   payMinimum,
   payMinimumSentence,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type { FieldMeta, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { illustrationFor, issueMatchLine } from '@citizenrun/cards';
@@ -132,6 +134,12 @@ function closingAndCost(
 ): Pick<OfficeCardProps, 'closingLine' | 'costLine'> {
   const closing = closingInput(office, t, ctx);
   const cost = costLine(office, t, ctx);
+  // Of a government that has ended no next election is awaited (D-1111).
+  const endedOn = sentOrNull(office.endedOn);
+  if (endedOn !== null) {
+    const date = formatDate(endedOn, ctx.locale, 'long');
+    return { closingLine: t('office:notice.ended', { date }), costLine: cost };
+  }
   if (closing.state !== 'open' || canvasCloses === undefined || canvasCloses === null) {
     return { closingLine: closingLineText(closing, t), costLine: cost };
   }

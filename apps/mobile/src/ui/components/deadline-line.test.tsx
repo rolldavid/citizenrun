@@ -98,7 +98,7 @@ describe('DeadlineLine', () => {
     expect(STATES.rowAt.text).toBe('closes Fri, Nov 27 at 5:00 pm Pacific');
     expect(STATES.rowFlag.flagLabel).toBe('5 days to file');
     expect(STATES.rowFlag.text).toBe('closes Fri, Nov 20');
-    expect(STATES.rowNone.text).toBe('no election scheduled yet');
+    expect(STATES.rowNone.text).toBe('next election not known yet');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });

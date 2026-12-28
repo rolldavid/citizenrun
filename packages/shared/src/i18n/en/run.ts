@@ -2,7 +2,8 @@ export const run = {
   title: 'Your run plan',
   notice: {
     deadlinePassed: 'The filing deadline has passed.',
-    noElection: 'No election is scheduled for this line yet.',
+    noElection:
+      "We don't know the next election date for this line yet. We are still looking for it.",
     hidden: 'This listing was hidden by a moderator.',
     ended: 'This run has ended.',
     governmentEnded: 'This government ended on {{date}}. No one can run for this office.',
@@ -36,7 +37,7 @@ export const run = {
     independent: 'Independent',
     writeIn: 'Write-in',
     nonpartisan: 'Nonpartisan',
-    unavailable: 'No election is scheduled for this line yet',
+    unavailable: 'Dates for this line not known yet',
     private: 'Only you can see this choice.',
   },
   alerts: {

@@ -92,9 +92,9 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
 
 /**
  * The election line: the next election by its kind with its date. With no election it says why
- * only where the office does: none is scheduled, or filing has closed. Every other office with no
- * election gets '', and the canvas draws no line: a reason with no source is never stated. An
- * office whose government ended has the day it ended in this line's place (D-1111).
+ * only where the office does: the next one is not known yet (D-1168), or filing has closed. Every
+ * other office with no election gets '', and the canvas draws no line. An office whose government
+ * ended has the day it ended in this line's place (D-1111).
  */
 export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const endedOn = sentOrNull(office.endedOn);

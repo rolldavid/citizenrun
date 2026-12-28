@@ -1781,7 +1781,11 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByText('The filing deadline has passed.')).toBeTruthy();
 
     draw(fixtures.runPlanNoElection);
-    expect(screen.getByText('No election is scheduled for this line yet.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        "We don't know the next election date for this line yet. We are still looking for it.",
+      ),
+    ).toBeTruthy();
     expect(screen.queryByTestId('run.deadline-live')).toBeNull();
 
     draw(fixtures.runPlanHidden);

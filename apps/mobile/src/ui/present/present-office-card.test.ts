@@ -472,7 +472,18 @@ describe('presentOfficeCard', () => {
 
     const none = present({ filingStatus: 'no_election', filingDeadline: null, nextElection: null });
     expect(none.closingLine).toBe(closingLineText({ state: 'none', date: null, time: null }, t));
-    expect(none.closingLine).toBe('No election scheduled yet.');
+    expect(none.closingLine).toBe('Next election not known yet.');
+
+    // Of a government that has ended the day is known, and no next election is awaited.
+    const ended = present({
+      endedOn: '2026-06-30',
+      filingStatus: 'no_election',
+      filingDeadline: null,
+      nextElection: null,
+    });
+    expect(ended.closingLine).toBe(
+      'This government ended on June 30, 2026. No one can run for this office.',
+    );
 
     // The status says closed on the last day itself, before the window's own count does.
     const closed = present({
