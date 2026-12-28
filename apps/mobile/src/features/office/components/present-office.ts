@@ -2654,20 +2654,11 @@ function partySeatOf(
   ctx: CardContext,
   page: OfficePageActions,
 ): FilingProps['partySeat'] {
-  let sentence: string;
-  switch (office.partySelection) {
-    case 'caucus':
-      sentence = t('office:partySelection.caucus');
-      break;
-    case 'party_meeting':
-      sentence = t('office:partySelection.partyMeeting');
-      break;
-    case 'primary_ballot':
-    case null:
-      return null;
-    default:
-      return assertNever(office.partySelection);
-  }
+  // With an election known the seat has a deadline, whatever the party's own rule says.
+  const at = filledAt(office);
+  if (at === null) return null;
+  const sentence =
+    at === 'caucus' ? t('office:partySelection.caucus') : t('office:partySelection.partyMeeting');
   const proof = office.fieldMeta.partySelection ?? null;
   const entries = entriesFor(pageFieldMeta(office, ctx.now), ['partySelection'], t, ctx);
   const title = fieldLabel('partySelection', t);

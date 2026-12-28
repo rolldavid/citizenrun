@@ -122,7 +122,12 @@ function filingSection(office: OfficeDetail, run: RunDepth, now: Date): OfficeSe
   const hasWindow = office.filingStatus !== 'no_election' && filledAt(office) === null;
   const closesOn = (office.nextElectionDetail?.filingDeadline ?? null) !== null;
   return section('filing', [
-    entry(office.partySelection !== null, 'partySelection', null),
+    // A caucus or a meeting is not said of a seat whose election is known.
+    entry(
+      office.partySelection === 'primary_ballot' || filledAt(office) !== null,
+      'partySelection',
+      null,
+    ),
     // Of a window that has closed no day is still looked for.
     entry(
       hasWindow && closesOn,

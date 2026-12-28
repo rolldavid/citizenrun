@@ -620,6 +620,15 @@ describe('the board and filing', () => {
     expect(filing.steps).toBeNull();
   });
 
+  it('a party seat whose election is known has its deadline, whatever the party rule says', () => {
+    for (const partySelection of ['caucus', 'party_meeting'] as const) {
+      const filing = presentFiling(officeWith({ partySelection }), t, ctx, pageActions());
+      expect(filing.partySeat).toBeNull();
+      expect(filing.deadline?.testID).toBe('office.field-filingDeadline');
+      expect(filing.steps?.label).toBe('See the filing steps');
+    }
+  });
+
   it('the deadline, the rows and the way to the steps', () => {
     const page = pageActions();
     const filing = presentFiling(OFFICE, t, ctx, page);
