@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { buildConfig, googleIosUrlScheme } from './app.config.ts';
 import type { BrandJson, BuildInput } from './app.config.ts';
 import { keepBackupSetting } from './backup-off.config.ts';
+import { switchMemorySamplerOff } from './memory-sampler-off.config.ts';
 import { addNewestLink } from './newest-link.config.ts';
 import { makeFeaturesOptional } from './optional-features.config.ts';
 
@@ -127,6 +128,7 @@ const PLUGIN_ORDER = [
   'react-native-compressor',
   './newest-link.config.ts',
   './backup-off.config.ts',
+  './memory-sampler-off.config.ts',
   './optional-features.config.ts',
 ];
 
@@ -313,6 +315,28 @@ describe('buildConfig', () => {
     expect(other.manifest.application?.[0]?.$['tools:replace']).toBe(
       'android:label,android:allowBackup',
     );
+  });
+
+  it('Android’s memory sampler is off, and the other settings of the app stay', () => {
+    const manifest = {
+      manifest: {
+        $: { 'xmlns:android': 'http://schemas.android.com/apk/res/android' },
+        queries: [],
+        application: [
+          {
+            $: {
+              'android:name': '.MainApplication' as const,
+              'android:allowBackup': 'false' as const,
+            },
+          },
+        ],
+      },
+    };
+    expect(switchMemorySamplerOff(manifest).manifest.application?.[0]?.$).toEqual({
+      'android:name': '.MainApplication',
+      'android:allowBackup': 'false',
+      'android:gwpAsanMode': 'never',
+    });
   });
 
   it('a feature an Android library calls required is not, and is named once', () => {
@@ -908,6 +932,7 @@ const NativeSchema = z.object({
           manifest: z.object({
             'uses-permission': z.array(z.object({ $: z.record(z.string(), z.string()) })),
             'uses-feature': z.array(z.object({ $: z.record(z.string(), z.string()) })).default([]),
+            application: z.array(z.object({ $: z.record(z.string(), z.string()) })),
           }),
         }),
       }),
@@ -990,6 +1015,12 @@ describe('the native settings of the store build', () => {
       'android:name': 'android.permission.SYSTEM_ALERT_WINDOW',
       'tools:node': 'remove',
     });
+  });
+
+  it('leaves Android’s memory sampler off', () => {
+    expect(android.manifest.manifest.application.map(({ $ }) => $['android:gwpAsanMode'])).toEqual([
+      'never',
+    ]);
   });
 
   it('requires no camera, microphone or location of an Android device', () => {
