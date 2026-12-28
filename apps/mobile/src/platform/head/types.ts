@@ -3,6 +3,8 @@ import type { ComponentType } from 'react';
 export type ThemeColorProps = {
   /** The ground of the current theme (`color.bg`). */
   color: string;
+  /** The color of its text (`color.text`), for the words a browser fills into a field. */
+  text: string;
 };
 
 export type TitleProps = {
@@ -20,7 +22,10 @@ export type ModalLayerProps = {
 export interface HeadModule {
   /** Exclude a fully covered, non-modal view from web focus until it is visible again. */
   CoveredView: ComponentType<Pick<ModalLayerProps, 'target'>>;
-  /** Web: keeps the document's `theme-color` meta tag equal to `color`. Phones: renders nothing (D-820). */
+  /**
+   * Web: keeps the document's `theme-color` meta tag equal to `color`, and `--field-text` on its root
+   * element to `text`. Phones: renders nothing (D-820).
+   */
   ThemeColor: ComponentType<ThemeColorProps>;
   /** Web: keeps the document's title equal to `children`. Phones: renders nothing (D-821). */
   Title: ComponentType<TitleProps>;

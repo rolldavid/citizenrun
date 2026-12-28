@@ -76,7 +76,7 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={theme}>
       <StatusBar style={name === 'light' ? 'dark' : 'light'} />
-      <head.ThemeColor color={ground} />
+      <head.ThemeColor color={ground} text={theme.color.text} />
       <View style={{ flex: 1, backgroundColor: ground }}>{children}</View>
     </ThemeContext.Provider>
   );

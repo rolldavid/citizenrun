@@ -236,7 +236,7 @@ describe('server CSS from tokens', () => {
       '@media (prefers-color-scheme:dark){html,body{background-color:#0C0F24}}',
       ':focus:not(:focus-visible){outline:none!important}',
       'html[data-focus=pointer] :focus{outline:none!important}',
-      ':autofill{transition:background-color 86400s,color 86400s}',
+      ':where(:autofill){transition:background-color 86400s,color 86400s;-webkit-text-fill-color:var(--field-text);caret-color:var(--field-text)}',
       '*{scrollbar-width:none}',
       '*::-webkit-scrollbar{display:none}',
     ]);

@@ -127,8 +127,11 @@ export const SHELL_CSS =
   'html[data-focus=pointer] :focus{outline:none!important}' +
   '\n' +
   // A browser paints the text it filled in on a square ground of its own, inside the field's round
-  // frame, and lets no style change that ground. One that takes a day to arrive is never seen.
-  ':autofill{transition:background-color 86400s,color 86400s}' +
+  // frame, and lets no style change that ground. One that takes a day to arrive is never seen. The
+  // text's own color waits with it, so the words and the caret take the color the app names on the
+  // page (head.ThemeColor). A field that sets either itself keeps it: the rule weighs nothing.
+  ':where(:autofill){transition:background-color 86400s,color 86400s;' +
+  '-webkit-text-fill-color:var(--field-text);caret-color:var(--field-text)}' +
   '\n' +
   NO_SCROLLBAR_CSS;
 
