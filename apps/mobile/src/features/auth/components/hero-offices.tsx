@@ -21,7 +21,7 @@ import Animated from 'react-native-reanimated';
 import { useNow } from '@/lib/now';
 import { useFontsReady } from '@/ui/fonts';
 import { Text } from '@/ui/components/text';
-import { useFade } from '@/ui/motion';
+import { motion, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import {
@@ -45,7 +45,11 @@ import {
 import type { BandTile, PlateSays } from './auth-layout';
 import { AUTH_NAMESPACES } from './auth-translation';
 
+const NO_OFFICES: readonly OfficeSummary[] = [];
 const ROW: ViewStyle = { flexDirection: 'row' };
+/** The fade of the offices begins a frame after they come. */
+const COVERED_MS = 2 * motion.duration.fade;
+const OVER: ViewStyle = { position: 'absolute', top: 0, left: 0 };
 const TILE: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 /** The drawings that fill the row where fewer offices close soon, each over the kind of office it is of. */
 const DRAWINGS = ['school-board', 'city-council', 'sheriff'] as const;
@@ -252,13 +256,8 @@ function DrawnOffice({
   );
 }
 
-/**
- * The three offices of the sign-in hero, beside the step or over it: the real ones whose filing closes soon, as the
- * grid draws them, and a drawing in each place no office came for, so the row is never thin. They are
- * pictures and not links: a person who is signing up is not led away from it, and the first Tab
- * reaches the step.
- */
-export function HeroOffices({
+/** One row of the offices, with a drawing in each place no office came for. It fades in. */
+function OfficeRow({
   offices,
   tile: box,
 }: {
@@ -357,5 +356,45 @@ export function HeroOffices({
       ))}
       {ready ? drawings.map((id) => <DrawnOffice key={id} id={id} says={says} tile={box} />) : null}
     </Animated.View>
+  );
+}
+
+/**
+ * The three offices of the sign-in hero, beside the step or over it: the real ones whose filing closes soon, as the
+ * grid draws them, and a drawing in each place no office came for, so the row is never thin. While
+ * they are on their way drawings stand in all three places, and the offices fade in over them. They are
+ * pictures and not links: a person who is signing up is not led away from it, and the first Tab
+ * reaches the step.
+ */
+export function HeroOffices({
+  offices,
+  tile,
+}: {
+  /** Null while they are on their way. */
+  offices: readonly OfficeSummary[] | null;
+  tile: BandTile;
+}): JSX.Element {
+  // The drawings that stood in the offices' places go once the offices have faded in over them.
+  const [standing, setStanding] = useState(offices === null);
+  const arrived = offices === null || (standing && offices.length === 0) ? null : offices;
+  const isCovered = standing && arrived !== null;
+  useEffect(() => {
+    if (!isCovered) return undefined;
+    const timer = setTimeout(() => {
+      setStanding(false);
+    }, COVERED_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isCovered]);
+  return (
+    <View>
+      {standing ? <OfficeRow offices={NO_OFFICES} tile={tile} /> : null}
+      {arrived === null ? null : (
+        <View style={standing ? OVER : null}>
+          <OfficeRow offices={arrived.slice(0, HERO_PICTURES)} tile={tile} />
+        </View>
+      )}
+    </View>
   );
 }

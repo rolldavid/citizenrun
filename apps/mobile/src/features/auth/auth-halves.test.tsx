@@ -226,7 +226,10 @@ describe('AuthHalves', () => {
     // One real office, and a drawing in each of the two places left.
     expect(half.textContent).toContain('School board');
     expect(half.textContent).toContain('City council');
-    expect(half.textContent).not.toContain('Sheriff');
+    // The drawings that stood there meanwhile are gone once it has faded in.
+    await waitFor(() => {
+      expect(half.textContent).not.toContain('Sheriff');
+    });
     act(() => {
       setRoute('/onboarding/location');
     });
@@ -247,7 +250,21 @@ describe('AuthHalves', () => {
         within(half).queryAllByRole('img', { name: (name) => name.includes(board.title) }),
       ).toHaveLength(1);
     });
-    expect(half.textContent).not.toContain('School board');
+    await waitFor(() => {
+      expect(half.textContent).not.toContain('School board');
+    });
+    expect(half.textContent).toContain('City council');
+    expect(half.textContent).toContain('Sheriff');
+  });
+
+  it('drawings stand in the panel while the offices are on their way', async () => {
+    setViewport(1440, 900);
+    stub.use([{ method: 'GET', path: '/v1/landing', reply: { kind: 'hang' } }]);
+    draw();
+    const half = screen.getByTestId('auth.hero-half');
+    await waitFor(() => {
+      expect(half.textContent).toContain('School board');
+    });
     expect(half.textContent).toContain('City council');
     expect(half.textContent).toContain('Sheriff');
   });
@@ -312,7 +329,9 @@ describe('AuthHalves', () => {
       expect(row.textContent).toContain(OFFICE.title);
       expect(row.textContent).toContain('School board');
       expect(row.textContent).toContain('City council');
-      expect(row.textContent).not.toContain('Sheriff');
+      await waitFor(() => {
+        expect(row.textContent).not.toContain('Sheriff');
+      });
       expect(within(row).queryAllByRole('link')).toEqual([]);
     });
 
