@@ -499,6 +499,20 @@ describe('Table', () => {
     expect(document.activeElement).toBe(first);
   });
 
+  it('the ring of the last row lies inside the corners of the card', () => {
+    setViewport(...COMPACT);
+    const table = draw(STATES.pressable);
+    const targets = within(table).getAllByRole('button');
+    const last = targets.at(-1);
+    const corners = targets.map((target) => target.style.borderTopLeftRadius);
+    const room = rule.focus + rule.focusGap;
+    expect(corners.at(-1)).toBe(`${String(radius.card - room)}px`);
+    expect(new Set(corners.slice(0, -1))).toEqual(new Set([`${String(radius.small)}px`]));
+    // The card keeps as much room under it.
+    const rowsBox = last?.closest<HTMLElement>('[role="rowgroup"]')?.parentElement;
+    expect(rowsBox?.style.paddingBottom).toBe(`${String(room)}px`);
+  });
+
   it('the focused row shows its bar', () => {
     setViewport(...COMPACT);
     for (const theme of ['light', 'dark'] as const) {

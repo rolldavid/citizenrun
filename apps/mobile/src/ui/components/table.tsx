@@ -113,6 +113,8 @@ const HELD: ViewStyle = { zIndex: z.sticky };
 const RAISED: ViewStyle = { zIndex: z.sticky };
 // The room the last row's focus ring takes under the table.
 const RING_ROOM: ViewStyle = { paddingBottom: rule.focus + rule.focusGap };
+// The last row's ring lies in the card's own corners, that room further in: they would cut a squarer one.
+const LAST_CORNER = radius.card - (rule.focus + rule.focusGap);
 const START: ViewStyle = { alignItems: 'flex-start' };
 const END: ViewStyle = { alignItems: 'flex-end' };
 const CARDS: ViewStyle = { gap: space.x3 };
@@ -589,7 +591,7 @@ export function Table({
                       feedback="fill"
                       // The row fills from edge to edge of the card, which cuts it to its corners.
                       // Its ring stands inside it: the card would cut one drawn round it.
-                      radius={radius.small}
+                      radius={place === rows.length - 1 ? LAST_CORNER : radius.small}
                       ringInside={true}
                       testID={rowId}
                     >
