@@ -15,6 +15,7 @@ export function takeShared(): ShareTarget | null {
   return open ? (opening?.target ?? null) : null;
 }
 
+/** Closed, as for an account that has said so: called before the first test and after each one. */
 export function resetSharing(): void {
   resetShareStore();
   resetSeatLine();

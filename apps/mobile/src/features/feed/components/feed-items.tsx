@@ -12,12 +12,12 @@ import {
 } from '@citizenrun/cards';
 import type { CanvasPage } from '@citizenrun/cards';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import { navigateTo } from '@/lib/navigation';
 import { SharedThingBox } from '@/features/share';
-import { useSharesOpen } from '@/lib/shares-open';
+import { sharesOpenSaid, useSharesOpen } from '@/lib/shares-open';
 import { sharedOf } from '@/lib/shared-of';
 import type { OfficeEntry, PostEntry, SuggestionEntry } from '@/lib/view-models/common.types';
 import { useIsActiveVideo } from '@/ui/components/list';
@@ -186,6 +186,19 @@ function PostMedia({
   }
 }
 
+/**
+ * Whether the card keeps the share icon's place empty: it was drawn before the account's answer said
+ * whether sharing is open, so none of its buttons moves when the answer comes. A cell that is drawn
+ * again for another item looks anew.
+ */
+function useShareHeld(key: string): boolean {
+  const [drawn, setDrawn] = useState(() => ({ key, held: !sharesOpenSaid() }));
+  if (drawn.key === key) return drawn.held;
+  const next = { key, held: !sharesOpenSaid() };
+  setDrawn(next);
+  return next.held;
+}
+
 export function FeedItemView({
   row,
   offline,
@@ -199,6 +212,7 @@ export function FeedItemView({
 }: FeedItemViewProps): JSX.Element | null {
   const sharesOpen = useSharesOpen();
   const key = rowKey(row);
+  const shareHeld = useShareHeld(key);
   const onOpenMenu = () => {
     data.onOpenMenu(key);
   };
@@ -297,7 +311,11 @@ export function FeedItemView({
       ...props,
       actions: {
         ...props.actions,
-        onShare: sharesOpen ? (entry.actions.onShare ?? null) : null,
+        onShare: sharesOpen
+          ? (entry.actions.onShare ?? null)
+          : shareHeld
+            ? ('held' as const)
+            : null,
         testID: 'feed.item',
         partTestIDs: {
           run: 'feed.item-run',

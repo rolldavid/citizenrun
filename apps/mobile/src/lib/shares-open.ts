@@ -4,24 +4,29 @@ import { useSyncExternalStore } from 'react';
 // until that has come, and for a visitor, whom no answer tells it: then every page keeps the controls
 // it had before.
 
-let account = false;
+let account: boolean | null = null;
 // The development screens draw every control either way, with no account to ask.
 let shown: boolean | null = null;
 const listeners = new Set<() => void>();
 
 export function sharesOpen(): boolean {
-  return shown ?? account;
+  return shown ?? account ?? false;
 }
 
-function change(next: { account?: boolean; shown?: boolean | null }): void {
+/** Whether it has been said yet: before that a page can only keep the place of a control. */
+export function sharesOpenSaid(): boolean {
+  return (shown ?? account) !== null;
+}
+
+function change(next: { account?: boolean | null; shown?: boolean | null }): void {
   const before = sharesOpen();
-  account = next.account ?? account;
+  account = next.account === undefined ? account : next.account;
   shown = next.shown === undefined ? shown : next.shown;
   if (sharesOpen() !== before) for (const listener of [...listeners]) listener();
 }
 
-/** Takes what the account's answer says. */
-export function setSharesOpen(open: boolean): void {
+/** Takes what the account's answer says; null while a person with a session waits for it. */
+export function setSharesOpen(open: boolean | null): void {
   change({ account: open });
 }
 

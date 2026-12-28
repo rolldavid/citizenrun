@@ -50,8 +50,8 @@ export type ActionRowProps =
       /** Null: the control is not offered and is not drawn. */
       onToggleFollow: (() => void) | null;
       onToggleBookmark: (() => void) | null;
-      /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn. */
-      onShare?: (() => void) | null;
+      /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn; 'held' keeps its place empty. */
+      onShare?: (() => void) | 'held' | null;
       /** The item the row acts on: a done state stamps once for each press on it. */
       itemKey: string;
       /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
@@ -442,7 +442,9 @@ function OfficeActions({
           second={follow}
           third={bookmarkControl}
           share={
-            onShare === null ? null : (
+            onShare === null ? null : onShare === 'held' ? (
+              <View testID={`${idOf('share')}-held`} />
+            ) : (
               <IconButton
                 icon="share"
                 label={t('ui.actions.share')}

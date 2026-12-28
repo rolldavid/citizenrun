@@ -1,8 +1,9 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
 import type { Mock } from 'vitest';
+import { setSharesOpen } from '@/lib/shares-open';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { FontsProvider } from '@/ui/fonts';
@@ -467,4 +468,34 @@ it('offers Report on a new filing and on no other office card', () => {
     'why',
     'hide',
   ]);
+});
+
+it('a card drawn before the account has said whether sharing is open keeps the place of its icon', () => {
+  const row = data.items.find((item) => item.kind === 'office');
+  if (!row) throw new Error('missing office');
+  const actions = { ...row.office.actions, onShare: vi.fn() };
+  const shared = { ...row, office: { ...row.office, actions } };
+  setSharesOpen(null);
+  const { unmount } = renderWithProviders(<Item row={shared} />);
+  const held = 'feed.item-share-held';
+  expect(screen.queryByTestId(held)).not.toBeNull();
+  expect(screen.queryByTestId('feed.item-share')).toBeNull();
+  // Closed: the place stays empty, so nothing on the card moves.
+  act(() => {
+    setSharesOpen(false);
+  });
+  expect(screen.queryByTestId(held)).not.toBeNull();
+  // Open: the icon stands in it.
+  act(() => {
+    setSharesOpen(true);
+  });
+  expect(screen.queryByTestId(held)).toBeNull();
+  expect(screen.queryByTestId('feed.item-share')).not.toBeNull();
+  unmount();
+  // A card drawn after the answer has no place for what never comes.
+  act(() => {
+    setSharesOpen(false);
+  });
+  renderWithProviders(<Item row={shared} />);
+  expect(screen.queryByTestId(held)).toBeNull();
 });

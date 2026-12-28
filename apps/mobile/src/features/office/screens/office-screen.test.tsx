@@ -4990,6 +4990,21 @@ describe('sharing from the office page', () => {
       expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
       fireEvent.click(screen.getByTestId('share.seat-line-button'));
       expect(takeShared()).toMatchObject({ type: 'office', key: office.id });
+      // The app asks no second thing in the same place.
+      act(() => {
+        requestNudge('after_follow_office', `/office/${office.slug}`);
+      });
+      expect(screen.queryByTestId('nudge.after_follow_office')).toBeNull();
     }
+  });
+
+  it('the icon of the results never makes their head higher', () => {
+    openSharing();
+    draw(fixtures.officeReady);
+    const place = screen.getByTestId(ICON).closest('[style*="margin"]');
+    const { marginTop, marginBottom } = getComputedStyle(place ?? document.body);
+    expect(size.buttonSmall + parseFloat(marginTop) + parseFloat(marginBottom)).toBeLessThanOrEqual(
+      typeRoles.eyebrow.lineHeight,
+    );
   });
 });

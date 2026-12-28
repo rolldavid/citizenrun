@@ -3264,13 +3264,12 @@ describe('the person page of a visitor with no session on the web', () => {
 });
 
 describe('sharing from the page of a person', () => {
-  const withShare = (share: () => void): PersonViewModel => ({
-    ...(fixtures.personOfficeholder as Extract<PersonViewModel, { status: 'ready' }>),
-    data: {
-      ...dataOf(fixtures.personOfficeholder),
-      share,
-      menu: { ...dataOf(fixtures.personOfficeholder).menu, onShare: share },
-    },
+  const withShare = (
+    share: () => void,
+    from: PersonViewModel = fixtures.personOfficeholder,
+  ): PersonViewModel => ({
+    ...(from as Extract<PersonViewModel, { status: 'ready' }>),
+    data: { ...dataOf(from), share, menu: { ...dataOf(from).menu, onShare: share } },
   });
 
   it.each([
@@ -3290,6 +3289,20 @@ describe('sharing from the page of a person', () => {
       expect(screen.queryByRole('menuitem', { name: 'Share' })).toBeNull();
     },
   );
+
+  // The two end the name's line, or follow the header's other buttons: the icon comes on the free side.
+  it.each([
+    ['an officeholder', fixtures.personOfficeholder, Node.DOCUMENT_POSITION_PRECEDING],
+    ['a person with an account', fixtures.personClaimed, Node.DOCUMENT_POSITION_FOLLOWING],
+  ] as const)('on the page of %s the way to the menu keeps its place', (_, page, side) => {
+    setViewport(...EXPANDED);
+    draw(withShare(vi.fn<() => void>(), page));
+    const before = screen.getByTestId('person.more');
+    act(openSharing);
+    const more = screen.getByTestId('person.more');
+    expect(more).toBe(before);
+    expect(more.compareDocumentPosition(screen.getByTestId('person.share')) & side).toBe(side);
+  });
 
   it('while sharing is closed it stays in the menu', () => {
     setViewport(...COMPACT);

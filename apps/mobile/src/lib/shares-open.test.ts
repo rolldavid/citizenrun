@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { setSharesOpen, sharesOpen, showSharesOpen } from './shares-open';
+import { setSharesOpen, sharesOpen, sharesOpenSaid, showSharesOpen } from './shares-open';
 
 afterEach(() => {
   setSharesOpen(false);
@@ -14,6 +14,15 @@ describe('whether sharing is open', () => {
     expect(sharesOpen()).toBe(true);
     setSharesOpen(false);
     expect(sharesOpen()).toBe(false);
+  });
+
+  it('is closed, and not said yet, while a person waits for the answer', () => {
+    setSharesOpen(null);
+    expect([sharesOpen(), sharesOpenSaid()]).toEqual([false, false]);
+    setSharesOpen(false);
+    expect([sharesOpen(), sharesOpenSaid()]).toEqual([false, true]);
+    setSharesOpen(true);
+    expect([sharesOpen(), sharesOpenSaid()]).toEqual([true, true]);
   });
 
   it('a development screen draws it either way, whatever the account says', () => {

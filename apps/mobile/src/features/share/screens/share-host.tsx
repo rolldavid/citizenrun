@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMe } from '@/features/system';
 import { onDemand } from '@/lib/on-demand';
+import { useSessionPresence } from '@/lib/session-state';
 import { setSharesOpen } from '@/lib/shares-open';
 import { showToast } from '@/ui/components/toast';
 
@@ -26,7 +27,8 @@ export function ShareHost(): JSX.Element | null {
   const { t } = useTranslation(['common', 'errors']);
   const { opening, open } = useShareWindow();
   const { parts, failed, retry } = windowCode.useParts(open);
-  const sharesOpen = useMe().me?.flags.sharesOpen.enabled ?? false;
+  const visitor = useSessionPresence() === 'absent';
+  const sharesOpen = useMe().me?.flags.sharesOpen.enabled ?? (visitor ? false : null);
   // Told to the pages before a waiting share is opened again.
   useEffect(() => {
     setSharesOpen(sharesOpen);

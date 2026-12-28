@@ -95,20 +95,24 @@ const POSTS_WAITING: Paged<PostCell> = {
 /** The posts when their first page failed: none to draw, and the way to try again in their place. */
 const POSTS_FAILED: Paged<PostCell> = { ...POSTS_WAITING, status: 'end' };
 
-/** The share icon beside the way to the menu, on a page with no bar of its own; the menu's button alone without it. */
+/**
+ * The way to the menu and the share icon beside it, on a page with no bar of its own. The icon comes
+ * with the account's answer: it stands on the free side of the menu's button, which keeps its place.
+ */
 function PageButtons({
   share,
   more,
+  atEnd,
   t,
 }: {
   share: (() => void) | null;
   more: JSX.Element | null;
+  /** The two end their line; else they follow the header's other buttons. */
+  atEnd: boolean;
   t: TFunction;
-}): JSX.Element | null {
-  return share === null ? (
-    more
-  ) : (
-    <View style={PAGE_BUTTONS}>
+}): JSX.Element {
+  const icon =
+    share === null ? null : (
       <IconButton
         icon="share"
         variant="framed"
@@ -116,7 +120,12 @@ function PageButtons({
         onPress={share}
         testID={PERSON_TEST_IDS.share}
       />
+    );
+  return (
+    <View style={PAGE_BUTTONS}>
+      {atEnd ? icon : null}
       {more}
+      {atEnd ? null : icon}
     </View>
   );
 }
@@ -344,6 +353,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           compact || (items.length === 0 && share === null) ? null : (
             <PageButtons
               share={share}
+              atEnd={actions.length === 0 && quiet.length === 0}
               more={
                 items.length === 0 ? null : (
                   <MoreButton

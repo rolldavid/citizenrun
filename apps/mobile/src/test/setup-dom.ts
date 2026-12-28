@@ -64,6 +64,8 @@ vi.mock('expo-router', async () => {
 // included, holds them.
 await Promise.all([loadRecordCatalogs(), loadShareCatalogs()]);
 
+resetSharing();
+
 beforeEach(() => {
   resetPlatformFakes();
   // The app's module-level state starts each test as the app starts: not booted, no session known.
