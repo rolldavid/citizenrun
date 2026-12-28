@@ -33,6 +33,7 @@ import type {
 import { expiredTxChair } from '../sources/state-local-rosters/tx-precinct-scope.ts';
 import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { annualOnlyConflicts } from './coop-assignments.ts';
+import { doublePeople } from './double-people.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -775,25 +776,48 @@ function assembleState(
   }
 
   // Reconcile the one seat after both holder sources and the derived flags
-  // have arrived. Person keys, aliases, assets and separate identities stay intact.
+  // have arrived. The person of the local source becomes the person of Open States, so that one
+  // mayor has one page, with the photo; two people of one name stay two.
   const referenced = new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key));
   let matchedMayors = 0;
+  let withheldMayors = 0;
+  const mayorsKept: Record<string, number> = {};
   if (today && local) {
     const mayor = mayorAssignments({
       today,
       offices: rows.offices,
       officeholders: rows.officeholders,
       people: rows.people,
+      aliases: rows.person_aliases,
       referenced,
     });
     rows.officeholders = mayor.rows;
-    matchedMayors = mayor.omitted.size;
+    rows.people = mayor.people;
+    rows.person_aliases = mayor.aliases;
+    matchedMayors = mayor.joined.size;
+    withheldMayors = mayor.withheld.length;
+    for (const { reason } of mayor.kept)
+      mayorsKept[`mayor_two_holders_${reason}`] =
+        (mayorsKept[`mayor_two_holders_${reason}`] ?? 0) + 1;
     for (const h of mayor.omitted) origins.delete('officeholders|' + h.source_key);
+    for (const [before, after] of mayor.replaced) {
+      const origin = origins.get('officeholders|' + before.source_key);
+      if (origin === undefined || before.source_key === after.source_key) continue;
+      origins.delete('officeholders|' + before.source_key);
+      origins.set('officeholders|' + after.source_key, origin);
+    }
+    for (const key of mayor.joined.keys()) origins.delete('people|' + key);
   }
   // Suppress unsupported simultaneous assignments only after the sourced
   // merge, so a result-derived link cannot replace a disputed annual roster.
   const annual = annualOnlyConflicts(coops, rows.officeholders, referenced);
   if (annual.size) rows.officeholders = rows.officeholders.filter((h) => !annual.has(h));
+  // One person who still stands twice, and one seat with two names: counted, never changed here.
+  const doubles = doublePeople(rows);
+  const doubleCounts: Record<string, number> = {};
+  for (const [name, found] of Object.entries(doubles)) {
+    if (found.length > 0) doubleCounts[`double_${name}`] = found.length;
+  }
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
@@ -802,6 +826,9 @@ function assembleState(
     ...(expiredTexas ? { tx_precinct_chairs_expired: expiredTexas } : {}),
     ...(expired ? { vt_justice_expired: expired } : {}),
     ...(matchedMayors ? { mayor_assignment_confirmed: matchedMayors } : {}),
+    ...(withheldMayors ? { mayor_two_names_withheld: withheldMayors } : {}),
+    ...mayorsKept,
+    ...doubleCounts,
     ...(annual.size ? { annual_directors_withheld: annual.size } : {}),
   };
   return {

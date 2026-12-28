@@ -48,6 +48,8 @@ export type LocalPositionHolder = {
   readonly reference: string | null;
   /** The person's `P18` Commons file name (without `File:`), or null (always null when past). */
   readonly photoFile: string | null;
+  /** True when picked as the sole recent starter on a position with older un-ended holders. */
+  readonly lowConfidence?: true;
 };
 
 /** A state FIPS code that is not two digits; refused before any request. */
@@ -65,6 +67,36 @@ const ENTITY = /^https?:\/\/www\.wikidata\.org\/entity\/(Q\d+)$/;
 const FILE_PATH = /^https?:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/(.+)$/;
 const PLACE_CODE = /^\d{7}$/;
 const COUNTY_CODE = /^\d{5}$/;
+/** Window (years) within which a single newest start date rescues a position with older un-ended holders. */
+const RECENT_START_YEARS = 6;
+
+function recentStartCutoff(today: string): string {
+  const year = Number.parseInt(today.slice(0, 4), 10);
+  if (!Number.isFinite(year)) return today;
+  return `${String(year - RECENT_START_YEARS)}${today.slice(4)}`;
+}
+
+/**
+ * When a single-seat position has multiple un-ended holders, returns the unique holder whose
+ * start date lies within `[cutoff, today]` if all others have an older start date or none.
+ * Returns null whenever zero or multiple holders fall in the recent window.
+ */
+function pickSingleRecentHolder<T extends { readonly start: string | null }>(
+  candidates: readonly T[],
+  today: string,
+): T | null {
+  const cutoff = recentStartCutoff(today);
+  const recent = candidates.filter(
+    (item) => item.start !== null && item.start >= cutoff && item.start <= today,
+  );
+  if (recent.length !== 1) return null;
+  const [only] = recent;
+  if (only === undefined) return null;
+  const othersOlderOrUndated = candidates.every(
+    (item) => item === only || item.start === null || item.start < cutoff,
+  );
+  return othersOlderOrUndated ? only : null;
+}
 
 /** Test the two-digit prefix before normalizing the place code. Only traverse the position
  * class hierarchy for items actually held, keeping the full code and statement tests. */
@@ -213,17 +245,21 @@ function byText(a: string, b: string): number {
 /**
  * The parsed holders of one state's SPARQL JSON answer, sorted by unit, position and person. A
  * binding with an end time is no current holding. A position whose answer names more than one
- * current holder names no one with certainty (a mayor's or county executive's seat has one holder;
- * the others are past holders whose statement lacks an end time), so its holders are dropped. A
- * binding whose label is only its Q-id names no one and is dropped (as `parseHolders`). A start is
- * kept only when the answer gives one day for it.
+ * current holder keeps the unique holder whose start date lies within one term window (marked
+ * `lowConfidence: true`) when every other holder is older or undated; otherwise its holders are
+ * dropped. A binding whose label is only its Q-id names no one and is dropped (as `parseHolders`).
+ * A start is kept only when the answer gives one day for it.
  */
-export function parseLocalHolders(json: unknown): readonly LocalPositionHolder[] {
+export function parseLocalHolders(
+  json: unknown,
+  today: string = new Date().toISOString().slice(0, 10),
+): readonly LocalPositionHolder[] {
   const parsed = SparqlSchema.safeParse(json);
   if (!parsed.success) {
     throw new WikidataQueryError('invalid_shape');
   }
   const rows = new Map<string, Row>();
+  const rowsByPosition = new Map<string, Row[]>();
   const personsByPosition = new Map<string, Set<string>>();
   for (const binding of parsed.data.results.bindings) {
     if (binding.end !== undefined) {
@@ -246,7 +282,8 @@ export function parseLocalHolders(json: unknown): readonly LocalPositionHolder[]
     personsByPosition.set(positionQid, persons);
     const unitFips = binding.code?.value ?? '';
     const key = `${unitFips}|${positionQid}|${personQid}`;
-    const row = rows.get(key) ?? {
+    const existing = rows.get(key);
+    const row = existing ?? {
       unitFips,
       unitKind,
       positionQid,
@@ -264,17 +301,18 @@ export function parseLocalHolders(json: unknown): readonly LocalPositionHolder[]
     if (photo !== null) {
       row.photos.add(photo);
     }
-    rows.set(key, row);
+    if (existing === undefined) {
+      rows.set(key, row);
+      const list = rowsByPosition.get(positionQid) ?? [];
+      list.push(row);
+      rowsByPosition.set(positionQid, list);
+    }
   }
-  const out: LocalPositionHolder[] = [];
-  for (const row of rows.values()) {
-    if ((personsByPosition.get(row.positionQid)?.size ?? 0) !== 1) {
-      continue;
-    }
+  const toHolder = (row: Row, lowConfidence: boolean): LocalPositionHolder | null => {
     if (row.label === '' || QID.test(row.label)) {
-      continue;
+      return null;
     }
-    out.push({
+    return {
       unitFips: row.unitFips,
       unitKind: row.unitKind,
       positionQid: row.positionQid,
@@ -286,7 +324,36 @@ export function parseLocalHolders(json: unknown): readonly LocalPositionHolder[]
       end: null,
       reference: null,
       photoFile: [...row.photos].sort(byText)[0] ?? null,
-    });
+      ...(lowConfidence ? { lowConfidence: true as const } : {}),
+    };
+  };
+  const out: LocalPositionHolder[] = [];
+  for (const [positionQid, posRows] of rowsByPosition) {
+    const personCount = personsByPosition.get(positionQid)?.size ?? 0;
+    if (personCount === 1) {
+      for (const row of posRows) {
+        const holder = toHolder(row, false);
+        if (holder !== null) out.push(holder);
+      }
+      continue;
+    }
+    const byPerson = new Map<string, { start: string | null; rows: Row[] }>();
+    for (const row of posRows) {
+      const start = row.starts.size === 1 ? ([...row.starts][0] ?? null) : null;
+      const entry = byPerson.get(row.personQid);
+      if (entry === undefined) {
+        byPerson.set(row.personQid, { start, rows: [row] });
+      } else {
+        entry.rows.push(row);
+        if (entry.start !== start) entry.start = null;
+      }
+    }
+    const chosen = pickSingleRecentHolder([...byPerson.values()], today);
+    if (chosen === null) continue;
+    for (const row of chosen.rows) {
+      const holder = toHolder(row, true);
+      if (holder !== null) out.push(holder);
+    }
   }
   return out.sort(
     (a, b) =>
@@ -384,7 +451,10 @@ export async function wikidataLocalHolders(
   stateFips: string,
   onPastFailure?: (error: WikidataQueryError) => void,
 ): Promise<readonly LocalPositionHolder[]> {
-  const current = parseLocalHolders(await sparqlAnswer(ctx, localHoldersQuery(stateFips)));
+  const current = parseLocalHolders(
+    await sparqlAnswer(ctx, localHoldersQuery(stateFips)),
+    ctx.today,
+  );
   try {
     const past = parseLocalPastHolders(await sparqlAnswer(ctx, localPastHoldersQuery(stateFips)));
     return [...current, ...past];
@@ -404,6 +474,7 @@ export type NationalMayorHolder = {
   readonly start: string | null;
   readonly photoFile: string | null;
   readonly website: string | null;
+  readonly lowConfidence?: true;
 };
 
 const SAFE_WEBSITE = /^https?:\/\/\S+$/;
@@ -474,7 +545,10 @@ const NationalMayorSparqlSchema = z.object({
  * Parses `nationalMayorsQuery` results into one-holder-per-place mayor leads. Places with more
  * than one current `P6` person or people whose label is empty or only a Q-id are dropped.
  */
-export function parseNationalMayors(json: unknown): readonly NationalMayorHolder[] {
+export function parseNationalMayors(
+  json: unknown,
+  today: string = new Date().toISOString().slice(0, 10),
+): readonly NationalMayorHolder[] {
   const parsed = NationalMayorSparqlSchema.safeParse(json);
   if (!parsed.success) {
     throw new WikidataQueryError('invalid_shape');
@@ -489,6 +563,7 @@ export function parseNationalMayors(json: unknown): readonly NationalMayorHolder
     sites: Set<string>;
   };
   const rows = new Map<string, Acc>();
+  const rowsByFips = new Map<string, Acc[]>();
   const personsByFips = new Map<string, Set<string>>();
   for (const binding of parsed.data.results.bindings) {
     const unitQid = entityQid(binding.unit?.value);
@@ -501,7 +576,8 @@ export function parseNationalMayors(json: unknown): readonly NationalMayorHolder
     persons.add(personQid);
     personsByFips.set(fips, persons);
     const key = `${fips}|${personQid}`;
-    const acc = rows.get(key) ?? {
+    const existing = rows.get(key);
+    const acc = existing ?? {
       unitQid,
       unitFips: fips,
       personQid,
@@ -516,13 +592,16 @@ export function parseNationalMayors(json: unknown): readonly NationalMayorHolder
     if (photo !== null) acc.photos.add(photo);
     const site = binding.site?.value.trim() ?? '';
     if (site !== '' && site.length <= 500 && SAFE_WEBSITE.test(site)) acc.sites.add(site);
-    rows.set(key, acc);
+    if (existing === undefined) {
+      rows.set(key, acc);
+      const list = rowsByFips.get(fips) ?? [];
+      list.push(acc);
+      rowsByFips.set(fips, list);
+    }
   }
-  const out: NationalMayorHolder[] = [];
-  for (const acc of rows.values()) {
-    if ((personsByFips.get(acc.unitFips)?.size ?? 0) !== 1) continue;
-    if (acc.label === '' || QID.test(acc.label)) continue;
-    out.push({
+  const toMayor = (acc: Acc, lowConfidence: boolean): NationalMayorHolder | null => {
+    if (acc.label === '' || QID.test(acc.label)) return null;
+    return {
       unitQid: acc.unitQid,
       unitFips: acc.unitFips,
       personQid: acc.personQid,
@@ -530,7 +609,27 @@ export function parseNationalMayors(json: unknown): readonly NationalMayorHolder
       start: acc.starts.size === 1 ? ([...acc.starts][0] ?? null) : null,
       photoFile: [...acc.photos].sort(byText)[0] ?? null,
       website: [...acc.sites].sort(byText)[0] ?? null,
-    });
+      ...(lowConfidence ? { lowConfidence: true as const } : {}),
+    };
+  };
+  const out: NationalMayorHolder[] = [];
+  for (const [fips, list] of rowsByFips) {
+    const count = personsByFips.get(fips)?.size ?? 0;
+    if (count === 1) {
+      for (const acc of list) {
+        const mayor = toMayor(acc, false);
+        if (mayor !== null) out.push(mayor);
+      }
+      continue;
+    }
+    const candidates = list.map((acc) => ({
+      acc,
+      start: acc.starts.size === 1 ? ([...acc.starts][0] ?? null) : null,
+    }));
+    const chosen = pickSingleRecentHolder(candidates, today);
+    if (chosen === null) continue;
+    const mayor = toMayor(chosen.acc, true);
+    if (mayor !== null) out.push(mayor);
   }
   return out.sort((a, b) => byText(a.unitFips, b.unitFips) || byText(a.personQid, b.personQid));
 }
@@ -540,7 +639,7 @@ export async function wikidataNationalMayors(
   ctx: RunContext,
   stateFips?: string,
 ): Promise<readonly NationalMayorHolder[]> {
-  return parseNationalMayors(await sparqlAnswer(ctx, nationalMayorsQuery(stateFips)));
+  return parseNationalMayors(await sparqlAnswer(ctx, nationalMayorsQuery(stateFips)), ctx.today);
 }
 
 /**
@@ -570,6 +669,7 @@ export function mergeNationalMayorsWithPositionHolders(
       end: null,
       reference: null,
       photoFile: mayor.photoFile,
+      ...(mayor.lowConfidence ? { lowConfidence: true as const } : {}),
     });
   }
   return [...positionHolders, ...additions];
