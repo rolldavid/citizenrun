@@ -93,6 +93,8 @@ const FOOT: ViewStyle = {
   gap: space.x2,
   marginHorizontal: -QUIET_INSET,
 };
+// The one button with a frame: its frame stands on the edge the quiet ones' words stand on.
+const FRAMED: ViewStyle = { marginLeft: QUIET_INSET };
 
 /** Shares the row; one that opens the share window shows that it waits while the window is on its way. */
 function ShareControl({
@@ -188,7 +190,7 @@ export function VoteRowDetail({
   const foot =
     reports.length === 0 && share === null ? undefined : (
       <View style={FOOT}>
-        {share?.main === true ? shareButton : null}
+        {share?.main === true ? <View style={FRAMED}>{shareButton}</View> : null}
         {reports.map((report) => (
           <ReportButton
             key={report.id}

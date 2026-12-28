@@ -241,6 +241,17 @@ describe('VoteRowDetail', () => {
     }
   });
 
+  it('the frame of its main share stands on the edge of the words, where the quiet ones move out to it', () => {
+    const share = { label: 'Share', onPress: vi.fn<() => void>(), main: true };
+    draw({ ...STATES.tagged, share });
+    const framed = screen
+      .getByTestId(`${STATES.tagged.testID}-share`)
+      .closest<HTMLElement>('[style*="margin"]');
+    const inset = `${String(space.x2 + rule.hairline)}px`;
+    expect(framed?.style.marginLeft).toBe(inset);
+    expect(framed?.parentElement?.style.marginLeft).toBe(`-${inset}`);
+  });
+
   it('respects reduced motion', () => {
     setViewport(...COMPACT);
     vi.useFakeTimers();
