@@ -417,6 +417,10 @@ jobs:
           curl -fsS -D headers.txt -o shell.html http://localhost:8080/
           grep -qi '^cache-control: no-cache' headers.txt
           grep -q '<style id="os-shell">' shell.html
+          chunk="$(grep -o '/_expo/static/js/web/[^"]*\.js' shell.html | head -n 1)"
+          curl -fsS -D chunk.txt -o /dev/null -H 'Accept-Encoding: br' "http://localhost:8080$chunk"
+          grep -qi '^content-encoding: br' chunk.txt
+          docker exec ci-api test -s apps/api/dist/web-export/list.json
       - name: API logs
         if: always()
         shell: bash

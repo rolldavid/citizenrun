@@ -1,9 +1,10 @@
-import { readFile, readdir } from 'node:fs/promises';
-import { extname, join, relative, sep } from 'node:path';
-import { promisify } from 'node:util';
-import { brotliCompress, constants as zlibConstants, gzip } from 'node:zlib';
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 import { buildShellCsp, cspInputs, shellCspHeaderName } from '../config/csp.ts';
 import type { Deps } from '../deps.ts';
+import type { ApiEnv } from '../env.ts';
+import { compressBytes, exportPaths, isCompressedPath, readPackedExport } from './packed-export.ts';
+import type { Copies, PackProblem } from './packed-export.ts';
 import { parseShellTemplate } from './shell.ts';
 import type { ShellTemplate } from './shell.ts';
 
@@ -21,6 +22,8 @@ export type WebAssets = {
   csp: { header: string; value: string };
   root: string;
   compressed: ReadonlyMap<string, CompressedFile>;
+  /** Null when the export is whole and its copies are the image's; else why they were made here. */
+  packProblem: PackProblem | null;
 };
 
 /** The cache header of an immutable file: one under `_expo/static/` or `fonts/`, or a hashed name. */
@@ -32,8 +35,6 @@ const IMMUTABLE_PREFIXES: readonly string[] = ['/_expo/static/', '/fonts/'];
 // A content hash: 8 or more hex characters between `.` or `-` and the extension (E-WEB-04).
 const CONTENT_HASH_NAME = /[.-][0-9a-fA-F]{8,}\.[A-Za-z0-9]+$/;
 const INDEX_FILE = 'index.html';
-const GZIP_LEVEL = 9; // E-WEB-04
-const BROTLI_QUALITY = 9; // E-WEB-04
 // The extensions held compressed in memory, with the Content-Type each is served with.
 const COMPRESSED_TYPES: Readonly<Record<string, string>> = {
   '.js': 'text/javascript; charset=utf-8',
@@ -41,9 +42,6 @@ const COMPRESSED_TYPES: Readonly<Record<string, string>> = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml; charset=utf-8',
 };
-
-const gzipAsync = promisify(gzip);
-const brotliAsync = promisify(brotliCompress);
 
 /** The `Cache-Control` of a file of the export, by its URL path (E-WEB-04). */
 export function cacheControlFor(urlPath: string): string {
@@ -62,50 +60,29 @@ function isMissing(error: unknown): boolean {
   );
 }
 
-function toUrlPath(root: string, file: string): string {
-  return `/${relative(root, file).split(sep).join('/')}`;
-}
-
-async function compressFile(file: string, urlPath: string): Promise<CompressedFile | null> {
-  const contentType = COMPRESSED_TYPES[extname(file).toLowerCase()];
-  if (contentType === undefined) {
-    return null;
-  }
-  const bytes = await readFile(file);
-  const [gzipped, brotli] = await Promise.all([
-    gzipAsync(bytes, { level: GZIP_LEVEL }),
-    brotliAsync(bytes, { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY } }),
-  ]);
+function served(urlPath: string, copies: Copies): CompressedFile {
   return {
-    contentType,
+    contentType: COMPRESSED_TYPES[extname(urlPath).toLowerCase()] ?? 'application/octet-stream',
     cacheControl: cacheControlFor(urlPath),
-    gzip: new Uint8Array(gzipped),
-    br: new Uint8Array(brotli),
+    ...copies,
   };
 }
 
-// Every regular .js, .css, .json and .svg file under the export, keyed by its URL path.
-async function compressExport(root: string): Promise<ReadonlyMap<string, CompressedFile>> {
-  const entries = await readdir(root, { recursive: true, withFileTypes: true });
-  const compressed = new Map<string, CompressedFile>();
-  for (const entry of entries) {
-    if (!entry.isFile()) {
-      continue;
-    }
-    const file = join(entry.parentPath, entry.name);
-    const urlPath = toUrlPath(root, file);
-    if (urlPath === `/${INDEX_FILE}`) {
-      continue;
-    }
-    const copy = await compressFile(file, urlPath);
-    if (copy !== null) {
-      compressed.set(urlPath, copy);
+// Every regular .js, .css, .json and .svg file under the export, compressed here and now.
+async function compressExport(root: string): Promise<ReadonlyMap<string, Copies>> {
+  const compressed = new Map<string, Copies>();
+  for (const urlPath of await exportPaths(root)) {
+    if (isCompressedPath(urlPath)) {
+      compressed.set(urlPath, await compressBytes(await readFile(join(root, `.${urlPath}`))));
     }
   }
   return compressed;
 }
 
-async function loadWebAssets(deps: Pick<Deps, 'env' | 'logger'>): Promise<WebAssets | null> {
+async function loadWebAssets(
+  deps: Pick<Deps, 'env' | 'logger'>,
+  packDir: string | null,
+): Promise<WebAssets | null> {
   const root = deps.env.WEB_DIST_DIR;
   let indexHtml: string;
   try {
@@ -120,8 +97,22 @@ async function loadWebAssets(deps: Pick<Deps, 'env' | 'logger'>): Promise<WebAss
   }
   const shell = parseShellTemplate(indexHtml);
   const csp = { header: shellCspHeaderName(), value: buildShellCsp(cspInputs(deps.env, shell)) };
-  const compressed = await compressExport(root);
-  return { shell, csp, root, compressed };
+  const packed =
+    packDir === null
+      ? { ok: false as const, problem: 'pack_missing' as const, file: null }
+      : await readPackedExport(root, packDir);
+  if (!packed.ok && packed.problem !== 'pack_missing') {
+    // The names of the export are public.
+    deps.logger.warn('web.pack_refused', { reason: packed.problem, file: packed.file });
+  }
+  const copies = packed.ok ? packed.copies : await compressExport(root);
+  return {
+    shell,
+    csp,
+    root,
+    compressed: new Map([...copies].map(([path, both]) => [path, served(path, both)])),
+    packProblem: packed.ok ? null : packed.problem,
+  };
 }
 
 // One read of the export per environment (each app, each replica), made on first use. The start and the
@@ -132,13 +123,31 @@ const assetsByEnv = new WeakMap<object, Promise<WebAssets | null>>();
  * The web export of these dependencies, read once (D-163): the parsed shell and its policy, and a
  * gzip and a Brotli copy of every compressible file. Resolves null, after one `web.export_missing`
  * line, when `<WEB_DIST_DIR>/index.html` does not exist; rejects with `WebShellInvalidError` when
- * the template is invalid.
+ * the template is invalid. The first read says where the image keeps the copies it was built with;
+ * without them, or when they are not this export's, the copies are made here.
  */
-export function webAssetsFor(deps: Pick<Deps, 'env' | 'logger'>): Promise<WebAssets | null> {
+export function webAssetsFor(
+  deps: Pick<Deps, 'env' | 'logger'>,
+  packDir: string | null = null,
+): Promise<WebAssets | null> {
   let assets = assetsByEnv.get(deps.env);
   if (assets === undefined) {
-    assets = loadWebAssets(deps);
+    assets = loadWebAssets(deps, packDir);
     assetsByEnv.set(deps.env, assets);
   }
   return assets;
+}
+
+/**
+ * Why these assets may not be served by a hosted service, or null when they may: a deployed API
+ * without the whole web export its image was built with never answers its health check.
+ */
+export function hostedExportProblem(
+  appEnv: ApiEnv['APP_ENV'],
+  assets: WebAssets | null,
+): 'export_missing' | PackProblem | null {
+  if (appEnv !== 'staging' && appEnv !== 'production') {
+    return null;
+  }
+  return assets === null ? 'export_missing' : assets.packProblem;
 }

@@ -348,7 +348,20 @@ async function apiSmoke(ctx: JobContext): Promise<void> {
     if (!body.includes('<style id="os-shell">')) {
       throw new JobFailure('api smoke: / is not the web shell');
     }
-    console.log('api smoke: migrated, /readyz db ok, / serves the shell');
+    const chunk = /\/_expo\/static\/js\/web\/[^"]*\.js/.exec(body)?.[0] ?? '';
+    const script = await fetch(`${origin}${chunk}`, { headers: { 'Accept-Encoding': 'br' } });
+    await script.body?.cancel();
+    if (chunk === '' || script.headers.get('content-encoding') !== 'br') {
+      throw new JobFailure('api smoke: the first chunk of / is not served as Brotli');
+    }
+    await step(ctx, 'docker', [
+      'exec',
+      API_CONTAINER,
+      'test',
+      '-s',
+      'apps/api/dist/web-export/list.json',
+    ]);
+    console.log('api smoke: migrated, /readyz db ok, / and its first chunk are served');
   } finally {
     await showLogsAndRemove(ctx, API_CONTAINER);
   }
