@@ -115,8 +115,9 @@ async function nearDeadline(deps: Deps, now: Date): Promise<Pick[]> {
 }
 
 /**
- * The one office shown while nothing closes soon: of the deadlines still ahead, the first that leaves
- * time to file, of a kind anyone can run for where there is one.
+ * The one office shown while nothing closes soon: of the deadlines still ahead, the first that is far
+ * enough off to act on, of a kind anyone can run for where there is one. Only the closing day is read:
+ * filing may not be open yet, and what the card says of it is decided there (officeFilingStanding).
  */
 async function laterDeadline(deps: Deps, now: Date): Promise<Pick[]> {
   const today = localDateTimeIn(TODAY_ZONE, now).date;

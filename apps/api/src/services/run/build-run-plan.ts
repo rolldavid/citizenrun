@@ -494,7 +494,13 @@ export function assembleRunPlan(
     phase = 'no_election';
   } else if (track !== null) {
     phase = filingStatusFor(
-      { opensOn: track.opensOn, closesOn: track.closesOn, closesTime: track.closesTime, zone },
+      {
+        opensOn: track.opensOn,
+        openingBasis: track.openingBasis,
+        closesOn: track.closesOn,
+        closesTime: track.closesTime,
+        zone,
+      },
       now,
     );
   } else {

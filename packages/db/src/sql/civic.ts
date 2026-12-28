@@ -99,6 +99,8 @@ export type OfficeElectionCandidateRow = {
   proof: unknown;
   /** The headline track's opens_on; null with no headline track. */
   headline_opens_on: string | null;
+  /** The law names no first day to file on a track that closes on the headline date; null with no headline track. */
+  headline_opening_not_set: boolean | null;
   /** The headline track's fee_cents (L-office-summary step 8c); null with no headline track. */
   headline_fee_cents: number | null;
   /** The headline track's signatures; null with no headline track. */
@@ -759,6 +761,7 @@ export async function officeSummaryRows(
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
                    'proof', hp.proof,
                    'headline_opens_on', hp.opens_on,
+                   'headline_opening_not_set', hp.opening_not_set,
                    'headline_fee_cents', hp.fee_cents,
                    'headline_signatures', hp.signatures,
                    'headline_where_to_file', hp.where_to_file)) as candidates
@@ -799,6 +802,7 @@ export async function officeSummaryRows(
                                      else jsonb_build_object('rule_citation', ft.rule_citation) end
                    end as proof,
                    ft.opens_on,
+                   coalesce(bool_or(ft.opening_basis = 'not_set_by_law') over (), false) as opening_not_set,
                    ft.fee_cents,
                    ft.signatures,
                    ft.where_to_file

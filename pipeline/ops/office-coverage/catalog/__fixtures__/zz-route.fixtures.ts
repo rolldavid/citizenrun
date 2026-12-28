@@ -34,6 +34,7 @@ export function makeTrack(overrides: Partial<FilingTrack> = {}): FilingTrack {
     id: '00000000-0000-4000-8000-000000000101',
     track: 'independent',
     opensOn: '2027-05-01',
+    openingBasis: null,
     closesOn: '2027-06-01',
     closesTime: null,
     timezone: 'America/New_York',

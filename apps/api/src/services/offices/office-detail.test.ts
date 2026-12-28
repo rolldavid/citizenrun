@@ -175,6 +175,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     votesEstimated: null,
     nextElection: null,
     nextVote: null,
+    filingOpens: null,
     filingDeadline: null,
     filingStatus: 'no_election',
     headlineIssueId: null,

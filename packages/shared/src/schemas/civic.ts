@@ -4,6 +4,7 @@ import {
   ElectionKindSchema,
   IsoDateSchema,
   LevelSchema,
+  OpeningBasisSchema,
   TrackSchema,
   TurnoutClassSchema,
 } from '../bundle/value-shapes.ts';
@@ -858,6 +859,11 @@ export const OfficeSummarySchema = z
         expected: z.boolean(),
       })
       .nullable(),
+    /**
+     * The first day to file for `nextElection`; null where it is not known, and with a status of `open`
+     * where the law sets none.
+     */
+    filingOpens: nullableDate,
     filingDeadline: LocalDeadlineSchema.nullable(),
     filingStatus: FilingStatusSchema,
     headlineIssueId: nullableText,
@@ -918,6 +924,8 @@ export const FilingTrackSchema = z
     id: z.uuid(),
     track: TrackKindSchema,
     opensOn: nullableDate,
+    /** `not_set_by_law`: the law names no first day to file; null where nothing says how it is known. */
+    openingBasis: OpeningBasisSchema.nullable(),
     closesOn: nullableDate,
     closesTime: nullableText,
     timezone: nullableText,

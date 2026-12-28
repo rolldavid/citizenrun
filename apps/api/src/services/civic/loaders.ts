@@ -48,6 +48,7 @@ import type {
   Logger,
   OfficeSummary,
   OfficeWinLine,
+  OpeningBasis,
   PartyLabel,
   PersonSummary,
   ResultView,
@@ -484,6 +485,7 @@ function toOfficeSummary(
     next?.filingDeadline == null
       ? null
       : { date: next.filingDeadline, time: next.filingDeadlineTime, timezone: zone };
+  const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
   const status = officeFilingStatus(
     {
       next:
@@ -491,6 +493,7 @@ function toOfficeSummary(
           ? null
           : {
               opensOn: next.filingOpens,
+              openingBasis: headline?.headline_opening_not_set === true ? 'not_set_by_law' : null,
               closesOn: next.filingDeadline,
               closesTime: next.filingDeadlineTime,
               zone,
@@ -536,7 +539,6 @@ function toOfficeSummary(
   const fieldMeta: OfficeSummary['fieldMeta'] = { ...entries };
   if (filingDeadline !== null) {
     // The headline track's proof covers closes_on (T-filing_tracks).
-    const headline = row.electionCandidates.find((candidate) => candidate.id === next?.id);
     const proof = storedProof(input.ctx, next?.proof, 'closes_on', {
       family: fieldFamily('filing_tracks', 'closes_on'),
       now: input.now,
@@ -665,6 +667,7 @@ function toOfficeSummary(
             kind: nextVote.kind,
             expected: nextVote.electionDateMeta?.derived !== undefined,
           },
+    filingOpens: next === null ? null : next.filingOpens,
     filingDeadline,
     filingStatus,
     headlineIssueId: personal ? row.headlineIssueId : row.singleIssueHeadlineId,
@@ -881,6 +884,8 @@ type StoredTrack = {
   id: string;
   track: TrackKind;
   opens_on: string | null;
+  /** Not in the tracks an elector contest stores. */
+  opening_basis?: OpeningBasis | null;
   closes_on: string | null;
   closes_time: string | null;
   petition_opens: string | null;
@@ -981,6 +986,7 @@ function toFilingTrack(
     id: track.id,
     track: track.track,
     opensOn: track.opens_on,
+    openingBasis: track.opening_basis ?? null,
     closesOn: track.closes_on,
     closesTime: track.closes_time,
     timezone: zone,
@@ -1051,6 +1057,7 @@ export async function loadElectionViews(
                           'id', ft.id,
                           'track', ft.track,
                           'opens_on', ft.opens_on,
+                          'opening_basis', ft.opening_basis,
                           'closes_on', ft.closes_on,
                           'closes_time', to_char(ft.closes_time, 'HH24:MI'),
                           'petition_opens', ft.petition_opens,
@@ -1080,6 +1087,12 @@ export async function loadElectionViews(
     const filingStatus = filingStatusFor(
       {
         opensOn: row.filingOpens,
+        openingBasis: row.tracks.some(
+          (track) =>
+            track.closes_on === row.filingDeadline && track.opening_basis === 'not_set_by_law',
+        )
+          ? 'not_set_by_law'
+          : null,
         closesOn: row.filingDeadline,
         closesTime: row.filingDeadlineTime,
         zone,

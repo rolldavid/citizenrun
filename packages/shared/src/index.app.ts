@@ -98,6 +98,12 @@ export { candidacyTimeline, filingDay, shownStatusDay, statusDay } from './time/
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
 export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';
+export {
+  filingStanding,
+  officeFilingStanding,
+  officeFilingWindow,
+} from './time/filing-standing.ts';
+export type { FilingStanding, FilingStandingInput, OfficeFiling } from './time/filing-standing.ts';
 export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export { nameMatch } from './search/person-name.ts';

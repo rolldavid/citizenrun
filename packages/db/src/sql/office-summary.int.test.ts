@@ -449,6 +449,7 @@ describe('officeSummaryRows', () => {
       filing_deadline_time: null,
       proof: null,
       headline_opens_on: null,
+      headline_opening_not_set: null,
       headline_fee_cents: null,
       headline_signatures: null,
       headline_where_to_file: null,
@@ -1189,6 +1190,7 @@ describe('officeSummaryRows win line (step 8c)', () => {
     expect(candidate).toMatchObject({
       id: election.id,
       headline_opens_on: TODAY,
+      headline_opening_not_set: false,
       headline_fee_cents: 5000,
       headline_signatures: 50,
       headline_where_to_file: 'Fixture County Clerk',
@@ -1199,6 +1201,7 @@ describe('officeSummaryRows win line (step 8c)', () => {
     const [none] = (await rowFor(db, bare.id)).electionCandidates;
     expect(none).toMatchObject({
       headline_opens_on: null,
+      headline_opening_not_set: null,
       headline_fee_cents: null,
       headline_signatures: null,
       headline_where_to_file: null,

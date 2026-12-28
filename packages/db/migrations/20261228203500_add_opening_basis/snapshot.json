@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d3b3556b-6fd3-487b-b52d-06a1241ecdaf",
+  "prevIds": [
+    "0db5b3aa-f24e-4600-9aa8-bab030c2d085"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "filing_tracks",
+        "opening_basis"
+      ],
+      "writes": [
+        "s|col|public.filing_tracks.opening_basis",
+        "n|col|public.filing_tracks.opening_basis",
+        "e|col|public.filing_tracks.opening_basis"
+      ],
+      "reads": [
+        "n|tbl|public.filing_tracks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "filing_tracks"
+      ],
+      "writes": [
+        "s|ck|public.filing_tracks.filing_tracks_opening_basis_check",
+        "n|ck|public.filing_tracks.filing_tracks_opening_basis_check",
+        "e|ck|public.filing_tracks.filing_tracks_opening_basis_check",
+        "n|con|public.filing_tracks.filing_tracks_opening_basis_check"
+      ],
+      "reads": [
+        "n|tbl|public.filing_tracks",
+        "n|sch|public",
+        "n|col|public.filing_tracks.opening_basis"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "filing_tracks",
+        "name": "opening_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "filing_tracks",
+        "name": "filing_tracks_opening_basis_check",
+        "value": "\"opening_basis\" in ('date', 'not_set_by_law')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
