@@ -1,4 +1,4 @@
-import { payMinimum, saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
+import { filledAt, issuesOnFile, payMinimum, saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
 import type { OfficeDetail } from '@citizenrun/shared';
 
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -82,11 +82,6 @@ function hoursHeld(office: OfficeDetail): boolean {
   return office.fullTime === true || office.hoursPerWeek !== null;
 }
 
-/** A seat filled at a caucus or a meeting has no filing window, so it lacks none. */
-export function filledWithoutFiling(office: Pick<OfficeDetail, 'partySelection'>): boolean {
-  return office.partySelection === 'caucus' || office.partySelection === 'party_meeting';
-}
-
 /** Where the page says that a holder has reached the term limit, none is looked for beside it. */
 function saysTermLimit(office: OfficeDetail): boolean {
   return office.officeholders.some(
@@ -124,7 +119,7 @@ function paySection(office: OfficeDetail): OfficeSection {
 
 function filingSection(office: OfficeDetail, run: RunDepth, now: Date): OfficeSection {
   // With no election there is no window to know, and a seat filled at a meeting never has one.
-  const hasWindow = office.filingStatus !== 'no_election' && !filledWithoutFiling(office);
+  const hasWindow = office.filingStatus !== 'no_election' && filledAt(office) === null;
   const closesOn = (office.nextElectionDetail?.filingDeadline ?? null) !== null;
   return section('filing', [
     entry(office.partySelection !== null, 'partySelection', null),
@@ -219,11 +214,14 @@ function budgetSection(office: OfficeDetail): OfficeSection {
   return section('budget', [entry(office.budget.cents !== null, 'budget', 'budget')]);
 }
 
-/** How hard, how much. Impact depends on the viewer's issues, so its absence is not a gap. */
+/**
+ * How hard, how much. Impact depends on the viewer's issues, so its absence is not a gap. Without an
+ * issue on file it is not known, and what the office controls is named as missing instead.
+ */
 function effortSection(office: OfficeDetail): OfficeSection {
   return section('effort', [
     entry(office.ease !== null, 'ease', 'ease'),
-    entry(office.impact !== null, 'impact', null),
+    entry(office.impact !== null && issuesOnFile(office), 'impact', null),
     entry(office.effort !== null, 'effort', 'campaignCost'),
   ]);
 }

@@ -6,6 +6,7 @@ import {
   formatDate,
   formatMoney,
   formatNumber,
+  issuesOnFile,
   leanLabel,
   partyLabel,
   resultPeople,
@@ -137,8 +138,8 @@ function dealImpact(
   if (headline !== null) {
     return { level: headline.impactLabel, issueName: issueName(headline.issueId, issues, t) };
   }
-  // An empty match on a placeholder cannot tell us what the office controls.
-  if (office.placeholder && office.powers.length === 0 && office.issueRelevance.length === 0) {
+  // With nothing on file of what the office decides, no match says nothing of it.
+  if (!issuesOnFile(office)) {
     return null;
   }
   // Scored for this viewer, and none of their issues is the office's.
