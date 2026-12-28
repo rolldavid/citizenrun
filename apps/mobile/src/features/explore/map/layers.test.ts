@@ -939,7 +939,10 @@ describe('layers', () => {
         // An area's pin or number stands on its name's own point: the name may stand under or over it,
         // and beside it where it cannot be read as the next state's or county's.
         const large = style.kinds.some((kind) => kind === 'state' || kind === 'county');
-        expect(spec.layout['text-variable-anchor']).toEqual(large ? COLUMN_ANCHORS : LABEL_ANCHORS);
+        // A state's name has its own point and no other: it never reaches into the next state.
+        expect(spec.layout['text-variable-anchor']).toEqual(
+          STATE_NAME_LAYERS.includes(spec.id) ? undefined : large ? COLUMN_ANCHORS : LABEL_ANCHORS,
+        );
         expect(LABEL_ANCHORS[0]).toBe('center');
         expect(spec.paint['text-color']).toBe(
           style.level === null ? color.light.textSecondary : levelColor[style.level].light,
@@ -1020,8 +1023,7 @@ describe('layers', () => {
       }
       const sea = byId(layers, 'cr-label-state-sea');
       expect([sea.minzoom, sea.maxzoom]).toEqual([5, 7]);
-      // The name over the sea has one place, and no other to slide to.
-      expect(sea.layout['text-variable-anchor']).toBeUndefined();
+      expect(sea.paint['text-halo-color']).toBe(color.light.mapWater);
     }
   });
 

@@ -16,8 +16,8 @@ export const NAMED_NUMBERS: Readonly<
   Record<3 | 4, Readonly<{ usual: readonly string[]; moved: Readonly<Record<string, Move>> }>>
 > = {
   3: {
-    usual: ['AK', 'TX', 'WY'],
-    moved: { ID: [2, -4], MT: [8, -10], OR: [0, -6], UT: [0, 0] },
+    usual: ['AK', 'TX'],
+    moved: { ID: [2, -4], MT: [10, -12], OR: [0, -4], UT: [0, 0], WY: [0, -12] },
   },
   4: {
     // prettier-ignore
@@ -29,8 +29,7 @@ export const NAMED_NUMBERS: Readonly<
       AL: [2, -10],
       AR: [-2, -14],
       CA: [4, -14],
-      GA: [2, -10],
-      KY: [6, -16],
+      GA: [0, -4],
       MN: [0, -18],
       NY: [-16, 4],
       WA: [2, -8],
@@ -39,11 +38,12 @@ export const NAMED_NUMBERS: Readonly<
   },
 };
 
-/** The states whose name alone fits on its point, over it and under it only from a closer zoom on. */
+/** The states whose name alone fits on its point only from a closer zoom on. */
 const ALONE_FROM: Readonly<Record<number, readonly string[]>> = {
-  6: ['FL', 'KY', 'LA', 'NC', 'SC', 'TN', 'VA', 'VT', 'WV'],
-  7: ['CT', 'HI', 'MA', 'MD', 'NH', 'NJ'],
-  8: ['DE', 'RI'],
+  6: ['CT', 'MA', 'NH', 'VT'],
+  // Hawaii's lies over the sea until then.
+  7: ['DE', 'HI', 'MD', 'NJ'],
+  8: ['RI'],
   // What was never measured, or never fits, as in the District of Columbia, is not named on the map.
   22: ['AS', 'DC', 'GU', 'MP', 'PR', 'VI'],
 };

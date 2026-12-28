@@ -242,13 +242,13 @@ describe('the name of a state', () => {
 
   it('moves disc and words together, whatever the size of the disc', () => {
     for (const count of [40, 995, 7281]) {
-      const wyoming = stateAt('WY', 'Wyoming', count);
-      const [x, y] = read('icon-offset', 3, wyoming) as [number, number];
+      const texas = stateAt('TX', 'Texas', count);
+      const [x, y] = read('icon-offset', 3, texas) as [number, number];
       const size = Number(
-        evaluate(numberDiscSizeExpression(['get', 'count'], dims), symbol['icon-size'], wyoming),
+        evaluate(numberDiscSizeExpression(['get', 'count'], dims), symbol['icon-size'], texas),
       );
       expect([x * size, y * size].map(Math.round)).toEqual([0, -dims.numberRise]);
-      expect((read('text-offset', 3, wyoming) as [number, number])[1]).toBeGreaterThan(0);
+      expect((read('text-offset', 3, texas) as [number, number])[1]).toBeGreaterThan(0);
     }
     expect(read('icon-offset', 3, stateAt('KS', 'Kansas', 7281))).toEqual([0, 0]);
     expect(read('text-offset', 3, stateAt('KS', 'Kansas', 7281))).toEqual([0, 0]);
@@ -258,7 +258,7 @@ describe('the name of a state', () => {
     const named = (st: string, zoom: number): boolean =>
       featureFilter(stateNameFilter() as never, 'test').filter({ zoom }, stateAt(st, st, 1));
     expect([4, 5].map((zoom) => named('KS', zoom))).toEqual([false, true]);
-    expect([5, 6].map((zoom) => named('FL', zoom))).toEqual([false, true]);
+    expect([5, 6].map((zoom) => named('VT', zoom))).toEqual([false, true]);
     expect([7, 8].map((zoom) => named('RI', zoom))).toEqual([false, true]);
     expect([5, 13].map((zoom) => named('DC', zoom))).toEqual([false, false]);
   });

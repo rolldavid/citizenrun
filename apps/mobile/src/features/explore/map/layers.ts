@@ -847,23 +847,28 @@ function placeNameLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec
 function stateNameLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
   const inside = labelLayers(state, deps)
     .filter(({ id }) => STATE_NAME_LAYERS.includes(id))
-    .map((spec) => ({
-      ...spec,
-      source: STATE_NAMES_SOURCE,
-      minzoom: NAMES_ALONE_FROM,
-      // A pin wins the place over a name.
-      maxzoom: deps.clusterBelowZoom,
-      filter: ['all', spec.filter, stateNameFilter()],
-    }));
+    .map((spec) => {
+      // On its point and nowhere else: over or under it the name could reach into the next state.
+      const {
+        'text-variable-anchor': _anchors,
+        'text-radial-offset': _offset,
+        'text-justify': _justify,
+        ...layout
+      } = spec.layout;
+      return {
+        ...spec,
+        source: STATE_NAMES_SOURCE,
+        minzoom: NAMES_ALONE_FROM,
+        // A pin wins the place over a name.
+        maxzoom: deps.clusterBelowZoom,
+        filter: ['all', spec.filter, stateNameFilter()],
+        layout,
+      };
+    });
   const named = inside.find(
     ({ id }) => id === (state.chosen === 'state' ? 'cr-label-chosen-state' : 'cr-label-state'),
   );
   if (named === undefined) return inside;
-  const {
-    'text-variable-anchor': _anchors,
-    'text-radial-offset': _offset,
-    ...layout
-  } = named.layout;
   const [near, far] = SEA_NAME.south;
   return [
     ...inside,
@@ -880,9 +885,10 @@ function stateNameLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec
           ? []
           : [['!=', ['get', 'district_id'], state.selectedDistrict.districtId]]),
       ],
-      layout,
       paint: {
         ...named.paint,
+        // It is read against the sea it stands on.
+        'text-halo-color': deps.tokens.water,
         // The distance grows with the island, which a distance in letters would not.
         'text-translate': [
           'interpolate',
