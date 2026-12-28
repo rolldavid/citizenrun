@@ -663,7 +663,11 @@ export const exploreMapSheetTooLarge = ready(
 
 /** The list's first page is read, and the next one did not come. */
 export const exploreMapSheetMoreFailed = ready(
-  selectedData({ offices: { ...SHEET.offices, status: 'moreFailed' }, listTotal: 41 }),
+  selectedData({
+    place: { name: 'Fixture School District', officeCount: 41, position: 1, of: 41 },
+    offices: { ...SHEET.offices, status: 'moreFailed' },
+    listTotal: 41,
+  }),
 ) satisfies ExploreViewModel;
 
 export const exploreMapOffline = ready(
