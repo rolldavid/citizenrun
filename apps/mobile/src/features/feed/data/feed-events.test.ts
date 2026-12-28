@@ -298,6 +298,8 @@ describe('createFeedEventTracker', () => {
   it.each([
     { status: 503, code: 'rate_limited', attempts: 1 },
     { status: 429, code: 'internal', attempts: 2 },
+    { status: 503, code: 'unavailable', attempts: 2 },
+    { status: 503, code: 'internal', attempts: 1 },
   ])(
     'uses HTTP $status for retries even when the envelope says $code',
     async ({ status, code, attempts }) => {

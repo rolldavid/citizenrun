@@ -164,6 +164,8 @@ export type OfficeDetailInput = {
   lastBallot: OfficeDetail['lastBallot'];
   /** loadPayYears' answer for the office. */
   payYears: OfficeDetail['payYears'];
+  /** loadPastHolders' answer for the office. */
+  pastHolders: OfficeDetail['pastHolders'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -459,7 +461,7 @@ export const HELD_BOARD_SIZES: ReadonlySet<string> = new Set<string>();
 export type SeatsNotKnownInput = {
   office: Pick<
     OfficeSummary,
-    'officeTypeId' | 'state' | 'placeholder' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'
+    'officeTypeId' | 'state' | 'seats' | 'seatsKnown' | 'bodySize' | 'endedOn'
   >;
   /** Another office may fill seats of the same body: a holder of this one may be on file there. */
   sharesBody: boolean;
@@ -495,11 +497,11 @@ export function seatsWithHolderNotKnown(
     office.seats === 1 || ((office.bodySize ?? office.seats) === office.seats && !input.sharesBody);
   const sizeHeld =
     held.has(office.officeTypeId) || held.has(`${office.officeTypeId}:${office.state}`);
-  if (office.placeholder || !office.seatsKnown || !countsItsSeats || sizeHeld) {
+  if (!office.seatsKnown || !countsItsSeats || sizeHeld) {
     const notNamed = input.termLongOver - answered.vacant - answered.other;
     // Never more than the seats there are, where that number is known.
     const left =
-      office.placeholder || !office.seatsKnown || sizeHeld
+      !office.seatsKnown || sizeHeld
         ? notNamed
         : office.seats - input.holders - answered.vacant - answered.other;
     return Math.max(0, Math.min(notNamed, left));
@@ -644,6 +646,7 @@ export function buildOfficeDetail(
       positions: input.positions.get(holder.person.id) ?? null,
       trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
+    pastHolders: input.pastHolders,
     holdersNotKnown: input.holdersNotKnown,
     unnamedSeats: input.unnamedSeats,
     incomingWinners: input.incomingWinners,

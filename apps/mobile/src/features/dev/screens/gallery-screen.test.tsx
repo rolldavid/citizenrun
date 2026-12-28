@@ -1550,7 +1550,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     press('gallery.open-field-proof-sheet-single');
     expect(screen.getByTestId('gallery.field-proof-sheet-single')).toBeDefined();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     // The sheet stays drawn while it leaves.
     await waitFor(() => {
       expect(screen.queryByTestId('gallery.field-proof-sheet-single')).toBeNull();

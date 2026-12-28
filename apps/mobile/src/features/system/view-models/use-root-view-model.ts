@@ -31,6 +31,7 @@ import {
   setSessionCheckFailed,
   setSessionPresence,
   useAssumedPresence,
+  useFramePresence,
 } from '@/lib/session-state';
 import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
@@ -102,6 +103,7 @@ export function useRootViewModel(): RootViewModel {
     setSessionCheckFailed(checkFailed);
   }, [checkFailed]);
   const assumedPresence = useAssumedPresence();
+  const framePresence = useFramePresence();
 
   // Logging out closes the create dialog and forgets what a finished press came to. An account has its
   // own districts, so the ZIP code typed before it is dropped (D-1088).
@@ -175,7 +177,7 @@ export function useRootViewModel(): RootViewModel {
   const shell = buildShell({
     path,
     system,
-    presence: assumedPresence,
+    presence: framePresence,
     session: guardSession,
     me,
     unreadActivity,
@@ -235,7 +237,8 @@ export function useRootViewModel(): RootViewModel {
         openCreate(breakpoint);
         return;
       }
-      navigateTo(navTargetFor(item, shell.signedIn));
+      // Where the rail of an account stands before Me has come, its rows lead where they always do.
+      navigateTo(navTargetFor(item, shell.viewer === 'account'));
     },
     onReselect: (item: NavItem) => {
       dismissTo(tabRootFor(item));

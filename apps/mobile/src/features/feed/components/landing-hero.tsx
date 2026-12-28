@@ -189,13 +189,7 @@ export function LandingHero({
       </View>
       <View style={[COLUMN, { paddingTop: top, maxWidth: layout.content + 2 * layout.side }]}>
         <OnGradientSurface>
-          <View
-            style={
-              compact
-                ? { paddingLeft: space.x4, paddingRight: space.x2 }
-                : { paddingHorizontal: layout.side }
-            }
-          >
+          <View style={{ paddingHorizontal: compact ? space.x4 : layout.side }}>
             <LandingHeader
               logInHref={vm.logInHref}
               signUpHref={vm.signUpHref}

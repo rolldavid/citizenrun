@@ -670,7 +670,7 @@ describe('Select', () => {
         expect(list?.contains(each)).toBe(true);
       }
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
       leave();
       expect(control.getAttribute('aria-controls')).toBeNull();
     }
@@ -791,7 +791,7 @@ describe('Select', () => {
     pressKey('ArrowDown');
     expect(document.activeElement).toBe(row('name'));
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(control.getAttribute('aria-expanded')).toBe('false');
     leave();
     expect(screen.queryByTestId(`${PROBE}-popover`)).toBeNull();

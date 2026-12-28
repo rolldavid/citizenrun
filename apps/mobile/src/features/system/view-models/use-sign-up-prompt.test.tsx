@@ -145,7 +145,7 @@ describe('useSignUpPrompt', () => {
         fireEvent.click(screen.getByTestId('signup.prompt-close'));
       } else {
         fireEvent.keyDown(document, { key: 'Escape' });
-        fireEvent.keyUp(document, { key: 'Escape' });
+        fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
       }
       await waitFor(() => {
         expect(screen.queryByTestId('signup.prompt')).toBeNull();

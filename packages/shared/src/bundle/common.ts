@@ -43,7 +43,8 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r39 the campaign and place figures of a person cycle, the winners' median spending, the files
  *  money_reports and money_seat_cycles, money_scopes.source_changed_on, local scopes on the breakdown
  *  and benchmark rows, the jurisdiction's budget_basis and the winner's person_key on a result,
- *  r41 the office's unnamed_seats, and stated_on with stated_by in the proof of an officeholder's name.
+ *  r41 the office's unnamed_seats, and stated_on with stated_by in the proof of an officeholder's name,
+ *  r42 the officeholder's roles, and the person_facts, office_past_terms and person_merges files.
  *  The loader reads a new revision before the writer sends it (D-702). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
@@ -60,9 +61,10 @@ export const VOTE_BASIS_REVISION = 37;
 export const COUNTY_SITE_REVISION = 38;
 export const CAMPAIGN_FIGURES_REVISION = 39;
 export const UNNAMED_SEATS_REVISION = 41;
+export const PEOPLE_OVER_TIME_REVISION = 42;
 export const BUNDLE_SCHEMA_REVISION = COUNTY_SITE_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
-export const LOADER_SCHEMA_REVISION = UNNAMED_SEATS_REVISION;
+export const LOADER_SCHEMA_REVISION = PEOPLE_OVER_TIME_REVISION;
 
 // Refuses U+0000 to U+001F and U+007F; a code-unit check, because no lint rule may be disabled (D-804).
 const noControl = (s: string) => {

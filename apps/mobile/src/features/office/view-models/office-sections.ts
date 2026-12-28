@@ -83,7 +83,7 @@ function hoursHeld(office: OfficeDetail): boolean {
 }
 
 /** A seat filled at a caucus or a meeting has no filing window, so it lacks none. */
-function filledWithoutFiling(office: OfficeDetail): boolean {
+export function filledWithoutFiling(office: Pick<OfficeDetail, 'partySelection'>): boolean {
   return office.partySelection === 'caucus' || office.partySelection === 'party_meeting';
 }
 

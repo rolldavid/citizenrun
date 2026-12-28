@@ -36,6 +36,7 @@ import { officePlaceholderFromPage } from '../data/office-page-data';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
 import { useOfficeDeclarations } from '../data/use-office-declarations';
+import { useOfficePastHolders } from '../data/use-office-past-holders';
 import { useOfficePageAnswer } from '../data/use-office-page-answer';
 import { useOfficeToggles } from '../data/use-office-toggles';
 import { usePersonFollowToggle } from '../data/use-person-follow-toggle';
@@ -79,8 +80,14 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   const presence = useViewerPresence();
   // While the session is not known yet the visitor counts as having none.
   const publicPage = links.appPromotionSupported && presence !== 'signedIn' ? chrome : null;
+  // The page's own data is a visitor's. Where the server read a session, the office waits for the
+  // person's own answer under the first view the server wrote: a visitor's version would stand there
+  // for a moment, with other issues and actions, and the page would move as it changed.
   const placeholder = useMemo(
-    () => (answer === null ? null : officePlaceholderFromPage(answer)),
+    () =>
+      answer === null || links.pageViewer() === 'account'
+        ? null
+        : officePlaceholderFromPage(answer),
     [answer],
   );
 
@@ -117,6 +124,7 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     first: userContentPending ? NO_RUNNERS : (office.data?.declaredRunners ?? NO_RUNNERS),
     total: userContentPending ? 0 : (office.data?.declaredRunnersCount ?? 0),
   });
+  const pastHolders = useOfficePastHolders(office.data ?? null);
   const report = useFieldReport(officeId);
   const online = useIsOnline();
   const mapStyle = useMapStyle(office.data?.outline != null && online);
@@ -324,6 +332,7 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
           publicPage,
           userContentPending,
           declaredRunners,
+          pastHolders,
           callbacks,
         },
         posts,

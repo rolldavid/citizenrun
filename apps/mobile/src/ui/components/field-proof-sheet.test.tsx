@@ -385,7 +385,7 @@ describe('FieldProofSheet', () => {
     };
     draw(open);
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     // With no proof it draws nothing.
     cleanup();
@@ -423,7 +423,7 @@ describe('FieldProofSheet', () => {
     // Focus moves into the sheet while it is open.
     expect(sheet.contains(document.activeElement)).toBe(true);
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);
     });
@@ -478,7 +478,7 @@ describe('FieldProofSheet', () => {
     expect(within(sheet).getByRole('heading', { name: '2025' })).toBeDefined();
     expect(within(sheet).getByText('Worked out from the 2024 result.')).toBeDefined();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);
     });
