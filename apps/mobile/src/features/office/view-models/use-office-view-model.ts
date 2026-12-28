@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { usePublicPageChrome } from '@/features/nudges';
 import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
+import { openShare } from '@/features/share';
 import type { ContactTarget } from '@/lib/contact-target';
 import { nextFilingChange } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
@@ -272,6 +273,16 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       }
       // The office's image with its page link (D-541); the menu reports the share to the feed item.
       const share = (): void => {
+        if (
+          openShare({
+            type: 'office',
+            key: detail.id,
+            path: `/office/${detail.slug}`,
+            feedOrigin: feed.origin,
+          })
+        ) {
+          return;
+        }
         openShareMenu(
           {
             kind: 'office',

@@ -13,6 +13,7 @@ import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
+import { openSharing, takeShared } from '@/test/shares';
 import { resetRouterMock } from '@/test/router-mock';
 
 import { officeReady } from './office.fixtures';
@@ -175,6 +176,21 @@ describe('the office page opened from a feed item', () => {
       data.actions.onRun();
     });
     expect(order).toEqual(['setFollowing:off', 'setBookmarked:off', 'run']);
+  });
+
+  it('opens the share window with the origin while sharing is open', async () => {
+    openSharing();
+    const hook = await loaded({ fromFeed: true });
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    expect(takeShared()).toMatchObject({
+      type: 'office',
+      key: OFFICE.id,
+      feedOrigin: { itemKey: `office:${OFFICE.id}` },
+    });
+    expect(readyOf(hook.result.current).shareMenu.open).toBe(false);
+    expect(order).toEqual([]);
   });
 
   it('shares an office image with the origin', async () => {

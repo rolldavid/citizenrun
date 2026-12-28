@@ -26,6 +26,7 @@ import type {
   TFunction,
 } from '@citizenrun/shared';
 import { createElement } from 'react';
+import type { ReactNode } from 'react';
 
 import { dealDepthOf } from '@/features/office/view-models/office.build';
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
@@ -402,7 +403,7 @@ function turnoutSources(
 }
 
 /** "General election, November 5, 2024"; a primary of one party names it: "Primary, Republican, ...". */
-function resultName(result: ResultView, t: TFunction, ctx: CardContext): string {
+export function resultName(result: ResultView, t: TFunction, ctx: CardContext): string {
   const kind = voteKindText(result.kind, t);
   const date = formatDate(result.electionDate, ctx.locale, 'long');
   return result.party === null
@@ -498,6 +499,8 @@ export function presentResults(
   ctx: CardContext,
   page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
   depth: OfficeDepth = officeDepthOf(office),
+  /** What shares one result, in the head of its footing; undefined where it cannot be shared. */
+  shareOf?: (result: ResultView, onOpened: () => void) => ReactNode,
 ): TableProps | null {
   if (office.results.length === 0) {
     return null;
@@ -595,6 +598,8 @@ export function presentResults(
           ? {}
           : {
               onPress: () => {
+                const bind = page.proofBind(null);
+                const action = shareOf?.(result, bind.onClose);
                 const proof = plainProof(
                   {
                     label: resultName(result, t, ctx),
@@ -606,7 +611,7 @@ export function presentResults(
                   },
                   t,
                   ctx,
-                  page.proofBind(null),
+                  bind,
                 );
                 const people =
                   result.kind === 'retention'
@@ -617,6 +622,7 @@ export function presentResults(
                       );
                 page.openProof({
                   ...proof,
+                  ...(action === undefined ? {} : { action }),
                   sources: [...proof.sources, ...turnoutSources(turnout, t, ctx)],
                   body: seat === null ? people : createElement(OfficeResultSeat, { seat }, people),
                 });

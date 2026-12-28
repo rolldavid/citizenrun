@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared/api';
 
 import { requestNudge } from '@/features/nudges';
+import { endSeatLine, offerSeat } from '@/features/share';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import { feedCachePlaces } from '@/lib/optimistic-feed';
 
@@ -37,8 +38,13 @@ export function useOfficeToggles(): OfficeToggles {
     ],
     invalidate: () => [OFFICE_CACHE_FILTERS],
     // After the server has answered E-OFF-04, never E-OFF-05; the registry keeps the visit's first.
-    onSuccess: (_response, { slug, following }) => {
-      if (following) requestNudge('after_follow_office', `/office/${slug}`);
+    onSuccess: (_response, { id, slug, following }) => {
+      if (!following) {
+        endSeatLine();
+        return;
+      }
+      requestNudge('after_follow_office', `/office/${slug}`);
+      offerSeat(id);
     },
   });
   // E-OFF-06 / E-OFF-07

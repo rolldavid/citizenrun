@@ -38,6 +38,8 @@ import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
+import { openSharing, resetSharing, takeShared } from '@/test/shares';
+import { offerSeat } from '@/features/share';
 import { ToastHost } from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 import { layoutFor } from '@/ui/shells/use-breakpoint';
@@ -284,7 +286,7 @@ describe('OfficeScreenView', () => {
     theme: 'light' | 'dark',
     named = false,
   ): void {
-    setViewport(...viewport);
+    setViewport(viewport[0], viewport[1]);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm, { theme });
       if (named) {
@@ -4922,5 +4924,71 @@ describe('track records and outside spending on the office page', () => {
     expect(screen.getByTestId(RACE).textContent).toContain(
       'Outside spending in this race is not known yet.',
     );
+  });
+});
+
+describe('sharing from the office page', () => {
+  const ICON = 'office.results-share';
+  const OPENED = 'office.result-share';
+  const office = dataOf(fixtures.officeReady).office;
+  const past = office.results;
+  if (!Array.isArray(past)) throw new Error('the fixture has no past results');
+  const [newest] = past;
+  if (newest === undefined) throw new Error('the fixture has no past results');
+  const withKind = (kind: 'general' | 'primary' | 'primary_runoff' | 'special') =>
+    readyWith({ office: { ...office, results: [{ ...newest, kind }] } });
+
+  it('one icon stands in the head of the results, and shares the newest', () => {
+    openSharing();
+    draw(fixtures.officeReady);
+    expect(screen.getAllByTestId(ICON)).toHaveLength(1);
+    const icon = screen.getByTestId(ICON);
+    expect(nameOf(icon)).toContain('General election');
+    fireEvent.click(icon);
+    expect(takeShared()).toMatchObject({ type: 'result', key: newest.id });
+  });
+
+  it('offers no share of a primary or its runoff', () => {
+    openSharing();
+    for (const kind of ['primary', 'primary_runoff'] as const) {
+      draw(withKind(kind));
+      expect(screen.queryByTestId(ICON), kind).toBeNull();
+    }
+    for (const kind of ['general', 'special'] as const) {
+      draw(withKind(kind));
+      expect(screen.queryByTestId(ICON), kind).not.toBeNull();
+    }
+  });
+
+  it('has no icon while sharing is closed, and the hero keeps its own', () => {
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId(ICON)).toBeNull();
+    expect(screen.queryByTestId(OPENED)).toBeNull();
+    expect(screen.getByTestId('office.share')).toBeDefined();
+  });
+
+  it('a seat whose filing has closed is not offered', () => {
+    openSharing();
+    draw(readyWith({ office: { ...office, filingStatus: 'closed' } }));
+    act(() => {
+      offerSeat(office.id);
+    });
+    expect(screen.queryByTestId('share.seat-line')).toBeNull();
+  });
+
+  it('after a follow the seat is offered in place of the app, on a phone and on a wide page', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      resetSharing();
+      openSharing();
+      draw(fixtures.officeReady);
+      expect(screen.queryByTestId('share.seat-line')).toBeNull();
+      act(() => {
+        offerSeat(office.id);
+      });
+      expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
+      fireEvent.click(screen.getByTestId('share.seat-line-button'));
+      expect(takeShared()).toMatchObject({ type: 'office', key: office.id });
+    }
   });
 });

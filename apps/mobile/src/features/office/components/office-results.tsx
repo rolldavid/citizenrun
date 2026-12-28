@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
+import { useSharesOpen } from '@/lib/shares-open';
 import { Icon } from '@/ui/components/icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Table } from '@/ui/components/table';
@@ -10,7 +11,8 @@ import { UNDER } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { presentResults, presentTurnoutNotKnown } from './present-office-scores';
+import { presentResults, presentTurnoutNotKnown, resultName } from './present-office-scores';
+import { canShareResult, ResultShare } from './result-share';
 import { useOfficeFrame } from './use-office-frame';
 
 /**
@@ -20,14 +22,50 @@ import { useOfficeFrame } from './use-office-frame';
 export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const page = useOfficeSheets();
   const { columnsWidth } = useOfficeFrame();
-  const table = presentResults(data.office, t, ctx, page, data.depth);
+  const sharesOpen = useSharesOpen();
+  const { office } = data;
+  const table = presentResults(
+    office,
+    t,
+    ctx,
+    page,
+    data.depth,
+    sharesOpen
+      ? (result, onOpened) =>
+          canShareResult(office, result) ? (
+            <ResultShare
+              office={office}
+              result={result}
+              name={resultName(result, t, ctx)}
+              place="footing"
+              onOpened={onOpened}
+            />
+          ) : undefined
+      : undefined,
+  );
   if (table === null) {
     return null;
   }
-  const turnoutNotKnown = presentTurnoutNotKnown(data.office, t, ctx, data.depth);
+  // The section's one icon shares its newest result; any other is shared from its own footing.
+  const newest = sharesOpen
+    ? office.results.find((each) => canShareResult(office, each))
+    : undefined;
+  const turnoutNotKnown = presentTurnoutNotKnown(office, t, ctx, data.depth);
   return (
     <View>
-      <SectionHeader label={t('office:section.results')} />
+      <SectionHeader
+        label={t('office:section.results')}
+        trailing={
+          newest === undefined ? null : (
+            <ResultShare
+              office={office}
+              result={newest}
+              name={resultName(newest, t, ctx)}
+              place="section"
+            />
+          )
+        }
+      />
       <Table
         {...table}
         reflow={true}

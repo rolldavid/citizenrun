@@ -37,6 +37,8 @@ export const OFFICE_TEST_IDS = {
   issueList: 'office.toggle-issues',
   miniMap: 'office.mini-map',
   results: 'office.results',
+  resultsShare: 'office.results-share',
+  resultShare: 'office.result-share',
   turnoutNotKnown: 'office.turnout-not-known',
   whereToVote: 'office.where-to-vote',
   resultPeople: 'office.result-people',
