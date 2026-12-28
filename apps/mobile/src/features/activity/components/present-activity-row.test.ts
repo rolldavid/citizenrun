@@ -548,6 +548,10 @@ describe('presentActivityRow', () => {
     expect(said(raised({ before }))).toContain(
       'as of Sep 30, 2026. It was $30,000 as of Jun 30, 2026. Fixture County Treasurer.',
     );
+    // In the part of the row that is drawn whole.
+    expect(presentActivityRow(rowOf(raised({ before })), t, ctx, 'day')?.note).toMatch(
+      /^It was \$30,000 as of Jun 30, 2026\./,
+    );
     // The newest person is named, and the others of the office are counted.
     expect(said(raised({ count: 3 }))).toContain(
       '2 more people with new reports for this office. Source: filings.example.test',

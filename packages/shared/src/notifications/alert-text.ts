@@ -106,6 +106,18 @@ export function newVoteNote(
 /** What a person had raised before their newest report, and the day the reports before it ran to. */
 export type MoneyBefore = { totalReceiptsCents: number; asOf: string };
 
+function wholeDollars(cents: number, locale: string): string {
+  return formatMoney(Math.round(cents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR, locale);
+}
+
+/** The total before the newest report, with its own day. */
+export function moneyBeforeSentence(before: MoneyBefore, t: TFunction, locale: string): string {
+  return t('notifications:newMoney.rowBefore', {
+    amount: wholeDollars(before.totalReceiptsCents, locale),
+    date: formatDate(before.asOf, locale, 'medium'),
+  });
+}
+
 /**
  * The person's total of a cycle in whole dollars, and the day it is of where a report states one;
  * then the total before the newest report with its own day, where the reports give it.
@@ -121,26 +133,20 @@ export function newMoneySentence(
   t: TFunction,
   locale: string,
 ): string {
-  const amount = (cents: number): string =>
-    formatMoney(Math.round(cents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR, locale);
-  const day = (date: string): string => formatDate(date, locale, 'medium');
   const said = {
     person: total.person,
-    amount: amount(total.totalReceiptsCents),
+    amount: wholeDollars(total.totalReceiptsCents, locale),
     cycle: total.cycle,
   };
   if (total.asOf === null) {
     return t('notifications:newMoney.rowNoDay', said);
   }
-  const dated = { ...said, date: day(total.asOf) };
+  const now = t('notifications:newMoney.row', {
+    ...said,
+    date: formatDate(total.asOf, locale, 'medium'),
+  });
   const before = total.before ?? null;
-  return before === null
-    ? t('notifications:newMoney.row', dated)
-    : t('notifications:newMoney.rowBefore', {
-        ...dated,
-        before: amount(before.totalReceiptsCents),
-        beforeDate: day(before.asOf),
-      });
+  return before === null ? now : `${now} ${moneyBeforeSentence(before, t, locale)}`;
 }
 
 /**
