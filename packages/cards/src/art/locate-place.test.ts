@@ -1,8 +1,12 @@
 import type { OfficeSummary, Outline } from '@citizenrun/shared';
+import { sharedFixtures } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_OFFICE } from '../__fixtures__/office.fixtures.ts';
 import { HARD_OUTLINES } from '../__fixtures__/outline.fixtures.ts';
 import { officePlace } from '../model/office-place.ts';
+import { APP_PICTURES, buildSharedCard } from '../model/shared-card.ts';
+import { cardT } from '../server/testing/golden.ts';
+import { SHARED_CTX } from '../server/testing/shared-fixtures.ts';
 import { locatePlace, stateAlone } from './locate-place.ts';
 import type { LocatedPlace } from './locate-place.ts';
 import { STATE_BOXES } from './state-boxes.ts';
@@ -307,5 +311,25 @@ describe('officePlace', () => {
     // A ward is no better known by the shape round it.
     const ward = { ...whole('DC'), district: { ...seat.district, name: 'Ward 3' } };
     expect(officePlace(ward)).toBeNull();
+  });
+
+  it('the card of a shared result draws the place where a card of its office does', async () => {
+    const tEn = await cardT('en');
+    const { resultWon } = sharedFixtures;
+    const placeIn = (state: string): LocatedPlace | null => {
+      const office: OfficeSummary = {
+        ...seat,
+        state,
+        district: { ...seat.district, name: 'At-large', geometryQuality: 'exact' },
+        outline: { svg: wholeOf(state).svg, bbox: [...wholeOf(state).bbox] },
+      };
+      const shared = { ...resultWon, details: { ...resultWon.details, office } };
+      const card = buildSharedCard(shared, tEn, SHARED_CTX, APP_PICTURES);
+      if (card.kind !== 'poster') throw new Error('a result is a poster');
+      expect(card.place, state).toEqual(officePlace(office));
+      return card.place;
+    };
+    for (const state of ['KS', 'RI', 'PR']) expect(placeIn(state)?.kind, state).toBe('whole');
+    for (const state of ['AS', 'DC', 'GU', 'MP', 'VI']) expect(placeIn(state), state).toBeNull();
   });
 });
