@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { FieldFrame } from './field-frame';
 import { FieldShell, useFieldA11y } from './field-shell';
@@ -14,6 +14,7 @@ import type { KeyGroupKey } from './key-group';
 import { Popover } from './popover';
 import { Pressable } from './pressable';
 import { RadioGroup } from './radio-group';
+import { ROW_ROOM } from './row-room';
 import { Sheet } from './sheet';
 import { Text } from './text';
 import { useKeptForm } from './use-kept-form';
@@ -49,15 +50,15 @@ const SHORT_SHEET = ['content'] as const;
 const TALL_SHEET = ['half', 'full'] as const;
 
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
-// The focus ring of a row stands outside it, so the list keeps the ring's room inside the popover.
-const RING_ROOM = rule.focus + rule.focusGap;
-const LIST: ViewStyle = { padding: RING_ROOM };
+// A row's fill and its focus ring stand inside the popover's corners, with the list's room round them.
+const LIST_ROOM = space.x2;
+const LIST: ViewStyle = { padding: LIST_ROOM };
 const OPTION: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: space.x3,
   minHeight: size.listRowCompact,
-  paddingHorizontal: space.x4 - RING_ROOM,
+  paddingHorizontal: space.x4 - LIST_ROOM,
   paddingVertical: space.x2,
 };
 
@@ -245,6 +246,8 @@ function Control({
         >
           <ScrollView
             nativeID={listId}
+            style={ROW_ROOM.area}
+            contentContainerStyle={ROW_ROOM.content}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -281,7 +284,7 @@ function Control({
                     state={{ selected: option.value === value }}
                     hover="fill"
                     feedback="fill"
-                    radius={radius.none}
+                    radius={radius.small}
                     focusable={index === active}
                     testID={`${testID}-${option.value}`}
                     onPress={() => {

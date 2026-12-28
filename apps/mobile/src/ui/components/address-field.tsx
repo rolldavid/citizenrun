@@ -79,12 +79,16 @@ const LIST: ViewStyle = {
   borderBottomRightRadius: radius.control,
   overflow: 'hidden',
 };
+// A row stands off the list's edge, so its fill is round inside the list's own corners.
+const ROWS_ROOM = space.x2;
+const ROWS: ViewStyle = { paddingHorizontal: ROWS_ROOM, paddingVertical: space.x1 };
 const ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: space.x3,
   minHeight: size.listRowCompact,
-  paddingHorizontal: space.x4,
+  paddingHorizontal: space.x4 - ROWS_ROOM,
+  borderRadius: radius.small,
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const LOADING_ROW: ViewStyle = {
@@ -290,6 +294,7 @@ function Control({
             role={'listbox' as Role} // React Native's types leave the listbox role out; the web's view takes it
             aria-label={named.accessibilityLabel}
             aria-busy={ready ? undefined : true}
+            style={ready ? ROWS : null}
           >
             {ready
               ? rows.map((row, index) => (
@@ -305,7 +310,7 @@ function Control({
                       focusable={false}
                       hover="fill"
                       feedback="fill"
-                      radius={radius.none}
+                      radius={radius.small}
                       testID={`${testID}-option-${String(index)}`}
                       onPress={() => {
                         select(index);
