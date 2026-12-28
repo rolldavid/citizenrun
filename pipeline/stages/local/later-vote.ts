@@ -551,7 +551,7 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
     votesOf(win.officeKey).some(
       (vote) =>
         vote.result.source_key === win.resultKey &&
-        vote.missing.some(({ among }) => among !== null),
+        vote.missing.some(({ day }) => day === vote.result.election_date),
     );
 
   const heldKeys = new Set<string>();

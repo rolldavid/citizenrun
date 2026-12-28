@@ -529,6 +529,45 @@ describe('a vote that may not be the last one of the seat', () => {
     expect(at({ results: [later, of2022], list: read('New Nut') })).toEqual(['New Nut']);
   });
 
+  it('leaves no one but the marked winner of a later vote that is not certified', () => {
+    const count = (names: string[], extra: Partial<BResult> = {}) =>
+      vote(MAYOR, VOTE, names, { certified: false, ...extra });
+    const runoff = election(MAYOR, '2026-12-01', { kind: 'general_runoff' });
+    // Who trails, who did not stand, and a count that marks nobody.
+    for (const names of [
+      ['+Old Oak', 'New Nut'],
+      ['+Old Oak', 'Jim Joe'],
+      ['Old Oak', 'New Nut'],
+    ]) {
+      for (const elections of [[], passed, [...passed, runoff]]) {
+        const results = [count(names), of2022];
+        expect(at({ results, elections, list: read('New Nut') })).toEqual(['Old Oak']);
+      }
+    }
+    // The runoff of a certified first round is missing: one of the first two can have won it.
+    const afterRound = (names: string[]) =>
+      at({
+        results: [count(names, { certified: true }), of2022],
+        elections: [...passed, runoff],
+        list: read('New Nut'),
+      });
+    expect(afterRound(['+Old Oak', 'New Nut', 'Jim Joe'])).toEqual(['New Nut']);
+    expect(afterRound(['+Old Oak', 'Jim Joe', 'New Nut'])).toEqual(['Old Oak']);
+  });
+
+  it('leaves no one but the winner of a certified special vote', () => {
+    const won = vote(MAYOR, VOTE, ['+New Nut', 'Jim Joe'], {
+      source_key: `${MAYOR}|${VOTE}|special|`,
+      kind: 'special',
+    });
+    for (const elections of [[], [election(MAYOR, VOTE, { kind: 'special' })]]) {
+      const input = { results: [won, of2024], elections };
+      expect(at({ ...input, list: read('New Nut') })).toEqual(['New Nut']);
+      // The seat of who lost in 2024 is empty until the first day of the special winner is known.
+      expect(at({ ...input, list: read('Old Oak') })).toEqual([]);
+    }
+  });
+
   it('still counts while the winners of the later vote wait for their first day', () => {
     const later = vote(MAYOR, VOTE, ['+New Nut', 'Old Oak']);
     const input = { results: [later, of2022], elections: passed };
