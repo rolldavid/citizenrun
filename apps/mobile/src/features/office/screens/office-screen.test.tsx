@@ -2672,8 +2672,8 @@ describe('OfficeScreenView', () => {
       setViewport(viewport[0], viewport[1]);
       draw(fixtures.officeNoDateWindow);
       const hero = screen.getByTestId('office.hero').textContent;
-      expect(hero).toContain('Yearly election, usually in January or February');
-      expect(hero).not.toContain('Election not known yet');
+      expect(hero).toContain('Yearly election, usually in January or\u00a0February');
+      expect(hero).not.toContain('Election not known');
       const notice = screen.getByTestId('office.notice-no-election');
       expect(notice.textContent).toContain('This election is held once a year');
       fireEvent.click(within(notice).getByTestId('office.source-link-no-date'));
@@ -2691,7 +2691,7 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.source-link-filing-1')).toBeTruthy();
     // It has no election day, so none is looked for.
     expect(screen.queryByTestId('office.notice-no-election')).toBeNull();
-    expect(screen.getByTestId('office.hero').textContent).not.toContain('not known yet');
+    expect(screen.getByTestId('office.hero').textContent).not.toContain('not known');
   });
 
   it('single-issue mode makes the chips a choice', () => {
@@ -5100,7 +5100,9 @@ describe('an office with little on file', () => {
         'office.notice-placeholder',
       ]);
       // The line of the hero still says that the election is not known.
-      expect(screen.getByTestId('office.hero').textContent).toContain('Election not known yet');
+      expect(screen.getByTestId('office.hero').textContent).toContain(
+        'Election not known\u00a0yet',
+      );
     }
   });
 

@@ -220,7 +220,7 @@ describe('the notices', () => {
     );
     const data = dataOf(fixtures.officeNoDateWindow);
     expect(presentHero(data, t, ctx, pageActions()).lines.at(-1)).toBe(
-      'Yearly election, usually in January or February',
+      'Yearly election, usually in January or\u00a0February',
     );
     const page = pageActions();
     const source = presentNoDateSource(office, t, ctx, page);
@@ -234,6 +234,30 @@ describe('the notices', () => {
     ]);
   });
 
+  it('leaves no word of a hero line without a date alone on its last line', () => {
+    const { office } = dataOf(fixtures.officeNoDateWindow);
+    const lineOf = (reason: NonNullable<OfficeDetail['noDate']>['reason'], kind = 'township') =>
+      presentHero(
+        {
+          ...dataOf(fixtures.officeNoDateWindow),
+          office: {
+            ...office,
+            noDate: { reason, from: null, to: null },
+            jurisdiction: { ...office.jurisdiction, kind, name: 'Fixture town' } as never,
+          },
+        },
+        t,
+        ctx,
+        pageActions(),
+      ).lines.at(-1);
+    expect(lineOf('set_locally')).toBe('The town sets its own election\u00a0day');
+    expect(lineOf('set_locally', 'special_district')).toBe(
+      'The district sets its own election\u00a0day',
+    );
+    expect(lineOf('year_unknown')).toBe('Year of the next election not known\u00a0yet');
+    expect(lineOf('part_unknown')).toBe('Election year of part of the board not known\u00a0yet');
+  });
+
   it('says the general sentence where no reason is on file, and in an answer from before it', () => {
     const general = "We don't know the next election date yet. We are still looking for it.";
     const { office } = dataOf(fixtures.officeNoElection);
@@ -244,7 +268,7 @@ describe('the notices', () => {
     }
     const heroOf = (office: OfficeDetail) =>
       presentHero({ ...dataOf(fixtures.officeNoElection), office }, t, ctx, pageActions()).lines;
-    expect(heroOf(before as OfficeDetail).at(-1)).toBe('Election not known yet');
+    expect(heroOf(before as OfficeDetail).at(-1)).toBe('Election not known\u00a0yet');
   });
 
   it('a placeholder with no website offers no clerk', () => {

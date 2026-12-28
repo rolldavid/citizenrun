@@ -1,7 +1,7 @@
 // Why an office has no date for its next election (PIPE-expand step 11): one reason, and only
 // one that a law or a certified result on file proves. An office without one reads "not known yet" as before.
 import type { BElection, BNoDate, BOffice, FieldMetaRow } from '@citizenrun/shared';
-import { noDateRuleFor } from '@citizenrun/rules';
+import { isDatedByLaw, noDateRuleFor } from '@citizenrun/rules';
 import type { ContestOut, StateRules } from '@citizenrun/rules';
 import { resolve } from '../../lib/confidence.ts';
 import { officeContests } from '../shared/contests.ts';
@@ -88,7 +88,7 @@ function reasonOf(input: NoDateInput, rules: StateRules, ref: OfficeRefRow): Rea
       },
     };
   }
-  const next = nextDatedByLaw(ref, state, rules, today);
+  const next = isDatedByLaw(ref.schedule ?? '') ? nextDatedByLaw(ref, state, rules, today) : null;
   return next === null
     ? null
     : proved({ reason: 'year_unknown', from: null, to: null }, next.dateCitation);

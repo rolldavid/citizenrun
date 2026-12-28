@@ -170,6 +170,36 @@ describe('withNoDateReasons', () => {
     },
   );
 
+  it('a village of Vermont: the day of its charter as an election, or the reason where its trustees set it', () => {
+    const clerk = (jurisdiction_key: string) =>
+      ref({
+        schedule: 'vt_muni_village',
+        track_set: 'vt_muni_local',
+        template_key: 'village-clerk',
+        office_type_id: 'city-officer',
+        jurisdiction_kind: 'city',
+        jurisdiction_key,
+        term_years: null,
+      });
+    const electionsOf = (key: string) =>
+      buildElections({
+        refs: [{ ref: clerk(key), statewide: false }],
+        rules: rulesFor('VT'),
+        state: 'VT',
+        today: TODAY,
+        now: NOW,
+        newestRetrievedOn: null,
+        heldCycles: new Map(),
+      }).elections.filter((e) => e.election_date >= TODAY);
+    // Woodstock, the third Tuesday in March.
+    const [first] = electionsOf('census:205556');
+    expect(first?.election_date).toBe('2027-03-16');
+    // Enosburg Falls.
+    expect(electionsOf('census:135932')).toEqual([]);
+    const { no_date } = reasonOf({ state: 'VT', ref: clerk('census:135932') });
+    expect(no_date?.reason).toBe('set_locally');
+  });
+
   it('a law with a day and more votes than the term has: the year is not known', () => {
     const row = reasonOf({});
     expect(row.no_date).toEqual({ reason: 'year_unknown', from: null, to: null });
@@ -246,6 +276,43 @@ describe('withNoDateReasons', () => {
   });
 
   it.each<[string, World]>([
+    [
+      'a town of Maine that votes in November',
+      {
+        state: 'ME',
+        ref: {
+          schedule: 'me_muni_local_date',
+          template_key: 'town-select-board',
+          jurisdiction_key: 'census:166199',
+        },
+      },
+    ],
+    [
+      'a city of Colorado whose day only a league directory gives',
+      {
+        state: 'CO',
+        ref: {
+          schedule: 'co_muni_unanchored',
+          track_set: 'co_muni_nonpartisan',
+          template_key: 'aurora-mayor',
+          office_type_id: 'mayor',
+          jurisdiction_kind: 'city',
+        },
+      },
+    ],
+    [
+      'a village of Vermont whose charter names a day it may change',
+      {
+        state: 'VT',
+        ref: {
+          schedule: 'vt_muni_village',
+          track_set: 'vt_muni_local',
+          template_key: 'village-clerk',
+          jurisdiction_key: 'census:176551',
+          term_years: null,
+        },
+      },
+    ],
     ['a placeholder', { office: { placeholder: true } }],
     ['an office no schedule dates', { ref: { schedule: null, track_set: null } }],
     [

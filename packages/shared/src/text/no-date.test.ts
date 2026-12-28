@@ -22,16 +22,13 @@ const window = (from: string, to: string) =>
 describe('why the next election has no date', () => {
   it('says who sets the day', () => {
     expect(text({})).toEqual({
-      line: 'The town sets election day each year',
-      sentence:
-        "The town holds this election every year and sets the day itself. We don't know the next date yet.",
+      line: 'The town sets its own election day',
+      sentence: "The town sets the day of this election itself. We don't know the next date yet.",
     });
-    expect(text({}, 'special_district')?.line).toBe('The district sets election day each year');
-    expect(text({}, 'school_district')?.line).toBe('The district sets election day each year');
-    expect(text({}, 'city')?.line).toBe('Election day is set locally each year');
-    expect(text({}, 'township', 'Wren plantation')?.line).toBe(
-      'Election day is set locally each year',
-    );
+    expect(text({}, 'special_district')?.line).toBe('The district sets its own election day');
+    expect(text({}, 'school_district')?.line).toBe('The district sets its own election day');
+    expect(text({}, 'city')?.line).toBe('Election day is set locally');
+    expect(text({}, 'township', 'Wren plantation')?.line).toBe('Election day is set locally');
   });
 
   it('says a window by its months where it is made of whole ones, and never as a promise', () => {

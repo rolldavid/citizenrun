@@ -962,6 +962,9 @@ function deadlineTile(
  * row for the sources the two facts stand on. Each is said here and nowhere else on the page, and
  * each opens what explains it.
  */
+/** The line with its last two words on one line, so that none stands alone under it. */
+const withLastWordsTogether = (line: string): string => line.replace(/ (?=\S+$)/, '\u00a0');
+
 export function presentHero(
   data: Pick<OfficeReadyData, 'office' | 'officeholders'> & {
     depth?: OfficeDepth;
@@ -995,7 +998,7 @@ export function presentHero(
       ? comingVoteLine(vote, t, ctx.locale, 'medium')
       : (office.filingStatus === 'no_election' && !filledWithoutFiling(office)) ||
           office.filingStatus === 'closed'
-        ? (noDateText(office, t, ctx.locale)?.line ?? model.electionLine)
+        ? withLastWordsTogether(noDateText(office, t, ctx.locale)?.line ?? model.electionLine)
         : null;
 
   let holder: HeroProps['holder'] = null;

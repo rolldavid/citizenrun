@@ -425,19 +425,17 @@ export const office = {
   // and the sentence of the notice. Never that none is planned.
   noDate: {
     town: {
-      line: 'The town sets election day each year',
-      sentence:
-        "The town holds this election every year and sets the day itself. We don't know the next date yet.",
+      line: 'The town sets its own election day',
+      sentence: "The town sets the day of this election itself. We don't know the next date yet.",
     },
     district: {
-      line: 'The district sets election day each year',
+      line: 'The district sets its own election day',
       sentence:
-        "The district holds this election every year and sets the day itself. We don't know the next date yet.",
+        "The district sets the day of this election itself. We don't know the next date yet.",
     },
     local: {
-      line: 'Election day is set locally each year',
-      sentence:
-        "This election is held every year on a day that is set locally. We don't know the next date yet.",
+      line: 'Election day is set locally',
+      sentence: "The day of this election is set locally. We don't know the next date yet.",
     },
     window: {
       line: 'Yearly election, usually {{when}}',
