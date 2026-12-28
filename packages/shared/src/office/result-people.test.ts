@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCountLine, resultPeople } from './result-people.ts';
+import { isCountLine, nobodyElseRan, resultPeople } from './result-people.ts';
 
 const line = (name: string, votes: number, winner = false, party: string | null = null) => ({
   name,
@@ -39,20 +39,18 @@ describe('resultPeople', () => {
     const noTotal = resultPeople({ totalVotes: null, candidates });
     expect(noTotal.gap).toBe('no_total');
     expect(noTotal.people.every(({ shareBp }) => shareBp === null)).toBe(true);
-    // A count of nothing has no share.
-    expect(resultPeople({ totalVotes: 0, candidates: [line('ALMA REYES', 0)] })).toMatchObject({
-      gap: 'none',
-      people: [{ votes: 0, shareBp: null }],
-    });
   });
 
-  it('says no 0 votes of a winner, nor where no total is on file', () => {
+  it('says no 0 votes where nobody has any', () => {
     const winner = [line('ALMA REYES', 0, true)];
     for (const [totalVotes, candidates] of [
       [null, winner],
       [0, winner],
       [812, winner],
       [null, [line('ALMA REYES', 0), line('WREN TATE', 0)]],
+      // A count just begun: no winner, and a total of 0.
+      [0, [line('ALMA REYES', 0), line('WREN TATE', 0)]],
+      [0, [line('ALMA REYES', 0)]],
     ] as const) {
       const result = resultPeople({ totalVotes, candidates: [...candidates] });
       expect(result).toMatchObject({ gap: 'no_votes', missingVotes: null, otherVotes: null });
@@ -92,6 +90,43 @@ describe('resultPeople', () => {
 
   it('has nobody where the result names nobody', () => {
     expect(resultPeople({ totalVotes: 1000, candidates: null }).people).toEqual([]);
+  });
+});
+
+describe('nobodyElseRan', () => {
+  const alone = (votes: number, more: object = {}) => ({
+    contested: false,
+    totalVotes: votes,
+    winnerVotes: votes,
+    candidates: [line('ALMA REYES', votes, true)],
+    ...more,
+  });
+
+  it('where the votes of the listed names are all there are, or no votes are on file', () => {
+    expect(nobodyElseRan(alone(900))).toBe(true);
+    expect(nobodyElseRan(alone(0))).toBe(true);
+    expect(nobodyElseRan(alone(0, { totalVotes: null, winnerVotes: null }))).toBe(true);
+    expect(nobodyElseRan(alone(900, { totalVotes: null }))).toBe(true);
+    // Two seats and two names.
+    const two = [line('ALMA REYES', 500, true), line('WREN TATE', 400, true)];
+    expect(nobodyElseRan(alone(900, { winnerVotes: 400, candidates: two }))).toBe(true);
+    // Without the names, by the votes of the winner.
+    expect(nobodyElseRan(alone(900, { candidates: null }))).toBe(true);
+  });
+
+  it('not where votes went to somebody the list does not name', () => {
+    expect(nobodyElseRan(alone(900, { totalVotes: 940 }))).toBe(false);
+    expect(nobodyElseRan(alone(900, { totalVotes: 940, candidates: null }))).toBe(false);
+    const writeIns = [line('ALMA REYES', 900, true), line('Write-ins', 40)];
+    expect(nobodyElseRan(alone(900, { totalVotes: 940, candidates: writeIns }))).toBe(false);
+    expect(nobodyElseRan(alone(900, { totalVotes: null, candidates: writeIns }))).toBe(false);
+    // A total with no votes of anybody named.
+    expect(nobodyElseRan(alone(0, { totalVotes: 812 }))).toBe(false);
+  });
+
+  it('not where the race was contested, or it is not known', () => {
+    expect(nobodyElseRan(alone(900, { contested: true }))).toBe(false);
+    expect(nobodyElseRan(alone(900, { contested: null }))).toBe(false);
   });
 });
 

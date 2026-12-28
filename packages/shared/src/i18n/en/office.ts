@@ -313,6 +313,8 @@ export const office = {
       partShortTerm: '{{seat}}, short term',
     },
     uncontested: 'Nobody else ran',
+    // Some votes went to nobody on the list, so more than that is not known.
+    noneListed: 'No other candidate listed',
     unofficial: 'Unofficial',
     // The sheet of one result: everyone who ran.
     election: '{{kind}}, {{date}}',

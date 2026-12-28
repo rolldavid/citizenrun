@@ -7,6 +7,7 @@ import {
   formatMoney,
   formatNumber,
   leanLabel,
+  nobodyElseRan,
   partyLabel,
   resultPeople,
   resultSeatOf,
@@ -450,7 +451,7 @@ export function presentResultPeople(
   if (noVoteOf(result) !== null) {
     // The sheet says over its sources why there are no votes.
     note = null;
-  } else if (gap === 'no_votes' && result.contested === false) {
+  } else if (gap === 'no_votes' && nobodyElseRan(result)) {
     note = t('office:results.uncontested');
   } else if (people.length === 0 || gap === 'no_votes') {
     note = t('office:results.allNotKnown');
@@ -580,8 +581,13 @@ export function presentResults(
       } else {
         marginCell =
           result.contested === false
-            ? words(t('office:results.uncontested'))
-            : count(result.marginVotes);
+            ? words(
+                nobodyElseRan(result)
+                  ? t('office:results.uncontested')
+                  : t('office:results.noneListed'),
+              )
+            : // A total of none is no count, so nothing is known of a margin.
+              count(result.totalVotes === 0 ? null : result.marginVotes);
       }
       const turnout = each?.turnout ?? null;
       // What the result's footing states as its value: the outcome, in the words of its cells.
@@ -601,8 +607,7 @@ export function presentResults(
           margin: marginCell,
           votes:
             noVote === null
-              ? // Nobody wins with no votes: a total of none is then no count.
-                count(result.totalVotes === 0 && names !== null ? null : result.totalVotes)
+              ? count(result.totalVotes === 0 ? null : result.totalVotes)
               : words(t('office:results.noVote.votes')),
           ...(withTurnout
             ? {

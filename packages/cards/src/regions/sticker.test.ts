@@ -54,13 +54,13 @@ function holderTopOf(model: RunAgainstModel): number {
 describe('stickerPlacement', () => {
   it('placed in the holder slot', () => {
     const model = allowed(IN_SLOT);
-    expect(model.top.sticker).toBe('Nobody ran in 2023');
+    expect(model.top.sticker).toBe('Uncontested 2023');
     const holderTop = holderTopOf(model);
     expect(holderTop).toBe(476);
     expect(stickerPlacement(model)).toEqual({
       x: 66,
       y: holderTop + 2,
-      text: 'NOBODY RAN IN 2023',
+      text: 'UNCONTESTED 2023',
     });
   });
 
@@ -73,7 +73,7 @@ describe('stickerPlacement', () => {
 
   it('the flag wins', () => {
     const model = allowed(inSlotWith({ filingDeadline: deadlineOn(FIXTURE_FIVE_DAYS) }));
-    expect(model.top.sticker).toBe('Nobody ran in 2023');
+    expect(model.top.sticker).toBe('Uncontested 2023');
     expect(model.facts[1]).toMatchObject({ flag: true });
     expect(stickerPlacement(model)).toBeNull();
     // Eight days out there is no flag, and the sticker returns.
@@ -87,7 +87,7 @@ describe('stickerPlacement', () => {
       stickerAllowed: true,
       photoHrefFor: () => 'data:image/jpeg;base64,AAAA',
     });
-    expect(model.top.sticker).toBe('Nobody ran in 2023');
+    expect(model.top.sticker).toBe('Uncontested 2023');
     expect(model.top.photoHref).toBe('data:image/jpeg;base64,AAAA');
     expect(stickerPlacement(model)).toBeNull();
   });
@@ -95,7 +95,7 @@ describe('stickerPlacement', () => {
   it('no sticker under a four-line title', () => {
     const { title } = FEED_RUN_AGAINST_FIXTURES.payUnknownFourLineTitle.data.office;
     const model = allowed(inSlotWith({ title }));
-    expect(model.top.sticker).toBe('Nobody ran in 2023');
+    expect(model.top.sticker).toBe('Uncontested 2023');
     expect(model.top.holder).not.toBeNull();
     expect(layoutOfficeTop(model.top, layoutBigNumber(model.big).capTop).title.lines).toHaveLength(
       4,
@@ -105,7 +105,7 @@ describe('stickerPlacement', () => {
 
   it('no sticker without a holder block', () => {
     const model = allowed({ ...IN_SLOT, featuredPerson: null });
-    expect(model.top.sticker).toBe('Nobody ran in 2023');
+    expect(model.top.sticker).toBe('Uncontested 2023');
     expect(model.top.holder).toBeNull();
     expect(stickerPlacement(model)).toBeNull();
   });
@@ -128,7 +128,7 @@ describe('stickerPlacement', () => {
     expect(stickerPlacement({ ...model, top: { ...model.top, sticker: wide } })).toBeNull();
     // The widest catalog status of 18 characters keeps to the column.
     expect(stickerWidth('WON BY 9,999 VOTES')).toBeLessThanOrEqual(STICKER_MAX_WIDTH);
-    expect(stickerWidth('NOBODY RAN IN 2023')).toBeLessThanOrEqual(STICKER_MAX_WIDTH);
+    expect(stickerWidth('UNCONTESTED 2023')).toBeLessThanOrEqual(STICKER_MAX_WIDTH);
   });
 
   it('clear of the number', () => {
@@ -149,7 +149,7 @@ describe('stickerPlacement', () => {
     expect(layout.place.lines).toHaveLength(2);
     expect(layout.holderTop).toBe(533.7);
     expect(533.7 + 55 + 40).toBeGreaterThan(layoutBigNumber(tall.big).capTop);
-    expect(tall.top.sticker).toBe('Nobody ran in 2023');
+    expect(tall.top.sticker).toBe('Uncontested 2023');
     expect(stickerPlacement(tall)).toBeNull();
     // The block then falls back to the holder's name, which still clears the tile.
     expect(layout.holder.line1).toEqual({ text: 'Carol Wynn', baseline: 569.7 });

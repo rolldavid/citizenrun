@@ -124,7 +124,12 @@ const BUDGETS: readonly BudgetRow[] = [
   },
   { keys: ['cards:fact.daysToFile_one', 'cards:fact.daysToFile_other'], budget: 16, values: {} },
   {
-    keys: ['common:notKnownYet', 'cards:fact.filingClosed', 'cards:fact.noneSet'],
+    keys: [
+      'common:notKnownYet',
+      'cards:fact.filingClosed',
+      'cards:fact.noneSet',
+      'cards:results.noVoteHeld',
+    ],
     budget: 18,
     values: {},
   },
@@ -230,7 +235,7 @@ const CAPITAL_LABELS: FaceRow = {
     'cards:fact.nextElection',
     'cards:sticker.openSeat',
     'cards:sticker.likelyOpenSeat',
-    'cards:sticker.nobodyRan',
+    'cards:sticker.uncontested',
     'cards:sticker.wonBy_one',
     'cards:sticker.wonBy_other',
     'cards:sticker.decidedBy_one',
@@ -289,6 +294,7 @@ const FACES: readonly FaceRow[] = [
       'cards:thumb.*',
       'cards:fact.filingClosed',
       'cards:fact.noneSet',
+      'cards:results.noVoteHeld',
       'cards:ended.*',
       'common:about',
       'common:notKnownYet',
@@ -352,13 +358,13 @@ const FACES: readonly FaceRow[] = [
   {
     keys: [
       'cards:figure.moneyCompact',
-      'cards:sleeper.nobodyRan',
       'cards:sleeper.wonBy_one',
       'cards:sleeper.wonBy_other',
       'cards:sleeper.decidedBy_one',
       'cards:sleeper.decidedBy_other',
       'cards:results.noOpponent',
       'cards:results.uncontested',
+      'cards:results.noneListed',
       'cards:results.wonBy_one',
       'cards:results.wonBy_other',
       'cards:results.decidedBy_one',
@@ -450,13 +456,13 @@ const WRAPS: readonly WrapRow[] = [
   // A poster's statement, with a five-digit margin.
   {
     keys: [
-      'cards:sleeper.nobodyRan',
       'cards:sleeper.wonBy_one',
       'cards:sleeper.wonBy_other',
       'cards:sleeper.decidedBy_one',
       'cards:sleeper.decidedBy_other',
       'cards:results.noOpponent',
       'cards:results.uncontested',
+      'cards:results.noneListed',
       'cards:results.wonBy_one',
       'cards:results.wonBy_other',
       'cards:results.decidedBy_one',

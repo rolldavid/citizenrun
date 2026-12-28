@@ -136,6 +136,47 @@ describe('a race that no vote decided', () => {
     expect(votesOf(voted)).toEqual({ text: '30,112', about: false });
   });
 
+  it('a count just begun has no votes yet, for nobody', () => {
+    const begun: ResultView = {
+      ...uncounted,
+      contested: true,
+      totalVotes: 0,
+      winnerVotes: 0,
+      marginVotes: 0,
+      candidates: ['Fixture One', 'Fixture Two'].map((name) => ({
+        name,
+        party: null,
+        votes: 0,
+        winner: false,
+      })),
+    };
+    expect(presentResultPeople(office, begun, t, ctx)).toMatchObject({
+      rows: [{ votes: null }, { votes: null }],
+      note: 'The votes of everyone who ran are not known yet.',
+    });
+    const page = { openProof: vi.fn(), proofBind: vi.fn() };
+    const cells = presentResults({ ...office, results: [begun] }, t, ctx, page)?.rows[0]?.cells;
+    expect(cells?.['votes']).toEqual({ text: null, about: false });
+    expect(cells?.['margin']).toEqual({ text: null, about: false });
+  });
+
+  it('says that nobody else ran only where the votes bear it out', () => {
+    const page = { openProof: vi.fn(), proofBind: vi.fn() };
+    const marginOf = (result: ResultView) =>
+      presentResults({ ...office, results: [result] }, t, ctx, page)?.rows[0]?.cells['margin'];
+    expect(marginOf(voted)).toEqual({ text: 'Nobody else ran', about: false });
+    expect(marginOf(uncounted)).toEqual({ text: 'Nobody else ran', about: false });
+    // Votes went to somebody the list does not name.
+    expect(marginOf({ ...voted, totalVotes: 31000 })).toEqual({
+      text: 'No other candidate listed',
+      about: false,
+    });
+    // A total with no votes of anybody named.
+    expect(presentResultPeople(office, { ...uncounted, totalVotes: 812 }, t, ctx).note).toBe(
+      'The votes of everyone who ran are not known yet.',
+    );
+  });
+
   it('has no turnout to miss', () => {
     const turnout = {
       rateBp: 5000,

@@ -623,7 +623,7 @@ describe('buildPosterThumb', () => {
     expect(thumb).toEqual({
       kind: 'poster',
       issueId: 'data-centers-ai',
-      statement: 'Nobody ran last time.',
+      statement: 'Nobody else ran.',
       office: 'County Treasurer',
       illustrationId: 'county-treasurer',
       place: null,

@@ -448,7 +448,7 @@ export const FEED_RUN_AGAINST_FIXTURES: Readonly<
     photo: false,
     drawLocale: 'en',
   },
-  // Nobody ran in 2023, with the deadline thirty days away: the sticker stands in the holder slot.
+  // Nobody else ran in 2023, with the deadline thirty days away: the sticker stands in the holder slot.
   stickerInHolderSlot: {
     data: {
       office: { ...FIXTURE_OFFICE, filingDeadline: closingOn('2026-12-15') },

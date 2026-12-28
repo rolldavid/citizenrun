@@ -108,7 +108,7 @@ export const POSTER_FIXTURES: Readonly<
     { kind: 'sleeper_win'; data: SleeperWinData } | { kind: 'results'; data: ResultsData }
   >
 > = {
-  // Nobody ran in 2023: the statement on two lines, the picture at its largest.
+  // Nobody else ran in 2023: the statement on two lines, the picture at its largest.
   sleeperUncontested: sleeper(),
   // Won by 61 of 4,210 votes.
   sleeperClose: sleeper({

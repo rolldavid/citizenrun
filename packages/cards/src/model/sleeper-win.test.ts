@@ -74,10 +74,10 @@ function payFactOf(office: Partial<OfficeSummary>): unknown {
 }
 
 describe('buildSleeperModel', () => {
-  it('nobody ran', () => {
+  it('nobody else ran', () => {
     expect(buildSleeperModel(data(), t, FIXTURE_CTX)).toEqual({
       kicker: { issueId: 'property-taxes', label: 'Property taxes' },
-      statement: 'Nobody ran last time.',
+      statement: 'Nobody else ran.',
       second: 'The 2023 winner had no opponent.',
       office: 'County Treasurer',
       placeLine: 'Election Apr 6, 2027',
@@ -104,6 +104,15 @@ describe('buildSleeperModel', () => {
       ],
       sources: ['Last election: sos.example, 2023.', 'Pay: wrencounty.example, Nov 9.'],
     });
+  });
+
+  it('says no more than that no other candidate is listed where votes went to somebody else', () => {
+    const more = data({ result: { totalVotes: 3950 } });
+    expect(buildSleeperModel(more, t, FIXTURE_CTX)).toMatchObject({
+      statement: 'No other candidate listed.',
+      second: 'The 2023 race was uncontested.',
+    });
+    expect(altText(more, t, FIXTURE_CTX)).not.toMatch(/nobody|no opponent/iu);
   });
 
   it('won by a close margin', () => {
@@ -149,7 +158,7 @@ describe('buildSleeperModel', () => {
     const contested = data({ sleeper: 'close', result: { contested: true, marginVotes: null } });
     expect(buildSleeperModel(contested, t, FIXTURE_CTX).statement).toBe('The results are in.');
     const uncontested = data({ sleeper: 'close', result: { contested: false, marginVotes: null } });
-    expect(buildSleeperModel(uncontested, t, FIXTURE_CTX).statement).toBe('Nobody ran last time.');
+    expect(buildSleeperModel(uncontested, t, FIXTURE_CTX).statement).toBe('Nobody else ran.');
   });
 
   it('the pay fact per pay kind', () => {
@@ -245,7 +254,7 @@ describe('sleeper win alt text', () => {
   it('the five sentences', () => {
     expect(altTextSentences(data(), t, FIXTURE_CTX)).toEqual([
       'County Treasurer, Fixture Wren County, ZZ.',
-      'Nobody ran last time.',
+      'Nobody else ran.',
       'The 2023 winner had no opponent.',
       'Pays $52,900 a year.',
       'Filing closes in 12 days, on Friday, November 27, 2026.',
