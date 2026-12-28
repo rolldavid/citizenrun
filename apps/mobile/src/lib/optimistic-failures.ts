@@ -8,6 +8,7 @@ export type OptimisticAction =
   | 'like'
   | 'unlike'
   | 'run'
+  | 'logOut'
   | 'repost' // E-POST-07
   | 'unrepost' // E-POST-08
   | 'metricsRefresh'

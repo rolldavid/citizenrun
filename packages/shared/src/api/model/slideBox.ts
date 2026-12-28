@@ -29,8 +29,8 @@ export interface SlideBox {
    */
   scale: number;
   /**
-   * @minimum 200
-   * @maximum 948
+   * @minimum 20
+   * @maximum 3792
    */
   wrap?: number;
   /**

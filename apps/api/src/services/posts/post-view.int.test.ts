@@ -11,7 +11,7 @@ import {
 } from '@citizenrun/db/testing';
 import { PostViewSchema } from '@citizenrun/shared';
 import type { PostView } from '@citizenrun/shared';
-import { slideDesign } from '@citizenrun/shared/testing';
+import { slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -117,9 +117,18 @@ describe('loadPostViews', () => {
     const post = await insertPost(db);
     await insertPostMedia(db, { postId: post.id, slide: slideDesign('Vote\non Tuesday') });
     await insertPostMedia(db, { postId: post.id });
+    // Drawn first and standing lowest: a description is read from top to bottom.
+    const design = slideDesign('Words', { box: { y: 0.4 } });
+    design.boxes.unshift(slideSticker('My town', { y: 0.8 }), slideSticker('Hello', { y: 0.1 }));
+    await insertPostMedia(db, { postId: post.id, slide: design });
     const view = await viewOf(null, post.id);
-    expect(view.media.map((item) => item.description)).toEqual(['Vote\non Tuesday', null]);
+    expect(view.media.map((item) => item.description)).toEqual([
+      'Vote\non Tuesday',
+      null,
+      'Hello\nWords\nMy town',
+    ]);
     expect(JSON.stringify(view)).not.toContain('jakarta-bold');
+    expect(JSON.stringify(view)).not.toContain('my-town');
   });
 
   it('tags drop retired, merged and invisible targets', async () => {

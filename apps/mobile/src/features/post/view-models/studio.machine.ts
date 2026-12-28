@@ -1,10 +1,15 @@
 import { assertNever, LIMITS } from '@citizenrun/shared';
-import { repairBox } from '@citizenrun/shared/slide';
-import type { SlideBackgroundId, SlideBox, SlideFontId } from '@citizenrun/shared/slide';
+import { isSlideSticker } from '@citizenrun/shared/slide';
+import type {
+  SlideBackgroundId,
+  SlideBox,
+  SlideFontId,
+  SlideStickerId,
+} from '@citizenrun/shared/slide';
 
 import type { CreateMediaItem } from './create.types';
-import { newStudioBox, slideProblem, tidyBox } from './slide-draft';
-import type { SlideDraft, StudioBox } from './slide-draft';
+import { newStudioBox, readable, slideProblem, tidyBox } from './slide-draft';
+import type { ChosenTag, SlideDraft, StudioBox, StudioSticker } from './slide-draft';
 
 // SCR-create's editor as a pure reducer: the slides, the selection, typing, one undo and the notices.
 // The items stay in the create machine; this one answers their new value.
@@ -16,6 +21,7 @@ export type StudioUi = {
   boxId: string | null; // the selected box, always one of the slide in view
   typingBoxId: string | null; // null, or the selected box
   positionOpen: boolean;
+  arrivedId: string | null; // the sticker that was just put on the slide
   undo: { slideId: string; box: StudioBox; at: number } | null;
   notice: StudioNotice | null;
 };
@@ -25,6 +31,7 @@ export const initialStudioUi: StudioUi = {
   boxId: null,
   typingBoxId: null,
   positionOpen: false,
+  arrivedId: null,
   undo: null,
   notice: null,
 };
@@ -36,6 +43,16 @@ export type StudioEvent =
   | { type: 'moveSlide'; id: string; to: number }
   | { type: 'background'; background: SlideBackgroundId } // of the slide in view
   | { type: 'addBox'; id: string; font?: SlideFontId; scale?: number } // opens for typing
+  | {
+      type: 'addSticker';
+      id: string;
+      sticker: SlideStickerId;
+      text: string;
+      /** Where nothing stands yet, as shares of the slide, and how large; without it, near the middle. */
+      at?: { x: number; y: number; scale: number };
+      tag?: ChosenTag;
+    }
+  | { type: 'raiseBox'; id: string } // over the others of its slide
   | { type: 'selectBox'; id: string | null }
   | { type: 'changeBox'; id: string; patch: Partial<SlideBox> }
   | { type: 'removeBox'; id: string }
@@ -110,18 +127,31 @@ function clearSelection(doc: StudioDoc): StudioDoc {
   return withUi(endTyping(doc), { boxId: null, positionOpen: false });
 }
 
+/** The middle of the slide, or a place under it where another box has the middle. */
+function freePlace(boxes: readonly StudioBox[]): number {
+  let y = 0.5;
+  const taken = (at: number): boolean =>
+    boxes.some((box) => Math.abs(box.y - at) < STACK.near && Math.abs(box.x - 0.5) < STACK.near);
+  while (taken(y) && y < STACK.last) y += STACK.step;
+  return y;
+}
+
+/** How many more texts, or more stickers, a slide holds. */
+export function roomFor(kind: 'text' | 'sticker', boxes: readonly StudioBox[]): number {
+  const stickers = boxes.filter(isSlideSticker).length;
+  return kind === 'sticker'
+    ? LIMITS.slideStickers - stickers
+    : LIMITS.slideBoxes - (boxes.length - stickers);
+}
+
 function addBox(doc: StudioDoc, event: Extract<StudioEvent, { type: 'addBox' }>): StudioDoc {
   const ready = endTyping(doc);
   const slide = slideInView(ready);
   if (slide === null) return ready;
   const { background, boxes } = draftOf(slide);
-  if (boxes.length >= LIMITS.slideBoxes) return ready;
-  let y = 0.5;
-  const taken = (at: number): boolean =>
-    boxes.some((box) => Math.abs(box.y - at) < STACK.near && Math.abs(box.x - 0.5) < STACK.near);
-  while (taken(y) && y < STACK.last) y += STACK.step;
+  if (roomFor('text', boxes) <= 0) return ready;
   const box = newStudioBox(event.id, background, {
-    y,
+    y: freePlace(boxes),
     ...(event.font === undefined ? {} : { font: event.font }),
     ...(event.scale === undefined ? {} : { scale: event.scale }),
   });
@@ -129,6 +159,38 @@ function addBox(doc: StudioDoc, event: Extract<StudioEvent, { type: 'addBox' }>)
     withBoxes(ready, slide.id, (others) => [...others, box]),
     { boxId: box.id, typingBoxId: box.id, positionOpen: false },
   );
+}
+
+function addSticker(
+  doc: StudioDoc,
+  { id, sticker, text, at, tag }: Extract<StudioEvent, { type: 'addSticker' }>,
+): StudioDoc {
+  const ready = endTyping(doc);
+  const slide = slideInView(ready);
+  if (slide === null) return ready;
+  const { boxes } = draftOf(slide);
+  if (roomFor('sticker', boxes) <= 0) return ready;
+  const place = { ...(at ?? { x: 0.5, y: freePlace(boxes), scale: 1 }), rotation: 0 };
+  const box: StudioSticker = { id, sticker, text, ...place, ...(tag === undefined ? {} : { tag }) };
+  return withUi(
+    withBoxes(ready, slide.id, (others) => [...others, tidyBox(box)]),
+    { boxId: id, typingBoxId: null, positionOpen: false, arrivedId: id },
+  );
+}
+
+function raiseBox(doc: StudioDoc, id: string): StudioDoc {
+  const slide = slideInView(doc);
+  const boxes = slide === null ? [] : draftOf(slide).boxes;
+  const box = boxes.find((other) => other.id === id);
+  if (slide === null || box === undefined || boxes.at(-1) === box) return doc;
+  return withBoxes(doc, slide.id, (others) => [...others.filter((other) => other !== box), box]);
+}
+
+/** The new value of a box: a sticker takes a place, a size and a turn, and nothing else. */
+function patched(box: StudioBox, patch: Partial<SlideBox>): StudioBox {
+  if (!isSlideSticker(box)) return { ...box, ...patch, id: box.id };
+  const { x = box.x, y = box.y, scale = box.scale, rotation = box.rotation } = patch;
+  return { ...box, x, y, scale, rotation };
 }
 
 function changeBox(
@@ -142,12 +204,12 @@ function changeBox(
   const box = draft.boxes.find((other) => other.id === id);
   if (box === undefined) return doc;
   const replaced = (next: StudioBox) => draft.boxes.map((other) => (other === box ? next : other));
-  if (patch.text !== undefined) {
+  if (patch.text !== undefined && !isSlideSticker(box)) {
     // Words past a limit are refused whole, never cut.
     const problem = slideProblem({ ...draft, boxes: replaced({ ...box, text: patch.text }) });
     if (problem === 'textFull' || problem === 'linesFull') return withUi(doc, { notice: problem });
   }
-  const next = repairBox(tidyBox({ ...box, ...patch, id }), draft.background);
+  const next = readable(tidyBox(patched(box, patch)), draft.background);
   const sized = (['text', 'font', 'scale', 'wrap'] as const).some(
     (key) => patch[key] !== undefined,
   );
@@ -171,8 +233,8 @@ function undo(doc: StudioDoc): StudioDoc {
   const done = withUi(endTyping(doc), { undo: null });
   if (last === null || slide === undefined) return done;
   const { background, boxes } = draftOf(slide);
-  if (boxes.length >= LIMITS.slideBoxes) return done;
-  const box = repairBox(last.box, background); // the background may have changed since
+  if (roomFor(isSlideSticker(last.box) ? 'sticker' : 'text', boxes) <= 0) return done;
+  const box = readable(last.box, background); // the background may have changed since
   const back = withBoxes(done, slide.id, (others) => inserted(others, last.at, box));
   return withUi(back, { slideId: slide.id, boxId: box.id, typingBoxId: null });
 }
@@ -190,7 +252,7 @@ function background(doc: StudioDoc, id: SlideBackgroundId): StudioDoc {
   const slide = slideInView(doc);
   // A photo has no background behind it.
   if (slide === null || draftOf(slide).background === null) return doc;
-  const boxes = draftOf(slide).boxes.map((box) => repairBox(box, id));
+  const boxes = draftOf(slide).boxes.map((box) => readable(box, id));
   return {
     ...doc,
     media: doc.media.map((item) =>
@@ -219,13 +281,17 @@ export function studioReducer(doc: StudioDoc, event: StudioEvent, fit: FitBox): 
   switch (event.type) {
     case 'viewSlide':
       if (!doc.media.some((item) => item.id === event.id)) return doc;
-      return withUi(clearSelection(doc), { slideId: event.id });
+      return withUi(clearSelection(doc), { slideId: event.id, arrivedId: null });
     case 'moveSlide':
       return moveSlide(doc, event.id, event.to);
     case 'background':
       return background(doc, event.background);
     case 'addBox':
       return addBox(doc, event);
+    case 'addSticker':
+      return addSticker(doc, event);
+    case 'raiseBox':
+      return raiseBox(doc, event.id);
     case 'selectBox': {
       if (event.id === null) return clearSelection(doc);
       const ready = doc.ui.typingBoxId === event.id ? doc : endTyping(doc);
@@ -239,7 +305,11 @@ export function studioReducer(doc: StudioDoc, event: StudioEvent, fit: FitBox): 
       return removeBox(doc, event.id);
     case 'startTyping': {
       const selected = studioReducer(doc, { type: 'selectBox', id: event.id }, fit);
-      if (selected.ui.boxId !== event.id) return selected;
+      const slide = slideInView(selected);
+      const box =
+        slide === null ? undefined : draftOf(slide).boxes.find(({ id }) => id === event.id);
+      // A sticker says what it says.
+      if (box === undefined || isSlideSticker(box)) return selected;
       return withUi(selected, { typingBoxId: event.id, positionOpen: false });
     }
     case 'endTyping':
@@ -249,9 +319,13 @@ export function studioReducer(doc: StudioDoc, event: StudioEvent, fit: FitBox): 
     case 'togglePosition':
       return withUi(doc, { positionOpen: !doc.ui.positionOpen && doc.ui.boxId !== null });
     case 'leaveEditor':
-      return clearSelection(doc);
+      return withUi(clearSelection(doc), { arrivedId: null });
     case 'stopAt':
-      return withUi(clearSelection(doc), { slideId: event.slideId, notice: event.notice });
+      return withUi(clearSelection(doc), {
+        slideId: event.slideId,
+        notice: event.notice,
+        arrivedId: null,
+      });
     case 'refit':
       return refit(doc, fit);
     case 'dismissNotice':

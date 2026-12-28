@@ -618,7 +618,6 @@ const NOOP_TOGGLES: FeedToggles = {
   toggleLike: noop,
   toggleUserFollow: noop,
   togglePersonFollow: noop,
-  markRunning: noop,
 };
 
 const DEVICE_IDLE: Device = { supported: true, status: 'idle', failure: null };

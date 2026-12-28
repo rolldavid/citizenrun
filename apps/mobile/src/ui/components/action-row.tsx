@@ -9,6 +9,7 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useRunPress } from '@/lib/run-request';
 import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
@@ -157,12 +158,14 @@ const RUN_GLOW: ViewStyle = {
 
 /**
  * Run: the accent button on its glow, its brand done state, or a disabled button that says why.
- * Never an icon. Becoming "Running" stamps once while the glow fades away (MO-run).
+ * Never an icon. Pressed, it waits until the question stands. Becoming "Running" stamps once while
+ * the glow fades away (MO-run).
  */
 function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const isRunning = run.state === 'running';
+  const { waiting, press } = useRunPress(onRun, run.state === 'idle');
   const stamp = useRunStamp(run.state);
   const glowFade = useFade(!isRunning);
   // The same answer the button gives itself, so the bar and its button change together.
@@ -209,8 +212,9 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
       label={idleLabel}
       {...(layout === 'row' ? {} : { shortLabel: short })}
       accessibilityLabel={name}
+      busy={waiting}
       fullWidth={true}
-      onPress={onRun}
+      onPress={press}
       testID={testID}
     />
   );

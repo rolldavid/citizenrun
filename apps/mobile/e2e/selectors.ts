@@ -140,8 +140,12 @@ export const SELECTORS = {
     canvasBox: derived('post.canvas', (n) => `post.canvas-box-${n}`),
     canvasTyping: derived<'typing'>('post.canvas', () => 'post.canvas-typing'),
     addText: 'post.add-text',
+    addSticker: 'post.add-sticker',
+    stickers: 'post.stickers',
     cropConfirm: 'post.crop-confirm',
     strip: 'post.strip',
+    stripRatio: derived<'ratio'>('post.strip', () => 'post.strip-ratio'),
+    stripRemove: derived<'remove'>('post.strip', () => 'post.strip-remove'),
     // The details stage.
     captionField: 'post.caption-field',
     tagRow: 'post.tag-row',
@@ -277,6 +281,12 @@ export const SELECTORS = {
     noticePartySeat: 'office.notice-party-seat',
   },
   run: {
+    // What a press on Run asks first, and its parts: `yes`, `no`, `closes`, `last`, `failure`; and
+    // where three runs are open, `row-` with the id of each, and `ends`.
+    question: 'run.question',
+    questionPart: derived('run.question', (part: string) => `run.question-${part}`),
+    // What stands for a moment once the server has started the run.
+    celebration: 'run.celebration',
     // The run plan: a sheet on a phone, a page wider.
     sheet: 'run.sheet',
     // The sheet's close control on a phone; wider, the app bar's back button leaves the plan.

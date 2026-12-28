@@ -14,7 +14,7 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import type { JobPayload } from '@citizenrun/shared';
-import { marker, slideDesign } from '@citizenrun/shared/testing';
+import { marker, slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { FakeAi } from '../../testing/fakes/ai.ts';
@@ -457,8 +457,9 @@ describe('J-moderate.text', () => {
     });
     await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('First slide') });
     await insertPostMedia(getTestDb(), { postId: post.id });
-    await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('Second slide') });
-    const text = 'First slide\nSecond slide';
+    const second = { ...slideDesign('x'), boxes: [slideSticker('A sticker')] };
+    await insertPostMedia(getTestDb(), { postId: post.id, slide: second });
+    const text = 'First slide\nA sticker';
     const ai = allowing();
     ai.scriptText(text, 'hold:threat');
     await screen({ kind: 'caption', targetId: post.id, reason: 'new_account' }, { ai });

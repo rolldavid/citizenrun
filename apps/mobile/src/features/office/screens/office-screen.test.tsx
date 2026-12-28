@@ -1613,12 +1613,13 @@ describe('OfficeScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it("the credit's place is held before the map is drawn, so nothing under it moves", () => {
+  it("the map's credits stand from the first draw on, before there is a map", () => {
     const { where } = dataOf(fixtures.officeReady);
     expect(where.outline).not.toBeNull();
     draw(readyWith({ where }));
-    expect(screen.getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
-    // With no shape there is no map to come, and nothing to hold a place for.
+    const credit = screen.getByTestId('office.mini-map-credit');
+    expect(within(credit).getAllByRole('link')).toHaveLength(3);
+    // With no shape there is no map to come, and nothing to credit.
     draw(readyWith({ where: { ...where, outline: null } }));
     expect(screen.queryByText('Map data')).toBeNull();
   });

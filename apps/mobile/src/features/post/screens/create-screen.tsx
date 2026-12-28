@@ -22,6 +22,7 @@ export function CreateScreenView({
   vm,
   behind = false,
   takesOver = false,
+  sent = false,
   still,
 }: {
   vm: PostStudioViewModel;
@@ -29,13 +30,15 @@ export function CreateScreenView({
   behind?: boolean;
   /** The dialog form follows one that stood while its code loaded. */
   takesOver?: boolean;
+  /** The post was sent, and the dialog form is on its way out. */
+  sent?: boolean;
   /** A moment of a gesture, for a still. */
   still?: StudioStill;
 }): JSX.Element {
   const studio = useStudio();
   return (
     <ScreenVisit>
-      <CreateFrame vm={vm} behind={behind} takesOver={takesOver}>
+      <CreateFrame vm={vm} behind={behind} takesOver={takesOver} sent={sent}>
         {studio.parts !== null ? (
           <studio.parts.CreateStudio vm={vm} {...(still === undefined ? {} : { still })} />
         ) : studio.failed ? (

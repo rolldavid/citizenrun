@@ -22,6 +22,7 @@ import {
 } from '@/lib/navigation';
 import type { GuardSession } from '@/lib/navigation';
 import { useMethodPagesOpen } from '@/lib/method-pages';
+import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
@@ -273,10 +274,12 @@ async function logOut(): Promise<void> {
   if (loggingOut) return;
   loggingOut = true;
   try {
-    const { logout } = await import('@/features/auth');
-    await logout();
+    const { endSession } = await import('../data/end-session');
+    await endSession();
     replaceWith('/');
   } catch (error) {
+    // Its file did not arrive: the person is still logged in, and hears it.
+    reportOptimisticFailure({ action: 'logOut', code: 'internal' });
     reportClientError(error, { route: null, component: null }, 'app.log_out_failed');
   } finally {
     loggingOut = false;

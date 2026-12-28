@@ -50,6 +50,8 @@ const RUNOFF_DAY = '2026-12-01';
 const FIRST_DAY = '2026-12-07';
 const READ_AT = '2026-12-08T10:00:00.000Z';
 const SOURCE = 'https://results.example.test/fixture';
+/** A random id: its digits say nothing, and may be any number by chance. */
+const ANY_ID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g;
 
 type OfficeNewsEvent = Extract<JobPayload<'notify.event'>, { event: 'office_news' }>;
 
@@ -1406,7 +1408,7 @@ describe('office_news: the push', () => {
     const db = getTestDb();
     const { officeId, fan } = await resultScene();
     await insertPushToken(db, { userId: fan, timezone: 'America/New_York' });
-    await certified(officeId, { totalVotes: 1234, winnerVotes: 987 });
+    await certified(officeId, { totalVotes: 7_654_321, winnerVotes: 6_543_210 });
     await run();
     const [row] = await db.select().from(offices).where(eq(offices.id, officeId));
     const [message] = await push(fan, 'result_certified');
@@ -1416,7 +1418,10 @@ describe('office_news: the push', () => {
       channelId: 'civic',
       data: { url: `/office/${row?.slug ?? ''}?section=results`, t: 'result_certified' },
     });
-    expect(JSON.stringify(message)).not.toMatch(/1234|987|\$/);
+    // All of it but the push token and the random ids. No fixture counts as far as these votes.
+    const said = JSON.stringify({ ...message, to: '' }).replaceAll(ANY_ID, '');
+    expect(said).toContain('result_certified');
+    expect(said).not.toMatch(/7,?654,?321|6,?543,?210|\$/);
   });
 
   it('names the new holder and the office, and waits for the morning', async () => {

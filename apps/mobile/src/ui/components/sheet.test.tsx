@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, createEvent, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX, ReactElement } from 'react';
 import { TextInput } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import type { InteractionPreviewState } from './pressable';
 import { Sheet } from './sheet';
 import type { SheetProps } from './sheet';
 import { GROUND, PREVIEW, STATES } from './sheet.fixtures';
+import { useSheetDrag } from './use-sheet-drag';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -284,6 +285,55 @@ describe('Sheet', () => {
     );
     fireEvent.click(grabber);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('pulled down by its grabber it goes, and a short pull lets it back', async () => {
+    setViewport(...COMPACT);
+    const onClose = vi.fn<() => void>();
+    function Pulled(props: SheetProps): JSX.Element {
+      return <Sheet {...props} pull={useSheetDrag(props)} />;
+    }
+    cleanup();
+    renderWithProviders(<Pulled {...STATES.open} onClose={onClose} />);
+    const grabber = screen.getByTestId('gallery.sheet-open-grabber');
+    const pull = (steps: readonly number[], wait: number): void => {
+      let timeStamp = 1000;
+      const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', y: number): void => {
+        timeStamp += wait;
+        const touch = { identifier: 1, target: grabber, pageX: 200, pageY: y, clientX: 200 };
+        const touches = type === 'touchEnd' ? [] : [touch];
+        const event = createEvent[type](grabber, { touches, changedTouches: [touch] });
+        Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+        fireEvent(grabber, event);
+      };
+      send('touchStart', 300);
+      for (const y of steps) send('touchMove', 300 + y);
+      send('touchEnd', 300 + (steps.at(-1) ?? 0));
+    };
+    // What a mouse presses keeps it, however fast it leaves; a finger is the page's own to follow.
+    const kept = vi.fn<(id: number) => void>();
+    Object.defineProperty(grabber, 'setPointerCapture', { value: kept });
+    fireEvent.pointerDown(grabber, { pointerId: 7, pointerType: 'touch' });
+    expect(kept).not.toHaveBeenCalled();
+    fireEvent.pointerDown(grabber, { pointerId: 7, pointerType: 'mouse' });
+    expect(kept).toHaveBeenCalledExactlyOnceWith(7);
+    // Up it does not move, and the press a browser makes of the release is no press on Close.
+    pull([-10, -40], 100);
+    fireEvent.click(grabber);
+    expect(onClose).not.toHaveBeenCalled();
+    // Let go a little further down it comes back.
+    pull([10, 40, 60], 200);
+    expect(onClose).not.toHaveBeenCalled();
+    // A flick, however short.
+    pull([10, 60], 16);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // And as far as a hand goes, however slowly.
+    pull([60, 120, 200], 200);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    // Its owner kept it both times, so it comes back up: until it stands.
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 700));
+    });
   });
 
   it('a sheet that is not dismissible has a grabber that takes no press', () => {

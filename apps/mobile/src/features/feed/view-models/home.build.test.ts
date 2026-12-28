@@ -66,7 +66,6 @@ const BINDERS = createHomeBinders({
     toggleLike: noop,
     toggleUserFollow: noop,
     togglePersonFollow: noop,
-    markRunning: noop,
   },
   record: noop,
   open: noop,

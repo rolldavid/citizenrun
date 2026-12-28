@@ -241,6 +241,13 @@ describe('apiFetch', () => {
     expect(apiResponseStatus(error)).toBe(503);
   });
 
+  it.each([200, 201])('keeps the status of a %i with its body', async (status) => {
+    fakeFetch({ status, body: '{ "id": "1" }' });
+    const answer = await apiFetch<object>('/v1/x', { method: 'POST' });
+    expect(answer).toEqual({ id: '1' });
+    expect(apiResponseStatus(answer)).toBe(status);
+  });
+
   it('reads Retry-After', async () => {
     fakeFetch({ status: 429, body: envelope('rate_limited'), headers: { 'Retry-After': '12' } });
     const error = await rejection(apiFetch('/v1/openapi.json', { method: 'GET' }));

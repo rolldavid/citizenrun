@@ -55,6 +55,9 @@ export const slideBackgrounds: Readonly<Record<SlideBackgroundId, SlideFill>> = 
 /** The translucent plate under words on a photo: ink, dark enough for white words on a white photo. */
 export const slideVeil = 'rgba(17,20,51,0.72)';
 
+/** The faint line outside a sticker's white edge, which parts it from a white picture. */
+export const slideStickerLine = 'rgba(17,20,51,0.16)';
+
 /** How many points between two stops of a gradient are measured. */
 const GRADIENT_SAMPLES = 100;
 

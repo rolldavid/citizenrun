@@ -24,7 +24,12 @@ const STEPPER: ViewStyle = {
 };
 const NAME: ViewStyle = { flex: 1, minWidth: 0 };
 const GRID: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
-const HEAD: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
+const HEAD: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: space.x2,
+};
 const BUTTONS: ViewStyle = { flexDirection: 'row', gap: space.x2 };
 
 /**
@@ -167,9 +172,6 @@ export function PositionPanel({
     >
       {dock ? (
         <View style={HEAD}>
-          <View style={NAME}>
-            <Text role="label">{t('post:studio.position')}</Text>
-          </View>
           {buttons}
           {onClose === null ? null : (
             <Button

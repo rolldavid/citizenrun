@@ -50,12 +50,15 @@ function recording(): { input: HomeBinderInput; log: Call[] } {
       toggleLike: spy('toggleLike'),
       toggleUserFollow: spy('toggleUserFollow'),
       togglePersonFollow: spy('togglePersonFollow'),
-      markRunning: spy('markRunning'),
     },
     record: spy('record'),
     open: spy('open'),
     navigate: spy('navigate'),
-    runOffice: spy('runOffice'),
+    // The server says yes at once.
+    runOffice: (office, runState, onRan) => {
+      log.push(['runOffice', office, runState]);
+      if (runState === 'idle') onRan();
+    },
     share: spy('share'),
     openRepost: spy('openRepost'),
     undoRepost: spy('undoRepost'),
@@ -152,7 +155,7 @@ describe('createHomeBinders', () => {
     ]);
   });
 
-  it('Run reports only from idle and hands over', () => {
+  it('Run hands over and reports only a run that started', () => {
     const { input, log } = recording();
     const binders = createHomeBinders(input);
     const item = runAgainstItem(2, O1);
@@ -160,8 +163,8 @@ describe('createHomeBinders', () => {
     expect(idle.actions.runState).toBe('idle');
     idle.actions.onRun();
     expect(log).toEqual([
-      ['record', item, null, 'run'],
       ['runOffice', O1, 'idle'],
+      ['record', item, null, 'run'],
     ]);
     log.length = 0;
     const running = withViewer(O1, { running: true });

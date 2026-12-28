@@ -6,7 +6,7 @@ import type { Browser, Page, TestInfo } from '@playwright/test';
 import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
-import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { expectNoA11yViolations, expectNoA11yViolationsAtRunners } from './helpers/a11y.ts';
 import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
@@ -157,9 +157,10 @@ test.describe('a member who acts', () => {
         STILL_PX,
       );
     }
-    await expectNoA11yViolations(page);
     await expectNoCspViolations(page, 'the office page');
+    // Taken before the page is scrolled to a row of it.
     await shot(page, 'nudges-after-follow-office');
+    await expectNoA11yViolationsAtRunners(page);
   });
 
   test('after_run in run plan block 4', async ({ page }) => {
@@ -321,7 +322,7 @@ test.describe('a member who acts', () => {
     expect(
       boxesIntersect(await boxOf(afterFollow), await boxOf(page.getByTestId(office.actions))),
     ).toBe(false);
-    await expectNoA11yViolations(page);
+    await expectNoA11yViolationsAtRunners(page);
 
     await pressRun(page);
     const afterRun = nudge(page, 'after_run');

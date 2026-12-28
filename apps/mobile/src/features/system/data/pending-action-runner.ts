@@ -1,6 +1,6 @@
 // D-1088: finishes, once, what a person pressed before they had an account. Every write it sends is one
-// the API answers the same way twice (a follow, a bookmark, a like, an offer of help, a Run that is
-// already open).
+// the API answers the same way twice (a follow, a bookmark, a like, an offer of help). A Run is never
+// sent from here: the question opens for the office, as at any other press on Run.
 import type { ErrorCode, Me, UserProfile } from '@citizenrun/shared';
 import {
   bookmarkOffice,
@@ -9,8 +9,8 @@ import {
   followUser,
   getUser,
   likePost,
+  getOffice,
   offerHelp,
-  runForOffice,
 } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 
@@ -23,18 +23,18 @@ import {
   takePendingAction,
 } from '@/lib/pending-action';
 import type { PendingAction, PendingActionRecord, ReturnOptions } from '@/lib/pending-action';
+import { askToRun } from '@/lib/run-request';
 import { getSessionPresence } from '@/lib/session-state';
 import { rememberRecipient } from '@/lib/share-handoff';
+import type { Href } from '@/lib/view-models/common.types';
 import { attempt, failureCode } from '@/lib/view-models/query';
+import { runStateFor } from '@/lib/view-models/run-state';
 
 type Outcome = { ok: true; opens: string | null } | { ok: false; code: ErrorCode };
 
 /** The write of an action, or null for one that only opens a page. */
 function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
   switch (action.kind) {
-    case 'run':
-      // An empty body, as every Run sends.
-      return () => runForOffice(action.officeId, {});
     case 'follow_office':
       return () => followOffice(action.officeId);
     case 'bookmark_office':
@@ -48,6 +48,7 @@ function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
     case 'comment':
     case 'message':
     case 'help':
+    case 'run':
       return null;
   }
 }
@@ -91,8 +92,47 @@ async function sendHelp(userId: string, client: QueryClient): Promise<Outcome> {
   };
 }
 
-async function perform(record: PendingActionRecord, client: QueryClient): Promise<Outcome> {
-  const { action, from } = record;
+/**
+ * Asks about a Run on the page the person stands on or is on the way to. An office they run for
+ * already asks nothing: its plan opens.
+ */
+async function askAboutRun(slug: string, path: Href, client: QueryClient): Promise<Outcome> {
+  const from = currentPath();
+  const read = await attempt(() => getOffice(slug));
+  if (!read.ok) {
+    return { ok: false, code: failureCode(read.failure) };
+  }
+  // The answer to the visitor said "not running" of everything; each screen reads it again.
+  void client.invalidateQueries();
+  if (getSessionPresence() !== 'present') {
+    return { ok: true, opens: null };
+  }
+  // They went somewhere else meanwhile: nothing opens over that page, nor when they come back later.
+  const here = currentPath();
+  if (here !== path && here !== from) {
+    return { ok: true, opens: null };
+  }
+  const office = read.value;
+  const { runState } = runStateFor(office, true);
+  if (runState === 'running') {
+    return { ok: true, opens: `/office/${office.slug}/run` };
+  }
+  // Where running is not open the page says why, and there is nothing to ask.
+  if (runState !== 'unavailable') {
+    askToRun({ office, path, openPlan: true, onRan: null });
+  }
+  return { ok: true, opens: null };
+}
+
+async function perform(
+  record: PendingActionRecord,
+  path: Href,
+  client: QueryClient,
+): Promise<Outcome> {
+  const { action } = record;
+  if (action.kind === 'run') {
+    return askAboutRun(action.slug, path, client);
+  }
   if (action.kind === 'message') {
     return openThread(action);
   }
@@ -109,22 +149,18 @@ async function perform(record: PendingActionRecord, client: QueryClient): Promis
   }
   // What was read before sign-in says "not followed" of everything; each screen reads it again.
   await client.invalidateQueries();
-  // As a Run on the office's own page does, the plan opens.
-  return {
-    ok: true,
-    opens: action.kind === 'run' && from === 'page' ? `/office/${action.slug}/run` : null,
-  };
+  return { ok: true, opens: null };
 }
 
 let running = false;
 
-async function finish(record: PendingActionRecord, client: QueryClient): Promise<void> {
+async function finish(record: PendingActionRecord, path: Href, client: QueryClient): Promise<void> {
   if (running) {
     return;
   }
   running = true;
   setPendingActionResult(null);
-  const outcome = await perform(record, client).finally(() => {
+  const outcome = await perform(record, path, client).finally(() => {
     running = false;
   });
   // The session ended while the request ran: nothing is shown and nothing opens.
@@ -136,7 +172,7 @@ async function finish(record: PendingActionRecord, client: QueryClient): Promise
     setPendingActionResult(null);
   };
   const onRetry = (): void => {
-    void finish(record, client);
+    void finish(record, path, client);
   };
   if (!outcome.ok) {
     setPendingActionResult({
@@ -148,8 +184,9 @@ async function finish(record: PendingActionRecord, client: QueryClient): Promise
     });
     return;
   }
-  // A comment and a message are finished by the page they open, so they report nothing.
-  if (action.kind !== 'comment' && action.kind !== 'message') {
+  // A comment and a message are finished by the page they open, and a Run by the question, so they
+  // report nothing.
+  if (action.kind !== 'comment' && action.kind !== 'message' && action.kind !== 'run') {
     setPendingActionResult({ action, status: 'done', errorCode: null, onRetry, onDismiss });
   }
   if (outcome.opens !== null) {
@@ -176,7 +213,7 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
   if (currentPath() !== path) {
     replaceWith(path);
   }
-  await finish(record, client);
+  await finish(record, path, client);
 }
 
 /**
@@ -200,7 +237,11 @@ export async function runActionNow(
     }
     return;
   }
-  await finish({ action, from: back.from ?? 'page', savedAt: new Date().toISOString() }, client);
+  await finish(
+    { action, from: back.from ?? 'page', savedAt: new Date().toISOString() },
+    currentPath(),
+    client,
+  );
 }
 
 /** Allows the next run. Called by tests. */

@@ -1832,6 +1832,7 @@
     "DeclarationView.ballotLine~ string run.declaration",
     "DeclarationView.candidacyId~ string run.declaration",
     "DeclarationView.createdAt string run.declaration",
+    "DeclarationView.electionDate~ string election.facts",
     "DeclarationView.electionId~ string run.declaration",
     "DeclarationView.endedAt~ string run.declaration",
     "DeclarationView.filed boolean run.declaration",

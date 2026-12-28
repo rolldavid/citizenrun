@@ -329,6 +329,7 @@ export const fixtureRunDetail = {
     id: FIXTURE_RUN_DECLARATION_ID,
     office: RUN_OFFICE_SUMMARY,
     electionId: FIXTURE_RUN_ELECTION_ID,
+    electionDate: ELECTION_DATE,
     ballotLine: null,
     isPublic: false,
     nameInAlerts: false,

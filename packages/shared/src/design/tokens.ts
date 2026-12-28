@@ -592,6 +592,7 @@ export const size = {
   heroOverlap: 22, // how far tiles ride up over a hero's lower edge
   confidencePips: 3,
   burstShape: 4, // each of the four shapes that leave a like
+  celebrationShape: 14, // the side of a shape that leaves the Run celebration
   repostBlock: 28, // the brand block behind the repost icon when reposted
   bubbleMaxShare: 0.78, // a message bubble's widest share of the thread
   shareCardMaxShare: 0.86, // a shared-item card's widest share of the thread
@@ -675,7 +676,10 @@ export const size = {
   studioDock: 200, // the tools under the canvas at medium
   studioDockDetails: 384, // the caption and the tags under the preview at medium
   studioDockCompact: 188, // the least room kept under the canvas at compact
+  studioPreview: 96, // the slide beside the caption at compact
+  studioStickers: 384, // the panel of the stickers from the medium shell up
   studioStartCard: 420, // the least height of the start card in a stacked dialog
+  studioStartLeast: 248, // and on a phone
   captionField: 120, // the least height of a caption that takes what its pane has to spare
   studioHandle: 14, // a drawn corner handle; its target is `target`
   studioTurnHandle: 24, // the drawn turn handle

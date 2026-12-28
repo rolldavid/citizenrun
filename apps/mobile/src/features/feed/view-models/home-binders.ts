@@ -37,7 +37,12 @@ export type HomeBinderInput = {
   ) => void;
   open: (item: FeedItem, pageOfficeId: string | null) => void; // a press on the item: its open event and feed origin (SCR-home)
   navigate: (path: Href) => void; // the view-model's navigation function
-  runOffice: (office: OfficeSummary, runState: OfficeActions['runState']) => void; // E-RUN-01 and the run plan
+  // The question before a run, or the run plan; onRan is called when the server has said yes.
+  runOffice: (
+    office: OfficeSummary,
+    runState: OfficeActions['runState'],
+    onRan: () => void,
+  ) => void;
   /** The share window, or the share menu while sharing is closed. A carousel's page names its office. */
   share: (
     target: ShareTarget,
@@ -131,8 +136,8 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
     const { runState, runUnavailable } = runStateFor(summary, true);
     const following = summary.viewer.following;
     const bookmarked = summary.viewer.bookmarked;
-    // One event per press, recorded before the toggle. The aside's suggestions have no origin and
-    // report nothing.
+    // One event per press, recorded before the toggle; a run is recorded once it has started. The
+    // aside's suggestions have no origin and report nothing.
     const report = (event: ReturnType<typeof feedActionEvent>): void => {
       if (item !== null && event !== null) input.record(item, pageOfficeId, event);
     };
@@ -146,8 +151,9 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
         following,
         bookmarked,
         onRun: () => {
-          report(feedActionEvent({ action: 'run', runState }));
-          input.runOffice(summary, runState);
+          input.runOffice(summary, runState, () => {
+            report(feedActionEvent({ action: 'run', runState }));
+          });
         },
         onToggleFollow: () => {
           report(feedActionEvent({ action: 'follow', following }));

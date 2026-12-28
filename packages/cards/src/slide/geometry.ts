@@ -1,4 +1,4 @@
-import type { SlideBox, SlideRatio } from '@citizenrun/shared/slide';
+import type { SlideBox, SlideRatio, SlideSticker } from '@citizenrun/shared/slide';
 import { SLIDE } from '../canvas.ts';
 import { layoutSlide, slideSize } from './layout.ts';
 
@@ -15,21 +15,25 @@ export const STUDIO_SNAP = 0.014 * SLIDE.width;
 export const STUDIO_MARGIN = 60;
 /** The turn, in degrees, within which a box still counts as upright. */
 const UPRIGHT = 1;
-/** How near a multiple of 45 degrees a turn snaps to it. */
-export const STUDIO_TURN_SNAP = 4;
-const TURN_STEP = 45;
 const HALF_TURN = 180;
 const FULL_TURN = 360;
 /** The most of the canvas's height a box may take, and the step it shrinks by until it does. */
 export const STUDIO_FIT = 0.94;
 const FIT_STEP = 0.96;
 
-type Sized = Pick<SlideBox, 'text' | 'font' | 'scale' | 'wrap'>;
+type Sized =
+  | Pick<SlideBox, 'text' | 'font' | 'scale' | 'wrap'>
+  | Pick<SlideSticker, 'sticker' | 'text' | 'scale'>;
 
-/** The size of a box on the canvas, its plate's room included, before it is turned. In units. */
+/** The size of a text or a sticker on the canvas, a plate's room included, before it is turned. */
 export function slideBoxSize(box: Sized): { width: number; height: number } {
-  const look = { tone: 'white', plate: 'none', align: 'center', x: 0, y: 0, rotation: 0 } as const;
-  const boxes = [{ ...look, ...box }];
+  const place = { x: 0, y: 0, rotation: 0 };
+  const look = { tone: 'white', plate: 'none', align: 'center' } as const;
+  // Only what the layout reads: the item may carry more.
+  const boxes =
+    'sticker' in box
+      ? [{ sticker: box.sticker, text: box.text, scale: box.scale, ...place }]
+      : [{ text: box.text, font: box.font, scale: box.scale, wrap: box.wrap, ...look, ...place }];
   const [placed] = layoutSlide({ ratio: 'square', background: null, boxes }).boxes;
   if (placed === undefined) return { width: 0, height: 0 };
   return { width: placed.width * box.scale, height: placed.height * box.scale };
@@ -112,10 +116,103 @@ export function oneTurn(degrees: number): number {
   return turned === -HALF_TURN ? HALF_TURN : turned;
 }
 
-/** A turn, taken to the nearest multiple of 45 degrees when it is close to it. */
-export function snapTurn(degrees: number): { rotation: number; snapped: boolean } {
-  'worklet';
-  const near = Math.round(degrees / TURN_STEP) * TURN_STEP;
-  const snapped = Math.abs(degrees - near) < STUDIO_TURN_SNAP;
-  return { rotation: oneTurn(snapped ? near : degrees), snapped };
+type Placed = Sized & Pick<SlideBox, 'x' | 'y' | 'rotation'>;
+/** What stands free of the others keeps this much clear, in units. */
+const CLEAR = 24;
+/** How finely the canvas is searched for a free place, in units. */
+const SEARCH = 30;
+
+/** Half the width and half the height of the upright frame round a turned item. */
+function halvesOf(item: Sized & Pick<SlideBox, 'rotation'>): { x: number; y: number } {
+  const { width, height } = slideBoxSize(item);
+  const angle = (item.rotation * Math.PI) / HALF_TURN;
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+  return { x: (width * cos + height * sin) / 2, y: (width * sin + height * cos) / 2 };
+}
+
+/**
+ * What floats on the lower edge of a slide while it is made, on the narrowest phone, where it takes
+ * the most of it: one round button at the left and three at the right, in units from that edge.
+ */
+const FLOATS = { up: { from: 36, to: 168 }, across: [36, 168, 600, 1044] } as const;
+/** The sizes a new item is tried at, the largest first. */
+const SIZES = [1, 0.8, 0.65] as const;
+
+type Spot = { x: number; y: number; scale: number; covered: number };
+
+function spotAt(
+  item: Sized,
+  scale: number,
+  taken: readonly { left: number; right: number; top: number; bottom: number }[],
+  { width, height }: { width: number; height: number },
+): Spot {
+  const own = halvesOf({ ...item, scale: item.scale * scale, rotation: 0 });
+  const covers = (x: number, y: number): number =>
+    taken.reduce((sum, { left, right, top, bottom }) => {
+      const across = Math.min(x + own.x, right) - Math.max(x - own.x, left) + CLEAR;
+      const down = Math.min(y + own.y, bottom) - Math.max(y - own.y, top) + CLEAR;
+      return sum + Math.max(across, 0) * Math.max(down, 0);
+    }, 0);
+  /** The steps from the middle of an axis, one way and the other, as far as the margins let it. */
+  const steps = (length: number, half: number): number[] => {
+    const most = Math.max(Math.floor((length / 2 - STUDIO_MARGIN - half) / SEARCH), 0);
+    return Array.from({ length: 2 * most + 1 }, (_, index) => (most - index) * SEARCH);
+  };
+  let best = { x: 0, y: 0, covered: covers(width / 2, height / 2), far: 0 };
+  if (best.covered > 0) {
+    for (const y of steps(height, own.y)) {
+      for (const x of steps(width, own.x)) {
+        const far = Math.hypot(x, y);
+        const covered = covers(width / 2 + x, height / 2 + y);
+        if (covered < best.covered || (covered === best.covered && far < best.far)) {
+          best = { x, y, covered, far };
+        }
+      }
+    }
+  }
+  return {
+    x: 0.5 + best.x / width,
+    y: 0.5 + best.y / height,
+    scale: item.scale * scale,
+    covered: best.covered,
+  };
+}
+
+/**
+ * Where a new item goes and how large it is: the place nearest to the middle where it lies on
+ * nothing and under none of the buttons, inside the margins, and rather under what is there than
+ * over it. Where there is no such place it is made smaller; on a full slide it is where it covers
+ * the least.
+ */
+export function freeSpot(
+  item: Sized,
+  others: readonly Placed[],
+  ratio: SlideRatio,
+): { x: number; y: number; scale: number } {
+  const canvas = slideSize(ratio);
+  const [a, b, c, d] = FLOATS.across;
+  const taken = [
+    ...others.map((other) => {
+      const half = halvesOf(other);
+      const [x, y] = [other.x * canvas.width, other.y * canvas.height];
+      return { left: x - half.x, right: x + half.x, top: y - half.y, bottom: y + half.y };
+    }),
+    ...[
+      { left: a, right: b },
+      { left: c, right: d },
+    ].map((sides) => ({
+      ...sides,
+      top: canvas.height - FLOATS.up.to,
+      bottom: canvas.height - FLOATS.up.from,
+    })),
+  ];
+  let best: Spot | null = null;
+  for (const scale of SIZES) {
+    const spot = spotAt(item, scale, taken, canvas);
+    if (best === null || spot.covered < best.covered) best = spot;
+    if (spot.covered === 0) break;
+  }
+  const { x, y, scale } = best ?? { x: 0.5, y: 0.5, scale: item.scale };
+  return { x, y, scale };
 }

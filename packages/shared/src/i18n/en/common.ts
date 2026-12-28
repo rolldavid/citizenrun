@@ -535,7 +535,7 @@ export const common = {
       message: 'Create an account to message {{name}}',
       help: 'Create an account to help {{name}}',
       post: 'Create an account to post',
-      runBody: 'It takes under a minute. We bring you back here and start your run plan.',
+      runBody: 'It takes under a minute. We bring you back here to confirm your run.',
       followBody: 'It takes under a minute. We bring you back here and follow for you.',
       saveBody: 'It takes under a minute. We bring you back here and save it for you.',
       likeBody: 'It takes under a minute. We bring you back here and like it for you.',

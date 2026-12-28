@@ -8,6 +8,8 @@ import { resetNudgeVisitForTests } from '@/features/nudges';
 import { GetAppBarSlot } from '@/features/nudges/root';
 import { dailyLimit, resetDailyLimit } from '@/lib/daily-limit';
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
+import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { resetPendingAction } from '@/lib/pending-action';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { resetPushRegistration } from '@/lib/push-registration';
@@ -848,6 +850,40 @@ describe('useRootViewModel', () => {
       expect(routerCalls).toContainEqual({ op: 'replace', path: '/' });
     });
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
+  });
+
+  it('says it where the code of Log out does not arrive, and the next press logs out', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    const failures: OptimisticFailure[] = [];
+    const stop = subscribeOptimisticFailures((failure) => {
+      failures.push(failure);
+    });
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    vi.doMock('../data/end-session', () => {
+      throw new Error('the code did not arrive');
+    });
+    act(() => {
+      result.current.onLogOut();
+    });
+    await waitFor(() => {
+      expect(failures).toMatchObject([{ action: 'logOut', code: 'internal' }]);
+    });
+    expect(result.current.shell.viewer).not.toBe('visitor');
+    expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(0);
+
+    vi.doUnmock('../data/end-session');
+    act(() => {
+      result.current.onLogOut();
+    });
+    await waitFor(() => {
+      expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
+    });
+    expect(failures).toHaveLength(1);
+    stop();
   });
 
   it("dismisses to the item's root when it is chosen again", async () => {

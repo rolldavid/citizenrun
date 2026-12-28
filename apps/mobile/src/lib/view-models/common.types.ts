@@ -20,7 +20,7 @@ export type OfficeActions = {
   runUnavailable: RunUnavailableReason | null; // set only when runState is 'unavailable'
   following: boolean;
   bookmarked: boolean;
-  onRun: () => void; // idle: POST E-RUN-01, then opens the run plan; running: opens the run plan
+  onRun: () => void; // idle: asks first, then POST E-RUN-01 and the run plan; running: opens the run plan
   onToggleFollow: () => void; // E-OFF-04 / E-OFF-05, optimistic
   onToggleBookmark: () => void; // E-OFF-06 / E-OFF-07, optimistic
   onShare?: (() => void) | null; // opens the share window, on a card of the feed; its icon is drawn while sharing is open

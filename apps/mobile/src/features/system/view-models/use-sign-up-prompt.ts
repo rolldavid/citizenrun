@@ -90,6 +90,7 @@ export function useSignUpPrompt(onPost: () => void): SignUpPromptModel | null {
   const [shown, setShown] = useState<{
     request: SignUpRequest;
     providers: ProviderAvailability;
+    path: string;
   } | null>(null);
 
   // The prompt belongs to the page it was asked on: Back takes it away with the page.
@@ -99,12 +100,12 @@ export function useSignUpPrompt(onPost: () => void): SignUpPromptModel | null {
     if (request === null || presence !== 'absent') return undefined;
     let current = true;
     void providersInTime().then((providers) => {
-      if (current) setShown({ request, providers });
+      if (current) setShown({ request, providers, path });
     });
     return () => {
       current = false;
     };
-  }, [request, presence]);
+  }, [request, presence, path]);
 
   useEffect(() => {
     if (request === null || presence !== 'present') return;
@@ -117,7 +118,9 @@ export function useSignUpPrompt(onPost: () => void): SignUpPromptModel | null {
     void runActionNow(request.action, request.back, readMeFromCache(client), client);
   }, [request, presence, onPost]);
 
-  if (shown === null) return null;
+  // Gone at once with its page, not faded out over the next one: a window that still stands takes the
+  // focus back from the field of that page.
+  if (shown === null || shown.path !== path) return null;
   const { request: asked, providers } = shown;
   return {
     open: request === asked && presence === 'absent',

@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { errorSentence, useRunPresent } from '@/features/run/components/run-plan-parts';
 import { useRunPlanReady } from '@/features/run/components/run-plan-ready-loader';
+import { RunHost } from '@/features/run/screens/run-host';
 import type { RunPlanViewModel } from '@/features/run/view-models/run-plan.types';
 import { useRunPlanViewModel } from '@/features/run/view-models/use-run-plan-view-model';
 import { dismissTo, drawsRouteSheet, goBack, useScreenFocused } from '@/lib/navigation';
@@ -231,9 +232,13 @@ export function RunPlanScreenView({ vm }: { vm: RunPlanViewModel }): JSX.Element
   return (
     <ScreenVisit>
       <RunPlanStates vm={vm} />
-      {/* iOS lays the sheet over the whole app, the toast's own host with it, so the sheet draws it. */}
+      {/* iOS lays the sheet over the whole app, with the hosts of the toast and of the question before
+          a run, so the sheet draws its own. */}
       {breakpoint === 'compact' && !drawsRouteSheet() ? (
-        <ToastOutlet place="window" active={focused} />
+        <>
+          <ToastOutlet place="window" active={focused} />
+          <RunHost inPlanSheet={true} />
+        </>
       ) : null}
     </ScreenVisit>
   );

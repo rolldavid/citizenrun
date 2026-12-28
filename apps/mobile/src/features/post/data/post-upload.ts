@@ -142,7 +142,12 @@ const EDITABLE: ReadonlySet<CreateFailure> = new Set<CreateFailure>([
   'daily_limit_reached',
 ]);
 
-function fail(current: Running, failure: CreateFailure, canRetry: boolean): Step {
+function fail(
+  current: Running,
+  failure: CreateFailure,
+  canRetry: boolean,
+  canEdit = EDITABLE.has(failure),
+): Step {
   current.busy = false;
   if (running !== current) return STOP;
   setState({
@@ -153,7 +158,7 @@ function fail(current: Running, failure: CreateFailure, canRetry: boolean): Step
           resume(current);
         }
       : null,
-    onEdit: EDITABLE.has(failure)
+    onEdit: canEdit
       ? () => {
           current.isWanted = true;
         }
@@ -434,7 +439,10 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
     quietStop(current);
     return;
   }
-  fail(current, refusal.failure, refusal.canRetry);
+  // Whatever it was that the server would not take, a change of the post may answer it, or a new try.
+  const notTaken = answer.failure.kind === 'api' && answer.failure.code === 'invalid_request';
+  const { failure, canRetry } = refusal;
+  fail(current, failure, notTaken || canRetry, notTaken || EDITABLE.has(failure));
 }
 
 /** Runs the job from the step that has not finished: prepare, send each file, create. */

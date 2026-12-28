@@ -28,6 +28,7 @@ import { Text } from './text';
 import { ToastOutlet } from './toast';
 import { useKeptForm } from './use-kept-form';
 import { usePageOverlay } from './use-page-overlay';
+import type { SheetPull } from './use-sheet-drag';
 
 export type SheetProps = {
   open: boolean;
@@ -40,6 +41,8 @@ export type SheetProps = {
   detents?: readonly ('content' | 'half' | 'full')[];
   dismissible?: boolean;
   footer?: ReactNode;
+  /** From useSheetDrag: the grabber's row pulls the sheet down. */
+  pull?: SheetPull;
   testID: string;
   children: ReactNode;
 };
@@ -139,8 +142,9 @@ type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible' | 'dialogWid
 /**
  * The compact form (D-035, D-843): a frame of `surface` with its top corners rounded and the
  * overlay shadow, as wide as the window and standing on its bottom edge, over the scrim. It rests
- * at the tallest of its detents, over the on-screen keyboard while that is up. Its content keeps clear of the side and bottom insets; the corners
- * and the round grabber belong to the frame, and the grabber is centered on it.
+ * at the tallest of its detents, over the on-screen keyboard while that is up. Its content keeps
+ * clear of the side and bottom insets; the corners and the round grabber belong to the frame, and
+ * the grabber is centered on it.
  */
 function CompactSheet({
   open,
@@ -150,6 +154,7 @@ function CompactSheet({
   detents,
   dismissible,
   footer,
+  pull,
   testID,
   children,
 }: CompactSheetProps): JSX.Element {
@@ -233,10 +238,18 @@ function CompactSheet({
                 paddingBottom: space.x6 + (covered === 0 ? insets.bottom : 0),
               },
               rise,
+              pull?.follows,
             ]}
           >
             {/* Centered on the frame, which is as wide as the window, not on the safe area. */}
-            <View style={[GRABBER_ROW, { marginLeft: -insets.left, marginRight: -insets.right }]}>
+            <View
+              {...pull?.pulled}
+              style={[
+                GRABBER_ROW,
+                { marginLeft: -insets.left, marginRight: -insets.right },
+                pull?.pulled.style,
+              ]}
+            >
               {dismissible ? (
                 <Pressable
                   role="button"
@@ -244,7 +257,9 @@ function CompactSheet({
                   testID={`${testID}-grabber`}
                   drawn={GRABBER_DRAWN}
                   radius={radius.full}
-                  onPress={onClose}
+                  onPress={() => {
+                    if (pull?.wasDrag() !== true) onClose();
+                  }}
                 >
                   {bar}
                 </Pressable>
@@ -319,6 +334,7 @@ export function Sheet({
   detents = CONTENT_ONLY,
   dismissible = true,
   footer,
+  pull,
   testID,
   children,
 }: SheetProps): JSX.Element {
@@ -337,6 +353,7 @@ export function Sheet({
         {...(title === undefined ? {} : { title })}
         {...(label === undefined ? {} : { label })}
         {...(footer === undefined ? {} : { footer })}
+        {...(pull === undefined ? {} : { pull })}
       >
         {children}
       </CompactSheet>

@@ -10,27 +10,31 @@ import { WordSpace } from '@/ui/components/fact-row';
 import { Icon } from '@/ui/components/icon';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
-import { TextField } from '@/ui/components/text-field';
+import { WritingField } from '@/ui/components/writing-field';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 
 import { tagRowValue } from '../present-create';
 
-const FORM: ViewStyle = { gap: space.x4 };
-const GROWS: ViewStyle = { flexGrow: 1 };
-// It never gives way under this, and the form scrolls instead.
-const CAPTION: ViewStyle = { flexGrow: 1, flexShrink: 0, flexBasis: size.captionField };
+/** The count is shown when no more than this is left. */
+const NEAR_LIMIT = 200;
+
 const AUTHOR: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
-const TAGS: ViewStyle = { gap: space.x2 };
+const COUNT: ViewStyle = { alignItems: 'flex-end', marginTop: space.x1 };
+const TAGS: ViewStyle = { borderTopWidth: rule.hairline, borderBottomWidth: rule.hairline };
 const ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: space.x3,
-  minHeight: size.target,
-  paddingHorizontal: space.x2,
+  minHeight: size.listRowCompact,
 };
-const CHIPS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+const CHIPS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: space.x2,
+  paddingBottom: space.x4,
+};
 const CHIP: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -42,13 +46,15 @@ const CHIP: ViewStyle = {
 };
 
 /** Whose post it will be. */
-function Author({
-  author,
+export function DetailsAuthor({
+  vm,
   t,
 }: {
-  author: NonNullable<PostStudioViewModel['studio']['author']>;
+  vm: PostStudioViewModel;
   t: TFunction;
-}): JSX.Element {
+}): JSX.Element | null {
+  const { author } = vm.studio;
+  if (author === null || (author.name === null && author.handle === null)) return null;
   const { name, handle, avatar } = author;
   const line = handle === null ? null : t('post:studio.postingAs', { handle });
   return (
@@ -76,6 +82,47 @@ function Author({
   );
 }
 
+/** The caption, written on the ground itself. It counts only when there is little room left. */
+export function DetailsCaption({
+  value,
+  onChange,
+  lines,
+  t,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+  lines: number;
+  t: TFunction;
+}): JSX.Element {
+  const count = value.length;
+  const max = LIMITS.captionChars;
+  return (
+    <View>
+      <WritingField
+        label={t('post:create.captionLabel')}
+        placeholder={t('post:create.captionPlaceholder')}
+        value={value}
+        onChange={onChange}
+        maxLength={max}
+        lines={lines}
+        testID="post.caption-field"
+      />
+      {max - count > NEAR_LIMIT ? null : (
+        <View style={COUNT}>
+          <Text
+            role="meta"
+            tone={count >= max ? 'danger' : 'secondary'}
+            tabular={true}
+            testID="post.caption-count"
+          >
+            {t('post:studio.charCount', { n: count, max })}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
 /** One chosen tag. The picker behind the row above takes it off. */
 function ChosenChip({ tag }: { tag: ChosenTag }): JSX.Element {
   const theme = useTheme();
@@ -88,77 +135,49 @@ function ChosenChip({ tag }: { tag: ChosenTag }): JSX.Element {
   );
 }
 
-/**
- * The words of the post: whose it is, its caption and its tags. In the pane beside a preview the
- * caption takes the height there is to spare. What is typed is the screen's own, and the view-model
- * is told of it only so the draft is kept.
- */
-export function StudioDetails({
+/** The row that opens the tag picker, and under it what was chosen. */
+export function DetailsTags({
   vm,
-  caption,
-  onCaptionChange,
-  onOpenTags,
-  grow,
+  onOpen,
   t,
 }: {
   vm: PostStudioViewModel;
-  caption: string;
-  onCaptionChange: (text: string) => void;
-  onOpenTags: () => void;
-  grow: boolean;
+  onOpen: () => void;
   t: TFunction;
 }): JSX.Element {
-  const { author } = vm.studio;
+  const theme = useTheme();
   const tags = tagRowValue(vm.tags, t);
   const row = t('post:create.tagRow');
   return (
-    <View style={[FORM, grow ? GROWS : null]}>
-      {author === null || (author.name === null && author.handle === null) ? null : (
-        <Author author={author} t={t} />
+    <View style={[TAGS, { borderColor: theme.color.ruleSoft }]}>
+      <Pressable
+        role="button"
+        label={tags === null ? row : t('post:studio.tagRowLabel', { row, tags })}
+        radius={radius.control}
+        onPress={onOpen}
+        testID="post.tag-row"
+      >
+        <View style={ROW}>
+          <Icon name="tag" size="medium" />
+          <View style={WORDS}>
+            <Text role="label">{row}</Text>
+          </View>
+          {tags === null ? null : <WordSpace />}
+          {tags === null ? null : (
+            <Text role="caption" tone="secondary" tabular={true}>
+              {tags}
+            </Text>
+          )}
+          <Icon name="chevronRight" size="small" tone="secondary" />
+        </View>
+      </Pressable>
+      {vm.tags.length === 0 ? null : (
+        <View style={CHIPS} testID="post.tags-chosen">
+          {vm.tags.map((tag) => (
+            <ChosenChip key={tag.id} tag={tag} />
+          ))}
+        </View>
       )}
-      <View style={grow ? CAPTION : null}>
-        <TextField
-          kind="multiline"
-          label={t('post:create.captionLabel')}
-          placeholder={t('post:create.captionPlaceholder')}
-          value={caption}
-          onChangeText={onCaptionChange}
-          maxLength={LIMITS.captionChars}
-          showCount={true}
-          grow={grow}
-          testID="post.caption-field"
-        />
-      </View>
-      <View style={TAGS}>
-        <Pressable
-          role="button"
-          label={tags === null ? row : t('post:studio.tagRowLabel', { row, tags })}
-          radius={radius.control}
-          onPress={onOpenTags}
-          testID="post.tag-row"
-        >
-          <View style={ROW}>
-            <Icon name="tag" size="medium" />
-            <View style={WORDS}>
-              <Text role="label">{row}</Text>
-            </View>
-            {tags === null ? null : <WordSpace />}
-            {tags === null ? null : (
-              <Text role="caption" tone="secondary" tabular={true}>
-                {tags}
-              </Text>
-            )}
-            <Icon name="chevronRight" size="small" tone="secondary" />
-          </View>
-        </Pressable>
-        {vm.tags.length === 0 ? null : (
-          <View style={CHIPS} testID="post.tags-chosen">
-            {vm.tags.map((tag) => (
-              <ChosenChip key={tag.id} tag={tag} />
-            ))}
-          </View>
-        )}
-      </View>
     </View>
   );
 }

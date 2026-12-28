@@ -25,6 +25,8 @@ import {
   setLocationItem,
   suggestedFollowsItem,
 } from '@/lib/optimistic-feed.fixtures';
+import { runMoment } from '@/lib/run-request';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -36,6 +38,7 @@ import { storageFake } from '@/test/platform/storage';
 import { queryClientFake } from '@/test/platform/query-client';
 import { setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
+import { sayYesWithoutWaiting } from '@/test/run';
 import { openSharing, takeShared } from '@/test/shares';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import type * as BreakpointModuleNs from '@/ui/shells/use-breakpoint';
@@ -101,6 +104,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetSessionPresence();
 });
 function ready(vm: HomeViewModel) {
   if (vm.status !== 'ready') throw new Error(vm.status);
@@ -298,6 +302,7 @@ it("a new filing's Report opens the candidacy", () => {
 });
 
 it('ignores a successful run from a previous session', async () => {
+  setSessionPresence('present');
   const hook = mount();
   const row = hook.data().items.find((item) => item.kind === 'office');
   if (!row) throw new Error('missing office');
@@ -314,18 +319,21 @@ it('ignores a successful run from a previous session', async () => {
     return response;
   });
   act(row.office.actions.onRun);
+  // The press asks, and only the yes sends.
+  expect(stub.requests.some((request) => request.path === path)).toBe(false);
+  const answered = sayYesWithoutWaiting();
   await waitFor(() => {
     expect(stub.requests.some((request) => request.path === path)).toBe(true);
   });
-  const mutation = hook.client.getMutationCache().getAll().at(-1);
   hook.unmount();
   hook.client.clear();
   const replacement = fixtureFeedData([page]);
   hook.client.setQueryData(feedQueryKey(), replacement);
   release();
-  await waitFor(() => {
-    expect(mutation?.state.status).toBe('success');
+  await act(async () => {
+    await answered;
   });
+  expect(runMoment()).toBeNull();
   expect(hook.client.getQueryData(feedQueryKey())).toBe(replacement);
   expect(routerCalls).toEqual([]);
 });

@@ -67,6 +67,19 @@ function draftExpired(value: unknown, now: Date): boolean {
   return isDraftText(value) && now.getTime() - Date.parse(value.savedAt) > DRAFT_MAX_AGE_MS;
 }
 
+/** The most emojis the device remembers. */
+const RECENT_EMOJIS = 14;
+
+function isRecentEmojis(value: unknown): value is readonly string[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= RECENT_EMOJIS &&
+    value.every(
+      (one) => typeof one === 'string' && one !== '' && one.length <= LIMITS.slideStickerChars,
+    )
+  );
+}
+
 const DAY_MS = 86_400_000;
 
 /** Days a dismissed nudge stays quiet. */
@@ -257,6 +270,13 @@ export const STORAGE_KEY_RULES = {
     isValid: isDraftText,
     isExpired: draftExpired,
     normalize: cutCaption,
+  },
+  'emoji.recent': {
+    scope: 'persistent',
+    userData: true,
+    isValid: isRecentEmojis,
+    isExpired: neverExpires,
+    normalize: asIs,
   },
   'action.pending': {
     scope: 'visit',
