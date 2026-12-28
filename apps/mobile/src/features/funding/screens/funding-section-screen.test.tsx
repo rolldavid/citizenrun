@@ -1,4 +1,4 @@
-import { createI18n } from '@citizenrun/shared';
+import { createI18n, moneyShareKey } from '@citizenrun/shared';
 import type { PersonMoney } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { JSX } from 'react';
@@ -1713,7 +1713,11 @@ describe("sharing a period's money", () => {
     fireEvent.click(screen.getByTestId('funding.share'));
     const target = takeShared();
     expect(target?.type).toBe('money');
-    expect(target?.key.split('|').slice(0, 2)).toEqual([money.personId, money.scope]);
+    const [personId, scope, cycle] = target?.key.split('|') ?? [];
+    expect([personId, scope]).toEqual([money.personId, money.scope]);
+    expect(target?.key).toBe(
+      moneyShareKey({ personId: money.personId, scope: money.scope, cycle: Number(cycle) }),
+    );
   });
 
   it('no icon stands while sharing is closed', () => {

@@ -1,3 +1,4 @@
+import { moneyShareKey } from '@citizenrun/shared';
 import type { JSX } from 'react';
 
 import { ShareButton } from '@/features/share';
@@ -8,8 +9,8 @@ import { FUNDING_TEST_IDS } from './funding-ids';
 export type SharedPeriod = { personId: string; scope: string; cycle: number };
 
 /** What a share of a period's money names: its person, its scope and its cycle, as the API reads them. */
-export function moneyShareTarget({ personId, scope, cycle }: SharedPeriod): ShareTarget {
-  return { type: 'money', key: [personId, scope, String(cycle)].join('|') };
+export function moneyShareTarget(period: SharedPeriod): ShareTarget {
+  return { type: 'money', key: moneyShareKey(period) };
 }
 
 /**
