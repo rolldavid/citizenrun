@@ -194,7 +194,10 @@ describe('primitives', () => {
         },
       },
     });
-    expect(set).toEqual([['font-kerning', 'none']]);
+    expect(set).toEqual([
+      ['font-kerning', 'none'],
+      ['text-rendering', 'geometricPrecision'],
+    ]);
     expect(() => {
       ref(null);
     }).not.toThrow();
