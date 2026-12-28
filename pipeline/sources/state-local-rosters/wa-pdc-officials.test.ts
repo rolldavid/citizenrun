@@ -715,17 +715,17 @@ describe('parseWaPdcOfficials with campaign summary winners and guards', () => {
         general_election_status: 'Won General',
         candidate_committee_status: 'Candidate declared',
       },
-      // 2021 4-year City Council winner (expired 2025-12-31) -> MUST NOT be seated!
+      // 2020 4-year City Council winner (expired 2024-12-31, >1 year old) -> MUST NOT be seated!
       {
-        id: 'ca-2021-109',
+        id: 'ca-2020-109',
         person_id: 'P-607',
         filer_name: 'Expired Fouryear',
         office: 'CITY COUNCIL MEMBER',
         jurisdiction: 'CITY OF FIXTUREVILLE',
         jurisdiction_type: 'Local',
         position: '5',
-        election_year: '2021',
-        election_date: '2021-11-02T00:00:00.000',
+        election_year: '2020',
+        election_date: '2020-11-03T00:00:00.000',
         general_election_status: 'Won General',
         candidate_committee_status: 'Candidate declared',
       },
@@ -840,10 +840,12 @@ describe('parseWaPdcOfficials with campaign summary winners and guards', () => {
       },
     ]);
 
-    // On 2027-01-01, the 2020 PUD winner expires while the 2026 Sheriff winner takes office.
+    // On 2027-01-01, the 2020 PUD winner (term ended 2026-12-31) stays within the one-year reader
+    // floor so stage 9 marks and holds it, while the 2026 Sheriff winner takes office.
     const nextYear = parseWaPdcOfficials([], { readOn: '2027-01-01', summaryRows });
     const nextNames = nextYear?.rows.map((r) => r.holder?.full);
-    expect(nextNames).not.toContain('Pat Utility');
+    expect(nextNames).toContain('Pat Utility');
+    expect(nextNames).not.toContain('Expired Fouryear');
     expect(nextNames).toContain('Future Winner');
     expect(nextNames).toContain('Elena Garza');
   });
@@ -1026,17 +1028,17 @@ describe('readWaPdcOfficials', () => {
         general_election_status: 'Won General',
         candidate_committee_status: 'Candidate declared',
       },
-      // Port of Seattle 2021 winner -> expired 2025-12-31, must NOT stand on 2026-12-21.
+      // Port of Seattle 2020 winner -> expired 2024-12-31 (>1 year old), must NOT stand on 2026-12-21.
       {
-        id: 'ca-2021-seattle-port',
+        id: 'ca-2020-seattle-port',
         person_id: 'P-802',
         filer_name: 'Past Harbor',
         office: 'PORT COMMISSIONER',
         jurisdiction: 'PORT OF SEATTLE',
         jurisdiction_type: 'Local',
         position: '2',
-        election_year: '2021',
-        election_date: '2021-11-02T00:00:00.000',
+        election_year: '2020',
+        election_date: '2020-11-03T00:00:00.000',
         general_election_status: 'Won General',
         candidate_committee_status: 'Candidate declared',
       },
@@ -1054,17 +1056,17 @@ describe('readWaPdcOfficials', () => {
         general_election_status: 'Won General',
         candidate_committee_status: 'Candidate declared',
       },
-      // Park & Recreation district 2021 winner -> 4-year term ended 2025-12-31, must NOT stand.
+      // Park & Recreation district 2020 winner -> 4-year term ended 2024-12-31 (>1 year old), must NOT stand.
       {
-        id: 'ca-2021-park-rec',
+        id: 'ca-2020-park-rec',
         person_id: 'P-804',
         filer_name: 'Former Parkrec',
         office: 'PARK & RECREATION COMMISSIONER',
         jurisdiction: 'ISLAND PARK & RECREATION DISTRICT',
         jurisdiction_type: 'Local',
         position: '1',
-        election_year: '2021',
-        election_date: '2021-11-02T00:00:00.000',
+        election_year: '2020',
+        election_date: '2020-11-03T00:00:00.000',
         general_election_status: 'Won General',
         candidate_committee_status: 'Candidate declared',
       },

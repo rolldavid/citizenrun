@@ -38,6 +38,7 @@ import {
   directoryRow,
   fetchBody,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -984,8 +985,9 @@ function extractSummaryIndexes(
 
     const termStart = `${String(candidate.electionYear + 1)}-01-01`;
     const activeThrough = `${String(candidate.electionYear + activeWindowYears)}-12-31`;
-    // Keep only winners guaranteed to be within their statutory term on `readOn`.
-    if (termStart > readOn || activeThrough < readOn) continue;
+    // Keep winners within their statutory term or the one-year reader floor so stage 9 decides
+    // past-term holds when no successor is yet certified.
+    if (termStart > readOn || isTermEndBeyondReaderFloor(activeThrough, readOn)) continue;
     const termEnd =
       termYears === null ? null : `${String(candidate.electionYear + termYears)}-12-31`;
 

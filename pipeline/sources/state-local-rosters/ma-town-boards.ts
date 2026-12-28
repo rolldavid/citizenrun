@@ -35,6 +35,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   readFailure,
   withoutContact,
@@ -689,13 +690,7 @@ function extractPrintedTermEndYear(
 }
 
 function isTermExpired(termEnd: string, readOn: string): boolean {
-  if (/^\d{4}$/u.test(termEnd)) {
-    return termEnd < readOn.slice(0, 4);
-  }
-  if (/^\d{4}-\d{2}$/u.test(termEnd)) {
-    return termEnd < readOn.slice(0, 7);
-  }
-  return termEnd < readOn;
+  return isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 function sanitizeTermYear(termEnd: string | null): {

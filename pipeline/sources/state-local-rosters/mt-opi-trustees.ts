@@ -27,6 +27,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   readFailure,
   words,
@@ -245,8 +246,8 @@ export function parseMtOpiTrusteeRows(
     const termEnd = parseOpiDate(row[termEndCol]);
     const termStart = termStartCol >= 0 ? parseOpiDate(row[termStartCol]) : null;
 
-    // Require a valid, non-expired term end date (drops 417+ expired or typo-year rows).
-    if (termEnd === null || termEnd < opts.readOn) {
+    // Require a valid term end within the one-year reader floor so stage 9 decides recent holds.
+    if (termEnd === null || isTermEndBeyondReaderFloor(termEnd, opts.readOn)) {
       unreadLines.push(`MT ${systemName}: dropped expired or invalid term end`);
       continue;
     }

@@ -23,6 +23,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -535,8 +536,8 @@ export function parseNjDistrictBoardRows(
     }
 
     const termEnd = normalizeNjTermEnd(filing.termEnd);
-    if (termEnd !== null && termEnd < opts.readOn) {
-      unread.push(`NJ ${district.districtCode} ${unitName}: skipped ended term (${termEnd})`);
+    if (isTermEndBeyondReaderFloor(termEnd, opts.readOn)) {
+      unread.push(`NJ ${district.districtCode} ${unitName}: skipped ended term (${termEnd ?? ''})`);
       continue;
     }
 

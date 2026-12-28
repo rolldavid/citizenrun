@@ -6,6 +6,7 @@ import { noForbiddenLogFields } from './rules/no-forbidden-log-fields.ts';
 import { noLiteralText } from './rules/no-literal-text.ts';
 import { noPlatformBranching } from './rules/no-platform-branching.ts';
 import { noPlatformSuffix } from './rules/no-platform-suffix.ts';
+import { noReaderTermEndDrop } from './rules/no-reader-term-end-drop.ts';
 import { noRuleSuppression } from './rules/no-rule-suppression.ts';
 import { tokensOnly } from './rules/tokens-only.ts';
 
@@ -16,6 +17,7 @@ const all: Linter.RulesRecord = {
   'citizenrun/tokens-only': 'error',
   'citizenrun/no-forbidden-log-fields': 'error',
   'citizenrun/no-brand-literal': 'error',
+  'citizenrun/no-reader-term-end-drop': 'error',
   'citizenrun/no-rule-suppression': 'error',
   'citizenrun/map-style-portable': 'error',
   'citizenrun/message-body-module': 'error',
@@ -42,6 +44,7 @@ export const citizenrun = {
     'tokens-only': tokensOnly,
     'no-forbidden-log-fields': noForbiddenLogFields,
     'no-brand-literal': noBrandLiteral,
+    'no-reader-term-end-drop': noReaderTermEndDrop,
     'no-rule-suppression': noRuleSuppression,
     'map-style-portable': mapStylePortable,
     'message-body-module': messageBodyModule,

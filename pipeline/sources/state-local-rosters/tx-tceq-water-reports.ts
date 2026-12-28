@@ -26,6 +26,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -519,14 +520,15 @@ export function parseTxTceqWaterReportHtml(
   let skippedUndated = 0;
 
   for (const official of directorOfficials) {
-    // Always leave out any director whose printed term has ended.
-    if (official.termEnd !== null && official.termEnd <= opts.readOn) {
+    // Drop directors whose printed term ended more than one year ago; stage 9 decides the
+    // 60-day past-term hold for recently ended terms.
+    if (isTermEndBeyondReaderFloor(official.termEnd, opts.readOn)) {
       skippedExpired += 1;
       continue;
     }
 
-    const hasRunningTerm = official.termEnd !== null && official.termEnd > opts.readOn;
-    if (hasRunningTerm) {
+    const hasDatedTerm = official.termEnd !== null;
+    if (hasDatedTerm) {
       if (official.wayChosen === null && !fullBoardApplied) {
         skippedUndated += 1;
         continue;
@@ -558,7 +560,7 @@ export function parseTxTceqWaterReportHtml(
       `${districtName} (TCEQ ${opts.districtNumber})`,
       official.title,
       holder.full,
-      ...(hasRunningTerm && official.termEnd !== null ? [`Term Expires ${official.termEnd}`] : []),
+      ...(hasDatedTerm && official.termEnd !== null ? [`Term Expires ${official.termEnd}`] : []),
       ...(official.wayChosen !== null ? [official.wayChosen] : []),
       ...(isInactive ? [`Activity Status: ${activityStatus}`] : []),
     ];
@@ -576,7 +578,7 @@ export function parseTxTceqWaterReportHtml(
         bodyName: `${districtName} Board of Directors`,
         holder,
         role: words(official.title),
-        termEnd: hasRunningTerm ? official.termEnd : null,
+        termEnd: hasDatedTerm ? official.termEnd : null,
         selection: official.wayChosen,
         bodySize: numberOfDirectors,
         sourceUrl: opts.sourceUrl,

@@ -9,6 +9,7 @@ import {
   directoryRow,
   failureOf,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
   words,
@@ -330,7 +331,7 @@ function douglasOthers(s: Source, html: string, day: string): DirectoryRow[] {
     const name = words($(block).children('h3.card-title').text());
     const holder = holderName(name);
     const end = /Term Expires:\s*(20\d\d)/.exec(words($(block).text()))?.[1] ?? null;
-    if (end !== null && end < day.slice(0, 4)) continue;
+    if (isTermEndBeyondReaderFloor(end, day)) continue;
     const school = /^Public School Board/.test(title);
     const county = /^County (?:Commission|Officials)$/.test(tab);
     const city = /^(?:Baldwin City|Eudora|Lawrence|Lecompton)$/.test(tab) && !school;
