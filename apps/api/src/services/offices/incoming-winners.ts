@@ -1,4 +1,4 @@
-import { shortTermSeatSql } from '@citizenrun/db';
+import { INCOMING_WINNER_DAYS, shortTermSeatSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   daysUntil,
@@ -23,9 +23,6 @@ import type { PersonNames } from './winner-names.ts';
 // L-incoming-winners (D-1134): the people elected to an office who do not hold it yet. They are read
 // from the certified result, never from a holder row: a holder row without an end is the holder now.
 // The line is about a real person, so every doubt ends in silence.
-
-/** The days a winner stays announced: after the first day, or after the election with none known. */
-export const INCOMING_WINNER_DAYS = 100;
 
 export type IncomingWinners = NonNullable<OfficeDetail['incomingWinners']>;
 

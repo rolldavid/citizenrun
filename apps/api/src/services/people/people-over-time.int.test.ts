@@ -7,6 +7,7 @@ import {
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertResult,
   insertSuppression,
 } from '@citizenrun/db/testing';
 import { newId, OfficeDetailSchema, PersonDetailSchema, personFactKey } from '@citizenrun/shared';
@@ -210,24 +211,63 @@ describe('the facts about a person', () => {
     expect((await personAt(gone.slug)).facts).toEqual([]);
   });
 
-  it.each([
-    ['filed', '2027-01-05', 1],
-    ['on_ballot', '2027-01-04', 0],
-    ['lost', '2027-01-05', 0],
-    ['lost', '2022-11-08', 0],
-    ['advanced', '2026-11-03', 1],
-    ['won', '2026-11-03', 1],
-    ['won', '2022-11-08', 0],
-  ] as const)(
-    'of somebody who %s in an election of %s are %i',
-    async (status, electionDate, count) => {
+  /** What the count of the race says, by default of the very election they stand in. */
+  type Count = {
+    certified: boolean;
+    takesOfficeOn?: string;
+    party?: string;
+    kind?: 'general_runoff';
+  };
+  it.each<[string, string, Count | null, number]>([
+    ['filed', '2027-01-05', null, 1],
+    // Between the vote and its certification nobody knows who won.
+    ['on_ballot', '2027-01-04', null, 1],
+    ['on_ballot', '2026-11-03', { certified: false }, 1],
+    ['on_ballot', '2026-11-03', { certified: true }, 0],
+    ['on_ballot', '2026-11-03', { certified: true, party: 'democratic' }, 0],
+    ['on_ballot', '2026-11-03', { certified: true, party: 'republican' }, 1],
+    ['on_ballot', '2026-11-03', { certified: true, kind: 'general_runoff' }, 1],
+    ['on_ballot', '2026-09-27', null, 1],
+    ['on_ballot', '2026-09-26', null, 0],
+    ['withdrawn', '2027-01-04', null, 0],
+    ['lost', '2027-01-05', null, 0],
+    ['lost', '2022-11-08', null, 0],
+    ['advanced', '2026-11-03', { certified: true }, 1],
+    ['won', '2026-11-03', { certified: true }, 1],
+    ['won', '2026-09-27', { certified: true }, 1],
+    ['won', '2026-09-26', { certified: true }, 0],
+    // Counted from the first day in office where it is known.
+    ['won', '2026-06-02', { certified: true, takesOfficeOn: '2026-09-27' }, 1],
+    ['won', '2026-06-02', { certified: true, takesOfficeOn: '2026-09-26' }, 0],
+    ['won', '2026-06-02', { certified: true, takesOfficeOn: '2027-07-01' }, 1],
+    ['won', '2022-11-08', null, 0],
+  ])(
+    'of somebody who %s in an election of %s, with the count %j, are %i',
+    async (status, electionDate, count, facts) => {
       const { db } = testApp.deps;
       const { id: officeId } = await office();
-      const election = await insertElection(db, { officeId, electionDate });
+      const election = await insertElection(db, { officeId, electionDate, kind: 'general' });
       const person = await insertPerson(db);
-      await insertCandidacy(db, { electionId: election.id, personId: person.id, status });
+      await insertCandidacy(db, {
+        electionId: election.id,
+        personId: person.id,
+        status,
+        party: 'democratic',
+      });
+      if (count !== null) {
+        const { takesOfficeOn, ...result } = count;
+        await insertResult(db, {
+          officeId,
+          electionDate,
+          kind: 'general',
+          ...result,
+          ...(takesOfficeOn === undefined
+            ? {}
+            : { takesOfficeOn, takesOfficeBasis: 'cited_term_start' }),
+        });
+      }
       await fact(person.id);
-      expect((await personAt(person.slug)).facts).toHaveLength(count);
+      expect((await personAt(person.slug)).facts).toHaveLength(facts);
     },
   );
 });
