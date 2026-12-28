@@ -229,13 +229,14 @@ describe('server CSS from tokens', () => {
     expect(FONT_FACE_CSS.split('\n')).toEqual(FONT_FACE_LINES);
   });
 
-  it('SHELL_CSS is the fonts, the ground, the focus rule and the scrollbar rules', () => {
+  it('SHELL_CSS is the fonts, the ground, the focus rule, the filled-in field and the scrollbar rules', () => {
     expect(SHELL_CSS.startsWith(FONT_FACE_CSS)).toBe(true);
     expect(SHELL_CSS.slice(FONT_FACE_CSS.length).trim().split('\n')).toEqual([
       'html,body{background-color:#F6F7FC}',
       '@media (prefers-color-scheme:dark){html,body{background-color:#0C0F24}}',
       ':focus:not(:focus-visible){outline:none!important}',
       'html[data-focus=pointer] :focus{outline:none!important}',
+      ':autofill{transition:background-color 86400s,color 86400s}',
       '*{scrollbar-width:none}',
       '*::-webkit-scrollbar{display:none}',
     ]);
