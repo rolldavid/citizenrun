@@ -30,6 +30,9 @@ describe('beginsOfficeWord', () => {
     'veldane county sher',
     'veldane tow',
     'orquist mayor',
+    // The name of a state.
+    'veldane mich',
+    'veldane kentuck',
     // A word of the synonyms, in either place.
     'veldane sch',
     'orquist hou',
@@ -40,12 +43,18 @@ describe('beginsOfficeWord', () => {
     expect(beginsOfficeWord(text, OFFICES, SYNONYMS)).toBe(true);
   });
 
-  it.each(['veldane cox', 'veldane counts', 'marla cou', 'veldane orquist cou', 'cou', ''])(
-    '"%s" does not',
-    (text) => {
-      expect(beginsOfficeWord(text, OFFICES, SYNONYMS)).toBe(false);
-    },
-  );
+  it.each([
+    'veldane cox',
+    'veldane counts',
+    'veldane michae',
+    'marla mich',
+    'marla cou',
+    'veldane orquist cou',
+    'cou',
+    '',
+  ])('"%s" does not', (text) => {
+    expect(beginsOfficeWord(text, OFFICES, SYNONYMS)).toBe(false);
+  });
 
   it('needs an office', () => {
     expect(beginsOfficeWord('will cou', [], SYNONYMS)).toBe(false);

@@ -152,35 +152,58 @@ describe('search by a name that places have too', () => {
     }
   });
 
-  it('shows the offices first while the name of a place or an office is typed, whoever is called so', async () => {
-    const { db } = testApp.deps;
-    await insertTown(db, 'Veldane County', 'OH', ['Sheriff', 'Clerk', 'Treasurer', 'Council']);
-    await insertTown(db, 'Veldane County', 'PA', ['Sheriff', 'Clerk']);
-    await insertTown(db, 'Veldane city', 'TX');
-    for (const last of ['Cox', 'Court', 'Coury', 'Shea', 'Clark', 'Trent', 'Mayne', 'Page']) {
-      await insertPerson(db, { name: `Veldane ${last}` });
-      await insertPerson(db, { name: `Ada ${last.charAt(0)}. Veldane` });
-    }
-    const texts = [
-      'veldane county sheriff',
-      'veldane sheriff',
-      'veldane clerk',
-      'veldane treasurer',
-      'veldane mayor',
-      'veldane school',
-    ].flatMap((text) =>
-      Array.from({ length: text.length - 'veldane '.length }, (_, extra) =>
-        text.slice(0, 'veldane '.length + extra + 1),
-      ),
-    );
-    for (const q of new Set(texts)) {
-      expect(kindsOf(await shown(q)), q).toMatch(/^o+p*$/);
-    }
-    // The code of a state is no surname on its way.
-    expect(kindsOf(await shown('veldane pa'))).toMatch(/^o+p*$/);
-    // Once the word begins none of an office, the person leads.
-    expect((await shown('veldane coury'))[0]).toBe('@Veldane Coury');
-  });
+  // Two runs, for the limit on the searches of a minute.
+  it.each([
+    [
+      'a place or an office',
+      [
+        'veldane county sheriff',
+        'veldane sheriff',
+        'veldane clerk',
+        'veldane treasurer',
+        'veldane mayor',
+        'veldane school',
+      ],
+      ['pa', 'coury', 'Coury'],
+    ],
+    ['a state', ['veldane michigan', 'veldane kentucky'], ['mi', 'michae', 'Michaels']],
+  ] as const)(
+    'shows the offices first while the name of %s is typed, whoever is called so',
+    async (_of, names, [code, begun, surname]) => {
+      const { db } = testApp.deps;
+      await insertTown(db, 'Veldane County', 'OH', ['Sheriff', 'Clerk', 'Treasurer', 'Council']);
+      await insertTown(db, 'Veldane County', 'PA', ['Sheriff', 'Clerk']);
+      await insertTown(db, 'Veldane County', 'MI', ['Sheriff', 'Clerk']);
+      await insertTown(db, 'Veldane city', 'TX');
+      for (const last of [
+        'Cox',
+        'Court',
+        'Coury',
+        'Shea',
+        'Clark',
+        'Trent',
+        'Mayne',
+        'Page',
+        'Michaels',
+        'Kenner',
+      ]) {
+        await insertPerson(db, { name: `Veldane ${last}` });
+        await insertPerson(db, { name: `Ada ${last.charAt(0)}. Veldane` });
+      }
+      const texts = names.flatMap((text) =>
+        Array.from({ length: text.length - 'veldane '.length }, (_, extra) =>
+          text.slice(0, 'veldane '.length + extra + 1),
+        ),
+      );
+      for (const q of new Set(texts)) {
+        expect(kindsOf(await shown(q)), q).toMatch(/^o+p*$/);
+      }
+      // The code of a state is no surname on its way.
+      expect(kindsOf(await shown(`veldane ${code}`))).toMatch(/^o+p*$/);
+      // Once the word begins none of an office, the person leads.
+      expect((await shown(`veldane ${begun}`))[0]).toBe(`@Veldane ${surname}`);
+    },
+  );
 
   it('puts a person who has every word before those with a word that begins so', async () => {
     const { db } = testApp.deps;
