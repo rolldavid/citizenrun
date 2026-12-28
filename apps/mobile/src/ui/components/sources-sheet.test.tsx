@@ -314,11 +314,13 @@ describe('SourcesSheet', () => {
         throw new Error('the sheet draws no scroll area');
       }
       // The area reaches a ring's room past its content on every side, and the content is padded
-      // by as much: a link at the edge and the button at the foot show their rings whole.
+      // by as much: a link at the edge shows its ring whole. At the foot it reaches through the
+      // sheet's own room, for the shadow the button there stands on.
       for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
-        expect(scroller.style[`margin${side}`], side).toBe(`${String(-room)}px`);
+        const reach = side === 'Bottom' ? space.x6 : room;
+        expect(scroller.style[`margin${side}`], side).toBe(`${String(-reach)}px`);
         expect((scroller.firstElementChild as HTMLElement).style[`padding${side}`], side).toBe(
-          `${String(room)}px`,
+          `${String(reach)}px`,
         );
       }
     }

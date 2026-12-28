@@ -8,6 +8,7 @@ import { rule, size, space } from '@/ui/tokens';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { Link } from './link';
+import { FOOT_ROOM } from './row-room';
 import { Sheet } from './sheet';
 import { Text } from './text';
 
@@ -43,8 +44,13 @@ const DETENTS = ['content', 'full'] as const;
 // reaches that far past its content on every side and the content keeps its place.
 const RING_ROOM = rule.focus + rule.focusGap;
 // A sheet with a height of its own gives its content that room; a long list scrolls inside it.
-const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, margin: -RING_ROOM };
-const SCROLLED: ViewStyle = { padding: RING_ROOM };
+const SCROLLER: ViewStyle = {
+  flexGrow: 0,
+  flexShrink: 1,
+  margin: -RING_ROOM,
+  ...FOOT_ROOM.area,
+};
+const SCROLLED: ViewStyle = { padding: RING_ROOM, ...FOOT_ROOM.content };
 const BLOCK: ViewStyle = { paddingVertical: space.x3 };
 // The mark and the line share a row while both fit, and the line goes under the mark when not.
 const PROOF: ViewStyle = {
