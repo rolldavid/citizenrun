@@ -9,6 +9,7 @@ import {
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import type { TestResponse } from '../../testing/request.ts';
 
 // The route alone: its pages, its limits, its errors and its headers. Who is on the list is tested in
 // services/offices/past-holders.int.test.ts.
@@ -50,7 +51,7 @@ beforeEach(async () => {
 const get = (query = '', id = officeId) =>
   testApp.request.get(`/v1/offices/${id}/past-holders${query}`);
 
-async function errorCode(response: Response): Promise<string> {
+async function errorCode(response: TestResponse): Promise<string> {
   return ErrorEnvelopeSchema.parse(await response.json()).error.code;
 }
 
