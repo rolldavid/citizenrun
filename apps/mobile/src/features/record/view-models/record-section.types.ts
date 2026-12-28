@@ -64,7 +64,11 @@ export type RecordSectionData = {
 };
 
 /** null: PersonDetail.record is null, or E-REC-01 answered 404. */
-export type RecordSectionModel = SectionState<RecordSectionData> | null;
+export type RecordSectionModel =
+  | SectionState<RecordSectionData>
+  /** The answer is only late: it is still waited for, and shown when it comes. */
+  | { status: 'error'; code: ErrorCode; onRetry: () => void; late: true }
+  | null;
 
 /** The person a page's own Record section is read for. */
 export type RecordSectionPerson = {

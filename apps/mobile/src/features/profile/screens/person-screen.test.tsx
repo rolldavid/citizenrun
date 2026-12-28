@@ -779,6 +779,44 @@ describe('PersonScreenView', () => {
       vi.unstubAllGlobals();
     });
 
+    it.each(['comes late', 'never comes'])(
+      'stays the record where it %s, with the way to ask again',
+      async (what) => {
+        await Promise.all([loadPersonFunding(), loadPersonRecord()]);
+        configureTestApiClient();
+        let answer = (): void => undefined;
+        const ready = new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+        const reply: StubReply =
+          what === 'never comes'
+            ? { kind: 'hang' }
+            : { kind: 'held', ready, reply: sectionAnswer('record') };
+        installApiStub([{ method: 'GET', path: sectionPath('record'), reply }]);
+        const pass = (ms: number): Promise<void> =>
+          act(async () => {
+            await vi.advanceTimersByTimeAsync(ms);
+          });
+        drawSection('record');
+        await pass(4_000);
+        expect(openTabs()).toEqual(['Record']);
+        expect(screen.queryByTestId('person.aside')).toBeNull();
+        await pass(2_000);
+        expect(openTabs()).toEqual(['Record']);
+        expect(screen.getByTestId('record.section-retry').textContent).toBe('Try again');
+        expect(screen.getByTestId('person.aside')).toBeTruthy();
+        if (what === 'comes late') {
+          answer();
+          await pass(100);
+          expect(screen.queryByTestId('record.section-retry')).toBeNull();
+          expect(screen.getByTestId('record.footers')).toBeTruthy();
+        }
+        await pass(10_000);
+        expect(openTabs()).toEqual(['Record']);
+        vi.unstubAllGlobals();
+      },
+    );
+
     it('is the filings in their own panel, once the office of the seat has come', async () => {
       vi.useRealTimers();
       await Promise.all([loadPersonFunding(), loadPersonRecord()]);

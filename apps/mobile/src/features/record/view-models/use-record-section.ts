@@ -165,9 +165,9 @@ export function useRecordSection(input: {
         onRetry: refetchRecord,
       };
     }
-    // No answer in good time is said as one that never came.
+    // No answer in good time is said as one that never came, and marked as only late.
     return stalled
-      ? { status: 'error', code: 'unavailable', onRetry: () => void askAgain() }
+      ? { status: 'error', code: 'unavailable', onRetry: () => void askAgain(), late: true }
       : { status: 'loading' };
   }
   let votes: RecentVotes = null;
