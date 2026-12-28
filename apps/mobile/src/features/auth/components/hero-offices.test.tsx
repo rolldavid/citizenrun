@@ -1,3 +1,5 @@
+import { measureText } from '@citizenrun/cards';
+import { typeRoles } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -83,6 +85,52 @@ describe('HeroOffices', () => {
     expect(lines).toHaveLength(2);
     expect(`${title} `.startsWith(`${lines.join(' ')} `)).toBe(true);
     expect(screen.getByText('Sheriff of Alder')).toBeTruthy();
+  });
+
+  it('breaks no word of a title in two, and measures it in the face it is drawn in', () => {
+    const titles = [
+      'Superintendent of Schools',
+      'Commissioner, District 3',
+      'Treasurer/Collector',
+      'Bartlett township Treasurer',
+    ];
+    const meta = { face: 'medium', size: typeRoles.meta.size } as const;
+    /** The lines a title is drawn on in a tile whose words have this measure. */
+    const linesAt = (title: string, measure: number): string[] => {
+      const page = renderWithProviders(
+        <HeroOffices
+          offices={[1, 2, 3].map((n) => fixtureOfficeSummary({ id: `o${String(n)}`, title }))}
+          tile={{ ...TILE, width: measure + 16 }}
+        />,
+      );
+      const start = title.slice(0, 4);
+      const lines = screen
+        .getAllByText((words) => words.startsWith(start))[0]
+        ?.textContent.split('\n');
+      page.unmount();
+      return lines ?? [];
+    };
+    for (const title of titles) {
+      for (const measure of [82, 90, 98, 106]) {
+        const where = `${title} at ${String(measure)}`;
+        const lines = linesAt(title, measure);
+        expect(lines.length, where).toBeLessThanOrEqual(2);
+        for (const line of lines) {
+          // What fits its line is not broken again by the page.
+          expect(measureText(line, meta), where).toBeLessThanOrEqual(measure);
+          // A part of a word is at a hyphen or a slash, or says with its ellipsis that it is cut.
+          const last = line.split(' ').at(-1) ?? '';
+          expect(/[…/]$/u.test(last) || title.split(/[ /]/u).includes(last), where).toBe(true);
+        }
+      }
+    }
+    // Only its long word is cut: nothing is left out after it.
+    expect(linesAt('Superintendent of Schools', 90)).toEqual(['Superintende…', 'of Schools']);
+    // It fits in the face it is drawn in, and would not in a bolder one.
+    const whole = ['Bartlett township', 'Treasurer'];
+    const room = Math.ceil(measureText('Bartlett township', meta));
+    expect(measureText('Bartlett township', { ...meta, face: 'label' })).toBeGreaterThan(room);
+    expect(linesAt('Bartlett township Treasurer', room)).toEqual(whole);
   });
 
   it('draws the offices alone where they are there from the start', () => {

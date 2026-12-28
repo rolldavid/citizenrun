@@ -319,6 +319,9 @@ describe('AuthHalves', () => {
       expect(screen.getByTestId(SPARE).childElementCount).toBe(0);
     });
 
+    /** What the row says, with the line breaks of its titles read as the spaces they stand for. */
+    const said = (row: HTMLElement): string => row.textContent.replaceAll('\n', ' ');
+
     it('shows the real ones first and a drawing in each place left, once there is room', async () => {
       draw(first());
       leave(260);
@@ -326,7 +329,7 @@ describe('AuthHalves', () => {
         expect(office()).toBeTruthy();
       });
       const row = screen.getByTestId(SPARE);
-      expect(row.textContent).toContain(OFFICE.title);
+      expect(said(row)).toContain(OFFICE.title);
       expect(row.textContent).toContain('School board');
       expect(row.textContent).toContain('City council');
       await waitFor(() => {
@@ -364,7 +367,7 @@ describe('AuthHalves', () => {
       draw(first());
       leave(260);
       await waitFor(() => {
-        expect(screen.getByTestId(SPARE).textContent).toContain(OFFICE.title);
+        expect(said(screen.getByTestId(SPARE))).toContain(OFFICE.title);
       });
       const row = screen.getByTestId(SPARE);
       expect(within(row).getAllByText('ZZ')).toHaveLength(2);
