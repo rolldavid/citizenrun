@@ -15,10 +15,12 @@ import { Sheet } from '@/ui/components/sheet';
 import { SheetScroll } from '@/ui/components/sheet-scroll';
 import { Text } from '@/ui/components/text';
 import { useKeptForm } from '@/ui/components/use-kept-form';
+import { useFocusBackOnClose } from '@/ui/focus-back';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 import type { ShareSheetViewModel } from '../view-models/share-sheet.types';
+import { shareOpenedFrom } from '../view-models/share-store';
 
 import { ShareAction } from './share-action';
 import type { ShareActionProps } from './share-action';
@@ -216,6 +218,12 @@ function Account({ vm, t }: Omit<Words, 'locale'>): JSX.Element {
   );
 }
 
+/** Stands in the window: as it goes, the focus is given back to what opened it. */
+function FocusBack(): null {
+  useFocusBackOnClose(shareOpenedFrom);
+  return null;
+}
+
 /**
  * The share window: a sheet on a phone and a small dialog on a wider screen. The card stands large
  * at its head, one line for the person's own words under it, then the main button and the other
@@ -280,6 +288,7 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
           />
         </View>
       )}
+      <FocusBack />
       <SheetScroll label={t('share:sheet.scroll')}>
         <View style={BODY}>
           {vm.card.status === 'failed' ? (

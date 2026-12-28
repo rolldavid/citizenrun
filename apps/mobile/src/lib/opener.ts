@@ -5,6 +5,10 @@ let noted: FocusTarget | null = null;
 
 /** The element that has the focus now, or null where nothing has it or there is no page, as on a phone. */
 export function focusedNow(): FocusTarget | null {
+  return focusedElement();
+}
+
+function focusedElement(): HTMLElement | null {
   const held: { document?: Document } = globalThis;
   const page = held.document;
   const active = page?.activeElement ?? null;
@@ -25,4 +29,29 @@ export function noteOpener(): void {
  */
 export function openerNow(): FocusTarget | null {
   return focusedNow() ?? noted;
+}
+
+const layers = new WeakMap<object, HTMLElement>();
+
+/** Keeps what has the focus as a layer over the page comes to stand in `box`: what opened it. */
+export function noteLayer(box: object): void {
+  const from = focusedElement();
+  if (from !== null) layers.set(box, from);
+}
+
+/**
+ * Where the focus can go back to after what is being opened now, the nearest first: the control just
+ * pressed, then, where that stands in a layer, what opened the layer, and so on out to the page. A
+ * layer that closes as it opens the next takes its own controls with it. Empty on a phone.
+ */
+export function waysBack(): readonly FocusTarget[] {
+  const ways: HTMLElement[] = [];
+  let next = focusedElement();
+  while (next !== null && !ways.includes(next)) {
+    ways.push(next);
+    let around: HTMLElement | null = next;
+    while (around !== null && !layers.has(around)) around = around.parentElement;
+    next = around === null ? null : (layers.get(around) ?? null);
+  }
+  return ways;
 }

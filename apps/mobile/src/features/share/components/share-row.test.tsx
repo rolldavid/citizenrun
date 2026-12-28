@@ -93,6 +93,30 @@ describe('ShareRow', () => {
     expect(place()).toBe('0');
   });
 
+  it('a press on the row leaves the icon out of view, and the keyboard brings it', () => {
+    const button = drawRow();
+    const page = document.documentElement;
+    try {
+      page.dataset.focus = 'pointer';
+      act(() => {
+        screen.getByTestId('row').focus();
+      });
+      expect(place()).toBe('0');
+      // Tab goes on from the row to its icon.
+      page.dataset.focus = 'keys';
+      act(() => {
+        button.focus();
+      });
+      expect(place()).toBe('1');
+      act(() => {
+        button.blur();
+      });
+      expect(place()).toBe('0');
+    } finally {
+      delete page.dataset.focus;
+    }
+  });
+
   it('while sharing is off no control stands and a long press opens nothing', () => {
     showSharesOpen(null);
     renderWithProviders(<ShareButton target={TARGET} testID="share" />);

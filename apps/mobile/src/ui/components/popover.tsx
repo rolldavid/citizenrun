@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
+import { noteLayer } from '@/lib/opener';
 import { focusRingStyle } from '@/ui/focus';
 import { useFade } from '@/ui/motion';
 import { useWindowTopInset } from '@/ui/shells/top-chrome';
@@ -178,6 +179,7 @@ export function Popover({
     if (!isElement(host)) {
       return () => undefined;
     }
+    noteLayer(host);
     // With no control to go to, Tab would leave for the views that only hold the focus.
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) {

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { waysBack } from '@/lib/opener';
+import type { FocusTarget } from '@/lib/opener';
 import { sharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
@@ -20,6 +22,7 @@ type Shown = { opening: ShareOpening | null; open: boolean };
 
 let shown: Shown = { opening: null, open: false };
 let lastSeq = 0;
+let openedFrom: readonly FocusTarget[] = [];
 const listeners = new Set<() => void>();
 
 function publish(next: Shown): void {
@@ -51,9 +54,15 @@ export function openShare(target: ShareTarget): boolean {
   if (!sharesOpen()) return false;
   if (!shown.open) {
     lastSeq += 1;
+    openedFrom = waysBack();
     publish({ opening: { seq: lastSeq, target }, open: true });
   }
   return true;
+}
+
+/** What the window was opened from, the nearest first: a control may have left with the sheet it stood in. */
+export function shareOpenedFrom(): readonly FocusTarget[] {
+  return openedFrom;
 }
 
 /** Closes the window. A share that got no answer is not waited for any longer. */
@@ -143,6 +152,7 @@ export function takeWaiting(): ShareTarget | null {
 export function resetShareStore(): void {
   words.clear();
   forgetWaiting();
+  openedFrom = [];
   publish({ opening: null, open: false });
 }
 

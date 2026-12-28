@@ -27,7 +27,6 @@ const OVER: ViewStyle = {
   bottom: 0,
   right: SIDE + size.icon.small + space.x2,
   justifyContent: 'center',
-  pointerEvents: 'box-none',
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 
@@ -67,7 +66,12 @@ export function EvidenceButton({ receipt, testID }: EvidenceButtonProps): JSX.El
           <Icon name="chevronRight" size="small" tone="secondary" />
         </View>
       </Pressable>
-      {receipt.over == null ? null : <View style={OVER}>{receipt.over}</View>}
+      {receipt.over == null ? null : (
+        // The place alone takes no press: the line under it stays one target to its end.
+        <View style={OVER} pointerEvents="box-none" testID={`${testID}-over`}>
+          {receipt.over}
+        </View>
+      )}
     </View>
   );
 }

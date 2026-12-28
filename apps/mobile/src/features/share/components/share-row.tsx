@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { useHoverOrFocusWithin } from '@/ui/components/carousel-pager';
-import { isElement } from '@/ui/components/focus-rest';
+import { isElement, pageOf } from '@/ui/components/focus-rest';
+import { isKeyboardFocus } from '@/ui/focus';
 import { space } from '@/ui/tokens';
 
 import { openShare } from '../view-models/share-store';
@@ -29,7 +30,7 @@ export type ShareRowProps = {
   testID: string;
   /** The row puts the icon in a place of its own. Left out, it stands over the row's end, in the middle. */
   own?: boolean;
-  /** The row. Its press target takes both, so the icon stands while the keyboard is on the row too. */
+  /** The row. Its press target takes both, so the icon stands while the keyboard is on the row too, and never for a press. */
   children: (row: {
     onLongPress: () => void;
     onFocusChange: (focused: boolean) => void;
@@ -42,9 +43,8 @@ export type ShareRowProps = {
  * Whether the share icon of a row has to stand in view on a phone: a screen reader there passes over
  * what cannot be seen. A page reads a hidden button out as it is.
  */
-function useStandsForReader(): readonly [boolean, (host: ViewInstance | null) => void] {
+function useStandsForReader(host: RefObject<ViewInstance | null>): boolean {
   const [stands, setStands] = useState(false);
-  const host = useRef<ViewInstance | null>(null);
   useEffect(() => {
     const inPage: unknown = host.current;
     if (isElement(inPage)) return undefined;
@@ -57,11 +57,23 @@ function useStandsForReader(): readonly [boolean, (host: ViewInstance | null) =>
       current = false;
       heard.remove();
     };
-  }, []);
-  const [hold] = useState(() => (view: ViewInstance | null): void => {
-    host.current = view;
-  });
-  return [stands, hold];
+  }, [host]);
+  return stands;
+}
+
+/** Tells `tell` of the focus a keyboard brings and takes away again. A press says nothing. */
+function useKeyboardFocus(
+  host: RefObject<ViewInstance | null>,
+  tell: (focused: boolean) => void,
+): (focused: boolean) => void {
+  const told = useRef(false);
+  return (focused) => {
+    const page = pageOf(host.current);
+    const keys = focused && isKeyboardFocus(page === null ? null : page.activeElement);
+    if (keys === told.current) return;
+    told.current = keys;
+    tell(keys);
+  };
 }
 
 /**
@@ -77,7 +89,9 @@ export function ShareRow({
   children,
 }: ShareRowProps): JSX.Element {
   const within = useHoverOrFocusWithin(`${target.type}|${target.key}`);
-  const [stands, hold] = useStandsForReader();
+  const host = useRef<ViewInstance | null>(null);
+  const stands = useStandsForReader(host);
+  const onFocusChange = useKeyboardFocus(host, within.onFocusChange);
   const icon = (
     <View
       style={[own ? null : PLACE, within.visible || stands ? SHOWN : HIDDEN]}
@@ -88,18 +102,18 @@ export function ShareRow({
         name={name}
         variant="framed"
         size="sm"
-        onFocusChange={within.onFocusChange}
+        onFocusChange={onFocusChange}
         testID={testID}
       />
     </View>
   );
   return (
-    <View ref={hold} {...within.rootProps}>
+    <View ref={host} {...within.rootProps}>
       {children({
         onLongPress: () => {
           openShare(target);
         },
-        onFocusChange: within.onFocusChange,
+        onFocusChange,
         icon: own ? icon : null,
       })}
       {own ? null : icon}

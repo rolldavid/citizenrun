@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { focusedNow, openerNow } from '@/lib/opener';
+import type { FocusTarget } from '@/lib/opener';
 
 /**
  * Gives the focus back to what opened a screen when the screen leaves (DS-focus, 06a section 8.2):
@@ -22,4 +23,24 @@ export function useFocusBackOnLeave(): void {
       }, 0);
     };
   }, [opener]);
+}
+
+/**
+ * The same for a layer that what opened it may have left with: once the layer has gone, the first of
+ * `ways` that can take the focus has it, unless something else took it. `ways` is read as the layer
+ * is drawn. Called inside the layer, so that it leaves when the layer does.
+ */
+export function useFocusBackOnClose(ways: () => readonly FocusTarget[]): void {
+  const [back] = useState(ways);
+  useEffect(
+    () => () => {
+      setTimeout(() => {
+        for (const way of back) {
+          if (focusedNow() !== null) return;
+          if (way.isConnected) way.focus();
+        }
+      }, 0);
+    },
+    [back],
+  );
 }

@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { ViewInstance } from 'react-native';
 
+import { noteLayer } from '@/lib/opener';
+
 import { inReach, isElement, isLost, restFocus } from './focus-rest';
 
 // How the keyboard's focus stays inside a dialog's frame on the web (DS-focus). The modal under the
@@ -287,6 +289,7 @@ export function useDialogFocus(): DialogFocus {
           return () => undefined;
         }
         held = host;
+        noteLayer(host);
         const release = keepTabInWindow(host);
         const leave = takeFocusFromModal(host);
         const unwatch = keepFocusThroughArrivals(host);
