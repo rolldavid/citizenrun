@@ -29,6 +29,8 @@ export type { TextSegment } from './policy/links.ts';
 export { isAbout } from './text/about.ts';
 export { deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
+export { filledAt } from './text/filled-at.ts';
+export { issuesOnFile } from './text/issues-on-file.ts';
 export { leanLabel } from './text/lean-label.ts';
 export { licenseInCredit } from './text/license-in-credit.ts';
 export { officeHoursLines } from './text/office-hours.ts';

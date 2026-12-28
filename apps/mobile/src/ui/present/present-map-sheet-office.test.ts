@@ -44,7 +44,7 @@ describe('presentMapSheetOffice', () => {
       title: 'County Treasurer',
       line: 'Fixture Wren County, ZZ · pays $52,900 a year',
       win: null,
-      deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+      deadline: { flagLabel: null, text: 'Closes Fri, Nov 27' },
       href: '/office/fixture-county-treasurer',
     });
     expect(presentMapSheetOffice(OFFICE_FIXTURES.estimate, t, ctx)).toEqual({
@@ -55,7 +55,7 @@ describe('presentMapSheetOffice', () => {
       title: 'Water District Board',
       line: 'Fixture Pike Landing, ZZ · pay not known yet',
       win: null,
-      deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
+      deadline: { flagLabel: '5 days to file', text: 'Closes Fri, Nov 20' },
       href: '/office/fixture-water-district-board',
     });
     // No date on record: the row still says so.
@@ -63,7 +63,7 @@ describe('presentMapSheetOffice', () => {
       issueId: 'wages-workers',
       issueName: 'Wages',
       line: 'Fixture Alder, ZZ · pays $18,400 a year',
-      deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
     });
     // No headline issue: the first of the office's issues leads; with none, no tile.
     expect(
@@ -73,7 +73,7 @@ describe('presentMapSheetOffice', () => {
       issueId: null,
       issueName: null,
       line: 'Fixture Alder, ZZ · pay not known yet',
-      deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
     });
     // An issue this build has no short name for keeps its tile and loses the label.
     expect(
@@ -95,7 +95,7 @@ describe('presentMapSheetOffice', () => {
       title: 'County Council, District 2',
       line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
       win: null,
-      deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+      deadline: { flagLabel: null, text: 'Closes Fri, Nov 27' },
       href: '/office/fixture-county-council-district-2',
     });
     expect(presentMapSheetOffice(OFFICE_DEPTH_FIXTURES.president, t, ctx)).toEqual({
@@ -106,7 +106,7 @@ describe('presentMapSheetOffice', () => {
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
       win: null,
-      deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
       href: '/office/fixture-president',
     });
   });
@@ -144,7 +144,7 @@ describe('presentMapSheetOffice', () => {
   it("the win line in the result line's place", () => {
     const civic = presentMapSheetOffice(WIN_LINE_FIXTURES.civic, t, ctx);
     expect(civic.win).toBe(
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · $50 fee · 0 signatures',
     );
     // The line stands where the last result stood: nothing else of the office changes with it.
     const { win: _line, ...withLine } = civic;
@@ -189,7 +189,7 @@ describe('presentMapSheetOffice', () => {
     expect(kept).toEqual(clauses.filter((clause) => kept.includes(clause)));
     // Clauses leave from the end; the ballot clause, the last of the line, is the last to go.
     expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
-    expect(drawn.endsWith('File by November 27, 2026 · $1,250 fee · 1,500 signatures')).toBe(true);
+    expect(drawn.endsWith('$1,250 fee · 1,500 signatures')).toBe(true);
     expect(drawn).not.toMatch(/Voted yes|raised/u);
     // A line of one clause is never shortened to nothing, whatever its length.
     const lone = {
@@ -232,6 +232,14 @@ describe('presentMapSheetOffice', () => {
     );
   });
 
+  it('a party seat says where it is filled in place of a closing date', () => {
+    const seat = { ...OFFICE_FIXTURES.noElection, partySelection: 'caucus' } as const;
+    expect(presentMapSheetOffice(seat, t, ctx).deadline).toEqual({
+      flagLabel: null,
+      text: 'Filled at a party caucus',
+    });
+  });
+
   it('no election, no deadline', () => {
     const row = presentMapSheetOffice(OFFICE_FIXTURES.noElection, t, ctx);
     expect(row.deadline).toBeNull();
@@ -239,7 +247,7 @@ describe('presentMapSheetOffice', () => {
     // A closed window keeps its line.
     expect(presentMapSheetOffice(OFFICE_FIXTURES.closed, t, ctx).deadline).toEqual({
       flagLabel: null,
-      text: 'closed Fri, Nov 6',
+      text: 'Closed Fri, Nov 6',
     });
   });
 

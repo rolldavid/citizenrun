@@ -613,6 +613,7 @@ function toOfficeSummary(
     placeholder: row.placeholder,
     completeness: row.completeness,
     partisan: row.partisan,
+    partySelection: row.partySelection,
     seats: row.seats,
     seatsKnown: row.seatsKnown,
     bodySize: row.bodySize,

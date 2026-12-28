@@ -69,25 +69,25 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
     altText:
       'County Treasurer, Fixture Wren County, ZZ. Pays $52,900 a year. 2,100 votes to win. Filing closes in 12 days, on Friday, November 27, 2026.',
     title: 'County Treasurer',
-    lines: ['Fixture Wren County, ZZ · pays $52,900 a year', 'closes Fri, Nov 27'],
+    lines: ['Fixture Wren County, ZZ · pays $52,900 a year', 'Closes Fri, Nov 27'],
   },
   noDeadline: {
     altText:
       'City Council, Ward 3, Fixture Alder, ZZ. Pays $18,400 a year. About 640 votes to win. Filing deadline not known yet.',
     title: 'City Council, Ward 3',
-    lines: ['Fixture Alder, ZZ · pays $18,400 a year', 'filing deadline not known yet'],
+    lines: ['Fixture Alder, ZZ · pays $18,400 a year', 'Filing deadline not known yet'],
   },
   estimate: {
     altText:
       'Water District Board, Fixture Pike Landing, ZZ. Pay not known yet. About 2,100 votes to win. Filing closes in 5 days, on Friday, November 20, 2026.',
     title: 'Water District Board',
-    lines: ['Fixture Pike Landing, ZZ · pay not known yet', 'closes Fri, Nov 20'],
+    lines: ['Fixture Pike Landing, ZZ · pay not known yet', 'Closes Fri, Nov 20'],
   },
   allUnknown: {
     altText:
       'School Board, Fixture Alder, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
     title: 'School Board',
-    lines: ['Fixture Alder, ZZ · pay not known yet', 'filing deadline not known yet'],
+    lines: ['Fixture Alder, ZZ · pay not known yet', 'Filing deadline not known yet'],
   },
 };
 

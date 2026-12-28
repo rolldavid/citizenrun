@@ -12,7 +12,7 @@ const KNOWN = {
   title: 'County Treasurer',
   line: 'Fixture Wren County, ZZ · pays $52,900 a year',
   win: null,
-  deadline: 'closes Fri, Nov 27',
+  deadline: 'Closes Fri, Nov 27',
   flag: null,
   tag: null,
   action: null,
@@ -27,7 +27,7 @@ export const STATES = {
   // Seven days or fewer left: the flag before the date.
   flagged: {
     ...KNOWN,
-    deadline: 'closes Fri, Nov 20',
+    deadline: 'Closes Fri, Nov 20',
     flag: '5 days to file',
     testID: 'gallery.office-row-flagged',
   },
@@ -37,7 +37,7 @@ export const STATES = {
     illustration: 'school-board',
     title: 'School Board',
     line: 'Fixture Alder, ZZ · pay not known yet',
-    deadline: 'filing deadline not known yet',
+    deadline: 'Filing deadline not known yet',
     href: '/office/fixture-school-board',
     testID: 'gallery.office-row-unknown',
   },
@@ -70,14 +70,14 @@ export const STATES = {
   runningPrivate: {
     ...RUNNING,
     line: 'Only you can see this',
-    deadline: 'closes Sat, Dec 5',
+    deadline: 'Closes Sat, Dec 5',
     testID: 'gallery.office-row-running-private',
   },
   // A public run with five days left: the flag before the date.
   runningPublic: {
     ...RUNNING,
     line: 'Public · listed as not verified',
-    deadline: 'closes Fri, Nov 20',
+    deadline: 'Closes Fri, Nov 20',
     flag: '5 days to file',
     testID: 'gallery.office-row-running-public',
   },
@@ -85,7 +85,7 @@ export const STATES = {
   runningPublicUnlisted: {
     ...RUNNING,
     line: 'Public · no longer listed',
-    deadline: 'closed Mon, Oct 26',
+    deadline: 'Closed Mon, Oct 26',
     testID: 'gallery.office-row-running-public-unlisted',
   },
   runningFiled: {
@@ -123,7 +123,7 @@ export const STATES = {
   // The win line where the last result stood: what winning took and takes, in whole clauses.
   win: {
     ...KNOWN,
-    win: 'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by Friday, November 27, 2026 · $50 fee · 0 signatures',
+    win: 'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · $50 fee · 0 signatures',
     testID: 'gallery.office-row-win',
   },
   // The holder's money beside the last result, as the API sends it (D-948).
@@ -156,7 +156,7 @@ export const STATES = {
     illustration: 'us-president',
     title: 'President',
     line: 'Fixture Nation, US · pays $400,000 a year',
-    deadline: 'filing deadline not known yet',
+    deadline: 'Filing deadline not known yet',
     href: '/office/fixture-president',
     testID: 'gallery.office-row-president',
   },

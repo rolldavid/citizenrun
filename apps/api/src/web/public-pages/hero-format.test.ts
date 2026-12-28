@@ -330,6 +330,20 @@ describe('the office facts', () => {
     );
   });
 
+  it('looks for no day of an office no longer listed, nor of a seat filled at a caucus', () => {
+    for (const [over, why] of [
+      [{ retiredAt: '2026-10-01T00:00:00.000Z' }, 'This office is no longer listed.'],
+      [{ partySelection: 'caucus' }, 'Filled at a party caucus, not by filing.'],
+      [{ partySelection: 'party_meeting' }, 'Filled at a party meeting, not by filing.'],
+    ] as const) {
+      const seat = { ...over, filingStatus: 'no_election', filingDeadline: null } as const;
+      const said = facts({ ...seat, upcomingElections: [] });
+      expect(said.get('Filing deadline')).toBe(why);
+      expect(said.has('Next vote')).toBe(false);
+    }
+    expect(facts({ upcomingElections: [] }).get('Next vote')).toBe('not known yet');
+  });
+
   it('states the fee and the signatures', () => {
     expect(fact('Filing fee', {})).toBe('not known yet');
     expect(fact('Filing fee', { filingFeeCents: 0 })).toBe('No fee');

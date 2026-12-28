@@ -46,16 +46,16 @@ function expectRows(): void {
     title: 'County Treasurer',
     line: 'Fixture Wren County, ZZ · pays $52,900 a year',
     win: null,
-    deadline: 'closes Fri, Nov 27',
+    deadline: 'Closes Fri, Nov 27',
     flag: null,
     href: '/office/fixture-county-treasurer',
   });
   const flagged = presentOfficeRow(OFFICE_FIXTURES.estimate, t, ctx);
   expect(flagged.flag).toBe('5 days to file');
-  expect(flagged.deadline).toBe('closes Fri, Nov 20');
+  expect(flagged.deadline).toBe('Closes Fri, Nov 20');
   const unknown = presentOfficeRow(OFFICE_FIXTURES.allUnknown, t, ctx);
   expect(unknown.line.endsWith('· pay not known yet')).toBe(true);
-  expect(unknown.deadline).toBe('filing deadline not known yet');
+  expect(unknown.deadline).toBe('Filing deadline not known yet');
 }
 
 describe('presentOfficeRow', () => {
@@ -66,7 +66,7 @@ describe('presentOfficeRow', () => {
       title: 'County Treasurer',
       line: 'Fixture Wren County, ZZ · pays $52,900 a year',
       win: null,
-      deadline: 'closes Fri, Nov 27',
+      deadline: 'Closes Fri, Nov 27',
       flag: null,
       href: `/office/${OFFICE_FIXTURES.known.slug}`,
     });
@@ -87,7 +87,7 @@ describe('presentOfficeRow', () => {
       title: 'County Council, District 2',
       line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
       win: null,
-      deadline: 'closes Fri, Nov 27',
+      deadline: 'Closes Fri, Nov 27',
       flag: null,
       href: '/office/fixture-county-council-district-2',
     });
@@ -96,7 +96,7 @@ describe('presentOfficeRow', () => {
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
       win: null,
-      deadline: 'filing deadline not known yet',
+      deadline: 'Filing deadline not known yet',
       flag: null,
       href: '/office/fixture-president',
     });
@@ -127,7 +127,7 @@ describe('presentOfficeRow', () => {
   it("the win line in the result line's place", () => {
     const civic = presentOfficeRow(WIN_LINE_FIXTURES.civic, t, ctx);
     expect(civic.win).toBe(
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · $50 fee · 0 signatures',
     );
     // The line stands where the last result stood: nothing else of the office changes with it.
     const { win: _line, ...withLine } = civic;
@@ -170,7 +170,7 @@ describe('presentOfficeRow', () => {
     expect(kept).toEqual(clauses.filter((clause) => kept.includes(clause)));
     // Clauses leave from the end; the ballot clause, the last of the line, is the last to go.
     expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
-    expect(drawn.endsWith('File by November 27, 2026 · $1,250 fee · 1,500 signatures')).toBe(true);
+    expect(drawn.endsWith('$1,250 fee · 1,500 signatures')).toBe(true);
     expect(drawn).not.toMatch(/Voted yes|raised/u);
     // A line of one clause is never shortened to nothing, whatever its length.
     const lone = {
@@ -216,7 +216,7 @@ describe('presentOfficeRow', () => {
   it('a flag at seven days or fewer', () => {
     const row = presentOfficeRow(OFFICE_FIXTURES.estimate, t, ctx);
     expect(row.flag).toBe('5 days to file');
-    expect(row.deadline).toBe('closes Fri, Nov 20');
+    expect(row.deadline).toBe('Closes Fri, Nov 20');
     // Twelve days left: the date alone.
     expect(presentOfficeRow(OFFICE_FIXTURES.known, t, ctx).flag).toBeNull();
     // The day count follows ctx.now, never the clock.
@@ -230,16 +230,16 @@ describe('presentOfficeRow', () => {
     const row = presentOfficeRow(OFFICE_FIXTURES.allUnknown, t, ctx);
     expect(row.line).toBe('Fixture Alder, ZZ · pay not known yet');
     expect(row.line.endsWith('· pay not known yet')).toBe(true);
-    expect(row.deadline).toBe('filing deadline not known yet');
+    expect(row.deadline).toBe('Filing deadline not known yet');
     expect(row.flag).toBeNull();
     // That the next election is not known is said in words too, and a closed window keeps its date.
     expect(presentOfficeRow(OFFICE_FIXTURES.noElection, t, ctx).deadline).toBe(
-      'next election not known yet',
+      'Next election not known yet',
     );
     expect(presentOfficeRow(OFFICE_FIXTURES.noDeadline, t, ctx).deadline).toBe(
-      'filing deadline not known yet',
+      'Filing deadline not known yet',
     );
-    expect(presentOfficeRow(OFFICE_FIXTURES.closed, t, ctx).deadline).toBe('closed Fri, Nov 6');
+    expect(presentOfficeRow(OFFICE_FIXTURES.closed, t, ctx).deadline).toBe('Closed Fri, Nov 6');
     for (const office of Object.values(OFFICE_FIXTURES)) {
       const each = presentOfficeRow(office, t, ctx);
       expect(each.line.trim(), office.id).not.toBe('');

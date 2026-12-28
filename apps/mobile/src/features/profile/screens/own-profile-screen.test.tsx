@@ -674,14 +674,14 @@ describe('OwnProfileScreenView', () => {
         expect(nameOf(row)).toMatch(MONTH_DAY);
       }
       const names = rows.map(nameOf);
-      expect(names[0]).toContain('Fixture County Treasurer. Only you can see this. closes ');
+      expect(names[0]).toContain('Fixture County Treasurer. Only you can see this. Closes ');
       expect(names[1]).toContain(
-        'Fixture School Board Member. Public · listed as not verified. 5 days to file. closes ',
+        'Fixture School Board Member. Public · listed as not verified. 5 days to file. Closes ',
       );
       expect(names[2]).toContain(
-        'Fixture Water Board Director. Public · no longer listed. closed ',
+        'Fixture Water Board Director. Public · no longer listed. Closed ',
       );
-      expect(names[3]).toContain('Fixture City Council Member. Filed · verified. closes ');
+      expect(names[3]).toContain('Fixture City Council Member. Filed · verified. Closes ');
       // A row is the way to the run plan and nothing else: no Run button anywhere.
       const panel = screen.getByRole('tabpanel');
       for (const button of within(panel).queryAllByRole('button')) {
@@ -709,7 +709,7 @@ describe('OwnProfileScreenView', () => {
     );
     // Native text: the title, and the closing line with its date.
     expect(nameOf(cards[0] ?? grid)).toContain('Fixture Library Trustee');
-    expect(nameOf(cards[0] ?? grid)).toMatch(/closes .*\b[A-Z][a-z]{2} \d{1,2}\b/);
+    expect(nameOf(cards[0] ?? grid)).toMatch(/Closes .*\b[A-Z][a-z]{2} \d{1,2}\b/);
     expect(nativeWords(grid)).toContain('Fixture Library Trustee');
     expect(nativeWords(grid)).toContain('Fixture Parks Commissioner');
     // No canvas: a card's words are drawn by no svg.
@@ -725,7 +725,7 @@ describe('OwnProfileScreenView', () => {
     ).toHaveLength(7);
     expect(seven.querySelectorAll('svg text')).toHaveLength(0);
     // The last words of a line are kept together by a space that does not break.
-    expect(nativeWords(seven).replaceAll('\u00a0', ' ')).toContain('filing deadline not known yet');
+    expect(nativeWords(seven).replaceAll('\u00a0', ' ')).toContain('Filing deadline not known yet');
   });
 
   it('bookmarks as thumbnails on a wide grid', () => {

@@ -787,6 +787,8 @@ export const OfficeSummarySchema = z
     placeholder: z.boolean(),
     completeness: z.enum(['complete', 'partial', 'minimal']).nullable(),
     partisan: z.boolean().nullable(),
+    /** offices.party_selection: how a party seat is filled; null for every other office. */
+    partySelection: PartySelectionSchema.nullable(),
     seats: z.number().int(),
     /** False when the number of seats is not known: `seats` is then 1 and says nothing (D-1111). */
     seatsKnown: z.boolean(),
@@ -1449,7 +1451,6 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    * and for a state whose page is not confirmed.
    */
   voterInfoUrl: nullableText,
-  partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(
       z.object({

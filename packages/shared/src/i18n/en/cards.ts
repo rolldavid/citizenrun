@@ -25,6 +25,9 @@ export const cards = {
     none: 'Election not known yet',
     filingClosed: 'Filing has closed',
     ended: 'Ended {{date}}',
+    // A party seat that no election fills.
+    caucus: 'Filled at a party caucus',
+    partyMeeting: 'Filled at a party meeting',
   },
   // The figure tile of an office whose government ended: no pay, no votes, no day count.
   ended: {
@@ -156,6 +159,12 @@ export const cards = {
     filing: 'Filing',
     noneSet: 'none set',
     nextElection: 'Next election',
+    // A party seat that no election fills: the label over the words.
+    filledAt: 'Filled at',
+    caucus: 'a party caucus',
+    partyMeeting: 'a party meeting',
+    office: 'Office',
+    retired: 'no longer listed',
     payYear: 'Pays a year',
     payMonth: 'Pays a month',
     payMeeting: 'Pays per meeting',
@@ -362,6 +371,9 @@ export const cards = {
     opensIn_other: 'Filing opens in {{count}} days.',
     deadlineClosed: 'Filing is closed.',
     noElection: 'Next election not known yet.',
+    caucus: 'Filled at a party caucus, not by filing.',
+    partyMeeting: 'Filled at a party meeting, not by filing.',
+    retired: 'This office is no longer listed.',
     governmentEnded: 'This government ended on {{date}}. No one can run for this office.',
     nobodyRan: 'Nobody ran in {{year}}.',
     wonBy_one: 'The last election was won by {{count, number}} vote.',
