@@ -12,8 +12,12 @@ import { SafeUrlSchema, SourceKeySchema, text } from './common.ts';
 // follows, to somebody else: a father to his son. Two pages of one person are only untidy. So a pair
 // needs a proof, and even then nothing may speak against it (D-1167).
 
-/** What shows two records to be one person: one official number, or a page that says so. */
-export const PAIR_PROOFS = ['shared_id', 'official_page'] as const;
+/**
+ * What shows two records to be one person: one official number, a page that says so, or the seat: both
+ * came into an office of one seat within a week, and nobody else is in it. The last one is not taken
+ * from the file: the loader reads it from its own rows (heldByOne).
+ */
+export const PAIR_PROOFS = ['shared_id', 'official_page', 'one_seat'] as const;
 export type PairProof = (typeof PAIR_PROOFS)[number];
 
 /** `<key that goes>|<key that stays>`. */
@@ -27,7 +31,10 @@ export const BPersonMergeSchema = z
     source_key: text(1201),
     old_key: SourceKeySchema,
     new_key: SourceKeySchema,
-    /** `shared_id`: one official number stands in both records. `official_page`: a page says so. */
+    /**
+     * `shared_id`: one official number stands in both records. `official_page`: a page says so.
+     * `one_seat`: both hold the one seat of an office, which needs no source of its own.
+     */
     proof: z.enum(PAIR_PROOFS).nullable(),
     source_url: SafeUrlSchema.nullable(),
     quote: text(2000).nullable(),
@@ -41,10 +48,10 @@ export const BPersonMergeSchema = z
   .refine((row) => row.old_key !== row.new_key, 'a pair is of two keys')
   .refine(
     (row) =>
-      (row.proof === null) === (row.source_url === null) &&
-      (row.proof === null) === (row.quote === null) &&
-      (row.proof !== null || row.former_surname === null),
-    'a proof has its source and its words, and nothing else has them',
+      (row.source_url === null) === (row.quote === null) &&
+      (row.proof === 'one_seat' || (row.proof === null) === (row.quote === null)) &&
+      (row.former_surname === null || row.proof === 'shared_id' || row.proof === 'official_page'),
+    'a proof but for the one of the seat has its source and its words, and nothing else has them',
   );
 export type BPersonMerge = z.infer<typeof BPersonMergeSchema>;
 
@@ -55,6 +62,10 @@ export type PairSeat = {
   /** The first and the last day, `YYYY-MM-DD`; null when not known, or still in the seat. */
   readonly since: string | null;
   readonly until: string | null;
+  /** No end is on file, neither a last day nor the end of a term that is over. */
+  readonly open: boolean;
+  /** The office has one seat, which is known, and nobody but the two of the pair is in it. */
+  readonly onlySeat: boolean;
 };
 
 /** One of the two records: its name as written and in its columns, and every seat it has. */
@@ -166,6 +177,25 @@ function apartAtOneTime(a: readonly PairSeat[], b: readonly PairSeat[]): boolean
     .some((one) => ownOfB.some((other) => differentSeats(one, other) && atOneTime(one, other)));
 }
 
+/** How far apart two lists may say that one holder came into office. */
+const ONE_START_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The office whose one seat both hold since about one day; null when there is none. */
+function heldByOne(a: readonly PairSeat[], b: readonly PairSeat[]): string | null {
+  const one = a.find((seat) =>
+    b.some(
+      (other) =>
+        seat.officeKey === other.officeKey &&
+        [seat, other].every(({ open, onlySeat }) => open && onlySeat) &&
+        seat.since !== null &&
+        other.since !== null &&
+        Math.abs(Date.parse(seat.since) - Date.parse(other.since)) <= ONE_START_DAYS * DAY_MS,
+    ),
+  );
+  return one?.officeKey ?? null;
+}
+
 /** Whether there is an office in which each of the two has a first day, and they share none. */
 function otherFirstDays(a: readonly PairSeat[], b: readonly PairSeat[]): boolean {
   const days = (seats: readonly PairSeat[], office: string): string[] =>
@@ -189,11 +219,17 @@ export function pairDoubt(
   if (pair.proof === null) {
     return 'not_proven';
   }
+  const bySeat = pair.proof === 'one_seat';
+  const office = bySeat ? heldByOne(a.seats, b.seats) : null;
+  if (bySeat && office === null) {
+    return 'not_proven';
+  }
   if (!canBeOne(readName(a), readName(b), pair.formerSurname, pair.nicknames)) {
-    return 'two_people';
+    return bySeat ? 'not_proven' : 'two_people';
   }
   if (apartAtOneTime(a.seats, b.seats)) {
     return 'other_seat';
   }
-  return otherFirstDays(a.seats, b.seats) ? 'other_term' : null;
+  const elsewhere = a.seats.filter(({ officeKey }) => officeKey !== office);
+  return otherFirstDays(elsewhere, b.seats) ? 'other_term' : null;
 }

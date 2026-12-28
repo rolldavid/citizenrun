@@ -11,10 +11,11 @@ import {
 import type { BPersonMerge } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fixtureVersion,
   getTestDb,
+  insertDataBundle,
   insertPost,
   insertRemovalRequest,
   insertUser,
@@ -24,8 +25,8 @@ import {
   zzGeometry,
 } from '../testing/index.ts';
 import type { FixtureRows, LoadFixtureOptions } from '../testing/index.ts';
-import { JOINED_PEOPLE_MAX, takeBackPersonMerge } from './join-people.ts';
-import { revertBundle } from './revert.ts';
+import { JOINED_PEOPLE_MAX, allowPersonPair, takeBackPersonMerge } from './join-people.ts';
+import { revertBundle, revertTogether } from './revert.ts';
 import { clearStaging } from './stage.ts';
 import { liftTakedown, takeDown } from './takedown.ts';
 
@@ -46,6 +47,8 @@ type Who = {
   rosterOnly?: boolean;
   /** Office key to first day; one seat with no known day by default. */
   seats?: Record<string, string | null>;
+  /** What else the row of each of their seats says. */
+  holding?: Record<string, unknown>;
 };
 
 type Edition = {
@@ -55,6 +58,13 @@ type Edition = {
   facts?: Record<string, unknown>[];
   links?: Record<string, unknown>[];
   terms?: Record<string, unknown>[];
+  /** What the row of the first office says of its seats. */
+  office?: {
+    seats?: number;
+    seats_known?: boolean;
+    body_size?: number | null;
+    placeholder?: boolean;
+  };
 };
 
 const slugOf = (key: string): string => `alex-example-${key.replace(/[^a-z0-9]/gu, '').slice(-24)}`;
@@ -110,8 +120,12 @@ function files(edition: Edition): FixtureRows {
         cash_on_hand_cents: null,
         cash_as_of: null,
         cash_source_url: null,
+        ...one.holding,
       });
     }
+  }
+  for (const row of rows.offices ?? []) {
+    Object.assign(row, row.source_key === SEAT ? edition.office : {});
   }
   if (edition.pairs !== undefined) {
     rows.person_merges = edition.pairs.map((row) => ({ ...row }));
@@ -329,6 +343,76 @@ async function saidOf(key: string): Promise<string[]> {
     'objects',
   );
   return rows.map((row) => row.said).sort();
+}
+
+/** The keys of whoever holds the first office, one for each row. */
+async function holders(): Promise<string[]> {
+  const rows = await getTestDb().execute<{ key: string }>(
+    sql`select p.source_key as key from officeholders h join people p on p.id = h.person_id
+        join offices o on o.id = h.office_id where o.source_key = ${SEAT} order by 1`,
+    'objects',
+  );
+  return rows.map((row) => row.key);
+}
+
+/** Claims the page of `key`, at the time given or now. */
+async function claim(key: string, status: string, when: Date | null = null): Promise<void> {
+  const user = await insertUser(getTestDb());
+  await getTestDb().execute(
+    sql`insert into claims (id, user_id, person_id, website, sender_email, code, status, created_at)
+        values (${newId()}::uuid, ${user.id}::uuid, ${civicId('people', key)}::uuid,
+                'https://alex.example.test', 'owner@example.test', 'ABCD', ${status},
+                coalesce(${when?.toISOString() ?? null}::timestamptz, now()))`,
+  );
+}
+
+type Correction = {
+  type: string;
+  key: string;
+  person: string;
+  status?: 'released' | 'carried' | 'withdrawn';
+};
+
+/** An admin's hold on an item of money or record. */
+async function hold({ type, key, person, status }: Correction): Promise<void> {
+  const target = type === 'topic_line' || key.endsWith('|*') ? null : newId();
+  await getTestDb().execute(
+    sql`insert into record_holds (id, target_type, target_id, person_id, issue_id, measure_id, target_key,
+                                  placed_by, status, released_at, release_reason)
+        values (${newId()}::uuid, ${type}, ${target}::uuid, ${civicId('people', person)}::uuid,
+                ${type === 'topic_line' ? 'housing' : null}, ${type === 'member_vote' ? newId() : null}::uuid,
+                ${key}, 'admin', ${status === undefined ? 'active' : 'released'},
+                ${status === undefined ? null : at(0).toISOString()}::timestamptz,
+                ${status === undefined ? null : 'admin'})`,
+  );
+}
+
+/** An admin's correction of an item of money or record: it is withdrawn. */
+async function correct({ type, key, person, status }: Correction): Promise<void> {
+  const carried = status === 'carried' ? (await insertDataBundle(getTestDb(), {})).id : null;
+  await getTestDb().execute(
+    sql`insert into record_overrides (id, target_type, target_id, person_id, target_key, action, value,
+                                      status, retired_at, retire_reason, retired_by_bundle_id)
+        values (${newId()}::uuid, ${type}, ${newId()}::uuid, ${civicId('people', person)}::uuid, ${key},
+                'withdraw', '{"action": "withdraw"}'::jsonb,
+                ${status === undefined ? 'active' : 'retired'},
+                ${status === undefined ? null : at(0).toISOString()}::timestamptz,
+                ${status === undefined ? null : status === 'carried' ? 'carried_by_bundle' : 'withdrawn'},
+                ${carried}::uuid)`,
+  );
+}
+
+/** The holds and corrections in force, by key, with the row and the person each is of. */
+async function inForce(): Promise<Record<string, unknown>[]> {
+  return getTestDb().execute(
+    sql`select c.of, c.target_key as key, c.target_id as row, p.source_key as person
+        from (select 'hold' as of, target_key, target_id, person_id from record_holds where status = 'active'
+              union all
+              select 'correction', target_key, target_id, person_id from record_overrides
+              where status = 'active') c
+        left join people p on p.id = c.person_id order by 1, 2`,
+    'objects',
+  );
 }
 
 const day = { [SEAT]: '2023-01-09' };
@@ -573,17 +657,14 @@ describe('a pair that cannot be followed', () => {
 });
 
 describe('a page somebody decided something about joins nobody', () => {
-  const claim = (status: string) => async (key: string) => {
-    const user = await insertUser(getTestDb());
-    await getTestDb().execute(
-      sql`insert into claims (id, user_id, person_id, website, sender_email, code, status)
-          values (${newId()}::uuid, ${user.id}::uuid, ${civicId('people', key)}::uuid,
-                  'https://alex.example.test', 'owner@example.test', 'ABCD', ${status})`,
-    );
-  };
+  const LINK = (key: string) => ({
+    type: 'finance_link',
+    key: `${key}|ZZ:FIX001|2025`,
+    person: key,
+  });
   const decisions: [string, (key: string) => Promise<unknown>][] = [
-    ['a claim that waits', claim('pending')],
-    ['a claim that was granted', claim('approved')],
+    ['a claim that waits', (key) => claim(key, 'pending')],
+    ['a claim that was granted', (key) => claim(key, 'approved')],
     [
       'an account that has the page',
       async (key) => {
@@ -612,6 +693,17 @@ describe('a page somebody decided something about joins nobody', () => {
           targetId: civicId('people', key),
         }),
     ],
+    ['a money link an admin withdrew', (key) => correct(LINK(key))],
+    ['the same, since the files carry it', (key) => correct({ ...LINK(key), status: 'carried' })],
+    ['a hold on a money link', (key) => hold(LINK(key))],
+    [
+      'a hold on a vote of theirs',
+      (key) => hold({ type: 'member_vote', key: `zz:fixture-roll-1|${key}`, person: key }),
+    ],
+    [
+      'a hold on an item whose key does not name them',
+      (key) => hold({ type: 'person_document', key: 'doc:zz-fixture:1', person: key }),
+    ],
   ];
   it.each(
     decisions.flatMap(([what, decide]) =>
@@ -624,6 +716,104 @@ describe('a page somebody decided something about joins nobody', () => {
     expect(result.stats.refused_rows?.person_merges).toEqual({ decided: 1 });
     expect((await page(OLD)).to).toBeNull();
     expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+  });
+});
+
+describe('two lists of one office name one holder', () => {
+  const ONE_SEAT = { ...BARE, proof: 'one_seat' } as const;
+  const mayor = { seats: 1, seats_known: true, body_size: null };
+  type Shape = { old?: Partial<Who>; now?: Partial<Who>; office?: Edition['office']; more?: Who[] };
+  const editions = ({
+    old = {},
+    now = {},
+    office = mayor,
+    more = [],
+  }: Shape): [Edition, Edition] => {
+    const first: Who = { key: OLD, seats: { [SEAT]: '2023-01-09' }, ...old };
+    const second: Who = { key: NEW, seats: { [SEAT]: '2023-01-15' }, ...now };
+    return [
+      { who: [first, second, ...more], office },
+      { who: [second, ...more], office, pairs: [pair(OLD, NEW, ONE_SEAT)] },
+    ];
+  };
+
+  it('and are joined by the seat itself, also once the office has more seats', async () => {
+    const [both, next] = editions({ now: { name: 'Alex B. Example' } });
+    expect(await refusalOf(both, next)).toEqual({});
+    await expectJoined();
+    await load(2, { ...next, office: { seats: 5, seats_known: true } });
+    await expectJoined();
+  });
+
+  it.each<[string, Shape]>([
+    ['the office has two seats', { office: { seats: 2, seats_known: true } }],
+    ['nobody knows how many seats it has', { office: { seats: 1, seats_known: false } }],
+    ['the first day of one is missing', { old: { seats: { [SEAT]: null } } }],
+    ['the first days are eight days apart', { now: { seats: { [SEAT]: '2023-01-17' } } }],
+    ['one of them has left', { old: { holding: { until: '2026-12-31' } } }],
+    ['the term of one is over', { old: { holding: { term_end: '2027-01-04' } } }],
+    [
+      'the term of one ended by law',
+      {
+        old: {
+          holding: {
+            term_ended_on: '2027-01-04',
+            field_meta: {
+              term_ended_on: {
+                source_url: 'https://example.test/law',
+                quote: 'the term ends on 4 January',
+                confidence: 'high',
+                checked_at: CHECKED,
+              },
+            },
+          },
+        },
+      },
+    ],
+    [
+      'the office stands for a board nobody has counted',
+      {
+        office: { ...mayor, placeholder: true },
+        old: { name: 'A. Example' },
+        now: { seats: { [SEAT]: '2023-01-09' } },
+      },
+    ],
+    ['the office is one seat of a board of seven', { office: { ...mayor, body_size: 7 } }],
+    ['a third one is in the office', { more: [{ key: MIDDLE, seats: { [SEAT]: '2020-01-06' } }] }],
+    ['they hold two offices', { old: { seats: { [OTHER_SEAT]: '2023-01-09' } } }],
+    ['the names are of two people', { old: { name: 'Mary Example' } }],
+    ['one name has a suffix', { now: { name: 'Alex Example Jr.' } }],
+  ])('but not where %s', async (_, shape) => {
+    expect(await refusalOf(...editions(shape))).toEqual({ not_proven: 1 });
+    expect((await page(OLD)).to).toBeNull();
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+  });
+
+  it('nor where a third one was in the office until this edition', async () => {
+    const [both, next] = editions({});
+    const third: Who = { key: MIDDLE, seats: { [SEAT]: null } };
+    expect(await refusalOf({ ...both, who: [...both.who, third] }, next)).toEqual({
+      not_proven: 1,
+    });
+  });
+
+  it('nor where somebody decided something about one of the pages', async () => {
+    const [both, next] = editions({});
+    await load(0, both);
+    await claim(OLD, 'pending');
+    const { result } = await load(1, next);
+    expect(result.stats.refused_rows?.person_merges).toEqual({ decided: 1 });
+  });
+});
+
+describe('a pair with nothing decided any more', () => {
+  it('is joined: a hold was released and a correction taken back', async () => {
+    await load(0, BOTH);
+    const link = { type: 'finance_link', key: `${OLD}|ZZ:FIX001|2025`, person: OLD };
+    await hold({ ...link, status: 'released' });
+    await correct({ ...link, status: 'withdrawn' });
+    await load(1, SECOND);
+    await expectJoined();
   });
 });
 
@@ -883,6 +1073,316 @@ describe('a pair that was wrong', () => {
   });
 });
 
+describe('an edition whose pair was parted before it is undone', () => {
+  const says = {
+    facts: [fact(OLD, 'Farmer'), fact(NEW, 'Teacher')],
+    links: [link(OLD, 'farmer'), link(NEW, 'teacher')],
+    terms: [term(OLD, '1991'), term(NEW, '2015')],
+  };
+  const FATHERS = ['1991', 'Farmer', 'https://farmer.example.test/'];
+  const SONS = ['2015', 'Teacher', 'https://teacher.example.test/'];
+  type Ways = [string, (first: string) => Promise<unknown>];
+  const ways: Ways[] = [
+    [
+      'by an admin',
+      async (first) => {
+        await takeBack(2);
+        await revertBundle(getTestDb(), first, at(3));
+      },
+    ],
+    [
+      'by a later edition, which is undone with it',
+      async (first) => {
+        const { bundleId } = await load(2, { ...BOTH, ...says });
+        await revertTogether(getTestDb(), [first, bundleId], at(3));
+      },
+    ],
+  ];
+
+  it.each(ways)('gives everybody their seat and their page back: %s', async (_, part) => {
+    await load(0, { ...BOTH, ...says });
+    const { bundleId } = await load(1, { ...SECOND, ...says });
+    await expectJoined();
+    await part(bundleId);
+    await expectApart(false);
+    expect(await holders()).toEqual([OLD, NEW]);
+    expect(await saidOf(OLD)).toEqual(FATHERS);
+    expect(await saidOf(NEW)).toEqual(SONS);
+    const { result } = await load(4, { ...BOTH, ...says });
+    expect(result.status).toBe('loaded');
+    expect(await holders()).toEqual([OLD, NEW]);
+  });
+
+  it.each(ways)(
+    'leaves the holder a page where only the first was on file: %s',
+    async (_, part) => {
+      await load(0, FIRST);
+      const { bundleId } = await load(1, SECOND);
+      await part(bundleId);
+      expect(await page(OLD)).toMatchObject(LIVE);
+      expect(await page(NEW)).toMatchObject({ to: null, retired: true });
+      expect(await holders()).toEqual([OLD]);
+    },
+  );
+
+  it('gives both their seats where the edition that parted them stands', async () => {
+    await load(0, BOTH);
+    const { bundleId } = await load(1, SECOND);
+    await load(2, BOTH);
+    await revertBundle(getTestDb(), bundleId, at(3));
+    await expectApart(false);
+    expect(await holders()).toEqual([OLD, NEW]);
+  });
+
+  it('gives back a past term that a later edition had dropped, when that one alone is undone', async () => {
+    // Many others stay, or the edition is refused for what it lacks.
+    const others = Array.from({ length: 40 }, (_, n) => term(NEW, String(1950 + n)));
+    await load(0, { ...BOTH, terms: [term(OLD, '1991'), ...others] });
+    await load(1, { ...SECOND, terms: [term(OLD, '1991'), ...others] });
+    const { result, bundleId } = await load(2, { ...SECOND, terms: others });
+    expect(result.status).toBe('loaded');
+    expect(await saidOf(NEW)).not.toContain('1991');
+    await takeBack(3);
+    await revertBundle(getTestDb(), bundleId, at(4));
+    expect(await saidOf(OLD)).toEqual(['1991']);
+    expect(await saidOf(NEW)).not.toContain('1991');
+  });
+
+  it('leaves the seat with the third page an admin has sent both to', async () => {
+    const third: Who = { key: MIDDLE, seats: {} };
+    await load(0, { who: [...FIRST.who, third] });
+    const { bundleId } = await load(1, { ...SECOND, who: [...SECOND.who, third] });
+    const [merged, stands] = [civicId('people', NEW), civicId('people', MIDDLE)];
+    const db = getTestDb();
+    await db.execute(
+      sql`update people set merged_into = ${stands}::uuid, retired_at = now() where id = ${merged}::uuid`,
+    );
+    await db.execute(
+      sql`update officeholders set person_id = ${stands}::uuid where person_id = ${merged}::uuid`,
+    );
+    await revertBundle(db, bundleId, at(3));
+    expect(await page(OLD)).toMatchObject({ to: NEW, retired: true });
+    expect(await holders()).toEqual([MIDDLE]);
+  });
+});
+
+describe('an edition that parted two people is undone', () => {
+  const parted = async () => {
+    const db = getTestDb();
+    await load(0, BOTH);
+    const [mine, both] = [await insertUser(db), await insertUser(db)];
+    await follow(mine.id, OLD);
+    await follow(both.id, OLD);
+    await follow(both.id, NEW);
+    const tagged = await post(mine.id);
+    await tag(tagged, OLD);
+    const first = await load(1, SECOND);
+    const second = await load(2, { ...BOTH, terms: [term(OLD, '1991')] });
+    expect(await recorded()).toEqual({ joins: 0, splits: 1 });
+    await expectApart(false);
+    return { first, second, mine: mine.id, both: both.id, tagged };
+  };
+
+  it('and the join stands again, with the forward and the followers', async () => {
+    const { first, second, mine, both, tagged } = await parted();
+    const between = await insertUser(getTestDb());
+    await follow(between.id, OLD);
+    await revertBundle(getTestDb(), second.bundleId, at(3));
+    await expectJoined();
+    expect(await recorded()).toEqual({ joins: 1, splits: 0 });
+    expect(await holders()).toEqual([NEW]);
+    expect(await followersOf(OLD)).toEqual([]);
+    expect(await followersOf(NEW)).toEqual([mine, both, between.id].sort());
+    expect(await tagsOf(NEW)).toEqual([tagged]);
+    const again = await load(4, SECOND);
+    expect(again.result.stats.refused_rows?.person_merges).toEqual({});
+    await expectJoined();
+    // It is the join of the first edition, and goes with it.
+    await revertTogether(getTestDb(), [first.bundleId, again.bundleId], at(5));
+    await expectApart(false);
+    expect(await holders()).toEqual([OLD, NEW]);
+    expect(await followersOf(OLD)).toEqual([mine, both, between.id].sort());
+    expect(await followersOf(NEW)).toEqual([both]);
+  });
+
+  it('but not a parting by an admin', async () => {
+    await load(0, BOTH);
+    await load(1, SECOND);
+    await takeBack(2);
+    const { bundleId } = await load(3, BOTH);
+    await revertBundle(getTestDb(), bundleId, at(4));
+    expect(await recorded()).toEqual({ joins: 0, splits: 1 });
+    const { result } = await load(5, SECOND);
+    expect(result.stats.refused_rows?.person_merges).toEqual({ taken_back: 1 });
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['claimed the first page', () => claim(OLD, 'pending', at(3))],
+    [
+      'took one page down',
+      async () => {
+        await suppress('people', NEW);
+        await getTestDb().execute(
+          sql`update suppressions set created_at = ${at(3).toISOString()}::timestamptz`,
+        );
+      },
+    ],
+    [
+      'corrected the first page',
+      () =>
+        getTestDb().execute(
+          sql`update people set overrides = '{"name": {"role": "admin"}}'::jsonb where source_key = ${OLD}`,
+        ),
+    ],
+    [
+      'stood in one contest with the other',
+      async () => {
+        await run(OLD, OTHER_SEAT, 'democratic');
+        await run(NEW, OTHER_SEAT, 'republican');
+      },
+    ],
+  ])('nor where somebody has since %s', async (_, since) => {
+    const { second } = await parted();
+    await since();
+    await revertBundle(getTestDb(), second.bundleId, at(4));
+    expect((await page(OLD)).to).toBeNull();
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+  });
+});
+
+describe('an admin says that a parted pair is one person after all', () => {
+  const allow = async (minute: number) => {
+    const admin = await insertUser(getTestDb(), { role: 'admin' });
+    const answer = await getTestDb().transaction((tx) =>
+      allowPersonPair(tx, {
+        personIds: [civicId('people', NEW), civicId('people', OLD)],
+        adminId: admin.id,
+        now: at(minute),
+      }),
+    );
+    return { admin: admin.id, answer };
+  };
+  const lines = () =>
+    getTestDb().execute(
+      sql`select admin_id, target from admin_actions where action = 'person.pair_allowed'`,
+      'objects',
+    );
+  const people = { fromPersonId: civicId('people', OLD), toPersonId: civicId('people', NEW) };
+
+  it('and the page that had gone forwards again at once', async () => {
+    await load(0, BOTH);
+    const user = await insertUser(getTestDb());
+    await follow(user.id, OLD);
+    await load(1, SECOND);
+    await takeBack(2);
+    await expectApart();
+    const { admin, answer } = await allow(3);
+    expect(answer).toEqual({ ...people, joined: true });
+    await expectJoined();
+    expect(await followersOf(NEW)).toEqual([user.id]);
+    expect(await recorded()).toEqual({ joins: 1, splits: 0 });
+    expect(await lines()).toEqual([
+      {
+        admin_id: admin,
+        target: {
+          type: 'person',
+          id: people.fromPersonId,
+          other_id: people.toPersonId,
+          joined: true,
+        },
+      },
+    ]);
+    const { result } = await load(4, SECOND);
+    expect(result.stats.refused_rows?.person_merges).toEqual({});
+    await expectJoined();
+  });
+
+  it('and the next edition with the pair joins two that both stand', async () => {
+    await load(0, BOTH);
+    await load(1, SECOND);
+    await load(2, BOTH);
+    expect((await allow(3)).answer).toEqual({ ...people, joined: false });
+    await expectApart(false);
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+    const { result } = await load(4, SECOND);
+    expect(result.stats.joined_people).toEqual({ joined: 1, separated: 0 });
+    await expectJoined();
+  });
+
+  it('and nothing happens to two who were never parted, or whom an admin split by hand', async () => {
+    await load(0, BOTH);
+    expect((await allow(1)).answer).toBeNull();
+    await getTestDb().execute(
+      sql`insert into person_merges (id, kind, from_person_id, to_person_id, moved)
+          values (${newId()}::uuid, 'split', ${people.toPersonId}::uuid, ${people.fromPersonId}::uuid,
+                  '{"candidacy_ids": ["x"]}'::jsonb)`,
+    );
+    expect((await allow(2)).answer).toBeNull();
+    expect(await recorded()).toEqual({ joins: 0, splits: 1 });
+    expect(await lines()).toEqual([]);
+  });
+});
+
+describe('what comes to the page that goes while the edition is loaded', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('goes on to the page that stands, and back when they are parted', async () => {
+    const db = getTestDb();
+    await load(0, BOTH);
+    const [early, late, both] = [await insertUser(db), await insertUser(db), await insertUser(db)];
+    await follow(early.id, OLD);
+    await follow(both.id, NEW);
+    const tagged = await post(late.id);
+    const written: Promise<unknown>[] = [];
+    const transaction = db.transaction.bind(db);
+    const during = async () => {
+      await follow(late.id, OLD);
+      await follow(both.id, OLD);
+      await tag(tagged, OLD);
+      return insertRemovalRequest(db, { targetType: 'person', targetId: civicId('people', OLD) });
+    };
+    const log = {
+      info: (event: string, fields?: Record<string, unknown>) => {
+        if (event === 'bundle.load_progress' && fields?.step === 'merge_committed') {
+          written.push(during());
+          // What the load writes last waits for it, however slow the machine is.
+          vi.spyOn(db, 'transaction').mockImplementation(async (...args) => {
+            await Promise.all(written);
+            return transaction(...args);
+          });
+        }
+      },
+      warn: () => undefined,
+      error: () => undefined,
+    };
+    await load(1, SECOND, { log: log as unknown as NonNullable<LoadFixtureOptions['log']> });
+    expect(written).toHaveLength(1);
+    await expectJoined();
+    expect(await followersOf(OLD)).toEqual([]);
+    expect(await followersOf(NEW)).toEqual([early.id, late.id, both.id].sort());
+    expect(await tagsOf(NEW)).toEqual([tagged]);
+    expect(
+      await one(sql`select target_id as id from removal_requests where target_type = 'person'`),
+    ).toEqual({ id: civicId('people', NEW) });
+    await takeBack(2);
+    expect(await followersOf(OLD)).toEqual([early.id, late.id, both.id].sort());
+    expect(await followersOf(NEW)).toEqual([both.id]);
+    expect(await tagsOf(OLD)).toEqual([tagged]);
+  });
+
+  it('goes on with the next load where it came later still', async () => {
+    await load(0, BOTH);
+    await load(1, SECOND);
+    const user = await insertUser(getTestDb());
+    await follow(user.id, OLD);
+    await load(2, { who: SECOND.who });
+    expect(await followersOf(NEW)).toEqual([user.id]);
+    expect(await followersOf(OLD)).toEqual([]);
+  });
+});
+
 describe('what was taken down while two were one stays down for both', () => {
   const WITH_SITES: Edition = {
     who: [
@@ -984,6 +1484,102 @@ describe('what was taken down while two were one stays down for both', () => {
     ).toEqual([]);
     expect(await lines()).toEqual([line]);
   });
+
+  it.each(undone)('a seat, whatever first day each record knows: parted %s', async (_, part) => {
+    const from = (since: string | null): Edition => ({
+      who: [
+        { key: OLD, seats: { [SEAT]: since }, website: 'https://one.example.test' },
+        WITH_SITES.who[1] ?? SECOND.who[0] ?? { key: NEW },
+      ],
+    });
+    await load(0, from(null));
+    await run(OLD, OTHER_SEAT);
+    await load(1, { ...SECOND, who: WITH_SITES.who.slice(1) });
+    await expectJoined();
+    await suppress('officeholders', officeholderKey(SEAT, NEW, '2023-01-09'));
+    await getTestDb().transaction((tx) =>
+      takeDown(tx, { table: 'officeholders', keys: [], now: at(2) }),
+    );
+    await part();
+    for (const [minute, since] of [
+      [4, null],
+      [5, '2023-01-09'],
+      [6, '2023-02-01'],
+    ] as const) {
+      await load(minute, from(since));
+      expect(await holders()).not.toContain(OLD);
+    }
+  });
+
+  it.each(undone)('a correction of money or record: parted %s', async (_, part) => {
+    await join();
+    const link = (key: string) => `${key}|ZZ:FIX001|2025`;
+    const vote = (key: string) => `zz:fixture-roll-1|${key}`;
+    await correct({ type: 'finance_link', key: link(NEW), person: NEW });
+    await correct({
+      type: 'person_quote',
+      key: `${NEW}|housing|0123456789abcdef`,
+      person: NEW,
+      status: 'withdrawn',
+    });
+    await hold({ type: 'finance_link', key: link(OLD), person: NEW });
+    await hold({ type: 'claim', key: `${NEW}|*`, person: NEW });
+    await hold({ type: 'member_vote', key: vote(NEW), person: NEW });
+    const before = await inForce();
+    const rollCall = before.find((row) => row.key === vote(NEW))?.row;
+    await part();
+    const rows = await inForce();
+    expect(rows.map(({ of, key }) => [of, key])).toEqual([
+      ['correction', link(OLD)],
+      ['correction', link(NEW)],
+      ['hold', `${OLD}|*`],
+      ['hold', link(OLD)],
+      ['hold', `${NEW}|*`],
+      ['hold', link(NEW)],
+      ['hold', vote(OLD)],
+      ['hold', vote(NEW)],
+    ]);
+    expect(rows.find(({ of, key }) => of === 'correction' && key === link(OLD))).toMatchObject({
+      row: civicId('finance_filer_links', link(OLD)),
+      person: OLD,
+    });
+    expect(rows.find(({ key }) => key === vote(OLD))).toMatchObject({ row: rollCall, person: OLD });
+    expect(rows.find(({ key }) => key === `${OLD}|*`)).toMatchObject({ row: null, person: OLD });
+    expect(await lines()).toEqual([line]);
+  });
+
+  it.each(undone)(
+    'a photo two requests are about, while one of them stands: parted %s',
+    async (_, part) => {
+      const db = getTestDb();
+      await join();
+      const [first, second] = [
+        await insertRemovalRequest(db, { targetType: 'person', targetId: civicId('people', NEW) }),
+        await insertRemovalRequest(db, { targetType: 'person', targetId: civicId('people', NEW) }),
+      ];
+      await suppress('people', NEW, 'photo_key', first.id);
+      await part();
+      const of = () =>
+        db.execute(
+          sql`select target_key as key, request_id as id from suppressions where field = 'photo_key' order by 1`,
+          'objects',
+        );
+      expect(await of()).toEqual([
+        { key: OLD, id: first.id },
+        { key: NEW, id: first.id },
+      ]);
+      const kept = { table: 'people', key: NEW, field: 'photo_key', reason: 'photo_removal' };
+      await db.transaction((tx) =>
+        liftTakedown(tx, { requestId: first.id, kept: [{ ...kept, requestId: second.id }] }),
+      );
+      expect(await of()).toEqual([
+        { key: OLD, id: second.id },
+        { key: NEW, id: second.id },
+      ]);
+      await db.transaction((tx) => liftTakedown(tx, { requestId: second.id }));
+      expect(await of()).toEqual([]);
+    },
+  );
 
   it('and nothing is written where nothing was taken down', async () => {
     await join();

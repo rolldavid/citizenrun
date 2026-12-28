@@ -22,6 +22,7 @@ describe('SYSTEM_ADMIN_ACTIONS', () => {
       'restore.reconcile',
       'admin.break_glass',
       'person.parted_kept_down',
+      'person.pair_allowed',
     ]);
     expect(new Set(SYSTEM_ADMIN_ACTIONS).size).toBe(SYSTEM_ADMIN_ACTIONS.length);
     const listed: readonly string[] = SYSTEM_ADMIN_ACTIONS;

@@ -642,7 +642,10 @@ describe('a filing of one of two people who were one for a while', () => {
       'an admin took it back',
       (tx, mergeId) => takeBackPersonMerge(tx, { mergeId, adminId: null, now: REVERTED_AT }),
     ],
-    ['a later edition parted them', (tx, mergeId) => partPeople(tx, [mergeId], REVERTED_AT)],
+    [
+      'a later edition parted them',
+      (tx, mergeId, bundleId) => partPeople(tx, [mergeId], { bundleId, now: REVERTED_AT }),
+    ],
     [
       'the edition was undone',
       (tx, _, bundleId) => undoJoinsOf(tx, sql`array[${bundleId}::uuid]`, REVERTED_AT),

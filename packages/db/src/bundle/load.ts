@@ -32,7 +32,7 @@ import { retireTakenDownContactPoints } from './contact-takedown.ts';
 import { HOLD_TODAY_ZONE, evaluateHolds } from './holds.ts';
 import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
-import { JOINED_PEOPLE_MAX, countJoinsOf, planJoins } from './join-people.ts';
+import { JOINED_PEOPLE_MAX, countJoinsOf, gatherLatecomers, planJoins } from './join-people.ts';
 import type { BundleReader } from './reader.ts';
 import { dropStagedSeatless } from './result-changeover.ts';
 import { clearStaging } from './stage.ts';
@@ -368,6 +368,7 @@ async function record(
       await opts.enqueue('score.issues', { scope: 'offices', officeIds }, { tx });
     }
     if (prepared.manifest.kind === 'full') {
+      await gatherLatecomers(tx);
       // The offices wait in a table since the merge, so this load loses nothing when the queue drops
       // the send because one is waiting (PIPE-loader). Sent for no office too: the map is pre-warmed
       // after it.
@@ -490,7 +491,7 @@ export async function loadBundle(
       holds.push('deadline_notices');
     }
     // A wrong pair sends a reader to somebody else: many at once wait for a look at the edition.
-    const pairs = files.has('person_merges') ? await planJoins(db, bundleId, files) : null;
+    const pairs = files.has('person_merges') ? await planJoins(db, bundleId, files, today) : null;
     if ((pairs?.joins.length ?? 0) > JOINED_PEOPLE_MAX) {
       holds.push('joined_people');
     }

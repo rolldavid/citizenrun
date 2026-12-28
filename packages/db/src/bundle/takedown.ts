@@ -3,7 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { retireTakenDownContactPoints } from './contact-takedown.ts';
 import { readEverythingNext } from './read-everything.ts';
-import { rowSuppressed } from './suppressions.ts';
+import { ANY_FIRST_DAY, rowSuppressed } from './suppressions.ts';
 
 // Takes the rows a whole-row suppression names out of the app (T-suppressions, D-1124): in the
 // admin's decision itself, and in every load, revert and filings match, which find a row that came
@@ -65,11 +65,10 @@ export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Take
   if (candidacies.length > 0) {
     await deleteCandidacies(tx, sql`${sql.param(candidacies.map(({ id }) => id))}::uuid[]`, at);
   }
-  // index: suppressions_target_key; officeholders_source_key_key
+  // index: suppressions_target_key; officeholders_source_key_key; people_source_key_key,
+  // officeholders_person
   const officeholders = await tx.execute<{ id: string }>(
-    sql`delete from officeholders h using suppressions x
-        where x.target_table = 'officeholders' and x.field = '*' and h.source_key = x.target_key
-        returning h.id`,
+    sql`delete from officeholders h where h.id in (${seatsTakenDown()}) returning h.id`,
     'objects',
   );
   // no index on the two parts of the key: takedowns are few; suppressions_target_key
@@ -89,6 +88,22 @@ export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Take
     contact_points: contactPoints,
     office_past_terms: pastTerms.length,
   };
+}
+
+/**
+ * SQL: the ids of the seats a takedown names, by their key or by the office and the person whatever the
+ * first day (ANY_FIRST_DAY).
+ */
+export function seatsTakenDown(): SQL {
+  const wide = sql`(x.target_table = 'officeholders' and x.field = '*'
+                    and right(x.target_key, ${ANY_FIRST_DAY.length}::int) = ${ANY_FIRST_DAY}::text)`;
+  return sql`select t.id from suppressions x join officeholders t on t.source_key = x.target_key
+             where x.target_table = 'officeholders' and x.field = '*'
+             union
+             select t.id from suppressions x
+             join offices o on o.source_key = split_part(x.target_key, '|', 1)
+             join officeholders t on t.office_id = o.id
+             where ${wide} and starts_with(t.source_key, rtrim(x.target_key, '*'))`;
 }
 
 /**
@@ -184,8 +199,9 @@ export async function liftTakedown(
     // index: suppressions_target_key
     await tx.execute(
       sql`update suppressions set request_id = ${kept.requestId}::uuid, reason = ${kept.reason}
-          where target_table = ${kept.table} and target_key = ${kept.key} and field = ${kept.field}
-            and request_id = ${input.requestId}::uuid`,
+          where target_table = ${kept.table} and field = ${kept.field}
+            and request_id = ${input.requestId}::uuid
+            and (target_key = ${kept.key} or ${copiedFrom(kept)})`,
     );
   }
   // no index: takedowns are few and a lift is rare
@@ -233,6 +249,36 @@ export async function liftTakedown(
       reason,
     }))
     .sort((a, b) => (`${a.table} ${a.field} ${a.key}` < `${b.table} ${b.field} ${b.key}` ? -1 : 1));
+}
+
+/**
+ * SQL: true when the suppression at hand is the one a parting wrote for the other of two people, from
+ * `kept` (person.parted_kept_down): the other request asked for both.
+ */
+function copiedFrom({ table, key }: KeptSuppression): SQL {
+  if (table !== 'people' && table !== 'officeholders') {
+    return sql`false`;
+  }
+  const [office, person] =
+    table === 'people'
+      ? [null, sql`${key}::text`]
+      : [sql`split_part(${key}::text, '|', 1)`, seatPerson(sql`${key}::text`)];
+  const [ofRow, sameOffice] =
+    office === null
+      ? [sql`target_key`, sql`true`]
+      : [seatPerson(sql`target_key`), sql`split_part(target_key, '|', 1) = ${office}`];
+  // index: people_source_key_key; no index: the lines of the audit log for partings are few
+  return sql`(${sameOffice} and ${ofRow} in (
+    select b.source_key from people a
+    join admin_actions l on l.action = 'person.parted_kept_down'
+                         and a.id::text in (l.target ->> 'id', l.target ->> 'other_id')
+    join people b on b.id::text in (l.target ->> 'id', l.target ->> 'other_id') and b.id <> a.id
+    where a.source_key = ${person}))`;
+}
+
+/** SQL: the person's key in the key of a seat, `<office key>|<person key>|<first day>`. */
+export function seatPerson(key: SQL): SQL {
+  return sql`regexp_replace(${key}, '^[^|]*[|](.*)[|][^|]*$', ${'\\1'})`;
 }
 
 /** Deletes candidacies with their filings; a declaration and a campaign link only lose the link. */

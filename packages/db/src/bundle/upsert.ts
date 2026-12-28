@@ -43,7 +43,7 @@ import { dropTakenDownContactPoints } from './contact-takedown.ts';
 import { countSeatlessKept, seatlessGivesWay } from './result-changeover.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
 import { factsStandSql } from '../sql/person-facts.ts';
-import { applyTakedowns, pastHolderSuppressed } from './takedown.ts';
+import { applyTakedowns, pastHolderSuppressed, seatsTakenDown } from './takedown.ts';
 import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
@@ -1101,8 +1101,7 @@ async function officeholdersStep(tx: Tx, bound: Bound, now: Date): Promise<void>
                        or exists (select 1 from named where named.office_id = h.office_id)))
                  or ${rowSuppressed('officeholders', sql`h.source_key`)})`,
       sql`par as (${officeParents(bound, 'officeholders')}
-            union select x.office_id from suppressions z join officeholders x on x.source_key = z.target_key
-                  where z.target_table = 'officeholders' and z.field = '*'),
+            union select x.office_id from officeholders x where x.id in (${seatsTakenDown()})),
         ended as materialized (${endedOffices(bound)}),
         named as materialized (
             select distinct o.id as office_id
@@ -1562,12 +1561,17 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   // Before any key is resolved: whoever this edition lists on their own again is on their own.
   const parted = has('people')
-    ? await partPeople(tx, await contradictedJoins(tx, ctx.bundleId), ctx.now)
+    ? await partPeople(tx, await contradictedJoins(tx, ctx.bundleId), ctx)
     : 0;
   let plan: JoinPlan | null = null;
   if (has('person_merges')) {
     await lockPairs(tx, ctx.bundleId);
-    plan = await planJoins(tx, ctx.bundleId, ctx.files);
+    plan = await planJoins(
+      tx,
+      ctx.bundleId,
+      ctx.files,
+      localDateTimeIn(HOLD_TODAY_ZONE, ctx.now).date,
+    );
   }
   if (
     has('people') ||

@@ -10,6 +10,8 @@ const seat = (over: Partial<PairSeat> = {}): PairSeat => ({
   seatLabel: null,
   since: '2023-01-09',
   until: null,
+  open: true,
+  onlySeat: false,
   ...over,
 });
 
@@ -168,6 +170,53 @@ describe('seats speak against a proof', () => {
   });
 });
 
+describe('the one seat of an office as the proof', () => {
+  const mayor = (over: Partial<PairSeat> = {}): PairSeat =>
+    seat({ officeKey: 'zz-elm-mayor', onlySeat: true, ...over });
+  const holds = (name: string, over: Partial<PairSeat> = {}, more: readonly PairSeat[] = []) =>
+    side(name, [mayor(over), ...more]);
+  const other = holds('Tess Holm', { since: '2023-01-16' });
+
+  it('shows that two lists name one holder', () => {
+    expect(doubt(holds('Tess Holm'), other, 'one_seat')).toBeNull();
+    expect(doubt(other, holds('Tess M. Holm'), 'one_seat')).toBeNull();
+    expect(doubt(holds('Bob Vale'), holds('Robert Vale'), 'one_seat')).toBeNull();
+    const earlier = mayor({ since: '2015-01-05', until: '2018-12-31', open: false });
+    expect(doubt(holds('Tess Holm', {}, [earlier]), other, 'one_seat')).toBeNull();
+  });
+
+  it.each<[string, PairSide]>([
+    [
+      'the office has more seats, or nobody knows how many',
+      holds('Tess Holm', { onlySeat: false }),
+    ],
+    ['a first day is missing', holds('Tess Holm', { since: null })],
+    ['the first days are more than seven days apart', holds('Tess Holm', { since: '2023-01-08' })],
+    ['the term of one is over', holds('Tess Holm', { open: false })],
+    ['they are in two offices', side('Tess Holm')],
+    ['one holds nothing', side('Tess Holm', [])],
+    ['the names are of two people', holds('Joan Holm')],
+    ['a middle initial differs', holds('Tess A. Holm')],
+    ['one of them has a suffix', holds('Tess Holm Jr.')],
+  ])('shows nothing where %s', (what, one) => {
+    const second = what.startsWith('a middle') ? holds('Tess B. Holm') : other;
+    expect(doubt(one, second, 'one_seat')).toBe('not_proven');
+    expect(doubt(second, one, 'one_seat')).toBe('not_proven');
+  });
+
+  it('and other seats still speak against it', () => {
+    const council = seat({ officeKey: 'zz-elm-council' });
+    const school = seat({ officeKey: 'zz-elm-school-board' });
+    expect(
+      doubt(holds('Tess Holm', {}, [council]), holds('Tess Holm', {}, [school]), 'one_seat'),
+    ).toBe('other_seat');
+    const later = seat({ officeKey: 'zz-elm-council', since: '2024-01-08' });
+    expect(
+      doubt(holds('Tess Holm', {}, [council]), holds('Tess Holm', {}, [later]), 'one_seat'),
+    ).toBe('other_term');
+  });
+});
+
 describe('BPersonMergeSchema', () => {
   const row = {
     source_key: personPairKey('list:a', 'openstates:b'),
@@ -188,6 +237,13 @@ describe('BPersonMergeSchema', () => {
     );
   });
 
+  it('takes the one seat of an office as a proof with and without a source', () => {
+    expect(BPersonMergeSchema.safeParse({ ...row, proof: 'one_seat' }).success).toBe(true);
+    expect(BPersonMergeSchema.safeParse({ ...row, ...proof, proof: 'one_seat' }).success).toBe(
+      true,
+    );
+  });
+
   it.each([
     ['another key', { source_key: 'openstates:b|list:a' }],
     ['one key twice', { source_key: 'list:a|list:a', new_key: 'list:a' }],
@@ -195,6 +251,11 @@ describe('BPersonMergeSchema', () => {
     ['a source without a proof', { source_url: 'https://example.gov/register' }],
     ['a former surname without a source', { former_surname: 'Elm' }],
     ['an unknown proof', { ...proof, proof: 'same_name' }],
+    ['a source without its words', { proof: 'one_seat', source_url: proof.source_url }],
+    [
+      'another surname on the word of the seat',
+      { ...proof, proof: 'one_seat', former_surname: 'Elm' },
+    ],
   ])('refuses %s', (_, over) => {
     expect(BPersonMergeSchema.safeParse({ ...row, ...over }).success).toBe(false);
   });
