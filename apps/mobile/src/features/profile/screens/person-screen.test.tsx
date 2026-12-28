@@ -137,6 +137,16 @@ function draw(vm: PersonViewModel, options: RenderWithProvidersOptions = {}): vo
   renderWithProviders(<PersonScreenView vm={vm} />, options);
 }
 
+/** Renders the screen as it is read in the year the fixtures' sources were checked. */
+function drawThatYear(vm: PersonViewModel): void {
+  cleanup();
+  renderWithProviders(
+    <NowOverrideContext.Provider value={new Date('2026-12-20T17:00:00.000Z')}>
+      <PersonScreenView vm={vm} />
+    </NowOverrideContext.Provider>,
+  );
+}
+
 function dataOf(vm: PersonViewModel): PersonReadyData {
   if (vm.status !== 'ready') {
     throw new Error('the fixture is not a ready state');
@@ -947,7 +957,7 @@ describe('PersonScreenView', () => {
       fixtures.personNonpartisanJudge,
       fixtures.personFusion,
     ]) {
-      draw(vm);
+      drawThatYear(vm);
       const header = screen.getByTestId('person.header');
       const link = within(header).getByTestId('person.office');
       const line = link.closest<HTMLElement>('[dir="auto"]:not([role])') ?? link;
@@ -1079,7 +1089,7 @@ describe('PersonScreenView', () => {
 
   it('the row of the office held says its term, and is never cut', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personTermEnds);
+    drawThatYear(fixtures.personTermEnds);
     openTab('posts');
     const row = screen.getByTestId('person.office-row');
     expect(within(row).getByText('County Treasurer')).toBeTruthy();
@@ -1241,7 +1251,7 @@ describe('PersonScreenView', () => {
 
   it('a name another source disputes says so under the office, before the sheet is opened', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personNameDisputed);
+    drawThatYear(fixtures.personNameDisputed);
     for (const open of [false, true]) {
       if (open) openTab('filings');
       const source = screen.getByTestId('person.term-source-county-treasurer-wren');
@@ -1255,7 +1265,7 @@ describe('PersonScreenView', () => {
 
   it('a name worked out from a result is not said to be read from a page that names the holder', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personNameResult);
+    drawThatYear(fixtures.personNameResult);
     const source = screen.getByTestId('person.term-source-county-treasurer-wren');
     expect(nameOf(source)).toBe('From the election result. Checked Nov 10.');
     fireEvent.click(source);
