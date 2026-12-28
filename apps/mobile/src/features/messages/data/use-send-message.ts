@@ -12,7 +12,10 @@ import type { InfiniteData, MutationCache, QueryClient } from '@tanstack/react-q
 import { useCallback, useMemo } from 'react';
 
 import { isAppOnline } from '@/lib/app-activity';
+import { liveSocket } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
+import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
+import { noteInserted } from '@/lib/realtime/thread-history';
 import { storage } from '@/platform/storage';
 
 import { releaseLocalPhoto } from './use-message-photo';
@@ -130,24 +133,24 @@ export function insertConfirmedMessage(
 }
 
 function putMessage(client: QueryClient, conversationId: string, message: MessageView): void {
-  client.setQueryData<InfiniteData<MessagePage, string | undefined>>(
-    getListMessagesInfiniteQueryKey(conversationId),
-    (cached) => {
-      if (cached === undefined) return cached;
-      if (cached.pages.some((page) => page.items.some((item) => item.id === message.id))) {
-        return cached;
-      }
-      const [first, ...rest] = cached.pages;
-      if (first === undefined) return cached;
-      const items = [...first.items];
-      const at = items.findIndex((item) => item.id < message.id);
-      items.splice(at === -1 ? items.length : at, 0, message);
-      return { ...cached, pages: [{ ...first, items }, ...rest] };
-    },
-  );
+  const queryKey = getListMessagesInfiniteQueryKey(conversationId);
+  const query = client.getQueryCache().find({ queryKey, exact: true });
+  client.setQueryData<InfiniteData<MessagePage, string | undefined>>(queryKey, (cached) => {
+    if (cached === undefined) return cached;
+    if (cached.pages.some((page) => page.items.some((item) => item.id === message.id))) {
+      return cached;
+    }
+    const [first, ...rest] = cached.pages;
+    if (first === undefined) return cached;
+    if (query !== undefined) noteInserted(query);
+    const items = [...first.items];
+    const at = items.findIndex((item) => item.id < message.id);
+    items.splice(at === -1 ? items.length : at, 0, message);
+    return { ...cached, pages: [{ ...first, items }, ...rest] };
+  });
 }
 
-/** Refetches every mounted conversation list (E-MSG-01, both boxes). */
+/** Refetches every loaded page of the mounted conversation lists (E-MSG-01, both boxes). */
 export function invalidateConversationLists(client: QueryClient): void {
   for (const queryKey of liveKeys.conversationLists()) {
     void client.invalidateQueries({ queryKey, refetchType: 'active' });
@@ -288,12 +291,12 @@ export function useSendMessage(conversationId: string): {
     (client, message, variables) => {
       const id = variables.conversationId ?? conversationId;
       insertConfirmedMessage(client, id, message);
-      // Its requestMessagesLeft and canSend change.
-      void client.invalidateQueries({
-        queryKey: liveKeys.conversation(id),
-        refetchType: 'active',
-      });
-      invalidateConversationLists(client);
+      // Its requestMessagesLeft and canSend change, and its row in the lists. While the socket is
+      // open the message's own event reads them.
+      if (!liveSocket.isOpen()) {
+        refreshConversation(client, id);
+        refreshConversationLists(client, id);
+      }
       storage.remove(`draft:message:${id}`);
       releaseLocalPhoto(message.id);
     },

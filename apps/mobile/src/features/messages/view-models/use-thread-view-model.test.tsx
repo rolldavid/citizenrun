@@ -784,6 +784,25 @@ describe('useThreadViewModel', () => {
     expect(routerCalls).toEqual([]);
   });
 
+  it('a thread the viewer may not read any more goes at once', async () => {
+    answer();
+    const hook = await render();
+    expect(data(hook.result.current).messages.items).toHaveLength(2);
+    // Blocked by the other member: every read of the thread is a 404.
+    answer({
+      conversation: apiError(404, 'not_found'),
+      messages: apiError(404, 'not_found'),
+    });
+    await run(() => {
+      createDispatcher(queryClient.get(), liveThread).dispatch({
+        type: 'message',
+        conversationId: ID,
+        messageId: idAt(3),
+      });
+    });
+    expect(hook.result.current).toMatchObject({ status: 'error', code: 'not_found' });
+  });
+
   it('zone', async () => {
     answer();
     const hook = await render();

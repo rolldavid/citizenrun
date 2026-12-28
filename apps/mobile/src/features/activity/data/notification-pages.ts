@@ -1,6 +1,8 @@
-import type { NotificationsPage } from '@citizenrun/shared';
-import { useListNotificationsInfinite } from '@citizenrun/shared/api';
+import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
+import { listNotifications, useListNotificationsInfinite } from '@citizenrun/shared/api';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
+
+import { listPageFn } from '@/lib/realtime/list-pages';
 
 export const ACTIVITY_PAGE_SIZE = 20; // E-NOTIF-01's default
 
@@ -8,6 +10,62 @@ export const ACTIVITY_PAGE_SIZE = 20; // E-NOTIF-01's default
 function nextCursorOf(page: { nextCursor: string | null }): string | undefined {
   return page.nextCursor ?? undefined;
 }
+
+/** What the rows of one day are grouped under (L-notification-groups); null for a row of its own. */
+function groupOf(row: NotificationView): string | null {
+  switch (row.type) {
+    case 'like':
+    case 'comment':
+    case 'repost':
+      return row.post.id;
+    case 'reply':
+      return row.parentCommentId;
+    case 'follow':
+    case 'tag':
+    case 'help_offer':
+      return '';
+    case 'new_vote':
+      return `${row.office.id}:${row.voteDate}`;
+    case 'new_money':
+      return row.office.id;
+    case 'account_notice':
+    case 'claim_decision':
+    case 'claim_prompt':
+    case 'deadline_changed':
+    case 'deadline_reminder':
+    case 'government_ends':
+    case 'holder_changed':
+    case 'new_filing':
+    case 'new_registration':
+    case 'public_declaration':
+    case 'report_outcome':
+    case 'result_certified':
+      return null;
+  }
+}
+
+const DAY_MS = 86_400_000;
+
+/** The same for a group before and after a row joins it, which gives it a new head and so a new id. */
+export function notificationKey(row: NotificationView): string {
+  const group = groupOf(row);
+  if (group === null) return row.id;
+  // The UTC day of the id's time, a version 7 uuid's first 48 bits.
+  const day = Math.floor(parseInt(row.id.replace(/-/g, '').slice(0, 12), 16) / DAY_MS);
+  return `${row.type}:${group}:${String(day)}`;
+}
+
+const notificationPageFn = listPageFn<NotificationView, NotificationsPage>({
+  read: async (cursor, signal) => {
+    const page = await listNotifications(
+      { limit: ACTIVITY_PAGE_SIZE, ...(cursor === undefined ? {} : { cursor }) },
+      { signal },
+    );
+    return page as NotificationsPage; // the response's schema; see below
+  },
+  keyOf: notificationKey,
+  rankOf: (row) => row.id,
+});
 
 /**
  * E-NOTIF-01, page by page. Typed as the shared schema's page: the generated model marks every
@@ -18,6 +76,12 @@ export function useNotificationPages(): UseInfiniteQueryResult<
 > {
   return useListNotificationsInfinite<InfiniteData<NotificationsPage, string | undefined>, Error>(
     { limit: ACTIVITY_PAGE_SIZE },
-    { query: { initialPageParam: undefined, getNextPageParam: nextCursorOf } },
+    {
+      query: {
+        queryFn: notificationPageFn,
+        initialPageParam: undefined,
+        getNextPageParam: nextCursorOf,
+      },
+    },
   );
 }

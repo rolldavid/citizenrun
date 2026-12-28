@@ -1,6 +1,16 @@
-import type { ApiError, ListConversationsResponse } from '@citizenrun/shared';
-import { useListConversationsInfinite } from '@citizenrun/shared/api';
-import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
+import { ApiError } from '@citizenrun/shared';
+import type { ConversationView, ListConversationsResponse } from '@citizenrun/shared';
+import {
+  getConversation,
+  listConversations,
+  useListConversationsInfinite,
+} from '@citizenrun/shared/api';
+import { useQueryClient } from '@tanstack/react-query';
+import type { InfiniteData, QueryClient, UseInfiniteQueryResult } from '@tanstack/react-query';
+import { useMemo } from 'react';
+
+import { listPageFn } from '@/lib/realtime/list-pages';
+import { limitedFor, noteLimit } from '@/lib/realtime/live-reads';
 
 export type ConversationBox = 'inbox' | 'requests';
 
@@ -12,19 +22,57 @@ function nextCursorOf(page: ConversationPage): string | undefined {
   return page.nextCursor ?? undefined;
 }
 
+/** One read, keeping a 429's Retry-After. */
+async function limited<T>(client: QueryClient, read: Promise<T>): Promise<T> {
+  try {
+    return await read;
+  } catch (error) {
+    noteLimit(client, error);
+    throw error;
+  }
+}
+
+function conversationPageFn(client: QueryClient, box: ConversationBox) {
+  return listPageFn<ConversationView, ConversationPage>({
+    read: (cursor, signal) =>
+      limited(
+        client,
+        listConversations({ box, ...(cursor === undefined ? {} : { cursor }) }, { signal }),
+      ),
+    keyOf: (conversation) => conversation.id,
+    rankOf: (conversation) => conversation.lastMessage?.createdAt ?? '',
+    readRow: async (id, signal) => {
+      try {
+        const row = await limited(client, getConversation(id, { signal }));
+        return (row.state === 'request_incoming') === (box === 'requests') ? row : null;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+  });
+}
+
 /**
  * E-MSG-01 as an infinite list, newest first; the cursor is the generated hook's `cursor` parameter.
  * The server's default page size applies. Refetch on focus is the client's default (D-179); the live
- * updates reach this query through its generated key.
+ * updates reach this query through its generated key, and an event reads its first page alone.
  */
 export function useConversations(
   box: ConversationBox,
   opts?: { enabled?: boolean },
 ): UseInfiniteQueryResult<InfiniteData<ConversationPage, string | undefined>, ApiError> {
+  const client = useQueryClient();
+  const queryFn = useMemo(() => conversationPageFn(client, box), [client, box]);
+  const allowed = (): boolean => limitedFor(client) === 0;
   return useListConversationsInfinite<InfiniteData<ConversationPage, string | undefined>>(
     { box },
     {
       query: {
+        queryFn,
+        refetchOnMount: allowed,
+        refetchOnReconnect: allowed,
+        refetchOnWindowFocus: allowed,
         enabled: opts?.enabled ?? true,
         initialPageParam: undefined,
         getNextPageParam: nextCursorOf,

@@ -1,0 +1,709 @@
+import type { ConversationView, MessageView } from '@citizenrun/shared';
+import {
+  getGetConversationQueryKey,
+  getGetUnreadMessageCountsQueryKey,
+  getListMessagesInfiniteQueryKey,
+} from '@citizenrun/shared/api';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { liveThread } from '@/lib/realtime';
+import { createDispatcher } from '@/lib/realtime/dispatch';
+import type { Dispatcher } from '@/lib/realtime/dispatch';
+import { liveSocket } from '@/lib/realtime/live-thread';
+import { createPoller } from '@/lib/realtime/polling';
+import type { Poller } from '@/lib/realtime/polling';
+import { showMessages } from '@/lib/realtime/refresh';
+import { systemTimers } from '@/lib/realtime/timers';
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
+import { renderHookWithClient } from '@/test/render-hook';
+
+import { confirmedMessages } from '../view-models/thread.build';
+import { useConversationActions } from './use-conversation-actions';
+import type { ConversationBox } from './use-conversations';
+import { useConversations } from './use-conversations';
+import { insertConfirmedMessage, useSendMessage } from './use-send-message';
+import { useConversation, useThreadMessages } from './use-thread';
+
+const ID = '01890000-0000-7000-8000-000000005a01';
+const CONVERSATION_PATH = `/v1/conversations/${ID}`;
+const MESSAGES_PATH = `/v1/conversations/${ID}/messages`;
+const LIST_PATH = '/v1/conversations';
+const PAGE = 30;
+const START = Date.parse('2026-11-16T12:00:00.000Z');
+
+/** The id of a message made `at` seconds after the start. */
+function idAt(at: number, tail = '000000005a00'): string {
+  const hex = (START + at * 1_000).toString(16).padStart(12, '0');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-7000-8000-${tail}`;
+}
+
+function message(at: number, fields: Partial<MessageView> = {}): MessageView {
+  return {
+    id: idAt(at),
+    conversationId: ID,
+    senderId: '01890000-0000-7000-8000-000000005a02',
+    isOwn: false,
+    status: 'sent',
+    collapsed: false,
+    removed: false,
+    body: `fixture ${String(at)}`,
+    photo: null,
+    shared: null,
+    createdAt: new Date(START + at * 1_000).toISOString(),
+    ...fields,
+  };
+}
+
+function conversation(id: string, last: number): ConversationView {
+  return {
+    id,
+    other: fixtureUser({ id: '01890000-0000-7000-8000-000000005a02', handle: 'test_other' }),
+    state: 'active',
+    muted: false,
+    unread: false,
+    lastReadId: null,
+    otherLastReadId: null,
+    canSend: true,
+    requestMessagesLeft: null,
+    linksClickable: true,
+    unverifiedCandidate: false,
+    lastMessage: {
+      id: idAt(last),
+      isOwn: false,
+      kind: 'text',
+      sharedType: null,
+      preview: `fixture ${String(last)}`,
+      hidden: false,
+      removed: false,
+      createdAt: new Date(START + last * 1_000).toISOString(),
+    },
+    createdAt: '2026-11-16T11:00:00.000Z',
+  };
+}
+
+let stub: ApiStub;
+/** The server's thread and inbox, in any order: a read sorts them. */
+let stored: MessageView[];
+let inbox: ConversationView[];
+/** Set, it answers in place of the thread's own answers. */
+let instead: ((request: RecordedRequest) => StubReply | null) | null;
+let dispatcher: Dispatcher;
+let poller: Poller;
+
+function store(next: MessageView): void {
+  stored = [...stored, next];
+}
+function change(id: string, fields: Partial<MessageView>): void {
+  stored = stored.map((each) => (each.id === id ? { ...each, ...fields } : each));
+}
+const REMOVED = { removed: true, body: null };
+
+const newestFirst = (): MessageView[] => [...stored].sort((a, b) => (a.id < b.id ? 1 : -1));
+
+function pageOf<T>(rows: T[], limit: number, cursorOf: (row: T) => string): StubReply {
+  const items = rows.slice(0, limit);
+  const last = items.at(-1);
+  const nextCursor = rows.length > limit && last !== undefined ? cursorOf(last) : null;
+  return json(200, { items, nextCursor });
+}
+
+function serve(): void {
+  const answer = (request: RecordedRequest, own: () => StubReply): StubReply =>
+    instead?.(request) ?? own();
+  stub.use([
+    {
+      method: 'GET',
+      path: MESSAGES_PATH,
+      reply: (request) =>
+        answer(request, () => {
+          const before = request.query['cursor']?.replace('below:', '');
+          const rows = newestFirst().filter((each) => before === undefined || each.id < before);
+          const limit = Number(request.query['limit'] ?? PAGE);
+          return pageOf(rows, limit, (each) => `below:${each.id}`);
+        }),
+    },
+    {
+      method: 'GET',
+      path: CONVERSATION_PATH,
+      reply: (request) =>
+        answer(request, () => json(200, inbox.find(({ id }) => id === ID) ?? conversation(ID, 0))),
+    },
+    {
+      method: 'GET',
+      path: LIST_PATH,
+      reply: (request) =>
+        answer(request, () => {
+          const at = (row: ConversationView): string => row.lastMessage?.createdAt ?? '';
+          const before = request.query['cursor'];
+          const rows = [...inbox]
+            .sort((a, b) => (at(a) < at(b) ? 1 : -1))
+            .filter((row) => before === undefined || at(row) < before);
+          return pageOf(rows, 20, at);
+        }),
+    },
+    ...inbox
+      .filter(({ id }) => id !== ID)
+      .map(({ id }) => ({
+        method: 'GET' as const,
+        path: `/v1/conversations/${id}`,
+        reply: (): StubReply => {
+          const row = inbox.find((each) => each.id === id);
+          return row === undefined ? apiError(404, 'not_found') : json(200, row);
+        },
+      })),
+  ]);
+}
+
+const reads = (path: string): number =>
+  stub.requests.filter((request) => request.method === 'GET' && request.path === path).length;
+/** The reads of the thread's pages and of the conversation since the last call. */
+function counted(): { pages: number; conversation: number } {
+  const count = { pages: reads(MESSAGES_PATH), conversation: reads(CONVERSATION_PATH) };
+  stub.requests.length = 0;
+  return count;
+}
+
+const realTimeout = globalThis.setTimeout;
+
+async function advance(ms: number): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+  // An answer's body is read in turns of the real event loop, and drawn in one of the fake clock's.
+  for (let round = 0; round < 4; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => realTimeout(resolve, 0));
+      await vi.advanceTimersByTimeAsync(1);
+    });
+  }
+}
+async function until(done: () => boolean): Promise<void> {
+  for (let round = 0; round < 40 && !done(); round += 1) await advance(0);
+}
+
+type Hook = Awaited<ReturnType<typeof open>>;
+
+/** An open thread with so many pages loaded. */
+async function open(pages: number, box: ConversationBox | null = null) {
+  serve();
+  const hook = renderHookWithClient(() => {
+    const held = useConversation(ID);
+    const messages = useThreadMessages(ID);
+    const list = useConversations(box ?? 'inbox', { enabled: box !== null });
+    // What a render reads is what draws it again.
+    return {
+      conversation: { data: held.data, error: held.error },
+      messages: {
+        data: messages.data,
+        error: messages.error,
+        isSuccess: messages.isSuccess,
+        hasNextPage: messages.hasNextPage,
+        isFetchingNextPage: messages.isFetchingNextPage,
+        fetchNextPage: messages.fetchNextPage,
+      },
+      list: { data: list.data, fetchNextPage: list.fetchNextPage },
+    };
+  });
+  liveThread.set(ID);
+  await until(() => hook.result.current.messages.isSuccess);
+  await loadOlder(hook, pages - 1);
+  counted();
+  return hook;
+}
+
+async function loadOlder(
+  hook: { result: { current: { messages: { fetchNextPage: () => Promise<unknown> } } } },
+  pages: number,
+): Promise<void> {
+  for (let page = 0; page < pages; page += 1) {
+    await act(async () => {
+      await hook.result.current.messages.fetchNextPage();
+    });
+  }
+  await advance(0);
+}
+
+/** What the reader has, oldest first. */
+const shown = (hook: Hook): MessageView[] =>
+  confirmedMessages(hook.result.current.messages.data?.pages);
+/** The server's messages from the oldest one the reader has. */
+const expected = (hook: Hook): MessageView[] => {
+  const oldest = shown(hook)[0]?.id ?? '';
+  return newestFirst()
+    .filter((each) => each.id >= oldest)
+    .reverse();
+};
+/** Every loaded message once, in order and as the server has it. */
+function expectComplete(hook: Hook): void {
+  expect(shown(hook)).toEqual(expected(hook));
+}
+
+async function event(messageId: string): Promise<void> {
+  act(() => {
+    dispatcher.dispatch({ type: 'message', conversationId: ID, messageId });
+  });
+  await advance(0);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: START + 86_400_000 });
+  stub = installApiStub([]);
+  configureTestApiClient();
+  stored = [];
+  inbox = [];
+  instead = null;
+  dispatcher = createDispatcher(queryClient.get(), liveThread);
+  poller = createPoller({ queryClient: queryClient.get(), liveThread, timers: systemTimers });
+});
+
+afterEach(() => {
+  poller.stop();
+  liveThread.set(null);
+  liveSocket.follow(() => false);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+function fill(count: number): void {
+  stored = Array.from({ length: count }, (_, at) => message(at));
+}
+
+describe('the reads of an open thread', () => {
+  it.each([1, 10, 50])('one event and one poll with %i loaded pages', async (pages) => {
+    fill(pages * PAGE + 5);
+    const hook = await open(pages);
+    expect(hook.result.current.messages.data?.pages).toHaveLength(pages);
+
+    store(message(90_000));
+    await event(idAt(90_000));
+    expect(shown(hook).at(-1)?.id).toBe(idAt(90_000));
+    expect(counted()).toEqual({ pages: 1, conversation: 1 });
+
+    store(message(90_001));
+    poller.start();
+    await advance(5_000);
+    expect(shown(hook).at(-1)?.id).toBe(idAt(90_001));
+    expect(counted()).toEqual({ pages: 1, conversation: 1 });
+    expectComplete(hook);
+  });
+
+  it('a minute of polling costs the same however much is loaded', async () => {
+    fill(50 * PAGE);
+    await open(50);
+    poller.start();
+    await advance(60_000);
+    const { pages, conversation: data } = counted();
+    expect(pages + data).toBeLessThanOrEqual(24);
+  });
+
+  it('one event with the inbox beside the thread', async () => {
+    fill(10 * PAGE);
+    inbox = [
+      conversation(ID, 0),
+      ...Array.from({ length: 99 }, (_, at) =>
+        conversation(
+          `01890000-0000-7000-8000-0000000060${String(at + 1).padStart(2, '0')}`,
+          at + 1,
+        ),
+      ),
+    ];
+    const hook = await open(10, 'inbox');
+    for (let page = 1; page < 5; page += 1) {
+      await act(async () => {
+        await hook.result.current.list.fetchNextPage();
+      });
+    }
+    await advance(0);
+    const rows = (): string[] =>
+      (hook.result.current.list.data?.pages ?? []).flatMap((page) =>
+        page.items.map((row) => row.id),
+      );
+    expect(rows()).toHaveLength(100);
+    expect(rows().at(-1)).toBe(ID);
+    stub.requests.length = 0;
+
+    store(message(90_000));
+    inbox = inbox.map((row) => (row.id === ID ? conversation(ID, 90_000) : row));
+    await event(idAt(90_000));
+    expect(reads(LIST_PATH)).toBe(1);
+    expect(counted()).toEqual({ pages: 1, conversation: 1 });
+    expect(rows()[0]).toBe(ID);
+    expect(new Set(rows()).size).toBe(100);
+    expect(rows()).toHaveLength(100);
+  });
+
+  it('an event about a conversation far down the inbox reads that row', async () => {
+    const other = '01890000-0000-7000-8000-000000006001';
+    inbox = Array.from({ length: 60 }, (_, at) =>
+      conversation(`01890000-0000-7000-8000-0000000060${String(at + 1).padStart(2, '0')}`, at + 1),
+    );
+    fill(3);
+    const hook = await open(1, 'inbox');
+    for (let page = 1; page < 3; page += 1) {
+      await act(async () => {
+        await hook.result.current.list.fetchNextPage();
+      });
+    }
+    await advance(0);
+    stub.requests.length = 0;
+    const row = (): ConversationView | undefined =>
+      hook.result.current.list.data?.pages
+        .flatMap((page) => page.items)
+        .find(({ id }) => id === other);
+    expect(row()?.lastMessage?.preview).toBe('fixture 1');
+
+    // Its last message is removed: the row keeps its place.
+    const gone = conversation(other, 1);
+    inbox = inbox.map((each) =>
+      each.id === other && gone.lastMessage !== null
+        ? { ...gone, lastMessage: { ...gone.lastMessage, removed: true, preview: null } }
+        : each,
+    );
+    act(() => {
+      dispatcher.dispatch({ type: 'message', conversationId: other, messageId: idAt(1) });
+    });
+    await advance(0);
+    expect(reads(LIST_PATH)).toBe(1);
+    expect(reads(`/v1/conversations/${other}`)).toBe(1);
+    expect(row()?.lastMessage?.preview).toBeNull();
+  });
+
+  it("one's own message and reading one cost no more than their event", async () => {
+    fill(10 * PAGE);
+    inbox = [conversation(ID, 299)];
+    await open(10, 'inbox');
+    liveSocket.follow(() => true);
+    const own = message(90_000, { isOwn: true });
+    store(own);
+    stub.use([
+      { method: 'POST', path: MESSAGES_PATH, reply: json(201, own) },
+      { method: 'POST', path: `${CONVERSATION_PATH}/read`, reply: { kind: 'empty', status: 204 } },
+    ]);
+    const { sender, actions } = renderHookWithClient(() => ({
+      sender: useSendMessage(ID),
+      actions: useConversationActions(ID),
+    })).result.current;
+    act(() => {
+      sender.send({
+        conversationId: ID,
+        recipientId: null,
+        input: { id: own.id, body: 'fixture' },
+        local: { photo: null, sharing: null },
+      });
+    });
+    await advance(0);
+    await act(() => actions.markRead(own.id));
+    await advance(0);
+    expect(counted()).toEqual({ pages: 0, conversation: 0 });
+    expect(stub.requests).toEqual([]);
+    serve();
+    await event(own.id);
+    expect(reads(LIST_PATH)).toBe(1);
+    expect(counted()).toEqual({ pages: 1, conversation: 1 });
+  });
+
+  it('a burst is read together', async () => {
+    fill(5 * PAGE);
+    const hook = await open(5);
+    // As many as the other member can send in a minute, one a second.
+    for (let at = 0; at < 60; at += 1) {
+      store(message(90_000 + at));
+      await event(idAt(90_000 + at));
+      await advance(1_000);
+    }
+    const minute = counted();
+    expect(minute.pages + minute.conversation).toBeLessThanOrEqual(75);
+    await advance(10_000);
+    expectComplete(hook);
+
+    // Twenty at once.
+    counted();
+    for (let at = 0; at < 20; at += 1) {
+      store(message(91_000 + at));
+      dispatcher.dispatch({ type: 'message', conversationId: ID, messageId: idAt(91_000 + at) });
+    }
+    await advance(10_000);
+    expect(counted().pages).toBeLessThanOrEqual(3);
+    expectComplete(hook);
+  });
+});
+
+describe('nothing is lost', () => {
+  it('a gap of more than one page is filled', async () => {
+    fill(10 * PAGE);
+    const hook = await open(5);
+    for (let at = 0; at < 170; at += 1) store(message(90_000 + at));
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expect(shown(hook)).toHaveLength(5 * PAGE + 170);
+    expectComplete(hook);
+    // 30, then 50 at a time.
+    expect(counted()).toEqual({ pages: 4, conversation: 1 });
+    await loadOlder(hook, 1);
+    expect(shown(hook)).toHaveLength(6 * PAGE + 170);
+    expectComplete(hook);
+  });
+
+  it("a gap under one's own message is filled", async () => {
+    fill(3 * PAGE);
+    const hook = await open(2);
+    for (let at = 0; at < 70; at += 1) store(message(90_000 + at));
+    const own = message(90_100, { isOwn: true });
+    store(own);
+    act(() => {
+      insertConfirmedMessage(queryClient.get(), ID, own);
+    });
+    await event(own.id);
+    expect(shown(hook)).toHaveLength(2 * PAGE + 71);
+    expectComplete(hook);
+  });
+
+  it('a thread that was empty', async () => {
+    const hook = await open(1);
+    expect(shown(hook)).toEqual([]);
+    for (let at = 0; at < 40; at += 1) store(message(at));
+    await event(idAt(39));
+    expect(shown(hook)).toHaveLength(40);
+  });
+
+  it('a removal, a restore and a late message in an older page are read alone', async () => {
+    fill(10 * PAGE);
+    const hook = await open(10);
+    const old = idAt(45);
+    change(old, REMOVED);
+    await event(old);
+    expect(counted()).toEqual({ pages: 1, conversation: 1 });
+    expect(shown(hook).find(({ id }) => id === old)?.body).toBeNull();
+    expectComplete(hook);
+
+    change(old, { removed: false, body: 'fixture 45' });
+    await event(old);
+    expectComplete(hook);
+
+    // From a phone whose clock is slow.
+    const late = message(100, { id: idAt(100, '000000005aff') });
+    store(late);
+    await event(late.id);
+    expect(shown(hook).some(({ id }) => id === late.id)).toBe(true);
+    expectComplete(hook);
+    expect(counted()).toEqual({ pages: 2, conversation: 2 });
+  });
+
+  it('a removal among the messages that came while the thread was open', async () => {
+    fill(2 * PAGE);
+    const hook = await open(2);
+    for (let at = 0; at < 200; at += 1) {
+      store(message(90_000 + at));
+      await event(idAt(90_000 + at));
+      await advance(3_000);
+    }
+    await advance(10_000);
+    expectComplete(hook);
+    for (const at of [5, 60, 120, 150, 165]) {
+      counted();
+      change(idAt(90_000 + at), REMOVED);
+      await event(idAt(90_000 + at));
+      await advance(5_000);
+      expect(counted().pages).toBe(1);
+      expectComplete(hook);
+    }
+  });
+
+  it('a removal while events were missed is read when it is on screen', async () => {
+    fill(10 * PAGE);
+    const hook = await open(10);
+    const old = idAt(45);
+    change(old, REMOVED);
+    await advance(60_000);
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expect(counted()).toEqual({ pages: 1, conversation: 1 });
+    act(() => {
+      showMessages(queryClient.get(), ID, [idAt(44), old, idAt(46)]);
+    });
+    await advance(0);
+    expect(counted().pages).toBe(1);
+    expectComplete(hook);
+    // Once is enough.
+    act(() => {
+      showMessages(queryClient.get(), ID, [old, idAt(46), idAt(47)]);
+    });
+    await advance(0);
+    expect(counted().pages).toBe(0);
+  });
+
+  it('an older stretch on screen stays current while the socket is down', async () => {
+    fill(10 * PAGE);
+    const hook = await open(10);
+    showMessages(queryClient.get(), ID, [idAt(44), idAt(45)]);
+    poller.start();
+    await advance(10_000);
+    change(idAt(45), REMOVED);
+    counted();
+    await advance(30_000);
+    expectComplete(hook);
+    // It took the place of a read of the newest page.
+    expect(counted()).toEqual({ pages: 6, conversation: 6 });
+  });
+
+  it('an event and a reconnect leave an older page on its way to arrive', async () => {
+    fill(5 * PAGE);
+    const hook = await open(2);
+    let release = (): void => undefined;
+    const ready = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    instead = (request) => {
+      if (request.query['cursor'] === undefined || request.path !== MESSAGES_PATH) return null;
+      const rows = newestFirst().filter(
+        (each) => each.id < (request.query['cursor']?.replace('below:', '') ?? ''),
+      );
+      return { kind: 'held', ready, reply: pageOf(rows, PAGE, (each) => `below:${each.id}`) };
+    };
+    act(() => {
+      void hook.result.current.messages.fetchNextPage();
+    });
+    await advance(0);
+    store(message(90_000));
+    await event(idAt(90_000));
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expect(hook.result.current.messages.isFetchingNextPage).toBe(true);
+    release();
+    await advance(0);
+    expect(hook.result.current.messages.data?.pages).toHaveLength(3);
+    expect(shown(hook)).toHaveLength(3 * PAGE + 1);
+    expectComplete(hook);
+    expect(counted().pages).toBe(2);
+  });
+
+  it('a read that never answers does not hold the thread back', async () => {
+    fill(5 * PAGE);
+    const hook = await open(2);
+    instead = (request) => (request.query['cursor'] === undefined ? null : { kind: 'hang' });
+    act(() => {
+      void hook.result.current.messages.fetchNextPage();
+    });
+    await advance(0);
+    store(message(90_000));
+    await event(idAt(90_000));
+    await advance(10_000);
+    expect(shown(hook).at(-1)?.id).toBe(idAt(90_000));
+    expectComplete(hook);
+  });
+
+  it('any order of messages, removals, gaps and older pages ends as the server has it', async () => {
+    let seed = 20_261;
+    const random = (below: number): number => {
+      seed = (seed * 48_271) % 2_147_483_647;
+      return seed % below;
+    };
+    fill(400);
+    const hook = await open(2);
+    let clock = 90_000;
+    for (let step = 0; step < 150; step += 1) {
+      const heard: string[] = [];
+      const loaded = shown(hook);
+      const some = loaded[random(loaded.length)];
+      const kind = random(6);
+      if (kind <= 1) {
+        for (let each = 0; each <= random(4); each += 1) {
+          clock += 1 + random(5);
+          store(message(clock));
+          heard.push(idAt(clock));
+        }
+      } else if (kind === 2 && some !== undefined) {
+        change(some.id, REMOVED);
+        heard.push(some.id);
+      } else if (kind === 3 && some !== undefined) {
+        const tail = (0x5b00 + step).toString(16).padStart(12, '0');
+        const late = { ...some, id: `${some.id.slice(0, 24)}${tail}`, body: 'late' };
+        store({ ...late, removed: false });
+        heard.push(late.id);
+      } else if (kind === 4) {
+        await loadOlder(hook, hook.result.current.messages.hasNextPage ? 1 : 0);
+      } else {
+        // A gap: messages nobody told of, then a reconnect.
+        for (let each = 0; each < random(120); each += 1) {
+          clock += 1;
+          store(message(clock));
+        }
+        act(() => {
+          dispatcher.resync();
+        });
+      }
+      for (const id of heard)
+        dispatcher.dispatch({ type: 'message', conversationId: ID, messageId: id });
+      await advance(8_000);
+      expectComplete(hook);
+    }
+    expect(shown(hook).length).toBeGreaterThan(400);
+  }, 60_000);
+});
+
+describe('access and limits', () => {
+  it('a thread that is gone is dropped at once, by an event and by a poll', async () => {
+    fill(3 * PAGE);
+    const hook = await open(3);
+    instead = () => apiError(404, 'not_found');
+    // A block sends the counts alone, and they are what they were.
+    queryClient
+      .get()
+      .setQueryData(getGetUnreadMessageCountsQueryKey(), { messages: 0, requests: 0 });
+    act(() => {
+      dispatcher.dispatch({ type: 'unread', messages: 0, requests: 0 });
+    });
+    await advance(0);
+    expect(counted()).toEqual({ pages: 0, conversation: 1 });
+    expect(hook.result.current.conversation.data).toBeUndefined();
+    expect(hook.result.current.messages.data).toBeUndefined();
+    expect(hook.result.current.conversation.error?.code).toBe('not_found');
+    expect(hook.result.current.messages.error?.code).toBe('not_found');
+    expect(queryClient.get().getQueryData(getListMessagesInfiniteQueryKey(ID))).toBeUndefined();
+
+    // Back again, as after an unblock, and gone while the socket is down.
+    instead = null;
+    act(() => {
+      dispatcher.dispatch({ type: 'resync' });
+    });
+    await advance(0);
+    expect(shown(hook)).toHaveLength(PAGE);
+    instead = () => apiError(404, 'not_found');
+    poller.start();
+    await advance(5_000);
+    expect(hook.result.current.messages.data).toBeUndefined();
+    expect(queryClient.get().getQueryData(getGetConversationQueryKey(ID))).toBeUndefined();
+  });
+
+  it("nothing is asked before a 429's Retry-After is over, and then what was missed is read", async () => {
+    fill(3 * PAGE);
+    const hook = await open(3);
+    instead = () => apiError(429, 'rate_limited', { retryAfterSeconds: 40 });
+    store(message(90_000));
+    await event(idAt(90_000));
+    counted();
+    // The thread stays on screen meanwhile.
+    expect(shown(hook)).toHaveLength(3 * PAGE);
+    poller.start();
+    for (let at = 1; at < 40; at += 1) {
+      store(message(90_000 + at));
+      await event(idAt(90_000 + at));
+      await advance(900);
+    }
+    expect(counted()).toEqual({ pages: 0, conversation: 0 });
+    instead = null;
+    await advance(5_000);
+    expectComplete(hook);
+    expect(shown(hook).at(-1)?.id).toBe(idAt(90_039));
+  });
+});

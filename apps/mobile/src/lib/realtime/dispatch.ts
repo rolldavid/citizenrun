@@ -4,8 +4,21 @@ import type { Query, QueryClient, QueryKey } from '@tanstack/react-query';
 
 import type { LiveThread } from './live-thread';
 import { liveKeys } from './query-keys';
+import {
+  refreshConversation,
+  refreshConversationLists,
+  refreshNotifications,
+  refreshThread,
+  refreshWholeLists,
+} from './refresh';
+import { checkShown, noteGap } from './thread-history';
 
 // L-realtime-dispatch: each frame's cache action, and the resync procedure.
+
+/** The lists are read whole after a gap, and at most this often: a socket that keeps dropping reads their tops. */
+export const WHOLE_LISTS_MS = 60_000;
+/** A message's `unread` frame follows its own within this time. */
+const COMPANION_MS = 2_000;
 
 export type Dispatcher = { dispatch(frame: WsServerFrame): void; resync(): void };
 
@@ -42,36 +55,69 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
   const readAgain = (queryKey: QueryKey): void => {
     if (queryClient.isFetching({ queryKey, exact: true }) > 0) invalidate(queryKey);
   };
-  const invalidateAll = (keys: readonly QueryKey[]): void => {
-    for (const key of keys) invalidate(key);
+
+  let wholeListsAt = -Infinity;
+  let wholeListsTimer: ReturnType<typeof setTimeout> | null = null;
+  const readLists = (): void => {
+    const wait = wholeListsAt + WHOLE_LISTS_MS - Date.now();
+    if (wait <= 0) {
+      wholeListsAt = Date.now();
+      refreshWholeLists(queryClient);
+      return;
+    }
+    refreshConversationLists(queryClient, null);
+    refreshNotifications(queryClient);
+    wholeListsTimer ??= setTimeout(() => {
+      wholeListsTimer = null;
+      wholeListsAt = Date.now();
+      refreshWholeLists(queryClient);
+    }, wait);
   };
 
   const resync = (): void => {
+    noteGap(queryClient);
     invalidate(liveKeys.unreadCounts());
-    invalidateAll(liveKeys.conversationLists());
-    invalidateAll(liveKeys.notifications());
+    readLists();
     invalidate(liveKeys.me());
     const open = liveThread.get();
     if (open !== null) {
-      invalidate(liveKeys.conversation(open));
-      invalidateAll(liveKeys.messages(open));
+      refreshConversation(queryClient, open);
+      // The stretch on screen too, when it is an older one.
+      for (const queryKey of liveKeys.messages(open)) {
+        for (const query of queryClient.getQueryCache().findAll({ queryKey })) {
+          checkShown(queryClient, query);
+        }
+      }
+      refreshThread(queryClient, open, null);
     }
+  };
+
+  let messageAt = -Infinity;
+  // A block and an account that goes send `unread` alone, and leave the count as it is when the
+  // thread was read: the open thread asks whether it is still there.
+  const checkOpenThread = (counts: UnreadMessageCounts): void => {
+    const open = liveThread.get();
+    const held = queryClient.getQueryData<UnreadMessageCounts>(liveKeys.unreadCounts());
+    if (open === null || Date.now() - messageAt < COMPANION_MS) return;
+    if (held?.messages !== counts.messages || held.requests !== counts.requests) return;
+    refreshConversation(queryClient, open);
   };
 
   const dispatch = (frame: WsServerFrame): void => {
     switch (frame.type) {
       case 'message':
-        invalidateAll(liveKeys.messages(frame.conversationId));
-        invalidate(liveKeys.conversation(frame.conversationId));
-        invalidateAll(liveKeys.conversationLists());
+      case 'request':
+        messageAt = Date.now();
+        refreshThread(
+          queryClient,
+          frame.conversationId,
+          frame.type === 'message' ? frame.messageId : null,
+        );
+        refreshConversation(queryClient, frame.conversationId);
+        refreshConversationLists(queryClient, frame.conversationId);
         return;
       case 'read':
-        invalidate(liveKeys.conversation(frame.conversationId));
-        return;
-      case 'request':
-        invalidateAll(liveKeys.conversationLists());
-        invalidate(liveKeys.conversation(frame.conversationId));
-        invalidateAll(liveKeys.messages(frame.conversationId));
+        refreshConversation(queryClient, frame.conversationId);
         return;
       case 'notification':
         // No cached Me stays absent.
@@ -79,9 +125,10 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
           old === undefined ? old : { ...old, unreadNotifications: frame.unreadNotifications },
         );
         readAgain(liveKeys.me());
-        invalidateAll(liveKeys.notifications());
+        refreshNotifications(queryClient);
         return;
       case 'unread':
+        checkOpenThread(frame);
         queryClient.setQueryData<UnreadMessageCounts>(liveKeys.unreadCounts(), {
           messages: frame.messages,
           requests: frame.requests,

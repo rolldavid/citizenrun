@@ -1,0 +1,138 @@
+import type { NotificationView } from '@citizenrun/shared';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { liveThread } from '@/lib/realtime';
+import { WHOLE_LISTS_MS, createDispatcher } from '@/lib/realtime/dispatch';
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
+import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub } from '@/test/api-stub';
+import { renderHookWithClient } from '@/test/render-hook';
+
+import { ACTIVITY_PAGE_SIZE, notificationKey, useNotificationPages } from './notification-pages';
+
+const LIST = '/v1/notifications';
+const DAY = Date.parse('2026-11-16T00:00:00.000Z');
+
+/** A like of post `post`, whose newest row came `minute` minutes into the day. */
+function like(post: number, minute: number, count = 1): NotificationView {
+  const at = DAY + minute * 60_000;
+  const hex = at.toString(16).padStart(12, '0');
+  return {
+    id: `${hex.slice(0, 8)}-${hex.slice(8, 12)}-7000-8000-000000005c00`,
+    createdAt: new Date(at).toISOString(),
+    read: false,
+    pinned: false,
+    count,
+    actors: [fixtureUser({ id: '01890000-0000-7000-8000-000000005c02', handle: 'test_other' })],
+    actorCount: count,
+    type: 'like',
+    post: {
+      id: `01890000-0000-7000-8000-${String(5_000 + post).padStart(12, '0')}`,
+      kind: 'post',
+      thumb: null,
+    },
+  };
+}
+
+let stub: ApiStub;
+let rows: NotificationView[];
+
+const realTimeout = globalThis.setTimeout;
+async function advance(ms: number): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+  for (let round = 0; round < 4; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => realTimeout(resolve, 0));
+      await vi.advanceTimersByTimeAsync(1);
+    });
+  }
+}
+
+async function open(pages: number) {
+  const hook = renderHookWithClient(() => {
+    const { data, fetchNextPage } = useNotificationPages();
+    return { data, fetchNextPage };
+  });
+  await advance(0);
+  for (let page = 1; page < pages; page += 1) {
+    await act(async () => {
+      await hook.result.current.fetchNextPage();
+    });
+  }
+  await advance(0);
+  stub.requests.length = 0;
+  return () => hook.result.current.data?.pages.flatMap((page) => page.items) ?? [];
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  stub = installApiStub([
+    {
+      method: 'GET',
+      path: LIST,
+      reply: ({ query }) => {
+        const after = query['cursor'];
+        const left = [...rows]
+          .sort((a, b) => (a.id < b.id ? 1 : -1))
+          .filter((row) => after === undefined || row.id < after);
+        const items = left.slice(0, ACTIVITY_PAGE_SIZE);
+        const nextCursor = left.length > items.length ? (items.at(-1)?.id ?? null) : null;
+        return json(200, { items, nextCursor, pinned: [] });
+      },
+    },
+  ]);
+  configureTestApiClient();
+  rows = Array.from({ length: 70 }, (_, post) => like(post, post));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('the reads of Activity', () => {
+  it('a notification reads the first page, and a group that got a new row stands once', async () => {
+    const shown = await open(3);
+    expect(shown()).toHaveLength(60);
+
+    // One more like of a post on the third page: the group moves to the top with a new id.
+    const joined = like(20, 300, 2);
+    rows = rows.map((row) => (row.id === like(20, 20).id ? joined : row));
+    act(() => {
+      createDispatcher(queryClient.get(), liveThread).dispatch({
+        type: 'notification',
+        unreadNotifications: 71,
+      });
+    });
+    await advance(0);
+    expect(stub.requests).toHaveLength(1);
+    expect(shown()[0]).toEqual(joined);
+    expect(shown()).toHaveLength(60);
+    expect(new Set(shown().map(notificationKey)).size).toBe(60);
+  });
+
+  it('a reconnect reads every page, a second soon after it the first, and the rest later', async () => {
+    const shown = await open(3);
+    const dispatcher = createDispatcher(queryClient.get(), liveThread);
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expect(stub.requests).toHaveLength(3);
+
+    stub.requests.length = 0;
+    rows = rows.map((row) => ({ ...row, read: true }));
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expect(stub.requests).toHaveLength(1);
+    await advance(WHOLE_LISTS_MS);
+    expect(stub.requests).toHaveLength(4);
+    expect(shown().every((row) => row.read)).toBe(true);
+  });
+});
