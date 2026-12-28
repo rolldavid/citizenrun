@@ -755,6 +755,12 @@ describe('the post studio', () => {
       studioOf(hook).onEndTyping();
     });
   }
+  /** The layout of the slides, which the first editor of the file loads, has come. */
+  async function layoutThere(): Promise<void> {
+    await vi.waitFor(() => {
+      expect(slideKit()).not.toBeNull();
+    });
+  }
   async function next(hook: Hook): Promise<void> {
     act(() => {
       hook.result.current.onNext();
@@ -823,6 +829,8 @@ describe('the post studio', () => {
     const start = vi.spyOn(postUpload, 'start');
     const hook = mount();
     writeSlide(hook, 'Come and see');
+    // It finds the free spot beside the words.
+    await layoutThere();
     const [first, second, ...others] = await findOffices(hook);
     if (first === undefined || second === undefined) throw new Error('six offices');
     act(() => {
@@ -1103,9 +1111,7 @@ describe('the post studio', () => {
   it('a tall box is made to fit, again when the post turns square', async () => {
     const hook = mount();
     writeSlide(hook, 'one\ntwo\nthree\nfour');
-    await vi.waitFor(() => {
-      expect(slideKit()).not.toBeNull();
-    });
+    await layoutThere();
     const id = studioOf(hook).boxId ?? '';
     const scaleOf = () => studioOf(hook).slides[0]?.boxes[0]?.scale ?? 0;
     act(() => {
