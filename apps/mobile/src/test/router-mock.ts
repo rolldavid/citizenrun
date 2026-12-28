@@ -63,6 +63,7 @@ export const routerModule: {
     canGoBack(): boolean;
     dismissTo(path: string): void;
   };
+  useRouter(): typeof routerModule.router;
   usePathname(): string;
   useGlobalSearchParams(): Record<string, string>;
   useLocalSearchParams(): Record<string, string>;
@@ -95,6 +96,7 @@ export const routerModule: {
       moveTo(path);
     },
   },
+  useRouter: () => routerModule.router,
   usePathname: () => useSyncExternalStore(subscribe, () => state.pathname),
   useGlobalSearchParams: () => useSyncExternalStore(subscribe, () => state.params),
   useLocalSearchParams: () => useSyncExternalStore(subscribe, () => state.params),

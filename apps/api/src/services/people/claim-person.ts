@@ -95,6 +95,10 @@ export async function claimPerson(
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended('claims:' || ${viewer.userId}::text, 0))`,
     );
+    // A load that is joining this page to another holds it: the claim waits, and is then read, and
+    // written, for the page that stands.
+    // index: people_pkey
+    await tx.execute(sql`select 1 from people where id = ${input.personId}::uuid for key share`);
     const person = await personRowOf(tx, input.personId);
     if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id, now)))) {
       throw new ApiError('candidate_tools_off');

@@ -46,6 +46,12 @@ export const SINGLE_PERSON_OFFICE_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * The types of that list of which a government has one: a placeholder of theirs is one seat although
+ * no source states it, while no more than one holder is on file (seatsKnownSql of `@citizenrun/db`).
+ */
+export const ONE_SEAT_OFFICE_TYPES = ['county-executive', 'mayor'] as const;
+
+/**
  * The types of that list that need a known number of seats (D-1132): a template leaves size and seats
  * empty when it knows neither, and several seats of a type marked `one` are a board of unknown size.
  * Each judge of a court decides alone, so `any` known number does.
@@ -56,6 +62,7 @@ const KNOWN_SEATS_TYPES: ReadonlyMap<string, 'one' | 'any'> = new Map([
   ['justice-of-the-peace', 'any'],
   ['school-superintendent', 'one'],
   ['township-officer', 'one'],
+  ...ONE_SEAT_OFFICE_TYPES.map((type) => [type, 'one'] as const),
 ]);
 
 function isOnePerson(officeTypeId: string, knownSeats: number | null): boolean {

@@ -80,6 +80,7 @@ function explicitParameters(
       { path: { idOrSlug: target.publicOfficeSlug }, query: {}, reads: 'publicRunner' },
     ],
     listOfficeCandidates: [{ path: { id: target.officeId }, query: {} }],
+    listOfficePastHolders: [{ path: { id: target.officeId }, query: {} }],
     listOfficeDeclarations: [
       { path: { id: target.officeId }, query: {} },
       { path: { id: target.publicOfficeId }, query: {}, reads: 'publicRunner' },
@@ -691,6 +692,7 @@ describe('the private columns', () => {
     expect(called).toContain('listOfficeTypes');
     expect(called).toContain('getOffice');
     expect(called).toContain('listOfficeCandidates');
+    expect(called).toContain('listOfficePastHolders');
     expect(called).toContain('listOffices');
     expect(called).toContain('getPerson');
     for (const operationId of [

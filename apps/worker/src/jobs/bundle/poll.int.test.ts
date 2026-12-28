@@ -330,7 +330,7 @@ describe('J-bundle.poll', () => {
   it('loader.json holds the revision of the loader', async () => {
     await poll(new FakeClock(NOW));
     const info = await loaderInfo();
-    expect(LOADER_SCHEMA_REVISION).toBe(41);
+    expect(LOADER_SCHEMA_REVISION).toBe(42);
     expect(info.schema_revision).toBe(LOADER_SCHEMA_REVISION);
     expect(info.schema_version).toBe(1);
   });

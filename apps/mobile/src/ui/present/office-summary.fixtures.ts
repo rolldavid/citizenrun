@@ -219,7 +219,7 @@ export const OFFICE_FIXTURES: Readonly<
     issues: [],
     fieldMeta: {},
   },
-  // No election is scheduled, so there is no deadline to name.
+  // No next election is known, so there is no deadline to name.
   noElection: {
     ...KNOWN,
     id: 'fixture-office-5',

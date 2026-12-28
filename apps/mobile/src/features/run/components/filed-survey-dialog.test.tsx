@@ -40,7 +40,7 @@ function draw(open = true): ReturnType<typeof vi.fn<(answer: 'yes' | 'no' | null
 /** A press and release of Escape, as a key press sends them to the page. */
 function pressEscape(): void {
   fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.keyUp(document, { key: 'Escape' });
+  fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
 }
 
 beforeEach(() => {

@@ -1,5 +1,6 @@
 import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
+import { factLinesOf, personRoleLines } from '@/lib/view-models/over-time';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
@@ -84,6 +85,7 @@ const TREASURER_SEAT: Seat = {
   governmentEndedOn: null,
   fieldMeta: {},
   nameProof: null,
+  roles: [],
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -100,6 +102,7 @@ const DEPUTY_SEAT: Seat = {
   governmentEndedOn: null,
   fieldMeta: {},
   nameProof: null,
+  roles: [],
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -130,6 +133,7 @@ const CAROL_WYNN: PersonDetail = {
   seats: [TREASURER_SEAT, DEPUTY_SEAT],
   candidacies: [],
   campaignLinks: [],
+  facts: [],
   claimedBy: null,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },
@@ -177,6 +181,8 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     where: null,
     seatPending: false,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
+    roles: personRoleLines(person),
+    facts: factLinesOf(person.facts),
     soliciting: showsSolicitingControl({ links, help: null }),
     record: null,
     funding: null,
@@ -737,12 +743,14 @@ const DANA_BASE: PersonDetail = {
       governmentEndedOn: null,
       fieldMeta: {},
       nameProof: null,
+      roles: [],
       current: true,
       partyLabel: UNKNOWN_LABEL,
     },
   ],
   candidacies: [],
   campaignLinks: [],
+  facts: [],
   record: null,
   funding: null,
   positions: null,
@@ -1161,6 +1169,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           governmentEndedOn: null,
           fieldMeta: {},
           nameProof: null,
+          roles: [],
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
         },
@@ -1277,6 +1286,7 @@ export const personPresident: PersonViewModel = ready(
           governmentEndedOn: null,
           fieldMeta: {},
           nameProof: null,
+          roles: [],
           current: true,
           partyLabel: PRESIDENT_LABEL,
         },
@@ -1341,6 +1351,147 @@ export const personSupportLinks: PersonViewModel = ready(
     {
       ...CAROL_UNCLAIMED,
       campaignLinks: fixtureCampaignLinks('carol-wynn', ['website', 'donate', 'volunteer']),
+    },
+    true,
+  ),
+);
+
+const FACTS_PAGE = 'https://wrencounty.example/officials/carol-wynn';
+type Fact = PersonDetail['facts'][number];
+
+/** One fact about the person of the fixtures, in the words of a page of the county. */
+function fact(kind: Fact['kind'], values: string[], input: Partial<Fact> = {}): Fact {
+  return {
+    kind,
+    values,
+    issuer: null,
+    year: null,
+    statedBy: 'official_page',
+    sourceUrl: FACTS_PAGE,
+    sourceWithheld: false,
+    quote: values.join(', '),
+    confidence: 'high',
+    checkedAt: '2026-11-09T15:00:00.000Z',
+    ...input,
+  };
+}
+
+const JOB = fact('job', ['Certified public accountant'], { statedBy: 'ballot' });
+const EDUCATION = [
+  fact('education', ['Master of Public Policy'], {
+    issuer: 'Fixture State University',
+    year: 2004,
+    quote: 'M.P.P., Fixture State University, 2004',
+  }),
+  fact('education', ['B.A. in economics'], { issuer: 'Wren College', year: 1998 }),
+];
+const FACTS: Fact[] = [
+  JOB,
+  ...EDUCATION,
+  fact('military_service', ['Captain'], { issuer: 'Fixture Coast Guard Reserve', year: 2001 }),
+  fact('public_service', ['Library board', 'Planning commission', 'Fire district'], {
+    statedBy: 'person',
+  }),
+  fact('official_evaluation', ['Meets performance standards'], {
+    issuer: 'Fixture Commission on Judicial Performance',
+    year: 2024,
+  }),
+];
+
+type Role = NonNullable<Seat['roles']>[number];
+/** One role of the person of the fixtures. */
+function role(written: string, input: Partial<Role> = {}): Role {
+  return {
+    role: 'other',
+    roleAsWritten: written,
+    chosenBy: null,
+    since: null,
+    until: null,
+    pay: null,
+    meta: depthProof('https://wrencounty.example/board/roster', `Carol Wynn, ${written}`),
+    ...input,
+  };
+}
+const BOARD_PRESIDENT = role('Board president', {
+  role: 'presiding',
+  chosenBy: 'the board',
+  since: '2026-01',
+});
+
+/** A role in the body, and every kind of fact: three lines stand, the rest is one press away. */
+export const personFacts: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [{ ...TREASURER_SEAT, roles: [BOARD_PRESIDENT] }, DEPUTY_SEAT],
+      facts: FACTS,
+    },
+    true,
+  ),
+);
+
+/** The role was read years ago and nobody confirmed it since. */
+export const personRoleStale: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          roles: [
+            {
+              ...BOARD_PRESIDENT,
+              since: '2023-01',
+              meta: {
+                ...BOARD_PRESIDENT.meta,
+                checkedAt: '2023-02-03T15:00:00.000Z',
+                asOf: '2023-02-03',
+                confidence: 'low',
+                stale: true,
+              },
+            },
+          ],
+        },
+      ],
+      facts: [JOB],
+    },
+    true,
+  ),
+);
+
+/** One fact alone. */
+export const personFactOne: PersonViewModel = ready(dataOf({ ...CAROL_WYNN, facts: [JOB] }, true));
+
+/** A person of long words: three roles, many jobs, and a source whose address is kept back. */
+export const personFactsLong: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          roles: [
+            BOARD_PRESIDENT,
+            role('Chair of the Joint Committee on Water, Sewers and the Lower Alder Reservoir'),
+            role('Clerk of the Pension Board'),
+          ],
+        },
+      ],
+      facts: [
+        fact(
+          'job',
+          ['Farmer', 'Insurance agent', 'School bus driver', 'Volunteer firefighter', 'Bookkeeper'],
+          { statedBy: 'person', sourceUrl: null, sourceWithheld: true, confidence: 'medium' },
+        ),
+        fact('education', ['Doctor of Philosophy in the History of Land Records and Assessment'], {
+          issuer: 'Fixture Consolidated University of Wren and the Lower Alder Vale',
+          year: 1988,
+        }),
+        fact('official_evaluation', ['Recommended for retention'], {
+          issuer: null,
+          statedBy: 'dataset',
+        }),
+      ],
     },
     true,
   ),

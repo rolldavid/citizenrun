@@ -216,7 +216,7 @@ export function scoreOffice(
   now: Date,
 ): OfficeScores {
   const s = scale(input.districtPopulation, input.jurisdictionPopulation);
-  const knownSeats = input.seatsKnown && !input.placeholder ? input.seats : null;
+  const knownSeats = input.seatsKnown ? input.seats : null;
   const p = pivot(input.officeTypeId, input.bodySize, input.seatsUpNext, knownSeats);
   const t = termFactor(input.termYears);
   if (isElectoralOfficeType(input.officeTypeId)) {

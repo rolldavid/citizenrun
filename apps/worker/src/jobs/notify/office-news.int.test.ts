@@ -1116,6 +1116,16 @@ describe('office_news: evidence that a seat changed hands', () => {
     expect(await told()).toEqual(['holder_changed']);
   });
 
+  it('a holder more of a placeholder replaces nobody', async () => {
+    const db = getTestDb();
+    const { officeId, members } = await body(1, 1);
+    await db.update(offices).set({ placeholder: true }).where(eq(offices.id, officeId));
+    await gone(members[0]?.row ?? '');
+    await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
+    await run();
+    expect(await told()).toEqual([]);
+  });
+
   it('a seat with a name is taken over from the person who held that seat', async () => {
     const { id: officeId } = await office('ZZ', 3);
     await follower(officeId);

@@ -1,6 +1,6 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
@@ -141,8 +141,17 @@ it('loading keeps the people title', () => {
   if (!aside) throw new Error('missing aside');
   expect(aside.suggestions).toBe('loading');
   setViewport(1440, 900);
-  renderWithProviders(<HomeAside aside={aside} lead={true} t={t} now={NOW} locale="en" />);
-  const column = screen.getByTestId('feed.right-column');
+  const drawn = (deadlines: Aside['deadlines']): HTMLElement => {
+    cleanup();
+    renderWithProviders(
+      <HomeAside aside={{ ...aside, deadlines }} lead={true} t={t} now={NOW} locale="en" />,
+    );
+    return screen.getByTestId('feed.right-column');
+  };
+  // Until the deadlines are known nobody can say where the people stand: no title moves up later.
+  expect(within(drawn('loading')).queryAllByRole('heading')).toHaveLength(0);
+  expect(within(drawn('loading')).getAllByRole('progressbar').length).toBeGreaterThan(0);
+  const column = drawn([]);
   // No row is known yet, so the title cannot follow the rows.
   const head = within(column).getByRole('heading', { name: 'People in your races' });
   expect(within(column).queryByText('Suggested follows')).toBeNull();

@@ -440,7 +440,7 @@ describe('feed item checks', () => {
       expect.arrayContaining(['Filing has closed', 'closed', 'Filing']),
     );
     expect(feedLinesOf('noElection')).toEqual(
-      expect.arrayContaining(['No election scheduled', 'none set', 'Next election']),
+      expect.arrayContaining(['Election not known yet', 'not known yet', 'Next election']),
     );
     expect(feedLinesOf('noIssue')[0]).toBe('COUNTY OFFICE');
     expect(feedLinesOf('longestKickerAndSticker')[0]).toBe('CORPORATE SUBSIDIES');

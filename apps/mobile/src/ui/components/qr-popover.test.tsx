@@ -188,7 +188,7 @@ describe('QrPopover', () => {
     fireEvent.click(within(surface).getByRole('img'));
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     // And a press outside it closes it too.
     fireEvent.click(screen.getByTestId(`${STATES.open.testID}-backdrop`));

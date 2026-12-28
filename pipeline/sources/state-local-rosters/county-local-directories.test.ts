@@ -70,6 +70,7 @@ function makeEntry(overrides: Partial<CountyLocalDirectoryEntry> = {}): CountyLo
     expected_kinds: ['city', 'school_district', 'special_district'],
     county_board: null,
     column_split: false,
+    title_after_name: false,
     name_order: 'first_last',
     max_bytes: null,
     notes: null,

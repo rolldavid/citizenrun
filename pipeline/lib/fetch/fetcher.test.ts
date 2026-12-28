@@ -2952,11 +2952,13 @@ describe('live fetch soft-block and magic-byte guard', () => {
     ).toEqual({ kind: 'challenge', status: 202 });
     const dlKey = 'raw/check-202-test.html';
     expect(
-      await fetcher.download({
-        url: 'https://check-dl.example.gov/list',
-        class: 'adapter',
-        key: dlKey,
-      }),
+      await fetcher.download(
+        {
+          url: 'https://check-dl.example.gov/list',
+          class: 'adapter',
+        },
+        dlKey,
+      ),
     ).toEqual({ kind: 'challenge', status: 202 });
     expect(await bucket.getBytes(dlKey)).toBeNull();
   });

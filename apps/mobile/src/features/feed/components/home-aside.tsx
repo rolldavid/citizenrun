@@ -11,6 +11,9 @@ import type { HomeData } from '../view-models/home.types';
 import { Suggestions } from './feed-items';
 import { feedFilingWindow } from './present-home';
 
+/** The rows that wait while the first module is not known. */
+const WAITING_ROWS = [0, 1, 2, 3] as const;
+
 function Waiting({ title }: { title: string }): JSX.Element {
   return (
     <View>
@@ -21,14 +24,16 @@ function Waiting({ title }: { title: string }): JSX.Element {
   );
 }
 /**
- * The right column while Home's first page is on its way: both modules waiting, so the column
- * beside them stands where the feed's column will.
+ * The right column until its first module is known: rows without a heading, so the column stands where
+ * it will. With no deadline near, the people come first: a heading drawn before that is known would
+ * move up as the deadlines went.
  */
-export function HomeAsideLoading({ t }: { t: TFunction }): JSX.Element {
+export function HomeAsideLoading(): JSX.Element {
   return (
-    <View testID="feed.right-column" style={{ gap: space.x6 }}>
-      <Waiting title={t('feed:aside.deadlines')} />
-      <Waiting title={t('feed:aside.people')} />
+    <View testID="feed.right-column">
+      {WAITING_ROWS.map((row) => (
+        <Skeleton key={row} shape="row" />
+      ))}
     </View>
   );
 }
@@ -48,6 +53,7 @@ export function HomeAside({
   locale: string;
 }): JSX.Element {
   const { deadlines, suggestions } = aside;
+  if (deadlines === 'loading') return <HomeAsideLoading />;
   const items =
     typeof deadlines === 'string'
       ? []
@@ -79,9 +85,7 @@ export function HomeAside({
           .slice(0, 5);
   return (
     <View testID="feed.right-column" style={{ gap: space.x6 }}>
-      {deadlines === 'loading' ? (
-        <Waiting title={t('feed:aside.deadlines')} />
-      ) : items.length > 0 ? (
+      {items.length > 0 ? (
         <DeadlineLedger
           title={t('feed:aside.deadlines')}
           items={items}
