@@ -1,10 +1,11 @@
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX, RefObject } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import type { ViewInstance } from 'react-native';
+import { View } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
-import { Button } from '@/ui/components/button';
+import { Button, QUIET_EDGE } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
 import { Link } from '@/ui/components/link';
 import { Menu } from '@/ui/components/menu';
@@ -13,6 +14,7 @@ import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
+import { size } from '@/ui/tokens';
 import type { HomeData } from '../view-models/home.types';
 import type { Row } from './feed-items';
 import { presentItemReason, presentReasonLabel } from './present-home';
@@ -49,6 +51,8 @@ export function menuFor(
   });
 }
 
+const QUIET_FOOT: ViewStyle = { ...QUIET_EDGE, alignItems: 'flex-start' };
+
 export function HomeOverlays({
   data,
   row,
@@ -77,6 +81,7 @@ export function HomeOverlays({
         open={items.length > 0}
         items={items}
         anchor={anchor}
+        width={size.accountMenu}
         onClose={data.onCloseMenu}
         label={t('feed:menu.label')}
         testID="feed.item"
@@ -107,13 +112,15 @@ export function HomeOverlays({
                 }}
               />
             </Text>
-            <Button
-              variant="quiet"
-              disabled={offline}
-              label={offline ? t('common:states.offlineAction') : t('feed:menu.hide')}
-              onPress={why.onHide}
-              testID="feed.why-hide"
-            />
+            <View style={QUIET_FOOT}>
+              <Button
+                variant="quiet"
+                disabled={offline}
+                label={offline ? t('common:states.offlineAction') : t('feed:menu.hide')}
+                onPress={why.onHide}
+                testID="feed.why-hide"
+              />
+            </View>
           </>
         )}
       </Sheet>

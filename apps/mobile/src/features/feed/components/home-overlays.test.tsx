@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 import type { ViewInstance } from 'react-native';
 import { expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { size } from '@/ui/tokens';
 import { homeItemRunAgainst, homeNewFilingMenu } from '../view-models/home.fixtures';
 import type { HomeData } from '../view-models/home.types';
 import type { Row } from './feed-items';
@@ -66,6 +67,11 @@ it.each([
     ['feed.item-hide', 'Not interested'],
     ['feed.item-report', 'Report'],
   ]);
+  if (width === 1440) {
+    // The words of its longest row stand on one line beside the room of an icon.
+    const popover = screen.getByTestId('feed.item');
+    expect(popover.style.width).toBe(`${String(size.accountMenu)}px`);
+  }
   // A filing has no account to block.
   expect(screen.queryByTestId('feed.item-block')).toBeNull();
   fireEvent.click(screen.getByTestId('feed.item-report'));
