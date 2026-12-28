@@ -642,8 +642,9 @@ export function useStageGestures(input: StageGestureInput): StageGestures {
     onTouchesDown: (event) => {
       'worklet';
       const touches = event.allTouches;
-      if (event.pointerType === PointerType.MOUSE) return;
+      // Before a mouse is let off: its press ends what two fingers left as well.
       if (touches.length === 1) spreads.set(false);
+      if (event.pointerType === PointerType.MOUSE) return;
       const [one, other] = touches;
       if (pair.get() === null && one !== undefined && other !== undefined) join(one, other);
     },
