@@ -1739,14 +1739,17 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    */
   incomingWinners: IncomingDaySchema.extend({ earlier: z.array(IncomingDaySchema) }).nullable(),
   /**
-   * The people of the office's newest past ballot while no result of it is on file, by party and name;
-   * null when there are none, or no source states the day. A status of `won`, `lost` or `advanced` is
+   * The people of the office's newest past ballot while no result of it is on file, by party and name:
+   * of each election of that day whose day a source states. Null when there are none. A status of `won`, `lost` or `advanced` is
    * no result and is never worded as one here.
    */
   lastBallot: z
     .object({
       electionDate: IsoDateSchema,
+      /** Of the election of the first of `people`. */
       electionDateMeta: FieldMetaSchema,
+      /** What states the day of the other elections of that day, each page once; `[]` for no other page. */
+      otherDateMetas: z.array(FieldMetaSchema),
       /** At most 60. */
       people: z.array(
         z.object({

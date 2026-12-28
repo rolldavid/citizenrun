@@ -3436,7 +3436,7 @@ export type RunningProps = {
   /** The people who filed, one row each in the order they were sent; every row has the same id. */
   rows: PersonRowProps[];
   showAll: { label: string; onPress: () => void; testID: string } | null;
-  /** The sentence that says nobody has filed; null where somebody has. */
+  /** The sentence that says who has filed is not known; null where somebody is on file. */
   none: string | null;
   /** The people who say they are running, under their own head; null where nobody does. */
   declared: {
@@ -3550,7 +3550,7 @@ export function presentRunning(
             onPress: onShowAll,
             testID: OFFICE_TEST_IDS.runningShowAll,
           },
-    // Filing is what the sentence speaks of: a person who says they are running has not filed.
+    // Filing is what the sentence speaks of: a person who says they are running may not have filed.
     none: candidates.total === 0 ? t('office:running.none') : null,
     declared: presentDeclared(declaredRunners, t, ctx),
   };

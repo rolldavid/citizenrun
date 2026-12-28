@@ -315,7 +315,7 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
   // While the last vote has no result, its ballot is the newest fact: it stands above older results.
   const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const race = raceOutsideOf(office);
-  // Nobody filed is a fact only once the filing window is known.
+  // Who has filed is looked for only once the filing window is known.
   const hasRunning = data.candidates.total > 0 || data.declaredRunners.total > 0 || filingSaid;
   const ended = sentOrNull(office.endedOn) !== null;
   // Who holds it is said where anybody is named, or why nobody is.

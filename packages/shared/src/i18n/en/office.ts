@@ -702,7 +702,8 @@ export const office = {
     fewer: 'Show fewer',
   },
   running: {
-    none: 'Nobody has filed yet.',
+    // Nothing on file proves that nobody did.
+    none: 'Who has filed is not known yet.',
     showAll: 'Show all {{count}}',
     says: "Says they're running",
     declared: "Says they're running, not verified",

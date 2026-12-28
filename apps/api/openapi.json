@@ -13372,6 +13372,12 @@
               "electionDateMeta": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "otherDateMetas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FieldMeta"
+                }
+              },
               "people": {
                 "type": "array",
                 "items": {
@@ -13436,6 +13442,7 @@
             "required": [
               "electionDate",
               "electionDateMeta",
+              "otherDateMetas",
               "people",
               "peopleCount"
             ]

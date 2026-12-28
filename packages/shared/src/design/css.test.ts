@@ -134,6 +134,13 @@ const PUBLIC_HERO_RULE_LINES = [
   '.os-hero__facts dd{font-weight:600;text-align:right}',
   '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
   '.os-hero__confidence,.os-hero__source{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary);text-align:right}',
+  '.os-hero__group{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary)}',
+  '.os-hero__names{list-style:none;padding:0}',
+  '.os-hero__names li{padding-top:4px}',
+  '.os-hero__names+.os-hero__group,.os-hero__more>.os-hero__group{padding-top:8px}',
+  '.os-hero__more summary{display:flex;align-items:center;justify-content:flex-end;min-height:44px;color:var(--brand-text);cursor:pointer}',
+  '.os-hero__more summary::before{content:"+";padding-right:.35em}.os-hero__more[open] summary::before{content:"\\2212"}',
+  '.os-hero__more summary:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}',
   '.os-hero__note{padding-top:12px;font:600 14px/18px var(--font-sans)}',
   'body{margin:0}',
   '@media (scripting:none){body{overflow:auto}}',
@@ -160,6 +167,9 @@ const PUBLIC_HERO_SELECTORS = [
   '.os-hero__source',
   '.os-hero__facts',
   '.os-hero__confidence',
+  '.os-hero__group',
+  '.os-hero__names',
+  '.os-hero__more',
   '.os-hero__note',
 ];
 
@@ -466,7 +476,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
-    expect(PUBLIC_HERO_RULE_LINES.length).toBe(36);
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(43);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
     expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));

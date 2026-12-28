@@ -829,6 +829,7 @@
     "OfficeDetail.jurisdiction.website~ string jurisdiction.contact",
     "OfficeDetail.lastBallot~.electionDate string candidacy.last-ballot",
     "OfficeDetail.lastBallot~.electionDateMeta evidence candidacy.last-ballot",
+    "OfficeDetail.lastBallot~.otherDateMetas[] evidence candidacy.last-ballot",
     "OfficeDetail.lastBallot~.peopleCount number candidacy.last-ballot",
     "OfficeDetail.lastBallot~.people[].candidacyId string candidacy.last-ballot",
     "OfficeDetail.lastBallot~.people[].checkedAt~ string candidacy.last-ballot",
