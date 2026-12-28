@@ -2,16 +2,14 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { radius, size, space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 
-// The room the receipt row's fill and its focus ring keep at each side of its words. The row
-// reaches that far out of the column, so its words stay on the column's edge.
-const SIDE = space.x2;
-const REACH: ViewStyle = { marginTop: space.x2, marginHorizontal: -SIDE };
+const ROOM: ViewStyle = { marginTop: space.x2 };
 // The whole receipt row is the target, at least as high as the smallest one.
 const RECEIPT: ViewStyle = {
   flexDirection: 'row',
@@ -19,13 +17,12 @@ const RECEIPT: ViewStyle = {
   gap: space.x2,
   minHeight: size.target,
   paddingVertical: space.x2,
-  paddingHorizontal: SIDE,
 };
 const OVER: ViewStyle = {
   position: 'absolute',
   top: 0,
   bottom: 0,
-  right: SIDE + size.icon.small + space.x2,
+  right: size.icon.small + space.x2,
   justifyContent: 'center',
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
@@ -45,7 +42,7 @@ type EvidenceButtonProps = { receipt: Receipt; testID: string };
 /** A common target for the original filing or roll call behind a statement. It stands on the ground it is given. */
 export function EvidenceButton({ receipt, testID }: EvidenceButtonProps): JSX.Element {
   return (
-    <View style={REACH}>
+    <View style={ROOM}>
       <Pressable
         role="button"
         label={receipt.accessibilityLabel}
@@ -54,7 +51,7 @@ export function EvidenceButton({ receipt, testID }: EvidenceButtonProps): JSX.El
         {...(receipt.onFocusChange === undefined ? {} : { onFocusChange: receipt.onFocusChange })}
         feedback="moveAndFill"
         hover="fill"
-        radius={radius.small}
+        outset={ROW_OUTSET}
         testID={testID}
       >
         <View style={RECEIPT}>

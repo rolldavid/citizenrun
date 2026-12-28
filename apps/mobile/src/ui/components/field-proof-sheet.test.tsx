@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, radius, size, space } from '@/ui/tokens';
+import { color, radius, rule, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { FactTile } from './fact-tile';
@@ -492,5 +492,18 @@ describe('FieldProofSheet', () => {
       }),
     ).toBeDefined();
     vi.useRealTimers();
+  });
+
+  it('its scroll area keeps the room of a fill and a focus ring round the links and the button in it', () => {
+    const room = `${String(space.x2 + rule.focus + rule.focusGap)}px`;
+    draw(ALL.single);
+    let area: HTMLElement | null = screen.getByTestId(`${ALL.single.testID}-link-1`);
+    while (area !== null && window.getComputedStyle(area).overflowY !== 'auto') {
+      area = area.parentElement;
+    }
+    const content = area?.firstElementChild ?? null;
+    if (area === null || content === null) throw new Error('the link stands in no scroll area');
+    expect(window.getComputedStyle(area).marginLeft).toBe(`-${room}`);
+    expect(window.getComputedStyle(content).paddingLeft).toBe(room);
   });
 });

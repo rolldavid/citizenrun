@@ -13,6 +13,7 @@ import { ConfidencePips } from './confidence-badge';
 import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { Notice } from './notice';
+import { ROW_ROOM } from './row-room';
 import { Sheet } from './sheet';
 import { Text } from './text';
 
@@ -65,7 +66,7 @@ export type FieldProofSheetProps = {
 };
 
 // A sheet as tall as its content: a long proof scrolls inside it.
-const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 // An action stands beside the name, which gives way to it.
 const HEAD: ViewStyle = {
   flexDirection: 'row',
@@ -110,7 +111,11 @@ export function FieldProofSheet({ proof, testID }: FieldProofSheetProps): JSX.El
   return (
     <Sheet open={proof !== null} onClose={close} testID={testID}>
       {shown === null ? null : (
-        <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={SCROLLER}
+          contentContainerStyle={ROW_ROOM.content}
+          showsVerticalScrollIndicator={false}
+        >
           {shown.action == null ? (
             <Text role="eyebrow" tone="secondary">
               {shown.label}

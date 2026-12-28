@@ -487,9 +487,8 @@ describe('RecordIssueScreenView', () => {
     const step = `${String(space.x2)}px`;
     // The receipt row's fill reaches a step past its words at each side.
     const receipt = screen.getByTestId('record.vote-0-receipt');
-    const fill = receipt.parentElement;
-    expect(fill?.style.marginLeft).toBe(`-${step}`);
-    expect(fill?.style.marginRight).toBe(`-${step}`);
+    expect(receipt.style.marginLeft).toBe(`-${step}`);
+    expect(receipt.style.marginRight).toBe(`-${step}`);
     // The list, which clips at its own edge, reaches as far past the column.
     const reach = screen.getByTestId('record.issue-list').parentElement;
     expect(reach?.style.marginLeft).toBe(`-${step}`);

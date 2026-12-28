@@ -271,9 +271,11 @@ describe('MoneyRow', () => {
       const receipt = screen.getByTestId(`${fixture.testID}-receipt`);
       const frame = receipt.querySelector<HTMLElement>('[style*="min-height"]');
       expect(frame?.style.minHeight, state).toBe(`${String(size.target)}px`);
-      expect(frame?.style.paddingLeft, state).toBe(`${String(space.x2)}px`);
-      expect(receipt.parentElement?.style.marginLeft, state).toBe(`-${String(space.x2)}px`);
-      expect(receipt.parentElement?.style.marginRight, state).toBe(`-${String(space.x2)}px`);
+      expect(frame?.parentElement?.style.paddingLeft, state).toBe(`${String(space.x2)}px`);
+      expect(receipt.style.marginLeft, state).toBe(`-${String(space.x2)}px`);
+      expect(receipt.style.marginRight, state).toBe(`-${String(space.x2)}px`);
+      // Its fill and its focus ring have the corner of every control.
+      expect(receipt.style.borderTopLeftRadius, state).toBe(`${String(radius.control)}px`);
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
   });
