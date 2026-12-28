@@ -118,7 +118,7 @@ export type UseExploreViewModelInput = {
 
 const SEARCH_DEBOUNCE_MS = 300;
 const PLACE_DEBOUNCE_MS = 250;
-/** How long what was found waits for the places, which stand above it. */
+/** How long what was found waits for the places, which stand above it, once it is there. */
 const PLACE_WAIT_MS = 2000;
 const PLACE_MIN_CHARS = 3;
 const PLACE_MAX = 5;
@@ -794,13 +794,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       live.placeTimer = null;
       live.placeSeq += 1;
       const seq = live.placeSeq;
-      const wait = setTimeout(() => {
-        if (seq !== live.placeSeq || !live.mounted) return;
-        live.placePoints.clear();
-        update({ places: NO_PLACES, placesFor: trimmed });
-      }, PLACE_WAIT_MS);
       void suggestPlaces(trimmed).then((outcome) => {
-        clearTimeout(wait);
         // An older answer, or one that arrives after Explore is gone, is dropped.
         if (seq !== live.placeSeq || !live.mounted) return;
         // Rows that stand are not pushed down by places that come this late.
@@ -859,6 +853,21 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   };
 
   const answeredText = searched.answersQ && state.placesFor === searchQ ? searchQ : null;
+  // The search has its answer and the places do not: it is shown without them after a while.
+  const waitsForPlaces = searched.answersQ && state.placesFor !== searchQ ? searchQ : null;
+  useEffect(() => {
+    if (waitsForPlaces === null) return;
+    const wait = setTimeout(() => {
+      const live = liveRef.current;
+      // Another text is in the field: its places may be here already.
+      if (live.searchText.trim() !== waitsForPlaces) return;
+      live.placePoints.clear();
+      update({ places: NO_PLACES, placesFor: waitsForPlaces });
+    }, PLACE_WAIT_MS);
+    return () => {
+      clearTimeout(wait);
+    };
+  }, [waitsForPlaces]);
   const isFound = searchOffices.length + searchPeople.length + searchUsers.length > 0;
   useEffect(() => {
     liveRef.current.standing = isFound ? answeredText : null;

@@ -878,6 +878,52 @@ describe('useExploreViewModel', () => {
     await until(() => search().places.length === 1);
   });
 
+  it('counts the wait for the places from the answer of the search', async () => {
+    const stubbed = globalThis.fetch;
+    let slow = { search: 0, places: 0 };
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      const wait = input.endsWith('/v1/geo/autocomplete')
+        ? slow.places
+        : input.includes('/v1/search')
+          ? slow.search
+          : 0;
+      if (wait > 0) {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, wait);
+        });
+      }
+      return stubbed(input, init);
+    });
+    useRoutes({
+      'GET /v1/search': () => json(200, searchResult(null)),
+      'POST /v1/geo/autocomplete': () =>
+        json(200, { items: [RALEIGH], nextCursor: null, attribution: null }),
+    });
+    const hook = await loaded();
+    const search = (): ExploreSearch => dataOf(hook).search;
+    for (const [text, times, places] of [
+      // On a slow line both come late, and the places right behind the offices are kept.
+      ['ward', { search: 2500, places: 2600 }, 1],
+      ['wards', { search: 3500, places: 3600 }, 1],
+      // The offices are there at once, and stand before the places come.
+      ['ward b', { search: 0, places: 2100 }, 0],
+    ] as const) {
+      slow = times;
+      act(() => {
+        search().onQueryChange(text);
+      });
+      // In small steps: what a step brings is drawn at its end, and the wait begins there.
+      for (let gone = 0; gone < 350 + Math.max(times.search, times.places); gone += 10) {
+        await tick(10);
+      }
+      expect(search().answeredText, text).toBe(text);
+      expect(search().offices, text).toHaveLength(1);
+      expect(search().places, text).toHaveLength(places);
+      await tick(3000);
+      expect(search().places, text).toHaveLength(places);
+    }
+  });
+
   it('asks for places from three characters after 250 ms', async () => {
     const stubbed = globalThis.fetch;
     let release: () => void = () => undefined;
