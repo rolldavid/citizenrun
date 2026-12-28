@@ -3,7 +3,7 @@
 import type { DeclarationView, ErrorCode, OfficeSummary } from '@citizenrun/shared';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
-import { currentPath } from '@/lib/navigation';
+import { currentPath } from '@/lib/current-path';
 import type { Href } from '@/lib/view-models/common.types';
 
 /** One press on Run. The object is the press: a later one is another object. */
