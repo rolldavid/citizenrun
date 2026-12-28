@@ -113,6 +113,14 @@ export function isFarDeadline(days: number): boolean {
   return days > COUNTED_DAYS;
 }
 
+/** The most days a sentence and a shared card count to a deadline; past them they say its date alone. */
+const SAID_DAYS = 90;
+
+/** True when a deadline is said by its date and not by a count of days. */
+export function saysDate(days: number): boolean {
+  return days > SAID_DAYS;
+}
+
 /** The first of the lines that fits a fact tile whole; the last, the shortest, when none does. */
 function firstThatFits(lines: readonly [string, ...string[]]): string {
   return lines.find(dateLineFits) ?? lines.at(-1) ?? lines[0];

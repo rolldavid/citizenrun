@@ -294,6 +294,13 @@ describe('officeFigures', () => {
     expect(deadlineAltSentence(untimed, t, late)).toBe('Filing closes today.');
   });
 
+  it('the sentence counts up to ninety days and then says the day alone', () => {
+    const said = (date: string): string =>
+      deadlineAltSentence(officeWith({ filingDeadline: deadlineOn(date) }), t, FIXTURE_CTX);
+    expect(said('2027-02-13')).toBe('Filing closes in 90 days, on Saturday, February 13, 2027.');
+    expect(said('2027-02-14')).toBe('Filing closes Sunday, February 14, 2027.');
+  });
+
   it('the about word follows L-about', () => {
     // A proof at low confidence: the pay takes the word.
     expect(big({ fieldMeta: { payAnnualCents: LOW } })).toMatchObject({ aboutWord: 'about' });

@@ -3,7 +3,7 @@ import type { SharedThing, TFunction } from '@citizenrun/shared';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { SHARED_CARD_FIXTURES, SHARED_CTX } from './testing/shared-fixtures.ts';
+import { officeClosingOn, SHARED_CARD_FIXTURES, SHARED_CTX } from './testing/shared-fixtures.ts';
 import type { SharedFixtureName } from './testing/shared-fixtures.ts';
 import { CANVAS, CAP_HEIGHT } from '../canvas.ts';
 import type { CanvasColors, CardTheme } from '../colors.ts';
@@ -43,6 +43,7 @@ const TILE = { width: 270, height: 338 };
 const DRAWN: readonly SharedFixtureName[] = [
   'officeOpen',
   'officeSoon',
+  'officeFar',
   'officeLong',
   'officePay',
   'officeGone',
@@ -195,6 +196,20 @@ describe('the words of a shared thing', () => {
       NAMES.map((name) => `${name}: ${sharedCardAlt(sharedOf(name), t, SHARED_CTX)}`).join('\n');
     expectAltGolden('thing-card.all', 'en', said(tEn));
     expectAltGolden('thing-card.all', 'pseudo', said(tPseudo));
+  });
+
+  it('counts the days to a deadline up to ninety, and past them leads with the day alone', () => {
+    const linesOf = (date: string): string[] => {
+      const model = buildSharedCard(officeClosingOn(date), tEn, SHARED_CTX, WITH_PHOTO);
+      return 'lines' in model ? model.lines.map((line) => line.text) : [];
+    };
+    expect(linesOf('2027-04-15')).toEqual(['Filing closes in 90 days', 'Thu, Apr 15']);
+    expect(linesOf('2027-04-16')).toEqual(['Filing closes Apr 16, 2027']);
+    expect(linesOf('2028-01-14')).toEqual(['Filing closes Jan 14, 2028']);
+    // In a row the year is said where it is another one.
+    const row = (date: string) => buildSharedRow(officeClosingOn(date), tEn, SHARED_CTX).lines[1];
+    expect(row('2027-12-17')).toBe('Filing closes Dec 17');
+    expect(row('2028-01-14')).toBe('Filing closes Jan 14, 2028');
   });
 
   it('every row says what is shared, and who or where', () => {

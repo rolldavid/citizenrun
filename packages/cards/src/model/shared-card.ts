@@ -24,7 +24,7 @@ import type { CardContext } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
 import { checkedDate, officeSourceLines } from '../text/source-line.ts';
-import { filingCount, FLAG_DAYS, isFarDeadline, officePay } from './office-facts.ts';
+import { filingCount, FLAG_DAYS, officePay, saysDate } from './office-facts.ts';
 import type { OfficePay } from './office-facts.ts';
 import { officePlace } from './office-place.ts';
 import { levelLabel, partyWords } from './office-text.ts';
@@ -265,6 +265,10 @@ function payLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string 
   return measureText(both, style) <= CANVAS.measure ? both : pay;
 }
 
+function isThisYear(date: string, ctx: CardContext): boolean {
+  return Number(date.slice(0, 4)) === ctx.now.getUTCFullYear();
+}
+
 /** The day filing closes, with its hour where a source gives one, and "about" for an estimate. */
 function closingDay(
   office: OfficeSummary,
@@ -273,8 +277,11 @@ function closingDay(
   t: TFunction,
   ctx: CardContext,
 ): string {
-  const thisYear = Number(closesOn.slice(0, 4)) === ctx.now.getUTCFullYear();
-  const date = formatDate(closesOn, ctx.locale, thisYear ? 'weekdayShort' : 'weekdayMedium');
+  const date = formatDate(
+    closesOn,
+    ctx.locale,
+    isThisYear(closesOn, ctx) ? 'weekdayShort' : 'weekdayMedium',
+  );
   if (low) return t('cards:sharedCard.dateAbout', { date });
   const deadline = office.filingDeadline;
   return deadline === null || deadline.time === null || deadline.date !== closesOn
@@ -331,24 +338,34 @@ function officeModel(
       ...(filing.length > 0 ? filing.map((line) => line.line) : sourceLine(shared.source, t, ctx)),
       t('common:confirmBeforeFiling'),
     ];
-    // A count that far off, or one of an estimated day, says less than the day does.
-    const counted =
-      count.kind === 'countable' && count.date === closesOn && !low && !isFarDeadline(count.days);
+    // Nobody counts to a day months away: there the day itself leads. An estimated day has no count.
+    const near =
+      count.kind === 'countable' && count.date === closesOn && !saysDate(count.days)
+        ? count.days
+        : null;
+    const counted = near !== null && !low;
     const closed = count.kind === 'closed';
     const lead = closed
       ? t('cards:deadline.closed')
-      : counted
-        ? count.days === 0
-          ? t('cards:deadline.closesToday')
-          : t('cards:deadline.closesIn', { count: count.days })
-        : t('cards:fact.filingCloses');
-    const soon = counted && count.days <= FLAG_DAYS;
+      : near === null
+        ? closesOnText(statement.values, t, ctx.locale, 'medium')
+        : low
+          ? t('cards:fact.filingCloses')
+          : near === 0
+            ? t('cards:deadline.closesToday')
+            : t('cards:deadline.closesIn', { count: near });
+    const soon = counted && near <= FLAG_DAYS;
     return {
       ...base,
       third: payLine(office, t, ctx),
       // In its last days the count takes the first line of the card, on coral.
       kicker: soon ? lead : base.kicker,
-      lines: soon ? [strong(day)] : [strong(lead), strong(day)],
+      // A line that says the day already takes no second one.
+      lines: soon
+        ? [strong(day)]
+        : near === null && !closed
+          ? [strong(lead)]
+          : [strong(lead), strong(day)],
       soon,
       sources,
     };
@@ -977,14 +994,25 @@ export function buildSharedRow(
       picture,
     };
   }
-  return { title, lines: known(place, closingText(statement, t, ctx.locale)), picture };
+  return { title, lines: known(place, closingText(statement, t, ctx)), picture };
 }
 
-/** The day filing closes as one line, with "about" for an estimate; null for any other statement. */
-function closingText(statement: ShareStatement, t: TFunction, locale: string): string | null {
+/** The day filing closes as one line, with its year in another one; null for any other statement. */
+function closingText(statement: ShareStatement, t: TFunction, ctx: CardContext): string | null {
   if (statement.template !== 'share.office_filing') return null;
-  const date = formatDate(statement.values.closesOn, locale, 'short');
-  return isAboutDeadline(statement.values)
+  const thisYear = isThisYear(statement.values.closesOn, ctx);
+  return closesOnText(statement.values, t, ctx.locale, thisYear ? 'short' : 'medium');
+}
+
+/** "Filing closes" with its day, and with "about" for an estimate. */
+function closesOnText(
+  filing: Parameters<typeof isAboutDeadline>[0],
+  t: TFunction,
+  locale: string,
+  form: 'short' | 'medium',
+): string {
+  const date = formatDate(filing.closesOn, locale, form);
+  return isAboutDeadline(filing)
     ? t('cards:sharedCard.filingAbout', { date })
     : t('cards:deadline.closesOn', { date });
 }

@@ -9,24 +9,31 @@ import type { CardContext } from '../../feed.ts';
 export const SHARED_CTX: CardContext = { locale: 'en', now: new Date('2027-01-15T17:00:00Z') };
 
 const { officeOpen, officeThin, resultWon } = sharedFixtures;
-const soonOn = '2027-01-20';
-const soon: OfficeSummary = {
-  ...officeOpen.details.office,
-  filingDeadline: { date: soonOn, time: null, timezone: 'America/Chicago' },
-};
+
+/** The open office, with filing that closes on `date`. */
+export function officeClosingOn(date: string): SharedThing {
+  const office: OfficeSummary = {
+    ...officeOpen.details.office,
+    filingDeadline: { date, time: null, timezone: 'America/Chicago' },
+  };
+  return {
+    ...officeOpen,
+    statement: {
+      template: 'share.office_filing',
+      values: { ...officeOpen.statement.values, closesOn: date },
+    },
+    details: { office },
+  };
+}
+
 const paid: OfficeSummary = { ...officeOpen.details.office, filingDeadline: null };
 
 export const SHARED_CARD_FIXTURES = {
   ...sharedFixtures,
   /** Five days to file: the count takes the kicker's place, on coral. */
-  officeSoon: {
-    ...officeOpen,
-    statement: {
-      template: 'share.office_filing',
-      values: { ...officeOpen.statement.values, closesOn: soonOn },
-    },
-    details: { office: soon },
-  },
+  officeSoon: officeClosingOn('2027-01-20'),
+  /** Eleven months to file: the day itself, and no count. */
+  officeFar: officeClosingOn('2027-12-17'),
   /** No deadline: what the office pays and the votes that win it. */
   officePay: { ...officeThin, details: { office: paid } },
   /** A result in a district whose outline is known: an office with a drawing of its own keeps it. */
