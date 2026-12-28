@@ -258,7 +258,7 @@ describe('three offices already', () => {
     await pressRun();
     // The last choice is not kept.
     expect(rows().every((row) => row.getAttribute('aria-checked') === 'false')).toBe(true);
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     await pass(motion.duration.sheet);
     expect(sheet()).toBeNull();
     expect(document.activeElement).toBe(screen.getByTestId('page.run'));
@@ -603,6 +603,7 @@ describe('the presses round the question', () => {
     expect(fireEvent.keyDown(yes(), { key: 'Enter', repeat: true })).toBe(false);
     expect(fireEvent.keyDown(yes(), { key: 'Tab', repeat: true })).toBe(true);
     expect(fireEvent.keyDown(yes(), { key: 'Enter' })).toBe(true);
+    fireEvent.keyUp(yes(), { key: 'Enter' });
   });
 
   it('a refusal for good leaves only the way out, until another row is chosen', async () => {

@@ -31,6 +31,8 @@ export type PersonRowProps = {
    * is what tells one account from another.
    */
   stackHandle?: boolean;
+  /** What the person does inside the body they sit in, right under the name: "Council president". */
+  duty?: string | null;
   /** A caption line: an office and place, a filing, a reason. It wraps where it is long. */
   line: string | null;
   /** The line stays on one line and ends with an ellipsis; with larger text it wraps all the same. */
@@ -102,7 +104,8 @@ const AT = '@';
  * where the row cannot hold both. Two or three tags stand under the line on a phone and with larger
  * text, in a row that wraps, and no tag is squeezed. A note is one more caption line. With larger
  * text the handle is never cut either, and on a narrow screen the action stands under the words.
- * Every person gets the same row: no adjective, no party color, no different look for a holder and
+ * A duty is one calm line over the caption line, in the color of the text and never a tag. Every
+ * person gets the same row: no adjective, no party color, no different look for a holder and
  * a challenger. A party is a word in a neutral tag (D-944).
  */
 export function PersonRow({
@@ -110,6 +113,7 @@ export function PersonRow({
   name,
   handle,
   stackHandle = false,
+  duty = null,
   line,
   cutLine = false,
   tags,
@@ -165,6 +169,13 @@ export function PersonRow({
     );
 
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
+  const dutyLine =
+    duty === null ? null : (
+      <>
+        <WordSpace />
+        <Text role="caption">{duty}</Text>
+      </>
+    );
   const lineText =
     line === null ? null : (
       // A string would be cut at one line: the line is given as text that wraps unless asked.
@@ -177,6 +188,7 @@ export function PersonRow({
     );
   const detail: ReactNode = tagInLine ? (
     <>
+      {dutyLine}
       <View style={TAGGED_LINE}>
         {drawnTags}
         {line === null ? null : (
@@ -192,12 +204,14 @@ export function PersonRow({
     </>
   ) : tagsUnder ? (
     <>
+      {dutyLine}
       {lineText}
       <View style={TAGS_UNDER}>{drawnTags}</View>
       {noteLine}
     </>
-  ) : lineText === null && noteLine === null ? null : (
+  ) : dutyLine === null && lineText === null && noteLine === null ? null : (
     <>
+      {dutyLine}
       {lineText}
       {noteLine}
     </>
@@ -233,6 +247,7 @@ export function PersonRow({
   const said = [
     name ?? written,
     name === null ? null : written,
+    duty,
     ...(tagInLine ? labels : []),
     line,
     ...(tagsUnder ? labels : []),

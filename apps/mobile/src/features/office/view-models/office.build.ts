@@ -2,6 +2,8 @@ import { sentOrNull } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
+import { pastHolderEntry, roleLinesOf } from '@/lib/view-models/over-time';
+import type { PastHolders } from '@/lib/view-models/over-time.types';
 import { positionsOf, runDepthOf, supportLinksOf, winFactsOf } from '@/lib/view-models/win';
 import type {
   PositionView,
@@ -60,6 +62,8 @@ export type OfficeBuildInput = {
     total: number;
     onShowAll: (() => void) | null;
   };
+  /** The past holders as useOfficePastHolders answers them; left out, those of the office alone. */
+  pastHolders?: PastHolders;
   callbacks: {
     onRun: () => void;
     onToggleFollow: () => void;
@@ -214,6 +218,27 @@ export function dealDepthOf(depth: OfficeDepth): Required<Pick<DealInput, 'payMa
   };
 }
 
+/** The roles of each holder who has one, by the person. */
+export function rolesByHolder(office: OfficeDetail): OfficeReadyData['roles'] {
+  return Object.fromEntries(
+    office.officeholders.flatMap((holder) => {
+      const lines = roleLinesOf(holder.roles);
+      return lines.length === 0 ? [] : [[holder.person.id, lines]];
+    }),
+  );
+}
+
+/** The past holders the office brings, with none to read on. */
+export function firstPastHolders(office: OfficeDetail): PastHolders {
+  const sent = sentOrNull(office.pastHolders);
+  return {
+    entries: (sent?.items ?? []).map(pastHolderEntry),
+    total: sent?.count ?? 0,
+    onShowMore: null,
+    more: 'idle',
+  };
+}
+
 /**
  * The office page's ready data from its queries, without the social members the hook adds; the
  * office itself is passed through as it stands at `now`.
@@ -278,6 +303,8 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       holder,
       entry: personEntry(holder.person, signedIn, callbacks.onToggleFollowPerson),
     })),
+    roles: rolesByHolder(office),
+    pastHolders: input.pastHolders ?? firstPastHolders(office),
     where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
     // A report about an ended government is refused, so none is offered (D-1111).
     fieldReport:

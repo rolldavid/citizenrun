@@ -60,7 +60,7 @@ export const BundleStatsSchema = z.object({
   pending_links: z.number().int().optional(),
   /**
    * The rows of a file the load left out, by file and reason, never by value; `counts.<table>.rows`
-   * still has them. Only contact_points has such rows (D-1125); absent without the file.
+   * still has them. Only the files of LENIENT_FILES have such rows (D-1125, D-1166); absent without them.
    */
   refused_rows: z.record(z.string(), z.record(z.string(), z.number().int())).optional(),
   /**
@@ -68,6 +68,8 @@ export const BundleStatsSchema = z.object({
    * an office for its seats without a name, and the day of a holder's list; absent when there are none.
    */
   left_out_items: z.record(z.string(), z.record(z.string(), z.number().int())).optional(),
+  /** The pages this load joined to another, and those it parted again (T-person_merges); absent for none. */
+  joined_people: z.object({ joined: z.number().int(), separated: z.number().int() }).optional(),
   /** The checksum of every file of a full bundle, by name; what the next load compares (D-1135). */
   source_files: z.record(z.string(), z.string()).optional(),
   /** What the load read beside the bundle, as one hash (loaderState, D-1135). */

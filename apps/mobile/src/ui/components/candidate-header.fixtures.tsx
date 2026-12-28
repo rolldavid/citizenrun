@@ -8,6 +8,7 @@ import type { CandidateHeaderProps } from './candidate-header';
 import { FollowButton } from './follow-button';
 import { IconButton } from './icon-button';
 import type { InteractionPreviewState } from './pressable';
+import { QuietRow } from './quiet-row';
 import { Tag } from './tag';
 import { Text } from './text';
 
@@ -158,6 +159,23 @@ export const STATES = {
     actions: [follow(false, 'Carol Wynn', 'gallery.candidate-header-officeholder')],
     linkTestID: 'gallery.candidate-header-officeholder-link',
     testID: 'gallery.candidate-header-officeholder',
+  },
+  // The same with what they do inside the body they sit in, one press from its source.
+  duty: {
+    ...UNCLAIMED,
+    tag: <Tag label="In office" variant="solid" />,
+    line: words('Council member · Fixture Wren County, ZZ · Nonpartisan'),
+    duty: (
+      <QuietRow
+        label={null}
+        text="Council president"
+        form="line"
+        onPress={() => undefined}
+        testID="gallery.candidate-header-duty-duty"
+      />
+    ),
+    linkTestID: 'gallery.candidate-header-duty-link',
+    testID: 'gallery.candidate-header-duty',
   },
   // No seat and no race on record, and a profile that takes nothing: the name and where it is from.
   bare: {

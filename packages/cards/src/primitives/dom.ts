@@ -74,14 +74,19 @@ export function Image(props: ImageProps): JSX.Element {
   return createElement('image', props);
 }
 
-/** The web takes pair kerning off only from CSS. A ref sets it on the drawn element, so the markup the server writes keeps no `style`. */
-function unkernOnTheWeb(text: SVGTextElement | null): void {
+/**
+ * The web takes pair kerning off only from CSS, and may round the width of each letter to its pixels,
+ * so that the words of a small card run past the width they were measured for: both are set here. A
+ * ref sets them on the drawn element, so the markup the server writes keeps no `style`.
+ */
+function drawAsMeasured(text: SVGTextElement | null): void {
   text?.style.setProperty('font-kerning', 'none');
+  text?.style.setProperty('text-rendering', 'geometricPrecision');
 }
 
 /** A line of text without pair kerning, as the phones draw it (D-874): `kerning` for the server, CSS for the web. */
 export function Text(props: TextProps): JSX.Element {
-  return createElement('text', { ...props, kerning: 0, ref: unkernOnTheWeb });
+  return createElement('text', { ...props, kerning: 0, ref: drawAsMeasured });
 }
 
 export function TSpan(props: TSpanProps): JSX.Element {

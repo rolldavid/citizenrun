@@ -17,7 +17,11 @@ with office as (
   select o.id, o.office_type_id as kind, o.state::text as state, o.seats,
          -- A vacancy the count states and an answer for a seat that may be vacant may be the same seat.
          greatest(coalesce(o.vacant_seats_up_next, 0), a.vacant) as vacancies, a.vacant, a.other,
-         not o.placeholder and o.seats_known as size_known,
+         -- The rule of seatsKnownSql (seats-known.ts).
+         o.seats_known and (not o.placeholder or o.overrides ? 'seats'
+           or (o.office_type_id in ('county-executive', 'mayor')
+               and (select count(*) from officeholders sh
+                    where sh.office_id = o.id and sh.until is null) <= 1)) as size_known,
          -- One seat is counted by itself. Several are where the office is the whole body: another
          -- office of the type and the government may fill seats of the same one.
          o.seats = 1

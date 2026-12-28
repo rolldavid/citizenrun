@@ -823,6 +823,7 @@ describe('MN results contest map', () => {
 
   it('disambiguates namesake cities by county, normalizes Saint/St., and places Town Supervisor At Large', () => {
     const parseLocal: ParseContext = {
+      ...PARSE,
       state: 'MN',
       today: '2026-12-28',
       jurisdictions: [

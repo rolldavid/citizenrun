@@ -617,6 +617,8 @@ describe('J-ml.export', () => {
     // An office whose number of seats is not known.
     const unknownSeats = await insertOffice(db, { seats: 1, seatsKnown: false });
     await insertResult(db, { officeId: unknownSeats.id, electionDate: '2025-11-04' });
+    const placeholder = await insertOffice(db, { placeholder: true });
+    await insertResult(db, { officeId: placeholder.id, electionDate: '2025-11-04' });
 
     // Two seats of one day: one of a ward, one that the whole office votes on.
     const wards = await insertOffice(db, { seats: 5 });
@@ -749,9 +751,9 @@ describe('J-ml.export', () => {
 
     expect(
       (read.files['votes.ndjson.gz'] ?? [])
-        .filter((line) => line.office_id === unknownSeats.id)
+        .filter((line) => [unknownSeats.id, placeholder.id].includes(String(line.office_id)))
         .map((line) => line.seats),
-    ).toEqual([null]);
+    ).toEqual([null, null]);
     // The votes on a ward are no share of the whole office's voters.
     expect(
       (read.files['votes.ndjson.gz'] ?? [])

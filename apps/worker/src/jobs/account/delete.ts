@@ -350,6 +350,24 @@ function uuids(ids: readonly string[]): SQL {
   return sql`${sql.param([...ids])}::uuid[]`;
 }
 
+// Takes the user out of the followers a merge moved. A scan: the table holds a few thousand rows (02
+// section 10.1). `jsonb_exists` stands for the `?` operator, which a driver could read as a
+// placeholder. Who followed both people of a pair is in both lists, and only a merge of a data edition
+// has the second one.
+async function clearMergeLists(tx: Tx, userId: string): Promise<number> {
+  const merges = await tx.execute<never>(
+    sql`update person_merges m
+        set moved = moved || (
+              select jsonb_object_agg(l.name, coalesce(
+                       (select jsonb_agg(x) from jsonb_array_elements(m.moved -> l.name) as x
+                        where x <> to_jsonb(${userId}::text)), '[]'::jsonb))
+              from unnest(array['follower_ids', 'both_follower_ids']) as l (name)
+              where jsonb_exists(m.moved, l.name))
+        where jsonb_exists(moved -> 'follower_ids', ${userId}::text)`,
+  );
+  return merges.rowCount ?? 0;
+}
+
 // Step 4: the rows no foreign key reaches, in one transaction. The flags of a reported item stay
 // with it, for the report's review; an avatar still waiting for its verdict goes, and so does its flag.
 async function deleteUnreferencedRows(
@@ -409,15 +427,7 @@ async function deleteUnreferencedRows(
     // index: messages_shared_user. Other people's messages that share the user's profile read as
     // removed; the members see it on their next read, so nothing is emitted.
     const sharedCardsCleared = await clearSharedUserMessages(tx, userId);
-    // A scan: the table holds a few hundred rows (02 section 10.1). `jsonb_exists` stands for the
-    // `?` operator, which a driver could read as a placeholder.
-    const merges = await tx.execute<never>(
-      sql`update person_merges
-          set moved = jsonb_set(moved, '{follower_ids}',
-                coalesce((select jsonb_agg(x) from jsonb_array_elements(moved -> 'follower_ids') as x
-                          where x <> to_jsonb(${userId}::text)), '[]'::jsonb))
-          where jsonb_exists(moved -> 'follower_ids', ${userId}::text)`,
-    );
+    const mergesCleared = await clearMergeLists(tx, userId);
     return {
       emailCodes: codes?.rowCount ?? 0,
       appEvents: events.rowCount ?? 0,
@@ -429,7 +439,7 @@ async function deleteUnreferencedRows(
       postTagsOfUser: tags.rowCount ?? 0,
       moderationFlags: flags.rowCount ?? 0,
       sharedCardsCleared,
-      personMergesCleared: merges.rowCount ?? 0,
+      personMergesCleared: mergesCleared,
     };
   });
 }
@@ -887,6 +897,8 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       const lowered = await lowerCounters(tx, userId);
       const bans = await banIdentities(ctx, tx, userId);
       await tx.delete(users).where(eq(users.id, userId));
+      // Again: a load that was moving a follow of theirs has let the row go only now.
+      await clearMergeLists(tx, userId);
       return { ...lowered, ...bans };
     });
     if ('skipped' in counted) {

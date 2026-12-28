@@ -177,7 +177,7 @@ describe('ReplyEditorHost', () => {
     renderWithProviders(frame(state));
     settle();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(state.onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,4 +1,4 @@
-import { searchRerankFacts, toSearchRerankOffice, wholeElectorateSql } from '@citizenrun/db';
+import { searchRerankFacts, seatsKnownSql, toSearchRerankOffice, wholeElectorateSql } from '@citizenrun/db';
 import type { SearchRerankFact } from '@citizenrun/db';
 import { SEARCH_RERANK_EXPORT_OFFICES, searchRerankFeatures } from '@citizenrun/shared';
 import type { SearchRerankQuery } from '@citizenrun/shared';
@@ -52,7 +52,7 @@ export async function writeVotesFile(ctx: JobContext, writer: NdjsonGzWriter): P
                  case when w.whole then r.total_votes end as "totalVotes",
                  case when w.whole then r.winner_votes end as "winnerVotes",
                  case when w.whole then r.margin_votes end as "marginVotes", r.contested, r.certified,
-                 case when o.seats_known then o.seats end as seats,
+                 case when ${seatsKnownSql('o')} then o.seats end as seats,
                  o.seats_up_next as "seatsUpNext", o.electorate, d.population,
                  d.population_18 as "population18", d.geometry_quality as "geometryQuality"
           from results r

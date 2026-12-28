@@ -2,6 +2,7 @@ import type { ContactTarget } from '@/lib/contact-target';
 import type { OpenOutcome } from '@/platform/links';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
+import type { PastHolders, RoleLine } from '@/lib/view-models/over-time.types';
 import type {
   PositionView,
   RunDepth,
@@ -71,6 +72,8 @@ export type OfficeReadyData = {
     onShowAll: (() => void) | null;
   };
   officeholders: readonly { holder: OfficeDetail['officeholders'][number]; entry: PersonEntry }[];
+  roles: Readonly<Record<string, readonly RoleLine[]>>; // by person id: a holder's roles inside the body today, the first the line under the name; a holder with none is absent
+  pastHolders: PastHolders; // who held it before, behind one closed line; no block when total is 0
   posts: Paged<{ post: PostView; href: Href }> | null; // SCR-office-slug block 16; null while the first page loads, fails or is empty
   where: DistrictMapModel; // MAP-mini-map: opens Explore's map on the district; null with no outline
   fieldReport: OfficeFieldReport | null; // null when logged out

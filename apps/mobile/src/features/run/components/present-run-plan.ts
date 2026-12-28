@@ -538,7 +538,7 @@ export function trackClosesProof(track: FilingTrack): SourceProof {
 
 /**
  * The filing window the plan counts to, with the proof of its closing date and any conflict: the
- * line's own track, else the election's headline window. Null with no election scheduled.
+ * line's own track, else the election's headline window. Null with no next election known.
  */
 export function planDeadline(
   data: Pick<PlanData, 'declaration' | 'plan'>,

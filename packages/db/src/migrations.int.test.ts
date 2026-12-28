@@ -2217,7 +2217,7 @@ describe('the migrations', () => {
           where conname = 'suppressions_target_table_check'`,
     );
     expect(constraint?.definition).toBe(
-      "CHECK ((target_table = ANY (ARRAY['people'::text, 'offices'::text, 'candidacies'::text, 'officeholders'::text, 'contact_points'::text])))",
+      "CHECK ((target_table = ANY (ARRAY['people'::text, 'offices'::text, 'candidacies'::text, 'officeholders'::text, 'contact_points'::text, 'office_past_terms'::text])))",
     );
   });
 
@@ -4465,6 +4465,10 @@ describe('the contact points migration', () => {
       const own = join(folder, ours[0] ?? '');
       cpSync(own, held, { recursive: true });
       rmSync(own, { recursive: true, force: true });
+      // A later migration widens the same check once more.
+      const later = readdirSync(source).filter((name) => name.endsWith('_add_people_over_time'));
+      expect(later).toHaveLength(1);
+      rmSync(join(folder, later[0] ?? ''), { recursive: true, force: true });
       const url = await createScratchDatabase();
       await runMigrations(url, { migrationsFolder: folder });
       const client = await connectHarnessClient(url, 'os-test-migrations');
@@ -5585,7 +5589,8 @@ describe('the office rank columns migration', () => {
       offices_state_overall: sql`o.overall_base`,
     };
     const plans = await db.transaction(async (tx) => {
-      await tx.execute(sql`set local enable_seqscan = off`);
+      // Only a scan that gives the rows in order is left, whatever the table's statistics are by then.
+      await tx.execute(sql`set local enable_sort = off`);
       const out = new Map<string, string>();
       for (const [name, key] of Object.entries(keys)) {
         const lines = await tx.execute<Record<string, string>>(

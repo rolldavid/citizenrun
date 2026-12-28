@@ -2,7 +2,7 @@ import { civicId } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
 import {
   fixtureFilingRow,
   getTestDb,
@@ -17,6 +17,7 @@ import {
   insertUser,
 } from '../testing/index.ts';
 import { applyFilingDecision } from './apply-filing-decision.ts';
+import { joinPeople, partPeople, takeBackPersonMerge, undoJoinsOf } from './join-people.ts';
 import { revertBundle } from './load.ts';
 import { noticeEnqueue, readNow, stageFilings, zzElection } from './match.fixtures.ts';
 import type { ZzElection } from './match.fixtures.ts';
@@ -631,5 +632,56 @@ describe('a filing whose person is retired', () => {
       await matched();
       expect(await state()).toEqual({ live: true, runner: personId, waits: null });
     });
+  });
+});
+
+describe('a filing of one of two people who were one for a while', () => {
+  const JOINED_AT = new Date('2027-01-15T19:00:00Z');
+  const undo: [string, (tx: Tx, mergeId: string, bundleId: string) => Promise<unknown>][] = [
+    [
+      'an admin took it back',
+      (tx, mergeId) => takeBackPersonMerge(tx, { mergeId, adminId: null, now: REVERTED_AT }),
+    ],
+    [
+      'a later edition parted them',
+      (tx, mergeId, bundleId) => partPeople(tx, [mergeId], { bundleId, now: REVERTED_AT }),
+    ],
+    [
+      'the edition was undone',
+      (tx, _, bundleId) => undoJoinsOf(tx, sql`array[${bundleId}::uuid]`, REVERTED_AT),
+    ],
+  ];
+
+  it.each(undo)('goes to the one it names: %s', async (_, undoing) => {
+    const person = async (firstName: string) => {
+      const made = await insertPerson(db, {
+        name: `${firstName} Fixture`,
+        firstName,
+        lastName: 'Fixture',
+      });
+      await insertOfficeholder(db, { officeId: zz.officeId, personId: made.id });
+      return made;
+    };
+    const [donald, donna] = [await person('Donald'), await person('Donna')];
+    const bundle = await insertDataBundle(db);
+    await db.transaction((tx) =>
+      joinPeople(tx, [{ from: donald.id, to: donna.id }], { bundleId: bundle.id, now: JOINED_AT }),
+    );
+    const [merge] = await db.execute<{ id: string }>(
+      sql`select id from person_merges where from_person_id = ${donald.id}::uuid`,
+      'objects',
+    );
+    await db.transaction((tx) => undoing(tx, merge?.id ?? '', bundle.id));
+    const filing = fixtureFilingRow({
+      officeHint: zz.officeSlug,
+      raw: { name: 'Donald Fixture', first_name: 'Donald', last_name: 'Fixture' },
+    });
+    await matched(AGAIN, [filing]);
+    expect(
+      await db.execute(
+        sql`select person_id from candidacies where filing_key = ${filing.filing_key}`,
+        'objects',
+      ),
+    ).toEqual([{ person_id: donald.id }]);
   });
 });

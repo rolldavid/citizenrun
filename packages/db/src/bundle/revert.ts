@@ -1,4 +1,3 @@
-import { PEOPLE_PHOTO_COLUMNS, SUPPRESSION_PAIRS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
@@ -21,9 +20,10 @@ import type { LoaderTable, RevertTable } from './columns.ts';
 import { retireRefusedContactPoints } from './contact-points.ts';
 import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
+import { returnRestored, undoJoinsOf, undoPartingsOf } from './join-people.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { readEverythingNext } from './read-everything.ts';
-import { columnSuppressed } from './suppressions.ts';
+import { clearSuppressed } from './suppressions.ts';
 import { applyTakedowns } from './takedown.ts';
 import { officesKept, peopleKept } from './upsert.ts';
 
@@ -71,11 +71,13 @@ function undoUpdate(run: Run, now: SQL): SQL {
       keeps === null
         ? sql`c.before ? ${nameLiteral(name)}`
         : sql`c.before ? ${nameLiteral(name)} and not (${keeps})`;
-    // A person a revert had retired had no candidacy: one that names them now was kept (insertKept).
+    // A page that has gone on to another since stays gone. A person a revert had retired had no
+    // candidacy: one that names them now was kept (insertKept).
     // index: candidacies_person_election_key
     const stays =
       run.table === 'people' && name === 'retired_at'
-        ? sql` and not (r.retired_at is not distinct from t.reverted_at and r.retired_at is not null
+        ? sql` and t.merged_into is null
+                   and not (r.retired_at is not distinct from t.reverted_at and r.retired_at is not null
                         and exists (select 1 from candidacies k where k.person_id = t.id))`
         : sql``;
     const value = sql`case when ${restore}${stays} then r.${id(name)} else t.${id(name)} end`;
@@ -291,28 +293,8 @@ async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void
   const restored = (table: 'people' | 'offices' | 'contact_points'): SQL =>
     sql`select (c.row_key ->> 'id')::uuid from bundle_changes c
         where c.bundle_id = any(${bundles}) and c.table_name = ${table}`;
-  for (const table of ['people', 'offices'] as const) {
-    for (const field of SUPPRESSION_PAIRS[table] as readonly string[]) {
-      if (field === '*') {
-        continue;
-      }
-      const columns: readonly string[] =
-        table === 'people' && field === 'photo_key' ? PEOPLE_PHOTO_COLUMNS : [field];
-      // index: <table>_pkey; suppressions_target_key
-      await tx.execute(
-        sql`update ${id(table)} t set ${sql.join(
-          columns.map((name) => sql`${id(name)} = null`),
-          sql`, `,
-        )}
-            where t.id in (${restored(table)})
-              and (${sql.join(
-                columns.map((name) => sql`t.${id(name)} is not null`),
-                sql` or `,
-              )})
-              and ${columnSuppressed(table, sql`t.source_key`, field)}`,
-      );
-    }
-  }
+  await clearSuppressed(tx, 'people', restored('people'));
+  await clearSuppressed(tx, 'offices', restored('offices'));
   await applyTakedowns(tx, { now });
   await retireRefusedContactPoints(tx, restored('contact_points'), now);
 }
@@ -368,6 +350,7 @@ export async function revertTogether(
     const bundles = sql`${sql.param(live.map((bundle) => bundle.id))}::uuid[]`;
     await tx.execute(sql`create temp table revert_elections (id uuid primary key) on commit drop`);
     await tx.execute(sql`create temp table revert_offices (id uuid primary key) on commit drop`);
+    await undoJoinsOf(tx, bundles, now);
     let below: string | null = null;
     let phrasesRestored = false;
     let keptCandidacies = 0;
@@ -390,6 +373,8 @@ export async function revertTogether(
       }
       below = page.at(-1)?.id ?? null;
     }
+    await returnRestored(tx, bundles);
+    await undoPartingsOf(tx, bundles, now);
     await keepSuppressedDown(tx, bundles, now);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);

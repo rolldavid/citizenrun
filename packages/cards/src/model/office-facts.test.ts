@@ -252,7 +252,7 @@ describe('officeFigures', () => {
     });
     expect(days({ filingDeadline: null, filingStatus: 'no_election' })).toEqual({
       kind: 'phrase',
-      phrase: 'none set',
+      phrase: 'not known yet',
       label: 'Next election',
       dateLine: null,
     });

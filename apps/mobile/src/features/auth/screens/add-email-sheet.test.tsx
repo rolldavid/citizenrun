@@ -221,7 +221,7 @@ describe('AddEmailSheet', () => {
     expect(screen.getByRole('dialog', { name: TITLE })).toBe(sheet());
     expect(screen.queryByTestId(`${SHEET}-grabber`)).toBeNull();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

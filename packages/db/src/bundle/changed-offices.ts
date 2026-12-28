@@ -58,6 +58,7 @@ export const NOT_SCORED_COLUMNS = {
     'field_meta',
     'retired_at',
   ],
+  officeholders: ['roles'],
 } as const;
 
 /** The proofs of an office that scoring reads; the others change with every reading of their pages. */
@@ -122,7 +123,8 @@ export async function queueChangedOffices(tx: Tx, bundleId: string): Promise<num
           union
           -- What an office no longer has counts for it too.
           select (before ->> 'office_id')::uuid from c
-          where table_name in ('elections', 'results', 'officeholders')
+          where table_name in ('elections', 'results')
+             or (table_name = 'officeholders' and ${moved('officeholders')})
           union
           select (row_key ->> 'office_id')::uuid from c where table_name = 'office_powers'
           union
@@ -132,7 +134,7 @@ export async function queueChangedOffices(tx: Tx, bundleId: string): Promise<num
           where c.table_name = 'results'
           union
           select h.office_id from c join officeholders h on h.id = (c.row_key ->> 'id')::uuid
-          where c.table_name = 'officeholders'
+          where c.table_name = 'officeholders' and ${moved('officeholders')}
           union
           select h.office_id from c join officeholders h on h.person_id = (c.row_key ->> 'id')::uuid
           where c.table_name = 'people' and c.before ?| ${textArray(HOLDER_NAME_COLUMNS)}

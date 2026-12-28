@@ -238,9 +238,7 @@ describe('the office facts', () => {
     expect(next('general', {}, { voterInfoUrl })).toBe(
       `General election, November 2, 2027${source}`,
     );
-    expect(fact('Next vote', { filingStatus: 'no_election', voterInfoUrl })).toBe(
-      'No election scheduled yet.',
-    );
+    expect(fact('Next vote', { filingStatus: 'no_election', voterInfoUrl })).toBe('not known yet');
     const workedOut = {
       ...fixtureProof('low'),
       sourceUrl: null,
@@ -291,8 +289,8 @@ describe('the office facts', () => {
     ).toContain('Ada Fixture, Bo Fixture');
   });
 
-  it('says that no election is scheduled only where the office does', () => {
-    expect(fact('Next vote', { filingStatus: 'no_election' })).toBe('No election scheduled yet.');
+  it('says that the next vote is not known yet, whatever the status is', () => {
+    expect(fact('Next vote', { filingStatus: 'no_election' })).toBe('not known yet');
     expect(fact('Next vote', { filingStatus: 'dates_not_known' })).toBe('not known yet');
   });
 
@@ -325,7 +323,7 @@ describe('the office facts', () => {
     );
     expect(fact('Filing deadline', { filingStatus: 'closed' })).toBe('Filing closed');
     expect(fact('Filing deadline', { filingStatus: 'no_election' })).toBe(
-      'No election scheduled yet.',
+      'Next election not known yet.',
     );
     expect(fact('Filing deadline', { filingStatus: 'dates_not_known' })).toBe(
       'Filing deadline not known yet',

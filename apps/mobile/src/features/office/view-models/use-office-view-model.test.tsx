@@ -812,6 +812,25 @@ describe('useOfficeViewModel on a public page', () => {
     expect(readyOf(hook.result.current).declaredRunners.entries).toHaveLength(2);
   });
 
+  it("an account's page waits for its own answer and never shows a visitor's version", async () => {
+    linksFake.scriptPageViewer('account');
+    page.answer = officePage(OFFICE);
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const release = holdDetail();
+    const hook = mount();
+    await waitFor(() => {
+      expect(requests('GET', '/v1/issues')).toHaveLength(1);
+    });
+    expect(hook.seen.some((render) => render.status === 'ready')).toBe(false);
+    // The first view the server wrote stands until then.
+    expect(heroRemovals()).toBe(0);
+    release();
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(readyOf(hook.result.current).userContentPending).toBe(false);
+  });
+
   it('an answer for another slug is ignored', async () => {
     page.answer = officePage({ ...OFFICE, slug: 'a' }, 'a');
     stub.use([ISSUES, detailRoute(HANG), ...OTHER_READS_HANG]);

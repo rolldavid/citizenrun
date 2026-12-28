@@ -554,6 +554,7 @@ export async function sqlGates(
     personalData: [],
     contactPoints: [],
     leftOut: {},
+    refusedRows: {},
     duplicateKeys: [],
   },
   kind: 'full' | 'filings' = 'full',

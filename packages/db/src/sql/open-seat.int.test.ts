@@ -26,6 +26,7 @@ import type { OfficeListFilters, OfficeListSort } from './civic.ts';
 import { rankedNarrowedPage } from './civic-ranked.ts';
 import { openMatchesSql } from './map-derived.ts';
 import type { OpenSeatReason } from './open-seat.ts';
+import { seatsKnownSql } from './seats-known.ts';
 import { selectTileIssueIds } from './tiles.ts';
 
 const NOW = new Date('2027-03-05T18:00:00.000Z');
@@ -169,6 +170,11 @@ async function world(db: Db): Promise<World> {
 
   const unknownSeats = await office('seats not known', null, { ...single, seatsKnown: false });
   await insertOfficeholder(db, { officeId: unknownSeats, termLimited: true, termEnd });
+
+  // An office we only know to exist: its one seat is a stand-in.
+  const placeholder = await office('placeholder', null, { ...single, placeholder: true });
+  await insertOfficeholder(db, { officeId: placeholder, termLimited: true, termEnd });
+  await insertOfficeholder(db, { officeId: placeholder, termLimited: false, termEnd });
 
   const hidden = await office('holder taken down', null, single);
   const person = await insertPerson(db);
@@ -344,6 +350,53 @@ describe('the open-seat rule', () => {
     );
   });
 
+  it('the one seat of a placeholder counts once an admin has stated it', async () => {
+    const db = getTestDb();
+    const reasonOf = async (overrides: Record<string, unknown>) => {
+      const { id: officeId } = await insertOffice(db, { placeholder: true, overrides });
+      await insertOfficeholder(db, { officeId, termLimited: true, termEnd: '2028-12-31' });
+      const [row] = await officeSummaryRows(db, {
+        officeIds: [officeId],
+        viewerId: null,
+        singleIssueId: null,
+        todayPagoPago: PAGO_PAGO,
+        now: NOW,
+      });
+      return row?.openSeat;
+    };
+    expect(await reasonOf({})).toBeNull();
+    expect(await reasonOf({ seats: { value: 1 } })).toBe('term_limited');
+  });
+
+  it('a placeholder of a mayor or a county executive is one seat while at most one holder is on file', async () => {
+    const db = getTestDb();
+    const read = async (officeTypeId: string, holders: number) => {
+      const { id: officeId } = await insertOffice(db, { officeTypeId, placeholder: true });
+      // Whoever left is no current holder.
+      await insertOfficeholder(db, { officeId, until: '2020-01-01' });
+      for (let n = 0; n < holders; n += 1) {
+        await insertOfficeholder(db, { officeId, termLimited: true, termEnd: '2028-12-31' });
+      }
+      const [row] = await officeSummaryRows(db, {
+        officeIds: [officeId],
+        viewerId: null,
+        singleIssueId: null,
+        todayPagoPago: PAGO_PAGO,
+        now: NOW,
+      });
+      return [row?.seatsKnown, row?.openSeat, (row?.featuredPersonId ?? null) !== null];
+    };
+    for (const type of ['mayor', 'county-executive']) {
+      expect(await read(type, 0), type).toEqual([true, null, false]);
+      expect(await read(type, 1), type).toEqual([true, 'term_limited', true]);
+      expect(await read(type, 2), type).toEqual([false, null, false]);
+    }
+    // A type of one person of which a government may have several.
+    for (const type of ['trial-judge', 'county-row-other', 'city-council']) {
+      expect(await read(type, 1), type).toEqual([false, null, false]);
+    }
+  });
+
   it('is the shared rule: both give one answer from the same rows', async () => {
     type Vote = Parameters<typeof choicesOf>[0][number];
     const db = getTestDb();
@@ -356,7 +409,7 @@ describe('the open-seat rule', () => {
       holders: (Omit<OpenSeatHolder, 'wonLastChoice'> & { name: string; mark: string | null })[];
     }>(sql`
       select o.id,
-             json_build_object('seats', o.seats, 'seatsKnown', o.seats_known, 'bodySize', o.body_size,
+             json_build_object('seats', o.seats, 'seatsKnown', ${seatsKnownSql('o')}, 'bodySize', o.body_size,
                                'vacantSeatsUpNext', o.vacant_seats_up_next, 'endedOn', j.ended_on,
                                'termYears', o.term_years::float8, 'termLimitTerms', o.term_limit_terms,
                                'leftOn', (select max(l.until) from officeholders l

@@ -43,8 +43,10 @@ import { noSnippet } from '@/ui/web-attrs';
 import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
 import { MoreButton } from './more-button';
+import { PersonAbout } from './person-about';
 import { personActions } from './person-actions';
 import { hasPersonAside, hasPersonColumn, PersonAside } from './person-aside';
+import { PersonDuty } from './person-duty';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
@@ -339,6 +341,11 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           )
         }
         line={line === null ? null : <PersonLineText line={line} />}
+        duty={
+          data.roles.length === 0 ? null : (
+            <PersonDuty data={data} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
+          )
+        }
         notes={[
           ...header.notes,
           ...(origin === null ? [] : [{ text: origin, testID: PERSON_TEST_IDS.unclaimedNote }]),
@@ -375,6 +382,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         onTryPhotoAgain={owner === null ? nothing : owner.onChoosePhoto}
         t={t}
       />
+      <PersonAbout facts={data.facts} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
       {/* A page that asks for help for the person shows no amount: its links lead to the sections. */}
       {data.soliciting || (data.record === null && data.funding === null) ? null : (
         <View style={TRACK}>
