@@ -1,5 +1,5 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -87,6 +87,9 @@ const STATES = {
   },
 } satisfies Readonly<Record<string, MoneySourcesProps>>;
 
+beforeEach(() => {
+  setViewport(...COMPACT);
+});
 afterEach(() => {
   setViewport(...COMPACT);
 });

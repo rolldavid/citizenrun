@@ -3,7 +3,7 @@ import { StrictMode, act, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { noteOpener } from '@/lib/opener';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -211,6 +211,9 @@ describe('a heading and a window that changes its width', () => {
     );
   }
 
+  beforeEach(() => {
+    setViewport(1024, 768);
+  });
   afterEach(() => {
     setViewport(1024, 768);
   });

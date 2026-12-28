@@ -10,7 +10,7 @@ import {
 } from '@testing-library/react';
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import {
@@ -188,6 +188,9 @@ function stylesOf(roles: readonly Parameters<typeof Text>[0]['role'][]): string[
   return roles.map((role) => styleOf(screen.getByTestId(`sample.${role}`)));
 }
 
+beforeEach(() => {
+  setViewport(...COMPACT);
+});
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
