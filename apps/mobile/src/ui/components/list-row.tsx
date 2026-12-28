@@ -41,9 +41,9 @@ export type ListRowProps = {
     /** A C-Tag: beside the words, or under them where the row cannot hold both on one line. */
     | { kind: 'tag'; node: ReactElement }
     /**
-     * A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. A button goes under the
-     * words where the row cannot hold both on one line, unless `beside` keeps it on the words' line
-     * at any width.
+     * A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. With larger text a button
+     * goes under the words where the row cannot hold both on one line, unless `beside` keeps it on
+     * the words' line.
      */
     | { kind: 'action'; node: ReactElement; beside?: boolean };
   /** A round dot at the right. */
@@ -118,8 +118,8 @@ const DOT: ViewStyle = {
   borderRadius: radius.full,
 };
 // The part of a row that is a link while its action is a target of its own.
-// Reserve a leading tile and a readable name. When both targets cannot fit the action
-// moves to the next line, still separate from the link.
+// With larger text it reserves a leading tile and a readable name. When both targets cannot fit the
+// action moves to the next line, still separate from the link.
 const WITH_ACTION: ViewStyle = { flexWrap: 'wrap', justifyContent: 'flex-end', rowGap: space.x1 };
 const LINK_PART: ViewStyle = {
   flexBasis: size.target * 4,
@@ -371,7 +371,9 @@ function ListRowParts({
     // The link holds the leading element, the words and the dot; the action is its sibling, so a
     // press on one never reaches the other.
     return (
-      <View style={[outer, under || beside ? null : WITH_ACTION, groundOf(false, false)]}>
+      <View
+        style={[outer, larger && !under && !beside ? WITH_ACTION : null, groundOf(false, false)]}
+      >
         <View style={under ? null : LINK_PART}>
           <Pressable
             role="link"

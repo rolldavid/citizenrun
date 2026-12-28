@@ -4,7 +4,7 @@ import { useTheme } from '@/ui/theme';
 /**
  * True where an action beside a row's words leaves them a column too narrow to keep a line whole:
  * on a narrow screen, and on any phone with larger text than the type roles are drawn at. C-ListRow
- * and C-PersonRow read it. Internal to the design system.
+ * and C-NotificationRow read it. Internal to the design system.
  */
 export function useCrowdedBeside(besideAction: boolean): boolean {
   const layout = useBreakpoint();

@@ -856,8 +856,8 @@ describe('ListRow', () => {
       trailing: edit(onEdit),
     });
     const button = screen.getByTestId(EDIT);
-    // The action can flow underneath its link when there is too little room beside it.
-    expect(row.parentElement?.parentElement?.style.flexWrap).toBe('wrap');
+    // The action keeps its place beside the link at any width.
+    expect(['', 'nowrap']).toContain(row.parentElement?.parentElement?.style.flexWrap);
     // Neither target holds the other.
     expect(row.contains(button)).toBe(false);
     expect(button.contains(row)).toBe(false);
@@ -879,6 +879,26 @@ describe('ListRow', () => {
     const beside = screen.getByTestId('gallery.list-row-href-with-action-edit');
     expect(link.contains(beside)).toBe(false);
     expect(frameOf(link).contains(beside)).toBe(true);
+  });
+
+  it('a button leaves the line of its link with larger text alone', () => {
+    const restore = viewportNow();
+    const wrapOf = (textScale: number): string | undefined =>
+      draw({ href: '/dev/gallery', trailing: edit(() => undefined) }, { textScale }).parentElement
+        ?.parentElement?.style.flexWrap;
+    try {
+      for (const width of [360, 430, 1440]) {
+        setViewport(width, 900);
+        expect(['', 'nowrap'], String(width)).toContain(wrapOf(1));
+      }
+      // The narrow phone has the button under the words by then; a wider row wraps where it must.
+      for (const width of [430, 1440]) {
+        setViewport(width, 900);
+        expect(wrapOf(1.3), String(width)).toBe('wrap');
+      }
+    } finally {
+      restore();
+    }
   });
 
   it('the link beside an action reaches a full target, above and below its line', () => {

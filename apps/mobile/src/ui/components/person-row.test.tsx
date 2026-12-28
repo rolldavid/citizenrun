@@ -293,7 +293,7 @@ describe('PersonRow', () => {
     // A phone at the text size the type roles are drawn at.
     const restore = viewportNow();
     setViewport(390, 844);
-    const named = frameOf(draw(STATES.withAction));
+    const named = frameOf(draw({ ...STATES.withAction, action: null }));
     const title = within(named).getByText('Dana Okafor');
     const handle = within(named).getByText('@dana_okafor');
     expect(title.style.fontFamily).toBe(typography.label.style.fontFamily);
@@ -332,10 +332,11 @@ describe('PersonRow', () => {
       return [holder, line];
     };
     try {
-      // A phone at the text size the type roles are drawn at: the handle takes the room the name
-      // leaves on its line and is cut there.
+      // A phone at the text size the type roles are drawn at, and no button: the handle takes the
+      // room the name leaves on its line and is cut there.
       setViewport(390, 844);
-      const [atRest, restLine] = titleLine(draw(STATES.account), '@renee.castillo');
+      const plainAccount = { ...STATES.account, action: null };
+      const [atRest, restLine] = titleLine(draw(plainAccount), '@renee.castillo');
       expect(atRest.style.flexBasis).toBe('0%');
       expect(['', 'nowrap']).toContain(restLine.style.flexWrap);
       // The same phone with larger text. Beside the button the handle would be cut to its first
@@ -379,9 +380,78 @@ describe('PersonRow', () => {
       expect(wide.style.flexBasis).not.toBe('0%');
       expect(wideLine.style.flexWrap).toBe('wrap');
       // At the text size the type roles are drawn at, the wider window cuts the handle as before.
-      const [rest, restWide] = titleLine(draw(STATES.account), '@renee.castillo');
+      const [rest, restWide] = titleLine(draw(plainAccount), '@renee.castillo');
       expect(rest.style.flexBasis).toBe('0%');
       expect(['', 'nowrap']).toContain(restWide.style.flexWrap);
+    } finally {
+      restore();
+    }
+  });
+
+  it('beside an action the name and the handle are two lines, each cut at its end', () => {
+    const restore = viewportNow();
+    /** How a text is cut: at one line, at a number of lines, or not at all. */
+    const cutOf = (text: HTMLElement): string => {
+      const drawn = window.getComputedStyle(text);
+      if (drawn.whiteSpace === 'nowrap') return 'one';
+      return text.style.webkitLineClamp === '' ? 'whole' : text.style.webkitLineClamp;
+    };
+    const states = ['account', 'accountFollowing', 'accountLongHandle', 'accountBlocked'] as const;
+    try {
+      for (const width of [360, 430, 1440]) {
+        setViewport(width, 900);
+        for (const state of states) {
+          const fixture = ALL[state];
+          const where = `${state} ${String(width)}`;
+          const row = draw(fixture);
+          const frame = frameOf(row);
+          const name = within(frame).getByText(fixture.name ?? '');
+          const handle = within(frame).getByText(`@${fixture.handle ?? ''}`);
+          const button = within(frame).getByRole('button');
+          // The handle stands under the name, in the column of words.
+          expect(handle.parentElement, where).toBe(name.parentElement);
+          expect(precedes(name, handle), where).toBe(true);
+          expect(handle.style.fontFamily, where).toBe(typography.meta.style.fontFamily);
+          expect(cutOf(name), where).toBe('one');
+          expect(cutOf(handle), where).toBe('one');
+          // The button is beside them, in the middle of the row, and never goes to a line of its own.
+          expect(frame.style.flexDirection, where).toBe('row');
+          expect(frame.style.alignItems, where).toBe('center');
+          expect(['', 'nowrap'], where).toContain(frame.style.flexWrap);
+          expect(frame.lastElementChild?.contains(button), where).toBe(true);
+          // What is cut is still said whole.
+          if (fixture.href !== null) {
+            expect(row.getAttribute('aria-label'), where).toBe(
+              `${fixture.name ?? ''}. @${fixture.handle ?? ''}`,
+            );
+          }
+        }
+        // The handle that stands for a name is one line, and a name with no handle takes two.
+        const alone = within(frameOf(draw(STATES.accountHandleOnly))).getByText('@renee.castillo');
+        expect(cutOf(alone), String(width)).toBe('one');
+        const person = draw({ ...STATES.account, handle: null });
+        expect(cutOf(within(person).getByText('Renee Castillo')), String(width)).toBe('2');
+        // A handle asked for whole is never cut, as a title or under the name.
+        for (const name of [null, STATES.account.name]) {
+          const whole = draw({ ...STATES.account, name, stackHandle: true });
+          expect(cutOf(within(whole).getByText('@renee.castillo')), String(width)).toBe('whole');
+        }
+      }
+      // With larger text nothing is cut and the handle follows the name on its line.
+      for (const width of [360, 430, 1440]) {
+        setViewport(width, 900);
+        for (const state of states) {
+          const fixture = ALL[state];
+          const where = `${state} ${String(width)} at 1.3`;
+          const frame = frameOf(draw(fixture, { textScale: 1.3 }));
+          const name = within(frame).getByText(fixture.name ?? '');
+          const handle = within(frame).getByText(`@${fixture.handle ?? ''}`);
+          expect(handle.parentElement, where).not.toBe(name.parentElement);
+          expect(cutOf(name), where).toBe('whole');
+          expect(cutOf(handle), where).toBe('whole');
+          expect(frame.style.flexDirection, where).toBe(width === 360 ? 'column' : 'row');
+        }
+      }
     } finally {
       restore();
     }
@@ -1001,7 +1071,7 @@ describe('PersonRow', () => {
     expect(
       screen.getByRole('link', { name: 'Renee Castillo. @renee.castillo. Follows you' }),
     ).toBeTruthy();
-    // The longest handle is cut short on the name's line, and the name is never lost to it.
+    // The longest handle is cut short on its own line, and the name is never lost to it.
     const long = frameOf(draw(STATES.accountLongHandle));
     const longHandle = within(long).getByText('@riverbend_waterboard');
     expect(window.getComputedStyle(longHandle).textOverflow).toBe('ellipsis');
