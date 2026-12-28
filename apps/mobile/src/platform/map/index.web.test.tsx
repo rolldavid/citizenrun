@@ -1195,12 +1195,14 @@ describe('the web map surface', () => {
   it('a zoom key the caller takes does not reach the library; any other goes on to it', async () => {
     const map = await load();
     const steps: number[] = [];
+    const repeats: boolean[] = [];
     let takes = true;
     const { glMap } = await mount(
       map,
       surfaceProps({
-        onZoomKey: (step) => {
+        onZoomKey: (step, isRepeat) => {
           steps.push(step);
+          repeats.push(isRepeat);
           return takes;
         },
       }),
@@ -1212,19 +1214,21 @@ describe('the web map surface', () => {
     around.addEventListener('keydown', (event) => {
       reached.push(event.key);
     });
-    const press = (key: string): void => {
+    const press = (key: string, repeat = false): void => {
       act(() => {
-        glMap.canvas.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        glMap.canvas.dispatchEvent(new KeyboardEvent('keydown', { key, repeat, bubbles: true }));
       });
     };
     press('=');
     press('-');
+    press('-', true);
     press('ArrowUp');
-    expect(steps).toEqual([1, -1]);
+    expect(steps).toEqual([1, -1, -1]);
+    expect(repeats).toEqual([false, false, true]);
     expect(reached).toEqual(['ArrowUp']);
     takes = false;
     press('+');
-    expect(steps).toEqual([1, -1, 1]);
+    expect(steps).toEqual([1, -1, -1, 1]);
     expect(reached).toEqual(['ArrowUp', '+']);
   });
 

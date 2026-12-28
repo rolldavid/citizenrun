@@ -5,7 +5,7 @@ import {
   lngLatToMercator,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import type { JSX } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1535,6 +1535,98 @@ describe('OfficeMap', () => {
       expect(flights()).toHaveLength(3);
     });
 
+    it('a held key is one step, and its repeats do not reach the library either', async () => {
+      await fly();
+      await settle(() => {
+        mapFake.emitZoomKey(1);
+      });
+      for (let repeat = 0; repeat < 5; repeat += 1) {
+        await settle(() => {
+          expect(mapFake.emitZoomKey(1, true)).toBe(true);
+        });
+      }
+      expect(flights()).toEqual([
+        [[-80, 35.5], 11, 1200],
+        [[-80, 35.5], 12, 1200],
+      ]);
+      // With nothing on its way a held key is the library's, as before.
+      act(() => {
+        mapFake.emitCameraIdle(CAMERA);
+      });
+      expect(mapFake.emitZoomKey(1, true)).toBe(false);
+    });
+
+    it('open a place that was searched for in the view they asked for, without a second flight', async () => {
+      const onSelectionChange = vi.fn();
+      const onViewportChange = vi.fn<OfficeMapProps['onViewportChange']>();
+      const search = { ...TO, zoom: 10, choose: 'county' } as const;
+      const moves = (): number => callsOf('flyTo').length + callsOf('fitBounds').length;
+      const county: MapFeature = {
+        ...district(5, 'Fixture county'),
+        layerId: 'cr-county-fill',
+        properties: { district_id: 'd_fixture_county', name: 'Fixture county', kind: 'county' },
+      };
+      const arrive = async (): Promise<void> => {
+        mapFake.scriptCamera(CAMERA);
+        mapFake.scriptFeatures([county]);
+        await settle(() => {
+          mapFake.emitCameraIdle(CAMERA);
+          mapFake.emitSettled();
+        });
+        expect(onSelectionChange).toHaveBeenLastCalledWith(
+          expect.objectContaining({ districtId: 'd_fixture_county' }),
+          'press',
+        );
+      };
+      // Without a press on the way the place is shown whole.
+      await fly({ cameraRequest: search, onSelectionChange });
+      await arrive();
+      expect(moves()).toBe(2);
+
+      cleanup();
+      mapFake.reset();
+      onSelectionChange.mockClear();
+      const drawn = await fly({ cameraRequest: search, onSelectionChange, onViewportChange });
+      await zoom('out');
+      expect(flights().at(-1)).toEqual([[-80, 35.5], 9, 1200]);
+      await arrive();
+      expect(moves()).toBe(2);
+      const selection: MapSelection = {
+        ...DISTRICT,
+        districtId: 'd_fixture_county',
+        tileId: 5,
+        level: 'county',
+        districtKind: 'county',
+      };
+      // The view is the person's own, so a turned map keeps it; the way back shows the place whole.
+      await waitFor(() => {
+        expect(onViewportChange.mock.lastCall?.[0]).toMatchObject({
+          zoom: CAMERA.zoom,
+          chosen: { districtId: 'd_fixture_county', moved: true },
+        });
+      });
+      await settle(() => {
+        drawn.redraw({ selection, cameraRequest: { seq: 2, kind: 'chosen' } });
+      });
+      expect(moves()).toBe(3);
+    });
+
+    it('make the view of a chosen place the person’s own', async () => {
+      const onViewportChange = vi.fn<OfficeMapProps['onViewportChange']>();
+      const drawn = draw({ ...FEDERAL, onViewportChange }, { size: DESKTOP });
+      ready();
+      mapFake.scriptCamera(FAR);
+      mapFake.scriptFeatures([district(7, 'Fixture District 7')]);
+      await settle(() => {
+        mapFake.emitPress(hitOn([district(7, 'Fixture District 7')], [-80, 35.5]));
+      });
+      drawn.redraw({ ...FEDERAL, onViewportChange, selection: DISTRICT });
+      const moved = (): unknown => onViewportChange.mock.lastCall?.[0].chosen?.moved;
+      expect(moved()).toBe(false);
+      await zoom('in');
+      expect(moved()).toBe(true);
+    });
+
     it('with reduced motion nothing is on its way', async () => {
       draw({ cameraRequest: TO }, { size: DESKTOP, reducedMotion: true });
       mapFake.scriptCamera(CAMERA);
@@ -2718,6 +2810,22 @@ describe('OfficeMap, the first open', () => {
     ).toHaveLength(2);
     idle(C0);
     expect(layerOf('cr-places-state-line').paint['line-opacity']).toBe(1);
+  });
+
+  it('plus on the way home goes to the home area, one level closer', async () => {
+    draw(firstOpen(), { size: DESKTOP });
+    mapFake.scriptCamera(C0);
+    await settle(ready);
+    const home = callsOf('fitBounds')[0];
+    expect(home?.opts.durationMs).toBeGreaterThan(0);
+    await settle(() => {
+      fireEvent.click(screen.getByTestId('explore.map-zoom-in'));
+    });
+    const next = callsOf('flyTo')[0];
+    expect(next?.target.center[0]).toBeCloseTo((HOME[0] + HOME[2]) / 2, 6);
+    expect(next?.target.center[1]).toBeCloseTo((HOME[1] + HOME[3]) / 2, 2);
+    expect(next?.target.zoom).toBeGreaterThan(C1.zoom);
+    expect(next?.opts.padding).toEqual(home?.opts.padding);
   });
 
   it('hover waits for the districts', async () => {
