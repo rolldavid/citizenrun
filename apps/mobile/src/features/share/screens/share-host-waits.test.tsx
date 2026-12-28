@@ -193,6 +193,8 @@ it('the last press counts: the window that comes stands on the second thing', as
   await act(async () => {
     code.arrive();
     await code.arrival;
+    // However slow the machine: the window's own code is here before anything is looked at.
+    await import('./share-window');
     await new Promise((resolve) => setTimeout(resolve, 50));
   });
   expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();

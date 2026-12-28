@@ -63,6 +63,8 @@ async function arrive(): Promise<void> {
   await act(async () => {
     code.arrive();
     await code.arrival;
+    // However slow the machine: the window's own code is here before anything is looked at.
+    await import('../screens/share-window');
     await new Promise((resolve) => setTimeout(resolve, 50));
   });
 }
