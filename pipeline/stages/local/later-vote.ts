@@ -10,7 +10,7 @@ import type {
   NameParts,
 } from '@citizenrun/shared';
 import type { TermStartRule } from '../../templates/schema.ts';
-import { seatWinOf, startedVotes } from '../derive/holders.ts';
+import { electionsByOfficeOf, seatWinOf, startedVotes } from '../derive/holders.ts';
 import type { StartedVote } from '../derive/holders.ts';
 import {
   movedSeats,
@@ -268,7 +268,12 @@ type Replaced = {
   /** The day of the last vote when the list lacks one of its winners. */
   readonly lacksWinner: string | null;
   /** Why nobody is held back although the vote has other names than the list. */
-  readonly doubt: 'older_list_undecided' | 'older_list_seats_wrong' | 'first_day_unknown' | null;
+  readonly doubt:
+    | 'older_list_undecided'
+    | 'older_list_seats_wrong'
+    | 'first_day_unknown'
+    | 'later_vote_missing'
+    | null;
   /** The members on a list that is later than the first day of the term. */
   readonly later: readonly Sitting[];
   readonly firstDay: string;
@@ -376,6 +381,10 @@ function replacedBy(
   // A member whose term is over stays while no winner needs the seat.
   if (isFull) gone.push(...ended);
   if (isFull && free <= 0) gone.push(...open);
+  // Whoever is listed can have won a later vote whose result is not on file.
+  if (last.laterVoteMissing) {
+    return { ...kept, doubt: gone.length + missing > 0 ? 'later_vote_missing' : null };
+  }
   // Without a cited first day the vote alone removes nobody: the member's own cited term end does,
   // or a list of the new term, which names the winner.
   const shown = seats === 1 ? names : later.map((member) => member.name);
@@ -413,6 +422,7 @@ export function startedVotesByOffice(input: {
   const electionsByKey = new Map<string, BElection>(
     input.elections.map((election) => [election.source_key, election]),
   );
+  const electionsByOffice = electionsByOfficeOf(input.elections);
   const votesByOffice = new Map<string, readonly StartedVote[]>();
   return (officeKey) => {
     const known = votesByOffice.get(officeKey);
@@ -427,6 +437,7 @@ export function startedVotesByOffice(input: {
             state: input.state,
             results,
             electionsByKey,
+            elections: electionsByOffice.get(officeKey) ?? [],
             rule: input.termStarts.get(officeKey) ?? null,
             today: input.today,
           });
@@ -442,7 +453,8 @@ export function startedVotesByOffice(input: {
  * replaced go: who stood and lost; when the winners need the room, whose term is over; and when no
  * seat is left beside them, everybody else. When only some of the others can have left and nothing
  * says who, all of them stay and the office is counted. Nobody goes while the first day of the term
- * is not cited, or when the vote has more winners than the office has seats.
+ * is not cited, when the vote has more winners than the office has seats, or when the seats can have
+ * been voted on again since with no result on file.
  */
 export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
   const counts: Record<string, number> = {};
