@@ -6,6 +6,8 @@ import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared'
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
 import { NATION_SCOPE, titleWordsSql } from '../schema/civic.ts';
+import { governmentEndedOnSql } from './ended-government.ts';
+import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { personalImpactSql } from './impact.ts';
 import { NATION_STATE, SEARCH_HITS, searchNames, typedSql } from './office-names.ts';
 import type { SearchHits } from './office-names.ts';
@@ -399,6 +401,7 @@ export async function powerOffices(
 /**
  * `exact`: the office's whole title is the text, letter case and punctuation aside. `guessed`: it was
  * found by a corrected word or by some of the words, so an office that holds a power goes before it.
+ * `holds`: it holds every word of the text as typed, the state it names aside.
  * `inState`: it is what the text asks for in the state it names, or like it, or in a place called by
  * the state's name; `placed`: that name is the whole name of the place. `titled`: its title holds
  * every word of the text, the state aside.
@@ -409,6 +412,7 @@ export type NameOfficeRow = {
   score: number;
   exact: boolean;
   guessed: boolean;
+  holds: boolean;
   inState: boolean;
   placed: boolean;
   titled: boolean;
@@ -474,6 +478,7 @@ export async function nameOffices(
     score: toNumber(row.score),
     exact: normalizeQuery(row.title) === normalized,
     guessed: row.guessed,
+    holds: row.holds,
     inState: row.in_state || row.near_state,
     placed: row.placed,
     titled: row.titled,
@@ -498,23 +503,34 @@ where o.id = any(${sql.param(officeIds)}::uuid[]) and ${titleWordsSql(sql`o.sear
   return rows.map((row) => row.id);
 }
 
-/**
- * L-search-name-sql, people: at most 20 by trigram similarity of the name, best first, then by id;
- * retired, merged and roster-only people left out. The statement selects `id` and `score`; the
- * similarity threshold stays at its default (0.3).
- */
-/** The least similarity at which a name that shares no word with the text is no guess: "jon smit". */
-const PERSON_LIKE = 0.5;
+/** Of the names most like a text, so many are read before those who hold an office go first. */
+const PEOPLE_READ = 60;
 
-export function searchPeopleSql(normalized: string): SQL {
-  // index: people_name_trgm
+/**
+ * L-search-name-sql, people: at most 20 by trigram similarity of the name, best first; retired, merged
+ * and roster-only people left out. Of several people with the very name typed, those who hold an
+ * office at `now` come first, as their page names them; then by id. The statement selects `id`,
+ * `name` and `score`; the similarity threshold stays at its default (0.3).
+ */
+export function searchPeopleSql(normalized: string, now: Date): SQL {
+  const today = officeTodaySql(sql`j.timezone`, now);
+  // index: people_name_trgm; officeholders_person, offices_pkey, jurisdictions_pkey for the very name
   return sql`-- L-search-name-sql, people. $1 text = normalized query
-select p.id, similarity(p.name, ${normalized}) as score,
-       similarity(p.name, ${normalized}) < ${PERSON_LIKE}::real
-       and not string_to_array(lower(p.name), ' ') && array_remove(string_to_array(${normalized}, ' '), '') as guessed
-from people p
-where p.name % ${normalized} and p.retired_at is null and p.merged_into is null and not p.roster_only   -- people_name_trgm
-order by score desc, p.id
+select n.id, n.name, n.score from (
+  select p.id, p.name, similarity(p.name, ${normalized}) as score
+  from people p
+  where p.name % ${normalized} and p.retired_at is null and p.merged_into is null and not p.roster_only   -- people_name_trgm
+  order by score desc, p.id
+  limit ${PEOPLE_READ}
+) n
+order by n.score desc,
+         case when n.score >= 1 then exists (
+           select from officeholders oh
+           join offices o on o.id = oh.office_id
+           join jurisdictions j on j.id = o.jurisdiction_id
+           where oh.person_id = n.id and oh.until is null and ${endedTermSql('oh', today).shown}
+             and (${governmentEndedOnSql('j', today)}) is null
+         ) else false end desc, n.id
 limit 20`;
 }
 

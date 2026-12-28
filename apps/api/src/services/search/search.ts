@@ -21,6 +21,7 @@ import {
   isTitleText,
   keptPowers,
   mergeSearch,
+  nameMatch,
   normalizeQuery,
   placesInQuery,
   roundHalfAwayFromZero,
@@ -117,9 +118,10 @@ async function userItems(
 async function searchPeople(
   db: Db,
   normalized: string,
-): Promise<{ id: string; guessed: boolean }[]> {
+  now: Date,
+): Promise<{ id: string; name: string }[]> {
   return withBoundedReads(db, (tx) =>
-    tx.execute<{ id: string; guessed: boolean }>(searchPeopleSql(normalized), 'objects'),
+    tx.execute<{ id: string; name: string }>(searchPeopleSql(normalized, now), 'objects'),
   );
 }
 
@@ -294,7 +296,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       bestPowerScore: null,
       powerOffices: [],
       nameOffices: [],
-      people: (await searchPeople(db, normalized)).map((row) => row.id),
+      people: (await searchPeople(db, normalized, input.now)).map((row) => row.id),
       users: [],
     });
     const ids = hits.map((hit) => hit.id).slice(0, input.limit);
@@ -346,12 +348,14 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   ] = await Promise.all([
     powerBranch(db, synonyms, { raw: input.q, normalized, asked }, viewerId),
     nameOffices(db, normalized),
-    input.type === 'all' ? searchPeople(db, normalized) : [],
+    input.type === 'all' ? searchPeople(db, normalized, input.now) : [],
     searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
   ]);
   const nameIds = nameRows.map((row) => row.officeId);
   const exactOffices = new Set(nameRows.flatMap((row) => (row.exact ? [row.officeId] : [])));
   const guessedOffices = new Set(nameRows.flatMap((row) => (row.guessed ? [row.officeId] : [])));
+  const wholeOffices = new Set(nameRows.flatMap((row) => (row.holds ? [row.officeId] : [])));
+  const matches = people.map(({ id, name }) => ({ id, match: nameMatch(name, normalized) }));
   const placedOffices = new Set(nameRows.flatMap((row) => (row.placed ? [row.officeId] : [])));
   const titled = new Set([
     ...titledIds,
@@ -397,7 +401,9 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     ...ofState,
     powersElsewhere,
     officeBodies,
-    guessedPeople: new Set(people.flatMap((row) => (row.guessed ? [row.id] : []))),
+    wholeOffices,
+    namedPeople: new Set(matches.flatMap((row) => (row.match === null ? [] : [row.id]))),
+    wholePeople: new Set(matches.flatMap((row) => (row.match === 'whole' ? [row.id] : []))),
     people: people.map((row) => row.id),
     users: userIds,
   });

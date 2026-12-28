@@ -471,6 +471,7 @@ function wordOfficesSql(normalized: string, most: SearchHits, named: StateInQuer
       : sql`(${ofStateSql(named)} and h.search @@ ${typedSql(named.rest)}
               or ${ofPhraseSql(named)} and h.search @@ ${typed})`;
   const like = likenessSql(normalized);
+  const holds = sql`(h.search @@ ${typed} or ${inState})`;
   const readings = [
     readingSql({ search: typed, in: 'title', ordered: true, most: most.title }),
     readingSql({ search: typed, in: 'any', ordered: true, most: most.any }),
@@ -481,7 +482,7 @@ with hits as materialized (
   ${sql.join(readings, sql` union all `)}
 )
 select s.* from (
-  select h.id, h.title, h.state, false as guessed, ${inState} as in_state,
+  select h.id, h.title, h.state, false as guessed, ${holds} as holds, ${inState} as in_state,
          ${named === null ? sql`false` : sql`${ofPlaceSql(named)} and h.search @@ ${typed}`} as placed,
          false as near_state, ${titledSql(normalized, named)} as titled, ${like.title} as title_score,
          greatest(ts_rank_cd(h.search, ${typed}, 32), ${like.title}, ${like.place}, ${like.both}) as score
@@ -604,7 +605,7 @@ scored as (
                      ${query(inState?.searches.corrected)} as rest_fixed,
                      ${typedSql(inState?.rest ?? '')} as rest_typed) q
 )
-select s.id, s.title, s.state, s.title_score, s.in_state, s.placed, s.near_state, s.titled,
+select s.id, s.title, s.state, s.title_score, s.holds or s.holds_whole as holds, s.in_state, s.placed, s.near_state, s.titled,
        not (s.holds or s.holds_whole or s.near_state or s.title_score >= ${NEAR_MIN}::real
             or s.live and s.place_alone >= ${NEAR_MIN}::real) as guessed,
        greatest(s.words, s.title_score, s.place_alone, s.both_score, s.rest_score) as score
@@ -623,6 +624,8 @@ export type OfficeNameRow = {
   title_score: string | number;
   /** Found by corrected words or by some of them, and not like the text itself. */
   guessed: boolean;
+  /** It holds every word of the text as typed, the state it names aside. */
+  holds: boolean;
   /** What the text asks for in the state it names, or in a place called by the state's name. */
   in_state: boolean;
   /** The same, of the place whose whole name that is: "ohio county". */
@@ -642,6 +645,7 @@ function bestOf(rows: readonly OfficeNameRow[], state?: string): OfficeNameRow[]
     best.set(row.id, {
       ...better,
       guessed: row.guessed && other?.guessed !== false,
+      holds: row.holds || other?.holds === true,
       in_state: row.in_state || other?.in_state === true,
       placed: row.placed || other?.placed === true,
       near_state: row.near_state || other?.near_state === true,

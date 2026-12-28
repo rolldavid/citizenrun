@@ -1,5 +1,7 @@
+import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
+import { ENDED_TERM_SHOWN_DAYS } from './ended-term.ts';
 import { editDistance, nearSearches } from './office-names.ts';
 import type { TypedWord } from './office-names.ts';
 import { escapeLike, searchPeopleSql, searchUsersSql } from './search.ts';
@@ -7,6 +9,7 @@ import { escapeLike, searchPeopleSql, searchUsersSql } from './search.ts';
 // The user and person branches of name search: the LIKE escape and the statements' bound
 // values.
 
+const NOW = new Date('2027-03-05T12:00:30.000Z');
 const VIEWER = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5fd1';
 
 describe('user search', () => {
@@ -33,9 +36,11 @@ describe('user search', () => {
 
 describe('person search', () => {
   it('the query is a bound value and the threshold is never set', () => {
-    const query = new PgDialect().sqlToQuery(searchPeopleSql("o'brien smith"));
+    const query = new PgDialect().sqlToQuery(searchPeopleSql("o'brien smith", NOW));
     expect(query.sql).not.toContain('brien');
-    expect(new Set(query.params)).toEqual(new Set(["o'brien smith", 0.5]));
+    expect(new Set(query.params)).toEqual(
+      new Set(["o'brien smith", NOW.toISOString(), FALLBACK_TIME_ZONE, ENDED_TERM_SHOWN_DAYS, 60]),
+    );
     expect(query.sql).not.toContain('similarity_threshold');
     expect(query.sql).toContain('p.name %');
     expect(query.sql).toContain('limit 20');

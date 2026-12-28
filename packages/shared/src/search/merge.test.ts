@@ -79,9 +79,9 @@ describe('mergeSearch', () => {
     expect(result.powerFirst).toBe(false);
     expect(order(result.hits)).toEqual([
       'office:n1:name',
-      'person:h1:name',
       'office:p1:power',
       'office:p2:power',
+      'person:h1:name',
       'user:u1:name',
     ]);
   });
@@ -210,11 +210,11 @@ describe('mergeSearch', () => {
     const low = { normalized: 'marijuana laws', bestPowerScore: 0.3, ...lists };
     expect(order(mergeSearch({ type: 'all', ...low }).hits)).toEqual([
       'office:n1:name',
-      'person:h1:name',
       'office:p1:power',
       'office:p2:power',
       'office:g1:name',
       'office:g2:name',
+      'person:h1:name',
       'user:u1:name',
     ]);
     expect(order(mergeSearch({ type: 'office', ...low }).hits)).toEqual([
@@ -360,19 +360,62 @@ describe('mergeSearch', () => {
     ]);
   });
 
-  it('puts a person whose name is only like the text after the offices of the powers', () => {
-    const topic = { ...LISTS, type: 'all' as const, normalized: 'snow laws', bestPowerScore: 0.3 };
-    const guessedPeople = new Set(LISTS.people);
-    const at = (hits: readonly SearchHit[], type: string) =>
-      hits.findIndex((hit) => hit.type === type);
-    const last = (hits: readonly SearchHit[]) =>
-      hits.findLastIndex((hit) => hit.branch === 'power');
-    const { hits } = mergeSearch({ ...topic, guessedPeople });
-    expect(at(hits, 'person')).toBeGreaterThan(last(hits));
-    const named = mergeSearch(topic).hits;
-    expect(at(named, 'person')).toBeLessThan(last(named));
-    // With no office of a power, a misspelled name is found as before.
-    const alone = { ...topic, powerOffices: [], bestPowerScore: null };
-    expect(mergeSearch({ ...alone, guessedPeople }).hits).toEqual(mergeSearch(alone).hits);
+  describe('people and offices', () => {
+    const NAMES = {
+      type: 'all' as const,
+      normalized: 'marla quist',
+      bestPowerScore: null,
+      powerOffices: [],
+      nameOffices: ['o1', 'o2', 'o3', 'o4', 'o5'],
+      people: ['a', 'b', 'c', 'd', 'e'],
+      users: ['u1'],
+    };
+    const ids = (input: Partial<Parameters<typeof mergeSearch>[0]>): string =>
+      mergeSearch({ ...NAMES, ...input })
+        .hits.map((hit) => hit.id)
+        .join(' ');
+
+    it('puts a person whose name holds every word before offices that hold only some', () => {
+      const namedPeople = new Set(['a', 'c']);
+      expect(ids({ namedPeople })).toBe('a c o1 o2 o3 o4 o5 b d e u1');
+      // Also where the text is a topic, or starts as a question does: "will quist".
+      const topic = { namedPeople, powerOffices: ['p1'], bestPowerScore: 0.9 };
+      expect(ids(topic)).toBe('a c p1 o1 o2 o3 o4 o5 b d e u1');
+      expect(ids({ namedPeople, normalized: 'will quist' })).toBe('a c o1 o2 o3 o4 o5 b d e');
+    });
+
+    it('puts people whose name holds only some of the words after every office', () => {
+      expect(ids({})).toBe('o1 o2 o3 o4 o5 a b c d e u1');
+      const topic = { powerOffices: ['p1'], guessedOffices: new Set(['o5']), bestPowerScore: 0.3 };
+      expect(ids(topic)).toBe('o1 o2 o3 o4 p1 o5 a b c d e u1');
+    });
+
+    it('mixes a few of each where offices and people hold every word alike', () => {
+      const both = {
+        normalized: 'quist',
+        wholeOffices: new Set(['o1', 'o2', 'o3', 'o4', 'o5']),
+        namedPeople: new Set(['a', 'b', 'c', 'd']),
+      };
+      expect(ids(both)).toBe('o1 o2 o3 a b c o4 o5 d e u1');
+      expect(ids({ ...both, normalized: 'quist county' })).toBe('o1 o2 o3 a b c o4 o5 d e u1');
+      // An office that holds only some of the words comes after them.
+      expect(ids({ ...both, wholeOffices: new Set(['o2']) })).toBe('o2 a b c o1 o3 o4 o5 d e u1');
+      // One word that is a topic stays one.
+      const topic = { ...both, powerOffices: ['p1'], bestPowerScore: 0.9 };
+      expect(ids(topic)).toBe('p1 o1 o2 o3 o4 o5 a b c d e u1');
+    });
+
+    it('puts a person whose whole name is the text first, after the offices of that title', () => {
+      const both = {
+        wholeOffices: new Set(['o1', 'o2']),
+        namedPeople: new Set(['a', 'b']),
+        wholePeople: new Set(['b']),
+      };
+      expect(ids(both)).toBe('b o1 o2 o3 o4 o5 a c d e u1');
+      expect(ids({ ...both, exactOffices: new Set(['o2']) })).toBe('o2 b o1 o3 o4 o5 a c d e u1');
+      expect(ids({ ...both, titledOffices: new Set(['o1']) })).toBe('o1 b o2 o3 o4 o5 a c d e u1');
+      // One word is a name in part only.
+      expect(ids({ ...both, normalized: 'quist' })).toBe('o1 o2 a b o3 o4 o5 c d e u1');
+    });
   });
 });

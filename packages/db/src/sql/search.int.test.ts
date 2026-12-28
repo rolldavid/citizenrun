@@ -11,6 +11,7 @@ import {
   insertJurisdiction,
   insertOffice,
   insertOfficePower,
+  insertOfficeholder,
   insertPerson,
   insertUser,
   setOfficeIssues,
@@ -1485,6 +1486,15 @@ describe('nameOffices', () => {
     // A state beside every word of the office is no guess, nor is a word typed in two.
     expect(await guessed('keeper docks nc')).toEqual([true, false]);
     expect(await guessed('quill mark harbor keeper')).toEqual([true, false]);
+    // `holds`: every word as typed, in the title or the place, the state aside.
+    const holds = async (q: string): Promise<boolean | undefined> =>
+      (await namesOf(db, q)).find((row) => row.officeId === keeper)?.holds;
+    for (const q of ['keeper docks', 'keeper quillmark county', 'keeper docks nc', 'quillmark']) {
+      expect(await holds(q), q).toBe(true);
+    }
+    for (const q of ['keper docks', 'keeper docks zorblat', 'quillmark county zorblat']) {
+      expect(await holds(q), q).toBe(false);
+    }
   });
 
   it('finds a place whose name is typed in two', async () => {
@@ -1595,10 +1605,11 @@ describe('powerNames', () => {
 });
 
 describe('searchPeopleSql', () => {
-  type Found = { id: string; score: number; guessed: boolean };
+  type Found = { id: string; name: string; score: number };
+  const NOW = new Date('2027-03-05T12:00:30.000Z');
   async function found(db: Db, normalized: string): Promise<Found[]> {
-    const rows = await db.execute<{ id: string; score: number | string; guessed: boolean }>(
-      searchPeopleSql(normalized),
+    const rows = await db.execute<{ id: string; name: string; score: number | string }>(
+      searchPeopleSql(normalized, NOW),
       'objects',
     );
     return rows.map((row) => ({ ...row, score: Number(row.score) }));
@@ -1624,10 +1635,6 @@ describe('searchPeopleSql', () => {
     for (const left of [retired.id, merged.id, roster.id]) {
       expect(ids).not.toContain(left);
     }
-    // A name that shares a word with the text, or is much like it, is no guess.
-    expect(rows.map((row) => row.guessed)).toEqual(rows.map(() => false));
-    const like = (await found(db, 'quorvanes smitty')).find((row) => row.id === smith.id);
-    expect(like?.guessed).toBe(true);
     // A misspelling still finds the person.
     expect((await found(db, 'smiht quorvane')).map((row) => row.id)).toContain(smith.id);
   });
@@ -1641,5 +1648,31 @@ describe('searchPeopleSql', () => {
     const rows = await found(db, 'fixture velquarin tosh');
     expect(rows).toHaveLength(20);
     expect(rows.map((row) => row.id)).toEqual([...made].sort().slice(0, 20));
+  });
+
+  it('puts those who hold an office now first among people of the very name typed, and no others', async () => {
+    const db = getTestDb();
+    const ids: string[] = [];
+    for (let n = 0; n < 24; n += 1) {
+      ids.push((await insertPerson(db, { name: 'Fixture Ostrelle Vane' })).id);
+    }
+    ids.sort();
+    const [free, former, ended] = ids;
+    const holder = ids.at(-1);
+    const office = await insertOffice(db);
+    for (const [personId, seat] of [
+      [holder, {}],
+      [former, { until: '2026-01-05' }],
+      [ended, { termEndedOn: '2026-01-05' }],
+    ] as const) {
+      await insertOfficeholder(db, { personId: personId ?? '', officeId: office.id, ...seat });
+    }
+    const rows = (await found(db, 'fixture ostrelle vane')).map((row) => row.id);
+    expect(rows).toHaveLength(20);
+    expect(rows.slice(0, 4)).toEqual([holder, free, former, ended]);
+    // A name only like the text keeps its place by likeness, whoever holds an office.
+    const near = await insertPerson(db, { name: 'Fixture Ostrelle Vaness' });
+    await insertOfficeholder(db, { personId: near.id, officeId: office.id });
+    expect((await found(db, 'fixture ostrelle vane')).map((row) => row.id)).toEqual(rows);
   });
 });

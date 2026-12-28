@@ -1,5 +1,6 @@
 import { assertNever } from '../errors.ts';
 import { startsWithQuestionWord } from './normalize.ts';
+import { nameWords } from './person-name.ts';
 import { POWER_FIRST_SCORE, SCORE_EPSILON } from './powers.ts';
 
 export type SearchType = 'all' | 'office' | 'person' | 'user';
@@ -12,6 +13,8 @@ export type SearchHit = {
 /** The seats of one body among so many offices of the powers in a row. */
 const BODY_WINDOW = 10;
 const BODY_SEATS = 2;
+/** Of offices and people that hold the text alike, so many of each stand before the rest. */
+const MIXED_LEAD = 3;
 
 /**
  * The ids in their order, but ten by ten with at most two of one body: the seats left out wait for the
@@ -57,8 +60,14 @@ function mixBodies(ids: readonly string[], bodyOf: (id: string) => string): stri
  * the others of its state: they come after the offices named like the place, whatever the best score.
  *
  * `officeBodies` tells which body each office of a power is a seat of. In any ten of them at most two
- * are of one body, as long as there are others. `guessedPeople`, whose name shares no word with the
- * text and is only a little like it, come after the offices of the powers.
+ * are of one body, as long as there are others.
+ *
+ * `namedPeople` are the people whose name holds every typed word, `wholePeople` those with no word
+ * beside them, and `wholeOffices` the offices that hold every typed word. A person named by a text of
+ * two words or more comes before the offices that hold only some of them, and before all but those of
+ * the title or the place when the text is the whole name. Where offices and people hold the text
+ * alike, as one word that is a town and a surname, a few of each come first. All other people come
+ * after the offices.
  */
 export function mergeSearch(input: {
   type: SearchType;
@@ -73,7 +82,9 @@ export function mergeSearch(input: {
   stateOffices?: ReadonlySet<string>;
   powersElsewhere?: boolean;
   officeBodies?: ReadonlyMap<string, string>;
-  guessedPeople?: ReadonlySet<string>;
+  wholeOffices?: ReadonlySet<string>;
+  namedPeople?: ReadonlySet<string>;
+  wholePeople?: ReadonlySet<string>;
   people: readonly string[];
   users: readonly string[];
 }): { hits: SearchHit[]; powerFirst: boolean } {
@@ -103,8 +114,22 @@ export function mergeSearch(input: {
   const namedOffices = nameOffices.filter((hit) => !isLate(hit));
   const lateOffices = nameOffices.filter(isLate);
   const people = input.people.map((id): SearchHit => ({ type: 'person', id, branch: 'name' }));
-  const isLatePerson = (hit: SearchHit): boolean =>
-    powerOffices.length > 0 && (input.guessedPeople?.has(hit.id) === true || powerFirst);
+  const manyWords = nameWords(input.normalized).length > 1;
+  const isWhole = (hit: SearchHit): boolean =>
+    input.wholeOffices?.has(hit.id) === true || hasTitle(hit.id);
+  const officeHoldsAll = [...powerOffices, ...nameOffices].some(isWhole);
+  const isNamed = (hit: SearchHit): boolean => input.namedPeople?.has(hit.id) === true;
+  const leads = (hit: SearchHit): boolean =>
+    officeHoldsAll
+      ? manyWords && input.wholePeople?.has(hit.id) === true
+      : (manyWords || !powerFirst) && isNamed(hit);
+  const leadPeople = people.filter(leads);
+  const mixedPeople =
+    officeHoldsAll && !powerFirst && leadPeople.length === 0
+      ? people.filter(isNamed).slice(0, MIXED_LEAD)
+      : [];
+  const mixedOffices =
+    mixedPeople.length > 0 ? namedOffices.filter(isWhole).slice(0, MIXED_LEAD) : [];
   // L-search-merge: users are left out of `all` when the query starts with a question word.
   const users = input.users.map((id): SearchHit => ({ type: 'user', id, branch: 'name' }));
   const topicFirst = powerFirst && !elsewhere;
@@ -124,13 +149,15 @@ export function mergeSearch(input: {
     case 'all': {
       const allUsers = question ? [] : users;
       ordered = topicFirst
-        ? [...powerOffices, ...nameOffices, ...people, ...allUsers]
+        ? [...leadPeople, ...powerOffices, ...nameOffices, ...people, ...allUsers]
         : [
+            ...leadPeople,
+            ...mixedOffices,
+            ...mixedPeople,
             ...namedOffices,
-            ...people.filter((hit) => !isLatePerson(hit)),
             ...powerOffices,
             ...lateOffices,
-            ...people.filter(isLatePerson),
+            ...people,
             ...allUsers,
           ];
       break;
