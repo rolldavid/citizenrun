@@ -318,7 +318,8 @@ export const mapFake = {
     state.mounted?.onKeyCommand?.(command);
   },
   /** Calls the mounted surface's onZoomKey: whether the caller zooms the map itself. */
-  emitZoomKey: (step: 1 | -1): boolean => state.mounted?.onZoomKey?.(step) ?? false,
+  emitZoomKey: (step: 1 | -1, isRepeat = false): boolean =>
+    state.mounted?.onZoomKey?.(step, isRepeat) ?? false,
   /** The answer of every queryRenderedFeatures call; null: every read fails. */
   scriptFeatures: (features: readonly MapFeature[] | null): void => {
     state.features = features;

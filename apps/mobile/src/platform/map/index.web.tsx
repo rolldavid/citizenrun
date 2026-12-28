@@ -578,7 +578,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       canvas.addEventListener('keydown', (event) => {
         // A zoom the caller makes itself is not made by the library as well, which listens further out.
         const step = zoomKeyFor(event);
-        if (step !== null && latest.current.onZoomKey?.(step) === true) event.stopPropagation();
+        if (step !== null && latest.current.onZoomKey?.(step, event.repeat) === true) {
+          event.stopPropagation();
+        }
         const command = keyCommandFor(event);
         if (command === null) return;
         if (command === 'select') event.preventDefault();
