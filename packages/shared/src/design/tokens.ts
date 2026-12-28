@@ -805,6 +805,8 @@ export const mapStyle = {
   precinctLine: 1,
   precinctDash: 2,
   precinctGap: 2,
+  // The clear space a state's number keeps round its disc, on every side.
+  numberGap: 2,
   // A state's name under its number: how far below the number's middle, and how far the number rises for it.
   nameUnderNumber: 25,
   numberRise: 10,

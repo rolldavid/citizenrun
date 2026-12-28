@@ -4,9 +4,36 @@
 // points, at every zoom from the one given to the next one. No number gives way to a name: the moves
 // were chosen so that each number shown without the names is shown with them. A tile is laid out for
 // its whole zoom, so whole zooms are all there is to say. Another size, tracking or distance is another
-// measurement.
+// measurement, and so is another disc or another space round it.
 
 type Move = readonly [x: number, y: number];
+
+/** Under this zoom the whole country is in view, and the numbers of the states stand closest. */
+export const FAR_BELOW = 4;
+
+/**
+ * Under FAR_BELOW: how far a number moves inside its own state to leave room for the next one, in
+ * points. Without the moves the larger of two neighbours hides the smaller.
+ */
+export const FAR_MOVES: Readonly<Record<string, Move>> = {
+  AL: [4, 0],
+  GA: [2, 10],
+  IN: [2, 0],
+  KY: [6, 2],
+  LA: [-2, 0],
+  MS: [0, 6],
+  NC: [6, 2],
+  NY: [-6, 0],
+  OH: [0, -6],
+  SC: [-4, -6],
+  TN: [-10, 0],
+  VA: [6, -2],
+  VT: [2, -8],
+  WV: [-4, 6],
+};
+
+/** Under FAR_BELOW a disc here would lie almost wholly on the neighbours and be read as theirs. */
+export const NO_FAR_NUMBER: readonly string[] = ['DC', 'DE', 'RI'];
 
 /** From here on counties have the numbers, and a state's name stands alone. */
 export const NAMES_ALONE_FROM = 5;
@@ -16,8 +43,8 @@ export const NAMED_NUMBERS: Readonly<
   Record<3 | 4, Readonly<{ usual: readonly string[]; moved: Readonly<Record<string, Move>> }>>
 > = {
   3: {
-    usual: ['AK', 'TX'],
-    moved: { ID: [2, -4], MT: [10, -12], OR: [0, -4], UT: [0, 0], WY: [0, -12] },
+    usual: ['AK', 'MT', 'OR', 'TX', 'WY'],
+    moved: { ID: [2, -4], UT: [0, -8] },
   },
   4: {
     // prettier-ignore
@@ -30,6 +57,7 @@ export const NAMED_NUMBERS: Readonly<
       AR: [-2, -14],
       CA: [4, -14],
       GA: [0, -4],
+      KY: [2, -14],
       MN: [0, -18],
       NY: [-16, 4],
       WA: [2, -8],

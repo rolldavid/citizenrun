@@ -996,7 +996,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
     const off = pointsBetween(hit.lngLat, number.point, camera.zoom);
     const middle = { x: hit.point.x + off.x, y: hit.point.y + off.y };
-    core.hover(target, middle, numberRadiusOf(target.count ?? 0, tokens.dims));
+    core.hover(target, middle, numberRadiusOf(target.count ?? 0, tokens.dims, camera.zoom));
   };
 
   /**

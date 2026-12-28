@@ -17,6 +17,7 @@ import {
   idSetFilter,
   kindFilter,
   numberDiscSizeExpression,
+  numberPaddingExpression,
   numberFilter,
   pinColorExpression,
   pinFilter,
@@ -1008,9 +1009,8 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
     layout: {
       'icon-image': DOT_IMAGE,
       'icon-size': numberDiscSizeExpression(n, D),
-      // The image has room of its own round the dot. A press beside it finds the ground of the same place.
-      // One value a side: MapLibre React Native reads this property as a list on Android.
-      'icon-padding': [0, 0, 0, 0],
+      // A press beside the disc finds the ground of the same place.
+      'icon-padding': numberPaddingExpression(n, D),
       ...numberTextLayout(
         bubbleTextExpression(n, deps.strings.thousandSuffix),
         n,

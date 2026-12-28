@@ -23,6 +23,7 @@ import {
   kindFilter,
   numberDiscSizeExpression,
   numberFilter,
+  numberPaddingExpression,
   numberRadiusOf,
   numberTextLayout,
   pinColorExpression,
@@ -42,6 +43,7 @@ import type { MapLevel } from './layer-ids';
 import { mapLevelTokens } from './level-tokens';
 import { COHORTS, NO_DAY } from './map-constants';
 import { matchCountOf } from './match-count';
+import { FAR_MOVES, NAMED_NUMBERS, NO_FAR_NUMBER } from './state-names';
 
 // The motion entry loads Reanimated, which a test without a DOM cannot import. The layer module reads
 // only its duration tokens, so the entry is replaced by those tokens alone.
@@ -221,7 +223,12 @@ describe('the name of a state', () => {
   const stateAt = (st: string, name: string, count: number, kind = 'state'): Feature =>
     ({ type: 1, properties: { cluster: true, st, name, kind, count } }) as unknown as Feature;
   const read = (key: keyof typeof symbol, zoom: number, at: Feature): unknown => {
-    const parsed = expression.createExpression(layout[key], 'test', symbol[key] as never);
+    const all: typeof layout = {
+      ...layout,
+      'icon-size': numberDiscSizeExpression(['get', 'count'], dims),
+      'icon-padding': numberPaddingExpression(['get', 'count'], dims),
+    };
+    const parsed = expression.createExpression(all[key], 'test', symbol[key] as never);
     if (parsed.result !== 'success') throw new Error(parsed.value.map(String).join());
     return parsed.value.evaluate({ zoom }, at);
   };
@@ -244,14 +251,59 @@ describe('the name of a state', () => {
     for (const count of [40, 995, 7281]) {
       const texas = stateAt('TX', 'Texas', count);
       const [x, y] = read('icon-offset', 3, texas) as [number, number];
-      const size = Number(
-        evaluate(numberDiscSizeExpression(['get', 'count'], dims), symbol['icon-size'], texas),
-      );
+      const size = Number(read('icon-size', 3, texas));
       expect([x * size, y * size].map(Math.round)).toEqual([0, -dims.numberRise]);
       expect((read('text-offset', 3, texas) as [number, number])[1]).toBeGreaterThan(0);
     }
     expect(read('icon-offset', 3, stateAt('KS', 'Kansas', 7281))).toEqual([0, 0]);
     expect(read('text-offset', 3, stateAt('KS', 'Kansas', 7281))).toEqual([0, 0]);
+  });
+
+  it('leaves the numbers of the far view room beside each other, each inside its own state', () => {
+    const tennessee = stateAt('TN', 'Tennessee', 1500);
+    const [x, y] = read('icon-offset', 3, tennessee) as [number, number];
+    const size = Number(read('icon-size', 3, tennessee));
+    expect([x * size, y * size].map(Math.round)).toEqual([...(FAR_MOVES['TN'] ?? [])]);
+    const [right, down] = read('text-offset', 3, tennessee) as [number, number];
+    expect([right * dims.labelSize, down * dims.labelSize]).toEqual([...(FAR_MOVES['TN'] ?? [])]);
+    expect(written(3, tennessee)).toBe('1500');
+    expect(read('icon-offset', 4, tennessee)).toEqual([0, 0]);
+    // A state has one place for its number: beside the next one, or over its own name.
+    const named = [...NAMED_NUMBERS[3].usual, ...Object.keys(NAMED_NUMBERS[3].moved)];
+    expect(Object.keys(FAR_MOVES).filter((code) => named.includes(code))).toEqual([]);
+    expect(Object.keys(FAR_MOVES).filter((code) => NO_FAR_NUMBER.includes(code))).toEqual([]);
+  });
+
+  it('has a box as wide as the disc with its keyline and the clear space, and no wider', () => {
+    const imageHalf = 18;
+    const room = dims.bubbleKeyline + dims.numberGap;
+    for (const [zoom, radii] of [
+      [3, [12, 14, 14]],
+      [4, [12, 14, 17]],
+    ] as const) {
+      [40, 995, 7281].forEach((count, index) => {
+        const at = stateAt('KS', 'Kansas', count);
+        const radius = radii[index] ?? 0;
+        expect(Number(read('icon-size', zoom, at)) * 12).toBeCloseTo(radius, 10);
+        // Both map libraries size the box as one zoom further in.
+        const box = Number(read('icon-size', zoom + 1, at)) * imageHalf;
+        const { values } = read('icon-padding', zoom, at) as { values: number[] };
+        expect(values.map((side) => Math.round((box + side) * 100) / 100)).toEqual(
+          Array.from({ length: 4 }, () => radius + room),
+        );
+      });
+    }
+    // The numbers of counties and places stand as far apart as before.
+    const county = stateAt('KS', 'Butler County', 310, 'county');
+    expect((read('icon-padding', 5, county) as { values: number[] }).values).toEqual([0, 0, 0, 0]);
+  });
+
+  it('is not shown in the far view where its disc would lie on the neighbours', () => {
+    const shown = (st: string, zoom: number): boolean =>
+      featureFilter(numberFilter(NONE, null) as never, 'test').filter({ zoom }, stateAt(st, st, 1));
+    expect(NO_FAR_NUMBER.map((st) => shown(st, 3))).toEqual([false, false, false]);
+    expect(NO_FAR_NUMBER.map((st) => shown(st, 4))).toEqual([true, true, true]);
+    expect(shown('MA', 3)).toBe(true);
   });
 
   it('stands alone from the zoom it fits inside the state', () => {
@@ -469,7 +521,11 @@ describe('expressions', () => {
       // The sprite's dot has a radius of 12 at size 1.
       const size = evaluate(numberDiscSizeExpression(NONE.office, dims), SPECS.iconSize, at);
       expect(Number(size) * 12).toBeCloseTo(radii[index] ?? 0, 10);
-      expect(numberRadiusOf(count, dims)).toBe((radii[index] ?? 0) + dims.bubbleKeyline);
+      expect(numberRadiusOf(count, dims, 4)).toBe((radii[index] ?? 0) + dims.bubbleKeyline);
+      // With the whole country in view no disc is larger than one of three digits.
+      expect(numberRadiusOf(count, dims, 3.9)).toBe(
+        Math.min(radii[index] ?? 0, dims.bubbleRadius3) + dims.bubbleKeyline,
+      );
     });
   });
 

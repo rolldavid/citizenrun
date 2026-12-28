@@ -17,7 +17,14 @@ import {
   PULSE_WITHIN_DAYS,
 } from './map-constants';
 import type { MatchCount } from './match-count';
-import { NAMED_NUMBERS, NAMES_ALONE_FROM, STATE_NAME_ZOOMS } from './state-names';
+import {
+  FAR_BELOW,
+  FAR_MOVES,
+  NAMED_NUMBERS,
+  NAMES_ALONE_FROM,
+  NO_FAR_NUMBER,
+  STATE_NAME_ZOOMS,
+} from './state-names';
 
 /** A pin of the chosen level is large; every other pin, and every pin with All, is medium. */
 export type PinSize = 'medium' | 'large';
@@ -73,6 +80,11 @@ export function numberFilter(match: MatchCount, chosenDistrictId: string | null)
   return [
     'all',
     ['==', ['get', 'cluster'], true],
+    [
+      'any',
+      ['>=', ['zoom'], FAR_BELOW],
+      ['!', ['in', ['coalesce', ['get', 'st'], ''], ['literal', [...NO_FAR_NUMBER]]]],
+    ],
     ...(chosenDistrictId === null ? [] : [['!=', ['get', 'district_id'], chosenDistrictId]]),
     ...matchClause(match),
   ];
@@ -249,30 +261,69 @@ export function ringFilter(
 /** The radius of the dot in the sprite's own image, at icon size 1. */
 const DOT_RADIUS = 12;
 
+/** Half the side of that image: it has room of its own round the dot. */
+const DOT_IMAGE_HALF = 18;
+
+/** The three sizes of a disc, by how many digits it holds; the largest is left out in the far view. */
+const discRadii = (
+  dims: MapThemeTokens['dims'],
+  far: boolean,
+): readonly [number, number, number] => [
+  dims.bubbleRadius,
+  dims.bubbleRadius3,
+  far ? dims.bubbleRadius3 : dims.bubbleRadius4,
+];
+
+const byDigits = (n: StyleExpression, values: readonly StyleValue[]): StyleExpression => {
+  const [two = 0, three = 0, four = 0] = values;
+  return ['step', n, two, BUBBLE_THREE_DIGITS, three, BUBBLE_FOUR_DIGITS, four];
+};
+
 /** MAP-clusters: the size of the sprite's dot under a number, by the number it shows (PC7B-02). */
 export function numberDiscSizeExpression(
   n: StyleExpression,
   dims: MapThemeTokens['dims'],
 ): StyleExpression {
-  return [
-    'step',
-    n,
-    dims.bubbleRadius / DOT_RADIUS,
-    BUBBLE_THREE_DIGITS,
-    dims.bubbleRadius3 / DOT_RADIUS,
-    BUBBLE_FOUR_DIGITS,
-    dims.bubbleRadius4 / DOT_RADIUS,
-  ];
+  const sizes = (far: boolean): StyleExpression =>
+    byDigits(
+      n,
+      discRadii(dims, far).map((radius) => radius / DOT_RADIUS),
+    );
+  return ['step', ['zoom'], sizes(true), FAR_BELOW, sizes(false)];
+}
+
+/**
+ * MAP-clusters: a symbol collides with its whole image, which is half as wide again as the dot in it,
+ * and hid neighbours whose discs were far from touching. Taking the image's own room off leaves the
+ * disc, its keyline and `numberGap`. The numbers of counties and places keep the wider room.
+ */
+export function numberPaddingExpression(
+  n: StyleExpression,
+  dims: MapThemeTokens['dims'],
+): StyleExpression {
+  // One value a side: MapLibre React Native reads this property as a list on Android.
+  const sides = (side: number): StyleExpression => ['literal', [side, side, side, side]];
+  // The library measures the image at its size one zoom further in.
+  const boxed = discRadii(dims, false);
+  const tight = (far: boolean): StyleExpression =>
+    byDigits(
+      n,
+      discRadii(dims, far).map((radius, index) =>
+        sides(
+          radius +
+            dims.bubbleKeyline +
+            dims.numberGap -
+            ((boxed[index] ?? radius) * DOT_IMAGE_HALF) / DOT_RADIUS,
+        ),
+      ),
+    );
+  return ['step', ['zoom'], tight(true), FAR_BELOW, tight(false), NAMES_ALONE_FROM, sides(0)];
 }
 
 /** TypeScript mirror of the disc's radius with its keyline, for the tooltip. */
-export function numberRadiusOf(count: number, dims: MapThemeTokens['dims']): number {
-  const radius =
-    count >= BUBBLE_FOUR_DIGITS
-      ? dims.bubbleRadius4
-      : count >= BUBBLE_THREE_DIGITS
-        ? dims.bubbleRadius3
-        : dims.bubbleRadius;
+export function numberRadiusOf(count: number, dims: MapThemeTokens['dims'], zoom: number): number {
+  const [two, three, four] = discRadii(dims, zoom < FAR_BELOW);
+  const radius = count >= BUBBLE_FOUR_DIGITS ? four : count >= BUBBLE_THREE_DIGITS ? three : two;
   return radius + dims.bubbleKeyline;
 }
 
@@ -286,19 +337,21 @@ export function bubbleTextExpression(n: StyleExpression, thousandSuffix: string)
   ];
 }
 
-/** How far above the middle of its point the library sets two lines of these sizes, in points. */
-const LINES_SIT_HIGH = 3;
+/** How far under its point the library sets the second of two lines of these sizes, whatever their distance. */
+const SECOND_LINE_UNDER = 9.5;
 
 /**
  * A value of the numbers that differs where a state's name stands under its number: `named` for those
- * states, with how far the number moves, and `rest` for every other number.
+ * states, with how far the number moves, and `rest` for every other number, with how far it moves.
  */
 function byNamedNumber(
   dims: MapThemeTokens['dims'],
-  named: (move: readonly [number, number]) => StyleValue,
-  rest: StyleValue,
+  named: (move: readonly [number, number], far: boolean) => StyleValue,
+  alone: (move: readonly [number, number]) => StyleValue,
 ): StyleExpression {
+  const rest = alone([0, 0]);
   const at = (zoom: 3 | 4): StyleExpression => {
+    const far = zoom < FAR_BELOW;
     const { usual, moved } = NAMED_NUMBERS[zoom];
     return [
       'case',
@@ -308,13 +361,14 @@ function byNamedNumber(
         'match',
         ['get', 'st'],
         [...usual],
-        named([0, -dims.numberRise]),
-        ...Object.entries(moved).flatMap(([code, move]) => [code, named(move)]),
+        named([0, -dims.numberRise], far),
+        ...Object.entries(moved).flatMap(([code, move]) => [code, named(move, far)]),
+        ...(far ? Object.entries(FAR_MOVES).flatMap(([code, move]) => [code, alone(move)]) : []),
         rest,
       ],
     ];
   };
-  return ['step', ['zoom'], at(3), 4, at(4), NAMES_ALONE_FROM, rest];
+  return ['step', ['zoom'], at(3), FAR_BELOW, at(4), NAMES_ALONE_FROM, rest];
 }
 
 /**
@@ -332,40 +386,48 @@ export function numberTextLayout(
     'font-scale': dims.labelStateSize / dims.labelSize,
     'text-color': nameColor,
   };
-  const discMoved = ([x, y]: readonly [number, number]): StyleExpression => {
+  const discMoved = ([x, y]: readonly [number, number], far: boolean): StyleExpression =>
     // The library multiplies the distance by the size of the disc.
-    const by = (radius: number): StyleExpression => [
-      'literal',
-      [(x * DOT_RADIUS) / radius, (y * DOT_RADIUS) / radius],
-    ];
-    return [
-      'step',
+    byDigits(
       n,
-      by(dims.bubbleRadius),
-      BUBBLE_THREE_DIGITS,
-      by(dims.bubbleRadius3),
-      BUBBLE_FOUR_DIGITS,
-      by(dims.bubbleRadius4),
-    ];
-  };
+      discRadii(dims, far).map((radius) => [
+        'literal',
+        [(x * DOT_RADIUS) / radius, (y * DOT_RADIUS) / radius],
+      ]),
+    );
+  // The name keeps the same space under a smaller disc.
+  const under = (far: boolean): number =>
+    dims.nameUnderNumber - (far ? dims.bubbleRadius4 - dims.bubbleRadius3 : 0);
   return {
-    'icon-offset': byNamedNumber(dims, discMoved, ['literal', [0, 0]]),
+    'icon-offset': byNamedNumber(dims, discMoved, (move) =>
+      move[0] === 0 && move[1] === 0 ? ['literal', [0, 0]] : discMoved(move, true),
+    ),
     'text-field': byNamedNumber(
       dims,
       () => ['format', number, {}, '\n', {}, ['upcase', ['get', 'name']], name],
-      plain,
+      () => plain,
     ),
-    // The middle of the two lines lies half their distance under the number.
+    // The first line stands in the middle of the disc.
     'text-offset': byNamedNumber(
       dims,
-      ([x, y]) => [
+      ([x, y], far) => [
         'literal',
-        [x / dims.labelSize, (y + dims.nameUnderNumber / 2 + LINES_SIT_HIGH) / dims.labelSize],
+        [x / dims.labelSize, (y + under(far) - SECOND_LINE_UNDER) / dims.labelSize],
       ],
-      ['literal', [0, 0]],
+      ([x, y]) => ['literal', [x / dims.labelSize, y / dims.labelSize]],
     ),
-    'text-line-height': dims.nameUnderNumber / dims.labelStateSize,
-    'text-letter-spacing': byNamedNumber(dims, () => dims.labelStateTracking, 0),
+    'text-line-height': [
+      'step',
+      ['zoom'],
+      under(true) / dims.labelStateSize,
+      FAR_BELOW,
+      under(false) / dims.labelStateSize,
+    ],
+    'text-letter-spacing': byNamedNumber(
+      dims,
+      () => dims.labelStateTracking,
+      () => 0,
+    ),
     // Never a name in two lines.
     'text-max-width': dims.numberMaxWidthEms,
   };
