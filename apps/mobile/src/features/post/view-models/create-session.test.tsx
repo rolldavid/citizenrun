@@ -207,7 +207,8 @@ describe('Create on a phone, over a session', () => {
     for (const n of [1, 2]) {
       front(true);
       expect(has('post.file-input'), String(n)).toBe(true);
-      expect(bar()).toBe('shown');
+      // Create has the whole screen from its first stage on.
+      expect(bar()).toBe('hidden');
       await toDetails(n);
       expect(bar()).toBe('hidden');
       expect(caption().value).toBe('');
@@ -422,10 +423,14 @@ describe('leaving Create on a phone', () => {
     expect(has('post.file-input')).toBe(true);
   });
 
-  it('the X of the details asks, and its answer closes the whole post', async () => {
+  it('the details have Back alone: it goes to the slides, and there asks for the whole post', async () => {
     await open();
     await toDetails(1);
-    press('post.close');
+    expect(has('post.close')).toBe(false);
+    press('post.back');
+    expect(has('post.discard-dialog')).toBe(false);
+    expect(has('post.crop-confirm')).toBe(true);
+    press('post.back');
     expect(has('post.discard-dialog')).toBe(true);
     press('post.discard');
     expect(routerCalls).toHaveLength(1);
@@ -478,9 +483,11 @@ describe('Create in its dialog, over a session', () => {
     await toDetails(1);
     fireEvent.change(caption(), { target: { value: 'The refused one' } });
     press('post.submit');
-    // Sent: the dialog is gone, and no new one stands in its place.
+    // Sent: the dialog leaves, and no new one stands in its place.
+    await vi.waitFor(() => {
+      expect(closed).toBe(1);
+    });
     expect(has('post.create-dialog')).toBe(false);
-    expect(closed).toBe(1);
     const refused = await untilRefused();
     expect(has('post.create-dialog')).toBe(false);
     show({ open: true, behind: false });

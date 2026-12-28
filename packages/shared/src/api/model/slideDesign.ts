@@ -5,6 +5,7 @@ import type { SlideBox } from './slideBox.ts';
 import type { SlideDesignBackground } from './slideDesignBackground.ts';
 import type { SlideDesignRatio } from './slideDesignRatio.ts';
 import type { SlideDesignV } from './slideDesignV.ts';
+import type { SlideSticker } from './slideSticker.ts';
 
 /**
  * @nullable
@@ -16,7 +17,7 @@ export type SlideDesign = {
   background: SlideDesignBackground;
   /**
    * @minItems 1
-   * @maxItems 8
+   * @maxItems 18
    */
-  boxes: SlideBox[];
+  boxes: (SlideBox | SlideSticker)[];
 } | null;

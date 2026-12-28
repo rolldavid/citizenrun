@@ -100,10 +100,14 @@ function clusterWidth(cluster: string, font: SlideFontId): number {
   return faceAdvances('bold')[first] ?? WIDTH.narrow;
 }
 
+/** The width of one line in thousandths of an em. */
+export function slideTextEms(text: string, font: SlideFontId): number {
+  return clustersOf(text).reduce((sum, cluster) => sum + clusterWidth(cluster, font), 0);
+}
+
 /** The width of one line in units, at a type size in units. */
 export function measureSlideText(text: string, font: SlideFontId, size: number): number {
-  const total = clustersOf(text).reduce((sum, cluster) => sum + clusterWidth(cluster, font), 0);
-  return (total * size) / 1000;
+  return (slideTextEms(text, font) * size) / 1000;
 }
 
 /** A face's cap height in em; the interface's own face is measured in the cards' table. */

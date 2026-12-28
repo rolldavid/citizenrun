@@ -51,6 +51,7 @@ export const motion = {
     like: 1.15,
     done: 1.06,
     run: 1.08,
+    lift: 1.04,
     glowFloat: 1.1,
     celebrate: 0.8,
   },

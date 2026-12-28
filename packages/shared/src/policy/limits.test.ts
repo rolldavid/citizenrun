@@ -41,6 +41,8 @@ describe('LIMITS', () => {
       'slideBoxLineBreaks',
       'slideBoxes',
       'slideChars',
+      'slideStickerChars',
+      'slideStickers',
       'tagsPerPost',
       'videoSeconds',
       'videosPerPost',
@@ -62,6 +64,8 @@ describe('LIMITS', () => {
     expect(LIMITS.slideBoxChars).toBe(400);
     expect(LIMITS.slideBoxLineBreaks).toBe(10);
     expect(LIMITS.slideChars).toBe(800);
+    expect(LIMITS.slideStickers).toBe(10);
+    expect(LIMITS.slideStickerChars).toBe(80);
     expect(LIMITS.commentChars).toBe(1000);
     expect(LIMITS.followListPage).toBe(50);
     expect(LIMITS.followListMaxForOthers).toBe(1000);

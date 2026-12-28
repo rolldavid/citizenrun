@@ -21,11 +21,12 @@ export function useStudioToasts(studio: PostStudio, t: TFunction): void {
   const { added } = seen;
 
   const removed = studio.undo?.id ?? null;
+  const kind = studio.undo?.kind ?? null;
   useEffect(() => {
     if (removed === null) return undefined;
     showToast({
       kind: 'success',
-      text: t('post:studio.textRemoved'),
+      text: kind === 'sticker' ? t('post:studio.stickerRemoved') : t('post:studio.textRemoved'),
       action: {
         label: t('common:undo'),
         onPress: () => {
@@ -41,7 +42,7 @@ export function useStudioToasts(studio: PostStudio, t: TFunction): void {
     return () => {
       hideToast(UNDO_TOAST);
     };
-  }, [removed, t]);
+  }, [kind, removed, t]);
 
   const { notice } = studio;
   useEffect(() => {

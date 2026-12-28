@@ -19,7 +19,7 @@ import {
   PostViewSchema,
 } from '@citizenrun/shared';
 import type { ErrorCode, JobName, PostView, SlideDesign } from '@citizenrun/shared';
-import { marker, slideDesign } from '@citizenrun/shared/testing';
+import { marker, slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flagsOf } from '../../deps.ts';
@@ -776,6 +776,37 @@ describe('POST /v1/posts', () => {
     ]);
   });
 
+  it('a slide of nothing but stickers is stored as it was sent', async () => {
+    const { userId, auth } = await member();
+    const boxes = [
+      slideSticker('\u{1F389}', { sticker: 'emoji' }),
+      slideSticker('Star', { sticker: 'star', scale: 2.5, rotation: -30 }),
+    ];
+    const designs = [
+      { ...slideDesign('x'), boxes },
+      { ...slideDesign('x', { background: null }), boxes },
+    ];
+    const body = slideBody(await photos(userId, 2), designs);
+    await expectPost(await create(body, { auth }), 201);
+    expect((await mediaRows(body.id)).map((row) => row.slide)).toEqual(designs);
+  });
+
+  it('a keyword on a sticker holds the post, whichever sticker says it', async () => {
+    const { userId, auth } = await member();
+    for (const sticker of ['vote', 'mention', 'place', 'star'] as const) {
+      const boxes = [slideSticker(`well ${FIXTURE_THREAT} then`, { sticker })];
+      const body = slideBody(await photos(userId, 1), [{ ...slideDesign('x'), boxes }]);
+      await expectPost(await create(body, { auth }), 201);
+      const flags = await testApp.deps.db
+        .select()
+        .from(moderationFlags)
+        .where(eq(moderationFlags.targetId, body.id));
+      expect(flags, sticker).toMatchObject([
+        { field: 'caption', source: 'keyword', label: 'threats', verdict: 'hold' },
+      ]);
+    }
+  });
+
   it("a new account's slide with no caption is screened", async () => {
     const { userId, auth } = await member(2 * DAY_MS);
     const body = slideBody(await photos(userId, 1), [slideDesign('Hello neighbours')]);
@@ -803,7 +834,9 @@ describe('POST /v1/posts', () => {
       { ...slideDesign(words), v: 2 },
       { ...slideDesign(words), href: 'https://example.test' },
       { ...slideDesign(words), boxes: [] },
-      slideDesign(words, { box: { wrap: 1080 } }),
+      slideDesign(words, { box: { wrap: 4000 } }),
+      { ...slideDesign(words), boxes: [{ ...slideSticker(words), sticker: 'party' }] },
+      { ...slideDesign(words), boxes: [slideSticker(words, { sticker: 'emoji' })] },
       slideDesign(words, { box: { tone: 'violet' } }),
       slideDesign('a'.repeat(LIMITS.slideBoxChars + 1)),
     ];

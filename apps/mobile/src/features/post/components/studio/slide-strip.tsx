@@ -4,7 +4,7 @@ import type { SlideRatio } from '@citizenrun/shared/slide';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
-import type { HostInstance, ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
+import type { ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -22,33 +22,32 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import type { StudioSlide } from '@/features/post/view-models/create.types';
 import { Icon } from '@/ui/components/icon';
-import { IconButton } from '@/ui/components/icon-button';
-import { Menu } from '@/ui/components/menu';
 import { Pressable } from '@/ui/components/pressable';
-import { SegmentedControl } from '@/ui/components/segmented-control';
 import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
 import { motion, useReducedMotion, useSettleValue } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, z } from '@/ui/tokens';
 import { useHeldTouch, useTouchAction } from '@/ui/touch-action';
 
+import { byKeyboard } from './by-keyboard';
 import { outlineOf } from './choices';
 import { SlidePicture } from './slide-picture';
 import { cellAt, edgeSpeed, GAP, movedTo, placeNear, widthOf } from './strip-geometry';
 import type { Cell } from './strip-geometry';
+import { StageTool } from './stage-tool';
 import { slideHeight } from './studio-layout';
 import { useDrawn } from './use-drawn';
 
-/** Thumbnails to a row in the pane. */
-const PER_ROW = 5;
+/** The strip is one row: every slide there can be, and the two ways to add one. */
+const PER_ROW = LIMITS.photosPerPost + 2;
 /** How far the pointer goes, and how long a finger rests, before a thumbnail is picked up. */
 const DRAG_FROM = 6;
 const HOLD_MS = 250;
 /** A distance no finger goes: a drag that waits for the rest is not begun by a movement. */
 const NEVER_FROM = 100_000;
-/** A row that scrolls keeps room for the outline of the slide in view, and for one that is lifted. */
-const ROW_ROOM = space.x2;
+/** A row that scrolls keeps room for the outline of the slide in view, for what stands on its corner, and for one that is lifted. */
+const ROW_ROOM = space.x3;
 
 /** A frame that took longer, in milliseconds, scrolls no further than this one. */
 const LONGEST_FRAME = 50;
@@ -63,12 +62,44 @@ const ADD: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
-const ACTIONS: ViewStyle = {
-  flexDirection: 'row',
+const EDGE_LINE: ViewStyle = { borderWidth: rule.hairline };
+/**
+ * The button that takes a slide away: small on the corner, in a target of its own that reaches as
+ * far up as the row does and lies over the slide beside it.
+ */
+const REMOVE_SIDE = size.icon.standard;
+const REMOVE: ViewStyle = {
+  position: 'absolute',
+  top: ROW_ROOM - space.x2,
+  right: space.x2,
+  width: REMOVE_SIDE,
+  height: REMOVE_SIDE,
+  borderRadius: radius.full,
   alignItems: 'center',
-  justifyContent: 'space-between',
+  justifyContent: 'center',
+  borderWidth: rule.hairline,
 };
-const ICONS_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
+const REMOVE_PLACE: ViewStyle = {
+  position: 'absolute',
+  top: -ROW_ROOM,
+  right: -space.x4,
+};
+const REMOVE_TARGET: ViewStyle = { width: size.target, height: size.target };
+const CENTERED: ViewStyle = { flexGrow: 1, justifyContent: 'center' };
+// Out of sight and still met by the Tab key and a screen reader, as a skip link is.
+const UNSEEN: ViewStyle = {
+  position: 'absolute',
+  width: rule.hairline,
+  height: rule.hairline,
+  overflow: 'hidden',
+};
+const STEP: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  justifyContent: 'center',
+  zIndex: z.sticky,
+};
 
 /** One slide in the strip. The others give it room as it is carried past them. */
 function Thumb({
@@ -84,6 +115,7 @@ function Thumb({
   target,
   onSelect,
   onKey,
+  remove,
   testID,
 }: {
   slide: StudioSlide;
@@ -98,6 +130,8 @@ function Thumb({
   target: (host: ViewInstance | null) => void;
   onSelect: () => void;
   onKey: (key: string, moves: boolean) => boolean;
+  /** Takes the slide away; null while it is not the one in view, or is in the hand. */
+  remove: { label: string; onPress: () => void; testID: string } | null;
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
@@ -123,7 +157,10 @@ function Thumb({
     };
   }, [lifted, carriedX, carriedY, x, y, grown]);
   return (
-    <Animated.View role="listitem" style={[PLACED, cell, { zIndex: lifted ? z.sticky : 0 }, moved]}>
+    <Animated.View
+      role="listitem"
+      style={[PLACED, cell, { zIndex: lifted || remove !== null ? z.sticky : 0 }, moved]}
+    >
       <View
         onKeyDown={(event) => {
           const { key, altKey, metaKey } = event.nativeEvent;
@@ -145,7 +182,7 @@ function Thumb({
             <View
               style={[
                 { borderRadius: radius.small },
-                selected ? outlineOf(theme.color.brand) : null,
+                selected ? outlineOf(theme.color.text) : null,
                 lifted ? elevationStyle(theme.name, 'overlay') : null,
               ]}
             >
@@ -157,6 +194,30 @@ function Thumb({
           testID={testID}
         />
       </View>
+      {remove === null ? null : (
+        <View style={REMOVE_PLACE}>
+          <Pressable
+            role="button"
+            label={remove.label}
+            radius={radius.full}
+            pressScale="icon"
+            onPress={remove.onPress}
+            picture={
+              <View style={REMOVE_TARGET}>
+                <View
+                  style={[
+                    REMOVE,
+                    { backgroundColor: theme.color.surface, borderColor: theme.color.rule },
+                  ]}
+                >
+                  <Icon name="close" size="small" />
+                </View>
+              </View>
+            }
+            testID={remove.testID}
+          />
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -165,14 +226,11 @@ export type SlideStripProps = {
   slides: readonly StudioSlide[];
   selectedId: string | null;
   ratio: SlideRatio;
-  /** 'wrap': five to a row, in the pane. 'row': one row that scrolls, in the dock. */
-  layout: 'wrap' | 'row';
-  /** How far the dock's rows are inset from its edges, which the row scrolls to. */
-  inset?: number;
+  /** How far the row is inset from the edges of its place, which it scrolls to. */
+  inset: number;
   onSelect: (id: string) => void;
   onMove: (id: string, toIndex: number) => void;
   onRemove: (id: string) => void;
-  onRatioChange: (ratio: SlideRatio) => void;
   canAdd: boolean;
   onAddPhotos: () => void;
   onAddText: () => void;
@@ -184,20 +242,19 @@ export type SlideStripProps = {
 };
 
 /**
- * C-SlideStrip: the slides of the post in order, each as it will be posted, and what is done to a
- * slide as a whole. A thumbnail is dragged to its place; the two arrows, and Alt with an arrow key,
- * do the same.
+ * C-SlideStrip: the slides of the post in order, each as it will be posted, then the two ways to add
+ * one: photos, and words on a color. A thumbnail is dragged to its place; Alt with an arrow key and
+ * two arrow buttons do the same, which show themselves to a person who uses the keyboard. The slide
+ * in view is taken away by the button on its corner.
  */
 export function SlideStrip({
   slides,
   selectedId,
   ratio,
-  layout,
-  inset = 0,
+  inset,
   onSelect,
   onMove,
   onRemove,
-  onRatioChange,
   canAdd,
   onAddPhotos,
   onAddText,
@@ -207,20 +264,20 @@ export function SlideStrip({
   testID,
 }: SlideStripProps): JSX.Element {
   const theme = useTheme();
-  const [adding, setAdding] = useState(false);
-  const addButton = useRef<HostInstance | null>(null);
+  // True while the focus a keyboard brought is in the strip.
+  const [keyed, setKeyed] = useState(false);
+  // True from the lift of a thumbnail until the press its release brings is over.
+  const inHand = useRef(false);
   const thumbs = useRef(new Map<string, ViewInstance>());
   const scroller = useAnimatedRef<ScrollViewInstance>();
   const total = slides.length;
-  const wide = layout === 'wrap';
-  const perRow = wide ? PER_ROW : LIMITS.photosPerPost + 1;
-  const width = wide ? size.stripThumb.pane : size.stripThumb.dock;
+  const width = size.stripThumb.pane;
   const cell = { width, height: slideHeight(width, ratio) };
   const at = slides.findIndex((slide) => slide.id === selectedId);
 
-  const lifting = cellAt(carriedStill?.index ?? 0, perRow, cell);
+  const lifting = cellAt(carriedStill?.index ?? 0, PER_ROW, cell);
   const carriedX = useSharedValue(lifting.x + (carriedStill?.x ?? 0));
-  const carriedY = useSharedValue(lifting.y + (wide ? (carriedStill?.y ?? 0) : 0));
+  const carriedY = useSharedValue(lifting.y);
   const stillId = carriedStill === undefined ? undefined : slides[carriedStill.index]?.id;
   const [carried, setCarried] = useState<{ id: string; to: number } | null>(
     stillId === undefined || carriedStill === undefined
@@ -245,7 +302,7 @@ export function SlideStrip({
   const carry = (x: number, y: number): void => {
     setCarried((before) => {
       if (before === null) return before;
-      const to = placeNear({ x, y }, total, perRow, cell);
+      const to = placeNear({ x, y }, total, PER_ROW, cell);
       return to === before.to ? before : { ...before, to };
     });
   };
@@ -254,7 +311,7 @@ export function SlideStrip({
   const offset = useSharedValue(0);
   const shown = useSharedValue(0);
   const finger = useSharedValue(0);
-  const longest = 2 * inset + widthOf(total + (canAdd ? 1 : 0), perRow, cell);
+  const longest = 2 * inset + widthOf(total + (canAdd ? 2 : 0), PER_ROW, cell);
   const edge = useFrameCallback(({ timeSincePreviousFrame }) => {
     'worklet';
     const speed = edgeSpeed(inset + finger.get() - offset.get(), shown.get());
@@ -272,20 +329,25 @@ export function SlideStrip({
 
   const [stripView, hold] = useHeldTouch();
   const lift = (x: number, y: number): void => {
-    const place = placeNear({ x, y }, total, perRow, cell);
+    const place = placeNear({ x, y }, total, PER_ROW, cell);
     const slide = slides[place];
     if (slide === undefined) return;
-    const start = cellAt(place, perRow, cell);
+    const start = cellAt(place, PER_ROW, cell);
     carriedX.set(start.x);
     carriedY.set(start.y);
     hold(true);
+    inHand.current = true;
     setCarried({ id: slide.id, to: place });
     onSelect(slide.id);
-    if (!wide) edge.setActive(true);
+    edge.setActive(true);
   };
   const drop = (): void => {
     hold(false);
     edge.setActive(false);
+    // The browser presses what the pointer is let go on: that press is still the drag's.
+    setTimeout(() => {
+      inHand.current = false;
+    }, 0);
     setCarried(null);
     if (carried === null || from < 0 || carried.to === from) return;
     playHaptic('light');
@@ -294,7 +356,6 @@ export function SlideStrip({
 
   // A pointer drags at once; a finger rests first, so that the row still scrolls under it.
   const [pointer, setPointer] = useState(false);
-  const atOnce = pointer || wide;
   const onActivate = (event: PanGestureActiveEvent): void => {
     'worklet';
     finger.set(event.x);
@@ -303,8 +364,6 @@ export function SlideStrip({
   const onUpdate = (event: PanGestureActiveEvent): void => {
     'worklet';
     carriedX.set(carriedX.get() + event.changeX);
-    // A row of the dock scrolls, and cuts off what leaves its line.
-    if (wide) carriedY.set(carriedY.get() + event.changeY);
     finger.set(event.x);
     scheduleOnRN(carry, event.x, event.y);
   };
@@ -313,10 +372,10 @@ export function SlideStrip({
     scheduleOnRN(drop);
   };
   const gesture = usePanGesture(
-    useTouchAction(wide ? 'none' : 'pan-x', {
+    useTouchAction('pan-x', {
       enabled: total > 1,
-      minDistance: atOnce ? DRAG_FROM : NEVER_FROM,
-      activateAfterLongPress: atOnce ? 0 : HOLD_MS,
+      minDistance: pointer ? DRAG_FROM : NEVER_FROM,
+      activateAfterLongPress: pointer ? 0 : HOLD_MS,
       onActivate,
       onUpdate,
       onFinalize,
@@ -326,28 +385,35 @@ export function SlideStrip({
   // The slide in view is in the row's view too; a phone's row scrolls only once it is measured.
   const [content, setContent] = useState(0);
   const carriedId = carried?.id;
-  const viewed = cellAt(Math.max(at, 0), perRow, cell).x;
+  const viewed = cellAt(Math.max(at, 0), PER_ROW, cell).x;
   useEffect(() => {
     // A slide in the hand stays under it: the row comes to it once it is let go.
-    if (wide || carriedId !== undefined) return;
+    if (carriedId !== undefined) return;
     scroller.current?.scrollTo({
       x: Math.max(viewed - 2 * (width + GAP), 0),
       y: 0,
       animated: true,
     });
-  }, [viewed, wide, width, carriedId, scroller, content]);
+  }, [viewed, width, carriedId, scroller, content]);
 
-  const cells = total + (canAdd ? 1 : 0);
-  const rows = Math.ceil(cells / perRow);
-  const box = {
-    width: widthOf(cells, perRow, cell),
-    height: rows * cell.height + (rows - 1) * GAP,
-  };
-  const addAt = cellAt(total, perRow, cell);
+  const box = { width: widthOf(total + (canAdd ? 2 : 0), PER_ROW, cell), height: cell.height };
+  const adds = [
+    { id: 'add', icon: 'plus', label: t('post:studio.addPhotos'), onPress: onAddPhotos },
+    { id: 'add-text', icon: 'text', label: t('post:studio.addTextSlide'), onPress: onAddText },
+  ] as const;
+  const steps = [
+    {
+      by: -1,
+      icon: 'arrowLeft',
+      label: t('post:studio.moveEarlier', { n: at + 1 }),
+      id: 'earlier',
+    },
+    { by: 1, icon: 'arrow', label: t('post:studio.moveLater', { n: at + 1 }), id: 'later' },
+  ] as const;
 
   const strip = (
     <GestureHandlerRootView style={box}>
-      <GestureDetector gesture={gesture} touchAction={wide ? 'none' : 'pan-x'}>
+      <GestureDetector gesture={gesture} touchAction="pan-x">
         <View
           ref={stripView}
           collapsable={false}
@@ -365,7 +431,7 @@ export function SlideStrip({
               slide={slide}
               ratio={ratio}
               cell={cell}
-              at={cellAt(order.indexOf(slide), perRow, cell)}
+              at={cellAt(order.indexOf(slide), PER_ROW, cell)}
               lifted={slide.id === carried?.id}
               carriedX={carriedX}
               carriedY={carriedY}
@@ -390,133 +456,93 @@ export function SlideStrip({
                 else if (next !== undefined) thumbs.current.get(next.id)?.focus();
                 return true;
               }}
+              remove={
+                slide.id === selectedId && carried === null
+                  ? {
+                      label: t('post:studio.removeSlide', { n: index + 1 }),
+                      onPress: () => {
+                        if (!inHand.current) onRemove(slide.id);
+                      },
+                      testID: `${testID}-remove`,
+                    }
+                  : null
+              }
               testID={`${testID}-${slide.id}`}
             />
           ))}
-          {canAdd ? (
-            <View
-              ref={addButton}
-              collapsable={false}
-              role="listitem"
-              style={[PLACED, { left: addAt.x, top: addAt.y }]}
-            >
-              <Pressable
-                role="button"
-                label={t('post:studio.addSlide')}
-                state={{ expanded: adding }}
-                radius={radius.small}
-                hover="fill"
-                drawn={cell}
-                onPress={() => {
-                  setAdding(true);
-                }}
-                testID={`${testID}-add`}
-              >
-                <View style={[ADD, cell, { backgroundColor: theme.color.well }]}>
-                  <Icon name="plus" size="standard" />
-                </View>
-              </Pressable>
-            </View>
-          ) : null}
+          {canAdd
+            ? adds.map(({ id, icon, label, onPress }, index) => {
+                const { x, y } = cellAt(total + index, PER_ROW, cell);
+                return (
+                  <View key={id} role="listitem" style={[PLACED, { left: x, top: y }]}>
+                    <Pressable
+                      role="button"
+                      label={label}
+                      radius={radius.small}
+                      hover="fill"
+                      drawn={cell}
+                      onPress={onPress}
+                      testID={`${testID}-${id}`}
+                    >
+                      <View style={[ADD, EDGE_LINE, cell, { borderColor: theme.color.rule }]}>
+                        <Icon name={icon} size="standard" />
+                      </View>
+                    </Pressable>
+                  </View>
+                );
+              })
+            : null}
         </View>
       </GestureDetector>
     </GestureHandlerRootView>
   );
 
   return (
-    <View style={{ gap: wide ? space.x3 : space.x2 }}>
-      {wide ? (
-        strip
-      ) : (
-        <ScrollView
-          ref={scroller}
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          scrollEnabled={carried === null}
-          scrollEventThrottle={16}
-          onScroll={({ nativeEvent }) => {
-            if (carried === null) offset.set(nativeEvent.contentOffset.x);
-          }}
-          onLayout={({ nativeEvent }) => {
-            shown.set(nativeEvent.layout.width);
-          }}
-          onContentSizeChange={setContent}
-          style={{ marginHorizontal: -inset, marginVertical: -ROW_ROOM }}
-          contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: ROW_ROOM }}
-        >
-          {strip}
-        </ScrollView>
-      )}
-      <View style={ACTIONS}>
-        <SegmentedControl
-          label={t('common:ui.crop.ratio')}
-          value={ratio}
-          options={[
-            { value: 'portrait', label: t('common:ui.crop.portrait') },
-            { value: 'square', label: t('common:ui.crop.square') },
-          ]}
-          onChange={(value) => {
-            onRatioChange(value === 'square' ? 'square' : 'portrait');
-          }}
-          testID={`${testID}-ratio`}
-        />
-        <View style={ICONS_ROW}>
-          <IconButton
-            icon="arrowLeft"
-            size="sm"
-            label={t('post:studio.moveEarlier', { n: at + 1 })}
-            disabled={at <= 0}
-            onPress={() => {
-              if (selectedId !== null) move(selectedId, at - 1);
-            }}
-            testID={`${testID}-earlier`}
-          />
-          <IconButton
-            icon="arrow"
-            size="sm"
-            label={t('post:studio.moveLater', { n: at + 1 })}
-            disabled={at < 0 || at >= total - 1}
-            onPress={() => {
-              if (selectedId !== null) move(selectedId, at + 1);
-            }}
-            testID={`${testID}-later`}
-          />
-          <IconButton
-            icon="trash"
-            size="sm"
-            tone="danger"
-            label={t('post:studio.removeSlide', { n: at + 1 })}
-            disabled={at < 0}
-            onPress={() => {
-              if (selectedId !== null) onRemove(selectedId);
-            }}
-            testID={`${testID}-remove`}
-          />
-        </View>
-      </View>
-      <Menu
-        open={adding}
-        onClose={() => {
-          setAdding(false);
+    <View
+      onFocus={(event) => {
+        setKeyed(byKeyboard(event.target));
+      }}
+      onBlur={() => {
+        setKeyed(false);
+      }}
+    >
+      <ScrollView
+        ref={scroller}
+        horizontal={true}
+        showsHorizontalScrollIndicator={false}
+        scrollEnabled={carried === null}
+        scrollEventThrottle={16}
+        onScroll={({ nativeEvent }) => {
+          if (carried === null) offset.set(nativeEvent.contentOffset.x);
         }}
-        anchor={addButton}
-        label={t('post:studio.addSlide')}
-        items={[
-          {
-            id: 'photos',
-            label: t('post:studio.addPhotos'),
-            icon: 'image',
-            onSelect: onAddPhotos,
-          },
-          {
-            id: 'text',
-            label: t('post:studio.addTextSlide'),
-            icon: 'text',
-            onSelect: onAddText,
-          },
-        ]}
-        testID={`${testID}-add-menu`}
-      />
+        onLayout={({ nativeEvent }) => {
+          shown.set(nativeEvent.layout.width);
+        }}
+        onContentSizeChange={setContent}
+        style={{ marginVertical: -ROW_ROOM }}
+        contentContainerStyle={[CENTERED, { paddingHorizontal: inset, paddingVertical: ROW_ROOM }]}
+      >
+        {strip}
+      </ScrollView>
+      {total < 2
+        ? null
+        : steps.map(({ by, icon, label, id }) => (
+            <View
+              key={id}
+              style={keyed ? [STEP, by < 0 ? { left: space.x2 } : { right: space.x2 }] : UNSEEN}
+            >
+              <StageTool
+                label={label}
+                glyph={icon}
+                on="ground"
+                disabled={at + by < 0 || at + by >= total}
+                onPress={() => {
+                  if (selectedId !== null) move(selectedId, at + by);
+                }}
+                testID={`${testID}-${id}`}
+              />
+            </View>
+          ))}
     </View>
   );
 }

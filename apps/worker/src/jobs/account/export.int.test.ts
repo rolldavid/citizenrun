@@ -31,7 +31,7 @@ import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { exportKey, mediaUrl, postMediaKeys } from '@citizenrun/shared/storage';
-import { FakeClock, marker, slideDesign } from '@citizenrun/shared/testing';
+import { FakeClock, marker, slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
@@ -235,6 +235,7 @@ describe('J-account.export', () => {
     const kind = await scenario(clock);
     const [slideMedia = ''] = kind.social.postMediaIds;
     const slide = slideDesign('Fixture slide');
+    slide.boxes.push(slideSticker('Fixture sticker', { sticker: 'place' }));
     await getTestDb().update(postMedia).set({ slide }).where(eq(postMedia.id, slideMedia));
     const exportId = await queuedExport(kind.user.id);
     const media = await getTestBucket('media');

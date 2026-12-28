@@ -9,10 +9,12 @@ import {
   SLIDE_RATIOS,
   SLIDE_ROTATION,
   SLIDE_SCALE,
+  SLIDE_STICKER_IDS,
   SLIDE_TONE_IDS,
   SLIDE_VERSION,
   SLIDE_WRAP,
 } from '../slide/vocabulary.ts';
+import { isSlideSticker } from '../slide/items.ts';
 import { slideColorsFor } from '../slide/pairs.ts';
 import { normalizeSlideText } from '../slide/words.ts';
 
@@ -66,17 +68,84 @@ export const SlideBoxSchema = z
 
 export type SlideBox = z.infer<typeof SlideBoxSchema>;
 
-/** A slide: words on a background, or on a photo when `background` is null. Boxes go back to front. */
+/** One emoji: a single grapheme that Unicode recommends for exchange, joined ones and flags too. */
+function isOneEmoji(text: string): boolean {
+  // Made where it is used: an engine without set notation can still load this file.
+  return new RegExp('^\\p{RGI_Emoji}$', 'v').test(text);
+}
+
+const StickerTextSchema = z
+  .string()
+  .max(LIMITS.slideStickerChars * 4)
+  .transform(normalizeSlideText)
+  .superRefine((text, ctx) => {
+    const length = codePointCount(text);
+    if (length === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        params: { code: 'too_short' },
+        message: 'The sticker says nothing.',
+      });
+    } else if (length > LIMITS.slideStickerChars || lineBreaks(text) > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        params: { code: 'too_long' },
+        message: 'The sticker says too much.',
+      });
+    }
+  });
+
+/** One sticker of a slide. Its words are the client's, whichever sticker it is, and are screened. */
+export const SlideStickerSchema = z
+  .strictObject({
+    sticker: z.enum(SLIDE_STICKER_IDS),
+    /** What it says: the emoji, a name, or the words of a drawing. */
+    text: StickerTextSchema,
+    /** Its centre, as shares of the slide's width and height. */
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+    scale: z.number().min(SLIDE_SCALE.min).max(SLIDE_SCALE.max),
+    /** Degrees, clockwise. */
+    rotation: z.number().min(SLIDE_ROTATION.min).max(SLIDE_ROTATION.max),
+  })
+  .superRefine(({ sticker, text }, ctx) => {
+    if (sticker !== 'emoji' || isOneEmoji(text)) return;
+    ctx.addIssue({
+      code: 'custom',
+      path: ['text'],
+      params: { code: 'not_allowed' },
+      message: 'An emoji sticker is one emoji.',
+    });
+  })
+  .meta({ id: 'SlideSticker' });
+
+export type SlideSticker = z.infer<typeof SlideStickerSchema>;
+
+/** Words or a sticker. Both are strict, so an entry with `sticker` is a sticker and no box. */
+export type SlideItem = SlideBox | SlideSticker;
+
+/**
+ * A slide: words and stickers on a background, or on a photo when `background` is null. `boxes` go
+ * back to front.
+ */
 export const SlideDesignSchema = z
   .strictObject({
     v: z.literal(SLIDE_VERSION),
     ratio: z.enum(SLIDE_RATIOS),
     background: z.enum(SLIDE_BACKGROUND_IDS).nullable(),
     boxes: z
-      .array(SlideBoxSchema)
+      .array(z.union([SlideBoxSchema, SlideStickerSchema]))
       .min(1)
-      .max(LIMITS.slideBoxes)
+      .max(LIMITS.slideBoxes + LIMITS.slideStickers)
       .superRefine((boxes, ctx) => {
+        const stickers = boxes.filter(isSlideSticker).length;
+        if (stickers > LIMITS.slideStickers || boxes.length - stickers > LIMITS.slideBoxes) {
+          ctx.addIssue({
+            code: 'custom',
+            params: { code: 'too_long' },
+            message: 'The slide holds too many texts or stickers.',
+          });
+        }
         const total = boxes.reduce((sum, box) => sum + codePointCount(box.text), 0);
         if (total > LIMITS.slideChars) {
           ctx.addIssue({
@@ -89,7 +158,8 @@ export const SlideDesignSchema = z
   })
   .superRefine(({ background, boxes }, ctx) => {
     boxes.forEach((box, index) => {
-      if (slideColorsFor(background, box.plate).includes(box.tone)) return;
+      // A sticker brings its own ground with it.
+      if (isSlideSticker(box) || slideColorsFor(background, box.plate).includes(box.tone)) return;
       ctx.addIssue({
         code: 'custom',
         path: ['boxes', index, 'tone'],

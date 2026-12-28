@@ -1,3 +1,4 @@
+import { ApiError, apiResponseStatus } from '@citizenrun/shared';
 import type { PostView, UploadTicket } from '@citizenrun/shared';
 import type { SlideDesign } from '@citizenrun/shared/slide';
 import { createPost, createUpload, discardUpload, readyUpload } from '@citizenrun/shared/api';
@@ -65,6 +66,15 @@ export async function discardFile(uploadId: string): Promise<void> {
   await answered((init) => discardUpload(uploadId, init));
 }
 
+/** The statuses of a request whose content was not taken. */
+const NOT_TAKEN: ReadonlySet<number | undefined> = new Set([400, 422]);
+
+/** A refusal of the content that names no reason the app knows is one all the same, and no fault of the server. */
+function asRefused(error: unknown): never {
+  const unread = error instanceof ApiError && error.code === 'internal';
+  throw unread && NOT_TAKEN.has(apiResponseStatus(error)) ? new ApiError('invalid_request') : error;
+}
+
 /** Creates the post (E-POST-01). A 201 and the 200 of a repeat of the same id are both success. */
 export async function sendCreatePost(body: CreatePostInput): Promise<Outcome<PostView>> {
   const outcome = await answered((init) =>
@@ -78,7 +88,7 @@ export async function sendCreatePost(body: CreatePostInput): Promise<Outcome<Pos
         tags: body.tags.map((tag) => ({ targetType: tag.targetType, targetId: tag.targetId })),
       },
       init,
-    ),
+    ).catch(asRefused),
   );
   if (!outcome.ok) return outcome;
   const post = outcome.value as PostView; // the response's schema; the generated model marks media nullable

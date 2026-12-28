@@ -150,9 +150,10 @@ test('a photo post goes live and shows on the profile', async ({
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
     await chooser.setFiles(PHOTO_FILE);
     await expect(page.getByTestId(post.canvas)).toBeVisible();
-    await expect(
-      page.getByRole('radio', { name: t('common:ui.crop.portrait'), exact: true }),
-    ).toHaveAttribute('aria-checked', 'true');
+    // The one button for the shape names the other one.
+    await expect(page.getByTestId(post.stripRatio.id('ratio'))).toHaveAccessibleName(
+      t('post:studio.makeSquare'),
+    );
     await expectNoA11yViolations(page);
     await shot(page, 'post-create');
   });
