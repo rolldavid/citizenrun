@@ -187,8 +187,11 @@ describe('presentSeatMoney', () => {
   it('says what the last winner and the runner-up spent, with the day', () => {
     const props = presentSeatMoney(SEAT_KNOWN, t, ctx, 'seat');
     expect(props?.line).toBe('The last winner spent $1.9M, the runner-up $850K');
-    expect(props?.day).toBe('Nov 5, 2024');
-    expect(props?.groups.map(({ heading }) => heading)).toEqual(['Nov 5, 2024', 'Nov 8, 2022']);
+    expect(props?.day).toBe('Election of Nov 5, 2024');
+    expect(props?.groups.map(({ heading }) => heading)).toEqual([
+      'Election of Nov 5, 2024',
+      'Election of Nov 8, 2022',
+    ]);
     expect(props?.groups[0]?.facts.map(({ label, value, note }) => [label, value, note])).toEqual([
       ['Winner', '$1,904,220', 'Carol Wynn. $10.42 spent for each vote'],
       ['Runner-up', '$850,410', 'Tomas Reyes. $5.10 spent for each vote'],

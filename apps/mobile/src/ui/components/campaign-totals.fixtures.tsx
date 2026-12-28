@@ -20,7 +20,7 @@ const CASH = {
   value: '$1,078,382',
   said: 'Cash on hand: $1,078,382.',
 };
-const DAY = 'From reports through Sep 30, 2026';
+const DAY = 'From reports through Wed, Sep 30, 2026';
 const source = (state: string) => ({
   text: 'Source: www.fec.gov',
   url: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
@@ -73,7 +73,7 @@ export const STATES = {
       ],
       lines: [
         "Dana Fixture's campaign raised $4,282,500 in 2025-26, as reported to the Federal Election Commission.",
-        'The amounts begin on Jan 1, 2025.',
+        'The amounts begin on Wed, Jan 1, 2025.',
       ],
       sources: [source('default')],
     },
@@ -84,7 +84,7 @@ export const STATES = {
     raised: { label: 'Raised, 2025-26', value: '$12,345,678' },
     beside: [
       { ...SPENT, value: '$11,204,118', said: 'Spent: $11,204,118.' },
-      { ...CASH, detail: 'On Nov 23, 2026' },
+      { ...CASH, detail: 'On Mon, Nov 23, 2026' },
     ],
     lines: [],
     day: DAY,
@@ -108,7 +108,7 @@ export const STATES = {
     raised: { label: 'Contributions reported', value: '$86,250' },
     beside: [],
     lines: ['Spending and cash on hand are not known yet.'],
-    day: 'From reports through Jun 30, 2026',
+    day: 'From reports through Tue, Jun 30, 2026',
     detail: null,
     testID: 'gallery.campaign-totals-raised-alone',
   },

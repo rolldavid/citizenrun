@@ -455,6 +455,7 @@ export const funding = {
       winner: 'The last winner spent {{winner}}',
       raised: 'The last winner raised {{winner}}',
       plain: 'Campaign money in the last races for this seat',
+      election: 'Election of {{date}}',
       winnerIs: 'Winner',
       runnerUpIs: 'Runner-up',
       perVote: '{{amount}} spent for each vote',

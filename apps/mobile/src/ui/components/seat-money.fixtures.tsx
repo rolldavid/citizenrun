@@ -7,11 +7,11 @@ import type { SeatMoneyProps } from './seat-money';
 export const STATES = {
   default: {
     line: 'The last winner spent $1.9M, the runner-up $850K',
-    day: 'Nov 5, 2024',
+    day: 'Election of Tue, Nov 5, 2024',
     groups: [
       {
         id: '2024-11-05',
-        heading: 'Nov 5, 2024',
+        heading: 'Election of Tue, Nov 5, 2024',
         facts: [
           {
             id: 'winner-0',
@@ -30,7 +30,7 @@ export const STATES = {
       },
       {
         id: '2022-11-08',
-        heading: 'Nov 8, 2022',
+        heading: 'Election of Tue, Nov 8, 2022',
         facts: [
           {
             id: 'winner-0',
@@ -44,7 +44,7 @@ export const STATES = {
     lines: [],
     sources: [
       {
-        text: 'Winner, Nov 5, 2024: www.fec.gov',
+        text: 'Winner, Tue, Nov 5, 2024: www.fec.gov',
         url: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
         testID: 'gallery.seat-money-default-source-0',
       },
@@ -54,11 +54,11 @@ export const STATES = {
   // Only what one winner raised is on file.
   raisedOnly: {
     line: 'The last winner raised $86.3K',
-    day: 'Nov 5, 2024',
+    day: 'Election of Tue, Nov 5, 2024',
     groups: [
       {
         id: '2024-11-05',
-        heading: 'Nov 5, 2024',
+        heading: 'Election of Tue, Nov 5, 2024',
         facts: [
           {
             id: 'winner-0',

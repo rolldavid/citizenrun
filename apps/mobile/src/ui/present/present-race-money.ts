@@ -326,6 +326,8 @@ export function presentSeatMoney(
   }
   const day = (date: string): string => formatDate(date, ctx.locale, 'medium');
   const short = (cents: number): string => shortMoney(cents, t, ctx);
+  const electionOf = (date: string): string =>
+    t('funding:ui.seatMoney.election', { date: day(date) });
   const winners = last.campaigns.filter((each) => each.finish === 'winner');
   const [winner] = winners;
   const runnerUp = last.campaigns.find((each) => each.finish === 'runner_up')?.spentCents ?? null;
@@ -346,9 +348,9 @@ export function presentSeatMoney(
     finish === 'winner' ? t('funding:ui.seatMoney.winnerIs') : t('funding:ui.seatMoney.runnerUpIs');
   return {
     line,
-    day: day(last.electionDate),
+    day: electionOf(last.electionDate),
     groups: seat.races.flatMap((race) =>
-      factGroup(race.electionDate, day(race.electionDate), [
+      factGroup(race.electionDate, electionOf(race.electionDate), [
         ...race.campaigns.map((each, index): MoneyFact | null => {
           const cents = each.spentCents ?? each.raisedCents;
           const notes = [

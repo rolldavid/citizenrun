@@ -108,14 +108,14 @@ function person(
 
 const HEAD = {
   title: 'Campaign money',
-  note: 'Raised by each campaign, in reports through Sep 30, 2026',
+  note: 'Raised by each campaign, in reports through Wed, Sep 30, 2026',
   notKnown: null,
   under: [],
   first: 5,
   showFewer: 'Show fewer',
 } as const;
 const HOLDER = { mark: 'Holds the seat' };
-const EARLIER = { day: 'Only through Jun 30, 2026' };
+const EARLIER = { day: 'Only through Tue, Jun 30, 2026' };
 const TOP = 4_282_500;
 const MOST = 9_420_000;
 

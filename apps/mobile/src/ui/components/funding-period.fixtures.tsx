@@ -96,7 +96,7 @@ function glanceOf(
       { id: 'cash', label: 'Cash on hand', value: '$344,700', said: 'Cash on hand: $344,700' },
     ],
     lines: [],
-    day: 'From reports through Sep 30, 2026',
+    day: 'From reports through Wed, Sep 30, 2026',
     detail: {
       groups: facts.length === 0 ? [] : [{ id: 'from', heading: 'Where it came from', facts }],
       lines: over.lines ?? [RAISED],
