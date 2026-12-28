@@ -57,6 +57,7 @@ import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
 import type { HolderDepth, OfficeDepth, PartyFacts, Proof } from '@/lib/view-models/depth.types';
+import type { RoleLine } from '@/lib/view-models/over-time.types';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { BallotStepView, ObligationView, RunDepth } from '@/lib/view-models/win.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
@@ -92,13 +93,17 @@ import {
   presentOfficeToggles,
   presentPartyProof,
   presentPersonRow,
+  presentRoleLine,
+  presentRoleProof,
   presentRunSlot,
   presentSources,
   proofDayWords,
+  rolesLeftOut,
   sheetDayWords,
   sourceDomain,
   sourceLine,
   staleDayOf,
+  withRoleSources,
 } from '@/ui/present';
 import { COUNTED_DAYS } from '@/ui/present/counted-days';
 import type { EligibilityCheck, FieldProofBind, SheetSource, SourceEntry } from '@/ui/present';
@@ -125,6 +130,7 @@ export type OfficeBlockId =
   | 'results'
   | 'lean'
   | 'holders'
+  | 'past'
   | 'contact'
   | 'links'
   | 'board'
@@ -2468,6 +2474,33 @@ function leavingLine(
   };
 }
 
+/** Where the first role was read, for a row of whose other words no source is known. */
+function roleSourceLine(
+  roles: readonly RoleLine[],
+  t: TFunction,
+  ctx: CardContext,
+): HolderLine | null {
+  const source = roles[0]?.source;
+  if (source === undefined || source.checkedOn === null) {
+    return null;
+  }
+  const read = {
+    sourceUrl: source.url,
+    checkedAt: source.checkedOn,
+    ruleCitation: null,
+    ...(source.withheld ? { sourceWithheld: true as const } : {}),
+  };
+  return {
+    kind: 'term',
+    confidence: source.confidence,
+    text: sourceLine({ ...read, stale: source.stale }, t, ctx),
+    reads: [read],
+    stale: source.stale,
+    alone: true,
+    parts: [],
+  };
+}
+
 /** Every holder as the same row, in the order sent. */
 export function presentHolders(
   office: OfficeDetail,
@@ -2476,6 +2509,7 @@ export function presentHolders(
   ctx: CardContext,
   page: OfficePageActions,
   depth: OfficeDepth = officeDepthOf(office),
+  roles: OfficeReadyData['roles'] = {},
 ): HolderRow[] {
   return officeholders.map((item): HolderRow => {
     const { holder } = item;
@@ -2495,14 +2529,26 @@ export function presentHolders(
         : holderProof(office, holder.person.name, each, termEnd, t, ctx, page);
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
+    const held = roles[holder.person.id] ?? [];
+    const duty = presentRoleLine(held, t);
+    // The source of the roles is one press from the row: on the person's own page, or behind the
+    // line of the row itself where there is no page, or where the row does not say every role.
+    const own = held.length > 0 && (row.href === null || rolesLeftOut(held) > 0);
+    const known =
+      footing === null || line === null
+        ? null
+        : { ...line, parts: footing.parts[line.kind === 'result' ? 'name' : line.kind] };
+    const bind = page.proofBind(null);
     return {
       leaving: leavingLine(office, holder, t, ctx, page),
-      person: row,
-      line:
-        footing === null || line === null
-          ? null
-          : { ...line, parts: footing.parts[line.kind === 'result' ? 'name' : line.kind] },
-      proof: footing?.proof ?? null,
+      person: duty === null ? row : { ...row, duty },
+      line: known === null ? roleSourceLine(held, t, ctx) : own ? { ...known, alone: true } : known,
+      proof:
+        footing !== null
+          ? withRoleSources(footing.proof, held, t, ctx)
+          : held.length === 0
+            ? null
+            : presentRoleProof(held, t, ctx, bind),
       retention:
         retentionNext === null
           ? null

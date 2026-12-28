@@ -24,6 +24,13 @@ describe('the office fixtures', () => {
     expect(Object.keys(officeFixtures).sort()).toEqual(
       [
         'officeLoading',
+        'officePast',
+        'officePastAll',
+        'officePastAlone',
+        'officePastFailed',
+        'officePastListed',
+        'officePastLoading',
+        'officeRoles',
         'officeGaps',
         'officeError',
         'officeOffline',

@@ -62,7 +62,7 @@ function press(hook: { result: { current: ReturnType<typeof useOfficePastHolders
 describe('useOfficePastHolders', () => {
   it('gives those of the office and asks for nothing', async () => {
     const hook = renderHookWithClient(() => useOfficePastHolders(officeOf(3, null)));
-    expect(hook.result.current).toMatchObject({ total: 3, onShowMore: null });
+    expect(hook.result.current).toMatchObject({ total: 3, onShowMore: null, more: 'idle' });
     expect(hook.result.current.entries.map((entry) => entry.name)).toEqual([
       'Holder 1',
       'Holder 2',
@@ -87,10 +87,13 @@ describe('useOfficePastHolders', () => {
       },
     ]);
     const hook = renderHookWithClient(() => useOfficePastHolders(office));
+    expect(hook.result.current.more).toBe('idle');
     press(hook);
+    expect(hook.result.current.more).toBe('loading');
     await waitFor(() => {
       expect(hook.result.current.entries).toHaveLength(30);
     });
+    expect(hook.result.current.more).toBe('idle');
     press(hook);
     await waitFor(() => {
       expect(hook.result.current.entries).toHaveLength(35);
@@ -98,6 +101,8 @@ describe('useOfficePastHolders', () => {
     expect(hook.result.current.onShowMore).toBeNull();
     expect(new Set(hook.result.current.entries.map((entry) => entry.key)).size).toBe(35);
     expect(stub.requests.map((request) => request.query.cursor)).toEqual(['after-10', 'after-30']);
+    // The most one answer holds: most lists stand whole after one press.
+    expect(stub.requests[0]?.query.limit).toBe('50');
   });
 
   it('keeps the first ten after a failure, and a press tries again', async () => {
@@ -117,6 +122,9 @@ describe('useOfficePastHolders', () => {
     await waitFor(() => {
       expect(stub.requests).toHaveLength(1);
     });
+    await waitFor(() => {
+      expect(hook.result.current.more).toBe('failed');
+    });
     expect(hook.result.current.entries).toHaveLength(10);
     // A press while the failed request is still being settled does nothing.
     await waitFor(() => {
@@ -132,7 +140,12 @@ describe('useOfficePastHolders', () => {
     const before = { id: OFFICE_ID } as Office;
     for (const office of [before, null]) {
       const hook = renderHookWithClient(() => useOfficePastHolders(office));
-      expect(hook.result.current).toEqual({ entries: [], total: 0, onShowMore: null });
+      expect(hook.result.current).toEqual({
+        entries: [],
+        total: 0,
+        onShowMore: null,
+        more: 'idle',
+      });
     }
   });
 });

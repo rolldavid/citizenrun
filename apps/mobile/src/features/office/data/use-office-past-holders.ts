@@ -4,17 +4,14 @@ import { useListOfficePastHoldersInfinite } from '@citizenrun/shared/api';
 import type { InfiniteData } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { pastHolderEntry } from '@/lib/view-models/over-time';
+import { PAST_PAGE, pastHolderEntry } from '@/lib/view-models/over-time';
 import type { PastHolders } from '@/lib/view-models/over-time.types';
-
-/** How many more a press brings. */
-const PAGE_SIZE = 20;
 
 type PastHolderPage = { items: readonly PastHolderView[]; nextCursor: string | null };
 
 /**
- * Who held the office before. The office brings the first of them; "Show more" reads on from where
- * those end, a page a press.
+ * Who held the office before. The office brings the first of them; a press reads on from where those
+ * end, a page a press.
  */
 export function useOfficePastHolders(
   office: Pick<OfficeDetail, 'id' | 'pastHolders'> | null,
@@ -25,10 +22,10 @@ export function useOfficePastHolders(
   // Where the reading on began; another office, or a new list of this one, starts over.
   const [readFrom, setReadFrom] = useState<string | null>(null);
   const active = office !== null && from !== null && readFrom === from;
-  const { data, hasNextPage, isFetching, fetchNextPage, refetch } =
+  const { data, hasNextPage, isError, isFetching, fetchNextPage, refetch } =
     useListOfficePastHoldersInfinite<InfiniteData<PastHolderPage, string | undefined>, Error>(
       office?.id ?? '',
-      { limit: PAGE_SIZE, ...(from === null ? {} : { cursor: from }) },
+      { limit: PAST_PAGE, ...(from === null ? {} : { cursor: from }) },
       {
         query: {
           enabled: active,
@@ -60,5 +57,10 @@ export function useOfficePastHolders(
       }
     };
   }
-  return { entries, total: first?.count ?? 0, onShowMore };
+  return {
+    entries,
+    total: first?.count ?? 0,
+    onShowMore,
+    more: !active ? 'idle' : isFetching ? 'loading' : isError ? 'failed' : 'idle',
+  };
 }

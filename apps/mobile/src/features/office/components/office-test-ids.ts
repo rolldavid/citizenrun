@@ -61,6 +61,11 @@ export const OFFICE_TEST_IDS = {
   /** Base of one id per winner who does not hold the office yet, from 1. */
   incoming: 'office.incoming',
   incomingSource: 'office.incoming-source',
+  /** The closed line of who held it before; and the base of one id per person, from 1. */
+  pastHolders: 'office.past-holders',
+  pastHolder: 'office.past-holder',
+  pastMore: 'office.past-more',
+  pastSources: 'office.past-sources',
   payLaw: 'office.pay-law',
   payYears: 'office.pay-years',
   officialLink: 'office.official-link',
