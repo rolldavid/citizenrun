@@ -1,0 +1,73 @@
+# Verified municipal and local election cycles for WI.
+- state: WI
+  unit_key: census:136561
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 3
+  source_url: https://www.franklinwi.gov/Files/OfficialNotices/2025/Notice-of-Municipal-Election-4-7-2026.pdf
+  quote: A MAYOR in the City of Franklin for a term of three years
+  read_on: 2026-12-27
+- state: WI
+  unit_key: census:177089
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 3
+  source_url: https://www.deperewi.gov/mayor
+  quote: The Mayor is elected by De Pere voters in a nonpartisan election and serves a three-year term.
+  read_on: 2026-12-27
+- state: WI
+  unit_key: census:177181
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://wsau.com/?p=681502
+  quote: with 52% of the vote on Tuesday to win a four-year term in the city’s highest office
+  read_on: 2026-12-27
+- state: WI
+  unit_key: census:177194
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  source_url: https://patch.com/wisconsin/greenfield/mayor-michael-neitzke-has-lofty-goals-for-third-term
+  quote: should he complete his third, four-year term, he will become the longest-tenured mayor in city history
+  read_on: 2026-12-27
+- state: WI
+  unit_key: census:188022
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  source_url: https://newberlinwi.gov/m/faq?cat=17
+  quote: The mayor's term of office is four years. Mayor Ament’s current term (his fourth) ends in April 2029.
+  read_on: 2026-12-27
+- state: WI
+  unit_key: census:194227
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.appletonwi.gov/government/mayor
+  quote: was elected to a second term in April 2024. He first took office in April of 2020
+  read_on: 2026-12-27
+- state: WI
+  unit_key: census:202819
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  source_url: https://www.nbc26.com/manitowoc/the-race-for-the-top-job-meet-manitowocs-candidates-for-mayor
+  quote: On April 1st, our city will decide who will lead them for the next four years.
+  read_on: 2026-12-27
+- state: WI
+  unit_key: census:225872
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.wauwatosa.net/government/departments/city-clerk/elections-voting
+  quote: Mayor 4 years Spring 2028
+  read_on: 2026-12-27

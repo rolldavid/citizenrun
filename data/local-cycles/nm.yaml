@@ -1,0 +1,190 @@
+# Verified municipal and local election cycles for NM.
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2025
+  every: 4
+  source_url: https://www.cabq.gov/vote/election-information
+  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2023
+  every: 4
+  source_url: https://www.cabq.gov/vote
+  quote: Election for City Council Districts 2, 4, 6, and 8 will be held on November 2, 2027.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2025
+  every: 4
+  source_url: https://www.cabq.gov/vote/election-information
+  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2023
+  every: 4
+  source_url: https://www.cabq.gov/vote
+  quote: Election for City Council Districts 2, 4, 6, and 8 will be held on November 2, 2027.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2025
+  every: 4
+  source_url: https://www.cabq.gov/vote/election-information
+  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2023
+  every: 4
+  source_url: https://www.cabq.gov/vote
+  quote: Election for City Council Districts 2, 4, 6, and 8 will be held on November 2, 2027.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2025
+  every: 4
+  source_url: https://www.cabq.gov/vote/election-information
+  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2023
+  every: 4
+  source_url: https://www.cabq.gov/vote
+  quote: Election for City Council Districts 2, 4, 6, and 8 will be held on November 2, 2027.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170378
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2025
+  every: 4
+  source_url: https://www.cabq.gov/vote/election-information
+  quote: The next election for the Mayor and these Councilors will be on November 4, 2025, during the local election.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:208793
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2023
+  every: 4
+  source_url: https://lascruces.gov/government/city-clerks-office/municipal-elections/
+  quote: "The following positions are up for election in 2027:"
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:208793
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2023
+  every: 4
+  source_url: https://lascruces.gov/government/city-clerks-office/municipal-elections/
+  quote: "The following positions are up for election in 2027:"
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:208793
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2025
+  every: 4
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF LAS CRUCES DISTRICT 3 COUNCILOR
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:208793
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2023
+  every: 4
+  source_url: https://lascruces.gov/government/city-clerks-office/municipal-elections/
+  quote: "The following positions are up for election in 2027:"
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:208793
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2025
+  every: 4
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF LAS CRUCES DISTRICT 5 COUNCILOR
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:208793
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2025
+  every: 4
+  source_url: https://electionresults.sos.nm.gov/resultsCSV.aspx?text=All&type=STATE&map=CTY&eid=2897
+  quote: CITY OF LAS CRUCES DISTRICT 6 COUNCILOR
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170404
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: https://www.kob.com/new-mexico/rio-rancho-residents-vote-on-3-bonds-city-councilors/
+  quote: Registered voters in Districts 1, 4, and 6 also chose their next city councilors. Each councilor will serve a four-year term.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170404
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: https://rrnm.gov/DocumentCenter/View/88487/2026-Candidate-Guide-Municipal-Officer-Election-Final-UA
+  quote: "City Councilor District 2 : 4 - year term"
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170404
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: https://rrnm.gov/DocumentCenter/View/88487/2026-Candidate-Guide-Municipal-Officer-Election-Final-UA
+  quote: "City Councilor District 3 : 4 - year term"
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170404
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2024
+  every: 4
+  source_url: https://www.kob.com/new-mexico/rio-rancho-residents-vote-on-3-bonds-city-councilors/
+  quote: Registered voters in Districts 1, 4, and 6 also chose their next city councilors. Each councilor will serve a four-year term.
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170404
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: https://rrnm.gov/DocumentCenter/View/88487/2026-Candidate-Guide-Municipal-Officer-Election-Final-UA
+  quote: "City Councilor District 5 : 4 - year term"
+  read_on: 2026-12-27
+- state: NM
+  unit_key: census:170404
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2024
+  every: 4
+  source_url: https://www.kob.com/new-mexico/rio-rancho-residents-vote-on-3-bonds-city-councilors/
+  quote: Registered voters in Districts 1, 4, and 6 also chose their next city councilors. Each councilor will serve a four-year term.
+  read_on: 2026-12-27

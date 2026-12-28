@@ -1,0 +1,95 @@
+# Verified municipal and local election cycles for CO.
+- state: CO
+  unit_key: census:194644
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 2
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: "Offices for Election: Mayor, Ward IV, Ward V, Ward VI, and (2) At-large"
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:194644
+  office_type_id: city-council
+  seat_label: Ward I
+  first: 2025
+  every: 4
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: The mayor and council members serve staggered four-year terms.
+  citation: Voted on 4 November 2025; wards IV, V and VI vote in 2027
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:194644
+  office_type_id: city-council
+  seat_label: Ward II
+  first: 2025
+  every: 4
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: The mayor and council members serve staggered four-year terms.
+  citation: Voted on 4 November 2025; wards IV, V and VI vote in 2027
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:194644
+  office_type_id: city-council
+  seat_label: Ward III
+  first: 2025
+  every: 4
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: The mayor and council members serve staggered four-year terms.
+  citation: Voted on 4 November 2025; wards IV, V and VI vote in 2027
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:194644
+  office_type_id: city-council
+  seat_label: Ward IV
+  first: 2023
+  every: 4
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: "Offices for Election: Mayor, Ward IV, Ward V, Ward VI, and (2) At-large"
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:194644
+  office_type_id: city-council
+  seat_label: Ward V
+  first: 2023
+  every: 4
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: "Offices for Election: Mayor, Ward IV, Ward V, Ward VI, and (2) At-large"
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:194644
+  office_type_id: city-council
+  seat_label: Ward VI
+  first: 2023
+  every: 4
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: "Offices for Election: Mayor, Ward IV, Ward V, Ward VI, and (2) At-large"
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:194644
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+  quote: "Offices for Election: Mayor, Ward IV, Ward V, Ward VI, and (2) At-large"
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:161362
+  office_type_id: city-council
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://coloradosprings.gov/elections
+  quote: The next General Municipal Election will be held on April 6, 2027 for the offices of Mayor, three At-Large City Council seats and the unexpired term for District 2 Councilmember.
+  read_on: 2026-12-27
+- state: CO
+  unit_key: census:161328
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.thorntonco.gov/government/mayor-council
+  quote: Mayor (term expires 2027)
+  read_on: 2026-12-27

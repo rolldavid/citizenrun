@@ -13,6 +13,7 @@ import {
   ncMunicipalDerivedCycles,
   ncMunicipalTermsByUnit,
 } from './nc-municipal-terms.ts';
+import { applySeatsUpNext } from './special-elections.ts';
 
 function ncCouncilOffice(slug: string, unitKey: string, overrides: Partial<BOffice> = {}): BOffice {
   return BOfficeSchema.parse({
@@ -343,5 +344,57 @@ describe('North Carolina municipal council term lengths and cycles', () => {
     });
     expect(mergedConflict.conflicts).toHaveLength(1);
     expect(mergedConflict.cycles.has('nc-cary-town')).toBe(false);
+  });
+
+  it('carries the 209 verified single-title seats_up values (Sparta=3, Gamewell=2, excluding Fayetteville) through elections onto seats_up_next', async () => {
+    const file = await loadNcMunicipalTerms();
+    const byUnit = ncMunicipalTermsByUnit(file);
+    const withSeatsUp = file.entries.filter((e) => e.seats_up !== undefined);
+    expect(withSeatsUp).toHaveLength(209);
+
+    expect(byUnit.get('census:110035')?.seatsUp).toBe(3); // Sparta town
+    expect(byUnit.get('census:110050')?.seatsUp).toBe(2); // Gamewell town
+    // Multi-title / non-fitting boards such as Fayetteville and Cary stay without seats_up.
+    expect(byUnit.get('census:131717')?.seatsUp).toBeUndefined();
+    expect(byUnit.get('census:131775')?.seatsUp).toBeUndefined();
+
+    const checkedAt = '2026-12-28T12:00:00.000Z';
+    const today = '2026-12-28';
+    const now = new Date(checkedAt);
+    const offices = [
+      ncCouncilOffice('nc-sparta-town', 'census:110035', { seats: 5, body_size: 6 }),
+      ncCouncilOffice('nc-gamewell-town', 'census:110050', { seats: 5, body_size: 6 }),
+    ];
+    const refs = [
+      ncCouncilRef('nc-sparta-town', 'census:110035', { seats: 5, body_size: 6 }),
+      ncCouncilRef('nc-gamewell-town', 'census:110050', { seats: 5, body_size: 6 }),
+    ];
+    const applied = applyNcMunicipalTerms({ data: byUnit, offices, officeRefs: refs, checkedAt });
+    const cycles = ncMunicipalDerivedCycles({ data: byUnit, refs: applied.officeRefs, checkedAt });
+    const built = buildElections({
+      refs: applied.officeRefs.map((ref) => ({
+        ref: { ...ref, derived_cycle: cycles.get(ref.slug) ?? null },
+        statewide: false,
+      })),
+      rules: ncRules,
+      state: 'NC',
+      today,
+      now,
+      newestRetrievedOn: today,
+      heldCycles: new Map(),
+    });
+    expect(built.contestsBySlug.get('nc-sparta-town')?.[0]?.seatsUp).toBe(3);
+    expect(built.contestsBySlug.get('nc-gamewell-town')?.[0]?.seatsUp).toBe(2);
+
+    const updated = applySeatsUpNext({
+      offices: applied.offices,
+      contestsBySlug: built.contestsBySlug,
+      specialContestsBySlug: new Map(),
+      today,
+    });
+    expect(updated.map((o) => [o.slug, o.seats_up_next])).toEqual([
+      ['nc-sparta-town', 3],
+      ['nc-gamewell-town', 2],
+    ]);
   });
 });
