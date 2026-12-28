@@ -1,5 +1,5 @@
 import type * as FlashListModule from '@shopify/flash-list';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { createElement, useEffect, useImperativeHandle, useLayoutEffect } from 'react';
 import type { JSX, ReactElement, ReactNode, Ref } from 'react';
 import { StyleSheet } from 'react-native';
@@ -870,6 +870,41 @@ describe('List', () => {
       });
       expect(layer(), anchor).toBeUndefined();
     }
+  });
+
+  it('a tooltip in it hangs to the side the list has room on, wherever in the window the list stands', async () => {
+    flash.standIn = true;
+    setViewport(1440, 900);
+    const sideAt = async (left: number, listLeft: number): Promise<string> => {
+      const header = (
+        <Tooltip text="Clear">
+          <Pressable role="button" label="Clear" testID="probe.clear">
+            {null}
+          </Pressable>
+        </Tooltip>
+      );
+      draw(<List {...STATES.ready} header={header} />);
+      const control = screen.getByTestId('probe.clear');
+      const place = (element: HTMLElement | null, x: number, width: number): void => {
+        if (element === null) throw new Error('there is nothing to place');
+        element.getBoundingClientRect = () => new DOMRect(x, 0, width, 44);
+      };
+      place(control.parentElement, left, 44);
+      place(screen.getByTestId(STATES.ready.testID), listLeft, 460);
+      act(() => {
+        control.focus();
+      });
+      const bubble = screen.getByText('Clear').parentElement;
+      await waitFor(() => {
+        expect(bubble?.style.opacity).toBe('');
+      });
+      return bubble?.parentElement?.style.right === '0px' ? 'end' : 'start';
+    };
+    // Left of the window's middle, at the right edge of a list in its left half.
+    expect(await sideAt(650, 240)).toBe('end');
+    expect(await sideAt(250, 240)).toBe('start');
+    // Right of the window's middle, at the left edge of a list in its right half.
+    expect(await sideAt(800, 790)).toBe('start');
   });
 
   it('draws each cell in a view that what it holds can raise above the next cell', () => {

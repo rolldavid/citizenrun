@@ -35,7 +35,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
-import { ListCellLayer, ListHeadLayer, useRaisedLayer } from './list-cell-layer';
+import { ListCellLayer, ListFrameContext, ListHeadLayer, useRaisedLayer } from './list-cell-layer';
 import { ListEdgeRoom, ListSideRoomProvider, useListEdgeRoom } from './list-side-room';
 import { ListUnderContext } from './list-under';
 import { createListVideoTracker } from './list-video';
@@ -723,6 +723,7 @@ export function List<T>({
   );
   const listRef = useRef<FlashListRef<T>>(null);
   const head = useRaisedLayer();
+  const frame = useRef<HostInstance>(null);
   // The most room an item has asked for beside itself. A list cuts what leaves its scroller, so a
   // one-column list that is the feed column widens the scroller by that much on each side and
   // insets its content by the same: the items stay where they were, and what they draw outside
@@ -1089,6 +1090,7 @@ export function List<T>({
 
   return (
     <View
+      ref={frame}
       style={sideRoom > 0 ? [ROOT, { marginHorizontal: -sideRoom }] : ROOT}
       testID={testID}
       onLayout={(event: LayoutChangeEvent) => {
@@ -1116,26 +1118,28 @@ export function List<T>({
       }}
       {...refreshAction}
     >
-      <ListSideRoomProvider onAsk={askSideRoom}>
-        {/* The room asked for is this list's: a list inside one of its items keeps none. */}
-        <ListEdgeRoom room={0}>
-          <ActiveVideoContext.Provider value={activation.activeKey}>
-            {keyboardItems ? (
-              <ListKeyboardScope active={keyboardActive}>
-                {pulled}
-                <ListKeys
-                  listRef={listRef}
-                  keys={items.map(keyOf)}
-                  visibleIndices={visible}
-                  enabled={keyboardActive && items.length > 0}
-                />
-              </ListKeyboardScope>
-            ) : (
-              pulled
-            )}
-          </ActiveVideoContext.Provider>
-        </ListEdgeRoom>
-      </ListSideRoomProvider>
+      <ListFrameContext.Provider value={frame}>
+        <ListSideRoomProvider onAsk={askSideRoom}>
+          {/* The room asked for is this list's: a list inside one of its items keeps none. */}
+          <ListEdgeRoom room={0}>
+            <ActiveVideoContext.Provider value={activation.activeKey}>
+              {keyboardItems ? (
+                <ListKeyboardScope active={keyboardActive}>
+                  {pulled}
+                  <ListKeys
+                    listRef={listRef}
+                    keys={items.map(keyOf)}
+                    visibleIndices={visible}
+                    enabled={keyboardActive && items.length > 0}
+                  />
+                </ListKeyboardScope>
+              ) : (
+                pulled
+              )}
+            </ActiveVideoContext.Provider>
+          </ListEdgeRoom>
+        </ListSideRoomProvider>
+      </ListFrameContext.Provider>
     </View>
   );
 }

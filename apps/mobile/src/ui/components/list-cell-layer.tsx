@@ -1,7 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import type { JSX, ReactNode, Ref } from 'react';
+import type { JSX, ReactNode, Ref, RefObject } from 'react';
 import { View } from 'react-native';
-import type { LayoutChangeEvent, StyleProp, ViewInstance, ViewStyle } from 'react-native';
+import type {
+  HostInstance,
+  LayoutChangeEvent,
+  StyleProp,
+  ViewInstance,
+  ViewStyle,
+} from 'react-native';
 
 import { z } from '@/ui/tokens';
 
@@ -9,6 +15,12 @@ import { z } from '@/ui/tokens';
 type Raise = (raised: boolean) => void;
 
 const CellRaiseContext = createContext<Raise | null>(null);
+
+/**
+ * The view of the list this is drawn in, whose edges cut what its cells draw outside them; null
+ * outside a list. C-List provides its own.
+ */
+export const ListFrameContext = createContext<RefObject<HostInstance | null> | null>(null);
 
 // Each cell of a list is a layer of its own, and a later cell is drawn over what an earlier one
 // draws outside its box. While something a cell holds shows a bubble under its control, the cell
