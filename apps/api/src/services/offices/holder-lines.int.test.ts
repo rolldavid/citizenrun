@@ -57,7 +57,12 @@ async function council(jurisdictionId: string, values: Partial<NewOfficeRow>) {
 
 async function hold(
   officeId: string,
-  values: { fieldMeta?: Record<string, unknown>; until?: string; termEndedOn?: string } = {},
+  values: {
+    fieldMeta?: Record<string, unknown>;
+    until?: string;
+    termEndedOn?: string;
+    termLimited?: boolean;
+  } = {},
 ): Promise<string> {
   const { db } = testApp.deps;
   const { id, slug } = await insertPerson(db, { name: 'Dale Pike' });
@@ -305,6 +310,17 @@ describe('the seats nobody is known to hold', () => {
     expect((await officeAt(part.id)).holdersNotKnown).toBe(0);
     const unsized = await council(await city(), { seats: 1, seatsKnown: false, bodySize: 7 });
     expect((await officeAt(unsized.id)).holdersNotKnown).toBe(0);
+  });
+
+  it('a placeholder with many holders is no office of one seat: its page says the number is not known', async () => {
+    const office = await council(await city(), { seats: 1, placeholder: true });
+    await hold(office.id, { termLimited: true });
+    await hold(office.id);
+    await hold(office.id);
+    const detail = await officeAt(office.id);
+    expect(detail).toMatchObject({ seatsKnown: false, openSeat: null, featuredOfficeholder: null });
+    const page = await text(`/office/${office.slug}`);
+    expect(page).toContain('How many people hold this office is not known yet.');
   });
 
   it('another office of one person, or a retired one, splits no body', async () => {
