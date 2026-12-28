@@ -29,7 +29,12 @@ import {
   insertUser,
   insertVoteLoads,
 } from '@citizenrun/db/testing';
-import { NotificationsPageSchema, createI18n, newVoteNote } from '@citizenrun/shared';
+import {
+  NotificationsPageSchema,
+  createI18n,
+  newMoneySentence,
+  newVoteNote,
+} from '@citizenrun/shared';
 import type { NotificationView, TFunction } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -464,7 +469,18 @@ describe('hydration of registrations, votes and money', () => {
         null,
       ],
     ])('%s', async (_, reports, dollars, before) => {
-      expect((await row(reports, dollars)).before).toEqual(before);
+      const view = await row(reports, dollars);
+      expect(view.before).toEqual(before);
+      // The words of the row say the earlier total only with it.
+      const total = {
+        ...view,
+        person: view.person.name,
+        totalReceiptsCents: view.totalReceiptsCents ?? 0,
+      };
+      const t = createI18n().t as unknown as TFunction;
+      const words = newMoneySentence(total, t, 'en');
+      expect(words).toContain(`$${dollars.toLocaleString('en-US')}`);
+      expect(words.includes('Mar 31, 2026')).toBe(before !== null);
     });
 
     it('says that a total is of two campaigns, and opens the one for the office', async () => {
