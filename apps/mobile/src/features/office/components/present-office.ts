@@ -10,6 +10,7 @@ import {
   contactLinkLabel,
   daysUntil,
   filingWindowState,
+  filledAt,
   firstSentence,
   formatCompact,
   formatDate,
@@ -50,10 +51,7 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
-import {
-  filledWithoutFiling,
-  OFFICE_SECTION_ORDER,
-} from '@/features/office/view-models/office-sections';
+import { OFFICE_SECTION_ORDER } from '@/features/office/view-models/office-sections';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
@@ -693,7 +691,7 @@ export function presentSignUpSubject(
   const closes =
     window === null || window.closesOn === null || office.filingStatus !== 'open'
       ? null
-      : t('common:ui.closingRow.closes', {
+      : t('common:ui.closingPart.closes', {
           date: deadlineDate(window.closesOn, window.zone, ctx),
         });
   return {
@@ -996,7 +994,7 @@ export function presentHero(
   const election =
     vote !== undefined
       ? comingVoteLine(vote, t, ctx.locale, 'medium')
-      : (office.filingStatus === 'no_election' && !filledWithoutFiling(office)) ||
+      : (office.filingStatus === 'no_election' && filledAt(office) === null) ||
           office.filingStatus === 'closed'
         ? withLastWordsTogether(noDateText(office, t, ctx.locale)?.line ?? model.electionLine)
         : null;
@@ -1170,7 +1168,7 @@ export function presentNotices(
     office.filingStatus === 'no_election' &&
     office.retiredAt === null &&
     !office.placeholder &&
-    !filledWithoutFiling(office)
+    filledAt(office) === null
   ) {
     notices.push({
       key: NO_DATE_NOTICE,

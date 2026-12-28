@@ -5,6 +5,8 @@ export const office = {
       ended: 'Government ended',
       retired: 'No longer listed',
       noElection: 'No date yet',
+      caucus: 'Filled at a caucus',
+      partyMeeting: 'Filled at a meeting',
       closed: 'Filing closed',
     },
     nextStep: 'Next step',

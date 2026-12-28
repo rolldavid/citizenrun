@@ -464,6 +464,7 @@ export const officeSummaryFixture: OfficeSummary = {
   placeholder: false,
   completeness: null,
   partisan: true,
+  partySelection: null,
   seats: 1,
   seatsKnown: true,
   bodySize: null,

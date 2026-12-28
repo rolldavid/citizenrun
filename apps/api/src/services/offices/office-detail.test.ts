@@ -139,6 +139,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     placeholder: false,
     completeness: null,
     partisan: null,
+    partySelection: null,
     seats: 1,
     seatsKnown: true,
     bodySize: null,
@@ -260,7 +261,6 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     whereToFile: null,
     bodyPageUrl: null,
     contactUrl: null,
-    partySelection: null,
     noDate: null,
     eligibility: null,
     entrenched: null,
@@ -836,15 +836,13 @@ describe('buildOfficeDetail', () => {
         { summary: summary({ placeholder: true }) },
         { summary: summary({ retiredAt: '2027-01-01T00:00:00.000Z' }) },
         { summary: summary({ endedOn: '2026-12-31' }) },
+        { summary: summary({ partySelection: 'caucus' }) },
+        { summary: summary({ partySelection: 'party_meeting' }) },
       ]) {
         const detail = said(WINDOW, over);
         expect(detail.noDate).toBeNull();
         expect(detail.fieldMeta.noDate).toBeUndefined();
       }
-      const caucus = input({
-        row: row({ noDate: WINDOW, partySelection: 'caucus', fieldMeta: { no_date: LAW } }),
-      });
-      expect(buildOfficeDetail(caucus).noDate).toBeNull();
     });
   });
 

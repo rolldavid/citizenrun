@@ -5123,7 +5123,7 @@ describe('an office with little on file', () => {
     expect(sections).toBeGreaterThan(1);
   });
 
-  it('says once, in its notice, that how many hold it is not known', () => {
+  it('says that how many hold it is not known only beside holders who leave it open', () => {
     const holders = dataOf(fixtures.officeReady).office.officeholders;
     const [holder] = holders;
     if (holder === undefined) throw new Error('expected a holder');
@@ -5131,10 +5131,16 @@ describe('an office with little on file', () => {
       ...holder,
       person: { ...holder.person, id: `${holder.person.id}-${String(index)}` },
     }));
-    for (const officeholders of [[], [holder], many]) {
-      const office = { ...BARE, seatsKnown: false, officeholders };
+    for (const [officeholders, seats, said] of [
+      [[], 1, false],
+      [[holder], 1, false],
+      [[holder], 3, true],
+      [many, 1, true],
+      [many, 3, true],
+    ] as const) {
+      const office = { ...BARE, seats, seatsKnown: false, officeholders: [...officeholders] };
       read(office);
-      expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+      expect(screen.queryByTestId('office.seats-not-known') !== null).toBe(said);
       expect(emptySections()).toEqual([]);
       expect(screen.queryByText(english('office:section.holders')) === null).toBe(
         officeholders.length === 0,

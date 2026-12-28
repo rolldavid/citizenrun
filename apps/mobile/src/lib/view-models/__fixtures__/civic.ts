@@ -168,6 +168,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     placeholder: false,
     completeness: null,
     partisan: true,
+    partySelection: null,
     seats: 1,
     seatsKnown: true,
     bodySize: null,

@@ -404,6 +404,10 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
       return t('cards:alt.deadlineClosed');
     case 'noElection':
       return t('cards:alt.noElection');
+    case 'retired':
+      return t('cards:alt.retired');
+    case 'filledAt':
+      return filing.at === 'caucus' ? t('cards:alt.caucus') : t('cards:alt.partyMeeting');
     case 'unknown':
       return t('cards:alt.unknown.deadline');
     default:

@@ -280,6 +280,8 @@ describe('a pay known only as its maximum', () => {
   });
 });
 
+const RETIRED_AT = '2026-10-01T00:00:00.000Z';
+
 describe('officeRowClosing', () => {
   // This file also runs with TZ set to America/Los_Angeles and to Pacific/Honolulu: the deadline is
   // read in its own zone, so every answer here is the same on any machine.
@@ -291,14 +293,14 @@ describe('officeRowClosing', () => {
         t,
         now,
       ),
-    ).toEqual({ state: 'open', text: 'closes Fri, Nov 20', flagLabel: '5 days to file' });
+    ).toEqual({ state: 'open', text: 'Closes Fri, Nov 20', flagLabel: '5 days to file' });
     expect(
       officeRowClosing(
         office({ filingDeadline: { date: '2026-11-27', time: null, timezone: ZONE } }),
         t,
         now,
       ),
-    ).toEqual({ state: 'open', text: 'closes Fri, Nov 27', flagLabel: null });
+    ).toEqual({ state: 'open', text: 'Closes Fri, Nov 27', flagLabel: null });
     // Seven days left is flagged, eight is not.
     expect(
       officeRowClosing(
@@ -321,7 +323,7 @@ describe('officeRowClosing', () => {
         t,
         now,
       ),
-    ).toEqual({ state: 'open', text: 'closes Fri, Nov 20', flagLabel: '5 days to file' });
+    ).toEqual({ state: 'open', text: 'Closes Fri, Nov 20', flagLabel: '5 days to file' });
     // A closing hour is said only where a source states one.
     expect(
       officeRowClosing(
@@ -331,12 +333,12 @@ describe('officeRowClosing', () => {
       ),
     ).toEqual({
       state: 'open',
-      text: 'closes Fri, Nov 20 at 5:00 pm Pacific',
+      text: 'Closes Fri, Nov 20 at 5:00 pm Pacific',
       flagLabel: '5 days to file',
     });
     expect(
       officeRowClosing(office({ filingStatus: 'no_election', filingDeadline: null }), t, now),
-    ).toEqual({ state: 'none', text: 'next election not known yet', flagLabel: null });
+    ).toEqual({ state: 'none', text: 'Next election not known yet', flagLabel: null });
     expect(
       officeRowClosing(
         office({
@@ -346,7 +348,7 @@ describe('officeRowClosing', () => {
         t,
         now,
       ),
-    ).toEqual({ state: 'closed', text: 'closed Fri, Nov 6', flagLabel: null });
+    ).toEqual({ state: 'closed', text: 'Closed Fri, Nov 6', flagLabel: null });
     // A date that has passed is closed whatever the stored status says.
     expect(
       officeRowClosing(
@@ -354,43 +356,43 @@ describe('officeRowClosing', () => {
         t,
         now,
       ),
-    ).toEqual({ state: 'closed', text: 'closed Fri, Nov 6', flagLabel: null });
+    ).toEqual({ state: 'closed', text: 'Closed Fri, Nov 6', flagLabel: null });
     // No date to name: the line says so, whatever the status says.
     expect(
       officeRowClosing(office({ filingStatus: 'closed', filingDeadline: null }), t, now),
-    ).toEqual({ state: 'unknown', text: 'filing deadline not known yet', flagLabel: null });
+    ).toEqual({ state: 'unknown', text: 'Filing deadline not known yet', flagLabel: null });
   });
 
   it('closing states', () => {
     const closing = (of: OfficeSummary) => officeRowClosing(of, t, ctx);
     expect(closing(OFFICE_FIXTURES.known)).toEqual({
       state: 'open',
-      text: 'closes Fri, Nov 27',
+      text: 'Closes Fri, Nov 27',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.estimate)).toEqual({
       state: 'open',
-      text: 'closes Fri, Nov 20',
+      text: 'Closes Fri, Nov 20',
       flagLabel: '5 days to file',
     });
     expect(closing(OFFICE_FIXTURES.noDeadline)).toEqual({
       state: 'unknown',
-      text: 'filing deadline not known yet',
+      text: 'Filing deadline not known yet',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.allUnknown)).toEqual({
       state: 'unknown',
-      text: 'filing deadline not known yet',
+      text: 'Filing deadline not known yet',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.noElection)).toEqual({
       state: 'none',
-      text: 'next election not known yet',
+      text: 'Next election not known yet',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.closed)).toEqual({
       state: 'closed',
-      text: 'closed Fri, Nov 6',
+      text: 'Closed Fri, Nov 6',
       flagLabel: null,
     });
   });
@@ -400,13 +402,13 @@ describe('officeRowClosing', () => {
     expect(officeRowLine(ended, t, ctx)).toBe(officeRowPlace(ended, t));
     expect(officeRowClosing(ended, t, ctx)).toEqual({
       state: 'none',
-      text: 'government ended Jun 30, 2026',
+      text: 'Government ended Jun 30, 2026',
       flagLabel: null,
     });
   });
 
   it('an office that is no longer listed has no next election looked for', () => {
-    const retiredAt = '2026-10-01T00:00:00.000Z';
+    const retiredAt = RETIRED_AT;
     expect(officeRowClosing({ ...OFFICE_FIXTURES.noElection, retiredAt }, t, ctx)).toEqual({
       state: 'none',
       text: 'No longer listed',
@@ -414,8 +416,49 @@ describe('officeRowClosing', () => {
     });
     // A date on file is said as before.
     expect(officeRowClosing({ ...OFFICE_FIXTURES.closed, retiredAt }, t, ctx).text).toBe(
-      'closed Fri, Nov 6',
+      'Closed Fri, Nov 6',
     );
+  });
+
+  it('a party seat that no one files for says where it is filled', () => {
+    for (const [partySelection, text] of [
+      ['caucus', 'Filled at a party caucus'],
+      ['party_meeting', 'Filled at a party meeting'],
+    ] as const) {
+      for (const fixture of [OFFICE_FIXTURES.noElection, OFFICE_FIXTURES.noDeadline]) {
+        const said = officeRowClosing({ ...fixture, partySelection }, t, ctx);
+        expect(said).toEqual({ state: 'none', text, flagLabel: null });
+      }
+      // A date on file is said as before, and an office no longer listed says that.
+      expect(officeRowClosing({ ...OFFICE_FIXTURES.known, partySelection }, t, ctx).text).toBe(
+        'Closes Fri, Nov 27',
+      );
+      const retired = { ...OFFICE_FIXTURES.noElection, partySelection, retiredAt: RETIRED_AT };
+      expect(officeRowClosing(retired, t, ctx).text).toBe('No longer listed');
+    }
+    expect(
+      officeRowClosing({ ...OFFICE_FIXTURES.noElection, partySelection: 'primary_ballot' }, t, ctx)
+        .text,
+    ).toBe('Next election not known yet');
+  });
+
+  it('after other words in one line the text begins with a small letter', () => {
+    const caucus = { ...OFFICE_FIXTURES.noElection, partySelection: 'caucus' } as const;
+    const meeting = { ...OFFICE_FIXTURES.noElection, partySelection: 'party_meeting' } as const;
+    const offices = [
+      ...Object.values(OFFICE_FIXTURES),
+      office({ endedOn: '2026-06-30' }),
+      { ...OFFICE_FIXTURES.noElection, retiredAt: RETIRED_AT },
+      caucus,
+      meeting,
+    ];
+    for (const each of offices) {
+      const alone = officeRowClosing(each, t, ctx).text;
+      expect(alone).toMatch(/^[A-Z]/u);
+      expect(officeRowClosing(each, t, ctx, true).text).toBe(
+        alone.charAt(0).toLowerCase() + alone.slice(1),
+      );
+    }
   });
 
   it('an answer without the last day of the government reads as an office that stands', () => {

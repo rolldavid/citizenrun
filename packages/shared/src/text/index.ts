@@ -8,6 +8,8 @@ export { officeHoursLines } from './office-hours.ts';
 export { partyLabel } from './party-label.ts';
 export { payMinimum, payMinimumSentence } from './pay-minimum.ts';
 export { reasonLabelKey } from './reason-label.ts';
+export { filledAt } from './filled-at.ts';
+export { issuesOnFile } from './issues-on-file.ts';
 export { holdersNotKnownText, seatsNotKnown } from './seats-known.ts';
 export { capitalized, firstSentence } from './sentence.ts';
 export { sentOrNull } from './sent-or-null.ts';

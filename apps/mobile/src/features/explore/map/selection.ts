@@ -3,6 +3,7 @@
 import { lngLatToMercator } from '@citizenrun/shared';
 import type { MapThemeTokens } from '@citizenrun/shared';
 
+import { districtTitle } from '@/lib/view-models/district-title';
 import type { LngLat, MapFeature, MapHit } from '@/platform/map';
 
 import { boundsCentre, pointsBetween, unionBounds } from './camera';
@@ -51,6 +52,12 @@ function numberAt(properties: Properties, key: string): number | null {
 function stringAt(properties: Properties, key: string): string | null {
   const value = properties[key];
   return typeof value === 'string' ? value : null;
+}
+
+/** The name of the district a feature stands for, as the app draws it; null when it has none. */
+export function districtNameOf(feature: MapFeature): string | null {
+  const name = stringAt(feature.properties, 'name');
+  return name === null ? null : districtTitle(name);
 }
 
 function isCluster(feature: MapFeature): boolean {
@@ -110,7 +117,7 @@ function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelecti
     tileId: feature.id,
     level,
     districtKind: stringAt(feature.properties, 'kind'),
-    name: stringAt(feature.properties, 'name'),
+    name: districtNameOf(feature),
     officeCount: numberAt(feature.properties, 'n'),
     ...stateCode(feature.properties),
     outline: null,
@@ -142,7 +149,7 @@ export function numberSelectionFrom(
     tileId: null,
     level,
     districtKind: stringAt(properties, 'kind'),
-    name: stringAt(properties, 'name'),
+    name: districtNameOf(feature),
     officeCount: count,
     listCount: count,
     ...stateCode(properties),

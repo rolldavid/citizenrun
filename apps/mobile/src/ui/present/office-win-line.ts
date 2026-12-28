@@ -62,3 +62,20 @@ export function officeWinLine(
   }
   return text;
 }
+
+/**
+ * The win line of a row: without the deadline, which the row's closing line gives with its date, so
+ * that no row says one day twice.
+ */
+export function officeRowWinLine(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  const { ballot } = office.winLine;
+  const said =
+    ballot === null || office.filingDeadline === null
+      ? office
+      : { ...office, winLine: { ...office.winLine, ballot: { ...ballot, deadline: null } } };
+  return officeWinLine(said, t, ctx, WIN_LINE_BUDGET.row);
+}

@@ -3,6 +3,8 @@
 import type { Level, MapPlace, OfficeType } from '@citizenrun/shared';
 import type { GetMapPlaceParams, ListOfficesParams } from '@citizenrun/shared/api';
 
+import { districtTitle } from '@/lib/view-models/district-title';
+
 import type { ExploreFilters } from './explore.types';
 
 /** The rows a group shows before "Show all". */
@@ -53,7 +55,7 @@ export function buildPlaceOffices(
   }));
   return {
     districtId: place.district.id,
-    name: place.district.name,
+    name: districtTitle(place.district.name),
     kind: place.kind,
     level: place.district.level,
     state: place.state,

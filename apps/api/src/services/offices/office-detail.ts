@@ -65,7 +65,6 @@ export type OfficeDetailRow = {
   whereToFile: string | null;
   bodyPageUrl: string | null;
   contactUrl: string | null;
-  partySelection: OfficeDetail['partySelection'];
   /** `offices.no_date` as stored (BNoDateSchema). */
   noDate: unknown;
   eligibility: StoredEligibility[] | null;
@@ -531,8 +530,8 @@ function noDateOf(
     summary.placeholder ||
     summary.retiredAt !== null ||
     summary.endedOn !== null ||
-    row.partySelection === 'caucus' ||
-    row.partySelection === 'party_meeting'
+    summary.partySelection === 'caucus' ||
+    summary.partySelection === 'party_meeting'
   ) {
     return null;
   }
@@ -588,7 +587,7 @@ export function buildOfficeDetail(
       ['termYears', 'term_years', row.termYears],
       ['termLimitTerms', 'term_limit_terms', row.termLimitTerms],
       ['partisan', 'partisan', summary.partisan],
-      ['partySelection', 'party_selection', row.partySelection],
+      ['partySelection', 'party_selection', summary.partySelection],
       ['electorateCount', 'electorate', row.electorate],
       ['noDate', 'no_date', noDate],
     ],
@@ -636,7 +635,6 @@ export function buildOfficeDetail(
     contactPoints: input.contactPoints,
     electionOffice: input.electionOffice,
     voterInfoUrl: votingPageOf(summary),
-    partySelection: row.partySelection,
     eligibility:
       row.eligibility === null
         ? null

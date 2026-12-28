@@ -1,0 +1,99 @@
+import type { PersonRecord } from '@citizenrun/shared';
+import { act, cleanup, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { StubReply } from '@/test/api-stub';
+import { queryClientFake } from '@/test/platform/query-client';
+import { renderWithProviders } from '@/test/render';
+import { WithTestClient } from '@/test/render-hook';
+
+import { SENATOR_VOTES } from '../view-models/__fixtures__/vote-rows';
+import { DANA, body, record } from '../view-models/record-fixture-builders';
+import { RecordSectionForPerson } from './record-section-screen';
+
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+const PERSON = { personId: DANA.id, slug: DANA.slug, personName: DANA.name, isOwner: false };
+const RECORD: PersonRecord = record({ bodies: [body()] });
+const LOADING = 'record.all-votes-loading';
+const FOOTERS = 'record.footers';
+
+/** Draws the section with its record answered at once and its newest votes answered by `votes`. */
+async function draw(votes: StubReply) {
+  const root = `/v1/people/${DANA.id}`;
+  installApiStub([
+    { method: 'GET', path: `${root}/record`, reply: json(200, RECORD) },
+    { method: 'GET', path: `${root}/service`, reply: apiError(404, 'not_found') },
+    { method: 'GET', path: `${root}/documents`, reply: apiError(404, 'not_found') },
+    { method: 'GET', path: `${root}/record/votes`, reply: votes },
+  ]);
+  const onAnswered = vi.fn();
+  renderWithProviders(
+    <WithTestClient>
+      <RecordSectionForPerson person={PERSON} onAnswered={onAnswered} />
+    </WithTestClient>,
+  );
+  await pass(100);
+  return onAnswered;
+}
+
+async function pass(ms: number): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  configureTestApiClient();
+});
+
+afterEach(() => {
+  cleanup();
+  queryClientFake.reset();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('RecordSectionForPerson', () => {
+  it('comes with its newest votes', async () => {
+    const onAnswered = await draw(json(200, { items: SENATOR_VOTES, nextCursor: null }));
+    expect(screen.queryByTestId(LOADING)).toBeNull();
+    expect(screen.getByTestId(FOOTERS)).toBeTruthy();
+    expect(onAnswered).toHaveBeenLastCalledWith(true);
+  });
+
+  it('holds back what stands under the votes, and not for good where they never come', async () => {
+    const onAnswered = await draw({ kind: 'hang' });
+    expect(screen.getByTestId(LOADING)).toBeTruthy();
+    expect(screen.queryByTestId(FOOTERS)).toBeNull();
+    await pass(4_000);
+    expect(screen.queryByTestId(FOOTERS)).toBeNull();
+    expect(onAnswered).not.toHaveBeenCalled();
+    await pass(2_000);
+    // The votes are still on their way; the rest of the page no longer waits for them.
+    expect(screen.getByTestId(LOADING)).toBeTruthy();
+    expect(screen.getByTestId(FOOTERS)).toBeTruthy();
+    expect(onAnswered).toHaveBeenLastCalledWith(true);
+  });
+});

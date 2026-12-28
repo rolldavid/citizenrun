@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { districtTitle } from '@/lib/view-models/district-title';
 import { ListRow } from '@/ui/components/list-row';
 import { space } from '@/ui/tokens';
 
@@ -57,7 +58,7 @@ export function DistrictRows({ districts }: DistrictRowsProps): JSX.Element {
             <ListRow
               size="compact"
               form={inPane ? 'inCard' : 'floating'}
-              title={district.name}
+              title={districtTitle(district.name)}
               subtitle={approximate ? t('settings:location.levelApprox', { level }) : level}
               testID="settings.location-district"
             />

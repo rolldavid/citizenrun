@@ -18,6 +18,7 @@ import type {
   FitsDayJob,
   JurisdictionKind,
   Level,
+  PartySelection,
   PayKind,
   PayMaxPeriod,
   PayPeriod,
@@ -118,6 +119,7 @@ export type OfficeSummaryRow = {
   placeholder: boolean;
   completeness: 'complete' | 'partial' | 'minimal' | null;
   partisan: boolean | null;
+  partySelection: PartySelection | null;
   seats: number;
   /** False when `seats` states nothing (D-1111): seatsKnownSql. */
   seatsKnown: boolean;
@@ -623,6 +625,7 @@ export async function officeSummaryRows(
           o.placeholder as "placeholder",
           o.completeness as "completeness",
           o.partisan as "partisan",
+          o.party_selection as "partySelection",
           o.seats as "seats",
           ${seatsKnownSql('o')} as "seatsKnown",
           o.body_size as "bodySize",

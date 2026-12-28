@@ -1,5 +1,8 @@
 import { mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
+
+import { districtTitle } from '@/lib/view-models/district-title';
+
 import { SELECT_MAX_ZOOM } from './map-constants';
 import type { MapCameraRequest, MapSelection } from './office-map.types';
 
@@ -17,7 +20,7 @@ export function selectionForOffice(
     tileId: district.tileId,
     level: district.level,
     districtKind: null,
-    name: district.name,
+    name: districtTitle(district.name),
     officeCount: null,
     outline: drawnByTiles ? null : outline,
   };
