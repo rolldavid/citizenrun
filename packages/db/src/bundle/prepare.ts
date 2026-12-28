@@ -17,6 +17,7 @@ import {
 } from './gates.ts';
 import type { AssetRef } from './gates.ts';
 import { HOLD_TODAY_ZONE } from './holds.ts';
+import { fitRoles, refusePeopleRows } from './people-over-time.ts';
 import type { BundleReader } from './reader.ts';
 import { READ_EVERY_FILE, chooseUnchangedFiles, withoutFiles } from './unchanged-files.ts';
 import type { UnchangedFiles } from './unchanged-files.ts';
@@ -24,7 +25,7 @@ import { clearStaging, stageFullFiles, stageGeometry } from './stage.ts';
 import type { StageReport, StagedFile } from './stage.ts';
 import { BundleStatsSchema, emptyStats, initialStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
-import { countKey } from './tables.ts';
+import { LENIENT_FILES, countKey } from './tables.ts';
 import { fitUnnamedSeats, leftOutWarnings } from './unnamed-seats.ts';
 
 // The first half of PIPE-loader: read the manifest, stage, and evaluate every gate before any live
@@ -210,7 +211,7 @@ export async function prepareLoad(
   // over staging run as nested loops that scan a staged file once per row of another.
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);
   // Before the gates, so that no row left out can fail one (D-1125).
-  const refused = files.includes('contact_points')
+  const contactPoints = files.includes('contact_points')
     ? {
         contact_points: await refuseContactPoints(
           db,
@@ -221,16 +222,21 @@ export async function prepareLoad(
         ),
       }
     : null;
+  const today = localDateTimeIn(HOLD_TODAY_ZONE, now).date;
+  await refusePeopleRows(db, bundleId, new Set(files), report, today);
+  if (files.includes('officeholders')) {
+    await fitRoles(db, bundleId, report, today);
+  }
   gates.push(
     ...(await sqlGates(db, bundleId, files, report, filings ? 'filings' : 'full', {
       names: unchanged.names,
-      today: localDateTimeIn(HOLD_TODAY_ZONE, now).date,
+      today,
     })),
   );
   gates.push(personalDataGate(report));
   if (files.includes('offices')) {
     await fitUnnamedSeats(db, bundleId, report, {
-      today: localDateTimeIn(HOLD_TODAY_ZONE, now).date,
+      today,
       // A file the edition does not have, or has unchanged, is live as it was.
       leftOut: {
         officeholders: !files.includes('officeholders'),
@@ -247,9 +253,17 @@ export async function prepareLoad(
     gates.push(assets.gate);
   }
 
+  const refused = {
+    ...contactPoints,
+    ...Object.fromEntries(
+      LENIENT_FILES.filter((file) => file !== 'contact_points' && files.includes(file)).map(
+        (file) => [file, report.refusedRows[file] ?? {}],
+      ),
+    ),
+  };
   const stats = {
     ...withCounts(base, report, gates),
-    ...(refused === null ? {} : { refused_rows: refused }),
+    ...(Object.keys(refused).length === 0 ? {} : { refused_rows: refused }),
     ...(Object.keys(report.leftOut).length === 0 ? {} : { left_out_items: report.leftOut }),
   };
   if (gates.some((result) => !result.passed)) {

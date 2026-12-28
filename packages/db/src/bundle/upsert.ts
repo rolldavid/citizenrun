@@ -28,12 +28,15 @@ import {
   seatsKnownValue,
   seatsOverridden,
 } from './holds.ts';
+import { contradictedJoins, joinPeople, lockPairs, partPeople, planJoins } from './join-people.ts';
+import type { JoinPlan } from './join-people.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { markRefusedContactPoints } from './contact-points.ts';
 import { dropTakenDownContactPoints } from './contact-takedown.ts';
 import { countSeatlessKept, seatlessGivesWay } from './result-changeover.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
-import { applyTakedowns } from './takedown.ts';
+import { factsStandSql } from '../sql/person-facts.ts';
+import { applyTakedowns, pastHolderSuppressed } from './takedown.ts';
 import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
@@ -246,7 +249,8 @@ function retireWithChanges(
     | 'finance_report_deadlines'
     | 'campaign_links'
     | 'legislative_committees'
-    | 'contact_points',
+    | 'contact_points'
+    | 'person_facts',
   extra: SQL = sql``,
   suppressed: SQL = sql`false`,
 ): SQL {
@@ -834,24 +838,24 @@ async function personTargetsStep(tx: Tx, bound: Bound): Promise<void> {
         union
         select p.source_key, p.id
         from staging.bundle_rows s join people p on p.source_key = s.data ->> 'person_key'
-        where s.bundle_id = ${b} and s.file in ('person_aliases', 'officeholders', 'committee_memberships')
+        where s.bundle_id = ${b} and s.file in ('person_aliases', 'officeholders', 'committee_memberships', 'office_past_terms')
           and not exists (select 1 from staging.bundle_rows sp
                           where sp.bundle_id = ${b} and sp.file = 'people' and sp.source_key = p.source_key)
         union
-        -- A campaign link's person key (D-945), when the bundle does not stage that person.
+        -- The person key of a campaign link (D-945) or a fact, when the bundle does not stage that person.
         select p.source_key, p.id
         from staging.bundle_rows s join people p on p.source_key = s.data ->> 'subject_key'
-        where s.bundle_id = ${b} and s.file = 'campaign_links'
+        where s.bundle_id = ${b} and s.file in ('campaign_links', 'person_facts')
           and not starts_with(s.data ->> 'subject_key', 'filing:')
           and not exists (select 1 from staging.bundle_rows sp
                           where sp.bundle_id = ${b} and sp.file = 'people' and sp.source_key = p.source_key)
         union
-        -- A campaign link's filing: key, through candidacy_filings to its candidacy's person (D-945).
+        -- The filing: key of either, through candidacy_filings to its candidacy's person (D-945).
         select s.data ->> 'subject_key', c.person_id
         from staging.bundle_rows s
         join candidacy_filings f on f.filing_key = substr(s.data ->> 'subject_key', 8)
         join candidacies c on c.id = f.candidacy_id
-        where s.bundle_id = ${b} and s.file = 'campaign_links'
+        where s.bundle_id = ${b} and s.file in ('campaign_links', 'person_facts')
           and starts_with(s.data ->> 'subject_key', 'filing:')),
       chain(person_key, cur_id, depth) as (
         select person_key, start_id, 0 from keys
@@ -895,7 +899,12 @@ export function peopleKept(name: string): SQL | null {
   return overrideKept(name);
 }
 
-async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
+async function peopleStep(
+  tx: Tx,
+  bound: Bound,
+  ctx: UpsertContext,
+  joins: JoinPlan['joins'],
+): Promise<void> {
   const { b } = bound;
   const shas: string[] = [];
   const keys: string[] = [];
@@ -949,6 +958,7 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
       kept: peopleKept,
     }),
   );
+  await joinsStep(tx, ctx, joins);
   // Only people the bundle created are retired by absence, never a merged row or a survivor a
   // staged person writes to (PIPE-loader). A '*'-suppressed person is retired whatever created them,
   // unless their page is claimed, with the mark of a takedown (applyTakedowns).
@@ -964,6 +974,23 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
                    and not exists (select 1 from load_person_targets g where g.target_id = t.id)))`,
       takenDown,
     ),
+  );
+}
+
+/** Joins the pairs of the plan, once both of a pair are in the table, and sends their keys on with them. */
+async function joinsStep(
+  tx: Tx,
+  ctx: Pick<UpsertContext, 'bundleId' | 'now'>,
+  joins: JoinPlan['joins'],
+): Promise<void> {
+  if (joins.length === 0) {
+    return;
+  }
+  await joinPeople(tx, joins, ctx);
+  await run(
+    tx,
+    sql`update load_person_targets g set target_id = j.to_id from load_joins j
+        where g.target_id = j.from_id`,
   );
 }
 
@@ -1240,6 +1267,78 @@ async function campaignLinksStep(tx: Tx, bound: Bound): Promise<number> {
   return pending?.n ?? 0;
 }
 
+/**
+ * B-person_facts: each staged fact on its person, retired when the file lacks it, or when the person
+ * neither holds an office nor stands for one any more (factsStandSql).
+ */
+async function personFactsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b, today } = bound;
+  // index: bundle_rows_key; load_person_targets_pkey
+  const source = sql`select s.id, ${stagedColumns('person_facts', {
+    person_id: sql`tg.target_id`,
+  })}
+    from staging.bundle_rows s
+    join load_person_targets tg on tg.person_key = s.data ->> 'subject_key'
+    where s.bundle_id = ${b} and s.file = 'person_facts' and ${factsStandSql(sql`tg.target_id`, today)}`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'person_facts',
+      source,
+      columns: ['id', ...loaderColumnNames('person_facts')],
+    }),
+  );
+  await run(
+    tx,
+    retireWithChanges(
+      bound,
+      'person_facts',
+      sql``,
+      sql`not ${factsStandSql(sql`t.person_id`, today)}`,
+    ),
+  );
+}
+
+/**
+ * B-office_past_terms: each staged term under its office, linked to its person when it has one that
+ * stands. A term the file lacks is deleted, and so is one whose name a takedown keeps out.
+ */
+async function officePastTermsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // index: bundle_rows_key; offices_source_key_key; load_person_targets_pkey; suppressions_target_key
+  const source = sql`select s.id, ${stagedColumns('office_past_terms', {
+    office_id: sql`o.id`,
+    person_id: sql`tg.target_id`,
+  })}
+    from staging.bundle_rows s
+    join offices o on o.source_key = s.data ->> 'office_key'
+    left join load_person_targets tg on tg.person_key = s.data ->> 'person_key'
+    where s.bundle_id = ${b} and s.file = 'office_past_terms'
+      and not ${pastHolderSuppressed(sql`s.source_key`)}`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'office_past_terms',
+      source,
+      columns: ['id', ...loaderColumnNames('office_past_terms')],
+    }),
+  );
+  // index: bundle_rows_key; suppressions_target_key
+  await run(
+    tx,
+    recordDeleted(
+      bound,
+      'office_past_terms',
+      't',
+      sql`delete from office_past_terms t
+          where not exists (select 1 from staging.bundle_rows s
+                            where s.bundle_id = ${b} and s.file = 'office_past_terms'
+                              and s.source_key = t.source_key)
+             or ${pastHolderSuppressed(sql`t.source_key`)}`,
+    ),
+  );
+}
+
 async function legislativeCommitteesStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // index: bundle_rows_key; legislative_committees_source_key_key
@@ -1377,6 +1476,10 @@ async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
 export type UpsertOutcome = {
   /** Staged campaign links whose `filing:` key is not yet in candidacy_filings; null without the file (D-945). */
   readonly pendingLinks: number | null;
+  /** What became of the pairs of keys; null without the file. */
+  readonly refusedPairs: Readonly<Record<string, number>> | null;
+  /** The joins of earlier editions this one undid. */
+  readonly parted: number;
   /** The offices whose text search was written: the caller adds their words last (addOfficeWords). */
   readonly searched: readonly string[];
 };
@@ -1450,18 +1553,31 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
       ctx.progress?.('results_without_seat_kept', { contests: kept });
     }
   }
+  // Before any key is resolved: whoever this edition lists on their own again is on their own.
+  const parted = has('people')
+    ? await partPeople(tx, await contradictedJoins(tx, ctx.bundleId), ctx.now)
+    : 0;
+  let plan: JoinPlan | null = null;
+  if (has('person_merges')) {
+    await lockPairs(tx, ctx.bundleId);
+    plan = await planJoins(tx, ctx.bundleId, ctx.files);
+  }
   if (
     has('people') ||
     has('person_aliases') ||
     has('officeholders') ||
     has('campaign_links') ||
-    has('committee_memberships')
+    has('committee_memberships') ||
+    has('person_facts') ||
+    has('office_past_terms')
   ) {
     await personTargetsStep(tx, bound);
   }
   if (has('people')) {
-    await peopleStep(tx, bound, ctx);
+    await peopleStep(tx, bound, ctx, plan?.joins ?? []);
     ctx.progress?.('people_complete');
+  } else {
+    await joinsStep(tx, ctx, plan?.joins ?? []);
   }
   if (has('person_aliases')) {
     await personAliasesStep(tx, bound);
@@ -1481,6 +1597,12 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('finance_report_deadlines')) {
     await financeReportDeadlinesStep(tx, bound);
+  }
+  if (has('person_facts')) {
+    await personFactsStep(tx, bound);
+  }
+  if (has('office_past_terms')) {
+    await officePastTermsStep(tx, bound);
   }
   const pendingLinks = has('campaign_links') ? await campaignLinksStep(tx, bound) : null;
   if (has('legislative_committees')) {
@@ -1503,5 +1625,5 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   const searched = await officeSearchStep(tx, bound, ctx);
   await refreshChangedPowerTops(tx, [ctx.bundleId]);
   await staleDistrictsStep(tx, bound);
-  return { pendingLinks, searched };
+  return { pendingLinks, refusedPairs: plan?.refused ?? null, parted, searched };
 }

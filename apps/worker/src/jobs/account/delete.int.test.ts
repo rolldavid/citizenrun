@@ -189,6 +189,8 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   elector_contests: 'civic data loaded from public records',
   finance_report_deadlines: 'civic data loaded from public records',
   campaign_links: 'civic data loaded from public records',
+  person_facts: 'civic data loaded from public records',
+  office_past_terms: 'civic data loaded from public records',
   contact_points: 'civic data loaded from public records',
   person_aliases: 'civic data loaded from public records',
   given_name_aliases: 'civic data loaded from public records',
@@ -816,9 +818,10 @@ describe('J-account.delete', () => {
       .select({ moved: personMerges.moved })
       .from(personMerges)
       .where(eq(personMerges.id, kind.candidate.mergeId));
-    expect((merge?.moved as { follower_ids?: unknown } | undefined)?.follower_ids).toEqual([
-      kind.candidate.mergeOtherFollowerId,
-    ]);
+    expect(merge?.moved).toMatchObject({
+      follower_ids: [kind.candidate.mergeOtherFollowerId],
+      both_follower_ids: [],
+    });
     expect(lines('account.deleted')).toEqual([
       expect.objectContaining({ personMergesCleared: 1, claimedProfileCleared: 1 }),
     ]);

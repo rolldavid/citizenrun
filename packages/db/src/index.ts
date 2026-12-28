@@ -280,6 +280,9 @@ export {
 } from './bundle/match-person.ts';
 export type { FilingName, FilingNameRaw } from './bundle/match-person.ts';
 export { contactTakedownKeysOf } from './bundle/contact-takedown.ts';
+export { pastHolderSuppressed } from './bundle/takedown.ts';
+export { takeBackPersonMerge } from './bundle/join-people.ts';
+export { factsStandSql } from './sql/person-facts.ts';
 export { closeFromResults } from './bundle/results-close.ts';
 export { applyFilingDecision, FilingDecisionError } from './bundle/apply-filing-decision.ts';
 export type { FilingDecision } from './bundle/apply-filing-decision.ts';

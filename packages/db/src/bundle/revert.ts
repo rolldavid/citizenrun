@@ -21,6 +21,7 @@ import type { LoaderTable, RevertTable } from './columns.ts';
 import { retireRefusedContactPoints } from './contact-points.ts';
 import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
+import { returnSeatsOf, undoJoinsOf } from './join-people.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { readEverythingNext } from './read-everything.ts';
 import { columnSuppressed } from './suppressions.ts';
@@ -368,6 +369,7 @@ export async function revertTogether(
     const bundles = sql`${sql.param(live.map((bundle) => bundle.id))}::uuid[]`;
     await tx.execute(sql`create temp table revert_elections (id uuid primary key) on commit drop`);
     await tx.execute(sql`create temp table revert_offices (id uuid primary key) on commit drop`);
+    await undoJoinsOf(tx, bundles, now);
     let below: string | null = null;
     let phrasesRestored = false;
     let keptCandidacies = 0;
@@ -390,6 +392,7 @@ export async function revertTogether(
       }
       below = page.at(-1)?.id ?? null;
     }
+    await returnSeatsOf(tx, bundles);
     await keepSuppressedDown(tx, bundles, now);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);

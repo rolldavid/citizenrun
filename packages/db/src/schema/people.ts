@@ -1,3 +1,4 @@
+import type { BHolderRole } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -19,6 +20,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './accounts.ts';
+import { dataBundles } from './bundles.ts';
 import { elections, offices } from './civic.ts';
 
 /**
@@ -165,6 +167,7 @@ export const officeholders = pgTable(
     cashOnHandCents: bigint('cash_on_hand_cents', { mode: 'number' }),
     cashAsOf: date('cash_as_of', { mode: 'string' }),
     cashSourceUrl: text('cash_source_url'),
+    roles: jsonb('roles').$type<BHolderRole[]>(), // the roles inside the body; never empty
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -408,8 +411,9 @@ export type CommitteeMembershipRow = typeof committeeMemberships.$inferSelect;
 export type NewCommitteeMembershipRow = typeof committeeMemberships.$inferInsert;
 
 /**
- * What an admin merge or split moved, so a split can be exact (T-person_merges). A `split` row
- * means its two people are never matched to each other or merged automatically.
+ * What an admin merge or split, or a pair of keys of an edition, moved, so that it can be undone
+ * (T-person_merges). A `split` row means its two people are never matched to each other or merged
+ * automatically.
  */
 export const personMerges = pgTable(
   'person_merges',
@@ -420,6 +424,8 @@ export const personMerges = pgTable(
     toPersonId: uuid('to_person_id').notNull(),
     moved: jsonb('moved').$type<Record<string, unknown>>().notNull().default({}),
     adminId: uuid('admin_id'),
+    /** The edition whose pair of keys joined the two; null for what an admin did. */
+    bundleId: uuid('bundle_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -438,12 +444,123 @@ export const personMerges = pgTable(
       columns: [table.adminId],
       foreignColumns: [users.id],
     }).onDelete('set null'),
+    foreignKey({
+      name: 'person_merges_bundle_id_fkey',
+      columns: [table.bundleId],
+      foreignColumns: [dataBundles.id],
+    }).onDelete('set null'),
     check('person_merges_kind_check', sql`${table.kind} in ('merge', 'split')`),
     check('person_merges_distinct_check', sql`${table.fromPersonId} <> ${table.toPersonId}`),
     index('person_merges_from').on(table.fromPersonId),
     index('person_merges_to').on(table.toPersonId),
+    index('person_merges_bundle')
+      .on(table.bundleId)
+      .where(sql`${table.bundleId} is not null`),
   ],
 );
 
 export type PersonMergeRow = typeof personMerges.$inferSelect;
 export type NewPersonMergeRow = typeof personMerges.$inferInsert;
+
+/**
+ * A fact about a person with its source: what they did, where they studied, how they served
+ * (T-person_facts). Loaded from bundles; retired, never deleted.
+ */
+export const personFacts = pgTable(
+  'person_facts',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    personId: uuid('person_id').notNull(),
+    kind: text('kind').notNull(),
+    values: text('values').array().notNull(),
+    issuer: text('issuer'),
+    year: integer('year'),
+    statedBy: text('stated_by').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    quote: text('quote').notNull(),
+    confidence: text('confidence').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'person_facts_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    unique('person_facts_source_key_key').on(table.sourceKey),
+    check(
+      'person_facts_kind_check',
+      sql`${table.kind} in ('job', 'education', 'military_service', 'public_service', 'official_evaluation')`,
+    ),
+    check('person_facts_values_check', sql`cardinality(${table.values}) >= 1`),
+    check(
+      'person_facts_stated_by_check',
+      sql`${table.statedBy} in ('person', 'ballot', 'official_page', 'dataset')`,
+    ),
+    check('person_facts_confidence_check', sql`${table.confidence} in ('high', 'medium', 'low')`),
+    check('person_facts_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    index('person_facts_person')
+      .on(table.personId)
+      .where(sql`${table.retiredAt} is null`),
+  ],
+);
+
+export type PersonFactRow = typeof personFacts.$inferSelect;
+export type NewPersonFactRow = typeof personFacts.$inferInsert;
+
+/**
+ * A term of an office that is over, known to a day, a month, a year or an edition of a list
+ * (T-office_past_terms). The days are part days as text: `2003`, `2003-05` or `2003-05-01`, never
+ * filled in. `person_id` is null for a name without a page. Nothing that asks who holds an office
+ * reads it. Loaded from bundles and deleted with the row of the file, like `officeholders`.
+ */
+export const officePastTerms = pgTable(
+  'office_past_terms',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    officeId: uuid('office_id').notNull(),
+    personId: uuid('person_id'),
+    name: text('name').notNull(),
+    seatLabel: text('seat_label'),
+    firstListed: text('first_listed'),
+    lastListed: text('last_listed').notNull(),
+    nextListed: text('next_listed'),
+    basis: text('basis').notNull(),
+    chosen: text('chosen'),
+    sourceUrl: text('source_url').notNull(),
+    nextSourceUrl: text('next_source_url'),
+    quote: text('quote').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'office_past_terms_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'office_past_terms_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    unique('office_past_terms_source_key_key').on(table.sourceKey),
+    check(
+      'office_past_terms_basis_check',
+      sql`${table.basis} in ('list_editions', 'register', 'wikidata')`,
+    ),
+    check('office_past_terms_chosen_check', sql`${table.chosen} in ('elected', 'appointed')`),
+    check('office_past_terms_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    check('office_past_terms_next_source_url_check', sql`${table.nextSourceUrl} like 'https://%'`),
+    index('office_past_terms_office').on(table.officeId),
+    index('office_past_terms_person')
+      .on(table.personId)
+      .where(sql`${table.personId} is not null`),
+  ],
+);
+
+export type OfficePastTermRow = typeof officePastTerms.$inferSelect;
+export type NewOfficePastTermRow = typeof officePastTerms.$inferInsert;

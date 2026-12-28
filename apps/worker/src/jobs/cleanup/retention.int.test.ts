@@ -184,6 +184,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   elector_contests: 'permanent',
   finance_report_deadlines: 'permanent',
   campaign_links: 'permanent',
+  person_facts: 'permanent',
+  office_past_terms: 'permanent',
   contact_points: 'permanent',
   people: 'permanent',
   parties: 'permanent',

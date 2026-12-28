@@ -9,12 +9,24 @@ import { rowSuppressed } from './suppressions.ts';
 // admin's decision itself, and in every load, revert and filings match, which find a row that came
 // back or was written while the decision was made.
 
+/**
+ * SQL: true when a takedown names the past holder of a term (pastHolderKey: office and name), whatever
+ * day the name was last listed. An office key and a name in a key have no `|`.
+ */
+export function pastHolderSuppressed(keyExpr: SQL): SQL {
+  // index: suppressions_target_key
+  return sql`exists (select 1 from suppressions x
+                     where x.target_table = 'office_past_terms' and x.field = '*'
+                       and x.target_key = split_part(${keyExpr}, '|', 1) || '|' || split_part(${keyExpr}, '|', 2))`;
+}
+
 /** How many rows of each table went. */
 export type Takedowns = {
   people: number;
   candidacies: number;
   officeholders: number;
   contact_points: number;
+  office_past_terms: number;
 };
 
 /**
@@ -60,12 +72,22 @@ export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Take
         returning h.id`,
     'objects',
   );
+  // no index on the two parts of the key: takedowns are few; suppressions_target_key
+  const pastTerms = await tx.execute<{ id: string }>(
+    sql`delete from office_past_terms t
+        where exists (select 1 from suppressions x
+                      where x.target_table = 'office_past_terms' and x.field = '*')
+          and ${pastHolderSuppressed(sql`t.source_key`)}
+        returning t.id`,
+    'objects',
+  );
   const contactPoints = await retireTakenDownContactPoints(tx, at);
   return {
     people: people.length,
     candidacies: candidacies.length,
     officeholders: officeholders.length,
     contact_points: contactPoints,
+    office_past_terms: pastTerms.length,
   };
 }
 
@@ -77,7 +99,7 @@ export async function applyTakedowns(tx: Tx, input: { now: Date }): Promise<Take
 export async function takeDown(
   tx: Tx,
   input: {
-    table: 'people' | 'candidacies' | 'officeholders' | 'contact_points';
+    table: 'people' | 'candidacies' | 'officeholders' | 'contact_points' | 'office_past_terms';
     keys: readonly string[];
     now: Date;
   },
