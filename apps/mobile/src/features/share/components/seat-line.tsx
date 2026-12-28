@@ -19,7 +19,7 @@ const LINE: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
-  columnGap: space.x1,
+  columnGap: space.x2,
 };
 
 /**
