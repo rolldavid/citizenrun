@@ -44,8 +44,10 @@ describe('C-QuietRow', () => {
 
   it('has its age under its words where it is given one', () => {
     const row = draw(STATES.lineNote);
-    expect(row.textContent).toBe('Board president Last confirmed Feb 3, 2023.');
-    expect(row.getAttribute('aria-label')).toBe('Board president. Last confirmed Feb 3, 2023.');
+    expect(row.textContent).toBe('Board president Last confirmed Fri, Feb 3, 2023.');
+    expect(row.getAttribute('aria-label')).toBe(
+      'Board president. Last confirmed Fri, Feb 3, 2023.',
+    );
   });
 
   it('is a full target high as a line, over its own side of the room it is given', () => {

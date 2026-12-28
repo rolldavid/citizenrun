@@ -32,7 +32,7 @@ export const STATES = {
   lineNote: {
     label: null,
     text: 'Board president',
-    note: 'Last confirmed Feb 3, 2023.',
+    note: 'Last confirmed Fri, Feb 3, 2023.',
     form: 'line',
     onPress: press,
     testID: 'gallery.quiet-row-line-note',
