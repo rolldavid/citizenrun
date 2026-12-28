@@ -660,7 +660,7 @@ legislature:
           weekday: 'mon'
         year_offset: 1
       source_url: 'https://www.azleg.gov/ars/41/01101.htm'
-      quote: 'The legislature shall assemble at the seat of government at twelve o''clock noon on the second Monday of January each year.'
+      quote: "The legislature shall assemble at the seat of government at twelve o'clock noon on the second Monday of January each year."
       citation: 'A.R.S. § 41-1101(A)'
     term_limit_terms:
       value: 4
@@ -748,7 +748,7 @@ legislature:
           weekday: 'mon'
         year_offset: 1
       source_url: 'https://www.azleg.gov/ars/41/01101.htm'
-      quote: 'The legislature shall assemble at the seat of government at twelve o''clock noon on the second Monday of January each year.'
+      quote: "The legislature shall assemble at the seat of government at twelve o'clock noon on the second Monday of January each year."
       citation: 'A.R.S. § 41-1101(A)'
     term_limit_terms:
       value: 4

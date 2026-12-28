@@ -735,7 +735,7 @@ legislature:
           weekday: 'tue'
         year_offset: 1
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-7.html'
-      quote: 'The Legislature shall meet at the seat of government on the second Tuesday of January at 12 o''clock m. and at no other time except as provided by this Constitution.'
+      quote: "The Legislature shall meet at the seat of government on the second Tuesday of January at 12 o'clock m. and at no other time except as provided by this Constitution."
       citation: 'S.D. Const. art. III, § 7'
     term_limit_terms:
       value: 4
@@ -849,7 +849,7 @@ legislature:
           weekday: 'tue'
         year_offset: 1
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-7.html'
-      quote: 'The Legislature shall meet at the seat of government on the second Tuesday of January at 12 o''clock m. and at no other time except as provided by this Constitution.'
+      quote: "The Legislature shall meet at the seat of government on the second Tuesday of January at 12 o'clock m. and at no other time except as provided by this Constitution."
       citation: 'S.D. Const. art. III, § 7'
     term_limit_terms:
       value: 4
