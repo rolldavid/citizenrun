@@ -61,18 +61,41 @@ function useStandsForReader(host: RefObject<ViewInstance | null>): boolean {
   return stands;
 }
 
-/** Tells `tell` of the focus a keyboard brings and takes away again. A press says nothing. */
-function useKeyboardFocus(
+/**
+ * Tells `tell` of the focus a keyboard brings and takes away again. A press on the row says nothing.
+ * One on the icon, which then stands in view, keeps it there: the press moves the focus before it is
+ * over, and an icon that went with it would leave the press on nothing.
+ */
+function useCountedFocus(
   host: RefObject<ViewInstance | null>,
   tell: (focused: boolean) => void,
-): (focused: boolean) => void {
+): {
+  onRow: (focused: boolean) => void;
+  onIcon: (focused: boolean) => void;
+  onIconDown: () => void;
+} {
   const told = useRef(false);
-  return (focused) => {
+  const pressing = useRef(false);
+  const say = (counts: boolean): void => {
+    if (counts === told.current) return;
+    told.current = counts;
+    tell(counts);
+  };
+  const byKeys = (): boolean => {
     const page = pageOf(host.current);
-    const keys = focused && isKeyboardFocus(page === null ? null : page.activeElement);
-    if (keys === told.current) return;
-    told.current = keys;
-    tell(keys);
+    return isKeyboardFocus(page === null ? null : page.activeElement);
+  };
+  return {
+    onRow: (focused) => {
+      say(focused && byKeys());
+    },
+    onIcon: (focused) => {
+      say(focused && (pressing.current || byKeys()));
+      if (!focused) pressing.current = false;
+    },
+    onIconDown: () => {
+      pressing.current = true;
+    },
   };
 }
 
@@ -91,10 +114,11 @@ export function ShareRow({
   const within = useHoverOrFocusWithin(`${target.type}|${target.key}`);
   const host = useRef<ViewInstance | null>(null);
   const stands = useStandsForReader(host);
-  const onFocusChange = useKeyboardFocus(host, within.onFocusChange);
+  const focus = useCountedFocus(host, within.onFocusChange);
   const icon = (
     <View
       style={[own ? null : PLACE, within.visible || stands ? SHOWN : HIDDEN]}
+      onPointerDown={focus.onIconDown}
       testID={`${testID}-place`}
     >
       <ShareButton
@@ -102,7 +126,7 @@ export function ShareRow({
         name={name}
         variant="framed"
         size="sm"
-        onFocusChange={onFocusChange}
+        onFocusChange={focus.onIcon}
         testID={testID}
       />
     </View>
@@ -113,7 +137,7 @@ export function ShareRow({
         onLongPress: () => {
           openShare(target);
         },
-        onFocusChange,
+        onFocusChange: focus.onRow,
         icon: own ? icon : null,
       })}
       {own ? null : icon}

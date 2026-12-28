@@ -117,6 +117,35 @@ describe('ShareRow', () => {
     }
   });
 
+  it('a tap on an icon the keyboard has shown keeps it in view until the tap is over', () => {
+    const button = drawRow();
+    const page = document.documentElement;
+    try {
+      page.dataset.focus = 'keys';
+      act(() => {
+        screen.getByTestId('row').focus();
+      });
+      expect(place()).toBe('1');
+      // The finger comes down, and the focus goes to the icon before the click.
+      page.dataset.focus = 'pointer';
+      fireEvent.pointerDown(button);
+      act(() => {
+        button.focus();
+      });
+      expect(place()).toBe('1');
+      fireEvent.click(button);
+      expect(shareWindow().opening?.target).toBe(TARGET);
+      // The window takes the focus and gives it back after a press: nothing is left standing.
+      act(() => {
+        button.blur();
+        button.focus();
+      });
+      expect(place()).toBe('0');
+    } finally {
+      delete page.dataset.focus;
+    }
+  });
+
   it('while sharing is off no control stands and a long press opens nothing', () => {
     showSharesOpen(null);
     renderWithProviders(<ShareButton target={TARGET} testID="share" />);
