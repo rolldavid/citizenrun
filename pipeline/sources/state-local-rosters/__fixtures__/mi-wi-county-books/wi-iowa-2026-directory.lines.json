@@ -1,0 +1,2482 @@
+[
+  [
+    [
+      {
+        "str": "TABLE OF CONTENTS",
+        "x": 29,
+        "y": 587,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "Iowa County Information ....................................",
+        "x": 29,
+        "y": 539,
+        "width": 335
+      },
+      {
+        "str": "2",
+        "x": 366,
+        "y": 539,
+        "width": 9
+      }
+    ],
+    [
+      {
+        "str": "County Board District Supervisors .....................",
+        "x": 29,
+        "y": 507,
+        "width": 335
+      },
+      {
+        "str": "5",
+        "x": 366,
+        "y": 507,
+        "width": 9
+      }
+    ],
+    [
+      {
+        "str": "County Board Committees",
+        "x": 29,
+        "y": 475,
+        "width": 188
+      },
+      {
+        "str": ".................................",
+        "x": 218,
+        "y": 475,
+        "width": 147
+      },
+      {
+        "str": "8",
+        "x": 366,
+        "y": 475,
+        "width": 9
+      }
+    ],
+    [
+      {
+        "str": "Town Officials ....................................................",
+        "x": 29,
+        "y": 443,
+        "width": 335
+      },
+      {
+        "str": "9",
+        "x": 366,
+        "y": 443,
+        "width": 9
+      }
+    ],
+    [
+      {
+        "str": "Village Officials ................................................",
+        "x": 29,
+        "y": 411,
+        "width": 326
+      },
+      {
+        "str": "13",
+        "x": 357,
+        "y": 411,
+        "width": 18
+      }
+    ],
+    [
+      {
+        "str": "City Officials .....................................................",
+        "x": 29,
+        "y": 379,
+        "width": 326
+      },
+      {
+        "str": "20",
+        "x": 357,
+        "y": 379,
+        "width": 18
+      }
+    ],
+    [
+      {
+        "str": "Federal Officials ...............................................",
+        "x": 29,
+        "y": 348,
+        "width": 326
+      },
+      {
+        "str": "22",
+        "x": 357,
+        "y": 348,
+        "width": 18
+      }
+    ],
+    [
+      {
+        "str": "State Officials",
+        "x": 29,
+        "y": 316,
+        "width": 99
+      },
+      {
+        "str": "...................................................",
+        "x": 129,
+        "y": 316,
+        "width": 226
+      },
+      {
+        "str": "23",
+        "x": 357,
+        "y": 316,
+        "width": 18
+      }
+    ],
+    [
+      {
+        "str": "Total Precincts ..........................................................................",
+        "x": 29,
+        "y": 160,
+        "width": 331
+      },
+      {
+        "str": "29",
+        "x": 361,
+        "y": 160,
+        "width": 13
+      }
+    ],
+    [
+      {
+        "str": "Townships ......................................................................",
+        "x": 65,
+        "y": 146,
+        "width": 295
+      },
+      {
+        "str": "14",
+        "x": 361,
+        "y": 146,
+        "width": 13
+      }
+    ],
+    [
+      {
+        "str": "Villages",
+        "x": 65,
+        "y": 131,
+        "width": 42
+      },
+      {
+        "str": "...........................................................................",
+        "x": 108,
+        "y": 131,
+        "width": 252
+      },
+      {
+        "str": "13",
+        "x": 361,
+        "y": 131,
+        "width": 13
+      }
+    ],
+    [
+      {
+        "str": "Cities ................................................................................",
+        "x": 65,
+        "y": 116,
+        "width": 301
+      },
+      {
+        "str": "2",
+        "x": 368,
+        "y": 116,
+        "width": 7
+      }
+    ],
+    [
+      {
+        "str": "Land Area ........................................................",
+        "x": 29,
+        "y": 101,
+        "width": 247
+      }
+    ],
+    [
+      {
+        "str": "23,709",
+        "x": 338,
+        "y": 86,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "24,102",
+        "x": 338,
+        "y": 71,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "Please visit our website at:",
+        "x": 72,
+        "y": 40,
+        "width": 142
+      },
+      {
+        "str": "www.iowacounty.org",
+        "x": 221,
+        "y": 40,
+        "width": 110
+      }
+    ],
+    [
+      {
+        "str": "1",
+        "x": 213,
+        "y": 16,
+        "width": 6
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "County Board District Supervisors",
+        "x": 87,
+        "y": 585,
+        "width": 229
+      }
+    ],
+    [
+      {
+        "str": "Term April 22, 2026 to April 18, 2028",
+        "x": 128,
+        "y": 573,
+        "width": 147
+      }
+    ],
+    [
+      {
+        "str": "District 1",
+        "x": 124,
+        "y": 554,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 183,
+        "y": 554,
+        "width": 7
+      },
+      {
+        "str": "Chuck Weigel",
+        "x": 194,
+        "y": 554,
+        "width": 85
+      }
+    ],
+    [
+      {
+        "str": "Town of Arena Ward 1, Village of Arena",
+        "x": 96,
+        "y": 540,
+        "width": 211
+      }
+    ],
+    [
+      {
+        "str": "Phone # available in Co. Clerk’s Office",
+        "x": 219,
+        "y": 512,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "District 2",
+        "x": 121,
+        "y": 488,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 181,
+        "y": 488,
+        "width": 7
+      },
+      {
+        "str": "Ingmar Nelson",
+        "x": 191,
+        "y": 488,
+        "width": 90
+      }
+    ],
+    [
+      {
+        "str": "Town of Arena Ward 2",
+        "x": 142,
+        "y": 474,
+        "width": 120
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 270,
+        "y": 446,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "District 3",
+        "x": 117,
+        "y": 422,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 176,
+        "y": 422,
+        "width": 7
+      },
+      {
+        "str": "Jody Putz Miller",
+        "x": 187,
+        "y": 422,
+        "width": 99
+      }
+    ],
+    [
+      {
+        "str": "Town of Highland Ward 3, Town of Pulaski, Village of Avoca,",
+        "x": 40,
+        "y": 408,
+        "width": 323
+      }
+    ],
+    [
+      {
+        "str": "Village of Muscoda Ward 3",
+        "x": 130,
+        "y": 394,
+        "width": 143
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 266,
+        "y": 366,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "District 4",
+        "x": 122,
+        "y": 340,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 181,
+        "y": 340,
+        "width": 7
+      },
+      {
+        "str": "Anthony Wood",
+        "x": 189,
+        "y": 340,
+        "width": 92
+      }
+    ],
+    [
+      {
+        "str": "Town of Arena Ward 3, Town of Clyde, Town of Dodgeville",
+        "x": 45,
+        "y": 326,
+        "width": 312
+      }
+    ],
+    [
+      {
+        "str": "Ward 2, Town of Highland Ward 4, Town of Wyoming Ward 1",
+        "x": 39,
+        "y": 312,
+        "width": 325
+      }
+    ],
+    [
+      {
+        "str": "Phone # available in Co. Clerk’s Office",
+        "x": 219,
+        "y": 284,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "District 5",
+        "x": 126,
+        "y": 257,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 185,
+        "y": 257,
+        "width": 7
+      },
+      {
+        "str": "Nicole Welsh",
+        "x": 196,
+        "y": 257,
+        "width": 81
+      }
+    ],
+    [
+      {
+        "str": "Town of Highland Ward 1, Village of Highland",
+        "x": 81,
+        "y": 243,
+        "width": 242
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 266,
+        "y": 216,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "st",
+        "x": 254,
+        "y": 192,
+        "width": 5
+      }
+    ],
+    [
+      {
+        "str": "District 6",
+        "x": 91,
+        "y": 189,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 151,
+        "y": 189,
+        "width": 7
+      },
+      {
+        "str": "David Gollon",
+        "x": 161,
+        "y": 189,
+        "width": 80
+      },
+      {
+        "str": "(1",
+        "x": 245,
+        "y": 189,
+        "width": 9
+      },
+      {
+        "str": "Vice-Chair)",
+        "x": 262,
+        "y": 189,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Town of Dodgeville Ward 1, Town of Mineral Point Ward 2,",
+        "x": 45,
+        "y": 175,
+        "width": 312
+      }
+    ],
+    [
+      {
+        "str": "City of Dodgeville Ward 10",
+        "x": 131,
+        "y": 161,
+        "width": 142
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 270,
+        "y": 134,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "District 7",
+        "x": 131,
+        "y": 109,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 190,
+        "y": 109,
+        "width": 7
+      },
+      {
+        "str": "Bruce Paull",
+        "x": 201,
+        "y": 109,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "Town of Brigham Ward 1, Town of Dodgeville Ward 3,",
+        "x": 58,
+        "y": 95,
+        "width": 287
+      }
+    ],
+    [
+      {
+        "str": "Town of Ridgeway Ward 2, City of Dodgeville Ward 9",
+        "x": 60,
+        "y": 81,
+        "width": 283
+      }
+    ],
+    [
+      {
+        "str": "Phone # available in Co. Clerk’s Office",
+        "x": 211,
+        "y": 47,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "5",
+        "x": 213,
+        "y": 16,
+        "width": 6
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "District 8",
+        "x": 125,
+        "y": 585,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 184,
+        "y": 585,
+        "width": 7
+      },
+      {
+        "str": "Joan Davis",
+        "x": 195,
+        "y": 585,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "City of Dodgeville Wards 1 & 2",
+        "x": 113,
+        "y": 571,
+        "width": 163
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 262,
+        "y": 543,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "District 9",
+        "x": 103,
+        "y": 521,
+        "width": 56
+      },
+      {
+        "str": "–",
+        "x": 163,
+        "y": 521,
+        "width": 7
+      },
+      {
+        "str": "Dody A Cockeram",
+        "x": 173,
+        "y": 521,
+        "width": 112
+      }
+    ],
+    [
+      {
+        "str": "City of Dodgeville Wards 3 & 4",
+        "x": 113,
+        "y": 507,
+        "width": 163
+      }
+    ],
+    [
+      {
+        "str": "Phone # available in Co. Clerk’s Office",
+        "x": 202,
+        "y": 480,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "District 10",
+        "x": 114,
+        "y": 457,
+        "width": 63
+      },
+      {
+        "str": "–",
+        "x": 181,
+        "y": 457,
+        "width": 7
+      },
+      {
+        "str": "Brad Stevens",
+        "x": 191,
+        "y": 457,
+        "width": 83
+      }
+    ],
+    [
+      {
+        "str": "City of Dodgeville Wards 5 & 6",
+        "x": 113,
+        "y": 443,
+        "width": 163
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 267,
+        "y": 416,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "District 11",
+        "x": 116,
+        "y": 394,
+        "width": 63
+      },
+      {
+        "str": "–",
+        "x": 183,
+        "y": 394,
+        "width": 7
+      },
+      {
+        "str": "Adam Stucki",
+        "x": 194,
+        "y": 394,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "City of Dodgeville Wards 7 & 8",
+        "x": 113,
+        "y": 380,
+        "width": 163
+      }
+    ],
+    [
+      {
+        "str": "Phone # available in Co. Clerk’s Office",
+        "x": 212,
+        "y": 352,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "District 12",
+        "x": 112,
+        "y": 330,
+        "width": 63
+      },
+      {
+        "str": "–",
+        "x": 179,
+        "y": 330,
+        "width": 7
+      },
+      {
+        "str": "Keith Hurlbert",
+        "x": 190,
+        "y": 330,
+        "width": 87
+      }
+    ],
+    [
+      {
+        "str": "Village of Barneveld Ward 1",
+        "x": 120,
+        "y": 316,
+        "width": 149
+      }
+    ],
+    [
+      {
+        "str": "Phone # available in Co. Clerk’s Office",
+        "x": 210,
+        "y": 288,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "District 13",
+        "x": 94,
+        "y": 266,
+        "width": 63
+      },
+      {
+        "str": "–",
+        "x": 161,
+        "y": 266,
+        "width": 7
+      },
+      {
+        "str": "Richard Rolfsmeyer",
+        "x": 172,
+        "y": 266,
+        "width": 123
+      }
+    ],
+    [
+      {
+        "str": "Town of Moscow Ward 1, Town of Waldwick Ward 1,",
+        "x": 54,
+        "y": 252,
+        "width": 281
+      }
+    ],
+    [
+      {
+        "str": "Village of Blanchardville Wards 2 & 3, Village of Hollandale",
+        "x": 38,
+        "y": 238,
+        "width": 313
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 267,
+        "y": 211,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "District 14",
+        "x": 77,
+        "y": 186,
+        "width": 63
+      },
+      {
+        "str": "–",
+        "x": 143,
+        "y": 186,
+        "width": 7
+      },
+      {
+        "str": "John M Meyers",
+        "x": 154,
+        "y": 186,
+        "width": 94
+      },
+      {
+        "str": "(Board Chair)",
+        "x": 252,
+        "y": 186,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Town of Brigham Ward 2, Village of Barneveld Ward 2",
+        "x": 50,
+        "y": 172,
+        "width": 288
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 267,
+        "y": 145,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "District 15",
+        "x": 124,
+        "y": 118,
+        "width": 63
+      },
+      {
+        "str": "–",
+        "x": 190,
+        "y": 118,
+        "width": 7
+      },
+      {
+        "str": "Tim Lease",
+        "x": 201,
+        "y": 118,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Town of Ridgeway Ward 1, Town of Waldwick Ward 3,",
+        "x": 50,
+        "y": 104,
+        "width": 289
+      }
+    ],
+    [
+      {
+        "str": "Village of Ridgeway",
+        "x": 142,
+        "y": 90,
+        "width": 105
+      }
+    ],
+    [
+      {
+        "str": "Phone # available in Co. Clerk’s Office",
+        "x": 205,
+        "y": 62,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "6",
+        "x": 213,
+        "y": 16,
+        "width": 6
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Town, Village and City Officers",
+        "x": 74,
+        "y": 574,
+        "width": 176
+      },
+      {
+        "str": "–",
+        "x": 254,
+        "y": 574,
+        "width": 6
+      },
+      {
+        "str": "Area Code 608",
+        "x": 262,
+        "y": 574,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "TOWN OF ARENA",
+        "x": 155,
+        "y": 552,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "(2025 Population Estimate: 1,508)",
+        "x": 149,
+        "y": 543,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "Chairman",
+        "x": 27,
+        "y": 531,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 71,
+        "y": 531,
+        "width": 52
+      },
+      {
+        "str": "Clerk",
+        "x": 207,
+        "y": 531,
+        "width": 23
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 232,
+        "y": 531,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "David Lucey",
+        "x": 27,
+        "y": 520,
+        "width": 50
+      },
+      {
+        "str": "Cheryl Schmidt",
+        "x": 207,
+        "y": 520,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 27,
+        "y": 500,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted],",
+        "x": 207,
+        "y": 500,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Election Deputies:",
+        "x": 207,
+        "y": 489,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "Julie Jensen & Evelyn Halverson",
+        "x": 207,
+        "y": 479,
+        "width": 131
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 27,
+        "y": 468,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 77,
+        "y": 468,
+        "width": 52
+      },
+      {
+        "str": "Treasurer",
+        "x": 207,
+        "y": 468,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 251,
+        "y": 468,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Bill Gauger",
+        "x": 27,
+        "y": 458,
+        "width": 45
+      },
+      {
+        "str": "Minnie Gauger",
+        "x": 207,
+        "y": 458,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 27,
+        "y": 437,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 207,
+        "y": 437,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 27,
+        "y": 426,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 77,
+        "y": 426,
+        "width": 52
+      },
+      {
+        "str": "Assessor",
+        "x": 207,
+        "y": 426,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Andrea Joo",
+        "x": 27,
+        "y": 416,
+        "width": 46
+      },
+      {
+        "str": "Magnan Assessment",
+        "x": 207,
+        "y": 416,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 27,
+        "y": 395,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "TOWN OF BRIGHAM",
+        "x": 148,
+        "y": 380,
+        "width": 108
+      }
+    ],
+    [
+      {
+        "str": "(2025 Population Estimate: 1,079)",
+        "x": 149,
+        "y": 371,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "Chairman",
+        "x": 27,
+        "y": 359,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 71,
+        "y": 359,
+        "width": 52
+      },
+      {
+        "str": "Clerk/Treasurer",
+        "x": 207,
+        "y": 359,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Jason Carden",
+        "x": 27,
+        "y": 348,
+        "width": 56
+      },
+      {
+        "str": "Kirstin Melton",
+        "x": 207,
+        "y": 348,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 27,
+        "y": 327,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted] x3101",
+        "x": 207,
+        "y": 327,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 27,
+        "y": 306,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 77,
+        "y": 306,
+        "width": 52
+      },
+      {
+        "str": "Public Works Dept",
+        "x": 207,
+        "y": 306,
+        "width": 80
+      },
+      {
+        "str": "–",
+        "x": 289,
+        "y": 306,
+        "width": 5
+      },
+      {
+        "str": "Town Garage",
+        "x": 297,
+        "y": 306,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Colleen Moore",
+        "x": 27,
+        "y": 294,
+        "width": 59
+      },
+      {
+        "str": "Royce Nelson",
+        "x": 207,
+        "y": 296,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 27,
+        "y": 274,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 207,
+        "y": 275,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 27,
+        "y": 263,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 77,
+        "y": 263,
+        "width": 52
+      },
+      {
+        "str": "Assessor",
+        "x": 207,
+        "y": 263,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Jerry Davis",
+        "x": 27,
+        "y": 251,
+        "width": 45
+      },
+      {
+        "str": "Edge Professional Services",
+        "x": 207,
+        "y": 252,
+        "width": 110
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 27,
+        "y": 230,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted],",
+        "x": 207,
+        "y": 232,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "TOWN OF CLYDE",
+        "x": 155,
+        "y": 214,
+        "width": 92
+      }
+    ],
+    [
+      {
+        "str": "(2025 Population Estimate: 309)",
+        "x": 152,
+        "y": 205,
+        "width": 100
+      }
+    ],
+    [
+      {
+        "str": "Chairman",
+        "x": 27,
+        "y": 192,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 71,
+        "y": 192,
+        "width": 52
+      },
+      {
+        "str": "Clerk",
+        "x": 207,
+        "y": 192,
+        "width": 23
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 232,
+        "y": 192,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Darrell Budic",
+        "x": 27,
+        "y": 182,
+        "width": 51
+      },
+      {
+        "str": "Leah Spicer",
+        "x": 207,
+        "y": 182,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 27,
+        "y": 161,
+        "width": 41
+      },
+      {
+        "str": "[phone redacted],",
+        "x": 207,
+        "y": 161,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 27,
+        "y": 148,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 77,
+        "y": 148,
+        "width": 52
+      },
+      {
+        "str": "Treasurer",
+        "x": 207,
+        "y": 148,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 251,
+        "y": 148,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Dave Price",
+        "x": 27,
+        "y": 138,
+        "width": 44
+      },
+      {
+        "str": "Tom Spicer",
+        "x": 207,
+        "y": 138,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 207,
+        "y": 117,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 27,
+        "y": 106,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 77,
+        "y": 106,
+        "width": 52
+      },
+      {
+        "str": "Assessor",
+        "x": 207,
+        "y": 106,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Warren Porter",
+        "x": 27,
+        "y": 94,
+        "width": 57
+      },
+      {
+        "str": "Chimney Rock Appraisal",
+        "x": 207,
+        "y": 96,
+        "width": 99
+      }
+    ],
+    [
+      {
+        "str": "Barrett Brenner",
+        "x": 207,
+        "y": 86,
+        "width": 62
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 27,
+        "y": 74,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "9",
+        "x": 213,
+        "y": 16,
+        "width": 6
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "TOWN OF DODGEVILLE",
+        "x": 131,
+        "y": 586,
+        "width": 126
+      }
+    ],
+    [
+      {
+        "str": "(2025 Population Estimate: 1,633)",
+        "x": 142,
+        "y": 577,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "Chairman",
+        "x": 20,
+        "y": 562,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 64,
+        "y": 562,
+        "width": 52
+      },
+      {
+        "str": "Clerk/Treasurer",
+        "x": 200,
+        "y": 562,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Curt Peterson",
+        "x": 20,
+        "y": 551,
+        "width": 56
+      },
+      {
+        "str": "Sara Akins",
+        "x": 200,
+        "y": 551,
+        "width": 44
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 531,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 20,
+        "y": 509,
+        "width": 47
+      },
+      {
+        "str": "(Term 26-28)",
+        "x": 70,
+        "y": 509,
+        "width": 52
+      },
+      {
+        "str": "Supervisor",
+        "x": 200,
+        "y": 509,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 250,
+        "y": 509,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Peter Vanderloo III",
+        "x": 20,
+        "y": 499,
+        "width": 75
+      },
+      {
+        "str": "David Pope",
+        "x": 200,
+        "y": 499,
+        "width": 47
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 478,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 20,
+        "y": 468,
+        "width": 47
+      },
+      {
+        "str": "(Term 26-28)",
+        "x": 70,
+        "y": 468,
+        "width": 52
+      },
+      {
+        "str": "Supervisor",
+        "x": 200,
+        "y": 468,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 250,
+        "y": 468,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Pam Johnson-Loy",
+        "x": 20,
+        "y": 457,
+        "width": 73
+      },
+      {
+        "str": "Kyle Levetzow",
+        "x": 200,
+        "y": 457,
+        "width": 58
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 437,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 200,
+        "y": 437,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Assessor",
+        "x": 20,
+        "y": 426,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Chimney Rock Appraisal",
+        "x": 20,
+        "y": 415,
+        "width": 99
+      }
+    ],
+    [
+      {
+        "str": "TOWN OF EDEN",
+        "x": 152,
+        "y": 378,
+        "width": 86
+      }
+    ],
+    [
+      {
+        "str": "(2025 Population Estimate: 339)",
+        "x": 144,
+        "y": 369,
+        "width": 100
+      }
+    ],
+    [
+      {
+        "str": "Chairman",
+        "x": 20,
+        "y": 354,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 64,
+        "y": 354,
+        "width": 52
+      },
+      {
+        "str": "Clerk",
+        "x": 200,
+        "y": 354,
+        "width": 23
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 225,
+        "y": 354,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Rick Zemlicka",
+        "x": 20,
+        "y": 344,
+        "width": 56
+      },
+      {
+        "str": "Cheryl Kelley",
+        "x": 200,
+        "y": 344,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 20,
+        "y": 323,
+        "width": 41
+      },
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 323,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 20,
+        "y": 313,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 70,
+        "y": 313,
+        "width": 52
+      },
+      {
+        "str": "Treasurer",
+        "x": 200,
+        "y": 313,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 244,
+        "y": 313,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Dennis Pierick",
+        "x": 20,
+        "y": 302,
+        "width": 57
+      },
+      {
+        "str": "Teresa Addison",
+        "x": 200,
+        "y": 302,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 281,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 200,
+        "y": 281,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 20,
+        "y": 260,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 70,
+        "y": 260,
+        "width": 52
+      },
+      {
+        "str": "Assessor",
+        "x": 200,
+        "y": 260,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Jacob Hamilton",
+        "x": 20,
+        "y": 250,
+        "width": 62
+      },
+      {
+        "str": "Equity Appraisal LLC",
+        "x": 200,
+        "y": 250,
+        "width": 84
+      },
+      {
+        "str": "–",
+        "x": 287,
+        "y": 250,
+        "width": 5
+      },
+      {
+        "str": "Steve Mahlik",
+        "x": 294,
+        "y": 250,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 20,
+        "y": 229,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 219,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "TOWN OF HIGHLAND",
+        "x": 138,
+        "y": 197,
+        "width": 113
+      }
+    ],
+    [
+      {
+        "str": "(2025 Population Estimate: 759)",
+        "x": 144,
+        "y": 188,
+        "width": 100
+      }
+    ],
+    [
+      {
+        "str": "Chairman",
+        "x": 20,
+        "y": 175,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 64,
+        "y": 175,
+        "width": 52
+      },
+      {
+        "str": "Clerk",
+        "x": 199,
+        "y": 175,
+        "width": 23
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 224,
+        "y": 175,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Allan D. Kosharek",
+        "x": 20,
+        "y": 164,
+        "width": 72
+      },
+      {
+        "str": "Lauree Aulik",
+        "x": 199,
+        "y": 163,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 144,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 20,
+        "y": 124,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 70,
+        "y": 124,
+        "width": 52
+      },
+      {
+        "str": "Treasurer",
+        "x": 200,
+        "y": 124,
+        "width": 42
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 244,
+        "y": 124,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Gerry McGuire",
+        "x": 20,
+        "y": 113,
+        "width": 59
+      },
+      {
+        "str": "Becky Fredericks",
+        "x": 200,
+        "y": 113,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 93,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 90,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Supervisor",
+        "x": 20,
+        "y": 77,
+        "width": 47
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 70,
+        "y": 77,
+        "width": 52
+      },
+      {
+        "str": "Assessor",
+        "x": 200,
+        "y": 77,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Kyle Richards",
+        "x": 20,
+        "y": 67,
+        "width": 56
+      },
+      {
+        "str": "Bruce Gardiner",
+        "x": 200,
+        "y": 67,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 45,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 46,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "10",
+        "x": 210,
+        "y": 16,
+        "width": 11
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Trustee",
+        "x": 20,
+        "y": 589,
+        "width": 33
+      },
+      {
+        "str": "(Term 26-28)",
+        "x": 55,
+        "y": 589,
+        "width": 52
+      },
+      {
+        "str": "Trustee",
+        "x": 200,
+        "y": 589,
+        "width": 33
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 235,
+        "y": 589,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "John Harpold",
+        "x": 20,
+        "y": 578,
+        "width": 54
+      },
+      {
+        "str": "Cynthia Niehaus",
+        "x": 200,
+        "y": 578,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 20,
+        "y": 545,
+        "width": 33
+      },
+      {
+        "str": "(Term 26-28)",
+        "x": 55,
+        "y": 545,
+        "width": 52
+      },
+      {
+        "str": "Trustee",
+        "x": 200,
+        "y": 545,
+        "width": 33
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 235,
+        "y": 545,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Kayla Goebel",
+        "x": 20,
+        "y": 535,
+        "width": 54
+      },
+      {
+        "str": "Ruth Nevins",
+        "x": 200,
+        "y": 535,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 20,
+        "y": 511,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Trustee",
+        "x": 20,
+        "y": 488,
+        "width": 33
+      },
+      {
+        "str": "(Term 26-28)",
+        "x": 55,
+        "y": 488,
+        "width": 52
+      },
+      {
+        "str": "Trustee",
+        "x": 200,
+        "y": 488,
+        "width": 33
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 235,
+        "y": 488,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "VACANT",
+        "x": 20,
+        "y": 478,
+        "width": 36
+      },
+      {
+        "str": "Julene Garner",
+        "x": 200,
+        "y": 478,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Public Works",
+        "x": 20,
+        "y": 446,
+        "width": 57
+      },
+      {
+        "str": "Streets/Parks Dept",
+        "x": 200,
+        "y": 446,
+        "width": 80
+      }
+    ],
+    [
+      {
+        "str": "Lamont Larkins",
+        "x": 20,
+        "y": 436,
+        "width": 62
+      },
+      {
+        "str": "Kevin Meckley",
+        "x": 200,
+        "y": 436,
+        "width": 58
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 426,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 200,
+        "y": 426,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "CITY OF DODGEVILLE",
+        "x": 135,
+        "y": 398,
+        "width": 118
+      }
+    ],
+    [
+      {
+        "str": "(2025 Population Estimate: 5,186)",
+        "x": 142,
+        "y": 389,
+        "width": 106
+      }
+    ],
+    [
+      {
+        "str": "Mayor",
+        "x": 20,
+        "y": 374,
+        "width": 27
+      },
+      {
+        "str": "(Term 26-28)",
+        "x": 49,
+        "y": 374,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Barry N Hottmann",
+        "x": 20,
+        "y": 364,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 20,
+        "y": 343,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Wards 1, 2, 10 (Aldermanic Dist 1)",
+        "x": 20,
+        "y": 332,
+        "width": 145
+      },
+      {
+        "str": "Wards 1, 2, 10 (Aldermanic Dist 1)",
+        "x": 200,
+        "y": 332,
+        "width": 145
+      }
+    ],
+    [
+      {
+        "str": "(Term 26-28) - Roxanne Reynolds-Lair",
+        "x": 20,
+        "y": 322,
+        "width": 155
+      },
+      {
+        "str": "(Term 25-27) - Shaun Sersch",
+        "x": 200,
+        "y": 322,
+        "width": 117
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 200,
+        "y": 291,
+        "width": 38
+      }
+    ],
+    [
+      {
+        "str": "Wards 3, 4 (Aldermanic Dist 2)",
+        "x": 20,
+        "y": 270,
+        "width": 130
+      },
+      {
+        "str": "Wards 3, 4 (Aldermanic Dist 2)",
+        "x": 200,
+        "y": 270,
+        "width": 130
+      }
+    ],
+    [
+      {
+        "str": "(Term 26-28) -",
+        "x": 20,
+        "y": 259,
+        "width": 58
+      },
+      {
+        "str": "Jeff “Potsie” Weber",
+        "x": 80,
+        "y": 259,
+        "width": 77
+      },
+      {
+        "str": "(Term 25-27) - Tom DeVoss",
+        "x": 200,
+        "y": 259,
+        "width": 113
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 228,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Wards 5, 6 (Aldermanic Dist 3)",
+        "x": 20,
+        "y": 217,
+        "width": 130
+      },
+      {
+        "str": "Wards 5, 6 (Aldermanic Dist 3)",
+        "x": 200,
+        "y": 217,
+        "width": 130
+      }
+    ],
+    [
+      {
+        "str": "(Term 26-28) - Jerry Johnson",
+        "x": 20,
+        "y": 207,
+        "width": 117
+      },
+      {
+        "str": "(Term 25-27)",
+        "x": 200,
+        "y": 207,
+        "width": 53
+      },
+      {
+        "str": "–",
+        "x": 255,
+        "y": 207,
+        "width": 5
+      },
+      {
+        "str": "Mike Olson",
+        "x": 262,
+        "y": 207,
+        "width": 45
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted]",
+        "x": 20,
+        "y": 186,
+        "width": 38
+      },
+      {
+        "str": "[phone redacted]",
+        "x": 200,
+        "y": 186,
+        "width": 38
+      },
+      {
+        "str": ",",
+        "x": 238,
+        "y": 186,
+        "width": 3
+      }
+    ],
+    [
+      {
+        "str": "Wards 7, 8, 9 (Aldermanic Dist 4)",
+        "x": 20,
+        "y": 165,
+        "width": 140
+      },
+      {
+        "str": "Wards 7, 8, 9 (Aldermanic Dist 4)",
+        "x": 200,
+        "y": 165,
+        "width": 140
+      }
+    ],
+    [
+      {
+        "str": "(Term 26-28)",
+        "x": 20,
+        "y": 155,
+        "width": 53
+      },
+      {
+        "str": "–",
+        "x": 75,
+        "y": 155,
+        "width": 5
+      },
+      {
+        "str": "Michelle Peterson",
+        "x": 82,
+        "y": 155,
+        "width": 72
+      },
+      {
+        "str": "(Term 25-27) - Julie Johnson-Solberg",
+        "x": 200,
+        "y": 155,
+        "width": 150
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 134,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Interim Clerk/Treasurer",
+        "x": 20,
+        "y": 123,
+        "width": 99
+      },
+      {
+        "str": "Public Works Director",
+        "x": 202,
+        "y": 123,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "Emily Wolfe",
+        "x": 20,
+        "y": 113,
+        "width": 48
+      },
+      {
+        "str": "Dylan Wadzinski,",
+        "x": 200,
+        "y": 113,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 20,
+        "y": 92,
+        "width": 41
+      },
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 92,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "Interim Deputy Clerk",
+        "x": 20,
+        "y": 81,
+        "width": 88
+      },
+      {
+        "str": "Police Chief",
+        "x": 200,
+        "y": 81,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Danielle Reddell",
+        "x": 20,
+        "y": 71,
+        "width": 66
+      },
+      {
+        "str": "Brandon Wilhelm",
+        "x": 200,
+        "y": 71,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "[phone redacted],",
+        "x": 20,
+        "y": 50,
+        "width": 41
+      },
+      {
+        "str": "[phone redacted],",
+        "x": 200,
+        "y": 50,
+        "width": 41
+      }
+    ],
+    [
+      {
+        "str": "20",
+        "x": 210,
+        "y": 16,
+        "width": 11
+      }
+    ]
+  ]
+]

@@ -282,6 +282,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'fl-special-district-notices',
     'fl-ethics-special-districts',
     'fl-dos-elected',
+    'fl-enr-party-rosters',
   ],
   GA: [
     'ga-gsa-sheriffs',
@@ -450,6 +451,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-whiteside-townships',
     'il-courts-circuit-clerks',
     'il-cook-elected-officials',
+    'il-cook-clerk-officials',
     'il-cook-circuit-judges',
     'il-appellate-judges',
     'il-cook-municipal-websites',
@@ -492,6 +494,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-ogle-officials',
     'il-will-clerk-feed',
     'il-macoupin-clerk-feed',
+    'il-county-boards',
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
   ],
   IN: [
@@ -1489,6 +1492,7 @@ const EXPECTED_GATED_KEYS: readonly string[] = [
   'dc-oanc',
   'fl-broward-democratic-precinct-committee',
   'fl-broward-republican-precinct-committee',
+  'fl-enr-party-rosters',
   'ga-dor-tax-commissioners',
   'ga-gsa-sheriffs',
   'ga-superior-clerks',

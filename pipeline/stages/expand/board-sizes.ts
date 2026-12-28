@@ -426,11 +426,10 @@ export function applyVerifiedBoardSizes(
     unitsWithElectedMayor.add(office.jurisdiction_key);
   }
 
-  const refTemplateKeyBySlug = new Map<string, string | null>(
-    input.officeRefs.map((ref) => [ref.slug, ref.template_key]),
-  );
+  const refBySlug = new Map<string, OfficeRefRow>(input.officeRefs.map((ref) => [ref.slug, ref]));
   const removedSlugs = new Set<string>();
   const updatedBySlug = new Map<string, BOffice>();
+  const clearStaggerSlugs = new Set<string>();
   const nextOffices: BOffice[] = [];
   const officesByUnitType = new Map<string, number>();
   for (const office of input.offices) {
@@ -445,7 +444,8 @@ export function applyVerifiedBoardSizes(
     const unsized =
       office.placeholder || office.seats_known === false || office.seat_count_known === false;
     const key = `${office.jurisdiction_key}|${office.office_type_id}`;
-    const templateKey = refTemplateKeyBySlug.get(office.slug) ?? null;
+    const officeRef = refBySlug.get(office.slug);
+    const templateKey = officeRef?.template_key ?? null;
     const targetedRemoval =
       templateKey !== null ? input.data.removals.get(`${key}|${templateKey}`) : undefined;
     if (targetedRemoval !== undefined && targetedRemoval.reason === 'appointed_not_elected') {
@@ -559,13 +559,18 @@ export function applyVerifiedBoardSizes(
         nextOffices.push(office);
         continue;
       }
+      const staggerInvalidated =
+        shouldReplaceDefault &&
+        office.seats !== targetSeats &&
+        (officeRef?.stagger.length ?? 0) > 0;
+      const effectiveSeatsUpNext = staggerInvalidated ? null : office.seats_up_next;
       if (
         entry !== undefined &&
         targetSeats !== null &&
         checkSeats({
           seats: targetSeats,
           body_size: targetSeats,
-          seats_up_next: office.seats_up_next,
+          seats_up_next: effectiveSeatsUpNext,
         }) === null
       ) {
         const meta: FieldMetaRow = FieldMetaRowSchema.parse({
@@ -577,16 +582,22 @@ export function applyVerifiedBoardSizes(
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
+        const nextFieldMeta = {
+          ...office.field_meta,
+          seats: meta,
+          body_size: meta,
+        };
+        if (staggerInvalidated) {
+          delete nextFieldMeta.seats_up_next;
+          clearStaggerSlugs.add(office.slug);
+        }
         const next = BOfficeSchema.parse({
           ...rest,
           placeholder: false,
           seats: targetSeats,
           body_size: targetSeats,
-          field_meta: {
-            ...office.field_meta,
-            seats: meta,
-            body_size: meta,
-          },
+          ...(staggerInvalidated ? { seats_up_next: null } : {}),
+          field_meta: nextFieldMeta,
         });
         updatedBySlug.set(next.slug, next);
         nextOffices.push(next);
@@ -626,6 +637,7 @@ export function applyVerifiedBoardSizes(
         seats: updated.seats,
         body_size: updated.body_size,
         ...(ref.template_seats !== null ? { template_seats: updated.seats } : {}),
+        ...(clearStaggerSlugs.has(ref.slug) ? { stagger: [] } : {}),
       }),
     );
   }

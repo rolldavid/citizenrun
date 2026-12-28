@@ -912,6 +912,36 @@ function officeOf(
             }
           }
         }
+        // Michigan county-scoped canvass PDFs and Marquette's election archive resolve local
+        // school, municipal, township, and county contests via `contest-maps/mi.ts` with strict
+        // reporting-county membership verification so cross-county bleed is impossible. Multi-county
+        // school districts are held by `aggregateMultiCountyContests` until every listed county reports.
+        if (
+          state === 'MI' &&
+          county !== null &&
+          (source.id === 'mi-county-pdfs' || source.id === 'mi-marquette-archive')
+        ) {
+          const placed =
+            resolveMi(contestRow(state, tally, electionDate, sourceUrl), parse) ??
+            resolveMi(
+              contestRow(state, { ...tally, jurisdictionText: null }, electionDate, sourceUrl),
+              parse,
+            );
+          if (placed !== null) {
+            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            if (office !== undefined && office.jurisdictionKey !== 'state:MI') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return office.slug;
+              }
+            }
+          }
+        }
       } else if (
         state !== 'NC' &&
         state !== 'WA' &&

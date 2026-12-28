@@ -2201,4 +2201,44 @@ describe('verified board sizes', () => {
       ['ct-andover-selectmen', 4, 4],
     ]);
   });
+
+  it('clears seats_up_next and stagger when replaces_default expands a staggered Vermont selectboard from 3 to 5 seats', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const vtData = verifiedBoardSizesForState(file, 'VT');
+    const starksboro = sampleOffice({
+      slug: 'vt-starksboro-town-selectboard',
+      jurisdiction_key: 'census:114407',
+      office_type_id: 'township-board',
+      seats: 3,
+      body_size: 3,
+      seats_up_next: 1,
+      placeholder: false,
+    });
+    const starksboroRef = sampleRef({
+      slug: 'vt-starksboro-town-selectboard',
+      jurisdiction_key: 'census:114407',
+      office_type_id: 'township-board',
+      seats: 3,
+      body_size: 3,
+      stagger: [
+        { group: 'A', seats: 1, every: 3, first: 2024 },
+        { group: 'B', seats: 1, every: 3, first: 2025 },
+        { group: 'C', seats: 1, every: 3, first: 2026 },
+      ],
+    });
+    const out = applyVerifiedBoardSizes({
+      data: vtData,
+      checkedAt: '2026-12-28T00:00:00.000Z',
+      today: '2026-12-28',
+      offices: [starksboro],
+      officeRefs: [starksboroRef],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(5);
+    expect(out.offices[0]?.body_size).toBe(5);
+    expect(out.offices[0]?.seats_up_next).toBeNull();
+    expect(out.officeRefs[0]?.stagger).toEqual([]);
+  });
 });

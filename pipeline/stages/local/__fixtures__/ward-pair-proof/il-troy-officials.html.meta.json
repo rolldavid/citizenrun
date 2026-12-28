@@ -1,0 +1,10 @@
+{
+  "url": "https://www.troyil.us/129/Elected-OfficialsCommittees",
+  "fetchedAt": "2026-12-27T12:49:00.000Z",
+  "sha256": "37dcbd559add48bc8357a9e7ecdeceff812589dab3d08f3cc9c675e9737b4126",
+  "contentType": "text/html",
+  "originalSha256": "1af3ec0fa0d2e6bdf404dc069c7716688095bbe68f378d0dbd9a0604d421f338",
+  "transformations": [
+    "Removed scripts, styles, and embedded assets; redacted emails, phone numbers, and street addresses."
+  ]
+}

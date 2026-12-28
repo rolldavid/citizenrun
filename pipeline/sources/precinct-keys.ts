@@ -52,6 +52,21 @@ export const IN_MAP = {
   counties: 92,
 } as const;
 
+/** Broward County, Florida official 2024 GIS voter precincts (`A001`..`Z001`, 358 precincts). */
+const FL_BROWARD_PRECINCT_ID = /^[A-Z]\d{3}$/u;
+
+export const FL_BROWARD_MAP = {
+  state: 'FL',
+  stateFips: '12',
+  county: '12011',
+  prefix: 'precinct:FL:12011:',
+  dataset: 'fl-broward-precincts',
+  edition: '2026-08-14',
+  mapYear: 2024,
+  count: 358,
+  counties: ['12011'],
+} as const;
+
 export type ParsedStatePrecinctKey = {
   readonly state: string;
   readonly county: string;
@@ -84,6 +99,13 @@ export function indianaPrecinct(key: string): ParsedStatePrecinctKey | null {
   return { state: 'IN', county, code };
 }
 
+/** Validates a Broward County, Florida precinct key `precinct:FL:12011:<Letter><3 digits>`. */
+export function floridaBrowardPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:FL:(12011):([A-Z]\d{3})$/u.exec(key);
+  if (!match?.[1] || !match[2] || !FL_BROWARD_PRECINCT_ID.test(match[2])) return null;
+  return { state: 'FL', county: match[1], code: match[2] };
+}
+
 /**
  * Builds a canonical `precinct:<STATE>:<COUNTY_GEOID>:<CODE>` district key after validating the
  * state code, five-digit county GEOID prefix, and safe code segment. Returns null when invalid.
@@ -100,6 +122,9 @@ export function statePrecinctKey(state: string, countyGeoid: string, code: strin
   }
   if (state === 'IN') {
     return indianaPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'FL' && countyGeoid === FL_BROWARD_MAP.county) {
+    return floridaBrowardPrecinct(key) !== null ? key : null;
   }
   return key;
 }
@@ -138,6 +163,9 @@ export function parseStatePrecinctKey(key: string): ParsedStatePrecinctKey | nul
   }
   if (state === 'IN') {
     return indianaPrecinct(key);
+  }
+  if (state === 'FL' && county === FL_BROWARD_MAP.county) {
+    return floridaBrowardPrecinct(key);
   }
   const stateFips = STATE_FIPS_BY_CODE.get(state);
   if (stateFips === undefined) return null;

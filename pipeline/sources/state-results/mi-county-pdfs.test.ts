@@ -1,8 +1,12 @@
+import { join } from 'node:path';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ParseContext } from '../../filings/types.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
+import { resolveResultContest } from './contest.ts';
 import { resolveOffice } from './contest-maps/mi.ts';
+import { STATE_RESULTS_SOURCES } from './index.ts';
 import {
   MARQUETTE_ELECTION_ARCHIVE,
   MI_COUNTY_PDF_CATALOG,
@@ -10,6 +14,9 @@ import {
   MI_RESULTS_SITE_COUNTIES,
   MiMultiCountySchoolAggregator,
   findMiCountyPdfEntry,
+  miCountyPdfResults,
+  miCountyPdfTargetsForDate,
+  miMarquetteArchiveResults,
   normalizeMiSchoolContestKey,
   parseMarquetteArchiveHtml,
   parseMiCountyCanvassLines,
@@ -17,6 +24,8 @@ import {
   selectContestWinners,
   verifiedMiCountyFiles,
 } from './mi-county-pdfs.ts';
+
+const FIXTURES_DIR = join(import.meta.dirname, '__fixtures__');
 
 type DrawnCell = { readonly x: number; readonly text: string };
 
@@ -731,6 +740,291 @@ describe('mi-county-pdfs catalog and readers', () => {
         seats: 1,
         winners: [],
       });
+    });
+  });
+
+  describe('real official Michigan county SOVC PDF and Marquette archive fixtures', () => {
+    it('parses the real Alpena County 2026 Dominion SOVC PDF with exact printed-total verification', async () => {
+      const { bytes } = await readSavedSample(
+        join(FIXTURES_DIR, 'mi-alpena-2026-sovc-excerpt.pdf'),
+      );
+      const parsed = await parseMiCountyCanvassPdf(bytes, { county: 'Alpena County' });
+      expect(parsed.vendor).toBe('dominion');
+      expect(parsed.certification.certified).toBe(true);
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(3);
+
+      const school = parsed.tallies.find((t) => t.contestName.includes('Alpena Public Schools'));
+      expect(school).toMatchObject({
+        jurisdictionText: 'Alpena County',
+        magnitude: 4,
+        writeInTotal: 157,
+      });
+      expect(school?.candidates).toHaveLength(8);
+      expect(school?.candidates.find((c) => c.name === 'Claire Kipfmiller')?.votes).toBe(6588);
+      expect(school?.candidates.find((c) => c.name === 'Kayla Ratz')?.votes).toBe(6097);
+
+      const city = parsed.tallies.find((t) => t.contestName.includes('City of Alpena'));
+      expect(city).toMatchObject({
+        magnitude: 2,
+        writeInTotal: 63,
+        candidates: [
+          { name: 'Karol L. Walchak', votes: 2612, writeIn: false },
+          { name: 'Kevin Currier', votes: 2812, writeIn: false },
+        ],
+      });
+
+      const village = parsed.tallies.find((t) => t.contestName.includes('Village of Hillman'));
+      expect(village).toMatchObject({
+        magnitude: 1,
+        candidates: [{ name: 'Dave Hornbacher', votes: 1, writeIn: false }],
+      });
+    });
+
+    it('parses the real Wexford County 2026 Dominion SOVC PDF with horizontal continuation panels', async () => {
+      const { bytes } = await readSavedSample(
+        join(FIXTURES_DIR, 'mi-wexford-2026-sovc-excerpt.pdf'),
+      );
+      const parsed = await parseMiCountyCanvassPdf(bytes, { county: 'Wexford County' });
+      expect(parsed.vendor).toBe('dominion');
+      expect(parsed.certification.certified).toBe(true);
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(2);
+
+      const cadillac = parsed.tallies.find((t) =>
+        t.contestName.includes('Cadillac Area Public Schools'),
+      );
+      expect(cadillac).toMatchObject({
+        jurisdictionText: 'Wexford County',
+        magnitude: 3,
+        writeInTotal: 190,
+      });
+      expect(cadillac?.candidates.find((c) => c.name === 'Nicole Schultz')?.votes).toBe(5345);
+      expect(cadillac?.candidates.find((c) => c.name === 'Anne Engels')?.votes).toBe(5154);
+
+      const manton = parsed.tallies.find((t) =>
+        t.contestName.includes('Manton Consolidated Schools'),
+      );
+      expect(manton).toMatchObject({
+        magnitude: 3,
+        writeInTotal: 70,
+      });
+      expect(manton?.candidates.find((c) => c.name === 'Candy Musselman')?.votes).toBe(1503);
+    });
+
+    it('parses the real Oceana County 2026 Dominion SOVC PDF for village and school contests', async () => {
+      const { bytes } = await readSavedSample(
+        join(FIXTURES_DIR, 'mi-oceana-2026-sovc-excerpt.pdf'),
+      );
+      const parsed = await parseMiCountyCanvassPdf(bytes, { county: 'Oceana County' });
+      expect(parsed.vendor).toBe('dominion');
+      expect(parsed.certification.certified).toBe(true);
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(2);
+
+      const hart = parsed.tallies.find((t) => t.contestName.includes('Hart School Board'));
+      expect(hart).toMatchObject({
+        jurisdictionText: 'Oceana County',
+        magnitude: 4,
+        writeInTotal: 29,
+      });
+      expect(hart?.candidates).toHaveLength(7);
+
+      const newEra = parsed.tallies.find((t) => t.contestName.includes('New Era Village'));
+      expect(newEra).toMatchObject({
+        magnitude: 3,
+        writeInTotal: 4,
+      });
+      expect(newEra?.candidates).toHaveLength(3);
+    });
+
+    it('parses the real Alger County 2026 Dominion SOVC PDF for city, village, and school contests', async () => {
+      const { bytes } = await readSavedSample(join(FIXTURES_DIR, 'mi-alger-2026-sovc-excerpt.pdf'));
+      const parsed = await parseMiCountyCanvassPdf(bytes, { county: 'Alger County' });
+      expect(parsed.vendor).toBe('dominion');
+      expect(parsed.certification.certified).toBe(true);
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(5);
+
+      expect(parsed.tallies.map((t) => [t.contestName, t.magnitude])).toEqual([
+        ['Au Train-Onota Schools Board Member', 3],
+        ['City of Munising City Commissioner', 1],
+        ['Munising Public Schools Board Member', 3],
+        ['Superior Central School District Board Member', 4],
+        ['Village of Chatham Council Member', 3],
+      ]);
+    });
+
+    it('parses the real Alcona County 2026 90-degree rotated 2D-grid Dominion SOVC PDF', async () => {
+      const { bytes } = await readSavedSample(
+        join(FIXTURES_DIR, 'mi-alcona-2026-sovc-excerpt.pdf'),
+      );
+      const parsed = await parseMiCountyCanvassPdf(bytes, { county: 'Alcona County' });
+      expect(parsed.vendor).toBe('dominion');
+      expect(parsed.certification.certified).toBe(true);
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(3);
+
+      const alconaSchools = parsed.tallies.find((t) =>
+        t.contestName.includes('Alcona Community Schools'),
+      );
+      expect(alconaSchools).toMatchObject({
+        jurisdictionText: 'Alcona County',
+        magnitude: 3,
+        writeInTotal: 45,
+      });
+      expect(alconaSchools?.candidates).toHaveLength(3);
+    });
+
+    it('parses the real Marquette County 2022-2026 ElectionStats archive HTML and excludes primaries', async () => {
+      const { bytes } = await readSavedSample(
+        join(FIXTURES_DIR, 'mi-marquette-archive-2022-2026-excerpt.html'),
+      );
+      const html = new TextDecoder('utf-8').decode(bytes);
+      const all = parseMarquetteArchiveHtml(html);
+      expect(all.withheld).toHaveLength(0);
+      // 3 November general contests (2026, 2024, 2022); the August 2026 primary is excluded.
+      expect(all.tallies).toHaveLength(3);
+
+      const nov2026 = await miMarquetteArchiveResults.parse(bytes, '2026-11-03');
+      expect(nov2026).toHaveLength(1);
+      expect(nov2026[0]).toMatchObject({
+        contestName: 'City Commissioner',
+        districtText: 'Marquette City',
+        magnitude: 3,
+      });
+    });
+
+    it('registers mi-county-pdfs and mi-marquette-archive in STATE_RESULTS_SOURCES.MI with county scoping', async () => {
+      const miSources = STATE_RESULTS_SOURCES.MI ?? [];
+      const ids = miSources.map((s) => s.id);
+      expect(ids).toContain('mi-county-pdfs');
+      expect(ids).toContain('mi-marquette-archive');
+      expect(miCountyPdfResults.countyScoped).toBe(true);
+      expect(miMarquetteArchiveResults.countyScoped).toBe(true);
+
+      const dates = await miCountyPdfResults.listDates({} as never);
+      expect(dates).toEqual(['2022-11-08', '2024-11-05', '2025-11-04', '2026-11-03']);
+
+      // Robots-disallowed hosts (Cheboygan, Gogebic) and scan-only PDFs (Iron, Mackinac, Tuscola)
+      // are excluded from live download targets.
+      const targets2026 = miCountyPdfTargetsForDate('2026-11-03');
+      const slugs2026 = targets2026.map((t) => t.slug);
+      expect(slugs2026).toContain('alpena');
+      expect(slugs2026).toContain('wexford');
+      expect(slugs2026).toContain('oceana');
+      expect(slugs2026).toContain('alger');
+      expect(slugs2026).toContain('jackson');
+      expect(slugs2026).toContain('oscoda');
+      expect(slugs2026).not.toContain('cheboygan');
+      expect(slugs2026).not.toContain('gogebic');
+      expect(slugs2026).not.toContain('iron');
+      expect(slugs2026).not.toContain('mackinac');
+      expect(slugs2026).not.toContain('tuscola');
+      expect(slugs2026).not.toContain('ontonagon');
+
+      // Cross-county bleed guard through resolveResultContest on mi-county-pdfs.
+      const parseCtx: ParseContext = {
+        state: 'MI',
+        today: '2026-12-27',
+        checkedAt: '2026-12-27T00:00:00.000Z',
+        jurisdictions: [
+          { key: 'census:26165', kind: 'county', name: 'Wexford County', parentKey: null },
+          { key: 'census:26075', kind: 'county', name: 'Jackson County', parentKey: null },
+          {
+            key: 'census:2647340',
+            kind: 'township',
+            name: 'Liberty township',
+            parentKey: 'census:26165',
+          },
+          {
+            key: 'census:2647320',
+            kind: 'township',
+            name: 'Liberty township',
+            parentKey: 'census:26075',
+          },
+        ],
+        districts: [],
+        offices: [
+          {
+            slug: 'mi-wexford-liberty-clerk',
+            title: 'Liberty Township Clerk',
+            districtKey: 'census:2647340',
+            officeTypeId: 'city-officer',
+            jurisdictionKey: 'census:2647340',
+            placeholder: false,
+            seats: 1,
+          },
+          {
+            slug: 'mi-jackson-liberty-clerk',
+            title: 'Liberty Township Clerk',
+            districtKey: 'census:2647320',
+            officeTypeId: 'city-officer',
+            jurisdictionKey: 'census:2647320',
+            placeholder: false,
+            seats: 1,
+          },
+        ],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      };
+      const inventory = {
+        rules: [],
+        units: [
+          {
+            key: 'census:26165',
+            name: 'Wexford County',
+            kind: 'county' as const,
+            active: true,
+            countyGeoids: ['26165'],
+          },
+          {
+            key: 'census:26075',
+            name: 'Jackson County',
+            kind: 'county' as const,
+            active: true,
+            countyGeoids: ['26075'],
+          },
+          {
+            key: 'census:2647340',
+            name: 'Liberty township',
+            kind: 'township' as const,
+            active: true,
+            countyGeoids: ['26165'],
+          },
+          {
+            key: 'census:2647320',
+            name: 'Liberty township',
+            kind: 'township' as const,
+            active: true,
+            countyGeoids: ['26075'],
+          },
+        ],
+        offices: [],
+      };
+
+      const resolvedWexford = resolveResultContest(
+        'MI',
+        {
+          contestName: 'Liberty Township Clerk Partial Term Ending 12/01/2028',
+          jurisdictionText: 'Wexford County',
+          districtText: null,
+          partyText: null,
+          electionLabel: '2026 General Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'Amanda Kimbel-Sparks', partyText: null, votes: 270, writeIn: false },
+          ],
+          writeInTotal: 0,
+        },
+        '2026-11-03',
+        'https://wexfordcounty.org/wp-content/uploads/2026/11/NOVEMBER-3-2026-OFFICIAL-RESULTS.pdf',
+        parseCtx,
+        miCountyPdfResults,
+        inventory,
+      );
+      expect(resolvedWexford?.officeSlug).toBe('mi-wexford-liberty-clerk');
     });
   });
 });

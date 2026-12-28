@@ -1,0 +1,11 @@
+{
+  "url": "https://www.iowacountywi.gov/media/Departments/County%20Clerk/iowacountydirectory2026202705192026.pdf",
+  "fetchedAt": "2026-12-27T13:09:38.906Z",
+  "sha256": "ce702bb4e6fe48d7532017740c229a421286a55281e5a43d119d018d30f63667",
+  "contentType": "application/json",
+  "originalSha256": "7bdce65405f2a16c6f0d94e239137d2f96990148c02879f60645f6130f5e0a14",
+  "transformations": [
+    "extracted PDF coordinate lines for county board, Town of Dodgeville, and City of Dodgeville pages",
+    "redacted all street addresses, mailing boxes, phone numbers, and email addresses"
+  ]
+}

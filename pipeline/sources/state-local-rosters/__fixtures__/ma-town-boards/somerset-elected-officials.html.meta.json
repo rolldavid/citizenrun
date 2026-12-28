@@ -1,0 +1,10 @@
+{
+  "url": "https://www.townofsomerset.org/314/Elected-Officials",
+  "fetchedAt": "2026-12-27T12:35:57.069Z",
+  "sha256": "f396560182d2363c62dd99d1009cf8570b5735fca993ab83182b7bbd69368024",
+  "contentType": "text/html",
+  "originalSha256": "494d47f87d22782a791f79f769dfd6546c141bef076d305bc12e054b1760d469",
+  "transformations": [
+    "Extracted main elected-officials content, removed scripts/styles/chrome, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

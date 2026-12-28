@@ -57,6 +57,11 @@ import type { RunContext, StageId } from '../../lib/runner.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { officeLabel } from './match.ts';
+import {
+  assignDualWardPair,
+  dualWardOfficeMap,
+  proveDualWardRosterPage,
+} from './ward-pair-proof.ts';
 
 /** The stage the facts are written by unless the caller names another. */
 export const BODY_FACTS_ORIGIN: StageId = 's09-local';
@@ -136,9 +141,9 @@ export function isSafePlaceholderRosterPage(html: string, officeTypeId: string):
 /** Upper bound on sitting members accepted onto an unsized placeholder governing body. */
 export const PLACEHOLDER_BODY_MAX_SEATS = 45;
 
-/** Recognizable district, ward, division, position, or at-large seat label on a placeholder body. */
+/** Recognizable district, ward, division, position, or at-large seat label on a placeholder or unlabeled body. */
 export const PLACEHOLDER_SEAT_LABEL =
-  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?|super)\s+)*(?:(?:1st|2nd|3rd|[4-9]th|1\dth|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+)?(?:district|dist\.?|ward|wd\.?|division|div\.?|position|pos\.?|seat|place|pl\.?|post|zone|area|sub-?dist(?:rict)?\.?|precinct|pct\.?|section|sect?\.?|group|region|beat|at[-\s]large)\b|^[A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district)$/iu;
+  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?|super)\s+)*(?:(?:1st|2nd|3rd|[4-9]th|1\dth|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|north|south|east|west|central)\s+)?(?:district|dist\.?|ward|wd\.?|division|div\.?|position|pos\.?|seat|place|pl\.?|post|zone|area|sub-?dist(?:rict)?\.?|precinct|pct\.?|section|sect?\.?|group|region|beat|at[-\s]large)\b|^[A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district)$/iu;
 
 /** The seat office type of a mayor and of a county executive (PIPE-local-bodies step 3). */
 const ROLE_OFFICE_TYPES = { mayor: 'mayor', executive: 'county-executive' } as const;
@@ -452,6 +457,11 @@ export type BodyFactsInput = {
    * an official certified result for the office names the same person.
    */
   readonly recentTermStarts?: ReadonlyMap<string, RecentOfficeTermStart>;
+  /**
+   * Optional canonical `nameKey` of the current sitting holder keyed by office slug, used to keep
+   * a sitting alderperson on the same office slug when a page proves a two-per-ward pair.
+   */
+  readonly existingHolderKeysByOffice?: ReadonlyMap<string, string>;
 };
 
 /** Maps governing-body office types to the board government kind expected by `readBodyPage`'s winner key. */
@@ -1453,14 +1463,20 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         member.seat !== null &&
         bodyOffices.length === 1 &&
         bodyOffices[0] !== undefined &&
-        bodyOffices[0].seats === 1 &&
-        input.placeholderBodies?.has(bodyOffices[0].slug) === true &&
-        PLACEHOLDER_PAGE_OFFICE_TYPES.has(bodyOffices[0].officeTypeId) &&
-        isSafePlaceholderRosterPage(stored.html, bodyOffices[0].officeTypeId) &&
         effectiveOfficeLabel(bodyOffices[0]) === null &&
         PLACEHOLDER_SEAT_LABEL.test(member.seat.trim())
       ) {
-        placement = { slug: bodyOffices[0].slug, seat: member.seat };
+        const onlyOffice = bodyOffices[0];
+        const allowPlaceholder =
+          onlyOffice.seats === 1 &&
+          input.placeholderBodies?.has(onlyOffice.slug) === true &&
+          PLACEHOLDER_PAGE_OFFICE_TYPES.has(onlyOffice.officeTypeId) &&
+          isSafePlaceholderRosterPage(stored.html, onlyOffice.officeTypeId);
+        const allowSizedUnlabeled =
+          onlyOffice.seats > 1 && PLACEHOLDER_BODY_OFFICE_TYPES.has(onlyOffice.officeTypeId);
+        if (allowPlaceholder || allowSizedUnlabeled) {
+          placement = { slug: onlyOffice.slug, seat: member.seat };
+        }
       }
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
@@ -1469,6 +1485,102 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       const list = officeCandidates.get(placement.slug) ?? [];
       list.push({ member, stored, seat: placement.seat });
       officeCandidates.set(placement.slug, list);
+    }
+
+    // Two-per-ward councils (e.g. Illinois cities with 2 alderperson offices per ward):
+    // seat each ward's pair ONLY when an official members/home page itself proves the ward
+    // structure — every modeled ward printed with exactly 2 distinct names, no extra ward,
+    // and no disagreement across structural readings or pages.
+    const dualWards = dualWardOfficeMap(bodyOffices);
+    const hasPlacedBoardMember = bodyOffices.some((o) => officeCandidates.has(o.slug));
+    if (dualWards !== null && !hasPlacedBoardMember) {
+      const rosterPages = reads.filter((r) => r.role === 'members' || r.role === 'home');
+      const provenResults: {
+        readonly stored: StoredBodyPage;
+        readonly result: Extract<ReturnType<typeof proveDualWardRosterPage>, { kind: 'proven' }>;
+      }[] = [];
+      for (const { stored } of rosterPages) {
+        const proof = proveDualWardRosterPage({
+          html: stored.html,
+          expectedWardCount: dualWards.size,
+          today: input.today,
+        });
+        if (proof.kind === 'proven') {
+          provenResults.push({ stored, result: proof });
+        } else if (proof.kind === 'ward_count_mismatch') {
+          bump('dual_ward_ward_count_mismatch');
+        } else if (proof.kind === 'conflict') {
+          bump('dual_ward_proof_conflict');
+        }
+      }
+      if (provenResults.length > 0) {
+        const pageSignatures = new Set(
+          provenResults.map(({ result }) =>
+            result.members
+              .map((m) => `${String(m.ward)}:${m.nameKey}`)
+              .sort(byString)
+              .join(';'),
+          ),
+        );
+        if (pageSignatures.size === 1) {
+          const [firstProven] = provenResults;
+          if (firstProven === undefined) continue;
+          bump('dual_ward_pages_proven');
+          const placedKeys = new Set<string>();
+          for (const [ward, slugs] of dualWards) {
+            const wardMembers = firstProven.result.members.filter((m) => m.ward === ward);
+            const expiredCount = wardMembers.filter((m) => m.expired).length;
+            if (expiredCount > 0) bump('members_not_current', expiredCount);
+            const assigned = assignDualWardPair({
+              slugs,
+              members: wardMembers,
+              ...(input.existingHolderKeysByOffice !== undefined
+                ? { existingHolderKeysByOffice: input.existingHolderKeysByOffice }
+                : {}),
+            });
+            for (const { slug, member: provenMember } of assigned) {
+              placedKeys.add(provenMember.nameKey);
+              const synthesized: BodyMember = {
+                name: provenMember.name,
+                role: 'member',
+                title: `Ward ${String(ward)}`,
+                seat: `Ward ${String(ward)}`,
+                termStart: null,
+                termEnd: provenMember.termEnd,
+                memberPage: null,
+                quote: provenMember.quote,
+                termQuote: provenMember.termQuote,
+                family: 'council_roster',
+              };
+              const list = officeCandidates.get(slug) ?? [];
+              list.push({
+                member: synthesized,
+                stored: firstProven.stored,
+                seat: `Ward ${String(ward)}`,
+              });
+              officeCandidates.set(slug, list);
+            }
+          }
+          // Remove redundant `seat_unknown` listed entries for members just placed by ward proof.
+          for (let i = listed.length - 1; i >= 0; i -= 1) {
+            const row = listed[i];
+            if (
+              row === undefined ||
+              row.unit_key !== body.unit_key ||
+              row.reason !== 'seat_unknown'
+            ) {
+              continue;
+            }
+            const parsed = memberName(row.name);
+            const key = parsed === null ? null : nameKey(parsed.name.first, parsed.name.last);
+            if (key !== null && placedKeys.has(key)) {
+              listed.splice(i, 1);
+            }
+          }
+        } else {
+          bump('dual_ward_proof_conflict');
+        }
+      }
     }
 
     const placed = new Map<string, BodyMemberRow[]>();

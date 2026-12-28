@@ -539,6 +539,7 @@ describe('the registered sources', () => {
       'il-sbe-results',
       'il-regional-enr',
       'il-electionstats-results',
+      'il-liberty-txt',
       'il-county-results',
       'il-platinum-results',
       'clarity-enr',
@@ -578,6 +579,7 @@ describe('the registered sources', () => {
         const multiple =
           s.id === 'il-regional-enr' ||
           s.id === 'il-electionstats-results' ||
+          s.id === 'il-liberty-txt' ||
           s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
@@ -592,6 +594,7 @@ describe('the registered sources', () => {
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||
           s.id === 'county-archive-official' ||
+          s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);

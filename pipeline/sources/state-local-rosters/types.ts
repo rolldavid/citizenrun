@@ -110,6 +110,11 @@ export type DirectoryRow = {
   readonly savedAt?: string;
   /** The date the directory states its contents are as of, when older than the read. */
   readonly asOf: string | null;
+  /**
+   * True ONLY when the official source explicitly states this seat is vacant (`holder: null`).
+   * Never inferred from silence, missing cards, or unparseable text.
+   */
+  readonly vacant?: boolean;
 };
 
 type RowRequired = 'directory' | 'unit' | 'sourceUrl' | 'quote' | 'readOn';
@@ -153,6 +158,18 @@ export function words(value: string): string {
 
 const NAME_WORD =
   /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|el|la|las|le|los|van|von|st\.?|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|(?:al|el)-[\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['‘][\p{L}'’.-]+['’]\)?|\([\p{L}'’.-]+\))$/u;
+
+/**
+ * True ONLY when a name/holder cell explicitly states that the seat is vacant on the official
+ * page. Never matches empty strings, missing rows, or generic non-name words.
+ */
+export function isExplicitVacancyText(raw: string): boolean {
+  const cleaned = words(raw).replace(/^[-–—:()[\]\s]+|[-–—:()[\]\s]+$/gu, '');
+  if (cleaned === '') return false;
+  return /^(?:vacant(?:\s+(?:seat|position|office|district|ward))?|vacancy|(?:seat|position|office)\s+(?:is\s+)?(?:currently\s+)?vacant|currently\s+vacant|unfilled(?:\s+(?:seat|position|office))?)$/iu.test(
+    cleaned,
+  );
+}
 
 /** Comma in a directory name is allowed only for an unambiguous generational suffix. */
 export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>): boolean {

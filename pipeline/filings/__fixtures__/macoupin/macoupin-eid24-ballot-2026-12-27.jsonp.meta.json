@@ -1,0 +1,10 @@
+{
+  "url": "https://www.macoupinvotes.gov/ce/mobile/seam/resource/rest/sampleballot/getBallot?eid=24&lang=en&callback=cb",
+  "fetchedAt": "2026-12-27T13:11:00.000Z",
+  "sha256": "10728955dce24d231aa297adeb28926cb5ebf326f037f055cdf3af7f09621694",
+  "contentType": "application/javascript",
+  "originalSha256": "d2d80ff523ad3f63b1e0111ff7d9902837accbd31c3e04d5859cca1f8188ccbb",
+  "transformations": [
+    "redacted all 34 candidate column1 names to deterministic placeholders while preserving all 13 contests, titles, voteFor limits, and counts"
+  ]
+}

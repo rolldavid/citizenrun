@@ -3479,7 +3479,7 @@ function precinctLabelTier1(raw: string): string {
   s = s
     .replace(/[^a-z0-9]+/gu, ' ')
     .replace(/\b0+(\d+[a-z]?)\b/gu, '$1')
-    .replace(/^precinct\s+(?=[a-z])/u, '')
+    .replace(/^precinct\s+(?=[a-z0-9])/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
 

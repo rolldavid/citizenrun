@@ -74,10 +74,20 @@ function stutsman(pages: readonly Line[]) {
       const parts = person.split(', ');
       const [first = '', second = '', third = ''] = parts;
       const hasSuffix = parts.length === 3 && /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(second);
+      const rawTitle = hasSuffix ? third : parts.length === 2 ? second : '';
+      const compound =
+        /^(Chairman|Supervisor)(?:\s*\/\s*(?:Supervisor|Road Overseer|Weed Control|Fire Director|Zoning(?: Administrator)?))+$/iu.exec(
+          rawTitle,
+        );
+      const title = compound?.[1]
+        ? compound[1].toLowerCase() === 'chairman'
+          ? 'Chairman'
+          : 'Supervisor'
+        : rawTitle;
       entries.push({
         town: label.slice(0, -9),
         name: hasSuffix ? first + ', ' + second : first,
-        title: hasSuffix ? third : parts.length === 2 ? second : '',
+        title,
         years: cell(row, 471),
       });
     }
@@ -177,30 +187,33 @@ export function parseNdTownships(
   }
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
-    const titles = group
-      .map((e) => e.title)
-      .filter((t) => t !== 'Assessor')
-      .sort()
-      .join('|');
-    const board = pdf ? ['Chairman', 'Supervisor', 'Supervisor'] : ['', '', 'Chairman'];
-    const combined = pdf ? 'Clerk/Treasurer' : 'Clerk-Treasurer';
-    if (
-      titles !== [...board, 'Clerk', 'Treasurer'].sort().join('|') &&
-      titles !== [...board, combined].sort().join('|')
-    )
-      continue;
     const named = group.map((e) => ndOfficer(s, e, day)).filter((r) => r !== null);
     if (
       new Set(named.map((r) => nameKey(r.holder?.first ?? null, r.holder?.last ?? null))).size !==
       named.length
     )
       continue;
-    const members = named.filter(
-      (r) => r.officeTitle === 'Chairman' || r.officeTitle === 'Supervisor',
-    );
-    if (!pdf || (members.length === 3 && new Set(members.map((r) => r.termEnd)).size === 3))
-      rows.push(...members);
-    rows.push(...named.filter((r) => r.officeTitle === 'Clerk' || r.officeTitle === 'Treasurer'));
+    // Keep clear per-role rows with strict capacity caps (at most one chair,
+    // three supervisors in Stutsman or one named chair in McHenry, one clerk,
+    // one treasurer). Never split a merged Clerk/Treasurer office (NDCC 58-05-02).
+    const rawChairs = group.filter((e) => e.title === 'Chairman').length;
+    const rawBoard = group.filter(
+      (e) => e.title === 'Chairman' || (pdf && e.title === 'Supervisor'),
+    ).length;
+    const rawClerks = group.filter((e) => e.title === 'Clerk').length;
+    const rawTreasurers = group.filter((e) => e.title === 'Treasurer').length;
+    const allowBoard = rawChairs <= 1 && rawBoard <= (pdf ? 3 : 1);
+    const allowClerk = rawClerks === 1;
+    const allowTreasurer = rawTreasurers === 1;
+    for (const row of named) {
+      if (row.officeTitle === 'Chairman' || row.officeTitle === 'Supervisor') {
+        if (allowBoard) rows.push(row);
+      } else if (row.officeTitle === 'Clerk') {
+        if (allowClerk) rows.push(row);
+      } else if (row.officeTitle === 'Treasurer') {
+        if (allowTreasurer) rows.push(row);
+      }
+    }
   }
   if (!rows.length) return bad;
   return {

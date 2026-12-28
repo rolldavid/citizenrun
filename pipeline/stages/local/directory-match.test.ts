@@ -6015,4 +6015,141 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       ),
     ).toBeNull();
   });
+
+  it('seats Broward County Florida precinct committee members on precinct:FL:12011 keys while holding unverified 2020 Florida VTDs', () => {
+    const browardDem = rowJurisdiction('party:FL:12011:democratic', {
+      state: 'FL',
+      kind: 'party',
+      name: 'Broward County Democratic Party',
+    });
+    const browardRep = rowJurisdiction('party:FL:12011:republican', {
+      state: 'FL',
+      kind: 'party',
+      name: 'Broward County Republican Party',
+    });
+    const sarasotaRep = rowJurisdiction('party:FL:12115:republican', {
+      state: 'FL',
+      kind: 'party',
+      name: 'Sarasota County Republican Party',
+    });
+
+    const rawOffices: readonly BOffice[] = [
+      rowOffice('fl-broward-dem-a003', {
+        jurisdiction_key: browardDem.source_key,
+        district_key: 'precinct:FL:12011:A003',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Broward County Democratic Party Precinct Committeeman and Committeewoman, Precinct A003',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-broward-rep-x018', {
+        jurisdiction_key: browardRep.source_key,
+        district_key: 'precinct:FL:12011:X018',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Broward County Republican Party Precinct Committeeman and Committeewoman, Precinct X018',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-broward-rep-state', {
+        jurisdiction_key: browardRep.source_key,
+        district_key: `county_approx:${browardRep.source_key}`,
+        office_type_id: 'party-committee',
+        title: 'Broward County Republican Party State Committeeman and Committeewoman',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-sarasota-rep-128', {
+        jurisdiction_key: sarasotaRep.source_key,
+        district_key: 'tiger:vtd:12115000128',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Sarasota County Republican Party Precinct Committeeman and Committeewoman, Precinct 128',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-sarasota-rep-state', {
+        jurisdiction_key: sarasotaRep.source_key,
+        district_key: `county_approx:${sarasotaRep.source_key}`,
+        office_type_id: 'party-committee',
+        title: 'Sarasota County Republican Party State Committeeman and Committeewoman',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+    ];
+
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+    const forUnit = (key: string) => offices.filter((o) => o.jurisdictionKey === key);
+
+    // Broward SOE PDF row attaches cleanly to precinct:FL:12011:A003.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman, Precinct A003',
+        seat: 'A003',
+        unitName: browardDem.name,
+        unitOffices: forUnit(browardDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-broward-dem-a003', seat: 'A003' });
+
+    // Broward ENR precinct row attaches cleanly to precinct:FL:12011:X018.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct X018',
+        unitName: browardRep.name,
+        unitOffices: forUnit(browardRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-broward-rep-x018', seat: 'Precinct X018' });
+
+    // Broward and Sarasota ENR state committee rows seat cleanly on the countywide Republican party-committee office.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'State Committeewoman',
+        seat: 'State Committeewoman',
+        unitName: browardRep.name,
+        unitOffices: forUnit(browardRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-broward-rep-state', seat: 'State Committeewoman' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'State Committeeman',
+        seat: 'State Committeeman',
+        unitName: sarasotaRep.name,
+        unitOffices: forUnit(sarasotaRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-sarasota-rep-state', seat: 'State Committeeman' });
+
+    // Non-Broward Sarasota ENR numeric precinct row matches Precinct 128 and is HELD because
+    // Sarasota's district is still an unverified 2020 tiger:vtd boundary.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 128',
+        unitName: sarasotaRep.name,
+        unitOffices: forUnit(sarasotaRep.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'fl-sarasota-rep-128' });
+  });
 });

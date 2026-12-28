@@ -604,6 +604,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html',
     'https://www.columbiacountyor.gov/media/Election/Manuals/CANDIDATEcounty-city-district-candidates_1-2024.pdf',
     'https://www.cookcountyclerkil.gov/',
+    'https://www.cookcountyclerkil.gov/api/ElectedOfficial/GetOfficials',
     'https://www.cortlandcountyny.gov/DocumentCenter/View/5680/Elected-Officials-2019',
     'https://www.cosl.org/',
     'https://www.cottonwoodcountymn.gov/government/city_officials/index.php',
@@ -2343,6 +2344,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://dca.georgia.gov/document/reports/2022surveycountyelectedofficialsfinalpdf/download',
     'https://dca.georgia.gov/document/reports/2022surveymunicipalelectedofficialsfinalpdf/download',
     'https://disclosure.floridaethics.gov/api/PublicFiling/SearchPublicFilers',
+    'https://enr.electionsfl.org/SAR/3659/Summary/',
     'https://raw.githubusercontent.com/cisagov/dotgov-data/main/current-full.csv',
     'https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Public_Housing_Authorities/FeatureServer/0/query',
     'https://sos.ks.gov/elections/vr-statistics/2026/10-2026-Voter-Registration-Numbers-by-County.xlsx',
@@ -2370,6 +2372,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
   ],
   yearly: [
     'https://apps.masc.sc/CompensationSurvey/Reports/',
+    'https://bcgishub.broward.org/hbm/rest/services/OpenData2/BrowardCountyVoterPrecincts_2024/FeatureServer/12',
     'https://coageo.cabq.gov/cabqgeo/rest/services/agis/City_Council_Districts/FeatureServer/0',
     'https://data.capitol.texas.gov/dataset/precincts',
     'https://data.mesaaz.gov/resource/5vaz-jjz4.geojson',

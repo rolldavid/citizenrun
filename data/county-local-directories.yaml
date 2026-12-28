@@ -4916,7 +4916,7 @@
     direct_url: https://www.ingallstonmi.gov/download/13592/2025-menominee-county-directory.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: mi_wi_county_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -4938,6 +4938,7 @@
     - library board
     - advisory
   expected_refresh_by: '2027-01-31'
+  turnover_hold_on: '2027-01-01'
   edition_date: '2025'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -4945,9 +4946,13 @@
     - township
     - city
     - village
+    - school_district
+  county_board:
+    expected_districts: 9
+    term_end: '2028-12-31'
   column_split: false
   name_order: first_last
-  notes: Menominee County 2025 Directory PDF covering 14 townships and 5 cities and villages.
+  notes: Menominee County 2025 Directory PDF covering 9 County Commissioners, 14 townships, 2 cities, 3 villages, and 4 public school boards with printed term expirations and zero contact PII.
 
 - directory: mi-newaygo-directory
   state: MI

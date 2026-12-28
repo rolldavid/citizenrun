@@ -55,3 +55,28 @@
     2026 Voting District Boundaries layer (5,121 precincts across all 92 counties, keyed by county
     via p26_stfid because precinct names repeat across counties). Replaces all 2020 Census VTDs in
     Indiana in the same run.
+
+- state: FL
+  state_fips: '12'
+  dataset: fl-broward-precincts
+  edition: '2026-08-14'
+  map_year: 2024
+  format: arcgis_geojson
+  url: https://bcgishub.broward.org/hbm/rest/services/OpenData2/BrowardCountyVoterPrecincts_2024/FeatureServer/12
+  source_url: https://www.arcgis.com/home/item.html?id=f39bdcc5156049948571772350760a3c
+  key_field: NAME
+  county_fips_mode: fixed
+  label_field: NAME
+  expected_count: 358
+  expected_counties: 1
+  counties:
+    - '12011'
+  replaces_2020_vtd: true
+  max_record_count: 2000
+  last_edit_ms: 1786696841000
+  checked_on: '2026-12-27'
+  notes: >-
+    Broward County Supervisor of Elections and Broward County GIS official 2024 Voter Precincts
+    layer (358 precincts, keyed by four-character code such as A003 and X018). Replaces 2020 Census
+    VTDs in Broward County (12011) in the same run while other Florida counties retain their
+    existing districts until reviewed.

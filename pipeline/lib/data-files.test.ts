@@ -846,6 +846,7 @@ describe('sourceHostRules', () => {
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
       'alconacountymi.com',
+      'algercounty.gov',
       'api.danecounty.gov',
       'api.github.com',
       'api.resultsnd.sos.nd.gov',
@@ -908,6 +909,7 @@ describe('sourceHostRules', () => {
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
       'oceana.mi.us',
+      'ontonagoncounty.org',
       'platinumelectionresults.com',
       'pollresults.net',
       'presqueislecounty.org',
@@ -956,22 +958,21 @@ describe('sourceHostRules', () => {
       'www.alpenacounty.org',
       'www.antrimcountymi.gov',
       'www.boe.ohio.gov',
-      'www.cheboygancounty.net',
       'www.co.marion.or.us',
       'www.co.portage.wi.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
-      'www.gogebic.gov',
       'www.ike-lab.com',
       'www.livevoterturnout.com',
-      'www.mackinaccounty.net',
       'www.maine.gov',
       'www.menomineecountymi.gov',
       'www.michigan.gov',
+      'www.mijackson.org',
       'www.nj.gov',
       'www.nvsos.gov',
       'www.ohiosos.gov',
+      'www.oscodacountymi.com',
       'www.otsegocountyny.gov',
       'www.pa.gov',
       'www.ri.gov',
@@ -984,7 +985,6 @@ describe('sourceHostRules', () => {
       'www.sos.nd.gov',
       'www.sos.nh.gov',
       'www.stclaircountyil.gov',
-      'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
       'www.wkyt.com',
@@ -3394,6 +3394,15 @@ describe('data/precinct-maps.yaml', () => {
     expect(indiana?.expected_count).toBe(5121);
     expect(indiana?.expected_counties).toBe(92);
     expect(indiana?.replaces_2020_vtd).toBe(true);
+    const florida = precinctMapForState(maps, 'FL');
+    expect(florida).not.toBeNull();
+    expect(florida?.state_fips).toBe('12');
+    expect(florida?.dataset).toBe('fl-broward-precincts');
+    expect(florida?.county_fips_mode).toBe('fixed');
+    expect(florida?.counties).toEqual(['12011']);
+    expect(florida?.expected_count).toBe(358);
+    expect(florida?.expected_counties).toBe(1);
+    expect(florida?.replaces_2020_vtd).toBe(true);
     expect(DATA_FILE_LOADERS['precinctMaps']).toBe(loadPrecinctMaps);
   });
 
@@ -3446,6 +3455,42 @@ describe('data/precinct-maps.yaml', () => {
         'data/precinct-maps.yaml',
         PrecinctMapsSchema,
       ),
+    ).toThrow(DataFileError);
+
+    // Fixed single-county mode accepts omitted county_field with one county and rejects multiple counties.
+    const fixedEntry = {
+      state: 'FL',
+      state_fips: '12',
+      dataset: 'fl-broward-precincts',
+      edition: '2026-08-14',
+      map_year: 2024,
+      format: 'arcgis_geojson',
+      url: 'https://bcgishub.broward.org/hbm/rest/services/OpenData2/BrowardCountyVoterPrecincts_2024/FeatureServer/12',
+      source_url: 'https://www.arcgis.com/home/item.html?id=f39bdcc5156049948571772350760a3c',
+      key_field: 'NAME',
+      county_fips_mode: 'fixed',
+      label_field: 'NAME',
+      expected_count: 358,
+      expected_counties: 1,
+      counties: ['12011'],
+      replaces_2020_vtd: true,
+      max_record_count: 2000,
+      checked_on: '2026-12-27',
+    };
+    expect(() =>
+      parseYamlWith(stringify([fixedEntry]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
+    ).not.toThrow();
+    expect(() =>
+      parseYamlWith(
+        stringify([{ ...fixedEntry, expected_counties: 2, counties: ['12011', '12086'] }]),
+        'data/precinct-maps.yaml',
+        PrecinctMapsSchema,
+      ),
+    ).toThrow(DataFileError);
+    const missingCountyField: Record<string, unknown> = { ...base };
+    delete missingCountyField['county_field'];
+    expect(() =>
+      parseYamlWith(stringify([missingCountyField]), 'data/precinct-maps.yaml', PrecinctMapsSchema),
     ).toThrow(DataFileError);
 
     // Missing max_record_count for arcgis_geojson
@@ -4066,7 +4111,8 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('mi-chippewa-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
-    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(19);
+    expect(entries.map((entry) => entry.directory)).toContain('mi-menominee-directory');
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(20);
     expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
     expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');

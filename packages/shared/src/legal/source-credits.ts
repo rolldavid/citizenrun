@@ -197,4 +197,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Vermont Secretary of State, Elections Division', url: 'https://static.electionresults.vermont.gov/' },
   { name: 'Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts', url: 'https://services3.arcgis.com/' },
   { name: 'Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries', url: 'https://gisdata.in.gov/' },
+  { name: 'Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts', url: 'https://bcgishub.broward.org/' },
 ] as const;

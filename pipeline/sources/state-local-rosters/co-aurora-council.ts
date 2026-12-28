@@ -15,6 +15,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -136,6 +137,25 @@ export function parseAuroraCouncilHtml(
       continue;
     }
 
+    if (isExplicitVacancyText(rawName)) {
+      rows.push(
+        directoryRow({
+          directory: CO_AURORA_COUNCIL.key,
+          unit: { state: 'CO', name: 'Aurora', kind: 'city', county: null },
+          officeTitle,
+          bodyName,
+          seat,
+          holder: null,
+          vacant: true,
+          role,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: `${section ?? 'wards'} | ${title}`,
+          readOn: source.readOn,
+        }),
+      );
+      continue;
+    }
     if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) {
       unread.push(`${seat ?? officeTitle} | ${title}`);
       continue;

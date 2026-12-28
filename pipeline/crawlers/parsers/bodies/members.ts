@@ -190,10 +190,12 @@ function seatId(raw: string): string | null {
 const NUMBERED_MEMBER_SEAT =
   /\b(?:council[- ]?(?:member|man|woman|person|lor|or)|councilmember|alder(?:man|woman|person)|trustee|commissioner|supervisor|select(?:man|woman|person)|board\s+member|director)\s*(?:#|no\.?)\s*([0-9]{1,3}[A-Z]?)\b/i;
 
+const DIRECTIONAL_WARD = /\b(north|south|east|west|central)\s+ward\b/i;
+
 /**
  * The seat label a text states: `District 3`, `Ward 2`, `Position 8`, `Seat A` (a number, a
  * capital letter, a multi-character Roman numeral, an ordinal or a number word up to twenty with a
- * seat word), else `At Large`; null when it states neither.
+ * seat word), directional wards (`North Ward`), else `At Large`; null when it states neither.
  */
 export function seatLabelOf(text: string | null): string | null {
   if (text === null) return null;
@@ -206,6 +208,10 @@ export function seatLabelOf(text: string | null): string | null {
     const id = ORDINAL_NUMBERS[(match[1] ?? '').toLowerCase()];
     const kind = normaliseSeatKind(match[2] ?? '');
     if (kind !== null && id !== undefined) return `${capitalised(kind)} ${id}`;
+  }
+  const directionalWard = DIRECTIONAL_WARD.exec(text);
+  if (directionalWard?.[1] !== undefined) {
+    return `${capitalised(directionalWard[1])} Ward`;
   }
   const numberedMember = NUMBERED_MEMBER_SEAT.exec(text);
   if (numberedMember !== null) {

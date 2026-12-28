@@ -42,6 +42,7 @@ export const VacancyRowSchema = z.strictObject({
   end: IsoDateSchema.nullable(),
   source_url: SafeUrlSchema,
   checked_at: IsoInstantSchema,
+  quote: text(2000).nullable().optional(),
 });
 export type VacancyRow = z.infer<typeof VacancyRowSchema>;
 

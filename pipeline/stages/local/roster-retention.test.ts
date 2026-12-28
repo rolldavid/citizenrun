@@ -1079,10 +1079,30 @@ describe('roster retention helpers', () => {
     expect(resolveBareYearTermEndIso(2027, 'NJ', 'borough')).toBe('2027-01-07');
     expect(resolveBareYearTermEndIso(2027, 'WI', 'town')).toBe('2027-04-20');
     expect(resolveBareYearTermEndIso(2027, 'OR', 'special_district')).toBe('2027-06-30');
+    expect(resolveBareYearTermEndIso(2026, 'MA', 'town')).toBe('2026-06-30');
+    expect(resolveBareYearTermEndIso(2026, 'MA', 'township')).toBe('2026-06-30');
+    expect(resolveBareYearTermEndIso(2026, 'MA', 'city')).toBe('2026-12-31');
     expect(resolveBareYearTermEndIso(2027, 'ZZ', 'city')).toBeNull();
 
     // Context-aware normalizeTermEndIso and evaluateLocalTermHold avoid premature Dec 31 holds.
     expect(normalizeTermEndIso('2027', { state: 'TX', unitKind: 'city' })).toBe('2027-05-31');
+    expect(normalizeTermEndIso('2026', { state: 'MA', unitKind: 'township' })).toBe('2026-06-30');
+    expect(
+      evaluateLocalTermHold('2026', '2026-07-15', 60, { state: 'MA', unitKind: 'township' }),
+    ).toEqual({
+      status: 'held',
+      termEndedOn: '2026-06-30',
+    });
+    expect(
+      evaluateLocalTermHold('2026', '2026-12-27', 60, { state: 'MA', unitKind: 'township' }),
+    ).toEqual({
+      status: 'expired',
+    });
+    expect(
+      evaluateLocalTermHold('2026', '2026-12-27', 60, { state: 'MA', unitKind: 'city' }),
+    ).toEqual({
+      status: 'current',
+    });
     expect(
       evaluateLocalTermHold('2027', '2027-06-15', 60, { state: 'TX', unitKind: 'city' }),
     ).toEqual({

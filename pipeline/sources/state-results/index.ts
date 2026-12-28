@@ -79,6 +79,7 @@ import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia
 import { SOURCE as idResults } from './id.ts';
 import { ilCountyPdfResults } from './il-county-pdfs.ts';
 import { ilElectionStatsResults } from './il-electionstats.ts';
+import { ilLibertyTxtResults } from './il-liberty-txt.ts';
 import { ilPlatinumResults, ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
@@ -95,6 +96,7 @@ import { SOURCE as maSosResults } from './ma.ts';
 import { MD_SOURCES } from './md.ts';
 import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
+import { miCountyPdfResults, miMarquetteArchiveResults } from './mi-county-pdfs.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
 import { SOURCE as msSosResults } from './ms.ts';
@@ -203,6 +205,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     ilSbeResults,
     ilRegionalEnrResults,
     ilElectionStatsResults,
+    ilLibertyTxtResults,
     ilCountyPdfResults,
     ilPlatinumResults,
   ],
@@ -213,7 +216,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MA: [maSosResults],
   MD: MD_SOURCES,
   ME: [meSosResults],
-  MI: [miSosResults],
+  MI: [miSosResults, miCountyPdfResults, miMarquetteArchiveResults],
   MN: [mnSosResults],
   MO: [moSosResults],
   MS: [msSosResults],

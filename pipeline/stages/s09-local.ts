@@ -339,6 +339,7 @@ import {
 import { rockIsland, registerPeriod } from '../sources/state-local-rosters/il-register.ts';
 import { registerSeats } from './local/il-register.ts';
 import { illinoisTownSeats } from './local/il-townships.ts';
+import { ilCookClerkSeats } from './local/il-cook-clerk.ts';
 import {
   IL_CIRCUIT_CLERKS,
   inIllinoisClerkScope,
@@ -1147,6 +1148,7 @@ import {
   IL_COOK_OFFICIALS,
   ilCookOfficialTitle,
 } from '../sources/state-local-rosters/il-cook-officials.ts';
+import { IL_COOK_CLERK_OFFICIALS } from '../sources/state-local-rosters/il-cook-clerk.ts';
 import {
   ME_MPA_DISTRICT_ATTORNEYS,
   meMpaAnchorCounty,
@@ -1528,6 +1530,7 @@ import type {
 } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
+  VacancyRowSchema,
   isCurrentRecord,
   isRecentlyEnded,
   localHolders,
@@ -2581,6 +2584,7 @@ export type DirectoryPlacement = {
   readonly zeroYields: readonly RosterZeroYield[];
 
   readonly holdings: readonly RosterHolding[];
+  readonly vacancies: readonly VacancyRow[];
   readonly facts: readonly Fact[];
   readonly meetingRules: readonly MeetingRuleRow[];
   readonly listed: readonly ListedHolderRow[];
@@ -2969,6 +2973,7 @@ export function placeDirectoryRows(input: {
   readonly combinedOffices?: CountyCombinedOfficeIndex;
   readonly dcAncTurnover?: AncTurnoverContext;
   readonly meCertifiedNov2026Winners?: MeCertifiedNov2026Winners;
+  readonly existingHolderKeysByOffice?: ReadonlyMap<string, string>;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
@@ -3080,6 +3085,8 @@ export function placeDirectoryRows(input: {
     officesByUnit.set(office.jurisdictionKey, list);
   }
   const holdings: RosterHolding[] = [];
+  const vacancies: VacancyRow[] = [];
+  const seenVacancies = new Set<string>();
   const facts: Fact[] = [];
   const meetingRules: MeetingRuleRow[] = [];
   const listed: ListedHolderRow[] = [];
@@ -3241,6 +3248,9 @@ export function placeDirectoryRows(input: {
   const ilTowns = input.rows.some((r) => isIllinoisTownship(r.directory))
     ? illinoisTownSeats(input)
     : null;
+  const ilCookClerk = input.rows.some((r) => r.directory === IL_COOK_CLERK_OFFICIALS.key)
+    ? ilCookClerkSeats(input)
+    : null;
   const wiTowns = input.rows.some((r) => wiTownBook(r.directory)) ? wiTownSeats(input) : null;
   const townships = input.rows.some((row) => /^mn-\d{5}-townships$/.test(row.directory))
     ? townshipSeats(input)
@@ -3386,6 +3396,7 @@ export function placeDirectoryRows(input: {
         isTxTax(row.directory) ||
         row.directory === rockIsland.key ||
         isIllinoisTownship(row.directory) ||
+        row.directory === IL_COOK_CLERK_OFFICIALS.key ||
         row.directory === NJ_DCA ||
         singleCountySource(row.directory) ||
         laLegacyKeys.has(row.directory) ||
@@ -3467,6 +3478,7 @@ export function placeDirectoryRows(input: {
       townships?.get(row) ??
       ilRegister?.get(row) ??
       ilTowns?.get(row) ??
+      ilCookClerk?.get(row) ??
       wiTowns?.get(row) ??
       pa?.get(row) ??
       ms?.get(row) ??
@@ -3503,6 +3515,7 @@ export function placeDirectoryRows(input: {
         okLegacyKeys.has(row.directory) ||
         row.directory === rockIsland.key ||
         isIllinoisTownship(row.directory) ||
+        row.directory === IL_COOK_CLERK_OFFICIALS.key ||
         wiTownBook(row.directory) ||
         iaLegacyKeys.has(row.directory) ||
         row.directory.startsWith('sc-masc-') ||
@@ -3931,6 +3944,7 @@ export function placeDirectoryRows(input: {
       townships?.has(row) === true ||
       ilRegister?.has(row) === true ||
       ilTowns?.has(row) === true ||
+      ilCookClerk?.has(row) === true ||
       wiTowns?.has(row) === true ||
       pa?.has(row) === true ||
       orPcp?.has(row) === true ||
@@ -4033,7 +4047,107 @@ export function placeDirectoryRows(input: {
       }
     }
 
-    if (row.name === null) continue;
+    if (row.name === null) {
+      // Emit a dated verified vacancy record ONLY when the official source explicitly marked the seat vacant.
+      if (row.vacant === true) {
+        const effectiveSeat = effectiveDirectorySeat(row);
+        const fallbackTitleFor =
+          !exact && role === null ? fallbackExactTitles.get(row.directory) : undefined;
+        const fallbackExactTarget =
+          fallbackTitleFor !== undefined && row.office_title !== null
+            ? fallbackTitleFor(unit?.name ?? row.unit_name, row.office_title, row.seat)
+            : null;
+        let vacancyPlacement: ReturnType<typeof placeMember>;
+        if (fallbackExactTarget !== null) {
+          vacancyPlacement = exactDirectorySeat(fallbackExactTarget, unitOffices, input.records);
+        } else if (role === null) {
+          if (row.office_title !== null && titleFor !== undefined) {
+            const primary = exactDirectorySeat(
+              titleFor(row.unit_name, row.office_title, row.seat),
+              unitOffices,
+              input.records,
+            );
+            if (!('listed' in primary) || unit === undefined || unit.name === row.unit_name) {
+              vacancyPlacement = primary;
+            } else {
+              const byUnit = titleFor(unit.name, row.office_title, row.seat);
+              vacancyPlacement =
+                byUnit === null ? primary : exactDirectorySeat(byUnit, unitOffices, input.records);
+            }
+          } else {
+            vacancyPlacement = { listed: 'no_office' };
+          }
+        } else {
+          vacancyPlacement = placeMember(
+            { role, seat: effectiveSeat, title: row.office_title },
+            bodyOffices,
+            unitOffices,
+          );
+        }
+        if (
+          'listed' in vacancyPlacement &&
+          vacancyPlacement.listed === 'seat_unknown' &&
+          role === 'member' &&
+          row.seat !== null &&
+          bodyOffices.length === 1 &&
+          bodyOffices[0] !== undefined &&
+          bodyOffices[0].seats > 1 &&
+          PLACEHOLDER_BODY_OFFICE_TYPES.has(bodyOffices[0].officeTypeId) &&
+          (bodyOffices[0].label === null ||
+            bodyOffices[0].jurisdictionDistrictLabel === true ||
+            seatKey(bodyOffices[0].label) === 'at-large') &&
+          !isUnsizedBody(input.records?.get(bodyOffices[0].slug)) &&
+          input.records?.get(bodyOffices[0].slug)?.placeholder === false
+        ) {
+          const trimmedSeat = row.seat.trim();
+          const seatOrdMatch = GRADUATED_SUBDIVISION_SEAT.exec(trimmedSeat);
+          if (seatOrdMatch !== null) {
+            const token = seatOrdMatch[1];
+            const subPos = seatOrdMatch[2];
+            const seatOrd =
+              token === undefined
+                ? null
+                : /^[A-Z]$/iu.test(token)
+                  ? token.toUpperCase().charCodeAt(0) - 64
+                  : Number(token);
+            const subOrd = subPos === undefined ? null : Number(subPos);
+            if (
+              seatOrd !== null &&
+              seatOrd >= 1 &&
+              seatOrd <= bodyOffices[0].seats &&
+              (subOrd === null || (subOrd >= 1 && subOrd <= bodyOffices[0].seats))
+            ) {
+              vacancyPlacement = { slug: bodyOffices[0].slug, seat: row.seat };
+            }
+          } else if (
+            GRADUATED_NAMED_SEAT.test(trimmedSeat) &&
+            !/\b(?:county|parish|borough)\b/iu.test(trimmedSeat)
+          ) {
+            vacancyPlacement = { slug: bodyOffices[0].slug, seat: row.seat };
+          }
+        }
+        if (!('listed' in vacancyPlacement)) {
+          const seatLabel = vacancyPlacement.seat ?? row.seat;
+          const vacKey = `${vacancyPlacement.slug}|${seatLabel ?? ''}`;
+          if (!seenVacancies.has(vacKey)) {
+            seenVacancies.add(vacKey);
+            vacancies.push(
+              VacancyRowSchema.parse({
+                office_key: vacancyPlacement.slug,
+                seat_label: seatLabel,
+                start: null,
+                end: null,
+                source_url: row.source_url,
+                checked_at: checkedAt,
+                quote: row.quote,
+              }),
+            );
+            bump('directory_vacancies');
+          }
+        }
+      }
+      continue;
+    }
     bump('holders');
     telemetry.noteHolder(row.directory, row.roster_party !== undefined);
     const fallbackTitleFor =
@@ -4164,6 +4278,7 @@ export function placeDirectoryRows(input: {
       effectiveTermEnd,
       input.today,
       termEndHoldDays(row.directory),
+      unit?.state === 'MA' ? { state: 'MA', unitKind: unit.kind } : undefined,
     );
     if (rowTermHold.status === 'expired') {
       termOver ||= endedLately(effectiveTermEnd);
@@ -4760,7 +4875,22 @@ export function placeDirectoryRows(input: {
           ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
           : termEnd === null
             ? null
-            : proof,
+            : row.directory === IL_COOK_CLERK_OFFICIALS.key
+              ? {
+                  ...proof,
+                  confidence: 'low',
+                  rule_citation:
+                    row.unit_kind === 'township'
+                      ? row.office_title === 'Assessor'
+                        ? '35 ILCS 200/2-45(a); 60 ILCS 1/50-15(c)'
+                        : '60 ILCS 1/50-15(b)'
+                      : row.unit_kind === 'school_district'
+                        ? '105 ILCS 5/10-16'
+                        : row.unit_kind === 'special_district'
+                          ? '75 ILCS 16/30-10; 70 ILCS 1205/2-12; 70 ILCS 705/4a'
+                          : '65 ILCS 5/3.1-10-15',
+                }
+              : proof,
         ...(heldTermEndedOn === null
           ? {}
           : {
@@ -4797,6 +4927,7 @@ export function placeDirectoryRows(input: {
   );
   return {
     holdings,
+    vacancies,
     facts,
     meetingRules,
     attempts,
@@ -4955,6 +5086,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     read_on: row.readOn,
     ...(row.savedAt === undefined ? {} : { saved_at: row.savedAt }),
     ...(row.holder && row.asOf !== null ? { as_of: normalizeDirectoryAsOf(row) } : {}),
+    ...(row.vacant === true && row.holder === null ? { vacant: true as const } : {}),
   });
   return parsed.success ? parsed.data : null;
 }
@@ -7404,6 +7536,7 @@ type RosterOutputs = {
   readonly people: readonly BPerson[];
   readonly aliases: readonly BPersonAlias[];
   readonly officeholders: readonly BOfficeholder[];
+  readonly vacancies: readonly VacancyRow[];
   readonly facts: readonly Fact[];
   readonly meetingRules: readonly MeetingRuleRow[];
   readonly listNames: readonly ListNamesRow[];
@@ -7754,6 +7887,7 @@ async function runRosters(
     duplicates: duplicateKeys,
   });
   const holdings: RosterHolding[] = [];
+  const directoryVacancies: VacancyRow[] = [];
   if (manhattan) {
     if (manhattan.payload.kind === 'ok') {
       const placed = manhattanSeats({
@@ -9053,6 +9187,9 @@ async function runRosters(
         ? ((await loadDcAncTurnoverContext(ctx)) ?? undefined)
         : undefined;
     const placed = placeDirectoryRows({
+      ...(input.previousHolderNames !== undefined
+        ? { existingHolderKeysByOffice: input.previousHolderNames }
+        : {}),
       ...(state === 'IA'
         ? {
             iowaBlocked: iowaCountyConflicts(
@@ -9162,6 +9299,7 @@ async function runRosters(
       });
     }
     appendAll(holdings, placed.holdings);
+    appendAll(directoryVacancies, placed.vacancies);
     appendAll(facts, placed.facts);
     for (const ruleRow of placed.meetingRules) pushMeetingRule(ruleRow);
     appendAll(linkAttempts, placed.attempts);
@@ -9328,6 +9466,9 @@ async function runRosters(
       placeholderBodies: placeholderPageBodies,
       ...(winnerKeys.size > 0 ? { winnerKeys } : {}),
       ...(recentTermStarts.size > 0 ? { recentTermStarts } : {}),
+      ...(input.previousHolderNames !== undefined
+        ? { existingHolderKeysByOffice: input.previousHolderNames }
+        : {}),
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
@@ -9975,6 +10116,7 @@ async function runRosters(
 
   const leagueAndCountyFallbackKeys = new Set<string>([
     ...COUNTY_LOCAL_DIRECTORY_KEYS,
+    ...iowaDirectories.filter((s) => s.kind === 'city').map((s) => s.key),
     GA_GMA_CITIES.key,
   ]);
   const baseHoldings =
@@ -10134,7 +10276,7 @@ async function runRosters(
     partyPrecinctOffices,
     placeholderMaxSeats,
     derived,
-    vacancies: input.vacancies,
+    vacancies: [...input.vacancies, ...directoryVacancies],
     ...(waPdcKeyChanges.length > 0 ? { personKeyChanges: waPdcKeyChanges } : {}),
     ...(input.previousPeople !== undefined ? { previousPeople: input.previousPeople } : {}),
     ...(registeredPersonKeys !== undefined && registeredPersonKeys.size > 0
@@ -10438,6 +10580,7 @@ async function runRosters(
     listNames,
     listDays: afterVote.listDays,
     laterVotes: afterVote.rows,
+    vacancies: directoryVacancies,
     attempts: [...merged.attempts, ...linkAttempts, ...zeroYieldAttempts],
     capacity: pages.capacity,
     facts,
@@ -11208,6 +11351,8 @@ async function runState(
     }
     officeholders.clear();
     for (const row of rosters.officeholders) officeholders.set(row.source_key, row);
+    appendAll(vacancies, rosters.vacancies);
+    counts['vacancy_statements'] = vacancies.length;
     appendAll(facts, rosters.facts);
     if (rosters.partyConflicts && rosters.partyConflicts.length > 0) {
       appendAll(conflicts, rosters.partyConflicts);

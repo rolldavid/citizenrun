@@ -60666,17 +60666,17 @@
   publisher: 'Menominee County Clerk'
   url: https://www.ingallstonmi.gov/download/13592/2025-menominee-county-directory.pdf
   terms_url: null
-  terms_read_on: 2026-12-24
+  terms_read_on: 2026-12-27
   basis: 'Official 2025 Menominee County Directory PDF hosted by Ingallston Township. Streamed in memory and strips all addresses, phone numbers, and email addresses at parse time.'
   licence_spdx: null
   attribution: 'Menominee County Clerk'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: MI
   county_geoid: '26109'
   hosts: [www.ingallstonmi.gov]
   fetch_class: adapter
-  notes: 'Covers 14 Menominee County townships and municipalities with zero contact PII retained.'
+  notes: 'Covers 9 Menominee County commissioners, 14 townships, 2 cities, 3 villages, and 4 public school boards with printed term expirations and zero contact PII retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -62129,16 +62129,16 @@
   schedule: { none: 'Shared SmartResults parser invoked by county results adapters.' }
 
 - id: il-regional-enr
-  kind: crawl_host
+  kind: adapter
   name: 'Illinois Regional Election Results Portals (PollResults, Liberty, GBS, Platinum, County)'
   publisher: 'Illinois County Clerks and Election Commissions'
   url: https://results.gbsvote.com/manifest.json
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://results.gbsvote.com/
+  terms_read_on: 2026-12-27
   basis: 'Public official election summary reports published by Illinois county election authorities on PollResults, Liberty Systems, GBS Vote, Platinum Technology Resource, and county election portals.'
   licence_spdx: null
   attribution: 'Illinois County Clerks and Election Commissions'
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: IL
   hosts:
@@ -62151,10 +62151,10 @@
     ]
   results_host: true
   fetch_class: adapter
-  notes: 'Parses official and post-canvass Illinois county election summaries across 80 counties (33 pollresults.net Home/ElectionData JSON feeds, 13 GBS Vote, 9 Platinum Technology Resource, Hart cumulative reports, Calhoun EL45A printer streams, and county summary pages/PDFs), strictly pinning election dates and skipping refusing hosts.'
+  notes: 'Parses official and post-canvass Illinois county election summaries across 80 counties for April 2023, April 2025, and November 2026 (33 pollresults.net Home/ElectionData JSON feeds, 13 GBS Vote modern JSON and legacy ASP/GEMS HTML archives, Platinum Technology Resource PDF/HTML/JSON summaries, Hart cumulative reports, Calhoun EL45A printer streams, and county summary pages/PDFs), strictly pinning election dates and skipping unofficial or refusing hosts.'
   cadence: on_publication
   publication: { name: 'Illinois certified county election results', every_days: 730 }
-  schedule: { none: 'Read by the Illinois regional ENR results adapters.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: bond-official-statements
   kind: crawl_host
@@ -62973,27 +62973,26 @@
   credit: false
 
 - id: il-liberty-txt
-  kind: crawl_host
+  kind: adapter
   name: 'Illinois Liberty Systems County Election Results (Comma Separated Files)'
   publisher: 'Illinois County Clerks (Liberty Systems Portals)'
-  url: https://il-sangamon.accessliberty.com/pastelections.aspx
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public official county election canvass exports published by Illinois county clerks on Liberty Systems Past Elections portals.'
+  url: https://il-clark.accessliberty.com/pastelections.aspx
+  terms_url: https://il-clark.accessliberty.com/
+  terms_read_on: 2026-12-27
+  basis: 'Public official county election canvass exports published by Illinois county clerks on Liberty Systems Past Elections portals (Bureau, Christian, Clark, De Witt, Edgar, Mason, Moultrie, and Putnam counties).'
   licence_spdx: null
   attribution: 'Illinois County Clerks (Liberty Systems Portals)'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: IL
   hosts: [accessliberty.com]
   results_host: true
   certified_label: Official Canvass
   fetch_class: adapter
-  notes: 'Parses official Illinois county Liberty Systems Comma Separated Files text exports with 21-day canvass certification checks, winner name guards, and personal-data filtering.'
+  notes: 'Reads April 2023 and April 2025 Illinois county Liberty Systems Comma Separated Files text exports with multi-header support, human-readable timestamp parsing, 21-day post-canvass certification checks, winner name guards, and personal-data filtering.'
   cadence: on_publication
   publication: { name: 'Official Illinois county election canvass CSV exports', every_days: 730 }
-  schedule:
-    { none: 'Shared Illinois Liberty Systems CSV parser invoked by county results readers.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: in-enr-school-boards
   kind: crawl_host
@@ -63359,20 +63358,27 @@
   kind: crawl_host
   name: 'Florida County Election Night Reporting — Party Committee Rosters'
   publisher: 'Florida County Supervisors of Elections'
-  url: https://enr.electionsfl.org/ALA/3617/Summary/
+  url: https://enr.electionsfl.org/SAR/3659/Summary/
   terms_url: null
-  terms_read_on: 2026-12-25
-  basis: 'Public Florida county election results published by county supervisors of elections under Fla. Stat. 103.091 for four-year party executive and precinct committee terms; no personal contact fields retained.'
+  terms_read_on: 2026-12-27
+  basis: 'Public Florida county election results published by county supervisors of elections under Fla. Stat. 103.091(4) for four-year party executive and precinct committee terms (2024-12-01 through 2028-11-30); no personal contact fields retained.'
   licence_spdx: null
   attribution: 'Florida County Supervisors of Elections'
-  robots_checked_on: 2026-12-25
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: FL
   hosts: [enr.electionsfl.org]
+  robots_decisions:
+    - {
+        url: 'https://enr.electionsfl.org/SAR/3659/Summary/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
   fetch_class: adapter
-  notes: 'Reads August primary party committee contests across verified Florida county enr.electionsfl.org summary pages supporting both standard table and ResultsRow card layouts.'
+  notes: 'Verified 2026-12-27: enr.electionsfl.org/robots.txt returns 404 (no disallow rules). Reads August 2024 primary party committee contests across 25 verified Florida county enr.electionsfl.org summary pages supporting both standard table and ResultsRow card layouts.'
   cadence: monthly
-  schedule: { none: 'Read by the Florida ENR party committee roster adapter.' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: il-county-party-lookup
   kind: crawl_host
@@ -64464,15 +64470,15 @@
   url: https://platinumelectionresults.com/history/reports/summary/2025_ce/66
   terms_url: https://platinumelectionresults.com/
   terms_read_on: 2026-12-26
-  basis: Public consolidated election summary reports published for ten Illinois counties (DeKalb, Marion, Clinton, Wayne, Franklin, Pike, Randolph, Fayette, Union, Williamson) on platinumelectionresults.com.
+  basis: Public consolidated election summary reports published for eleven Illinois counties (DeKalb, Marion, Clinton, Wayne, Franklin, Pike, Randolph, Fayette, Union, Williamson, and Adams for 2025) on platinumelectionresults.com.
   licence_spdx: null
   attribution: Illinois County Clerks (Platinum Election Results)
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   hosts: [platinumelectionresults.com]
   results_host: true
   state: IL
-  notes: 'Reads April 2023 and April 2025 consolidated election summary reports (/history/reports/summary/<year>_ce/<id>) across ten verified Illinois counties; uses office-size fallback for Williamson County and keeps unmarked summaries uncertified unless explicitly marked official or backed by a signed county abstract.'
+  notes: 'Reads April 2023 and April 2025 consolidated election summary PDF reports (/history/reports/summary/<year>_ce/<id>) across eleven verified Illinois counties, stripping embedded HTML layout tags, preserving multi-seat Vote For counts, failing closed when missing seat counts are unknown, and keeping unmarked summaries uncertified unless explicitly marked official or backed by a signed county abstract.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -65536,33 +65542,30 @@
   basis: 'Official county canvass Statement of Votes Cast and summary PDFs certified by Michigan Boards of County Canvassers under MCL 168.307 and MCL 168.826 across the 53 counties without a live results portal.'
   licence_spdx: null
   attribution: 'Michigan County Clerks and Boards of County Canvassers'
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: MI
   hosts:
     [
       alconacountymi.com,
+      algercounty.gov,
       oceana.mi.us,
+      ontonagoncounty.org,
       presqueislecounty.org,
       wexfordcounty.org,
       www.alpenacounty.org,
       www.antrimcountymi.gov,
-      www.cheboygancounty.net,
-      www.gogebic.gov,
-      www.mackinaccounty.net,
       www.menomineecountymi.gov,
+      www.oscodacountymi.com,
     ]
   results_host: true
   certified_label: Official
   fetch_class: adapter
-  notes: 'Parses Dominion Statement of Votes Cast table-header PDFs and official county summary PDFs across Michigan counties without a live results portal (Alcona, Alpena, Antrim, Cheboygan, Gogebic, Mackinac, Menominee, Oceana, Presque Isle, Wexford, and peers). Verifies per-candidate precinct sums against printed Total rows, holds city contests lacking a printed Vote-For count, and aggregates multi-county school districts across all participating counties before naming winners.'
+  notes: 'Parses Dominion Statement of Votes Cast table-header PDFs and official county summary PDFs across Michigan counties without a live results portal (Alcona, Alger, Alpena, Antrim, Menominee, Oceana, Ontonagon, Oscoda, Presque Isle, Wexford, and peers). Verifies per-candidate precinct sums against printed Total rows, holds city contests lacking a printed Vote-For count, excludes robots-disallowed hosts and image-only scans, and aggregates multi-county school districts across all participating counties before naming winners.'
   cadence: on_publication
   publication:
     { name: 'Official Michigan county certified Statement of Votes Cast PDFs', every_days: 365 }
-  schedule:
-    {
-      none: 'Michigan 53-county official canvass PDF reader invoked for county-hosted election results.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: mi-county-pdfs-south
   kind: crawl_host
@@ -65571,10 +65574,10 @@
   url: https://elections.calhouncountymi.gov/November2026/docs/StatementOfVotesCast_OFFICIAL_11.12.26.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Official county canvass Statement of Votes Cast, Hart cumulative, Washtenaw archive, and Detroit odd-year municipal certified canvass PDFs under MCL 168.307 and MCL 168.826.'
+  basis: 'Official county canvass Statement of Votes Cast, Dominion summary, Hart cumulative, Washtenaw archive, and Detroit odd-year municipal certified canvass PDFs under MCL 168.307 and MCL 168.826.'
   licence_spdx: null
   attribution: 'Michigan County and City Clerks'
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: MI
   hosts:
@@ -65583,19 +65586,16 @@
       electionarchive.washtenaw.org,
       elections.calhouncountymi.gov,
       hillsdalecounty.gov,
-      www.tuscolacounty.org,
+      www.mijackson.org,
     ]
   results_host: true
   certified_label: Official
   fetch_class: adapter
-  notes: 'Companion host group for the Michigan official canvass PDF reader covering Calhoun, Hillsdale, Tuscola, Washtenaw 2022 archive, and Detroit official odd-year municipal canvass files.'
+  notes: 'Companion host group for the Michigan official canvass PDF reader covering Calhoun, Hillsdale, Jackson (2022-2026), Washtenaw 2022 archive, and Detroit official odd-year municipal canvass files.'
   cadence: on_publication
   publication:
     { name: 'Official Michigan county and municipal certified canvass PDFs', every_days: 365 }
-  schedule:
-    {
-      none: 'Michigan 53-county official canvass PDF reader invoked for county-hosted election results.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: mi-marquette-archive
   kind: crawl_host
@@ -65607,7 +65607,7 @@
   basis: 'Official public historical election archive published by the Marquette County Clerk covering 2022 through 2026 school, city, township, and county contests.'
   licence_spdx: null
   attribution: 'Marquette County Clerk'
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: MI
   hosts: [electionarchive.mqtco.org]
@@ -65616,10 +65616,7 @@
   notes: 'Reads Marquette County ElectionStats v1 HTML contest tables using th.year data-sort election dates to keep August primary nominees distinct from November general winners and extract printed seat counts.'
   cadence: on_publication
   publication: { name: 'Marquette County Clerk official election archive', every_days: 365 }
-  schedule:
-    {
-      none: 'Marquette County 2022-2026 election archive reader invoked for county election results.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: vt-sos-town-meetings
   kind: crawl_host
@@ -65929,16 +65926,16 @@
   publisher: 'New York State Library (New York State Education Department)'
   url: https://nysl.nysed.gov/find-your-public-library?field_library_type_target_id=24
   terms_url: https://www.nysed.gov/terms-of-use
-  terms_read_on: 2026-12-26
+  terms_read_on: 2026-12-27
   basis: 'Official public library directory published by the New York State Library (N.Y. Education Law § 260(2)) paired with verified official library board-of-trustees pages and verified board sizes; contains no personal contact data.'
   licence_spdx: null
   attribution: 'New York State Library (New York State Education Department)'
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: NY
   hosts: [nysl.nysed.gov]
   fetch_class: adapter
-  notes: 'Verified 2026-12-26: robots.txt on nysl.nysed.gov allows /find-your-public-library. Loads the verified 207-library discovery and size table from data/ny-libraries.json and verified board sizes in data/board-size-rules/ny-libraries.yaml.'
+  notes: 'Verified 2026-12-27: robots.txt on nysl.nysed.gov allows /find-your-public-library (168 school-district + 52 special-legislative-district entries live). Loads the verified 207-library discovery and size table from data/ny-libraries.json, 150 verified board sizes across data/board-size-rules/ny-libraries.yaml and data/board-size-rules/ny-library-districts.yaml, and 58 live-verified trustee page paths in data/official-body-paths.json.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -66898,6 +66895,26 @@
   ci_status: unknown
   state: IN
   notes: Official 2026 Voting District Boundaries ArcGIS FeatureServer (5,121 precincts across all 92 counties, last edited 2026-09-11, editingInfo.lastEditDate 1789143936101). Paginated GeoJSON query ordered by lowercase objectid (maxRecordCount 2000), keyed by county via p26_stfid because precinct names repeat across counties. Replaces 2020 Census VTDs in Indiana.
+  cadence: yearly
+  fetch_class: api
+  schedule:
+    workflow: pipeline-base.yml
+    job: base
+    cron: 23 6 20 10 *
+- id: fl-broward-precincts
+  kind: dataset
+  name: Broward County 2024 voter precincts
+  publisher: Broward County Supervisor of Elections and Broward County GIS
+  url: https://bcgishub.broward.org/hbm/rest/services/OpenData2/BrowardCountyVoterPrecincts_2024/FeatureServer/12
+  terms_url: https://www.arcgis.com/home/item.html?id=f39bdcc5156049948571772350760a3c
+  terms_read_on: 2026-12-27
+  basis: Official Broward County Supervisor of Elections and Broward County GIS open data layer publishing Broward County voter precinct boundaries (358 precincts). Public county government record with no reuse restriction; only precinct codes and polygon boundaries are read.
+  licence_spdx: null
+  attribution: Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: FL
+  notes: 'Verified 2026-12-27: bcgishub.broward.org/robots.txt returns a 404 page (no disallow rules). Official 2024 Voter Precincts ArcGIS FeatureServer layer 12 (358 precincts, A001..Z001, maxRecordCount 2000). Replaces 2020 Census VTDs in Broward County (12011) so Broward precinct committee rosters attach cleanly by precinct code.'
   cadence: yearly
   fetch_class: api
   schedule:
@@ -72195,4 +72212,30 @@
   state: WV
   notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
   cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: il-cook-clerk-officials
+  kind: crawl_host
+  name: 'Cook County Clerk — Suburban Elected Officials JSON Feed'
+  publisher: 'Cook County Clerk'
+  url: https://www.cookcountyclerkil.gov/api/ElectedOfficial/GetOfficials
+  terms_url: https://www.cookcountyclerkil.gov/
+  terms_read_on: 2026-12-27
+  basis: 'Public official Cook County Clerk election records; non-CAPTCHA public government data allowed for civic collection.'
+  licence_spdx: null
+  attribution: 'Cook County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: IL
+  county_geoid: '17031'
+  hosts: [www.cookcountyclerkil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cookcountyclerkil.gov/api/ElectedOfficial/GetOfficials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt on www.cookcountyclerkil.gov answered 200 and allows /api/ElectedOfficial/GetOfficials for User-agent *. Streams the official JSON feed transiently in memory in one GET, dropping all personal contact fields at parse, excluding village/township library trustees and expired terms, and computing exact next-vote years and Illinois statutory term-end dates for suburban Cook municipalities, townships, park districts, public library districts, fire protection districts, and school boards.'
+  cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -69,13 +69,14 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
       groups.set(row.unit_name, group);
     }
     const board = book.role === 'Selectboard';
-    const size = board ? 3 : 1;
     const officeType = board ? 'township-board' : 'township-officer';
     for (const [town, rows] of groups) {
-      const u = towns.get(unitKey(town + ' town'));
+      const size = board ? rows.length : 1;
+      if (board ? size !== 3 && size !== 5 && size !== 7 : rows.length !== 1) continue;
+      const townLookup = /\btown$/iu.test(town) ? town : town + ' town';
+      const u = towns.get(unitKey(townLookup));
       if (
         !u?.census_active ||
-        rows.length !== size ||
         input.units.filter((x) => x.source_key === u.source_key).length !== 1
       )
         continue;
@@ -99,7 +100,7 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
         !ref.district_key.startsWith('tiger:cousub:' + ref.county_geoid) ||
         ref.seats !== size ||
         ref.template_seats !== size ||
-        ref.body_size !== (board ? 3 : null) ||
+        ref.body_size !== (board ? size : null) ||
         input.blocked.has(ref.slug)
       )
         continue;

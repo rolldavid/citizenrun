@@ -66,11 +66,22 @@ describe('stated vacancies', () => {
     expect(out.counts).toEqual({ vacancies: 1 });
   });
 
-  it('the quote is the line of the stored vacant record', () => {
+  it('the quote is the line of the stored vacant record or the explicit directory quote', () => {
     const states = new Map([['zz-city', cityState()]]);
     expect(vacancyQuote(vacancyRow, states, TODAY)).toBe(QUOTE);
     expect(vacancyQuote({ ...vacancyRow, start: '2027-02-02' }, states, TODAY)).toBeNull();
     expect(vacancyQuote(vacancyRow, new Map(), TODAY)).toBeNull();
+    expect(
+      vacancyQuote(
+        {
+          ...vacancyRow,
+          source_url: 'https://example.test/municipal-directory',
+          quote: 'Town Council Seat 2 — Vacant',
+        },
+        new Map(),
+        TODAY,
+      ),
+    ).toBe('Town Council Seat 2 — Vacant');
   });
 
   it('an at-large office with every seat up counts each stated vacancy', () => {

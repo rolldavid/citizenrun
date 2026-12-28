@@ -203,3 +203,4 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Vermont Secretary of State, Elections Division: https://static.electionresults.vermont.gov/
 - Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts: https://services3.arcgis.com/
 - Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
+- Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts: https://bcgishub.broward.org/
