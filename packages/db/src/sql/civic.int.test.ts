@@ -353,6 +353,13 @@ describe('officeSummaryRows featured officeholder and live bodies', () => {
     expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
   });
 
+  it('a placeholder features no holder as if it had one seat', async () => {
+    const db = getTestDb();
+    const officeId = await heldHouseOffice(db);
+    await db.execute(sql`update offices set placeholder = true where id = ${officeId}::uuid`);
+    expect((await featuredOf(db, officeId)).featuredPersonId).toBeNull();
+  });
+
   it('the featured officeholder is null for an office whose body is listed', async () => {
     const db = getTestDb();
     await insertRecordBody(db, { congress: 'us-house', ...LISTED });

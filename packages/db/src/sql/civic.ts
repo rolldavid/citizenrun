@@ -39,6 +39,7 @@ import type { OpenSeatReason } from './open-seat.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
 import { closestContestSql, wholeElectorateSql } from './result-seat.ts';
 import { withBoundedReads } from './search.ts';
+import { seatsKnownSql } from './seats-known.ts';
 import { personTakenDown } from './taken-down.ts';
 import { visibleUser } from './visibility.ts';
 
@@ -118,7 +119,7 @@ export type OfficeSummaryRow = {
   completeness: 'complete' | 'partial' | 'minimal' | null;
   partisan: boolean | null;
   seats: number;
-  /** offices.seats_known: false when `seats` states nothing (D-1111). */
+  /** False when `seats` states nothing (D-1111): seatsKnownSql. */
   seatsKnown: boolean;
   bodySize: number | null;
   seatsUpNext: number | null;
@@ -570,7 +571,7 @@ export async function officeSummaryRows(
       : sql`(case when vi.has_issues then ${personalImpactSql(viewerId, 'o')} else ${singleImpact} end)`;
   // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next), never one whose
   // number of seats is not known (D-1111).
-  const singleSeat = sql`(o.seats_known and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
+  const singleSeat = sql`(${seatsKnownSql('o')} and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
   // D-1111: a holder whose term ended is featured with the mark, after every holder in their term
   // (D-1114), and then no longer; what such a holder said of the race for the next term no longer
   // opens the seat.
@@ -623,7 +624,7 @@ export async function officeSummaryRows(
           o.completeness as "completeness",
           o.partisan as "partisan",
           o.seats as "seats",
-          o.seats_known as "seatsKnown",
+          ${seatsKnownSql('o')} as "seatsKnown",
           o.body_size as "bodySize",
           o.seats_up_next as "seatsUpNext",
           o.vacant_seats_up_next as "vacantSeatsUpNext",

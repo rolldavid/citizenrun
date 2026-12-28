@@ -661,6 +661,21 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it('a placeholder says its number of seats is not known, unless an admin stated one', async () => {
+    const db = getTestDb();
+    const placeholder = await insertOffice(db, { placeholder: true });
+    expect(await rowFor(db, placeholder.id)).toMatchObject({ seats: 1, seatsKnown: false });
+    const stated = await insertOffice(db, {
+      placeholder: true,
+      seats: 5,
+      overrides: { seats: { value: 5 } },
+    });
+    expect(await rowFor(db, stated.id)).toMatchObject({ seats: 5, seatsKnown: true });
+    // A later edition brings the facts of the office: its number counts from then on.
+    await db.update(offices).set({ placeholder: false }).where(eq(offices.id, placeholder.id));
+    expect(await rowFor(db, placeholder.id)).toMatchObject({ seats: 1, seatsKnown: true });
+  });
+
   it('no maximum gives nulls', async () => {
     const db = getTestDb();
     const office = await insertOffice(db, { payAnnualCents: 1200000, payPeriod: 'year' });
