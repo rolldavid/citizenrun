@@ -143,7 +143,7 @@ export function FixtureScreen({
   const catalogs = useRecordCatalogs();
   const scale = scaleOf(rawTextScale);
   useEffect(() => {
-    showSharesOpen(shares === 'open' ? true : null);
+    showSharesOpen(shares === 'open');
     return () => {
       showSharesOpen(null);
     };
