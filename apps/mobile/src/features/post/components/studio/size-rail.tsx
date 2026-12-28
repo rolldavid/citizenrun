@@ -29,7 +29,13 @@ const WIDE = size.slider.track * 2;
 const ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
 
 const EDGE: ViewStyle = { position: 'absolute', left: 0 };
-const TARGET: ViewStyle = { width: size.target, alignItems: 'center' };
+// The thumb draws the focus ring, so the browser draws none of its own round the whole target.
+const TARGET: ViewStyle = {
+  width: size.target,
+  alignItems: 'center',
+  outlineStyle: 'solid',
+  outlineWidth: 0,
+};
 const THUMB: ViewStyle = {
   position: 'absolute',
   width: size.slider.thumb,

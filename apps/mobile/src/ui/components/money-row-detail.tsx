@@ -9,6 +9,7 @@ import { Button } from './button';
 import { ListRow } from './list-row';
 import { ReceiptLinks } from './receipt-links';
 import type { ReceiptLinksProps } from './receipt-links';
+import { ROW_ROOM } from './row-room';
 import { Sheet } from './sheet';
 import { Text } from './text';
 
@@ -39,7 +40,7 @@ export type MoneyRowDetailProps = {
 };
 
 // A sheet no taller than its window: what it holds gives way and scrolls.
-const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const LINE: ViewStyle = { marginTop: space.x2 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const BLOCK: ViewStyle = { marginTop: space.x3 };
@@ -114,7 +115,11 @@ export function MoneyRowDetail({
       testID={testID}
       {...(foot === undefined ? {} : { footer: foot })}
     >
-      <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCROLLER}
+        contentContainerStyle={ROW_ROOM.content}
+        showsVerticalScrollIndicator={false}
+      >
         {nameAsFiled === null ? null : (
           <Text role="meta" tone="secondary" selectable={true}>
             {nameAsFiled.label}

@@ -150,7 +150,9 @@ function Target({
         label={label}
         feedback="none"
         hover="none"
-        radius={corner}
+        // The ring stands inside the media, which cuts what leaves it, and is round where it is square.
+        radius={Math.max(corner, radius.small)}
+        ringInside={true}
         testID={testID}
         {...(href === undefined ? {} : { href })}
         {...(onPress === undefined ? {} : { onPress })}

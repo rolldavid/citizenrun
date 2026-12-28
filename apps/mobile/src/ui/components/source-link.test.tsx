@@ -133,8 +133,11 @@ describe('SourceLink', () => {
           const target = draw(ALL[state], { theme, textScale: scale }, PREVIEWS[state]);
           const name = `${state} ${theme} ${String(scale)}`;
           const line = lineOf(target, saidOf(ALL[state]));
-          // The source line: grey meta, with nothing cut from its end.
-          expect(line.style.color, name).toBe(written(color[theme].textSecondary));
+          // The source line: grey meta, dark under a pointer, with nothing cut from its end.
+          const lit = PREVIEWS[state] !== undefined;
+          expect(line.style.color, name).toBe(
+            written(lit ? color[theme].text : color[theme].textSecondary),
+          );
           expect(line.style.fontFamily, name).toBe('PlusJakartaSans-SemiBold');
           expect(window.getComputedStyle(line).whiteSpace, name).not.toBe('nowrap');
           expect(line.style.webkitLineClamp, name).toBeFalsy();
@@ -331,7 +334,7 @@ describe('SourceLink', () => {
     }
   });
 
-  it('underline under a pointer and on focus', () => {
+  it('underline and a darker line under a pointer and on focus, and no box', () => {
     setViewport(...COMPACT);
     const said = `High confidence. ${LINE}`;
     for (const theme of ['light', 'dark'] as const) {
@@ -339,14 +342,29 @@ describe('SourceLink', () => {
       expect(rest.style.textDecorationLine).toBe('');
       for (const state of ['hover', 'focus'] as const) {
         // The words themselves are underlined, line by line as they wrap, never a rule under a box.
-        const run = underlineOf(draw(ALL[state], { theme }, PREVIEWS[state]), said);
+        const target = draw(ALL[state], { theme }, PREVIEWS[state]);
+        const run = underlineOf(target, said);
         expect(run.style.textDecorationLine, state).toBe('underline');
-        expect(run.style.textDecorationColor, state).toBe(written(color[theme].textSecondary));
+        expect(run.style.textDecorationColor, state).toBe(written(color[theme].text));
+        expect(lineOf(target, said).style.color, state).toBe(written(color[theme].text));
+        for (const part of [target, ...target.querySelectorAll<HTMLElement>('*')]) {
+          expect([color.light.well, color.dark.well].map(written), state).not.toContain(
+            part.style.backgroundColor,
+          );
+        }
         expect(run.style.textDecorationThickness, state).toBe(`${String(rule.underline)}px`);
         for (const part of [run, ...run.querySelectorAll<HTMLElement>('*')]) {
           expect(part.style.borderBottomWidth, state).toBe('');
         }
       }
     }
+  });
+
+  it('a finger marks the words as a pointer does, and fills nothing', () => {
+    setViewport(...COMPACT);
+    const said = `High confidence. ${LINE}`;
+    const target = draw(STATES.high, {}, { pressed: true });
+    expect(underlineOf(target, said).style.textDecorationLine).toBe('underline');
+    expect(target.style.backgroundColor).toBe('');
   });
 });

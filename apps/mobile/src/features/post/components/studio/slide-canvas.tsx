@@ -820,6 +820,8 @@ export function SlideCanvas({
 }
 
 const PRESS: ViewStyle = { cursor: 'pointer' };
+// The slide cuts what leaves it, so its ring stands inside it.
+const RING_INSIDE: ViewStyle = { outlineOffset: -rule.focus };
 
 /** What a text slide with no words says, in the color its words would have. */
 function EmptySlide({
@@ -837,7 +839,12 @@ function EmptySlide({
   const [focused, setFocused] = useState(false);
   return (
     <View
-      style={[COVER, CENTRED, PRESS, focused ? focusRingStyle(theme, radius.none) : null]}
+      style={[
+        COVER,
+        CENTRED,
+        PRESS,
+        focused ? { ...focusRingStyle(theme, radius.tile), ...RING_INSIDE } : null,
+      ]}
       focusable={true}
       tabIndex={0}
       accessible={true}
@@ -865,6 +872,10 @@ function EmptySlide({
     </View>
   );
 }
+
+// The corners of the slide's own picture, as far inside it as the line stands.
+const KEY_LINE: ViewStyle = { borderRadius: radius.tile - rule.focusGap };
+const KEY_LINE_IN: ViewStyle = { borderRadius: radius.tile - rule.focusGap - rule.focus };
 
 /** The photo as one stop: the arrow keys place it, and plus and minus zoom it. */
 function PhotoStop({
@@ -920,12 +931,17 @@ function PhotoStop({
         <View
           style={[
             COVER,
+            KEY_LINE,
             { borderWidth: rule.focus, borderColor: fixed.studioLineKey, margin: rule.focusGap },
           ]}
           pointerEvents="none"
         >
           <View
-            style={[COVER, { borderWidth: rule.hairline, borderColor: fixed.studioLine }]}
+            style={[
+              COVER,
+              KEY_LINE_IN,
+              { borderWidth: rule.hairline, borderColor: fixed.studioLine },
+            ]}
             pointerEvents="none"
           />
         </View>

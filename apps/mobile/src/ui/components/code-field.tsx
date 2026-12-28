@@ -54,6 +54,8 @@ const BOX_FILLS: ViewStyle = { flexGrow: 1 };
 // text, caret and selection are clear. It keeps its full opacity, because a phone gives no touch
 // and no place in the accessibility tree to a view it cannot see.
 const CLEAR = 'transparent';
+// The digits a browser fills in are as clear: the page names a color for such text (SHELL_CSS).
+const FILLED_IN = { WebkitTextFillColor: CLEAR } as TextStyle;
 const OVER: TextStyle = {
   position: 'absolute',
   top: 0,
@@ -61,6 +63,7 @@ const OVER: TextStyle = {
   width: '100%',
   height: '100%',
   color: CLEAR,
+  ...FILLED_IN,
 };
 // Read out as the input's description, never drawn.
 const UNSEEN: ViewStyle = { display: 'none' };

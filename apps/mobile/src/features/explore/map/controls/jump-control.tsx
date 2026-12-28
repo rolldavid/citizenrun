@@ -35,7 +35,7 @@ const ROW: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: space.x2,
-  paddingHorizontal: space.x3,
+  paddingHorizontal: space.x2,
 };
 const NAME: ViewStyle = { flexShrink: 1 };
 
@@ -113,7 +113,7 @@ export function JumpControl({
         }}
         anchor={anchor}
         placement="below-end"
-        padded={false}
+        padded="rows"
         label={label}
         testID="explore.map-jump-menu"
       >
@@ -127,7 +127,7 @@ export function JumpControl({
               state={{ selected: each === area }}
               hover="fill"
               feedback="fill"
-              radius={radius.none}
+              radius={radius.tile}
               testID={`explore.map-jump-${each}`}
               onPress={() => {
                 setOpen(false);

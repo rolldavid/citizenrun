@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 import { Avatar } from '@/ui/components/avatar';
 import { WordSpace } from '@/ui/components/fact-row';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
+import { ROW_ROOM } from '@/ui/components/row-room';
 import { SearchField } from '@/ui/components/search-field';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -33,8 +34,13 @@ const SHEET_BODY: ViewStyle = { flex: 1, minHeight: 0 };
 const DIALOG_BODY: ViewStyle = { height: size.listRowMin * 6, flexShrink: 1, minHeight: 0 };
 // The accounts scroll under the field. Each stands on the sheet's own surface, with no card of its
 // own and no line between two.
-const ACCOUNTS: ViewStyle = { flex: 1, minHeight: 0, marginTop: space.x3 };
-const ROWS: ViewStyle = { paddingBottom: space.x4 };
+const ACCOUNTS: ViewStyle = {
+  flex: 1,
+  minHeight: 0,
+  ...ROW_ROOM.area,
+  marginTop: space.x3 + ROW_ROOM.area.marginVertical,
+};
+const ROWS: ViewStyle = { ...ROW_ROOM.content, paddingBottom: space.x4 };
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
 

@@ -19,6 +19,7 @@ import { FollowButton } from './follow-button';
 import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 import { WordSpace } from './word-space';
 
@@ -226,7 +227,6 @@ function ListRowParts({
   const press = usePressMotion('control', touch.pressed);
   const least = sizeName === 'compact' ? size.listRowCompact : size.listRowMin;
   const floating = form === 'floating';
-  const corner = floating ? radius.row : radius.none;
   const frame: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
@@ -380,7 +380,7 @@ function ListRowParts({
             label={name}
             hover="fill"
             feedback="fill"
-            radius={floating ? radius.small : radius.none}
+            outset={ROW_OUTSET}
             // The link's line stands inside the row's padding: its target reaches up to a full one.
             drawn={{ width: size.target, height: least - space.x2 * 2 }}
             testID={testID}
@@ -437,7 +437,8 @@ function ListRowParts({
       // A row card has a ground of its own, so it paints its fills itself and moves when pressed.
       hover={floating ? 'none' : 'fill'}
       feedback={floating ? (movedFromOutside ? 'none' : 'move') : 'fill'}
-      radius={corner}
+      // Inside a card its words stand on the card's own edge, and the fill reaches a little past them.
+      {...(floating ? { radius: radius.row } : { outset: ROW_OUTSET })}
       testID={testID}
     >
       {({ hovered, pressed }) => (

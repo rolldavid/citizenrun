@@ -326,7 +326,7 @@ export function ListCell({
       aria-label={t('ui.list.item', { position })}
       testID={testID}
       // The ring is the cell's own focus, whether or not the list answers its keys (DS-focus).
-      style={focused?.key === itemKey && focused.self ? focusRingStyle(theme, radius.none) : null}
+      style={focused?.key === itemKey && focused.self ? focusRingStyle(theme, radius.row) : null}
       onFocus={(event) => {
         const self = event.target === event.currentTarget;
         api?.setFocused(() => ({ key: itemKey, self }));

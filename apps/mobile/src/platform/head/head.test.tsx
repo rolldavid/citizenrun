@@ -251,10 +251,15 @@ describe('head', () => {
 
   it('the web file sets the theme-color meta tag and follows its color', () => {
     const { ThemeColor } = web.head;
-    const view = render(<ThemeColor color="#F1EFE7" />);
+    const view = render(<ThemeColor color="#F1EFE7" text="#111433" />);
     expect(themeColorMeta()?.getAttribute('content')).toBe('#F1EFE7');
-    view.rerender(<ThemeColor color="#121210" />);
+    // What a browser fills into a field takes the text's color from the page.
+    const fieldText = (): string =>
+      document.documentElement.style.getPropertyValue('--field-text').trim();
+    expect(fieldText()).toBe('#111433');
+    view.rerender(<ThemeColor color="#121210" text="#F2F4FF" />);
     expect(themeColorMeta()?.getAttribute('content')).toBe('#121210');
+    expect(fieldText()).toBe('#F2F4FF');
     view.unmount();
     expect(themeColorMeta()).toBeNull();
   });
@@ -273,7 +278,7 @@ describe('head', () => {
     const { ThemeColor, Title } = native.head;
     const view = render(
       <>
-        <ThemeColor color="#F1EFE7" />
+        <ThemeColor color="#F1EFE7" text="#111433" />
         <Title>Status · Fixture</Title>
       </>,
     );

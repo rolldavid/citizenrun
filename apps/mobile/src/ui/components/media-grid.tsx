@@ -215,16 +215,8 @@ function CanvasCellView({
               {(hovered || focused) && onHover !== undefined ? (
                 <HoverReport id={cell.id} onHover={onHover} />
               ) : null}
-              {hovered || focused || marked ? (
-                <View
-                  style={[
-                    OUTLINE,
-                    shape.corners,
-                    focused && shape.ringInside
-                      ? { borderWidth: rule.focus, borderColor: theme.color.focusRing }
-                      : { borderColor: theme.color.text },
-                  ]}
-                />
+              {(hovered || focused || marked) && !(focused && shape.ringInside) ? (
+                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.text }]} />
               ) : null}
             </View>
           )}
@@ -328,16 +320,8 @@ function PhotoCellView({
                 />
               </View>
             )}
-            {hovered || focused ? (
-              <View
-                style={[
-                  OUTLINE,
-                  shape.corners,
-                  focused && shape.ringInside
-                    ? { borderWidth: rule.focus, borderColor: theme.color.focusRing }
-                    : { borderColor: theme.color.rule },
-                ]}
-              />
+            {(hovered || focused) && !(focused && shape.ringInside) ? (
+              <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
             ) : null}
           </View>
         </HeroSourceView>
@@ -444,13 +428,13 @@ export function MediaGrid({
       ? {
           box: { width: cellWidth, aspectRatio: 1 },
           corners: squareCorners({ index, count: items.length, columns, radius: outer }),
-          ring: radius.none,
+          ring: radius.small,
           ringInside: touches,
         }
       : {
           box: { width: cellWidth, aspectRatio: CELL_RATIO },
           corners: { borderRadius: corner },
-          ring: corner,
+          ring: Math.max(corner, radius.small),
           ringInside: touches,
         };
   return (

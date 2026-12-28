@@ -97,32 +97,47 @@ function LimitRow({
       hint={`${row.place}. ${row.date}. ${row.standing}.`}
       state={{ checked: chosen }}
       haptic="selection"
-      feedback="moveAndFill"
-      hover="fill"
+      // A row has a ground of its own, so it paints its fills itself.
+      feedback="move"
+      hover="none"
       radius={radius.row}
       focusable={focusable}
       disabled={disabled}
       testID={testID}
       onPress={onChoose}
     >
-      <View style={[ROW, { backgroundColor: theme.color.bg, borderColor: edge }]}>
-        <OfficeTile illustration={row.illustration} size="lg" />
-        <View style={WORDS}>
-          <Text role="label">{row.title}</Text>
-          <Text role="caption" tone="secondary">
-            {row.place}
-          </Text>
-          <View style={DATE}>
-            <Text role="captionStrong">{row.date}</Text>
+      {({ hovered, pressed }) => (
+        <View
+          style={[
+            ROW,
+            {
+              backgroundColor: pressed
+                ? theme.color.pressedBg
+                : hovered
+                  ? theme.color.hoverBg
+                  : theme.color.bg,
+              borderColor: edge,
+            },
+          ]}
+        >
+          <OfficeTile illustration={row.illustration} size="lg" />
+          <View style={WORDS}>
+            <Text role="label">{row.title}</Text>
+            <Text role="caption" tone="secondary">
+              {row.place}
+            </Text>
+            <View style={DATE}>
+              <Text role="captionStrong">{row.date}</Text>
+            </View>
+            <Text role="caption" tone="secondary">
+              {row.standing}
+            </Text>
           </View>
-          <Text role="caption" tone="secondary">
-            {row.standing}
-          </Text>
+          <View style={[CIRCLE, { backgroundColor: theme.color.surface, borderColor: edge }]}>
+            {chosen ? <View style={[DOT, { backgroundColor: theme.color.brand }]} /> : null}
+          </View>
         </View>
-        <View style={[CIRCLE, { backgroundColor: theme.color.surface, borderColor: edge }]}>
-          {chosen ? <View style={[DOT, { backgroundColor: theme.color.brand }]} /> : null}
-        </View>
-      </View>
+      )}
     </Pressable>
   );
 }

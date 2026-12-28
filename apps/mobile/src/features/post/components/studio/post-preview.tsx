@@ -260,6 +260,7 @@ function VideoPreview({
             label={playing ? t('common:ui.video.pause') : t('common:ui.video.play')}
             feedback="none"
             radius={corner}
+            ringInside={true}
             onPress={() => {
               setPlaying(!playing);
             }}

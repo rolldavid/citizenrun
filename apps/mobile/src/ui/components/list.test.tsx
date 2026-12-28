@@ -18,7 +18,7 @@ import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { emitReselect } from '@/ui/shells/reselect';
 import { useActiveShortcuts } from '@/ui/shortcuts';
 import type { ActiveShortcut } from '@/ui/shortcuts';
-import { color, gutter, rule, size, space } from '@/ui/tokens';
+import { color, gutter, radius, rule, size, space } from '@/ui/tokens';
 
 import {
   List,
@@ -2490,13 +2490,13 @@ describe('C-List keyboard items', () => {
       act(() => {
         target.focus();
       });
-      // The ring of every control, with square corners: the cells' boxes have none.
+      // The ring of every control, with the corners of a card in a list.
       expect(target.style.outlineStyle, theme).toBe('solid');
       expect(target.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
       expect(target.style.outlineColor, theme).toBe(written(color[theme].focusRing));
       expect(target.style.outlineOffset, theme).toBe(`${String(rule.focusGap)}px`);
-      expect(target.style.borderTopLeftRadius, theme).toBe('0px');
-      expect(target.style.borderBottomRightRadius, theme).toBe('0px');
+      expect(target.style.borderTopLeftRadius, theme).toBe(`${String(radius.row)}px`);
+      expect(target.style.borderBottomRightRadius, theme).toBe(`${String(radius.row)}px`);
       // Nothing else about the cell changes, and no other cell is ringed.
       expect(target.style.backgroundColor, theme).toBe('');
       expect(target.style.paddingTop, theme).toBe('');

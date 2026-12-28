@@ -337,7 +337,7 @@ export function CardShell({
             label={box.altText}
             feedback="none"
             hover="none"
-            radius={radius.none}
+            radius={radius.small}
             testID={`${testID}-box`}
           >
             {/* The link is as large as the box it lies over. */}
