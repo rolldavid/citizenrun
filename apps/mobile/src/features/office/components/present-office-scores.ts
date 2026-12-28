@@ -500,7 +500,7 @@ export function presentResults(
   page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
   depth: OfficeDepth = officeDepthOf(office),
   /** What shares one result, in the head of its footing; undefined where it cannot be shared. */
-  shareOf?: (result: ResultView, onOpened: () => void) => ReactNode,
+  shareOf?: (result: ResultView, onStands: () => void) => ReactNode,
 ): TableProps | null {
   if (office.results.length === 0) {
     return null;

@@ -2,6 +2,7 @@
 import { MeSchema, PersonDetailSchema, PersonVoteRowPageSchema } from '@citizenrun/shared';
 import type { FeedItem } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
@@ -24,6 +25,18 @@ const SWITCH_WAIT_MS = 45_000;
 const SWITCH_EVERY_MS = 3_000;
 /** The feed pages the follower turns through before the share must be in view. */
 const TURNS = 20;
+
+/** Holds the code of the share window back until it is let go, as a slow connection does. */
+async function holdWindowCode(page: Page): Promise<() => void> {
+  const gate = Promise.withResolvers<undefined>();
+  await page.route(/\/share-window-[0-9a-f]+\.js$/u, async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  return () => {
+    gate.resolve(undefined);
+  };
+}
 
 async function sharingIsOpen(member: Member): Promise<boolean> {
   const answer = await member.context.request.get(operationPath('getMe'), {
@@ -68,6 +81,7 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
     expect(followed.ok()).toBe(true);
 
     const page = sharer.page;
+    const letWindowCome = await holdWindowCode(page);
     const listed = page.waitForResponse(
       (answer) =>
         answer.url().includes(`/v1/people/${person.id}/`) && answer.url().includes('votes'),
@@ -85,6 +99,7 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
     expect(index, 'the list has a vote that can be shared').toBeGreaterThanOrEqual(0);
     const at = String(index);
 
+    // While the window is on its way the pressed control says so, and an open vote stays open.
     // The first press: the icon of the row under the pointer, and on a phone the open vote's button.
     const receipt = page.getByTestId(votes.rowReceipt.id(at));
     if (desktop) {
@@ -92,11 +107,17 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
       const icon = page.getByTestId(votes.rowShare.id(at));
       await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1');
       await icon.click();
+      await expect(icon).toHaveAttribute('aria-busy', 'true');
+      letWindowCome();
     } else {
       await receipt.click();
       await expect(page.getByTestId(votes.detail)).toBeVisible();
       await shot(page, 'share-detail');
-      await page.getByTestId(votes.detailShare.id('share')).click();
+      const button = page.getByTestId(votes.detailShare.id('share'));
+      await button.click();
+      await expect(button).toHaveAttribute('aria-busy', 'true');
+      letWindowCome();
+      await expect(page.getByTestId(votes.detail)).toBeHidden();
     }
     await expect(page.getByTestId(share.sheet)).toBeVisible();
     await expect(page.getByTestId(share.card)).toBeVisible();

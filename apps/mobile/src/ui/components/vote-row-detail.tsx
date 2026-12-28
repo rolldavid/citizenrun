@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useSharePress } from '@/lib/shares-open';
 import { size, space } from '@/ui/tokens';
 
 import { Button, QUIET_INSET } from './button';
@@ -52,8 +53,11 @@ export type VoteRowDetailProps = {
    */
   onOpen: (url: string) => void;
   reports: readonly DetailReport[];
-  /** Shares the row. `main`: it stands first, as a button; else it is the last of the quiet ones. */
-  share: { label: string; onPress: () => void; main?: boolean } | null;
+  /**
+   * Shares the row. `main`: it stands first, as a button; else it is the last of the quiet ones.
+   * `onStands` is called once the share window stands, for one that opens it.
+   */
+  share: { label: string; onPress: () => void; onStands?: () => void; main?: boolean } | null;
   testID: string;
 };
 
@@ -89,6 +93,28 @@ const FOOT: ViewStyle = {
   gap: space.x2,
   marginHorizontal: -QUIET_INSET,
 };
+
+/** Shares the row; one that opens the share window shows that it waits while the window is on its way. */
+function ShareControl({
+  share,
+  testID,
+}: {
+  share: NonNullable<VoteRowDetailProps['share']>;
+  testID: string;
+}): JSX.Element {
+  const { waiting, press } = useSharePress(share.onPress, share.onStands);
+  return (
+    <Button
+      variant={share.main === true ? 'secondary' : 'quiet'}
+      size="sm"
+      {...(share.main === true ? { icon: 'share' as const } : {})}
+      label={share.label}
+      busy={waiting}
+      onPress={press}
+      testID={testID}
+    />
+  );
+}
 
 /** One report control as a quiet small button, in the form it arrives in. */
 function ReportButton({
@@ -158,16 +184,7 @@ export function VoteRowDetail({
     return link.href === null ? [] : [{ id: link.id, label: link.label, href: link.href }];
   });
   const shareButton =
-    share === null ? null : (
-      <Button
-        variant={share.main === true ? 'secondary' : 'quiet'}
-        size="sm"
-        {...(share.main === true ? { icon: 'share' as const } : {})}
-        label={share.label}
-        onPress={share.onPress}
-        testID={`${testID}-share`}
-      />
-    );
+    share === null ? null : <ShareControl share={share} testID={`${testID}-share`} />;
   const foot =
     reports.length === 0 && share === null ? undefined : (
       <View style={FOOT}>

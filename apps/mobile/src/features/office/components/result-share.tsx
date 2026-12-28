@@ -37,7 +37,7 @@ export function ResultShare({
   result,
   name,
   place,
-  onOpened,
+  onStands,
 }: {
   office: Pick<OfficeDetail, 'slug'>;
   result: Pick<ResultView, 'id'>;
@@ -45,14 +45,14 @@ export function ResultShare({
   name: string;
   /** In the head of the section for its newest result, or in the footing of one result. */
   place: 'section' | 'footing';
-  onOpened?: () => void;
+  onStands?: () => void;
 }): JSX.Element {
   const button = (
     <ShareButton
       target={{ type: 'result', key: result.id, path: `/office/${office.slug}` }}
       name={name}
       size="sm"
-      {...(onOpened === undefined ? {} : { onOpened })}
+      {...(onStands === undefined ? {} : { onStands })}
       testID={place === 'section' ? OFFICE_TEST_IDS.resultsShare : OFFICE_TEST_IDS.resultShare}
     />
   );

@@ -1,11 +1,13 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { useShareOffer } from '@/lib/shares-open';
 import { Icon } from '@/ui/components/icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
+import { z } from '@/ui/tokens';
 
 import { UNDER } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
@@ -14,6 +16,10 @@ import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentResults, presentTurnoutNotKnown, resultName } from './present-office-scores';
 import { canShareResult, ResultShare } from './result-share';
 import { useOfficeFrame } from './use-office-frame';
+
+// The share icon of the head reaches down to the table's card: its fill, its focus ring and its tooltip
+// are drawn over it.
+const HEAD: ViewStyle = { zIndex: z.popover };
 
 /**
  * Block 8: the past results as a table, newest first, each row opening the footing of its
@@ -31,14 +37,14 @@ export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element |
     page,
     data.depth,
     sharesOpen
-      ? (result, onOpened) =>
+      ? (result, onStands) =>
           canShareResult(office, result) ? (
             <ResultShare
               office={office}
               result={result}
               name={resultName(result, t, ctx)}
               place="footing"
-              onOpened={onOpened}
+              onStands={onStands}
             />
           ) : undefined
       : undefined,
@@ -53,19 +59,21 @@ export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element |
   const turnoutNotKnown = presentTurnoutNotKnown(office, t, ctx, data.depth);
   return (
     <View>
-      <SectionHeader
-        label={t('office:section.results')}
-        trailing={
-          newest === undefined ? null : (
-            <ResultShare
-              office={office}
-              result={newest}
-              name={resultName(newest, t, ctx)}
-              place="section"
-            />
-          )
-        }
-      />
+      <View style={HEAD}>
+        <SectionHeader
+          label={t('office:section.results')}
+          trailing={
+            newest === undefined ? null : (
+              <ResultShare
+                office={office}
+                result={newest}
+                name={resultName(newest, t, ctx)}
+                place="section"
+              />
+            )
+          }
+        />
+      </View>
       <Table
         {...table}
         reflow={true}

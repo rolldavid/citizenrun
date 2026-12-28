@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 
 import { storage } from '@/platform/storage';
 
@@ -142,24 +142,46 @@ export function setShareWindowHere(here: boolean): void {
   notify();
 }
 
+// What a control's press opened, read here and not in the hook: the React compiler takes a variable of
+// the module for one that never changes, and would read it after the press instead of before it.
+function openedBy(onPress: () => void): number | null {
+  const before = lastSeq;
+  onPress();
+  return lastSeq === before ? null : lastSeq;
+}
+
+/** How far the window of an opening has come: on its way, standing, or neither. */
+function openingState(seq: number | null): 'waits' | 'stands' | null {
+  if (seq === null || !shownNow.open || shownNow.opening?.seq !== seq) return null;
+  return windowHere ? 'stands' : 'waits';
+}
+
 export type SharePress = {
   /** From this control's press until the window stands: its code is on the way. */
   waiting: boolean;
   press: () => void;
 };
 
-/** What a share control knows of its own press. One that opens something else never waits. */
-export function useSharePress(onPress: () => void): SharePress {
+/**
+ * What a share control knows of its own press. One that opens something else never waits. `onStands`
+ * is called once the window stands: a sheet that holds the control stays, and shows the wait, until
+ * then. It is not called where the window's code never comes.
+ */
+export function useSharePress(onPress: () => void, onStands?: () => void): SharePress {
+  // The opening this control waits for, or waited for last.
   const [mine, setMine] = useState<number | null>(null);
-  const isWaiting = (): boolean =>
-    mine !== null && !windowHere && shownNow.open && shownNow.opening?.seq === mine;
-  const waiting = useSyncExternalStore(subscribe, isWaiting, isWaiting);
+  const read = (): 'waits' | 'stands' | null => openingState(mine);
+  const state = useSyncExternalStore(subscribe, read, read);
+  const tellStands = useEffectEvent(() => {
+    onStands?.();
+  });
+  useEffect(() => {
+    if (state === 'stands') tellStands();
+  }, [state]);
   const press = useCallback(() => {
-    const before = lastSeq;
-    onPress();
-    setMine(lastSeq === before ? null : lastSeq);
+    setMine(openedBy(onPress));
   }, [onPress]);
-  return { waiting, press };
+  return { waiting: state === 'waits', press };
 }
 
 /** What the window was opened from, the nearest first: a control may have left with the sheet it stood in. */

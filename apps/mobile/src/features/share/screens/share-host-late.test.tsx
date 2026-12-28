@@ -67,12 +67,15 @@ async function arrive(): Promise<void> {
   });
 }
 
+/** What a sheet that holds the control does once the window stands: it closes. */
+const close = { one: vi.fn<() => void>(), two: vi.fn<() => void>() };
+
 function Page(): JSX.Element {
   return (
     <WithTestClient>
       <ToastHost>
-        <ShareButton target={TARGET} name="one" testID="one" />
-        <ShareButton target={TARGET} name="two" testID="two" />
+        <ShareButton target={TARGET} name="one" onStands={close.one} testID="one" />
+        <ShareButton target={TARGET} name="two" onStands={close.two} testID="two" />
         <ShareHost />
       </ToastHost>
     </WithTestClient>
@@ -96,7 +99,21 @@ it('the pressed icon says that it waits, and the press goes with its page', asyn
   // On the page that stays the press is answered as the code comes, and the wait is over.
   fireEvent.click(screen.getByTestId('two'));
   expect(screen.getByTestId('two').getAttribute('aria-busy')).toBe('true');
+  expect(close.two).not.toHaveBeenCalled();
   await arrive();
   expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();
   expect(screen.getByTestId('two').getAttribute('aria-busy')).not.toBe('true');
+  expect(close.two).toHaveBeenCalledTimes(1);
+  // The press that went with its page closed nothing.
+  expect(close.one).not.toHaveBeenCalled();
+});
+
+it('a sheet that holds the control closes at once where the window is here already', async () => {
+  renderWithProviders(<Page />);
+  await arrive();
+  close.two.mockClear();
+  fireEvent.click(screen.getByTestId('two'));
+  expect(close.two).toHaveBeenCalledTimes(1);
+  expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();
+  expect(close.two).toHaveBeenCalledTimes(1);
 });

@@ -14,15 +14,15 @@ export type ShareButtonProps = Pick<
   target: ShareTarget;
   /** What is shared, for the control's name where a page holds more than one: "Share Dana Okafor". */
   name?: string;
-  /** Called as the window opens: a sheet that holds the button closes under it. */
-  onOpened?: () => void;
+  /** Called once the window stands: a sheet that holds the button closes under it. */
+  onStands?: () => void;
 };
 
 /** The share icon of a page, a card or a row: opens the share window on its thing. None while sharing is off. */
 export function ShareButton({
   target,
   name,
-  onOpened,
+  onStands,
   ...button
 }: ShareButtonProps): JSX.Element | null {
   const { t } = useTranslation('share');
@@ -32,8 +32,9 @@ export function ShareButton({
       tone="brand"
       label={name === undefined ? t('button') : t('buttonNamed', { name })}
       onPress={() => {
-        if (openShare(target)) onOpened?.();
+        openShare(target);
       }}
+      {...(onStands === undefined ? {} : { onStands })}
     />
   ) : null;
 }

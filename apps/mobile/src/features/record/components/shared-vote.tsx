@@ -19,12 +19,12 @@ export function voteShareTarget(row: RecordVoteRow): ShareTarget | null {
     : { type: 'vote', key: vote.targetKey, path: row.itemUrl };
 }
 
-/** The share control of an open vote: closes the detail as the window opens. Null while it cannot be shared. */
+/** The share control of an open vote: closes the detail once the window stands. Null while it cannot be shared. */
 export function voteShare(
   row: RecordVoteRow,
   label: string,
   close: () => void,
-): { label: string; onPress: () => void; main: true } | null {
+): { label: string; onPress: () => void; onStands: () => void; main: true } | null {
   const target = voteShareTarget(row);
   return target === null
     ? null
@@ -32,8 +32,9 @@ export function voteShare(
         label,
         main: true,
         onPress: () => {
-          if (openShare(target)) close();
+          openShare(target);
         },
+        onStands: close,
       };
 }
 
