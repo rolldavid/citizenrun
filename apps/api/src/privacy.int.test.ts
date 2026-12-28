@@ -2742,6 +2742,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
     'searchId is a server-signed token and officeId a uuid; the request log keeps the route pattern only.',
   listMyDeclarations: 'An enumerated status and an opaque cursor the server made.',
   listOfficeDeclarations: 'An opaque cursor the server made.',
+  listOfficePastHolders: 'An opaque cursor the server made.',
   listMyBookmarks: 'An opaque cursor the server made.',
   listNotifications: 'An opaque cursor and a number.',
   markNotificationsRead: 'Notification ids only.',

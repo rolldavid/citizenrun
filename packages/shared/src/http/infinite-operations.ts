@@ -18,6 +18,7 @@ export const INFINITE_OPERATIONS: readonly string[] = [
   'listOfficeCandidates',
   'listOfficeDeclarations',
   'listOfficeExecutiveActions',
+  'listOfficePastHolders',
   'listOfficePosts',
   'listOffices',
   'listPersonExecutiveActions',

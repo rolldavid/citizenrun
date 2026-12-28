@@ -30,6 +30,7 @@ export const SHRINK_ALL_ROWS = [
   'officeholders',
   'results',
   'forms',
+  'office_past_terms',
 ] as const; // forms are never retired: every live row counts
 /**
  * The files whose shrink gate only warns, for each state (PIPE-loader-gates): a load adds and corrects

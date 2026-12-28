@@ -99,6 +99,11 @@ function suffixOf(token: string | undefined): Suffix | null {
   return token === undefined ? null : (SUFFIXES.get(normalised(token)) ?? null);
 }
 
+/** The suffix a suffix column holds, `Jr.` or `3rd`; null when it is none this parser reads. */
+export function readSuffix(written: string): Suffix | null {
+  return suffixOf(written.trim());
+}
+
 function isParticle(token: string): boolean {
   return NAME_PARTICLES.has(token.toLowerCase().replace(/\./gu, ''));
 }

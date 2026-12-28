@@ -38,6 +38,7 @@ const STATE_NAMES = [
   'claimedDone',
   'owner',
   'officeholder',
+  'duty',
   'bare',
   'longText',
 ] as const;

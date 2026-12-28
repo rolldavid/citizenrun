@@ -1224,6 +1224,17 @@ legislature:
         every: 2
         first: 2022
     term_years: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+      quote: 'The General Assembly shall convene each year on the second Wednesday of January.'
+      citation: 'Ill. Const. art. IV, sec. 5(a)'
     term_limit_terms: null
     partisan:
       value: true
@@ -1290,6 +1301,17 @@ legislature:
       source_url: 'https://ilga.gov/commission/lrb/con4.htm'
       quote: '(b) Each Legislative District shall be divided into two Representative Districts. In 1982 and every two years thereafter one Representative shall be elected from each Representative District for a term of two years.'
       citation: 'Ill. Const. art. IV, sec. 2(b)'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+      quote: 'The General Assembly shall convene each year on the second Wednesday of January.'
+      citation: 'Ill. Const. art. IV, sec. 5(a)'
     term_limit_terms: null
     partisan:
       value: true

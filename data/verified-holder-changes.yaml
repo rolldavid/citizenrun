@@ -315,3 +315,468 @@
   verified_on: 2026-12-27
   next_look: 2027-05-04
   notes: 'Ward seats receive no interim appointee under D.C. Code § 1-204.01(d)(1); Ward 4 sits empty from January 2, 2027 until the April 6, 2027 special election winner is certified (tentatively May 4, 2027).'
+
+# --- California (Los Angeles June/November 2026 winners + Council District 4 vacancy) ---
+
+- id: ca-2026-los-angeles-mayor
+  state: CA
+  kind: regular_winner
+  office_slug: ca-los-angeles-city-mayor-of-los-angeles
+  seat_label: null
+  holder_name: 'Nithya Raman'
+  party: null
+  effective_on: 2026-12-14
+  term_end: 2030-12-09
+  until: null
+  source_url: https://results.lavote.gov/text-results/4348
+  quote: 'LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Mayor Candidate(s) Votes Percent NITHYA RAMAN (N) 617,168 54.94%'
+  rule_citation: 'Los Angeles County official results, election of 3 November 2026'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 general municipal winner; confirmed on https://mayor.lacity.gov/.'
+
+- id: ca-2026-los-angeles-attorney
+  state: CA
+  kind: regular_winner
+  office_slug: ca-los-angeles-city-attorney
+  seat_label: null
+  holder_name: 'Marissa Roy'
+  party: null
+  effective_on: 2026-12-14
+  term_end: 2030-12-09
+  until: null
+  source_url: https://results.lavote.gov/text-results/4348
+  quote: 'LOS ANGELES CITY GENERAL MUNICIPAL ELECTION City Attorney Candidate(s) Votes Percent MARISSA ROY (N) 713,139 68.56%'
+  rule_citation: 'Los Angeles County official results, election of 3 November 2026'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 general municipal winner; term begins second Monday in December 2026.'
+
+- id: ca-2026-los-angeles-controller
+  state: CA
+  kind: regular_winner
+  office_slug: ca-los-angeles-city-controller
+  seat_label: null
+  holder_name: 'Kenneth Mejia'
+  party: null
+  effective_on: 2026-12-14
+  term_end: 2030-12-09
+  until: null
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: 'LOS ANGELES CITY PRIMARY NOMINATING ELECTION Controller Candidate(s) Votes Percent KENNETH MEJIA (N) 473,226 63.02%'
+  rule_citation: 'Los Angeles County official results, election of 2 June 2026'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Re-elected outright in the June 2, 2026 primary nominating election with 63.02% of votes cast.'
+
+- id: ca-2026-los-angeles-council-3
+  state: CA
+  kind: regular_winner
+  office_slug: ca-los-angeles-city-council-member-district-3
+  seat_label: null
+  holder_name: 'Barri Worth Girvan'
+  party: null
+  effective_on: 2026-12-14
+  term_end: 2030-12-09
+  until: null
+  source_url: https://results.lavote.gov/text-results/4348
+  quote: 'LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the City Council, 3rd District Candidate(s) Votes Percent BARRI WORTH GIRVAN (N) 36,506 51.77%'
+  rule_citation: 'Los Angeles County official results, election of 3 November 2026'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 general municipal winner for Council District 3.'
+
+- id: ca-2026-los-angeles-council-9
+  state: CA
+  kind: regular_winner
+  office_slug: ca-los-angeles-city-council-member-district-9
+  seat_label: null
+  holder_name: 'Jose Ugarte'
+  party: null
+  effective_on: 2026-12-14
+  term_end: 2030-12-09
+  until: null
+  source_url: https://results.lavote.gov/text-results/4348
+  quote: 'LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the City Council, 9th District Candidate(s) Votes Percent JOSE UGARTE (N) 19,591 50.08%'
+  rule_citation: 'Los Angeles County official results, election of 3 November 2026'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Certified November 3, 2026 general municipal winner for Council District 9.'
+
+- id: ca-2026-los-angeles-council-4-vacancy
+  state: CA
+  kind: vacancy
+  office_slug: ca-los-angeles-city-council-member-district-4
+  seat_label: null
+  holder_name: null
+  party: null
+  effective_on: 2026-12-14
+  term_end: null
+  until: null
+  source_url: https://results.lavote.gov/text-results/4348
+  quote: 'LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Mayor Candidate(s) Votes Percent NITHYA RAMAN (N) 617,168 54.94%'
+  rule_citation: 'Los Angeles County official results, election of 3 November 2026'
+  verified_on: 2026-12-28
+  next_look: 2027-01-08
+  notes: 'Council District 4 fell vacant on December 14, 2026 when its member assumed the office of Mayor; re-check on January 8, 2027 for official special-election order.'
+
+# --- Texas (Austin 5 council winners effective January 6, 2027; Corpus Christi 9 winners effective January 11, 2027) ---
+
+- id: tx-2026-austin-council-1
+  state: TX
+  kind: regular_winner
+  office_slug: tx-austin-city-council-member-district-1
+  seat_label: null
+  holder_name: 'Misael Ramos'
+  party: null
+  effective_on: 2027-01-06
+  term_end: 2031-01-06
+  until: null
+  source_url: https://services.austintexas.gov/edims/document.cfm?id=487863
+  quote: 'RESOLUTION NO. 20261221-001: declares that the following persons are declared elected and may qualify for the office indicated for terms that begin January 6, 2027: City Council Member District 1 Misael Ramos.'
+  rule_citation: 'Austin City Council Resolution No. 20261221-001 (adopted December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'December 12, 2026 runoff winner (3,468 votes); term begins January 6, 2027.'
+
+- id: tx-2026-austin-council-3
+  state: TX
+  kind: regular_winner
+  office_slug: tx-austin-city-council-member-district-3
+  seat_label: null
+  holder_name: 'José Velásquez'
+  party: null
+  effective_on: 2027-01-06
+  term_end: 2031-01-06
+  until: null
+  source_url: https://services.austintexas.gov/edims/document.cfm?id=487863
+  quote: 'RESOLUTION NO. 20261221-001: declares that the following persons are declared elected and may qualify for the office indicated for terms that begin January 6, 2027: City Council Member District 3 José Velásquez.'
+  rule_citation: 'Austin City Council Resolution No. 20261221-001 (adopted December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'December 12, 2026 runoff winner (1,533 votes); term begins January 6, 2027.'
+
+- id: tx-2026-austin-council-5
+  state: TX
+  kind: regular_winner
+  office_slug: tx-austin-city-council-member-district-5
+  seat_label: null
+  holder_name: 'Ryan Alter'
+  party: null
+  effective_on: 2027-01-06
+  term_end: 2031-01-06
+  until: null
+  source_url: https://services.austintexas.gov/edims/document.cfm?id=487863
+  quote: 'RESOLUTION NO. 20261221-001: declares that the following persons are declared elected and may qualify for the office indicated for terms that begin January 6, 2027: City Council Member District 5 Ryan Alter.'
+  rule_citation: 'Austin City Council Resolution No. 20261221-001 (adopted December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'December 12, 2026 runoff winner (3,454 votes); term begins January 6, 2027.'
+
+- id: tx-2026-austin-council-8
+  state: TX
+  kind: regular_winner
+  office_slug: tx-austin-city-council-member-district-8
+  seat_label: null
+  holder_name: 'Selena Xie'
+  party: null
+  effective_on: 2027-01-06
+  term_end: 2031-01-06
+  until: null
+  source_url: https://services.austintexas.gov/edims/document.cfm?id=485624
+  quote: 'RESOLUTION NO. 20261117-002: declares that the following persons are declared elected and may qualify for the office indicated for terms that begin January 6, 2027: City Council Member District 8 Selena Xie.'
+  rule_citation: 'Austin City Council Resolution No. 20261117-002 (adopted November 17, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'November 3, 2026 general municipal winner; term begins January 6, 2027.'
+
+- id: tx-2026-austin-council-9
+  state: TX
+  kind: regular_winner
+  office_slug: tx-austin-city-council-member-district-9
+  seat_label: null
+  holder_name: 'Zohaib "Zo" Qadri'
+  party: null
+  effective_on: 2027-01-06
+  term_end: 2031-01-06
+  until: null
+  source_url: https://services.austintexas.gov/edims/document.cfm?id=485624
+  quote: 'RESOLUTION NO. 20261117-002: declares that the following persons are declared elected and may qualify for the office indicated for terms that begin January 6, 2027: City Council Member District 9 Zohaib "Zo" Qadri.'
+  rule_citation: 'Austin City Council Resolution No. 20261117-002 (adopted November 17, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'November 3, 2026 general municipal winner (21,019 votes); term begins January 6, 2027.'
+
+- id: tx-2026-corpus-christi-mayor
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-mayor
+  seat_label: null
+  holder_name: 'Paulette M. Guajardo'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: declares elected for the December 12, 2026 Runoff Election — Mayor: Paulette M. Guajardo (15,304 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; 2026-2028 Council swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-at-large-scott
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'At Large'
+  holder_name: 'Mark Scott'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), preamble: Whereas, by Ordinance No. 034052 on November 17, 2026, the City Council declared that Mark Scott was elected to At Large Council Member.'
+  rule_citation: 'Corpus Christi Ordinances No. 034052 and No. 034079'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Elected outright in the November 3, 2026 general election; swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-at-large-mendoza
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'At Large'
+  holder_name: 'Merida Nardone Mendoza'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: At Large Council Member: Merida Nardone Mendoza (15,478 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-at-large-miller
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'At Large'
+  holder_name: 'Michael Miller'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: At Large Council Member: Michael Miller (15,301 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-district-1
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'District 1'
+  holder_name: 'Tracy McCall'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: Council Member District One: Tracy McCall (2,219 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-district-2
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'District 2'
+  holder_name: 'Laura Flores Commons'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: Council Member District Two: Laura Flores Commons (3,360 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-district-3
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'District 3'
+  holder_name: 'Robert Rocha'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: Council Member District Three: Robert Rocha (2,772 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-district-4
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'District 4'
+  holder_name: 'Dan Herrington'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: Council Member District Four: Dan Herrington (3,292 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; swearing-in scheduled January 11, 2027.'
+
+- id: tx-2026-corpus-christi-council-district-5
+  state: TX
+  kind: regular_winner
+  office_slug: tx-corpus-christi-city-governing-body
+  seat_label: 'District 5'
+  holder_name: 'David Pena'
+  party: null
+  effective_on: 2027-01-11
+  term_end: 2029-01-09
+  until: null
+  source_url: https://www.corpuschristitx.gov/media/xhkn4eqd/034079-ord-2026-12-21-1.pdf
+  quote: 'Ordinance No. 034079 (passed December 21, 2026), Section 4: Council Member District Five: David Pena (4,449 votes).'
+  rule_citation: 'Corpus Christi Ordinance No. 034079 (passed December 21, 2026)'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Spelling verified directly from scanned Ordinance No. 034079; swearing-in scheduled January 11, 2027.'
+
+# --- Michigan (Grand Rapids 7 November 2026 winners effective January 1, 2027) ---
+
+- id: mi-2026-grand-rapids-comptroller
+  state: MI
+  kind: regular_winner
+  office_slug: mi-grand-rapids-city-comptroller
+  seat_label: null
+  holder_name: 'David Bulkowski'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.grandrapidsmi.gov/media/2lsg0mmh/november-2026-election-results.pdf
+  quote: 'Grand Rapids City Comptroller: David Bulkowski 33,668 (56.8%), Max Frantz 24,489 (41.32%).'
+  rule_citation: 'Grand Rapids City Clerk official November 2026 election results; City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Four-year term begins January 1, 2027 under the Grand Rapids City Charter.'
+
+- id: mi-2026-grand-rapids-commissioner-ward-1
+  state: MI
+  kind: regular_winner
+  office_slug: mi-grand-rapids-city-city-commissioner-ward-1-gubernatorial-year-seat
+  seat_label: null
+  holder_name: 'Lindsey Perez-Plescher'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.grandrapidsmi.gov/media/2lsg0mmh/november-2026-election-results.pdf
+  quote: 'Grand Rapids City Ward 1 Commissioner: Lindsey Perez-Plescher 12,353 (65.29%), Steve Tibbe 6,272 (33.15%).'
+  rule_citation: 'Grand Rapids City Clerk official November 2026 election results; City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Four-year term begins January 1, 2027 under the Grand Rapids City Charter.'
+
+- id: mi-2026-grand-rapids-commissioner-ward-2
+  state: MI
+  kind: regular_winner
+  office_slug: mi-grand-rapids-city-city-commissioner-ward-2-gubernatorial-year-seat
+  seat_label: null
+  holder_name: 'Lisa Knight'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.grandrapidsmi.gov/media/2lsg0mmh/november-2026-election-results.pdf
+  quote: 'Grand Rapids City Ward 2 Commissioner: Lisa Knight 13,559 (59.06%), Bryan Cody 9,145 (39.83%).'
+  rule_citation: 'Grand Rapids City Clerk official November 2026 election results; City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Four-year term begins January 1, 2027 under the Grand Rapids City Charter.'
+
+- id: mi-2026-grand-rapids-commissioner-ward-3
+  state: MI
+  kind: regular_winner
+  office_slug: mi-grand-rapids-city-city-commissioner-ward-3-gubernatorial-year-seat
+  seat_label: null
+  holder_name: 'Kelsey Perdue'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2030-12-31
+  until: null
+  source_url: https://www.grandrapidsmi.gov/media/2lsg0mmh/november-2026-election-results.pdf
+  quote: 'Grand Rapids City Ward 3 Commissioner: Kelsey Perdue 16,957 (97.45%).'
+  rule_citation: 'Grand Rapids City Clerk official November 2026 election results; City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Four-year term begins January 1, 2027 under the Grand Rapids City Charter.'
+
+- id: mi-2026-grand-rapids-library-boston
+  state: MI
+  kind: regular_winner
+  office_slug: mi-grand-rapids-city-public-library-commissioner
+  seat_label: null
+  holder_name: 'Kelly Boston'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2032-12-31
+  until: null
+  source_url: https://www.grandrapidsmi.gov/media/2lsg0mmh/november-2026-election-results.pdf
+  quote: 'Grand Rapids City Library Board 6 Year Term: Kelly Boston 41,406 (34.29%), Maggie Johnson 41,214 (34.13%), Gregory Garner 36,327 (30.08%).'
+  rule_citation: 'Grand Rapids City Clerk official November 2026 election results; City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Six-year term on the seven-member Grand Rapids Public Library Board beginning January 1, 2027.'
+
+- id: mi-2026-grand-rapids-library-johnson
+  state: MI
+  kind: regular_winner
+  office_slug: mi-grand-rapids-city-public-library-commissioner
+  seat_label: null
+  holder_name: 'Maggie Johnson'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2032-12-31
+  until: null
+  source_url: https://www.grandrapidsmi.gov/media/2lsg0mmh/november-2026-election-results.pdf
+  quote: 'Grand Rapids City Library Board 6 Year Term: Kelly Boston 41,406 (34.29%), Maggie Johnson 41,214 (34.13%), Gregory Garner 36,327 (30.08%).'
+  rule_citation: 'Grand Rapids City Clerk official November 2026 election results; City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Six-year term on the seven-member Grand Rapids Public Library Board beginning January 1, 2027.'
+
+- id: mi-2026-grand-rapids-library-garner
+  state: MI
+  kind: regular_winner
+  office_slug: mi-grand-rapids-city-public-library-commissioner
+  seat_label: null
+  holder_name: 'Gregory Garner'
+  party: null
+  effective_on: 2027-01-01
+  term_end: 2032-12-31
+  until: null
+  source_url: https://www.grandrapidsmi.gov/media/2lsg0mmh/november-2026-election-results.pdf
+  quote: 'Grand Rapids City Library Board 6 Year Term: Kelly Boston 41,406 (34.29%), Maggie Johnson 41,214 (34.13%), Gregory Garner 36,327 (30.08%).'
+  rule_citation: 'Grand Rapids City Clerk official November 2026 election results; City Charter'
+  verified_on: 2026-12-28
+  next_look: 2027-01-15
+  notes: 'Six-year term on the seven-member Grand Rapids Public Library Board beginning January 1, 2027.'

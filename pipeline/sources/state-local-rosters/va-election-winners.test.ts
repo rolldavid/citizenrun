@@ -1295,4 +1295,36 @@ describe('over-capacity special-election boards and vacated-class holdback', () 
       'Maphis M. Oswald',
     ]);
   });
+
+  it('assigns 2028-12-31 term ends to two-year full-turnover Virginia town councils elected in both 2024 and 2026', () => {
+    const herndonFiles = [
+      makeFile('2024-November-General', '2024-11-05', [
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Avery Old', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Bailey Old', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Casey Old', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Devon Old', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Ellis Old', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Finley Old', 6),
+      ]),
+      makeFile('2026-November-General', '2026-11-03', [
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Avery New', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Bailey New', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Casey New', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Devon New', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Ellis New', 6),
+        row('FAIRFAX COUNTY', 'HERNDON', 'Member Town Council (Town of Herndon)', 'Finley New', 6),
+      ]),
+    ];
+
+    const roster = buildVirginiaWinnersRoster({
+      readOn: '2027-01-02',
+      vacatedHolds: [],
+      generalFiles: herndonFiles,
+    });
+    const herndon = findRows(roster.rows, 'Herndon', 'Town Council', 'town');
+    expect(herndon).toHaveLength(6);
+    expect(herndon.every((r) => r.termStart === '2027-01-01' && r.termEnd === '2028-12-31')).toBe(
+      true,
+    );
+  });
 });

@@ -23,6 +23,7 @@ import {
   text,
 } from './common.ts';
 import type { FieldMetaRow } from './common.ts';
+import { BHolderRoleSchema, HOLDER_ROLES_MAX } from './holder-roles.ts';
 import { BUnnamedSeatSchema, UNNAMED_SEATS_MAX } from './unnamed-seats.ts';
 
 /** A value is proved by an entry with a source URL; no value, no entry. */
@@ -796,6 +797,9 @@ const BOfficeholderObject = z.strictObject({
   cash_on_hand_cents: z.int().min(0).nullable(),
   cash_as_of: IsoDateSchema.nullable(),
   cash_source_url: SafeUrlSchema.nullable(),
+  // From PEOPLE_OVER_TIME_REVISION: the roles inside the body. Absent and null both mean that none is
+  // on file, never that the holder has none.
+  roles: z.array(BHolderRoleSchema).min(1).max(HOLDER_ROLES_MAX).nullable().optional(),
   // The proof of the holder, since, term_end, term_ended_on, not_running and term_limited only (D-944, D-945, D-942 O-A, D-1111); defaulted like term_end.
   field_meta: HolderMetaMapSchema.refine(
     (m) => Object.keys(m).every((key) => OFFICEHOLDER_META_KEYS.has(key)),

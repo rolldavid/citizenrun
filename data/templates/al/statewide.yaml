@@ -1316,6 +1316,14 @@ legislature:
       source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
       quote: 'The terms of office of the senators and representatives shall commence on the day after the general election at which they are elected, and expire on the day after the general election held in the fourth year after their election, except as otherwise provided in this Constitution.'
       citation: 'Ala. Const. § 46(a)'
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+      quote: 'The terms of office of the senators and representatives shall commence on the day after the general election at which they are elected, and expire on the day after the general election held in the fourth year after their election, except as otherwise provided in this Constitution.'
+      citation: 'Ala. Const. § 46(a)'
     term_limit_terms: null
     partisan:
       value: true
@@ -1373,6 +1381,14 @@ legislature:
         first: 2022
     term_years:
       value: 4
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+      quote: 'The terms of office of the senators and representatives shall commence on the day after the general election at which they are elected, and expire on the day after the general election held in the fourth year after their election, except as otherwise provided in this Constitution.'
+      citation: 'Ala. Const. § 46(a)'
+    term_start:
+      value:
+        kind: 'days_after_election'
+        days: 1
+        nth_weekday: null
       source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
       quote: 'The terms of office of the senators and representatives shall commence on the day after the general election at which they are elected, and expire on the day after the general election held in the fourth year after their election, except as otherwise provided in this Constitution.'
       citation: 'Ala. Const. § 46(a)'

@@ -281,6 +281,15 @@ export const REVIEWED_RETURNS = [
     fetchedAt: '2026-12-22T20:00:00.000Z',
   },
   {
+    state: 'MN',
+    source: 'mn-sos-results',
+    name: 'mn-sos-results-files-2026-localprct.txt',
+    date: '2026-11-03',
+    url: 'https://electionresultsfiles.sos.mn.gov/20261103/localprct.txt',
+    sha256: '7e87c4104c3acd08066f68562869c3894bceeccc816d60a02d6877219aecc7a6',
+    fetchedAt: '2026-12-22T20:00:00.000Z',
+  },
+  {
     state: 'NE',
     source: 'ne-sos-results',
     name: 'ne-sos-results-exports-2026-media.csv',
