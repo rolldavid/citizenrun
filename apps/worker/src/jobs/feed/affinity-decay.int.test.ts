@@ -131,7 +131,7 @@ describe('J-affinity.decay', () => {
     expect(await weightOf(db, user.id, 'schools')).toBeCloseTo(0.4802, 6);
   });
 
-  it('batches of 5,000', { timeout: 120_000 }, async () => {
+  it('more users than one batch holds', { timeout: 120_000 }, async () => {
     const db = getTestDb();
     const count = AFFINITY_DECAY_BATCH + 1;
     const made = await db
