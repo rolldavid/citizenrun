@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { LIMITS } from '../policy/limits.ts';
 import { OfficeSummarySchema } from './civic.ts';
 import { MediaSchema, pageSchema } from './common.ts';
-import { SharedThingSchema } from './shares.ts';
+import { SharedThingSchema } from './shared-thing.ts';
 import { optionalText } from './text-input.ts';
 import { UserSummarySchema } from './users.ts';
 

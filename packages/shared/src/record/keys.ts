@@ -5,11 +5,8 @@
 // parsed from its fixed parts.
 import { sha256Hex } from '../bundle/sha256.ts';
 import { kebab } from '../bundle/slug.ts';
-import {
-  EXECUTIVE_ACTION_KEY_MAX,
-  EXECUTIVE_ACTION_KINDS,
-} from '../bundle/records-executive-schemas.ts';
-import type { ExecutiveActionKind } from '../bundle/records-executive-schemas.ts';
+import { EXECUTIVE_ACTION_KEY_MAX, EXECUTIVE_ACTION_KINDS } from '../bundle/executive-kinds.ts';
+import type { ExecutiveActionKind } from '../bundle/executive-kinds.ts';
 import { STATE_CODES } from '../constants/geo.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { CLAIM_KINDS } from './vocab.ts';

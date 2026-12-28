@@ -8,6 +8,8 @@ import {
   text,
 } from './common.ts';
 
+export * from './host-pattern.ts';
+
 export const CentsSchema = z.int().min(-Number.MAX_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER);
 export const NonNegCentsSchema = z.int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const FecCommitteeIdSchema = z.string().regex(/^C\d{8}$/);
@@ -58,10 +60,6 @@ export const HostPatternSchema = z
   .string()
   .max(253)
   .regex(/^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/); // a host, or *.<domain> for its subdomains
-/** True when `host` equals the pattern, or, for a `*.<domain>` pattern, ends in `.<domain>`; `<domain>` itself matches only when it is listed as its own pattern. The one matcher for official_hosts. */
-export function hostMatchesPattern(pattern: string, host: string): boolean {
-  return pattern.startsWith('*.') ? host.endsWith(pattern.slice(1)) : host === pattern;
-}
 export const RubricPhraseSchema = text(120).refine(
   (s) => !/^would\b/i.test(s),
   'a phrase begins without "would"',

@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts'; // L-links
 import { startsAfter } from '../freshness/part-day.ts';
 import { PartDaySchema } from './part-day.ts';
+import { ConfidenceSchema, DERIVED_RULES, STATED_BY } from './value-shapes.ts';
+
+export * from './value-shapes.ts';
 
 export const BUNDLE_SCHEMA_VERSION = 1;
 /** Raised for each additive change: a new file or a new field. r0 first, r1 adds results, power_phrases and search_synonyms, r2 adds forms;
@@ -84,44 +87,15 @@ export const SafeUrlSchema = z
   .url({ protocol: /^https$/ })
   .max(SOURCE_URL_MAX)
   .refine((u) => parseSafeUrl(u, SOURCE_URL_MAX) !== null, 'not a safe URL'); // the one safe-URL check, L-links (D-474, D-536); links are https only
-export const IsoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const LocalTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/); // 24-hour HH:MM
 export const IsoInstantSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
 export const StateCodeSchema = z.string().regex(/^[A-Z]{2}$/);
 export const PartySchema = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/); // party key
-export const ConfidenceSchema = z.enum(['high', 'medium', 'low']);
 export const IanaZoneSchema = z
   .string()
   .max(64)
   .regex(/^[A-Za-z]+(\/[A-Za-z0-9_+-]+)+$/);
 export const Hex64Schema = z.string().regex(/^[0-9a-f]{64}$/);
-export const LevelSchema = z.enum(['local', 'county', 'state', 'federal', 'special']);
-export const ElectionKindSchema = z.enum([
-  'primary',
-  'general',
-  'primary_runoff',
-  'general_runoff',
-  'special',
-  'retention',
-]);
-export const TrackSchema = z.enum([
-  'party_primary',
-  'independent',
-  'nonpartisan',
-  'write_in',
-  'incumbent',
-]);
-export const TurnoutClassSchema = z.enum([
-  'presidential_general',
-  'midterm_general',
-  'odd_year_general',
-  'primary',
-  'standalone_local',
-  'odd_year_statewide',
-  'spring_local',
-  'spring_with_presidential_primary',
-  'runoff',
-]);
 export const BallotLineSchema = z
   .string()
   .regex(/^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$/); // L-ballot-line
@@ -139,13 +113,6 @@ export const FieldConflictSchema = z.strictObject({
   checked_at: IsoInstantSchema,
 });
 
-/** The rules a derived value is worked out by (D-942 O-A). */
-export const DERIVED_RULES = [
-  'result_cycle',
-  'result_winner',
-  'no_filing_after_close',
-  'term_count',
-] as const;
 export const DerivedRuleSchema = z.enum(DERIVED_RULES);
 
 /** The mark of a value worked out from sourced rows by a stated rule: the rule and the source keys of its inputs (D-942 O-A). */
@@ -153,9 +120,6 @@ export const DerivedMarkSchema = z.strictObject({
   rule: DerivedRuleSchema,
   inputs: z.array(SourceKeySchema).min(1).max(10),
 });
-
-/** What says the day of a list: the list itself, or the file it is in, which can only be younger. */
-export const STATED_BY = ['printed', 'file'] as const;
 
 /** The stored proof of one field value, with the optional keys rule_citation, population_source, population_year, second_source_url, conflict and derived (D-439, D-944, D-942 O-A), and for a holder's name stated_on and stated_by. */
 export const FieldMetaRowSchema = z

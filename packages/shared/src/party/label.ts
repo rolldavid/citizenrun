@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IsoDateSchema } from '../bundle/common.ts';
+import { IsoDateSchema } from '../bundle/value-shapes.ts';
 import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily } from '../freshness/targets.ts';
 import { sendableAddress } from '../schemas/source-address.ts';

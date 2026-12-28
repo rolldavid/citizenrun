@@ -1,6 +1,7 @@
 // L-record-source-hosts: the hosts a cited page must be on, per dispute target.
 import type { z } from 'zod';
-import { hostMatchesPattern, type RecordTargetTypeSchema } from '../bundle/kinds-common.ts';
+import { hostMatchesPattern } from '../bundle/host-pattern.ts';
+import type { RecordTargetTypeSchema } from '../bundle/kinds-common.ts';
 import { parseSafeUrl } from '../policy/links.ts';
 
 /** `docquery.fec.gov` exactly, or `*.leg.wa.gov` for the subdomains of leg.wa.gov, not leg.wa.gov itself. */

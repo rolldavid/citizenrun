@@ -6,7 +6,7 @@ import {
   LevelSchema,
   TrackSchema,
   TurnoutClassSchema,
-} from '../bundle/common.ts';
+} from '../bundle/value-shapes.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
 import {
   CONTACT_KINDS,

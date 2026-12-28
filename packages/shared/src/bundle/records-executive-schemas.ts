@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema, text } from './common.ts';
+import { EXECUTIVE_ACTION_KEY_MAX, EXECUTIVE_ACTION_KINDS } from './executive-kinds.ts';
+import type { ExecutiveActionKind } from './executive-kinds.ts';
 import {
   FamilyIdSchema,
   IssueIdSchema,
@@ -10,24 +12,11 @@ import {
   RubricVersionSchema,
 } from './kinds-common.ts';
 
+export * from './executive-kinds.ts';
+
 // B-executive_actions (T-executive_actions): one executive act of an office, with the holder on its
 // date when the officeholder rows place one there. The refinements repeat the table's checks; each
 // issue message is the constraint's name. The loader checks the key with L-record-keys' parser.
-
-/** The acts an office's holder takes (T-executive_actions `kind`). */
-export const EXECUTIVE_ACTION_KINDS = [
-  'bill_signed',
-  'bill_vetoed',
-  'bill_line_item_veto',
-  'bill_pocket_veto',
-  'bill_became_law_unsigned',
-  'veto_overridden',
-  'executive_order',
-  'tie_breaking_vote',
-  'agreement_287g',
-  'matter_vetoed',
-] as const;
-export type ExecutiveActionKind = (typeof EXECUTIVE_ACTION_KINDS)[number];
 
 /** The kinds about a bill: their key's reference is the bill's measure key. */
 export const EXECUTIVE_BILL_KINDS = [
@@ -57,8 +46,6 @@ export type Agreement287gModel = (typeof AGREEMENT_287G_MODELS)[number];
 export const EXECUTIVE_HOLDER_BASES = ['term_dates', 'term_dates_and_source'] as const;
 export type ExecutiveHolderBasis = (typeof EXECUTIVE_HOLDER_BASES)[number];
 
-/** executive_actions_source_key_check, at most this many characters. */
-export const EXECUTIVE_ACTION_KEY_MAX = 300;
 const EXECUTIVE_KEY = /^exec:(US|[A-Z]{2}):[a-z_0-9]+:.+$/; // executive_actions_source_key_check
 const MEASURE_KEY =
   /^(congress:[0-9]{1,3}:[a-z]+:[0-9]+|openstates:ocd-bill\/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$/; // measures_source_key_check

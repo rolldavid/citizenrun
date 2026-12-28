@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { ConfidenceSchema, DERIVED_RULES, IsoDateSchema, STATED_BY } from '../bundle/common.ts';
+import {
+  ConfidenceSchema,
+  DERIVED_RULES,
+  IsoDateSchema,
+  STATED_BY,
+} from '../bundle/value-shapes.ts';
 import type { DerivedRule } from '../bundle/common.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
 import { ERROR_CODES, FIELD_CODES } from '../errors.ts';

@@ -3,7 +3,7 @@ import { ISSUES_MAX, ISSUES_MIN, STARRED_MAX } from '../constants/accounts.ts';
 import { isValidTimeZone } from '../time/zone.ts';
 import { DistrictRefSchema } from './civic.ts';
 import { InstantSchema, MediaSchema } from './common.ts';
-import { DmPolicySchema } from './messages.ts';
+import { DmPolicySchema } from './dm-policy.ts';
 
 // Response schemas send every key, with null for a value not known (L-wire-format); request schemas drop
 // unknown keys.

@@ -14,6 +14,8 @@ import { InstantSchema, MediaSchema, pageSchema } from './common.ts';
 import { PostViewSchema } from './posts.ts';
 import { UserSummarySchema } from './users.ts';
 
+export * from './dm-policy.ts';
+
 // The shapes of the messages area: conversations, messages and their requests and responses.
 
 /** The viewer's view of a conversation's status. */
@@ -36,11 +38,6 @@ export const SharedTypeSchema = z
   .meta({ id: 'SharedType' });
 
 export type SharedType = z.infer<typeof SharedTypeSchema>;
-
-/** Who may start a conversation with a user (L-message-policy). */
-export const DmPolicySchema = z.enum(['everyone', 'following', 'none']).meta({ id: 'DmPolicy' });
-
-export type DmPolicy = z.infer<typeof DmPolicySchema>;
 
 /** What starting a conversation would create (L-message-policy). */
 export const StartModeSchema = z
