@@ -3,7 +3,7 @@ import { idAt, insertClaim, insertPerson, insertRateCounter } from '@citizenrun/
 import { ERROR_CODES, ErrorEnvelopeSchema, LIMITS, parseSafeUrl } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   candidateIn,
@@ -93,6 +93,34 @@ describe('POST /v1/people/:id/claims', () => {
     const body: unknown = await response.json();
     expect(body).toMatchObject({ status: 'pending', sendTo: CLAIMS_EMAIL });
     expect(await claimsOf(user.id)).toHaveLength(1);
+  });
+
+  it('goes to the page that stands when a load joins the two meanwhile', async () => {
+    const { db } = testApp.deps;
+    const [person, stands] = [await candidateIn(testApp), await candidateIn(testApp)];
+    const { user, auth } = await memberOf(testApp);
+    let answer: Promise<TestResponse> | null = null;
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select id from people where id = ${person.id}::uuid for update`);
+      answer = claim(person.id, { auth });
+      // The claim waits for this transaction once it reads the person.
+      await expect
+        .poll(async () => {
+          const [row] = await db.execute<{ n: number }>(
+            sql`select count(*)::int as n from pg_stat_activity
+                where datname = current_database() and wait_event_type = 'Lock'`,
+            'objects',
+          );
+          return row?.n;
+        })
+        .toBe(1);
+      await tx.execute(
+        sql`update people set merged_into = ${stands.id}::uuid, retired_at = now()
+            where id = ${person.id}::uuid`,
+      );
+    });
+    expect((await (answer as Promise<TestResponse> | null))?.status).toBe(201);
+    expect(await claimsOf(user.id)).toMatchObject([{ personId: stands.id, status: 'pending' }]);
   });
 
   it('rejects invalid input', async () => {
