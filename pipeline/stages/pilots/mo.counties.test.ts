@@ -14,6 +14,7 @@ import {
   MO_COUNTY_MIDTERM,
   MO_COUNTY_PARTISAN,
   MO_COUNTY_PRESIDENTIAL,
+  MO_COUNTY_YEARS_UNSTATED,
   moCountiesPart,
 } from '@citizenrun/rules/states/mo/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -80,8 +81,11 @@ let template: StateTemplate;
 let rules: StateRules;
 let generalLaw: PilotRun;
 let classes: PilotRun;
-/** St. Louis County's captured unit renamed Jackson County: no Jackson County unit is captured. */
+/** St. Louis County's captured unit renamed for each other charter county under its own name. */
 let jackson: PilotRun;
+let clay: PilotRun;
+let jefferson: PilotRun;
+let stCharles: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
@@ -103,20 +107,25 @@ beforeAll(async () => {
   generalLaw = await expand('general-law');
   classes = await expand('classes');
   // The charter entries are narrowed by name; the expansion reads only the unit's name, so the
-  // captured charter county's unit stands in for Jackson County under that name.
+  // captured charter county's unit stands in for each charter county under its own name.
   const units = await loadPilotUnits(join(FIXTURES, 'classes'));
-  jackson = await runPilotExpansion({
-    templatePath,
-    rules,
-    units: {
-      ...units,
-      jurisdictions: units.jurisdictions.map((j) =>
-        j.source_key === ST_LOUIS_COUNTY ? { ...j, name: 'Jackson County' } : j,
-      ),
-    },
-    today: TODAY,
-    now: NOW,
-  });
+  const expandAs = async (name: string) =>
+    runPilotExpansion({
+      templatePath,
+      rules,
+      units: {
+        ...units,
+        jurisdictions: units.jurisdictions.map((j) =>
+          j.source_key === ST_LOUIS_COUNTY ? { ...j, name } : j,
+        ),
+      },
+      today: TODAY,
+      now: NOW,
+    });
+  jackson = await expandAs('Jackson County');
+  clay = await expandAs('Clay County');
+  jefferson = await expandAs('Jefferson County');
+  stCharles = await expandAs('St. Charles County');
 }, 60_000);
 
 afterAll(async () => {
@@ -223,6 +232,7 @@ describe('Missouri counties fragment', () => {
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
       MO_COUNTY_MIDTERM,
       MO_COUNTY_PRESIDENTIAL,
+      MO_COUNTY_YEARS_UNSTATED,
     ]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([MO_COUNTY_PARTISAN]);
     expect(template.county_pay).toBe('mixed');
@@ -335,16 +345,38 @@ describe('Missouri counties fragment', () => {
     );
   });
 
-  it('a charter county takes only the public administrator from this fragment', () => {
-    expect(unitOffices(classes, ST_LOUIS_COUNTY)).toEqual([
-      ['St. Louis County Public Administrator', 'county-row-other', 1, false],
-    ]);
+  it('St. Louis County takes its ten charter offices and no public administrator', () => {
+    const c = 'St. Louis County';
+    expect(unitOffices(classes, ST_LOUIS_COUNTY)).toEqual(
+      expected([
+        row(c, 'County Executive', 'county-executive'),
+        ...[1, 2, 3, 4, 5, 6, 7].map((n) =>
+          row(c, `Council Member, District ${String(n)}`, 'county-commission'),
+        ),
+        row(c, 'Prosecuting Attorney', 'district-attorney'),
+        row(c, 'Assessor', 'county-assessor'),
+      ]),
+    );
+    expect(
+      officesOf(classes, ST_LOUIS_COUNTY).some((o) => o.title.includes('Public Administrator')),
+    ).toBe(false);
+    expect(electionDates(classes, ST_LOUIS_COUNTY, `${c} County Executive`)).toEqual(
+      sorted(ELECTED_2026),
+    );
+    expect(electionDates(classes, ST_LOUIS_COUNTY, `${c} Council Member, District 1`)).toEqual(
+      sorted(ELECTED_2026),
+    );
+    expect(electionDates(classes, ST_LOUIS_COUNTY, `${c} Council Member, District 2`)).toEqual(
+      sorted(ELECTED_2028),
+    );
+    expect(electionDates(classes, ST_LOUIS_COUNTY, `${c} Assessor`)).toEqual(sorted(ELECTED_2026));
   });
 
-  it("Jackson County takes its charter's offices", () => {
+  it('Jackson County takes its thirteen charter offices (with assessor, no public administrator)', () => {
     // The Constitutional Home Rule Charter: the County Executive (art. III, § 1), nine legislators
     // from six districts and three districts at large (art. II, § 2), the Prosecuting Attorney
-    // (art. V, § 1) and the Sheriff (art. VII, § 1); the public administrator by statute.
+    // (art. V, § 1) and the Sheriff (art. VII, § 1); the Assessor under Mo. Const. art. VI, § 18(b)
+    // (effective Sept. 3, 2026) with no first election date set yet; Public Administrator is appointed.
     const c = 'Jackson County';
     expect(unitOffices(jackson, ST_LOUIS_COUNTY)).toEqual(
       expected([
@@ -357,9 +389,13 @@ describe('Missouri counties fragment', () => {
         ),
         row(c, 'Prosecuting Attorney', 'district-attorney'),
         row(c, 'Sheriff', 'sheriff'),
-        row(c, 'Public Administrator', 'county-row-other'),
+        row(c, 'Assessor', 'county-assessor'),
       ]),
     );
+    expect(
+      officesOf(jackson, ST_LOUIS_COUNTY).some((o) => o.title.includes('Public Administrator')),
+    ).toBe(false);
+    expect(electionDates(jackson, ST_LOUIS_COUNTY, `${c} Assessor`)).toEqual([]);
     const legislator = officeByTitle(jackson, ST_LOUIS_COUNTY, `${c} Legislator, District 4`);
     expect([legislator.body_size, legislator.term_years, legislator.partisan]).toEqual([
       9,
@@ -367,9 +403,6 @@ describe('Missouri counties fragment', () => {
       true,
     ]);
     expect(legislator.district_key).toBe(`parent_fallback:${ST_LOUIS_COUNTY}:district-4`);
-    // The executive and the legislature at the midterm elections (2010, 2014, ...), the prosecutor
-    // and the sheriff at the presidential ones (1972 and every four years): 2026 and 2028 in the
-    // window.
     expect(electionDates(jackson, ST_LOUIS_COUNTY, `${c} County Executive`)).toEqual(
       sorted(ELECTED_2026),
     );
@@ -378,9 +411,89 @@ describe('Missouri counties fragment', () => {
     );
     expect(electionDates(jackson, ST_LOUIS_COUNTY, `${c} Sheriff`)).toEqual(sorted(ELECTED_2028));
     expect(officeByTitle(jackson, ST_LOUIS_COUNTY, `${c} Sheriff`).term_limit_terms).toBe(3);
-    // St. Louis County, under its own name, still takes none of them.
     expect(officesOf(classes, ST_LOUIS_COUNTY).some((o) => o.title.startsWith('Jackson'))).toBe(
       false,
+    );
+  });
+
+  it('Clay, Jefferson, and St. Charles take their exact charter office lists', () => {
+    // Clay County: 11 nonpartisan offices, no clerk/treasurer/collector/recorder/public administrator.
+    const cl = 'Clay County';
+    expect(unitOffices(clay, ST_LOUIS_COUNTY)).toEqual(
+      expected([
+        row(cl, 'Presiding Commissioner', 'county-commission'),
+        row(cl, 'Commissioner, Eastern District, Seat 1', 'county-commission'),
+        row(cl, 'Commissioner, Western District, Seat 1', 'county-commission'),
+        row(cl, 'Commissioner, Eastern District, Seat 2', 'county-commission'),
+        row(cl, 'Commissioner, Western District, Seat 2', 'county-commission'),
+        row(cl, 'Commissioner, Eastern District, At Large', 'county-commission'),
+        row(cl, 'Commissioner, Western District, At Large', 'county-commission'),
+        row(cl, 'Prosecuting Attorney', 'district-attorney'),
+        row(cl, 'Auditor', 'county-clerk'),
+        row(cl, 'Sheriff', 'sheriff'),
+        row(cl, 'Assessor', 'county-assessor'),
+      ]),
+    );
+    expect(
+      officesOf(clay, ST_LOUIS_COUNTY).some((o) => o.title.includes('Public Administrator')),
+    ).toBe(false);
+    expect(officesOf(clay, ST_LOUIS_COUNTY).every((o) => o.partisan === false)).toBe(true);
+    expect(
+      officeByTitle(clay, ST_LOUIS_COUNTY, `${cl} Presiding Commissioner`).term_limit_terms,
+    ).toBe(2);
+    expect(electionDates(clay, ST_LOUIS_COUNTY, `${cl} Presiding Commissioner`)).toEqual([
+      ['2026-08-04', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+
+    // Jefferson County: 18 offices (17 charter + elected Public Administrator).
+    const jf = 'Jefferson County';
+    expect(unitOffices(jefferson, ST_LOUIS_COUNTY)).toEqual(
+      expected([
+        row(jf, 'County Executive', 'county-executive'),
+        ...[1, 2, 3, 4, 5, 6, 7].map((n) =>
+          row(jf, `Council Member, District ${String(n)}`, 'county-commission'),
+        ),
+        row(jf, 'County Clerk', 'county-clerk'),
+        row(jf, 'Circuit Clerk', 'county-row-other'),
+        row(jf, 'Recorder of Deeds', 'county-row-other'),
+        row(jf, 'Collector of Revenue', 'county-treasurer'),
+        row(jf, 'Auditor', 'county-clerk'),
+        row(jf, 'Prosecuting Attorney', 'district-attorney'),
+        row(jf, 'Sheriff', 'sheriff'),
+        row(jf, 'Assessor', 'county-assessor'),
+        row(jf, 'Treasurer', 'county-treasurer'),
+        row(jf, 'Public Administrator', 'county-row-other'),
+      ]),
+    );
+
+    // St. Charles County: 14 offices, no public administrator; Sheriff & Assessor on midterm cycle.
+    const sc = 'St. Charles County';
+    expect(unitOffices(stCharles, ST_LOUIS_COUNTY)).toEqual(
+      expected([
+        row(sc, 'County Executive', 'county-executive'),
+        ...[1, 2, 3, 4, 5, 6, 7].map((n) =>
+          row(sc, `Council Member, District ${String(n)}`, 'county-commission'),
+        ),
+        row(sc, 'Director of Elections', 'county-clerk'),
+        row(sc, 'Recorder of Deeds', 'county-row-other'),
+        row(sc, 'Prosecuting Attorney', 'district-attorney'),
+        row(sc, 'Collector of Revenue', 'county-treasurer'),
+        row(sc, 'Sheriff', 'sheriff'),
+        row(sc, 'Assessor', 'county-assessor'),
+      ]),
+    );
+    expect(
+      officesOf(stCharles, ST_LOUIS_COUNTY).some((o) => o.title.includes('Public Administrator')),
+    ).toBe(false);
+    expect(electionDates(stCharles, ST_LOUIS_COUNTY, `${sc} Sheriff`)).toEqual(
+      sorted(ELECTED_2026),
+    );
+    expect(electionDates(stCharles, ST_LOUIS_COUNTY, `${sc} Assessor`)).toEqual(
+      sorted(ELECTED_2026),
+    );
+    expect(electionDates(stCharles, ST_LOUIS_COUNTY, `${sc} Council Member, District 2`)).toEqual(
+      sorted(ELECTED_2028),
     );
   });
 
@@ -793,6 +906,17 @@ describe('Missouri statute pass, county', () => {
       '2027-01-04',
       '2029-01-01',
     ]);
+    // Charter county term starts: Clay first business day of January (2027-01-04) and September
+    // (2029-09-04 after Labor Day); Jefferson & St. Charles Collectors March 1 (2027-03-01);
+    // St. Louis County first Tuesday in January (2027-01-05 under Prop. O).
+    expect([
+      at('clay-presiding-commissioner', 2026),
+      at('clay-assessor', 2028),
+      at('jefferson-collector-of-revenue', 2026),
+      at('st-charles-collector-of-revenue', 2026),
+      at('st-louis-county-executive', 2026),
+      at('jackson-county-assessor', 2026),
+    ]).toEqual(['2027-01-04', '2029-09-04', '2027-03-01', '2027-03-01', '2027-01-05', null]);
     // Collectors begin on the first Monday in March after the election (RSMo 52.015), and public
     // administrators qualify on or before January 1 (RSMo 473.730.2); collector-treasurer and
     // surveyor stay null.

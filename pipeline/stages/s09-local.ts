@@ -223,6 +223,10 @@ import { conservationSeats } from './local/ky-conservation.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
 import { COUNTY_LOCAL_DIRECTORY_KEYS } from '../sources/state-local-rosters/county-local-directories.ts';
+import {
+  preferWyBudgetFormDirectoryHolders,
+  preferWyBudgetFormHoldings,
+} from '../sources/state-local-rosters/wy-budget-forms.ts';
 import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
 import {
@@ -1432,6 +1436,28 @@ import {
 } from '../sources/state-local-rosters/co-cctpta-treasurers.ts';
 import { DC_COUNCIL_MEMBERS } from '../sources/state-local-rosters/dc-council-members.ts';
 import { DC_SBOE_MEMBERS } from '../sources/state-local-rosters/dc-sboe-members.ts';
+import {
+  HI_ERS_OFFICE_TITLE,
+  HI_ERS_TRUSTEES,
+} from '../sources/state-local-rosters/hi-ers-trustees.ts';
+import {
+  HI_HONOLULU_CLERK,
+  hiHonoluluClerkTitle,
+} from '../sources/state-local-rosters/hi-honolulu-clerk.ts';
+import {
+  HI_HONOLULU_COUNCIL,
+  hiHonoluluCouncilTitle,
+} from '../sources/state-local-rosters/hi-honolulu-council.ts';
+import {
+  HI_MAUI_COUNCIL,
+  hiMauiCouncilTitle,
+} from '../sources/state-local-rosters/hi-maui-council.ts';
+import {
+  HI_OHA_TRUSTEES,
+  OHA_AT_LARGE_MIDTERM_SEAT,
+  OHA_AT_LARGE_PRESIDENTIAL_SEAT,
+  hiOhaTrusteeTitle,
+} from '../sources/state-local-rosters/hi-oha-trustees.ts';
 import { IN_IRA_RECORDERS } from '../sources/state-local-rosters/in-ira-recorders.ts';
 import { KS_KRODA_REGISTERS_OF_DEEDS } from '../sources/state-local-rosters/ks-kroda-registers-of-deeds.ts';
 import { ME_MCCA_COUNTY_OFFICIALS } from '../sources/state-local-rosters/me-mcca-county-officials.ts';
@@ -2793,6 +2819,11 @@ const exactTitles = new Map<
   [OK_SEB_COUNTY_OFFICERS.key, okSebCountyOfficerTitle],
   [MD_MSA_COURT_OFFICERS.key, mdMsaCourtOfficerTitle],
   [OH_CCAO_COUNTY_OFFICIALS.key, ohCcaoCountyOfficialTitle],
+  [HI_HONOLULU_COUNCIL.key, hiHonoluluCouncilTitle],
+  [HI_HONOLULU_CLERK.key, hiHonoluluClerkTitle],
+  [HI_MAUI_COUNCIL.key, hiMauiCouncilTitle],
+  [HI_OHA_TRUSTEES.key, hiOhaTrusteeTitle],
+  [HI_ERS_TRUSTEES.key, () => HI_ERS_OFFICE_TITLE],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -4262,6 +4293,40 @@ export function placeDirectoryRows(input: {
         });
         if (atLarge.length === 1 && atLarge[0] !== undefined) {
           return { slug: atLarge[0].slug, seat: 'At-Large' };
+        }
+      }
+      if (
+        row.directory === HI_OHA_TRUSTEES.key &&
+        (row.seat === OHA_AT_LARGE_MIDTERM_SEAT || row.seat === OHA_AT_LARGE_PRESIDENTIAL_SEAT) &&
+        input.records !== undefined
+      ) {
+        const wantedSeats = row.seat === OHA_AT_LARGE_MIDTERM_SEAT ? 3 : 1;
+        const ohaAtLarge = unitOffices.filter((o) => {
+          const rec = input.records?.get(o.slug);
+          return (
+            rec !== undefined &&
+            !rec.placeholder &&
+            o.seats === wantedSeats &&
+            normalizeExactTitle(rec.title) ===
+              normalizeExactTitle('Office of Hawaiian Affairs Trustee, At-Large')
+          );
+        });
+        if (ohaAtLarge.length === 1 && ohaAtLarge[0] !== undefined) {
+          return { slug: ohaAtLarge[0].slug, seat: 'At-Large' };
+        }
+      }
+      if (row.directory === HI_ERS_TRUSTEES.key && input.records !== undefined) {
+        const ersBoard = unitOffices.filter((o) => {
+          const rec = input.records?.get(o.slug);
+          return (
+            rec !== undefined &&
+            !rec.placeholder &&
+            o.seats > 1 &&
+            normalizeExactTitle(rec.title) === normalizeExactTitle(HI_ERS_OFFICE_TITLE)
+          );
+        });
+        if (ersBoard.length === 1 && ersBoard[0] !== undefined) {
+          return { slug: ersBoard[0].slug, seat: null };
         }
       }
       if (fallbackExactTarget !== null) {
@@ -6062,6 +6127,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     'mn-town-results',
     'sd-vacancy-notices',
     'az-maricopa-newly-elected-boards',
+    'az-unopposed-boards',
     'ny-fire-district-winners-2026',
     'ma-town-boards',
     TX_TCEQ_WATER_REPORTS.key,
@@ -9069,7 +9135,13 @@ async function runRosters(
       ...(meCertifiedNov2026Winners !== undefined ? { meCertifiedNov2026Winners } : {}),
       refs: input.refs,
       records: titles,
-      rows: directories.read.payload.rows,
+      rows:
+        state === 'WY'
+          ? preferWyBudgetFormDirectoryHolders(
+              directories.read.payload.rows,
+              COUNTY_LOCAL_DIRECTORY_KEYS,
+            )
+          : directories.read.payload.rows,
       outcomes: directories.read.payload.outcomes,
       retainedChecks: directories.read.payload.retained_checks ?? {},
       attemptedAt: directories.read.payload.attempted_at ?? {},
@@ -9977,12 +10049,19 @@ async function runRosters(
     ...COUNTY_LOCAL_DIRECTORY_KEYS,
     GA_GMA_CITIES.key,
   ]);
+  const wyBudgetResolved =
+    state === 'WY' ? preferWyBudgetFormHoldings(holdings, COUNTY_LOCAL_DIRECTORY_KEYS) : null;
+  if (wyBudgetResolved !== null && wyBudgetResolved.dropped > 0) {
+    counts['wy_county_list_superseded_by_budget_form'] = wyBudgetResolved.dropped;
+  }
   const baseHoldings =
     state === 'WA'
       ? waElectionFallback(holdings, officeholders, input.vacancies)
       : txResolved !== null
         ? txResolved.holdings
-        : holdings;
+        : wyBudgetResolved !== null
+          ? wyBudgetResolved.holdings
+          : holdings;
   let mergeHoldings = leagueFallback(
     baseHoldings,
     officeholders,

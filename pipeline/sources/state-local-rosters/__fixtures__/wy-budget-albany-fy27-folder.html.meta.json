@@ -1,0 +1,10 @@
+{
+  "url": "https://drive.google.com/drive/folders/1ZIVIc7QLxrPiNfA_BEMZPv6MmY0IcaKV",
+  "fetchedAt": "2026-12-27T11:10:00.000Z",
+  "sha256": "d2fbffba7db1c90aa14d346e5dc5a4a13bd5c996e748158f4346dc71d04955ac",
+  "contentType": "text/html",
+  "originalSha256": "d28ca7da1e47e155865a5d9ed6ca80effffc36f772220eb38c2e57cddec74454",
+  "transformations": [
+    "retained only the tr[data-id] folder table rows with title, aria-label, and modified date from the live Google Drive folder HTML"
+  ]
+}

@@ -545,6 +545,54 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'constable'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?:Barbour|Choctaw|Conecuh|Coosa|Dallas|DeKalb|Franklin|Greene|Jefferson|Marion|Mobile|Monroe|Russell|Walker|Wilcox|Winston) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+          quote: 'Constable 4 x x x'
+          citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: 'https://law.onecle.com/alabama/title-36/36-23-1.html'
+          quote: 'who shall hold office for four years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.'
+          citation: 'Ala. Code 36-23-1(a)'
+        schedule: 'al_county_partisan'
+        track_set: 'al_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+          quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
+          citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
 county_sets:
   - id: 'da-circuit-1'
     name: '1st Judicial Circuit'

@@ -37,6 +37,7 @@ import type {
 
 export const MO_COUNTY_MIDTERM = 'mo_county_midterm';
 export const MO_COUNTY_PRESIDENTIAL = 'mo_county_presidential';
+export const MO_COUNTY_YEARS_UNSTATED = 'mo_county_years_unstated';
 export const MO_COUNTY_PARTISAN = 'mo_county_partisan';
 
 const STATE = 'MO';
@@ -165,11 +166,33 @@ function electedIn(schedule: string, year: number): boolean {
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
-  assertKnown(office.schedule, [MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL], 'schedule');
-  if (!electedIn(office.schedule, year)) {
+  assertKnown(
+    office.schedule,
+    [MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL, MO_COUNTY_YEARS_UNSTATED],
+    'schedule',
+  );
+  if (office.schedule === MO_COUNTY_YEARS_UNSTATED || !electedIn(office.schedule, year)) {
     return [];
   }
   const primary = moPrimaryDay(year);
+  if (office.partisan === false) {
+    return [
+      {
+        date: primary,
+        kind: 'primary',
+        party: null,
+        dateCitation: PRIMARY_DAY,
+        electsOutright: true,
+      },
+      {
+        date: novemberElectionDay(year),
+        kind: 'general',
+        party: null,
+        dateCitation: GENERAL_DAY,
+        electsOutright: false,
+      },
+    ];
+  }
   return [
     ...primaryParties(year).map((party): ContestOut => ({
       date: primary,
@@ -250,6 +273,12 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
   assertKnown(office.trackSet, [MO_COUNTY_PARTISAN], 'track set');
   const year = Number(contest.date.slice(0, 4));
   assertServed(year);
+  if (office.partisan === false) {
+    if (contest.kind === 'general') {
+      return [writeInTrack(novemberElectionDay(year))];
+    }
+    return [];
+  }
   if (contest.kind === 'primary') {
     return [partyPrimaryTrack(year)];
   }
@@ -364,7 +393,7 @@ function countyPay(
 
 export const moCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL],
+  schedules: [MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL, MO_COUNTY_YEARS_UNSTATED],
   trackSets: [MO_COUNTY_PARTISAN],
   runPlanOfficeTypes: MO_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),

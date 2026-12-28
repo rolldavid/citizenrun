@@ -1,0 +1,789 @@
+import { deflateRawSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import type { PdfLine } from './batch23-shared.ts';
+import { countyLocalDirectories, countyLocalDirectoryReaders } from './county-local-directories.ts';
+import {
+  MO_APRIL_2027_ELECTION,
+  extractBoonslickCityLinks,
+  extractDocxParagraphs,
+  extractMeramecCityLinks,
+  extractSemorpcCountyLinks,
+  parseBoonslickCityPage,
+  parseMeramecCityPage,
+  parseMoAndrewMunicipalHtml,
+  parseMoAudrainMunicipalHtml,
+  parseMoBartonTownshipsParagraphs,
+  parseMoBatesTownshipsPdfPages,
+  parseMoCarrollMunicipalPdfPages,
+  parseMoDaviessHtml,
+  parseMoJacksonSchoolsPdfPages,
+  parseMoPettisLocalPdfPages,
+  parseMoPolkSpecialRoadPdfPages,
+  parseMoRallsMunicipalHtml,
+  parseMoTexasTownshipsPdfPages,
+  parseMoVernonTownshipsPdfPages,
+  parseScocogRosterPdfPages,
+  parseSemorpcCountyPage,
+  readMoLocalDirectory,
+} from './mo-local-directories.ts';
+import { readOhCountyDirectory } from './oh-county-directories.ts';
+import {
+  parseMahoningHtml,
+  parseMorrowTrusteesPdfPages,
+  parseMorrowVillagesPdfPages,
+  parseOttawaBoePdfPages,
+  parseSanduskyVillagesPdfPages,
+  parseTrumbullSchoolBoardsPdfPages,
+} from './oh-local-directories.ts';
+import { rowCarriesContact, withoutContact, type DirectoryRow } from './types.ts';
+
+function pdfLine(y: number, ...items: [number, string][]): PdfLine {
+  return items.map(([x, str]) => ({ x, y, str }));
+}
+
+function assertCleanRows(rows: readonly DirectoryRow[]): void {
+  for (const row of rows) {
+    expect(rowCarriesContact(row)).toBe(false);
+    expect(withoutContact([row.quote])).toHaveLength(1);
+  }
+}
+
+/** Builds a minimal valid single-file `.docx` ZIP archive in memory for testing. */
+function makeMinimalDocx(documentXml: string): Buffer {
+  const nameBuf = Buffer.from('word/document.xml', 'utf8');
+  const raw = Buffer.from(documentXml, 'utf8');
+  const compressed = deflateRawSync(raw);
+
+  const localHeader = Buffer.alloc(30 + nameBuf.length);
+  localHeader.writeUInt32LE(0x04034b50, 0);
+  localHeader.writeUInt16LE(20, 4);
+  localHeader.writeUInt16LE(8, 8);
+  localHeader.writeUInt32LE(compressed.length, 18);
+  localHeader.writeUInt32LE(raw.length, 22);
+  localHeader.writeUInt16LE(nameBuf.length, 26);
+  nameBuf.copy(localHeader, 30);
+
+  const cdHeader = Buffer.alloc(46 + nameBuf.length);
+  cdHeader.writeUInt32LE(0x02014b50, 0);
+  cdHeader.writeUInt16LE(20, 4);
+  cdHeader.writeUInt16LE(20, 6);
+  cdHeader.writeUInt16LE(8, 10);
+  cdHeader.writeUInt32LE(compressed.length, 20);
+  cdHeader.writeUInt32LE(raw.length, 24);
+  cdHeader.writeUInt16LE(nameBuf.length, 28);
+  cdHeader.writeUInt32LE(0, 42);
+  nameBuf.copy(cdHeader, 46);
+
+  const cdOffset = localHeader.length + compressed.length;
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(cdHeader.length, 12);
+  eocd.writeUInt32LE(cdOffset, 16);
+
+  return Buffer.concat([localHeader, compressed, cdHeader, eocd]);
+}
+
+describe('Missouri and Ohio county local directory registration & deduplication', () => {
+  it('registers all 5 new OH counties and 16 new MO directories with zero duplicate keys or OH counties', () => {
+    const ohEntries = countyLocalDirectories('OH');
+    const moEntries = countyLocalDirectories('MO');
+
+    expect(ohEntries).toHaveLength(32);
+    expect(moEntries).toHaveLength(17);
+    expect(countyLocalDirectoryReaders('OH')).toHaveLength(32);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(17);
+
+    // Zero duplicate OH counties
+    expect(new Set(ohEntries.map((e) => e.county)).size).toBe(ohEntries.length);
+
+    // Zero duplicate MO county/regional keys
+    expect(new Set(moEntries.map((e) => e.county)).size).toBe(moEntries.length);
+
+    // Excluded OH lookup counties never duplicated
+    const ohCountyNames = new Set(ohEntries.map((e) => e.county));
+    for (const excluded of ['Franklin', 'Lorain', 'Henry', 'Morgan']) {
+      expect(ohCountyNames.has(excluded)).toBe(false);
+    }
+
+    // All 5 new OH directories present
+    const ohIds = new Set(ohEntries.map((e) => e.directory));
+    for (const id of [
+      'oh-mahoning-local-directory',
+      'oh-morrow-local-directory',
+      'oh-ottawa-local-directory',
+      'oh-sandusky-villages-directory',
+      'oh-trumbull-school-boards',
+    ]) {
+      expect(ohIds.has(id)).toBe(true);
+    }
+
+    // All 16 new MO directories present with mo_local_book shape
+    const moById = new Map(moEntries.map((e) => [e.directory, e]));
+    for (const id of [
+      'mo-bates-townships-directory',
+      'mo-texas-townships-directory',
+      'mo-vernon-townships-directory',
+      'mo-daviess-local-directory',
+      'mo-barton-townships-directory',
+      'mo-boonslick-region-municipal-directory',
+      'mo-meramec-region-municipal-directory',
+      'mo-semorpc-municipal-directory',
+      'mo-scocog-municipal-directory',
+      'mo-jackson-school-boards',
+      'mo-polk-special-districts',
+      'mo-pettis-local-directory',
+      'mo-audrain-municipal-directory',
+      'mo-andrew-municipal-directory',
+      'mo-ralls-municipal-directory',
+      'mo-carroll-municipal-directory',
+    ]) {
+      expect(moById.get(id)?.shape).toBe('mo_local_book');
+    }
+  });
+});
+
+describe('Ohio 5 additional county parsers (Mahoning, Morrow, Ottawa, Sandusky, Trumbull)', () => {
+  it('parses Mahoning HTML municipalities, townships, and K-12 schools while skipping county/courts/ESC/charter review', () => {
+    const html = `
+      <html><body>
+        <div><strong>MAHONING COUNTY ELECTED OFFICIALS</strong></div>
+        <div><strong>Sheriff</strong></div><div>Alex Mercer (R)</div>
+        <div><strong>YOUNGSTOWN</strong></div>
+        <div><strong>Mayor</strong></div><div>Jordan Ellis</div>
+        <div><strong>President of Council</strong></div><div>Casey Morgan</div>
+        <div><strong>Council Members</strong></div>
+        <div><strong>1st Ward</strong></div><div>Robin Carter</div>
+        <div><strong>CAMPBELL CITY</strong></div>
+        <div><strong>Mayor</strong></div><div>Taylor Brooks</div>
+        <div><strong>Campbell Charter Review</strong></div><div>Avery Quinn</div>
+        <div><strong>BELOIT VILLAGE</strong></div>
+        <div><strong>Mayor</strong></div><div>Drew Hayes</div>
+        <div><strong>Council Members</strong></div><div>Riley Stone</div>
+        <div><strong>Board of Public Affairs</strong></div><div>Pat Cole</div>
+        <div><strong>AUSTINTOWN TOWNSHIP</strong></div>
+        <div><strong>Fiscal Officer</strong></div><div>Jamie Reed</div>
+        <div><strong>Trustees</strong></div><div>Sam Park</div><div>Dana Mills</div><div>Chris Lane</div>
+        <div><strong>Education Service Center of Eastern Ohio</strong></div><div>Morgan Bell</div>
+        <div><strong>BOARDMAN LOCAL SCHOOL DISTRICT</strong></div><div>Lee Frost</div><div>Kim Shaw</div>
+        <div><strong>JACKSON-MILTON TOWNSHIP DISTRICT</strong></div><div>Terry Nash</div>
+      </body></html>
+    `;
+    const rows = parseMahoningHtml(
+      html,
+      'https://vote.mahoningcountyoh.gov/235/Current-Elected-Officials',
+      '2026-12-27',
+    );
+    assertCleanRows(rows);
+    expect(rows).toHaveLength(14);
+    expect(rows.some((r) => r.holder?.full === 'Alex Mercer')).toBe(false);
+    expect(rows.some((r) => r.holder?.full === 'Avery Quinn')).toBe(false);
+    expect(rows.some((r) => r.holder?.full === 'Morgan Bell')).toBe(false);
+    expect(rows.find((r) => r.holder?.full === 'Robin Carter')?.seat).toBe('Ward 1');
+    expect(rows.find((r) => r.holder?.full === 'Terry Nash')?.unit.name).toBe(
+      'Jackson-Milton Local School District',
+    );
+  });
+
+  it('parses Morrow County trustees and villages PDFs, skips hired fiscal officers, and handles typos', () => {
+    const trusteesPages: PdfLine[][] = [
+      [
+        pdfLine(700, [167, 'MORROW COUNTY TOWNSHIP OFFICIALS-2026']),
+        pdfLine(680, [231, 'BENNINGTON TOWNSHIP']),
+        pdfLine(650, [36, 'JORDAN ELLIS'], [252, 'FISCAL OFFICER'], [432, '04/01/24 TO03/31/28']),
+        pdfLine(640, [36, '100 TWP RD 10']),
+        pdfLine(620, [36, 'CASEY MORGAN'], [252, 'TRUSTEE'], [432, '01/01/24 TO 12/31/27']),
+        pdfLine(600, [36, 'ROBIN CARTER'], [252, 'TRUSTEE'], [432, '01/01/26 TO 12/31/29']),
+        pdfLine(580, [36, 'TAYLOR BROOKS, SR.'], [252, 'TRUSTEE'], [432, '01/01/26 TO 12/31/29']),
+      ],
+    ];
+    const twpRows = parseMorrowTrusteesPdfPages(
+      trusteesPages,
+      'https://cms8.revize.com/revize/morrowcounty/2026/Officials/REV012026%20Morrow%20County%20Trustees.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(twpRows);
+    expect(twpRows).toHaveLength(4);
+    expect(twpRows[0]?.termEnd).toBe('2028-03-31');
+
+    const villagePages: PdfLine[][] = [
+      [
+        pdfLine(700, [198, 'MT GILEAD VILLAGE OFICIALS-2026']),
+        pdfLine(660, [36, 'AVERY QUINN'], [252, 'MAYOR'], [396, '01/01/24 TO 12/31/27']),
+        pdfLine(640, [36, 'DREW HAYES'], [252, 'FISCAL OFFICER'], [396, 'HIRED POSITION']),
+        pdfLine(620, [36, 'RILEY STONE'], [252, 'COUNCIL'], [396, '01/01/26 TO 12/31/2029']),
+        pdfLine(610, [36, '50 MAIN ST'], [396, 'APPOINTED 01/05/2026']),
+      ],
+      [
+        pdfLine(700, [206, 'SPARTA VILLAGE OFFICIALS-2026']),
+        pdfLine(660, [36, 'PAT COLE'], [252, 'CLERK/TREASURER'], [396, '04/01/24 TO 03/31/28']),
+      ],
+    ];
+    const vilRows = parseMorrowVillagesPdfPages(
+      villagePages,
+      'https://cms8.revize.com/revize/morrowcounty/2026/Officials/2026%20VILLAGE%20OFFICIALS.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(vilRows);
+    expect(vilRows).toHaveLength(3);
+    expect(vilRows.some((r) => r.holder?.full === 'Drew Hayes')).toBe(false);
+    expect(vilRows.find((r) => r.holder?.full === 'Avery Quinn')?.unit.name).toBe('Mount Gilead');
+    expect(vilRows.find((r) => r.holder?.full === 'Riley Stone')?.selection).toBe('appointed');
+    expect(vilRows.find((r) => r.holder?.full === 'Pat Cole')?.officeTitle).toBe('Clerk-Treasurer');
+  });
+
+  it('parses Ottawa BOE PDF townships, villages, city, and schools while dropping appointed fiscal officers and vacants', () => {
+    const pages: PdfLine[][] = [
+      [
+        pdfLine(740, [90, 'Updated'], [126, '11/23/2026']),
+        pdfLine(720, [153, 'County Elected Officials']),
+        pdfLine(
+          680,
+          [20, 'Sheriff'],
+          [157, 'Republican'],
+          [265, 'Skip County'],
+          [430, '12/31/2028'],
+        ),
+      ],
+      [
+        pdfLine(740, [205, 'Township Elected Officials']),
+        pdfLine(700, [151, 'Fiscal Officer'], [245, 'Jordan Ellis [Appt]'], [535, '3/31/2028']),
+        pdfLine(680, [47, 'Allen'], [245, 'Casey Morgan'], [532, '12/31/2027']),
+        pdfLine(660, [162, 'Trustees'], [245, 'Robin Carter'], [532, '12/31/2029']),
+        pdfLine(640, [245, 'Taylor Brooks'], [532, '12/31/2029']),
+      ],
+      [
+        pdfLine(740, [189, 'Village Elected Officials']),
+        pdfLine(700, [48, 'ELMORE']),
+        pdfLine(680, [20, 'Mayor'], [126, 'Avery Quinn'], [430, '12/31/2027']),
+        pdfLine(660, [20, 'Fiscal Officer'], [126, 'Skip Staff'], [399, 'Appointed (not elected)']),
+        pdfLine(640, [20, 'Council Members'], [126, 'Vacant'], [430, '12/31/2029']),
+        pdfLine(620, [126, 'Drew Hayes [Appt]'], [430, '12/31/2029']),
+      ],
+      [
+        pdfLine(740, [177, 'City of Port Clinton']),
+        pdfLine(700, [58, 'Mayor'], [157, 'Republican'], [283, 'Riley Stone'], [430, '12/31/2027']),
+        pdfLine(
+          680,
+          [34, 'Council (Ward 1)'],
+          [161, 'Democrat'],
+          [287, 'Pat Cole'],
+          [430, '12/31/2029'],
+        ),
+      ],
+      [
+        pdfLine(740, [170, 'Boards of Education']),
+        pdfLine(700, [68, 'Danbury Local School'], [273, 'Jamie Reed'], [430, '12/31/2027']),
+        pdfLine(680, [274, 'Sam Park'], [430, '12/31/2029']),
+        pdfLine(
+          640,
+          [38, 'North Point Educational Service Center'],
+          [283, 'Skip Esc'],
+          [430, '12/31/2029'],
+        ),
+      ],
+    ];
+    const rows = parseOttawaBoePdfPages(
+      pages,
+      'https://boe.ottawa.oh.gov/wp-content/uploads/2026/11/Elected-officials-for-website-11-12-2026-2.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(rows);
+    expect(rows).toHaveLength(10);
+    expect(rows.some((r) => r.holder?.full === 'Skip County')).toBe(false);
+    expect(rows.some((r) => r.holder?.full === 'Skip Staff')).toBe(false);
+    expect(rows.some((r) => r.holder?.full === 'Skip Esc')).toBe(false);
+    expect(rows.find((r) => r.holder?.full === 'Jordan Ellis')?.selection).toBe('appointed');
+    expect(rows.find((r) => r.holder?.full === 'Jamie Reed')?.unit.name).toBe(
+      'Danbury Local School District',
+    );
+  });
+
+  it('parses Sandusky Villages PDF and skips appointed fiscal officers and vacant seats', () => {
+    const pages: PdfLine[][] = [
+      [
+        pdfLine(740, [53, 'Village Offices - 4 year terms'], [654, 'updated 11/25/25']),
+        pdfLine(700, [53, 'Village of Helena']),
+        pdfLine(
+          680,
+          [89, 'Mayor'],
+          [157, 'Jordan Ellis'],
+          [391, '501 Main St'],
+          [544, 'N/A'],
+          [627, '2027'],
+        ),
+        pdfLine(
+          660,
+          [68, 'Clerk/Treasurer'],
+          [157, 'Casey Morgan'],
+          [391, 'PO Box 1'],
+          [544, 'N/A'],
+          [627, '2027'],
+        ),
+        pdfLine(
+          640,
+          [58, 'Members of Council'],
+          [157, 'Vacant (no cand filed Nov 2025)'],
+          [544, 'N/A'],
+          [627, '2029'],
+        ),
+        pdfLine(
+          620,
+          [157, "Robin Carter (apt'd 12/21/2023)"],
+          [391, '10 Oak St'],
+          [544, 'N/A'],
+          [627, '2027'],
+        ),
+        pdfLine(600, [53, 'Village of Woodville']),
+        pdfLine(
+          580,
+          [75, 'Fiscal Officer'],
+          [157, 'Skip Appointed'],
+          [391, '100 Main St'],
+          [544, 'N/A'],
+        ),
+      ],
+    ];
+    const rows = parseSanduskyVillagesPdfPages(
+      pages,
+      'https://sanduskycountyoh.gov/uploads/board%20of%20elections/2025/VILL%20OFFICIALS%2011.25.25.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(rows);
+    expect(rows).toHaveLength(3);
+    expect(rows.some((r) => r.holder?.full === 'Skip Appointed')).toBe(false);
+    expect(rows.find((r) => r.holder?.full === 'Robin Carter')?.selection).toBe('appointed');
+  });
+
+  it('parses Trumbull School Boards PDF and maps abbreviated district codes cleanly', () => {
+    const pages: PdfLine[][] = [
+      [
+        pdfLine(740, [36, 'Run Date: 12/22/2026']),
+        pdfLine(
+          700,
+          [36, '286-MEMBER OF GOVERNING BOARD'],
+          [240, 'NO PARTY ENTERED'],
+          [396, 'SKIP ESC'],
+        ),
+        pdfLine(688, [36, '1/1/2024 - 12/31/2027'], [396, '100 MAIN ST']),
+        pdfLine(
+          660,
+          [36, '297-BOARD OF EDUCATION (NF EX)'],
+          [240, 'NO PARTY ENTERED'],
+          [396, 'JORDAN ELLIS'],
+        ),
+        pdfLine(648, [36, '1/1/2026 - 12/31/2029'], [396, '19 QUARRY ST']),
+        pdfLine(
+          620,
+          [36, '326-BOARD OF EDUCATION (WEATH)'],
+          [240, 'NO PARTY ENTERED'],
+          [396, 'CASEY MORGAN'],
+        ),
+        pdfLine(608, [36, '1/1/2024 - 12/31/2027'], [396, '1461 CHESTNUT ST']),
+      ],
+    ];
+    const rows = parseTrumbullSchoolBoardsPdfPages(
+      pages,
+      'https://boe.co.trumbull.oh.gov/pdfs/office%20holder%20details_tr_12-22-26.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(rows);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.unit.name).toBe('Newton Falls Exempted Village School District');
+    expect(rows[0]?.termStart).toBe('2026-01-01');
+    expect(rows[0]?.termEnd).toBe('2029-12-31');
+    expect(rows[1]?.unit.name).toBe('Weathersfield Local School District');
+  });
+
+  it('holds Ohio directories on 2028-01-01 turnover when edition predates turnover', async () => {
+    const sandusky = countyLocalDirectories('OH').find(
+      (e) => e.directory === 'oh-sandusky-villages-directory',
+    );
+    expect(sandusky).toBeDefined();
+    if (sandusky === undefined) return;
+    const ctx = fixtureContext({
+      now: new Date('2028-01-02T00:00:00Z'),
+      fetcher: fakeFetcher({}),
+    });
+    const res = await readOhCountyDirectory(ctx, sandusky);
+    expect(res.kind).toBe('format');
+  });
+});
+
+describe('Missouri township, regional municipal, school, and special district parsers', () => {
+  it('parses Bates, Texas, Vernon, Daviess, and Barton township directories with RSMo 65.110 caps and zero PII', () => {
+    const batesRows = parseMoBatesTownshipsPdfPages(
+      [
+        [
+          pdfLine(
+            700,
+            [15, 'BATES COUNTY'],
+            [98, 'PRES COMMISSIONER'],
+            [167, 'SKIP COUNTY'],
+            [259, '100 RD'],
+          ),
+          pdfLine(
+            680,
+            [15, 'MT PLEASANT'],
+            [98, 'TRUSTEE'],
+            [167, 'JORDAN ELLIS'],
+            [259, '100 RD'],
+            [539, '816-555-0100'],
+          ),
+          pdfLine(660, [15, 'MT PLEASANT'], [98, 'CLERK'], [167, 'CASEY MORGAN'], [259, '101 RD']),
+          pdfLine(640, [15, 'MT PLEASANT'], [98, 'BOARD MEMBER(PRESIDENT)'], [167, 'ROBIN CARTER']),
+          pdfLine(
+            620,
+            [15, 'MT PLEASANT'],
+            [98, 'BOARD MEMBER'],
+            [166, 'Open Position as of 06-10-2026'],
+          ),
+          pdfLine(600, [15, 'CLS'], [98, 'TRUSTEE'], [167, 'SKIP CONSOLIDATED']),
+        ],
+      ],
+      'https://batescounty.net/wp-content/uploads/2026/08/TOWNSHIP-OFFICIALS-1.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(batesRows);
+    expect(batesRows).toHaveLength(3);
+    expect(batesRows[0]?.unit.name).toBe('Mount Pleasant');
+    expect(batesRows[0]?.officeTitle).toBe('Trustee and Treasurer');
+    expect(batesRows[2]?.role).toBe('President');
+
+    const texasRows = parseMoTexasTownshipsPdfPages(
+      [
+        [
+          pdfLine(700, [18, 'BOONE TOWNSHIP']),
+          pdfLine(
+            680,
+            [18, 'TREASURER'],
+            [119, 'TAYLOR BROOKS'],
+            [255, '15945 HWY AF'],
+            [529, '417-555-0101'],
+          ),
+          pdfLine(660, [18, 'CLERK'], [119, 'AVERY QUINN'], [255, 'PO BOX 1']),
+          pdfLine(640, [18, 'BOARD PRESIDENT'], [119, 'DREW HAYES'], [255, '100 RD']),
+          pdfLine(620, [18, 'BOARD MEMBER'], [119, 'RILEY STONE'], [255, '101 RD']),
+        ],
+      ],
+      'https://eadn-wc01-3627135.nxedge.io/wp-content/uploads/2026-T.C.-TOWNSHIP-OFFICIALS-Publish-Copy.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(texasRows);
+    expect(texasRows).toHaveLength(4);
+    expect(texasRows[0]?.officeTitle).toBe('Trustee and Treasurer');
+    expect(texasRows[2]?.role).toBe('President');
+
+    const vernonRows = parseMoVernonTownshipsPdfPages(
+      [
+        [
+          pdfLine(
+            700,
+            [38, 'Township'],
+            [119, 'Trustee'],
+            [195, 'Board Member'],
+            [286, 'Board Member'],
+            [403, 'Clerk'],
+          ),
+          pdfLine(
+            680,
+            [89, 'Jordan Ellis-123 Main St'],
+            [183, 'Casey Morgan 100 Main St'],
+            [272, 'Vacant'],
+            [366, 'Robin Carter - 123 Oak St'],
+          ),
+          pdfLine(660, [38, 'Bacon']),
+        ],
+      ],
+      'https://vernoncountymo.org/wp-content/uploads/Vernon-County-and-Township-Officers-Contacts-04222025.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(vernonRows);
+    expect(vernonRows).toHaveLength(3);
+    expect(vernonRows.every((r) => r.unit.name === 'Bacon')).toBe(true);
+
+    const daviessRows = parseMoDaviessHtml(
+      `<html><body><main>
+        <p>Presiding Commissioner</p><p>Skip County | Term Jan 2023 - Dec 2026</p>
+        <h3>Township Contact Info</h3>
+        <p>Marion Township</p>
+        <p>Trustee – JohnBohannon, cell – 660-555-0100, email – test@example.org</p>
+        <p>Director -Tanner Teel, cell – 660-555-0101</p>
+        <p>Director – Pat Cole, cell – 660-555-0102</p>
+        <h3>Special Road District Contact Info</h3>
+        <p>Jamesport Special Road District</p>
+        <p>Commissioner – Jamie Reed, home – 660-555-0103</p>
+        <p>Commissioner – Vacant, cell –</p>
+      </main></body></html>`,
+      'https://daviesscountymo.gov/officials/',
+      '2026-12-27',
+    );
+    assertCleanRows(daviessRows);
+    expect(daviessRows).toHaveLength(4);
+    expect(daviessRows.some((r) => r.holder?.full === 'Skip County')).toBe(false);
+    expect(daviessRows[0]?.holder?.full).toBe('John Bohannon');
+    expect(daviessRows[3]?.unit.kind).toBe('special_district');
+
+    const docxXml = `<?xml version="1.0" encoding="UTF-8"?>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+        <w:p><w:r><w:t>BARTON CITY</w:t></w:r></w:p>
+        <w:p><w:r><w:t>TRUSTEE &amp; TREAS.</w:t><w:tab/><w:t>JORDAN ELLIS</w:t><w:tab/><w:t>530 NW RD</w:t></w:r></w:p>
+        <w:p><w:r><w:t>MEMBER OF BOARD</w:t><w:tab/><w:t>CASEY MORGAN</w:t><w:tab/><w:t>956 NW LN</w:t></w:r></w:p>
+        <w:p><w:r><w:t>CLERK</w:t><w:tab/><w:t>???</w:t></w:r></w:p>
+      </w:body></w:document>`;
+    const paras = extractDocxParagraphs(makeMinimalDocx(docxXml));
+    const bartonRows = parseMoBartonTownshipsParagraphs(
+      paras,
+      'https://img1.wsimg.com/blobby/go/test/TOWNSHIP%20OFFICERS%202025.docx',
+      '2026-12-27',
+    );
+    assertCleanRows(bartonRows);
+    expect(bartonRows).toHaveLength(2);
+    expect(bartonRows[0]?.unit.name).toBe('Barton City');
+  });
+
+  it('parses Boonslick and Meramec town pages strictly for printed elected offices with zero staff leaks', () => {
+    const boonslickLinks = extractBoonslickCityLinks(
+      `<a href="https://boonslick.org/cities/bellflower/">Bellflower</a><a href="https://boonslick.org/counties/warren-county/">Warren</a>`,
+      'https://boonslick.org/cities/',
+    );
+    expect(boonslickLinks).toEqual(['https://boonslick.org/cities/bellflower/']);
+
+    const boonslickRows = parseBoonslickCityPage(
+      `<html><body>
+        <div>Programs</div><div>Staff Directory</div>
+        <h1>Bellflower</h1>
+        <p>County:<br>Montgomery</p>
+        <p>Classification:<br>City – 4th class</p>
+        <p>Mayor:<br>Jordan Ellis</p>
+        <p>Council Members:<br>Casey Morgan, President<br>Robin Carter</p>
+        <p>Meeting Dates:<br>2nd Tuesday, 7:00 p.m.</p>
+        <p>Staff:<br>Skip Clerk, Clerk/Collector<br>Skip Treasurer, Treasurer</p>
+      </body></html>`,
+      'https://boonslick.org/cities/bellflower/',
+      '2026-12-27',
+    );
+    assertCleanRows(boonslickRows);
+    expect(boonslickRows).toHaveLength(3);
+    expect(boonslickRows.some((r) => r.holder?.full.startsWith('Skip'))).toBe(false);
+    expect(boonslickRows[0]?.unit.county).toBe('Montgomery');
+
+    const meramecLinks = extractMeramecCityLinks(
+      `<a href="/about-the-meramec-region/counties-cities/crocker/">Crocker</a><a href="/counties/pulaski-county/">Pulaski</a>`,
+      'https://www.meramecregion.org/about-the-meramec-region/counties-cities/',
+    );
+    expect(meramecLinks).toEqual([
+      'https://www.meramecregion.org/about-the-meramec-region/counties-cities/crocker/',
+    ]);
+
+    const meramecRows = parseMeramecCityPage(
+      `<html><body><main>
+        <h1>Rolla</h1>
+        <p>County located in</p><p>Phelps County</p>
+        <p>Class of city</p><p>3rd</p>
+        <p>Mayor</p><p>Taylor Brooks, IV, [email protected]</p>
+        <p>Clerk</p><p>Skip Clerk</p>
+        <p>Council</p><p>Avery Quinn, Drew Hayes, Jr., Riley Stone</p>
+        <p>City Administrator</p><p>Skip Admin</p>
+        <p>Police Chief</p><p>Skip Chief</p>
+      </main></body></html>`,
+      'https://www.meramecregion.org/about-the-meramec-region/counties-cities/rolla/',
+      '2026-12-27',
+    );
+    assertCleanRows(meramecRows);
+    expect(meramecRows).toHaveLength(4);
+    expect(meramecRows.some((r) => r.holder?.full.startsWith('Skip'))).toBe(false);
+    expect(meramecRows[0]?.holder?.full).toBe('Taylor Brooks, IV');
+    expect(meramecRows[2]?.holder?.full).toBe('Drew Hayes, Jr.');
+  });
+
+  it('parses SEMORPC, SCOCOG, Jackson Schools, Polk Road, Pettis, Audrain, Andrew, Ralls, and Carroll cleanly', () => {
+    expect(
+      extractSemorpcCountyLinks(
+        `<a href="https://semorpc.org/officials/perry-county-and-municipalities-officials/">Perry</a>`,
+        'https://semorpc.org/officials/',
+      ),
+    ).toEqual(['https://semorpc.org/officials/perry-county-and-municipalities-officials/']);
+
+    const semoRows = parseSemorpcCountyPage(
+      `<html><body><table>
+        <tr><th>Jurisdiction</th><th>Executive</th><th>Clerk</th></tr>
+        <tr><td>Perry County</td><td>Skip Comm<br>Presiding Commissioner</td><td>Skip Clerk</td></tr>
+        <tr><td>City of Perryville</td><td>Jordan Ellis<br>Mayor</td><td>Skip Clerk</td></tr>
+      </table></body></html>`,
+      'https://semorpc.org/officials/perry-county-and-municipalities-officials/',
+      '2026-12-27',
+    );
+    assertCleanRows(semoRows);
+    expect(semoRows).toHaveLength(1);
+    expect(semoRows[0]?.unit.county).toBe('Perry');
+
+    const scocogRows = parseScocogRosterPdfPages(
+      [
+        [
+          pdfLine(
+            700,
+            [124, 'Skip Comm'],
+            [235, 'Douglas County'],
+            [366, 'Presiding Commissioner'],
+          ),
+          pdfLine(680, [124, 'Casey Morgan'], [235, 'City of Ava'], [366, 'Mayor']),
+          pdfLine(
+            660,
+            [124, 'Robin Carter'],
+            [235, 'Village of Plato'],
+            [366, 'Chairman of the Board'],
+          ),
+          pdfLine(640, [72, '2. NON-GOVERNMENT REPRESENTATIVES']),
+          pdfLine(620, [124, 'Skip Private'], [235, 'City of Ava'], [366, 'Mayor']),
+        ],
+      ],
+      'https://www.scocog.org/uploads/roster.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(scocogRows);
+    expect(scocogRows).toHaveLength(2);
+    expect(scocogRows[0]?.unit.county).toBe('Douglas');
+    expect(scocogRows[1]?.unit.county).toBe('Texas');
+
+    const jacksonRows = parseMoJacksonSchoolsPdfPages(
+      [
+        [
+          pdfLine(740, [329, 'ELECTED OFFICIALS'], [363, 'SCHOOLS'], [378, '4/22/2024']),
+          pdfLine(
+            700,
+            [70, 'REORGANIZED SCHOOL DISTRICT'],
+            [381, 'DIRECTOR'],
+            [448, 'TAYLOR BROOKS'],
+            [645, '24'],
+            [696, '27'],
+          ),
+          pdfLine(
+            685,
+            [70, 'NUMBER 4 - BLUE SPRINGS'],
+            [381, 'DIRECTOR'],
+            [448, 'EXPIRED MEMBER'],
+            [645, '23'],
+            [696, '26'],
+          ),
+        ],
+      ],
+      'https://jcebmo.org/wp-content/uploads/2024-Elected-Officials-All-School-1.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(jacksonRows);
+    expect(jacksonRows).toHaveLength(1);
+    expect(jacksonRows[0]?.unit.name).toBe('Blue Springs R-IV School District');
+    expect(jacksonRows[0]?.termEnd).toBe('2027-04-06');
+
+    const polkRows = parseMoPolkSpecialRoadPdfPages(
+      [
+        [
+          pdfLine(700, [31, 'BLUE MOUND']),
+          pdfLine(
+            680,
+            [31, 'Avery Quinn'],
+            [173, '417-555-0100'],
+            [256, 'April 2028'],
+            [337, '2025'],
+          ),
+          pdfLine(
+            660,
+            [31, 'Expired Comm'],
+            [173, '417-555-0101'],
+            [256, 'April 2026'],
+            [337, '2023'],
+          ),
+          pdfLine(640, [31, 'Undated Clerk'], [173, '417-555-0102']),
+        ],
+      ],
+      'https://polkcountymo.gov/wp-content/uploads/2025/06/Special-Road-District-Website.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(polkRows);
+    expect(polkRows).toHaveLength(1);
+    expect(polkRows[0]?.termEnd).toBe('2028-04-04');
+
+    const pettisRows = parseMoPettisLocalPdfPages(
+      [
+        [
+          pdfLine(700, [152, 'Pettis County Fire Protection District 1 Contact: (660) 555-0100']),
+          pdfLine(680, [42, 'Board Member'], [127, 'Expired Fire'], [518, '04/02/2026']),
+          pdfLine(660, [42, 'Board Member'], [127, 'Drew Hayes'], [518, '04/04/2028']),
+        ],
+      ],
+      'https://pettisclerk.com/wp-content/uploads/2022/12/Elected-Officials-Contacts-12-01-22.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(pettisRows);
+    expect(pettisRows).toHaveLength(1);
+    expect(pettisRows[0]?.holder?.full).toBe('Drew Hayes');
+
+    const audrainRows = parseMoAudrainMunicipalHtml(
+      `<html><body>
+        <p>Mexico (Audrain County Seat)Founded: 1836Population: 11,290Mayor: Riley StoneCity Manager: Skip MgrCity Clerk: Skip Clerk</p>
+        <p>Rush Hill Founded: 1881Population: 121Board of Trustees Chairman: Pat ColeCity Clerk: Skip Clerk</p>
+      </body></html>`,
+      'https://www.audraincounty.org/communities',
+      '2026-12-27',
+    );
+    assertCleanRows(audrainRows);
+    expect(audrainRows).toHaveLength(2);
+    expect(audrainRows[1]?.unit.kind).toBe('village');
+
+    const andrewRows = parseMoAndrewMunicipalHtml(
+      `<html><body><table>
+        <tr><th>Cities</th><th>Mayor</th><th>Clerk</th><th>Phone</th></tr>
+        <tr><td>Savannah</td><td>Jamie Reed</td><td>Skip Clerk</td><td>816-555-0100</td></tr>
+        <tr><td>Cosby</td><td></td><td>Skip Clerk2</td><td>816-555-0101</td></tr>
+      </table></body></html>`,
+      'https://andrewcounty.org/about-us/cities-and-villages/',
+      '2026-12-27',
+    );
+    assertCleanRows(andrewRows);
+    expect(andrewRows).toHaveLength(1);
+    expect(andrewRows[0]?.unit.name).toBe('Savannah');
+
+    const rallsRows = parseMoRallsMunicipalHtml(
+      `<html><body><main>
+        Skip to contentCENTERPopulation: 538Mayor: Sam ParkClerk: Skip ClerkP.O. Box 147RENSSELAERPopulation: 253Contact: Skip Contact573-555-0100
+      </main></body></html>`,
+      'https://rallscountymo.gov/communities/',
+      '2026-12-27',
+    );
+    assertCleanRows(rallsRows);
+    expect(rallsRows).toHaveLength(1);
+    expect(rallsRows[0]?.unit.name).toBe('Center');
+
+    const carrollRows = parseMoCarrollMunicipalPdfPages(
+      [
+        [
+          pdfLine(700, [36, 'Bogard'], [227, 'DeWitt']),
+          pdfLine(680, [36, 'Mayor:'], [72, 'Dana Mills'], [227, 'Mayor:'], [262, 'Chris Lane']),
+          pdfLine(660, [36, 'Clerk:'], [65, 'Skip Clerk'], [227, 'Clerk:'], [258, 'Skip Clerk2']),
+        ],
+      ],
+      'https://www.carrollcountymo.gov/wp-content/uploads/2025/06/2025-Carroll-County-City-Officials.pdf',
+      '2026-12-27',
+    );
+    assertCleanRows(carrollRows);
+    expect(carrollRows).toHaveLength(2);
+  });
+
+  it('holds pre-election Missouri directories on April 6, 2027 municipal turnover', async () => {
+    const andrew = countyLocalDirectories('MO').find(
+      (e) => e.directory === 'mo-andrew-municipal-directory',
+    );
+    expect(andrew).toBeDefined();
+    if (andrew === undefined) return;
+    expect(andrew.turnover_hold_on).toBe(MO_APRIL_2027_ELECTION);
+    const ctx = fixtureContext({
+      now: new Date('2027-04-06T00:00:00Z'),
+      fetcher: fakeFetcher({}),
+    });
+    const res = await readMoLocalDirectory(ctx, andrew);
+    expect(res.kind).toBe('format');
+  });
+});

@@ -195,6 +195,7 @@ describe('Alabama counties fragment', () => {
       'tax-collector',
       'license-commissioner',
       'mobile-license-commissioner',
+      'constable',
     ]);
     const offices = [...countyEntries(), ...template.statewide];
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([AL_COUNTY_PARTISAN]);
@@ -209,9 +210,9 @@ describe('Alabama counties fragment', () => {
     }
   });
 
-  it('the unsized commission entry carries no count', () => {
+  it('the unsized commission and constable entries carry no count', () => {
     const entries = countyEntries().filter((o) => o.seat_count_known === false);
-    expect(entries.map((o) => o.key)).toEqual(['county-commission']);
+    expect(entries.map((o) => o.key)).toEqual(['county-commission', 'constable']);
     const [commission] = entries;
     expect(commission?.office_type).toBe('county-commission');
     expect(commission?.applies_to).toBeNull();
@@ -233,22 +234,25 @@ describe('Alabama counties fragment', () => {
   });
 
   it('expands every county to its offices', () => {
-    // Barbour and Bullock: revenue commissioners (the Department of Revenue's county list).
-    for (const [key, name] of [
-      [BARBOUR, 'Barbour County'],
-      [BULLOCK, 'Bullock County'],
-    ] as const) {
-      expect(unitOffices(key), name).toEqual(
-        [
-          ...everyCounty(name),
-          [`${name} Revenue Commissioner`, 'county-assessor', 1, false] as Row,
-        ].sort(byTitle),
-      );
-    }
-    // Mobile: a revenue commissioner and its own four-year license commissioner.
+    // Barbour (with elected precinct constables) and Bullock: revenue commissioners.
+    expect(unitOffices(BARBOUR), 'Barbour County').toEqual(
+      [
+        ...everyCounty('Barbour County'),
+        ['Barbour County Constable', 'county-row-other', 1, false] as Row,
+        ['Barbour County Revenue Commissioner', 'county-assessor', 1, false] as Row,
+      ].sort(byTitle),
+    );
+    expect(unitOffices(BULLOCK), 'Bullock County').toEqual(
+      [
+        ...everyCounty('Bullock County'),
+        ['Bullock County Revenue Commissioner', 'county-assessor', 1, false] as Row,
+      ].sort(byTitle),
+    );
+    // Mobile: a revenue commissioner, elected precinct constables, and its own four-year license commissioner.
     expect(unitOffices(MOBILE)).toEqual(
       [
         ...everyCounty('Mobile County'),
+        ['Mobile County Constable', 'county-row-other', 1, false] as Row,
         ['Mobile County License Commissioner', 'county-row-other', 1, false] as Row,
         ['Mobile County Revenue Commissioner', 'county-assessor', 1, false] as Row,
       ].sort(byTitle),
@@ -635,6 +639,7 @@ describe('Alabama statute pass, county', () => {
       ['sheriff', 'Ala. Code 36-3-4(a)'],
       ['coroner', 'Ala. Code 36-3-4(a)'],
       ['circuit-clerk', 'Ala. Code 36-3-2'],
+      ['constable', 'Ala. Code 36-23-1(a)'],
     ] as const) {
       const start = mergedEntry(key).term_start;
       expect(start?.value, key).toEqual(firstMonAfterSecondTue);

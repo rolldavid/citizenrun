@@ -126,6 +126,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'az-maricopa-newly-elected-boards',
     'az-mohave-school-boards',
     'az-lapaz-district-boards',
+    'az-unopposed-boards',
+    'az-precinct-officers',
     'az-cochise-republican-precinct-committeemen',
     'az-maricopa-republican-ld-chairs',
     'az-maricopa-precinct-committeemen',
@@ -299,7 +301,15 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ga-gma-cities',
     ...countyLocalDirectoryReaders('GA').map(([key]) => key),
   ],
-  HI: ['hi-honolulu-council', 'hi-kauai-council', 'hi-maui-council', 'hi-judiciary-judges'],
+  HI: [
+    'hi-honolulu-council',
+    'hi-honolulu-clerk',
+    'hi-kauai-council',
+    'hi-maui-council',
+    'hi-oha',
+    'hi-ers',
+    'hi-judiciary-judges',
+  ],
   IA: [
     'ia-19001-city-officials',
     'ia-19001-school-officials',
@@ -2046,11 +2056,15 @@ describe('local directory reader registry', () => {
   it('registers all 51 states with the exact expected reader keys and order', () => {
     expect(Object.keys(DIRECTORY_READERS).sort()).toEqual(Object.keys(EXPECTED_READERS).sort());
     for (const [state, expectedKeys] of Object.entries(EXPECTED_READERS)) {
+      const seen = new Set(expectedKeys);
+      const countyKeys = countyLocalDirectoryReaders(state)
+        .map(([key]) => key)
+        .filter((key) => !seen.has(key));
       const readers = DIRECTORY_READERS[state] ?? [];
       expect(
         readers.map(([key]) => key),
         state,
-      ).toEqual(expectedKeys);
+      ).toEqual([...expectedKeys, ...countyKeys]);
       for (const [key, read] of readers) {
         expect(key.length, state).toBeGreaterThan(0);
         expect(typeof read, `${state}:${key}`).toBe('function');

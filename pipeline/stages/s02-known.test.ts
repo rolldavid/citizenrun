@@ -1007,6 +1007,134 @@ describe('federal elections and Congress pay', () => {
     expect(out.offices.filter((o) => o.office_type_id === 'us-senate')).toEqual([]);
   });
 
+  it('the five U.S. territory delegates stand on January 3, 2027 with party, term, and PR four-year statutory end', async () => {
+    const JAN3_2027 = '2027-01-03';
+    const JAN3_NOW = new Date('2027-01-03T18:00:00.000Z');
+    const territories = [
+      {
+        code: 'AS',
+        fips: '60',
+        name: 'American Samoa',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000060',
+        party: 'Republican',
+        expectedParty: 'republican',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+      {
+        code: 'GU',
+        fips: '66',
+        name: 'Guam',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000066',
+        party: 'Democrat',
+        expectedParty: 'democratic',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+      {
+        code: 'MP',
+        fips: '69',
+        name: 'Northern Mariana Islands',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000069',
+        party: 'Republican',
+        expectedParty: 'republican',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+      {
+        code: 'PR',
+        fips: '72',
+        name: 'Puerto Rico',
+        districtName: 'Resident Commissioner District (at Large)',
+        bioguide: 'Z000072',
+        party: 'Democrat',
+        expectedParty: 'democratic',
+        termYears: 4,
+        start: '2025-01-03',
+        yamlEnd: '2027-01-03', // upstream YAML bug corrected by 48 U.S.C. 891
+      },
+      {
+        code: 'VI',
+        fips: '78',
+        name: 'U.S. Virgin Islands',
+        districtName: 'Delegate District (at Large)',
+        bioguide: 'Z000078',
+        party: 'Democrat',
+        expectedParty: 'democratic',
+        termYears: 2,
+        start: '2027-01-03',
+        yamlEnd: '2029-01-03',
+      },
+    ] as const;
+
+    for (const t of territories) {
+      const member: Legislator = {
+        bioguide: t.bioguide,
+        type: 'rep',
+        state: t.code,
+        district: 0,
+        senateClass: null,
+        party: t.party,
+        firstName: 'Fixture',
+        middleName: null,
+        lastName: t.code,
+        suffix: null,
+        fullName: `Fixture ${t.code}`,
+        nickname: null,
+        wikipediaTitle: null,
+      };
+      const termsRow: CongressMember = {
+        bioguide: t.bioguide,
+        terms: [
+          {
+            type: 'rep',
+            start: t.start,
+            end: t.yamlEnd,
+            state: t.code,
+            district: 0,
+            senateClass: null,
+          },
+        ],
+      };
+      const out = buildKnownBodies(
+        await knownInput({
+          state: t.code,
+          stateFips: t.fips,
+          stateName: t.name,
+          today: JAN3_2027,
+          now: JAN3_NOW,
+          districts: [
+            district(t.code, `tiger:state:${t.fips}`, t.name),
+            district(t.code, `tiger:cd:${t.fips}98`, t.districtName),
+          ],
+          legislators: [member],
+          federalMarks: federalMarks({ term_start: GROUNDED }),
+          congressTerms: {
+            rows: new Map([[t.bioguide, termsRow]]),
+            checkedAt: JAN3_NOW.toISOString(),
+          },
+        }),
+      );
+      expect(out.offices).toHaveLength(1);
+      expect(out.offices[0]?.term_years).toBe(t.termYears);
+      expect(out.people).toHaveLength(1);
+      expect(out.people[0]?.party).toBe(t.expectedParty);
+      expect(out.officeholders).toHaveLength(1);
+      expect(out.officeholders[0]?.since).toBe(t.start);
+      expect(out.officeholders[0]?.term_end).toBe('2029-01-03');
+      expect(out.conflicts).toEqual([]);
+      expect(out.elections.map((e) => e.election_date)).toEqual(
+        t.code === 'PR' ? ['2028-11-07'] : ['2026-11-03', '2028-11-07'],
+      );
+    }
+  });
+
   it('writes both constitutional Senate offices of a state even when one Senate seat is vacant', async () => {
     const mnClass1Senator = {
       ...senator('Z000101', 1),

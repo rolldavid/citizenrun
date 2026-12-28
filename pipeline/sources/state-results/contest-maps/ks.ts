@@ -19,6 +19,9 @@ const RACE = /^(.*?)(?:,?\s+(?:District\s+)?)?-?0*(\d{1,3})(?:-0*(\d{1,3}))?$/u;
 /** Explicit comma-separated court label (`District Court Judge, District 18, Division 8`). */
 const COURT_NAMED =
   /^(District (?:Court|Magistrate) Judge),?\s+District\s+0*(\d{1,3}),?\s+(Division|Position)\s+0*(\d{1,3})$/iu;
+/** Ordinal judicial district court label (`District Judge, 10th Judicial District, Division 8`). */
+const COURT_ORDINAL =
+  /^District\s+(?:(Court|Magistrate)\s+)?Judge,?\s+0*(\d{1,2})(?:st|nd|rd|th)\s+Judicial District(?:,?\s+(Division|Position)\s+0*(\d{1,3}))?$/iu;
 /** Ordinal judicial district attorney heading (`District Attorney, 10th Judicial District`). */
 const DA_ORDINAL = /^District Attorney,?\s+0*(\d{1,2})(?:st|nd|rd|th)\s+Judicial District$/iu;
 
@@ -91,6 +94,17 @@ export function ksRace(contestName: string): KsRace {
     const kind = (courtNamed[3] ?? '').toLowerCase();
     const second = Number(courtNamed[4]);
     return kind === 'division'
+      ? { office, district, position: null, division: second }
+      : { office, district, position: second, division: null };
+  }
+  const courtOrdinal = COURT_ORDINAL.exec(text);
+  if (courtOrdinal !== null) {
+    const isMagistrate = (courtOrdinal[1] ?? '').toLowerCase() === 'magistrate';
+    const office = isMagistrate ? 'District Magistrate Judge' : 'District Court Judge';
+    const district = Number(courtOrdinal[2]);
+    const kind = courtOrdinal[3]?.toLowerCase() ?? null;
+    const second = courtOrdinal[4] === undefined ? null : Number(courtOrdinal[4]);
+    return kind === 'division' || (!isMagistrate && second !== null && kind === null)
       ? { office, district, position: null, division: second }
       : { office, district, position: second, division: null };
   }

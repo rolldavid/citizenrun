@@ -137,4 +137,136 @@ describe('KS results contest map municipal resolution', () => {
     expect(resolveOffice(row('Park City Mayor'), PARSE)).toBe('ks-park-city-city-mayor');
     expect(resolveOffice(row('Park Mayor'), PARSE)).toBe('ks-park-city-mayor');
   });
+
+  it('resolves numbered district judge divisions and county or district magistrate positions', () => {
+    const courtParse: ParseContext = {
+      ...PARSE,
+      offices: [
+        {
+          slug: 'ks-kansas-district-judge-10th-judicial-district-division-1',
+          title: 'District Judge, 10th Judicial District, Division 1',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-10',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-judge-10th-judicial-district-division-22',
+          title: 'District Judge, 10th Judicial District, Division 22',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-10',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-judge-12th-judicial-district-division-1',
+          title: 'District Judge, 12th Judicial District, Division 1',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-12',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-judge-12th-judicial-district-division-2',
+          title: 'District Judge, 12th Judicial District, Division 2',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-12',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-judge-24th-judicial-district',
+          title: 'District Judge, 24th Judicial District',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-24',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-cherokee-county-district-magistrate-judge',
+          title: 'Cherokee County District Magistrate Judge',
+          jurisdictionKey: 'census:104500',
+          districtKey: 'tiger:county:20021',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-magistrate-judge-11th-judicial-district-position-2',
+          title: 'District Magistrate Judge, 11th Judicial District, Position 2',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-11',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-magistrate-judge-10th-judicial-district-position-1',
+          title: 'District Magistrate Judge, 10th Judicial District, Position 1',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-10',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-magistrate-judge-25th-judicial-district-position-7',
+          title: 'District Magistrate Judge, 25th Judicial District, Position 7',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-25',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-kansas-district-magistrate-judge-27th-judicial-district',
+          title: 'District Magistrate Judge, 27th Judicial District',
+          jurisdictionKey: 'state:KS',
+          districtKey: 'county_union:KS:court-district-27',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('District Court Judge 10-1'), courtParse)).toBe(
+      'ks-kansas-district-judge-10th-judicial-district-division-1',
+    );
+    expect(resolveOffice(row('District Court Judge 10-22'), courtParse)).toBe(
+      'ks-kansas-district-judge-10th-judicial-district-division-22',
+    );
+    expect(resolveOffice(row('District Court Judge 10-7'), courtParse)).toBeNull();
+    expect(resolveOffice(row('District Court Judge 12'), courtParse)).toBe(
+      'ks-kansas-district-judge-12th-judicial-district-division-1',
+    );
+    expect(resolveOffice(row('District Court Judge 12-2'), courtParse)).toBe(
+      'ks-kansas-district-judge-12th-judicial-district-division-2',
+    );
+    expect(resolveOffice(row('District Court Judge 24'), courtParse)).toBe(
+      'ks-kansas-district-judge-24th-judicial-district',
+    );
+    expect(resolveOffice(row('District Magistrate Judge 11'), courtParse)).toBe(
+      'ks-cherokee-county-district-magistrate-judge',
+    );
+    expect(resolveOffice(row('District Magistrate Judge 11-2'), courtParse)).toBe(
+      'ks-kansas-district-magistrate-judge-11th-judicial-district-position-2',
+    );
+    expect(resolveOffice(row('District Magistrate Judge 10-1'), courtParse)).toBe(
+      'ks-kansas-district-magistrate-judge-10th-judicial-district-position-1',
+    );
+    expect(resolveOffice(row('District Magistrate Judge 25-7'), courtParse)).toBe(
+      'ks-kansas-district-magistrate-judge-25th-judicial-district-position-7',
+    );
+    expect(resolveOffice(row('District Magistrate Judge 27'), courtParse)).toBe(
+      'ks-kansas-district-magistrate-judge-27th-judicial-district',
+    );
+    expect(
+      resolveOffice(row('District Judge, 10th Judicial District, Division 1'), courtParse),
+    ).toBe('ks-kansas-district-judge-10th-judicial-district-division-1');
+  });
 });
