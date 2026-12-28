@@ -4,6 +4,9 @@ const SQLSTATE_PATTERN = /^[0-9A-Z]{5}$/;
 /** SQLSTATE query_canceled: the statement timeout fired. */
 export const STATEMENT_TIMEOUT_SQLSTATE = '57014';
 
+/** SQLSTATE lock_not_available: the lock timeout fired. */
+const LOCK_TIMEOUT_SQLSTATE = '55P03';
+
 /**
  * The SQLSTATE of a database error, looked for through the causes the query builder wraps it in;
  * null when there is none or a field cannot be read.
@@ -68,13 +71,14 @@ function lostConnection(error: unknown): boolean {
 
 /**
  * True when the database could not answer in time or at all, whatever the statement was: the
- * statement timeout, a lost or refused connection (class 08, or an error of the socket or the
+ * statement timeout, the lock timeout, a lost or refused connection (class 08, or an error of the socket or the
  * driver), no connection left (53300), or a server that is stopping or starting (57P01 to 57P03).
  */
 export function isDatabaseBusy(error: unknown): boolean {
   const state = sqlStateOf(error);
   return (
     state === STATEMENT_TIMEOUT_SQLSTATE ||
+    state === LOCK_TIMEOUT_SQLSTATE ||
     state === '53300' ||
     (state !== null && (state.startsWith('08') || /^57P0[1-3]$/.test(state))) ||
     lostConnection(error)

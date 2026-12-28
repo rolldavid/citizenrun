@@ -75,17 +75,18 @@ describe('client', () => {
       const pool = createPool(getTestDatabaseUrl(), { max: 1, ...options });
       try {
         const result = await pool.query(
-          "select current_setting('jit') as jit, current_setting('statement_timeout') as timeout",
+          `select current_setting('jit') as jit, current_setting('statement_timeout') as timeout,
+                  current_setting('lock_timeout') as lock`,
         );
         return result.rows[0];
       } finally {
         await pool.end();
       }
     };
-    expect(await settingsOf({ jit: false, statementTimeoutMs: 12_000 })).toEqual({
-      jit: 'off',
-      timeout: '12s',
-    });
+    expect(
+      await settingsOf({ jit: false, statementTimeoutMs: 12_000, lockTimeoutMs: 3000 }),
+    ).toEqual({ jit: 'off', timeout: '12s', lock: '3s' });
+    expect(await settingsOf({})).toMatchObject({ lock: '0' });
     expect(await settingsOf({ jit: false })).toMatchObject({ jit: 'off' });
     expect(await settingsOf({})).toMatchObject({ jit: 'on' });
   });

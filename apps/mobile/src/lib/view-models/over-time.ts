@@ -1,0 +1,85 @@
+import { parseSafeUrl, sentOrNull, SOURCE_URL_MAX } from '@citizenrun/shared';
+import type {
+  FieldMeta,
+  HolderRoleView,
+  PastHolderView,
+  PersonDetail,
+  PersonFactView,
+} from '@citizenrun/shared';
+
+import type { FactLine, LineSource, PastHolderEntry, RoleLine } from './over-time.types';
+
+// Roles, facts and past holders from the API's answers. An answer from before they were sent has no
+// such key, which reads as none on file.
+
+function sourceOf(sent: {
+  sourceUrl: string | null;
+  sourceWithheld?: boolean | undefined;
+  quote: string | null;
+  checkedAt: string | null;
+}): LineSource {
+  const link = sent.sourceUrl === null ? null : parseSafeUrl(sent.sourceUrl, SOURCE_URL_MAX);
+  return {
+    url: link?.url ?? null,
+    host: link?.domain ?? null,
+    withheld: sent.sourceWithheld === true,
+    quote: sent.quote,
+    checkedOn: sent.checkedAt?.slice(0, 10) ?? null,
+  };
+}
+
+const metaSource = (meta: FieldMeta): LineSource => sourceOf(meta);
+
+/** The roles of a holder, the first the one to show under the name. */
+export function roleLinesOf(roles: readonly HolderRoleView[] | null | undefined): RoleLine[] {
+  return (sentOrNull(roles) ?? []).map((role) => ({
+    key: `${role.role}:${role.roleAsWritten}:${role.since ?? ''}`,
+    role: role.role,
+    text: role.roleAsWritten,
+    chosenBy: role.chosenBy,
+    since: role.since,
+    source: metaSource(role.meta),
+    pay:
+      role.pay === null
+        ? null
+        : { annualCents: role.pay.annualCents, source: metaSource(role.pay.meta) },
+  }));
+}
+
+/** The roles in every seat the person holds, in the order of the seats. */
+export function personRoleLines(person: Pick<PersonDetail, 'seats'>): RoleLine[] {
+  return person.seats.flatMap((seat) =>
+    roleLinesOf(seat.roles).map((line) => ({ ...line, key: `${seat.office.id}:${line.key}` })),
+  );
+}
+
+/** The facts about a person, in the order sent: by kind, then the newest year first. */
+export function factLinesOf(facts: readonly PersonFactView[] | null | undefined): FactLine[] {
+  return (sentOrNull(facts) ?? []).map((fact, place) => ({
+    key: `${fact.kind}:${String(place)}`,
+    kind: fact.kind,
+    values: fact.values,
+    issuer: fact.issuer,
+    year: fact.year,
+    statedBy: fact.statedBy,
+    source: sourceOf(fact),
+  }));
+}
+
+/** One past holder. */
+export function pastHolderEntry(holder: PastHolderView): PastHolderEntry {
+  const nextLink =
+    holder.nextSourceUrl === null ? null : parseSafeUrl(holder.nextSourceUrl, SOURCE_URL_MAX);
+  return {
+    key: holder.id,
+    name: holder.name,
+    href: holder.person === null ? null : `/c/${holder.person.slug}`,
+    seatLabel: holder.seatLabel,
+    from: holder.firstListed,
+    to: holder.lastListed,
+    days: holder.basis === 'list_editions' ? 'listed' : 'term',
+    chosen: holder.chosen,
+    source: sourceOf(holder),
+    next: holder.nextListed === null ? null : { on: holder.nextListed, url: nextLink?.url ?? null },
+  };
+}

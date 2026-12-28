@@ -2,11 +2,12 @@ import {
   BGeometrySchema,
   addLeftOut,
   civicId,
+  factIsPrivate,
   filingsReadOf,
   personalFields,
   withoutWrongItems,
 } from '@citizenrun/shared';
-import type { BGeometry, BundleManifest, LeftOut, Logger } from '@citizenrun/shared';
+import type { BGeometry, BPersonFact, BundleManifest, LeftOut, Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import {
@@ -29,6 +30,7 @@ import {
   SIDE_FILES,
   SIDE_ROW_ID_FIELD,
   SIDE_ROW_SCHEMAS,
+  isLenientFile,
   isSideFile,
 } from './tables.ts';
 import type { DeferredFile, FullFile, SideFile } from './tables.ts';
@@ -54,6 +56,8 @@ export type StageReport = {
   contactPoints: { line: number; problem: string }[];
   /** By file, the wrong items inside rows that were taken: never a reason to reject. */
   leftOut: Record<string, LeftOut>;
+  /** By file and reason, the rows left out of the other files of LENIENT_FILES: never a reason to reject. */
+  refusedRows: Record<string, Record<string, number>>;
   duplicateKeys: LineRef[]; // the second and later rows of a file with the same source_key, at most 20
 };
 
@@ -70,6 +74,7 @@ export function emptyStageReport(): StageReport {
     personalData: [],
     contactPoints: [],
     leftOut: {},
+    refusedRows: {},
     duplicateKeys: [],
   };
 }
@@ -89,6 +94,20 @@ export function recordLeftOut(report: StageReport, file: string, leftOut: LeftOu
   if (Object.keys(leftOut).length > 0) {
     addLeftOut((report.leftOut[file] ??= {}), leftOut);
   }
+}
+
+/** Counts one row of `file` left out for `reason`. */
+export function refuseRow(report: StageReport, file: string, reason: string, count = 1): void {
+  const reasons = (report.refusedRows[file] ??= {});
+  reasons[reason] = (reasons[reason] ?? 0) + count;
+}
+
+/** What a valid row of one of the files may not hold; null when it holds nothing of the kind. */
+export function privateIn(file: string, row: Record<string, unknown>): string | null {
+  if (personalFields(file, row).length > 0) {
+    return 'personal_data';
+  }
+  return file === 'person_facts' && factIsPrivate(row as BPersonFact) ? 'private_life' : null;
 }
 
 /** The parsed row of one line, or null when the line is not JSON or fails its strict schema. */
@@ -217,9 +236,18 @@ async function stageRows(
         if (file === 'contact_points' && isJsonObject(text)) {
           report.contactPoints.push({ line, problem: 'row_not_valid' });
           staged += 1;
+        } else if (isLenientFile(file) && isJsonObject(text)) {
+          refuseRow(report, file, 'row_not_valid');
+          staged += 1;
         } else {
           recordSchemaFailure(report, { file, line });
         }
+        continue;
+      }
+      const kept = file !== 'contact_points' && isLenientFile(file) ? privateIn(file, row) : null;
+      if (kept !== null) {
+        refuseRow(report, file, kept);
+        staged += 1;
         continue;
       }
       scanPersonal(report, file, line, row);
@@ -249,8 +277,9 @@ async function stageRows(
     report.checksumFailures.push(entry.path);
   }
   report.rows[file] = (report.rows[file] ?? 0) + staged;
-  if (file !== 'contact_points') {
-    // The second row of a contact point is refused, not a reason to reject (refuseContactPoints).
+  if (!isLenientFile(file)) {
+    // The second row of a lenient file is refused, not a reason to reject (refuseContactPoints,
+    // refusePeopleRows).
     await recordDuplicates(db, bundleId, file, report);
   }
 }

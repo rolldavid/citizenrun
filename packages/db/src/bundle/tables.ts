@@ -17,11 +17,14 @@ import {
   BJurisdictionSchema,
   BLegislativeCommitteeSchema,
   BOfficeholderSchema,
+  BOfficePastTermSchema,
   BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BPartySchema,
   BPersonAliasSchema,
+  BPersonFactSchema,
+  BPersonMergeSchema,
   BPersonSchema,
   BPowerPhrasesSchema,
   BResultSchema,
@@ -60,6 +63,9 @@ const STAGING_ORDER = [
   'committee_memberships', // after legislative_committees and people
   'office_pay_years', // D-1024: after offices, whose ids it names
   'contact_points', // D-1125: after jurisdictions and offices, whose ids it names
+  'person_facts', // D-1166: after people, whose keys its subject_key names
+  'office_past_terms', // D-1166: after offices and people
+  'person_merges', // D-1166: pairs of keys of people
 ] as const satisfies readonly BundleFileName[];
 
 /** The revision whose files the loader stages: forms and filings before the writer may emit them (the writer's rule binds the writer only). */
@@ -98,6 +104,9 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   committee_memberships: BCommitteeMembershipSchema,
   office_pay_years: BOfficePayYearSchema,
   contact_points: BContactPointSchema,
+  person_facts: BPersonFactSchema,
+  office_past_terms: BOfficePastTermSchema,
+  person_merges: BPersonMergeSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
 };
@@ -129,6 +138,9 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   committee_memberships: null,
   office_pay_years: null, // keyed by office, year and period
   contact_points: 'contact_points',
+  person_facts: 'person_facts',
+  office_past_terms: 'office_past_terms',
+  person_merges: null, // a pair joins two rows of people
   zip_centroids: null,
 };
 
@@ -153,6 +165,23 @@ export const MATCH_FILES = ['filings', 'results', 'filing_sources'] as const;
 /** True when the manifest carries a file J-filings.match reads: then the load keeps them and enqueues the match. */
 export function needsMatch(manifest: { files: readonly { name: string }[] }): boolean {
   return manifest.files.some((file) => file.name === 'filings' || file.name === 'results');
+}
+
+/**
+ * The files of which a wrong row costs that row and nothing else: it is left out and counted
+ * (stats.refused_rows), and the edition is taken.
+ */
+export const LENIENT_FILES = [
+  'contact_points',
+  'person_facts',
+  'office_past_terms',
+  'person_merges',
+] as const satisfies readonly FullFile[];
+export type LenientFile = (typeof LENIENT_FILES)[number];
+
+/** True when `name` is a file of LENIENT_FILES. */
+export function isLenientFile(name: string): name is LenientFile {
+  return (LENIENT_FILES as readonly string[]).includes(name);
 }
 
 /** True when `name` is a file of DEFERRED_FILES. */

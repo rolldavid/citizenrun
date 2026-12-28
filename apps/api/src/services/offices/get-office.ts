@@ -50,7 +50,9 @@ import { loadContactPoints } from './contact-points.ts';
 import { loadElectionOffice } from './election-office.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
+import { holderRolesOf } from './holder-roles.ts';
 import { loadLastBallot } from './last-ballot.ts';
+import { loadPastHolders } from './past-holders.ts';
 import { loadPayYears } from './pay-years.ts';
 import { loadLeaving } from './leaving.ts';
 import type { HolderSays } from './leaving.ts';
@@ -325,6 +327,10 @@ type HolderRow = {
   cashOnHandCents: number | null;
   cashAsOf: string | null;
   cashSourceUrl: string | null;
+  officeTypeId: string;
+  today: string;
+  /** `officeholders.roles` as stored. */
+  roles: unknown;
   first: string | null;
   last: string | null;
   suffix: string | null;
@@ -368,6 +374,9 @@ async function readOfficeholders(
                oh.cash_on_hand_cents::float8 as "cashOnHandCents",
                oh.cash_as_of::text as "cashAsOf",
                oh.cash_source_url as "cashSourceUrl",
+               o.office_type_id as "officeTypeId",
+               (${today})::text as today,
+               oh.roles,
                p.first_name as first,
                p.last_name as last,
                p.suffix,
@@ -412,7 +421,12 @@ async function readOfficeholders(
     if (leaving.termLimited !== null || leaving.notRunning !== null) {
       says.set(row.personId, { ...leaving, first: row.first, last: row.last, suffix: row.suffix });
     }
-    for (const column of [...proof.invalid, ...name.invalid, ...leaving.invalid]) {
+    // Who has left the seat, or whose term ran out, has no role in the body any more.
+    const { roles, invalid } =
+      row.until === null && row.termEndedOn === null
+        ? holderRolesOf(row.roles, { ...row, now: input.now })
+        : { roles: [], invalid: [] };
+    for (const column of [...proof.invalid, ...name.invalid, ...leaving.invalid, ...invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }
     return [
@@ -431,6 +445,7 @@ async function readOfficeholders(
         cashOnHandCents: row.cashOnHandCents,
         cashAsOf: row.cashAsOf,
         cashSourceUrl: sendableAddress(row.cashSourceUrl),
+        roles,
       },
     ];
   });
@@ -663,6 +678,7 @@ export async function loadOfficeDetail(
     incomingWinners,
     lastBallot,
     payYears,
+    pastHolders,
     leaving,
     [winMoney, winRecord],
     positions,
@@ -705,6 +721,7 @@ export async function loadOfficeDetail(
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
     loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
     loadPayYears(db, officeId),
+    loadPastHolders(db, { officeId, today, now }),
     Promise.all([people, detailRow]).then(([[{ officeholders, says }], detail]) =>
       loadLeaving(db, {
         office: {
@@ -786,6 +803,7 @@ export async function loadOfficeDetail(
       incomingWinners,
       lastBallot,
       payYears,
+      pastHolders,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,
