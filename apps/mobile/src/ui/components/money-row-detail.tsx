@@ -5,7 +5,7 @@ import type { ViewStyle } from 'react-native';
 import type { ReportControl } from '@/ui/present/present-funding';
 import { space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_INSET } from './button';
 import { ListRow } from './list-row';
 import { ReceiptLinks } from './receipt-links';
 import type { ReceiptLinksProps } from './receipt-links';
@@ -44,7 +44,12 @@ const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const LINE: ViewStyle = { marginTop: space.x2 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const BLOCK: ViewStyle = { marginTop: space.x3 };
-const FOOT: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+const FOOT: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: space.x2,
+  marginHorizontal: -QUIET_INSET,
+};
 
 /**
  * C-MoneyRowDetail: what is one tap behind a money row. A sheet, and a centered dialog on a wider

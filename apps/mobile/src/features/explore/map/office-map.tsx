@@ -115,6 +115,7 @@ import {
   fillUnder,
   labelSelectionFrom,
   numberSelectionFrom,
+  reachedBy,
   piecesOf,
   placeSelectionFrom,
   resolvePress,
@@ -723,8 +724,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     if (handle === null || !map.hoverSupported) return;
     const before = moves.current;
     const under = await handle.queryRenderedFeatures('center', [NUMBER_LAYER]);
+    const { center, zoom } = await handle.getCamera();
     if (surface.current !== handle || moves.current !== before) return;
-    lightNumber(under?.[0]?.id ?? null);
+    const middle = { point: { x: 0, y: 0 }, lngLat: center, features: under ?? [] };
+    const { features } = reachedBy(middle, zoom, tokens.dims, pinContext.matchOf);
+    lightNumber(features[0]?.id ?? null);
   };
   const byKeyboard = focus.focused && focus.keyboard;
 
@@ -893,7 +897,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     );
   };
 
-  const press = (hit: MapHit, cause: SelectionCause): void => {
+  /** What a press or the pointer is on: a number is as round as its disc. */
+  const reached = (hit: MapHit): MapHit =>
+    camera === null ? hit : reachedBy(hit, camera.zoom, tokens.dims, pinContext.matchOf);
+
+  const press = (onSquares: MapHit, cause: SelectionCause): void => {
+    const hit = reached(onSquares);
     awaited.current = null;
     core.hover(null, null);
     const outcome = resolvePress(hit, { ...pinContext, selection });
@@ -964,7 +973,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     );
   };
 
-  const onHover = (hit: MapHit | null): void => {
+  const onHover = (onSquares: MapHit | null): void => {
+    const hit = onSquares === null ? null : reached(onSquares);
     // MAP-first-open-sequence: hover waits for the districts and resumes with the next pointer move.
     if (!map.hoverSupported || !levelDrawn) return;
     const district = hit === null ? null : fillUnder(hit.features, level);

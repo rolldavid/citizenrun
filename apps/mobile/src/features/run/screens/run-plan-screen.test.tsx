@@ -33,7 +33,7 @@ import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 import { deadlineDate } from '@/ui/present/present-deadline-block';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';
 import { loadRunPlanReady } from '../components/run-plan-ready-loader';
@@ -252,6 +252,22 @@ describe('RunPlanScreenView', () => {
     setViewport(820, 1180);
     open();
     expect(toastIsInTheRoute()).toBe(false);
+  });
+
+  it('in the sheet the web draws, the toast stands clear of the edge of the window', () => {
+    linksFake.setRouteSheet('transparentModal');
+    const app = (vm: RunPlanViewModel): JSX.Element => (
+      <ToastHost>
+        <NowOverrideContext.Provider value={NOW}>
+          <RunPlanScreenView vm={vm} />
+        </NowOverrideContext.Provider>
+      </ToastHost>
+    );
+    const view = renderWithProviders(app(fixtures.runPlanOpen));
+    view.rerender(app(fixtures.runPlanCalendarAdded));
+    const toast = screen.getByTestId('run.calendar-added');
+    expect(screen.getByRole('dialog', { name: 'Your run plan' }).contains(toast)).toBe(true);
+    expect(toast.parentElement?.style.bottom).toBe(`${String(space.x4)}px`);
   });
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {

@@ -75,8 +75,7 @@ export {
   titlePageActionLabel,
 } from './model/header.ts';
 export { officeShareHeaderLine, repostHeaderLine } from './model/repost.ts';
-export { DistrictShapeSvg, validOutline } from './art/district-shape.tsx';
-export type { DistrictShapeSvgProps } from './art/district-shape.tsx';
+export { validOutline } from './art/valid-outline.ts';
 export { locatePlace, stateAlone } from './art/locate-place.ts';
 export type { LocatedPlace } from './art/locate-place.ts';
 export { PlaceLocatorSvg } from './art/place-locator.tsx';

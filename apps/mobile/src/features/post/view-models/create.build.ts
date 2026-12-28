@@ -1,4 +1,4 @@
-import type { SearchResult } from '@citizenrun/shared';
+import type { FollowListItem, SearchResult } from '@citizenrun/shared';
 
 import { personOfficeOf } from '@/lib/view-models/person-office';
 
@@ -49,6 +49,16 @@ export function mergeTagResults(
     }
   }
   return results;
+}
+
+/** The people and accounts among what the author follows: the offices tag no one. */
+export function followedTags(items: readonly FollowListItem[]): readonly TagResult[] {
+  return items.flatMap((item): TagResult[] => {
+    if (item.targetType === 'user') return [{ kind: 'user', user: item.user }];
+    if (item.targetType !== 'person') return [];
+    const { person } = item;
+    return person.rosterOnly || person.retiredAt !== null ? [] : [{ kind: 'person', person }];
+  });
 }
 
 /** The picker's status from its queries. */

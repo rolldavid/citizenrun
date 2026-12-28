@@ -9,7 +9,7 @@ import { PlaceLocator } from '../art/place-locator.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
-import { clipText, fitTitle, measureText } from '../layout-text.ts';
+import { clipWords, fitTitle, measureText } from '../layout-text.ts';
 import {
   FIGURE_GAP,
   figureSize,
@@ -227,7 +227,7 @@ function Picture(props: {
   );
 }
 
-/** The level's mark, then the place, cut to what is left of the line. */
+/** The level's mark, then the place, cut after a word to what is left of the line. */
 function Place(props: {
   model: OfficeThumbModel;
   baseline: number;
@@ -256,7 +256,7 @@ function Place(props: {
         fill={mark.color}
       />
       <CanvasText x={x} y={baseline} face={TILE_WORDS.face} size={size} fill={colors.textSecondary}>
-        {clipText(model.place, TILE_WORDS, CANVAS.width - TILE_MARGIN - x)}
+        {clipWords(model.place, TILE_WORDS, CANVAS.width - TILE_MARGIN - x)}
       </CanvasText>
     </>
   );

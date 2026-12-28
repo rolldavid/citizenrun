@@ -23,13 +23,6 @@ import type { OfficePageActions } from './present-office';
 vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
 vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 vi.mock('@/ui/components/office-tile', () => ({ OfficeTile: (): null => null }));
-vi.mock('@/ui/components/mini-map-still', () => ({
-  miniMapText: (): { levelLabel: string; approximateText: null; openLabel: string } => ({
-    levelLabel: 'the level',
-    approximateText: null,
-    openLabel: 'the open label',
-  }),
-}));
 vi.mock('./office-result-people', () => ({ OfficeResultPeople: (): null => null }));
 vi.mock('./office-result-year', () => ({
   OfficeResultYear: (): null => null,

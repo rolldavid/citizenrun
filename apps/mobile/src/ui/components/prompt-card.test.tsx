@@ -144,7 +144,7 @@ describe('PromptCard', () => {
       'District lines changed near you. Confirm your location.',
     );
     expect(STATES.setLocation.reason).toBe(REASON);
-    expect(STATES.confirmDistricts.reason).toBe(REASON);
+    expect(STATES.confirmDistricts.reason).toBe('Confirm your location');
     expect(STATES.longReason.reason).toBe(FIXTURE_LONG_REASON);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});

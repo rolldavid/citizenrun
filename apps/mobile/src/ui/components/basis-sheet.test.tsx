@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size } from '@/ui/tokens';
+import { color, rule, size, space } from '@/ui/tokens';
 
 import { BasisSheet } from './basis-sheet';
 import type { BasisSheetProps } from './basis-sheet';
@@ -339,6 +339,11 @@ describe('BasisSheet', () => {
     const onReport = vi.fn<() => void>();
     const onClose = vi.fn<() => void>();
     draw({ ...STATES.name, onClose, report: { label: 'Report a problem', onPress: onReport } });
+    // Its words stand on the edge of the words above them, not a button's side room further in.
+    const row = screen
+      .getByTestId(`${STATES.name.testID}-report`)
+      .closest<HTMLElement>('[style*="margin"]');
+    expect(row?.style.marginLeft).toBe(`${String(-(space.x2 + rule.hairline))}px`);
     fireEvent.click(screen.getByTestId(`${STATES.name.testID}-report`));
     expect(onReport).toHaveBeenCalledTimes(1);
     // The sheet closes nothing itself: its caller decides what a report does to it.

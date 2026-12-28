@@ -497,7 +497,8 @@ export function RouteSheet({
         </ShortcutLayerContext.Provider>
         {sheet ? (
           <View>
-            <ToastOutlet place="sheet" active={open && inFront} />
+            {/* The frame keeps no room at its foot, so the toast keeps its own over the window's edge. */}
+            <ToastOutlet place="window" active={open && inFront} />
           </View>
         ) : null}
       </Animated.View>

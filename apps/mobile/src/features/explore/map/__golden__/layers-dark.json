@@ -6649,6 +6649,20 @@
         "#F2F4FF",
         "#F2F4FF"
       ],
+      "text-halo-color": "#171B38",
+      "text-halo-width": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        0,
+        2
+      ],
       "text-opacity": 1,
       "text-opacity-transition": {
         "duration": 180,

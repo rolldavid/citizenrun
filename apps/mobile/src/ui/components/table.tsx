@@ -113,6 +113,8 @@ const HELD: ViewStyle = { zIndex: z.sticky };
 const RAISED: ViewStyle = { zIndex: z.sticky };
 // The room the last row's focus ring takes under the table.
 const RING_ROOM: ViewStyle = { paddingBottom: rule.focus + rule.focusGap };
+// The last row's ring lies in the card's own corners, that room further in: they would cut a squarer one.
+const LAST_CORNER = radius.card - (rule.focus + rule.focusGap);
 const START: ViewStyle = { alignItems: 'flex-start' };
 const END: ViewStyle = { alignItems: 'flex-end' };
 const CARDS: ViewStyle = { gap: space.x3 };
@@ -557,6 +559,7 @@ export function Table({
               }
               // A row that opens something is one target inside one cell as wide as the table.
               const span: WebSpanProps = { 'aria-colspan': columns.length };
+              const corner = place === rows.length - 1 ? LAST_CORNER : radius.small;
               return (
                 <View
                   key={row.id}
@@ -589,7 +592,7 @@ export function Table({
                       feedback="fill"
                       // The row fills from edge to edge of the card, which cuts it to its corners.
                       // Its ring stands inside it: the card would cut one drawn round it.
-                      radius={radius.small}
+                      radius={corner}
                       ringInside={true}
                       testID={rowId}
                     >
@@ -597,7 +600,14 @@ export function Table({
                         // The whole line stands on its ground, not the held column alone.
                         const under = hovered || pressed ? theme.color.hoverBg : ground;
                         return (
-                          <View style={[LINE, { backgroundColor: under }]}>
+                          <View
+                            style={[
+                              LINE,
+                              { backgroundColor: under },
+                              // The bar at its edge keeps inside the ring's corners.
+                              focused ? { borderRadius: corner, overflow: 'hidden' } : null,
+                            ]}
+                          >
                             {cellsOf((column) => valueOf(row, column), under, null, focused)}
                           </View>
                         );

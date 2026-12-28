@@ -700,6 +700,29 @@ describe('CreateScreenView', () => {
     expect(onAddTagSticker).toHaveBeenCalledExactlyOnceWith(chosen?.office.id);
   });
 
+  it('a mention picks from the people the author follows before a name is typed', async () => {
+    const onAddTagSticker = vi.fn(() => true);
+    const onMention = vi.fn();
+    const vm = withStudio('createStickers', { onAddTagSticker, onMention });
+    const { redraw } = await draw(vm);
+    fireEvent.click(screen.getByTestId('post.add-sticker'));
+    fireEvent.click(await screen.findByTestId('post.sticker-mention'));
+    expect(onMention).toHaveBeenCalledOnce();
+    expect(vm.studio.followed.length).toBeGreaterThan(1);
+    const shown = (): number =>
+      screen.queryAllByTestId(/^post\.sticker-name-(user|person)$/).length;
+    expect(shown()).toBe(vm.studio.followed.length);
+    expect(screen.getByTestId('post.sticker-name').getAttribute('autocomplete')).toBe('off');
+    // The search's own answer stands in their place.
+    redraw({ ...vm, tagPicker: { ...vm.tagPicker, status: 'empty' } });
+    expect(shown()).toBe(0);
+    redraw(vm);
+    const [first] = vm.studio.followed;
+    if (first?.kind !== 'user') throw new Error('an account');
+    fireEvent.click(screen.getAllByTestId('post.sticker-name-user')[0] as HTMLElement);
+    expect(onAddTagSticker).toHaveBeenCalledExactlyOnceWith(first.user.id);
+  });
+
   it("on a phone the system's Back closes the stickers, and nothing else", async () => {
     const onBack = vi.fn();
     await draw({ ...fixture('createStickers'), onBack });

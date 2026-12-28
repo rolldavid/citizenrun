@@ -4,10 +4,14 @@ import type { ExploreSearch } from '../view-models/explore.types';
 
 import { firstResult, isAnswered, openResult } from './search-rows';
 
+/** How long an Enter pressed before its answer is kept: longer than a slow answer takes. */
+export const ENTER_KEPT_MS = 5000;
+
 /**
  * Enter in the search field: it opens the first result for the text in the field. Pressed before
  * that answer is there it is kept, and the result opens as the answer arrives; it is let go of when
- * the text changes, the field loses the focus, the question fails or nothing was found.
+ * the text changes, the field loses the focus, the question fails or nothing was found, and after
+ * ENTER_KEPT_MS, so that nothing opens long after it was asked for.
  */
 export function useEnterOpens(
   search: ExploreSearch,
@@ -27,10 +31,25 @@ export function useEnterOpens(
   const asked = text.trim();
   const settled = isAnswered(search, text);
 
+  const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const keep = (next: string | null): void => {
+    if (expiry.current !== null) clearTimeout(expiry.current);
+    expiry.current =
+      next === null
+        ? null
+        : setTimeout(() => {
+            keep(null);
+          }, ENTER_KEPT_MS);
     kept.current = next;
     setShown(next);
   };
+  useEffect(
+    () => () => {
+      if (expiry.current !== null) clearTimeout(expiry.current);
+    },
+    [],
+  );
   const openFirst = (): void => {
     const first = firstResult(search, choice, text);
     if (first !== null) openResult(search, first);

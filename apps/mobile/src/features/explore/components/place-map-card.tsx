@@ -7,8 +7,7 @@ import type { ViewStyle } from 'react-native';
 
 import { useScreenFocused } from '@/lib/navigation';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
-import { MapCard, useMapCardHeight } from '@/ui/components/map-card';
-import { miniMapText } from '@/ui/components/mini-map-still';
+import { MapCard, mapCardText, useMapCardHeight } from '@/ui/components/map-card';
 import { PlacePicture } from '@/ui/components/place-picture';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useTheme } from '@/ui/theme';
@@ -62,7 +61,7 @@ export function PlaceMapCard({
   const onStateChange = useCallback((next: MapStatus): void => {
     setTold((last) => ({ ...last, status: next }));
   }, []);
-  const { mapAlt, levelLabel, approximateText, openLabel } = miniMapText(district, t);
+  const { mapAlt, levelLabel, approximateText, openLabel } = mapCardText(district, t);
   const place = { state, officeTypeId, district, outline };
   const kind = locatePlace(place)?.kind;
   const cornerTaken = kind === 'area' || kind === 'point';
@@ -88,7 +87,7 @@ export function PlaceMapCard({
               styleUrl={styleUrl}
               sources={style.sources}
               testID={`${testID}-map`}
-              accessibilityLabel={mapAlt ?? district.name}
+              accessibilityLabel={mapAlt}
               cornerTaken={cornerTaken}
               state={state}
               wholeState={kind === 'whole'}

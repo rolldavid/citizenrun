@@ -1,10 +1,11 @@
-import { lngLatToMercator, mercatorBoundsToLngLat } from '@citizenrun/shared';
+import { lngLatToMercator, mapThemeTokens, mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import type { LngLat, LngLatBounds, MapFeature, MapHit } from '@/platform/map';
 
+import { pointsBetween } from './camera';
 import { pinSizeFor } from './expressions';
 import type { PinOfficeTypes } from './expressions';
 import {
@@ -16,6 +17,7 @@ import {
   numberSelectionFrom,
   piecesOf,
   placeSelectionFrom,
+  reachedBy,
   resolvePress,
   selectionForOffice,
   stepRing,
@@ -305,6 +307,77 @@ describe('resolvePress', () => {
       const older = { ...number, properties: { ...number.properties, ...change } };
       expect(resolvePress(hit([older]), state())).toEqual({ kind: 'expand', point: NEAR, zoom: 8 });
     }
+  });
+
+  describe('the corner of a number, which its round disc does not reach', () => {
+    const { dims } = mapThemeTokens('light');
+    const under = district(31, null);
+    /** Where a press `x` and `y` points beside NEAR is on the map. */
+    const beside = (x: number, y: number, zoom: number): LngLat => {
+      const one = pointsBetween(NEAR, [NEAR[0] + 0.001, NEAR[1] - 0.001], zoom);
+      return [NEAR[0] + (x / one.x) * 0.001, NEAR[1] - (y / one.y) * 0.001];
+    };
+    const pressed = (
+      number: MapFeature,
+      [x, y]: readonly [number, number],
+      zoom: number,
+    ): string | undefined => {
+      const all = hit([number, under], beside(x, y, zoom));
+      const outcome = resolvePress(
+        reachedBy(all, zoom, dims, () => null),
+        state(),
+      );
+      return outcome.kind === 'select' ? outcome.selection.districtId : undefined;
+    };
+    const numberOf = (properties: Props): MapFeature => ({
+      ...bubble(2 ** 50 + 8, NEAR, 8),
+      properties: {
+        cluster: true,
+        count: 35,
+        district_id: 'the number',
+        level: 'county',
+        kind: 'county',
+        ...properties,
+      },
+    });
+    const GROUND = 'fixture-district-31';
+
+    it('takes no press there, and takes one on the whole disc', () => {
+      for (const zoom of [4.5, 6]) {
+        // The disc of two digits with its keyline and the space round it; further in, the image's.
+        const reach = zoom < 5 ? dims.bubbleRadius + dims.bubbleKeyline + dims.numberGap : 18;
+        const number = numberOf({});
+        expect(pressed(number, [reach - 1, 0], zoom), String(zoom)).toBe('the number');
+        expect(pressed(number, [0, 1 - reach], zoom), String(zoom)).toBe('the number');
+        const curve = (reach - 1) * Math.SQRT1_2;
+        expect(pressed(number, [curve, curve], zoom), String(zoom)).toBe('the number');
+        for (const [x, y] of [
+          [1, 1],
+          [-1, 1],
+          [1, -1],
+          [-1, -1],
+        ] as const) {
+          const corner = [x * (reach - 2), y * (reach - 2)] as const;
+          expect(pressed(number, corner, zoom), String(zoom)).toBe(GROUND);
+        }
+      }
+    });
+
+    it('goes by where the disc stands, and leaves the name under it to the number', () => {
+      // At this zoom Oregon has its name under its number, which stands higher for it.
+      const oregon = numberOf({ kind: 'state', level: 'state', st: 'OR', count: 5 });
+      const reach = dims.bubbleRadius + dims.bubbleKeyline + dims.numberGap;
+      const side = reach - 2;
+      expect(pressed(oregon, [0, 1 - reach - dims.numberRise], 4.5)).toBe('the number');
+      expect(pressed(oregon, [side, -side - dims.numberRise], 4.5)).toBe(GROUND);
+      // The corners under it hold the first letters of the name.
+      expect(pressed(oregon, [side, side - dims.numberRise], 4.5)).toBe('the number');
+      expect(pressed(oregon, [20, 8], 4.5)).toBe('the number');
+      // One that moves aside for its neighbour alone, in the far view.
+      const tennessee = numberOf({ kind: 'state', level: 'state', st: 'TN', count: 5 });
+      expect(pressed(tennessee, [-10 - side, side], 3.5)).toBe(GROUND);
+      expect(pressed(tennessee, [-10 - side, 0], 3.5)).toBe('the number');
+    });
   });
 
   it('gives nothing for a bubble with no expand_zoom', () => {

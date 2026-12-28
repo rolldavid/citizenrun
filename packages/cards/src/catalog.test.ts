@@ -159,7 +159,6 @@ const BUDGETS: readonly BudgetRow[] = [
     values: {},
   },
   { keys: ['cards:filing.tag*'], budget: 12, values: {} },
-  { keys: ['cards:location.you'], budget: 6, values: {} },
   // The posters' and the Deadline's kicker labels, their fact labels, and the status sticker with
   // the longest year and count it is drawn with.
   {
@@ -230,7 +229,6 @@ const CAPITAL_LABELS: FaceRow = {
     'cards:filing.tagAdvanced',
     'cards:filing.tagWon',
     'cards:filing.tagLost',
-    'cards:location.you',
   ],
   faces: ['label'],
   upper: true,

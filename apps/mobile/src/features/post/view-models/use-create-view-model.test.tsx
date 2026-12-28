@@ -6,6 +6,7 @@ import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 import { upload } from '@/platform/upload';
@@ -824,6 +825,44 @@ describe('the post studio', () => {
     return offices;
   }
   const labels = (hook: Hook) => hook.result.current.tags.map((tag) => tag.label);
+
+  it('a mention names someone the author follows before anything is searched for', async () => {
+    const user = fixtureUser({ handle: 'test_bell' });
+    const read: string[] = [];
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/users/${fixtureMe(ESTABLISHED).handle ?? ''}/following`,
+        reply: (request) => {
+          read.push(request.path);
+          return json(200, {
+            items: [{ targetType: 'user', followedAt: '2026-05-01T12:00:00.000Z', user }],
+            nextCursor: null,
+          });
+        },
+      },
+    ]);
+    const hook = mount();
+    writeSlide(hook, 'With a friend');
+    await advance(0);
+    expect(read).toEqual([]);
+    expect(studioOf(hook).followed).toEqual([]);
+    act(() => {
+      studioOf(hook).onMention();
+    });
+    await advance(0);
+    expect(read).toHaveLength(1);
+    expect(studioOf(hook).followed).toEqual([{ kind: 'user', user }]);
+    expect(hook.result.current.tagPicker.status).toBe('idle');
+    act(() => {
+      expect(studioOf(hook).onAddTagSticker(user.id)).toBe(true);
+    });
+    expect(studioOf(hook).slides[0]?.boxes.at(-1)).toMatchObject({
+      sticker: 'mention',
+      text: '@test_bell',
+    });
+    expect(labels(hook)).toEqual(['@test_bell']);
+  });
 
   it('a sticker of an office tags the post while it is on a slide', async () => {
     const start = vi.spyOn(postUpload, 'start');

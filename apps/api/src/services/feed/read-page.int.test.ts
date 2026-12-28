@@ -43,6 +43,7 @@ import {
   postItemKey,
   spotlightItemKey,
   storyItemKey,
+  CONFIRM_DISTRICTS_ITEM_KEY,
   SET_LOCATION_ITEM_KEY,
   SUGGESTIONS_ITEM_KEY,
 } from '@citizenrun/shared';
@@ -769,6 +770,15 @@ describe('readFeedPage', () => {
             ...stored({ reason: 'district' }),
             key: SET_LOCATION_ITEM_KEY,
             type: 'set_location',
+            ref: {},
+          },
+          reason: { code: 'district', labelKey: 'feed:why.setLocation', params: none },
+        },
+        {
+          item: {
+            ...stored({ reason: 'district' }),
+            key: CONFIRM_DISTRICTS_ITEM_KEY,
+            type: 'confirm_districts',
             ref: {},
           },
           reason: { code: 'district', labelKey: 'feed:why.setLocation', params: none },

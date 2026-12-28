@@ -1209,12 +1209,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-mini-map-still',
-    path: '/dev/gallery?only=mini-map-still',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-checklist-step',
     path: '/dev/gallery?only=checklist-step',
     auth: 'none',
@@ -2329,12 +2323,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-filter-sheet-x130',
     path: '/dev/gallery?only=filter-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-mini-map-still-x130',
-    path: '/dev/gallery?only=mini-map-still&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

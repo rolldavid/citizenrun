@@ -1,5 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { CarouselScope, OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { PlaceSceneMark } from '../art/place-scene.tsx';
 import type { CardContext } from '../feed.ts';
 import { factCountText } from './office-facts.ts';
 import { leadIssueId } from './office-text.ts';
@@ -28,7 +29,12 @@ export type HeadlineModel = {
         illustrationId: string;
       }
     | { kind: 'art'; illustrationId: string }
-    | { kind: 'location'; paragraph: string; youLabel: string };
+    | {
+        kind: 'location';
+        paragraph: string;
+        /** `open`: the viewer's place is not known. `question`: it is, and may be out of date. */
+        mark: PlaceSceneMark;
+      };
   bottom:
     | { kind: 'pager'; note: string; pages: number }
     | { kind: 'facts'; facts: [FactModel, FactModel]; sources: SourceLines }

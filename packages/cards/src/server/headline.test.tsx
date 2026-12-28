@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { HEADLINE_FIXTURES } from '../__fixtures__/headline.fixtures.ts';
 import { FIXTURE_CTX } from '../__fixtures__/office.fixtures.ts';
+import { PLACE_SCENE } from '../art/place-scene.tsx';
 import type { CanvasColors, CardTheme } from '../colors.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import {
@@ -529,7 +530,7 @@ describe('headline checks', () => {
     ).toEqual(linesOf('story').slice(0, -1));
   });
 
-  it("the location prompt: a paragraph, three shapes and the label on the viewer's own", () => {
+  it('the location prompt: a paragraph over the houses of government and a pin, and no outline of a place', () => {
     const layout = layoutHeadline(modelOf('setLocation'));
     expect(layout.statement).toMatchObject({
       size: 112,
@@ -539,41 +540,30 @@ describe('headline checks', () => {
         { text: 'ballot.', baseline: 491.4 },
       ],
     });
-    // Under a three-line statement the paragraph takes the measure, 86 under the statement, and
-    // ends clear of the shapes, which stay where they are.
     expect(layout.location?.paragraph).toEqual([
       { text: 'Your address finds your districts. It is never', baseline: 577.4 },
       { text: 'shown to anyone.', baseline: 633.4 },
     ]);
-    expect(layout.location?.shapes.map((shape) => [shape.x, shape.y, shape.size])).toEqual([
-      [380, 640, 340],
-      [690, 820, 320],
-      [330, 900, 360],
-    ]);
-    expect(layout.location?.you).toEqual({
-      text: 'YOU',
-      pill: { x: 436, y: 1056, width: 128, height: 56 },
-      x: 500,
-      baseline: 1098,
-    });
+    // The scene is as wide as the measure and stands on the foot margin.
+    const scene = layout.location?.scene;
+    expect(scene?.x).toBeCloseTo(66, 6);
+    expect((scene?.x ?? 0) + PLACE_SCENE.width * (scene?.scale ?? 0)).toBeCloseTo(RIGHT, 6);
+    expect(scene?.ground).toBe(FOOT);
     for (const theme of THEMES) {
       const colors = CARD_COLORS[theme];
       const markup = markupOf('setLocation', theme);
-      // Two shapes in the art tint, the viewer's own in the brand, drawn last; no outline on any.
-      expect(markup).toContain(
-        `<g transform="translate(380 640) scale(3.4)"><path d="M8 12 46 6l8 14 30-4 8 30-10 8 4 26-34 10-12-16-26 6-6-30 10-12z" fill="${colors.artTint}"></path></g><g transform="translate(690 820) scale(3.2)"><path d="M6 30 30 8l32 6 8 22 24 10-12 40-40-6-14 14-22-22z" fill="${colors.artTint}"></path></g><g transform="translate(330 900) scale(3.6)"><path d="M14 6h42l4 18 28 6-6 34-22 4-4 24H22l-6-30-10-8z" fill="${colors.brand}"></path></g><rect x="436" y="1056" width="128" height="56" fill="${colors.surface}" rx="28"></rect>`,
-      );
-      const texts = textsOf(markup);
-      const you = texts.at(-1);
-      expect(you?.content).toBe('YOU');
-      expect(you?.attributes).toContain('x="500" y="1098"');
-      expect(you?.attributes).toContain('text-anchor="middle"');
-      expect(you?.attributes).toContain(`fill="${colors.text}"`);
-      const paragraph = texts.find((text) => text.content === 'shown to anyone.');
+      // The pin is the one part of the scene with a gradient, and it has its plain hole.
+      const [gradient, ...others] = gradientIds(markup).linear;
+      expect(others).toEqual([]);
+      expect(count(markup, `fill="url(#${String(gradient)})"`)).toBe(1);
+      expect(markup).toContain(`<circle cx="219" cy="-80" r="26" fill="${colors.surface}">`);
+      // Red is for Run: no part of the scene takes the accent.
+      expect(markup).not.toContain(colors.accent);
+      const paragraph = textsOf(markup).find((text) => text.content === 'shown to anyone.');
       expect(paragraph?.attributes).toContain('font-weight="400" font-size="44"');
       expect(paragraph?.attributes).toContain(`fill="${colors.textSecondary}"`);
-      // The paper, and the label's pill: no tile, no fact and no source.
-      expect(count(markup, '<rect')).toBe(2);
+      // The paper alone: no tile, no label, no fact and no source.
+      expect(count(markup, '<rect')).toBe(1);
     }
     expect(linesOf('setLocation')).toEqual([
       'YOUR DISTRICTS',
@@ -582,11 +572,10 @@ describe('headline checks', () => {
       'ballot.',
       'Your address finds your districts. It is never',
       'shown to anyone.',
-      'YOU',
     ]);
   });
 
-  it('a longer paragraph is drawn whole, and the shapes give way to it inside the foot margin', () => {
+  it('the prompt to confirm has the same scene in the same place, and its pin asks', () => {
     const layout = layoutHeadline(modelOf('confirmDistricts'));
     const location = layout.location;
     if (location === null) {
@@ -601,15 +590,10 @@ describe('headline checks', () => {
     for (const line of location.paragraph) {
       expect(measureText(line.text, { face: 'regular', size: 44 })).toBeLessThanOrEqual(948);
     }
-    // The paragraph ends at 689.4, so the shapes and the label move down by 50 units together.
-    expect(location.shapes.map((shape) => shape.y)).toEqual([690, 870, 950]);
-    expect(location.you.pill.y).toBe(1106);
-    expect(location.you.baseline).toBe(1148);
-    // The lowest corner of a shape is 92 units down its 100-unit box.
-    for (const shape of location.shapes) {
-      expect(shape.y + (92 * shape.size) / 100).toBeLessThanOrEqual(FOOT);
-      expect(shape.x + shape.size).toBeLessThanOrEqual(RIGHT);
-    }
+    expect(location.scene).toEqual(layoutHeadline(modelOf('setLocation')).location?.scene);
+    expect(location.scene.top).toBeGreaterThanOrEqual(689.4 + 40);
+    // The question mark stands where the other prompt's pin has its hole.
+    expect(markupOf('confirmDistricts', 'light')).not.toContain('<circle');
     expect(linesOf('confirmDistricts')).toEqual([
       'YOUR DISTRICTS',
       'Your districts',
@@ -618,21 +602,26 @@ describe('headline checks', () => {
       'District lines were redrawn near you. Confirm',
       'your location to keep your offices right. It is',
       'never stored.',
-      'YOU',
     ]);
-    // A statement of two lines leaves the paragraph its column of 480 units, as four lines.
-    const short = layoutHeadline(withStatement(modelOf('setLocation'), 'See your own ballot.'));
-    expect(short.statement.lines).toHaveLength(2);
-    expect(short.location?.paragraph.map((line) => line.text)).toEqual([
-      'Your address finds',
-      'your districts. It is',
-      'never shown to',
-      'anyone.',
-    ]);
-    for (const line of short.location?.paragraph ?? []) {
-      expect(measureText(line.text, { face: 'regular', size: 44 })).toBeLessThanOrEqual(480);
+  });
+
+  it('a longer statement and paragraph make the scene smaller, and it stays whole in the middle', () => {
+    const prompt = withStatement(
+      modelOf('confirmDistricts'),
+      'The lines of your districts may have changed since you were last here.',
+    );
+    const layout = layoutHeadline(prompt);
+    const location = layout.location;
+    if (location === null) {
+      throw new Error('Expected the location prompt.');
     }
-    expect(short.location?.shapes.map((shape) => shape.y)).toEqual([640, 820, 900]);
+    const { scene, paragraph } = location;
+    const full = layoutHeadline(modelOf('setLocation')).location?.scene.scale ?? 0;
+    expect(scene.scale).toBeLessThan(full);
+    expect(scene.ground).toBe(FOOT);
+    expect(scene.x + (PLACE_SCENE.width * scene.scale) / 2).toBeCloseTo(540, 6);
+    expect(scene.top).toBeCloseTo((paragraph.at(-1)?.baseline ?? 0) + 40, 6);
+    expect(headlineFitProblems(prompt)).toEqual([]);
   });
 
   it('names each line that does not keep to its slot', () => {

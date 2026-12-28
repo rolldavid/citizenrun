@@ -30,6 +30,8 @@ export type TextFieldProps = {
   statusText?: string;
   /** Sets the keyboard, the capitalization and what the system may fill in. Default 'text'. */
   kind?: 'text' | 'email' | 'url' | 'number' | 'multiline';
+  /** `off` where the field stands on a ground of its own: a browser draws what it fills in its own colors. */
+  autoComplete?: 'off';
   maxLength?: number;
   /** With `maxLength`: the count at the right of the helper line. */
   showCount?: boolean;
@@ -65,6 +67,7 @@ type InputProps = Pick<
   | 'value'
   | 'onChangeText'
   | 'placeholder'
+  | 'autoComplete'
   | 'maxLength'
   | 'leadingIcon'
   | 'onClear'
@@ -155,6 +158,7 @@ function Input({
   placeholder,
   kind,
   status,
+  autoComplete,
   maxLength,
   leadingIcon,
   onClear,
@@ -203,6 +207,7 @@ function Input({
     <TextInput
       ref={attach}
       {...KIND_PROPS[kind]}
+      {...(autoComplete === undefined ? {} : { autoComplete })}
       {...named}
       {...describedByProps(describedBy)}
       aria-disabled={disabled ? true : undefined}
@@ -323,6 +328,7 @@ export function TextField({
   status = 'none',
   statusText,
   kind = 'text',
+  autoComplete,
   maxLength,
   showCount = false,
   leadingIcon,
@@ -378,6 +384,7 @@ export function TextField({
         autoFocus={autoFocus}
         testID={testID}
         {...(placeholder === undefined ? {} : { placeholder })}
+        {...(autoComplete === undefined ? {} : { autoComplete })}
         {...(maxLength === undefined ? {} : { maxLength })}
         {...(leadingIcon === undefined ? {} : { leadingIcon })}
         {...(onClear === undefined ? {} : { onClear })}

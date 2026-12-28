@@ -614,7 +614,6 @@ export const size = {
   swipeAction: 88,
   heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur besides blur.tabBar
   drawingEmpty: 200, // the empty chair
-  miniMap: 96,
   mapCard: 180, // the height of the map in a page's district card on a phone
   mapCardWide: 220, // the same from medium up
   placePicture: { inset: 64, still: { width: 272, height: 152 } }, // where a place is in its state: in a map's corner, and in the map's stead

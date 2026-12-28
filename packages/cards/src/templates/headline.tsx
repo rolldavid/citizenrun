@@ -1,9 +1,11 @@
 import type { JSX } from 'react';
 import { isIssueId } from '@citizenrun/shared';
 import type { IssueId } from '@citizenrun/shared';
-import { Circle, G, Path, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
+import { Circle, Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { IssueIcon } from '../art/issue-icon.tsx';
 import { OfficeArt } from '../art/office-art.tsx';
+import { PLACE_SCENE, PlaceScene } from '../art/place-scene.tsx';
+import type { PlaceSceneMark } from '../art/place-scene.tsx';
 import { CANVAS, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
@@ -19,19 +21,13 @@ import type { HeadlineModel } from '../model/headline-parts.ts';
 import { LinearGradientDef, paintOf, twoStops, useCanvasId } from '../primitives/gradients.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { FactsRegion } from '../regions/facts.tsx';
-import {
-  capitals,
-  capitalsWidth,
-  fitCapitals,
-  IssueTile,
-  KickerRegion,
-} from '../regions/kicker.tsx';
+import { fitCapitals, IssueTile, KickerRegion } from '../regions/kicker.tsx';
 import { SourcesRegion } from '../regions/sources.tsx';
 
 // CARD-template-headline: one template on paper for six cards. Top to bottom: the kicker row; a
 // statement, or on a title page the figure with its sentence; one middle part (a title page's tile,
 // a person beside the office's drawing, the drawing alone, or the location prompt's paragraph and
-// shapes); then the fact tiles, a pager, the source lines or nothing. A canvas with no figure has
+// scene); then the fact tiles, a pager, the source lines or nothing. A canvas with no figure has
 // nothing in the heaviest face. A headline canvas never carries a sticker.
 
 export type HeadlineCanvasProps = { model: HeadlineModel; colors: CanvasColors; width: number };
@@ -73,39 +69,21 @@ const PERSON = {
   dateGap: 20,
 } as const;
 /**
- * The location prompt's paragraph: its first baseline under the statement's last, its line step, the
- * most lines it takes, and the column it is set in.
+ * The location prompt's paragraph: its first baseline under the statement's last, its line step and
+ * the most lines it takes, across the measure.
  */
-const PARAGRAPH = { underStatement: 86, step: 56, lines: 4, column: 480 } as const;
-/** The three district shapes of the location prompt, each on a 100-unit box: fixed decoration, no real district. */
-const SHAPE_BOX = 100;
-const SHAPES = [
-  {
-    d: 'M8 12 46 6l8 14 30-4 8 30-10 8 4 26-34 10-12-16-26 6-6-30 10-12z',
-    x: 380,
-    y: 640,
-    size: 340,
-    own: false,
-  },
-  {
-    d: 'M6 30 30 8l32 6 8 22 24 10-12 40-40-6-14 14-22-22z',
-    x: 690,
-    y: 820,
-    size: 320,
-    own: false,
-  },
-  {
-    d: 'M14 6h42l4 18 28 6-6 34-22 4-4 24H22l-6-30-10-8z',
-    x: 330,
-    y: 900,
-    size: 360,
-    own: true,
-  },
-] as const;
-/** Where the shapes' ink starts, the room the paragraph keeps over it, and how far the shapes may move down for a long paragraph. */
-const SHAPES_FIELD = { top: 660, clearance: 20, maxShift: 52 } as const;
-/** The label on the viewer's own shape: its pill's centre, top, height, least width and inner room, and the label's baseline. */
-const YOU = { cx: 500, top: 1056, height: 56, minWidth: 128, padding: 16, baseline: 1098 } as const;
+const PARAGRAPH = { underStatement: 86, step: 56, lines: 4 } as const;
+/**
+ * The scene under the paragraph of a location prompt: the row of houses is as wide as the measure
+ * and stands on the foot margin. It keeps clear of the paragraph over it: under a longer one it is
+ * drawn smaller, in the middle, and no smaller than its least scale.
+ */
+const SCENE = {
+  ground: CANVAS.height - CANVAS.margin,
+  scale: CANVAS.measure / PLACE_SCENE.width,
+  minScale: 1.5,
+  clearance: 40,
+} as const;
 /**
  * The pager: the note's baseline and the width it is cut at; the pill of the page in view; and the
  * dots of the other pages, by their radius, their centre line and the steps between them.
@@ -147,8 +125,8 @@ export type HeadlineLayout = {
   location: {
     paragraph: Line[];
     cut: boolean;
-    shapes: readonly { d: string; x: number; y: number; size: number; own: boolean }[];
-    you: { text: string; pill: Box; x: number; baseline: number };
+    /** The scene: its left end, its top, the ground it stands on and its scale. */
+    scene: { x: number; top: number; ground: number; scale: number };
   } | null;
   pager: {
     note: Line | null;
@@ -238,32 +216,22 @@ function layoutLocation(
   statementFoot: number,
 ): NonNullable<HeadlineLayout['location']> {
   const first = statementFoot + PARAGRAPH.underStatement;
-  const footOf = (lines: readonly string[]): number =>
-    first + Math.max(0, lines.length - 1) * PARAGRAPH.step;
-  // The paragraph stands in its column while it ends clear of the shapes there; a longer one, or one
-  // under a longer statement, takes the measure, and the shapes give way to it as far as the foot
-  // margin lets them.
-  const column = layoutText(middle.paragraph, PARAGRAPH_STYLE, PARAGRAPH.column, PARAGRAPH.lines);
-  const paragraph =
-    column.cut || footOf(column.lines) + SHAPES_FIELD.clearance > SHAPES_FIELD.top
-      ? layoutText(middle.paragraph, PARAGRAPH_STYLE, CANVAS.measure, PARAGRAPH.lines)
-      : column;
+  const paragraph = layoutText(middle.paragraph, PARAGRAPH_STYLE, CANVAS.measure, PARAGRAPH.lines);
   const lines = stack(paragraph.lines, first, PARAGRAPH.step);
-  const shift = Math.min(
-    SHAPES_FIELD.maxShift,
-    Math.max(0, Math.ceil(footOf(paragraph.lines) + SHAPES_FIELD.clearance - SHAPES_FIELD.top)),
+  const foot = lines.at(-1)?.baseline ?? statementFoot;
+  const room = SCENE.ground - foot - SCENE.clearance;
+  const scale = Math.max(
+    SCENE.minScale,
+    Math.min(SCENE.scale, room / (PLACE_SCENE.ground - PLACE_SCENE.top)),
   );
-  const label = capitals(middle.youLabel);
-  const width = Math.max(YOU.minWidth, capitalsWidth(label) + 2 * YOU.padding);
   return {
     paragraph: lines,
     cut: paragraph.cut,
-    shapes: SHAPES.map((shape) => ({ ...shape, y: shape.y + shift })),
-    you: {
-      text: label,
-      pill: { x: YOU.cx - width / 2, y: YOU.top + shift, width, height: YOU.height },
-      x: YOU.cx,
-      baseline: YOU.baseline + shift,
+    scene: {
+      x: (CANVAS.width - PLACE_SCENE.width * scale) / 2,
+      top: SCENE.ground - (PLACE_SCENE.ground - PLACE_SCENE.top) * scale,
+      ground: SCENE.ground,
+      scale,
     },
   };
 }
@@ -306,7 +274,7 @@ export function layoutHeadline(model: HeadlineModel): HeadlineLayout {
 /**
  * One sentence per line of a headline canvas that does not keep to its slot; [] when every line
  * does: a statement or a paragraph that is cut, a statement that reaches the drawing or the tile
- * under it, and a tag that is cut.
+ * under it, a paragraph that reaches the scene under it, and a tag that is cut.
  */
 export function headlineFitProblems(model: HeadlineModel): string[] {
   const layout = layoutHeadline(model);
@@ -326,6 +294,14 @@ export function headlineFitProblems(model: HeadlineModel): string[] {
   }
   if (layout.location?.cut === true) {
     problems.push('the paragraph is cut');
+  }
+  const paragraphFoot = layout.location?.paragraph.at(-1)?.baseline;
+  if (
+    layout.location !== null &&
+    paragraphFoot !== undefined &&
+    paragraphFoot + CLEARANCE > round1(layout.location.scene.top)
+  ) {
+    problems.push('the paragraph reaches the scene');
   }
   return problems;
 }
@@ -451,10 +427,11 @@ function PersonBlock(props: {
 
 function LocationBlock(props: {
   location: NonNullable<HeadlineLayout['location']>;
+  mark: PlaceSceneMark;
   colors: CanvasColors;
+  gradientId: string;
 }): JSX.Element {
-  const { location, colors } = props;
-  const { you } = location;
+  const { location, mark, colors, gradientId } = props;
   return (
     <>
       {location.paragraph.map((line) => (
@@ -469,33 +446,20 @@ function LocationBlock(props: {
           {line.text}
         </CanvasText>
       ))}
-      {location.shapes.map((shape) => (
-        <G
-          key={shape.d}
-          transform={`translate(${String(shape.x)} ${String(shape.y)}) scale(${String(shape.size / SHAPE_BOX)})`}
-        >
-          <Path d={shape.d} fill={shape.own ? colors.brand : colors.artTint} />
-        </G>
-      ))}
-      <Rect
-        x={round1(you.pill.x)}
-        y={you.pill.y}
-        width={round1(you.pill.width)}
-        height={you.pill.height}
-        fill={colors.surface}
-        rx={you.pill.height / 2}
+      <PlaceScene
+        x={location.scene.x}
+        ground={location.scene.ground}
+        scale={location.scene.scale}
+        mark={mark}
+        colors={{
+          ink: colors.artTint,
+          tone: colors.tintBlue,
+          paper: colors.surface,
+          spot: colors.artStart,
+          pin: [colors.artStart, colors.artEnd],
+        }}
+        gradientId={gradientId}
       />
-      <CanvasText
-        x={you.x}
-        y={you.baseline}
-        face="label"
-        size={CANVAS.type.small}
-        tracking={CANVAS.track.caps}
-        fill={colors.text}
-        anchor="middle"
-      >
-        {you.text}
-      </CanvasText>
     </>
   );
 }
@@ -588,7 +552,14 @@ export function HeadlineCanvas(props: HeadlineCanvasProps): JSX.Element {
         />
       )}
       {person === null ? null : <PersonBlock person={person} colors={colors} />}
-      {location === null ? null : <LocationBlock location={location} colors={colors} />}
+      {middle.kind !== 'location' || location === null ? null : (
+        <LocationBlock
+          location={location}
+          mark={middle.mark}
+          colors={colors}
+          gradientId={`${id}p`}
+        />
+      )}
       {pager === null ? null : <Pager pager={pager} colors={colors} />}
       {bottom.kind !== 'facts' ? null : (
         <FactsRegion facts={bottom.facts} colors={colors} ground="paper" />

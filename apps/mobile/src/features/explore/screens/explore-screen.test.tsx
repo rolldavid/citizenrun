@@ -24,6 +24,7 @@ import * as mapLoader from '../components/explore-map-loader';
 import { sheetHeight } from '../components/explore-map-pane';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
 import { resetWideMap } from '../components/wide-map-session';
+import { ENTER_KEPT_MS } from '../components/use-enter-opens';
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
 import * as fixtures from '../view-models/explore.fixtures';
 import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
@@ -1178,6 +1179,27 @@ describe('ExploreScreenView', () => {
         }
         field.answer({ answeredText: TEXT });
         expect(field.opened(), leave).toEqual([]);
+      }
+    });
+
+    it('is let go of a short while after it was pressed', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        for (const [waited, opens] of [
+          [ENTER_KEPT_MS - 1, 1],
+          [ENTER_KEPT_MS, 0],
+        ] as const) {
+          const field = searching();
+          field.type(TEXT);
+          field.enter();
+          act(() => {
+            vi.advanceTimersByTime(waited);
+          });
+          field.answer({ answeredText: TEXT });
+          expect(field.opened(), String(waited)).toHaveLength(opens);
+        }
+      } finally {
+        vi.useRealTimers();
       }
     });
 

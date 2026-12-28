@@ -102,7 +102,6 @@ import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
 import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
-import { MiniMapStill } from '@/ui/components/mini-map-still';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
 import { CampaignMoney } from '@/ui/components/campaign-money';
 import { GiftFigures } from '@/ui/components/gift-figures';
@@ -362,7 +361,6 @@ import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
-import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
 import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
@@ -3071,7 +3069,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     filterSheetFixtures,
     (fixture, state) => <FilterSheetSpecimen state={state} fixture={fixture} />,
   ),
-  section('MiniMapStill', 'mini-map-still', 'wide', MiniMapStill, miniMapStillFixtures),
   section('C-ChecklistStep', 'checklist-step', 'wide', ChecklistStep, checklistStepFixtures),
   section(
     'C-ElectionOfficeRow',
