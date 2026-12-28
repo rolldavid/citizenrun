@@ -14,7 +14,7 @@ import Animated from 'react-native-reanimated';
 
 import { noteOpener } from '@/lib/opener';
 import { assertRouterPath } from '@/lib/router-path';
-import { focusRingStyle } from '@/ui/focus';
+import { focusRingStyle, isKeyboardFocus } from '@/ui/focus';
 import { playHaptic } from '@/ui/haptic';
 import type { HapticName } from '@/ui/haptic';
 import { usePressMotion } from '@/ui/motion';
@@ -60,6 +60,11 @@ export type PressableProps = {
   haptic?: HapticName;
   /** Default radius.control: the corner radius of the control's box; the focus ring and the fills follow it. */
   radius?: number;
+  /**
+   * Look only. How far the fills and the focus ring reach past the content at its left and right,
+   * for a row whose words stand on the edge of a column: the content stays where it is.
+   */
+  outset?: number;
   /** The control touches the window's edge, which would cut a ring round it: the ring is drawn inside its box. */
   ringInside?: boolean;
   /** The active item of a navigation list (C-TabBar, C-Rail). */
@@ -99,6 +104,7 @@ export type PressableProps = {
     | ((s: {
         pressed: boolean;
         hovered: boolean;
+        /** True for a focus the keyboard gave, which is the one the ring shows for. */
         focused: boolean;
         /** Pressed under reduced motion: the control shows its pressed fill instead of scaling (PC6A-21). */
         swapsFill: boolean;
@@ -263,6 +269,7 @@ export function Pressable({
   room,
   haptic,
   radius: corner = radius.control,
+  outset = 0,
   ringInside = false,
   current = false,
   focusable = true,
@@ -282,6 +289,7 @@ export function Pressable({
   const motion = usePressMotion(pressScale, preview.pressed === true);
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
+  const [byKeyboard, setByKeyboard] = useState(false);
   const host = useRef<ViewInstance | null>(null);
   const busy = state?.busy === true;
 
@@ -317,6 +325,9 @@ export function Pressable({
   const pressed = motion.isPressed;
   const hovered = isHovered || preview.hovered === true;
   const focused = isFocused || preview.focused === true;
+  // What the content marks for a focus is for the keyboard, as the ring is: a press leaves the focus
+  // on a control, and its words would stay marked after it.
+  const marked = (isFocused && byKeyboard) || preview.focused === true;
   const fills = feedback === 'fill' || feedback === 'moveAndFill';
   const moves = feedback === 'move' || feedback === 'moveAndFill';
 
@@ -386,6 +397,8 @@ export function Pressable({
   // Content that scales carries the fill with it, so the fill stays inside the control's outline.
   const painted: ViewStyle | undefined =
     fill === null ? undefined : { backgroundColor: fill, borderRadius: corner };
+  // The room the box takes at its sides is given back to the content inside it.
+  const inset: ViewStyle | undefined = outset === 0 ? undefined : { paddingHorizontal: outset };
   // On a gradient surface the ring is drawn in the color that shows there.
   const ring: ViewStyle = {
     ...focusRingStyle(theme, corner),
@@ -398,13 +411,14 @@ export function Pressable({
     ...(stretch || picture !== undefined ? STRETCH : {}),
     ...(within ? WITHIN : {}),
     ...(disabled ? {} : { cursor: 'pointer' }),
-    ...(moves ? {} : painted),
+    ...(outset === 0 ? {} : { marginHorizontal: -outset }),
+    ...(moves ? {} : { ...inset, ...painted }),
     ...(focused ? ring : {}),
   };
 
   const content =
     typeof children === 'function'
-      ? children({ pressed, hovered, focused, swapsFill: motion.swapsFill })
+      ? children({ pressed, hovered, focused: marked, swapsFill: motion.swapsFill })
       : children;
   const slop = hitSlopFor(drawn, room);
   const reach = reachFor(slop);
@@ -445,8 +459,9 @@ export function Pressable({
       onHoverOut={() => {
         setHovered(false);
       }}
-      onFocus={() => {
+      onFocus={(event) => {
         setFocused(true);
+        setByKeyboard(isKeyboardFocus(event.target));
         onFocusChange?.(true);
       }}
       onBlur={() => {
@@ -457,7 +472,7 @@ export function Pressable({
     >
       {reach === undefined ? null : <View style={reach} />}
       {moves ? (
-        <Animated.View style={[stretch ? STRETCH : null, motion.style, painted]}>
+        <Animated.View style={[stretch ? STRETCH : null, motion.style, inset, painted]}>
           {content}
         </Animated.View>
       ) : (
