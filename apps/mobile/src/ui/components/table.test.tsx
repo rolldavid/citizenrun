@@ -511,6 +511,13 @@ describe('Table', () => {
     // The card keeps as much room under it.
     const rowsBox = last?.closest<HTMLElement>('[role="rowgroup"]')?.parentElement;
     expect(rowsBox?.style.paddingBottom).toBe(`${String(room)}px`);
+    // The bar of the focused row is cut to the same corners.
+    const line = (): CSSStyleDeclaration | undefined =>
+      (last?.firstElementChild as HTMLElement | null | undefined)?.style;
+    expect(line()?.overflow).toBe('');
+    if (last !== undefined) focus(last);
+    expect(line()?.overflow).toBe('hidden');
+    expect(line()?.borderTopLeftRadius).toBe(`${String(radius.card - room)}px`);
   });
 
   it('the focused row shows its bar', () => {
