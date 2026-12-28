@@ -21,6 +21,7 @@ import {
   FAR_BELOW,
   FAR_MOVES,
   NAMED_NUMBERS,
+  NEAR_MOVES,
   NAMES_ALONE_FROM,
   NO_FAR_NUMBER,
   STATE_NAME_ZOOMS,
@@ -341,7 +342,7 @@ function numberMoveOf(
   if (usual.includes(st)) return { move: [0, -dims.numberRise], named: true };
   const beside = moved[st];
   if (beside !== undefined) return { move: beside, named: true };
-  const alone = far ? FAR_MOVES[st] : undefined;
+  const alone = (far ? FAR_MOVES : NEAR_MOVES)[st];
   return alone === undefined ? rest : { move: alone, named: false };
 }
 
@@ -388,9 +389,9 @@ const SECOND_LINE_UNDER = 9.5;
 function byNamedNumber(
   dims: MapThemeTokens['dims'],
   named: (move: readonly [number, number], far: boolean) => StyleValue,
-  alone: (move: readonly [number, number]) => StyleValue,
+  alone: (move: readonly [number, number], far: boolean) => StyleValue,
 ): StyleExpression {
-  const rest = alone([0, 0]);
+  const rest = alone([0, 0], true);
   const at = (zoom: 3 | 4): StyleExpression => {
     const far = zoom < FAR_BELOW;
     const { usual, moved } = NAMED_NUMBERS[zoom];
@@ -404,7 +405,10 @@ function byNamedNumber(
         [...usual],
         named([0, -dims.numberRise], far),
         ...Object.entries(moved).flatMap(([code, move]) => [code, named(move, far)]),
-        ...(far ? Object.entries(FAR_MOVES).flatMap(([code, move]) => [code, alone(move)]) : []),
+        ...Object.entries(far ? FAR_MOVES : NEAR_MOVES).flatMap(([code, move]) => [
+          code,
+          alone(move, far),
+        ]),
         rest,
       ],
     ];
@@ -440,8 +444,8 @@ export function numberTextLayout(
   const under = (far: boolean): number =>
     dims.nameUnderNumber - (far ? dims.bubbleRadius4 - dims.bubbleRadius3 : 0);
   return {
-    'icon-offset': byNamedNumber(dims, discMoved, (move) =>
-      move[0] === 0 && move[1] === 0 ? ['literal', [0, 0]] : discMoved(move, true),
+    'icon-offset': byNamedNumber(dims, discMoved, (move, far) =>
+      move[0] === 0 && move[1] === 0 ? ['literal', [0, 0]] : discMoved(move, far),
     ),
     'text-field': byNamedNumber(
       dims,

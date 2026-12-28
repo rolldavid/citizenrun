@@ -51,8 +51,9 @@ function eastOf(bounds: LngLatBounds): number {
  * every platform, because MapLibre Native does not hold a box that crosses the antimeridian (PC7B-29, D-823).
  * The library zooms in until the map is inside the box, so where the map is taller than the box at the
  * zoom the region opens at, the box is made as tall: the opening view then shows the region's width. The
- * lower 48 open at the least zoom. Every other region opens where its own box fits, and there the box
- * holds the whole view about the region's middle, so that the map comes back to where it opened.
+ * lower 48 open at the least zoom, `least`. Where that is under MIN_ZOOM, and in every other region, which
+ * opens where its own box fits, the box holds the whole view about the region's middle, so that the map
+ * comes back to where it opened.
  * `controls` is the room the controls take. The box is taller at both ends by as much as the middle
  * of what they leave free lies from the map's own middle, so a region can stand clear of them.
  */
@@ -60,15 +61,16 @@ export function regionMaxBounds(
   area: MapArea,
   map: { width: number; height: number } | null = null,
   controls: ControlsRoom = NO_CONTROLS,
+  least: number = MIN_ZOOM,
 ): LngLatBounds {
   const max = area === 'alaska' ? ALASKA_MAX_CLAMPED : REGIONS[area].max;
   if (map === null) return max;
   const side = mapStyle.controlInset;
   const height = map.height + 2 * controls.offCentre;
-  if (area === 'lower48') return asTallAs(max, height, MIN_ZOOM);
+  if (area === 'lower48' && least >= MIN_ZOOM) return asTallAs(max, height, MIN_ZOOM);
   const { fit } = REGIONS[area];
   const free = { top: controls.taken, right: side, bottom: 0, left: side };
-  const opens = Math.max(MIN_ZOOM, fittedZoom(fit, map, free, MAX_ZOOM) ?? MIN_ZOOM);
+  const opens = Math.max(least, fittedZoom(fit, map, free, MAX_ZOOM) ?? least);
   const view = viewAround(drawnCentre(fit), opens, { width: map.width, height }, NO_PADDING);
   const west = Math.max(Math.min(max[0], view[0]), WEST_END);
   return [
@@ -178,9 +180,9 @@ export function legendLift(
   return credit.height + space.x2 + (beside(bar.width) ? 0 : bar.height + space.x2);
 }
 
-/** A zoom within the map's limits. */
-export function clampZoom(zoom: number): number {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+/** A zoom within the map's limits; `least` is under MIN_ZOOM on a map too small for the whole country there. */
+export function clampZoom(zoom: number, least: number = MIN_ZOOM): number {
+  return Math.min(MAX_ZOOM, Math.max(least, zoom));
 }
 
 /** A motion token's duration, or 0 under reduced motion, which PM-map turns into a jump. */
@@ -281,6 +283,7 @@ export function regionAtOpen(
 export type RequestDecision =
   | { kind: 'ignore' }
   | { kind: 'show-chosen' }
+  | { kind: 'fly-region' }
   | { kind: 'fly-point'; point: LngLat; zoom: number }
   | { kind: 'fly-bounds'; bounds: LngLatBounds; maxZoom: number }
   | { kind: 'fly-view'; bounds: LngLatBounds; zoom: number }
@@ -297,6 +300,9 @@ export function decideCameraRequest(
   coveredAreas: readonly MapArea[],
 ): RequestDecision {
   if (request.kind === 'region') {
+    // The region in view, asked for again: all of it, from wherever the map stands.
+    if (request.area === areaInView && coveredAreas.includes(areaInView))
+      return { kind: 'fly-region' };
     return coveredAreas.includes(request.area)
       ? { kind: 'change-region', area: request.area, target: null }
       : { kind: 'ignore' };

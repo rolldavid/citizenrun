@@ -27,18 +27,23 @@ import {
   ringFilter,
 } from './expressions';
 import type { PinLevel, PinOfficeTypes } from './expressions';
+import { LETTERS_END, NUMBERS_START } from './country';
 import {
   COHORT_LIST,
+  COUNTRY_LAYER,
+  COUNTRY_SOURCE,
   COVER_SOURCE,
   LABEL_LAYERS,
   LEVEL_ORDER,
   MAP_LEVELS,
   LABELS_SOURCE,
+  LETTERS_FROM,
   NUMBER_LAYER,
   RING_SIZES,
   SEA_NAME_LAYER,
   STATE_NAMES_SOURCE,
   STATE_NAME_LAYERS,
+  countryLettersLayerOf,
   isPlaceLevel,
   pictureOf,
   placeLineLayerOf,
@@ -89,6 +94,15 @@ export type MapLayerState = {
   pinsShown: boolean;
   pulse: 'high' | 'low';
   reducedMotion: boolean;
+  /** The whole country under the first zoom of the tiles; null on a map that never goes there. */
+  country?: CountryPicture | null;
+};
+
+export type CountryPicture = {
+  /** The states drawn as chosen, by postal code: pressed, under the pointer or with the focus. */
+  lit: readonly string[];
+  /** A state was pressed and its tiles are still to come: its shape and the borders stay until then. */
+  held: boolean;
 };
 
 export type MapLayerDeps = {
@@ -935,6 +949,8 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
   // A number counts the offices that pass the filters; with no filter, every office.
   const n = state.match.office;
   const shown = state.pinsShown ? 1 : 0;
+  // On a map that goes out to the whole country the numbers come in as the letters have gone.
+  const numbered = state.pinsShown && state.country != null ? between(NUMBERS_START, 0, 1) : shown;
   const translate = state.pinsShown ? [0, 0] : [0, motion.distance.risePin];
   const ringOpacity = !state.pinsShown ? 0 : state.pulse === 'high' ? 1 : T.pulseLow;
   const below = deps.clusterBelowZoom;
@@ -1033,7 +1049,7 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
         steppingBack(state, T.bubbleKeyline, T.bubbleKeylineQuiet),
       ),
       'icon-halo-width': D.bubbleKeyline,
-      'icon-opacity': shown,
+      'icon-opacity': numbered,
       'icon-opacity-transition': E(0),
       'icon-translate': translate,
       'icon-translate-transition': E(0),
@@ -1050,7 +1066,7 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
             'text-halo-color': T.bubbleBg,
             'text-halo-width': answering(0, 0, D.labelHalo),
           }),
-      'text-opacity': shown,
+      'text-opacity': numbered,
       'text-opacity-transition': E(0),
       'text-translate': translate,
       'text-translate-transition': E(0),
@@ -1108,6 +1124,94 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
   ];
 }
 
+/** `before` up to the first zoom, `after` from the second on, and evenly from one to the other between. */
+function between(
+  zooms: { from: number; to: number },
+  before: number,
+  after: number,
+): StyleExpression {
+  return ['interpolate', ['linear'], ['zoom'], zooms.from, before, zooms.to, after];
+}
+
+/**
+ * The states where the whole country is in view, under the first zoom of the tiles: each in the soft
+ * tint of a place, with its border and, where they fit, its postal letters. They leave as the numbers
+ * come. The ones that are lit look as a chosen place does, so that the tiles take their place unseen.
+ */
+function countryLayers(state: MapLayerState, tokens: MapThemeTokens) {
+  const T = tokens;
+  const D = T.dims;
+  const { X } = layerTransitions(state.reducedMotion);
+  const country = state.country ?? null;
+  const { lit, held } = country ?? { lit: [], held: false };
+  const visible = { visibility: visibility(country !== null) };
+  const states: StyleExpression = ['==', ['get', 'kind'], 'state'];
+  const isLit: StyleExpression = [
+    'all',
+    states,
+    ['match', ['get', 'st'], lit.length === 0 ? [''] : [...lit], true, false],
+  ];
+  // A border held for its tiles fades once they are there.
+  const until = held ? {} : { maxzoom: NUMBERS_START.to };
+  const part = (
+    id: string,
+    type: MapLayerSpec['type'],
+    before: string,
+    parts: LayerParts,
+  ): MapLayerSpec => layer(id, type, COUNTRY_SOURCE, null, before, parts);
+  return {
+    fills: [
+      part(COUNTRY_LAYER, 'fill', ANCHOR_FILL, {
+        maxzoom: LETTERS_END.to,
+        filter: states,
+        layout: visible,
+        paint: { 'fill-color': T.place, 'fill-opacity': between(LETTERS_END, T.tint, 0) },
+      }),
+      part('cr-country-lit-fill', 'fill', ANCHOR_FILL, {
+        ...until,
+        filter: isLit,
+        layout: visible,
+        paint: { 'fill-color': T.chosen, 'fill-opacity': 1 },
+      }),
+    ],
+    lines: [
+      part('cr-country-line', 'line', ANCHOR_LINE, {
+        filter: states,
+        layout: { ...visible, ...ROUND_LINE },
+        paint: {
+          'line-color': T.placeLine,
+          'line-width': D.placeLine.state,
+          'line-opacity': held ? 1 : between(NUMBERS_START, 1, 0),
+          'line-opacity-transition': X,
+        },
+      }),
+      part('cr-country-lit-line', 'line', ANCHOR_LINE, {
+        ...until,
+        filter: isLit,
+        layout: { ...visible, ...ROUND_LINE },
+        paint: { 'line-color': T.chosenLine, 'line-width': D.chosenLine },
+      }),
+    ],
+    letters: LETTERS_FROM.map((from) =>
+      part(countryLettersLayerOf(from), 'symbol', ANCHOR_TOP, {
+        minzoom: from,
+        maxzoom: LETTERS_END.to,
+        filter: ['all', ['==', ['get', 'kind'], 'letters'], ['==', ['get', 'from'], from]],
+        layout: {
+          ...visible,
+          'text-field': ['get', 'st'],
+          'text-font': [MAP_FONTS.bold],
+          'text-size': D.stateLettersSize,
+          // Each stands clear of the others where it was measured: none waits for room.
+          'text-allow-overlap': true,
+          'text-ignore-placement': true,
+        },
+        paint: { 'text-color': T.label, 'text-opacity': between(LETTERS_END, 1, 0) },
+      }),
+    ),
+  };
+}
+
 /** MAP-selection: the selected district's name from cr-overlay, one size up and in ink. */
 function overlayLabelLayers(state: MapLayerState, tokens: MapThemeTokens): MapLayerSpec[] {
   const T = tokens;
@@ -1163,15 +1267,19 @@ function coverLayers(): MapLayerSpec[] {
 
 /** Every data layer of the Explore map, bottom to top: by anchor, then by source in SOURCE_ORDER. */
 export function buildLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
+  const country = countryLayers(state, deps.tokens);
   return [
+    ...country.fills,
     ...MAP_LEVELS.flatMap((level) => fillLayers(state, deps, level)),
     ...buildMaskLayers(deps.tokens, ANCHOR_MASK),
+    ...country.lines,
     ...precinctLayers(state, deps),
     ...MAP_LEVELS.flatMap((level) => [
       ...placeLineLayer(state, deps, level),
       ...lineLayers(state, deps, level),
     ]),
     ...overlayOutlineLayers(deps.tokens),
+    ...country.letters,
     ...placeNameLayers(state, deps),
     ...officeLayers(state, deps),
     ...stateNameLayers(state, deps),

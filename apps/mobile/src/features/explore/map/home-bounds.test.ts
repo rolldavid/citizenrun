@@ -224,6 +224,21 @@ describe('openingView', () => {
     expect(sameView(last, { width: 0, height: 0 })).toEqual({ bounds: last.bounds, padding: ZERO });
   });
 
+  it('opens again on the whole country, fitted anew where the map has another width', () => {
+    const base = { home: boxOf(LOCAL_A), area: 'lower48' as const, padding: PADDING };
+    const { bounds } = sameView({ bounds: REGIONS.lower48.fit, zoom: 2.15 }, PHONE);
+    const last = { bounds, zoom: 2.15 };
+    expect(openingView({ ...base, last, size: { ...PHONE, height: 700 } }).padding).toEqual(ZERO);
+    const wide = { width: 1240, height: 700 };
+    expect(openingView({ ...base, last, size: wide })).toEqual({
+      bounds: REGIONS.lower48.fit,
+      padding: PADDING,
+    });
+    // From the first zoom of the tiles on, a view is where it was, on every map.
+    const closer = { ...last, zoom: 3 };
+    expect(openingView({ ...base, last: closer, size: wide })).toEqual(sameView(closer, wide));
+  });
+
   it('keeps a view across the antimeridian in one piece', () => {
     const view = sameView({ bounds: [170, 50, -170, 60], zoom: 5 }, PHONE);
     expect((view.bounds[0] + view.bounds[2]) / 2).toBeCloseTo(180, 9);

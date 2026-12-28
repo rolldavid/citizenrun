@@ -28,6 +28,16 @@ export function pictureOf(level: MapLevel | null): MapPicture {
 }
 /** The boxes the numbers and the names keep clear of (`cover.ts`). */
 export const COVER_SOURCE = 'cr-cover';
+/** The shapes of the states, for the whole country under the first zoom of the tiles (`country.ts`). */
+export const COUNTRY_SOURCE = 'cr-country';
+/** The states under the numbers' first zoom: what a press there is on. */
+export const COUNTRY_LAYER = 'cr-country-fill';
+/** The zooms at which more of them have their postal letters. */
+export const LETTERS_FROM = [1.8, 1.95, 2.1, 2.25, 2.7] as const;
+/** Where their letters start, one layer for each zoom at which more of them fit. */
+export function countryLettersLayerOf(from: number): string {
+  return `cr-country-letters-${String(from)}`;
+}
 /** The tiles the names are drawn from. */
 export const LABELS_SOURCE = 'cr-labels';
 /**
@@ -44,6 +54,8 @@ export function tilesOf(source: string): string {
  * drawn together, so under one anchor this is also the order the layers are drawn in, bottom to top.
  */
 export const SOURCE_ORDER = [
+  // Under the tiles, which take its place as they come.
+  COUNTRY_SOURCE,
   'cr-precincts',
   'cr-districts-special',
   'cr-districts-local',
@@ -119,9 +131,13 @@ export function levelLineIds(level: MapLevel, hover: boolean): string[] {
 /** Ids of every layer buildLayers returns, in order; with or without the hover layers. */
 export function dataLayerIds(hover: boolean): string[] {
   return [
+    COUNTRY_LAYER,
+    'cr-country-lit-fill',
     ...MAP_LEVELS.flatMap((level) => [`cr-${level}-fill`, `cr-${level}-sel-fill`]),
     'cr-mask',
     'cr-mask-edge',
+    'cr-country-line',
+    'cr-country-lit-line',
     'cr-precinct-line',
     'cr-precinct-sel-casing',
     'cr-precinct-sel-line',
@@ -131,6 +147,7 @@ export function dataLayerIds(hover: boolean): string[] {
     ]),
     'cr-overlay-outline-casing',
     'cr-overlay-outline-line',
+    ...LETTERS_FROM.map(countryLettersLayerOf),
     ...LABEL_LAYERS.map((name) => `cr-label-${name}`).filter(
       (id) => !STATE_NAME_LAYERS.includes(id),
     ),
@@ -187,5 +204,5 @@ export function fillLevelOf(layerId: string): MapLevel | null {
  * number, a name, then the district under the point.
  */
 export function interactiveLayerIds(level: MapLevel | null): string[] {
-  return ['cr-pins-hit', NUMBER_LAYER, ...PRESSED_LABEL_IDS, ...fillLayersOf(level)];
+  return ['cr-pins-hit', NUMBER_LAYER, ...PRESSED_LABEL_IDS, ...fillLayersOf(level), COUNTRY_LAYER];
 }

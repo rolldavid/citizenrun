@@ -7,7 +7,7 @@ import type { LngLatBounds, MapPadding } from '@/platform/map';
 import { motion } from '@/ui/motion';
 
 import { TILE_SIZE, unionBounds } from './camera';
-import { AUTO_MAX_ZOOM } from './map-constants';
+import { AUTO_MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
 
 const FULL_TURN = 360;
@@ -130,9 +130,24 @@ export function sameView(
   };
 }
 
+/** How far the width of a view may be off that of the map and still be the same map, in points. */
+const SAME_WIDTH = 2;
+
+/** Whether a map of this size shows a view of the whole country that a map of another size was left at. */
+function isCountryElsewhere(
+  view: { bounds: LngLatBounds; zoom: number },
+  size: { width: number; height: number },
+): boolean {
+  if (view.zoom >= MIN_ZOOM) return false;
+  const across =
+    (mercatorX(view.bounds[2]) - mercatorX(view.bounds[0])) * TILE_SIZE * 2 ** view.zoom;
+  return Math.abs(across - size.width) > SAME_WIDTH;
+}
+
 /**
  * MAP-first-open: where a surface opens, on the last view of the session, else on the home area,
- * else on the region. An automatic camera never goes past AUTO_MAX_ZOOM (INV-48).
+ * else on the region. The whole country is fitted to a map of another width anew. An automatic camera
+ * never goes past AUTO_MAX_ZOOM (INV-48).
  */
 export function openingView(input: {
   last: { bounds: LngLatBounds; zoom: number } | null;
@@ -142,7 +157,8 @@ export function openingView(input: {
   padding: MapPadding;
 }): OpeningView {
   const { last, home, area, size, padding } = input;
-  if (last !== null) return sameView(last, size);
+  if (last !== null && !isCountryElsewhere(last, size)) return sameView(last, size);
+  if (last !== null) return { bounds: REGIONS[area].fit, padding };
   if (home !== null) {
     return { bounds: boundsAtMaxZoom(home, size, padding, AUTO_MAX_ZOOM), padding };
   }

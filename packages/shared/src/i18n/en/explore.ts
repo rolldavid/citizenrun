@@ -200,6 +200,8 @@ export const explore = {
     myIssuesNotOnMap: 'The map shows offices for every issue. The list shows My issues.',
     myIssuesImpactNotOnMap:
       'The map shows offices for every issue and does not use the Impact filter. The list does both.',
+    states: 'States',
+    openState: '{{state}}, open',
     promptPlace: 'Choose a place to see its offices.',
     promptState: 'Choose a state to see its offices.',
     promptCounty: 'Choose a county to see its offices.',

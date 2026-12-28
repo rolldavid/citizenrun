@@ -816,6 +816,7 @@ export const mapStyle = {
   numberMaxWidthEms: 24,
   labelStateSize: 13,
   labelStateTracking: 0.08,
+  stateLettersSize: 11, // the postal letters of a state, where the whole country is in view
   labelSelectedSize: 14,
   // From this map width the words of the level control stand beside their glyphs; under it, below them.
   levelWordsFrom: 560,
