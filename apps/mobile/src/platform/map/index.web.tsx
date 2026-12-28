@@ -23,7 +23,7 @@ import { PlatformError } from '@/platform/shared';
 import { isJump } from './camera-ops';
 import { applyCameraLimits } from './camera-limits';
 import { hoverChanged, hoverKeyOf } from './hover-change';
-import { keyCommandFor } from './key-commands';
+import { keyCommandFor, zoomKeyFor } from './key-commands';
 import { changesView, diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
@@ -576,6 +576,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       }
       // Enter presses the centre; Escape clears and is left to the page as well (no preventDefault).
       canvas.addEventListener('keydown', (event) => {
+        // A zoom the caller makes itself is not made by the library as well, which listens further out.
+        const step = zoomKeyFor(event);
+        if (step !== null && latest.current.onZoomKey?.(step) === true) event.stopPropagation();
         const command = keyCommandFor(event);
         if (command === null) return;
         if (command === 'select') event.preventDefault();

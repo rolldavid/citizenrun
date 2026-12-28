@@ -51,6 +51,7 @@ import {
   controlsRoom,
   boundsCentre,
   cameraPadding,
+  clampZoom,
   paddingOn,
   decideCameraRequest,
   drawnCentre,
@@ -82,6 +83,8 @@ import { NearMeButton } from './controls/near-me-button';
 import { SelectedPinMarker, useSelectedPinMotion } from './controls/selected-pin-marker';
 import { coverOf } from './cover';
 import type { CoverRect } from './cover';
+import { createFlightGoal } from './flight-goal';
+import type { FlightGoal } from './flight-goal';
 import { firstOpenFlight, openingView } from './home-bounds';
 import type { OpeningView } from './home-bounds';
 import {
@@ -339,10 +342,6 @@ function boxOf(pieces: readonly MapFeature[]): LngLatBounds | null {
   return unionBounds(pieces.map((piece) => piece.bounds).filter((bounds) => bounds !== null));
 }
 
-function clampZoom(zoom: number): number {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
-}
-
 export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const {
     ref,
@@ -392,6 +391,10 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const lastSeq = useRef<number | null>(null);
   // The camera request in flight: acted on, and no camera move has ended since.
   const openRequest = useRef<number | null>(null);
+  // Where a flight the map was asked for is going, while it is on its way.
+  const [goal] = useState(createFlightGoal);
+  // While a flight is sent on to another goal: the surface then says that the first one has ended.
+  const redirecting = useRef(false);
   // The place a request is to choose once the map has come to it.
   const awaited = useRef<{ point: LngLat; place: string; arrived: boolean } | null>(null);
   const pendingJump = useRef<{ area: MapArea; target: RegionTarget } | null>(null);
@@ -749,6 +752,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     zoom: number,
     { padding: room, durationMs }: { padding: MapPadding; durationMs: number },
   ): void => {
+    goal.sentTo({ center, zoom, padding: room }, durationMs);
     if (size === null) return;
     const viewport = viewportOf(viewAround(center, zoom, size, room), zoom);
     coverFor(viewport.bounds);
@@ -909,12 +913,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     switch (outcome.kind) {
       case 'none':
         return;
-      case 'expand':
-        mover()?.flyTo(
-          { center: outcome.point, zoom: outcome.zoom },
-          { durationMs: durationOf(motion.duration.levelCrossfade, reduced), padding },
-        );
+      case 'expand': {
+        const target = { center: outcome.point, zoom: outcome.zoom };
+        const durationMs = durationOf(motion.duration.levelCrossfade, reduced);
+        mover()?.flyTo(target, { durationMs, padding });
+        goal.sentTo({ ...target, padding }, durationMs);
         return;
+      }
       case 'select':
         select(outcome.selection, outcome.feature, hit.lngLat, cause, {
           rebuildRing: true,
@@ -1062,6 +1067,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     // The map may have been taken down, or another move may have started, while the camera was read.
     if (surface.current !== handle || core.getSnapshot().firstOpen.phase !== 'waiting') return;
     handle.fitBounds(flight.bounds, flight.opts);
+    const { padding: room, maxZoom, durationMs } = flight.opts;
+    const zoom = size === null ? null : fittedZoom(flight.bounds, size, room, maxZoom);
+    if (zoom !== null) {
+      const center = drawnCentre(flight.bounds);
+      goal.sentTo({ center, zoom: clampZoom(zoom), padding: room }, durationMs);
+    }
     if (start === null) firstOpen.otherMove();
     else firstOpen.flightStarted(start);
   };
@@ -1082,6 +1093,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   const onStatus = (next: MapStatus): void => {
     whole.current = next.kind === 'ready' && next.missing === 0;
+    if (next.kind !== 'ready') goal.over();
     if (!whole.current) forgetView();
     switch (next.kind) {
       case 'loading':
@@ -1120,11 +1132,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onCameraIdle = (next: MapCamera): void => {
+    // A flight that goes on to another goal has not ended: where it was then is no view of the map.
+    if (redirecting.current) return;
     // The view is read again after every move. Until then what was said of it stands where it is the same.
     if (camera === null || !isSameView(camera, next)) forgetView();
     // MAP-first-open-sequence: an idle before the flight, or the stale one of the opening camera,
     // is not a viewport.
     if (!firstOpen.idle(next)) return;
+    goal.over();
     moves.current += 1;
     setCamera({ zoom: next.zoom, bounds: next.bounds });
     coverFor(next.bounds);
@@ -1287,12 +1302,36 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
   };
 
+  /** A flight on its way goes on to a goal one level closer or further, not to a point it passes. */
+  const zoomGoal = (handle: MapHandle, next: FlightGoal, view: MapCamera): void => {
+    // At the map's limit the goal is the same.
+    if (next.zoom === goal.current()?.zoom) return;
+    const { center, zoom } = next;
+    const isNear = isWholeIn(view.bounds, [center[0], center[1], center[0], center[1]]);
+    const durationMs = isNear
+      ? moveMs(zoom - view.zoom)
+      : durationOf(motion.duration.cameraFly, reduced);
+    redirecting.current = true;
+    fly(handle, { center, zoom }, { durationMs, padding: next.padding });
+    redirecting.current = false;
+    if (shownAt.current === 'coming') {
+      // The place will not stand as it was shown: from here on the view is the person's own.
+      shownAt.current = null;
+      movedByHand.current = true;
+    }
+  };
+
   const zoomMap = async (step: 1 | -1): Promise<void> => {
     const handle = surface.current;
     if (handle === null) return;
     const view = await handle.getCamera();
     if (surface.current !== handle) return;
     firstOpen.otherMove();
+    const next = goal.stepped(step);
+    if (next !== null) {
+      zoomGoal(handle, next, view);
+      return;
+    }
     handle.flyTo(
       { center: view.center, zoom: clampZoom(view.zoom + step) },
       { durationMs: durationOf(motion.duration.rise, reduced), padding },
@@ -1648,6 +1687,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             settleAgain={empty}
             onKeyCommand={(command) => {
               void onKeyCommand(command);
+            }}
+            onZoomKey={(step) => {
+              if (goal.current() === null) return false;
+              void zoomMap(step);
+              return true;
             }}
           >
             {place === null ? null : (
