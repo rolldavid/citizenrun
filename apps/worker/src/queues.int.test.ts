@@ -220,7 +220,7 @@ describe('the queue registry', () => {
       'score.issues': ['standard', 60, 900, 3600, 60],
       'db.size-check': ['stately', 300, 3600, 120, null],
       'field-reports.export': ['stately', 300, 3600, 600, null],
-      'score.offices': ['stately', 300, 3600, 7200, 60],
+      'score.offices': ['stately', 300, 3600, 14400, 60],
       'tiles.prewarm': ['stately', 300, 3600, 7200, 60],
       'places.overlaps': ['stately', 300, 3600, 7200, 60],
       'notify.event': ['standard', 10, 600, 600, 60],
@@ -294,6 +294,32 @@ describe('the queue registry', () => {
     expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).not.toBeNull();
     expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).toBeNull();
     expect(await pendingCount('score.offices')).toBe(1);
+  });
+
+  it('a start gives a queue that exists its new time limit, and a job already sent keeps its own', async () => {
+    const boss = await startBoss();
+    await createQueues(boss, ['score.offices'], testLogger());
+    await boss.updateQueue('score.offices', { expireInSeconds: 7200 }); // the earlier limit
+    const enqueue = createEnqueue(boss);
+    const old = await enqueue('score.offices', { scope: 'all', reason: 'nightly' });
+    await createQueues(boss, ['score.offices'], testLogger());
+    expect(await boss.getQueue('score.offices')).toMatchObject({
+      expireInSeconds: 14400,
+      heartbeatSeconds: 60,
+    });
+    const next = await enqueue(
+      'score.offices',
+      { scope: 'offices', reason: 'bundle' },
+      { singletonKey: 'score-list' },
+    );
+    const limits = await getTestDb().execute<{ id: string; seconds: number }>(
+      sql`select id::text as id, expire_seconds as seconds from pgboss.job where name = 'score.offices'`,
+      'objects',
+    );
+    expect(Object.fromEntries(limits.map((job) => [job.id, job.seconds]))).toEqual({
+      [String(old)]: 7200,
+      [String(next)]: 14400,
+    });
   });
 
   it('the migration moves a singleton score.offices queue to stately', async () => {
@@ -1499,7 +1525,7 @@ describe('the office scoring queue and schedule', () => {
       retryBackoff: true,
       retryDelay: 300,
       retryDelayMax: 3600,
-      expireInSeconds: 7200,
+      expireInSeconds: 14400,
       heartbeatSeconds: 60,
       deleteAfterSeconds: 86400,
       deadLetter: 'ops.dead',

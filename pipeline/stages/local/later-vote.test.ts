@@ -1,6 +1,6 @@
-import type { BOffice, BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
+import type { BElection, BOffice, BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
+import { election, holder, office, person, proof } from '../../bundle/testing/rows.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { nameParts, samePersonName } from '../derive/moved-seats.ts';
 import { deriveHoldersWithOpenSeats } from '../derive/open-seats.ts';
@@ -64,6 +64,8 @@ function run(input: {
   readonly today: string;
   readonly offices: readonly BOffice[];
   readonly results: readonly BResult[];
+  /** The dated votes of the offices, passed and to come. */
+  readonly elections?: readonly BElection[];
   readonly lists: Readonly<Record<string, Listed>>;
   readonly rule?: TermStartRule | null;
   readonly state?: string;
@@ -133,7 +135,7 @@ function run(input: {
       today: input.today,
       offices: input.offices,
       results: input.results,
-      elections: [],
+      elections: input.elections ?? [],
       termStarts,
     }),
     officeholders: holders,
@@ -149,6 +151,7 @@ function run(input: {
       offices: input.offices,
       termStarts,
       results: input.results,
+      elections: input.elections ?? [],
       resultsCheckedAt: `${input.today}T06:00:00.000Z`,
       datasetOf: () => 'zz-results',
       holders: after.officeholders,
@@ -441,6 +444,304 @@ describe('a list older than the last certified vote', () => {
       today: FIRST_DAY,
     });
     expect(board.shown(COUNCIL)).toEqual(FIVE);
+  });
+});
+
+describe('a vote that may not be the last one of the seat', () => {
+  const today = '2026-12-28';
+  const read = (name: string, extra: Partial<Listed> = {}): Listed => ({
+    names: [name],
+    day: null,
+    readOn: '2026-12-27',
+    ...extra,
+  });
+  type Case = Partial<Omit<Parameters<typeof run>[0], 'lists' | 'offices'>> & {
+    readonly results: readonly BResult[];
+    readonly list: Listed;
+    readonly office?: Partial<BOffice>;
+  };
+  const go = ({ list, office: extra, ...input }: Case) =>
+    run({ today, ...input, offices: [mayor(extra)], lists: { [MAYOR]: list } });
+  /** The names shown for the mayor. */
+  const at = (input: Case): string[] => [...new Set(go(input).shown(MAYOR))];
+  const of2022 = vote(MAYOR, '2022-11-08', ['+Old Oak', 'New Nut']);
+  const of2024 = vote(MAYOR, '2024-11-05', ['+Win Wood', 'Old Oak']);
+  const passed = [election(MAYOR, VOTE)];
+
+  it('leaves a list first read after a later election day without a result', () => {
+    const input = { results: [of2022], elections: passed, list: read('New Nut') };
+    const out = go(input);
+    expect(out.shown(MAYOR)).toEqual(['New Nut']);
+    expect(out.after.rows).toEqual([]);
+    expect(out.after.counts).toEqual({ later_vote_missing: 1 });
+    // The first day of the person listed stays unknown.
+    expect(out.after.officeholders.map((row) => row.since)).toEqual([null]);
+    expect(out.derived.officeholders).toEqual([]);
+    // A primary fills no seat.
+    const primary = election(MAYOR, '2026-06-23', { kind: 'primary', party: 'democratic' });
+    const summer = { today: '2026-08-02', list: read('New Nut', { readOn: '2026-08-01' }) };
+    expect(at({ ...input, ...summer, elections: [primary] })).toEqual(['Old Oak']);
+  });
+
+  it('replaces a list that named the person before that day', () => {
+    const night: [string, string[]] = ['2026-08-01', ['New Nut']];
+    for (const day of ['2026-11-02', '2026-11-04', today]) {
+      const list = { names: ['New Nut'], readOn: day, before: [night] };
+      expect(at({ results: [of2022], elections: passed, list, today: day })).toEqual(['Old Oak']);
+    }
+    const old = { names: ['New Nut'], day: '2021-05-20' };
+    expect(at({ results: [of2022], elections: passed, list: old })).toEqual(['Old Oak']);
+    // The list changed after that day and named the person then.
+    const came: Listed = { names: ['New Nut'], before: [['2026-08-01', ['Old Oak']]] };
+    expect(at({ results: [of2022], elections: passed, list: came })).toEqual(['New Nut']);
+  });
+
+  it('replaces a list that still names the winner too', () => {
+    const list = read('New Nut', { names: ['New Nut', 'Old Oak'] });
+    expect(at({ results: [of2022], elections: passed, list })).toEqual(['Old Oak']);
+  });
+
+  it('replaces a person whose own term has ended', () => {
+    const rows = (row: Partial<BOfficeholder>) => ({
+      list: read('New Nut', { rows: { 'New Nut': row } }),
+    });
+    const input = { results: [of2022], elections: passed };
+    expect(at({ ...input, ...rows({ term_end: '2023-01-02' }) })).toEqual(['Old Oak']);
+    expect(at({ ...input, ...rows({ term_ended_on: '2023-01-02' }) })).toEqual(['Old Oak']);
+    expect(at({ ...input, ...rows({ term_end: '2030-12-31' }) })).toEqual(['New Nut']);
+  });
+
+  it('leaves the list when the next regular vote must have been held, dated or not', () => {
+    expect(at({ results: [of2022], list: read('New Nut') })).toEqual(['New Nut']);
+    const twoYears = { office: { term_years: 2 }, results: [of2024], list: read('Old Oak') };
+    expect(at(twoYears)).toEqual(['Old Oak']);
+    // The town moved its vote a year back, and the next one is dated.
+    const of2023 = vote(MAYOR, '2023-11-07', ['+Win Wood', 'Old Oak']);
+    const later = { today: '2027-12-28', list: read('Old Oak', { readOn: '2027-12-01' }) };
+    expect(at({ results: [of2023], ...later })).toEqual(['Old Oak']);
+    expect(at({ results: [of2023], ...later, elections: [election(MAYOR, '2028-11-07')] })).toEqual(
+      ['Win Wood'],
+    );
+  });
+
+  it('leaves the list when the later vote is on file without a certified winner', () => {
+    const later = vote(MAYOR, VOTE, ['+New Nut', 'Old Oak'], { certified: false });
+    expect(at({ results: [later, of2022], list: read('New Nut') })).toEqual(['New Nut']);
+  });
+
+  it('leaves no one but the marked winner of a later vote that is not certified', () => {
+    const count = (names: string[], extra: Partial<BResult> = {}) =>
+      vote(MAYOR, VOTE, names, { certified: false, ...extra });
+    const runoff = election(MAYOR, '2026-12-01', { kind: 'general_runoff' });
+    // Who trails, who did not stand, and a count that marks nobody.
+    for (const names of [
+      ['+Old Oak', 'New Nut'],
+      ['+Old Oak', 'Jim Joe'],
+      ['Old Oak', 'New Nut'],
+    ]) {
+      for (const elections of [[], passed, [...passed, runoff]]) {
+        const results = [count(names), of2022];
+        expect(at({ results, elections, list: read('New Nut') })).toEqual(['Old Oak']);
+      }
+    }
+    // The runoff of a certified first round is missing: one of the first two can have won it.
+    const afterRound = (names: string[]) =>
+      at({
+        results: [count(names, { certified: true }), of2022],
+        elections: [...passed, runoff],
+        list: read('New Nut'),
+      });
+    expect(afterRound(['+Old Oak', 'New Nut', 'Jim Joe'])).toEqual(['New Nut']);
+    expect(afterRound(['+Old Oak', 'Jim Joe', 'New Nut'])).toEqual(['Old Oak']);
+  });
+
+  it('leaves no one but the winner of a certified special vote', () => {
+    const won = vote(MAYOR, VOTE, ['+New Nut', 'Jim Joe'], {
+      source_key: `${MAYOR}|${VOTE}|special|`,
+      kind: 'special',
+    });
+    for (const elections of [[], [election(MAYOR, VOTE, { kind: 'special' })]]) {
+      const input = { results: [won, of2024], elections };
+      expect(at({ ...input, list: read('New Nut') })).toEqual(['New Nut']);
+      // The seat of who lost in 2024 is empty until the first day of the special winner is known.
+      expect(at({ ...input, list: read('Old Oak') })).toEqual([]);
+    }
+  });
+
+  it('still counts while the winners of the later vote wait for their first day', () => {
+    const later = vote(MAYOR, VOTE, ['+New Nut', 'Old Oak']);
+    const input = { results: [later, of2022], elections: passed };
+    expect(at({ ...input, list: read('New Nut') })).toEqual(['Old Oak']);
+    expect(at({ ...input, list: read('New Nut'), today: FIRST_DAY })).toEqual(['New Nut']);
+    expect(at({ ...input, list: read('Old Oak'), today: FIRST_DAY })).toEqual(['New Nut']);
+  });
+
+  it('still replaces the name of who lost the last vote', () => {
+    // An auditor of 2024 with the next votes in 2028, and a town that voted in November 2025.
+    const next = [
+      election(MAYOR, '2028-06-06', { kind: 'primary', party: 'democratic' }),
+      election(MAYOR, '2028-11-07'),
+    ];
+    const list = read('Old Oak');
+    expect(at({ results: [of2024], elections: next, list })).toEqual(['Win Wood']);
+    const town = {
+      state: 'CT',
+      office: { office_type_id: 'municipal-treasurer', term_years: 2 },
+      results: [vote(MAYOR, '2025-11-04', ['+Win Wood', 'Old Oak'])],
+      list,
+    };
+    expect(at(town)).toEqual(['Win Wood']);
+    expect(at({ ...town, elections: [election(MAYOR, '2025-11-04')] })).toEqual(['Win Wood']);
+  });
+
+  it('still replaces the list from the first day of the winners of November 2026', () => {
+    const input = {
+      results: [vote(MAYOR, VOTE, ['+Win Wood', 'Old Oak'])],
+      // The rules date a runoff that nobody needed.
+      elections: [...passed, election(MAYOR, '2026-12-01', { kind: 'general_runoff' })],
+      list: read('Old Oak'),
+    };
+    expect(at({ ...input, today: BEFORE })).toEqual(['Old Oak']);
+    expect(at({ ...input, today: FIRST_DAY })).toEqual(['Win Wood']);
+  });
+
+  it('leaves the list after a special vote without a result, but not after one before the term', () => {
+    const special = (date: string) => election(MAYOR, date, { kind: 'special' });
+    const input = { results: [of2024], list: read('Old Oak') };
+    expect(at({ ...input, elections: [special('2025-05-13')] })).toEqual(['Old Oak']);
+    // It filled the last weeks of the term before.
+    expect(at({ ...input, elections: [special('2024-12-10')] })).toEqual(['Win Wood']);
+    // The winner of a special vote on file, whose first day is not known yet.
+    const won = vote(MAYOR, VOTE, ['+Old Oak'], {
+      source_key: `${MAYOR}|${VOTE}|special|`,
+      kind: 'special',
+    });
+    expect(at({ results: [won, of2024], list: read('Old Oak') })).toEqual(['Old Oak']);
+  });
+
+  it('counts a retention vote for nothing: it seats nobody else', () => {
+    const judge = {
+      office: { office_type_id: 'trial-judge', term_years: 2 },
+      results: [of2024],
+      elections: [election(MAYOR, VOTE, { kind: 'retention' })],
+      list: read('Old Oak'),
+    };
+    expect(at(judge)).toEqual(['Win Wood']);
+  });
+
+  it('counts a primary that can elect outright only where no general follows', () => {
+    const june = election(MAYOR, '2026-06-02', { kind: 'primary', elects_outright: true });
+    const input = {
+      results: [vote(MAYOR, '2022-06-07', ['+Win Wood', 'Old Oak'])],
+      today: '2026-08-02',
+      list: read('Old Oak', { readOn: '2026-08-01' }),
+      office: { term_years: 6 },
+    };
+    expect(at({ ...input, elections: [june, ...passed] })).toEqual(['Win Wood']);
+    expect(at({ ...input, elections: [june] })).toEqual(['Old Oak']);
+  });
+
+  describe('because it was a first round', () => {
+    const round = (votes: readonly number[], extra: Partial<BResult> = {}): BResult =>
+      result(MAYOR, '2025-11-04', {
+        total_votes: votes.reduce((sum, n) => sum + n, 0),
+        candidates: ['Win Wood', 'New Nut', 'Old Oak'].map((name, i) => ({
+          name,
+          party: null,
+          votes: votes[i] ?? 0,
+          winner: i === 0,
+        })),
+        ...extra,
+      });
+    const open = round([400, 350, 250]);
+    const decided = round([510, 350, 140]);
+    const list = read('New Nut');
+
+    it('leaves the list that names the second when a runoff is dated', () => {
+      const elections = [election(MAYOR, '2025-12-02', { kind: 'general_runoff' })];
+      expect(at({ results: [open], elections, list })).toEqual(['New Nut']);
+      expect(at({ results: [decided], elections, list })).toEqual(['Win Wood']);
+      // The total can count blank ballots.
+      const blank = round([480, 300, 40], { total_votes: 1000 });
+      expect(at({ results: [blank], elections, list })).toEqual(['Win Wood']);
+    });
+
+    it('leaves the list of an Idaho city, which can require a majority', () => {
+      const idaho = { state: 'ID', results: [open], list };
+      expect(at(idaho)).toEqual(['New Nut']);
+      expect(at({ ...idaho, results: [decided] })).toEqual(['Win Wood']);
+      expect(at({ ...idaho, office: { office_type_id: 'county-clerk' } })).toEqual(['Win Wood']);
+      // The third was in no runoff, and a list from before the vote shows none.
+      expect(at({ ...idaho, list: read('Old Oak') })).toEqual(['Win Wood']);
+      const before = { names: ['New Nut'], day: '2024-05-01' };
+      expect(at({ ...idaho, list: before })).toEqual(['Win Wood']);
+    });
+
+    it('leaves a list that named the second between the runoff and the first day', () => {
+      const early = read('New Nut', { readOn: '2025-12-10' });
+      expect(at({ state: 'ID', results: [open], list: early })).toEqual(['New Nut']);
+    });
+
+    it('leaves the list of a Mississippi school board, which needs a majority', () => {
+      const board = { state: 'MS', office: { office_type_id: 'school-board' }, list };
+      expect(at({ ...board, results: [open] })).toEqual(['New Nut']);
+      expect(at({ ...board, results: [decided] })).toEqual(['Win Wood']);
+    });
+
+    it('goes by the runoff when its result is on file', () => {
+      const runoff = vote(MAYOR, '2025-12-02', ['+New Nut', 'Win Wood'], {
+        source_key: `${MAYOR}|2025-12-02|general_runoff|`,
+        kind: 'general_runoff',
+      });
+      for (const name of ['New Nut', 'Win Wood']) {
+        expect(at({ state: 'ID', results: [open, runoff], list: read(name) })).toEqual(['New Nut']);
+      }
+    });
+
+    it('counts as before where nothing says that a runoff is possible', () => {
+      expect(at({ results: [open], list })).toEqual(['Win Wood']);
+    });
+
+    it('takes the leader off the seat held before only when a list names the leader there', () => {
+      const council5 = (name: string) => {
+        const out = run({
+          state: 'ID',
+          today,
+          offices: [council(), mayor()],
+          results: [open],
+          lists: {
+            [COUNCIL]: { names: ['Win Wood', ...FIVE.slice(1)], day: '2025-10-01' },
+            [MAYOR]: read(name),
+          },
+        });
+        expect(out.shown(MAYOR)).toEqual([name]);
+        return out.shown(COUNCIL);
+      };
+      expect(council5('New Nut')).toContain('Win Wood');
+      expect(council5('Win Wood')).not.toContain('Win Wood');
+    });
+  });
+
+  it('of a board names its winners whose term still runs, whatever vote is missing', () => {
+    const half2024 = vote(COUNCIL, '2024-11-05', ['+Gus Hazel', '+Ivy Larch', 'Ann Ash']);
+    const half2026 = vote(COUNCIL, VOTE, ['+Cal Cedar', '+Dee Elder', '+Eve Fir']);
+    const elections = [
+      election(COUNCIL, '2025-05-13', { kind: 'special' }),
+      election(COUNCIL, VOTE),
+      election(COUNCIL, '2028-11-07'),
+    ];
+    const names = ['Ann Ash', 'Cal Cedar', 'Dee Elder', 'Eve Fir'];
+    const now = ['Cal Cedar', 'Dee Elder', 'Eve Fir', 'Gus Hazel', 'Ivy Larch'];
+    for (const results of [[half2024, half2026], [half2024]]) {
+      for (const list of [
+        { names, day: null, readOn: '2026-12-27' },
+        { names: names.slice(1), day: '2024-05-01' },
+      ]) {
+        const lists = { [COUNCIL]: list };
+        const out = run({ today, offices: [council()], results, elections, lists });
+        expect(out.shown(COUNCIL)).toEqual(now);
+      }
+    }
   });
 });
 
