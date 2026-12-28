@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/ui/components/icon-button';
 import { Lockup } from '@/ui/components/lockup';
 import { useOnGradientSurface } from '@/ui/components/pressable';
+import { ShareIconButton } from '@/ui/components/share-icon-button';
 import { Text } from '@/ui/components/text';
 import { useFocusOnMount } from '@/ui/focus';
 import type { IconName } from '@/ui/icons';
@@ -18,6 +19,15 @@ import { size, space, z } from '@/ui/tokens';
 import { useBreakpoint } from './use-breakpoint';
 
 type BarAction = { icon: IconName; label: string; onPress: () => void; testID: string };
+
+/** An action of the bar. The share icon says that it waits while its window is on the way. */
+function BarButton({ icon, ...button }: BarAction & { variant?: 'glass' }): JSX.Element {
+  return icon === 'share' ? (
+    <ShareIconButton {...button} />
+  ) : (
+    <IconButton {...button} icon={icon} />
+  );
+}
 
 export type AppBarProps =
   | {
@@ -224,7 +234,7 @@ function ScreenBar({
       >
         {[before, atEdge].map((each) =>
           each === null ? null : (
-            <IconButton
+            <BarButton
               key={each.testID}
               icon={each.icon}
               {...(onHero ? { variant: 'glass' as const } : {})}

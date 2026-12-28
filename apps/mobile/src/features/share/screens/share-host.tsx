@@ -1,5 +1,6 @@
 import { loadShareCatalogs } from '@citizenrun/shared';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -10,6 +11,7 @@ import {
   hideShareWindow,
   openShare,
   setSharesOpen,
+  setShareWindowHere,
   shareWaits,
   useSharesOffered,
   useShareWindow,
@@ -22,6 +24,8 @@ import { showToast } from '@/ui/components/toast';
 const windowCode = onDemand(async () => {
   const { loadShareWindow } = await import('./share-window-loader');
   const [parts] = await Promise.all([loadShareWindow(), loadShareCatalogs()]);
+  // Before the window is drawn: it may be open on a press already, and it reads its words once.
+  parts.readBackWords();
   return parts;
 });
 
@@ -51,6 +55,20 @@ export function ShareHost(): JSX.Element | null {
   useEffect(() => {
     setSharesOpen(sharesOpen);
   }, [sharesOpen]);
+
+  const here = parts !== null;
+  useEffect(() => {
+    setShareWindowHere(here);
+  }, [here]);
+
+  // A press belongs to its page: a window whose code comes after the person has gone on stays away.
+  const path = usePathname();
+  const pressedOn = useRef<{ seq: number; path: string } | null>(null);
+  useEffect(() => {
+    if (here || !open || opening === null) return;
+    if (pressedOn.current?.seq !== opening.seq) pressedOn.current = { seq: opening.seq, path };
+    else if (pressedOn.current.path !== path) hideShareWindow({ forget: false });
+  }, [here, open, opening, path]);
 
   useEffect(() => {
     if (!failed || !open || opening === null) return;

@@ -1,12 +1,14 @@
 import { assertNever } from '@citizenrun/shared';
 import { useRef } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { HapticName } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
 import { elevationStyle } from '@/ui/elevation';
+import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import type { ResolvedTone } from '@/ui/tone';
@@ -39,6 +41,8 @@ export type IconButtonProps = {
   /** The id of the badge, so a test can read the count. */
   badgeTestID?: string;
   disabled?: boolean;
+  /** The press is being answered: the icon pulses, or is held dim under reduced motion, and presses are ignored. */
+  busy?: boolean;
   onPress?: () => void;
   href?: string;
   haptic?: HapticName;
@@ -73,6 +77,11 @@ const TONE: Readonly<Record<NonNullable<IconButtonProps['variant']>, ResolvedTon
   media: 'onMedia',
 };
 
+/** Keeps what it holds pulsing while a press is answered: the quiet wait of a button's label. */
+export function Pulsing({ children }: { children: ReactNode }): JSX.Element {
+  return <Animated.View style={usePulse(true, 'held')}>{children}</Animated.View>;
+}
+
 /**
  * C-IconButton: an action shown as an icon in a round target. A toggled button swaps its icon for
  * the selected one and never changes color. A press scales it (MO-press at the icon scale). Its
@@ -89,6 +98,7 @@ export function IconButton({
   badge,
   badgeTestID,
   disabled = false,
+  busy = false,
   onPress,
   href,
   haptic,
@@ -127,6 +137,14 @@ export function IconButton({
     disabled || variant === 'plain' || variant === 'glass' || variant === 'media'
       ? null
       : elevationStyle(theme.name, variant === 'primary' ? 'brand' : 'raised');
+
+  const drawn = (
+    <Icon
+      name={selected ? (selectedIcon ?? icon) : icon}
+      size={small ? 'medium' : 'standard'}
+      tone={tone}
+    />
+  );
 
   const fillFor = (pressed: boolean, hovered: boolean, swapsFill: boolean): string | null => {
     if (disabled) {
@@ -171,6 +189,7 @@ export function IconButton({
           pressScale="icon"
           hover={variant === 'plain' ? 'fill' : 'none'}
           {...(selectedIcon === undefined ? {} : { state: { selected } })}
+          {...(busy ? { state: { busy } } : {})}
           {...(small ? { drawn: { width: side, height: side } } : {})}
           {...(onPress === undefined ? {} : { onPress: press })}
           {...(href === undefined ? {} : { href })}
@@ -197,11 +216,7 @@ export function IconButton({
                   lift,
                 ]}
               >
-                <Icon
-                  name={selected ? (selectedIcon ?? icon) : icon}
-                  size={small ? 'medium' : 'standard'}
-                  tone={tone}
-                />
+                {busy ? <Pulsing>{drawn}</Pulsing> : drawn}
                 {overflows ? null : corner}
               </View>
             );

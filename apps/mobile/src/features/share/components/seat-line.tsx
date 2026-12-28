@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { officeShareTarget } from '@/lib/share-target';
-import { openShare, useShareOffer } from '@/lib/shares-open';
+import { openShare, useShareOffer, useSharePress } from '@/lib/shares-open';
 import { Button } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
@@ -34,6 +34,9 @@ export function useSeatOffer(officeId: string, canRun: boolean): SeatPlace {
 /** "Know someone who should run?", with the seat's share beside it. It goes with the page. */
 export function SeatLine({ office }: { office: OfficeSummary }): JSX.Element {
   const { t } = useTranslation('share');
+  const { waiting, press } = useSharePress(() => {
+    openShare(officeShareTarget(office));
+  });
   useEffect(() => followSeatPage(office.id), [office.id]);
   return (
     <View style={LINE} role="status" testID="share.seat-line">
@@ -44,9 +47,8 @@ export function SeatLine({ office }: { office: OfficeSummary }): JSX.Element {
         variant="quiet"
         size="sm"
         label={t('seat.share')}
-        onPress={() => {
-          openShare(officeShareTarget(office));
-        }}
+        busy={waiting}
+        onPress={press}
         testID="share.seat-line-button"
       />
     </View>

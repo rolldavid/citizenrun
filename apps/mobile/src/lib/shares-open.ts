@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { storage } from '@/platform/storage';
 
@@ -131,6 +131,35 @@ export function openShare(target: ShareTarget): boolean {
     notify();
   }
   return true;
+}
+
+// Whether the code of the window is here, so that a window that is open is also drawn.
+let windowHere = false;
+
+export function setShareWindowHere(here: boolean): void {
+  if (windowHere === here) return;
+  windowHere = here;
+  notify();
+}
+
+export type SharePress = {
+  /** From this control's press until the window stands: its code is on the way. */
+  waiting: boolean;
+  press: () => void;
+};
+
+/** What a share control knows of its own press. One that opens something else never waits. */
+export function useSharePress(onPress: () => void): SharePress {
+  const [mine, setMine] = useState<number | null>(null);
+  const isWaiting = (): boolean =>
+    mine !== null && !windowHere && shownNow.open && shownNow.opening?.seq === mine;
+  const waiting = useSyncExternalStore(subscribe, isWaiting, isWaiting);
+  const press = useCallback(() => {
+    const before = lastSeq;
+    onPress();
+    setMine(lastSeq === before ? null : lastSeq);
+  }, [onPress]);
+  return { waiting, press };
 }
 
 /** What the window was opened from, the nearest first: a control may have left with the sheet it stood in. */

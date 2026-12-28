@@ -12,6 +12,8 @@ import { useShareSheet } from '../view-models/use-share-sheet';
 import type { ShareNews } from '../view-models/use-share-sheet';
 import { useWaitingShare } from '../view-models/use-waiting-share';
 
+export { readBackWords } from '../view-models/share-store';
+
 export type ShareWindowProps = { opening: ShareOpening; open: boolean };
 
 /** The share window with its view-model, and the toast that says how it ended. */

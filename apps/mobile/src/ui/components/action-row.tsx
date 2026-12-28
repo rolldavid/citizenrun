@@ -10,6 +10,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRunPress } from '@/lib/run-request';
+import { useSharePress } from '@/lib/shares-open';
 import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
@@ -22,9 +23,10 @@ import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { Button } from './button';
 import { Icon } from './icon';
-import { IconButton } from './icon-button';
+import { IconButton, Pulsing } from './icon-button';
 import { PageDots } from './page-dots';
 import { Pressable } from './pressable';
+import { ShareIconButton } from './share-icon-button';
 import { Text } from './text';
 import { useDoneStamp, WidthLock } from './width-lock';
 
@@ -445,8 +447,7 @@ function OfficeActions({
             onShare === null ? null : onShare === 'held' ? (
               <View testID={`${idOf('share')}-held`} />
             ) : (
-              <IconButton
-                icon="share"
+              <ShareIconButton
                 label={t('ui.actions.share')}
                 onPress={onShare}
                 testID={idOf('share')}
@@ -650,6 +651,8 @@ type PostControlProps = {
   count: number;
   label: string;
   disabled?: boolean;
+  /** The press is being answered: the icon pulses and presses are ignored. */
+  busy?: boolean;
   onPress: () => void;
   testID: string;
 };
@@ -660,21 +663,24 @@ function PostControl({
   count,
   label,
   disabled = false,
+  busy = false,
   onPress,
   testID,
 }: PostControlProps): JSX.Element {
   const name = useCountName(count, label);
+  const drawn = <Icon name={icon} tone={disabled ? 'disabled' : 'primary'} />;
   return (
     <Pressable
       role="button"
       label={name}
       disabled={disabled}
+      {...(busy ? { state: { busy } } : {})}
       drawn={POST_DRAWN}
       onPress={onPress}
       testID={testID}
     >
       <View style={POST_CONTROL}>
-        <Icon name={icon} tone={disabled ? 'disabled' : 'primary'} />
+        {busy ? <Pulsing>{drawn}</Pulsing> : drawn}
         <PostCount count={count} tone={disabled ? 'disabled' : 'primary'} />
       </View>
     </Pressable>
@@ -850,6 +856,7 @@ function PostActions({
   page,
 }: PostRowProps): JSX.Element {
   const { t } = useTranslation('common');
+  const sharing = useSharePress(onShare);
   const idOf = (part: 'like' | 'comment' | 'repost' | 'share'): string =>
     partTestIDs?.[part] ?? `${testID}-${part}`;
   return (
@@ -884,7 +891,8 @@ function PostActions({
           count={0}
           label={t('ui.actions.share')}
           disabled={!canShare}
-          onPress={onShare}
+          busy={sharing.waiting}
+          onPress={sharing.press}
           testID={idOf('share')}
         />
       </View>

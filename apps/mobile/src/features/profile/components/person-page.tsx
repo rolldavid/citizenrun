@@ -28,7 +28,7 @@ import { CandidateHeader } from '@/ui/components/candidate-header';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
-import { IconButton } from '@/ui/components/icon-button';
+import { ShareIconButton } from '@/ui/components/share-icon-button';
 import { Menu } from '@/ui/components/menu';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -113,8 +113,7 @@ function PageButtons({
 }): JSX.Element {
   const icon =
     share === null ? null : (
-      <IconButton
-        icon="share"
+      <ShareIconButton
         variant="framed"
         label={t('common:ui.actions.share')}
         onPress={share}

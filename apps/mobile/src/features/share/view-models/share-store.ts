@@ -92,6 +92,18 @@ export function takeWaiting(): ShareTarget | null {
   return target;
 }
 
+/**
+ * Reads back the words a reload left in the visit's store, so a window that is opened before the
+ * waiting share stands with them, and closing it for another thing loses none. The share waits on.
+ */
+export function readBackWords(): void {
+  const held = storage.get(WAITING);
+  if (held === null || waiting !== null) return;
+  const { type, key, path, note } = held;
+  waiting = { type, key, ...(path === null ? {} : { path }) };
+  if (note !== '') words.set(nameOf(waiting), note);
+}
+
 /** Forgets everything: after signing out, and between tests. */
 export function resetShareStore(): void {
   words.clear();
