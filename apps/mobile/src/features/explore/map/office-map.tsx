@@ -375,7 +375,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // The one level of Explore: the control shows it, the counts and the districts follow it.
   const { level } = filter;
   const theme = useTheme();
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, mainWidth } = useBreakpoint();
   const { t } = useTranslation(['explore']);
   const levelPhrases = useLevelPhrases();
   const screenFocused = useScreenFocused();
@@ -1519,7 +1519,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const known = LEVEL_ORDER.filter((each) => firstZoomOf(each) !== null);
   const drawnLevels = known.length === 0 ? LEVEL_ORDER : known;
   // Larger text needs that much more of the map's width for the same words.
-  const wordRoom = size === null ? Infinity : size.width / theme.textScale;
+  // Until the map is measured it is as wide as the page, so a phone's controls do not change their form.
+  const wordRoom = (size?.width ?? mainWidth) / theme.textScale;
   const wordsBeside = wordRoom >= mapStyle.levelWordsFrom;
   const controlWords = wordRoom >= mapStyle.controlWordsFrom;
   const notesWidth = Math.min(

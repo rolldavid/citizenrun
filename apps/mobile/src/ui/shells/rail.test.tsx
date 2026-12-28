@@ -13,7 +13,7 @@ import { Rail } from './rail';
 import type { RailProps } from './rail';
 import { GROUND, PREVIEW, STATES } from './rail.fixtures';
 import { subscribeReselect } from './reselect';
-import { ACCOUNT, VISITOR } from './viewer.fixtures';
+import { ACCOUNT, ACCOUNT_LOADING, VISITOR } from './viewer.fixtures';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -731,6 +731,19 @@ describe('Rail', () => {
       const drawn = window.getComputedStyle(within(rail).getByText(text));
       expect(drawn.whiteSpace).toBe('nowrap');
       expect(drawn.textOverflow).toBe('ellipsis');
+    }
+  });
+
+  it("keeps the room of the person's row until it has loaded", () => {
+    const rooms = { labeled: size.listRowMin, icons: size.target } as const;
+    const empty = (rail: HTMLElement, height: number): Element[] =>
+      [...rail.querySelectorAll<HTMLElement>('div')].filter(
+        (box) => box.childNodes.length === 0 && box.style.minHeight === `${String(height)}px`,
+      );
+    for (const variant of ['labeled', 'icons'] as const) {
+      const loading = drawRail({ variant, viewer: ACCOUNT_LOADING });
+      expect(empty(loading, rooms[variant]), variant).toHaveLength(1);
+      expect(empty(drawRail({ variant, viewer: ACCOUNT }), rooms[variant]), variant).toEqual([]);
     }
   });
 
