@@ -1,3 +1,4 @@
+import { common } from '../i18n/en/common.ts';
 import { QUESTION_WORDS, startsWithQuestionWord } from './normalize.ts';
 import { nameMatch } from './person-name.ts';
 
@@ -32,8 +33,8 @@ export const KIND_WORDS: ReadonlySet<string> = new Set(
 );
 
 /**
- * Whether the last of several typed words begins what an office or its place is called, or a word of
- * the synonyms ("clay cou", "austin sch"), and one of the found `offices`, each its title and place,
+ * Whether the last of several typed words begins what an office or its place is called, a state's
+ * name or a word of the synonyms ("clay cou", "clay ken", "austin sch"), and one of the found `offices`, each its title and place,
  * holds the words before it. Such a text asks for offices, though a surname may begin so too.
  */
 export function beginsOfficeWord(
@@ -46,9 +47,12 @@ export function beginsOfficeWord(
   if (last === undefined || words.length === 0) {
     return false;
   }
-  const known = [...ROLE_WORDS, ...KIND_WORDS, ...[...synonyms].flat(2)].flatMap((term) =>
-    term.split(' '),
-  );
+  const known = [
+    ...ROLE_WORDS,
+    ...KIND_WORDS,
+    ...Object.values(common.state).map((name) => name.toLowerCase()),
+    ...[...synonyms].flat(2),
+  ].flatMap((term) => term.split(' '));
   if (!known.some((word) => word.startsWith(last))) {
     return false;
   }
