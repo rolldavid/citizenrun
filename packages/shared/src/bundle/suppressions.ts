@@ -8,6 +8,8 @@ export const SUPPRESSION_PAIRS = {
   candidacies: ['*'],
   officeholders: ['*'],
   contact_points: ['*'], // D-1125
+  // D-1166: a name without a page. The key is <office key>|<name>, whatever the last day listed.
+  office_past_terms: ['*'],
 } as const; // E-ADM-32
 
 /** The people columns a `photo_key` suppression writes null together. */

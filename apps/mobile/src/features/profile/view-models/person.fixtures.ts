@@ -1,5 +1,6 @@
 import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
+import { factLinesOf, personRoleLines } from '@/lib/view-models/over-time';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
@@ -84,6 +85,7 @@ const TREASURER_SEAT: Seat = {
   governmentEndedOn: null,
   fieldMeta: {},
   nameProof: null,
+  roles: [],
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -100,6 +102,7 @@ const DEPUTY_SEAT: Seat = {
   governmentEndedOn: null,
   fieldMeta: {},
   nameProof: null,
+  roles: [],
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -130,6 +133,7 @@ const CAROL_WYNN: PersonDetail = {
   seats: [TREASURER_SEAT, DEPUTY_SEAT],
   candidacies: [],
   campaignLinks: [],
+  facts: [],
   claimedBy: null,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },
@@ -177,6 +181,8 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     where: null,
     seatPending: false,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
+    roles: personRoleLines(person),
+    facts: factLinesOf(person.facts),
     soliciting: showsSolicitingControl({ links, help: null }),
     record: null,
     funding: null,
@@ -737,12 +743,14 @@ const DANA_BASE: PersonDetail = {
       governmentEndedOn: null,
       fieldMeta: {},
       nameProof: null,
+      roles: [],
       current: true,
       partyLabel: UNKNOWN_LABEL,
     },
   ],
   candidacies: [],
   campaignLinks: [],
+  facts: [],
   record: null,
   funding: null,
   positions: null,
@@ -1161,6 +1169,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           governmentEndedOn: null,
           fieldMeta: {},
           nameProof: null,
+          roles: [],
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
         },
@@ -1277,6 +1286,7 @@ export const personPresident: PersonViewModel = ready(
           governmentEndedOn: null,
           fieldMeta: {},
           nameProof: null,
+          roles: [],
           current: true,
           partyLabel: PRESIDENT_LABEL,
         },

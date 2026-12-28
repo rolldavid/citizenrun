@@ -13,6 +13,7 @@ import {
   networkKey,
   readWindow,
   retryAfterSeconds,
+  uncountWindow,
   userKey,
   windowEnd,
   windowStart,
@@ -278,10 +279,31 @@ export function checkRateLimitPolicy(
   return checkRateLimitPolicyIn(deps, RATE_LIMIT_POLICIES, input);
 }
 
+// Gives back the count of a request that was let through and ended in 503. It comes after the answer,
+// so a user has at most `limit` such requests in work at one time.
+async function giveBack(
+  deps: Deps,
+  rules: readonly RateLimitRule[],
+  userId: string | null,
+  now: Date,
+): Promise<void> {
+  for (const rule of rules) {
+    if (
+      rule.freeWhenUnavailable === true &&
+      rule.subject === 'user' &&
+      rule.store === 'db' &&
+      userId !== null
+    ) {
+      await uncountWindow(deps.db, userKey(userId, rule.action, rule.window), rule.window, now);
+    }
+  }
+}
+
 /**
  * The `/v1` limiter over the table it is given (D-801): the matched route's policy, or
  * `v1.unmatched` when no route's metadata matched (D-854), counted for the viewer, the address
- * hash and the hash of its IPv6 network, refused with 429 `rate_limited` and `Retry-After`.
+ * hash and the hash of its IPv6 network, refused with 429 `rate_limited` and `Retry-After`. A
+ * request answered 503 does not count for a rule with `freeWhenUnavailable`.
  */
 export function rateLimitV1(
   deps: Deps,
@@ -289,18 +311,23 @@ export function rateLimitV1(
   policies: RateLimitPolicyTable,
 ): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
-    const meta = index.match(c);
+    const policy = index.match(c)?.rateLimit ?? UNMATCHED_V1_POLICY;
+    const userId = c.get('viewer')?.userId ?? null;
+    const now = deps.clock.now();
     const result = await checkRateLimitPolicyIn(deps, policies, {
-      policy: meta?.rateLimit ?? UNMATCHED_V1_POLICY,
-      userId: c.get('viewer')?.userId ?? null,
+      policy,
+      userId,
       addrHash: c.get('addrHash'),
       networkHash: c.get('networkHash'),
-      now: deps.clock.now(),
+      now,
     });
     if (!result.ok) {
       throw new ApiError('rate_limited', { retryAfterSeconds: result.retryAfterSeconds });
     }
     await next();
+    if (c.res.status === 503) {
+      await giveBack(deps, policies[policy] ?? [], userId, now);
+    }
   };
 }
 

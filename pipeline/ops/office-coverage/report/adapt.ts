@@ -340,6 +340,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     },
     partyLabel: UNKNOWN_PARTY,
     seatLabel: null,
+    roles: [],
     since: row.since,
     until: null,
     termEnd: row.term_end,

@@ -18,6 +18,8 @@ export type CivicTable =
   | 'elector_contests'
   | 'finance_report_deadlines'
   | 'campaign_links'
+  | 'person_facts'
+  | 'office_past_terms'
   | 'legislative_committees'
   | 'contact_points'
   | 'donor_entities'
