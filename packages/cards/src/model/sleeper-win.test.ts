@@ -22,6 +22,7 @@ const RESULT: ResultView = {
   kind: 'general',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'midterm_general',
   totalVotes: 3900,
   turnoutPct: null,

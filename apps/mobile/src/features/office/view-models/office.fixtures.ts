@@ -219,6 +219,7 @@ function pastResults(contested: boolean): ResultView[] {
       kind: 'general',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
       totalVotes: 34505,
       turnoutPct: null,
@@ -242,6 +243,7 @@ function pastResults(contested: boolean): ResultView[] {
       kind: 'general',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
       totalVotes: 30112,
       turnoutPct: null,
@@ -1958,6 +1960,45 @@ export const officeIncomingRunoff: OfficeViewModel = ready({
   })),
 });
 
+/**
+ * Three races with one name each: the law declared the first winner without a vote, the second has no
+ * count on file and no such law, and the third was voted on.
+ */
+export const officeNoVoteHeld: OfficeViewModel = ready(
+  withOffice({
+    results: pastResults(true)
+      .slice(1, 2)
+      .flatMap((result) => {
+        const uncounted = {
+          ...result,
+          totalVotes: null,
+          winnerVotes: null,
+          marginVotes: null,
+          candidates: [{ name: 'Fixture Holder', party: 'democratic', votes: 0, winner: true }],
+        };
+        return [
+          {
+            ...uncounted,
+            id: '01890000-0000-7000-8000-000000000197',
+            electionDate: '2026-11-03',
+            sourceUrl: 'https://clerk.example.test/fixture-declared-elected-2026',
+            noVote: {
+              seats: 1,
+              law: 'Fixture Election Code 10.515',
+              lawUrl: 'https://law.example.test/fixture-election-code-10-515',
+            },
+          },
+          {
+            ...uncounted,
+            id: '01890000-0000-7000-8000-000000000198',
+            electionDate: '2024-11-05',
+          },
+          result,
+        ];
+      }),
+  }),
+);
+
 /** A board that filled several seats on one day, each in a contest of its own. */
 export const officeResultSeats: OfficeViewModel = ready(
   withOffice({
@@ -3018,6 +3059,7 @@ const RETENTION_OFFICE: OfficeDetail = {
       kind: 'retention',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
       totalVotes: 100000,
       turnoutPct: null,

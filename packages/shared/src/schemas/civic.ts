@@ -989,6 +989,19 @@ export const ElectionViewSchema = z
 
 export type ElectionView = z.infer<typeof ElectionViewSchema>;
 
+/** A race that no vote decided: the law that declares whoever filed the winner. */
+export const ResultNoVoteSchema = z
+  .object({
+    /** How many seats were to be filled; never fewer than the names of the result. */
+    seats: z.number().int().min(1),
+    /** The law as its state cites it. */
+    law: z.string(),
+    lawUrl: nullableText,
+  })
+  .meta({ id: 'ResultNoVote' });
+
+export type ResultNoVote = z.infer<typeof ResultNoVoteSchema>;
+
 /** One past result of an office. */
 export const ResultViewSchema = z
   .object({
@@ -1026,6 +1039,8 @@ export const ResultViewSchema = z
         retained: z.boolean().nullable(),
       })
       .nullable(),
+    /** Set only where a law on file and a paper (`sourceUrl`) prove that no vote was held; null says nothing of whether one was. */
+    noVote: ResultNoVoteSchema.nullable(),
   })
   .superRefine((view, ctx) => {
     if ((view.kind === 'retention') !== (view.retention !== null)) {

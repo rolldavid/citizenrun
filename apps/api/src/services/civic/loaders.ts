@@ -68,6 +68,7 @@ import type { HolderUpNextRef } from '../offices/win-path-money.ts';
 import { buildWinLineRecord } from '../offices/win-path-record.ts';
 import { pickNextElection } from './next-election.ts';
 import type { ElectionCandidate } from './next-election.ts';
+import { resultNoVote, storedNoVoteSql } from './no-vote.ts';
 import { personSummaryRows } from './person-summary.ts';
 
 // The batch loaders (L-civic-loaders, D-480): one loader per shape, ids in, a Map keyed by the
@@ -1145,6 +1146,7 @@ type ResultDbRow = {
   yesVotes: number | null;
   noVotes: number | null;
   retained: boolean | null;
+  noVote: unknown;
   population18: number | null;
 };
 
@@ -1199,6 +1201,7 @@ export async function loadResultViews(
                r.yes_votes as "yesVotes",
                r.no_votes as "noVotes",
                r.retained,
+               ${storedNoVoteSql(sql`r`)} as "noVote",
                case when ${wholeElectorateSql(sql`r`)} then d.population_18 end as "population18"
         from results r
         join offices o on o.id = r.office_id
@@ -1236,6 +1239,7 @@ export async function loadResultViews(
       sourceUrl: sendableAddress(row.sourceUrl),
       checkedAt: row.checkedAt,
       retention: retentionOf(row),
+      noVote: resultNoVote(row),
     });
   }
   return result;

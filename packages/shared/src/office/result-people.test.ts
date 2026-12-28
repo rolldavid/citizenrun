@@ -42,8 +42,36 @@ describe('resultPeople', () => {
     // A count of nothing has no share.
     expect(resultPeople({ totalVotes: 0, candidates: [line('ALMA REYES', 0)] })).toMatchObject({
       gap: 'none',
-      people: [{ shareBp: null }],
+      people: [{ votes: 0, shareBp: null }],
     });
+  });
+
+  it('says no 0 votes of a winner, nor where no total is on file', () => {
+    const winner = [line('ALMA REYES', 0, true)];
+    for (const [totalVotes, candidates] of [
+      [null, winner],
+      [0, winner],
+      [812, winner],
+      [null, [line('ALMA REYES', 0), line('WREN TATE', 0)]],
+    ] as const) {
+      const result = resultPeople({ totalVotes, candidates: [...candidates] });
+      expect(result).toMatchObject({ gap: 'no_votes', missingVotes: null, otherVotes: null });
+      expect(result.people.every(({ votes, shareBp }) => votes === null && shareBp === null)).toBe(
+        true,
+      );
+    }
+    // Whoever won stands first.
+    const several = [line('WREN TATE', 0), line('ALMA REYES', 0, true)];
+    expect(resultPeople({ totalVotes: null, candidates: several }).people[0]?.name).toBe(
+      'ALMA REYES',
+    );
+    // Nobody voted for a person on a list with votes: that is a count.
+    expect(
+      resultPeople({
+        totalVotes: 10,
+        candidates: [line('ALMA REYES', 10, true), line('WREN TATE', 0)],
+      }).people.map(({ votes }) => votes),
+    ).toEqual([10, 0]);
   });
 
   it('counts the lines that name nobody, and lists none of them as a person', () => {

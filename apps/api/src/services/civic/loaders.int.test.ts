@@ -1493,6 +1493,21 @@ describe('loadResultViews', () => {
     expect(views.get(unknown.id)?.turnoutPct).toBeNull();
   });
 
+  it('a result has no law of a race without a vote while none is stored', async () => {
+    const db = testApp.deps.db;
+    const { id: districtId } = await insertDistrict(db);
+    const office = await insertOffice(db, { districtId });
+    const { id } = await insertResult(db, {
+      officeId: office.id,
+      totalVotes: null,
+      contested: false,
+      candidates: [{ name: 'Fixture Winner', party: null, votes: 0, winner: true }],
+    });
+    const view = (await loadResultViews(db, { ids: [id] })).get(id);
+    expect(ResultViewSchema.parse(view)).toEqual(view);
+    expect(view).toMatchObject({ totalVotes: null, noVote: null });
+  });
+
   it('turnout is not known for a seat of a part of the voters', async () => {
     const db = testApp.deps.db;
     const { id: districtId } = await insertDistrict(db, { population18: 5000 });

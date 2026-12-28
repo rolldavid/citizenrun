@@ -19810,6 +19810,32 @@
           "credential"
         ]
       },
+      "ResultNoVote": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "seats": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "law": {
+            "type": "string"
+          },
+          "lawUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "seats",
+          "law",
+          "lawUrl"
+        ]
+      },
       "ResultView": {
         "type": "object",
         "properties": {
@@ -19954,6 +19980,9 @@
               "yesPct",
               "retained"
             ]
+          },
+          "noVote": {
+            "$ref": "#/components/schemas/ResultNoVote"
           }
         },
         "required": [
@@ -19972,7 +20001,8 @@
           "certified",
           "sourceUrl",
           "checkedAt",
-          "retention"
+          "retention",
+          "noVote"
         ]
       },
       "RollCallKind": {

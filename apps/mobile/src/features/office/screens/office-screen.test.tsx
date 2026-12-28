@@ -2929,6 +2929,42 @@ describe('the office in depth', () => {
     },
   );
 
+  it('a race that no vote decided says so, and never 0 votes', { timeout: 60_000 }, () => {
+    const [declared, uncounted] = dataOf(fixtures.officeNoVoteHeld).office.results;
+    const sentence = 'Only one person filed. The law declares the winner without a vote.';
+    for (const theme of ['light', 'dark'] as const) {
+      for (const viewport of [
+        [360, 740],
+        [430, 932],
+        [820, 1180],
+        [1440, 900],
+      ] as const) {
+        cleanup();
+        setViewport(viewport[0], viewport[1]);
+        draw(fixtures.officeNoVoteHeld, { theme });
+        expect(screen.getByTestId('office.results').textContent).toContain('No vote held');
+        fireEvent.click(screen.getByTestId(`office.results-${declared?.id ?? ''}`));
+        const sheet = screen.getByTestId('office.proof-sheet');
+        expect(sheet.textContent).toContain(sentence);
+        expect(sheet.textContent).toContain('Fixture Holder');
+        expect(sheet.textContent).not.toMatch(/\b0 votes/u);
+        // The law comes first, then the paper.
+        expect(
+          within(sheet)
+            .getAllByRole('link')
+            .map((link) => link.getAttribute('href')),
+        ).toEqual([declared?.noVote?.lawUrl, declared?.sourceUrl]);
+      }
+    }
+    // Without the law on file the page does not say that no vote was held.
+    cleanup();
+    draw(fixtures.officeNoVoteHeld);
+    fireEvent.click(screen.getByTestId(`office.results-${uncounted?.id ?? ''}`));
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(sheet.textContent).toContain('Nobody else ran');
+    expect(sheet.textContent).not.toMatch(/without a vote|\b0 votes/u);
+  });
+
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officePresident);

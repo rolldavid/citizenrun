@@ -82,6 +82,7 @@ export const FIXTURE_RESULT: ResultView = {
   kind: 'general',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'odd_year_general',
   totalVotes: 3900,
   turnoutPct: null,

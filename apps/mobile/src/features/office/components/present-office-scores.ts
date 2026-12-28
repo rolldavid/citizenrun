@@ -46,6 +46,7 @@ import { OfficeResultPeople } from './office-result-people';
 import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';
 import { OfficeResultSeat, OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
+import { noVoteOf, noVoteSources, presentNoVote } from './present-no-vote';
 import {
   dealPayAndHours,
   formatEstimate,
@@ -432,18 +433,26 @@ export function presentResultPeople(
 ): OfficeResultPeopleProps {
   const { people, otherVotes, gap, missingVotes } = resultPeople(result);
   const figures = (
-    votes: number,
+    votes: number | null,
     shareBp: number | null,
   ): Pick<ResultPersonRow, 'votes' | 'share'> => ({
-    votes: t('office:results.personVotes', {
-      count: votes,
-      number: formatNumber(votes, ctx.locale),
-    }),
+    votes:
+      votes === null
+        ? null
+        : t('office:results.personVotes', {
+            count: votes,
+            number: formatNumber(votes, ctx.locale),
+          }),
     share: shareBp === null ? null : t('office:results.share', { shareBp }),
   });
   const won = seatsNotKnown(office) ? t('office:results.elected') : t('office:results.won');
   let note: string | null = null;
-  if (people.length === 0) {
+  if (noVoteOf(result) !== null) {
+    // The sheet says over its sources why there are no votes.
+    note = null;
+  } else if (gap === 'no_votes' && result.contested === false) {
+    note = t('office:results.uncontested');
+  } else if (people.length === 0 || gap === 'no_votes') {
     note = t('office:results.allNotKnown');
   } else if (people.length === 1 && result.contested === true) {
     note = t('office:results.othersNotKnown');
@@ -545,6 +554,7 @@ export function presentResults(
     rows: office.results.map((result) => {
       const year = resultYear(result, t);
       const seat = seatWords(result, t);
+      const noVote = presentNoVote(result, t);
       const each = resultDepthOf(depth, result);
       const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
       const kept = retention === null ? null : retentionWords(retention, t, ctx);
@@ -589,7 +599,11 @@ export function presentResults(
                 }),
           winner: winnerCell,
           margin: marginCell,
-          votes: count(result.totalVotes),
+          votes:
+            noVote === null
+              ? // Nobody wins with no votes: a total of none is then no count.
+                count(result.totalVotes === 0 && names !== null ? null : result.totalVotes)
+              : words(t('office:results.noVote.votes')),
           ...(withTurnout
             ? {
                 turnout:
@@ -631,7 +645,11 @@ export function presentResults(
                 page.openProof({
                   ...proof,
                   ...(action === undefined ? {} : { action }),
-                  sources: [...proof.sources, ...turnoutSources(turnout, t, ctx)],
+                  ...(noVote === null ? {} : { derived: noVote.sentence }),
+                  sources: [
+                    ...(noVote === null ? proof.sources : noVoteSources(noVote, proof.sources, t)),
+                    ...turnoutSources(turnout, t, ctx),
+                  ],
                   body: seat === null ? people : createElement(OfficeResultSeat, { seat }, people),
                 });
               },
@@ -656,11 +674,12 @@ export function presentTurnoutNotKnown(
   { locale }: Pick<CardContext, 'locale'>,
   depth: OfficeDepth = officeDepthOf(office),
 ): string | null {
-  const total = office.results.length;
+  const held = office.results.filter((result) => noVoteOf(result) === null);
+  const total = held.length;
   // The turnout of the newest vote to keep the holder stands with what it takes to win.
   const { turnout, retention } = office.winPath.result;
   const elsewhere = turnout === null ? null : (retention?.resultId ?? null);
-  const without = office.results.filter(
+  const without = held.filter(
     (result) => result.id !== elsewhere && (resultDepthOf(depth, result)?.turnout ?? null) === null,
   );
   if (without.length === 0 || without.length === total) {

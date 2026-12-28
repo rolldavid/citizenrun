@@ -328,6 +328,17 @@ export const office = {
     othersNotKnown: 'The votes of everyone else who ran are not known yet.',
     allNotKnown: 'The votes of everyone who ran are not known yet.',
     listOver: 'These votes add up to more than the total, so no shares are shown.',
+    // A race that the law decides without a vote.
+    noVote: {
+      votes: 'No vote held',
+      one: 'Only one person filed. The law declares the winner without a vote.',
+      full: 'As many people filed as there are seats. The law declares the winners without a vote.',
+      fewer:
+        'Fewer people filed than there are seats. The law declares them the winners without a vote.',
+      law: 'The law that says so',
+      paper: 'The paper that names the winner',
+      paperMany: 'The paper that names the winners',
+    },
   },
   electoral: {
     ofTotal: 'of {{total}} electoral votes win it',
