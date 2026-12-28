@@ -17,7 +17,7 @@ const PARTICLES: ReadonlySet<string> = new Set([
   'st',
 ]);
 
-/** The words with every run of single letters as one: "j d vance" is "jd vance". */
+/** The words with every run of single letters as one: "j q veldane" is "jq veldane". */
 function joinInitials(words: readonly string[]): string[] {
   const joined: string[] = [];
   let open = false;
