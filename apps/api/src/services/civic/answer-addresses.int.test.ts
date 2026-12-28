@@ -88,6 +88,8 @@ async function world(): Promise<World> {
   const money = await insertMoneySurfaceFixture(db);
   await insertMoneySeatCycle(db, {
     officeId: money.officeId,
+    // A campaign is told of only by the name of a person on file.
+    personId: money.personIds[0] ?? null,
     electionDate: '2024-11-05',
     finish: 'winner',
   });
