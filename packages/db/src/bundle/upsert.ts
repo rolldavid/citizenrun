@@ -28,7 +28,14 @@ import {
   seatsKnownValue,
   seatsOverridden,
 } from './holds.ts';
-import { contradictedJoins, joinPeople, lockPairs, partPeople, planJoins } from './join-people.ts';
+import {
+  contradictedJoins,
+  joinPeople,
+  lockPairs,
+  noteLaterTerms,
+  partPeople,
+  planJoins,
+} from './join-people.ts';
 import type { JoinPlan } from './join-people.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { markRefusedContactPoints } from './contact-points.ts';
@@ -1603,6 +1610,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('office_past_terms')) {
     await officePastTermsStep(tx, bound);
+    await noteLaterTerms(tx, ctx.bundleId);
   }
   const pendingLinks = has('campaign_links') ? await campaignLinksStep(tx, bound) : null;
   if (has('legislative_committees')) {

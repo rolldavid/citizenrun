@@ -1,8 +1,11 @@
 import {
   LOADER_SCHEMA_REVISION,
+  campaignLinkSourceKey,
   civicId,
   newId,
   officeholderKey,
+  pastTermKey,
+  personFactKey,
   personPairKey,
 } from '@citizenrun/shared';
 import type { BPersonMerge } from '@citizenrun/shared';
@@ -43,7 +46,14 @@ type Who = {
   seats?: Record<string, string | null>;
 };
 
-type Edition = { who: Who[]; pairs?: Partial<BPersonMerge>[] };
+type Edition = {
+  who: Who[];
+  pairs?: Partial<BPersonMerge>[];
+  /** What the edition says of people, by the key it says it under. */
+  facts?: Record<string, unknown>[];
+  links?: Record<string, unknown>[];
+  terms?: Record<string, unknown>[];
+};
 
 const slugOf = (key: string): string => `alex-example-${key.replace(/[^a-z0-9]/gu, '').slice(-24)}`;
 
@@ -106,6 +116,15 @@ function files(edition: Edition): FixtureRows {
   }
   if (edition.pairs !== undefined) {
     rows.person_merges = edition.pairs.map((row) => ({ ...row }));
+  }
+  if (edition.facts !== undefined) {
+    rows.person_facts = edition.facts;
+  }
+  if (edition.links !== undefined) {
+    rows.campaign_links = edition.links;
+  }
+  if (edition.terms !== undefined) {
+    rows.office_past_terms = edition.terms;
   }
   return rows;
 }
@@ -211,6 +230,77 @@ async function runnerOf(candidacyId: string): Promise<string> {
         where c.id = ${candidacyId}::uuid`,
   );
   return row.key;
+}
+
+const CHECKED = '2027-01-14T06:10:00.000Z';
+
+/** A fact named by one word, said of the person or the filing of `subject`. */
+function fact(subject: string, job: string): Record<string, unknown> {
+  const source = `https://example.test/facts/${job}`;
+  return {
+    source_key: personFactKey(subject, 'job', null, source),
+    subject_key: subject,
+    kind: 'job',
+    values: [job],
+    issuer: null,
+    year: null,
+    stated_by: 'dataset',
+    source_url: source,
+    quote: `occupation: ${job}`,
+    confidence: 'medium',
+    checked_at: CHECKED,
+  };
+}
+
+/** A campaign link named by one word. */
+function link(subject: string, word: string): Record<string, unknown> {
+  const url = `https://${word}.example.test/`;
+  return {
+    source_key: campaignLinkSourceKey(subject, 'website', url),
+    subject_key: subject,
+    kind: 'website',
+    url,
+    source_kind: 'state_list',
+    source_url: 'https://example.test/list',
+    reachable: true,
+    checked_at: CHECKED,
+    field_meta: {},
+  };
+}
+
+/** A past term in the third office, known by its last year. */
+function term(person: string | null, last: string): Record<string, unknown> {
+  const office = 'zz-fixture-seat-003';
+  return {
+    source_key: pastTermKey(office, 'Alex Example', last),
+    office_key: office,
+    person_key: person,
+    name: 'Alex Example',
+    seat_label: null,
+    first_listed: null,
+    last_listed: last,
+    next_listed: null,
+    basis: 'register',
+    chosen: null,
+    source_url: 'https://example.test/register',
+    next_source_url: null,
+    quote: 'Alex Example',
+    checked_at: CHECKED,
+  };
+}
+
+/** What is said of the person of `key`: facts, campaign links and past terms, by their words. */
+async function saidOf(key: string): Promise<string[]> {
+  const rows = await getTestDb().execute<{ said: string }>(
+    sql`with p as (select id from people where source_key = ${key})
+        select f.values[1] as said from person_facts f, p where f.person_id = p.id and f.retired_at is null
+        union all
+        select l.url from campaign_links l, p where l.person_id = p.id and l.retired_at is null
+        union all
+        select t.last_listed from office_past_terms t, p where t.person_id = p.id`,
+    'objects',
+  );
+  return rows.map((row) => row.said).sort();
 }
 
 const day = { [SEAT]: '2023-01-09' };
@@ -622,6 +712,142 @@ describe('a pair that was wrong', () => {
             join offices o on o.id = h.office_id where o.source_key = ${SEAT}`,
       ),
     ).toEqual({ key: OLD });
+  });
+
+  // The father has OLD and the son NEW: what is said of one must not stay with the other.
+  const father = (more: string) => ({
+    facts: [fact(OLD, `Farmer${more}`)],
+    links: [link(OLD, `farmer${more}`)],
+    terms: [term(OLD, `199${more === '' ? '1' : '2'}`)],
+  });
+  const FATHERS = ['1991', 'Farmer', 'https://farmer.example.test/'];
+  const son = {
+    facts: [fact(NEW, 'Teacher')],
+    links: [link(NEW, 'teacher')],
+    terms: [term(NEW, '2015')],
+  };
+  const SONS = ['2015', 'Teacher', 'https://teacher.example.test/'];
+  type Said = Pick<Edition, 'facts' | 'links' | 'terms'>;
+  const both = (...said: Said[]): Said => ({
+    facts: said.flatMap((one) => one.facts ?? []),
+    links: said.flatMap((one) => one.links ?? []),
+    terms: said.flatMap((one) => one.terms ?? []),
+  });
+  const APART: Edition = { who: [...FIRST.who, { key: NEW, seats: day }] };
+  const takeBack = async (minute: number): Promise<void> => {
+    const { id: mergeId } = await one<{ id: string }>(
+      sql`select m.id from person_merges m join people p on p.id = m.from_person_id
+          where p.source_key = ${OLD} and m.kind = 'merge'`,
+    );
+    await getTestDb().transaction((tx) =>
+      takeBackPersonMerge(tx, { mergeId, adminId: null, now: at(minute) }),
+    );
+  };
+
+  it('takes what is said of the first page along, and gives back exactly that', async () => {
+    await load(0, { ...APART, ...both(father(''), son) });
+    expect(await saidOf(OLD)).toEqual(FATHERS);
+    // The edition with the pair has none of the three files.
+    await load(1, SECOND);
+    await expectJoined();
+    expect(await saidOf(OLD)).toEqual([]);
+    expect(await saidOf(NEW)).toEqual([...FATHERS, ...SONS].sort());
+    await takeBack(2);
+    expect(await saidOf(OLD)).toEqual(FATHERS);
+    expect(await saidOf(NEW)).toEqual(SONS);
+  });
+
+  it('gives back what came under the first key while they were joined', async () => {
+    await load(0, { ...APART, ...both(father(''), son) });
+    await run(OLD, OTHER_SEAT); // so that what is said of him stands without his seat too
+    await load(1, { ...SECOND, ...both(father(''), son) });
+    await load(2, { ...SECOND, ...both(father(''), father('two'), son) });
+    const all = ['1992', 'Farmertwo', 'https://farmertwo.example.test/'];
+    expect(await saidOf(NEW)).toEqual([...FATHERS, ...all, ...SONS].sort());
+    await takeBack(3);
+    expect(await saidOf(OLD)).toEqual([...FATHERS, ...all].sort());
+    expect(await saidOf(NEW)).toEqual(SONS);
+    // The next edition, with the pair or without it, leaves it so.
+    await load(4, { ...SECOND, ...both(father(''), father('two'), son) });
+    expect(await saidOf(OLD)).toEqual([...FATHERS, ...all].sort());
+    expect(await saidOf(NEW)).toEqual(SONS);
+  });
+
+  it('gives back what is said of a filing with the candidacy it is of', async () => {
+    const db = getTestDb();
+    await load(0, APART);
+    const candidacy = await run(OLD, OTHER_SEAT);
+    const filing = `ZZ|zz-fixture-list|2027-08-03|fixture county commission|Alex Example`;
+    await db.execute(
+      sql`insert into candidacy_filings (filing_key, candidacy_id, source, status)
+          values (${filing}, ${candidacy}::uuid, 'zz-fixture-list', 'filed')`,
+    );
+    await load(1, SECOND);
+    await load(2, {
+      ...SECOND,
+      facts: [fact(`filing:${filing}`, 'Farmer')],
+      links: [link(`filing:${filing}`, 'farmer')],
+    });
+    expect(await saidOf(NEW)).toEqual(['Farmer', 'https://farmer.example.test/']);
+    await takeBack(3);
+    expect(await runnerOf(candidacy)).toBe(OLD);
+    expect(await saidOf(OLD)).toEqual(['Farmer', 'https://farmer.example.test/']);
+    expect(await saidOf(NEW)).toEqual([]);
+  });
+
+  it('leaves what is said as it was when the edition with the pair is undone', async () => {
+    await load(0, { ...APART, ...both(father(''), son) });
+    const changed = both(father(''), son);
+    const { bundleId } = await load(1, {
+      ...SECOND,
+      facts: (changed.facts ?? []).map((row) => ({ ...row, confidence: 'high' })),
+      links: (changed.links ?? []).map((row) => ({ ...row, reachable: false })),
+      terms: (changed.terms ?? []).map((row) => ({ ...row, chosen: 'elected' })),
+    });
+    expect(await saidOf(NEW)).toEqual([...FATHERS, ...SONS].sort());
+    await revertBundle(getTestDb(), bundleId, at(2));
+    expect(await saidOf(OLD)).toEqual(FATHERS);
+    expect(await saidOf(NEW)).toEqual(SONS);
+  });
+
+  it('gives each of two records joined in a row its own back', async () => {
+    const between = 'list:alex-example-2';
+    const middle = {
+      facts: [fact(between, 'Baker')],
+      links: [link(between, 'baker')],
+      terms: [term(between, '2001')],
+    };
+    const BAKERS = ['2001', 'Baker', 'https://baker.example.test/'];
+    await load(0, {
+      who: [...FIRST.who, { key: between, seats: day }, { key: NEW, seats: day }],
+      ...both(father(''), middle, son),
+    });
+    await load(1, {
+      who: [
+        { key: between, seats: day },
+        { key: NEW, seats: day },
+      ],
+      pairs: [pair(OLD, between, PROVEN)],
+    });
+    expect(await saidOf(between)).toEqual([...FATHERS, ...BAKERS].sort());
+    const last = { who: SECOND.who, pairs: [pair(between, NEW, PROVEN)] };
+    await load(2, last);
+    await load(3, { ...last, ...both(father(''), father('two'), middle, son) });
+    const later = ['1992', 'Farmertwo', 'https://farmertwo.example.test/'];
+    expect(await saidOf(NEW)).toEqual([...FATHERS, ...later, ...BAKERS, ...SONS].sort());
+    // Without the second join, the first one still stands.
+    const { id: mergeId } = await one<{ id: string }>(
+      sql`select m.id from person_merges m join people p on p.id = m.from_person_id
+          where p.source_key = ${between}`,
+    );
+    await getTestDb().transaction((tx) =>
+      takeBackPersonMerge(tx, { mergeId, adminId: null, now: at(4) }),
+    );
+    expect(await saidOf(NEW)).toEqual(SONS);
+    expect(await saidOf(between)).toEqual([...FATHERS, ...later, ...BAKERS].sort());
+    await takeBack(5);
+    expect(await saidOf(OLD)).toEqual([...FATHERS, ...later].sort());
+    expect(await saidOf(between)).toEqual(BAKERS);
   });
 
   it('brings back what each of two joined records had', async () => {

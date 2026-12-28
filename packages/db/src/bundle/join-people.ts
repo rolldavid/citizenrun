@@ -510,8 +510,18 @@ export async function lockPairs(tx: Tx, bundleId: string): Promise<void> {
   );
 }
 
+/** What is said of a person elsewhere (T-person_facts, T-campaign_links, T-office_past_terms). */
+const SAID = [
+  { table: 'person_facts', moved: 'fact_ids' },
+  { table: 'campaign_links', moved: 'campaign_link_ids' },
+  { table: 'office_past_terms', moved: 'past_term_ids' },
+] as const;
+
+/** The past terms that editions linked to a page through the key of one that was joined to it. */
+const LATER_TERMS = 'later_past_term_ids';
+
 /**
- * Joins the people of a plan: candidacies, seats, other names, follows and tags move to the page that
+ * Joins the people of a plan: candidacies, seats, facts, links, past terms, other names, follows and tags move to the page that
  * stands, a follower or a post of both keeps one, and the page that goes forwards to it. The offices
  * whose holder or candidate it touches are scored again. Each join gets its record in `person_merges`.
  */
@@ -558,6 +568,15 @@ export async function joinPeople(
     sql`moving as (update officeholders h set person_id = j.to_id from load_joins j
           where h.person_id = j.from_id returning j.from_id, h.id::text as value)`,
   );
+  // index: person_facts_person, campaign_links_person, office_past_terms_person; person_facts and
+  // campaign_links also have retired rows, which are read whole
+  for (const { table, moved } of SAID) {
+    await move(
+      moved,
+      sql`moving as (update ${sql.identifier(table)} t set person_id = j.to_id from load_joins j
+            where t.person_id = j.from_id returning j.from_id, t.id::text as value)`,
+    );
+  }
   // index: person_aliases_pkey; people_pkey
   await move(
     'aliases',
@@ -687,6 +706,7 @@ async function undoJoin(
           where t.person_id = ${to} and t.id::text in ${moved(name)}`,
     );
   }
+  await returnSaid(tx, mergeId, { from, to, restore: input.restore });
   /** Another record that is joined still has it too. */
   const elsewhere = (value: SQL, ...names: string[]): SQL =>
     sql`exists (select 1 from person_merges o join people g on g.id = o.from_person_id
@@ -741,6 +761,84 @@ async function undoJoin(
   return { fromPersonId: merge.from, toPersonId: merge.to };
 }
 
+/**
+ * Gives a page back what is said of it, from the page that stands: the rows the join moved, and those
+ * that came since under its key, under the key of a page joined to it, or under a filing of its own. A
+ * past term has no key of a person, so the load notes the ones it links through a joined key.
+ */
+async function returnSaid(
+  tx: Tx,
+  mergeId: string,
+  page: { readonly from: SQL; readonly to: SQL; readonly restore: boolean },
+): Promise<void> {
+  const own = sql`own as (
+    with recursive before(id, source_key, hops) as (
+      select p.id, p.source_key, 0 from people p where p.id = ${page.from}
+      union all
+      select p.id, p.source_key, b.hops + 1 from before b join people p on p.merged_into = b.id
+      where b.hops < 20)
+    select id, source_key from before)`;
+  // A fact is <subject>|<kind>|<year>|<hash>, a link <subject>|<kind>|<hash>.
+  // index: person_facts_person; campaign_links_person; people_pkey; candidacies_person_election_key
+  // (prefix); candidacy_filings_candidacy; no index for people.merged_into: one read of the people
+  for (const { table, moved, tail } of [
+    { table: 'person_facts', moved: 'fact_ids', tail: '([|][^|]*){3}$' },
+    { table: 'campaign_links', moved: 'campaign_link_ids', tail: '([|][^|]*){2}$' },
+  ]) {
+    await tx.execute(
+      sql`with ${own},
+            subjects as (
+              select source_key as key from own
+              union
+              select 'filing:' || f.filing_key from candidacies c
+              join candidacy_filings f on f.candidacy_id = c.id
+              where c.person_id = ${page.from})
+          update ${sql.identifier(table)} t set person_id = ${page.from}
+          where t.person_id = ${page.to}
+            and (t.id::text in (select jsonb_array_elements_text(coalesce(m.moved -> ${moved}::text, '[]'::jsonb))
+                                from person_merges m where m.id = ${mergeId}::uuid)
+                 or regexp_replace(t.source_key, ${tail}::text, '') in (select key from subjects))`,
+    );
+  }
+  // What came since goes with the editions a load is undone with, so it is then left alone.
+  // index: office_past_terms_person; person_merges_pkey; person_merges_from
+  await tx.execute(
+    sql`with ${own}
+        update office_past_terms t set person_id = ${page.from}
+        where t.person_id = ${page.to}
+          and (t.id::text in (select jsonb_array_elements_text(coalesce(m.moved -> 'past_term_ids', '[]'::jsonb))
+                              from person_merges m where m.id = ${mergeId}::uuid)
+               or (not ${page.restore}::boolean and t.id::text in (
+                 select jsonb_array_elements_text(coalesce(m.moved -> ${LATER_TERMS}::text, '[]'::jsonb))
+                 from person_merges m join own on own.id = m.from_person_id
+                 where m.kind = 'merge' and m.bundle_id is not null)))`,
+  );
+}
+
+/**
+ * Notes on each join the past terms this edition links through the key of the page that went, so that
+ * they go back with it. For the step that writes the terms, after them.
+ */
+export async function noteLaterTerms(tx: Tx, bundleId: string): Promise<void> {
+  // index: bundle_rows pkey (bundle_id, file prefix); people_source_key_key; person_merges_from
+  await tx.execute(
+    sql`with linked as (
+          select m.id as merge_id, s.id::text as term_id
+          from staging.bundle_rows s
+          join people p on p.source_key = s.data ->> 'person_key' and p.merged_into is not null
+          join lateral (select x.id, x.moved, x.bundle_id from person_merges x
+                        where x.from_person_id = p.id and x.kind = 'merge'
+                        order by x.created_at desc, x.id desc limit 1) m on m.bundle_id is not null
+          where s.bundle_id = ${bundleId}::uuid and s.file = 'office_past_terms'
+            and not coalesce(m.moved -> ${LATER_TERMS}::text ? s.id::text, false)),
+        noted as (select merge_id, jsonb_agg(term_id order by term_id) as list from linked group by 1)
+        update person_merges m
+        set moved = m.moved || jsonb_build_object(${LATER_TERMS}::text,
+              coalesce(m.moved -> ${LATER_TERMS}::text, '[]'::jsonb) || n.list)
+        from noted n where m.id = n.merge_id`,
+  );
+}
+
 /** Undoes the joins a plan finds contradicted, before the edition is written; returns how many. */
 export async function partPeople(tx: Tx, mergeIds: readonly string[], now: Date): Promise<number> {
   let parted = 0;
@@ -767,17 +865,20 @@ export async function undoJoinsOf(tx: Tx, bundles: SQL, now: Date): Promise<void
 }
 
 /**
- * Gives the seats that undoing the bundles' changes wrote again, which were recorded after they had
- * moved, back to the page that had them before the join.
+ * Gives the seats, facts, links and past terms that undoing the bundles' changes wrote again, which were
+ * recorded after they had moved, back to the page that had them before the join.
  */
-export async function returnSeatsOf(tx: Tx, bundles: SQL): Promise<void> {
-  // index: person_merges_bundle; officeholders_person; people_pkey
-  await tx.execute(
-    sql`update officeholders h set person_id = m.from_person_id
-        from person_merges m join people f on f.id = m.from_person_id
-        where m.bundle_id = any(${bundles}) and m.kind = 'merge' and f.merged_into is null
-          and h.person_id = m.to_person_id and m.moved -> 'officeholder_ids' ? h.id::text`,
-  );
+export async function returnMovedOf(tx: Tx, bundles: SQL): Promise<void> {
+  // index: person_merges_bundle; officeholders_person; person_facts_person; campaign_links_person;
+  // office_past_terms_person; people_pkey
+  for (const { table, moved } of [{ table: 'officeholders', moved: 'officeholder_ids' }, ...SAID]) {
+    await tx.execute(
+      sql`update ${sql.identifier(table)} t set person_id = m.from_person_id
+          from person_merges m join people f on f.id = m.from_person_id
+          where m.bundle_id = any(${bundles}) and m.kind = 'merge' and f.merged_into is null
+            and t.person_id = m.to_person_id and m.moved -> ${moved}::text ? t.id::text`,
+    );
+  }
 }
 
 /** How many joins of this bundle stand: right also for a load that is tried again. */
