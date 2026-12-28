@@ -294,11 +294,20 @@ describe('officeFigures', () => {
     expect(deadlineAltSentence(untimed, t, late)).toBe('Filing closes today.');
   });
 
-  it('the sentence counts up to ninety days and then says the day alone', () => {
-    const said = (date: string): string =>
-      deadlineAltSentence(officeWith({ filingDeadline: deadlineOn(date) }), t, FIXTURE_CTX);
-    expect(said('2027-02-13')).toBe('Filing closes in 90 days, on Saturday, February 13, 2027.');
-    expect(said('2027-02-14')).toBe('Filing closes Sunday, February 14, 2027.');
+  it('the sentence says the count the card shows, and the day alone where it shows none', () => {
+    const cardAndSentence = (date: string) => {
+      const office = officeWith({ filingDeadline: deadlineOn(date) });
+      return [
+        daysToFileFact(office, t, FIXTURE_CTX),
+        deadlineAltSentence(office, t, FIXTURE_CTX),
+      ] as const;
+    };
+    const [near, nearSaid] = cardAndSentence('2027-03-05');
+    expect(near).toMatchObject({ value: '110' });
+    expect(nearSaid).toBe('Filing closes in 110 days, on Friday, March 5, 2027.');
+    const [far, farSaid] = cardAndSentence('2029-08-07');
+    expect(far).toMatchObject({ value: 'Aug 2029' });
+    expect(farSaid).toBe('Filing closes Tuesday, August 7, 2029.');
   });
 
   it('the about word follows L-about', () => {

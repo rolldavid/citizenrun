@@ -22,7 +22,7 @@ import type { CardContext, FeedCanvasOptions } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
 import { officeSourceLines } from '../text/source-line.ts';
 import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
-import { filingCount, officeFigures, officePay, saysDate } from './office-facts.ts';
+import { filingCount, isFarDeadline, officeFigures, officePay } from './office-facts.ts';
 import {
   electionLineText,
   featuredTermIsOver,
@@ -384,14 +384,14 @@ function votesSentence(office: OfficeSummary, t: TFunction): string {
 }
 
 /**
- * The deadline sentence: a day count never goes without its date, and a deadline too far off to
- * count to is its date alone.
+ * The deadline sentence says what the canvas shows: a day count, never without its date, or for a
+ * deadline too far off for the canvas to count its date alone.
  */
 export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const filing = filingCount(office, ctx);
   switch (filing.kind) {
     case 'countable':
-      if (saysDate(filing.days)) {
+      if (isFarDeadline(filing.days)) {
         return t('cards:alt.closesOn', { date: formatDate(filing.date, ctx.locale, 'weekday') });
       }
       return filing.days === 0
