@@ -1,6 +1,7 @@
 import type { UploadTicket } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 
+import { holdSession } from '@/lib/session-generation';
 import { upload } from '@/platform/upload';
 import type { PickedPhoto, PreparedFile } from '@/platform/upload/types';
 
@@ -143,10 +144,13 @@ export function useAvatarPhoto(): AvatarPhoto {
 
   async function sendKept(file: PreparedFile): Promise<UploadAnswer> {
     const previewUri = file.previewUri;
+    // A photo that outlives its session is nobody's to attach.
+    const isSameSession = holdSession();
+    const isWanted = (): boolean => isMounted() && isSameSession();
     setPhoto({ status: 'uploading', previewUri, sentBytes: 0, totalBytes: file.size });
     for (let attemptIndex = 0; attemptIndex < SEND_ATTEMPTS; attemptIndex += 1) {
       const current = await freshTicket(file);
-      if (!isMounted()) return NOT_SENT;
+      if (!isWanted()) return NOT_SENT;
       if (typeof current === 'string') {
         failWith(current);
         return NOT_SENT;
@@ -162,7 +166,7 @@ export function useAvatarPhoto(): AvatarPhoto {
         signal: abort.signal,
       });
       if (controller.current === abort) controller.current = null;
-      if (!isMounted()) return NOT_SENT;
+      if (!isWanted()) return NOT_SENT;
       switch (outcome.kind) {
         case 'sent':
           sentKey.current = outcome.key;

@@ -379,6 +379,8 @@ function useOptimisticFailureToast(): void {
           return t('ui.optimistic.unlike');
         case 'logOut':
           return t('errors:generic');
+        case 'logOutUnconfirmed':
+          return t('ui.optimistic.logOutUnconfirmed');
         case 'run':
           return t('ui.optimistic.run');
         case 'repost':
@@ -395,7 +397,8 @@ function useOptimisticFailureToast(): void {
     };
     return subscribeOptimisticFailures((failure) => {
       showToast({
-        kind: 'error',
+        // Nothing went wrong for the person here, and there is nothing to do.
+        kind: failure.action === 'logOutUnconfirmed' ? 'info' : 'error',
         text: codeText(failure.code) ?? actionText(failure.action),
         testID: 'toast',
       });

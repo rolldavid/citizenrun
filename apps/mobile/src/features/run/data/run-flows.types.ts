@@ -36,6 +36,7 @@ export type RunPlanFill = {
     | 'fill_failed'
     | 'output_failed'
     | 'remember_failed'
+    | 'forget_failed'
     | null;
   failureDetail: { source: FormSource; maxLength: number } | null;
   onFill: (values: FormFillValues, remember: boolean, packetNotice: string) => void;

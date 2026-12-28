@@ -361,4 +361,23 @@ describe('useFillFlow', () => {
     });
     expect(pdfFake.calls.at(-1)).toEqual({ op: 'forgetRemembered' });
   });
+
+  it('what could not be forgotten says so and keeps its button', async () => {
+    await pdf.remember(VALUES);
+    pdfFake.scriptForgetPending(true);
+    const { result } = renderFill();
+    act(() => {
+      result.current.onOpenForm(DECLARATION_FORM.id);
+    });
+    await waitFor(() => {
+      expect(result.current.fill?.remembered).toEqual(VALUES);
+    });
+    act(() => {
+      result.current.fill?.onForget();
+    });
+    await waitFor(() => {
+      expect(result.current.fill?.failure).toBe('forget_failed');
+    });
+    expect(result.current.fill?.remembered).toEqual(VALUES);
+  });
 });

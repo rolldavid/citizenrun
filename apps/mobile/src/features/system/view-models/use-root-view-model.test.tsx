@@ -2,7 +2,7 @@ import { ApiError } from '@citizenrun/shared';
 import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNudgeVisitForTests } from '@/features/nudges';
 import { GetAppBarSlot } from '@/features/nudges/root';
@@ -82,6 +82,11 @@ const DELETION = {
 };
 
 let stub: ApiStub;
+
+// The code of Log out loads at the press; its first load here can take longer than a case waits.
+beforeAll(async () => {
+  await import('@/features/auth');
+}, 60_000);
 
 beforeEach(() => {
   splash.hidden = 0;
@@ -852,7 +857,10 @@ describe('useRootViewModel', () => {
 
   it("leads the account menu's rows, and logs out once", async () => {
     sessionFake.scriptPresence('present');
-    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    stub.use([
+      meRoute(),
+      { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+    ]);
     const { result } = await readyHook();
     await waitFor(() => {
       expect(result.current.shell.account).not.toBeNull();
@@ -880,9 +888,39 @@ describe('useRootViewModel', () => {
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });
 
+  it('goes on telling the server of a logout it has not confirmed, and restores nobody', async () => {
+    sessionFake.scriptPresence('absent');
+    sessionFake.scriptUnconfirmedEnd(null);
+    stub.use([{ method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } }]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(sessionFake.unconfirmedCount()).toBe(0);
+    });
+    expect(requestsTo('POST', '/v1/auth/logout').map((request) => request.body)).toEqual([
+      { again: true },
+    ]);
+    expect(result.current.shell.viewer).toBe('visitor');
+    expect(requestsTo('GET', '/v1/me')).toEqual([]);
+  });
+
+  it('takes what others wrote off the device once it is known who is here', async () => {
+    const drop = vi.spyOn(storage, 'dropOthersData');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    expect(drop).toHaveBeenCalled();
+    drop.mockRestore();
+  });
+
   it('says it where the code of Log out does not arrive, and the next press logs out', async () => {
     sessionFake.scriptPresence('present');
-    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    stub.use([
+      meRoute(),
+      { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+    ]);
     const failures: OptimisticFailure[] = [];
     const stop = subscribeOptimisticFailures((failure) => {
       failures.push(failure);

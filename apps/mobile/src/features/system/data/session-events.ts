@@ -7,13 +7,14 @@ import {
   signInHref,
   visitorMayStay,
 } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { links } from '@/platform/links';
 import { session } from '@/platform/session';
 
 import { setUpgradeBlocked } from './system-state';
 
-let running: Promise<void> | null = null;
+let running: { done: Promise<void>; isSameSession: () => boolean } | null = null;
 
 async function endSession(): Promise<void> {
   // 'unknown' means no session was seen in this page load (the web before E-ME-01 answers): there is
@@ -23,7 +24,11 @@ async function endSession(): Promise<void> {
   setSessionPresence('absent');
   clearRememberedNext();
   if (sessionSeen) {
-    await session.endLocal('unauthorized'); // CTL-11
+    const ended = session.endLocal('unauthorized'); // CTL-11
+    const isSameSession = holdSession();
+    await ended;
+    // Somebody has signed in meanwhile: where they are is theirs to say.
+    if (!isSameSession()) return;
   }
   const path = currentPath();
   const cls = routeClassOf(path);
@@ -35,13 +40,17 @@ async function endSession(): Promise<void> {
 
 /**
  * Rule N4: ends the session on this device (when one was seen) and opens sign-in unless a visitor may
- * stay on the route (a public, sign-in or record page) or it is a dev route.
+ * stay on the route (a public, sign-in or record page) or it is a dev route. Once for each session,
+ * however many of its requests are refused.
  */
 export function handleUnauthorized(): Promise<void> {
-  running ??= endSession().finally(() => {
-    running = null;
+  if (running?.isSameSession() === true) return running.done;
+  const done = endSession().finally(() => {
+    if (running?.done === done) running = null;
   });
-  return running;
+  // Held after the end has begun, which moved the session on.
+  running = { done, isSameSession: holdSession() };
+  return done;
 }
 
 /** 00 section 6.12: the one reload on the web; the update screen when it answers false. */

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 
 import { useMe } from '@/features/system';
 import { currentPath, goBack, navigateTo, replaceWith } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import { useIsOnline } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 import { slideImage } from '@/platform/slide-image';
@@ -192,6 +193,14 @@ export function useCreateViewModel(input: {
     }
   }
 
+  // Before Me has come it is not known whose the draft is.
+  const personId = me?.id ?? null;
+  const [draftOf, setDraftOf] = useState(personId);
+  if (personId !== draftOf) {
+    setDraftOf(personId);
+    if (state.stage === 'pick') setDraftCaption(nextPostDraft());
+  }
+
   // The picked file of each item, by item id; the files "Next" prepared; the post's one id.
   const pickedById = useRef(new Map<string, PickedMedia>());
   const prepared = useRef<readonly PreparedItem[]>([]);
@@ -206,7 +215,7 @@ export function useCreateViewModel(input: {
   /** Stops the work on the slides when the screen is left. */
   const preparation = useRef<AbortController | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingDraft = useRef<string | null>(null);
+  const pendingDraft = useRef<{ text: string; isSameSession: () => boolean } | null>(null);
   const onClose = useRef(input.onClose);
   const onEnded = useRef(input.onEnded);
 
@@ -573,12 +582,12 @@ export function useCreateViewModel(input: {
     draftTimer.current = null;
   }, []);
 
-  /** Writes a draft whose timer has not fired yet. */
+  /** Writes a draft whose timer has not fired yet, unless the session it was typed in is over. */
   const flushDraft = useCallback(() => {
-    const text = pendingDraft.current;
+    const pending = pendingDraft.current;
     cancelDraftTimer();
     pendingDraft.current = null;
-    if (text !== null) writeDraft(text);
+    if (pending?.isSameSession() === true) writeDraft(pending.text);
   }, [cancelDraftTimer, writeDraft]);
 
   useEffect(() => {
@@ -588,14 +597,10 @@ export function useCreateViewModel(input: {
   const onCaptionChange = useCallback(
     (text: string) => {
       cancelDraftTimer();
-      pendingDraft.current = text;
-      draftTimer.current = setTimeout(() => {
-        draftTimer.current = null;
-        pendingDraft.current = null;
-        writeDraft(text);
-      }, DRAFT_SAVE_DELAY_MS);
+      pendingDraft.current = { text, isSameSession: holdSession() };
+      draftTimer.current = setTimeout(flushDraft, DRAFT_SAVE_DELAY_MS);
     },
-    [cancelDraftTimer, writeDraft],
+    [cancelDraftTimer, flushDraft],
   );
 
   const leave = useCallback(() => {

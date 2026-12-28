@@ -8,6 +8,7 @@ export { stateUnavailableViewModel } from './view-models/state-unavailable.build
 export {
   useMe,
   meQueryKey,
+  adoptMe,
   writeMeToCache,
   writeConsentsToCache,
   readMeFromCache,

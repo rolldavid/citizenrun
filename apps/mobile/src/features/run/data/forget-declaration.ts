@@ -18,13 +18,18 @@ export async function forgetRunEvents(declarationId: string): Promise<void> {
   await calendar.removeDeclarationEvents(declarationId);
 }
 
-/** After the server has ended a run: the phone's events of it go, and its office reads Run again. */
+/**
+ * After the server has ended a run: the phone's events of it go, whoever is here by then, and its office
+ * reads Run again where it is still the runner.
+ */
 export async function forgetDeclaration(
   client: QueryClient,
   run: { declarationId: string; officeId: string; officeSlug: string },
+  isSameSession: () => boolean,
 ): Promise<void> {
   const { declarationId, officeId, officeSlug } = run;
   await forgetRunEvents(declarationId);
+  if (!isSameSession()) return;
   patchOfficeViewerEverywhere(client, officeId, { running: false, declarationId: null });
   applyFeedPatch(client, { entity: 'office', id: officeId, running: false });
   void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(officeSlug) });

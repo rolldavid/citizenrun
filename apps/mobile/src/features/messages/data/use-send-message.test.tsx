@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
@@ -451,5 +452,24 @@ describe('useSendMessage', () => {
       releasesBefore + 1,
     );
     expect(sent()).toHaveLength(1);
+  });
+});
+
+describe('a message and the end of its session', () => {
+  it('what waits for another try is never sent in the next session', async () => {
+    answer(() => ({ kind: 'network_error' }));
+    const { result } = render();
+    act(() => {
+      result.current.sender.send(variables(1));
+    });
+    await flush();
+    expect(sent()).toHaveLength(1);
+    // The query cache is left as it is, so nothing but the session stops the retry.
+    await session.endLocal('logout');
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    answer(() => json(201, view(1)));
+    for (const wait of SEND_RETRY_DELAYS_MS) await advance(wait);
+    expect(sent()).toHaveLength(1);
+    expect(cachedIds()).toEqual([]);
   });
 });

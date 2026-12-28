@@ -8,6 +8,7 @@ import type { ApiStub } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
+import { resetLogoutTries } from './confirm-logouts';
 import { useLogout } from './logout';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -26,6 +27,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetLogoutTries();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -64,7 +66,10 @@ describe('useLogout', () => {
       expect(hook.result.current.status).toBe('idle');
     });
 
-    expect(stub.requests).toHaveLength(1);
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    expect(sessionFake.calls).toEqual([{ op: 'endLocal', reason: 'logout' }]);
     expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
   });
 });
