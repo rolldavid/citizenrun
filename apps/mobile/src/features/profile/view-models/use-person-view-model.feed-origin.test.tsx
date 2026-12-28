@@ -16,6 +16,7 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
+import { openSharing, takeShared } from '@/test/shares';
 import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
 import { personClaimed, personOfficeholder, personUnclaimed } from './person.fixtures';
@@ -119,6 +120,22 @@ afterEach(() => {
 describe('the person page opened from a feed item', () => {
   it('reports nothing on arrival', async () => {
     await loaded(SLUG, { fromFeed: true });
+    expect(events).toEqual([]);
+  });
+
+  it('opens the share window with the origin while sharing is open', async () => {
+    openSharing();
+    const hook = await loaded(SLUG, { fromFeed: true });
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    expect(takeShared()).toMatchObject({
+      type: 'person',
+      feedOrigin: ORIGIN,
+      // A visitor sends no messages.
+      message: null,
+    });
+    expect(readyOf(hook.result.current).shareMenu.open).toBe(false);
     expect(events).toEqual([]);
   });
 

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 
 import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
+import { openShare } from '@/features/share';
 import { useMe } from '@/features/system';
 import {
   navigateTo,
@@ -185,13 +186,26 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     if (!signedIn) signInHere();
   }, [claimStep, signedIn, nobodyHere, claimNone, signInHere]);
 
-  const openShare = shareMenu.open;
+  const openShareMenu = shareMenu.open;
   const shareSlug = detail?.slug ?? slug;
   const shareName = detail?.name ?? null;
   // "Send in a message" hands this person to the recipient picker; a signed-in viewer only.
   const sendInMessage = signedIn && detail !== undefined ? detail : null;
+  const personKey = detail?.id ?? null;
   const share = useCallback(() => {
-    openShare(
+    if (
+      personKey !== null &&
+      openShare({
+        type: 'person',
+        key: personKey,
+        path: `/c/${shareSlug}`,
+        message: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
+        feedOrigin,
+      })
+    ) {
+      return;
+    }
+    openShareMenu(
       {
         kind: 'link',
         url: publicPageUrl(`/c/${shareSlug}`),
@@ -206,7 +220,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         },
       },
     );
-  }, [feedOrigin, openShare, sendInMessage, shareSlug, shareName]);
+  }, [feedOrigin, openShareMenu, personKey, sendInMessage, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.

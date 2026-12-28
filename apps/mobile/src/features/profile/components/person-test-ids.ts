@@ -19,6 +19,7 @@ export const PERSON_TEST_IDS = {
   nameAsFiled: 'person.name-as-filed',
   postsRetry: 'person.posts-retry',
   sectionRetry: 'person.section-retry',
+  share: 'person.share',
   more: 'person.more',
   moreBar: 'person.more-bar',
   menu: 'person.menu',

@@ -25,6 +25,7 @@ import { headFake } from '@/test/platform/head';
 import { queryClient, queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { openSharing } from '@/test/shares';
 import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
@@ -3259,5 +3260,42 @@ describe('the person page of a visitor with no session on the web', () => {
     renderWithProviders(<PersonScreen slug={person.slug} />);
     expect(headFake.title()).toBe(appT()('common:documentTitle', { title: 'Profile' }));
     hook.vm = null;
+  });
+});
+
+describe('sharing from the page of a person', () => {
+  const withShare = (share: () => void): PersonViewModel => ({
+    ...(fixtures.personOfficeholder as Extract<PersonViewModel, { status: 'ready' }>),
+    data: {
+      ...dataOf(fixtures.personOfficeholder),
+      share,
+      menu: { ...dataOf(fixtures.personOfficeholder).menu, onShare: share },
+    },
+  });
+
+  it.each([
+    ['a phone', COMPACT],
+    ['a tablet', MEDIUM],
+    ['a desktop', EXPANDED],
+  ] as const)(
+    'while sharing is open the icon stands on the page of %s, out of the menu',
+    (_, at) => {
+      openSharing();
+      setViewport(at[0], at[1]);
+      const share = vi.fn<() => void>();
+      draw(withShare(share));
+      fireEvent.click(screen.getByTestId('person.share'));
+      expect(share).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByTestId(at === COMPACT ? 'person.more-bar' : 'person.more'));
+      expect(screen.queryByRole('menuitem', { name: 'Share' })).toBeNull();
+    },
+  );
+
+  it('while sharing is closed it stays in the menu', () => {
+    setViewport(...COMPACT);
+    draw(withShare(vi.fn<() => void>()));
+    expect(screen.queryByTestId('person.share')).toBeNull();
+    fireEvent.click(screen.getByTestId('person.more-bar'));
+    expect(screen.queryByRole('menuitem', { name: 'Share' })).not.toBeNull();
   });
 });

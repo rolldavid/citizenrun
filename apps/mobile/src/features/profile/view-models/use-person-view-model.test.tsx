@@ -19,6 +19,7 @@ import { linksFake } from '@/test/platform/links';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { openSharing, takeShared } from '@/test/shares';
 
 import { personClaimed, personOfficeholder, personUnclaimed } from './person.fixtures';
 import type { PersonReadyData, PersonViewModel } from './person.types';
@@ -365,6 +366,25 @@ describe('usePersonViewModel', () => {
     expect(stub.requests.filter((request) => request.path.startsWith('/v1/conversations'))).toEqual(
       [],
     );
+  });
+
+  it('while sharing is open the window takes the person to a message too', async () => {
+    openSharing();
+    writeMeToCache(queryClient.get(), fixtureMe());
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    expect(takeShared()).toMatchObject({
+      type: 'person',
+      key: CAROL.id,
+      message: { type: 'person', person: { id: CAROL.id } },
+    });
   });
 
   it('the share menu offers Send in a message with the person', async () => {

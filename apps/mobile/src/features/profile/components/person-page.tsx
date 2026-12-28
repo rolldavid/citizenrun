@@ -21,12 +21,14 @@ import type { PostCell } from '@/features/profile/view-models/user-profile.types
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { TrackRecordBlock } from '@/features/track-record';
 import { nextDayIn, useNow } from '@/lib/now';
+import { useSharesOpen } from '@/lib/shares-open';
 import type { Paged } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { CandidateHeader } from '@/ui/components/candidate-header';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
+import { IconButton } from '@/ui/components/icon-button';
 import { Menu } from '@/ui/components/menu';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -67,6 +69,7 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const TAG: ViewStyle = { alignSelf: 'center' };
 const TRACK: ViewStyle = { marginTop: space.x4 };
 const OFFICE: ViewStyle = { paddingBottom: space.x4 };
+const PAGE_BUTTONS: ViewStyle = { flexDirection: 'row', gap: space.x2 };
 const WAITING_ROWS: ViewStyle = { gap: space.x2 };
 
 /** A handle as it is written. */
@@ -91,6 +94,32 @@ const POSTS_WAITING: Paged<PostCell> = {
 };
 /** The posts when their first page failed: none to draw, and the way to try again in their place. */
 const POSTS_FAILED: Paged<PostCell> = { ...POSTS_WAITING, status: 'end' };
+
+/** The share icon beside the way to the menu, on a page with no bar of its own; the menu's button alone without it. */
+function PageButtons({
+  share,
+  more,
+  t,
+}: {
+  share: (() => void) | null;
+  more: JSX.Element | null;
+  t: TFunction;
+}): JSX.Element | null {
+  return share === null ? (
+    more
+  ) : (
+    <View style={PAGE_BUTTONS}>
+      <IconButton
+        icon="share"
+        variant="framed"
+        label={t('common:ui.actions.share')}
+        onPress={share}
+        testID={PERSON_TEST_IDS.share}
+      />
+      {more}
+    </View>
+  );
+}
 
 type SectionProps = {
   data: PersonReadyData;
@@ -263,7 +292,13 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const origin = presentPersonOrigin(data, t);
 
   // A person is no account: the menu names none, so it never offers a block.
-  const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
+  // While sharing is open the page has the share icon in its own place, so the menu is without it.
+  const sharesOpen = useSharesOpen();
+  const share = sharesOpen ? data.share : null;
+  const items = presentItemMenu(share === null ? data.menu : { ...data.menu, onShare: null }, t, {
+    handle: null,
+    deleteLabel: 'plain',
+  });
   const openMenu = (): void => {
     setMenuOpen(true);
   };
@@ -306,8 +341,21 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         actions={actions}
         quiet={quiet}
         more={
-          compact || items.length === 0 ? null : (
-            <MoreButton anchor={anchor} onPress={openMenu} t={t} testID={PERSON_TEST_IDS.more} />
+          compact || (items.length === 0 && share === null) ? null : (
+            <PageButtons
+              share={share}
+              more={
+                items.length === 0 ? null : (
+                  <MoreButton
+                    anchor={anchor}
+                    onPress={openMenu}
+                    t={t}
+                    testID={PERSON_TEST_IDS.more}
+                  />
+                )
+              }
+              t={t}
+            />
           )
         }
         testID={PERSON_TEST_IDS.header}
@@ -451,6 +499,15 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
                         </Text>
                       ),
                     }),
+                lead:
+                  share === null
+                    ? null
+                    : {
+                        icon: 'share',
+                        label: t('common:ui.actions.share'),
+                        onPress: share,
+                        testID: PERSON_TEST_IDS.share,
+                      },
                 action:
                   items.length === 0
                     ? null
