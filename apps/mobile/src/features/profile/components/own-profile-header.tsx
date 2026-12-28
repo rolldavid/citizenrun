@@ -52,7 +52,7 @@ function ownerNote(me: Me, t: TFunction): string | null {
  * heading, the figures of the public profile, two of which open their lists, and what the viewer
  * runs for in public, with "Edit profile" and "Settings" as its buttons. The words are the
  * viewer's own record, so a bio or a photo still being checked is shown with its note. The status
- * of the viewer's own candidacy stands beside the name where no run says it.
+ * of the viewer's own candidacy stands beside the name or the handle where no run says it.
  */
 export function OwnProfileHeader({
   me,
