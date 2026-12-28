@@ -62,12 +62,13 @@ function mixBodies(ids: readonly string[], bodyOf: (id: string) => string): stri
  * `officeBodies` tells which body each office of a power is a seat of. In any ten of them at most two
  * are of one body, as long as there are others.
  *
- * `namedPeople` are the people whose name holds every typed word, `wholePeople` those with no word
- * beside them, and `wholeOffices` the offices that hold every typed word. A person named by a text of
- * two words or more comes before the offices that hold only some of them, and before all but those of
- * the title or the place when the text is the whole name. Where offices and people hold the text
- * alike, as one word that is a town and a surname, a few of each come first. All other people come
- * after the offices.
+ * `namedPeople` are the people the text names, `wholePeople` those whose name it is, no word left over,
+ * and `withinPeople` those whose whole name stands in it beside other words, as "mayor marla quist";
+ * `wholeOffices` are the offices that hold every typed word. A person named by a text of two words or
+ * more comes before offices that hold only some of them, and before all but those of the title or the
+ * place when the text is the whole name. Where offices and people hold the text alike, as one word that
+ * is a town and a surname, or an office holds all of a text that a whole name stands in, a few of each
+ * come first. All other people come after the offices.
  */
 export function mergeSearch(input: {
   type: SearchType;
@@ -85,6 +86,7 @@ export function mergeSearch(input: {
   wholeOffices?: ReadonlySet<string>;
   namedPeople?: ReadonlySet<string>;
   wholePeople?: ReadonlySet<string>;
+  withinPeople?: ReadonlySet<string>;
   people: readonly string[];
   users: readonly string[];
 }): { hits: SearchHit[]; powerFirst: boolean } {
@@ -124,21 +126,22 @@ export function mergeSearch(input: {
       ? manyWords && input.wholePeople?.has(hit.id) === true
       : (manyWords || !powerFirst) && isNamed(hit);
   const leadPeople = people.filter(leads);
-  const mixedPeople =
-    officeHoldsAll && !powerFirst && leadPeople.length === 0
-      ? people.filter(isNamed).slice(0, MIXED_LEAD)
-      : [];
-  const mixedOffices =
-    mixedPeople.length > 0 ? namedOffices.filter(isWhole).slice(0, MIXED_LEAD) : [];
   // L-search-merge: users are left out of `all` when the query starts with a question word.
   const users = input.users.map((id): SearchHit => ({ type: 'user', id, branch: 'name' }));
   const topicFirst = powerFirst && !elsewhere;
+  const offices = topicFirst
+    ? [...powerOffices, ...nameOffices]
+    : [...namedOffices, ...powerOffices, ...lateOffices];
+  // A topic stays before the people who have its words, but not before one whose whole name it holds.
+  const mixes = (hit: SearchHit): boolean =>
+    (!powerFirst && isNamed(hit)) || input.withinPeople?.has(hit.id) === true;
+  const mixedPeople =
+    officeHoldsAll && leadPeople.length === 0 ? people.filter(mixes).slice(0, MIXED_LEAD) : [];
+  const mixedOffices = mixedPeople.length > 0 ? offices.filter(isWhole).slice(0, MIXED_LEAD) : [];
   let ordered: SearchHit[];
   switch (input.type) {
     case 'office':
-      ordered = topicFirst
-        ? [...powerOffices, ...nameOffices]
-        : [...namedOffices, ...powerOffices, ...lateOffices];
+      ordered = offices;
       break;
     case 'person':
       ordered = people;
@@ -148,18 +151,14 @@ export function mergeSearch(input: {
       break;
     case 'all': {
       const allUsers = question ? [] : users;
-      ordered = topicFirst
-        ? [...leadPeople, ...powerOffices, ...nameOffices, ...people, ...allUsers]
-        : [
-            ...leadPeople,
-            ...mixedOffices,
-            ...mixedPeople,
-            ...namedOffices,
-            ...powerOffices,
-            ...lateOffices,
-            ...people,
-            ...allUsers,
-          ];
+      ordered = [
+        ...leadPeople,
+        ...mixedOffices,
+        ...mixedPeople,
+        ...offices,
+        ...people,
+        ...allUsers,
+      ];
       break;
     }
     default:

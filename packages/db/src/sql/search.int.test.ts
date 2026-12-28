@@ -1653,26 +1653,61 @@ describe('searchPeopleSql', () => {
   it('puts those who hold an office now first among people of the very name typed, and no others', async () => {
     const db = getTestDb();
     const ids: string[] = [];
-    for (let n = 0; n < 24; n += 1) {
+    // More of the name than a cut-off list would hold.
+    for (let n = 0; n < 72; n += 1) {
       ids.push((await insertPerson(db, { name: 'Fixture Ostrelle Vane' })).id);
     }
     ids.sort();
-    const [free, former, ended] = ids;
+    const [free, former, ended, runOut, retired] = ids;
     const holder = ids.at(-1);
     const office = await insertOffice(db);
+    const gone = await insertOffice(db, { retiredAt: new Date('2026-01-05T00:00:00.000Z') });
     for (const [personId, seat] of [
-      [holder, {}],
+      [holder, { since: '2023-01-05', termEnd: '2027-03-06' }],
       [former, { until: '2026-01-05' }],
       [ended, { termEndedOn: '2026-01-05' }],
+      // The last day has passed, and nobody has said yet that the term ended.
+      [runOut, { since: '2023-01-05', termEnd: '2027-03-01' }],
+      [retired, { officeId: gone.id }],
     ] as const) {
       await insertOfficeholder(db, { personId: personId ?? '', officeId: office.id, ...seat });
     }
     const rows = (await found(db, 'fixture ostrelle vane')).map((row) => row.id);
     expect(rows).toHaveLength(20);
-    expect(rows.slice(0, 4)).toEqual([holder, free, former, ended]);
+    expect(rows.slice(0, 6)).toEqual([holder, free, former, ended, runOut, retired]);
     // A name only like the text keeps its place by likeness, whoever holds an office.
     const near = await insertPerson(db, { name: 'Fixture Ostrelle Vaness' });
     await insertOfficeholder(db, { personId: near.id, officeId: office.id });
     expect((await found(db, 'fixture ostrelle vane')).map((row) => row.id)).toEqual(rows);
+  });
+
+  it('reads initials with points, spaces or neither as one, and an apostrophe typed as a space', async () => {
+    const db = getTestDb();
+    const plain = await insertPerson(db, { name: 'JQ Veldorane' });
+    const holder = await insertPerson(db, { name: 'J.Q. Veldorane' });
+    await insertOfficeholder(db, { personId: holder.id, officeId: (await insertOffice(db)).id });
+    for (const text of ['j q veldorane', 'jq veldorane']) {
+      const rows = (await found(db, text)).map((row) => row.id);
+      expect(rows.slice(0, 2), text).toEqual([holder.id, plain.id]);
+    }
+    const marked = await insertPerson(db, { name: "Marla O'Veldorane" });
+    expect((await found(db, 'marla o veldorane'))[0]?.id).toBe(marked.id);
+  });
+
+  it('puts those whose whole name stands in the text first, the holder of an office before others', async () => {
+    const db = getTestDb();
+    const people: string[] = [];
+    for (let n = 0; n < 3; n += 1) {
+      people.push((await insertPerson(db, { name: 'Ostrelle Vane' })).id);
+    }
+    people.sort();
+    const holder = people.at(-1) ?? '';
+    await insertOfficeholder(db, { personId: holder, officeId: (await insertOffice(db)).id });
+    // More like the text by its letters, and not named by it.
+    await insertPerson(db, { name: 'Mayor Ostrelle Vander' });
+    for (const text of ['mayor ostrelle vane', 'ostrelle vane ohio']) {
+      const rows = (await found(db, text)).map((row) => row.id);
+      expect(rows.slice(0, 3), text).toEqual([holder, ...people.slice(0, 2)]);
+    }
   });
 });

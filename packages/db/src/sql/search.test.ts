@@ -1,7 +1,6 @@
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
-import { ENDED_TERM_SHOWN_DAYS } from './ended-term.ts';
 import { editDistance, nearSearches } from './office-names.ts';
 import type { TypedWord } from './office-names.ts';
 import { escapeLike, searchPeopleSql, searchUsersSql } from './search.ts';
@@ -39,11 +38,19 @@ describe('person search', () => {
     const query = new PgDialect().sqlToQuery(searchPeopleSql("o'brien smith", NOW));
     expect(query.sql).not.toContain('brien');
     expect(new Set(query.params)).toEqual(
-      new Set(["o'brien smith", NOW.toISOString(), FALLBACK_TIME_ZONE, ENDED_TERM_SHOWN_DAYS, 60]),
+      new Set(["o'brien smith", NOW.toISOString(), FALLBACK_TIME_ZONE]),
     );
     expect(query.sql).not.toContain('similarity_threshold');
     expect(query.sql).toContain('p.name %');
     expect(query.sql).toContain('limit 20');
+  });
+
+  it('looks for initials joined and apart, and for a whole name only in a text of more than two words', () => {
+    const query = (text: string) => new PgDialect().sqlToQuery(searchPeopleSql(text, NOW));
+    expect(query('j q veldane').params).toContain('jq veldane');
+    expect(query('jq veldane').params).toContain('j q veldane');
+    expect(query('marla quist').sql).not.toContain('word_similarity');
+    expect(query('mayor marla quist').sql).toContain('word_similarity');
   });
 });
 

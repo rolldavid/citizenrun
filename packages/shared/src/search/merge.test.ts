@@ -417,5 +417,23 @@ describe('mergeSearch', () => {
       // One word is a name in part only.
       expect(ids({ ...both, normalized: 'quist' })).toBe('o1 o2 a b o3 o4 o5 c d e u1');
     });
+
+    it('takes a whole name beside other words as named, after an office that holds them all', () => {
+      const named = {
+        normalized: 'mayor marla quist',
+        namedPeople: new Set(['b']),
+        withinPeople: new Set(['b']),
+      };
+      expect(ids(named)).toBe('b o1 o2 o3 o4 o5 a c d e u1');
+      expect(ids({ ...named, wholeOffices: new Set(['o2']) })).toBe('o2 b o1 o3 o4 o5 a c d e u1');
+      const titledOffices = new Set(['o3']);
+      expect(ids({ ...named, titledOffices })).toBe('o3 b o1 o2 o4 o5 a c d e u1');
+      // Also where the other words are a topic.
+      const topic = { ...named, powerOffices: ['p1'], bestPowerScore: 0.9 };
+      expect(ids(topic)).toBe('b p1 o1 o2 o3 o4 o5 a c d e u1');
+      expect(ids({ ...topic, wholeOffices: new Set(['o2']) })).toBe(
+        'o2 b p1 o1 o3 o4 o5 a c d e u1',
+      );
+    });
   });
 });
