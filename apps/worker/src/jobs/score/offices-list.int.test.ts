@@ -11,6 +11,7 @@ import {
   zzGeometry,
 } from '@citizenrun/db/testing';
 import type { FixtureRows } from '@citizenrun/db/testing';
+import type { JobPayload } from '@citizenrun/shared';
 import { civicId, electionKey, filingTrackKey, officePowerKey } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -162,7 +163,7 @@ async function haveOpeningOrder(): Promise<void> {
 }
 
 const score = (
-  payload: typeof LISTED | typeof FULL,
+  payload: JobPayload<'score.offices'>,
   overrides: Parameters<typeof runJob>[2] = {},
 ): Promise<RunJobResult> =>
   runJob(scoreOffices, payload, { clock: new FakeClock(NOW), ...overrides });
@@ -484,6 +485,144 @@ describe('two waiting lists', () => {
       ]),
     );
   });
+});
+
+describe('a list while a full pass waits', () => {
+  type Waiting = { state?: 'created' | 'retry' | 'active' | 'failed'; seconds?: number };
+
+  /** A pass over all offices that met a busy civic lock, starting in `seconds`, in the given state. */
+  async function fullPassWaits(
+    reason: 'nightly' | 'revert' | 'manual' = 'nightly',
+    { state = 'created', seconds = 0 }: Waiting = {},
+  ): Promise<void> {
+    await withCivicLock(getTestDb(), () => score({ scope: 'all', reason }));
+    await getTestDb().execute(
+      sql`update pgboss.job
+          set state = ${state}::pgboss.job_state, start_after = now() + make_interval(secs => ${seconds}::int)
+          where name = 'score.offices' and data ->> 'scope' = 'all'`,
+    );
+  }
+
+  /** The first edition scored whole, and a second one that lists seat 3. */
+  async function oneListed(): Promise<void> {
+    const files = await scoredFirstEdition();
+    rowOf(files, 'offices', slugOf(3))['seats'] = 2;
+    await load(files);
+    await getTestDb().execute(
+      sql`delete from pgboss.job where name in ('score.offices', 'tiles.prewarm')`,
+    );
+    expect(await waiting()).toEqual([slugOf(3)]);
+  }
+
+  const eventsOf = (name: string): Row[] =>
+    captureLogs()
+      .lines.map((line): Row => line.parsed)
+      .filter((line) => line['event'] === name);
+
+  it(
+    'leaves the work to it: one log line, the list untouched, and one pre-warm at the end',
+    { timeout: TIMEOUT },
+    async () => {
+      await oneListed();
+      await fullPassWaits();
+      const before = await scores();
+      const done = eventsOf('score.offices.done').length;
+      const left = await score(LISTED);
+      expect(left.outcome).toBe('completed');
+      expect(await peekQueue('tiles.prewarm')).toEqual([]);
+      expect((await peekQueue('score.offices')).map((job) => job.data)).toEqual([FULL]);
+      expect(eventsOf('score.offices.left_to_full_pass')).toEqual([
+        expect.objectContaining({ reason: 'bundle' }),
+      ]);
+      expect(eventsOf('score.offices.done')).toHaveLength(done);
+      expect(await waiting()).toEqual([slugOf(3)]);
+      expect(await scores()).toEqual(before);
+
+      const ran = await runQueued({ queues: ['score.offices'], clock: new FakeClock(NOW) });
+      expect(ran.map((job) => job.outcome)).toEqual(['completed']);
+      expect(lastRun()).toMatchObject({ scope: 'all', offices: 30 });
+      expect(await waiting()).toEqual([]);
+      expect(await peekQueue('tiles.prewarm')).toHaveLength(1);
+      expect(await peekQueue('score.offices')).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['deferred by the civic lock', 'nightly', { seconds: 120 }],
+    ['waiting to try again', 'nightly', { state: 'retry', seconds: 600 }],
+    ['of a revert', 'revert', {}],
+    ['of an admin', 'manual', {}],
+  ] as const)('leaves the work to a full pass %s', { timeout: TIMEOUT }, async (_, reason, job) => {
+    await oneListed();
+    await fullPassWaits(reason, job);
+    expect((await score(LISTED)).outcome).toBe('completed');
+    expect(eventsOf('score.offices.left_to_full_pass')).toHaveLength(1);
+    expect(await waiting()).toEqual([slugOf(3)]);
+  });
+
+  it.each([
+    ['that starts much later', { state: 'retry', seconds: 1200 }],
+    ['that failed for good', { state: 'failed' }],
+  ] as const)('is scored beside a full pass %s', { timeout: TIMEOUT }, async (_, job) => {
+    await oneListed();
+    await fullPassWaits('nightly', job);
+    expect((await score(LISTED)).outcome).toBe('completed');
+    expect(lastRun()).toMatchObject({ scope: 'offices', offices: 1 });
+    expect(await waiting()).toEqual([]);
+  });
+
+  it(
+    'leaves it also while the lock is busy, and is not sent again',
+    { timeout: TIMEOUT },
+    async () => {
+      await oneListed();
+      await fullPassWaits();
+      await withCivicLock(getTestDb(), async () => {
+        expect((await score(LISTED)).outcome).toBe('completed');
+      });
+      expect((await peekQueue('score.offices')).map((job) => job.data)).toEqual([FULL]);
+    },
+  );
+
+  it('never makes a full pass step back for it', { timeout: TIMEOUT }, async () => {
+    await oneListed();
+    await withCivicLock(getTestDb(), () => score(LISTED));
+    expect(await peekQueue('score.offices')).toHaveLength(1);
+    expect((await score(FULL)).outcome).toBe('completed');
+    expect(lastRun()).toMatchObject({ scope: 'all', offices: 30 });
+    expect(await waiting()).toEqual([]);
+  });
+
+  it(
+    'the offices of a full pass that fails stay listed, and the next list takes them',
+    { timeout: TIMEOUT },
+    async () => {
+      const db = getTestDb();
+      await oneListed();
+      await fullPassWaits();
+      expect((await score(LISTED)).outcome).toBe('completed');
+      // The worker shuts down before the first batch.
+      const signal = AbortSignal.abort();
+      expect((await score(FULL, { signal })).error).toBeInstanceOf(RetryableJobError);
+      expect(await waiting()).toEqual([slugOf(3)]);
+      await db.execute(sql`delete from pgboss.job where name = 'score.offices'`);
+      expect((await score(LISTED)).outcome).toBe('completed');
+      expect(lastRun()).toMatchObject({ scope: 'offices', offices: 1 });
+      expect(await waiting()).toEqual([]);
+    },
+  );
+
+  it(
+    'a database with no opening order yet does not wait for it',
+    { timeout: TIMEOUT },
+    async () => {
+      await load(firstEdition());
+      await getTestDb().execute(sql`delete from pgboss.job where name = 'score.offices'`);
+      await fullPassWaits();
+      expect((await score(LISTED)).outcome).toBe('completed');
+      expect(lastRun()).toMatchObject({ scope: 'all', offices: 30 });
+    },
+  );
 });
 
 describe('what the full pass alone makes', () => {

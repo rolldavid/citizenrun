@@ -32,6 +32,8 @@ import { loadActiveVotesModels } from './votes-models.ts';
 // a full pass empties it. With each batch it stores the day of each office's next vote, which the
 // list and the map filter by. What looks at all offices, the first offices of each power and those
 // of the list, and the vote days of offices that are gone, is for the full pass alone (D-1140).
+// A pass over the list that finds a full pass waiting leaves the list to it, so no office is scored
+// twice; the full pass never looks for the other, so the two cannot wait for each other.
 // First it retires the offices of the governments that have ended, so nothing scored or listed after
 // it offers one (D-1111). It writes only the values that changed, never `search` or `changed_at`
 // (D-459), and snapshots Ease as it stood when filing closed.
@@ -199,6 +201,25 @@ async function hasOpeningOrders(db: Db): Promise<boolean> {
   return row?.made === true;
 }
 
+/**
+ * How far ahead a waiting full pass may start and still be left the list: past the wait for a busy
+ * lock and a first retry, short of a second one.
+ */
+const FULL_PASS_SOON_SECONDS = 600;
+
+/** Whether a full pass is queued, or waits to try again, and starts by then. */
+async function fullPassWaits(db: Db): Promise<boolean> {
+  const [row] = await db.execute<{ waits: boolean }>(
+    sql`select exists (
+          select 1 from pgboss.job j
+          where j.name = 'score.offices' and j.state in ('created', 'retry')
+            and j.data ->> 'scope' = 'all'
+            and j.start_after <= now() + make_interval(secs => ${FULL_PASS_SOON_SECONDS}::int)) as waits`,
+    'objects',
+  );
+  return row?.waits === true;
+}
+
 /** A J-score.offices definition that walks the offices `batchSize` at a time. */
 export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinition<'score.offices'> {
   return {
@@ -206,6 +227,16 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
     queue: QUEUE_OPTIONS['score.offices'].queue,
     work: QUEUE_OPTIONS['score.offices'].work,
     async handle(payload, ctx) {
+      // Before the lock, so a pass that has nothing to do neither holds it nor waits for it. The first
+      // pass of a new database is a full one and is never left to another.
+      if (
+        payload.scope === 'offices' &&
+        (await hasOpeningOrders(ctx.db)) &&
+        (await fullPassWaits(ctx.db))
+      ) {
+        ctx.log.info('score.offices.left_to_full_pass', { reason: payload.reason });
+        return;
+      }
       // One instant for every batch, so a run that crosses midnight scores one date.
       const now = ctx.now();
       const run = async (): Promise<RunCounts> => {
