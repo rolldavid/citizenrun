@@ -1,8 +1,9 @@
 // Verified post-election holder changes (official appointments, certified special/runoff
-// winners, and verified vacancies) loaded from `data/verified-holder-changes.yaml`.
+// winners, certified regular-election winners, and verified vacancies) loaded from
+// `data/verified-holder-changes.yaml`.
 // Keeps Stage 10a (`s10-derive`) pure while letting verified official acts seat appointees,
-// seat recent special/runoff winners ahead of lagging rosters, and hold stated vacancies open
-// from their effective date.
+// seat recent winners ahead of lagging rosters, and hold stated vacancies open from their
+// effective date.
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
@@ -30,7 +31,7 @@ export type PreparedHolderChanges = {
   readonly sourced: readonly BOfficeholder[];
   /** Single-seat office slugs with an active verified vacancy on `today`. */
   readonly vacantOffices: ReadonlySet<string>;
-  /** Matched active `appointment` and `special_winner` entries ready to emit after `deriveHolders`. */
+  /** Matched active `appointment`, `special_winner`, and `regular_winner` entries ready to emit after `deriveHolders`. */
   readonly activePlacements: readonly {
     readonly office: BOffice;
     readonly entry: VerifiedHolderChangeEntry;
@@ -166,7 +167,9 @@ export function prepareVerifiedHolderChanges(input: {
     const office = matchUniqueOffice(entry, input.offices, refBySlug);
     if (office === null) continue;
     const currentSourced = currentSourcedByOffice.get(office.slug) ?? [];
-    if (isSupersededByFreshSourced(currentSourced, entry.effective_on)) continue;
+    if (office.seats === 1 && isSupersededByFreshSourced(currentSourced, entry.effective_on)) {
+      continue;
+    }
 
     if (entry.kind === 'vacancy') {
       if (office.seats !== 1) continue;

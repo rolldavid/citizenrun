@@ -1011,7 +1011,7 @@ const SCHOOL_DISTRICT_RE =
   /\b(?:unified\s+school\s+district|union\s+elementary\s+school\s+district|union\s+school\s+district|elementary\s+school\s+district|high\s+school\s+district|joint\s+unified\s+school\s+district|school\s+district|community\s+college(?:\s+district)?|board\s+of\s+education|isd|usd|jusd|uhsd)\b/iu;
 
 const SPECIAL_DISTRICT_RE =
-  /\b(?:water\s+(?:control\s+|conservation\s+)?district|water\s+agency|fresh\s+water\s+supply\s+district|irrigation\s+district|fire\s+protection\s+district|rural\s+fire\s+(?:protection\s+)?district|fire\s+district|emergency\s+services\s+district|hospital\s+district|healthcare\s+district|health\s+care\s+district|health\s+district|sanitary\s+district|sewer\s+district|cemetery\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|reclamation\s+district|levee\s+(?:improvement\s+)?district|dike\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|diking\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|drainage\s+(?:and|&)\s+irrigation(?:\s+improvement)?\s+district|consolidated\s+diking\s+district|dike\s+(?:improvement\s+)?district|diking\s+(?:improvement\s+)?district|drainage\s+(?:improvement\s+)?district|sub-?flood\s+control\s+zone|flood\s+control\s+district|port\s+of\b|port\s+district|harbor\s+district|community\s+services\s+district|public\s+utility\s+district|municipal\s+utility\s+district|utility\s+district|transit\s+district|library\s+district|valley\s+of\s+the\s+tetons\s+library|radio\s*(?:and|&)\s*data\s+district|mosquito\s+(?:abatement|and\s+vector)\s+district|vector\s+control\s+district|resource\s+conservation\s+district|conservation\s+district|soil\s+(?:and|&)\s+water|mud\b|pud\b|csd\b|fpd\b|rpd\b|rcd\b|esd\b|fwsd\b|lid\b)\b/iu;
+  /\b(?:water\s+(?:control\s+|conservation\s+)?district|water\s+agency|fresh\s+water\s+supply\s+district|irrigation\s+district|fire\s+protection\s+district|rural\s+fire\s+(?:protection\s+)?district|fire\s+district|emergency\s+services\s+district|hospital\s+district|medical\s+district|healthcare\s+district|health\s+care\s+district|health\s+district|sanitary\s+district|sewer\s+district|cemetery\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|reclamation\s+district|levee\s+(?:improvement\s+)?district|dike\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|diking\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|drainage\s+(?:and|&)\s+irrigation(?:\s+improvement)?\s+district|consolidated\s+diking\s+district|dike\s+(?:improvement\s+)?district|diking\s+(?:improvement\s+)?district|drainage\s+(?:improvement\s+)?district|sub-?flood\s+control\s+zone|flood\s+control\s+district|watershed(?:\s+district)?|port\s+of\b|port\s+district|harbor\s+district|community\s+services\s+district|public\s+utility\s+district|municipal\s+utility\s+district|utility\s+district|transit\s+district|library\s+district|valley\s+of\s+the\s+tetons\s+library|radio\s*(?:and|&)\s*data\s+district|mosquito\s+(?:abatement|and\s+vector)\s+district|vector\s+control\s+district|resource\s+conservation\s+district|conservation\s+district|soil\s+(?:and|&)\s+water|mud\b|pud\b|csd\b|fpd\b|rpd\b|rcd\b|esd\b|fwsd\b|lid\b)\b/iu;
 
 const STREET_ADDRESS_HEADING_RE =
   /^(?:\d{1,5}\s+[A-Za-z]|p\.?o\.?\s*box\b)|\b(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|pkwy|parkway|trl|trail|suite|ste\.?)\b.*\b\d{5}\b|\b\d{1,5}\s+[A-Za-z][A-Za-z.\s]+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pkwy|parkway)\b/iu;
@@ -1144,10 +1144,10 @@ export type ClassifiedOffice =
     };
 
 const APPOINTED_OR_CLOSING_HEADING_RE =
-  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
+  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|finance\s+director|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
 
 const SEAT_LABEL_RE =
-  /\b((?:trustee\s+)?area\s+[A-Za-z0-9-]+|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+|division\s+[A-Za-z0-9-]+|ward\s+[A-Za-z0-9-]+|zone\s+[A-Za-z0-9-]+|position\s+(?:no\.?\s*)?[A-Za-z0-9-]+|place\s+[A-Za-z0-9-]+|seat\s+[A-Za-z0-9-]+|region\s+[A-Za-z0-9-]+|at[- ]large|no\.?\s*\d+|#\d+)\b/iu;
+  /\b((?:trustee\s+)?area\s+[A-Za-z0-9-]+|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+|division\s+[A-Za-z0-9-]+|ward\s+[A-Za-z0-9-]+|zone\s+[A-Za-z0-9-]+|position\s+(?:no\.?\s*)?[A-Za-z0-9-]+|place\s+[A-Za-z0-9-]+|seat\s+[A-Za-z0-9-]+|region\s+[A-Za-z0-9-]+|pct\.?\s*\d+|precinct\s+(?:no\.?\s*)?\d+|at[- ]large|no\.?\s*\d+|#\d+)\b/iu;
 
 function extractSeatLabel(text: string): string | null {
   const m = SEAT_LABEL_RE.exec(text);
@@ -1189,6 +1189,48 @@ export function classifyOfficeHeading(
     return null;
   }
 
+  const seat = extractSeatLabel(text);
+
+  // Elected board officer titles on school and special districts (e.g. `Pct 2, President`,
+  // `At-Large, Vice President`, `Pct 3, Secretary/Treasurer`, `Board Secretary`,
+  // `Board Vice-Chairman`, `Member, District 1`) unless explicitly excluded by `skipWords`.
+  if (
+    (unitKind === 'school_district' || unitKind === 'special_district') &&
+    !matchesSkipWord(text, skipWords)
+  ) {
+    const strippedBoardOfficer = text
+      .replace(
+        /^(?:pct\.?\s*\d+|precinct\s+(?:no\.?\s*)?\d+|at[- ]large|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+)\s*[,–—-]\s*/iu,
+        '',
+      )
+      .replace(
+        /\s*[,–—-]\s*(?:pct\.?\s*\d+|precinct\s+(?:no\.?\s*)?\d+|at[- ]large|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+)$/iu,
+        '',
+      )
+      .replace(/^board\s+/iu, '')
+      .trim();
+    const boardOfficerMatch =
+      /^(?:(asst\.?\s+|assistant\s+)?(vice[\s-]+)?(president|chair(?:man|woman|person)?)|secretary(?:\s*\/\s*treasurer)?|asst\.?\s+secretary|assistant\s+secretary|member)$/iu.exec(
+        strippedBoardOfficer,
+      );
+    if (boardOfficerMatch !== null) {
+      const role = /^member$/iu.test(strippedBoardOfficer)
+        ? null
+        : normalizeCase(
+            strippedBoardOfficer.replace(/^asst\.?\s+/iu, 'Assistant ').replaceAll('-', ' '),
+          );
+      return unitKind === 'school_district'
+        ? { kind: 'elected', officeTitle: 'Board Member', bodyName: 'School Board', seat, role }
+        : {
+            kind: 'elected',
+            officeTitle: 'Director',
+            bodyName: 'Board of Directors',
+            seat,
+            role,
+          };
+    }
+  }
+
   // Immediate board closing on any appointed/non-elected heading (e.g. `CLERK: (Appointed)`).
   if (
     APPOINTED_OR_CLOSING_HEADING_RE.test(text) ||
@@ -1212,8 +1254,6 @@ export function classifyOfficeHeading(
     return { kind: 'closed', reason: text };
   }
 
-  const seat = extractSeatLabel(text);
-
   // Town Board Chair / Chairperson / Chairman (`CDM-14`), plus bare Chair/Chairman/Chairperson in towns.
   if (
     /^(?:town\s+board\s+chair(?:person|man|woman)?|town\s+chair(?:person|man|woman)?)$/iu.test(
@@ -1231,13 +1271,15 @@ export function classifyOfficeHeading(
     };
   }
 
-  if (/^(?:vice\s+mayor|deputy\s+mayor|mayor\s+pro\s+tem)$/iu.test(text)) {
+  const deputyMayorMatch =
+    /^(vice[\s-]+mayor|deputy[\s-]+mayor|mayor\s+pro[\s-]+tem(?:pore)?)\b/iu.exec(text);
+  if (deputyMayorMatch?.[1] !== undefined) {
     return {
       kind: 'elected',
       officeTitle: 'Councilmember',
       bodyName: unitKind === 'town' ? 'Town Council' : 'City Council',
       seat,
-      role: normalizeCase(text),
+      role: normalizeCase(deputyMayorMatch[1].replaceAll('-', ' ')),
     };
   }
   if (/^mayor\b/iu.test(text)) {
@@ -2582,13 +2624,103 @@ export function parseCountyLocalDirectory(
       asOf: editionDate,
     });
     if (!rowCarriesContact(built)) {
+      if (entry.title_after_name) {
+        const dedupKey = `${unit.kind}|${unit.name.toLowerCase()}|${office.officeTitle.toLowerCase()}|${(office.seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
+        if (seenTitleAfterNameKeys.has(dedupKey)) return;
+        seenTitleAfterNameKeys.add(dedupKey);
+      }
       rows.push(built);
     }
   };
 
+  const seenTitleAfterNameKeys = new Set<string>();
+
   for (let i = 0; i < lines.length; i++) {
     const line = words(lines[i] ?? '');
     if (line === '') continue;
+
+    // Name-above-title directories (`title_after_name: true`): pair each name strictly with the
+    // title on the line below it (or the second pipe-separated column in duplicated desktop tables),
+    // and close the current body at every new heading so titles never bleed to the following person.
+    if (entry.title_after_name) {
+      if (
+        /^[\u25B2\u25BC]|^press\s+the\s+enter\s+key|^\((?:this|\d{4})\s+information\s+is\s+provided\b/iu.test(
+          line,
+        )
+      ) {
+        continue;
+      }
+      const unitHeading = classifyUnitHeading(line, entry.skip_words);
+      if (unitHeading !== null) {
+        if (unitHeading.kind === 'skipped') {
+          currentUnit = null;
+        } else {
+          currentUnit = { name: unitHeading.name, kind: unitHeading.unitKind };
+        }
+        currentOffice = null;
+        pendingTermEnd = null;
+        continue;
+      }
+      if (currentUnit === null) continue;
+      if (line.includes('|')) {
+        const pipeCells = line.split('|').map((c) => words(c));
+        const nameCell = pipeCells[0] ?? '';
+        const titleCell = pipeCells[1] ?? '';
+        if (nameCell !== '' && titleCell !== '') {
+          const cellOffice = classifyOfficeHeading(
+            titleCell,
+            currentUnit.kind,
+            entry.skip_words,
+            entry.state,
+          );
+          if (cellOffice?.kind === 'elected') {
+            emitHolder(currentUnit, cellOffice, nameCell);
+          }
+        }
+        continue;
+      }
+      if (
+        /^(?:board\s+of\s+directors|commissioner'?s\s+court|click\s+the\s+link|all\s+members|each\s+board\s+member|\(this\s+information|\(\d{4}\s+information)/iu.test(
+          line,
+        ) ||
+        /^(?:\d{4}(?:\s+\w+)*|\d{1,5}\s+|p\.?o\.?\s*box|\(\d{3}\)|\d{3}[-.]\d{3}|\S+@\S+|https?:\/\/|www\.)/iu.test(
+          line,
+        )
+      ) {
+        continue;
+      }
+      const selfOffice = classifyOfficeHeading(
+        line,
+        currentUnit.kind,
+        entry.skip_words,
+        entry.state,
+      );
+      if (selfOffice !== null) {
+        continue;
+      }
+      if (i + 1 < lines.length) {
+        const nextLine = words(lines[i + 1] ?? '');
+        const nextUnit = classifyUnitHeading(nextLine, entry.skip_words);
+        if (nextUnit === null && nextLine !== '') {
+          const nextOffice = classifyOfficeHeading(
+            nextLine,
+            currentUnit.kind,
+            entry.skip_words,
+            entry.state,
+          );
+          if (nextOffice?.kind === 'elected') {
+            emitHolder(currentUnit, nextOffice, line);
+            i += 1;
+            continue;
+          }
+          if (nextOffice?.kind === 'closed') {
+            i += 1;
+            continue;
+          }
+        }
+      }
+      continue;
+    }
 
     // Tabular shape (`table` / `voter_report`) with pipe or tab-separated columns.
     if ((entry.shape === 'table' || entry.shape === 'voter_report') && /\t|\|/u.test(line)) {

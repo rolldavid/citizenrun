@@ -66,6 +66,7 @@ import {
   adjustMembers,
   byteOrder,
   mergeScopes,
+  omitUnknownPeopleRows,
   recomputeClaims,
   relinkQuotes,
   stageDates,
@@ -807,13 +808,32 @@ async function assemble(
     loop.voteFixes,
     loop.goneQuotes,
   );
-  const members = adjustMembers(
+  const adjustedMembers = adjustMembers(
     merged.record_body_members,
     merged.roll_calls,
     merged.member_votes,
     applied.memberVotes,
     applied.touchedBodies,
   );
+  const verifiedPeople = omitUnknownPeopleRows(
+    {
+      rollCalls: merged.roll_calls,
+      memberVotes: applied.memberVotes,
+      members: adjustedMembers,
+    },
+    loaded.people.known,
+  );
+  if (verifiedPeople.membersOmitted > 0 || verifiedPeople.votesOmitted > 0) {
+    ctx.log.warn('records.missing_people_omitted', {
+      membersOmitted: verifiedPeople.membersOmitted,
+      votesOmitted: verifiedPeople.votesOmitted,
+      byBody: verifiedPeople.byBody,
+      membersByBody: verifiedPeople.membersByBody,
+      votesByBody: verifiedPeople.votesByBody,
+    });
+  }
+  const members = verifiedPeople.members;
+  const memberVotes = verifiedPeople.memberVotes;
   const claims = recomputeClaims({
     bodies: merged.record_bodies,
     claims: merged.position_claims,
@@ -822,7 +842,7 @@ async function assemble(
       versions: merged.measure_versions,
       labels: applied.labels,
       rollCalls: merged.roll_calls,
-      memberVotes: applied.memberVotes,
+      memberVotes,
       members,
       measures: merged.measures,
       sponsors: merged.measure_sponsors,
@@ -886,7 +906,7 @@ async function assemble(
       measure_labels: visible.measure_labels,
       measure_sponsors: merged.measure_sponsors,
       roll_calls: merged.roll_calls,
-      member_votes: applied.memberVotes,
+      member_votes: memberVotes,
       record_body_members: members,
       position_claims: visible.position_claims,
       person_quotes: quotes,
