@@ -957,7 +957,7 @@ describe('PersonScreenView', () => {
       fixtures.personNonpartisanJudge,
       fixtures.personFusion,
     ]) {
-      draw(vm);
+      drawThatYear(vm);
       const header = screen.getByTestId('person.header');
       const link = within(header).getByTestId('person.office');
       const line = link.closest<HTMLElement>('[dir="auto"]:not([role])') ?? link;
@@ -1089,7 +1089,7 @@ describe('PersonScreenView', () => {
 
   it('the row of the office held says its term, and is never cut', () => {
     setViewport(...COMPACT);
-    draw(fixtures.personTermEnds);
+    drawThatYear(fixtures.personTermEnds);
     openTab('posts');
     const row = screen.getByTestId('person.office-row');
     expect(within(row).getByText('County Treasurer')).toBeTruthy();
