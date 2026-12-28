@@ -261,6 +261,7 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     bodyPageUrl: null,
     contactUrl: null,
     partySelection: null,
+    noDate: null,
     eligibility: null,
     entrenched: null,
     decidedIn: null,
@@ -785,6 +786,66 @@ describe('buildOfficeDetail', () => {
     const detail = buildOfficeDetail(input({ impact }));
     expect(detail.headlineIssue).toEqual(impact.headlineIssue);
     expect(detail.impactInputs).toEqual(impact.impactInputs);
+  });
+
+  describe('why the next election has no date', () => {
+    const WINDOW = { reason: 'window', from: '01-01', to: '02-29' };
+    const LAW = { ...PROOF, rule_citation: 'Fixture Code 1-1' };
+    const said = (stored: unknown, over: Partial<OfficeDetailInput> = {}, meta: object = LAW) =>
+      buildOfficeDetail(
+        input({ row: row({ noDate: stored, fieldMeta: { no_date: meta } }), ...over }),
+      );
+
+    it('is sent with its proof', () => {
+      const detail = said(WINDOW);
+      expect(detail.noDate).toEqual(WINDOW);
+      expect(detail.fieldMeta.noDate).toMatchObject({
+        sourceUrl: PROOF.source_url,
+        quote: PROOF.quote,
+        ruleCitation: 'Fixture Code 1-1',
+      });
+      expect(() => OfficeDetailSchema.parse(detail)).not.toThrow();
+    });
+
+    it('is not sent without a proof, nor when it does not parse', () => {
+      expect(buildOfficeDetail(input({ row: row({ noDate: WINDOW }) })).noDate).toBeNull();
+      const heard: string[] = [];
+      const wrong = input({
+        row: row({
+          noDate: { reason: 'cancelled', from: null, to: null },
+          fieldMeta: { no_date: LAW },
+        }),
+      });
+      const detail = buildOfficeDetail(wrong, (column) => heard.push(column));
+      expect(detail.noDate).toBeNull();
+      expect(detail.fieldMeta.noDate).toBeUndefined();
+      expect(heard).toEqual(['no_date']);
+    });
+
+    it('never stands beside an election that is ahead, or for an office that looks for none', () => {
+      const ahead = {
+        id: '00000000-0000-7000-8000-0000000000e1',
+        electionDate: '2027-11-02',
+        kind: 'general',
+        party: null,
+        electionDateMeta: null,
+      } as unknown as OfficeDetailInput['upcomingElections'][number];
+      for (const over of [
+        { upcomingElections: [ahead] },
+        { nextElectionDetail: ahead as unknown as OfficeDetailInput['nextElectionDetail'] },
+        { summary: summary({ placeholder: true }) },
+        { summary: summary({ retiredAt: '2027-01-01T00:00:00.000Z' }) },
+        { summary: summary({ endedOn: '2026-12-31' }) },
+      ]) {
+        const detail = said(WINDOW, over);
+        expect(detail.noDate).toBeNull();
+        expect(detail.fieldMeta.noDate).toBeUndefined();
+      }
+      const caucus = input({
+        row: row({ noDate: WINDOW, partySelection: 'caucus', fieldMeta: { no_date: LAW } }),
+      });
+      expect(buildOfficeDetail(caucus).noDate).toBeNull();
+    });
   });
 
   it('officeholders carry their proof of since and termEnd as sent', () => {

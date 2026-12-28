@@ -13,6 +13,7 @@ import {
   formatNumber,
   isAbout,
   localDateTimeIn,
+  noDateText,
   officePlace,
   partyLabel,
   payMinimum,
@@ -126,13 +127,26 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
   return parts.join(' ');
 }
 
+/** Why the next vote has no date, with the law or the source that proves it, or that it is not known. */
+function noDateFact(detail: OfficeDetail, t: TFunction): string {
+  const why = noDateText(detail, t, LOCALE);
+  if (why === null) {
+    return escapeHtml(t('common:notKnownYet'));
+  }
+  const url = detail.fieldMeta.noDate?.sourceUrl ?? null;
+  const domain = url === null ? null : sourceDomain(url);
+  return url === null || domain === null
+    ? escapeHtml(why.line)
+    : `${escapeHtml(why.line)} ${heroLink(url, domain, 'os-hero__source')}`;
+}
+
 /** The next vote: its kind and day, the same rule and words as the app's page, with its source. */
 function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
   const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
   const votes = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
   const [vote] = votes;
   if (vote === undefined) {
-    return escapeHtml(t('common:notKnownYet'));
+    return noDateFact(detail, t);
   }
   const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
   const url = vote.election.electionDateMeta?.sourceUrl ?? null;
