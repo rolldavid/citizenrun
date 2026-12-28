@@ -208,7 +208,7 @@ it('counts the days to the closing of filing, and never says they are days to fi
     expect(module.textContent, state.filingStatus).toContain('Closes in 4 days');
     // The first leads as a card, and the ones after it are rows.
     const row = within(module).getAllByRole('link').at(-1);
-    expect(row?.getAttribute('aria-label')).toMatch(/, in 4 days\.$/u);
+    expect(row?.getAttribute('aria-label')).toMatch(/\. 4 days from now\.$/u);
     expect(module.innerHTML, state.filingStatus).not.toMatch(/to file/u);
   }
 });

@@ -631,8 +631,8 @@ export const common = {
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
     ledger: {
-      row_one: '{{office}}, {{line}}, in {{count}} day.',
-      row_other: '{{office}}, {{line}}, in {{count}} days.',
+      row_one: '{{office}}, {{line}}. {{count}} day from now.',
+      row_other: '{{office}}, {{line}}. {{count}} days from now.',
       today: '{{office}}, {{line}}. Today.',
       left_one: 'Closes in {{count}} day',
       left_other: 'Closes in {{count}} days',
