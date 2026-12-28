@@ -1627,6 +1627,53 @@ describe('RunPlanScreenView', () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
+  it('what the calendar already has', { timeout: 15_000 }, () => {
+    const onAdd = vi.fn<(texts: RunCalendarTexts, repeat?: 'changed' | 'all') => void>();
+    const show = (
+      vm: RunPlanViewModel,
+      over: Partial<ReturnType<typeof planOf>['calendar']> = {},
+    ) => {
+      onAdd.mockClear();
+      toasts.shown.length = 0;
+      draw(planWith(vm, { calendar: { ...planOf(vm).calendar, onAdd, ...over } }));
+    };
+    const press = (testID: string): unknown => {
+      fireEvent.click(screen.getByTestId(testID));
+      return onAdd.mock.calls[0]?.[1];
+    };
+
+    // iOS cannot look: it says so before the first press, and Android has no need to.
+    show(fixtures.runPlanOpen);
+    expect(screen.getByTestId('run.calendar-maybe-there').textContent).toBe(
+      'Added these before? Adding them again can make copies.',
+    );
+    show(fixtures.runPlanOpen, { updates: true });
+    expect(screen.queryByTestId('run.calendar-maybe-there')).toBeNull();
+    show(fixtures.runPlanWeb);
+    expect(screen.queryByTestId('run.calendar-maybe-there')).toBeNull();
+
+    show(fixtures.runPlanCalendarPartial, { tally: { added: 2, done: 2, changed: 0, total: 3 } });
+    expect(screen.getByText('2 of 3 added. Try again adds the rest.')).toBeTruthy();
+    expect(press('run.calendar-retry')).toBeUndefined();
+
+    show(fixtures.runPlanCalendarUnchecked);
+    expect(screen.getByText(english('common:device.calendar.unchecked'))).toBeTruthy();
+    expect(press('run.calendar-retry')).toBeUndefined();
+
+    show(fixtures.runPlanCalendarChanged);
+    expect(screen.getByText(/^1 date changed since you added it\./)).toBeTruthy();
+    expect(press('run.calendar-add-changed')).toBe('changed');
+
+    show(fixtures.runPlanCalendarAlready);
+    expect(toasts.shown.map(({ text }) => text)).toEqual(['Already in your calendar.']);
+    expect(press('run.calendar-add-again')).toBe('all');
+    show(fixtures.runPlanCalendarAlready, { updates: true });
+    expect(screen.queryByTestId('run.calendar-add-again')).toBeNull();
+
+    show(fixtures.runPlanOpen, { status: 'updated', updates: true });
+    expect(toasts.shown.map(({ text }) => text)).toEqual(['Updated in your calendar.']);
+  });
+
   it('petition editing', () => {
     vi.useFakeTimers();
     const onSetPetition = vi.fn();

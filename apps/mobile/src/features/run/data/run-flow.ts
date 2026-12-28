@@ -25,7 +25,8 @@ import { getSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
 
-import { forgetDeclaration, forgetRunEvents } from './forget-declaration';
+import { forgetDeclaration } from './forget-declaration';
+import { removeRunDates } from './left-dates';
 
 // What happens between a yes and the plan. The one place in the app that sends E-RUN-01.
 
@@ -81,9 +82,9 @@ const newAsks = new WeakSet<RunAsk>();
 /** Runs whose start was reported already, by the id of the declaration. */
 const reported = new Set<string>();
 
-function forgetRun(run: DeclarationView, client: QueryClient): Promise<void> {
+function forgetRun(run: DeclarationView, client: QueryClient): void {
   unanswered.delete(run.id);
-  return forgetDeclaration(client, {
+  forgetDeclaration(client, {
     declarationId: run.id,
     officeId: run.office.id,
     officeSlug: run.office.slug,
@@ -99,9 +100,9 @@ function forgetUnanswered(left: readonly DeclarationView[], client: QueryClient)
       if (left.some((other) => other.office.id === run.office.id)) {
         // The person runs for the office again, so it stays as it is.
         unanswered.delete(run.id);
-        void forgetRunEvents(run.id);
+        void removeRunDates(run.id);
       } else {
-        void forgetRun(run, client);
+        forgetRun(run, client);
       }
     }
   }
@@ -326,7 +327,7 @@ async function dropOne(
       ask,
       before.filter((other) => !isIt(other)),
     );
-    await forgetRun(run, client);
+    forgetRun(run, client);
     return;
   }
   if (after !== null && !after.some(isIt)) {
@@ -408,7 +409,7 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
       showPlanInstead(ask, declaration, client);
     }
     if (isNew && dropped !== undefined) {
-      await forgetRun(dropped, client);
+      forgetRun(dropped, client);
     } else if (unanswered.size > 0) {
       await readRuns(client);
     }

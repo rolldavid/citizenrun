@@ -55,7 +55,7 @@ export function useWithdrawDeclaration(input: {
         }
         return;
       }
-      await forgetDeclaration(client, { declarationId, officeId, officeSlug });
+      forgetDeclaration(client, { declarationId, officeId, officeSlug });
       inFlight.current = false;
       if (mounted.current) {
         setPending(false);

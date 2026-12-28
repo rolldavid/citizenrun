@@ -18,12 +18,36 @@ export type CalendarEventInput = {
 
 export type CalendarAddOutcome =
   | { kind: 'done'; added: number; updated: number; unchanged: number }
+  /** Some are in the calendar as the plan has them, and `remaining` are not. The same call again does those alone. */
+  | {
+      kind: 'partial';
+      added: number;
+      updated: number;
+      unchanged: number;
+      remaining: readonly CalendarEventKind[];
+      code: CalendarErrorCode;
+    }
+  /** iOS: `changed` were added with another day or other words, and were not added again beside those. */
+  | {
+      kind: 'changed';
+      added: number;
+      unchanged: number;
+      changed: readonly CalendarEventKind[];
+    }
   | { kind: 'denied'; state: PermissionState }
   | { kind: 'unsupported' }
+  /** No event is in the calendar as the plan has it. */
   | { kind: 'failed'; code: CalendarErrorCode };
 
+/** `check_failed`: an event of the app could not be read or corrected, so it may still show old words. */
 export type CalendarErrorCode =
-  'calendar.create_failed' | 'calendar.write_failed' | 'calendar.no_calendar';
+  'calendar.create_failed' | 'calendar.check_failed' | 'calendar.no_calendar';
+
+/** iOS: adds copies the person asked for, of the dates that changed or of all. */
+export type CalendarRepeat = 'changed' | 'all';
+
+/** `left`: some events could not be deleted and wait for finishRemovals. */
+export type CalendarRemoveOutcome = 'removed' | 'left' | 'unsupported';
 
 export interface CalendarModule {
   /** True on phones (one tap); false on the web. */
@@ -32,13 +56,19 @@ export interface CalendarModule {
   readonly updatesSupported: boolean;
   getPermission(): Promise<PermissionState>;
   requestPermission(): Promise<PermissionState>;
-  /** Adds the events. Android: updates an event it added before for the same declaration and kind. Never prompts. */
+  /**
+   * Adds the events. Never prompts. Android: corrects an event it added before for the same declaration
+   * and kind. iOS: leaves out what it added since the app opened, unless `repeat` asks for a copy.
+   */
   addEvents(
     events: readonly CalendarEventInput[],
     ownCalendarName: string,
+    repeat?: CalendarRepeat,
   ): Promise<CalendarAddOutcome>;
   /** Android: deletes the events it added for this declaration (a withdrawal). iOS and web: nothing. */
-  removeDeclarationEvents(declarationId: string): Promise<void>;
+  removeDeclarationEvents(declarationId: string): Promise<CalendarRemoveOutcome>;
+  /** Android: deletes what earlier withdrawals had to leave. iOS and web: nothing. Never prompts and never rejects. */
+  finishRemovals(): Promise<void>;
   /** Web: downloads GET /v1/declarations/:id/calendar.ics (E-CAL-01) through the browser. Phones: 'unsupported'. */
   downloadDeclarationFile(declarationId: string): 'started' | 'unsupported';
   /** The subscribe link to offer for the feed URLs the feed endpoint returned (E-CAL-04, D-172). */

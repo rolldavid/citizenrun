@@ -2,6 +2,7 @@
 import type { FormView } from '@citizenrun/shared';
 
 import type { FormFillValues, FormSource } from '@/platform/pdf';
+import type { CalendarRepeat } from '@/platform/calendar';
 import type { PermissionState } from '@/platform/shared';
 
 export type RunCalendarTexts = {
@@ -10,15 +11,42 @@ export type RunCalendarTexts = {
   byKey: Readonly<Partial<Record<string, { title: string; notes: string }>>>;
 };
 
+/** Which dates the person wants a copy of (iOS). */
+export type RunCalendarRepeat = CalendarRepeat;
+
 export type RunCalendarStatus =
-  'idle' | 'asking' | 'adding' | 'added' | 'denied' | 'blocked' | 'failed';
+  | 'idle'
+  | 'asking'
+  | 'adding'
+  | 'added'
+  | 'updated' // Android: an event there was corrected
+  | 'already' // nothing was missing and nothing differed
+  | 'changed' // iOS: dates added before the change stand in the calendar, and the new ones are not added yet
+  | 'partial' // some are in, the rest are not
+  | 'unchecked' // Android: an event there may still show an old day or hour
+  | 'denied'
+  | 'blocked'
+  | 'failed';
+
+/** What the last add did, for its words. */
+export type RunCalendarTally = {
+  /** New in the calendar. */
+  added: number;
+  /** In the calendar as the plan has them, the new ones with them. */
+  done: number;
+  /** Changed since they were added and not added again (iOS). */
+  changed: number;
+  total: number;
+};
 
 /** 06b's `calendar` member without `events` and `subscribeHref`, which the view-model adds. */
 export type RunCalendarFlow = {
   oneTap: boolean;
   updates: boolean;
   status: RunCalendarStatus;
-  onAdd: (texts: RunCalendarTexts) => void;
+  tally: RunCalendarTally;
+  /** `repeat`: the person was told that a copy joins what the calendar has, and wants it (iOS). */
+  onAdd: (texts: RunCalendarTexts, repeat?: RunCalendarRepeat) => void;
   onDownload: () => void;
 };
 

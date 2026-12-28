@@ -13,6 +13,7 @@ import { Text } from '@/ui/components/text';
 import { showToast } from '@/ui/components/toast';
 import { space } from '@/ui/tokens';
 
+import type { RunCalendarRepeat } from '../view-models/run-plan.types';
 import { presentCalendarMonths, presentCalendarTexts } from './present-run-plan';
 import { UNDER } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
@@ -26,11 +27,17 @@ const FOOTER: ViewStyle = { gap: space.x2, alignItems: 'flex-start' };
  */
 export function useCalendarAddedToast({ data, t }: Pick<BlockProps, 'data' | 't'>): void {
   const { calendar, declaration } = data;
-  const count = calendar.events.length;
   // A plan with no dates draws no calendar, nor does one whose government has ended.
-  const drawn = count > 0 && sentOrNull(declaration.office.endedOn) === null;
-  const added = drawn && calendar.status === 'added';
-  const text = t('common:device.calendar.added', { count });
+  const drawn = calendar.events.length > 0 && sentOrNull(declaration.office.endedOn) === null;
+  const added =
+    drawn &&
+    (calendar.status === 'added' || calendar.status === 'updated' || calendar.status === 'already');
+  const text =
+    calendar.status === 'updated'
+      ? t('common:device.calendar.updated')
+      : calendar.status === 'already'
+        ? t('common:device.calendar.already')
+        : t('common:device.calendar.added', { count: calendar.tally.added });
   // The words of the latest render, so the toast never says what an earlier render held.
   const latest = useRef(text);
   const was = useRef(false);
@@ -55,7 +62,7 @@ export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null 
   if (calendar.events.length === 0) {
     return null;
   }
-  const add = (): void => {
+  const add = (repeat?: RunCalendarRepeat): void => {
     calendar.onAdd(
       presentCalendarTexts(
         {
@@ -65,14 +72,24 @@ export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null 
         },
         t,
       ),
+      repeat,
     );
+  };
+  const tryAgain = {
+    label: t('common:device.tryAgain'),
+    onPress: () => {
+      add();
+    },
+    testID: 'run.calendar-retry',
   };
   const footer = calendar.oneTap ? (
     <Button
       variant="secondary"
       label={t('common:device.calendar.add')}
       busy={calendar.status === 'asking' || calendar.status === 'adding'}
-      onPress={add}
+      onPress={() => {
+        add();
+      }}
       testID="run.calendar-add"
     />
   ) : (
@@ -126,19 +143,74 @@ export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null 
       );
       break;
     case 'failed':
+      outcome = <Notice kind="error" text={t('common:device.calendar.failed')} action={tryAgain} />;
+      break;
+    case 'partial': {
+      const { done, total } = calendar.tally;
       outcome = (
         <Notice
           kind="error"
-          text={t('common:device.calendar.failed')}
+          text={t('common:device.calendar.partial', { done, total })}
+          action={tryAgain}
+        />
+      );
+      break;
+    }
+    case 'unchecked':
+      outcome = (
+        <Notice
+          kind="error"
+          text={t('common:device.calendar.unchecked')}
+          action={tryAgain}
+          stacked
+        />
+      );
+      break;
+    case 'changed': {
+      const count = calendar.tally.changed;
+      outcome = (
+        <Notice
+          kind="warning"
+          text={t('common:device.calendar.changed', { count })}
           action={{
-            label: t('common:device.tryAgain'),
-            onPress: add,
-            testID: 'run.calendar-retry',
+            label: t('common:device.calendar.addChanged', { count }),
+            onPress: () => {
+              add('changed');
+            },
+            testID: 'run.calendar-add-changed',
           }}
+          stacked
+        />
+      );
+      break;
+    }
+    case 'already':
+      // Android sees what the person deleted; iOS cannot, so there the person says it.
+      outcome = calendar.updates ? null : (
+        <Notice
+          kind="info"
+          text={t('common:device.calendar.againNote')}
+          action={{
+            label: t('common:device.calendar.addAgain'),
+            onPress: () => {
+              add('all');
+            },
+            testID: 'run.calendar-add-again',
+          }}
+          stacked
         />
       );
       break;
     case 'idle':
+      // iOS keeps no note of what an earlier opening of the app added.
+      outcome =
+        !calendar.oneTap || calendar.updates ? null : (
+          <Text role="caption" tone="secondary" testID="run.calendar-maybe-there">
+            {t('common:device.calendar.maybeThere')}
+          </Text>
+        );
+      break;
+    case 'updated':
     case 'asking':
     case 'adding':
       break;

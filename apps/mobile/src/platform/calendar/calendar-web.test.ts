@@ -132,7 +132,8 @@ describe('calendar on the web', () => {
         'Fixture deadlines',
       ),
     ).resolves.toEqual({ kind: 'unsupported' });
-    await expect(calendar.removeDeclarationEvents(DECLARATION)).resolves.toBeUndefined();
+    await expect(calendar.removeDeclarationEvents(DECLARATION)).resolves.toBe('unsupported');
+    await expect(calendar.finishRemovals()).resolves.toBeUndefined();
     expect(doc.createElement).not.toHaveBeenCalled();
   });
 

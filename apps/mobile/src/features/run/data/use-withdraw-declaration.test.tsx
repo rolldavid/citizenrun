@@ -111,6 +111,20 @@ describe('useWithdrawDeclaration', () => {
     expect(result.current.errorCode).toBeNull();
   });
 
+  it('leaves although the calendar never answers', async () => {
+    stub.use([{ method: 'DELETE', path: PATH, reply: { kind: 'empty', status: 204 } }]);
+    vi.spyOn(calendar, 'removeDeclarationEvents').mockReturnValue(new Promise(() => undefined));
+    const { result, client } = renderWithdraw();
+    act(() => {
+      result.current.withdraw();
+    });
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE_HREF }]);
+    });
+    expect(cachedViewer(client)).toMatchObject({ running: false });
+    expect(result.current.pending).toBe(false);
+  });
+
   it('a failed withdrawal stays', async () => {
     stub.use([{ method: 'DELETE', path: PATH, reply: apiError(500, 'internal') }]);
     const { result, client } = renderWithdraw();

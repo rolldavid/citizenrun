@@ -8,6 +8,8 @@ import { askToRun, endRun, useRunMoment, useRunOffered } from '@/lib/run-request
 import { useSessionPresence } from '@/lib/session-state';
 import { showToast } from '@/ui/components/toast';
 
+import { useLeftDates } from '../view-models/use-left-dates';
+
 // Loaded when a page with a Run button is quiet, or on the press if that comes first, so the
 // question, the celebration, the drawings of the offices and all that decides when they stand stay
 // off every route's first load.
@@ -34,6 +36,15 @@ export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | nu
   const offered = useRunOffered();
   const present = useSessionPresence() === 'present';
   hostCode.useAhead(offered && present);
+
+  const sayLeft = (): void => {
+    showToast({
+      kind: 'warning',
+      text: t('common:device.calendar.left'),
+      testID: 'run.calendar-left',
+    });
+  };
+  useLeftDates(inPlanSheet ? null : sayLeft);
 
   // The person left before the code was there: nothing opens when they come back.
   useEffect(() => {
