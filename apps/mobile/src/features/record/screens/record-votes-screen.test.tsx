@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -257,13 +257,64 @@ describe('sharing a vote of the list', () => {
     expect(takeShared()).toMatchObject({ type: 'vote', key });
   });
 
-  it('the icon comes into view with the focus of the row', () => {
+  it('the icon comes into view with the focus of the row', async () => {
     openSharing();
     draw(vm);
     const place = screen.getByTestId('votes.row-0-share-place');
     expect(getComputedStyle(place).opacity).toBe('0');
-    fireEvent.focus(screen.getByTestId('votes.row-0-receipt'));
-    expect(getComputedStyle(place).opacity).toBe('1');
+    screen.getByTestId('votes.row-0-receipt').focus();
+    await waitFor(() => {
+      expect(getComputedStyle(place).opacity).toBe('1');
+    });
+  });
+
+  it('out of view it takes no press from the line under it', () => {
+    openSharing();
+    draw(vm);
+    const over = screen.getByTestId('votes.row-0-receipt-over');
+    const place = screen.getByTestId('votes.row-0-share-place');
+    expect(getComputedStyle(over).pointerEvents).toBe('none');
+    expect(getComputedStyle(place).pointerEvents).toBe('none');
+    // A finger that puts the focus on the line brings no icon under itself.
+    document.documentElement.dataset.focus = 'pointer';
+    try {
+      act(() => {
+        screen.getByTestId('votes.row-0-receipt').focus();
+      });
+      expect(getComputedStyle(place).pointerEvents).toBe('none');
+      expect(getComputedStyle(place).opacity).toBe('0');
+    } finally {
+      delete document.documentElement.dataset.focus;
+    }
+  });
+
+  it('two votes on one bill have two names', () => {
+    openSharing();
+    draw(vm);
+    const names = vm.data.votes.items.map((row, index) => {
+      const name = screen
+        .getByTestId(`votes.row-${String(index)}-share`)
+        .getAttribute('aria-label');
+      expect(name).toContain(`Share ${row.measure.identifier}, ${row.motion}, `);
+      return name;
+    });
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('a vote worked out from the result, or held, is not offered', () => {
+    openSharing();
+    for (const model of [fixtures.recordVotesWorkedOut, fixtures.recordVotesHeld]) {
+      const { data } = readyOf(model);
+      draw(model);
+      let without = 0;
+      data.votes.items.forEach((row, index) => {
+        const at = String(index);
+        const cannot = row.option === null || row.voteBasis === 'tally_derived';
+        without += Number(cannot);
+        expect(screen.queryByTestId(`votes.row-${at}-share`) === null, at).toBe(cannot);
+      });
+      expect(without).toBeGreaterThan(0);
+    }
   });
 
   it('while sharing is closed neither stands', () => {

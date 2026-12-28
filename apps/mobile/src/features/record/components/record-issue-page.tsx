@@ -441,9 +441,10 @@ export function RecordIssuePage({
           },
           signedIn: section.report.signedIn,
           supportHref: section.report.supportHref,
-          share: sharesOpen
-            ? voteShare(activeRow, t('common:ui.actions.share'), closeDetail)
-            : section.share === null
+          // A vote that cannot be shared as a card keeps the link to it.
+          share:
+            (sharesOpen ? voteShare(activeRow, t('common:ui.actions.share'), closeDetail) : null) ??
+            (section.share === null
               ? null
               : {
                   label: t('common:ui.actions.share'),
@@ -451,7 +452,7 @@ export function RecordIssuePage({
                     closeDetail();
                     section.share?.onShare(activeRow.itemUrl);
                   },
-                },
+                }),
           testID: ISSUE_TEST_IDS.voteDetail,
         });
 

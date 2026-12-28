@@ -23,6 +23,7 @@ import {
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
+import { openSharing, takeShared } from '@/test/shares';
 import { Text } from '@/ui/components/text';
 import { radius, size, space } from '@/ui/tokens';
 
@@ -501,6 +502,24 @@ describe('RecordIssueScreenView', () => {
       expect(part?.style.paddingRight).toBe(step);
       expect(part?.style.maxWidth).toBe(`${String(size.officeContent + 2 * space.x2)}px`);
     }
+  });
+
+  it('a vote that has no card keeps the link to it while sharing is open', () => {
+    vi.useFakeTimers();
+    openSharing();
+    const vm = readyOf(fixtures.recordIssueVoteUnderReview);
+    const onShare = vi.fn<(url: string) => void>();
+    const { section } = vm.data;
+    draw({
+      ...vm,
+      data: { ...vm.data, section: { ...section, share: { ...section.share, onShare } } },
+    });
+    const at = vm.data.votes.items.findIndex((row) => row.option === null);
+    fireEvent.click(screen.getByTestId(`record.vote-${String(at)}-receipt`));
+    settle();
+    fireEvent.click(screen.getByTestId('record.vote-detail-share'));
+    expect(takeShared()).toBeNull();
+    expect(onShare).toHaveBeenCalledWith(vm.data.votes.items[at]?.itemUrl);
   });
 
   it('the detail sheet opens on receipt press and shows links, reports and share', () => {

@@ -285,6 +285,8 @@ export const record = {
       measure: '{{identifier}} "{{title}}"',
       meta: '{{date, date}} · {{body}}',
       motion: 'Motion: {{motion}}',
+      // Names the share of one vote among others about the same bill: "Share HR 1234, On passage, ...".
+      shareName: '{{identifier}}, {{motion}}, {{date, date}}',
       receipt: 'Official record · {{host}}',
       receiptOpen: 'Sources for this vote',
       measurePage: 'The measure and its labels',
