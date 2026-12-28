@@ -1,25 +1,27 @@
 import { formatNumber } from '@citizenrun/shared';
-import { Suspense, lazy } from 'react';
 import type { JSX } from 'react';
 
+import { onDemand } from '@/lib/on-demand';
 import { Disclosure } from '@/ui/components/disclosure';
 import { Skeleton } from '@/ui/components/skeleton';
 
+import { LatePart } from './late-part';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 
-// The list is asked for when somebody opens it.
-const PastList = lazy(() =>
-  import('./office-past-list').then((parts) => ({ default: parts.OfficePastList })),
-);
+/** The list, which is asked for when somebody opens it. */
+const pastList = onDemand(() => import('./office-past-list'));
 
 /**
- * Who held the office before (D-1166): one closed line under who holds it now, with how many there
- * are, which opens the list. The page draws it only where somebody is on file.
+ * Who held the office before (D-1166): one closed line under who holds it now, with how many terms
+ * are on file, which opens the list. One person can have held it twice, so terms are counted and
+ * not people. The page draws it only where somebody is on file.
  */
 export function OfficePastHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
+  const { total } = data.pastHolders;
   const label = t('office:past.titled', {
-    total: formatNumber(data.pastHolders.total, ctx.locale),
+    count: total,
+    total: formatNumber(total, ctx.locale),
   });
   return (
     <Disclosure
@@ -29,9 +31,13 @@ export function OfficePastHolders({ data, t, ctx }: OfficeBlockProps): JSX.Eleme
       quiet={true}
       testID={OFFICE_TEST_IDS.pastHolders}
     >
-      <Suspense fallback={<Skeleton shape="plainRow" />}>
-        <PastList data={data} t={t} ctx={ctx} />
-      </Suspense>
+      <LatePart
+        source={pastList}
+        waiting={<Skeleton shape="plainRow" />}
+        testID={OFFICE_TEST_IDS.pastHolders}
+      >
+        {({ OfficePastList }) => <OfficePastList data={data} t={t} ctx={ctx} />}
+      </LatePart>
     </Disclosure>
   );
 }

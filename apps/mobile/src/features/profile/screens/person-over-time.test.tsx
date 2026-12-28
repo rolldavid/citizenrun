@@ -80,6 +80,19 @@ describe('the role on the page of a person', () => {
     expect(sheet.getByText('“Carol Wynn, Board president”')).toBeTruthy();
   });
 
+  it('says its age where it was not confirmed since', () => {
+    const roles = rolesOf(fixtures.personFacts).map((line) => ({
+      ...line,
+      source: { ...line.source, checkedOn: '2023-02-03', stale: true, confidence: 'low' as const },
+    }));
+    draw(withData(fixtures.personFacts, { roles }));
+    const duty = screen.getByTestId('person.duty');
+    expect(duty.textContent).toBe('Board president Last confirmed Feb 3, 2023.');
+    expect(duty.getAttribute('aria-label')).toBe('Board president. Last confirmed Feb 3, 2023.');
+    draw(fixtures.personFacts);
+    expect(screen.getByTestId('person.duty').textContent).toBe('Board president');
+  });
+
   it('is nowhere for a person with none', () => {
     draw(fixtures.personOfficeholder);
     expect(screen.queryByTestId('person.duty')).toBeNull();
@@ -88,7 +101,7 @@ describe('the role on the page of a person', () => {
   it('says the most important of several, and the rest after one press', () => {
     draw(fixtures.personFactsLong);
     const duty = screen.getByTestId('person.duty');
-    expect(duty.getAttribute('aria-label')).toBe('Board president · 2\u00a0more');
+    expect(duty.getAttribute('aria-label')).toBe('Board president ·\u00a02\u00a0more');
     fireEvent.click(duty);
     const sheet = within(screen.getByTestId(DEPTH_TEST_IDS.fieldProofSheet));
     expect(sheet.getByText('Clerk of the Pension Board')).toBeTruthy();
@@ -122,7 +135,7 @@ describe('the facts about a person', () => {
     draw(fixtures.personFacts);
     expect(lines()).toEqual([
       'Job: Certified public accountant',
-      'Education: Master of Public Policy, Fixture State University, 2004 · 1\u00a0more',
+      'Education: Master of Public Policy, Fixture State University, 2004 ·\u00a01\u00a0more',
       'Military service: Captain, Fixture Coast Guard Reserve, 2001',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Show 2 more' }));

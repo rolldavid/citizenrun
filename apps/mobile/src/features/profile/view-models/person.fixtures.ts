@@ -1430,6 +1430,34 @@ export const personFacts: PersonViewModel = ready(
   ),
 );
 
+/** The role was read years ago and nobody confirmed it since. */
+export const personRoleStale: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          roles: [
+            {
+              ...BOARD_PRESIDENT,
+              meta: {
+                ...BOARD_PRESIDENT.meta,
+                checkedAt: '2023-02-03T15:00:00.000Z',
+                asOf: '2023-02-03',
+                confidence: 'low',
+                stale: true,
+              },
+            },
+          ],
+        },
+      ],
+      facts: [JOB],
+    },
+    true,
+  ),
+);
+
 /** One fact alone. */
 export const personFactOne: PersonViewModel = ready(dataOf({ ...CAROL_WYNN, facts: [JOB] }, true));
 

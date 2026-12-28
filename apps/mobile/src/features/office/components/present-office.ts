@@ -98,6 +98,7 @@ import {
   presentRunSlot,
   presentSources,
   proofDayWords,
+  roleLineSource,
   rolesLeftOut,
   sheetDayWords,
   sourceDomain,
@@ -2014,6 +2015,8 @@ export type HolderRow = {
   retention: string | null;
   /** That the holder is not in the next race for the seat, over its own footing; null where nothing says so. */
   leaving: SourceLinkProps | null;
+  /** The source of the roles under the name where it was not confirmed since, with its age; else null. */
+  role: SourceLinkProps | null;
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -2474,14 +2477,14 @@ function leavingLine(
   };
 }
 
-/** Where the first role was read, for a row of whose other words no source is known. */
+/** Where the roles under the name were read, for a row of whose other words no source is known. */
 function roleSourceLine(
   roles: readonly RoleLine[],
   t: TFunction,
   ctx: CardContext,
 ): HolderLine | null {
-  const source = roles[0]?.source;
-  if (source === undefined || source.checkedOn === null) {
+  const source = roleLineSource(roles);
+  if (source === null || source.checkedOn === null) {
     return null;
   }
   const read = {
@@ -2533,7 +2536,11 @@ export function presentHolders(
     const duty = presentRoleLine(held, t);
     // The source of the roles is one press from the row: on the person's own page, or behind the
     // line of the row itself where there is no page, or where the row does not say every role.
-    const own = held.length > 0 && (row.href === null || rolesLeftOut(held) > 0);
+    // Roles not confirmed since have a line of their own, which says how old they are: the line of
+    // the name would pass them off as read on its own day.
+    const read = roleSourceLine(held, t, ctx);
+    const old = read?.stale === true ? read : null;
+    const own = old === null && held.length > 0 && (row.href === null || rolesLeftOut(held) > 0);
     const known =
       footing === null || line === null
         ? null
@@ -2542,11 +2549,24 @@ export function presentHolders(
     return {
       leaving: leavingLine(office, holder, t, ctx, page),
       person: duty === null ? row : { ...row, duty },
-      line: known === null ? roleSourceLine(held, t, ctx) : own ? { ...known, alone: true } : known,
+      role:
+        old === null
+          ? null
+          : {
+              confidence: old.confidence,
+              text: t('office:holder.role', { source: old.text }),
+              onPress: () => {
+                page.openProof(presentRoleProof(held, t, ctx, bind));
+              },
+              testID: `${OFFICE_TEST_IDS.holderRole}-${holder.person.id}`,
+            },
+      line: known === null ? (old === null ? read : null) : own ? { ...known, alone: true } : known,
       proof:
         footing !== null
-          ? withRoleSources(footing.proof, held, t, ctx)
-          : held.length === 0
+          ? old === null
+            ? withRoleSources(footing.proof, held, t, ctx)
+            : footing.proof
+          : held.length === 0 || old !== null
             ? null
             : presentRoleProof(held, t, ctx, bind),
       retention:

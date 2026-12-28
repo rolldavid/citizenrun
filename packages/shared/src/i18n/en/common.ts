@@ -38,9 +38,9 @@ export const common = {
   // What a person did over time: the roles in a body, the facts, who held a seat before.
   overTime: {
     joined: '{{head}} · {{next}}',
-    // A space that does not break keeps the number with its word.
-    more_one: '{{count}}\u00a0more',
-    more_other: '{{count}}\u00a0more',
+    // The spaces after the dot do not break: it stays with the number, and the number with its word.
+    andMore_one: '{{head}} ·\u00a0{{count}}\u00a0more',
+    andMore_other: '{{head}} ·\u00a0{{count}}\u00a0more',
     role_one: 'Role',
     role_other: 'Roles',
     // A role in the body of another office than the one the line above names.

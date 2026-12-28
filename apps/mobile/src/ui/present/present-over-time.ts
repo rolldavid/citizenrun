@@ -25,6 +25,24 @@ export function joinDots(parts: readonly string[], t: TFunction): string {
   );
 }
 
+/** The same with how many more there are than the line says; the dot stays with the number. */
+export function dotsAndMore(parts: readonly string[], more: number, t: TFunction): string {
+  const head = joinDots(parts, t);
+  return more === 0 ? head : t('common:overTime.andMore', { head, count: more });
+}
+
+/** The words alone, for two sentences that may differ in their marks and capitals only. */
+const wordsAlone = (text: string): string =>
+  (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ');
+
+/** The quote, or null where it only says again what the sheet has said of it in other marks. */
+export function quoteBeside(quote: string | null, said: readonly (string | null)[]): string | null {
+  return quote !== null &&
+    said.some((line) => line !== null && wordsAlone(line) === wordsAlone(quote))
+    ? null
+    : quote;
+}
+
 /** The roles the one line says, each once, and how many it leaves out. */
 function shownRoles(roles: readonly Pick<RoleLine, 'text'>[]): { shown: string[]; more: number } {
   const texts = [...new Set(roles.map(({ text }) => text))];
@@ -49,9 +67,27 @@ export function presentRoleLine(
   t: TFunction,
 ): string | null {
   const { shown, more } = shownRoles(roles);
-  return shown.length === 0
-    ? null
-    : joinDots(more === 0 ? shown : [...shown, t('common:overTime.more', { count: more })], t);
+  return shown.length === 0 ? null : dotsAndMore(shown, more, t);
+}
+
+/**
+ * The source the line of roles is as old as: of the roles it says, one not confirmed since before
+ * any other, else the one read longest ago. Null for a holder with none.
+ */
+export function roleLineSource(roles: readonly RoleLine[]): LineSource | null {
+  const { shown } = shownRoles(roles);
+  return roles
+    .filter(({ text }) => shown.includes(text))
+    .reduce<LineSource | null>(
+      (oldest, { source }) =>
+        oldest === null ||
+        (source.stale === oldest.stale
+          ? (source.checkedOn ?? '') < (oldest.checkedOn ?? '')
+          : source.stale)
+          ? source
+          : oldest,
+      null,
+    );
 }
 
 /** One source of a sheet, with what stands over its quote. */
@@ -60,12 +96,14 @@ export function sourceOfLine(
   said: string | null,
   t: TFunction,
   ctx: ProofCtx,
+  /** What the sheet says of it in another place: its head, or the first words of `said`. */
+  alsoSaid: readonly string[] = [],
 ): ProofSource {
   return {
     publisher:
       source.host ?? (source.withheld ? t('common:proof.withheld') : t('common:overTime.noLink')),
     url: source.url,
-    quote: source.quote,
+    quote: quoteBeside(source.quote, [said, ...alsoSaid]),
     checked:
       source.checkedOn === null
         ? t('common:overTime.checkedNotKnown')
@@ -138,7 +176,7 @@ function roleSources(
   ctx: ProofCtx,
 ): ProofSource[] {
   return roles.flatMap((role) => [
-    sourceOfLine(role.source, saidOfRole(role, named, t, ctx), t, ctx),
+    sourceOfLine(role.source, saidOfRole(role, named, t, ctx), t, ctx, [role.text]),
     ...(role.pay === null
       ? []
       : [

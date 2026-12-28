@@ -126,7 +126,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         label={ended ? t('office:section.holdersLast') : t('office:section.holders')}
       />
       <View style={people === 0 ? null : ROWS}>
-        {holders.slice(0, fold.shown).map(({ person: row, retention, leaving }, index) => {
+        {holders.slice(0, fold.shown).map(({ person: row, retention, leaving, role }, index) => {
           const source = sources.own[index] ?? null;
           const reported = cash[index] ?? null;
           const holder = data.officeholders[index]?.holder;
@@ -142,6 +142,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
                 </View>
               )}
               {leaving === null ? null : <SourceLink {...leaving} />}
+              {role === null ? null : <SourceLink {...role} />}
               {source === null ? null : <SourceLink {...source} />}
               {holder === undefined ? null : (
                 <TrackRecordBlock

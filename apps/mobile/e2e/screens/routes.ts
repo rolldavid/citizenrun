@@ -4676,6 +4676,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-person-role-stale',
+    path: '/dev/screens/c-slug/personRoleStale',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-person-facts-long',
     path: '/dev/screens/c-slug/personFactsLong',
     auth: 'none',
@@ -8635,6 +8640,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-roles',
     path: '/dev/screens/office-slug/officeRoles',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-roles-stale',
+    path: '/dev/screens/office-slug/officeRolesStale',
     auth: 'none',
   },
   {

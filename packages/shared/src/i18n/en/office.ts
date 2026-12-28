@@ -159,6 +159,8 @@ export const office = {
     terms: 'Terms: {{source}}',
     termsSome: '{{count}} of {{total}} terms: {{source}}',
     parties: 'Parties: {{source}}',
+    // Under one row, where what the holder does inside the body was not confirmed for long.
+    role: 'Role: {{source}}',
     partiesSome: '{{count}} of {{total}} parties: {{source}}',
     people_one: '{{count}} person',
     people_other: '{{count}} people',
@@ -175,11 +177,13 @@ export const office = {
   // name the person, who may have come earlier and left later.
   past: {
     title: 'Past holders',
-    titled: 'Past holders · {{total}}',
-    people_one: '{{total}} person',
-    people_other: '{{total}} people',
+    // Terms and not people: one person can have held the office twice.
+    titled_one: 'Past holders · {{total}} term',
+    titled_other: 'Past holders · {{total}} terms',
+    terms_one: '{{total}} term',
+    terms_other: '{{total}} terms',
     // While the list is not whole: how many of them the sources below are for.
-    peopleSome: '{{shown}} of {{total}} people',
+    termsSome: '{{shown}} of {{total}} terms',
     range: '{{from}} to {{to}}',
     until: 'until {{year}}',
     from: 'from {{year}}',
@@ -192,6 +196,7 @@ export const office = {
     showAll: 'Show all {{total}}',
     showMore: 'Show more',
     failed: "The rest didn't load.",
+    offline: 'No connection. The rest loads when you are back online.',
   },
   // Why a seat has no name, in place of "Holder not known yet". A date is a day, a month or a year.
   unnamed: {

@@ -99,7 +99,7 @@ describe('the sources of the past holders', () => {
     );
     expect(proof).toMatchObject({
       label: 'Past holders',
-      value: '2 of 34 people',
+      value: '2 of 34 terms',
       confidence: null,
     });
     expect(proof.sources).toEqual([
@@ -120,6 +120,33 @@ describe('the sources of the past holders', () => {
     expect(source?.quote).toBeNull();
     expect(source?.value).toBe(
       'A · 2015 to 2019\n“A, 2015-2019”\n\nB · 2015 to 2019\n“B, 2015-2019”',
+    );
+  });
+
+  it('leave out a quote that only says the line above it again', () => {
+    const own = (name: string, quote: string): PastHolderEntry =>
+      entry(name, { source: { ...SOURCE, quote } });
+    const [two] = presentPastProof(
+      past([own('A', '“A”, 2015 to 2019'), own('B', 'B, sheriff')]),
+      t,
+      ctx,
+      bind,
+    ).sources;
+    expect(two?.value).toBe('A · 2015 to 2019\n\nB · 2015 to 2019\n“B, sheriff”');
+    const [one] = presentPastProof(past([own('A', 'A, 2015 to 2019')]), t, ctx, bind).sources;
+    expect(one).toMatchObject({ quote: null, value: 'A · 2015 to 2019' });
+  });
+
+  it('count the terms: one person can have held the office twice', () => {
+    const twice = past([entry('A'), entry('A', { key: 'again', from: '2003', to: '2007' })]);
+    expect(presentPastProof(twice, t, ctx, bind).value).toBe('2 terms');
+    expect(presentPastProof(past([entry('A')]), t, ctx, bind).value).toBe('1 term');
+  });
+
+  it('say nothing of a way into the seat this version does not know', () => {
+    const chosen = 'drawn_by_lot' as unknown as PastHolderEntry['chosen'];
+    expect(presentPastProof(past([entry('A', { chosen })]), t, ctx, bind).sources[0]?.value).toBe(
+      'A · 2015 to 2019',
     );
   });
 

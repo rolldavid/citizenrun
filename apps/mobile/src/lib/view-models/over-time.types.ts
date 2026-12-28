@@ -56,7 +56,7 @@ export type PastHolderEntry = {
 /** Block "Who held it before": closed at first; no block when `total` is 0. */
 export type PastHolders = {
   entries: readonly PastHolderEntry[]; // the newest first
-  total: number;
+  total: number; // the terms on file; once all are here, the entries themselves
   onShowMore: (() => void) | null; // the next page; null once all are here
-  more: 'idle' | 'loading' | 'failed'; // the page asked for last; after 'failed' onShowMore asks again
+  more: 'idle' | 'loading' | 'failed' | 'offline'; // the page asked for last; after 'failed' onShowMore asks again, 'offline' reads on by itself
 };

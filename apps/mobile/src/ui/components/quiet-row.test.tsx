@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { QuietRow } from './quiet-row';
 import type { QuietRowProps } from './quiet-row';
@@ -40,6 +40,20 @@ describe('C-QuietRow', () => {
     expect(draw(STATES.hover).getAttribute('aria-label')).toBe(
       'Military service Captain, Fixture Coast Guard Reserve, 2001',
     );
+  });
+
+  it('has its age under its words where it is given one', () => {
+    const row = draw(STATES.lineNote);
+    expect(row.textContent).toBe('Board president Last confirmed Feb 3, 2023.');
+    expect(row.getAttribute('aria-label')).toBe('Board president. Last confirmed Feb 3, 2023.');
+  });
+
+  it('is a full target high as a line, over its own side of the room it is given', () => {
+    for (const state of [STATES.line, STATES.lineNote]) {
+      const reach = (draw(state).firstElementChild as HTMLElement).style;
+      expect(reach.position).toBe('absolute');
+      expect(-Number.parseFloat(reach.top)).toBe(space.x1);
+    }
   });
 
   it('opens its source on a press', () => {

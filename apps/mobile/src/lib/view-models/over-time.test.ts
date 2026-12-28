@@ -143,6 +143,17 @@ describe('the lines of what a person did over time', () => {
     ).toMatchObject({ href: '/c/kim-fixture', days: 'term', from: '2015-01-01', next: null });
   });
 
+  it('take the days as those of lists unless a source is known to state the term', () => {
+    const daysOf = (basis: string) =>
+      pastHolderEntry({ ...HOLDER, basis: basis as PastHolderView['basis'] }).days;
+    expect(['seat', 'register', 'list_editions', 'a later word'].map(daysOf)).toEqual([
+      'term',
+      'term',
+      'listed',
+      'listed',
+    ]);
+  });
+
   it('are none in an answer from before they were sent', () => {
     expect(roleLinesOf(undefined)).toEqual([]);
     expect(factLinesOf(undefined)).toEqual([]);

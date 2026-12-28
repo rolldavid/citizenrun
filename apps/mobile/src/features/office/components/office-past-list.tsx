@@ -69,6 +69,10 @@ export function OfficePastList({ data, t, ctx }: OfficeBlockProps): JSX.Element 
   // The place of the first row the press brings; null until somebody asks for more.
   const [landing, setLanding] = useState<number | null>(null);
   const landed = useRef<ViewInstance>(null);
+  // What was asked for without a connection comes by itself, maybe much later: it takes no focus.
+  if (more === 'offline' && landing !== null) {
+    setLanding(null);
+  }
   const arrived = landing !== null && rows.length > landing;
   useEffect(() => {
     if (arrived && landed.current !== null) focusTarget(landed.current);
@@ -90,11 +94,13 @@ export function OfficePastList({ data, t, ctx }: OfficeBlockProps): JSX.Element 
       </RowsCard>
       {onShowMore === null ? null : (
         <View style={MORE}>
-          {more === 'failed' ? (
-            <Text role="caption" tone="secondary">
-              {t('office:past.failed')}
-            </Text>
-          ) : null}
+          <View role="status" aria-live="polite">
+            {more === 'failed' || more === 'offline' ? (
+              <Text role="caption" tone="secondary">
+                {more === 'failed' ? t('office:past.failed') : t('office:past.offline')}
+              </Text>
+            ) : null}
+          </View>
           <Button
             variant="secondary"
             size="sm"

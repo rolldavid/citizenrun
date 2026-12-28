@@ -28,6 +28,15 @@ export const STATES = {
     onPress: press,
     testID: 'gallery.quiet-row-line',
   },
+  // Under it how old it is, where nobody confirmed it since.
+  lineNote: {
+    label: null,
+    text: 'Board president',
+    note: 'Last confirmed Feb 3, 2023.',
+    form: 'line',
+    onPress: press,
+    testID: 'gallery.quiet-row-line-note',
+  },
   hover: {
     label: 'Military service',
     text: 'Captain, Fixture Coast Guard Reserve, 2001',

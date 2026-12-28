@@ -1,4 +1,5 @@
 import type { OfficeDetail, PastHolderView } from '@citizenrun/shared';
+import { onlineManager } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -48,6 +49,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  onlineManager.setOnline(true);
   vi.unstubAllGlobals();
 });
 
@@ -103,6 +105,50 @@ describe('useOfficePastHolders', () => {
     expect(stub.requests.map((request) => request.query.cursor)).toEqual(['after-10', 'after-30']);
     // The most one answer holds: most lists stand whole after one press.
     expect(stub.requests[0]?.query.limit).toBe('50');
+  });
+
+  it('counts the rows once the whole list is here', async () => {
+    // Two were taken down since the office was read.
+    const office = officeOf(34, 'after-10');
+    stub.use([
+      {
+        method: 'GET',
+        path: PATH,
+        reply: () => json(200, { items: holders(11, 22), nextCursor: null }),
+      },
+    ]);
+    const hook = renderHookWithClient(() => useOfficePastHolders(office));
+    expect(hook.result.current.total).toBe(34);
+    press(hook);
+    await waitFor(() => {
+      expect(hook.result.current.entries).toHaveLength(32);
+    });
+    expect(hook.result.current).toMatchObject({ total: 32, onShowMore: null });
+  });
+
+  it('says that it waits for a connection, and reads on when there is one', async () => {
+    onlineManager.setOnline(false);
+    stub.use([
+      {
+        method: 'GET',
+        path: PATH,
+        reply: () => json(200, { items: holders(11, 2), nextCursor: null }),
+      },
+    ]);
+    const office = officeOf(12, 'after-10');
+    const hook = renderHookWithClient(() => useOfficePastHolders(office));
+    expect(hook.result.current.more).toBe('idle');
+    press(hook);
+    await waitFor(() => {
+      expect(hook.result.current.more).toBe('offline');
+    });
+    expect(stub.requests).toEqual([]);
+    act(() => {
+      onlineManager.setOnline(true);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.entries).toHaveLength(12);
+    });
   });
 
   it('keeps the first ten after a failure, and a press tries again', async () => {

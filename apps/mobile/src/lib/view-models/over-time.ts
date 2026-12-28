@@ -94,7 +94,8 @@ export function pastHolderEntry(holder: PastHolderView): PastHolderEntry {
     seatLabel: holder.seatLabel,
     from: holder.firstListed,
     to: holder.lastListed,
-    days: holder.basis === 'list_editions' ? 'listed' : 'term',
+    // A basis of a later version is not known to state the term.
+    days: holder.basis === 'seat' || holder.basis === 'register' ? 'term' : 'listed',
     chosen: holder.chosen,
     source: sourceOf(holder),
     next: holder.nextListed === null ? null : { on: holder.nextListed, url: nextLink?.url ?? null },

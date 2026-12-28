@@ -3884,6 +3884,34 @@ export const officeRoles: OfficeViewModel = ready({
   pastHolders: { ...firstPastHolders(rolesBoardData.office), onShowMore: noop },
 });
 
+/** The first of the roles was read years ago and nobody confirmed it since. */
+export const officeRolesStale: OfficeViewModel = (() => {
+  const board = ROLES_BOARD.map((each, place) =>
+    place > 0
+      ? each
+      : {
+          ...each,
+          roles: [
+            role('Board president', {
+              role: 'presiding',
+              meta: {
+                ...proof('https://wrencounty.example/board/roster', 'Carol Wynn, Board president'),
+                checkedAt: '2023-02-03T15:00:00.000Z',
+                asOf: '2023-02-03',
+                confidence: 'low' as const,
+                stale: true,
+              },
+            }),
+          ],
+        },
+  );
+  return ready({
+    ...rolesBoardData,
+    office: { ...rolesBoardData.office, officeholders: board },
+    officeholders: entriesOf(board),
+  });
+})();
+
 /** Every past holder on show, after "Show all". */
 export const officePastAll: OfficeViewModel = ready({
   ...rolesBoardData,

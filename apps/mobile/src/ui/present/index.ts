@@ -58,6 +58,7 @@ export type { PositionBind, PositionContext } from './present-position';
 export {
   presentRoleLine,
   presentRoleProof,
+  roleLineSource,
   rolesLeftOut,
   withRoleSources,
 } from './present-over-time';

@@ -64,7 +64,7 @@ describe('what is known of a person beside the office', () => {
   it('is short: what does not fit a line is counted', () => {
     expect(textOf(fact('job', ['Farmer', 'Insurance agent']))).toBe('Farmer · Insurance agent');
     const long = Array.from({ length: 6 }, (_none, n) => `A job of some twenty l${String(n)}`);
-    expect(textOf(fact('job', long))).toBe(`${long.slice(0, 3).join(' · ')} · 3\u00a0more`);
+    expect(textOf(fact('job', long))).toBe(`${long.slice(0, 3).join(' · ')} ·\u00a03\u00a0more`);
     const one = 'x'.repeat(160);
     expect(textOf(fact('job', [one])), 'the first always stands whole').toBe(one);
   });
@@ -74,12 +74,9 @@ describe('what is known of a person beside the office', () => {
     expect(textOf(fact('official_evaluation', said, { issuer: 'Fixture Bar', year: 2024 }))).toBe(
       'Fixture Bar, 2024: Recommended for retention',
     );
-    expect(textOf(fact('official_evaluation', said))).toBe(
-      'wrencounty.example: Recommended for retention',
-    );
-    expect(
-      about(fact('official_evaluation', said, { source: { ...SOURCE, url: null, host: null } })),
-    ).toEqual([]);
+    // The site it stands on is not who made it.
+    expect(about(fact('official_evaluation', said))).toEqual([]);
+    expect(about(fact('official_evaluation', said, { issuer: ' ' }))).toEqual([]);
   });
 
   it('opens every fact of its kind with who states it, the quote and the day', () => {
@@ -108,6 +105,14 @@ describe('what is known of a person beside the office', () => {
         value: 'Bookkeeper · Stated on the ballot',
       }),
     ]);
+  });
+
+  it('leaves out a quote that only says the fact again', () => {
+    const quoteOf = (quote: string): string | null | undefined =>
+      about(fact('job', ['Farmer', 'Bookkeeper'], { source: { ...SOURCE, quote } }))[0]?.proof
+        .sources[0]?.quote;
+    expect(quoteOf('farmer, bookkeeper')).toBeNull();
+    expect(quoteOf('Farmer and bookkeeper in Wren')).toBe('Farmer and bookkeeper in Wren');
   });
 
   it('says of one fact only who states it: its words head the sheet', () => {

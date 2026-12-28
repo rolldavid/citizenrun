@@ -22,7 +22,7 @@ export function useOfficePastHolders(
   // Where the reading on began; another office, or a new list of this one, starts over.
   const [readFrom, setReadFrom] = useState<string | null>(null);
   const active = office !== null && from !== null && readFrom === from;
-  const { data, hasNextPage, isError, isFetching, fetchNextPage, refetch } =
+  const { data, hasNextPage, isError, isFetching, isPaused, fetchNextPage, refetch } =
     useListOfficePastHoldersInfinite<InfiniteData<PastHolderPage, string | undefined>, Error>(
       office?.id ?? '',
       { limit: PAST_PAGE, ...(from === null ? {} : { cursor: from }) },
@@ -57,10 +57,19 @@ export function useOfficePastHolders(
       }
     };
   }
+  let more: PastHolders['more'] = 'idle';
+  if (active && isPaused) {
+    more = 'offline';
+  } else if (active && isFetching) {
+    more = 'loading';
+  } else if (active && isError) {
+    more = 'failed';
+  }
   return {
     entries,
-    total: first?.count ?? 0,
+    // Somebody can be taken down between two answers: a list that is whole is as long as it is.
+    total: onShowMore === null ? entries.length : (first?.count ?? 0),
     onShowMore,
-    more: !active ? 'idle' : isFetching ? 'loading' : isError ? 'failed' : 'idle',
+    more,
   };
 }

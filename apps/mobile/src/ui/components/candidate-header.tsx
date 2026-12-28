@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { space } from '@/ui/tokens';
+import { space, z } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { useLargerText } from './crowded-beside';
@@ -44,6 +44,10 @@ const TOP: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: sp
 const TOP_WIDE: ViewStyle = { ...TOP, gap: space.x6 };
 const INFO: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
 const INFO_WIDE: ViewStyle = { ...INFO, gap: space.x2 };
+// The target of the duty reaches down over the caption under it, which nobody presses; where there
+// is none it keeps that room free.
+const DUTY: ViewStyle = { zIndex: z.sticky };
+const DUTY_LAST: ViewStyle = { ...DUTY, marginBottom: space.x4 };
 // The tag goes under a name that fills the line.
 const NAME_ROW: ViewStyle = {
   flexDirection: 'row',
@@ -145,7 +149,9 @@ export function CandidateHeader({
             {compact || !alone ? null : <View style={ALONE}>{more}</View>}
           </View>
           {line}
-          {duty}
+          {duty === null ? null : (
+            <View style={meta === null && notes.length === 0 ? DUTY_LAST : DUTY}>{duty}</View>
+          )}
           {meta === null ? null : (
             <Text role="meta" tone="secondary">
               {meta}

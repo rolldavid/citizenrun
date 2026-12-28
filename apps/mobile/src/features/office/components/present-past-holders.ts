@@ -5,7 +5,7 @@ import type { LineSource, PastHolderEntry, PastHolders } from '@/lib/view-models
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import { formatList } from '@/ui/present/list';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
-import { joinDots, proofOfLines, sourceOfLine } from '@/ui/present/present-over-time';
+import { joinDots, proofOfLines, quoteBeside, sourceOfLine } from '@/ui/present/present-over-time';
 import { sourceDomain } from '@/ui/present/present-sources';
 import { oldestCheck, proofDayWords } from '@/ui/present/proof-day';
 import type { ProofCtx } from '@/ui/present/proof-day';
@@ -73,6 +73,18 @@ export function presentPastHolders(
   });
 }
 
+/** How they came into the seat; null where it is not known, or a word a later server sends. */
+function chosenWords(chosen: PastHolderEntry['chosen'], t: TFunction): string | null {
+  switch (chosen) {
+    case 'elected':
+      return t('office:past.elected');
+    case 'appointed':
+      return t('office:past.appointed');
+    default:
+      return null;
+  }
+}
+
 /** What a sheet says of one person: the name, how they came into the seat, and the exact days. */
 function saidOf(entry: PastHolderEntry, t: TFunction, ctx: ProofCtx): string {
   const { from, to, days, chosen, name } = entry;
@@ -85,11 +97,8 @@ function saidOf(entry: PastHolderEntry, t: TFunction, ctx: ProofCtx): string {
       : from === null
         ? t('office:past.until', { year: day(to) })
         : t('office:past.range', { from: day(from), to: day(to) });
-  const how =
-    chosen === null
-      ? []
-      : [chosen === 'elected' ? t('office:past.elected') : t('office:past.appointed')];
-  return joinDots([name, term, ...how], t);
+  const how = chosenWords(chosen, t);
+  return joinDots([name, term, ...(how === null ? [] : [how])], t);
 }
 
 /** The people one page names: a line each, with the words of the page where they differ by person. */
@@ -97,8 +106,8 @@ function namedOn(people: readonly PastHolderEntry[], t: TFunction, ctx: ProofCtx
   const together = new Set(people.map(({ source }) => source.quote)).size === 1;
   return people
     .map((entry) => {
-      const { quote } = entry.source;
       const said = saidOf(entry, t, ctx);
+      const quote = quoteBeside(entry.source.quote, [said]);
       return together || quote === null
         ? said
         : `${said}\n${t('common:ui.sources.quote', { quote })}`;
@@ -136,11 +145,11 @@ export function presentPastProof(
       label: t('office:past.title'),
       value:
         entries.length < total
-          ? t('office:past.peopleSome', {
+          ? t('office:past.termsSome', {
               shown: formatNumber(entries.length, ctx.locale),
               total: formatNumber(total, ctx.locale),
             })
-          : t('office:past.people', { count: total, total: formatNumber(total, ctx.locale) }),
+          : t('office:past.terms', { count: total, total: formatNumber(total, ctx.locale) }),
     },
     [
       ...[...pages.values()].flatMap((people) => {

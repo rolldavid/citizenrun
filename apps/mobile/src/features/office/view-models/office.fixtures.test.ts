@@ -31,6 +31,7 @@ describe('the office fixtures', () => {
         'officePastListed',
         'officePastLoading',
         'officeRoles',
+        'officeRolesStale',
         'officeGaps',
         'officeError',
         'officeOffline',

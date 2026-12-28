@@ -1,0 +1,61 @@
+import { onlineManager } from '@tanstack/react-query';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import type { JSX } from 'react';
+import { Text } from 'react-native';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { onDemand } from '@/lib/on-demand';
+import { renderWithProviders } from '@/test/render';
+
+import { LatePart } from './late-part';
+
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an interface icon loads no asset');
+  },
+}));
+
+type Parts = { words: string };
+
+function draw(load: () => Promise<Parts>): void {
+  cleanup();
+  const source = onDemand(load);
+  const Page = (): JSX.Element => (
+    <LatePart source={source} waiting={<Text>waiting</Text>} testID="late">
+      {({ words }) => <Text>{words}</Text>}
+    </LatePart>
+  );
+  renderWithProviders(<Page />);
+}
+
+afterEach(() => {
+  onlineManager.setOnline(true);
+});
+
+describe('a part of a block whose code comes when it is opened', () => {
+  it('waits in its own place, then stands', async () => {
+    draw(() => Promise.resolve({ words: 'the list' }));
+    expect(screen.getByText('waiting')).toBeTruthy();
+    expect(await screen.findByText('the list')).toBeTruthy();
+    expect(screen.queryByText('waiting')).toBeNull();
+  });
+
+  it('says in its own place that it did not load, and loads after a press', async () => {
+    const load = vi.fn<() => Promise<Parts>>();
+    load.mockRejectedValueOnce(new Error('the file did not come'));
+    load.mockResolvedValue({ words: 'the list' });
+    draw(load);
+    expect(await screen.findByText("This didn't load.")).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('the list')).toBeTruthy();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('says that there is no connection where that is why', async () => {
+    onlineManager.setOnline(false);
+    draw(() => Promise.reject(new Error('no connection')));
+    expect(await screen.findByText('No connection.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+});

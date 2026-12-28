@@ -17,7 +17,9 @@ export type QuietRowProps = {
   /** What kind of fact it is, before its words; null where the words say it. */
   label: string | null;
   text: string;
-  /** What a screen reader hears; without it the label and the words. */
+  /** One line under the words, as "Last confirmed Feb 3, 2023."; null or left out for none. */
+  note?: string | null;
+  /** What a screen reader hears; without it the label, the words and the note. */
   name?: string;
   /** Default 'row': a full target high. 'line': as high as its words, for one line among others. */
   form?: 'row' | 'line';
@@ -34,6 +36,8 @@ const LINE: ViewStyle = {
   maxWidth: '100%',
   gap: space.x1,
 };
+// The line over it in a header holds a link: what the target lacks it takes below, over words alone.
+const LINE_ROOM = { top: space.x1 };
 const LINE_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
 const ROW: ViewStyle = {
   flexDirection: 'row',
@@ -51,29 +55,32 @@ const LABEL: ViewStyle = { width: size.target * 3 };
  * C-QuietRow: one short fact in calm type, one press from its source. What kind of fact it is stands
  * over its words in the quieter tone, and beside them where the window is wide. It fills no ground of
  * its own but under a pointer or a finger, and its words wrap where they are long. As a 'line' it is
- * the words alone with a small chevron right after them.
+ * the words alone with a small chevron right after them, and its target reaches below it.
  */
 export function QuietRow({
   label,
   text,
+  note = null,
   name,
   form = 'row',
   onPress,
   testID,
 }: QuietRowProps): JSX.Element {
-  const drawn = useLineTarget('caption', 'text');
+  const oneLine = useLineTarget('caption', 'text');
   const layout = useBreakpoint();
   const larger = useLargerText();
   const line = form === 'line';
+  const drawn = { ...oneLine, height: oneLine.height * (note === null ? 1 : 2) };
+  const words = note === null ? text : `${text}. ${note}`;
   const beside = !line && label !== null && layout.breakpoint !== 'compact' && !larger;
   return (
     <Pressable
       role="button"
-      label={name ?? (label === null ? text : `${label} ${text}`)}
+      label={name ?? (label === null ? words : `${label} ${words}`)}
       hover="fill"
       feedback="fill"
       outset={ROW_OUTSET}
-      {...(line ? { drawn } : {})}
+      {...(line ? { drawn, room: LINE_ROOM } : {})}
       onPress={onPress}
       testID={testID}
     >
@@ -89,6 +96,14 @@ export function QuietRow({
           {label === null ? null : <WordSpace />}
           <View style={beside ? WORDS : null}>
             <Text role="caption">{text}</Text>
+            {note === null ? null : (
+              <>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {note}
+                </Text>
+              </>
+            )}
           </View>
         </View>
         <Icon name="chevronRight" size="small" tone="secondary" />

@@ -244,6 +244,7 @@ describe("a person's page fixtures", () => {
         'personFactOne',
         'personFacts',
         'personFactsLong',
+        'personRoleStale',
         'personFirstRace',
         'personNameAged',
         'personNameResult',

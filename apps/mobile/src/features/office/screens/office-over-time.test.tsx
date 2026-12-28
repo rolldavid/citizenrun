@@ -100,7 +100,7 @@ describe('the role of a holder', () => {
     expect(holders.map((row) => row.getAttribute('aria-label'))).toEqual([
       'Carol Wynn. Board president. Seat 1 · Holder since 2019. Democratic',
       'Ada Ferreira. Vice president · Chair of the Budget Committee. Seat 2 · Holder since 2021. Republican',
-      'Ben Holloway. Majority leader · 2\u00a0more. Seat 3 · Holder since 2023. Democratic',
+      'Ben Holloway. Majority leader ·\u00a02\u00a0more. Seat 3 · Holder since 2023. Democratic',
     ]);
   });
 
@@ -124,8 +124,26 @@ describe('the role of a holder', () => {
       'Clerk of the Joint Committee on Water, Sewers and the Lower Alder Reservoir',
     ]) {
       expect(sheet.getByText(words)).toBeTruthy();
-      expect(sheet.getByText(`“${words}”`)).toBeTruthy();
+      // The page says the same words: they are not said twice.
+      expect(sheet.queryByText(`“${words}”`)).toBeNull();
     }
+  });
+
+  it('has a line of its own, with its age, where it was not confirmed since', () => {
+    draw(fixtures.officeRolesStale);
+    // The names stay together on one line, which says nothing of the old role.
+    expect(screen.getByTestId('office.holder-sources-1').textContent).toContain('Checked today');
+    const lines = screen.getAllByTestId(/^office\.holder-role-/u);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.textContent).toMatch(
+      /Role: wrencounty\.example\. Last confirmed Feb\s3, 2023\.$/u,
+    );
+    expect(lines[0]?.getAttribute('aria-label')).toMatch(/^Low confidence/u);
+    fireEvent.click(lines[0] as HTMLElement);
+    const sheet = within(screen.getByTestId('office.proof-sheet'));
+    expect(sheet.getByRole('heading', { name: 'Board president' })).toBeTruthy();
+    expect(sheet.getByText('Last confirmed Feb 3, 2023, not confirmed since')).toBeTruthy();
+    expect(sheet.getByText('Low confidence')).toBeTruthy();
   });
 
   it('has a line for its source where nothing else of the row has one', () => {
@@ -150,7 +168,7 @@ describe('the past holders', () => {
   it('are one closed line with their number, under who holds it now', () => {
     draw(fixtures.officeRoles);
     const line = screen.getByTestId(LINE);
-    expect(line.getAttribute('aria-label')).toBe('Past holders · 34');
+    expect(line.getAttribute('aria-label')).toBe('Past holders · 34 terms');
     expect(line.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByTestId('office.past-holder-1')).toBeNull();
     const last = screen.getAllByTestId(/^office\.holder-0/u).at(-1);
@@ -162,7 +180,7 @@ describe('the past holders', () => {
   it('stand where nobody can be named as the holder today', () => {
     draw(fixtures.officePastAlone);
     expect(screen.queryByText('Who holds it')).toBeNull();
-    expect(screen.getByTestId(LINE).getAttribute('aria-label')).toBe('Past holders · 3');
+    expect(screen.getByTestId(LINE).getAttribute('aria-label')).toBe('Past holders · 3 terms');
   });
 
   it('open as ten rows, and only a name with a page is a link', async () => {
@@ -242,6 +260,24 @@ describe('the past holders', () => {
     expect(onShowMore).toHaveBeenCalledOnce();
   });
 
+  it('say that there is no connection, and leave the focus alone when the rest comes later', async () => {
+    const first = withPast(fixtures.officeRoles, { onShowMore: vi.fn() });
+    const view = draw(first);
+    await open();
+    fireEvent.click(screen.getByTestId('office.past-more'));
+    view.rerender(<Page vm={withPast(first, { more: 'offline' })} />);
+    expect(screen.getByRole('status').textContent).toBe(
+      'No connection. The rest loads when you are back online.',
+    );
+    expect(screen.getByTestId('office.past-more').getAttribute('aria-label')).toBe('Show all 34');
+    view.rerender(<Page vm={fixtures.officePastAll} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(rows()).toHaveLength(34);
+    expect(document.activeElement?.contains(rows()[10] ?? null)).not.toBe(true);
+  });
+
   it('never promise all where one press brings only a part', async () => {
     draw(withPast(fixtures.officeRoles, { total: 200, onShowMore: vi.fn() }));
     await open();
@@ -253,7 +289,7 @@ describe('the past holders', () => {
     await open();
     fireEvent.click(screen.getByTestId('office.past-sources'));
     const sheet = within(screen.getByTestId('office.proof-sheet'));
-    expect(sheet.getByRole('heading', { name: '3 people' })).toBeTruthy();
+    expect(sheet.getByRole('heading', { name: '3 terms' })).toBeTruthy();
     expect(sheet.getByText('Kim Fixture · listed 2001')).toBeTruthy();
     expect(sheet.getByText('Address not shown because it holds personal details')).toBeTruthy();
     expect(sheet.getByText('No link to the source')).toBeTruthy();

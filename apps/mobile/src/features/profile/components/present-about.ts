@@ -4,7 +4,7 @@ import type { FactStatedBy, PersonFactKind, TFunction } from '@citizenrun/shared
 import type { FactLine } from '@/lib/view-models/over-time.types';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
-import { joinDots, proofOfLines, sourceOfLine } from '@/ui/present/present-over-time';
+import { dotsAndMore, joinDots, proofOfLines, sourceOfLine } from '@/ui/present/present-over-time';
 
 import { PERSON_TEST_IDS } from './person-test-ids';
 import type { PresentCtx } from './present-person';
@@ -56,10 +56,11 @@ function statedBy(by: FactStatedBy, t: TFunction): string | null {
 
 /**
  * The words of one fact in the pieces a line may end between. An evaluation is said with who made
- * it, or, where no office is named, with the site it stands on; with neither it is not said at all.
+ * it; where nobody is named it is not said at all, for the site it stands on is not who made it.
  */
 function wordsOf(fact: FactLine, t: TFunction): string[] {
-  const { kind, values, issuer, year, source } = fact;
+  const { kind, values, year } = fact;
+  const issuer = fact.issuer?.trim() === '' ? null : fact.issuer;
   const plain = values.filter((value) => value.trim() !== '');
   const [first, ...rest] = plain;
   if (first === undefined) {
@@ -69,12 +70,11 @@ function wordsOf(fact: FactLine, t: TFunction): string[] {
     words.reduce((said, detail) => t('profile:about.detail', { fact: said, detail }));
   const dated = year === null ? [] : [String(year)];
   if (kind === 'official_evaluation') {
-    const by = issuer ?? source.host;
-    return by === null
+    return issuer === null
       ? []
       : [
           t('profile:about.evaluation', {
-            issuer: joined([by, ...dated]),
+            issuer: joined([issuer, ...dated]),
             evaluation: joined([first, ...rest]),
           }),
         ];
@@ -95,8 +95,7 @@ function shortened(pieces: readonly string[], t: TFunction): string {
     count += 1;
   }
   const more = pieces.length - count;
-  const shown = pieces.slice(0, count);
-  return joinDots(more === 0 ? shown : [...shown, t('common:overTime.more', { count: more })], t);
+  return dotsAndMore(pieces.slice(0, count), more, t);
 }
 
 /**
@@ -126,7 +125,9 @@ export function presentAbout(
         const by = statedBy(fact.statedBy, t);
         // The head of the sheet has the words of the only fact already.
         const parts = [...(said.length === 1 ? [] : words), ...(by === null ? [] : [by])];
-        return sourceOfLine(fact.source, parts.length === 0 ? null : joinDots(parts, t), t, ctx);
+        return sourceOfLine(fact.source, parts.length === 0 ? null : joinDots(parts, t), t, ctx, [
+          joinDots(words, t),
+        ]);
       }),
       said.map(({ fact }) => fact.source.confidence),
       t,
