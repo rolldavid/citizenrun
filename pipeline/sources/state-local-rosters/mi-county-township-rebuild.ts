@@ -605,6 +605,7 @@ export function miCountyDirectoryProfile(
     expected_kinds: ['township', 'city', 'village'],
     county_board: null,
     column_split: false,
+    title_after_name: false,
     name_order: 'first_last',
     max_bytes: config.maxBytes ?? null,
     notes: null,

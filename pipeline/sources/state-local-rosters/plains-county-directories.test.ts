@@ -67,6 +67,7 @@ function makeEntry(
     expected_kinds: overrides.expected_kinds ?? ['township'],
     county_board: null,
     column_split: false,
+    title_after_name: false,
     name_order: 'first_last',
     max_bytes: null,
     notes: null,

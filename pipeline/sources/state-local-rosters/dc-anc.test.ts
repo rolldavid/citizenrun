@@ -658,19 +658,19 @@ describe('DC Advisory Neighborhood Commissioners', () => {
           const hit = map[req.url];
           if (hit === undefined) {
             return {
-              kind: 'http_error',
+              kind: 'error',
               status: 404,
-              finalUrl: req.url,
-              retryAfterSeconds: null,
+              reason: 'http_status',
             };
           }
           const bytes = new TextEncoder().encode(hit.body);
           const verdict = await consume(Readable.from([bytes]), {
-            finalUrl: req.url,
             status: 200,
             contentType: hit.contentType,
             etag: null,
             lastModified: null,
+            contentRange: null,
+            contentLength: bytes.byteLength,
           });
           return {
             kind: 'streamed',

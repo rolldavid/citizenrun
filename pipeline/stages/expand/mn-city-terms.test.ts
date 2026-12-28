@@ -98,6 +98,7 @@ function makeResult(overrides: Partial<BResult> = {}): BResult {
       { name: 'Jordan Placeholder', party: null, votes: 400, winner: false },
     ],
     certified: true,
+    takes_office_basis: null,
     source_url: 'https://electionresultsfiles.sos.mn.gov/20261103/localprct.txt',
     checked_at: '2026-12-28T00:00:00.000Z',
     ...overrides,
