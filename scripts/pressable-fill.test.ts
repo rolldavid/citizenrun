@@ -5,9 +5,6 @@ import { repoRoot } from './lib/repo-root.ts';
 
 const SRC = join(repoRoot(), 'apps/mobile/src');
 
-/** A control whose fill is still square, by its file; an entry goes when the control is rounded. */
-const SQUARE: readonly string[] = ['features/explore/map/controls/jump-control.tsx'];
-
 /** Every screen and component file of the app, without the tests and the fixtures. */
 function sources(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -54,8 +51,7 @@ describe('the fill of a pressed or hovered control', () => {
           (tag) => FILLS.test(tag) && NO_CORNER.test(tag),
         ),
       )
-      .map((path) => relative(SRC, path))
-      .filter((path) => !SQUARE.includes(path));
+      .map((path) => relative(SRC, path));
     expect(square).toEqual([]);
   });
 });
