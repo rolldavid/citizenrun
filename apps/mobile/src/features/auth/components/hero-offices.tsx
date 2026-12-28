@@ -3,7 +3,7 @@ import {
   ThumbnailCanvas,
   buildOfficeThumb,
   canvasColorsFrom,
-  clipText,
+  fitTitle,
   illustrationFor,
   measureText,
   runAgainstAltText,
@@ -68,7 +68,8 @@ const PLATE_TEXT: ViewStyle = { padding: PLATE_INSET };
 const APART: ViewStyle = { justifyContent: 'space-between' };
 const MIDDLE: ViewStyle = { justifyContent: 'center' };
 const LINES: ViewStyle = { gap: PLATE_LINE };
-const TITLE = { face: 'label', size: typeRoles.meta.size } as const;
+/** The title at its one size, on two lines at most. */
+const TITLE_STEPS = [[typeRoles.meta.size, 2]] as const;
 const PLACE = { face: 'regular', size: typeRoles.caption.size } as const;
 const PLATE: ViewStyle = {
   ...TILE,
@@ -132,18 +133,15 @@ function OfficePlate({
   const scale = Math.max(useBreakpoint().fontScale, useTheme().textScale);
   const high = plateWords(says, scale);
   const measure = (tile.width - 2 * PLATE_INSET) / scale;
-  // A word longer than its line is cut with a mark, and never broken in two.
-  const whole = title
-    .split(' ')
-    .map((word) => clipText(word, TITLE, measure))
-    .join(' ');
+  // A title too long for its lines ends after a whole word.
+  const fitted = fitTitle(title, TITLE_STEPS, measure, 'label');
   return (
     <View style={[SMALL_PLATE, { width: tile.width, height: tile.height }]}>
       <PlatePicture id={id} width={tile.width} height={tile.height - high} />
       <View style={[PLATE_TEXT, { height: high }, says === 'name' ? MIDDLE : APART]}>
         <View style={LINES}>
           <Text role="meta" tone="heroInk" numberOfLines={2}>
-            {whole}
+            {fitted.cut ? fitted.lines.join('\n') : title}
           </Text>
           {place === null ? null : (
             <Text role="caption" tone="heroInk" numberOfLines={1}>

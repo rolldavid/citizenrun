@@ -70,6 +70,21 @@ describe('HeroOffices', () => {
     expect(document.body.textContent).not.toContain('…');
   });
 
+  it('ends a title too long for its two lines after a whole word', () => {
+    const title = 'Howards Grove village Board of Trustees';
+    const offices = [
+      fixtureOfficeSummary({ id: 'long', title }),
+      fixtureOfficeSummary({ id: 'short', title: 'Sheriff of Alder' }),
+    ];
+    renderWithProviders(<HeroOffices offices={offices} tile={TILE} />);
+    const cut = screen.getByText(/^Howards/).textContent;
+    expect(cut.endsWith('…')).toBe(true);
+    const lines = cut.slice(0, -1).split('\n');
+    expect(lines).toHaveLength(2);
+    expect(`${title} `.startsWith(`${lines.join(' ')} `)).toBe(true);
+    expect(screen.getByText('Sheriff of Alder')).toBeTruthy();
+  });
+
   it('draws the offices alone where they are there from the start', () => {
     renderWithProviders(<HeroOffices offices={OFFICES} tile={TILE} />);
     expect([drawn(), offices()]).toEqual([0, 3]);

@@ -250,11 +250,12 @@ export function fitTitle(
   title: string,
   steps: readonly (readonly [number, number])[],
   maxWidth: number,
+  face: FontFace = 'title',
 ): { size: number; lines: string[]; cut: boolean } {
-  const whole = fitWrapped(title, 'title', steps, maxWidth);
+  const whole = fitWrapped(title, face, steps, maxWidth);
   if (!whole.cut) return whole;
   const [size, maxLines] = steps.at(-1) ?? [whole.size, 1];
-  const fits = (line: string): boolean => widthOf(line, 'title', size, 0) <= maxWidth;
+  const fits = (line: string): boolean => widthOf(line, face, size, 0) <= maxWidth;
   const text = normalizeText(title);
   const wrap = (part: string): string[] => wrapWords(titleWords(part, fits), fits);
   const wrapped = wrap(text);
