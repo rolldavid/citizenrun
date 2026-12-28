@@ -21,13 +21,16 @@ const WHOLE_FILES: ReadonlySet<string> = new Set([
   'legislative_committees',
   'committee_memberships',
   'office_pay_years', // a register's quote is scanned whole (D-084)
+  'person_facts',
+  'office_past_terms',
+  'person_merges',
 ]);
 
 /** The scanned name fields of the files of people (PIPE-loader-gates `personal_data`). */
 const NAME_FIELDS: Readonly<Record<string, readonly string[]>> = {
   people: ['name', 'first_name', 'middle_name', 'last_name', 'suffix'],
   person_aliases: ['alias'],
-  officeholders: ['seat_label'],
+  officeholders: ['seat_label', 'roles'],
 };
 
 /** The files of which the names of the candidates are scanned, and nothing else. */
@@ -42,6 +45,7 @@ const PAGE_KEYS: ReadonlySet<string | number | undefined> = new Set([
   'second_source_url',
   'calendar_source_url',
   'cash_source_url',
+  'next_source_url',
 ]);
 
 /**
