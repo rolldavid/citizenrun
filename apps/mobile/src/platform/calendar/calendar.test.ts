@@ -1515,7 +1515,12 @@ describe('what a withdrawal says of the calendar', () => {
   it.each([
     ['the id file cannot be read', () => (fs.failRead = true)],
     ['the id file is broken', () => fs.files.set(STORE, 'not json')],
-    ['the app was installed again', () => fs.files.clear()],
+    [
+      'the app was installed again',
+      () => {
+        fs.files.clear();
+      },
+    ],
   ])('some dates may stand where %s', async (_name, lose) => {
     const android = on('android');
     await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
