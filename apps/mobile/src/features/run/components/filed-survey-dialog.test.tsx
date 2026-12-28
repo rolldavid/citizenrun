@@ -1,6 +1,6 @@
 import { brandVariant } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { appVariant } from '@/lib/i18n';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -43,6 +43,9 @@ function pressEscape(): void {
   fireEvent.keyUp(document, { key: 'Escape' });
 }
 
+beforeEach(() => {
+  setViewport(...COMPACT);
+});
 afterEach(() => {
   cleanup();
   setViewport(...COMPACT);

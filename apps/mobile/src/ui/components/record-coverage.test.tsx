@@ -1,5 +1,5 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -48,6 +48,9 @@ const AT_REST = ['', 'scale(1)'];
 /** A second label and URL to check that the component takes both from its props. */
 const MINUTES = { label: "The body's own minutes", url: 'https://www.example.org/minutes' };
 
+beforeEach(() => {
+  setViewport(390, 844);
+});
 afterEach(() => {
   setViewport(390, 844);
 });

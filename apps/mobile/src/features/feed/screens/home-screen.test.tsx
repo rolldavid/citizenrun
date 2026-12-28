@@ -182,6 +182,9 @@ function layOut(surface: HTMLElement, height: number): void {
   });
 }
 
+beforeEach(() => {
+  setViewport(...PHONE);
+});
 afterEach(() => {
   late.wanted = false;
   setViewport(...PHONE);

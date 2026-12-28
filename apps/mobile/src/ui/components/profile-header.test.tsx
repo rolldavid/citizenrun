@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { createElement, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -85,6 +85,9 @@ const SETTLED_MS = 1500;
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
+beforeEach(() => {
+  setViewport(...WIDE);
+});
 afterEach(() => {
   setViewport(...WIDE);
 });
