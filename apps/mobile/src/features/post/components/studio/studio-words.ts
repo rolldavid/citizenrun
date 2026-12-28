@@ -1,9 +1,12 @@
 import type { TFunction } from '@citizenrun/shared';
+import { SLIDE_STICKER_IDS } from '@citizenrun/shared/slide';
 import type {
+  EmojiGroupId,
   SlideAlign,
   SlideBackgroundId,
   SlideFontId,
   SlidePlate,
+  SlideStickerId,
   SlideToneId,
 } from '@citizenrun/shared/slide';
 
@@ -99,5 +102,78 @@ export function alignName(id: SlideAlign, t: TFunction): string {
       return t('post:studio.alignName.center');
     case 'right':
       return t('post:studio.alignName.right');
+  }
+}
+
+/** The app's own stickers, in the order they are offered. */
+export const DRAWN_STICKERS = SLIDE_STICKER_IDS.filter(
+  (id): id is DrawnSticker => id !== 'emoji' && id !== 'mention' && id !== 'place',
+);
+export type DrawnSticker = Exclude<SlideStickerId, 'emoji' | 'mention' | 'place'>;
+
+/** What a sticker says, or, for a drawing without words, what it is. */
+export function stickerWords(id: DrawnSticker, t: TFunction): string {
+  switch (id) {
+    case 'run':
+      return t('post:studio.sticker.run');
+    case 'open-seat':
+      return t('post:studio.sticker.openSeat');
+    case 'im-running':
+      return t('post:studio.sticker.imRunning');
+    case 'vote':
+      return t('post:studio.sticker.vote');
+    case 'meet-me':
+      return t('post:studio.sticker.meetMe');
+    case 'my-town':
+      return t('post:studio.sticker.myTown');
+    case 'thank-you':
+      return t('post:studio.sticker.thankYou');
+    case 'join-us':
+      return t('post:studio.sticker.joinUs');
+    case 'hello':
+      return t('post:studio.sticker.hello');
+    case 'today':
+      return t('post:studio.sticker.today');
+    case 'star':
+      return t('post:studio.sticker.star');
+    case 'heart':
+      return t('post:studio.sticker.heart');
+    case 'check':
+      return t('post:studio.sticker.check');
+    case 'arrow':
+      return t('post:studio.sticker.arrow');
+    case 'circle':
+      return t('post:studio.sticker.circle');
+    case 'underline':
+      return t('post:studio.sticker.underline');
+    case 'sparkles':
+      return t('post:studio.sticker.sparkles');
+    case 'sun':
+      return t('post:studio.sticker.sun');
+    case 'megaphone':
+      return t('post:studio.sticker.megaphone');
+    case 'ballot':
+      return t('post:studio.sticker.ballot');
+  }
+}
+
+export function emojiGroupName(id: EmojiGroupId, t: TFunction): string {
+  switch (id) {
+    case 'smileys':
+      return t('post:studio.emojiGroup.smileys');
+    case 'hands':
+      return t('post:studio.emojiGroup.hands');
+    case 'hearts':
+      return t('post:studio.emojiGroup.hearts');
+    case 'civic':
+      return t('post:studio.emojiGroup.civic');
+    case 'places':
+      return t('post:studio.emojiGroup.places');
+    case 'nature':
+      return t('post:studio.emojiGroup.nature');
+    case 'food':
+      return t('post:studio.emojiGroup.food');
+    case 'party':
+      return t('post:studio.emojiGroup.party');
   }
 }

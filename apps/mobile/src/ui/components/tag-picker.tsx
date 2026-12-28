@@ -89,6 +89,7 @@ export function TagPicker({
             <Chip
               key={tag.id}
               size="sm"
+              onSurface={true}
               label={tag.label}
               removeLabel={t('ui.tagPicker.remove', { label: tag.label })}
               testID={`${testID}-chosen-${tag.id}`}

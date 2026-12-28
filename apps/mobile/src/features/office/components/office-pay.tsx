@@ -22,7 +22,6 @@ import {
   washName,
 } from './office-facts';
 import type { WashPress } from './office-facts';
-import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -41,18 +40,17 @@ const LAW: ViewStyle = {
 };
 
 /**
- * Block 5: the pay on the wash, as large as the page's lead tiles; then what the office asks and
- * gives as tiles; then the sources the section stands on. Where only the most the law allows is
- * known, the figure is that as a wash tile, with "up to" before it: never the pay itself (D-317).
- * Where only the least is, it is that with "at least" and the law's own words under it, and the pay
- * is still named as not known (D-1111). The figure and every tile with a proof of its own open
- * that proof, and what nobody knows is one line under them. They carry the one caption that says a
- * value is disputed or past its target (D-945). The pay of the years a source states is behind a
- * control, last.
+ * Block 5: what the office asks and gives as tiles, then the one row for the sources the section
+ * stands on. The pay is the page's first tile and is not said again; where no tile says it, it is
+ * here on the wash, as large as one. Where only the most the law allows is known, that figure is
+ * said with "up to" before it: never as the pay itself (D-317). Where only the least is, it stands
+ * here with "at least" and the law's own words under it (D-1111). The figure and every tile with a
+ * proof of its own open that proof. They carry the one caption that says a value is disputed or past
+ * its target (D-945). The pay of the years a source states is behind a control, last.
  */
 export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
-  const pay = presentPay(data.office, t, ctx, page, data.depth);
+  const pay = presentPay(data.office, t, ctx, page, data.depth, data.sections.lead);
   const { figure } = pay;
   const years = sentOrNull(data.office.payYears) ?? [];
   /** What makes the wash panel one target: the name it is read by. */
@@ -131,7 +129,6 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           <FactGrid rows={pay.rows} />
         </View>
       )}
-      <UnknownLine data={data} t={t} section="pay" />
       {pay.sources.length === 0 ? null : (
         <View style={SOURCES}>
           {pay.sources.map((source) => (
@@ -140,7 +137,7 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         </View>
       )}
       {years.length === 0 ? null : (
-        <View style={UNDER}>
+        <View style={stated === null && pay.rows.length === 0 ? null : UNDER}>
           <Disclosure
             icon="clock"
             labels={{ open: t('office:pay.years.open'), close: t('office:pay.years.close') }}

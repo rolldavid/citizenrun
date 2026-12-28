@@ -1,10 +1,11 @@
 import type { TFunction } from '@citizenrun/shared';
 import { slideWords } from '@citizenrun/shared/slide';
 import type { SlideRatio } from '@citizenrun/shared/slide';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ScrollViewInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { CreateMediaItem, StudioSlide } from '@/features/post/view-models/create.types';
 import { video } from '@/platform/video';
@@ -13,8 +14,8 @@ import { IconButton } from '@/ui/components/icon-button';
 import { PageDots } from '@/ui/components/page-dots';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
-import { elevationStyle } from '@/ui/elevation';
 import { useCarouselJumpAnimated } from '@/ui/motion';
+import type { useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
@@ -42,9 +43,11 @@ const CHIP: ViewStyle = {
 };
 const COUNTER: ViewStyle = { ...CHIP, top: size.mediaControlInset, right: size.mediaControlInset };
 const LENGTH: ViewStyle = { ...CHIP, bottom: size.mediaControlInset, left: size.mediaControlInset };
-// In the room a stage keeps under a slide, so the slide stands where it stood while it was made.
+// In the room the slides had under it, so the slide stands where it stood while it was made.
 const UNDER: ViewStyle = { position: 'absolute' };
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+const LENGTH_SMALL: ViewStyle = { bottom: space.x1, left: space.x1 };
+const MUTE_SMALL: ViewStyle = { right: 0, bottom: 0 };
 const CENTRE: ViewStyle = { ...COVER, alignItems: 'center', justifyContent: 'center' };
 const PLAY: ViewStyle = {
   width: size.playControl,
@@ -69,12 +72,14 @@ const SNAPS = { scrollSnapType: 'x mandatory' } as ViewStyle;
 const SNAP_CELL = { scrollSnapAlign: 'center' } as ViewStyle;
 
 type Base = {
-  /** The place of the preview, and the slide in it. */
-  room: number;
   width: number;
   ratio: SlideRatio;
-  /** True on a phone: the slides beside the one in view show at the edges. */
-  peek: boolean;
+  /** True on a phone, where it stands beside the caption: it carries no buttons of its own. */
+  small: boolean;
+  /** The corner of the picture: the one it had while it was made. */
+  corner: number;
+  /** How what stands round the picture comes in, once the picture is on its way. */
+  arrives: ReturnType<typeof useFade>;
   t: TFunction;
 };
 
@@ -82,10 +87,11 @@ type Base = {
 function SlidesPreview({
   slides,
   start,
-  room,
   width,
   ratio,
-  peek,
+  small,
+  corner,
+  arrives,
   onIndexChange,
   t,
 }: Base & {
@@ -99,13 +105,11 @@ function SlidesPreview({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [index, setIndex] = useState(start);
   const total = slides.length;
-  const gap = peek ? space.x3 : 0;
-  const step = width + gap;
   const height = slideHeight(width, ratio);
-  const across = peek ? room : width;
 
-  const [first] = useState(start * step);
-  useEffect(() => {
+  const [first] = useState(start * width);
+  // Before it is drawn: the slide that was in view is the one that comes.
+  useLayoutEffect(() => {
     if (first > 0) scroller.current?.scrollTo({ x: first, y: 0, animated: false });
   }, [first]);
   useEffect(
@@ -122,30 +126,29 @@ function SlidesPreview({
     onIndexChange(to);
   };
   const jump = (next: number): void => {
-    scroller.current?.scrollTo({ x: next * step, y: 0, animated });
+    scroller.current?.scrollTo({ x: next * width, y: 0, animated });
     if (!animated) show(next);
   };
   const many = total > 1;
   return (
-    <View style={{ width: across, alignItems: 'center' }}>
-      <View style={[{ width: across, height }, peek ? null : elevationStyle(theme.name, 'card')]}>
+    <View style={{ width, alignItems: 'center' }}>
+      <View style={{ width, height, borderRadius: corner, overflow: 'hidden' }}>
         <ScrollView
           ref={scroller}
           horizontal={true}
           showsHorizontalScrollIndicator={false}
           scrollEnabled={many}
           decelerationRate="fast"
-          snapToInterval={step}
+          snapToInterval={width}
           scrollEventThrottle={16}
           onScroll={(event) => {
             const { x } = event.nativeEvent.contentOffset;
             if (timer.current !== null) clearTimeout(timer.current);
             timer.current = setTimeout(() => {
-              show(Math.round(x / step));
+              show(Math.round(x / width));
             }, SETTLE_MS);
           }}
           style={[COVER, SNAPS]}
-          contentContainerStyle={{ gap, paddingHorizontal: peek ? (room - width) / 2 : 0 }}
           tabIndex={0}
           role="group"
           aria-label={t('common:ui.media.photoOf', { current: index + 1, total })}
@@ -159,15 +162,7 @@ function SlidesPreview({
             return (
               <View
                 key={slide.id}
-                style={[
-                  SNAP_CELL,
-                  {
-                    width,
-                    height,
-                    overflow: 'hidden',
-                    borderRadius: peek ? radius.row : radius.none,
-                  },
-                ]}
+                style={[SNAP_CELL, { width, height, overflow: 'hidden' }]}
                 accessible={true}
                 role="img"
                 aria-label={label}
@@ -177,7 +172,7 @@ function SlidesPreview({
             );
           })}
         </ScrollView>
-        {many && !peek ? (
+        {many && !small ? (
           <View
             style={[COUNTER, { backgroundColor: theme.color.mediaControlBg }]}
             pointerEvents="none"
@@ -188,7 +183,7 @@ function SlidesPreview({
             </Text>
           </View>
         ) : null}
-        {many && !peek && index > 0 ? (
+        {many && !small && index > 0 ? (
           <View style={[PAGER, { left: size.mediaControlInset }]} pointerEvents="box-none">
             <IconButton
               icon="back"
@@ -202,7 +197,7 @@ function SlidesPreview({
             />
           </View>
         ) : null}
-        {many && !peek && index < total - 1 ? (
+        {many && !small && index < total - 1 ? (
           <View style={[PAGER, { right: size.mediaControlInset }]} pointerEvents="box-none">
             <IconButton
               icon="chevronRight"
@@ -218,25 +213,30 @@ function SlidesPreview({
         ) : null}
       </View>
       {many ? (
-        <View style={peek ? null : [UNDER, { top: height + (space.x6 - size.pageDot.row) / 2 }]}>
+        <Animated.View style={[small ? null : [UNDER, { top: height + space.x3 }], arrives]}>
           <PageDots count={total} index={index} testID="post.details-preview-dots" />
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
 }
 
 /** The video of the post: its first frame, which is its cover, until it is played. */
-function VideoPreview({ item, width, peek, t }: Base & { item: CreateMediaItem }): JSX.Element {
+function VideoPreview({
+  item,
+  width,
+  small,
+  corner,
+  t,
+}: Base & { item: CreateMediaItem }): JSX.Element {
   const theme = useTheme();
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const height = slideHeight(width, 'portrait');
-  const corner = peek ? radius.row : radius.none;
   const state = playing ? t('post:studio.playing') : t('post:studio.cover');
   const length = item.durationMs === null ? null : clockOf(item.durationMs);
   return (
-    <View style={[{ width, height, borderRadius: corner }, elevationStyle(theme.name, 'card')]}>
+    <View style={{ width, height }}>
       <View
         style={[
           COVER,
@@ -276,15 +276,25 @@ function VideoPreview({ item, width, peek, t }: Base & { item: CreateMediaItem }
             </View>
           </Pressable>
         </View>
-        <View
-          style={[LENGTH, { backgroundColor: theme.color.mediaControlBg }]}
-          pointerEvents="none"
-        >
-          <Text role="meta" tone="onMedia" tabular={true}>
-            {length === null ? state : t('post:studio.videoState', { state, length })}
-          </Text>
-        </View>
-        <View style={MUTE}>
+        {small && (playing || length === null) ? null : (
+          <View
+            style={[
+              LENGTH,
+              small ? LENGTH_SMALL : null,
+              { backgroundColor: theme.color.mediaControlBg },
+            ]}
+            pointerEvents="none"
+          >
+            <Text role="meta" tone="onMedia" tabular={true}>
+              {length === null
+                ? state
+                : small
+                  ? length
+                  : t('post:studio.videoState', { state, length })}
+            </Text>
+          </View>
+        )}
+        <View style={[MUTE, small ? MUTE_SMALL : null]}>
           <IconButton
             icon={muted ? 'mute' : 'sound'}
             variant="media"

@@ -1,5 +1,3 @@
-import { DistrictShapeSvg } from '@citizenrun/cards';
-import type { OutlineInput } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -7,21 +5,18 @@ import Animated from 'react-native-reanimated';
 
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { level as levelColors, mapStyle, radius, size, space } from '@/ui/tokens';
-import type { LevelId } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
-import { LevelMark } from './level-mark';
 import { Pressable } from './pressable';
 import { Text } from './text';
+import { WordSpace } from './word-space';
 
 export type MapCardProps = {
-  /** The district's shape; without one the card is its words. */
-  outline: OutlineInput | null;
   /** The district's name. */
   placeName: string;
-  level: LevelId;
   /** The level's name, already translated. */
   levelLabel: string;
   /** Set when the district's shape is not exact. */
@@ -30,33 +25,37 @@ export type MapCardProps = {
   openLabel: string;
   /** Null where the card opens nothing. */
   onPress: (() => void) | null;
-  /** The live map, drawn over the shape once `mapReady`. */
+  /** The live map, shown once `mapReady`. */
   map?: ReactNode;
   mapReady?: boolean;
-  /** The live map's credit, drawn under the card while the map is shown. */
+  /** A picture of `size.placePicture.inset` a side in the map's upper right corner, seen with the map. */
+  inset?: ReactNode;
+  /** What stands in the map's place until the map has drawn, and where there is none. Default: a pin. */
+  stillPicture?: ReactNode;
+  /**
+   * The live map's credit, under the card from the first draw on: it holds links, and one that came
+   * with the map would come behind a person who goes through the page by keyboard.
+   */
   credit?: ReactNode;
-  /** Holds the credit's place until the map is shown, so what stands under the card never moves. */
-  creditRoom?: ReactNode;
   testID: string;
 };
 
 const CARD: ViewStyle = { borderRadius: radius.card };
 const FRAME: ViewStyle = {
-  height: size.mapCard,
   overflow: 'hidden',
   borderTopLeftRadius: radius.card,
   borderTopRightRadius: radius.card,
 };
-const COVER: ViewStyle = {
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  alignItems: 'center',
-  justifyContent: 'center',
-};
+const COVER: ViewStyle = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 };
+const STILL: ViewStyle = { flex: 1, alignItems: 'center', justifyContent: 'center' };
 const FILL: ViewStyle = { flex: 1 };
+const INSET: ViewStyle = {
+  position: 'absolute',
+  top: space.x3,
+  right: space.x3,
+  width: size.placePicture.inset,
+  height: size.placePicture.inset,
+};
 const FOOT: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -76,102 +75,107 @@ const WORDS: ViewStyle = {
   columnGap: space.x3,
   rowGap: space.x1,
 };
-const LEVEL: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 const WITH_CREDIT: ViewStyle = { gap: space.x2 };
 
-/** A card's words end in a space, so what the card reads as is found in its accessible name. */
-const SPACE = ' ';
+/** The height of a map card's picture: one for phones, one for wider windows. */
+export function useMapCardHeight(): number {
+  return useBreakpoint().breakpoint === 'compact' ? size.mapCard : size.mapCardWide;
+}
 
 /**
- * C-MapCard: where a district is, in the color of its level: the shape, or the live map over it
- * once it has drawn, then the district's name with its level's mark and word. A press opens it in
- * Explore. The map is one picture inside the card: nothing in it is a control.
+ * C-MapCard: where a district is: the live map once it has drawn, a still picture until then, and
+ * under it the district's name with its level. The whole card is one press, which opens the place on
+ * the full map. The map is one picture inside the card: nothing in it is a control, so it takes no
+ * press, no drag and no wheel of the page.
  */
 export function MapCard({
-  outline,
   placeName,
-  level,
   levelLabel,
   approximateText,
   openLabel,
   onPress,
   map = null,
   mapReady = false,
+  inset = null,
+  stillPicture = null,
   credit = null,
-  creditRoom = null,
   testID,
 }: MapCardProps): JSX.Element {
   const theme = useTheme();
-  const drawn = mapReady && map !== null && outline !== null;
+  const height = useMapCardHeight();
+  const drawn = mapReady && map !== null;
   const fadeIn = useFade(drawn);
   const fadeOut = useFade(!drawn);
-  const light = theme.name === 'light';
-  const colors = levelColors[level];
-  const press = outline === null ? null : onPress;
   const face = (
     <View
       style={[CARD, elevationStyle(theme.name, 'card'), { backgroundColor: theme.color.surface }]}
     >
-      {outline === null ? null : (
-        <View
-          testID={`${testID}-frame`}
-          pointerEvents="none"
-          accessible={false}
-          aria-hidden={true}
-          accessibilityElementsHidden={true}
-          importantForAccessibility="no-hide-descendants"
-          style={[FRAME, { backgroundColor: theme.color.bg }]}
-        >
-          <Animated.View style={[COVER, fadeOut]}>
-            <DistrictShapeSvg
-              svg={outline.svg}
-              bbox={outline.bbox}
-              size={size.mapCard - 2 * space.x4}
-              fill={light ? colors.fillLight : colors.fillDark}
-              line={{ color: light ? colors.light : colors.dark, width: mapStyle.districtLine }}
-            />
+      <View
+        testID={`${testID}-frame`}
+        pointerEvents="none"
+        accessible={false}
+        aria-hidden={true}
+        accessibilityElementsHidden={true}
+        importantForAccessibility="no-hide-descendants"
+        style={[FRAME, { height, backgroundColor: theme.color.bg }]}
+      >
+        <Animated.View style={[COVER, fadeOut]}>
+          <View style={[STILL, { backgroundColor: theme.color.tintBlue }]}>
+            {stillPicture ?? <Icon name="pin" size="standard" tone="brand" />}
+          </View>
+        </Animated.View>
+        {map === null ? null : (
+          <Animated.View style={[FILL, fadeIn]}>
+            {map}
+            {inset === null ? null : (
+              <View style={INSET} testID={`${testID}-inset`}>
+                {inset}
+              </View>
+            )}
           </Animated.View>
-          {map === null ? null : <Animated.View style={[FILL, fadeIn]}>{map}</Animated.View>}
-        </View>
-      )}
+        )}
+      </View>
       <View style={FOOT}>
         <View style={WORDS}>
-          <Text role="label">
-            {placeName}
-            {SPACE}
+          <Text role="label">{placeName}</Text>
+          <WordSpace />
+          <Text role="caption" tone="secondary">
+            {levelLabel}
           </Text>
-          <View style={LEVEL}>
-            <LevelMark level={level} />
-            <Text role="caption" tone="secondary">
-              {levelLabel}
-              {SPACE}
-            </Text>
-          </View>
           {approximateText === null ? null : (
-            <Text role="caption" tone="secondary">
-              {approximateText}
-            </Text>
+            <>
+              <WordSpace />
+              <Text role="caption" tone="secondary">
+                {approximateText}
+              </Text>
+            </>
           )}
         </View>
-        {press === null ? null : <Icon name="chevronRight" size="small" tone="secondary" />}
+        {onPress === null ? null : <Icon name="chevronRight" size="small" tone="secondary" />}
       </View>
     </View>
   );
   // The words the card shows in their order, then what a press does.
   const said = [placeName, levelLabel, approximateText, openLabel]
     .filter((part): part is string => part !== null && part !== '')
-    .map((part) => part.replace(/\.$/, ''))
+    .map((part) => part.replace(/\.$/u, ''))
     .join('. ');
   return (
     <View style={WITH_CREDIT}>
-      {press === null ? (
+      {onPress === null ? (
         <View testID={testID}>{face}</View>
       ) : (
-        <Pressable role="button" label={said} radius={radius.card} testID={testID} onPress={press}>
+        <Pressable
+          role="button"
+          label={said}
+          radius={radius.card}
+          testID={testID}
+          onPress={onPress}
+        >
           {face}
         </Pressable>
       )}
-      {drawn ? credit : creditRoom}
+      {credit}
     </View>
   );
 }

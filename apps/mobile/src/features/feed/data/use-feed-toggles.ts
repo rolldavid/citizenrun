@@ -6,7 +6,6 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 import { followPerson, getGetPersonQueryKey, unfollowPerson } from '@citizenrun/shared/api';
-import { useQueryClient } from '@tanstack/react-query';
 import type { QueryFilters } from '@tanstack/react-query';
 
 import { useOfficeToggles } from '@/features/office';
@@ -14,7 +13,7 @@ import { usePostLikeToggle } from '@/features/post';
 import { useUserFollowToggle } from '@/features/profile';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import type { OptimisticToggleOptions } from '@/lib/optimistic';
-import { applyFeedPatch, feedCachePlaces } from '@/lib/optimistic-feed';
+import { feedCachePlaces } from '@/lib/optimistic-feed';
 
 export type FeedToggles = {
   toggleOfficeFollow: (office: OfficeSummary) => void; // E-OFF-04, or E-OFF-05 when office.viewer.following
@@ -22,7 +21,6 @@ export type FeedToggles = {
   toggleLike: (post: PostView) => void; // E-POST-04, or E-POST-05 when post.viewer.liked; the original for a repost
   toggleUserFollow: (user: UserSummary) => void; // E-USR-05, or E-USR-06 when user.viewer.following
   togglePersonFollow: (person: PersonSummary) => void; // E-PPL-03, or E-PPL-04 when person.viewer.following
-  markRunning: (officeId: string) => void; // after E-RUN-01 succeeds: applyFeedPatch running true
 };
 
 type PersonFollowVars = { personId: string; slug: string; following: boolean };
@@ -79,7 +77,6 @@ const PERSON_FOLLOW: OptimisticToggleOptions<PersonFollowVars> = {
  * event; Home reports each action with the item's origin.
  */
 export function useFeedToggles(): FeedToggles {
-  const client = useQueryClient();
   const office = useOfficeToggles();
   const like = usePostLikeToggle();
   const userFollow = useUserFollowToggle();
@@ -103,9 +100,6 @@ export function useFeedToggles(): FeedToggles {
         slug: person.slug,
         following: !person.viewer.following,
       });
-    },
-    markRunning: (officeId) => {
-      applyFeedPatch(client, { entity: 'office', id: officeId, running: true });
     },
   };
 }

@@ -173,9 +173,13 @@ const REQUIRED_WHEN_DEPLOYED: ReadonlySet<string> = new Set([
 type OwnerVariable = ApiOwnerInputVariable['variable'];
 type Source = Readonly<Record<string, string | undefined>>;
 
-// Variables the API must never hold: the legal bucket (INV-53) and the AI key and budget (INV-16).
+// Variables the API must never hold: the legal bucket (INV-53) and the AI keys and budget (INV-16).
 const REFUSED_PREFIX = 'LEGAL_';
-const REFUSED_NAMES: ReadonlySet<string> = new Set(['ANTHROPIC_API_KEY', 'AI_BUDGET_USD']);
+const REFUSED_NAMES: ReadonlySet<string> = new Set([
+  'ANTHROPIC_API_KEY',
+  'ANTHROPIC_API_KEY_2',
+  'AI_BUDGET_USD',
+]);
 // Refused at any value, the empty one included: with it set, the email provider's library prints
 // the provider's raw error text outside the logger (D-807).
 const RESEND_DEBUG = 'RESEND_DEBUG';

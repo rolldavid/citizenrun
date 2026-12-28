@@ -192,7 +192,7 @@ export function presentMeasure(
   });
 
   const changes = detail.changes.flatMap((item) => {
-    const row = presentCorrection(item, t, ctx);
+    const row = presentCorrection(item, t, ctx, `/measures/${detail.slug}`);
     if (row === null) {
       dropped += 1;
       return [];

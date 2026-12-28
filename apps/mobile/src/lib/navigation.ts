@@ -16,11 +16,14 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
+import { currentPath, trackCurrentPath } from '@/lib/current-path';
 import { noteOpener } from '@/lib/opener';
 import { assertRouterPath } from '@/lib/router-path';
 import type { Href } from '@/lib/view-models/common.types';
 import { links } from '@/platform/links';
 import { session } from '@/platform/session';
+
+export { currentPath, trackCurrentPath };
 
 export type NavItemId = 'home' | 'explore' | 'post' | 'activity' | 'messages' | 'profile';
 export type Breakpoint = 'compact' | 'medium' | 'expanded';
@@ -263,16 +266,6 @@ export function clearRememberedNext(): void {
   rememberedNext = null;
 }
 
-let trackedPath = '/';
-
-export function trackCurrentPath(path: string): void {
-  trackedPath = path;
-}
-
-export function currentPath(): string {
-  return trackedPath;
-}
-
 type RouterOp = 'push' | 'replace' | 'dismissTo';
 
 let navigationReady = false;
@@ -359,12 +352,12 @@ export function holdRunPlanSheet(officePath: string): () => void {
  * itself keeps it.
  */
 export function closeRunPlanSheet(target: string): void {
-  if (sheetOver === null || !navigationReady || trackedPath !== `${sheetOver}/run`) {
+  if (sheetOver === null || !navigationReady || currentPath() !== `${sheetOver}/run`) {
     return;
   }
   const end = target.search(/[?#]/);
   // A link has its scheme and host before the path, a push the path alone.
-  if (!(end === -1 ? target : target.slice(0, end)).endsWith(trackedPath)) {
+  if (!(end === -1 ? target : target.slice(0, end)).endsWith(currentPath())) {
     perform('dismissTo', sheetOver);
   }
 }
@@ -645,7 +638,7 @@ export function resetNavigationState(): void {
   searchFocusRequested = false;
   rememberedNext = null;
   rememberedTab = null;
-  trackedPath = '/';
+  trackCurrentPath('/');
   navigationReady = false;
   heldNavigation = null;
 }

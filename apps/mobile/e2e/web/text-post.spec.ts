@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
+import { t } from './helpers/catalog.ts';
 import { picture } from './helpers/picture.ts';
 import { signedInState } from './helpers/session.ts';
 import type { SeedUser } from './helpers/session.ts';
@@ -62,14 +63,11 @@ test.afterEach(async ({ page }) => {
 
 test('words on a color go live and are heard', async ({ page }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
+  const desktop = testInfo.project.name.startsWith('desktop');
   await page.goto('/');
   await expect(page.getByTestId(feed.home)).toBeVisible();
   await page
-    .getByTestId(
-      testInfo.project.name.startsWith('desktop')
-        ? shell.createOpenDesktop.id('post')
-        : shell.createOpenPhone.id('post'),
-    )
+    .getByTestId(desktop ? shell.createOpenDesktop.id('post') : shell.createOpenPhone.id('post'))
     .click();
   await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
   await picture(page, '1-start');
@@ -84,7 +82,9 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   const stage = await canvas.boundingBox();
   if (stage === null) throw new Error('the slide is drawn');
   // A press beside the words ends the typing.
-  await page.mouse.click(stage.x + stage.width / 2, stage.y + stage.height * 0.9);
+  const pressBeside = (): Promise<void> =>
+    page.mouse.click(stage.x + stage.width / 2, stage.y + stage.height * 0.9);
+  await pressBeside();
   await expect(field).toHaveCount(0);
   const box = page.getByTestId(post.canvasBox.id('0'));
   await expect(box).toHaveAccessibleName(new RegExp(WORDS, 'u'));
@@ -106,10 +106,96 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   await page.keyboard.press('ArrowUp');
   await expect.poll(async () => (await box.boundingBox())?.y ?? dragged).toBeLessThan(dragged);
 
+  // Enter opens the words, which stay open when the key comes up; Escape puts them down.
+  await page.keyboard.press('Enter', { delay: 100 });
+  await expect(field).toBeFocused();
+  await page.keyboard.type('!');
+  await expect(field).toHaveValue(`${WORDS}!`);
+  // Turned on its side a phone goes on at the end of the words.
+  const size = page.viewportSize();
+  if (!desktop && size !== null) {
+    // The page is drawn anew for the other side, and the field with it: keys wait for that one.
+    const turn = async (to: { width: number; height: number }): Promise<void> => {
+      await field.evaluate((element) => {
+        element.setAttribute('data-before-turn', '');
+      });
+      await page.setViewportSize(to);
+      await expect(field).not.toHaveAttribute('data-before-turn');
+      await expect(field).toBeFocused();
+    };
+    await turn({ width: size.height, height: size.width });
+    await page.keyboard.type('!');
+    await expect(field).toHaveValue(`${WORDS}!!`);
+    await turn(size);
+    await page.keyboard.press('Backspace');
+    await expect(field).toHaveValue(`${WORDS}!`);
+  }
+  await page.keyboard.press('Escape');
+  await expect(field).toHaveCount(0);
+  await expect(box).toBeFocused();
+
+  // A press on the words puts the caret there: behind the last letter, and before the first one.
+  const pressWords = async (share: number): Promise<void> => {
+    const at = await box.boundingBox();
+    if (at === null) throw new Error('the text is drawn');
+    const [x, y] = [at.x + at.width * share, at.y + at.height / 2];
+    if (desktop) await page.mouse.click(x, y);
+    else await page.touchscreen.tap(x, y);
+    await expect(field).toBeFocused();
+  };
+  if (!desktop) {
+    // Two fingers that rest on the words and go again are no press.
+    const at = await box.boundingBox();
+    if (at === null) throw new Error('the text is drawn');
+    const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchEnd', across: readonly number[]): Promise<unknown> =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: across.map((way, id) => ({ x: x + way, y, id })),
+      });
+    await touch('touchStart', [-20]);
+    await touch('touchStart', [-20, 20]);
+    await touch('touchEnd', []);
+    await page.waitForTimeout(300);
+    await expect(field).toHaveCount(0);
+  }
+  await pressWords(0.98);
+  await page.keyboard.type('?');
+  await expect(field).toHaveValue(`${WORDS}!?`);
+  await page.keyboard.press('Escape');
+  await expect(field).toHaveCount(0);
+  await pressWords(0.02);
+  await page.keyboard.type('(');
+  await expect(field).toHaveValue(`(${WORDS}!?`);
+  await page.keyboard.press('Escape');
+  await expect(field).toHaveCount(0);
+
   await picture(page, '3-moved');
 
+  // A sticker is one press in the tray, and says its word with the text. On a phone the tools of
+  // the text the pointer left selected stand where the stickers do.
+  if (!desktop) await pressBeside();
+  await page.getByTestId(post.addSticker).click();
+  await page
+    .getByTestId(post.stickers)
+    .getByRole('button', { name: t('post:studio.sticker.vote'), exact: true })
+    .click();
+  await expect(page.getByTestId(post.stickers)).toHaveCount(0);
+  await expect(page.getByTestId(post.canvasBox.id('1'))).toHaveAccessibleName(
+    t('post:studio.sticker.vote'),
+  );
+
   await page.getByTestId(post.cropConfirm).click();
-  await expect(page.getByTestId(post.captionField)).toBeVisible();
+  const caption = page.getByTestId(post.captionField);
+  await expect(caption).toBeFocused();
+  await caption.fill('Fixture caption');
+  // One step back and forth, and the caption is written on where it ended.
+  await page.getByTestId(post.back).click();
+  await page.getByTestId(post.cropConfirm).click();
+  await expect(caption).toBeFocused();
+  await page.keyboard.type('.');
+  await expect(caption).toHaveValue('Fixture caption.');
   await picture(page, '4-details');
   await expectNoA11yViolations(page);
   const [created] = await Promise.all([
@@ -136,7 +222,8 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   const { media } = PostSchema.parse(await read.json());
   expect(media.map((item) => item.kind)).toEqual(['image']);
   expect(media[0]?.description).toContain(WORDS);
+  expect(media[0]?.description).toContain(t('post:studio.sticker.vote'));
   await expect(page.getByTestId(post.media)).toBeVisible();
-  await expect(page.getByRole('img', { name: WORDS }).first()).toBeAttached();
+  await expect(page.getByRole('img', { name: new RegExp(WORDS, 'u') }).first()).toBeAttached();
   await picture(page, '5-live');
 });

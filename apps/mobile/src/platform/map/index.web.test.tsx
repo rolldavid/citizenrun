@@ -129,7 +129,7 @@ const gl = vi.hoisted(() => {
 
     /** The tiles of the view, whatever the source. */
     coveringTiles(): { canonical: unknown }[] {
-      return this.wanted.map((canonical) => ({ canonical }));
+      return this.wanted.map((canonical) => ({ canonical, wrap: 0 }));
     }
 
     isMoving(): boolean {
@@ -733,6 +733,31 @@ describe('the web map surface', () => {
     expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
   });
 
+  it('says where the base map has no ground, and draws a frame for a view that ends on a failure', async () => {
+    const map = await load();
+    const onSettled = vi.fn();
+    const ref = createRef<MapHandle>();
+    const { glMap } = await mount(map, surfaceProps({ onSettled, handleRef: ref }));
+    glMap.wanted = [
+      { z: 1, x: 0, y: 0 },
+      { z: 1, x: 1, y: 0 },
+    ];
+    fire(glMap, 'style.load');
+    expect(ref.current?.bareGround()).toEqual([]);
+    glMap.calls.length = 0;
+    fire(glMap, 'error', {
+      sourceId: 'openmaptiles',
+      tile: { tileID: { canonical: { z: 1, x: 1, y: 0 } } },
+      error: { status: 404 },
+    });
+    expect(glMap.calls).toContainEqual(['triggerRepaint']);
+    fire(glMap, 'render');
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    const [bounds, ...others] = ref.current?.bareGround() ?? [];
+    expect(others).toEqual([]);
+    expect(bounds?.map((degrees) => Math.round(degrees))).toEqual([0, 0, 180, 85]);
+  });
+
   it('something is missing where a layer or a source could not be put on the map, or nobody can say', async () => {
     const map = await load();
     const onStatus = vi.fn();
@@ -1076,6 +1101,48 @@ describe('the web map surface', () => {
     glMap.moving = false;
     fire(glMap, 'mousemove', pointer);
     expect(said).toEqual(['3', 'none', 'move', '3']);
+  });
+
+  it('a drag says how far the pointer or the one finger has gone, and a pinch says nothing', async () => {
+    const map = await load();
+    const onDrag = vi.fn<NonNullable<MapSurfaceProps['onDrag']>>();
+    const { glMap } = await mount(map, surfaceProps({ onDrag }));
+    const pointer = (clientX: number, clientY: number) => ({
+      originalEvent: new MouseEvent('mousemove', { clientX, clientY }),
+    });
+    fire(glMap, 'dragstart', pointer(100, 300));
+    fire(glMap, 'drag', pointer(104, 260));
+    expect(onDrag.mock.calls.map(([by]) => by)).toEqual([
+      { x: 0, y: 0 },
+      { x: 4, y: -40 },
+    ]);
+    // A move with no pointer in it, as the end of a pinch gives one.
+    fire(glMap, 'dragstart', { originalEvent: undefined });
+    fire(glMap, 'drag', pointer(104, 200));
+    expect(onDrag).toHaveBeenCalledTimes(2);
+  });
+
+  it('a drag is counted from where the finger went down, not from where the library saw it', async () => {
+    const map = await load();
+    const onDrag = vi.fn<NonNullable<MapSurfaceProps['onDrag']>>();
+    const { glMap } = await mount(map, surfaceProps({ onDrag }));
+    const pointer = (type: string, clientX: number, clientY: number) => ({
+      originalEvent: new MouseEvent(type, { clientX, clientY }),
+    });
+    for (const [at, end] of [
+      [300, 324],
+      [500, 470],
+    ] as const) {
+      onDrag.mockClear();
+      fire(glMap, 'mousedown', pointer('mousedown', 100, at));
+      // The browser held the first points back.
+      fire(glMap, 'dragstart', pointer('mousemove', 100, at + Math.sign(end - at) * 16));
+      fire(glMap, 'drag', pointer('mousemove', 100, end));
+      expect(onDrag.mock.calls.map(([by]) => by)).toEqual([
+        { x: 0, y: 0 },
+        { x: 0, y: end - at },
+      ]);
+    }
   });
 
   it('the pointer leaving the map over a feature reports null once', async () => {

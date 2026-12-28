@@ -8,7 +8,8 @@ import type { ProofCtx } from './proof-day';
 
 export type SheetSource = SourcesSheetProps['sources'][number];
 /** A source with a line of its own, as the presenters here word it. */
-export type SourceEntry = SheetSource & { line: string };
+/** `stale` where a fact it stands behind is past its freshness target. */
+export type SourceEntry = SheetSource & { line: string; stale?: boolean };
 
 /**
  * The parts of a proof a source line reads: a served FieldMeta or one built from a row's own proof.
@@ -168,6 +169,7 @@ function entryOf(group: Group, t: TFunction, ctx: ProofCtx): SourceEntry {
     url: domain === null ? null : first.meta.sourceUrl,
     domain,
     ...(first.meta.sourceWithheld === true ? { withheld: true } : {}),
+    ...(rows.some((row) => row.meta.stale === true) ? { stale: true } : {}),
   };
 }
 

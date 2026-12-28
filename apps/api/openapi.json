@@ -2559,6 +2559,13 @@
             ],
             "format": "uuid"
           },
+          "electionDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "ballotLine": {
             "$ref": "#/components/schemas/BallotLine"
           },
@@ -2635,6 +2642,7 @@
           "id",
           "office",
           "electionId",
+          "electionDate",
           "ballotLine",
           "isPublic",
           "nameInAlerts",
@@ -3415,6 +3423,7 @@
                   "email_required",
                   "push_not_supported",
                   "office_not_runnable",
+                  "run_limit_reached",
                   "public_limit",
                   "declaration_hidden",
                   "declaration_ended",
@@ -19692,6 +19701,10 @@
               "null"
             ],
             "pattern": "^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$"
+          },
+          "insteadOf": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -21126,8 +21139,8 @@
           },
           "wrap": {
             "type": "number",
-            "minimum": 200,
-            "maximum": 948,
+            "minimum": 20,
+            "maximum": 3792,
             "default": 948
           },
           "rotation": {
@@ -21194,10 +21207,17 @@
           "boxes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SlideBox"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SlideBox"
+                },
+                {
+                  "$ref": "#/components/schemas/SlideSticker"
+                }
+              ]
             },
             "minItems": 1,
-            "maxItems": 8
+            "maxItems": 18
           }
         },
         "required": [
@@ -21205,6 +21225,72 @@
           "ratio",
           "background",
           "boxes"
+        ],
+        "additionalProperties": false
+      },
+      "SlideSticker": {
+        "type": "object",
+        "properties": {
+          "sticker": {
+            "type": "string",
+            "enum": [
+              "emoji",
+              "mention",
+              "place",
+              "run",
+              "open-seat",
+              "im-running",
+              "vote",
+              "meet-me",
+              "my-town",
+              "thank-you",
+              "join-us",
+              "hello",
+              "today",
+              "star",
+              "heart",
+              "check",
+              "arrow",
+              "circle",
+              "underline",
+              "sparkles",
+              "sun",
+              "megaphone",
+              "ballot"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 320
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0.4,
+            "maximum": 4
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "sticker",
+          "text",
+          "x",
+          "y",
+          "scale",
+          "rotation"
         ],
         "additionalProperties": false
       },
@@ -33368,6 +33454,7 @@
           "office_not_runnable",
           "ballot_line_invalid",
           "daily_limit_reached",
+          "run_limit_reached",
           "rate_limited"
         ],
         "security": [
@@ -33451,7 +33538,7 @@
             }
           },
           "404": {
-            "description": "No office has that id.",
+            "description": "No office has that id, or `insteadOf` names no open declaration of the viewer.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33461,7 +33548,7 @@
             }
           },
           "422": {
-            "description": "The office is retired or cannot be run for, or the ballot line is not one it takes.",
+            "description": "The office is retired or cannot be run for, the ballot line is not one it takes, or the viewer runs for as many offices as one account may.",
             "content": {
               "application/json": {
                 "schema": {

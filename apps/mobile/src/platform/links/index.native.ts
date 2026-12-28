@@ -119,6 +119,13 @@ export const links: Links = {
     // The development build's launcher opens the app with a link of its own.
     return url === null || url.includes('expo-development-client') ? null : url;
   },
+  // The code is in the binary, so nothing is saved by leaving it out.
+  whenQuiet: (work) => {
+    const wait = requestIdleCallback(work);
+    return () => {
+      cancelIdleCallback(wait);
+    };
+  },
   keepPlace: (path, route) => {
     screenRestart?.keepPlace(createURL(path), route);
   },

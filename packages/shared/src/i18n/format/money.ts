@@ -12,3 +12,14 @@ export function formatMoney(cents: number, locale: string): string {
     maximumFractionDigits: digits,
   }).format(cents / 100);
 }
+
+const WHOLE_FROM_CENTS = 100_000;
+
+/**
+ * A sum on a card, in a row or in a headline: whole dollars from $1,000 up, where cents say nothing
+ * and only take room. The exact amount stands where the pay or the money is explained.
+ */
+export function formatWholeMoney(cents: number, locale: string): string {
+  const whole = Number.isInteger(cents) && Math.abs(cents) >= WHOLE_FROM_CENTS;
+  return formatMoney(whole ? Math.round(cents / 100) * 100 : cents, locale);
+}

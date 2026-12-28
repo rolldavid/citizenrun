@@ -1,6 +1,6 @@
 import { LIMITS } from '@citizenrun/shared';
 import type { FlagState, OfficeSummary, PersonSummary } from '@citizenrun/shared';
-import { slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
+import { isSlideSticker, slideColorsFor, slidePlatesFor } from '@citizenrun/shared/slide';
 import type { SlideBackgroundId, SlideBox } from '@citizenrun/shared/slide';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
@@ -20,6 +20,7 @@ import type {
 } from './create.types';
 import { newStudioBox, slideTextLength } from './slide-draft';
 import type { StudioBox } from './slide-draft';
+import { roomFor } from './studio.machine';
 
 // SCR-create's states. The pictures and the clip are the synthetic test patterns in the web app's
 // public folder; every office, account and caption is invented.
@@ -257,7 +258,8 @@ function studio(
   const viewed = slides.find((slide) => slide.id === view.slideId) ?? slides[0] ?? null;
   const background = viewed?.kind === 'text' ? viewed.background : null;
   const box = viewed?.boxes.find((one) => one.id === view.boxId) ?? null;
-  const count = box === null ? 0 : slideTextLength(box.text);
+  const text = box === null || isSlideSticker(box) ? null : box;
+  const count = text === null ? 0 : slideTextLength(text.text);
   return {
     author: { name: BELL.name, handle: BELL.handle, avatar: null },
     stage,
@@ -268,12 +270,15 @@ function studio(
     boxId: box?.id ?? null,
     typingBoxId: view.typingBoxId ?? null,
     positionOpen: view.positionOpen ?? false,
-    colorOptions: box === null ? [] : slideColorsFor(background, box.plate),
+    colorOptions: text === null ? [] : slideColorsFor(background, text.plate),
     plateOptions: viewed === null ? [] : slidePlatesFor(background),
-    canAddBox: viewed !== null && viewed.boxes.length < LIMITS.slideBoxes,
+    canAddBox: viewed !== null && roomFor('text', viewed.boxes) > 0,
+    canAddSticker: viewed !== null && roomFor('sticker', viewed.boxes) > 0,
+    recentEmojis: [],
+    arrivedId: null,
     canAddSlide: stage !== 'details' && video === null && slides.length < LIMITS.photosPerPost,
     textCount: count < 320 ? null : { count, max: LIMITS.slideBoxChars },
-    undo: undone === undefined ? null : { kind: 'box', id: undone, onUndo: noop },
+    undo: undone === undefined ? null : { kind: 'text', id: undone, onUndo: noop },
     notice: view.notice ?? null,
     onDismissUndo: noop,
     onDismissNotice: noop,
@@ -285,6 +290,9 @@ function studio(
     onRemoveSlide: noop,
     onBackground: noop,
     onAddBox: noop,
+    onAddSticker: noop,
+    onAddTagSticker: () => true,
+    onRaiseBox: noop,
     onSelectBox: noop,
     onBoxChange: noop,
     onStartTyping: noop,
@@ -400,6 +408,51 @@ export const createTextSnapped = townHall({
 export const createTurning = townHall({ boxId: 'media-4-box-3' }) satisfies PostStudioViewModel;
 
 export const createBin = townHall({ boxId: 'media-4-box-4' }) satisfies PostStudioViewModel;
+
+/** The app's stickers, one that names a place with its tag, and an emoji, among the words. */
+const STICKERED: StudioSlide = {
+  ...words(0, 'cobalt', [{ font: 'anton', scale: 2.4, y: 0.42, text: 'TOWN HALL' }]),
+  boxes: [
+    ...words(0, 'cobalt', [{ font: 'anton', scale: 2.4, y: 0.42, text: 'TOWN HALL' }]).boxes,
+    { id: 'sticker-1', sticker: 'vote', text: 'Vote', x: 0.24, y: 0.2, scale: 1, rotation: -8 },
+    {
+      id: 'sticker-2',
+      sticker: 'emoji',
+      text: '\u{1F389}',
+      x: 0.78,
+      y: 0.22,
+      scale: 1,
+      rotation: 10,
+    },
+    {
+      id: 'sticker-3',
+      sticker: 'place',
+      text: 'City Council, Ward 3',
+      x: 0.5,
+      y: 0.64,
+      scale: 1,
+      rotation: 0,
+    },
+    {
+      id: 'sticker-4',
+      sticker: 'sparkles',
+      text: 'Sparkles',
+      x: 0.8,
+      y: 0.82,
+      scale: 0.9,
+      rotation: 0,
+    },
+  ],
+};
+
+export const createStickers = edit([STICKERED]) satisfies PostStudioViewModel;
+
+export const createStickerSelected = edit([STICKERED], {
+  boxId: 'sticker-1',
+}) satisfies PostStudioViewModel;
+
+/** The tray is open: its still is create-stills.fixtures.ts's. */
+export const createStickerTray = edit([STICKERED]) satisfies PostStudioViewModel;
 
 export const createTextPosition = townHall({
   boxId: 'media-4-box-4',

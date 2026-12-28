@@ -41,6 +41,7 @@ export function ChoiceGroup<Id extends string>({
   layout,
   gap,
   inset = 0,
+  inner = 0,
   corner,
   drawn,
   optionStyle,
@@ -58,6 +59,8 @@ export function ChoiceGroup<Id extends string>({
   gap: number;
   /** How far the row's place is inset from what it scrolls to. */
   inset?: number;
+  /** The room before the first and after the last of a row, inside its place. */
+  inner?: number;
   corner: number;
   drawn?: PressableProps['drawn'];
   optionStyle?: ViewStyle;
@@ -114,7 +117,7 @@ export function ChoiceGroup<Id extends string>({
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
         style={{ marginHorizontal: -inset, marginVertical: -OUTLINE_ROOM }}
-        contentContainerStyle={[ROW, { gap, paddingHorizontal: Math.max(inset, space.x1) }]}
+        contentContainerStyle={[ROW, { gap, paddingHorizontal: Math.max(inset + inner, space.x1) }]}
       >
         {cellsDrawn}
       </ScrollView>

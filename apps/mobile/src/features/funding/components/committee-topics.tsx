@@ -5,6 +5,7 @@ import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { Link } from '@/ui/components/link';
+import { RowsCard } from '@/ui/components/rows-card';
 import { Rule } from '@/ui/components/rule';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
@@ -27,7 +28,7 @@ const ENTRY: ViewStyle = { paddingVertical: space.x3 };
 const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const TOPIC = { role: 'label' } as const;
 // The small button keeps its own width, under the sentence.
-const CONTROL: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
+const CONTROL: ViewStyle = { marginTop: space.x1, marginLeft: -space.x2, alignItems: 'flex-start' };
 
 /**
  * One topic list the committee is on: the topic's neutral name as the way to its list, the basis as
@@ -92,7 +93,7 @@ function Entry({ entry, lands }: { entry: CommitteeTopicEntry; lands: boolean })
 }
 
 /**
- * The topic lists a committee is on, in the order sent, a soft rule between two. A committee on no
+ * The topic lists a committee is on, in the order sent, on one card. A committee on no
  * list draws nothing: the page then says nothing about topics. No entry names a person, and no
  * color, icon or logo stands for a topic or for the committee.
  */
@@ -108,15 +109,17 @@ export function CommitteeTopics({
   return (
     <View testID={testID}>
       <SectionHeader label={title} />
-      <View role="list">
-        {entries.map((entry, index) => (
-          // The entries stand in the order sent and never reorder, so an entry's place is its key.
-          <View key={index} role="listitem">
-            {index === 0 ? null : <Rule variant="soft" />}
-            <Entry entry={entry} lands={landing === index} />
-          </View>
-        ))}
-      </View>
+      <RowsCard>
+        <View role="list">
+          {entries.map((entry, index) => (
+            // The entries stand in the order sent and never reorder, so an entry's place is its key.
+            <View key={index} role="listitem">
+              {index === 0 ? null : <Rule variant="soft" />}
+              <Entry entry={entry} lands={landing === index} />
+            </View>
+          ))}
+        </View>
+      </RowsCard>
     </View>
   );
 }

@@ -21,15 +21,14 @@ import type { ViewStyle } from 'react-native';
 
 import { letterDrop } from '@/features/post/view-models/slide-letters';
 import { FaceText } from '@/ui/components/face-text';
-import { Icon } from '@/ui/components/icon';
-import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Text } from '@/ui/components/text';
-import { elevationStyle } from '@/ui/elevation';
 import type { IconName } from '@/ui/icons';
 import { useTheme } from '@/ui/theme';
 import { opacity, radius, rule, size, space } from '@/ui/tokens';
 
 import { ChoiceGroup } from './choice-group';
+import { StageTool } from './stage-tool';
+import type { StageToolProps } from './stage-tool';
 import { alignName, backgroundName, fontName, plateName, toneName } from './studio-words';
 
 // The choices of the post studio: each shows the thing itself, and is named in words.
@@ -43,14 +42,14 @@ const TILE: ViewStyle = {
   minHeight: size.fontTile,
   alignItems: 'center',
   justifyContent: 'center',
-  borderRadius: radius.control,
+  borderRadius: radius.tile,
   borderWidth: rule.hairline,
 };
 const CHIP: ViewStyle = {
   minHeight: size.target,
   alignItems: 'center',
   justifyContent: 'center',
-  borderRadius: radius.control,
+  borderRadius: radius.full,
   borderWidth: rule.hairline,
   paddingHorizontal: space.x4,
 };
@@ -120,28 +119,22 @@ export function FontPicker({
       layout={grid ? 'wrap' : 'row'}
       gap={space.x2}
       inset={inset}
-      corner={radius.control}
+      corner={grid ? radius.tile : radius.full}
       {...(tile === undefined ? {} : { optionStyle: tile })}
       testID={testID}
     >
       {({ id }, chosen) => {
-        const color = chosen ? theme.color.selectedText : theme.color.text;
+        // The chosen one turns light, as every tool of the stage that is on does.
+        const color = chosen ? theme.color.inverseText : theme.color.text;
         const ground = chosen
-          ? {
-              backgroundColor: theme.color.selectedBg,
-              borderColor: theme.color.selectedBg,
-              ...(grid ? elevationStyle(theme.name, 'brand') : {}),
-            }
-          : {
-              backgroundColor: grid ? theme.color.bg : theme.color.surface,
-              borderColor: theme.color.ruleSoft,
-            };
+          ? { backgroundColor: theme.color.inverseBg, borderColor: theme.color.inverseBg }
+          : { backgroundColor: theme.color.surface, borderColor: theme.color.ruleSoft };
         return grid ? (
           <View style={[TILE, ground]}>
             <SlideFaceText font={id} points={SAMPLE} color={color}>
               {t('post:studio.fanSample')}
             </SlideFaceText>
-            <Text role="meta" tone={chosen ? 'onBrand' : 'secondary'}>
+            <Text role="meta" tone={chosen ? 'inverse' : 'secondary'}>
               {fontName(id, t)}
             </Text>
           </View>
@@ -176,6 +169,8 @@ export function ColorDots({
   value,
   onChange,
   plated,
+  layout,
+  inset = 0,
   t,
   testID,
 }: {
@@ -184,6 +179,8 @@ export function ColorDots({
   onChange: (id: SlideToneId) => void;
   /** True while the color is the plate's. */
   plated: boolean;
+  layout: 'wrap' | 'row';
+  inset?: number;
   t: TFunction;
   testID: string;
 }): JSX.Element {
@@ -194,8 +191,9 @@ export function ColorDots({
       options={options.map((id) => ({ id, label: toneName(id, t) }))}
       value={value}
       onChange={onChange}
-      layout="wrap"
+      layout={layout}
       gap={0}
+      inset={inset}
       corner={radius.full}
       testID={testID}
     >
@@ -205,7 +203,7 @@ export function ColorDots({
             style={[
               DOT,
               { backgroundColor: slideTones[id], borderColor: theme.color.rule },
-              chosen ? outlineOf(theme.color.brand) : null,
+              chosen ? outlineOf(theme.color.text) : null,
             ]}
           />
         </View>
@@ -214,7 +212,7 @@ export function ColorDots({
   );
 }
 
-/** The brand line round the one that is chosen, with its gap. */
+/** The line round the one that is chosen, with its gap. */
 export function outlineOf(color: string): ViewStyle {
   return {
     outlineStyle: 'solid',
@@ -245,14 +243,15 @@ export function SwatchGrid({
   value,
   onChange,
   layout,
-  inset = 0,
+  inner = 0,
   t,
   testID,
 }: {
   value: SlideBackgroundId;
   onChange: (id: SlideBackgroundId) => void;
   layout: 'grid' | 'row';
-  inset?: number;
+  /** The room at the ends of the row, inside what it scrolls in. */
+  inner?: number;
   t: TFunction;
   testID: string;
 }): JSX.Element {
@@ -265,13 +264,13 @@ export function SwatchGrid({
       onChange={onChange}
       layout={layout === 'grid' ? 'wrap' : 'row'}
       gap={space.x2 + space.pip}
-      inset={inset}
+      inner={inner}
       corner={radius.swatch}
       drawn={{ width: size.swatch, height: size.swatch }}
       testID={testID}
     >
       {({ id }, chosen) => (
-        <View style={[SWATCH, chosen ? outlineOf(theme.color.brand) : null]}>
+        <View style={[SWATCH, chosen ? outlineOf(theme.color.text) : null]}>
           <SlideDrawing
             design={{ v: SLIDE_VERSION, ratio: 'square', background: id, boxes: [] }}
             photoHref={null}
@@ -284,6 +283,35 @@ export function SwatchGrid({
   );
 }
 
+/** A background as a small round of itself: what the tool that opens the backgrounds shows. */
+export function BackgroundDot({ background }: { background: SlideBackgroundId }): JSX.Element {
+  const theme = useTheme();
+  return (
+    <View style={[BACKGROUND_DOT, { borderColor: theme.color.onMediaControl }]}>
+      <SlideDrawing
+        design={{ v: SLIDE_VERSION, ratio: 'square', background, boxes: [] }}
+        photoHref={null}
+        width={size.colorDot}
+      />
+    </View>
+  );
+}
+
+const BACKGROUND_DOT: ViewStyle = {
+  width: size.colorDot,
+  height: size.colorDot,
+  borderRadius: radius.full,
+  borderWidth: rule.tab,
+  overflow: 'hidden',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+/** The one after `value` in a round of choices. */
+export function nextOf<Id>(options: readonly Id[], value: Id): Id {
+  return options[(options.indexOf(value) + 1) % options.length] ?? value;
+}
+
 const GLYPH: ViewStyle = {
   width: size.icon.standard,
   height: size.icon.standard,
@@ -292,60 +320,53 @@ const GLYPH: ViewStyle = {
   justifyContent: 'center',
 };
 
-/** C-PlateControl: what the words stand on. In the pane its cells are words, in the dock glyphs. */
+type StepProps<Id> = {
+  value: Id;
+  onChange: (id: Id) => void;
+  on: StageToolProps['on'];
+  announce: (text: string) => void;
+  t: TFunction;
+  testID: string;
+};
+
+/** C-PlateControl: what the words stand on. Each press takes the next: none, solid, sheer. */
 export function PlateControl({
   options,
   value,
   onChange,
-  layout,
+  on,
+  announce,
   t,
   testID,
-}: {
-  options: readonly SlidePlate[];
-  value: SlidePlate;
-  onChange: (id: SlidePlate) => void;
-  layout: 'words' | 'glyphs';
-  t: TFunction;
-  testID: string;
-}): JSX.Element {
+}: StepProps<SlidePlate> & { options: readonly SlidePlate[] }): JSX.Element {
   const theme = useTheme();
+  const say = (plate: SlidePlate): string =>
+    t('post:studio.plateIs', { name: plateName(plate, t) });
   return (
-    <SegmentedControl
-      label={t('post:studio.plate')}
-      value={value}
-      fill={layout === 'words'}
-      options={options.map((id) => ({
-        value: id,
-        label: plateName(id, t),
-        ...(layout === 'words'
-          ? {}
-          : {
-              glyph: (tone) => {
-                const on = tone === 'onBrand';
-                const ground = on ? theme.color.onBrand : theme.color.text;
-                const words = on ? 'brand' : 'inverse';
-                return (
-                  <View style={GLYPH}>
-                    {id === 'none' ? null : (
-                      <View
-                        style={[
-                          GLYPH,
-                          { position: 'absolute', backgroundColor: ground },
-                          id === 'fill' ? null : { opacity: opacity.studioSheer },
-                        ]}
-                      />
-                    )}
-                    <Text role="label" tone={id === 'fill' ? words : tone}>
-                      {t('post:studio.plateSample')}
-                    </Text>
-                  </View>
-                );
-              },
-            }),
-      }))}
-      onChange={(next) => {
-        const plate = options.find((id) => id === next);
-        if (plate !== undefined) onChange(plate);
+    <StageTool
+      label={say(value)}
+      on={on}
+      haptic="selection"
+      glyph={(tone) => (
+        <View style={GLYPH}>
+          {value === 'none' ? null : (
+            <View
+              style={[
+                GLYPH,
+                { position: 'absolute', backgroundColor: theme.color.onMediaControl },
+                value === 'fill' ? null : { opacity: opacity.studioSheer },
+              ]}
+            />
+          )}
+          <Text role="label" tone={value === 'fill' ? 'inverse' : tone}>
+            {t('post:studio.plateSample')}
+          </Text>
+        </View>
+      )}
+      onPress={() => {
+        const next = nextOf(options, value);
+        onChange(next);
+        announce(say(next));
       }}
       testID={testID}
     />
@@ -358,30 +379,27 @@ const ALIGN_ICON: Readonly<Record<SlideAlign, IconName>> = {
   right: 'alignRight',
 };
 
-/** Where the lines of a box stand in it. */
+/** Where the lines of a box stand in it. Each press takes the next: left, center, right. */
 export function AlignControl({
   value,
   onChange,
+  on,
+  announce,
   t,
   testID,
-}: {
-  value: SlideAlign;
-  onChange: (id: SlideAlign) => void;
-  t: TFunction;
-  testID: string;
-}): JSX.Element {
+}: StepProps<SlideAlign>): JSX.Element {
+  const say = (align: SlideAlign): string =>
+    t('post:studio.alignIs', { name: alignName(align, t) });
   return (
-    <SegmentedControl
-      label={t('post:studio.align')}
-      value={value}
-      options={SLIDE_ALIGNS.map((id) => ({
-        value: id,
-        label: alignName(id, t),
-        glyph: (tone) => <Icon name={ALIGN_ICON[id]} size="medium" tone={tone} />,
-      }))}
-      onChange={(next) => {
-        const align = SLIDE_ALIGNS.find((id) => id === next);
-        if (align !== undefined) onChange(align);
+    <StageTool
+      label={say(value)}
+      on={on}
+      haptic="selection"
+      glyph={ALIGN_ICON[value]}
+      onPress={() => {
+        const next = nextOf(SLIDE_ALIGNS, value);
+        onChange(next);
+        announce(say(next));
       }}
       testID={testID}
     />

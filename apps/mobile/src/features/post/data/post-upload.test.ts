@@ -685,12 +685,14 @@ describe('the post upload', () => {
     expect(postUpload.postedSeq()).toBe(1);
   });
 
-  it('a post refused for a link, a tag or the limit of the day can be edited, and no other', async () => {
+  it('a post whose content was refused, or that met the limit of the day, can be edited', async () => {
     const answers: readonly [number, ErrorCode, boolean][] = [
       [429, 'daily_limit_reached', true],
       [422, 'tag_not_allowed', true],
       [422, 'tag_target_not_found', true],
       [422, 'links_not_allowed', true],
+      [400, 'invalid_request', true],
+      [409, 'id_conflict', false],
       [503, 'posting_paused', false],
       [403, 'account_suspended', false],
       [503, 'unavailable', false],
@@ -702,6 +704,19 @@ describe('the post upload', () => {
       expect([code, failed.onEdit !== null]).toEqual([code, editable]);
       failed.onDiscard();
     }
+  });
+
+  it('a refusal that names no reason the app knows can be edited, or tried again', async () => {
+    const first = [json(422, { error: { code: 'from_a_later_server' } })];
+    routes({ posts: (body) => first.pop() ?? json(201, postOf(body.id)) });
+    postUpload.start(photoJob([100]), client);
+    const failed = await untilFailed();
+    expect(failed.failure).toBe('generic');
+    expect(failed.onEdit).not.toBeNull();
+    failed.onRetry?.();
+    await vi.waitFor(() => {
+      expect(postUpload.postedSeq()).toBe(1);
+    });
   });
 
   it('gives a refused post back whole to be edited, and only when it was asked for', async () => {

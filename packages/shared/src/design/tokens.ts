@@ -13,7 +13,7 @@ const CORE = {
   light: {
     bg: CLOUD, // page ground, bars, rails, map land
     surface: WHITE, // cards, rows, sheets, dialogs, inputs, panels, canvases, incoming message bubbles
-    well: '#E4E8F6', // skeleton blocks, letterbox, hover and pressed fills, disabled fills, notices, segmented ground, map water
+    well: '#E4E8F6', // skeleton blocks, letterbox, hover and pressed fills, disabled fills, notices, segmented ground
     track: '#E4E8F6', // the unfilled part of a ring, a meter bar or a progress bar
     text: INK, // primary text, filled icons
     textSecondary: '#565B7A', // context lines, sources, captions, placeholders, idle tabs, disabled labels
@@ -61,6 +61,9 @@ const CORE = {
     tabBarBg: 'rgba(255,255,255,0.92)', // the tab bar, over blur.tabBar where the platform has a backdrop blur
     mapNoData: WHITE, // fill of a district with no data; always outlined with mapNoDataLine
     mapPark: '#EDEFF9', // parks, from zoom 11
+    mapWater: '#E4E8F6', // the sea, lakes and rivers
+    mapPlaceLine: '#A3AAC9', // the borders of places and the ring of a number
+    mapPlaceLineQuiet: '#CDD2E6', // the same outside the chosen place
   },
   dark: {
     bg: '#0C0F24',
@@ -113,6 +116,9 @@ const CORE = {
     tabBarBg: 'rgba(12,15,36,0.92)',
     mapNoData: '#0C0F24',
     mapPark: '#191D3A',
+    mapWater: '#1C2145',
+    mapPlaceLine: '#535B8E',
+    mapPlaceLineQuiet: '#343B65',
   },
 } as const;
 
@@ -135,7 +141,6 @@ const ALIASES = {
   posterRule: 'posterText',
   mapLand: 'bg',
   mapMask: 'bg',
-  mapWater: 'well',
   mapRoad: 'ruleSoft',
   mapNoDataLine: 'textSecondary',
   mapLabel: 'text',
@@ -144,14 +149,20 @@ const ALIASES = {
   mapDistrictLine: 'bg',
   mapLevelLine: 'text',
   mapSelection: 'text',
+  mapChosen: 'tintBlue',
+  mapChosenLine: 'brandText',
   mapLineCasing: 'bg',
   mapYou: 'text',
   pinBg: 'text',
   pinGlyph: 'bg',
   pinKeyline: 'bg',
-  bubbleBg: 'bg',
+  bubbleBg: 'surface',
   bubbleText: 'text',
-  bubbleKeyline: 'text',
+  bubbleTextQuiet: 'textSecondary',
+  bubbleKeyline: 'mapPlaceLine',
+  bubbleKeylineQuiet: 'mapPlaceLineQuiet',
+  bubbleOpenBg: 'brand',
+  bubbleOpenText: 'onBrand',
   mapPulse: 'text',
 } as const satisfies Record<string, CoreColorToken>;
 
@@ -453,8 +464,7 @@ export const blur = {
 
 /** Named opacities. Outside these and the gradient, glow and shadow tokens, nothing is drawn at partial opacity. */
 export const opacity = {
-  // Outside the selected district on an embedded map.
-  mapVeil: 0.6,
+  mapTint: 0.18, // the fill of the one district on a page's map
   mapDim: 0.4, // districts other than the selected one
   skeletonLow: 0.55, // the low point of the loading pulse
   pulseLow: 0.25, // the low point of the map deadline pulse
@@ -593,6 +603,7 @@ export const size = {
   heroOverlap: 22, // how far tiles ride up over a hero's lower edge
   confidencePips: 3,
   burstShape: 4, // each of the four shapes that leave a like
+  celebrationShape: 14, // the side of a shape that leaves the Run celebration
   repostBlock: 28, // the brand block behind the repost icon when reposted
   bubbleMaxShare: 0.78, // a message bubble's widest share of the thread
   shareCardMaxShare: 0.86, // a shared-item card's widest share of the thread
@@ -604,8 +615,9 @@ export const size = {
   heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur besides blur.tabBar
   drawingEmpty: 200, // the empty chair
   miniMap: 96,
+  mapCard: 180, // the height of the map in a page's district card on a phone
+  mapCardWide: 220, // the same from medium up
   placePicture: { inset: 64, still: { width: 272, height: 152 } }, // where a place is in its state: in a map's corner, and in the map's stead
-  mapCard: 168, // the height of the map in a page's district card
   heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
   personPhoto: 240, // the widest a whole photo is drawn on a person's page
   qrCode: 160,
@@ -675,7 +687,10 @@ export const size = {
   studioDock: 200, // the tools under the canvas at medium
   studioDockDetails: 384, // the caption and the tags under the preview at medium
   studioDockCompact: 188, // the least room kept under the canvas at compact
+  studioPreview: 96, // the slide beside the caption at compact
+  studioStickers: 384, // the panel of the stickers from the medium shell up
   studioStartCard: 420, // the least height of the start card in a stacked dialog
+  studioStartLeast: 248, // and on a phone
   captionField: 120, // the least height of a caption that takes what its pane has to spare
   studioHandle: 14, // a drawn corner handle; its target is `target`
   studioTurnHandle: 24, // the drawn turn handle
@@ -751,6 +766,9 @@ export const mapStyle = {
   hoverCasing: 4.5,
   selectionLine: 3,
   selectionCasing: 7,
+  // The edge of the place chosen on the map of Explore.
+  chosenLine: 2.5,
+  chosenCasing: 5,
   roadMinor: 1.2,
   roadHighway: 2.4,
   roadMinorFromZoom: 11,
@@ -759,7 +777,7 @@ export const mapStyle = {
   waterwayAtZoom8: 1,
   waterwayAtZoom14: 3,
   pinKeyline: 1.5,
-  bubbleKeyline: 1.5,
+  bubbleKeyline: 1,
   ringLine: 1.5,
   ringCasing: 4.5,
   ringGap: 4,
@@ -768,12 +786,18 @@ export const mapStyle = {
   bubbleRadius4: 17,
   selectedPinLarge: 44,
   labelSize: 12,
-  labelHalo: 3, // a quarter of labelSize, the widest halo the map library draws
+  labelHalo: 2, // a quarter of labelSize is the widest the map library draws, and there it fills a letter's whole box
   labelMaxWidthEms: 8,
   labelPadding: 4, // the clear space a name keeps from the next one
   labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point
   collisionPadding: 8,
   controlInset: 12,
+  // How wide the web's credit is drawn: the whole line, and the short one of a narrow map.
+  creditFull: 352,
+  creditShort: 88,
+  // A number and a name keep this much of the map's edge and of the sheet's clear, looked at every so often.
+  edgeRoom: 16,
+  edgeStep: 32,
   noticeMaxWidth: 280,
   // A level's line stands on a casing this much wider than itself.
   levelCasingExtra: 2.5,
@@ -781,19 +805,23 @@ export const mapStyle = {
   localLineFar: 1,
   localDotsFromZoom: 11,
   // The borders the map draws with every level shown: the larger the place, the wider its line.
-  placeLine: { state: 2, county: 1.25, local: 0.75 },
+  placeLine: { state: 1.25, county: 0.75, local: 0.5 },
   precinctLine: 1,
   precinctDash: 2,
   precinctGap: 2,
+  // The clear space a state's number keeps round its disc, on every side.
+  numberGap: 2,
+  // A state's name under its number: how far below the number's middle, and how far the number rises for it.
+  nameUnderNumber: 25,
+  numberRise: 10,
+  numberMaxWidthEms: 24,
   labelStateSize: 13,
   labelStateTracking: 0.08,
   labelSelectedSize: 14,
   // From this map width the words of the level control stand beside their glyphs; under it, below them.
   levelWordsFrom: 560,
-  // From this map width the wide-map button says its words; under it, it is an icon.
-  wideButtonWordsFrom: 480,
-  // From this map width the wide-map button stands beside the level control; under it, below the control.
-  wideButtonBesideFrom: 700,
+  // From this map width the bar of controls says its words; under it they are icons.
+  controlWordsFrom: 480,
   panelTop: 64,
 } as const;
 

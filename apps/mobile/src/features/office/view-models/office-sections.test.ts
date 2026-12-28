@@ -93,16 +93,15 @@ describe('a pay known only as its minimum', () => {
 
 describe('the deal', () => {
   it('leaves out the sentences that cannot be written', () => {
-    expect(READY.deal).toEqual(['pay', 'hours', 'impact', 'votes']);
-    expect(GAPS.deal).toEqual(['impact', 'votes']);
+    // The pay, the hours and the votes are the page's first facts: the deal says none of them again.
+    expect(READY.deal).toEqual(['impact']);
+    expect(GAPS.deal).toEqual(['impact']);
     expect(UNKNOWN.deal).toEqual(['impact']);
   });
 
-  it('has no pay sentence for an amount whose period is not known', () => {
+  it('an amount whose period is not known is held, so the pay is not missing', () => {
     const change = { payAmountCents: 500_000, payAnnualCents: null, payPeriod: null } as const;
     const sections = sectionsWith(officeReady, change);
-    expect(sections.deal).not.toContain('pay');
-    // The amount itself is held, so the pay is not named as missing.
     expect(sections.byId.pay.missing).not.toContain('pay');
   });
 });

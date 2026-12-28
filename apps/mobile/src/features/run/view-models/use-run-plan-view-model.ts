@@ -52,7 +52,7 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
   const declaration = useDeclaration(declarationId);
   const forms = useDeclarationForms(declarationId, declaration.data !== undefined);
 
-  const { run, pendingOfficeId } = useRunOffice();
+  const { run } = useRunOffice();
   const toggles = useOfficeToggles();
   const online = useIsOnline();
 
@@ -158,7 +158,6 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
       data: declaration.data,
       errorCode: declarationCode,
     },
-    running: officeData !== undefined && pendingOfficeId === officeData.id,
   });
 
   const write = (change: DeclarationChange): void => {

@@ -3,8 +3,10 @@
 import type { Coverage, Level, MapArea, MapMeta, OfficeType, Outline } from '@citizenrun/shared';
 import type { Ref } from 'react';
 
-import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
+import type { LngLat, LngLatBounds, MapPadding, ScreenPoint } from '@/platform/map';
+import type { AnimatedStyle } from '@/ui/motion';
 
+import type { CoverRect } from './cover';
 import type { MapLevel } from './layers';
 import type { MapFilter } from './match-count';
 
@@ -21,7 +23,21 @@ export type MapCameraRequest =
   | { seq: number; kind: 'view'; view: MapViewport } // back to a view the map showed before
   | { seq: number; kind: 'chosen' }; // the chosen place, whole: back to one the map had not shown yet
 
-export type MapViewport = { bounds: LngLatBounds; zoom: number; area: MapArea };
+/** What the map knows of the place that is chosen, for a map that is made again in another size. */
+export type ShownPlace = {
+  districtId: string;
+  /** The person has moved the map since it showed the place: it is left where it stands. */
+  moved: boolean;
+  /** The place's own box, once the map has drawn all of it. */
+  box: LngLatBounds | null;
+};
+
+export type MapViewport = {
+  bounds: LngLatBounds;
+  zoom: number;
+  area: MapArea;
+  chosen?: ShownPlace;
+};
 
 export type MapSelection =
   | {
@@ -36,6 +52,8 @@ export type MapSelection =
       officeCount: number | null; // the tile's n, or the number that was pressed
       /** What the place's own list holds under the same filters, where its number on the map said it. */
       listCount?: number | null;
+      /** Of a state, the postal code its places carry in the tiles. */
+      state?: string | null;
       outline: OutlineInput | null; // set when the district has no tile feature; drawn from cr-overlay
     }
   | {
@@ -91,6 +109,15 @@ export type OfficeMapProps = {
   highlight: { tileId: number; level: MapLevel } | null; // a list row hovered on a desktop
   cameraRequest: MapCameraRequest | null; // acted on once, when its seq changes
   insets: MapPadding; // what lies over the map: the sheet, and a phone's floating controls
+  /** A phone: the screen's controls and the level bar move up together while the map is dragged. */
+  topAway?: {
+    /** How far they are moved up now. The camera keeps the room they take where they stand. */
+    distance: number;
+    style: AnimatedStyle;
+    onDrag: (by: ScreenPoint) => void;
+  };
+  /** What else the screen lays over a part of the map, in points from its top left corner. */
+  coveredBy?: readonly CoverRect[];
   isOffline: boolean; // from the view-model
   firstOpenSequence: boolean; // MAP-first-open-sequence; declared, not yet run
   testID: string; // 'explore.map'

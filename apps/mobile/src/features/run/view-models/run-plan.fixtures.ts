@@ -435,7 +435,12 @@ export const runPlanPartisan = ready(
 
 export const runPlanLineUnavailable = ready(
   withPlan(LINE_UNAVAILABLE_PLAN, {
-    declaration: { ...PARTISAN_DECLARATION, ballotLine: 'independent', electionId: null },
+    declaration: {
+      ...PARTISAN_DECLARATION,
+      ballotLine: 'independent',
+      electionId: null,
+      electionDate: null,
+    },
   }),
 ) satisfies RunPlanViewModel;
 

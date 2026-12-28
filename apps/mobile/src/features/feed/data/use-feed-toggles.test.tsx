@@ -23,7 +23,7 @@ import {
   userSuggestion,
   runAgainstItem,
 } from '@/lib/optimistic-feed.fixtures';
-import { feedQueryKey } from '@/lib/optimistic-feed';
+import { applyFeedPatch, feedQueryKey } from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
@@ -198,7 +198,7 @@ describe('useFeedToggles', () => {
       await act(async () => {
         hook.result.current.toggles.toggleUserFollow(AUTHOR);
         hook.result.current.toggles.toggleLike(POST);
-        hook.result.current.toggles.markRunning(OFFICE.id);
+        applyFeedPatch(hook.client, { entity: 'office', id: OFFICE.id, running: true });
         await expect(hook.result.current.hide(HIDE_TARGET)).resolves.toEqual({ ok: true });
       });
       await waitFor(() => {
@@ -345,7 +345,7 @@ describe('useFeedToggles', () => {
     });
     checkError();
     act(() => {
-      hook.result.current.toggles.markRunning(OFFICE.id);
+      applyFeedPatch(hook.client, { entity: 'office', id: OFFICE.id, running: true });
     });
     checkError();
     await act(async () => {
@@ -564,7 +564,8 @@ describe('useFeedToggles', () => {
       const release = holdRequests('?cursor=next');
       act(() => {
         hook.result.current.feed.fetchNext();
-        if (action === 'running') hook.result.current.toggles.markRunning(OFFICE.id);
+        if (action === 'running')
+          applyFeedPatch(hook.client, { entity: 'office', id: OFFICE.id, running: true });
         else hook.result.current.toggles.toggleOfficeFollow(OFFICE);
       });
       await waitFor(() => {
@@ -675,7 +676,7 @@ describe('useFeedToggles', () => {
     const before = stub.requests.length;
 
     act(() => {
-      hook.result.current.toggles.markRunning(OFFICE.id);
+      applyFeedPatch(hook.client, { entity: 'office', id: OFFICE.id, running: true });
     });
 
     expect(officeViewers(hook, OFFICE.id).map((viewer) => viewer.running)).toEqual([true, true]);
@@ -700,7 +701,7 @@ describe('useFeedToggles', () => {
     act(() => {
       hook.result.current.toggles.toggleOfficeFollow(OFFICE);
       hook.result.current.toggles.toggleLike(POST);
-      hook.result.current.toggles.markRunning(OFFICE.id);
+      applyFeedPatch(hook.client, { entity: 'office', id: OFFICE.id, running: true });
     });
     await waitFor(() => {
       expect(hook.client.isMutating()).toBe(0);

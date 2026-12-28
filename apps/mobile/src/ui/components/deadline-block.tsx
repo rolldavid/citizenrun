@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useDip, useOncePerItem } from '@/ui/motion';
+import { COUNTED_DAYS } from '@/ui/present/counted-days';
 import { space } from '@/ui/tokens';
 
 import { DeadlineRing } from './deadline-ring';
 import { Flag } from './flag';
+import { GroupCard } from './group-card';
 import { Notice } from './notice';
 import { ProgressCardFrame } from './progress-card';
 import { SourceLink } from './source-link';
@@ -34,6 +36,8 @@ export type DeadlineBlockProps = {
   /** A deadline conflict: both dates named, the earlier one shown. */
   conflict?: string | null;
   itemKey?: string;
+  /** Whom to ask, under the caution that says to: a C-ElectionOfficeRow. */
+  office?: ReactNode;
   testID: string;
 };
 
@@ -43,16 +47,19 @@ const FLAG_FROM_DAYS = 7;
 const CONFLICT: ViewStyle = { marginBottom: space.x3 };
 const FLAG: ViewStyle = { alignSelf: 'flex-start', marginBottom: space.x2 };
 const UNKNOWN_TAG: ViewStyle = { marginTop: space.x2 };
-const SOURCE: ViewStyle = { marginTop: space.x3 };
-const CAUTION_AFTER_SOURCE: ViewStyle = { marginTop: space.x2 };
+// The source row is a target high, so its words have their own room over and under them.
+const SOURCE: ViewStyle = { marginTop: space.x2 };
+const CAUTION_AFTER_SOURCE: ViewStyle = { marginTop: space.x1 };
 const CAUTION_AFTER_TAG: ViewStyle = { marginTop: space.x3 };
+const OFFICE: ViewStyle = { marginTop: space.x3 };
 
 /**
  * C-DeadlineBlock: the filing deadline of an office with its four parts: the date, the confidence
- * and the source in its source row, and the caution line, which every state draws. An open window
- * shows the ring on a progress card; with seven days left or fewer its headline is a flag, followed
- * by the closing date. Nothing here ticks or converts a time, and only the ring's arc and the
- * flag's one dip move (MO-deadline-ring).
+ * and the source in its source row, and the caution line, which every state draws, with the office
+ * it means under it. All of it stands on one card. An open window shows the ring; with seven days
+ * left or fewer its headline is a flag, followed by the closing date, and one that closes in more
+ * days than are counted has no ring. Nothing here ticks or converts a
+ * time, and only the ring's arc and the flag's one dip move (MO-deadline-ring).
  */
 export function DeadlineBlock({
   state,
@@ -64,6 +71,7 @@ export function DeadlineBlock({
   caution,
   conflict = null,
   itemKey,
+  office = null,
   testID,
 }: DeadlineBlockProps): JSX.Element {
   const open = state === 'open';
@@ -97,6 +105,7 @@ export function DeadlineBlock({
 
   // A window nobody knows has no date to print: its headline stands alone.
   const shown = state === 'unknown' ? [] : lines;
+  const counted = open && daysLeft !== null && daysLeft <= COUNTED_DAYS;
   const words = (
     <>
       {flagged ? (
@@ -115,6 +124,24 @@ export function DeadlineBlock({
     </>
   );
 
+  const foot = (
+    <>
+      {state === 'unknown' ? (
+        <View style={UNKNOWN_TAG}>
+          <Tag variant="unknown" />
+        </View>
+      ) : source === null ? null : (
+        <View style={SOURCE}>
+          <SourceLink {...source} />
+        </View>
+      )}
+      <View style={state === 'unknown' ? CAUTION_AFTER_TAG : CAUTION_AFTER_SOURCE}>
+        <Text role="label">{caution}</Text>
+      </View>
+      {office === null ? null : <View style={OFFICE}>{office}</View>}
+    </>
+  );
+
   return (
     <View testID={testID}>
       {conflict === null ? null : (
@@ -122,37 +149,20 @@ export function DeadlineBlock({
           <Notice kind="warning" text={conflict} />
         </View>
       )}
-      {open && daysLeft !== null ? (
+      {counted ? (
         <ProgressCardFrame
           ring={
             <DeadlineRing daysLeft={daysLeft} {...(itemKey === undefined ? {} : { itemKey })} />
           }
+          foot={foot}
         >
           {words}
         </ProgressCardFrame>
       ) : (
-        words
-      )}
-      {state === 'unknown' ? (
-        <>
-          <View style={UNKNOWN_TAG}>
-            <Tag variant="unknown" />
-          </View>
-          <View style={CAUTION_AFTER_TAG}>
-            <Text role="label">{caution}</Text>
-          </View>
-        </>
-      ) : (
-        <>
-          {source === null ? null : (
-            <View style={SOURCE}>
-              <SourceLink {...source} />
-            </View>
-          )}
-          <View style={CAUTION_AFTER_SOURCE}>
-            <Text role="label">{caution}</Text>
-          </View>
-        </>
+        <GroupCard>
+          {words}
+          {foot}
+        </GroupCard>
       )}
     </View>
   );

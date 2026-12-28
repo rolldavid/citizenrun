@@ -290,7 +290,10 @@ export function presentCommittee(
       { id: 'line23', header: t('funding:ui.column.line23'), numeric: true },
       { id: 'line23Through', header: through },
       { id: 'independent', header: t('funding:ui.column.independent'), numeric: true },
-      { id: 'independentThrough', header: through },
+      // Spending nobody knows has no day it runs to.
+      ...(detail.reported.some((entry) => entry.ieThrough !== null || entry.ieCents !== null)
+        ? [{ id: 'independentThrough', header: through }]
+        : []),
     ],
     rows: detail.reported.map((entry) => ({
       id: String(entry.cycle),
@@ -478,7 +481,7 @@ export function presentCommittee(
 
   const changes: Omit<LabelChangeRowProps, 'testID'>[] = [];
   for (const item of detail.changes) {
-    const row = presentCorrection(item, t, ctx);
+    const row = presentCorrection(item, t, ctx, `/committees/${detail.fecId}`);
     if (row === null) {
       dropped += 1;
     } else {

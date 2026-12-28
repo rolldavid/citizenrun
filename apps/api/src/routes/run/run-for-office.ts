@@ -47,10 +47,13 @@ export const runForOfficeRoute = defineRoute({
         'Onboarding is not finished, the request-forgery check failed, or the account is suspended.',
       content: ERROR_RESPONSE,
     },
-    404: { description: 'No office has that id.', content: ERROR_RESPONSE },
+    404: {
+      description: 'No office has that id, or `insteadOf` names no open declaration of the viewer.',
+      content: ERROR_RESPONSE,
+    },
     422: {
       description:
-        'The office is retired or cannot be run for, or the ballot line is not one it takes.',
+        'The office is retired or cannot be run for, the ballot line is not one it takes, or the viewer runs for as many offices as one account may.',
       content: ERROR_RESPONSE,
     },
     429: {
@@ -71,6 +74,7 @@ export const runForOfficeRoute = defineRoute({
     'office_not_runnable',
     'ballot_line_invalid',
     'daily_limit_reached',
+    'run_limit_reached',
     'rate_limited',
   ],
 });
@@ -87,7 +91,13 @@ export function runForOfficeHandler(deps: Deps): Handler<RouterEnv, string, RunF
     const body = c.req.valid('json');
     const viewer = runViewerOf(c.get('viewer'), c.get('client')?.value.platform ?? null);
     const now = deps.clock.now();
-    const { created, detail } = await runForOffice(deps, viewer, id, body.ballotLine ?? null, now);
+    const { created, detail } = await runForOffice(
+      deps,
+      viewer,
+      id,
+      { ballotLine: body.ballotLine ?? null, insteadOf: body.insteadOf ?? null },
+      now,
+    );
     return respond(c, DeclarationDetailSchema, detail, created ? 201 : 200);
   };
 }

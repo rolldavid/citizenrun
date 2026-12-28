@@ -33,6 +33,7 @@ export type CreateEvent =
   | { type: 'added'; items: readonly CreateMediaItem[] } // C-MediaStrip's add cell
   | { type: 'textAdded'; item: CreateMediaItem } // a text slide, at the end
   | { type: 'edited'; media: readonly CreateMediaItem[] } // the studio's words and order
+  | { type: 'untagged'; media: readonly CreateMediaItem[] } // the stickers of a tag went with it
   | { type: 'invalid'; reason: 'mixed' | 'several_videos' }
   | { type: 'denied'; source: 'library' | 'camera'; state: PermissionState }
   | { type: 'ratio'; ratio: CreateState['ratio'] }
@@ -170,6 +171,8 @@ export function createReducer(state: CreateState, event: CreateEvent): CreateSta
       return textAdded(state, event.item);
     case 'edited':
       return state.stage === 'crop' ? { ...state, media: event.media } : state;
+    case 'untagged':
+      return { ...state, media: event.media };
     case 'crop':
       return {
         ...state,

@@ -136,6 +136,33 @@ describe('onDemand', () => {
     rerender({ wanted: true });
     expect(fetchParts).toHaveBeenCalledTimes(1);
   });
+
+  it('fetches ahead once the page is quiet, only while the parts are likely needed', async () => {
+    const { fetchParts, settlers } = heldFetch();
+    const { useAhead } = onDemand(fetchParts);
+    const { rerender } = renderHook(
+      ({ likely }) => {
+        useAhead(likely);
+      },
+      { initialProps: { likely: false } },
+    );
+    expect(linksFake.beQuiet()).toBe(0);
+    rerender({ likely: true });
+    expect(fetchParts).not.toHaveBeenCalled();
+    rerender({ likely: false });
+    expect(linksFake.beQuiet()).toBe(0);
+    rerender({ likely: true });
+    expect(linksFake.beQuiet()).toBe(1);
+    expect(fetchParts).toHaveBeenCalledTimes(1);
+    settlers[0]?.arrive();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // There already: nothing waits for the next quiet moment.
+    rerender({ likely: false });
+    rerender({ likely: true });
+    expect(linksFake.beQuiet()).toBe(0);
+  });
 });
 
 describe('drawnState', () => {

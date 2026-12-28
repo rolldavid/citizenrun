@@ -163,6 +163,8 @@ import * as segmentedControlFixtures from '@/ui/components/segmented-control.fix
 import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
+import * as runCelebrationFixtures from '@/ui/components/run-celebration.fixtures';
+import * as runQuestionFixtures from '@/ui/components/run-question.fixtures';
 import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sliderFixtures from '@/ui/components/slider.fixtures';
@@ -315,6 +317,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     id: 'C-SignUpPrompt',
     slug: 'sign-up-prompt',
     states: Object.keys(signUpPromptFixtures.STATES),
+  },
+  { id: 'C-RunQuestion', slug: 'run-question', states: Object.keys(runQuestionFixtures.STATES) },
+  {
+    id: 'C-RunCelebration',
+    slug: 'run-celebration',
+    states: Object.keys(runCelebrationFixtures.STATES),
   },
   {
     id: 'C-PendingActionRow',
@@ -871,6 +879,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Menu',
       'C-AccountMenu',
       'C-SignUpPrompt',
+      'C-RunQuestion',
+      'C-RunCelebration',
       'C-PendingActionRow',
       'C-Tooltip',
       'C-Toast',

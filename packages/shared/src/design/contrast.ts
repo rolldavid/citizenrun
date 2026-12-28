@@ -193,7 +193,10 @@ export const TEXT_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['posterTextSecondary', 'posterBg'],
   ['mapLabel', 'mapLabelHalo'],
   ['mapLabelSecondary', 'mapLabelHalo'],
+  ['mapLabel', 'mapChosen'], // the chosen place's name on its tint
   ['bubbleText', 'bubbleBg'],
+  ['bubbleTextQuiet', 'bubbleBg'], // a number outside the chosen place
+  ['bubbleOpenText', 'bubbleOpenBg'], // the number whose place is being opened
   // mediaControlBg is translucent: the check blends it over white and over black
   ['onMediaControl', 'mediaControlBg'],
 ];
@@ -237,6 +240,10 @@ export const MARK_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['onTintCoral', 'tintCoral'],
   ['onTintViolet', 'tintViolet'],
   ['pinBg', 'mapLand'],
+  ['mapChosenLine', 'mapLand'], // the chosen place's edge, on either side of it
+  ['mapChosenLine', 'mapWater'],
+  ['mapChosenLine', 'mapChosen'],
+  ['bubbleOpenBg', 'mapLand'],
   ['mapNoDataLine', 'mapNoData'],
 ];
 
@@ -262,9 +269,11 @@ export const TEXT_GROUNDS: Readonly<Partial<Record<ColorToken, readonly ColorTok
   inverseTextSecondary: ['inverseBg'],
   posterText: ['posterBg'],
   posterTextSecondary: ['posterBg'],
-  mapLabel: ['mapLabelHalo'],
+  mapLabel: ['mapLabelHalo', 'mapChosen'],
   mapLabelSecondary: ['mapLabelHalo'],
   bubbleText: ['bubbleBg'],
+  bubbleTextQuiet: ['bubbleBg'],
+  bubbleOpenText: ['bubbleOpenBg'],
   onMediaControl: ['mediaControlBg'],
 };
 
@@ -292,4 +301,10 @@ export const REPORTED_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['accent', 'well'],
   ['danger', 'accent'],
   ['success', 'well'],
+  // A border and the ring of a number are quiet on purpose: the number is what is read and pressed.
+  ['mapPlaceLine', 'mapLand'],
+  ['mapPlaceLineQuiet', 'mapLand'],
+  ['mapPlaceLine', 'mapChosen'],
+  ['mapWater', 'mapLand'],
+  ['mapChosen', 'mapLand'],
 ];

@@ -4,8 +4,15 @@ import { SlideDesignSchema } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import type { CreateMediaItem } from './create.types';
-import { newStudioBox, slideForPost, tidyBox } from './slide-draft';
-import { followMedia, initialStudioUi, slideInView, studioReducer } from './studio.machine';
+import { newStudioBox, slideForPost, tagsWith, tidyBox, withoutTag } from './slide-draft';
+import type { ChosenTag } from './slide-draft';
+import {
+  followMedia,
+  initialStudioUi,
+  roomFor,
+  slideInView,
+  studioReducer,
+} from './studio.machine';
 import type { StudioDoc, StudioEvent } from './studio.machine';
 
 function item(id: string, background: SlideBackgroundId | null): CreateMediaItem {
@@ -111,6 +118,81 @@ describe('the studio machine', () => {
     expect(run(back, { type: 'undo' }).media).toBe(back.media);
   });
 
+  const stick = (id: string, tag?: ChosenTag): StudioEvent => ({
+    type: 'addSticker',
+    id,
+    sticker: tag === undefined ? 'vote' : 'place',
+    text: tag?.label ?? 'Vote',
+    ...(tag === undefined ? {} : { tag }),
+  });
+  const office: ChosenTag = { id: 'office-1', kind: 'office', label: 'Fixture Clerk' };
+
+  it('a sticker lands in the middle and is not typed in', () => {
+    const doc = run(START, add('a'), change('a', { text: 'One' }), stick('s'));
+    expect(doc.ui).toMatchObject({ boxId: 's', typingBoxId: null, arrivedId: 's' });
+    expect(boxesOf(doc).at(-1)).toMatchObject({ sticker: 'vote', x: 0.5, y: 0.62, scale: 1 });
+    expect(run(doc, { type: 'startTyping', id: 's' }).ui).toMatchObject({
+      boxId: 's',
+      typingBoxId: null,
+    });
+    // Another slide and back: it stands there and does not arrive again.
+    const back = run(doc, { type: 'viewSlide', id: 'photo' }, { type: 'viewSlide', id: 'text' });
+    expect(back.ui.arrivedId).toBeNull();
+  });
+
+  it('a sticker takes a place, a size and a turn, and keeps its words and its colors', () => {
+    const doc = run(
+      START,
+      stick('s'),
+      change('s', { x: 2, scale: 9, rotation: 200, text: 'Other', tone: 'sun', wrap: 300 }),
+      { type: 'background', background: 'sky' },
+    );
+    expect(boxesOf(doc)).toEqual([
+      { id: 's', sticker: 'vote', text: 'Vote', x: 0.96, y: 0.5, scale: 4, rotation: -160 },
+    ]);
+  });
+
+  it('holds eight texts and ten stickers beside each other', () => {
+    let doc = START;
+    for (let n = 0; n < 12; n += 1) {
+      doc = run(doc, stick(`s${String(n)}`));
+      doc = run(doc, add(String(n)), change(String(n), { text: 'a' }), done);
+    }
+    expect(roomFor('text', boxesOf(doc))).toBe(0);
+    expect(roomFor('sticker', boxesOf(doc))).toBe(0);
+    expect(boxesOf(doc)).toHaveLength(LIMITS.slideBoxes + LIMITS.slideStickers);
+  });
+
+  it('brings a box over the others', () => {
+    const doc = run(START, stick('a'), stick('b'), { type: 'raiseBox', id: 'a' });
+    expect(boxesOf(doc).map((box) => box.id)).toEqual(['b', 'a']);
+    expect(run(doc, { type: 'raiseBox', id: 'a' })).toBe(doc);
+  });
+
+  it('a sticker brings its tag and takes it away, but for one that was chosen by hand', () => {
+    const doc = run(START, stick('s', office));
+    expect(tagsWith([], doc.media)).toEqual([office]);
+    expect(tagsWith([office], doc.media)).toEqual([office]);
+    const removed = run(doc, { type: 'removeBox', id: 's' });
+    expect(tagsWith([], removed.media)).toEqual([]);
+    expect(tagsWith([office], removed.media)).toEqual([office]);
+    expect(tagsWith([], run(removed, { type: 'undo' }).media)).toEqual([office]);
+  });
+
+  it('a tag that is taken off takes its stickers off every slide', () => {
+    const doc = run(START, stick('s', office), stick('other'), {
+      type: 'viewSlide',
+      id: 'photo',
+    });
+    const both = run(doc, stick('t', office)).media;
+    const without = withoutTag(both, office.id);
+    expect(without.map((slide) => slide.slide?.boxes.map((box) => box.id))).toEqual([
+      ['other'],
+      [],
+    ]);
+    expect(withoutTag(without, office.id)).toBe(without);
+  });
+
   it('moves a slide to a place, and changes nothing for no move', () => {
     const moved = run(START, { type: 'moveSlide', id: 'text', to: 9 });
     expect(moved.media.map((other) => other.id)).toEqual(['photo', 'text']);
@@ -149,7 +231,7 @@ describe('the studio machine', () => {
     const slide = doc.media[0]?.slide;
     const design = slide == null ? null : slideForPost(slide, 'square');
     expect(design?.boxes).toMatchObject([
-      { text: 'Vote\non Tuesday', x: 0.96, y: 0.04, scale: 4, wrap: 200, rotation: -170 },
+      { text: 'Vote\non Tuesday', x: 0.96, y: 0.04, scale: 4, wrap: 20, rotation: -170 },
     ]);
     expect(SlideDesignSchema.parse(design)).toEqual(design);
     expect(tidyBox(newStudioBox('z', null, { rotation: 720 })).rotation).toBe(0);

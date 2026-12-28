@@ -44,6 +44,7 @@ export class UnknownModelPrice extends Error {
   }
 }
 
+// Matched at the start of the provider's message only: further on it can echo request content.
 const WORKSPACE_LIMIT = 'You have reached your specified workspace API usage limits';
 const ORGANIZATION_LIMIT = 'You have reached your specified API usage limits';
 const TIER_LIMIT_CODE = 'enforced_spend_limit_reached';
@@ -101,10 +102,10 @@ export function classifyProviderError(err: unknown): UsageLimitError | ProviderE
     typeof err.errorCode === 'string' ? err.errorCode : nestedErrorField(rawBody, 'code');
 
   if (status === 400) {
-    if (message.includes(WORKSPACE_LIMIT)) {
+    if (message.startsWith(WORKSPACE_LIMIT)) {
       return new UsageLimitError('workspace');
     }
-    if (message.includes(ORGANIZATION_LIMIT)) {
+    if (message.startsWith(ORGANIZATION_LIMIT)) {
       return new UsageLimitError('organization');
     }
   }
@@ -112,7 +113,7 @@ export function classifyProviderError(err: unknown): UsageLimitError | ProviderE
     return new UsageLimitError('tier');
   }
   if (
-    (status >= 400 && status < 500 && message.includes(CREDIT_BALANCE_LOW)) ||
+    (status >= 400 && status < 500 && message.startsWith(CREDIT_BALANCE_LOW)) ||
     (status === 402 && errorType === 'billing_error')
   ) {
     return new UsageLimitError('credit_balance');

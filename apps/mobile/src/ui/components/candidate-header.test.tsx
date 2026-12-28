@@ -125,24 +125,28 @@ describe('CandidateHeader', () => {
     expect(GROUND).toEqual({});
   });
 
-  it('is reached in the order it is read: the link, the solid buttons, the quiet ones, the menu', () => {
+  it('is reached in the order it is read: the link, the solid buttons, the quiet ones, and the menu after the row it ends', () => {
     for (const viewport of [COMPACT, WIDE]) {
       const id = STATES.claimed.testID;
+      const quiet = [`${id}-message`, `${id}-donate`, `${id}-volunteer`];
+      const more = [`${id}-more`];
       expect(reached(draw(STATES.claimed, viewport)), String(viewport[0])).toEqual([
         `${id}-link`,
         `${id}-follow`,
         `${id}-help`,
-        `${id}-message`,
-        `${id}-donate`,
-        `${id}-volunteer`,
-        `${id}-more`,
+        ...more,
+        ...quiet,
       ]);
     }
   });
 
-  it('the quiet buttons take a row of their own at every width', () => {
-    const inOneRow = (viewport: readonly [number, number]): boolean => {
-      const header = draw(STATES.claimed, viewport);
+  it('beside the photo two quiet buttons share the row of the solid ones, and three, or any on a phone, take their own', () => {
+    const two = { ...STATES.claimed, quiet: STATES.claimed.quiet.slice(0, 2) };
+    const inOneRow = (
+      viewport: readonly [number, number],
+      props: CandidateHeaderProps = two,
+    ): boolean => {
+      const header = draw(props, viewport);
       const follow = within(header).getByTestId(`${STATES.claimed.testID}-follow`);
       const message = within(header).getByTestId(`${STATES.claimed.testID}-message`);
       const help = within(header).getByTestId(`${STATES.claimed.testID}-help`);
@@ -152,7 +156,10 @@ describe('CandidateHeader', () => {
       return row?.contains(message) ?? false;
     };
     expect(inOneRow(COMPACT)).toBe(false);
-    expect(inOneRow(WIDE)).toBe(false);
+    expect(inOneRow(WIDE)).toBe(true);
+    // The menu ends the one row, so no button is left alone on a line under it.
+    expect(reached(draw(two)).at(-1)).toBe(`${two.testID}-more`);
+    expect(inOneRow(WIDE, STATES.claimed)).toBe(false);
   });
 
   it('an unclaimed page says it is a record, and shows no handle and no count', () => {

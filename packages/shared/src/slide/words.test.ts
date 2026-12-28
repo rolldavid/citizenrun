@@ -31,6 +31,13 @@ describe('slideWords', () => {
     expect(slideWords({ v: 9, boxes: [{ text: 'seen', font: 'gone' }] })).toBe('seen');
   });
 
+  it('puts what the stickers say where they stand among the words', () => {
+    const sticker = (text: string, x: number, y: number) => ({ sticker: 'vote', text, x, y });
+    const boxes = [box('below', 0.5, 0.8), sticker('Vote', 0.5, 0.5), box('above', 0.5, 0.2)];
+    expect(slideWords({ v: 1, boxes })).toBe('above\nVote\nbelow');
+    expect(postWords(null, [{ boxes: [sticker('\u{1F389}', 0, 0)] }])).toBe('\u{1F389}');
+  });
+
   it('is null when there are no words', () => {
     const empty: unknown[] = [null, undefined, 'text', [], {}, { boxes: 'x' }, { boxes: [] }];
     for (const design of [...empty, { boxes: [null, { text: 4 }, box('  ', 0, 0)] }]) {

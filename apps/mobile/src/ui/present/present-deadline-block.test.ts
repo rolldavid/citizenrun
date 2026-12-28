@@ -123,6 +123,22 @@ describe('presentDeadlineBlock', () => {
     expect(props.source).not.toBeNull();
   });
 
+  it('a window too far ahead to count its days says its dates alone', () => {
+    const far = presentDeadlineBlock(input({ closesOn: '2027-11-26' }), t, ctx);
+    expect(far.headline).toBe('Closes Nov 26, 2027.');
+    expect(far.lines).toEqual([]);
+    const ahead = presentDeadlineBlock(
+      input({ opensOn: '2027-11-19', closesOn: '2027-11-26' }),
+      t,
+      ctx,
+    );
+    expect(ahead.headline).toBe('Opens Nov 19, 2027.');
+    expect(ahead.lines).toEqual(['Closes Nov 26, 2027.']);
+    // The ninety-ninth day is counted.
+    const last = presentDeadlineBlock(input({ closesOn: '2027-02-22' }), t, ctx);
+    expect(last.headline).toBe('Filing closes in 99 days');
+  });
+
   it('closed', () => {
     const props = presentDeadlineBlock(input({ closesOn: '2026-11-02' }), t, ctx);
     expect(props.state).toBe('closed');

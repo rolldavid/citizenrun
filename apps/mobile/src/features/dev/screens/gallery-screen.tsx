@@ -167,6 +167,10 @@ import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Select } from '@/ui/components/select';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 import { Sheet } from '@/ui/components/sheet';
+import { RunCelebration } from '@/ui/components/run-celebration';
+import type { RunCelebrationProps } from '@/ui/components/run-celebration';
+import { RunQuestion } from '@/ui/components/run-question';
+import type { RunQuestionProps } from '@/ui/components/run-question';
 import { SignUpPrompt } from '@/ui/components/sign-up-prompt';
 import type { SignUpPromptProps } from '@/ui/components/sign-up-prompt';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -421,6 +425,8 @@ import * as segmentedControlFixtures from '@/ui/components/segmented-control.fix
 import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
+import * as runCelebrationFixtures from '@/ui/components/run-celebration.fixtures';
+import * as runQuestionFixtures from '@/ui/components/run-question.fixtures';
 import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sliderFixtures from '@/ui/components/slider.fixtures';
@@ -1119,6 +1125,71 @@ function SignUpPromptSpecimen({
           setOpen(false);
         }}
       />
+    </>
+  );
+}
+
+/** One state of C-RunQuestion: the button that opens it, and the question, closed until then. */
+function RunQuestionSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: RunQuestionProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.run-question-open-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <RunQuestion
+        {...fixture}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+// The celebration fills what it stands in: here a box of its own, as tall as a short window.
+const CELEBRATION_BOX: ViewStyle = { height: size.profileColumn, marginTop: space.x3 };
+
+/** One state of C-RunCelebration: the button that starts it, and the box it plays in. */
+function RunCelebrationSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: RunCelebrationProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Play ${state}`}
+        testID={`gallery.run-celebration-play-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <View style={CELEBRATION_BOX}>
+        <RunCelebration
+          {...fixture}
+          open={open}
+          onEnd={() => {
+            setOpen(false);
+          }}
+        />
+      </View>
     </>
   );
 }
@@ -2586,6 +2657,20 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'wide',
     signUpPromptFixtures,
     (fixture, state) => <SignUpPromptSpecimen state={state} fixture={fixture} />,
+  ),
+  fixtureSection<RunQuestionProps>(
+    'C-RunQuestion',
+    'run-question',
+    'wide',
+    runQuestionFixtures,
+    (fixture, state) => <RunQuestionSpecimen state={state} fixture={fixture} />,
+  ),
+  fixtureSection<RunCelebrationProps>(
+    'C-RunCelebration',
+    'run-celebration',
+    'wide',
+    runCelebrationFixtures,
+    (fixture, state) => <RunCelebrationSpecimen state={state} fixture={fixture} />,
   ),
   section(
     'C-PendingActionRow',

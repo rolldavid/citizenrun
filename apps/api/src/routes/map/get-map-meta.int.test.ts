@@ -103,7 +103,7 @@ describe('GET /v1/map/meta', () => {
     });
   });
 
-  it('the base style leaves out the place names and nothing else', async () => {
+  it('the base style leaves out the place names and borders of our own tiles, and nothing else', async () => {
     await makeCurrent(FILTER_KEYS);
     type Style = { layers: { id: string }[]; sources: Record<string, unknown> };
     const read = async (file: string): Promise<Style> => {
@@ -116,6 +116,8 @@ describe('GET /v1/map/meta', () => {
       const base = await read(`base-${theme}.json`);
       const ids = base.layers.map((layer) => layer.id);
       expect(named.layers.map((layer) => layer.id).filter((id) => !ids.includes(id))).toEqual([
+        'base-boundary-county',
+        'base-boundary-state',
         'base-label-state',
         'base-label-village',
         'base-label-town',

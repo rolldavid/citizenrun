@@ -8,4 +8,5 @@ export interface RunForOfficeBody {
    * @pattern ^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$
    */
   ballotLine?: string | null;
+  insteadOf?: string;
 }

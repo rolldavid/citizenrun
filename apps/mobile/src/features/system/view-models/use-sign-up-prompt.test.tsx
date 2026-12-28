@@ -248,9 +248,12 @@ describe('useSignUpPrompt', () => {
     act(() => {
       setRoute('/explore');
     });
-    await waitFor(() => {
-      expect(screen.queryByTestId('signup.prompt')).toBeNull();
+    // At once: a window that fades out over the next page takes the focus from its field.
+    expect(screen.queryByTestId('signup.prompt')).toBeNull();
+    act(() => {
+      setRoute(PAGE);
     });
+    expect(screen.queryByTestId('signup.prompt')).toBeNull();
     expect(takePendingAction()).toBeNull();
   });
 

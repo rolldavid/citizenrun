@@ -71,19 +71,51 @@ export async function withdrawInPlace(page: Page, slug: string): Promise<void> {
 
 const RUN_PATH = new RegExp(`^${operationPath('runForOffice').replace(/\{[^}]+\}/, '[^/]+')}$`);
 
-/** Presses Run on the office page, checks that E-RUN-01 answered, and waits for the plan. */
+/**
+ * Presses the yes of the question, or of the choice of a run to drop. In the first moments it stands
+ * it takes no press, so a double click on Run counts once: the press is made again until it counts.
+ */
+export async function sayYes(page: Page): Promise<void> {
+  const waiting = page
+    .getByTestId(run.questionPart.id('yes'))
+    .and(page.locator(':not([aria-disabled="true"])'));
+  await expect(page.getByTestId(run.questionPart.id('yes'))).toBeVisible();
+  await expect(async () => {
+    if ((await waiting.count()) > 0) {
+      await waiting.click({ timeout: 1_000 });
+    }
+    await expect(waiting).toHaveCount(0, { timeout: 500 });
+  }).toPass();
+}
+
+/**
+ * Presses Run on the office page and says yes to the question it asks. A person already running is
+ * asked nothing: the press opens the plan.
+ */
+export async function pressRunAndSayYes(page: Page, running = false): Promise<void> {
+  await page.getByTestId(office.runButton).click();
+  if (!running) {
+    await sayYes(page);
+  }
+}
+
+/**
+ * Presses Run on the office page and says yes, checks that E-RUN-01 answered, and waits for the plan,
+ * which opens as the celebration goes.
+ */
 export async function pressRun(page: Page): Promise<void> {
-  const button = page.getByTestId(office.runButton);
-  await expect(button).toBeEnabled();
+  await expect(page.getByTestId(office.runButton)).toBeEnabled();
   const [answer] = await Promise.all([
     page.waitForResponse(
       (response) =>
         response.request().method() === 'POST' && RUN_PATH.test(new URL(response.url()).pathname),
     ),
-    button.click(),
+    pressRunAndSayYes(page),
   ]);
   expect([200, 201], 'E-RUN-01 answers the plan').toContain(answer.status());
+  await expect(page.getByTestId(run.celebration)).toBeVisible();
   await expect(page.getByTestId(run.sheet)).toBeVisible();
+  await expect(page.getByTestId(run.celebration)).toHaveCount(0);
   // The plan is drawn, not only its frame: the row under the nudge's place stands.
   await expect(page.getByTestId(run.alertsEmail)).toBeVisible();
 }

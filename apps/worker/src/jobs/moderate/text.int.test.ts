@@ -1,3 +1,4 @@
+import { createScreeningClient } from '@citizenrun/ai';
 import type { ScreenResult, ScreenTextInput } from '@citizenrun/ai';
 import { aiSpend, comments, moderationFlags, posts, users } from '@citizenrun/db';
 import type { CommentRow, ModerationFlagRow, PostRow, UserRow } from '@citizenrun/db';
@@ -13,7 +14,7 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import type { JobPayload } from '@citizenrun/shared';
-import { marker, slideDesign } from '@citizenrun/shared/testing';
+import { marker, slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { FakeAi } from '../../testing/fakes/ai.ts';
@@ -456,8 +457,9 @@ describe('J-moderate.text', () => {
     });
     await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('First slide') });
     await insertPostMedia(getTestDb(), { postId: post.id });
-    await insertPostMedia(getTestDb(), { postId: post.id, slide: slideDesign('Second slide') });
-    const text = 'First slide\nSecond slide';
+    const second = { ...slideDesign('x'), boxes: [slideSticker('A sticker')] };
+    await insertPostMedia(getTestDb(), { postId: post.id, slide: second });
+    const text = 'First slide\nA sticker';
     const ai = allowing();
     ai.scriptText(text, 'hold:threat');
     await screen({ kind: 'caption', targetId: post.id, reason: 'new_account' }, { ai });
@@ -552,6 +554,77 @@ describe('J-moderate.text', () => {
       settledAt: expect.any(Date) as Date,
     });
     expect(await userRow(bio.id)).toMatchObject({ bioHeld: false, bioAiScreenStatus: 'ok' });
+  });
+
+  it('a call that goes over to the second key stays one row of the one budget', async () => {
+    const keys = ['fixture-screening-key-1', 'fixture-screening-key-2'] as const;
+    const empty = new Set<string>([keys[0]]);
+    const asked: number[] = [];
+    const ai = createScreeningClient({
+      apiKey: keys[0],
+      secondApiKey: keys[1],
+      userAgent: 'fixture',
+      fetch: (_input, init) => {
+        const key = (new Headers(init?.headers).get('authorization') ?? '').replace('Bearer ', '');
+        asked.push(key === keys[0] ? 1 : 2);
+        const refused = empty.has(key);
+        const body = refused
+          ? {
+              type: 'error',
+              error: {
+                type: 'invalid_request_error',
+                message: 'Your credit balance is too low to access the Anthropic API.',
+              },
+            }
+          : {
+              id: 'msg_fixture',
+              type: 'message',
+              role: 'assistant',
+              model: 'claude-haiku-5-5',
+              content: [
+                {
+                  type: 'text',
+                  text: '{"decision":"allow","category":"none","reason":"Fixture."}',
+                },
+              ],
+              stop_reason: 'end_turn',
+              stop_sequence: null,
+              usage: { input_tokens: 300, output_tokens: 50 },
+            };
+        return Promise.resolve(
+          new Response(JSON.stringify(body), {
+            status: refused ? 400 : 200,
+            headers: { 'content-type': 'application/json' },
+          }),
+        );
+      },
+    });
+
+    const first = await youngComment();
+    await screen({ kind: 'comment', targetId: first.id, reason: 'new_account' }, { ai });
+    expect(asked).toEqual([1, 2]);
+    expect(await commentRow(first.id)).toMatchObject({ status: 'live', aiScreenStatus: 'ok' });
+    const spend = await spendRows();
+    expect(spend).toEqual([
+      expect.objectContaining({
+        kind: 'text_screen',
+        targetId: first.id,
+        inputTokens: 300,
+        outputTokens: 50,
+        settledAt: expect.any(Date) as Date,
+      }),
+    ]);
+    expect(spend[0]?.costMicroUsd).toBeGreaterThan(0);
+
+    // Both out of money: the keyword decision stands and the call costs nothing.
+    empty.add(keys[1]);
+    const held = await keywordComment();
+    await screen({ kind: 'comment', targetId: held.id, reason: 'keyword' }, { ai });
+    expect(asked).toEqual([1, 2, 2]);
+    expect(await commentRow(held.id)).toMatchObject({ status: 'held', aiScreenStatus: 'budget' });
+    const rows = await spendRows();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((row) => row.targetId === held.id)).toMatchObject({ costMicroUsd: 0 });
   });
 
   it('is idempotent', async () => {

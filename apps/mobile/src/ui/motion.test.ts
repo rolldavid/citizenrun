@@ -7,6 +7,7 @@ const MOTION_IDS: readonly MotionId[] = [
   'like',
   'follow',
   'run',
+  'celebrate',
   'cardToPage',
   'gridToPost',
   'meters',
@@ -29,7 +30,7 @@ const MOTION_IDS: readonly MotionId[] = [
 
 describe('motion presets', () => {
   it('every motion id has a preset', () => {
-    expect(MOTION_IDS).toHaveLength(22);
+    expect(MOTION_IDS).toHaveLength(23);
     expect(Object.keys(MOTION_SPECS).sort()).toEqual([...MOTION_IDS].sort());
   });
 
@@ -129,6 +130,7 @@ describe('motion presets', () => {
       'riseSent',
       'riseIncoming',
       'burst',
+      'celebrate',
       'glowFloat',
     ]);
     expect(Object.keys(motion)).toEqual([
