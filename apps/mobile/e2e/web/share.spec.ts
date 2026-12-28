@@ -28,14 +28,15 @@ const TURNS = 20;
 
 /** Holds the code of the share window back until it is let go, as a slow connection does. */
 async function holdWindowCode(page: Page): Promise<() => void> {
-  const gate = Promise.withResolvers<undefined>();
+  let letGo = (): void => undefined;
+  const gate = new Promise<void>((resolve) => {
+    letGo = resolve;
+  });
   await page.route(/\/share-window-[0-9a-f]+\.js$/u, async (route) => {
-    await gate.promise;
+    await gate;
     await route.continue();
   });
-  return () => {
-    gate.resolve(undefined);
-  };
+  return letGo;
 }
 
 async function sharingIsOpen(member: Member): Promise<boolean> {
