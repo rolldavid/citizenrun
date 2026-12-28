@@ -11,7 +11,10 @@ import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { moRules } from '@citizenrun/rules/states/mo';
 import {
+  MO_COUNTY_APRIL_EVEN,
+  MO_COUNTY_APRIL_ODD,
   MO_COUNTY_MIDTERM,
+  MO_COUNTY_NONPARTISAN,
   MO_COUNTY_PARTISAN,
   MO_COUNTY_PRESIDENTIAL,
   moCountiesPart,
@@ -221,10 +224,15 @@ describe('Missouri counties fragment', () => {
       .filter((t) => t.kind === 'county')
       .flatMap((t) => t.offices);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
+      MO_COUNTY_APRIL_EVEN,
+      MO_COUNTY_APRIL_ODD,
       MO_COUNTY_MIDTERM,
       MO_COUNTY_PRESIDENTIAL,
     ]);
-    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([MO_COUNTY_PARTISAN]);
+    expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual([
+      MO_COUNTY_NONPARTISAN,
+      MO_COUNTY_PARTISAN,
+    ]);
     expect(template.county_pay).toBe('mixed');
     expect(moCountiesPart.countyPay).toBeDefined();
     expect(offices.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
@@ -311,11 +319,135 @@ describe('Missouri counties fragment', () => {
         row(c, 'Coroner', 'county-row-other'),
         row(c, 'Surveyor', 'county-row-other'),
         row(c, 'Auditor', 'county-clerk'),
+        [`${c} Emergency Services Board`, 'county-row-other', 7, false],
       ]),
     );
     expect(electionDates(classes, JOHNSON, 'Johnson County Treasurer')).toEqual(
       sorted(ELECTED_2026),
     );
+    expect(electionDates(classes, JOHNSON, 'Johnson County Emergency Services Board')).toEqual([
+      ['2026-04-07', 'general', null],
+      ['2028-04-04', 'general', null],
+    ]);
+  });
+
+  it('opens elected county emergency services boards only for verified counties and excludes appointed counties', async () => {
+    const countyOffices = template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices);
+    const even = countyOffices.find((o) => o.key === 'emergency-services-board-even');
+    const odd = countyOffices.find((o) => o.key === 'emergency-services-board-odd');
+    expect(even?.applies_to?.unit_keys).toHaveLength(11);
+    expect(odd?.applies_to?.unit_keys).toHaveLength(2);
+    const allAllowed = new Set([
+      ...(even?.applies_to?.unit_keys ?? []),
+      ...(odd?.applies_to?.unit_keys ?? []),
+    ]);
+    // Statutory appointed counties (RSMo 190.335.11/.12: Christian, Greene, Lawrence, St. Francois, Stoddard)
+    // must never appear in the elected unit_keys list.
+    for (const appointedKey of [
+      'census:193623', // Christian
+      'census:168735', // Greene
+      'census:129435', // Lawrence
+      'census:129443', // St. Francois
+      'census:129445', // Stoddard
+    ]) {
+      expect(allAllowed.has(appointedKey), appointedKey).toBe(false);
+    }
+    // Non-verified general-law counties get no emergency services board office.
+    for (const [run, key] of [
+      [generalLaw, ADAIR],
+      [generalLaw, BOONE],
+      [generalLaw, CALLAWAY],
+      [generalLaw, HARRISON],
+      [classes, PLATTE],
+      [classes, ST_LOUIS_COUNTY],
+    ] as const) {
+      expect(
+        officesOf(run, key).some((o) => o.title.includes('Emergency Services Board')),
+        key,
+      ).toBe(false);
+    }
+
+    // Odd-year April elected county (Cass County) gets the April 6, 2027 election with the
+    // RSMo 115.127.5 filing window (2026-12-15 to 2027-01-05 at 17:00), while a statutory
+    // appointed county (Christian County) gets no emergency services board office.
+    const baseUnits = await loadPilotUnits(join(FIXTURES, 'classes'));
+    const templatePath = join(tmp, 'mo.yaml');
+    const cassKey = 'census:168729';
+    const christianKey = 'census:193623';
+    const remapKey = (key: string) =>
+      key === JOHNSON ? cassKey : key === PLATTE ? christianKey : key;
+    const oddAndAppointed = await runPilotExpansion({
+      templatePath,
+      rules,
+      units: {
+        ...baseUnits,
+        jurisdictions: baseUnits.jurisdictions.map((j) => {
+          if (j.source_key === JOHNSON) return { ...j, source_key: cassKey, name: 'Cass County' };
+          if (j.source_key === PLATTE)
+            return { ...j, source_key: christianKey, name: 'Christian County' };
+          return j;
+        }),
+        districts: baseUnits.districts.map((d) => ({
+          ...d,
+          jurisdiction_key: remapKey(d.jurisdiction_key),
+        })),
+        fallbacks: baseUnits.fallbacks.map((f) => ({
+          ...f,
+          jurisdiction_key: remapKey(f.jurisdiction_key),
+        })),
+        geometry: baseUnits.geometry.map((g) => ({
+          ...g,
+          jurisdiction_key: remapKey(g.jurisdiction_key),
+        })),
+        listing: baseUnits.listing.map((row2) => {
+          if (row2.census_id === '129434') {
+            return { ...row2, census_id: '168729', name: 'CASS COUNTY' };
+          }
+          if (row2.census_id === '129441') {
+            return { ...row2, census_id: '193623', name: 'CHRISTIAN COUNTY' };
+          }
+          return row2;
+        }),
+      },
+      today: TODAY,
+      now: NOW,
+    });
+
+    expect(
+      officesOf(oddAndAppointed, christianKey).some((o) =>
+        o.title.includes('Emergency Services Board'),
+      ),
+    ).toBe(false);
+    const cassBoard = officeByTitle(
+      oddAndAppointed,
+      cassKey,
+      'Cass County Emergency Services Board',
+    );
+    expect([
+      cassBoard.seats,
+      cassBoard.body_size,
+      cassBoard.term_years,
+      cassBoard.partisan,
+    ]).toEqual([7, 7, 4, false]);
+    expect(electionDates(oddAndAppointed, cassKey, 'Cass County Emergency Services Board')).toEqual(
+      [
+        ['2025-04-08', 'general', null],
+        ['2027-04-06', 'general', null],
+      ],
+    );
+    const april2027 = electionsOf(oddAndAppointed, cassBoard.slug).find(
+      (e) => e.election_date === '2027-04-06',
+    );
+    expect(
+      tracksOf(oddAndAppointed, april2027?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+      ]),
+    ).toEqual([['nonpartisan', '2026-12-15', '2027-01-05', '17:00']]);
   });
 
   it('a collector-treasurer county takes one collector-treasurer and a combined recorder', () => {

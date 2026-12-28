@@ -61960,14 +61960,14 @@
   basis: 'Public annual financial report filings of Missouri political subdivisions and special districts published online by the Missouri State Auditor. Extracts governing-board officer pages and strips contact PII in memory.'
   licence_spdx: null
   attribution: 'Missouri State Auditor'
-  robots_checked_on: 2026-12-24
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: MO
   hosts: [auditor.mo.gov, www.auditor.mo.gov]
   fetch_class: adapter
-  notes: 'Reads the Missouri State Auditor LocalGov report index and extracts board member listings from public PDF/XLSX financial filings while stripping contact fields in memory.'
+  notes: 'Reads the Missouri State Auditor LocalGov JSON report index (including Type 19 county emergency services/911 boards), enforces the statutory appointed-vs-elected guard for Type 19 counties, resolves report PDF/XLSX files via ViewReportFilesData, and strips contact fields in memory.'
   cadence: monthly
-  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+  schedule: { none: 'Wired in pipeline/stages/local/readers/mo.ts for verified elected Type 19 county emergency services boards.' }
 
 - id: ne-auditor-reports
   kind: crawl_host
