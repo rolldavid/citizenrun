@@ -249,7 +249,7 @@ describe('WinPath', () => {
     expect(document.activeElement).toBe(blocks[0]);
     // Then the part's source line, which names the page and the day it was checked.
     const source = screen.getByTestId(`${id}-source`);
-    expect(source.textContent).toBe('finance.zz.example. Checked Mon, Nov 9, 2026');
+    expect(source.textContent).toBe('finance.zz.example. Checked Mon, Nov\u00a09, 2026');
     // The other parts stay closed.
     expect(screen.getByTestId(`${props.testID}-ballot`).getAttribute('aria-expanded')).toBe(
       'false',
