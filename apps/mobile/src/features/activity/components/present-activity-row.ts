@@ -459,7 +459,13 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
         ...noted(
           sentence((name) =>
             newMoneySentence(
-              { person: name(n.person.name), totalReceiptsCents, cycle, asOf },
+              {
+                person: name(n.person.name),
+                totalReceiptsCents,
+                cycle,
+                asOf,
+                together: n.together,
+              },
               t,
               ctx.locale,
             ),

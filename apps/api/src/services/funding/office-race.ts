@@ -53,7 +53,12 @@ export async function officeRaceMoney(
     election:
       election === null
         ? null
-        : { ...election, officeId: office.id, officeTypeId: office.officeTypeId },
+        : {
+            ...election,
+            officeId: office.id,
+            officeTypeId: office.officeTypeId,
+            state: office.state,
+          },
     candidates,
     unread,
     federalUrl:

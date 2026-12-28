@@ -378,7 +378,7 @@ export const MoneyPeriodSchema = z
     sources: MoneySourcesSchema.nullable(),
     // D-948: `sources`' individuals as sent lines; null when no individuals' breakdown is sent.
     sourceLines: MoneySourceLinesSchema.nullable(),
-    // The next five are always sent; only the answer of an older API has no such key.
+    // The next six are always sent; only the answer of an older API has no such key.
     // `sources`' committees as sent lines; null when no committees' breakdown is sent.
     committeeSourceLines: MoneySourceLinesSchema.nullable().optional(),
     // Why `sourceLines` is null: too few people gave, or nobody counted them; else null.
@@ -386,6 +386,8 @@ export const MoneyPeriodSchema = z
     ownMoney: OwnMoneySchema.nullable().optional(),
     // What was spent, held and owed, and the home shares; null with none of them known.
     totals: CampaignTotalsSchema.nullable().optional(),
+    // How many campaigns, or accounts, of the person the period's money is of; null for one (D-1169).
+    campaignsTogether: CountSchema.min(2).nullable().optional(),
     // The sentence `stateSummary` is for the default period, for each covered period of a state.
     summary: RenderedLineSchema.nullable().optional(),
     groups: z.array(MoneyGroupSchema),

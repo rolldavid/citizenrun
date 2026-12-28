@@ -49,6 +49,7 @@ describe('trackFundingOf', () => {
         from: '2023-07-01',
         to: '2025-06-30',
         through: '2025-06-30',
+        campaignsTogether: null,
         raisedCents: 900_000,
         smallDonorShareBp: 2_500,
         giftCount: 8,

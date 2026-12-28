@@ -113,6 +113,22 @@ describe('newMoneySentence', () => {
     );
   });
 
+  it('says that a total is of several campaigns of the person together', () => {
+    const total = {
+      person: 'Fixture Holder',
+      totalReceiptsCents: 650_000_000,
+      cycle: 2026,
+      asOf: '2026-09-30',
+      together: true,
+    };
+    expect(newMoneySentence(total, t, 'en')).toBe(
+      "Fixture Holder's campaigns together have raised $6,500,000 in 2025-26, as of Sep 30, 2026.",
+    );
+    expect(newMoneySentence({ ...total, asOf: null }, t, 'en')).toBe(
+      "Fixture Holder's campaigns together have raised $6,500,000 in 2025-26.",
+    );
+  });
+
   it('names no day where the report states none', () => {
     const undated = {
       person: 'Fixture Holder',

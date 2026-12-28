@@ -45,6 +45,8 @@ const TrackRecordPeriodSchema = z.object({
   from: Day.nullable(),
   to: Day.nullable(),
   through: Day.nullable(),
+  /** How many campaigns, or accounts, of the person the money is of; null for one (D-1169). */
+  campaignsTogether: z.number().int().min(2).nullable(),
   raisedCents: Cents,
   /** The share of the money from individuals that came from donors who gave $200 or less. */
   smallDonorShareBp: z.number().int().min(0).max(10_000).nullable(),
@@ -112,14 +114,21 @@ export const CampaignFiguresSchema = z.object({
   spentCents: Amount.nullable(),
   /** Cash and debts as they stood on `balancesAsOf`. */
   cashCents: Amount.nullable(),
+  /** True where the campaign filed its cash as below zero: `cashCents` is null, and it is not unknown. */
+  cashBelowZero: z.boolean(),
   debtsCents: Amount.nullable(),
   balancesAsOf: Day.nullable(),
 });
+
+/** What the totals of a scope are: all the money a campaign raised, or the contributions it listed. */
+const MoneyMeasureSchema = z.enum(['raised', 'contributions']);
 
 /** Everyone in a race side by side: each campaign's own money in the period of the election. */
 export const RaceCampaignsSchema = z
   .object({
     status: z.enum(['known', 'not_known', 'off']),
+    /** What `raisedCents` is, for everyone in the race alike. */
+    measure: MoneyMeasureSchema,
     /** Everyone in the race, in the candidate list's order. */
     campaigns: z.array(
       CampaignFiguresSchema.extend({
@@ -127,11 +136,25 @@ export const RaceCampaignsSchema = z
         name: z.string(),
         /** Null when the person has no public page. */
         slug: z.string().nullable(),
+        /** False for someone who is on the list and no longer runs. */
+        running: z.boolean(),
         /** Null when the person has no period for the election. */
         cycle: z.number().int().nullable(),
+        /** The days of a period that is no two years and no election year; both null for one that is. */
+        from: Day.nullable(),
+        to: Day.nullable(),
         coverage: MoneyCoverageSchema,
         /** Why nothing is said of the campaign; null for a covered period. */
         coverageLine: RenderedLineSchema.nullable(),
+        /**
+         * Whose the money on file is (D-1169): `this_race` the campaign in this race; `together` the sum
+         * of several campaigns of the person, which is in `togetherCents` alone; `other_race` a
+         * campaign for something else, of which no amount is sent. Null with no covered period.
+         */
+        basis: z.enum(['this_race', 'together', 'other_race']).nullable(),
+        /** How many campaigns, or accounts of a campaign, the sum is of; null for any other basis. */
+        togetherCount: z.number().int().min(2).nullable(),
+        togetherCents: Amount.nullable(),
         /** The last day the amounts cover. */
         through: Day.nullable(),
         raisedCents: Amount.nullable(),
@@ -142,6 +165,7 @@ export const RaceCampaignsSchema = z
         /** What the candidate gave and lent the campaign. */
         givenCents: Amount.nullable(),
         lentCents: Amount.nullable(),
+        /** The page of the campaign in this race. */
         sourceUrl: HttpsUrl.nullable(),
       }),
     ),
@@ -152,20 +176,30 @@ export const RaceCampaignsSchema = z
 export type RaceCampaigns = z.infer<typeof RaceCampaignsSchema>;
 
 /**
- * What the campaigns of the winner and the runner-up raised and spent in the last races of a seat,
- * the newest first. The votes are the result's. No campaign is ranked over another.
+ * What campaigns raised and spent in the last races of a seat, the newest first. Who won, the votes
+ * and the margin are said only of a race whose certified result, of an office with one seat, names
+ * the same person as its winner (D-1169). No campaign is ranked over another.
  */
 export const SeatCampaignsSchema = z
   .object({
+    /** What `raisedCents` is, in every race alike. */
+    measure: MoneyMeasureSchema,
     races: z.array(
       z.object({
         electionDate: Day,
+        /** Which contest of the day it is; null where that is not known, or it is more than one. */
+        kind: z.enum(['general', 'general_runoff', 'special']).nullable(),
         cycle: z.number().int(),
-        /** The winner's lead as a share of all votes; null when the result does not give it. */
+        /** True for the seat's newest decided race, when its winner is known. */
+        last: z.boolean(),
+        /** The winner's lead as a share of all votes; null when not known, unopposed or tied. */
         marginBp: ShareBp.nullable(),
+        /** True where the two campaigns received the same number of votes. */
+        tied: z.boolean(),
         campaigns: z.array(
           z.object({
-            finish: z.enum(['winner', 'runner_up']),
+            /** Null where no certified result says so. */
+            finish: z.enum(['winner', 'runner_up']).nullable(),
             /** Null for a campaign whose person is not known here. */
             name: z.string().nullable(),
             slug: z.string().nullable(),

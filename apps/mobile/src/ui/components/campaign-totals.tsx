@@ -19,12 +19,14 @@ import { useLargerText } from './crowded-beside';
 import { WordSpace } from './word-space';
 
 export type CampaignTotalsProps = {
-  /** What was raised, or what the state calls it, with its period. */
+  /** What was raised, or what the state calls it, with its period; null where it is said elsewhere. */
   raised: {
     label: string;
     /** Null reads "not known yet". */
     value: string | null;
-  };
+  } | null;
+  /** That the amounts are of several campaigns of the person together; null for one. */
+  together?: string | null;
   /** What was spent and what was left, side by side; none where the block has the first amount alone. */
   beside: readonly SetFigure[];
   /** What the campaign owes, only where it owes something; and which amounts nobody knows. */
@@ -44,11 +46,14 @@ const INSIDE: ViewStyle = { padding: space.cardPadding };
 const OVER_MORE: ViewStyle = { paddingBottom: space.x1 };
 const VALUE: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
 const BESIDE: ViewStyle = { marginTop: space.x4, maxWidth: size.emptyLine };
+const FIRST: ViewStyle = { maxWidth: size.emptyLine };
 const LINE: ViewStyle = { marginTop: space.x3 };
-// Over the end of the first line, which its short label leaves free.
+// Over the end of the first line, whose words leave its width free.
 const SHARE: ViewStyle = { position: 'absolute', top: space.x2, right: space.x2 };
+const BESIDE_SHARE: ViewStyle = { marginRight: size.target + space.x2 - space.cardPadding };
 const TOGGLE: ViewStyle = {
-  minHeight: size.target,
+  // As high as its two round corners, or the focus ring is drawn with smaller ones than the block's.
+  minHeight: radius.card * 2,
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
@@ -75,6 +80,7 @@ const LARGE_MAX_LARGER_TEXT = 9;
  */
 export function CampaignTotals({
   raised,
+  together = null,
   beside,
   lines,
   day,
@@ -89,25 +95,37 @@ export function CampaignTotals({
     <View style={BLOCK} testID={testID}>
       <GradientFill gradient="wash" />
       <View style={detail === null ? INSIDE : [INSIDE, OVER_MORE]}>
-        <Text role="eyebrow" tone="secondary">
-          {raised.label}
-        </Text>
-        <WordSpace />
-        <View style={VALUE}>
-          {raised.value === null ? (
-            <Tag variant="unknown" />
-          ) : (
-            <Text
-              role={raised.value.length > most ? 'numeralTitle' : 'numeralDisplay'}
-              tabular={true}
-              selectable={true}
-            >
-              {raised.value}
-            </Text>
-          )}
-        </View>
+        {raised === null ? null : (
+          <>
+            <View style={share === null ? null : BESIDE_SHARE}>
+              <Text role="eyebrow" tone="secondary">
+                {raised.label}
+              </Text>
+            </View>
+            <WordSpace />
+            <View style={VALUE}>
+              {raised.value === null ? (
+                <Tag variant="unknown" />
+              ) : (
+                <Text
+                  role={raised.value.length > most ? 'numeralTitle' : 'numeralDisplay'}
+                  tabular={true}
+                  selectable={true}
+                >
+                  {raised.value}
+                </Text>
+              )}
+            </View>
+          </>
+        )}
+        {together === null ? null : (
+          <>
+            <WordSpace />
+            <Text role="body">{together}</Text>
+          </>
+        )}
         {beside.length === 0 ? null : (
-          <View style={BESIDE}>
+          <View style={raised === null && together === null ? FIRST : BESIDE}>
             <FigureSet figures={beside} />
           </View>
         )}

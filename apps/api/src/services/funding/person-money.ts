@@ -69,6 +69,7 @@ import { loadMoneyChanges } from './changes.ts';
 import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
 import type { DisputedPeriods } from './disputed.ts';
 import {
+  campaignsTogetherOf,
   campaignTotalsOf,
   coverageFieldsOf,
   coverageOf,
@@ -89,6 +90,7 @@ import {
   shownOutside,
 } from './outside.ts';
 import type { OutsideSpending, PeriodOutside } from './outside.ts';
+import { candidateLetterOf } from './race-outside.ts';
 import { applyRaceRule } from './race.ts';
 import { shownPassedOn } from './passed-on.ts';
 import { buildPeriodRows, stateEntitiesFor } from './rows.ts';
@@ -393,6 +395,8 @@ function emptyPeriod(
   scope: ScopeFacts,
   outside: PeriodOutside,
   rows: readonly PeriodRow[],
+  /** The first letter of the FEC ids of the period's own office, where it is asked for. */
+  letter: string | null = null,
 ): MoneyPeriod {
   return {
     cycle: pc.cycle,
@@ -401,7 +405,7 @@ function emptyPeriod(
     ...coverageFieldsOf(pc, personName),
     role: roleOf(pc.role),
     through: pc.through,
-    sourceUrl: periodSourceUrl(pc, scope.stateSiteUrl),
+    sourceUrl: periodSourceUrl(pc, scope.stateSiteUrl, letter),
     raised: null,
     noCommitteeMoney: null,
     typeBreakdown: null,
@@ -420,6 +424,7 @@ function emptyPeriod(
     ...sourcesOf(null, null),
     ownMoney: null,
     totals: null,
+    campaignsTogether: null,
     summary: null,
     groups: rows.length === 0 ? [] : groupsOf(personName, sorted(rows), ['others']),
     ownSpending: null,
@@ -450,6 +455,8 @@ async function coveredPeriod(
     platformTotals: readonly PlatformTotalInput[];
     spending: readonly SpendingLineRead[];
     payees: readonly SpendingPayeeRead[];
+    /** The first letter of the FEC ids of the period's own office, where it is asked for. */
+    letter: string | null;
   },
 ): Promise<MoneyPeriod> {
   const { person, pc, changes } = input;
@@ -495,7 +502,7 @@ async function coveredPeriod(
       coverage: 'covered',
       totalReceiptsCents: pc.totalReceiptsCents,
       committeeMoneyCents: pc.committeeMoneyCents,
-      campaignCandidateIds: campaignCandidates.size,
+      campaignCandidateIds: Math.max(campaignCandidates.size, campaignsTogetherOf(pc) ?? 0),
       typeBreakdown: typeBreakdownOf(pc.typeBreakdown),
       lobbyistPacCents: pc.lobbyistPacCents,
       individualItemisedCents: pc.individualItemisedCents,
@@ -531,7 +538,7 @@ async function coveredPeriod(
     coverageUrl: null,
     role: roleOf(pc.role),
     through: pc.through,
-    sourceUrl: periodSourceUrl(pc, input.scope.stateSiteUrl),
+    sourceUrl: periodSourceUrl(pc, input.scope.stateSiteUrl, input.letter),
     raised: lines.raised,
     noCommitteeMoney: lines.noCommitteeMoney,
     typeBreakdown: lines.typeBreakdown,
@@ -547,6 +554,7 @@ async function coveredPeriod(
     ...sourcesOf(sources, lines.individualsTotal === null ? null : pc.individualItemisedCents),
     ownMoney: ownMoneyOf(person.name, pc),
     totals: campaignTotalsOf(pc),
+    campaignsTogether: campaignsTogetherOf(pc),
     summary: null,
     groups: groupsOf(person.name, sorted(passedOn.rows)),
     ...periodSpendingOf(
@@ -738,6 +746,7 @@ async function coveredStatePeriod(
     // A state's file keeps the person's own money in its total and in no figure of its own.
     ownMoney: null,
     totals: campaignTotalsOf(pc),
+    campaignsTogether: campaignsTogetherOf(pc),
     summary: stateSummaryOf(person, input.scope, pc),
     groups: groupsOf(person.name, sorted(built.rows), STATE_GROUP_ORDER),
     ...periodSpendingOf(
@@ -886,6 +895,29 @@ function linksWithNoReport(
   );
 }
 
+/**
+ * The first letter of the FEC candidate ids of each period's office, by the office's id, read only
+ * for a period of several campaigns: its page is the one of the campaign for that office.
+ */
+async function officeLettersOf(
+  tx: Db | Tx,
+  kept: readonly MoneyPersonCycleRow[],
+): Promise<Map<string, string | null>> {
+  const officeIds = kept.flatMap((pc) =>
+    pc.officeId === null || campaignsTogetherOf(pc) === null ? [] : [pc.officeId],
+  );
+  if (officeIds.length === 0) {
+    return new Map();
+  }
+  // index: offices_pkey
+  const rows = await tx.execute<{ id: string; type: string }>(
+    sql`select id, office_type_id as type from offices
+        where id = any(${sql.param([...new Set(officeIds)])}::uuid[])`,
+    'objects',
+  );
+  return new Map(rows.map(({ id, type }) => [id, candidateLetterOf(FEDERAL, type)]));
+}
+
 /** The federal periods, with Form 3L rows and the platform totals. */
 async function federalPeriods(
   tx: Db | Tx,
@@ -911,6 +943,7 @@ async function federalPeriods(
     tx,
     spending.map((l) => l.key),
   );
+  const letters = await officeLettersOf(tx, kept);
   const noneKeys = noneKeysOf(person.key, coveredCycles);
   const changes = await loadChangesFor(tx, links, [...receipts, ...spent], [...noneKeys.values()]);
   const spentRows = async (pc: MoneyPersonCycleRow): Promise<PeriodRow[]> => {
@@ -948,6 +981,7 @@ async function federalPeriods(
             platformTotals: platformTotalsOf(ctx, person.key, pc, platforms),
             spending,
             payees,
+            letter: letters.get(pc.officeId ?? '') ?? null,
           })
         : emptyPeriod(
             pc,
@@ -956,6 +990,7 @@ async function federalPeriods(
             facts,
             shownOutside(outside, pc, coverage),
             coverage === 'no_report' ? await spentRows(pc) : [],
+            letters.get(pc.officeId ?? '') ?? null,
           ),
     );
   }

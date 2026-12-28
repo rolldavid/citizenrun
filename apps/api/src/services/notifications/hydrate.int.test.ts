@@ -218,6 +218,7 @@ describe('hydration of registrations, votes and money', () => {
       totalReceiptsCents: 4_321_000,
       asOf: '2026-09-30',
       before: null,
+      together: false,
       sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/?cycle=2026',
     });
 
@@ -308,6 +309,169 @@ describe('hydration of registrations, votes and money', () => {
     // A report that is missing, or one that is not of the total's own day, leaves it out.
     await db().execute(sql`delete from money_reports where coverage_through = '2026-03-31'`);
     expect(await items(me.auth)).toMatchObject([{ totalReceiptsCents: 4_321_000, before: null }]);
+  });
+
+  describe('the total before the newest report of several filings', () => {
+    type Report = readonly [filer: string, from: string, through: string, cents: number];
+    const A = 'C00000901';
+    const B = 'C00000902';
+
+    /** The money row of a person of these committees and reports, in dollars. */
+    async function row(
+      reports: readonly Report[],
+      dollars: number,
+      candidateIds: readonly string[] = ['H6ZZ00001'],
+    ) {
+      const me = await viewer();
+      await setFlag('funding_on', true);
+      await insertMoneyScope(db());
+      const office = await houseOffice();
+      const holder = await insertPerson(db(), { name: 'Fixture Moneyholder' });
+      const person = { id: holder.id, sourceKey: holder.sourceKey };
+      await insertMoneyPersonCycle(db(), {
+        person,
+        cycle: 2026,
+        coverage: 'covered',
+        totalReceiptsCents: dollars * 100,
+        through: '2026-06-30',
+        candidateIds: [...candidateIds],
+      });
+      for (const fecCommitteeId of new Set(reports.map(([filer]) => filer))) {
+        await insertFinanceFilerLink(db(), {
+          person,
+          cycle: 2026,
+          filerKind: 'fec_committee',
+          fecCandidateId: 'H6ZZ00001',
+          fecCommitteeId,
+          sourceKey: `fixture-link-${holder.id}-${fecCommitteeId}`,
+          committeeName: 'Fixture for Congress',
+          fecCommitteeType: 'H',
+          fecDesignation: 'P',
+          linkKind: 'campaign',
+          campaignGroup: 'house',
+          method: 'linked_committee_match',
+          reviewedOn: '2026-10-01',
+        });
+      }
+      for (const [
+        at,
+        [fecCommitteeId, coverageFrom, coverageThrough, cents],
+      ] of reports.entries()) {
+        await insertMoneyReport(db(), {
+          fecCommitteeId,
+          coverageFrom,
+          coverageThrough,
+          receiptsCents: cents * 100,
+          sourceKey: `fixture-report-${String(at)}`,
+        });
+      }
+      const bundle = await insertDataBundle(db(), { kind: 'money' });
+      await write(
+        me.id,
+        newMoneyRow({
+          officeId: office.id,
+          personId: holder.id,
+          bundleId: bundle.id,
+          scope: 'federal',
+          cycle: 2026,
+        }),
+      );
+      const [view] = await items(me.auth);
+      if (view?.type !== 'new_money') throw new Error('no money row');
+      return view;
+    }
+
+    it.each<
+      [string, readonly Report[], number, { totalReceiptsCents: number; asOf: string } | null]
+    >([
+      [
+        'two committees with earlier reports to one day',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-01-01', '2026-03-31', 10_000],
+          [B, '2026-04-01', '2026-06-30', 5_000],
+        ],
+        105_000,
+        { totalReceiptsCents: 3_000_000, asOf: '2026-03-31' },
+      ],
+      [
+        'two committees whose earlier reports end on different days',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-05-01', '2026-05-31', 10_000],
+        ],
+        100_000,
+        null,
+      ],
+      [
+        'a committee with no earlier report',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-04-01', '2026-06-30', 10_000],
+        ],
+        100_000,
+        null,
+      ],
+      [
+        'an amended report that stands beside the first one',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-01-01', '2026-03-31', 25_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+        ],
+        115_000,
+        null,
+      ],
+      [
+        'reports that share some days',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-03-15', '2026-06-30', 70_000],
+        ],
+        90_000,
+        null,
+      ],
+      [
+        'a report in which more was paid back than came in',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', -5_000],
+        ],
+        15_000,
+        { totalReceiptsCents: 2_000_000, asOf: '2026-03-31' },
+      ],
+      [
+        'earlier reports that come to less than nothing',
+        [
+          [A, '2026-01-01', '2026-03-31', -5_000],
+          [A, '2026-04-01', '2026-06-30', 20_000],
+        ],
+        15_000,
+        null,
+      ],
+      [
+        'money moved between two committees of the person, counted once in the total',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-01-01', '2026-03-31', 10_000],
+          [B, '2026-04-01', '2026-06-30', 5_000],
+        ],
+        95_000,
+        null,
+      ],
+    ])('%s', async (_, reports, dollars, before) => {
+      expect((await row(reports, dollars)).before).toEqual(before);
+    });
+
+    it('says that a total is of two campaigns, and opens the one for the office', async () => {
+      const view = await row([], 6_500_000, ['S6ZZ00001', 'H6ZZ00001']);
+      expect(view.together).toBe(true);
+      expect(view.sourceUrl).toBe('https://www.fec.gov/data/candidate/H6ZZ00001/?cycle=2026');
+    });
   });
 
   it('a held finance link leaves the money row out', async () => {

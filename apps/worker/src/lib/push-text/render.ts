@@ -160,6 +160,8 @@ export type PushRow =
       asOf: string | null;
       /** The total before the newest report and its day; null where the reports do not say it. */
       before: MoneyBefore | null;
+      /** The total is of several campaigns of the person together. */
+      together: boolean;
     }
   | {
       type: 'result_certified';

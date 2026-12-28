@@ -44,12 +44,48 @@ export const STATES = {
     lines: [],
     sources: [
       {
-        text: 'Winner, Tue, Nov 5, 2024: www.fec.gov',
+        text: 'Source: www.fec.gov',
         url: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
         testID: 'gallery.seat-money-default-source-0',
       },
     ],
     testID: 'gallery.seat-money-default',
+  },
+  // No certified result says who won the newest race, and an earlier one was a tie.
+  unproven: {
+    line: 'Campaign money in the last races for this seat',
+    day: null,
+    groups: [
+      {
+        id: '2024-11-05-general',
+        heading: 'Election of Tue, Nov 5, 2024',
+        facts: [
+          { id: 'campaign-0', label: 'Carol Wynn', value: '$1,904,220', note: 'Spent' },
+          {
+            id: 'campaign-1',
+            label: 'Alexandria Montgomery-Featherstone',
+            value: '$850,410',
+            note: 'Spent',
+          },
+        ],
+      },
+      {
+        id: '2023-03-07-special',
+        heading: 'Special election of Tue, Mar 7, 2023',
+        facts: [
+          {
+            id: 'winner-0',
+            label: 'Winner',
+            value: '$612,000',
+            note: 'Carol Wynn. $4.10 spent for each vote',
+          },
+          { id: 'tie', label: 'Votes', value: 'A tie', note: 'Both received the same number' },
+        ],
+      },
+    ],
+    lines: [],
+    sources: [],
+    testID: 'gallery.seat-money-unproven',
   },
   // Only what one winner raised is on file.
   raisedOnly: {

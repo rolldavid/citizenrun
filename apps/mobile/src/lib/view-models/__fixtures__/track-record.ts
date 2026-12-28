@@ -41,6 +41,7 @@ export function federalFunding(over: Partial<FundingPeriod> = {}): TrackRecord['
       from: '2025-01-01',
       to: '2026-12-31',
       through: THROUGH,
+      campaignsTogether: null,
       raisedCents: 412_345_600,
       smallDonorShareBp: 2500,
       giftCount: 9_480,
@@ -56,6 +57,7 @@ function stateFunding(
 ): TrackRecord['funding'] {
   return federalFunding({
     level: 'state',
+    campaignsTogether: null,
     raisedCents: 18_450_000,
     smallDonorShareBp: null,
     giftCount: null,

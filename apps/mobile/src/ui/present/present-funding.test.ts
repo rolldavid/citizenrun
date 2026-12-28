@@ -562,6 +562,83 @@ describe('presentFundingPeriod', () => {
     });
   });
 
+  describe('the totals of a period', () => {
+    const totals = (over: Partial<NonNullable<MoneyPeriod['totals']>> = {}) => ({
+      spentCents: null,
+      cashCents: null,
+      cashBelowZero: false,
+      debtsCents: null,
+      balancesAsOf: null,
+      coveredFrom: null,
+      loansRepaidCents: null,
+      homeStateShareBp: null,
+      homeDistrictShareBp: null,
+      districtUnsureShareBp: null,
+      ...over,
+    });
+    const glanceOf = (fields: Partial<MoneyPeriod>, over: Partial<Bind> = {}) =>
+      presentFundingPeriod(period(fields), t, ctx, bind(over)).props.glance ?? null;
+
+    it('are drawn when any of them is known, whether or not what was raised is', () => {
+      for (const known of [{ spentCents: 100 }, { cashCents: 100 }, { debtsCents: 100 }]) {
+        const glance = glanceOf({ raised: null, noCommitteeMoney: HELD, totals: totals(known) });
+        expect(glance?.raised).toEqual({ label: 'Raised, 2025-26', value: null });
+        const open = [
+          ...(glance?.beside.map(({ value }) => value) ?? []),
+          ...(glance?.lines ?? []),
+        ];
+        expect(open.some((words) => words?.includes('$1'))).toBe(true);
+      }
+      expect(glanceOf({ raised: null, noCommitteeMoney: HELD, totals: totals() })).toBeNull();
+    });
+
+    it('say in the open that they are of two campaigns together', () => {
+      const known = totals({ spentCents: 100 });
+      expect(glanceOf({ campaignsTogether: 2, totals: known })?.together).toBe(
+        '2 campaigns together',
+      );
+      expect(glanceOf({ campaignsTogether: 2, totals: known })?.detail?.lines).toContain(
+        'Money moved from one to another may be counted twice.',
+      );
+      expect(glanceOf({ campaignsTogether: 2 }, { level: 'state' })?.together).toBe(
+        '2 campaign accounts together',
+      );
+      expect(glanceOf({ campaignsTogether: null, totals: known })?.together).toBeNull();
+      // An older answer does not send it.
+      expect(glanceOf({ totals: known })?.together).toBeNull();
+    });
+
+    it('say nothing of a cash filed below zero', () => {
+      const glance = glanceOf({ totals: totals({ cashBelowZero: true, spentCents: 100 }) });
+      expect(glance?.beside.map(({ id }) => id)).toEqual(['spent']);
+      const alone = glanceOf({ totals: totals({ cashBelowZero: true }) });
+      expect(alone?.beside).toEqual([]);
+      expect(alone?.lines).toEqual(['Spending is not known yet.']);
+    });
+
+    it('say a debt once in the open, and that there is none behind the press', () => {
+      const groups = (debtsCents: number) =>
+        glanceOf({ totals: totals({ debtsCents, spentCents: 100 }) })?.detail?.groups.map(
+          ({ id }) => id,
+        );
+      expect(groups(500)).not.toContain('owes');
+      expect(groups(0)).toContain('owes');
+      expect(
+        JSON.stringify(glanceOf({ totals: totals({ debtsCents: 12_300, spentCents: 1 }) })).match(
+          /\$123/gu,
+        ),
+      ).toHaveLength(1);
+    });
+
+    it('say of which gifts the share of the own state is', () => {
+      const glance = glanceOf({ totals: totals({ homeStateShareBp: 6_400 }) });
+      const facts = glance?.detail?.groups.flatMap((each) => each.facts) ?? [];
+      expect(facts.find(({ value }) => value === '64%')?.note).toBe(
+        "Of the named gifts with the giver's state on file",
+      );
+    });
+  });
+
   it('a bar is as long as the row is to the largest amount of its group', () => {
     const shown = (rows: MoneyRow[]): unknown =>
       presentFundingPeriod(
@@ -1242,7 +1319,7 @@ describe('funding scopes', () => {
 
   it('the summary only in the default period', () => {
     const labelOf = (result: ReturnType<typeof render>): string | undefined =>
-      result.props.glance?.raised.label;
+      result.props.glance?.raised?.label;
     expect(labelOf(render({ cycle: 2026 }, { stateSummary }))).toBe('Contributions reported');
     for (const options of [{ defaultCycle: 2026 }, { defaultCycle: null }]) {
       const older = render({ cycle: 2024 }, { stateSummary, ...options });
@@ -1305,7 +1382,7 @@ describe('funding scopes', () => {
         cycle: 2026,
         totalsCheck: { ...conflict, rowsCents: 18_450_000 },
       });
-      expect(current.props.glance?.raised.value).toBe('$184,500');
+      expect(current.props.glance?.raised?.value).toBe('$184,500');
       // The other total is said under the amount; only the sentence of the amount is behind it.
       expect(current.props.glance?.lines[0]).toContain('Both figures are shown as filed.');
       expect(current.props.glance?.detail?.lines).toEqual([
@@ -1334,7 +1411,7 @@ describe('funding scopes', () => {
 
   it('as filed under the summary', () => {
     const options = { stateSummary, asFiled: true };
-    expect(render({}, options).props.glance?.raised.label).toBe('Contributions reported');
+    expect(render({}, options).props.glance?.raised?.label).toBe('Contributions reported');
     expect(render({}, options).props.totals).toEqual([asFiled]);
   });
 
@@ -1358,14 +1435,14 @@ describe('funding scopes', () => {
   it('an as-filed scope with no summary draws the as-filed line first in block 6', () => {
     const result = render({}, { stateSummary: null, asFiled: true });
     expect(result.props.totals).toEqual([asFiled]);
-    expect(result.props.glance?.raised.label).toBe('Raised, 2025-26');
+    expect(result.props.glance?.raised?.label).toBe('Raised, 2025-26');
     expect(result.dropped).toBe(0);
   });
 
   it('an unknown summary template is dropped and counted', () => {
     const result = render({}, { stateSummary: newer(), asFiled: true });
     expect(result.props.totals).toEqual([asFiled]);
-    expect(result.props.glance?.raised.label).toBe('Raised, 2025-26');
+    expect(result.props.glance?.raised?.label).toBe('Raised, 2025-26');
     expect(result.dropped).toBe(1);
   });
 
@@ -1445,7 +1522,7 @@ describe('funding scopes', () => {
       // With no group sent the words are still a state's: contributions reported, not raised.
       const over = { cycle: 2024, groups: [] };
       const label = (days: Bind['days']) =>
-        render(over, { level, days }).props.glance?.raised.label;
+        render(over, { level, days }).props.glance?.raised?.label;
       expect(label(window)).toBe('Contributions reported, Jan 1, 2021 to Dec 31, 2024');
       expect(label(null)).toBe('Contributions reported, 2024 election year');
     }

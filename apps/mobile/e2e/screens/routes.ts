@@ -7413,6 +7413,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'funding-section-funding-campaigns-together',
+    path: '/dev/screens/funding-section/fundingCampaignsTogether',
+    auth: 'none',
+  },
+  {
     id: 'funding-section-funding-earlier-agrees',
     path: '/dev/screens/funding-section/fundingEarlierAgrees',
     auth: 'none',
@@ -8651,6 +8656,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-race-money',
     path: '/dev/screens/office-slug/officeRaceMoney',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-money-mixed',
+    path: '/dev/screens/office-slug/officeRaceMoneyMixed',
     auth: 'none',
   },
   {

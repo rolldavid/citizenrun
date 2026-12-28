@@ -48,8 +48,10 @@ import {
 } from '@/lib/view-models/__fixtures__/track-record';
 import {
   CAMPAIGNS_KNOWN,
+  CAMPAIGNS_MIXED,
   CAMPAIGNS_NOT_KNOWN,
   SEAT_KNOWN,
+  SEAT_UNPROVEN,
 } from '@/lib/view-models/__fixtures__/race-campaigns';
 import { runStateFor } from '@/lib/view-models/run-state';
 
@@ -624,8 +626,8 @@ const OFFICE: OfficeDetail = {
   unnamedSeats: null,
   incomingWinners: null,
   lastBallot: null,
-  raceCampaigns: { status: 'not_known', campaigns: [], unread: 0 },
-  seatCampaigns: { races: [] },
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -2650,10 +2652,16 @@ export const officeRaceMoney: OfficeViewModel = withCampaigns(
   CAMPAIGNS_KNOWN,
   SEAT_KNOWN,
 );
+/** Money that is not of this race alone, people who no longer run, and no known last winner. */
+export const officeRaceMoneyMixed: OfficeViewModel = withCampaigns(
+  officeRaceOutside,
+  CAMPAIGNS_MIXED,
+  SEAT_UNPROVEN,
+);
 export const officeRaceMoneyNotKnown: OfficeViewModel = withCampaigns(
   officeRaceOutsideNotKnown,
   CAMPAIGNS_NOT_KNOWN,
-  { races: [] },
+  { measure: 'raised', races: [] },
 );
 
 export const officeMapStill = ready(officeReadyData, false, true);

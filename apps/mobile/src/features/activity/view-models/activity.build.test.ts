@@ -181,6 +181,7 @@ const VIEWS: {
     totalReceiptsCents: 4_321_000,
     asOf: '2026-09-30',
     before: null,
+    together: false,
     sourceUrl: 'https://filings.example.test/6',
   },
   government_ends: {

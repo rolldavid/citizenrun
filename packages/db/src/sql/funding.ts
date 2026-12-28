@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import {
   donorEntities,
@@ -611,11 +612,22 @@ export type DisputedPeriodRow = {
   givers: 'few' | 'not_counted' | null;
 };
 
+/** Whether a finance link is held or withdrawn by an override in force. */
+function linkDisputed(link: SQL): SQL {
+  return sql`(exists (select 1 from record_holds h
+                      where h.status = 'active' and h.target_type = 'finance_link'
+                        and h.target_key = ${link}.source_key)
+           or exists (select 1 from record_overrides w
+                      where w.status = 'active' and w.target_type = 'finance_link'
+                        and w.target_key = ${link}.source_key))`;
+}
+
 /**
  * The periods of the people in the scopes whose itemised gifts came from fewer than five people or
  * from people nobody counted, and those whose own campaign links are in dispute: a candidate, a
- * campaign committee or a state filer link under a hold or an override in force. One statement
- * whatever the number of people, scopes and periods.
+ * campaign committee or a state filer link under a hold or an override in force. The dispute says
+ * that the finance id may be another person's, so it is of every period the id has (D-1169). One
+ * statement whatever the number of people, scopes and periods.
  */
 export async function disputedMoneyPeriods(
   db: Db | Tx,
@@ -627,22 +639,29 @@ export async function disputedMoneyPeriods(
   // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target,
   // money_category_breakdowns_person
   return db.execute<DisputedPeriodRow>(
-    sql`select l.person_id as "personId", l.scope, l.cycle, true as disputed,
-               bool_or(l.filer_kind <> 'fec_committee') as outside,
-               bool_or(exists (select 1 from record_holds h
-                               where h.status = 'active' and h.target_type = 'finance_link'
-                                 and h.target_key = l.source_key)) as held,
-               null::text as givers
-        from finance_filer_links l
-        where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
-          and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
-          and (l.filer_kind <> 'fec_committee' or l.link_kind = 'campaign')
-          and (exists (select 1 from record_holds h
-                       where h.status = 'active' and h.target_type = 'finance_link'
-                         and h.target_key = l.source_key)
-            or exists (select 1 from record_overrides o
-                       where o.status = 'active' and o.target_type = 'finance_link'
-                         and o.target_key = l.source_key))
+    sql`with own as materialized (
+          select l.person_id, l.scope, l.cycle, l.filer_kind, l.source_key,
+                 coalesce(l.fec_candidate_id, l.state_filer_id, l.fec_committee_id) as finance_id
+          from finance_filer_links l
+          where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
+            and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
+            and (l.filer_kind <> 'fec_committee' or l.link_kind = 'campaign')
+        ),
+        disputed as materialized (
+          select o.person_id, o.scope, o.finance_id,
+                 bool_or(o.filer_kind <> 'fec_committee') as outside,
+                 bool_or(exists (select 1 from record_holds h
+                                 where h.status = 'active' and h.target_type = 'finance_link'
+                                   and h.target_key = o.source_key)) as held
+          from own o
+          where ${linkDisputed(sql`o`)}
+          group by o.person_id, o.scope, o.finance_id
+        )
+        select l.person_id as "personId", l.scope, l.cycle, true as disputed,
+               bool_or(d.outside) as outside, bool_or(d.held) as held, null::text as givers
+        from own l
+        join disputed d on d.person_id = l.person_id and d.scope = l.scope
+                       and d.finance_id = l.finance_id
         group by l.person_id, l.scope, l.cycle
         union all
         select b.person_id, b.scope, b.cycle, false, false, false,
@@ -1206,7 +1225,7 @@ export async function stateNamesOf(
   return names;
 }
 
-/** The campaign of a winner or a runner-up in a decided race of a seat. */
+/** The campaign of a winner or a runner-up in a decided race of a seat, as its source says. */
 export type SeatCampaignRow = {
   electionDate: string;
   cycle: number;
@@ -1220,13 +1239,15 @@ export type SeatCampaignRow = {
 
 /**
  * The campaigns of the winners and runners-up in an office's last races of a scope, the newest race
- * first and its winner first. A campaign of a person taken down is left out.
+ * first and its winner first. A campaign of a person taken down is left out, and so is, whatever its
+ * race and period, one kept by a finance id that a link in dispute has for anyone (D-1169).
  */
 export async function seatCampaignRows(
   db: Db | Tx,
   q: { officeId: string; scope: string; races: number },
 ): Promise<SeatCampaignRow[]> {
-  // index: money_seat_cycles_office
+  // index: money_seat_cycles_office, record_holds_one_target, record_overrides_one_target,
+  // finance_filer_links_source_key_key
   return db.execute<SeatCampaignRow>(
     sql`select s.election_date::text as "electionDate", s.cycle, s.finish,
                s.person_id as "personId",
@@ -1241,7 +1262,93 @@ export async function seatCampaignRows(
             order by l.election_date desc
             limit ${q.races})
           and (s.person_id is null or not ${personTakenDown(sql`s.person_id`)})
+          and not exists (
+            select 1
+            from (select h.target_key from record_holds h
+                  where h.status = 'active' and h.target_type = 'finance_link'
+                  union all
+                  select o.target_key from record_overrides o
+                  where o.status = 'active' and o.target_type = 'finance_link') d
+            join finance_filer_links l on l.source_key = d.target_key
+            where l.scope = s.scope and (l.filer_kind <> 'fec_committee' or l.link_kind = 'campaign')
+              and (l.fec_candidate_id = s.fec_candidate_id or l.state_filer_id = s.state_filer_id))
         order by s.election_date desc, s.finish desc, s.source_key`,
     'objects',
   );
+}
+
+/** A contest that filled a seat of an office, as its official result says. */
+export type SeatContest = {
+  electionDate: string;
+  kind: 'general' | 'general_runoff' | 'special';
+  certified: boolean;
+  contested: boolean | null;
+  totalVotes: number | null;
+  winnerVotes: number | null;
+  marginVotes: number | null;
+  /** How many candidates the result lists, and how many of them it says won. */
+  candidates: number;
+  winners: number;
+  /** The person the result's only winner is, where the result names a person and not a name alone. */
+  winnerId: string | null;
+};
+
+/** What an office's results and elections say of its last races. */
+export type SeatContests = {
+  /** True where the office is known to have one seat, so a contest has one winner. */
+  oneSeat: boolean;
+  /** The day of the newest race that is over, whether or not anything else is known of it. */
+  newestOn: string | null;
+  /** Every contest that filled a seat on the days of the office's last races with a campaign. */
+  contests: SeatContest[];
+};
+
+/**
+ * The contests behind an office's last races. They are read from the results themselves and not from
+ * the ones a page lists, so that no contest of a day is missing.
+ */
+export async function seatContestsOf(
+  db: Db | Tx,
+  q: { officeId: string; scope: string; races: number; today: string },
+): Promise<SeatContests> {
+  const deciding = sql`('general', 'general_runoff', 'special')`;
+  // index: offices_pkey, results_contest_key, elections_contest_key, money_seat_cycles_office,
+  // people_source_key_key
+  const [row] = await db.execute<SeatContests>(
+    sql`select o.seats_known and o.seats = 1 as "oneSeat",
+               greatest(
+                 (select max(r.election_date) from results r
+                  where r.office_id = o.id and r.kind in ${deciding}),
+                 (select max(e.election_date) from elections e
+                  where e.office_id = o.id and e.kind in ${deciding} and e.retired_at is null
+                    and e.election_date < ${q.today}::date),
+                 (select max(s.election_date) from money_seat_cycles s
+                  where s.office_id = o.id))::text as "newestOn",
+               coalesce((
+                 select jsonb_agg(jsonb_build_object(
+                          'electionDate', r.election_date::text, 'kind', r.kind,
+                          'certified', r.certified, 'contested', r.contested,
+                          'totalVotes', r.total_votes, 'winnerVotes', r.winner_votes,
+                          'marginVotes', r.margin_votes, 'candidates', c.listed,
+                          'winners', c.winners, 'winnerId', c.winner_id)
+                        order by r.election_date desc, r.kind, r.source_key)
+                 from results r
+                 cross join lateral (
+                   select count(e)::int as listed,
+                          count(e) filter (where e -> 'winner' = 'true'::jsonb)::int as winners,
+                          max(p.id::text) filter (where e -> 'winner' = 'true'::jsonb) as winner_id
+                   from jsonb_array_elements(
+                     case when jsonb_typeof(r.candidates) = 'array' then r.candidates end) e
+                   left join people p on p.source_key = e ->> 'person_key') c
+                 where r.office_id = o.id and r.kind in ${deciding}
+                   and r.election_date in (
+                     select distinct s.election_date from money_seat_cycles s
+                     where s.office_id = o.id and s.scope = ${q.scope}
+                     order by s.election_date desc
+                     limit ${q.races})), '[]'::jsonb) as contests
+        from offices o
+        where o.id = ${q.officeId}::uuid`,
+    'objects',
+  );
+  return row ?? { oneSeat: false, newestOn: null, contests: [] };
 }

@@ -15,6 +15,8 @@ import { presentSourceLine } from './present-money-depth';
 export type CampaignFiguresShape = {
   spentCents: number | null;
   cashCents: number | null;
+  /** The campaign filed its cash as below zero, so there is no amount and it is not unknown. */
+  cashBelowZero: boolean;
   debtsCents: number | null;
   /** The day the cash and the debts are of. */
   balancesAsOf: string | null;
@@ -52,11 +54,15 @@ export function presentCampaignTotals(
   period: CampaignMoneyShape & {
     through: string | null;
     totals?: CampaignTotalsShape | null | undefined;
+    /** How many campaigns, or accounts, of the person the money is of; null for one. */
+    campaignsTogether?: number | null | undefined;
   },
   t: FundingT,
   ctx: PresentCtx,
   bind: {
-    raised: { label: string; value: string | null };
+    /** Null where the total is only said in a sentence, elsewhere. */
+    raised: { label: string; value: string | null } | null;
+    level: 'federal' | 'state' | 'local';
     /** The parts of what was raised that were sent as amounts. */
     parts: readonly { id: 'committees' | 'individuals'; cents: number | null }[];
     totalCents: number | null;
@@ -84,7 +90,9 @@ export function presentCampaignTotals(
   const ofItemized = spentWhole === null && itemized !== null;
   // The summary's own cash stands before the one kept with the office held, which is of one day.
   const ownCash = totals?.cashCents ?? null;
-  const cashCents = ownCash ?? bind.cash?.cents ?? null;
+  // Nothing is said of a cash filed below zero, and no other day's amount stands for it.
+  const overdrawn = totals?.cashBelowZero === true;
+  const cashCents = overdrawn ? null : (ownCash ?? bind.cash?.cents ?? null);
   const cashDay = ownCash === null ? (bind.cash?.asOf ?? null) : (totals?.balancesAsOf ?? null);
 
   const figure = (
@@ -120,16 +128,21 @@ export function presentCampaignTotals(
               ? null
               : t('funding:ui.campaign.through', { date: day(spentThrough) }),
           ),
-          figure(
-            'cash',
-            t('funding:ui.campaign.cash'),
-            cashCents,
-            cashDay === null || cashDay === through
-              ? null
-              : t('funding:ui.campaign.on', { date: day(cashDay) }),
-          ),
+          ...(overdrawn
+            ? []
+            : [
+                figure(
+                  'cash',
+                  t('funding:ui.campaign.cash'),
+                  cashCents,
+                  cashDay === null || cashDay === through
+                    ? null
+                    : t('funding:ui.campaign.on', { date: day(cashDay) }),
+                ),
+              ]),
         ];
 
+  const together = period.campaignsTogether ?? null;
   const debts = totals?.debtsCents ?? null;
   const own = period.ownMoney ?? null;
   const ownLine = own === null ? null : presentLine(own.line, t);
@@ -191,8 +204,9 @@ export function presentCampaignTotals(
         ? null
         : amount('repaid', t('funding:ui.glance.repaid'), repaid),
     ]),
+    // A debt is said in the open, over these; that there is none is said here alone.
     ...factGroup('owes', t('funding:ui.glance.owesHead'), [
-      amount('debts', t('funding:ui.glance.debts'), debts),
+      debts === 0 ? amount('debts', t('funding:ui.glance.debts'), debts) : null,
     ]),
   ];
   const coveredFrom = totals?.coveredFrom ?? null;
@@ -200,23 +214,32 @@ export function presentCampaignTotals(
     ...bind.lines,
     ...(ofItemized ? bind.spendingLines : []),
     ...(ownLine === null ? [] : [ownLine]),
+    ...(together === null ? [] : [t('funding:ui.glance.movedBetween')]),
     ...(coveredFrom === null ? [] : [t('funding:ui.glance.begins', { date: day(coveredFrom) })]),
   ];
   const sources = [
     ...bind.sources,
-    ownCash !== null || bind.cash === null
+    ownCash !== null || overdrawn || bind.cash === null
       ? null
       : presentSourceLine(bind.cash.sourceUrl, t, `${bind.testID}-cash-source`, 'cash'),
   ].filter((source) => source !== null);
   return {
     raised: bind.raised,
+    together:
+      together === null || (bind.raised?.value == null && beside.length === 0 && (debts ?? 0) === 0)
+        ? null
+        : bind.level === 'federal'
+          ? t('funding:ui.glance.together', { count: together })
+          : t('funding:ui.glance.accountsTogether', { count: together }),
     beside,
     lines: [
       ...(bind.conflict === null ? [] : [bind.conflict]),
       ...(debts === null || debts === 0
         ? []
         : [t('funding:ui.glance.owes', { amount: money(debts) })]),
-      ...(beside.length > 0 || bind.raised.value === null ? [] : [t('funding:ui.glance.notKnown')]),
+      ...(beside.length > 0 || bind.raised === null || bind.raised.value === null
+        ? []
+        : [overdrawn ? t('funding:ui.glance.spendingNotKnown') : t('funding:ui.glance.notKnown')]),
     ],
     day: through === null ? null : t('funding:ui.glance.day', { date: day(through) }),
     detail:

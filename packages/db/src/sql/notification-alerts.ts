@@ -33,6 +33,8 @@ export type AlertMoney = {
   /** The total before the newest report, and its day; null where the reports do not say it. */
   before: { totalReceiptsCents: number; asOf: string } | null;
   candidateIds: readonly string[];
+  /** True where the total is of several campaigns of the person, or several accounts, together. */
+  together: boolean;
   stateSiteUrl: string | null;
 };
 
@@ -115,7 +117,8 @@ export async function readAlertVotes(
  * held and none of the period withdrawn. The total before the newest report is said only where every
  * report of the person's campaign states what it took in and they add up to the total to the cent, the
  * newest of them ending on the total's own day: a gap or a transfer between two committees of the
- * person would make it another number.
+ * person would make it another number. Every committee's reports before that day must end on one day
+ * and none may cover a day of another of its own: else the earlier total is of no one day (D-1169).
  */
 export async function readAlertMoney(
   db: Db | Tx,
@@ -136,13 +139,17 @@ export async function readAlertMoney(
     before_total: number | string | null;
     before_as_of: string | null;
     candidate_ids: string[];
+    together: boolean;
     state_site_url: string | null;
   }>(
     sql`/* alert-new-money */
         select pc.person_id, pc.scope, pc.cycle, pc.total_receipts_cents::float8 as total,
                pc.through::text as as_of,
                earlier.total::float8 as before_total, earlier.through::text as before_as_of,
-               pc.candidate_ids, ms.state_site_url
+               pc.candidate_ids, ms.state_site_url,
+               case when pc.scope = 'federal'
+                    then (select count(distinct id) > 1 from unnest(pc.candidate_ids) id)
+                    else jsonb_array_length(pc.linked_committees) > 1 end as together
         from unnest(${sql.param(refs.map((ref) => ref.personId))}::uuid[],
                     ${sql.param(refs.map((ref) => ref.scope))}::text[],
                     ${sql.param(refs.map((ref) => ref.cycle))}::int[]) as w(person, scope, cycle)
@@ -151,18 +158,32 @@ export async function readAlertMoney(
                                    and pc.total_receipts_cents is not null
         join money_scopes ms on ms.scope = pc.scope and cardinality(ms.cycles) > 0
         left join lateral (
-          select sum(r.receipts_cents) filter (where r.coverage_through < pc.through) as total,
-                 max(r.coverage_through) filter (where r.coverage_through < pc.through) as through
+          select sum(f.earlier) as total, max(f.earlier_through) as through
           from (
-            select distinct r.id, r.receipts_cents, r.coverage_through
-            from finance_filer_links l
-            join money_reports r on r.scope = l.scope and r.cycle = l.cycle
-              and (r.fec_committee_id = l.fec_committee_id or r.state_filer_id = l.state_filer_id)
-            where l.person_id = pc.person_id and l.scope = pc.scope and l.cycle = pc.cycle
-              and l.link_kind = 'campaign') r
-          having count(*) = count(r.receipts_cents)
-             and sum(r.receipts_cents) = pc.total_receipts_cents
-             and max(r.coverage_through) = pc.through) earlier on earlier.total >= 0
+            select sum(r.receipts_cents) as total,
+                   count(r.id) = count(r.receipts_cents) and count(r.id) > 0
+                     and not coalesce(bool_or(r.coverage_from <= r.previous_through), false) as whole,
+                   max(r.coverage_through) as through,
+                   sum(r.receipts_cents) filter (where r.coverage_through < pc.through) as earlier,
+                   max(r.coverage_through) filter (where r.coverage_through < pc.through)
+                     as earlier_through
+            from (
+              select distinct coalesce(l.fec_committee_id, l.state_filer_id) as filer
+              from finance_filer_links l
+              where l.person_id = pc.person_id and l.scope = pc.scope and l.cycle = pc.cycle
+                and l.link_kind = 'campaign') l
+            left join lateral (
+              select m.id, m.receipts_cents, m.coverage_from, m.coverage_through,
+                     lag(m.coverage_through)
+                       over (order by m.coverage_from, m.coverage_through) as previous_through
+              from money_reports m
+              where m.scope = pc.scope and m.cycle = pc.cycle
+                and (m.fec_committee_id = l.filer or m.state_filer_id = l.filer)) r on true
+            group by l.filer) f
+          having bool_and(f.whole) and sum(f.total) = pc.total_receipts_cents
+             and max(f.through) = pc.through
+             and count(*) = count(f.earlier_through)
+             and min(f.earlier_through) = max(f.earlier_through)) earlier on earlier.total >= 0
         where not exists (
           select 1 from record_holds h
           where h.status = 'active' and h.target_type = 'finance_link'
@@ -181,6 +202,7 @@ export async function readAlertMoney(
             ? null
             : { totalReceiptsCents: Number(row.before_total), asOf: row.before_as_of },
         candidateIds: row.candidate_ids,
+        together: row.together,
         stateSiteUrl: row.state_site_url,
       },
     ]),

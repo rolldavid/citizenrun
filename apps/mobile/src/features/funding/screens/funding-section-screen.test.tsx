@@ -221,7 +221,7 @@ function openAmounts(): void {
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(58);
+    expect(Object.keys(FIXTURES)).toHaveLength(59);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -1006,7 +1006,9 @@ describe('FundingSectionScreenView', () => {
     expect(lead.textContent).toContain('The campaign owes $120,000.');
     openAmounts();
     const detail = screen.getByTestId('funding.raised-detail').textContent;
-    expect(detail).toMatch(/From their state\s*Of the named gifts to this campaign\s*64%/u);
+    expect(detail).toMatch(
+      /From their state\s*Of the named gifts with the giver's state on file\s*64%/u,
+    );
     expect(detail).toMatch(/From their district.*the district is not known for 4\.5%\s*38%/u);
     expect(detail).toMatch(/Loans paid back\s*\$30,000/u);
     expect(detail).toContain('The amounts begin on Jan 1, 2025.');

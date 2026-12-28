@@ -689,8 +689,8 @@ export async function loadOfficeDetail(
     Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
       officeRaceMoney(db, context, { office: { ...summary, id: officeId, moneyScope }, today }),
     ),
-    Promise.all([recordCtx, moneyScopeRead, resultsRead]).then(([context, moneyScope, listed]) =>
-      loadSeatCampaigns(db, context, { officeId, moneyScope, results: listed }),
+    Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
+      loadSeatCampaigns(db, context, { officeId, moneyScope, today }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {

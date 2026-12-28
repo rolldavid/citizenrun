@@ -33,6 +33,8 @@ import type { SQL } from 'drizzle-orm';
 import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
 import type { MediaBucket, PostMediaRow } from '../../lib/media.ts';
 import { loadPersonSummaries } from '../civic/loaders.ts';
+import { periodSourceUrl } from '../funding/figures.ts';
+import { candidateLetterOf } from '../funding/race-outside.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { dayFloors } from './groups.ts';
 import type { GroupDescriptor } from './groups.ts';
@@ -193,19 +195,17 @@ function socialIdsOf(
 // The record and money values of the alert rows (D-948), read now under the switches and the holds
 // in force (readAlertVotes, readAlertMoney): a row whose vote or total is not shown is left out.
 
-// An FEC candidate id (L-money-links).
-const FEC_CANDIDATE_ID = /^[HSP]\d[A-Z0-9]{2}\d{5}$/;
-const FEDERAL = 'federal';
-
-/** The filing a total links to: the FEC candidate page of the period, or the state's search page. */
-function moneySourceUrl(ref: AlertMoneyRef, total: AlertMoney): string | null {
-  if (ref.scope === FEDERAL) {
-    const candidate = total.candidateIds.find((id) => FEC_CANDIDATE_ID.test(id));
-    return candidate === undefined
-      ? null
-      : `https://www.fec.gov/data/candidate/${candidate}/?cycle=${String(ref.cycle)}`;
-  }
-  return total.stateSiteUrl?.startsWith('https://') === true ? total.stateSiteUrl : null;
+/** The filing a total links to: the FEC page of the campaign for the office, or the state's search page. */
+function moneySourceUrl(
+  ref: AlertMoneyRef,
+  total: AlertMoney,
+  officeTypeId: string,
+): string | null {
+  return periodSourceUrl(
+    { ...ref, candidateIds: total.candidateIds },
+    total.stateSiteUrl,
+    candidateLetterOf(ref.scope, officeTypeId),
+  );
 }
 
 /** The first `EXCERPT_CODE_POINTS` code points of a text: an emoji at the cut stays whole. */
@@ -1059,7 +1059,8 @@ export async function hydrateGroups(
           totalReceiptsCents: total.totalReceiptsCents,
           asOf: total.asOf,
           before: total.before,
-          sourceUrl: moneySourceUrl(ref, total),
+          together: total.together,
+          sourceUrl: moneySourceUrl(ref, total, office.officeTypeId),
         });
         break;
       }

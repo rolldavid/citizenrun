@@ -25,11 +25,11 @@ function person(
 ): RaceMoneyPerson {
   const testID = `gallery.race-money-${state}-${String(at)}`;
   if (dollars === null) {
-    const words = over.words ?? 'No report on file';
+    const words = over.words ?? 'Not known yet';
     return {
       id: String(at),
       name,
-      mark: null,
+      marks: [],
       day: null,
       raised: null,
       beside: [],
@@ -48,7 +48,7 @@ function person(
   return {
     id: String(at),
     name,
-    mark: null,
+    marks: [],
     day: null,
     raised: { value: short(raised), share: raised / most },
     beside,
@@ -108,13 +108,13 @@ function person(
 
 const HEAD = {
   title: 'Campaign money',
-  note: 'Raised by each campaign, in reports through Wed, Sep 30, 2026',
+  note: 'Raised in 2025-26, in reports through Wed, Sep 30, 2026',
   notKnown: null,
   under: [],
   first: 5,
   showFewer: 'Show fewer',
 } as const;
-const HOLDER = { mark: 'Holds the seat' };
+const HOLDER = { marks: ['Holds the seat'] };
 const EARLIER = { day: 'Only through Tue, Jun 30, 2026' };
 const TOP = 4_282_500;
 const MOST = 9_420_000;
@@ -197,12 +197,74 @@ export const STATES = {
     showAll: 'Show all 10 people',
     testID: 'gallery.race-money-ten',
   },
+  // A sum of two campaigns, someone who no longer runs, and reasons why there is no amount.
+  truth: {
+    ...HEAD,
+    people: [
+      person(
+        'truth',
+        0,
+        'Dana Fixture',
+        { raised: 5_000_000, spent: 1_000_000, cash: 4_000_000 },
+        5_000_000,
+      ),
+      person(
+        'truth',
+        1,
+        'Robin Example',
+        { raised: 1_250_000, spent: null, cash: null },
+        5_000_000,
+        {
+          day: 'The day of the report is not known',
+        },
+      ),
+      person('truth', 2, 'Sam Placeholder', null, 5_000_000, {
+        words: '2 campaigns together: $6.5M',
+        detail: {
+          groups: [
+            {
+              id: 'totals',
+              heading: null,
+              facts: [
+                {
+                  id: 'together',
+                  label: 'Raised, 2025-26',
+                  value: '$6,500,000',
+                  note: '2 campaigns together',
+                },
+              ],
+            },
+          ],
+          lines: ['Money moved from one to another may be counted twice.'],
+          sources: [],
+          link: null,
+        },
+      }),
+      person('truth', 3, 'Alex Specimen', null, 5_000_000, {
+        words: 'The law asks for no report from this office.',
+      }),
+      person(
+        'truth',
+        4,
+        'Casey Sample',
+        { raised: 900_000, spent: 850_000, cash: null },
+        5_000_000,
+        {
+          marks: ['No longer running'],
+          raised: { value: '$900K', share: null },
+        },
+      ),
+    ],
+    showAll: 'Show all 5 people',
+    testID: 'gallery.race-money-truth',
+  },
   // One person alone, and spending and cash that nobody knows yet of anyone.
   alone: {
     ...HEAD,
     people: [
       person('alone', 0, 'Dana Fixture', { raised: 512_300, spent: null, cash: null }, 512_300, {
         ...HOLDER,
+        raised: { value: '$512K', share: null },
       }),
     ],
     under: ['What was spent and what is left are not known yet.'],

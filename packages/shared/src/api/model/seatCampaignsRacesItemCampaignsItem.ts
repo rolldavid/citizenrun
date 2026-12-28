@@ -4,6 +4,7 @@
 import type { SeatCampaignsRacesItemCampaignsItemFinish } from './seatCampaignsRacesItemCampaignsItemFinish.ts';
 
 export type SeatCampaignsRacesItemCampaignsItem = {
+  /** @nullable */
   finish: SeatCampaignsRacesItemCampaignsItemFinish;
   /** @nullable */
   name: string | null;

@@ -7,7 +7,7 @@ import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { MAX_MERGE_HOPS } from '../civic/person-summary.ts';
 import { loadDisputedPeriods, periodKeyOf, withShownFigures } from './disputed.ts';
-import { coverageOf, periodSourceUrl } from './figures.ts';
+import { campaignsTogetherOf, coverageOf, periodSourceUrl } from './figures.ts';
 import { applyRaceRule } from './race.ts';
 import { levelOf } from './scopes.ts';
 
@@ -151,7 +151,11 @@ export async function shareMoneyFacts(
       continue;
     }
     const level = levelOf(pc.scope);
-    const campaign = pc.officeId === null ? null : (campaigns.get(pc.officeId) ?? null);
+    // The money of several campaigns together was raised for no one office (D-1169).
+    const campaign =
+      pc.officeId === null || campaignsTogetherOf(pc) !== null
+        ? null
+        : (campaigns.get(pc.officeId) ?? null);
     facts.set(periodKeyOf(ref), {
       ...head,
       state: 'shown',

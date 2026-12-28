@@ -1,5 +1,6 @@
 import { createI18n } from '@citizenrun/shared';
 import type { RaceCampaigns } from '@citizenrun/shared';
+import { line } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
@@ -28,8 +29,13 @@ const bind = {
   outsideUnknown: false,
   testID: 'race',
 };
-const race = (campaigns: RaceCampaigns['campaigns'], unread = 0): RaceCampaigns => ({
+const race = (
+  campaigns: RaceCampaigns['campaigns'],
+  unread = 0,
+  measure: RaceCampaigns['measure'] = 'raised',
+): RaceCampaigns => ({
   status: 'known',
+  measure,
   campaigns,
   unread,
 });
@@ -47,7 +53,7 @@ describe('presentRaceMoney', () => {
       ['Luis Marrero', '$1.9M'],
       ['Alexandria Montgomery-Featherstone', '$384K'],
       ['Dana Okafor', 'Reported no money raised or spent'],
-      ['Morgan Sample', 'No report on file'],
+      ['Morgan Sample', 'None on file; the law asks for one only above $5,000.'],
     ]);
     const shares = props.people.map(({ raised }) => raised?.share);
     expect(shares[0]).toBe(1);
@@ -58,7 +64,7 @@ describe('presentRaceMoney', () => {
 
   it('says the day once, and by a person whose reports end on another', () => {
     const props = present(CAMPAIGNS_KNOWN);
-    expect(props.note).toBe('Raised by each campaign, in reports through Sep 30, 2026');
+    expect(props.note).toBe('Raised in 2025-26, in reports through Sep 30, 2026');
     expect(props.people.map(({ day }) => day)).toEqual([
       null,
       null,
@@ -75,10 +81,10 @@ describe('presentRaceMoney', () => {
     const holder = String(CAMPAIGNS_KNOWN.campaigns[1]?.personId);
     const marks = (severalSeats: boolean) =>
       present(CAMPAIGNS_KNOWN, { holderIds: [holder], severalSeats }).people.map(
-        ({ mark }) => mark,
+        ({ marks: each }) => each,
       );
-    expect(marks(false)).toEqual(['Holds the seat', null, null, null, null]);
-    expect(marks(true)[0]).toBe('Holds a seat');
+    expect(marks(false)).toEqual([['Holds the seat'], [], [], [], []]);
+    expect(marks(true)[0]).toEqual(['Holds a seat']);
   });
 
   it('has the exact amounts, the shares and the own money a press away', () => {
@@ -140,10 +146,11 @@ describe('presentRaceMoney', () => {
     );
     expect(props.people.map(({ name, words }) => [name, words])).toEqual([
       ['Only Raised', null],
-      ['Zero Raised', null],
+      ['Zero Raised', 'Reported no money raised'],
       ['Only Cash', 'Raised: not known yet'],
     ]);
-    expect(props.people[1]?.raised).toEqual({ value: '$0', share: 0 });
+    expect(props.people[1]?.raised).toBeNull();
+    expect(props.people[1]?.beside.map(({ text }) => text)).toEqual(['Cash $2,500']);
     expect(props.people[0]?.detail?.groups[0]?.facts.map(({ value }) => value)).toEqual([
       '$50,000',
       null,
@@ -153,7 +160,8 @@ describe('presentRaceMoney', () => {
     // What was spent and is left is said once where it is known of nobody.
     const raisedOnly = present(race([raceCampaign(1, 'Only Raised', { raisedCents: 5_000_000 })]));
     expect(raisedOnly.under).toEqual(['What was spent and what is left are not known yet.']);
-    expect(raisedOnly.people[0]?.raised?.share).toBe(1);
+    // One person alone compares nothing, so no bar is drawn.
+    expect(raisedOnly.people[0]?.raised).toEqual({ value: '$50K', share: null });
   });
 
   it('is one line where no amount is known of anyone, for both kinds of money if need be', () => {
@@ -171,9 +179,205 @@ describe('presentRaceMoney', () => {
     expect(presentRaceMoney(race([]), t, ctx, bind)).toBeNull();
   });
 
-  it('never calls the money of a state race raised in two years', () => {
-    const [first] = present(CAMPAIGNS_KNOWN, { level: 'state' }).people;
-    expect(first?.detail?.groups[0]?.facts[0]?.label).toBe('Raised');
+  describe('an amount that is not of this race alone', () => {
+    const own = raceCampaign(1, 'One Office', {
+      raisedCents: 500_000_000,
+      spentCents: 100_000_000,
+    });
+    const other = raceCampaign(2, 'Second Office', { raisedCents: 250_000_000 });
+
+    it('says that a sum is of two campaigns, with no bar and no place among the others', () => {
+      const sum = raceCampaign(3, 'Two Offices', {
+        basis: 'together',
+        togetherCount: 2,
+        togetherCents: 650_000_000,
+      });
+      const { people, note } = present(race([sum, other, own]));
+      expect(people.map(({ name, raised, words }) => [name, raised?.share ?? null, words])).toEqual(
+        [
+          ['One Office', 1, null],
+          ['Second Office', 0.5, null],
+          ['Two Offices', null, '2 campaigns together: $6.5M'],
+        ],
+      );
+      expect(note).toBe('Raised in 2025-26, in reports through Sep 30, 2026');
+      expect(people[2]).toMatchObject({
+        raised: null,
+        beside: [],
+        said: 'Two Offices. 2 campaigns together: $6.5M.',
+      });
+      expect(people[2]?.detail?.groups).toEqual([
+        {
+          id: 'totals',
+          heading: null,
+          facts: [
+            {
+              id: 'together',
+              label: 'Raised, 2025-26',
+              value: '$6,500,000',
+              note: '2 campaigns together',
+            },
+          ],
+        },
+      ]);
+      expect(people[2]?.detail?.lines).toEqual([
+        'Money moved from one to another may be counted twice.',
+      ]);
+      // Beside one other person there is still nothing to compare.
+      expect(present(race([sum, own])).people[0]?.raised?.share).toBeNull();
+    });
+
+    it('says that the reports are of another campaign, and no amount', () => {
+      const elsewhere = raceCampaign(3, 'House Only', { basis: 'other_race', sourceUrl: null });
+      const { people } = present(race([elsewhere, own]));
+      expect(people[1]).toMatchObject({
+        name: 'House Only',
+        words: 'The reports on file are of another campaign',
+        raised: null,
+        beside: [],
+        day: null,
+      });
+      expect(people[1]?.detail?.link?.href).toBe('/c/house-only/funding');
+      expect(present(race([elsewhere])).people).toHaveLength(1);
+    });
+
+    it('puts those who no longer run below those who do, in the order sent and with no bar', () => {
+      const gone = (id: number, name: string, raisedCents: number | null) =>
+        raceCampaign(id, name, { running: false, raisedCents });
+      const { people } = present(
+        race([
+          gone(4, 'Beaten Person', 90_000_000),
+          gone(5, 'Gone Person', 900_000_000),
+          raceCampaign(6, 'Nothing Known', { basis: null, coverage: 'not_covered' }),
+          other,
+          own,
+        ]),
+        { holderIds: [gone(5, 'Gone Person', null).personId] },
+      );
+      expect(people.map(({ name, marks, raised }) => [name, marks, raised?.share ?? null])).toEqual(
+        [
+          ['One Office', [], 1],
+          ['Second Office', [], 0.5],
+          ['Nothing Known', [], null],
+          ['Beaten Person', ['No longer running'], null],
+          ['Gone Person', ['Holds the seat', 'No longer running'], null],
+        ],
+      );
+      expect(people[3]?.said).toBe(
+        'Beaten Person. No longer running. $900K. The first amount is what was raised.',
+      );
+    });
+
+    it('compares nobody of another period, and says the period', () => {
+      const earlier = raceCampaign(3, 'Other Years', {
+        cycle: 2024,
+        through: '2024-12-31',
+        raisedCents: 900_000_000,
+      });
+      const { people, note } = present(race([earlier, other, own]));
+      expect(note).toBe('Raised in 2025-26, in reports through Sep 30, 2026');
+      expect(people[2]).toMatchObject({
+        name: 'Other Years',
+        day: 'In 2023-24, through Dec 31, 2024',
+        raised: { value: '$9M', share: null },
+      });
+    });
+
+    it('says that the day of a report is not known, and never puts it under the race’s own', () => {
+      const undated = raceCampaign(3, 'No Day Person', { raisedCents: 10_000_000, through: null });
+      const { people } = present(race([undated, own]));
+      expect(people[1]?.day).toBe('The day of the report is not known');
+      const none = present(race([undated]));
+      expect(none.note).toBe('Raised in 2025-26');
+      expect(none.people[0]?.day).toBe('The day of the report is not known');
+    });
+  });
+
+  it('says that nothing was spent only where that was reported', () => {
+    const words = (over: Parameters<typeof raceCampaign>[2]) => {
+      const [first] = present(
+        race([raceCampaign(1, 'Zero Raised', { raisedCents: 0, ...over })]),
+      ).people;
+      return [first?.words, ...(first?.beside.map(({ text }) => text) ?? [])];
+    };
+    expect(words({})).toEqual(['Reported no money raised']);
+    expect(words({ spentCents: 0 })).toEqual(['Reported no money raised or spent']);
+    expect(words({ spentCents: 0, cashCents: 0 })).toEqual(['Reported no money raised or spent']);
+    expect(words({ spentCents: 400_000 })).toEqual(['Reported no money raised', 'Spent $4,000']);
+  });
+
+  it('says nothing about cash that was filed below zero', () => {
+    const over = raceCampaign(1, 'Zero Overdrawn', { raisedCents: 0, cashBelowZero: true });
+    const { people, under } = present(race([over]));
+    const facts = people[0]?.detail?.groups.flatMap((group) =>
+      group.facts.map(({ label }) => label),
+    );
+    expect(facts).toEqual(['Raised, 2025-26', 'Spent']);
+    expect(people[0]?.beside).toEqual([]);
+    expect(under).toEqual(['What was spent is not known yet.']);
+  });
+
+  it('gives the reason sent where the law asks for no report', () => {
+    const none = (id: number, template: Parameters<typeof line>[0], thresholdCents?: number) =>
+      raceCampaign(id, `Person ${String.fromCharCode(64 + id)}`, {
+        basis: null,
+        coverage: template === 'money.no_registration' ? 'no_registration' : 'no_report',
+        coverageLine: line(template, thresholdCents === undefined ? {} : { thresholdCents }),
+        through: null,
+      });
+    const reasons = [
+      none(2, 'money.no_report_exempt'),
+      none(3, 'money.no_report_declared', 100_000),
+      none(4, 'money.no_report_none_on_file', 100_000),
+      none(5, 'money.no_registration', 500_000),
+      none(6, 'money.no_report_none_listed'),
+    ];
+    const known = raceCampaign(1, 'Known', { raisedCents: 10_000_000 });
+    const words = [
+      'The law asks for no report from this office.',
+      'The campaign declared it would stay under $1,000.',
+      'None on file; the law asks for one only above $1,000.',
+      'No FEC registration found. A candidate who has raised or spent $5,000 or less need not register.',
+      'Filed its reports; none lists a contribution.',
+    ];
+    const list = present(race([known, ...reasons])).people;
+    expect(list.slice(1).map((each) => each.words)).toEqual(words);
+    // Known of nobody, the reasons are still said; one that is everyone's is said once.
+    expect(present(race(reasons)).people.map((each) => each.words)).toEqual(words);
+    const same = present(
+      race([none(2, 'money.no_report_exempt'), none(3, 'money.no_report_exempt')]),
+    );
+    expect(same).toMatchObject({ people: [], notKnown: words[0], coverageLink: null });
+  });
+
+  it('calls the money of a state race contributions, everywhere', () => {
+    const span = { from: '2025-01-01', to: '2026-12-31' };
+    const campaigns = [
+      raceCampaign(1, 'One Account', { ...span, raisedCents: 7_000_000 }),
+      raceCampaign(2, 'No Money', { ...span, raisedCents: 0 }),
+      raceCampaign(3, 'Two Accounts', {
+        ...span,
+        basis: 'together',
+        togetherCount: 2,
+        togetherCents: 9_000_000,
+      }),
+      raceCampaign(4, 'Only Cash', { ...span, cashCents: 100_000 }),
+    ];
+    const props = present(race(campaigns, 0, 'contributions'), { level: 'state' });
+    expect(props.note).toBe(
+      'Contributions reported, Jan 1, 2025 to Dec 31, 2026, in reports through Sep 30, 2026',
+    );
+    expect(props.people.map(({ words }) => words)).toEqual([
+      null,
+      'Reported no contributions',
+      '2 campaign accounts together: $90K',
+      'Contributions: not known yet',
+    ]);
+    expect(props.people[0]?.detail?.groups[0]?.facts[0]?.label).toBe(
+      'Contributions reported, Jan 1, 2025 to Dec 31, 2026',
+    );
+    expect(props.people[0]?.said).toContain('The first amount is the contributions reported.');
+    expect(JSON.stringify(props)).not.toMatch(/Raised|was raised/u);
   });
 });
 
@@ -181,7 +385,7 @@ describe('presentSeatMoney', () => {
   const seat = (over: Partial<(typeof SEAT_KNOWN)['races'][number]>) => {
     const [last] = SEAT_KNOWN.races;
     if (last === undefined) throw new Error('no race');
-    return presentSeatMoney({ races: [{ ...last, ...over }] }, t, ctx, 'seat');
+    return presentSeatMoney({ measure: 'raised', races: [{ ...last, ...over }] }, t, ctx, 'seat');
   };
 
   it('says what the last winner and the runner-up spent, with the day', () => {
@@ -200,8 +404,8 @@ describe('presentSeatMoney', () => {
     expect(props?.groups[1]?.facts.map(({ note }) => note)).toEqual([
       'Carol Wynn. Raised; the spending is not known yet',
     ]);
-    expect(props?.sources[0]?.text).toBe('Winner, Nov 5, 2024: fec.gov');
-    expect(props?.sources).toHaveLength(3);
+    // Three pages of one site are one line.
+    expect(props?.sources.map(({ text }) => text)).toEqual(['Source: fec.gov']);
   });
 
   it('says no more than is known', () => {
@@ -214,6 +418,75 @@ describe('presentSeatMoney', () => {
     expect(seat({ campaigns: [runnerUp] })?.line).toBe(
       'Campaign money in the last races for this seat',
     );
-    expect(presentSeatMoney({ races: [] }, t, ctx, 'seat')).toBeNull();
+    expect(presentSeatMoney({ measure: 'raised', races: [] }, t, ctx, 'seat')).toBeNull();
+  });
+
+  it('says "the last winner" of the newest decided race alone', () => {
+    const props = seat({ last: false });
+    expect(props?.line).toBe('Campaign money in the last races for this seat');
+    expect(props?.day).toBeNull();
+    // The race stands behind the line with its own day.
+    expect(props?.groups[0]?.heading).toBe('Election of Nov 5, 2024');
+    expect(props?.groups[0]?.facts[0]?.label).toBe('Winner');
+  });
+
+  it('names a campaign that no certified result places, and says no more of it', () => {
+    const [winner, runnerUp] = SEAT_KNOWN.races[0]?.campaigns ?? [];
+    if (winner === undefined || runnerUp === undefined) throw new Error('two campaigns');
+    const unproven = { finish: null, votes: null, spentPerVoteCents: null };
+    const props = seat({
+      last: false,
+      marginBp: null,
+      campaigns: [
+        { ...winner, ...unproven },
+        { ...runnerUp, ...unproven, spentCents: null },
+      ],
+    });
+    expect(props?.groups[0]?.facts.map(({ label, value, note }) => [label, value, note])).toEqual([
+      ['Carol Wynn', '$1,904,220', 'Spent'],
+      ['Tomas Reyes', '$880,000', 'Raised; the spending is not known yet'],
+    ]);
+  });
+
+  it('says a tie as one, and what kind of election it was', () => {
+    const props = seat({ kind: 'special', marginBp: null, tied: true });
+    expect(props?.day).toBe('Special election of Nov 5, 2024');
+    expect(props?.groups[0]?.facts.at(-1)).toEqual({
+      id: 'tie',
+      label: 'Votes',
+      value: 'A tie',
+      note: 'Both received the same number',
+    });
+    expect(JSON.stringify(props)).not.toContain('Won by');
+    expect(seat({ kind: 'general_runoff' })?.day).toBe('Runoff election of Nov 5, 2024');
+  });
+
+  it('keeps two elections of one day apart', () => {
+    const [last] = SEAT_KNOWN.races;
+    if (last === undefined) throw new Error('no race');
+    const races = [last, { ...last, kind: 'special' as const, last: false }];
+    const groups = presentSeatMoney({ measure: 'raised', races }, t, ctx, 'seat')?.groups ?? [];
+    expect(groups.map(({ heading }) => heading)).toEqual([
+      'Election of Nov 5, 2024',
+      'Special election of Nov 5, 2024',
+    ]);
+    expect(new Set(groups.map(({ id }) => id)).size).toBe(2);
+  });
+
+  it('calls the money of a state seat contributions', () => {
+    const races = SEAT_KNOWN.races.map((each) => ({
+      ...each,
+      campaigns: each.campaigns.map((campaign) => ({
+        ...campaign,
+        spentCents: null,
+        spentPerVoteCents: null,
+      })),
+    }));
+    const props = presentSeatMoney({ measure: 'contributions', races }, t, ctx, 'seat');
+    expect(props?.line).toBe('The last winner reported $2M in contributions');
+    expect(props?.groups[0]?.facts[0]?.note).toBe(
+      'Carol Wynn. Contributions; the spending is not known yet',
+    );
+    expect(JSON.stringify(props)).not.toMatch(/raised/iu);
   });
 });

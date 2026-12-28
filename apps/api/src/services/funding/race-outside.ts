@@ -21,7 +21,7 @@ import {
   shownOutside,
 } from './outside.ts';
 import type { OutsideSpending, PeriodOutside } from './outside.ts';
-import { NO_CAMPAIGNS, raceCampaignsOf } from './race-campaigns.ts';
+import { measureOf, NO_CAMPAIGNS, raceCampaignsOf } from './race-campaigns.ts';
 import { applyRaceRule } from './race.ts';
 import { scopeFacts } from './scopes.ts';
 import type { ScopeFacts } from './scopes.ts';
@@ -33,9 +33,18 @@ import type { ScopeFacts } from './scopes.ts';
 
 const FEDERAL = 'federal';
 
-export type RaceElection = { id: string; officeId: string; officeTypeId: string; date: string };
+export type RaceElection = {
+  id: string;
+  officeId: string;
+  officeTypeId: string;
+  /** The State the office is of. */
+  state: string;
+  date: string;
+};
 /** A person in the race, as the candidate list shows them; no slug without a public page. */
 export type RaceCandidate = { personId: string; name: string; slug: string | null };
+/** A person on the race's candidate list, with whether they still run (D-1147). */
+export type RaceRunner = RaceCandidate & { running: boolean };
 
 /** The first letter of the FEC candidate ids of each federal office. */
 const CANDIDATE_LETTERS: Readonly<Record<string, string>> = {
@@ -81,7 +90,7 @@ function federalPeriod(date: string): number {
  */
 export function periodOfElection(
   cycles: readonly MoneyPersonCycleRow[],
-  election: Omit<RaceElection, 'officeTypeId'>,
+  election: Pick<RaceElection, 'id' | 'officeId' | 'date'>,
   byYear: boolean,
 ): MoneyPersonCycleRow | null {
   const newest = [...cycles].sort((a, b) => b.cycle - a.cycle);
@@ -331,7 +340,7 @@ export async function raceMoney(
     scope: string;
     /** Null when no candidate is listed. */
     election: RaceElection | null;
-    candidates: readonly RaceCandidate[];
+    candidates: readonly RaceRunner[];
     /** How many more people are in the race than `candidates` holds. */
     unread: number;
     /** The FEC's page of the election; a state's race takes its scope's site. */
@@ -340,7 +349,7 @@ export async function raceMoney(
 ): Promise<RaceMoney> {
   const nothing = (status: 'off' | 'not_known'): RaceMoney => ({
     outside: { status, candidates: [], ...NO_TOTALS, sourceUrl: null },
-    campaigns: { status, ...NO_CAMPAIGNS },
+    campaigns: { status, measure: measureOf(input.scope), ...NO_CAMPAIGNS },
   });
   if (!ctx.switches.fundingOn) {
     return nothing('off');
@@ -416,7 +425,8 @@ export async function raceMoney(
       people: candidates,
       unread: input.unread,
       periods: new Map(shown.map((pc) => [pc.personId, pc])),
-      stateSiteUrl: scope.stateSiteUrl,
+      scope,
+      own: candidateLetter === null ? null : { letter: candidateLetter, state: election.state },
     }),
   };
 }

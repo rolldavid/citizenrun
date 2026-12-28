@@ -594,6 +594,9 @@
             ],
             "minimum": 0
           },
+          "cashBelowZero": {
+            "type": "boolean"
+          },
           "debtsCents": {
             "type": [
               "integer",
@@ -650,6 +653,7 @@
         "required": [
           "spentCents",
           "cashCents",
+          "cashBelowZero",
           "debtsCents",
           "balancesAsOf",
           "coveredFrom",
@@ -9080,6 +9084,13 @@
           "totals": {
             "$ref": "#/components/schemas/CampaignTotals"
           },
+          "campaignsTogether": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 2
+          },
           "summary": {
             "allOf": [
               {
@@ -11191,6 +11202,9 @@
                   "asOf"
                 ]
               },
+              "together": {
+                "type": "boolean"
+              },
               "sourceUrl": {
                 "type": [
                   "string",
@@ -11214,6 +11228,7 @@
               "totalReceiptsCents",
               "asOf",
               "before",
+              "together",
               "sourceUrl"
             ]
           },
@@ -17962,6 +17977,13 @@
               "off"
             ]
           },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "raised",
+              "contributions"
+            ]
+          },
           "campaigns": {
             "type": "array",
             "items": {
@@ -17980,6 +18002,9 @@
                     "null"
                   ],
                   "minimum": 0
+                },
+                "cashBelowZero": {
+                  "type": "boolean"
                 },
                 "debtsCents": {
                   "type": [
@@ -18008,11 +18033,28 @@
                     "null"
                   ]
                 },
+                "running": {
+                  "type": "boolean"
+                },
                 "cycle": {
                   "type": [
                     "integer",
                     "null"
                   ]
+                },
+                "from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "to": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
                 },
                 "coverage": {
                   "$ref": "#/components/schemas/MoneyCoverage"
@@ -18029,6 +18071,32 @@
                       ]
                     }
                   ]
+                },
+                "basis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "this_race",
+                    "together",
+                    "other_race",
+                    null
+                  ]
+                },
+                "togetherCount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 2
+                },
+                "togetherCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
                 },
                 "through": {
                   "type": [
@@ -18084,14 +18152,21 @@
               "required": [
                 "spentCents",
                 "cashCents",
+                "cashBelowZero",
                 "debtsCents",
                 "balancesAsOf",
                 "personId",
                 "name",
                 "slug",
+                "running",
                 "cycle",
+                "from",
+                "to",
                 "coverage",
                 "coverageLine",
+                "basis",
+                "togetherCount",
+                "togetherCents",
                 "through",
                 "raisedCents",
                 "committeeShareBp",
@@ -18109,6 +18184,7 @@
         },
         "required": [
           "status",
+          "measure",
           "campaigns",
           "unread"
         ]
@@ -21067,6 +21143,13 @@
       "SeatCampaigns": {
         "type": "object",
         "properties": {
+          "measure": {
+            "type": "string",
+            "enum": [
+              "raised",
+              "contributions"
+            ]
+          },
           "races": {
             "type": "array",
             "items": {
@@ -21076,8 +21159,23 @@
                   "type": "string",
                   "format": "date"
                 },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "general",
+                    "general_runoff",
+                    "special",
+                    null
+                  ]
+                },
                 "cycle": {
                   "type": "integer"
+                },
+                "last": {
+                  "type": "boolean"
                 },
                 "marginBp": {
                   "type": [
@@ -21087,16 +21185,23 @@
                   "minimum": 0,
                   "maximum": 10000
                 },
+                "tied": {
+                  "type": "boolean"
+                },
                 "campaigns": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "finish": {
-                        "type": "string",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
                         "enum": [
                           "winner",
-                          "runner_up"
+                          "runner_up",
+                          null
                         ]
                       },
                       "name": {
@@ -21169,14 +21274,18 @@
               },
               "required": [
                 "electionDate",
+                "kind",
                 "cycle",
+                "last",
                 "marginBp",
+                "tied",
                 "campaigns"
               ]
             }
           }
         },
         "required": [
+          "measure",
           "races"
         ]
       },
@@ -24290,6 +24399,13 @@
                 ],
                 "format": "date"
               },
+              "campaignsTogether": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 2
+              },
               "raisedCents": {
                 "type": "integer"
               },
@@ -24323,6 +24439,7 @@
               "from",
               "to",
               "through",
+              "campaignsTogether",
               "raisedCents",
               "smallDonorShareBp",
               "giftCount",

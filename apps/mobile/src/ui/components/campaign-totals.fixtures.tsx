@@ -1,6 +1,7 @@
 import type { ColorToken } from '@/ui/tokens';
 
 import type { CampaignTotalsProps } from './campaign-totals';
+import { IconButton } from './icon-button';
 import type { InteractionPreviewState } from './pressable';
 
 // Every person and amount here is invented.
@@ -47,12 +48,17 @@ export const STATES = {
               note: '21% of the total',
             },
             { id: 'individuals', label: 'Named gifts', value: '$2,488,000' },
-            { id: 'homeState', label: 'From Colorado', value: '64%', note: 'Of the named gifts' },
+            {
+              id: 'homeState',
+              label: 'From Colorado',
+              value: '64%',
+              note: "Of the named gifts with the giver's state on file",
+            },
             {
               id: 'homeDistrict',
               label: 'From the district',
               value: '38%',
-              note: 'Of the named gifts',
+              note: "Of the named gifts with the giver's state on file",
             },
           ],
         },
@@ -65,11 +71,6 @@ export const STATES = {
             { id: 'repaid', label: 'Loans paid back', value: '$30,000' },
           ],
         },
-        {
-          id: 'owes',
-          heading: 'Owes',
-          facts: [{ id: 'debts', label: 'Debts', value: '$120,000' }],
-        },
       ],
       lines: [
         "Dana Fixture's campaign raised $4,282,500 in 2025-26, as reported to the Federal Election Commission.",
@@ -78,6 +79,37 @@ export const STATES = {
       sources: [source('default')],
     },
     testID: 'gallery.campaign-totals-default',
+  },
+  // A state's label with its days, beside the share control.
+  longLabel: {
+    raised: {
+      label: 'Contributions reported, Sun, Jan 1, 2017 to Thu, Dec 31, 2020',
+      value: '$1,842,300',
+    },
+    share: (
+      <IconButton
+        icon="share"
+        label="Share"
+        tone="brand"
+        size="sm"
+        testID="gallery.campaign-totals-share"
+      />
+    ),
+    beside: [SPENT],
+    lines: [],
+    day: DAY,
+    detail: null,
+    testID: 'gallery.campaign-totals-long-label',
+  },
+  // Two campaigns of one person, whose cash was filed below zero, so nothing is said of it.
+  together: {
+    raised: { label: 'Raised, 2025-26', value: '$6,500,000' },
+    together: '2 campaigns together',
+    beside: [SPENT],
+    lines: [],
+    day: DAY,
+    detail: null,
+    testID: 'gallery.campaign-totals-together',
   },
   // The cash is of a later day than the rest, and nothing is owed.
   otherDay: {

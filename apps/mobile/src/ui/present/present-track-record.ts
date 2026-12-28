@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { formatDate, formatMoney, formatNumber, formatShare } from '@citizenrun/shared';
+import { formatDate, formatMoney, formatNumber, formatShare, sentOrNull } from '@citizenrun/shared';
 import type { TrackRecordFunding, TFunction as ShareT } from '@citizenrun/shared';
 import { SMALL_DONOR_LIMIT_CENTS } from '@citizenrun/shared/funding';
 
@@ -82,6 +82,8 @@ function moneyOf(
     return { label: t('record:ui.track.money'), figure: null, lines: [] };
   }
   const { through, smallDonorShareBp, giftCount, averageGiftCents } = period;
+  // An older answer does not send it.
+  const together = sentOrNull(period.campaignsTogether);
   return {
     label:
       period.level === 'federal' ? t('record:ui.track.raised') : t('record:ui.track.contributions'),
@@ -91,6 +93,13 @@ function moneyOf(
         place: placeOf(period, t),
         period: periodName(period, t, ctx),
       }),
+      ...(together === null
+        ? []
+        : [
+            period.level === 'federal'
+              ? t('funding:ui.glance.together', { count: together })
+              : t('funding:ui.glance.accountsTogether', { count: together }),
+          ]),
       ...(through === null
         ? []
         : [t('record:ui.track.through', { date: formatDate(through, ctx.locale, 'medium') })]),

@@ -17,7 +17,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
 import { buildPersonMoney } from './person-money.ts';
 import { raceMoney } from './race-outside.ts';
-import type { RaceCandidate } from './race-outside.ts';
+import type { RaceRunner } from './race-outside.ts';
 import {
   insertM16FundingFixture,
   stateDonor,
@@ -55,15 +55,21 @@ async function context() {
   return resolveRecordContext(testApp.deps, testApp.deps.clock.now());
 }
 
-function listed(person: { person: { id: string; name: string; slug: string } }): RaceCandidate {
-  return { personId: person.person.id, name: person.person.name, slug: person.person.slug };
+function listed(person: { person: { id: string; name: string; slug: string } }): RaceRunner {
+  return {
+    personId: person.person.id,
+    name: person.person.name,
+    slug: person.person.slug,
+    running: true,
+  };
 }
 
-async function race(candidates: readonly RaceCandidate[]): Promise<RaceOutsideMoney> {
+async function race(candidates: readonly RaceRunner[]): Promise<RaceOutsideMoney> {
   const election = {
     id: w.offices.primary.id,
     officeId: w.offices.ky4.id,
     officeTypeId: 'us-house',
+    state: 'KY',
     date: '2026-05-19',
   };
   return RaceOutsideMoneySchema.parse(
@@ -101,7 +107,7 @@ describe('raceMoney', () => {
     const unread = await insertPerson(db, { name: 'Fixture Unread', slug: 'fixture-unread' });
     const found = await race([
       listed(w.people.massie),
-      { personId: unread.id, name: unread.name, slug: unread.slug },
+      { personId: unread.id, name: unread.name, slug: unread.slug, running: true },
       // Listed twice, in a primary and its runoff: one candidate.
       listed(w.people.massie),
     ]);
@@ -201,11 +207,17 @@ describe('raceMoney', () => {
             id: w.offices.primary.id,
             officeId: m.waOfficeId,
             officeTypeId: 'state-house',
+            state: 'WA',
             date: '2026-11-03',
           },
           candidates: [
-            { personId: m.waLegislator.id, name: 'Fixture WA Legislator', slug: null },
-            { personId: rival.id, name: rival.name, slug: rival.slug },
+            {
+              personId: m.waLegislator.id,
+              name: 'Fixture WA Legislator',
+              slug: null,
+              running: true,
+            },
+            { personId: rival.id, name: rival.name, slug: rival.slug, running: true },
           ],
           unread: 0,
         })
@@ -252,6 +264,7 @@ describe('raceMoney', () => {
         id: w.offices.primary.id,
         officeId: w.offices.ky4.id,
         officeTypeId: 'us-house',
+        state: 'KY',
         date: '2026-05-19',
       },
       candidates: [listed(w.people.massie)],
@@ -265,7 +278,7 @@ describe('raceMoney', () => {
       counted: null,
       sourceUrl: null,
     });
-    expect(campaigns).toEqual({ status: 'off', campaigns: [], unread: 0 });
+    expect(campaigns).toEqual({ status: 'off', measure: 'raised', campaigns: [], unread: 0 });
     expect(testApp.statementCount()).toBe(0);
   });
 
@@ -276,9 +289,10 @@ describe('raceMoney', () => {
       id: w.offices.primary.id,
       officeId: w.offices.ky4.id,
       officeTypeId: 'us-house',
+      state: 'KY',
       date: '2026-05-19',
     };
-    const count = async (candidates: RaceCandidate[]) => {
+    const count = async (candidates: RaceRunner[]) => {
       testApp.resetStatementCount();
       await raceMoney(db, ctx, { scope: 'federal', election, candidates, unread: 0 });
       return testApp.statementCount();

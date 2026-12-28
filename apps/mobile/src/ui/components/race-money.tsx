@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -23,15 +23,18 @@ import { WordSpace } from './word-space';
 export type RaceMoneyPerson = {
   id: string;
   name: string;
-  /** "Holds the seat"; null for anyone else. */
-  mark: string | null;
-  /** The day this person's reports run through, where it is another than the race's. */
+  /** "Holds the seat", "No longer running"; none for anyone else. */
+  marks: readonly string[];
+  /** The period and the day of this person's reports, where they are others than the race's. */
   day: string | null;
-  /** What was raised, in short, with how long its bar is, from 0 to 1, on the race's one scale. */
-  raised: { value: string; share: number } | null;
+  /**
+   * What was raised, in short, with how long its bar is, from 0 to 1, on the race's one scale. With a
+   * null share it is drawn with no bar: there is nothing to compare it with.
+   */
+  raised: { value: string; share: number | null } | null;
   /** What was spent and what was left, in short: the amounts that are known. */
   beside: readonly { id: 'spent' | 'cash'; text: string }[];
-  /** What is said in the place of amounts: that none is known or on file, or that all are zero. */
+  /** What is said in the place of an amount: why there is none, a zero, or a sum of two campaigns. */
   words: string | null;
   /** What a screen reader says for the whole row. */
   said: string;
@@ -74,6 +77,8 @@ const NAME: ViewStyle = {
   columnGap: space.x2,
   rowGap: space.x1,
 };
+// A name wider than the row is broken inside a word, and never runs out of the card.
+const NAME_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0, maxWidth: '100%' };
 // The amounts begin at the name's edge, under one another from person to person.
 const AMOUNTS: ViewStyle = {
   flexDirection: 'row',
@@ -122,13 +127,15 @@ function Row({
       <View style={HEAD}>
         <View style={WHO}>
           <View style={NAME}>
-            <Text role="label">{person.name}</Text>
-            {person.mark === null ? null : (
-              <>
+            <View style={NAME_WORDS}>
+              <Text role="label">{person.name}</Text>
+            </View>
+            {person.marks.map((mark) => (
+              <Fragment key={mark}>
                 <WordSpace />
-                <Tag variant="outline" label={person.mark} />
-              </>
-            )}
+                <Tag variant="outline" label={mark} />
+              </Fragment>
+            ))}
           </View>
           {person.day === null ? null : (
             <>
@@ -173,7 +180,7 @@ function Row({
           )}
         </View>
       )}
-      {raised === null ? null : (
+      {raised === null || raised.share === null ? null : (
         <View
           style={[
             TRACK,
@@ -251,9 +258,9 @@ function Person({ person }: { person: RaceMoneyPerson }): JSX.Element {
 
 /**
  * C-RaceMoney: everyone in a race side by side. For each person the amount raised over one bar, all
- * on one scale as wide as the card, with what was spent and what was left as small amounts beside
+ * on one scale as wide as the card and drawn only where there is another to compare it with, with what was spent and what was left as small amounts beside
  * it. The order is the one given. Everyone is drawn alike: no color, icon or weight tells one person
- * from another, and only the holder of the seat has a mark. The exact amounts and what stands behind
+ * from another, and only the holder of the seat and someone who no longer runs have a mark. The exact amounts and what stands behind
  * them open under the person. A person nobody filed for says so, and so does one who reported zeros.
  */
 export function RaceMoney({

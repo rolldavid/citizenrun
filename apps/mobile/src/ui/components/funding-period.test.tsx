@@ -117,7 +117,7 @@ function given(props: FundingPeriodProps): Set<string> {
   };
   const { glance = null } = props;
   if (glance !== null) {
-    for (const figure of [glance.raised, ...glance.beside]) {
+    for (const figure of [...(glance.raised === null ? [] : [glance.raised]), ...glance.beside]) {
       add(figure.label);
       add(figure.value ?? UNKNOWN);
     }
@@ -1046,7 +1046,7 @@ describe('FundingPeriod', () => {
         const { glance } = ALL[state];
         const amounts = new Set(
           [
-            glance?.raised.value,
+            glance?.raised?.value,
             ...(glance?.beside ?? []).map((figure) => figure.value),
             ...[...ALL[state].groups, ...(ALL[state].scopeGroups ?? [])].flatMap((group) =>
               group.rows.map((row) => row.figure?.text),

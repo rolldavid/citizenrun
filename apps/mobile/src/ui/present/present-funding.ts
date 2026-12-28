@@ -143,6 +143,8 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   summary?: RenderedLine | null | undefined;
   /** What the campaign's own summary says; an older answer does not send it. */
   totals?: CampaignTotalsShape | null | undefined;
+  /** How many campaigns of the person the money is of together; null for one. */
+  campaignsTogether?: number | null | undefined;
 } & GiftsShape &
   CampaignMoneyShape;
 
@@ -816,13 +818,23 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       ? presentSourceLine(check.secondSourceUrl, t, AGREES_ID, 'agrees')
       : null;
   const spent = campaign.props?.spent ?? null;
+  // Spending, cash or debts alone are worth the block too, whether or not a total is known.
+  const known = period.totals ?? null;
+  const anyTotal =
+    known !== null &&
+    (known.spentCents !== null || known.cashCents !== null || known.debtsCents !== null);
   const glance =
-    covered && (bare || (lead !== null && lead.label !== null))
+    covered && (bare || anyTotal || (lead !== null && lead.label !== null))
       ? presentCampaignTotals(period, t, ctx, {
-          raised: {
-            label: lead?.label ?? raisedLabel,
-            value: lead?.cents == null ? null : formatMoney(lead.cents, ctx.locale),
-          },
+          // A total that is only said in its sentence is not said to be unknown here.
+          raised:
+            lead !== null && lead.label === null
+              ? null
+              : {
+                  label: lead?.label ?? raisedLabel,
+                  value: lead?.cents == null ? null : formatMoney(lead.cents, ctx.locale),
+                },
+          level: bind.level,
           parts: lead?.parts ?? [],
           totalCents: lead?.cents ?? null,
           lines: lead?.lines ?? [],

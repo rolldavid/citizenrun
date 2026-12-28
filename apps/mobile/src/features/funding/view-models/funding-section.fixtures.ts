@@ -1282,6 +1282,7 @@ export const fundingCampaignTotals: FundingSectionModel = (() => {
           totals: {
             spentCents: 197_163_000,
             cashCents: 51_230_000,
+            cashBelowZero: false,
             debtsCents: 12_000_000,
             balancesAsOf: FIXTURE_THROUGH,
             coveredFrom: '2025-01-01',
@@ -1290,6 +1291,28 @@ export const fundingCampaignTotals: FundingSectionModel = (() => {
             homeDistrictShareBp: 3_800,
             districtUnsureShareBp: 450,
           },
+        })),
+      },
+    },
+  };
+})();
+
+/** The money of two campaigns of one person, whose cash was filed below zero. */
+export const fundingCampaignsTogether: FundingSectionModel = (() => {
+  const { data } = fundingCampaignTotals;
+  return {
+    ...fundingCampaignTotals,
+    data: {
+      ...data,
+      money: {
+        ...data.money,
+        periods: data.money.periods.map((period) => ({
+          ...period,
+          campaignsTogether: 2,
+          totals:
+            period.totals == null
+              ? null
+              : { ...period.totals, cashCents: null, cashBelowZero: true },
         })),
       },
     },

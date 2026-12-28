@@ -17,8 +17,8 @@ import { WordSpace } from './word-space';
 export type SeatMoneyProps = MoneyFactsProps & {
   /** What the last winner and the runner-up spent, in one line. */
   line: string;
-  /** The day of that race. */
-  day: string;
+  /** The day of that race; null where the line is of no one race. */
+  day: string | null;
   testID: string;
 };
 
@@ -55,7 +55,7 @@ export function SeatMoney({
     >
       <Pressable
         role="button"
-        label={`${line}. ${day}`}
+        label={day === null ? line : `${line}. ${day}`}
         state={{ expanded: open }}
         onPress={() => {
           setOpen(!open);
@@ -68,10 +68,15 @@ export function SeatMoney({
         <View style={ROW}>
           <View style={WORDS}>
             <Text role="label">{line}</Text>
-            <WordSpace />
-            <Text role="caption" tone="secondary">
-              {day}
-            </Text>
+            {/* Opened, the race under the line begins with its day. */}
+            {day === null || open ? null : (
+              <>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {day}
+                </Text>
+              </>
+            )}
           </View>
           <Icon name={open ? 'minus' : 'chevronDown'} size="medium" tone="secondary" />
         </View>

@@ -16,6 +16,7 @@ export type CampaignTotals = {
    * @nullable
    */
   cashCents: number | null;
+  cashBelowZero: boolean;
   /**
    * @minimum 0
    * @nullable

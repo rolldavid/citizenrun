@@ -201,6 +201,8 @@ export const NotificationViewSchema = z
        * reports on file do not add up to the total.
        */
       before: z.object({ totalReceiptsCents: z.number().int(), asOf: z.iso.date() }).nullable(),
+      /** True where the total is of several campaigns of the person together (D-1169). */
+      together: z.boolean(),
       sourceUrl: z.string().nullable(),
     }),
     // The day and its source are read when the row is listed. Without both the row is left out, so

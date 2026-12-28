@@ -95,6 +95,19 @@ describe('RaceMoney, CampaignTotals and SeatMoney', () => {
     expect(link.getAttribute('aria-label')).toBe(person.detail?.link?.said);
   });
 
+  it('draws a bar only for the people it compares', () => {
+    const props = RACE.STATES.truth;
+    const rows = within(drawRace(props)).getAllByRole('listitem');
+    const bars = (row: HTMLElement | undefined): number =>
+      [...(row?.querySelectorAll<HTMLElement>('*') ?? [])].filter(
+        ({ style }) => style.width.endsWith('%') && style.width !== '100%',
+      ).length;
+    const drawn = rows.map((row) => bars(row) > 0);
+    expect(drawn.slice(2)).toEqual([false, false, false]);
+    expect(rows[2]?.textContent).toContain('2 campaigns together: $6.5M');
+    expect(rows[4]?.textContent).toContain('No longer running');
+  });
+
   it('a race nothing is known of is one line and no list', () => {
     const props = RACES['notKnown'] as RaceMoneyProps;
     const root = drawRace(props);
@@ -113,9 +126,20 @@ describe('RaceMoney, CampaignTotals and SeatMoney', () => {
     fireEvent.click(screen.getByTestId(`${props.testID}-more`));
     const detail = screen.getByTestId(`${props.testID}-detail`);
     const headings = props.detail.groups.map(({ heading }) => heading);
-    expect(headings).toEqual(['Where it came from', 'Own money', 'Owes']);
+    expect(headings).toEqual(['Where it came from', 'Own money']);
+    // The debt stands in the open, and is not said again behind the press.
+    expect(root.textContent.match(/\$120,000/gu)).toHaveLength(1);
     for (const heading of headings) expect(detail.textContent).toContain(heading);
     expect(detail.textContent).toMatch(/Loans paid back\s*\$30,000/u);
+  });
+
+  it('keeps the width of the share control free beside a long label', () => {
+    const { share: _share, ...props } = TOTALS.STATES.default as CampaignTotalsProps;
+    const label = (root: HTMLElement): HTMLElement | null | undefined =>
+      within(root).getByText(String(props.raised?.label)).parentElement;
+    expect(label(drawTotals(props))?.style.marginRight ?? '').toBe('');
+    const room = label(drawTotals({ ...props, share: <i /> }))?.style.marginRight ?? '';
+    expect(parseFloat(room)).toBeGreaterThan(0);
   });
 
   it('an amount that is not known says so, and a reported zero is a zero', () => {
@@ -131,9 +155,12 @@ describe('RaceMoney, CampaignTotals and SeatMoney', () => {
     renderWithProviders(<SeatMoney {...props} />);
     const more = screen.getByTestId(`${props.testID}-more`);
     expect(more.getAttribute('aria-label')).toBe(`${props.line}. ${props.day}`);
+    expect(more.textContent).toContain(props.day);
     expect(screen.queryByTestId(`${props.testID}-detail`)).toBeNull();
     fireEvent.click(more);
     const detail = screen.getByTestId(`${props.testID}-detail`);
+    // Opened, the day stands over its race alone.
+    expect(more.textContent).not.toContain(props.day);
     expect(detail.textContent).toContain('$1,904,220');
     expect(detail.textContent).toContain('$10.42 spent for each vote');
     fireEvent.click(more);

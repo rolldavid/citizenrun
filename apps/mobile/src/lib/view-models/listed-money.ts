@@ -36,10 +36,17 @@ export function raceCampaignsOf(office: MaybeCampaigns): RaceCampaigns | null {
   return race === undefined || race.status === 'off' || race.campaigns.length === 0 ? null : race;
 }
 
-/** Whether an amount is known for anyone in the race. */
+/** Whether anything is known of anyone's campaign in the race: an amount, or why there is none. */
 export function saysCampaignMoney(race: RaceCampaigns): boolean {
   return race.campaigns.some(
-    (each) => each.raisedCents !== null || each.spentCents !== null || each.cashCents !== null,
+    (each) =>
+      each.basis !== null ||
+      each.coverage === 'no_report' ||
+      each.coverage === 'no_registration' ||
+      each.raisedCents !== null ||
+      each.togetherCents !== null ||
+      each.spentCents !== null ||
+      each.cashCents !== null,
   );
 }
 

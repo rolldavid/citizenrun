@@ -47,6 +47,19 @@ describe('a track record', () => {
     expect(present(TRACK_STATE)?.money?.label).toBe('Contributions');
   });
 
+  it('says that an amount is of two campaigns together', () => {
+    const { period } = TRACK_KNOWN.funding;
+    if (period === null) throw new Error('the period is known');
+    const lines = (over: Partial<typeof period>) =>
+      present({ votes: null, funding: { status: 'known', period: { ...period, ...over } } })?.money
+        ?.lines;
+    expect(lines({ campaignsTogether: 2 })?.[1]).toBe('2 campaigns together');
+    expect(lines({ campaignsTogether: 3, level: 'state' })?.[1]).toBe(
+      '3 campaign accounts together',
+    );
+    expect(lines({})?.[1]).toBe('Reports through Sep 30, 2026');
+  });
+
   it('gifts of too few people leave the total alone, and nothing is called not known', () => {
     const { period } = TRACK_KNOWN.funding;
     if (period === null) throw new Error('the period is known');

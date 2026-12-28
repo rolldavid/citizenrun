@@ -1,12 +1,17 @@
 import type { Db } from '@citizenrun/db';
-import { insertMoneySeatCycle, insertPerson, insertRecordHold } from '@citizenrun/db/testing';
+import {
+  insertMoneySeatCycle,
+  insertPerson,
+  insertRecordHold,
+  insertResult,
+} from '@citizenrun/db/testing';
 import {
   OfficeDetailSchema,
   PersonMoneySchema,
   RaceCampaignsSchema,
   SeatCampaignsSchema,
 } from '@citizenrun/shared';
-import type { RaceCampaigns, ResultView } from '@citizenrun/shared';
+import type { RaceCampaigns } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -14,7 +19,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
 import { buildPersonMoney } from './person-money.ts';
 import { raceMoney } from './race-outside.ts';
-import type { RaceCandidate } from './race-outside.ts';
+import type { RaceRunner } from './race-outside.ts';
 import { loadSeatCampaigns } from './seat-campaigns.ts';
 import { earlyInMinute } from './testing/routes.ts';
 import { insertWorkedExamples, turnFundingOn } from './testing/worked-examples.ts';
@@ -40,17 +45,23 @@ async function context() {
   return resolveRecordContext(testApp.deps, testApp.deps.clock.now());
 }
 
-function listed(person: { person: { id: string; name: string; slug: string } }): RaceCandidate {
-  return { personId: person.person.id, name: person.person.name, slug: person.person.slug };
+function listed(person: { person: { id: string; name: string; slug: string } }): RaceRunner {
+  return {
+    personId: person.person.id,
+    name: person.person.name,
+    slug: person.person.slug,
+    running: true,
+  };
 }
 
-async function race(candidates: readonly RaceCandidate[], unread = 0): Promise<RaceCampaigns> {
+async function race(candidates: readonly RaceRunner[], unread = 0): Promise<RaceCampaigns> {
   const { campaigns } = await raceMoney(db, await context(), {
     scope: 'federal',
     election: {
       id: w.offices.primary.id,
       officeId: w.offices.ky4.id,
       officeTypeId: 'us-house',
+      state: 'ZZ',
       date: '2026-05-19',
     },
     candidates,
@@ -106,6 +117,7 @@ describe('the totals of a period', () => {
     expect((await period(massie.person.id))?.totals).toEqual({
       spentCents: 320_411_800,
       cashCents: 107_838_200,
+      cashBelowZero: false,
       debtsCents: 12_000_000,
       balancesAsOf: '2026-06-30',
       loansRepaidCents: 0,
@@ -117,11 +129,12 @@ describe('the totals of a period', () => {
     expect((await period(gallrein.person.id))?.totals).toBeNull();
   });
 
-  it('cash filed below zero is not known, and nothing of a period under review is said', async () => {
+  it('cash filed below zero has no amount and is not unknown, and nothing of a period under review is said', async () => {
     const { massie } = w.people;
     await summary(massie.person.id, -500);
     expect((await period(massie.person.id))?.totals).toMatchObject({
       cashCents: null,
+      cashBelowZero: true,
       debtsCents: 12_000_000,
       balancesAsOf: '2026-06-30',
     });
@@ -160,7 +173,7 @@ describe('everyone in a race', () => {
     const found = await race(
       [
         listed(gallrein),
-        { personId: unread.id, name: unread.name, slug: unread.slug },
+        { personId: unread.id, name: unread.name, slug: unread.slug, running: true },
         listed(massie),
       ],
       3,
@@ -208,32 +221,41 @@ describe('everyone in a race', () => {
   });
 });
 
-const RESULT = {
-  kind: 'general',
-  electionDate: '2024-11-05',
-  totalVotes: 300_000,
-  winnerVotes: 160_000,
-  marginVotes: 24_000,
-  candidates: null,
-} as unknown as ResultView;
-
 describe('the last races of a seat', () => {
-  const seat = async (results: readonly ResultView[] = [RESULT]) =>
+  const seat = async () =>
     SeatCampaignsSchema.parse(
       await loadSeatCampaigns(db, await context(), {
         officeId: w.offices.ky4.id,
         moneyScope: 'federal',
-        results,
+        today: '2026-10-15',
       }),
     );
 
   it('is empty with none stored', async () => {
-    expect(await seat()).toEqual({ races: [] });
+    expect(await seat()).toEqual({ measure: 'raised', races: [] });
   });
 
   it('gives the winner first, with the margin and the spending for each vote', async () => {
     const { massie } = w.people;
     const officeId = w.offices.ky4.id;
+    await insertResult(db, {
+      officeId,
+      electionDate: '2024-11-05',
+      totalVotes: 300_000,
+      winnerVotes: 160_000,
+      marginVotes: 24_000,
+      certified: true,
+      candidates: [
+        {
+          name: massie.person.name,
+          party: null,
+          votes: 160_000,
+          winner: true,
+          person_key: massie.person.sourceKey,
+        },
+        { name: 'Somebody Else', party: null, votes: 136_000, winner: false },
+      ],
+    });
     await insertMoneySeatCycle(db, {
       officeId,
       electionDate: '2024-11-05',
@@ -249,29 +271,40 @@ describe('the last races of a seat', () => {
       totalSpentCents: 320_000_000,
       through: '2024-12-31',
     });
-    await insertMoneySeatCycle(db, { officeId, electionDate: '2022-11-08', finish: 'winner' });
+    await insertMoneySeatCycle(db, {
+      officeId,
+      electionDate: '2022-11-08',
+      finish: 'winner',
+      personId: massie.person.id,
+    });
     const { races } = await seat();
-    expect(races.map((each) => each.electionDate)).toEqual(['2024-11-05', '2022-11-08']);
-    expect(races[0]?.marginBp).toBe(800);
-    expect(races[0]?.campaigns).toMatchObject([
+    expect(races).toMatchObject([
       {
-        finish: 'winner',
-        name: massie.person.name,
-        votes: 160_000,
-        spentPerVoteCents: 2_000,
-        through: '2024-12-31',
+        electionDate: '2024-11-05',
+        kind: 'general',
+        last: true,
+        marginBp: 800,
+        tied: false,
+        campaigns: [
+          {
+            finish: 'winner',
+            name: massie.person.name,
+            votes: 160_000,
+            spentPerVoteCents: 2_000,
+            through: '2024-12-31',
+          },
+          { finish: 'runner_up', name: null, slug: null, votes: 136_000, spentPerVoteCents: 200 },
+        ],
       },
-      { finish: 'runner_up', name: null, slug: null, votes: 136_000, spentPerVoteCents: 200 },
+      // No result of that day says who won.
+      {
+        electionDate: '2022-11-08',
+        kind: null,
+        last: false,
+        marginBp: null,
+        campaigns: [{ finish: null, name: massie.person.name, votes: null }],
+      },
     ]);
-    // No result of that day is listed.
-    expect(races[1]).toMatchObject({ marginBp: null, campaigns: [{ votes: null }] });
-    // Two contests of one day, or two winners, are not one race of two campaigns.
-    expect((await seat([RESULT, RESULT])).races[0]?.marginBp).toBeNull();
-    const two = [
-      { name: 'A', party: null, votes: 1, winner: true },
-      { name: 'B', party: null, votes: 1, winner: true },
-    ];
-    expect((await seat([{ ...RESULT, candidates: two }])).races[0]?.campaigns[0]?.votes).toBeNull();
   });
 
   it('leaves out a campaign under review, and the office answer is never kept by a cache', async () => {
