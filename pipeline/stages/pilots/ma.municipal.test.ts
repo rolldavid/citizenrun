@@ -119,10 +119,12 @@ describe('Massachusetts municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     // Nantucket: the town clerk, treasurer and tree warden c. 41, § 1 elects (one each), the
-    // moderator of c. 39, § 14, and the select board's placeholder office ("Three or more
-    // selectmen": no general-law count).
+    // moderator of c. 39, § 14, the select board's placeholder office ("Three or more
+    // selectmen": no general-law count), and its elected planning board (unsized until board-size
+    // rules apply its verified five-seat count).
     expect(rows(NANTUCKET_TOWN)).toEqual([
       ['Nantucket town Moderator', 'township-officer', 1, null, false],
+      ['Nantucket town Planning Board', 'township-officer', 1, null, false],
       ['Nantucket town Select Board', 'township-board', 1, null, true],
       ['Nantucket town Town Clerk', 'township-officer', 1, null, false],
       ['Nantucket town Town Treasurer', 'township-officer', 1, null, false],
@@ -498,6 +500,7 @@ describe('Massachusetts statute pass, municipal', () => {
         .sort(),
     ).toEqual([
       ['Nantucket town Moderator', 1, false],
+      ['Nantucket town Planning Board', 1, false],
       ['Nantucket town Town Clerk', 1, false],
       ['Nantucket town Town Treasurer', 1, false],
       ['Nantucket town Tree Warden', 1, false],
@@ -516,5 +519,19 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(entry('worcester-council-at-large').body_size?.value).toBe(11);
     expect(entry('worcester-council-district').seats.district_count?.value).toBe(5);
     expect(entry('worcester-council-district').body_size?.value).toBe(11);
+  });
+
+  it('models Natick elected Planning Board Associate Member for a five-year term and elected town boards for Freetown, Bedford, and Milton', () => {
+    const natickAssoc = entry('natick-planning-board-associate');
+    expect(natickAssoc.applies_to?.unit_keys).toEqual(['census:166526']);
+    expect(natickAssoc.seats.count?.value).toBe(1);
+    expect(natickAssoc.term_years?.value).toBe(5);
+
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:166479'); // Freetown
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:183905'); // Bedford
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:166540'); // Milton
+    expect(entry('town-water-sewer-commission').applies_to?.unit_keys).toContain('census:166479');
+    expect(entry('town-cemetery-commission').applies_to?.unit_keys).toContain('census:166540');
+    expect(entry('town-library-trustees').applies_to?.unit_keys).toContain('census:183905');
   });
 });

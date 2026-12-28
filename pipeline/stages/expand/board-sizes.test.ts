@@ -129,7 +129,12 @@ describe('verified board sizes', () => {
       expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
     }
     // Private municipal association rows from mma.org must never appear in verified board sizes.
-    expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
+    expect(
+      file.sources.some((src) => {
+        const host = new URL(src.url).hostname;
+        return host === 'mma.org' || host.endsWith('.mma.org');
+      }),
+    ).toBe(false);
     expect(
       file.sizes.filter((r) => r.state === 'MA' && r.basis !== 'charter_or_official_record'),
     ).toEqual([]);
@@ -2200,5 +2205,106 @@ describe('verified board sizes', () => {
       ['ct-haddam-bof', 7, 7],
       ['ct-andover-selectmen', 4, 4],
     ]);
+  });
+
+  it('loads verified West Virginia council sizes without overwriting existing entries or guessing New Cumberland', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const wv = verifiedBoardSizesForState(file, 'WV');
+    // Existing verified WV rows stay intact (Harpers Ferry 5, Huntington 11, Fairmont 8).
+    expect(wv.sizes.get('census:176982|city-council')?.seats).toBe(5);
+    expect(wv.sizes.get('census:176966|city-council')?.seats).toBe(11);
+    expect(wv.sizes.get('census:136398|city-council')?.seats).toBe(8);
+    // Newly verified WV towns from wv-municipal-councils.yaml load cleanly.
+    expect(wv.sizes.get('census:202808|city-council')?.seats).toBe(8); // Belington
+    expect(wv.sizes.get('census:136378|city-council')?.seats).toBe(5); // Philippi
+    expect(wv.sizes.get('census:184056|city-council')?.seats).toBe(12); // St. Albans
+    // New Cumberland has unverified council size/wards and must remain absent.
+    expect(wv.sizes.has('census:136386|city-council')).toBe(false);
+    expect(wv.sizes.size).toBeGreaterThanOrEqual(155);
+  });
+
+  it('graduates Massachusetts elected town boards by template_key for Freetown, Bedford, Milton, and Natick', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ma = verifiedBoardSizesForState(file, 'MA');
+    // Verify Freetown, Bedford, Milton, and Natick board sizes load under charter_or_official_record.
+    expect(
+      ma.sizesByTemplateKey?.get('census:166479|township-officer|town-planning-board')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166479|township-officer|town-water-sewer-commission')
+        ?.seats,
+    ).toBe(3);
+    expect(
+      ma.sizesByTemplateKey?.get('census:183905|township-officer|town-library-trustees')?.seats,
+    ).toBe(7);
+    expect(
+      ma.sizesByTemplateKey?.get('census:183905|township-officer|town-board-of-health')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-library-trustees')?.seats,
+    ).toBe(9);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-cemetery-commission')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-constables')?.seats,
+    ).toBe(4);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166526|township-officer|town-parks-recreation')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166526|township-officer|town-constables')?.seats,
+    ).toBe(6);
+
+    // Apply verified sizes to Milton's 7 elected town boards (32 modeled seats total).
+    const miltonSpecs = [
+      ['ma-milton-assessors', 'town-board-of-assessors', 'Milton town Board of Assessors', 3],
+      ['ma-milton-health', 'town-board-of-health', 'Milton town Board of Health', 3],
+      ['ma-milton-cemetery', 'town-cemetery-commission', 'Milton town Cemetery Commission', 5],
+      ['ma-milton-constables', 'town-constables', 'Milton town Constables', 4],
+      ['ma-milton-library', 'town-library-trustees', 'Milton town Library Trustees', 9],
+      [
+        'ma-milton-parks',
+        'town-parks-recreation',
+        'Milton town Parks and Recreation Commission',
+        3,
+      ],
+      ['ma-milton-planning', 'town-planning-board', 'Milton town Planning Board', 5],
+    ] as const;
+
+    const out = applyVerifiedBoardSizes({
+      data: ma,
+      checkedAt: '2026-12-28T12:00:00.000Z',
+      offices: miltonSpecs.map(([slug, , title]) =>
+        sampleOffice({
+          source_key: slug,
+          slug,
+          jurisdiction_key: 'census:166540',
+          office_type_id: 'township-officer',
+          title,
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ),
+      officeRefs: miltonSpecs.map(([slug, templateKey]) =>
+        sampleRef({
+          slug,
+          template_key: templateKey,
+          jurisdiction_key: 'census:166540',
+          office_type_id: 'township-officer',
+          seats: 1,
+          seat_count_known: false,
+        }),
+      ),
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(7);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual(
+      miltonSpecs.map(([slug, , , seats]) => [slug, seats, seats]),
+    );
+    expect(out.offices.reduce((sum, o) => sum + o.seats, 0)).toBe(32);
   });
 });

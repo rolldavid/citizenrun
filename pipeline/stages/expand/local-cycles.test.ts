@@ -686,4 +686,35 @@ describe('mergeCycles', () => {
     const sdRows = await readLocalCycles('SD');
     expect(sdRows).toEqual([]);
   });
+
+  it('parses data/local-cycles/wv.yaml with New Cumberland council on 11 May 2027 and no unannounced towns', async () => {
+    const wvRows = await readLocalCycles('WV');
+    expect(wvRows).toHaveLength(1);
+    const [newCumberland] = wvRows;
+    expect(newCumberland?.unit_key).toBe('census:136386');
+    expect(newCumberland?.office_type_id).toBe('city-council');
+    expect(newCumberland?.seat_label).toBeNull();
+    expect(newCumberland?.election_date).toBe('2027-05-11');
+    expect(newCumberland?.status).toBe('held');
+    expect(newCumberland?.source_url).toBe('https://wvlegals.com/public-notice-37269/');
+
+    // Neither mayor nor recorder is on New Cumberland's May 11, 2027 ballot.
+    expect(
+      wvRows.some(
+        (r) =>
+          r.unit_key === 'census:136386' &&
+          (r.office_type_id === 'mayor' || r.office_type_id === 'city-officer'),
+      ),
+    ).toBe(false);
+  });
+
+  it('parses data/local-cycles/ma.yaml with verified 2027 dates for Bedford and Freetown', async () => {
+    const maRows = await readLocalCycles('MA');
+    expect(maRows).toHaveLength(2);
+    const byUnit = new Map(maRows.map((r) => [r.unit_key, r]));
+    expect(byUnit.get('census:183905')?.election_date).toBe('2027-03-13');
+    expect(byUnit.get('census:183905')?.office_type_id).toBe('township-board');
+    expect(byUnit.get('census:166479')?.election_date).toBe('2027-04-05');
+    expect(byUnit.get('census:166479')?.office_type_id).toBe('township-board');
+  });
 });

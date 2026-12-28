@@ -4444,9 +4444,9 @@ describe('data/vote-desk.yaml', () => {
   it('validates the committed vote-desk tables and registers voteDesk in DATA_FILE_LOADERS', async () => {
     const file = await loadVoteDesk();
     expect(file).not.toBeNull();
-    expect(file?.calendars).toHaveLength(115);
+    expect(file?.calendars).toHaveLength(117);
     expect(file?.calendars.filter((entry) => entry.scope === 'body_kind')).toHaveLength(40);
-    expect(file?.calendars.filter((entry) => entry.scope === 'place')).toHaveLength(75);
+    expect(file?.calendars.filter((entry) => entry.scope === 'place')).toHaveLength(77);
     expect(file?.papers).toHaveLength(118);
     expect(file?.seats_up).toHaveLength(70);
     expect(file?.seats_up.filter((entry) => entry.in_spring_queue)).toHaveLength(60);
