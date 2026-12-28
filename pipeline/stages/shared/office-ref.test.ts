@@ -209,3 +209,20 @@ it('passes jurisdictionKey for NY town offices without exposing unrelated distri
   expect(ref.jurisdictionKey).toBe('census:170911');
   expect(ref).not.toHaveProperty('districtKey');
 });
+
+it('passes jurisdictionKey for the villages of VT, whose charters name their day', () => {
+  const village: OfficeRefRow = {
+    ...ROW,
+    jurisdiction_kind: 'city',
+    jurisdiction_key: 'census:205556',
+    schedule: 'vt_muni_village',
+    track_set: 'vt_muni_local',
+    template_key: 'village-clerk',
+  };
+  const ref = toRulesOfficeRef(village, 'VT');
+  expect(ref.jurisdictionKey).toBe('census:205556');
+  expect(ref).not.toHaveProperty('districtKey');
+  expect(
+    toRulesOfficeRef({ ...village, schedule: 'vt_muni_town_meeting' }, 'VT'),
+  ).not.toHaveProperty('jurisdictionKey');
+});
