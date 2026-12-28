@@ -5949,4 +5949,267 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       }),
     ).toEqual({ slug: cityRevenue.slug, seat: null });
   });
+
+  it('places Massachusetts elected town boards onto their dedicated offices across towns without leaking onto Select Board', () => {
+    const unitKey = 'census:166479';
+    const unitName = 'Freetown town';
+    const unit = rowJurisdiction(unitKey, {
+      state: 'MA',
+      kind: 'township',
+      name: unitName,
+    });
+
+    const selectBoard = rowOffice('ma-freetown-select-board', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-board',
+      title: 'Freetown town Select Board',
+      seats: 3,
+      placeholder: false,
+    });
+    const planning = rowOffice('ma-freetown-planning-board', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Planning Board',
+      seats: 5,
+      placeholder: false,
+    });
+    const planningAssoc = rowOffice('ma-freetown-planning-board-associate', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Planning Board Associate Member',
+      seats: 1,
+      placeholder: false,
+    });
+    const assessors = rowOffice('ma-freetown-board-of-assessors', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Board of Assessors',
+      seats: 3,
+      placeholder: false,
+    });
+    const health = rowOffice('ma-freetown-board-of-health', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Board of Health',
+      seats: 3,
+      placeholder: false,
+    });
+    const library = rowOffice('ma-freetown-library-trustees', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Library Trustees',
+      seats: 6,
+      placeholder: false,
+    });
+    const constables = rowOffice('ma-freetown-constables', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Constables',
+      seats: 4,
+      placeholder: false,
+    });
+    const parks = rowOffice('ma-freetown-parks-recreation', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Parks and Recreation Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const cemetery = rowOffice('ma-freetown-cemetery-commission', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Cemetery Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const waterSewer = rowOffice('ma-freetown-water-sewer', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Water and Sewer Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const lightBoard = rowOffice('ma-freetown-light-board', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Municipal Light Board',
+      seats: 3,
+      placeholder: false,
+    });
+    const trustFunds = rowOffice('ma-freetown-trust-funds', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Commissioners of Trust Funds',
+      seats: 3,
+      placeholder: false,
+    });
+    const highway = rowOffice('ma-freetown-highway-surveyor', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Highway Surveyor',
+      seats: 1,
+      placeholder: false,
+    });
+    const collector = rowOffice('ma-freetown-tax-collector', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Tax Collector',
+      seats: 1,
+      placeholder: false,
+    });
+
+    const allOffices = [
+      selectBoard,
+      planning,
+      planningAssoc,
+      assessors,
+      health,
+      library,
+      constables,
+      parks,
+      cemetery,
+      waterSewer,
+      lightBoard,
+      trustFunds,
+      highway,
+      collector,
+    ];
+    const records = new Map(
+      allOffices.map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+    const bodyOffices = allOffices.map(bodyOfficeOf);
+
+    const cases: readonly (readonly [string, string, string])[] = [
+      ['Planning Board Member', 'Jordan Maple', planning.slug],
+      ['Planning Board Associate Member', 'Avery Pine', planningAssoc.slug],
+      ['Board of Assessors Member', 'Morgan Birch', assessors.slug],
+      ['Assessor', 'Casey Cedar', assessors.slug],
+      ['Board of Health Member', 'Taylor Elm', health.slug],
+      ['Morse Institute Library Trustee', 'Riley Oak', library.slug],
+      ['Public Library Trustee', 'Quinn Ash', library.slug],
+      ['Constable', 'Drew Beech', constables.slug],
+      ['Recreation and Parks Commissioner', 'Jamie Alder', parks.slug],
+      ['Cemetery Commissioner', 'Skyler Spruce', cemetery.slug],
+      ['Water & Sewer Commissioner', 'Robin Larch', waterSewer.slug],
+      ['Municipal Light Board Member', 'Rowan Fir', lightBoard.slug],
+      ['Commissioner of Trust Funds', 'Sage Aspen', trustFunds.slug],
+      ['Highway Surveyor', 'Devon Willow', highway.slug],
+      ['Tax Collector', 'Kendall Cypress', collector.slug],
+    ];
+
+    for (const [officeTitle, , expectedSlug] of cases) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: officeTitle, body_name: null, role: null },
+          'township',
+          'MA',
+        ),
+        officeTitle,
+      ).toBeNull();
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle,
+          seat: null,
+          unitName,
+          unitOffices: bodyOffices,
+          records,
+        }),
+        officeTitle,
+      ).toEqual({ slug: expectedSlug, seat: null });
+    }
+
+    // Associate judges / deputy clerks remain blocked by NON_PRINCIPAL_OFFICER.
+    expect(canonicalRowOfficerFamily('Associate Judge')).toBeNull();
+    expect(canonicalRowOfficerFamily('Assistant Assessor')).toBeNull();
+    expect(canonicalRowOfficerFamily('Deputy Town Clerk')).toBeNull();
+
+    // End-to-end directory placement places all synthetic board holders onto their exact offices
+    // and zero onto the Select Board.
+    const rows = cases.map(([officeTitle, fullName]) => {
+      const [first = '', last = ''] = fullName.split(' ');
+      return holderFrom({
+        directory: 'ma-town-boards',
+        unit: { state: 'MA', name: 'Freetown', kind: 'town', county: null },
+        officeTitle,
+        bodyName: null,
+        seat: null,
+        holder: syntheticHolder(fullName, first, last),
+        role: null,
+        termStart: null,
+        termEnd: '2028',
+        bodySize: null,
+        selection: 'elected',
+        unitSite: 'https://www.freetownma.gov/',
+        bodyPage: 'https://www.freetownma.gov/1296/Elected-Officials-Federal-State-Local',
+        sourceUrl: 'https://www.freetownma.gov/1296/Elected-Officials-Federal-State-Local',
+        quote: `Freetown | ${officeTitle} | ${fullName}`,
+        readOn: TODAY,
+      });
+    });
+
+    const placed = placeDirectoryRows({
+      rows,
+      units: [unit],
+      offices: bodyOffices,
+      refs: allOffices.map((o) =>
+        officeRef(o.slug, {
+          jurisdiction_key: unitKey,
+          office_type_id: o.office_type_id,
+          seats: o.seats,
+          district_key: o.district_key,
+        }),
+      ),
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placed.holdings.filter((h) => h.officeKey === selectBoard.slug)).toEqual([]);
+    expect(placed.holdings).toHaveLength(cases.length);
+    for (const [, fullName, expectedSlug] of cases) {
+      expect(
+        placed.holdings.some((h) => h.name === fullName && h.officeKey === expectedSlug),
+        `${fullName} -> ${expectedSlug}`,
+      ).toBe(true);
+    }
+
+    // Towns with separate Water Commission and Sewer Commission never collide.
+    const sepUnitKey = 'census:106154';
+    const waterOnly = rowOffice('ma-abington-water', {
+      jurisdiction_key: sepUnitKey,
+      office_type_id: 'township-officer',
+      title: 'Abington town Water Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const sewerOnly = rowOffice('ma-abington-sewer', {
+      jurisdiction_key: sepUnitKey,
+      office_type_id: 'township-officer',
+      title: 'Abington town Sewer Commission',
+      seats: 5,
+      placeholder: false,
+    });
+    const sepRecords = new Map(
+      [waterOnly, sewerOnly].map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+    const sepOffices = [waterOnly, sewerOnly].map(bodyOfficeOf);
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Water Commissioner',
+        seat: null,
+        unitName: 'Abington town',
+        unitOffices: sepOffices,
+        records: sepRecords,
+      }),
+    ).toEqual({ slug: waterOnly.slug, seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Sewer Commissioner',
+        seat: null,
+        unitName: 'Abington town',
+        unitOffices: sepOffices,
+        records: sepRecords,
+      }),
+    ).toEqual({ slug: sewerOnly.slug, seat: null });
+  });
 });

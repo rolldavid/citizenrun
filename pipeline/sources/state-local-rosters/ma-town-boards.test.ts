@@ -643,6 +643,22 @@ describe('Massachusetts municipal template comparison helper', () => {
         jurisdictionName: 'Town of Abington',
         municipalityName: 'Abington',
         unitKind: 'town',
+        organizationId: 'org-fence',
+        organizationName: 'Fence Viewer',
+        postId: 'abington-ma/fence-viewer',
+        postTitle: 'Fence Viewer',
+        seats: 2,
+        membershipCount: 2,
+        selectionMode: 'elected',
+        sourceUrls: ['https://www.abingtonma.gov/elected-officials'],
+      },
+      {
+        state: 'MA',
+        tier: 'municipal',
+        jurisdictionId: 'ocd-jurisdiction/country:us/state:ma/place:abington/government',
+        jurisdictionName: 'Town of Abington',
+        municipalityName: 'Abington',
+        unitKind: 'town',
         organizationId: 'org-assessors',
         organizationName: 'Board of Assessors',
         postId: 'abington-ma/assessor',
@@ -703,14 +719,14 @@ describe('Massachusetts municipal template comparison helper', () => {
     ];
 
     const report = compareCivicDataPostsWithMaTemplate(posts, templateSpecs);
-    expect(report.totalPosts).toBe(7);
-    expect(report.electedPosts).toBe(5);
+    expect(report.totalPosts).toBe(8);
+    expect(report.electedPosts).toBe(6);
     expect(report.unknownSelectionPosts).toBe(1);
     expect(report.appointedPosts).toBe(1);
     expect(report.matchesTemplate).toBe(2); // Abington Town Clerk (1) + Boston City Council (13)
-    expect(report.templateSeatCountUnset).toBe(1); // Abington Select Board (template null vs 5)
+    expect(report.templateSeatCountUnset).toBe(2); // Abington Select Board + Abington Board of Assessors
     expect(report.seatCountDiffers).toBe(1); // Abington Moderator (template 1 vs 2)
-    expect(report.missingFromTemplate).toBe(1); // Abington Assessor
+    expect(report.missingFromTemplate).toBe(1); // Abington Fence Viewer
 
     expect(report.flaggedUnknownOrAppointed).toHaveLength(2);
     expect(report.flaggedUnknownOrAppointed.every((row) => !row.safeToAssumeElected)).toBe(true);
@@ -836,5 +852,61 @@ describe('Massachusetts municipal template comparison helper', () => {
       .map((row) => merged.people.find((p) => p.source_key === row.person_key)?.name)
       .sort();
     expect(sittingNames).toEqual(['Alice One', 'Bob Two', 'Cara Three', 'Dan Four', 'Eve Five']);
+  });
+
+  it('drops starred resigned library trustees and strips home addresses from elected-officer sheets', async () => {
+    const html = `<!doctype html><html><head><title>Elected Officers</title></head><body>
+      <h1>Town Elected Officers</h1>
+      <h2>Public Library Trustees</h2>
+      <p>Jordan Maple — 100 Synthetic Oak Lane — Term Expires 2028</p>
+      <p>Casey Birch * — 200 Synthetic Pine Road — Term Expires 2027</p>
+      <p>* Resigned May 2026</p>
+    </body></html>`;
+    const doc = await extractTownPageDocument(
+      Buffer.from(html, 'utf8'),
+      'text/html',
+      'https://www.miltonma.gov/elected-officers',
+    );
+    expect(doc.kind).toBe('text');
+    if (doc.kind !== 'text') return;
+
+    const activeLead = makeLead({
+      municipalityName: 'Milton',
+      organizationName: 'Public Library Trustees',
+      postId: 'milton-ma/library-trustee',
+      postTitle: 'Public Library Trustee',
+      role: 'Public Library Trustee',
+      postSeats: 9,
+      personName: 'Jordan Maple',
+      termEnd: '2028',
+      termEndYear: 2028,
+    });
+    const resignedLead = makeLead({
+      municipalityName: 'Milton',
+      organizationName: 'Public Library Trustees',
+      postId: 'milton-ma/library-trustee',
+      postTitle: 'Public Library Trustee',
+      role: 'Public Library Trustee',
+      postSeats: 9,
+      personName: 'Casey Birch',
+      termEnd: '2027',
+      termEndYear: 2027,
+    });
+
+    const activeVerified = verifyLeadOnTownPage(activeLead, doc, {
+      verifiedUrl: 'https://www.miltonma.gov/elected-officers',
+      readOn: DAY,
+    });
+    expect(activeVerified.kind).toBe('verified');
+    if (activeVerified.kind === 'verified') {
+      expect(activeVerified.entry.row.holder?.full).toBe('Jordan Maple');
+      expect(activeVerified.entry.row.quote).not.toContain('Synthetic Oak Lane');
+    }
+
+    const resignedVerified = verifyLeadOnTownPage(resignedLead, doc, {
+      verifiedUrl: 'https://www.miltonma.gov/elected-officers',
+      readOn: DAY,
+    });
+    expect(resignedVerified).toEqual({ kind: 'rejected', reason: 'past_or_former' });
   });
 });

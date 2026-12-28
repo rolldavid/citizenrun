@@ -178,6 +178,7 @@ describe('West Virginia municipal family', () => {
     expect(wvMunicipalFilingPeriod(2027)).toEqual({ opens: '2027-01-11', closes: '2027-01-30' });
     const springContests: readonly ContestRef[] = [
       { date: '2026-05-12', kind: 'primary', party: null },
+      { date: '2027-05-11', kind: 'general', party: null },
       { date: '2027-06-01', kind: 'general', party: null },
       { date: '2027-06-08', kind: 'general', party: null },
     ];
@@ -198,12 +199,17 @@ describe('West Virginia municipal family', () => {
         expect(track?.whereToFile?.citation.citation).toBe('W. Va. Code § 8-5-6');
         expect(rules.certificationDate({ office: target, contest })).toBeNull();
       }
-      expect(
-        rules.filingTracks({
-          office: target,
-          contest: { date: '2026-11-03', kind: 'general', party: null },
-        }),
-      ).toEqual([]);
+      // Charter municipalities voting in March (Belington, Elkins), April (Logan), July (Kimball),
+      // or November must NOT receive the May/June general-law January filing window.
+      for (const nonMayJune of ['2026-11-03', '2027-03-02', '2027-04-06', '2027-07-13'] as const) {
+        expect(
+          rules.filingTracks({
+            office: target,
+            contest: { date: nonMayJune, kind: 'general', party: null },
+          }),
+          `${target.templateKey} ${nonMayJune}`,
+        ).toEqual([]);
+      }
     }
   });
 

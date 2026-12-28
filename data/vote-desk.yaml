@@ -1,7 +1,7 @@
 # Vote desk input tables for the January-June 2027 local election season.
 #
 # Three tables joined by state, calendar_id, and kind_of_body:
-# - calendars: 40 body-kind spring calendars and 75 place-specific election dates (115 total).
+# - calendars: 40 body-kind spring calendars and 77 place-specific election dates (117 total).
 # - papers: 118 expected document windows (who_filed, no_vote_needed, result, oath_or_seating)
 #   with statutory citations, verified official URLs, missing-paper alarm thresholds, and seating rules.
 # - seats_up: 70 board-level share estimates (60 active spring-queue groups and 10 non-up groups
@@ -1027,6 +1027,15 @@ calendars:
     verified: false
     notes: null
   - scope: place
+    state: MA
+    vote_day: '2027-03-13'
+    place_and_offices: 'Bedford: annual town election (select board, boards, school committee)'
+    filing_first_day: '2027-01-12'
+    filing_last_day: '2027-01-22 17:00'
+    source_basis: https://www.bedfordma.gov/1133/Elections-2027-Election-Calendar
+    verified: true
+    notes: 'town caucus 2027-01-12; last day to obtain nomination papers 2027-01-20 17:00; return to registrars by 2027-01-22 17:00'
+  - scope: place
     state: NY
     vote_day: '2027-03-16'
     place_and_offices: 'villages: mayor, trustees (village)'
@@ -1053,6 +1062,15 @@ calendars:
     source_basis: official 2027 election calendar
     verified: false
     notes: null
+  - scope: place
+    state: MA
+    vote_day: '2027-04-05'
+    place_and_offices: 'Freetown: annual town election (13 titles, 15 seats)'
+    filing_first_day: '2026-12-28'
+    filing_last_day: '2027-02-12 17:00'
+    source_basis: https://www.freetownma.gov/1299/2027-Annual-Town-Election
+    verified: true
+    notes: 'papers open 2026-12-28 (summary box on town page misprints year as 2027); last day to obtain 2027-02-10 17:00; return by 2027-02-12 17:00; withdraw by 2027-03-03 17:00'
   - scope: place
     state: AK
     vote_day: '2027-04-06'

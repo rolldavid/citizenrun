@@ -164,6 +164,9 @@ const SUFFIX_TOKENS = new Set([
 const PAST_OR_NON_SITTING_RE =
   /\b(?:former|past\s+(?:member|chair|chairman|chairperson|select\s*board|selectm[ae]n|assessor|trustee|moderator|council(?:or|lor)?|mayor|clerk|treasurer|constable|commissioner|board|official)|in\s+memory|in\s+memoriam|memoriam|deceased|resigned|retired|emeritus|candidate|challenger|nominee|defeated|minutes\s+of)\b/iu;
 
+const STARRED_RESIGNED_FOOTNOTE_RE =
+  /\*\s*(?:resigned|deceased|vacated|retired|removed|no\s+longer\s+serving)\b/iu;
+
 const BOARD_TITLE_CUE_RE =
   /\b(?:select\s*board|selectm[ae]n|selectperson|assessor|planning|health|library|trustee|constable|moderator|clerk|treasurer|collector|housing|cemetery|water|sewer|park|recreation|finance|tree\s+warden|light|school\s+committee|council(?:or|lor)?|mayor|alderm[ae]n|commissioner|chair(?:man|person)?|vice[\s-]+chair|member|board|committee|term|expires?|20[2-3]\d)\b/iu;
 
@@ -757,6 +760,7 @@ export function verifyLeadOnTownPage(
   const headingMatchesPost =
     !isMultiBoardPage && postPatterns.some((pat) => pat.test(foldedHeading));
 
+  const hasStarredResignedFootnote = STARRED_RESIGNED_FOOTNOTE_RE.test(foldedBody);
   const lastRe = new RegExp(`\\b${escapeRegExp(lastWord)}\\b`, 'gu');
   let sawNameButPast = false;
   let verifiedMatch: { readonly start: number; readonly end: number } | null = null;
@@ -783,7 +787,15 @@ export function verifyLeadOnTownPage(
       Math.max(0, matchStart - 45),
       Math.min(foldedBody.length, matchEnd + 35),
     );
-    if (PAST_OR_NON_SITTING_RE.test(beforeTight) || PAST_OR_NON_SITTING_RE.test(aroundTight)) {
+    const adjacentStar = foldedBody.slice(
+      Math.max(0, matchStart - 16),
+      Math.min(foldedBody.length, matchEnd + 6),
+    );
+    if (
+      PAST_OR_NON_SITTING_RE.test(beforeTight) ||
+      PAST_OR_NON_SITTING_RE.test(aroundTight) ||
+      (hasStarredResignedFootnote && adjacentStar.includes('*'))
+    ) {
       sawNameButPast = true;
       continue;
     }
