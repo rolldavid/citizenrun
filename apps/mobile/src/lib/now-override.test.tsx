@@ -1,3 +1,4 @@
+import { focusManager } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  focusManager.setFocused(undefined);
   vi.useRealTimers();
 });
 
@@ -67,5 +69,58 @@ describe('useNow and its override', () => {
     const boundary = new Date('2026-11-20T23:00:00.000Z');
     rerender({ next: (at: Date) => (at < boundary ? boundary : null) });
     expect(result.current.toISOString()).toBe('2026-11-20T23:30:00.000Z');
+  });
+});
+
+describe('the one clock of the app', () => {
+  const at = (iso: string): NextChange => {
+    const boundary = new Date(iso);
+    return (now) => (now < boundary ? boundary : null);
+  };
+
+  it('waits on one timer for every part, and an instant one names moves all of them', () => {
+    vi.setSystemTime(new Date('2026-11-20T22:59:59.000Z'));
+    const late = renderHook(() => useNow(at('2026-11-20T23:30:00.000Z')));
+    const early = renderHook(() => useNow(at('2026-11-20T23:00:00.000Z')));
+    const plain = renderHook(() => useNow());
+    expect(vi.getTimerCount()).toBe(1);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    for (const { result } of [late, early, plain]) {
+      expect(result.current.toISOString()).toBe('2026-11-20T23:00:00.000Z');
+    }
+    act(() => {
+      vi.advanceTimersByTime(1_800_000);
+    });
+    expect(plain.result.current.toISOString()).toBe('2026-11-20T23:30:00.000Z');
+  });
+
+  it('stands still at an instant that left the screen before it came', () => {
+    vi.setSystemTime(new Date('2026-11-20T22:59:59.000Z'));
+    const stays = renderHook(() => useNow());
+    const leaves = renderHook(() => useNow(at('2026-11-20T23:00:00.000Z')));
+    leaves.unmount();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(stays.result.current.toISOString()).toBe('2026-11-20T22:59:59.000Z');
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('sets the timer again when the window comes back, however late the old one was', () => {
+    vi.setSystemTime(new Date('2026-11-20T20:00:00.000Z'));
+    const { result } = renderHook(() => useNow(at('2026-11-20T23:00:00.000Z')));
+    // The device slept for two hours and a half: its timer did not run.
+    vi.setSystemTime(new Date('2026-11-20T22:30:00.000Z'));
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    expect(result.current.toISOString()).toBe('2026-11-20T22:30:00.000Z');
+    act(() => {
+      vi.advanceTimersByTime(1_800_000);
+    });
+    expect(result.current.toISOString()).toBe('2026-11-20T23:00:00.000Z');
   });
 });
