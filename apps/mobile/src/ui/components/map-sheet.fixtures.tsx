@@ -17,7 +17,7 @@ const COUNCIL: Office = {
   title: 'City Council, Ward 3',
   line: 'Fixture Alder, ZZ · pays $18,400 a year',
   win: null,
-  deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
+  deadline: { flagLabel: '5 days to file', text: 'Closes Fri, Nov 20' },
   href: '/office/fixture-city-council-ward-3',
 };
 const TREASURER: Office = {
@@ -27,7 +27,7 @@ const TREASURER: Office = {
   title: 'County Treasurer',
   line: 'Fixture Wren County, ZZ · pays about $52,900 a year',
   win: null,
-  deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+  deadline: { flagLabel: null, text: 'Closes Fri, Nov 27' },
   href: '/office/fixture-county-treasurer',
 };
 const WATER: Office = {
@@ -37,7 +37,7 @@ const WATER: Office = {
   title: 'Water District Board',
   line: 'Fixture Pike Landing, ZZ · pay not known yet',
   win: null,
-  deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+  deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
   href: '/office/fixture-water-district-board',
 };
 /** A row of a place's group: what it pays and when filing closes, on one line. */
@@ -64,7 +64,7 @@ const SCHOOLS: Office = {
   title: 'School Board',
   line: 'Fixture Alder, ZZ · pays $450 a month',
   win: null,
-  deadline: { flagLabel: null, text: 'opens Mon, Jan 4, 2027' },
+  deadline: { flagLabel: null, text: 'Opens Mon, Jan 4, 2027' },
   href: '/office/fixture-school-board',
 };
 const FIRE: Office = {
@@ -74,7 +74,7 @@ const FIRE: Office = {
   title: 'Fire District Board',
   line: 'Fixture Pike Landing, ZZ · unpaid',
   win: null,
-  deadline: { flagLabel: null, text: 'closed Fri, Nov 6' },
+  deadline: { flagLabel: null, text: 'Closed Fri, Nov 6' },
   href: '/office/fixture-fire-district-board',
 };
 
@@ -86,7 +86,7 @@ const DISTRICT_2: Office = {
   title: 'County Council, District 2',
   line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
   win: null,
-  deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+  deadline: { flagLabel: null, text: 'Closes Fri, Nov 27' },
   href: '/office/fixture-county-council-district-2',
 };
 // The President of an invented nation: the pay is known, and no filing date is.
@@ -97,7 +97,7 @@ const PRESIDENT: Office = {
   title: 'President',
   line: 'Fixture Nation, US · pays $400,000 a year',
   win: null,
-  deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+  deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
   href: '/office/fixture-president',
 };
 
@@ -169,7 +169,7 @@ export const STATES = {
         title: 'Fixture Regional Water Reclamation District Board, Section 4',
         issueId: 'water-land',
         issueName: 'Water and land',
-        deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
+        deadline: { flagLabel: '5 days to file', text: 'Closes Fri, Nov 20' },
       },
       TREASURER,
     ],
@@ -220,7 +220,7 @@ export const STATES = {
     offices: [
       {
         ...COUNCIL,
-        win: 'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by Friday, November 27, 2026 · $25 fee',
+        win: 'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · $25 fee',
       },
       {
         ...TREASURER,

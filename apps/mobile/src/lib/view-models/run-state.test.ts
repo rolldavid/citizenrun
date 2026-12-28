@@ -88,6 +88,19 @@ describe('runStateFor', () => {
     });
   });
 
+  it('a party seat that no one files for has no date to wait for', () => {
+    for (const [partySelection, runUnavailable] of [
+      ['caucus', 'caucus'],
+      ['party_meeting', 'partyMeeting'],
+      ['primary_ballot', 'noElection'],
+    ] as const) {
+      const seat = { ...office({ filingStatus: 'no_election' }), partySelection };
+      expect(runStateFor(seat, true)).toEqual({ runState: 'unavailable', runUnavailable });
+      expect(runStateFor({ ...seat, retiredAt: RETIRED_AT }, true).runUnavailable).toBe('retired');
+      expect(runStateFor({ ...seat, viewer: { running: true } }, true).runState).toBe('running');
+    }
+  });
+
   it('filing closed', () => {
     expect(runStateFor(office({ filingStatus: 'closed' }), true)).toEqual({
       runState: 'unavailable',

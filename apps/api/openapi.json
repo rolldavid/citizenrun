@@ -11651,6 +11651,9 @@
               "null"
             ]
           },
+          "partySelection": {
+            "$ref": "#/components/schemas/PartySelection"
+          },
           "seats": {
             "type": "integer"
           },
@@ -12190,9 +12193,6 @@
               "string",
               "null"
             ]
-          },
-          "partySelection": {
-            "$ref": "#/components/schemas/PartySelection"
           },
           "eligibility": {
             "type": [
@@ -13502,6 +13502,7 @@
           "placeholder",
           "completeness",
           "partisan",
+          "partySelection",
           "seats",
           "seatsKnown",
           "bodySize",
@@ -13568,7 +13569,6 @@
           "contactPoints",
           "electionOffice",
           "voterInfoUrl",
-          "partySelection",
           "eligibility",
           "budget",
           "powers",
@@ -13985,6 +13985,9 @@
               "boolean",
               "null"
             ]
+          },
+          "partySelection": {
+            "$ref": "#/components/schemas/PartySelection"
           },
           "seats": {
             "type": "integer"
@@ -14409,6 +14412,7 @@
           "placeholder",
           "completeness",
           "partisan",
+          "partySelection",
           "seats",
           "seatsKnown",
           "bodySize",

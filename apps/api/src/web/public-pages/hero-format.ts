@@ -7,6 +7,7 @@ import {
   comingVotesOf,
   contactLinkLabel,
   dealLine,
+  filledAt,
   formatDate,
   formatLocalTime,
   formatMoney,
@@ -126,13 +127,17 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
   return parts.join(' ');
 }
 
-/** The next vote: its kind and day, the same rule and words as the app's page, with its source. */
-function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
+/** The next vote, where one is looked for: its kind and day, the same rule and words as the app's page, with its source. */
+function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
+  const term = t('office:publicPage.factNextVote');
   const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
   const votes = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
   const [vote] = votes;
   if (vote === undefined) {
-    return escapeHtml(t('common:notKnownYet'));
+    // No day is looked for where none is to come: the deadline's fact says why.
+    return noDeadlineText(detail, t) === null
+      ? [{ term, definition: escapeHtml(t('common:notKnownYet')) }]
+      : [];
   }
   const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
   const url = vote.election.electionDateMeta?.sourceUrl ?? null;
@@ -144,7 +149,7 @@ function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
   if (where !== null) {
     parts.push(heroLink(where, t('office:vote.where'), 'os-hero__source'));
   }
-  return parts.join(' ');
+  return [{ term, definition: parts.join(' ') }];
 }
 
 function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): string {
@@ -160,9 +165,31 @@ function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): st
   }
 }
 
+/**
+ * Why no deadline is looked for: the office is no longer listed, or a party seat is filled at a caucus
+ * or a meeting. Null for an office whose deadline is only not known.
+ */
+function noDeadlineText(detail: OfficeDetail, t: TFunction): string | null {
+  if (detail.filingStatus === 'no_election' && detail.retiredAt !== null) {
+    return t('office:notice.retired');
+  }
+  switch (filledAt(detail)) {
+    case 'caucus':
+      return t('office:partySelection.caucus');
+    case 'party_meeting':
+      return t('office:partySelection.partyMeeting');
+    case null:
+      return null;
+  }
+}
+
 function deadlineFact(detail: OfficeDetail, t: TFunction): string {
   const deadline = detail.filingDeadline;
   if (deadline === null) {
+    const why = noDeadlineText(detail, t);
+    if (why !== null) {
+      return escapeHtml(why);
+    }
     switch (detail.filingStatus) {
       case 'closed':
         return escapeHtml(t('cards:deadline.closed'));
@@ -397,7 +424,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
   );
   return [
     { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
-    { term: t('office:publicPage.factNextVote'), definition: nextVoteFact(detail, t, now) },
+    ...nextVoteFacts(detail, t, now),
     { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t) },
     { term: t('office:publicPage.factFee'), definition: feeFact(detail, t) },
     { term: t('office:publicPage.factSignatures'), definition: signaturesFact(detail, t) },

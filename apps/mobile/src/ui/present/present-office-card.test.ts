@@ -74,6 +74,7 @@ const OFFICE: OfficeSummary = {
   placeholder: false,
   completeness: null,
   partisan: true,
+  partySelection: null,
   seats: 1,
   seatsKnown: true,
   bodySize: null,
@@ -425,6 +426,14 @@ describe('presentOfficeCard', () => {
   });
 
   it('one known score still gives both meters, the other not known yet', () => {
+    // With no issue on file nothing says what the office decides: neither that it touches none of
+    // the viewer's, nor a score. With no other score the row is gone.
+    const unread = { impact: 0, headlineIssueId: null, issues: [] };
+    for (const impactMode of ['personal', 'single_issue'] as const) {
+      const card = present({ ...unread, impactMode, ease: 50, easeConfidence: 'high' });
+      expect(card.impact).toMatchObject({ name: 'Impact', score: null, phrase: null });
+      expect(present({ ...unread, impactMode, ease: null }).impact).toBeNull();
+    }
     const easeOnly = present({ ease: 72, easeConfidence: 'high', impact: null });
     expect(easeOnly.ease?.phrase).toBe('Easier than most');
     expect(easeOnly.impact).toMatchObject({ name: 'Impact', score: null, phrase: null });

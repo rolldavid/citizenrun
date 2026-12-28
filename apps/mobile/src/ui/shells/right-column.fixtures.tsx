@@ -54,7 +54,7 @@ export const STATES = {
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.x2 }}>
           <Text role="numeralTitle">12</Text>
           <Text role="caption" tone="primary">
-            closes Fri, Nov 27
+            Closes Fri, Nov 27
           </Text>
         </View>
         <View style={{ gap: space.x3 }}>

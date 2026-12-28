@@ -534,7 +534,7 @@ describe('RunPlanScreenView', () => {
     const { petitionDue } = planOf(fixtures.runPlanOpen).plan.track ?? {};
     if (petitionDue == null) throw new Error('the fixture has no petition day');
     const day = deadlineDate(petitionDue, 'America/New_York', { locale: 'en', now: NOW });
-    expect(nameOf(next)).toBe(`Next step. Collect petition signatures. due ${day}`);
+    expect(nameOf(next)).toBe(`Next step. Collect petition signatures. Due ${day}`);
     const [first] = within(screen.getByTestId('run.sheet-scroll')).getAllByRole('button');
     expect(first).toBe(next);
     expect(precedes(next, screen.getByTestId('run.deadline-live'))).toBe(true);
@@ -686,7 +686,7 @@ describe('RunPlanScreenView', () => {
     for (const deadline of deadlines) {
       // The count never stands without its date.
       expect(deadline.textContent).toContain('5 days to file');
-      expect(deadline.textContent).toContain('due ');
+      expect(deadline.textContent).toContain('Due ');
     }
     expect(screen.getByTestId('run.steps-progress').textContent).toBe('1 of 6 done');
 
@@ -697,7 +697,7 @@ describe('RunPlanScreenView', () => {
     expect(within(sheet).getByText(english('run:steps.filePaperwork.body'))).toBeTruthy();
     const due = within(sheet).getByTestId('run.step-due');
     expect(due.textContent).toContain('5 days to file');
-    expect(due.textContent).toContain('due ');
+    expect(due.textContent).toContain('Due ');
     const source = within(sheet).getByTestId('run.step-source');
     expect(nameOf(source)).toContain('example.test');
     expect(nameOf(source)).toMatch(/High confidence|Medium confidence|Low confidence/u);

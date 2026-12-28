@@ -6,6 +6,7 @@ import {
   formatDate,
   formatMoney,
   formatNumber,
+  issuesOnFile,
   leanLabel,
   partyLabel,
   resultPeople,
@@ -137,8 +138,8 @@ function dealImpact(
   if (headline !== null) {
     return { level: headline.impactLabel, issueName: issueName(headline.issueId, issues, t) };
   }
-  // An empty match on a placeholder cannot tell us what the office controls.
-  if (office.placeholder && office.powers.length === 0 && office.issueRelevance.length === 0) {
+  // With nothing on file of what the office decides, no match says nothing of it.
+  if (!issuesOnFile(office)) {
     return null;
   }
   // Scored for this viewer, and none of their issues is the office's.
@@ -247,10 +248,14 @@ export function presentDealParts(
 
 /**
  * Whether the page says that nobody knows how many hold the office. A placeholder's one notice says
- * that of all its details.
+ * that of all its details, so its own sentence stands only beside holders who leave the number open:
+ * not with nobody on file, nor with the one person of an office of one.
  */
 export function saysSeatsNotKnown(office: OfficeDetail): boolean {
-  return seatsNotKnown(office) && (!office.placeholder || sentOrNull(office.endedOn) !== null);
+  if (!seatsNotKnown(office)) return false;
+  if (!office.placeholder || sentOrNull(office.endedOn) !== null) return true;
+  const named = office.officeholders.length;
+  return named > 1 || (named === 1 && office.seats !== 1);
 }
 
 /** Whether the page can write a sentence of the deal, or has an issue to let the viewer choose. */

@@ -202,19 +202,19 @@ describe('OfficeRow', () => {
       illustration: 'county-treasurer',
       title: 'County Treasurer',
       line: 'Fixture Wren County, ZZ · pays $52,900 a year',
-      deadline: 'closes Fri, Nov 27',
+      deadline: 'Closes Fri, Nov 27',
       flag: null,
       tag: null,
       action: null,
       href: '/office/fixture-county-treasurer',
     });
     expect(STATES.flagged).toMatchObject({
-      deadline: 'closes Fri, Nov 20',
+      deadline: 'Closes Fri, Nov 20',
       flag: '5 days to file',
     });
     expect(STATES.unknown).toMatchObject({
       line: 'Fixture Alder, ZZ · pay not known yet',
-      deadline: 'filing deadline not known yet',
+      deadline: 'Filing deadline not known yet',
     });
     expect(STATES.long.title).toHaveLength(70);
     expect(STATES.withTag.tag).toBe('Running');
@@ -222,18 +222,18 @@ describe('OfficeRow', () => {
     expect(STATES.noDeadline.deadline).toBeNull();
     expect(STATES.runningPrivate).toMatchObject({
       line: 'Only you can see this',
-      deadline: 'closes Sat, Dec 5',
+      deadline: 'Closes Sat, Dec 5',
       flag: null,
       href: '/office/fixture-county-treasurer/run',
     });
     expect(STATES.runningPublic).toMatchObject({
       line: 'Public · listed as not verified',
-      deadline: 'closes Fri, Nov 20',
+      deadline: 'Closes Fri, Nov 20',
       flag: '5 days to file',
     });
     expect(STATES.runningPublicUnlisted).toMatchObject({
       line: 'Public · no longer listed',
-      deadline: 'closed Mon, Oct 26',
+      deadline: 'Closed Mon, Oct 26',
       flag: null,
     });
     expect(STATES.runningFiled.line).toBe('Filed · verified');
@@ -257,7 +257,7 @@ describe('OfficeRow', () => {
       illustration: 'us-president',
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
-      deadline: 'filing deadline not known yet',
+      deadline: 'Filing deadline not known yet',
       href: '/office/fixture-president',
     });
     expect(PREVIEW).toEqual({});
@@ -311,7 +311,7 @@ describe('OfficeRow', () => {
       expect(row.querySelectorAll('[role="img"]'), state).toHaveLength(0);
     }
     expect(draw(STATES.flagged).getAttribute('aria-label')).toBe(
-      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. 5 days to file. closes Fri, Nov 20',
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. 5 days to file. Closes Fri, Nov 20',
     );
   });
 
@@ -344,7 +344,7 @@ describe('OfficeRow', () => {
       // Said in words, at the line's and the date's own contrast: never a dash or a blank.
       const line = within(frame).getByText('Fixture Alder, ZZ · pay not known yet');
       expect(line.style.opacity, theme).toBe('');
-      const date = within(frame).getByText('filing deadline not known yet');
+      const date = within(frame).getByText('Filing deadline not known yet');
       expect(date.style.color, theme).toBe(written(color[theme].text));
       expect(frame.textContent, theme).toContain(UNKNOWN);
       expect(frame.textContent, theme).not.toMatch(/—|–/);
@@ -358,7 +358,7 @@ describe('OfficeRow', () => {
     const title = within(row).getByText('County Treasurer');
     const line = within(row).getByText('Fixture Wren County, ZZ · pays $52,900 a year');
     const flag = within(row).getByText('5 days to file');
-    const date = within(row).getByText('closes Fri, Nov 20');
+    const date = within(row).getByText('Closes Fri, Nov 20');
     // The title, the line, the flag, then the date: all inside the link.
     expect(precedes(title, line)).toBe(true);
     expect(precedes(line, flag)).toBe(true);
@@ -416,10 +416,10 @@ describe('OfficeRow', () => {
     }
     // The name says the result where it is drawn, as one sentence among the row's parts.
     expect(draw(STATES.wonBy).getAttribute('aria-label')).toBe(
-      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Won by 10.4 points (5,400 votes) in 2024. closes Fri, Nov 27',
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Won by 10.4 points (5,400 votes) in 2024. Closes Fri, Nov 27',
     );
     expect(draw(STATES.wonByUnofficial).getAttribute('aria-label')).toBe(
-      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Won by 10.4 points (5,400 votes) in 2024, unofficial. closes Fri, Nov 27',
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Won by 10.4 points (5,400 votes) in 2024, unofficial. Closes Fri, Nov 27',
     );
     // With no closing line the result closes the row.
     expect(draw({ ...STATES.unopposed, deadline: null }).getAttribute('aria-label')).toBe(
@@ -427,12 +427,12 @@ describe('OfficeRow', () => {
     );
     // The words of two parts never run together in the page's text.
     expect(frameOf(draw(STATES.wonBy)).textContent).toContain('a year Won by');
-    expect(frameOf(draw(STATES.wonBy)).textContent).toContain('in 2024. closes');
+    expect(frameOf(draw(STATES.wonBy)).textContent).toContain('in 2024. Closes');
   });
 
   it('win states', () => {
     expect(STATES.win.win).toBe(
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by Friday, November 27, 2026 · $50 fee · 0 signatures',
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · $50 fee · 0 signatures',
     );
     expect(STATES.winMoney.win).toBe(
       'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
@@ -454,7 +454,7 @@ describe('OfficeRow', () => {
     }
     // The row's name says the line where it is drawn, between the row line and the date.
     expect(draw(STATES.winMoney).getAttribute('aria-label')).toBe(
-      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000). closes Fri, Nov 27',
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000). Closes Fri, Nov 27',
     );
   });
 
@@ -492,13 +492,13 @@ describe('OfficeRow', () => {
     // A tag: an outline tag "Running" at the right, and no chevron. The tag is on the row, so it
     // is in the row's name, last, where it is drawn (WCAG 2.5.3).
     expect(draw(STATES.withTag).getAttribute('aria-label')).toBe(
-      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. closes Fri, Nov 27. Running',
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Closes Fri, Nov 27. Running',
     );
     // An action in the tag's place is a control of its own, and the row's name leaves it out.
     expect(draw(STATES.withAction).getAttribute('aria-label')).not.toContain('Follow');
     const tagged = frameOf(draw(STATES.withTag));
     const running = within(tagged).getByText('Running');
-    expect(precedes(within(tagged).getByText('closes Fri, Nov 27'), running)).toBe(true);
+    expect(precedes(within(tagged).getByText('Closes Fri, Nov 27'), running)).toBe(true);
     expect(chevrons(tagged)).toHaveLength(0);
     // The outline tag: a soft pill with no dashed edge, never solid's tint.
     const pill = running.parentElement as HTMLElement;
@@ -572,7 +572,7 @@ describe('OfficeRow', () => {
   it('unknown in words', () => {
     const frame = frameOf(draw(STATES.unknown));
     expect(within(frame).getByText(/pay not known yet/)).toBeDefined();
-    expect(within(frame).getByText('filing deadline not known yet')).toBeDefined();
+    expect(within(frame).getByText('Filing deadline not known yet')).toBeDefined();
     // No blank line: every text in the row has words.
     for (const part of frame.querySelectorAll<HTMLElement>('[dir="auto"]')) {
       if (part.getAttribute('aria-hidden') === 'true') continue;
@@ -580,7 +580,7 @@ describe('OfficeRow', () => {
     }
     // A row with no deadline draws no closing line at all, not an empty one.
     const none = frameOf(draw(STATES.noDeadline));
-    expect(within(none).queryByText(/closes/)).toBeNull();
+    expect(within(none).queryByText(/closes/i)).toBeNull();
   });
 
   it('two lines of title', () => {
@@ -593,16 +593,16 @@ describe('OfficeRow', () => {
   it('running states read as one sentence', () => {
     // The title, who can see the run, then the flag before the closing date.
     expect(draw(STATES.runningPrivate).getAttribute('aria-label')).toBe(
-      'County Treasurer. Only you can see this. closes Sat, Dec 5',
+      'County Treasurer. Only you can see this. Closes Sat, Dec 5',
     );
     expect(draw(STATES.runningPublic).getAttribute('aria-label')).toBe(
-      'County Treasurer. Public · listed as not verified. 5 days to file. closes Fri, Nov 20',
+      'County Treasurer. Public · listed as not verified. 5 days to file. Closes Fri, Nov 20',
     );
     expect(draw(STATES.runningPublicUnlisted).getAttribute('aria-label')).toBe(
-      'County Treasurer. Public · no longer listed. closed Mon, Oct 26',
+      'County Treasurer. Public · no longer listed. Closed Mon, Oct 26',
     );
     expect(draw(STATES.runningFiled).getAttribute('aria-label')).toBe(
-      'County Treasurer. Filed · verified. closes Fri, Nov 27',
+      'County Treasurer. Filed · verified. Closes Fri, Nov 27',
     );
     for (const state of RUNNING_STATE_NAMES) {
       const fixture = ALL[state];
@@ -628,7 +628,7 @@ describe('OfficeRow', () => {
     expect(
       precedes(
         within(flagged).getByText('5 days to file'),
-        within(flagged).getByText('closes Fri, Nov 20'),
+        within(flagged).getByText('Closes Fri, Nov 20'),
       ),
     ).toBe(true);
   });
@@ -654,6 +654,6 @@ describe('OfficeRow', () => {
     // Two lines at most, then an ellipsis; the line and the date stay under it.
     expect(title.style.webkitLineClamp).toBe('2');
     expect(within(frame).getByText('Only you can see this')).toBeDefined();
-    expect(within(frame).getByText('closes Fri, Nov 27')).toBeDefined();
+    expect(within(frame).getByText('Closes Fri, Nov 27')).toBeDefined();
   });
 });

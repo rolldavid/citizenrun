@@ -124,7 +124,6 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.where_to_file as "whereToFile",
                o.body_page_url as "bodyPageUrl",
                o.contact_url as "contactUrl",
-               o.party_selection as "partySelection",
                o.eligibility,
                o.unnamed_seats as "unnamedSeats",
                (select jsonb_object_agg(x.source_key, jsonb_build_object('slug', x.slug, 'title', x.title))

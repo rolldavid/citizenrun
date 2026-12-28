@@ -145,6 +145,14 @@ describe('each section', () => {
     expect(sections.byId.pay.known).toContain('benefits');
   });
 
+  it('has no impact to show while nothing on file says what the office decides', () => {
+    const { known } = sectionsWith(officeReady, { impact: 0 }).byId.effort;
+    expect(known).toContain('impact');
+    const bare = sectionsWith(officeReady, { impact: 0, issues: [], powers: [], ease: null });
+    expect(bare.byId.effort.known).not.toContain('impact');
+    expect(bare.byId.controls.missing).toEqual(['powers']);
+  });
+
   it('lacks no deadline where there is no election or no filing', () => {
     expect(dataOf(officeNoElection).sections.byId.filing.missing).not.toContain('filingDeadline');
     expect(dataOf(officeNoElection).sections.byId.filing.missing).not.toContain('electionDay');

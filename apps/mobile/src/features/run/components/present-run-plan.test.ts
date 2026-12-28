@@ -224,7 +224,7 @@ describe('the run plan presenters', () => {
   it("a step's date and flag", () => {
     // Five days out, no time.
     expect(stepDeadline(step({}), t, ctx())).toEqual({
-      text: 'due Fri, Nov 20',
+      text: 'Due Fri, Nov 20',
       flagLabel: '5 days to file',
     });
     // Twelve days out: no flag.
@@ -234,7 +234,7 @@ describe('the run plan presenters', () => {
         t,
         ctx(),
       ),
-    ).toEqual({ text: 'due Fri, Nov 27', flagLabel: null });
+    ).toEqual({ text: 'Due Fri, Nov 27', flagLabel: null });
     // Today.
     expect(
       stepDeadline(
@@ -242,7 +242,7 @@ describe('the run plan presenters', () => {
         t,
         ctx(),
       ),
-    ).toEqual({ text: 'due Sun, Nov 15', flagLabel: '0 days to file' });
+    ).toEqual({ text: 'Due Sun, Nov 15', flagLabel: '0 days to file' });
     // Tomorrow takes the singular.
     expect(
       stepDeadline(step({ deadline: { date: '2026-11-16', time: null, timezone: ZONE } }), t, ctx())
@@ -255,7 +255,7 @@ describe('the run plan presenters', () => {
         t,
         ctx(),
       ),
-    ).toEqual({ text: 'was due Tue, Nov 10', flagLabel: null });
+    ).toEqual({ text: 'Was due Tue, Nov 10', flagLabel: null });
     // A closing time is said with its zone, and only where both are known.
     expect(
       stepDeadline(
@@ -263,22 +263,22 @@ describe('the run plan presenters', () => {
         t,
         ctx(),
       )?.text,
-    ).toBe('due Fri, Nov 27 at 12:00 noon Eastern');
+    ).toBe('Due Fri, Nov 27 at 12:00 noon Eastern');
     expect(
       stepDeadline(
         step({ deadline: { date: '2026-11-27', time: '12:00', timezone: null } }),
         t,
         ctx(),
       )?.text,
-    ).toBe('due Fri, Nov 27');
+    ).toBe('Due Fri, Nov 27');
     // A date in another year says its year.
     expect(
       stepDeadline(step({ deadline: { date: '2027-03-05', time: null, timezone: ZONE } }), t, ctx())
         ?.text,
-    ).toBe('due Mar 5, 2027');
+    ).toBe('Due Mar 5, 2027');
     // A date nobody knows, and a step with no date.
     expect(stepDeadline(step({ deadline: null }), t, ctx())).toEqual({
-      text: 'date not known yet',
+      text: 'Date not known yet',
       flagLabel: null,
     });
     expect(stepDeadline(step({ deadlineSource: null }), t, ctx())).toBeNull();
@@ -290,7 +290,7 @@ describe('the run plan presenters', () => {
       seen.push(zone);
       const now = new Date('2027-03-01T17:00:00.000Z');
       const due = step({ deadline: { date: '2027-03-05', time: null, timezone: ZONE } });
-      expect(stepDeadline(due, t, { locale: 'en', now })?.text).toBe('due Fri, Mar 5');
+      expect(stepDeadline(due, t, { locale: 'en', now })?.text).toBe('Due Fri, Mar 5');
       const months = presentCalendarMonths(
         [
           {

@@ -265,6 +265,13 @@ describe('buildOfficeThumb', () => {
       expect(footOf('overall', { ...scores, overall: null })).toEqual(missing('Not scored yet'));
       // Zero is a score.
       expect(footOf('impact', { ...scores, impact: 0 })).toEqual(figure('Impact', '0', 'of 100'));
+      // With no issue on file it is none: nothing says what the office decides.
+      for (const sort of ['overall', 'impact'] as const) {
+        expect(footOf(sort, { ...scores, overall: 0, impact: 0, issues: [] })).toEqual(
+          missing('Not scored yet'),
+        );
+      }
+      expect(footOf('ease', { ...scores, issues: [] })).toEqual(figure('Ease', '71', 'of 100'));
     });
 
     it('a score by one issue is not what the list goes by, so it is not shown as it', () => {

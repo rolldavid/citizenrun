@@ -77,6 +77,7 @@ export interface OfficeDetail {
   completeness: OfficeDetailCompleteness;
   /** @nullable */
   partisan: boolean | null;
+  partySelection: PartySelection | null;
   seats: number;
   seatsKnown: boolean;
   /** @nullable */
@@ -200,7 +201,6 @@ export interface OfficeDetail {
   electionOffice: ElectionOfficeView | null;
   /** @nullable */
   voterInfoUrl: string | null;
-  partySelection: PartySelection | null;
   /** @nullable */
   eligibility: OfficeDetailEligibilityItem[] | null;
   budget: OfficeDetailBudget;

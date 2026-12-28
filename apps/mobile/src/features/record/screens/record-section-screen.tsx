@@ -1,6 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -41,7 +41,28 @@ const SECTION_SCREEN_TEST_ID = 'record.section-screen';
 /** The report sheet has one id on every screen that draws it. */
 const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
+/** How long what stands under the newest votes waits for them: past it they may push it down. */
+const VOTES_WAIT_MS = 5_000;
+
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
+
+/** Whether the newest votes still hold back what stands under them. A request that never ends holds nothing back for good. */
+function useVotesHoldBack(votes: RecordSectionData['votes']): boolean {
+  const loading = votes?.status === 'loading';
+  const [waited, setWaited] = useState(false);
+  // Votes asked for once more are waited for once more.
+  if (!loading && waited) setWaited(false);
+  useEffect(() => {
+    if (!loading) return undefined;
+    const timer = setTimeout(() => {
+      setWaited(true);
+    }, VOTES_WAIT_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [loading]);
+  return loading && !waited;
+}
 
 /** The section when its answer failed: its heading, the code's sentence and another try. */
 function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void }): JSX.Element {
@@ -90,6 +111,7 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
             reportControl(data.report, document.reportTarget, document.title, reportT, stale),
         });
   const lens = presentRecordLens(data.lens, t);
+  const votesHoldBack = useVotesHoldBack(data.votes);
 
   const { props } = presentRecordSection(record, data.personName, t, ctx, {
     // Only "Your issues" hides a topic; every other state lists the record's own topics.
@@ -149,7 +171,7 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
             <DocumentsBlock {...documents.props} />
           )
         }
-        votesOnTheWay={data.votes?.status === 'loading'}
+        votesOnTheWay={votesHoldBack}
         votes={
           data.votes === null ? null : (
             <AllVotesBlock
@@ -231,7 +253,8 @@ export function RecordSectionForPerson({
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
   const came = model?.status === 'ready';
-  const answered = came ? model.data.votes?.status !== 'loading' : model?.status !== 'loading';
+  const votesHoldBack = useVotesHoldBack(came ? model.data.votes : null);
+  const answered = came ? !votesHoldBack : model?.status !== 'loading';
   useLayoutEffect(() => {
     if (answered) onAnswered?.(came);
   }, [answered, came, onAnswered]);
