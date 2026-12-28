@@ -307,7 +307,7 @@ describe('buildSearchSections', () => {
     const sections = buildSearchSections(
       resultOf([
         { kind: 'user', user: account },
-        { kind: 'person', person: lee, office: null },
+        { kind: 'person', person: lee, office: null, officeStatus: null },
         { kind: 'office', office: office(1), via: 'name', powerId: null },
       ]),
       deps,
@@ -326,8 +326,8 @@ describe('buildSearchSections', () => {
     const ortiz = person(2);
     const sections = buildSearchSections(
       resultOf([
-        { kind: 'person', person: ortiz, office: null },
-        { kind: 'person', person: lee, office: null },
+        { kind: 'person', person: ortiz, office: null, officeStatus: null },
+        { kind: 'person', person: lee, office: null, officeStatus: null },
       ]),
       deps,
     );
@@ -337,10 +337,44 @@ describe('buildSearchSections', () => {
     ]);
   });
 
+  it('gives a person the office they hold or run for, and no other', () => {
+    const ref = {
+      id: office(1).id,
+      slug: office(1).slug,
+      title: office(1).title,
+      state: office(1).state,
+      jurisdictionName: office(1).jurisdiction.name,
+      retiredAt: null,
+    };
+    const sections = buildSearchSections(
+      resultOf([
+        { kind: 'person', person: lee, office: ref, officeStatus: 'holds' },
+        { kind: 'person', person: person(2), office: ref, officeStatus: 'runs' },
+        // A race that is over, or a term that ended: the answer names the office and no status.
+        { kind: 'person', person: person(3), office: ref, officeStatus: null },
+        { kind: 'person', person: person(4), office: null, officeStatus: null },
+        // An answer from before it said which.
+        {
+          kind: 'person',
+          person: person(5),
+          office: ref,
+        } as unknown as SearchResult['items'][number],
+      ]),
+      deps,
+    );
+    expect(sections.people.map((entry) => entry.office)).toEqual([
+      { office: ref, status: 'holds' },
+      { office: ref, status: 'runs' },
+      null,
+      null,
+      null,
+    ]);
+  });
+
   it('leaves a roster-only person without a link', () => {
     const roster = person(3, { rosterOnly: true });
     const sections = buildSearchSections(
-      resultOf([{ kind: 'person', person: roster, office: null }]),
+      resultOf([{ kind: 'person', person: roster, office: null, officeStatus: null }]),
       deps,
     );
     expect(sections.people[0]?.href).toBeNull();

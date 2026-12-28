@@ -7,6 +7,7 @@ import type {
 } from '@/features/post/view-models/create.types';
 import type { TagPickerProps } from '@/ui/components/tag-picker';
 import { officeRowLine } from '@/ui/present/office-row-parts';
+import { personOfficeLine } from '@/ui/present/person-office-line';
 import { uploadFailureText } from '@/ui/present/upload-failure';
 
 /** A handle as it is written. */
@@ -128,7 +129,12 @@ export function presentTagResult(
         subtitle: officeRowLine(result.office, t, ctx),
       };
     case 'person':
-      return { id: result.person.id, kind: 'person', title: result.person.name, subtitle: null };
+      return {
+        id: result.person.id,
+        kind: 'person',
+        title: result.person.name,
+        subtitle: result.office === undefined ? null : personOfficeLine(result.office, t),
+      };
     case 'user': {
       const handle = AT + result.user.handle;
       const { name } = result.user;

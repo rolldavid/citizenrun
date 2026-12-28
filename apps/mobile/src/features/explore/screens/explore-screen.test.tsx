@@ -1305,11 +1305,18 @@ describe('ExploreScreenView', () => {
         '/c/fixture-candidate-lee',
         '/c/fixture-candidate-ortiz',
       ]);
-      // A row says the person's name and nothing else: no handle, no office, no status.
-      expect(people.map(nameOf)).toEqual(['Fixture Candidate Lee', 'Fixture Candidate Ortiz']);
+      // A row says the person's name and the office they hold or run for: no handle and no status.
+      expect(people.map(nameOf)).toEqual([
+        'Fixture Candidate Lee. Fixture City Council, Ward 3',
+        'Fixture Candidate Ortiz. Running for Fixture County Treasurer',
+      ]);
+
       const [first] = people;
       if (first === undefined) throw new Error('the fixture found a person');
       expect(first.textContent).not.toContain('@');
+      // The office stays on one line.
+      const line = within(first).getByText(/^Fixture City Council/u);
+      expect(window.getComputedStyle(line).textOverflow).toBe('ellipsis');
       // It is a row to open, with no control of its own: Follow is on the person's page.
       expect(within(first).queryAllByRole('button')).toHaveLength(0);
       expect(screen.queryByTestId('explore.search-person-follow')).toBeNull();

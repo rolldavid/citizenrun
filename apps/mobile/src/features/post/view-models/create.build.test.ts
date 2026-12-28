@@ -41,6 +41,10 @@ function person(n: number, changes: Partial<PersonSummary> = {}): PersonSummary 
   };
 }
 
+function found(n: number, changes: Partial<PersonSummary> = {}) {
+  return { person: person(n, changes), office: null };
+}
+
 function idOf(result: TagResult): string {
   switch (result.kind) {
     case 'office':
@@ -54,7 +58,7 @@ function idOf(result: TagResult): string {
 
 describe('mergeTagResults', () => {
   it('orders offices, people, then accounts', () => {
-    const results = mergeTagResults([OFFICE, OTHER_OFFICE], [person(1), person(2)], [USER]);
+    const results = mergeTagResults([OFFICE, OTHER_OFFICE], [found(1), found(2)], [USER]);
     expect(results.map((result) => [result.kind, idOf(result)])).toEqual([
       ['office', OFFICE.id],
       ['office', OTHER_OFFICE.id],
@@ -65,21 +69,21 @@ describe('mergeTagResults', () => {
   });
 
   it('drops a repeated id within a kind', () => {
-    const results = mergeTagResults([OFFICE, OFFICE], [person(1), person(1)], [USER, USER]);
+    const results = mergeTagResults([OFFICE, OFFICE], [found(1), found(1)], [USER, USER]);
     expect(results.map((result) => result.kind)).toEqual(['office', 'person', 'user']);
   });
 
   it('drops a retired person', () => {
     const results = mergeTagResults(
       [],
-      [person(1, { retiredAt: '2026-10-01T00:00:00.000Z' }), person(2)],
+      [found(1, { retiredAt: '2026-10-01T00:00:00.000Z' }), found(2)],
       [],
     );
     expect(results.map(idOf)).toEqual([person(2).id]);
   });
 
   it('drops a roster-only person', () => {
-    const results = mergeTagResults([], [person(1, { rosterOnly: true }), person(2)], []);
+    const results = mergeTagResults([], [found(1, { rosterOnly: true }), found(2)], []);
     expect(results.map(idOf)).toEqual([person(2).id]);
   });
 });

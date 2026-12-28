@@ -5,6 +5,7 @@ import { selectionForOffice } from '../map/office-selection';
 import type {
   CandidacyView,
   Issue,
+  OfficeRef,
   OfficeSummary,
   PersonSummary,
   PostView,
@@ -22,7 +23,7 @@ import {
   fixtureUser,
   fixtureVideoMedia,
 } from '@/lib/view-models/__fixtures__/social';
-import type { OfficeEntry, PersonEntry } from '@/lib/view-models/common.types';
+import type { OfficeEntry, PersonOffice } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
 import type { MapSelection } from '../map/office-map.types';
@@ -41,6 +42,7 @@ import type {
   ExploreSort,
   ExploreViewModel,
   ExploreVisitor,
+  FoundPerson,
 } from './explore.types';
 import {
   FIXTURE_BROKEN_MAP_META,
@@ -274,11 +276,21 @@ const CANDIDATES_UNKNOWN: readonly CandidateCell[] = [
 ];
 
 /** A People row: the person's page; Follow does nothing in a fixture. */
-function personEntryOf(person: PersonSummary): PersonEntry {
-  return { person, href: `/c/${person.slug}`, onToggleFollow: noop };
+function foundPerson(person: PersonSummary, office?: PersonOffice): FoundPerson {
+  return { person, href: `/c/${person.slug}`, onToggleFollow: noop, office: office ?? null };
 }
 
-const PEOPLE: readonly PersonEntry[] = [personEntryOf(LEE), personEntryOf(ORTIZ)];
+function officeRefOf({ id, slug, title, state, jurisdiction }: OfficeSummary): OfficeRef {
+  return { id, slug, title, state, jurisdictionName: jurisdiction.name, retiredAt: null };
+}
+
+const [TREASURER, COUNCIL] = FIXTURE_EXPLORE_OFFICES;
+
+/** The first holds an office, the second runs for one. */
+const PEOPLE: readonly FoundPerson[] = [
+  foundPerson(LEE, COUNCIL && { office: officeRefOf(COUNCIL), status: 'holds' }),
+  foundPerson(ORTIZ, TREASURER && { office: officeRefOf(TREASURER), status: 'runs' }),
+];
 
 /** Three posts for the mixed grid, the second a clip drawn by its poster. */
 const GRID_POSTS: readonly PostView[] = [post(1), post(2, true), post(3)];

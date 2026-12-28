@@ -16,6 +16,7 @@ import type {
   OfficeEntry,
   Paged,
   PersonEntry,
+  PersonOffice,
   UserEntry,
 } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
@@ -67,6 +68,9 @@ export type ExploreCell =
   | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
 
 /** A kind of result the API answers. */
+/** A person among the results, with the office they hold or run for; null where neither is known. */
+export type FoundPerson = PersonEntry & { office: PersonOffice | null };
+
 export type SearchKind = 'offices' | 'people' | 'accounts';
 
 export type ExploreSearch = {
@@ -80,7 +84,7 @@ export type ExploreSearch = {
   answeredText: string | null;
   places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
   offices: readonly OfficeEntry[];
-  people: readonly PersonEntry[]; // SCR-explore: the People rows, in the API's order
+  people: readonly FoundPerson[]; // SCR-explore: the People rows, in the API's order
   users: readonly UserEntry[]; // SCR-explore: the Accounts rows, in the API's order
   /** The kind of each office, person and account in the API's order, so a person can lead the offices. */
   order: readonly SearchKind[];

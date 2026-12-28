@@ -14,6 +14,7 @@ import type {
 } from '@citizenrun/shared/slide';
 import type { ComponentType } from 'react';
 
+import type { PersonOffice } from '@/lib/view-models/common.types';
 import type { PickedMedia } from '@/platform/upload';
 
 import type { SlideDraft, StudioBox } from './slide-draft';
@@ -61,7 +62,7 @@ export type CreateFailure =
 /** One result of the tag picker's search, in the view-model's order: offices, people, accounts. */
 export type TagResult =
   | { kind: 'office'; office: OfficeSummary }
-  | { kind: 'person'; person: PersonSummary }
+  | { kind: 'person'; person: PersonSummary; office?: PersonOffice }
   | { kind: 'user'; user: UserSummary };
 
 /** A tag the person chose: `label` is the office title, the person's name or `@handle`. */

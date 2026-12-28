@@ -1,5 +1,7 @@
 import type { OfficeSummary, PersonSummary, UserSummary } from '@citizenrun/shared';
 
+import type { PersonOffice } from '@/lib/view-models/common.types';
+
 import type { CreateViewModel, TagResult } from './create.types';
 
 // SCR-create: the pure parts of the tag picker. No React, no clock, no wording.
@@ -16,7 +18,7 @@ export function tagQueryOf(raw: string): string {
 /** The tag picker's rows: offices, then people, then accounts, each in API order, de-duplicated by kind and id. */
 export function mergeTagResults(
   offices: readonly OfficeSummary[],
-  people: readonly PersonSummary[],
+  people: readonly { person: PersonSummary; office: PersonOffice | null }[],
   users: readonly UserSummary[],
 ): CreateViewModel['tagPicker']['results'] {
   const seen = new Set<string>();
@@ -27,10 +29,14 @@ export function mergeTagResults(
     results.push(result);
   };
   for (const office of offices) add(`office:${office.id}`, { kind: 'office', office });
-  for (const person of people) {
+  for (const { person, office } of people) {
     // E-EXP-04 already leaves out roster-only and retired people; they are never tagged.
     if (person.rosterOnly || person.retiredAt !== null) continue;
-    add(`person:${person.id}`, { kind: 'person', person });
+    add(`person:${person.id}`, {
+      kind: 'person',
+      person,
+      ...(office === null ? {} : { office }),
+    });
   }
   for (const user of users) add(`user:${user.id}`, { kind: 'user', user });
   return results;

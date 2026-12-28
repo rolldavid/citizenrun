@@ -1,9 +1,9 @@
 import { assertNever, nameMatch } from '@citizenrun/shared';
 
-import type { OfficeEntry, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
+import type { OfficeEntry, UserEntry } from '@/lib/view-models/common.types';
 import { navigateTo } from '@/lib/navigation';
 
-import type { ExploreSearch, SearchKind } from '../view-models/explore.types';
+import type { ExploreSearch, FoundPerson, SearchKind } from '../view-models/explore.types';
 
 // The rows a search shows, in their order. The list draws them, and Enter in the field opens the first.
 
@@ -14,7 +14,7 @@ export type SearchRow =
   | { kind: 'head'; id: SearchHead; again: number }
   | { kind: 'place'; id: string; label: string }
   | { kind: 'office'; entry: OfficeEntry }
-  | { kind: 'person'; entry: PersonEntry }
+  | { kind: 'person'; entry: FoundPerson }
   | { kind: 'account'; entry: UserEntry };
 
 const HEADS: readonly SearchHead[] = ['places', 'offices', 'people', 'accounts'];

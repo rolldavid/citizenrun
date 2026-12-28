@@ -1,6 +1,8 @@
-import type { OfficeSummary, PersonSummary, SearchResult, UserSummary } from '@citizenrun/shared';
+import type { OfficeSummary, SearchResult, UserSummary } from '@citizenrun/shared';
 import { useSearch } from '@citizenrun/shared/api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { personOfficeOf } from '@/lib/view-models/person-office';
 
 import {
   mergeTagResults,
@@ -41,8 +43,10 @@ function officesOf(items: SearchResult['items']): OfficeSummary[] {
   return items.flatMap((item) => (item.kind === 'office' ? [item.office] : []));
 }
 
-function peopleOf(items: SearchResult['items']): PersonSummary[] {
-  return items.flatMap((item) => (item.kind === 'person' ? [item.person] : []));
+function peopleOf(items: SearchResult['items']): Parameters<typeof mergeTagResults>[1] {
+  return items.flatMap((item) =>
+    item.kind === 'person' ? [{ person: item.person, office: personOfficeOf(item) }] : [],
+  );
 }
 
 function usersOf(items: SearchResult['items']): UserSummary[] {

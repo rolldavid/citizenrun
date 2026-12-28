@@ -16,6 +16,7 @@ import type { OfficeToggles, RunOffice } from '@/features/office';
 import type { PendingAction } from '@/lib/pending-action';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { OfficeEntry, Paged, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
+import { personOfficeOf } from '@/lib/view-models/person-office';
 import { runStateFor } from '@/lib/view-models/run-state';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
@@ -32,6 +33,7 @@ import type {
   ExploreMapSheet,
   ExploreSearch,
   ExploreSort,
+  FoundPerson,
   SearchKind,
 } from './explore.types';
 
@@ -257,19 +259,21 @@ export function buildSearchSections(
   },
 ): Pick<ExploreSearch, 'offices' | 'people' | 'users' | 'order'> {
   const offices: OfficeEntry[] = [];
-  const people: PersonEntry[] = [];
+  const people: FoundPerson[] = [];
   const users: UserEntry[] = [];
   const order: SearchKind[] = [];
   for (const item of result.items) {
-    // Each kind keeps the API's order; a kind this build does not know is dropped. A person
-    // item's office has no place in a PersonEntry and is not carried.
+    // Each kind keeps the API's order; a kind this build does not know is dropped.
     switch (item.kind) {
       case 'office':
         offices.push(deps.office(item.office));
         order.push('offices');
         break;
       case 'person':
-        people.push(toPersonEntry(item.person, deps.onToggleFollowPerson));
+        people.push({
+          ...toPersonEntry(item.person, deps.onToggleFollowPerson),
+          office: personOfficeOf(item),
+        });
         order.push('people');
         break;
       case 'user':

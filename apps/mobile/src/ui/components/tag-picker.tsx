@@ -7,6 +7,7 @@ import { size, space } from '@/ui/tokens';
 
 import { Checkbox } from './checkbox';
 import { Chip } from './chip';
+import { useLargerText } from './crowded-beside';
 import { SearchField } from './search-field';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
@@ -78,6 +79,7 @@ export function TagPicker({
   const { t } = useTranslation('common');
   const chosenIds = new Set(chosen.map((tag) => tag.id));
   const full = chosen.length >= max;
+  const larger = useLargerText();
 
   return (
     <View>
@@ -147,7 +149,12 @@ export function TagPicker({
                       <View style={WORDS}>
                         <Text role="label">{result.title}</Text>
                         {result.subtitle === null ? null : (
-                          <Text role="caption" tone="secondary">
+                          // A person's office stays on one line, as in a list of people.
+                          <Text
+                            role="caption"
+                            tone="secondary"
+                            {...(result.kind === 'person' && !larger ? { numberOfLines: 1 } : {})}
+                          >
                             {result.subtitle}
                           </Text>
                         )}

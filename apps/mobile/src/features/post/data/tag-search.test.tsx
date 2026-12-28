@@ -71,7 +71,7 @@ function peopleOf(...people: PersonSummary[]): SearchResult {
     searchId: null,
     intent: 'name',
     powers: [],
-    items: people.map((person) => ({ kind: 'person', person, office: null })),
+    items: people.map((person) => ({ kind: 'person', person, office: null, officeStatus: null })),
   };
 }
 
@@ -170,6 +170,38 @@ describe('the tag search', () => {
     await advance(300);
     expect(hook.result.current.status).toBe('ready');
     expect(hook.result.current.results).toEqual([{ kind: 'person', person: LEE }]);
+  });
+
+  it('a person comes with the office they hold or run for, and with no other', async () => {
+    const office = {
+      id: OFFICE_A.id,
+      slug: OFFICE_A.slug,
+      title: OFFICE_A.title,
+      state: OFFICE_A.state,
+      jurisdictionName: OFFICE_A.jurisdiction.name,
+      retiredAt: null,
+    };
+    const past = { ...LEE, id: '01890000-0000-7000-8000-000000000924' };
+    searchRoute((query) =>
+      query.type === 'person'
+        ? json(200, {
+            ...peopleOf(),
+            items: [
+              { kind: 'person', person: LEE, office, officeStatus: 'holds' },
+              { kind: 'person', person: past, office, officeStatus: null },
+            ],
+          })
+        : json(200, officesOf()),
+    );
+    const hook = renderHookWithClient(() => useTagSearch());
+    act(() => {
+      hook.result.current.onQueryChange('lee');
+    });
+    await advance(300);
+    expect(hook.result.current.results).toEqual([
+      { kind: 'person', person: LEE, office: { office, status: 'holds' } },
+      { kind: 'person', person: past },
+    ]);
   });
 
   it('waits for the last keystroke', async () => {

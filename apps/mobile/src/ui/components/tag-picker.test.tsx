@@ -65,6 +65,19 @@ function nameOf(result: TagPickerProps['results'][number]): string {
 }
 
 describe('TagPicker', () => {
+  it("keeps a person's line on one line, and wraps it with larger text", () => {
+    const props = ALL.longTitles;
+    for (const scale of [1, 1.3]) {
+      draw(props, { textScale: scale });
+      for (const result of props.results) {
+        const line = window.getComputedStyle(screen.getByText(result.subtitle ?? ''));
+        expect(line.textOverflow === 'ellipsis', `${result.kind} ${String(scale)}`).toBe(
+          result.kind === 'person' && scale === 1,
+        );
+      }
+    }
+  });
+
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');

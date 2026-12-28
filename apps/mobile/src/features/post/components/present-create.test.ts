@@ -196,6 +196,27 @@ describe('tags', () => {
     expect(results[0]?.id).toBe(first?.kind === 'office' ? first.office.id : null);
   });
 
+  it('a person is their name and the office they hold or run for, where that is known', () => {
+    const [, lee] = fixtures.createTagPickerPeople.tagPicker.results;
+    if (lee?.kind !== 'person') throw new Error('the second result is a person');
+    expect(presentTagResult(lee, t, CTX).subtitle).toBeNull();
+    const office = {
+      id: '01890000-0000-7000-8000-000000000911',
+      slug: 'zz-fixture-wren-county-treasurer',
+      title: 'County Treasurer',
+      state: 'ZZ',
+      jurisdictionName: 'Fixture Wren County',
+      retiredAt: null,
+    };
+    const subtitles = (['holds', 'runs'] as const).map(
+      (status) => presentTagResult({ ...lee, office: { office, status } }, t, CTX).subtitle,
+    );
+    expect(subtitles).toEqual([
+      'County Treasurer · Fixture Wren County',
+      'Running for County Treasurer · Fixture Wren County',
+    ]);
+  });
+
   it('an account with no name is known by its handle alone', () => {
     const user = fixtures.createTagPicker.tagPicker.results[2];
     if (user?.kind !== 'user') throw new Error('the third result is an account');
