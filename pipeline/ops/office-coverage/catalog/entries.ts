@@ -1610,6 +1610,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     [
       'OfficeDetail#lastBallot.electionDate',
       'OfficeDetail#lastBallot.electionDateMeta',
+      'OfficeDetail#lastBallot.otherDateMetas[]',
       'OfficeDetail#lastBallot.peopleCount',
       'OfficeDetail#lastBallot.people[].candidacyId',
       'OfficeDetail#lastBallot.people[].party',

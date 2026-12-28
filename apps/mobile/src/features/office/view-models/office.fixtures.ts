@@ -2341,6 +2341,7 @@ export const officeLastBallot: OfficeViewModel = ready(
         ranOnBallot(75, 'Fixture Candidate Ennis', 'democratic'),
         ranOnBallot(76, 'Fixture Candidate Frye', 'republican'),
       ],
+      otherDateMetas: [],
       peopleCount: 6,
     },
   }),
