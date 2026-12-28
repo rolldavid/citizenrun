@@ -17,7 +17,7 @@ import { Text } from '@/ui/components/text';
 import { useKeptForm } from '@/ui/components/use-kept-form';
 import { presentOfficeRow } from '@/ui/present/present-office-row';
 import { presentPersonRow } from '@/ui/present/present-person-row';
-import { rule, size, space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import type { FollowListEntry, FollowListViewModel } from '../view-models/user-profile.types';
 
@@ -36,20 +36,21 @@ const AT = '@';
 
 // The dialog has no height of its own: the list in it takes seven rows' room and gives way in a
 // short window.
-// The list draws its focus ring inside its own edge, so it stands that much wider than the title
-// and its rows stay in line with it.
-const RING = rule.focus + rule.focusGap;
+// The list cuts what its rows draw past its edge, so it stands wider than the title by the reach of
+// a row's shadow, and its rows stay in line with the title.
+const ROOM = space.x4;
 const DIALOG_LIST: ViewStyle = {
   height: size.listRowMin * 7,
   flexShrink: 1,
   minHeight: 0,
-  marginHorizontal: -RING,
+  marginHorizontal: -ROOM,
 };
-const SHEET_LIST: ViewStyle = { flex: 1, minHeight: 0, marginHorizontal: -RING };
-const CAPPED: ViewStyle = { paddingVertical: space.x4 };
+const SHEET_LIST: ViewStyle = { flex: 1, minHeight: 0, marginHorizontal: -ROOM };
+const BESIDE: ViewStyle = { paddingHorizontal: ROOM };
+const CAPPED: ViewStyle = { ...BESIDE, paddingVertical: space.x4 };
 // Each row stands a step from the next, and clear of the ring the list draws while it has the
 // keyboard's focus.
-const ROW: ViewStyle = { paddingHorizontal: RING, paddingVertical: space.x2 / 2 };
+const ROW: ViewStyle = { paddingHorizontal: ROOM, paddingVertical: space.x2 / 2 };
 const FULL = ['full'] as const;
 
 function keyOf(item: FollowListEntry): string {
@@ -150,14 +151,16 @@ export function FollowListSheet({ list, t, ctx }: FollowListSheetProps): JSX.Ele
       keyOf={keyOf}
       typeOf={(item) => item.kind}
       loadingShape="row"
-      inset={RING}
+      inset={ROOM}
       // The list draws its empty state only while it is ready: a list that ended with nothing is that.
       status={none ? 'ready' : status}
       empty={
-        <EmptyState
-          art="none"
-          title={followers ? t('profile:followers.none') : t('profile:following.none')}
-        />
+        <View style={BESIDE}>
+          <EmptyState
+            art="none"
+            title={followers ? t('profile:followers.none') : t('profile:following.none')}
+          />
+        </View>
       }
       end={
         shown.capped ? (
