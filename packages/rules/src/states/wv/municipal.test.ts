@@ -18,8 +18,11 @@ import {
   WV_MUNI_CHARLESTON_GENERAL,
   WV_MUNI_LOCAL_DATE,
   WV_MUNI_LOCAL_FILING,
+  WV_MUNI_MORGANTOWN,
+  WV_MUNI_MORGANTOWN_FILING,
   WV_MUNI_RUN_PLAN_FROM,
   WV_MUNI_RUN_PLAN_TYPES,
+  morgantownFilingPeriod,
   wvMunicipalFilingPeriod,
   wvMunicipalPart,
 } from './municipal.ts';
@@ -126,6 +129,49 @@ describe('West Virginia municipal family', () => {
     ).toEqual([['2030-11-05', 'general']]);
     expect(rules.contests({ office: charlestonMayor, year: 2027 })).toEqual([]);
     expect(rules.contests({ office: charlestonMayor, year: 2028 })).toEqual([]);
+  });
+
+  it('computes Morgantown odd wards on 27 April 2027 with petitions opening 4 January and closing 8 February', () => {
+    expect(morgantownFilingPeriod(2027)).toEqual({ opens: '2027-01-04', closes: '2027-02-08' });
+    for (const ward of [1, 3, 5, 7]) {
+      const wardOffice = office({
+        templateKey: 'morgantown-council-ward',
+        officeTypeId: 'city-council',
+        districtKey: `ward:census:225856:ward-${String(ward)}`,
+        schedule: WV_MUNI_MORGANTOWN,
+        trackSet: WV_MUNI_MORGANTOWN_FILING,
+        partisan: false,
+      });
+      const contests2027 = rules.contests({ office: wardOffice, year: 2027 });
+      expect(contests2027.map((c) => [c.date, c.kind, c.electsOutright])).toEqual([
+        ['2027-04-27', 'general', true],
+      ]);
+      expect(rules.contests({ office: wardOffice, year: 2029 })).toEqual([]);
+      const tracks = rules.filingTracks({
+        office: wardOffice,
+        contest: { date: '2027-04-27', kind: 'general', party: null },
+      });
+      expect(tracks).toHaveLength(1);
+      expect(tracks[0]?.opensOn?.value).toBe('2027-01-04');
+      expect(tracks[0]?.closesOn.value).toBe('2027-02-08');
+      expect(tracks[0]?.petitionOpens?.value).toBe('2027-01-04');
+      expect(tracks[0]?.petitionDue?.value).toBe('2027-02-08');
+      expect(tracks[0]?.whereToFile?.value).toBe('Morgantown City Clerk');
+    }
+    for (const ward of [2, 4, 6]) {
+      const wardOffice = office({
+        templateKey: 'morgantown-council-ward',
+        officeTypeId: 'city-council',
+        districtKey: `ward:census:225856:ward-${String(ward)}`,
+        schedule: WV_MUNI_MORGANTOWN,
+        trackSet: WV_MUNI_MORGANTOWN_FILING,
+        partisan: false,
+      });
+      expect(rules.contests({ office: wardOffice, year: 2027 })).toEqual([]);
+      expect(
+        rules.contests({ office: wardOffice, year: 2029 }).map((c) => [c.date, c.kind]),
+      ).toEqual([['2029-04-24', 'general']]);
+    }
   });
 
   it('computes the January general-law filing window for spring and June municipal elections', () => {

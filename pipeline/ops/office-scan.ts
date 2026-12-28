@@ -70,8 +70,19 @@ import {
   yieldDiagnostics,
 } from './collection/learning.ts';
 import type { Outcome } from './collection/learning.ts';
-import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
+import { ORDER_KEY, OrderSchema, attachEndedTerms } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
+import {
+  ENDED_TERMS_KEY,
+  EndedTermsReportSchema,
+  endedTerms,
+  endedTermsMarkdown,
+  partDayStart,
+  resolveEndedTermStart,
+  summarizeEndedTerms,
+} from './collection/ended-terms.ts';
+import type { EndedTermInput } from './collection/ended-terms.ts';
+import type { TermStartRule } from '../templates/schema.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
 import {
@@ -132,6 +143,7 @@ const placeSchema = z.object({
     .regex(/^\d{6}$/)
     .nullable(),
   state: z.string().regex(/^[A-Z]{2}$/),
+  population: z.number().int().min(0).nullable().optional(),
 });
 const linkProof = z
   .object({
@@ -201,6 +213,7 @@ const holderSchema = officeKey.extend({
         .object({
           source_url: z.string().nullish(),
           checked_at: z.string().nullish(),
+          stated_on: z.string().nullish(),
           derived: z.object({ rule: z.string() }).nullish(),
         })
         .optional(),
@@ -212,6 +225,14 @@ const resultSchema = officeKey.extend({
   certified: z.boolean(),
   kind: z.string(),
   margin_votes: z.number().nullable(),
+  total_votes: z.number().int().nonnegative().nullable().optional(),
+  winner_votes: z.number().int().nonnegative().nullable().optional(),
+  takes_office_on: IsoDateSchema.nullable().optional(),
+  takes_office_basis: z.string().nullable().optional(),
+  candidates: z
+    .array(z.object({ winner: z.boolean() }))
+    .nullable()
+    .optional(),
 });
 
 type Office = {
@@ -258,6 +279,7 @@ export function rankUnits(
   linkLosses: ReadonlyMap<string, string | null> = new Map(),
   oldest: ReadonlyMap<string, string> = new Map(),
   cooledUnits: ReadonlySet<string> = new Set(),
+  endedTermUnits: ReadonlySet<string> = new Set(),
 ): string[] {
   // Merge before sorting and capping. Do not change the underlying roster gap counts.
   const candidates = new Map(rows.map((row) => [row.unit, row]));
@@ -267,10 +289,16 @@ export function rankUnits(
     else if (closing && (!row.closing || closing < row.closing))
       candidates.set(unit, { ...row, closing });
   }
+  for (const unit of endedTermUnits) {
+    if (!candidates.has(unit)) {
+      candidates.set(unit, { unit, closing: null, missing: 0, page: false });
+    }
+  }
   return [...candidates.values()]
     .sort(
       (a, b) =>
         (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
+        Number(endedTermUnits.has(b.unit)) - Number(endedTermUnits.has(a.unit)) ||
         Number(linkLosses.has(b.unit)) - Number(linkLosses.has(a.unit)) ||
         Number(cooledUnits.has(a.unit)) - Number(cooledUnits.has(b.unit)) ||
         (oldest.get(a.unit) ?? '9999-12-31').localeCompare(oldest.get(b.unit) ?? '9999-12-31') ||
@@ -282,11 +310,19 @@ export function rankUnits(
     .slice(0, 2000)
     .map((r) => r.unit);
 }
+export type ScanOfficesOptions = {
+  /** Stage 10a term-start rules keyed by office slug (`resolveTermStarts`). */
+  readonly termStarts?: ReadonlyMap<string, TermStartRule>;
+  /** Stated single-seat vacancies keyed by office slug (`effective_on` ISO date). */
+  readonly vacantOffices?: ReadonlyMap<string, string>;
+};
+
 export async function scanOffices(
   bucket: DataBucket,
   version: string,
   day: string,
   assignments?: HolderSignals,
+  opts: ScanOfficesOptions = {},
 ) {
   const today = IsoDateSchema.parse(day);
   const through = new Date(Date.parse(today) + 60 * 86400000).toISOString().slice(0, 10);
@@ -400,13 +436,39 @@ export async function scanOffices(
     independent = new Set<string>(),
     powers = new Set<string>(),
     margins = new Set<string>();
+  const lastTermEndByOffice = new Map<string, string>();
+  const currentHolderByOffice = new Map<string, { since: string | null; listDay: string | null }>();
   for await (const h of rows('officeholders', holderSchema)) {
+    const endDay =
+      h.term_end && h.until
+        ? h.term_end > h.until
+          ? h.term_end
+          : h.until
+        : (h.term_end ?? h.until ?? null);
+    if (endDay !== null) {
+      const priorEnd = lastTermEndByOffice.get(h.office_key);
+      if (priorEnd === undefined || endDay > priorEnd) {
+        lastTermEndByOffice.set(h.office_key, endDay);
+      }
+    }
     if ((h.since !== null && h.since > today) || (h.until !== null && h.until < today)) continue;
     const office = offices.get(h.office_key);
     if (!office) throw new Error('Unresolved holding');
     const state = places.get(office.unit)?.state;
     if (!state) throw new Error('Unresolved holding jurisdiction');
     assignments?.holder(h, office.type.startsWith('us-') ? 'federal' : state);
+    const listDay = partDayStart(h.field_meta?.person?.stated_on);
+    const prevHolder = currentHolderByOffice.get(h.office_key);
+    if (!prevHolder) {
+      currentHolderByOffice.set(h.office_key, { since: h.since, listDay });
+    } else {
+      if (h.since !== null && (prevHolder.since === null || h.since > prevHolder.since)) {
+        prevHolder.since = h.since;
+      }
+      if (listDay !== null && (prevHolder.listDay === null || listDay > prevHolder.listDay)) {
+        prevHolder.listDay = listDay;
+      }
+    }
     const roster = holders.get(h.office_key) ?? new Map<string, HolderEvidence>();
     holders.set(h.office_key, roster);
     const person = h.field_meta?.person;
@@ -439,8 +501,45 @@ export async function scanOffices(
     if (office && /^https?:[/][/]/u.test(p.source_url ?? '') && p.quote?.trim())
       office.attributes |= bit('citedAuthority');
   }
+  type ResultVoteSummary = {
+    readonly date: string;
+    readonly certified: boolean;
+    readonly kind: string;
+    readonly winners: number;
+    readonly majority: boolean | null;
+    readonly takesOfficeOn: string | null;
+  };
+  const resultsByOffice = new Map<string, ResultVoteSummary[]>();
   const resultsMeasured = pin.manifest.files.some((f) => f.name === 'results');
   for await (const r of rows('results', resultSchema, { optional: true })) {
+    if (r.election_date <= today) {
+      const winners =
+        r.candidates !== undefined && r.candidates !== null
+          ? r.candidates.filter((c) => c.winner).length
+          : r.winner_votes !== undefined && r.winner_votes !== null && r.winner_votes > 0
+            ? 1
+            : 0;
+      const majority =
+        r.total_votes !== undefined &&
+        r.total_votes !== null &&
+        r.total_votes > 0 &&
+        r.winner_votes !== undefined &&
+        r.winner_votes !== null
+          ? r.winner_votes * 2 > r.total_votes
+          : null;
+      const takesOfficeOn =
+        r.takes_office_basis === 'cited_term_start' && r.takes_office_on ? r.takes_office_on : null;
+      const list = resultsByOffice.get(r.office_key) ?? [];
+      list.push({
+        date: r.election_date,
+        certified: r.certified,
+        kind: r.kind,
+        winners,
+        majority,
+        takesOfficeOn,
+      });
+      resultsByOffice.set(r.office_key, list);
+    }
     if (
       r.certified &&
       r.election_date <= today &&
@@ -457,6 +556,7 @@ export async function scanOffices(
   }
   const calendar = calendarClaims(day);
   const claims = new Map<string, Map<string, CalendarClaims>>();
+  const electionsByOffice = new Map<string, { readonly date: string; readonly kind: string }[]>();
   const elections = new Map<
     string,
     { office: Office; date: string; cycle: ReturnType<typeof calendar.election> }
@@ -466,6 +566,11 @@ export async function scanOffices(
     if (!office || elections.has(e.source_key)) throw new Error('Unresolved election');
     elections.set(e.source_key, { office, date: e.election_date, cycle: calendar.election(e) });
     if (e.election_date >= today) office.next = true;
+    if (e.election_date <= today) {
+      const list = electionsByOffice.get(e.office_key) ?? [];
+      list.push({ date: e.election_date, kind: e.kind });
+      electionsByOffice.set(e.office_key, list);
+    }
   }
   for await (const t of rows('filing_tracks', BFilingTrackSchema)) {
     const election = elections.get(t.election_key);
@@ -602,6 +707,91 @@ export async function scanOffices(
       Number(!powers.has(slug));
     units.set(o.unit, g);
   }
+  const endedInputs: EndedTermInput[] = [];
+  const isRunoffKind = (kind: string) => kind === 'general_runoff' || kind === 'primary_runoff';
+  const resultRank = (r: ResultVoteSummary) =>
+    (r.certified ? 4 : 0) +
+    (r.kind === 'general' ||
+    r.kind === 'general_runoff' ||
+    r.kind === 'special' ||
+    r.kind === 'retention'
+      ? 2
+      : 0) +
+    (r.winners === 1 ? 1 : 0);
+  for (const [slug, o] of offices) {
+    if (o.placeholder || o.seats !== 1) continue;
+    const place = places.get(o.unit);
+    if (!place || !/^[A-Z]{2}$/u.test(place.state)) continue;
+    const officeElections = electionsByOffice.get(slug) ?? [];
+    const officeResults = resultsByOffice.get(slug) ?? [];
+    const allVotes: { readonly date: string; readonly kind: string }[] = [
+      ...officeElections,
+      ...officeResults.map((r) => ({ date: r.date, kind: r.kind })),
+    ];
+    let latestPrimaryOrRegular: string | null = null;
+    let latestRunoff: string | null = null;
+    for (const v of allVotes) {
+      if (isRunoffKind(v.kind)) {
+        if (latestRunoff === null || v.date > latestRunoff) latestRunoff = v.date;
+      } else if (latestPrimaryOrRegular === null || v.date > latestPrimaryOrRegular) {
+        latestPrimaryOrRegular = v.date;
+      }
+    }
+    const bestResultOn = (voteDate: string | null): ResultVoteSummary | null => {
+      if (voteDate === null) return null;
+      const matching = officeResults.filter((r) => r.date === voteDate);
+      if (matching.length === 0) return null;
+      return matching.sort((a, b) => resultRank(b) - resultRank(a))[0] ?? null;
+    };
+    let lastVote = latestPrimaryOrRegular;
+    let secondVote: string | null = null;
+    if (latestRunoff !== null) {
+      const runoffResult = bestResultOn(latestRunoff);
+      if (lastVote === null || latestRunoff <= lastVote) {
+        if (lastVote === null) lastVote = latestRunoff;
+      } else if (runoffResult !== null) {
+        lastVote = latestRunoff;
+      } else {
+        secondVote = latestRunoff;
+      }
+    }
+    const latestResult = bestResultOn(lastVote);
+    const firstDay = resolveEndedTermStart(opts.termStarts?.get(slug) ?? null, lastVote, {
+      fallbackTakesOfficeOn: latestResult?.takesOfficeOn ?? null,
+    });
+    endedInputs.push({
+      officeKey: slug,
+      state: place.state,
+      officeType: o.type,
+      population: place.population ?? 0,
+      seats: o.seats,
+      lastVote,
+      firstDay,
+      lastTermEnd: lastTermEndByOffice.get(slug) ?? null,
+      holder: currentHolderByOffice.get(slug) ?? null,
+      result:
+        latestResult === null
+          ? null
+          : {
+              certified: latestResult.certified,
+              kind: latestResult.kind,
+              winners: latestResult.winners,
+              majority: latestResult.majority,
+            },
+      secondVote,
+      vacantSince: opts.vacantOffices?.get(slug) ?? null,
+    });
+  }
+  const endedTermsRows = endedTerms(endedInputs, today);
+  const endedTermsReport = summarizeEndedTerms(endedTermsRows, today, version);
+  const endedTermUnitsByState = new Map<string, Set<string>>();
+  for (const row of endedTermsRows) {
+    const office = offices.get(row.officeKey);
+    if (!office) continue;
+    const set = endedTermUnitsByState.get(row.state) ?? new Set<string>();
+    set.add(office.unit);
+    endedTermUnitsByState.set(row.state, set);
+  }
   if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
     throw new Error('Office scan edition changed');
   return {
@@ -619,6 +809,9 @@ export async function scanOffices(
     proofs,
     observations,
     resultsMeasured,
+    endedTerms: endedTermsRows,
+    endedTermsReport,
+    endedTermUnitsByState,
   };
 }
 
@@ -695,6 +888,8 @@ export async function publishPriorities(
   opts: {
     readonly dispatchBudget?: number;
     readonly parserUpdatedOn?: string | Readonly<Record<string, string>>;
+    readonly termStarts?: ReadonlyMap<string, TermStartRule>;
+    readonly vacantOffices?: ReadonlyMap<string, string>;
   } = {},
 ) {
   const { bucket } = ctx;
@@ -712,7 +907,13 @@ export async function publishPriorities(
     payClaims,
     publishedAt,
     resultsMeasured,
-  } = await scanOffices(bucket, version, day, assignments);
+    endedTerms: endedTermsRows,
+    endedTermsReport,
+    endedTermUnitsByState,
+  } = await scanOffices(bucket, version, day, assignments, {
+    ...(opts.termStarts !== undefined ? { termStarts: opts.termStarts } : {}),
+    ...(opts.vacantOffices !== undefined ? { vacantOffices: opts.vacantOffices } : {}),
+  });
   if (!resultsMeasured) {
     ctx.log.warn('office_scan.results_not_measured', { version });
   }
@@ -958,6 +1159,7 @@ export async function publishPriorities(
       linkLosses,
       rostersDue,
       stateCooledUnits,
+      endedTermUnitsByState.get(code),
     );
     await bucket.putJson(
       priorityKey(code),
@@ -1001,7 +1203,10 @@ export async function publishPriorities(
     repairNeededMethods,
   });
   const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
-  const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
+  const prioritizedOrder = attachEndedTerms(
+    orderWorkBySchedule(order, nationalSchedule),
+    endedTermsRows,
+  );
   if (prioritizedOrder.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
@@ -1012,9 +1217,26 @@ export async function publishPriorities(
       lines.push('', 'Workflow order unavailable. Existing jobs keep their default order.');
     }
   }
+  if (endedTermsReport.totals.total > 0) {
+    ctx.log.info('collection.ended_terms', {
+      version,
+      day,
+      totals: endedTermsReport.totals,
+      byState: endedTermsReport.byState,
+    });
+    try {
+      const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+      if (active?.version === version) {
+        await bucket.putJson(ENDED_TERMS_KEY, endedTermsReport, EndedTermsReportSchema);
+      }
+    } catch {
+      ctx.log.warn('collection.ended_terms_unavailable');
+    }
+  }
   const federal = states.get('US');
   if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
+  lines.push(...endedTermsMarkdown(endedTermsReport));
   lines.push('', ...seatSummary(seats), '', typeBreakdown(types));
   lines.push(
     '',

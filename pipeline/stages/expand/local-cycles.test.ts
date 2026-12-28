@@ -681,4 +681,9 @@ describe('mergeCycles', () => {
     expect(burlington5?.every).toBe(2);
     expect(burlington5?.quote).toContain('2-year unexpired term');
   });
+
+  it('parses data/local-cycles/sd.yaml cleanly without emitting unconfirmed 2027 municipal votes', async () => {
+    const sdRows = await readLocalCycles('SD');
+    expect(sdRows).toEqual([]);
+  });
 });

@@ -18,7 +18,7 @@ government_types:
       - key: municipal-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^(?!Charleston city$)'
+          name_pattern: '^(?!(?:Charleston|Morgantown) city$)'
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -694,3 +694,113 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: https://www.charlestonwv.gov/government/city-council
+      - key: morgantown-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Morgantown city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.morgantownwv.gov/157/Election-Information
+            quote: 'The next Morgantown City Council Election takes place on April 27, 2027. Wards 1, 3, 5, and 7 are up for election; council has seven ward seats elected citywide, and the council selects the mayor from its members for a one-year term.'
+            citation: 'Morgantown City Charter; City of Morgantown Election Information'
+          label_pattern: 'Ward {n}'
+        body_size:
+          value: 7
+          source_url: https://www.morgantownwv.gov/157/Election-Information
+          quote: 'Morgantown City Council consists of seven ward council members elected citywide, with the mayor selected by council.'
+          citation: 'Morgantown City Charter; City of Morgantown Election Information'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.morgantownwv.gov/157/Election-Information
+          quote: 'Council members elected in April take office on July 1.'
+          citation: 'Morgantown City Charter; Morgantown Ordinance 2026-20'
+        schedule: wv_muni_morgantown
+        track_set: wv_muni_morgantown_filing
+        partisan:
+          value: false
+          source_url: https://www.morgantownwv.gov/157/Election-Information
+          quote: 'Morgantown municipal elections are nonpartisan.'
+          citation: 'Morgantown City Charter'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/8A-7-1/'
+            quote: '(a) The governing body of a municipality or a county may regulate land use within its jurisdiction by:'
+            citation: 'W. Va. Code § 8A-7-1(a); council members sit on the governing body, § 8-5-7(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/8-12-13/'
+            quote: '(c) The governing body of every municipality shall have plenary power and authority by ordinance or a code of ordinances to adopt such state building code promulgated by the State Fire Commission.'
+            citation: 'W. Va. Code § 8-12-13(c); council members sit on the governing body, § 8-5-7(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/11-8-6d/'
+            quote: 'The governing body of a municipality is hereby authorized to lay not in excess of the following maximum levies, for the purposes specified, and in the following order:'
+            citation: 'W. Va. Code § 11-8-6d; council members sit on the governing body, § 8-5-7(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/8-5-12/'
+            quote: '(a) Notwithstanding any charter provision to the contrary, the governing body of every municipality shall by ordinance fix or cause to be fixed the salary or compensation of every municipal officer and employee'
+            citation: 'W. Va. Code § 8-5-12(a); council members sit on the governing body, § 8-5-7(a)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/24-2-4b/'
+            quote: 'The rates and charges shall be adopted by the electric, natural gas, telephone cooperative, or political subdivision’s governing board or body and, in the case of the municipally operated public utility, by municipal ordinance to be effective not sooner than 45 days after adoption.'
+            citation: 'W. Va. Code § 24-2-4b(b); council members sit on the governing body, § 8-5-7(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/8-12-5/'
+            quote: '(1) To lay off, establish, construct, open, alter, curb, recurb, pave or repave and keep in good repair, or vacate, discontinue and close, streets, avenues, roads, alleys, ways, sidewalks, drains and gutters, for the use of the public, and to improve and light the same'
+            citation: 'W. Va. Code § 8-12-5(1); governing body, § 8-12-5 (opening paragraph); council members sit on the governing body, § 8-5-7(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/8-14-1/'
+            quote: 'Every municipality shall have plenary power and authority to protect persons and property within the municipality and preserve law and order therein, and, for this purpose, to provide for, establish, equip and maintain a police force or department.'
+            citation: "W. Va. Code § 8-14-1; the governing body's ordinances, § 8-11-1(a)"
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/8-12-5/'
+            quote: '(39) To establish and maintain a public health unit in accordance with the provisions of section two, article two, chapter sixteen of this code, which unit shall exercise its powers and perform its duties subject to the supervision and control of the West Virginia Board of Health and State Bureau for Public Health;'
+            citation: 'W. Va. Code § 8-12-5(39); governing body, § 8-12-5 (opening paragraph); council members sit on the governing body, § 8-5-7(a)'
+          - power: 'public-hospital-governance'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/8-12-5/'
+            quote: '(40) To establish, construct, acquire, maintain and operate hospitals, sanitarians and dispensaries;'
+            citation: 'W. Va. Code § 8-12-5(40); governing body, § 8-12-5 (opening paragraph); council members sit on the governing body, § 8-5-7(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/8-5-17/'
+            quote: 'All elections ordered and held by a municipality under the provisions of this chapter shall be canvassed by the governing body of such municipality.'
+            citation: 'W. Va. Code § 8-5-17; council members sit on the governing body, § 8-5-7(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the municipality, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+          - kind: registered_voter
+            value: qualified voter entitled to vote for members of the municipality's governing body, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.morgantownwv.gov/157/Election-Information

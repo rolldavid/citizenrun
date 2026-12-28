@@ -260,6 +260,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'cambridge-council': OTHER_COUNCIL,
   'lowell-council-at-large': OTHER_COUNCIL,
   'lowell-council-district': OTHER_COUNCIL,
+  'somerville-council-at-large': OTHER_COUNCIL,
+  'somerville-council-ward': OTHER_COUNCIL,
   'city-council': [
     ['zoning-land-use', 2],
     ['property-tax-levy', 2],

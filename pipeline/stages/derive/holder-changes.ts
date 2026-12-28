@@ -30,12 +30,14 @@ export type PreparedHolderChanges = {
   readonly sourced: readonly BOfficeholder[];
   /** Single-seat office slugs with an active verified vacancy on `today`. */
   readonly vacantOffices: ReadonlySet<string>;
+  /** Multi-seat office slugs mapped to normalized seat labels (`kebab(seat_label)`) with active verified vacancies. */
+  readonly vacantSeats: ReadonlyMap<string, ReadonlySet<string>>;
   /** Matched active `appointment` and `special_winner` entries ready to emit after `deriveHolders`. */
   readonly activePlacements: readonly {
     readonly office: BOffice;
     readonly entry: VerifiedHolderChangeEntry;
   }[];
-  /** Count of single-seat offices marked vacant by active verified vacancy entries. */
+  /** Count of single-seat offices and named board seats marked vacant by active verified vacancy entries. */
   readonly vacancyCount: number;
 };
 
@@ -141,6 +143,7 @@ export function prepareVerifiedHolderChanges(input: {
     return {
       sourced: input.sourced,
       vacantOffices: new Set(),
+      vacantSeats: new Map(),
       activePlacements: [],
       vacancyCount: 0,
     };
@@ -156,28 +159,48 @@ export function prepareVerifiedHolderChanges(input: {
   }
 
   const vacantOffices = new Set<string>();
+  const vacantSeats = new Map<string, Set<string>>();
   const activePlacements: {
     readonly office: BOffice;
     readonly entry: VerifiedHolderChangeEntry;
   }[] = [];
   const supersedeCutoffByOffice = new Map<string, string>();
+  const supersedeCutoffBySeat = new Map<string, string>();
 
   for (const entry of stateChanges) {
     const office = matchUniqueOffice(entry, input.offices, refBySlug);
     if (office === null) continue;
     const currentSourced = currentSourcedByOffice.get(office.slug) ?? [];
-    if (isSupersededByFreshSourced(currentSourced, entry.effective_on)) continue;
 
     if (entry.kind === 'vacancy') {
-      if (office.seats !== 1) continue;
-      vacantOffices.add(office.slug);
-      const prior = supersedeCutoffByOffice.get(office.slug);
-      if (prior === undefined || entry.effective_on > prior) {
-        supersedeCutoffByOffice.set(office.slug, entry.effective_on);
+      if (office.seats === 1) {
+        if (isSupersededByFreshSourced(currentSourced, entry.effective_on)) continue;
+        vacantOffices.add(office.slug);
+        const prior = supersedeCutoffByOffice.get(office.slug);
+        if (prior === undefined || entry.effective_on > prior) {
+          supersedeCutoffByOffice.set(office.slug, entry.effective_on);
+        }
+        continue;
+      }
+      if (entry.seat_label !== null) {
+        const seatKey = kebab(entry.seat_label);
+        const seatSourced = currentSourced.filter(
+          (holder) => holder.seat_label !== null && kebab(holder.seat_label) === seatKey,
+        );
+        if (isSupersededByFreshSourced(seatSourced, entry.effective_on)) continue;
+        const set = vacantSeats.get(office.slug) ?? new Set<string>();
+        set.add(seatKey);
+        vacantSeats.set(office.slug, set);
+        const fullKey = `${office.slug}|${seatKey}`;
+        const prior = supersedeCutoffBySeat.get(fullKey);
+        if (prior === undefined || entry.effective_on > prior) {
+          supersedeCutoffBySeat.set(fullKey, entry.effective_on);
+        }
       }
       continue;
     }
 
+    if (isSupersededByFreshSourced(currentSourced, entry.effective_on)) continue;
     activePlacements.push({ office, entry });
     if (office.seats === 1) {
       const prior = supersedeCutoffByOffice.get(office.slug);
@@ -188,19 +211,33 @@ export function prepareVerifiedHolderChanges(input: {
   }
 
   const filteredSourced =
-    supersedeCutoffByOffice.size === 0
+    supersedeCutoffByOffice.size === 0 && supersedeCutoffBySeat.size === 0
       ? input.sourced
       : input.sourced.filter((holder) => {
-          const cutoff = supersedeCutoffByOffice.get(holder.office_key);
-          if (cutoff === undefined) return true;
-          return holder.since !== null && holder.since >= cutoff;
+          const officeCutoff = supersedeCutoffByOffice.get(holder.office_key);
+          if (officeCutoff !== undefined) {
+            return holder.since !== null && holder.since >= officeCutoff;
+          }
+          if (holder.seat_label !== null) {
+            const seatCutoff = supersedeCutoffBySeat.get(
+              `${holder.office_key}|${kebab(holder.seat_label)}`,
+            );
+            if (seatCutoff !== undefined) {
+              return holder.since !== null && holder.since >= seatCutoff;
+            }
+          }
+          return true;
         });
+
+  let seatVacancyCount = 0;
+  for (const seats of vacantSeats.values()) seatVacancyCount += seats.size;
 
   return {
     sourced: filteredSourced,
     vacantOffices,
+    vacantSeats,
     activePlacements,
-    vacancyCount: vacantOffices.size,
+    vacancyCount: vacantOffices.size + seatVacancyCount,
   };
 }
 
