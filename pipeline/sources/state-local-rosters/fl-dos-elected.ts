@@ -571,10 +571,15 @@ export function flCircuitJudgeSeatsToDirectoryRows(
 export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> {
   const directory = FL_DOS_ELECTED.key;
   const allElected: FlElectedRow[] = [];
-  const failed: string[] = [];
   let pagesRead = 0;
 
-  for (const electionId of FL_CIRCUIT_JUDGE_ELECTIONS) {
+  const requiredElections = FL_CIRCUIT_JUDGE_ELECTIONS.filter((electionId) => {
+    const parsed = flElection(electionId);
+    return parsed !== null && parsed.date <= ctx.today;
+  });
+
+  for (const electionId of requiredElections) {
+    const reqUrl = `${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`;
     const answer = await readInMemory(
       ctx.fetcher,
       {
@@ -588,9 +593,13 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
       },
       MAX_TSV_BYTES,
     );
+    // Hold the prior complete list on any partial election-year failure rather than emitting a
+    // truncated roster that drops a cycle's judges or reverts seats to older winners.
     if (answer.kind !== 'read') {
-      failed.push(`${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`);
-      continue;
+      if (answer.kind === 'refused' || answer.kind === 'challenge') {
+        return { kind: 'refused', directory, url: reqUrl };
+      }
+      return { kind: 'fetch_error', directory, url: reqUrl };
     }
     pagesRead += 1;
     try {
@@ -599,7 +608,7 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
       });
       allElected.push(...parsed.rows);
     } catch {
-      failed.push(`${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`);
+      return { kind: 'format', directory, url: reqUrl };
     }
   }
 
@@ -620,7 +629,7 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
     rows: cleaned.rows,
     counts: countsOf(cleaned.rows, pagesRead, cleaned.droppedContact, 0),
     refused: [],
-    failed,
+    failed: [],
     unreadLines: [],
   };
 }

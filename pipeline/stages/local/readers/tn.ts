@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   TN_COMPTROLLER,
   readTennesseeComptroller,
@@ -68,6 +69,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TN_REPUBLICAN_STATE_EXECUTIVE_COMMITTEE.key, readTnGopStateExecutiveCommittee],
   [TN_DEMOCRATIC_COUNTY_CHAIRS.key, readTnDemocraticCountyChairs],
   [TN_DEMOCRATIC_EXECUTIVE_COMMITTEE.key, readTnDemocraticExecutiveCommittee],
+  civicPatchVerifiedReader('TN'),
 ];
 
 export const GATED_READERS: readonly string[] = [TN_COMPTROLLER.key, TN_SHERIFFS.key];

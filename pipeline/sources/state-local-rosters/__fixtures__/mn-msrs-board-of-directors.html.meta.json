@@ -1,0 +1,10 @@
+{
+  "url": "https://www.mnretire.gov/board-of-directors",
+  "fetchedAt": "2026-12-27T12:15:00.000Z",
+  "sha256": "f28dc08fa65d3b81fb356728e61f3eeec449031f9c87bea785c9a2329a05b6b9",
+  "contentType": "text/html",
+  "originalSha256": "66c663d8c8fadb74bf8d7462abf0a7aeee8a31ad2ef52953f2e51aee3c139135",
+  "transformations": [
+    "Extracted main content from live MSRS board page and stripped scripts, styles, emails, and phones"
+  ]
+}

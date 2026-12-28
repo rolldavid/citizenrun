@@ -1,0 +1,688 @@
+[
+  [
+    {
+      "x": 15,
+      "y": 768,
+      "str": "EXHIBIT \"A\"",
+      "width": 55
+    },
+    {
+      "x": 40,
+      "y": 652,
+      "str": "PRECINCT",
+      "width": 49
+    },
+    {
+      "x": 124,
+      "y": 652,
+      "str": "MAXIMUM",
+      "width": 48
+    },
+    {
+      "x": 196,
+      "y": 652,
+      "str": "TOTAL # OF",
+      "width": 58
+    },
+    {
+      "x": 399,
+      "y": 652,
+      "str": "2026-2028",
+      "width": 53
+    },
+    {
+      "x": 55,
+      "y": 637,
+      "str": "No.",
+      "width": 18
+    },
+    {
+      "x": 118,
+      "y": 637,
+      "str": "# OF SEATS",
+      "width": 60
+    },
+    {
+      "x": 209,
+      "y": 637,
+      "str": "SEATS",
+      "width": 30
+    },
+    {
+      "x": 308,
+      "y": 637,
+      "str": "LA PAZ COUNTY DEMOCRAT COMMITTEEMAN",
+      "width": 232
+    },
+    {
+      "x": 110,
+      "y": 622,
+      "str": "TO BE ELECTED",
+      "width": 79
+    },
+    {
+      "x": 198,
+      "y": 622,
+      "str": "AVAILABLE",
+      "width": 55
+    },
+    {
+      "x": 325,
+      "y": 622,
+      "str": "OCTOBER 1, 2026 - SEPTEMBER 30, 2028",
+      "width": 201
+    },
+    {
+      "x": 22,
+      "y": 590,
+      "str": "#51 Parker",
+      "width": 53
+    },
+    {
+      "x": 147,
+      "y": 590,
+      "str": "7",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 590,
+      "str": "6",
+      "width": 6
+    },
+    {
+      "x": 264,
+      "y": 590,
+      "str": "Karen Sellers",
+      "width": 59
+    },
+    {
+      "x": 22,
+      "y": 574,
+      "str": "#52 Poston",
+      "width": 55
+    },
+    {
+      "x": 147,
+      "y": 574,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 574,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 559,
+      "str": "#54 Upriver",
+      "width": 58
+    },
+    {
+      "x": 147,
+      "y": 559,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 559,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 544,
+      "str": "#55 Bouse",
+      "width": 51
+    },
+    {
+      "x": 147,
+      "y": 544,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 544,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 529,
+      "str": "#56 Wenden",
+      "width": 63
+    },
+    {
+      "x": 147,
+      "y": 529,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 529,
+      "str": "0",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 529,
+      "str": "Sandra Reinhardt",
+      "width": 77
+    },
+    {
+      "x": 22,
+      "y": 513,
+      "str": "#57 Salome",
+      "width": 57
+    },
+    {
+      "x": 147,
+      "y": 513,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 513,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 513,
+      "str": "Catharine Brookskenyon",
+      "width": 108
+    },
+    {
+      "x": 22,
+      "y": 498,
+      "str": "#58 Quartzsite 2",
+      "width": 81
+    },
+    {
+      "x": 147,
+      "y": 498,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 498,
+      "str": "0",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 498,
+      "str": "Monica Timberlake, Shanana \"Rain\" Golden Bear, Rhiyanna Timberlake",
+      "width": 315
+    },
+    {
+      "x": 22,
+      "y": 483,
+      "str": "#59 Cibola",
+      "width": 51
+    },
+    {
+      "x": 147,
+      "y": 483,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 483,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 468,
+      "str": "#60 Ehrenberg",
+      "width": 72
+    },
+    {
+      "x": 147,
+      "y": 468,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 468,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 468,
+      "str": "John Hoge",
+      "width": 48
+    },
+    {
+      "x": 22,
+      "y": 452,
+      "str": "#62 Vicksburg",
+      "width": 68
+    },
+    {
+      "x": 147,
+      "y": 452,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 452,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 437,
+      "str": "#64 Quartzsite 3",
+      "width": 81
+    },
+    {
+      "x": 147,
+      "y": 437,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 437,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 437,
+      "str": "Randy Smith",
+      "width": 56
+    },
+    {
+      "x": 22,
+      "y": 421,
+      "str": "Total",
+      "width": 25
+    },
+    {
+      "x": 144,
+      "y": 421,
+      "str": "27",
+      "width": 12
+    },
+    {
+      "x": 220,
+      "y": 421,
+      "str": "19",
+      "width": 12
+    },
+    {
+      "x": 40,
+      "y": 337,
+      "str": "PRECINCT",
+      "width": 49
+    },
+    {
+      "x": 120,
+      "y": 337,
+      "str": "MAXIMUM",
+      "width": 56
+    },
+    {
+      "x": 196,
+      "y": 337,
+      "str": "TOTAL # OF",
+      "width": 58
+    },
+    {
+      "x": 399,
+      "y": 337,
+      "str": "2026-2028",
+      "width": 53
+    },
+    {
+      "x": 55,
+      "y": 322,
+      "str": "No.",
+      "width": 18
+    },
+    {
+      "x": 119,
+      "y": 322,
+      "str": "# OF SEATS",
+      "width": 58
+    },
+    {
+      "x": 209,
+      "y": 322,
+      "str": "SEATS",
+      "width": 30
+    },
+    {
+      "x": 306,
+      "y": 322,
+      "str": "LA PAZ COUNTY REPUBLICAN COMMITTEEMAN",
+      "width": 237
+    },
+    {
+      "x": 112,
+      "y": 307,
+      "str": "TO BE ELECTED",
+      "width": 75
+    },
+    {
+      "x": 198,
+      "y": 307,
+      "str": "AVAILABLE",
+      "width": 55
+    },
+    {
+      "x": 325,
+      "y": 307,
+      "str": "OCTOBER 1, 2026 - SEPTEMBER 30, 2028",
+      "width": 201
+    },
+    {
+      "x": 22,
+      "y": 275,
+      "str": "#51 Parker",
+      "width": 53
+    },
+    {
+      "x": 144,
+      "y": 275,
+      "str": "10",
+      "width": 11
+    },
+    {
+      "x": 223,
+      "y": 275,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 275,
+      "str": "Mesena Tunnell-Gilbert, Hollie Lucas, Daniel J Terrell, Anna Bride,",
+      "width": 291
+    },
+    {
+      "x": 262,
+      "y": 260,
+      "str": "Blake Gilbert, Hayden Gilbert, Samuel Davis, Keaton Dunlap",
+      "width": 265
+    },
+    {
+      "x": 22,
+      "y": 241,
+      "str": "#52 Poston",
+      "width": 55
+    },
+    {
+      "x": 147,
+      "y": 241,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 241,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 241,
+      "str": "Travis Nez",
+      "width": 47
+    },
+    {
+      "x": 22,
+      "y": 224,
+      "str": "#54 Upriver",
+      "width": 58
+    },
+    {
+      "x": 144,
+      "y": 224,
+      "str": "12",
+      "width": 11
+    },
+    {
+      "x": 220,
+      "y": 224,
+      "str": "10",
+      "width": 11
+    },
+    {
+      "x": 261,
+      "y": 224,
+      "str": "Lonnie Lewis, Barry K Solomon",
+      "width": 126
+    },
+    {
+      "x": 22,
+      "y": 208,
+      "str": "#55 Bouse",
+      "width": 51
+    },
+    {
+      "x": 147,
+      "y": 208,
+      "str": "4",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 208,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 208,
+      "str": "Kari Ann Noeltner",
+      "width": 78
+    },
+    {
+      "x": 22,
+      "y": 193,
+      "str": "#56 Wenden",
+      "width": 63
+    },
+    {
+      "x": 147,
+      "y": 193,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 193,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 177,
+      "str": "#57 Salome",
+      "width": 57
+    },
+    {
+      "x": 147,
+      "y": 177,
+      "str": "6",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 177,
+      "str": "5",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 177,
+      "str": "Carroll E. Miles",
+      "width": 67
+    },
+    {
+      "x": 22,
+      "y": 162,
+      "str": "#58 Quartzsite 2",
+      "width": 81
+    },
+    {
+      "x": 147,
+      "y": 162,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 162,
+      "str": "7",
+      "width": 6
+    },
+    {
+      "x": 262,
+      "y": 162,
+      "str": "Philip Cushman",
+      "width": 69
+    },
+    {
+      "x": 22,
+      "y": 146,
+      "str": "#59 Cibola",
+      "width": 51
+    },
+    {
+      "x": 147,
+      "y": 146,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 146,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 130,
+      "str": "#60 Ehrenberg",
+      "width": 72
+    },
+    {
+      "x": 147,
+      "y": 130,
+      "str": "4",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 130,
+      "str": "4",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 115,
+      "str": "#62 Vicksburg",
+      "width": 68
+    },
+    {
+      "x": 147,
+      "y": 115,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 115,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 99,
+      "str": "#64 Quartzsite 3",
+      "width": 81
+    },
+    {
+      "x": 147,
+      "y": 100,
+      "str": "5",
+      "width": 6
+    },
+    {
+      "x": 223,
+      "y": 100,
+      "str": "5",
+      "width": 6
+    },
+    {
+      "x": 22,
+      "y": 77,
+      "str": "Total",
+      "width": 23
+    },
+    {
+      "x": 144,
+      "y": 77,
+      "str": "57",
+      "width": 11
+    },
+    {
+      "x": 220,
+      "y": 77,
+      "str": "43",
+      "width": 11
+    },
+    {
+      "x": 92,
+      "y": 671,
+      "str": "LA PAZ COUNTY DEMOCRAT PRECINCT COMMITTEEMAN",
+      "width": 423
+    },
+    {
+      "x": 90,
+      "y": 355,
+      "str": "LA PAZ COUNTY REPUBLICAN PRECINCT COMMITTEEMAN",
+      "width": 431
+    },
+    {
+      "x": 171,
+      "y": 732,
+      "str": "LA PAZ COUNTY 2026-2028",
+      "width": 274
+    },
+    {
+      "x": 166,
+      "y": 702,
+      "str": "PRECINCT COMMITTEEMAN",
+      "width": 279
+    },
+    {
+      "x": 15,
+      "y": 17,
+      "str": "H:\\PRECINCT COMMITTEEMAN\\2026\\26-28 ELECT-APPOINTED PCs",
+      "width": 301
+    },
+    {
+      "x": 549,
+      "y": 17,
+      "str": "10/5/2026",
+      "width": 48
+    }
+  ]
+]

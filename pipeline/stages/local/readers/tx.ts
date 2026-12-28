@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   TX_STATUTORY,
@@ -102,7 +103,9 @@ import {
 } from '../../../sources/state-local-rosters/tx-sos-county-officers.ts';
 import {
   TX_SOS_PRECINCT_CHAIRS,
+  TX_SOS_REPUBLICAN_COUNTY_CHAIRS,
   readTxSosPrecinctChairs,
+  readTxSosRepublicanCountyChairs,
 } from '../../../sources/state-local-rosters/tx-sos-precinct-chairs.ts';
 import {
   TX_OCA_ATTORNEYS,
@@ -185,6 +188,7 @@ import {
 export const READERS: readonly DirectoryReader[] = [
   [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
   [TX_SOS_PRECINCT_CHAIRS.key, readTxSosPrecinctChairs],
+  [TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key, readTxSosRepublicanCountyChairs],
   ...txChairs.map((s): DirectoryReader => [s.key, (ctx) => readTxChair(ctx, s)]),
   [TX_DENTON_REPUBLICAN_CHAIRS.key, readDentonParty],
   [TX_MCLENNAN_REPUBLICAN_CHAIRS.key, readMcLennanParty],
@@ -245,11 +249,13 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_MONTGOMERY_TAX_DISTRICTS.key, (ctx) => readTxMontgomeryTaxDistricts(ctx)],
   [TX_CENSUS_DISTRICT_SITES.key, (ctx) => readTxCensusDistrictSites(ctx)],
   ...countyLocalDirectoryReaders('TX'),
+  civicPatchVerifiedReader('TX'),
 ];
 
 export const GATED_READERS: readonly string[] = [
   TX_DEMOCRATIC_CHAIRS.key,
   TX_SOS_PRECINCT_CHAIRS.key,
+  TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key,
   ...txChairs.map((s) => s.key),
   TX_DENTON_REPUBLICAN_CHAIRS.key,
   TX_MCLENNAN_REPUBLICAN_CHAIRS.key,

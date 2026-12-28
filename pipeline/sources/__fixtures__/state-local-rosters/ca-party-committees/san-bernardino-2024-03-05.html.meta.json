@@ -1,0 +1,11 @@
+{
+  "url": "https://results.rov.sbcounty.gov/Results/20240305",
+  "fetchedAt": "2026-12-27T11:23:00.000Z",
+  "sha256": "aec79d6de9b653f8dcca571a6712984895da4903dea10410163519747929a81c",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "67ea8d3a9e503a473f7786660111a4a55146087e63a9582e69b7dfbcc1179dd8",
+  "transformations": [
+    "cut to the eight Democratic and Republican County Central Committee contest tables",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

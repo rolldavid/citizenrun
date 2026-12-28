@@ -35,8 +35,10 @@ const US_SENATE = 'united states senate';
 
 const KS_MUNICIPAL_MAYOR_RE =
   /^(?:(?:(?<city1>[a-z0-9 .'-]+?)\s*(?:-|\u2013|\u2014|,)?\s+)mayor|mayor\s*(?:-|\u2013|\u2014|,|\bof\b)?\s*(?<city2>[a-z0-9 .'-]+))(?:\s*\([^)]*\))?$/iu;
+const KS_COUNCIL_SEAT_TAIL_RE =
+  /\s*(?:-|\u2013|\u2014|,)?\s*(?<seat>(?:(?:ward|district|precinct|sub-?district)\s+0*(?:\d{1,2}|[a-z])\s*,?\s*(?:position|pos\.?|seat)\s*#?\s*0*\d{1,2}[a-z]?|(?:north[- ]?east|north[- ]?west|south[- ]?east|south[- ]?west|north|south|east|west|central)\s+district|(?:ward|district|precinct|position|pos\.?|seat)\s*#?\s*0*(?:\d{1,2}[a-z]?|[a-z])))$/iu;
 const KS_MUNICIPAL_COUNCIL_RE =
-  /^(?:(?<city1>[a-z0-9 .'-]+?)\s*(?:-|\u2013|\u2014|,)?\s+)?(?:city\s+council(?:\s+member)?|council\s*member|city\s+commission(?:er)?|governing\s+body)(?:\s*(?:-|\u2013|\u2014|,|\bof\b)?\s*(?<city2>[a-z0-9 .'-]+?))?(?:\s*,?\s*(?:ward|district)\s+0*(?<ward>\d{1,2}))?(?:\s*\([^)]*\))?$/iu;
+  /^(?:(?<city1>[a-z0-9 .'-]+?)\s*(?:-|\u2013|\u2014|,)?\s+)?(?:city\s+council(?:\s+member)?|council\s*member|city\s+commission(?:er)?|governing\s+body)(?:\s*(?:-|\u2013|\u2014|,|\bof\b)?\s*(?<city2>[a-z0-9 .'-]+?))?(?:\s*\([^)]*\))?$/iu;
 
 /** Canonical Office cell names for common Kansas export phrasing variants. */
 const OFFICE_ALIASES: Readonly<Record<string, string>> = {
@@ -201,7 +203,10 @@ function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
     }
   }
 
-  const councilMatch = KS_MUNICIPAL_COUNCIL_RE.exec(cleaned);
+  const seatTailMatch = KS_COUNCIL_SEAT_TAIL_RE.exec(cleaned);
+  const councilBase =
+    seatTailMatch !== null ? cleaned.slice(0, seatTailMatch.index).trim() : cleaned;
+  const councilMatch = KS_MUNICIPAL_COUNCIL_RE.exec(councilBase);
   if (councilMatch !== null) {
     const city =
       (councilMatch.groups?.['city1']
@@ -218,21 +223,35 @@ function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
-      const wardRaw =
-        councilMatch.groups?.['ward'] ??
-        /\b(?:ward|district)\s+0*(\d{1,2})\b/iu.exec(row.district_text ?? '')?.[1];
-      if (wardRaw !== undefined) {
-        const wardNum = Number(wardRaw);
-        const byWard = offices.filter(
+      const seatRaw =
+        seatTailMatch?.groups?.['seat'] ??
+        (row.district_text !== null && row.district_text.trim() !== ''
+          ? row.district_text.trim()
+          : undefined);
+      if (seatRaw !== undefined) {
+        const seatNorm = plain(seatRaw)
+          .replace(/\bpos(?:\.|\b)\s*/gu, 'position ')
+          .replace(/#/gu, '')
+          .replace(/\b0+(\d+[a-z]?)\b/gu, '$1')
+          .replace(/,/gu, ' ')
+          .replace(/\s+/gu, ' ')
+          .trim();
+        const seatKebab = seatNorm.replace(/\s+/gu, '-');
+        const bySeat = offices.filter(
           (office) =>
-            plain(office.title).endsWith(`, ward ${String(wardNum)}`) ||
-            plain(office.title).endsWith(`, district ${String(wardNum)}`) ||
-            office.districtKey.endsWith(`:ward-${String(wardNum)}`) ||
-            office.districtKey.endsWith(`:district-${String(wardNum)}`),
+            plain(office.title).endsWith(`, ${seatNorm}`) ||
+            office.districtKey.endsWith(`:${seatKebab}`),
         );
-        if (byWard.length > 0) return pickOne(byWard, row, parse);
+        // Never fall back to an unrelated ward or whole-board office when a specific seat was requested.
+        return bySeat.length > 0 ? pickOne(bySeat, row, parse) : null;
       }
-      return pickOne(offices, row, parse);
+      const atLargeOnly = offices.filter(
+        (office) =>
+          office.districtKey === city.key ||
+          office.districtKey.startsWith('tiger:place:') ||
+          plain(office.title).endsWith(', at-large'),
+      );
+      return pickOne(atLargeOnly.length > 0 ? atLargeOnly : offices, row, parse);
     }
   }
 

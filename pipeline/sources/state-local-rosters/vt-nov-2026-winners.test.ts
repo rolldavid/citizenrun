@@ -1,7 +1,9 @@
+import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   VT_OPEN_RESULTS_2026_GENERAL_URL,
   VT_OPEN_RESULTS_ORIGIN,
@@ -579,5 +581,148 @@ describe('vt-sos-nov-2026-winners', () => {
       expect(result.counts.droppedContact).toBe(0);
       expect(result.rows.every((row) => row.termStart === '2027-02-01')).toBe(true);
     }
+  });
+
+  it('preserves distinct unopposed justices who share first and last names and parses the saved 2026 general sample', async () => {
+    const familyWorkbook = makeXlsx([
+      {
+        name: 'Candidate Listing',
+        rows: [
+          WORKBOOK_HEADERS,
+          [
+            'Justice of the Peace',
+            'EAST HAVEN',
+            'GEORGE RUGGLES',
+            'East Haven',
+            'REPUBLICAN',
+            '1 Private Ln',
+            'East Haven',
+            'VT',
+            '05837',
+            '802-555-0101',
+            '',
+            'g1@example.org',
+            '',
+            '2',
+            '5',
+            '',
+          ],
+          [
+            'Justice of the Peace',
+            'EAST HAVEN',
+            'GEORGE T RUGGLES JR',
+            'East Haven',
+            'REPUBLICAN',
+            '2 Private Ln',
+            'East Haven',
+            'VT',
+            '05837',
+            '802-555-0102',
+            '',
+            'g2@example.org',
+            '',
+            '2',
+            '5',
+            '',
+          ],
+          [
+            'Justice of the Peace',
+            'FAIR HAVEN',
+            'JOHN "JACK" ADAMS',
+            'Fair Haven',
+            'DEMOCRATIC',
+            '3 Private Ln',
+            'Fair Haven',
+            'VT',
+            '05743',
+            '',
+            '',
+            '',
+            '',
+            '2',
+            '10',
+            '',
+          ],
+          [
+            'Justice of the Peace',
+            'FAIR HAVEN',
+            'JOHN T. ADAMS',
+            'Fair Haven',
+            'REPUBLICAN',
+            '4 Private Ln',
+            'Fair Haven',
+            'VT',
+            '05743',
+            '',
+            '',
+            '',
+            '',
+            '2',
+            '10',
+            '',
+          ],
+        ],
+      },
+    ]);
+    const wbMap = parseVtCandidateSheet1Justices(familyWorkbook);
+    const parsedUnopposed = parseVtNov2026Winners({
+      countyPayload: { d: [] },
+      townPayload: {
+        d: [
+          {
+            o: [
+              { on: 'JUSTICE OF THE PEACE', tn: 'EAST HAVEN', vf: 5, cs: [] },
+              { on: 'JUSTICE OF THE PEACE', tn: 'FAIR HAVEN', vf: 10, cs: [] },
+            ],
+          },
+        ],
+      },
+      workbookJusticesByTown: wbMap,
+      today: '2027-02-01',
+    });
+    expect(parsedUnopposed.rows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+      ['East Haven town', 'George Ruggles'],
+      ['East Haven town', 'George T Ruggles Jr'],
+      ['Fair Haven town', 'John "Jack" Adams'],
+      ['Fair Haven town', 'John T. Adams'],
+    ]);
+
+    const samplePath = join(
+      import.meta.dirname,
+      '..',
+      'state-results',
+      '__fixtures__',
+      'vt-open-results',
+      'vt-2026-general-sample.json',
+    );
+    const { bytes } = await readSavedSample(samplePath);
+    const sample = JSON.parse(new TextDecoder('utf-8').decode(bytes)) as {
+      county: unknown;
+      town: unknown;
+    };
+    expect(
+      parseVtNov2026Winners({
+        countyPayload: sample.county,
+        townPayload: sample.town,
+        workbookJusticesByTown: new Map(),
+        today: '2027-01-31',
+      }).rows,
+    ).toEqual([]);
+
+    const onFeb1 = parseVtNov2026Winners({
+      countyPayload: sample.county,
+      townPayload: sample.town,
+      workbookJusticesByTown: new Map(),
+      today: '2027-02-01',
+    });
+    expect(onFeb1.stats.countyWinners).toBe(6);
+    expect(onFeb1.stats.markedJusticeTowns).toBe(7);
+    expect(onFeb1.stats.markedJusticeWinners).toBe(41);
+    expect(onFeb1.rows.every((r) => r.termStart === '2027-02-01')).toBe(true);
+    expect(onFeb1.rows.filter((r) => r.officeTitle === 'Assistant Judge')).toHaveLength(2);
+    expect(onFeb1.rows.find((r) => r.officeTitle === 'High Bailiff')).toMatchObject({
+      termYears: 2,
+      termEnd: '2029-01-31',
+    });
   });
 });

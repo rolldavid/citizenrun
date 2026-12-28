@@ -1,0 +1,11 @@
+{
+  "url": "https://solanocounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx",
+  "fetchedAt": "2026-12-27T11:32:05.000Z",
+  "sha256": "74a3707db546cb4561f6a5ded5c74a4307aab63f511f5954e6c75604138a9692",
+  "contentType": "text/html",
+  "originalSha256": "61a058e952f1e99b158f259a3073ac94ef76b1ce0ec19b495ba3abd6f7792a36",
+  "transformations": [
+    "captured Solano County Office of Education page 1 of 3 currently-held filer search response from Solano DisclosureDocs",
+    "stripped ASP.NET ViewState, EventValidation, and DevExpress callbackState tokens and CSS boilerplate"
+  ]
+}

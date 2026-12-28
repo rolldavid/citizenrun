@@ -1,0 +1,10 @@
+{
+  "url": "https://enr.indianavoters.in.gov/archive/2024Primary/download/AllOfficeResults.csv",
+  "fetchedAt": "2026-12-27T11:49:00.000Z",
+  "sha256": "5785c3b60ae5f3602a6087bedf170d280334d8465023082894af02e15fa5d35d",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "8e8354c45ad9954ee8bc98d4a0a2f6b26dcbbb924767ac0b4b8be456560d9c90",
+  "transformations": [
+    "retained header and 91 representative Precinct Committeeman rows across 16 counties (split precincts, collisions, abbreviations, Roman numerals, and ambiguous labels)"
+  ]
+}

@@ -20,6 +20,7 @@ import {
   readSpdpidBoard,
   readSpdpidCounties,
   readSpdpidReports,
+  repairCoDistrictSiteUrl,
   resolveTxDistrictTermEnd,
   sdHolderProof,
   sdSiteCandidates,
@@ -540,6 +541,19 @@ describe("the Department of Local Affairs' list", () => {
       ['64004', 'Water Conservancy Districts', ['08001', '08059'], null],
     ]);
     expect(districts[0]?.website_quote).toBe('LG_ID 64001: URL www.fixture-mesa-fire.org');
+  });
+
+  it('repairs Colorado specialdistrict.org www-subdomain certificates and drops retired ccgcolorado.com portals', () => {
+    expect(repairCoDistrictSiteUrl('https://www.countrymetro.specialdistrict.org/')).toBe(
+      'https://countrymetro.specialdistrict.org/',
+    );
+    expect(repairCoDistrictSiteUrl('http://www.altamiromd1-4.specialdistrict.org/meetings')).toBe(
+      'https://altamiromd1-4.specialdistrict.org/meetings',
+    );
+    expect(repairCoDistrictSiteUrl('https://www.ccgcolorado.com/overland')).toBeNull();
+    expect(repairCoDistrictSiteUrl('https://www.tailholtdistrict.com/board-members')).toBe(
+      'https://www.tailholtdistrict.com/board-members',
+    );
   });
 
   it("writes a district in all of Colorado's counties as statewide, and leaves out a row the schema refuses", async () => {

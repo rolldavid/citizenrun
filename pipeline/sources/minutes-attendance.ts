@@ -7,9 +7,11 @@
 // union join, strict governing-body / staff / title-or-seat-count guards, and in-memory PII
 // stripping so every emitted `DirectoryRow` carries zero personal contact data.
 import { createHash } from 'node:crypto';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, SafeUrlSchema, looksPersonal } from '@citizenrun/shared';
+import yauzl from 'yauzl';
 import { z } from 'zod';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
+import { readDelimited } from '../lib/csv.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { MinutesBodySeed } from '../records/minutes-index.ts';
 import { isMinutesDeniedHost } from '../records/minutes-policy.ts';
@@ -24,12 +26,12 @@ import {
   odwPackUrl,
   parseOdwGovernments,
   parseOdwManifest,
-  readOdwZipCsvTables,
   streamOdwBytes,
 } from './state-local-rosters/open-data-works.ts';
 import type { OdwGovernment } from './state-local-rosters/open-data-works.ts';
 import {
   cleanRows,
+  countsOf,
   directoryRow,
   hasUnsafeComma,
   holderName,
@@ -38,6 +40,7 @@ import {
   words,
 } from './state-local-rosters/types.ts';
 import type {
+  DirectoryRead,
   DirectoryRow,
   DirectorySource,
   DirectoryUnit,
@@ -101,13 +104,13 @@ const REFUSED_BODY_KINDS = new Set([
 ]);
 
 const NON_GOVERNING_MINUTES_BODY_RE =
-  /\b(?:planning|zoning|plan\s+commission|plan\s+board|board\s+of\s+adjustment|land\s+use|design\s+review|architectural\s+review|historic\s+preservation|heritage\s+preservation|development\s+review|platting|subdivision|site\s+plan|subcommittee|advisory|task\s+force|working\s+group|study\s+group|steering|ad\s+hoc|budget\s+(?:committee|board|commission|review)|finance\s+(?:committee|board|commission)|audit\s+(?:committee|board)|ways\s+and\s+means|appropriations|capital\s+improvement|personnel\s+(?:committee|board)|curriculum\s+committee|facilities\s+committee|policy\s+committee|building\s+committee|nominating\s+committee|screening\s+committee|search\s+committee|negotiating\s+committee|negotiations\s+committee|executive\s+committee|rules\s+committee|standing\s+committee|joint\s+committee|appeals|board\s+of\s+review|equalization|assessment|pension|retirement|investment|ethics|civil\s+service|licensing|liquor|beer\s+board|canvassing|board\s+of\s+elections|election\s+board|board\s+of\s+health|health\s+board|parks?\s+(?:and|&)\s+recreation\s+(?:board|commission|committee)|recreation\s+(?:board|commission|committee)|library\s+(?:board|commission|committee)|museum|tree\s+board|shade\s+tree|environmental|sustainability|climate|bicycle|pedestrian|accessibility|youth|senior|aging|veterans|women|diversity|human\s+rights|human\s+relations|community\s+relations|neighborhood|beautification|tourism|convention|visitors|economic\s+development|redevelopment|industrial\s+development|downtown\s+development|urban\s+renewal|blight|code\s+enforcement|nuisance|animal|agriculture|fair\s+board|charter\s+(?:commission|review)|arts?\s+commission|cultural|council\s+of\s+governments|regional\s+(?:planning|commission|council|authority|board)|metropolitan\s+planning|intergovernmental|police\s+commission|fire\s+commission|housing\s+(?:authority|commission)|port\s+authority|airport\s+authority|transit\s+(?:authority|commission)|parking\s+authority|water\s+(?:authority|commission)|sewer\s+authority|utility\s+commission|building\s+authority|hospital\s+authority|public\s+authority|authority|staff|internal)\b/iu;
+  /\b(?:planning|zoning|plan\s+commission|plan\s+board|board\s+of\s+adjustment|land\s+use|design\s+review|architectural\s+review|historic\s+preservation|heritage\s+preservation|development\s+review|platting|subdivision|site\s+plan|subcommittee|advisory|task\s+force|working\s+group|study\s+group|steering|ad\s+hoc|budget\s+(?:committee|board|commission|review)|finance\s+(?:committee|board|commission)|audit\s+(?:committee|board)|ways\s+and\s+means|appropriations|capital\s+improvement|personnel\s+(?:committee|board)|curriculum\s+committee|facilities\s+committee|policy\s+committee|building\s+committee|nominating\s+committee|screening\s+committee|search\s+committee|negotiating\s+committee|negotiations\s+committee|executive\s+committee|rules\s+committee|standing\s+committee|joint\s+committee|appeals|board\s+of\s+review|equalization|assessment|board\s+of\s+assessors|bail\s+bond\s+board|conservation\s+commission|pension|retirement|investment|ethics|civil\s+service|licensing|liquor|beer\s+board|canvassing|board\s+of\s+elections|election\s+board|board\s+of\s+health|health\s+board|parks?\s+(?:and|&)\s+recreation\s+(?:board|commission|committee)|recreation\s+(?:board|commission|committee)|library\s+(?:board|commission|committee)|museum|tree\s+board|shade\s+tree|environmental|sustainability|climate|bicycle|pedestrian|accessibility|youth|senior|aging|veterans|women|diversity|human\s+rights|human\s+relations|community\s+relations|neighborhood|beautification|tourism|convention|visitors|economic\s+development|redevelopment|industrial\s+development|downtown\s+development|urban\s+renewal|blight|code\s+enforcement|nuisance|animal|agriculture|fair\s+board|charter\s+(?:commission|review)|arts?\s+commission|cultural|council\s+of\s+governments|regional\s+(?:planning|commission|council|authority|board)|metropolitan\s+planning|intergovernmental|police\s+commission|fire\s+commission|housing\s+(?:authority|commission)|port\s+authority|airport\s+authority|transit\s+(?:authority|commission)|parking\s+authority|water\s+(?:authority|commission)|sewer\s+authority|utility\s+commission|building\s+authority|hospital\s+authority|public\s+authority|authority|staff|internal)\b/iu;
 
 const COMMITTEE_RE = /\bcommittee\b/iu;
 const ALLOWED_ELECTED_COMMITTEE_RE = /\b(?:township|school)\s+committee\b/iu;
 
 const GOVERNING_MINUTES_BODY_RE =
-  /\b(?:city\s+council|town\s+council|village\s+council|borough\s+council|common\s+council|municipal\s+council|metro(?:politan)?\s+council|urban\s+county\s+council|consolidated\s+council|parish\s+council|district\s+council|county\s+council|county\s+board|county\s+commission(?:ers)?|board\s+of\s+county\s+commissioners|board\s+of\s+commission(?:ers)?|city\s+commission|town\s+commission|village\s+commission|board\s+of\s+supervisors|commissioner(?:s['’]?|['’]s)\s+court|fiscal\s+court|quorum\s+court|police\s+jury|board\s+of\s+chosen\s+freeholders|board\s+of\s+county\s+legislators|county\s+legislature|(?:county|borough|municipal|city(?:\s+and\s+borough)?)\s+assembly|board\s+of\s+(?:mayor\s+(?:and|&)\s+)?alder(?:men|persons)|aldermanic\s+board|board\s+of\s+trustees|town\s+board|village\s+board|township\s+board|township\s+committee|board\s+of\s+select(?:men|persons)|select\s*board|mayor\s+(?:and|&)\s+(?:city\s+|town\s+|village\s+|borough\s+)?(?:council|board)|governing\s+body|legislative\s+(?:body|council)|school\s+board|board\s+of\s+education|board\s+of\s+school\s+(?:directors|trustees)|school\s+district\s+board|school\s+committee|(?:water|fire(?:\s+protection)?|hospital|health(?:care)?|transit|public\s+power|public\s+utility|utility|irrigation|sanit(?:ation|ary)|sewer|drainage|levee|reclamation|conservation|community\s+services|metro(?:politan)?|special|mosquito|flood\s+control|soil(?:\s+and\s+water)?|watershed|cemetery|recreation(?:\s+and\s+park)?|park)\s+district\s+board(?:\s+of\s+(?:directors|trustees|commissioners|supervisors))?|(?:water|fire(?:\s+protection)?|hospital|transit|public\s+power|utility|irrigation|sanit(?:ation|ary)|sewer|drainage|reclamation|conservation|community\s+services|metro(?:politan)?|special)\s+district\s+(?:directors|trustees|commissioners)|board\s+of\s+directors)\b|^(?:council|assembly)$/iu;
+  /\b(?:city\s+council|town\s+council|village\s+council|borough\s+council|common\s+council|municipal\s+council|metro(?:politan)?\s+council|urban\s+county\s+council|consolidated\s+council|parish\s+council|district\s+council|county\s+council|county\s+board|county\s+commission(?:ers)?|board\s+of\s+county\s+commissioners|board\s+of\s+commission(?:ers)?|commissioner\s+board|city\s+commission|town\s+commission|village\s+commission|board\s+of\s+supervisors|commissioner(?:s['’]?|['’]s)\s+court|fiscal\s+court|quorum\s+court|police\s+jury|board\s+of\s+chosen\s+freeholders|board\s+of\s+county\s+legislators|county\s+legislature|(?:county|borough|municipal|city(?:\s+and\s+borough)?)\s+assembly|board\s+of\s+(?:mayor\s+(?:and|&)\s+)?alder(?:men|persons)|aldermanic\s+board|board\s+of\s+trustees|town\s+board|village\s+board|township\s+board|township\s+committee|board\s+of\s+select(?:men|persons)|select\s*board|mayor\s+(?:and|&)\s+(?:city\s+|town\s+|village\s+|borough\s+)?(?:council|board)|governing\s+body|legislative\s+(?:body|council)|school\s+board|board\s+of\s+education|board\s+of\s+school\s+(?:directors|trustees)|school\s+district\s+board|school\s+committee|(?:water|fire(?:\s+protection)?|hospital|health(?:care)?|transit|public\s+power|public\s+utility|utility|irrigation|sanit(?:ation|ary)|sewer|drainage|levee|reclamation|conservation|community\s+services|metro(?:politan)?|special|mosquito|flood\s+control|soil(?:\s+and\s+water)?|watershed|cemetery|recreation(?:\s+and\s+park)?|park)\s+district\s+board(?:\s+of\s+(?:directors|trustees|commissioners|supervisors))?|(?:water|fire(?:\s+protection)?|hospital|transit|public\s+power|utility|irrigation|sanit(?:ation|ary)|sewer|drainage|levee|reclamation|conservation|community\s+services|metro(?:politan)?|special)\s+district\s+(?:directors|trustees|commissioners)|board\s+of\s+directors)\b|^(?:council|assembly|commissioners)$/iu;
 
 /**
  * True only for elected local governing bodies: city/town/village/borough/county councils, county
@@ -287,13 +290,50 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/**
- * Parses Open Data Works `odw-meetings.csv` and `odw-meeting-pages.csv` joined with
- * `odw-governments.csv`, keeping only governing-body minutes links on non-denied hosts, picking
- * the two newest distinct-date minutes documents per body, and emitting `MinutesBodySeed` values
- * ready for `mergeSeededMinutesBodies` in `pipeline/records/minutes-index.ts`.
- */
-export function parseOdwMinutesIndex(input: ParseOdwMinutesIndexInput): ParseOdwMinutesIndexResult {
+function sanitizeIndexBodyName(raw: string): string {
+  const withoutLocation = raw
+    .replace(/\s*[-–—]\s*meeting\s+location\s*:.*$/iu, '')
+    .replace(/\s*\(\s*meeting\s+location\s*:[^)]*\)\s*/giu, ' ');
+  return words(scrubAttendancePii(withoutLocation).cleaned);
+}
+
+function metadataIndicatesNonGoverning(row: Record<string, string>): boolean {
+  const hints = [
+    row['title'],
+    row['page_title'],
+    row['page_url'],
+    row['minutes_url'],
+    row['source_url'],
+  ]
+    .filter((v): v is string => v !== undefined && v.trim() !== '')
+    .join(' ');
+  if (hints === '') return false;
+  const decoded = hints.replace(/[-_/+%]+/gu, ' ');
+  if (NON_GOVERNING_MINUTES_BODY_RE.test(decoded)) return true;
+  if (COMMITTEE_RE.test(decoded) && !ALLOWED_ELECTED_COMMITTEE_RE.test(decoded)) return true;
+  return false;
+}
+
+type MutableBodyBucket = {
+  gov: OdwGovernment;
+  bodyName: string;
+  indexUrl: string | null;
+  meetingsByDate: Map<string, OdwMinutesMeetingLink>;
+};
+
+type MinutesIndexAccumulator = {
+  addMeetingRow(row: Record<string, string>): void;
+  addMeetingPageRow(row: Record<string, string>): void;
+  finish(): ParseOdwMinutesIndexResult;
+};
+
+function createMinutesIndexAccumulator(input: {
+  readonly governments: ReadonlyMap<string, OdwGovernment>;
+  readonly today: string;
+  readonly minDate?: string;
+  readonly stateFilter?: string;
+  readonly excludeGovernmentIds?: ReadonlySet<string>;
+}): MinutesIndexAccumulator {
   const minDate = input.minDate ?? DEFAULT_MIN_MEETING_DATE;
   const maxDate = input.today;
   const stateFilter = input.stateFilter?.trim().toUpperCase();
@@ -304,13 +344,6 @@ export function parseOdwMinutesIndex(input: ParseOdwMinutesIndexInput): ParseOdw
   let skippedCancelled = 0;
   let skippedNoMinutesUrl = 0;
   let skippedExcluded = 0;
-
-  type MutableBodyBucket = {
-    gov: OdwGovernment;
-    bodyName: string;
-    indexUrl: string | null;
-    meetingsByDate: Map<string, OdwMinutesMeetingLink>;
-  };
 
   const buckets = new Map<string, MutableBodyBucket>();
 
@@ -329,29 +362,39 @@ export function parseOdwMinutesIndex(input: ParseOdwMinutesIndexInput): ParseOdw
     return bucket;
   };
 
-  // 1. Read governing-body minutes links from `odw-meetings.csv`.
-  for (const row of input.meetings) {
+  const resolveBodyName = (row: Record<string, string>, gov: OdwGovernment): string | null => {
+    const explicit = sanitizeIndexBodyName(pickField(row, ['body_name', 'body', 'governing_body']));
+    const bodyKind = pickField(row, ['body_kind', 'body_type']);
+    if (explicit !== '') {
+      if (!isGoverningMinutesBody(explicit, bodyKind)) return null;
+      return explicit;
+    }
+    if (bodyKind !== '' && REFUSED_BODY_KINDS.has(bodyKind.toLowerCase())) return null;
+    if (metadataIndicatesNonGoverning(row)) return null;
+    const fallback = defaultBodyNameForGovernment(gov);
+    return isGoverningMinutesBody(fallback, bodyKind) ? fallback : null;
+  };
+
+  const addMeetingRow = (row: Record<string, string>): void => {
     const govId = pickField(row, ['government_id', 'census_id_pid6', 'pid6']);
-    if (govId === '') continue;
+    if (govId === '') return;
     if (input.excludeGovernmentIds?.has(govId)) {
       skippedExcluded += 1;
-      continue;
+      return;
     }
     const gov = input.governments.get(govId);
-    if (gov === undefined) continue;
-    if (stateFilter !== undefined && gov.state !== stateFilter) continue;
+    if (gov === undefined) return;
+    if (stateFilter !== undefined && gov.state !== stateFilter) return;
 
     if (isCancelledFlag(row['cancelled'] ?? row['is_cancelled'])) {
       skippedCancelled += 1;
-      continue;
+      return;
     }
 
-    const rawBodyName =
-      pickField(row, ['body_name', 'body', 'governing_body']) || defaultBodyNameForGovernment(gov);
-    const bodyKind = pickField(row, ['body_kind', 'body_type']);
-    if (!isGoverningMinutesBody(rawBodyName, bodyKind)) {
+    const bodyName = resolveBodyName(row, gov);
+    if (bodyName === null) {
       skippedNonGoverning += 1;
-      continue;
+      return;
     }
 
     const meetingDate = parseSaneMeetingDate(
@@ -361,7 +404,7 @@ export function parseOdwMinutesIndex(input: ParseOdwMinutesIndexInput): ParseOdw
     );
     if (meetingDate === null) {
       skippedInvalidDate += 1;
-      continue;
+      return;
     }
 
     const minutesUrl = officialUrl(
@@ -369,20 +412,22 @@ export function parseOdwMinutesIndex(input: ParseOdwMinutesIndexInput): ParseOdw
     );
     if (minutesUrl === null) {
       skippedNoMinutesUrl += 1;
-      continue;
+      return;
     }
     const host = hostOfUrl(minutesUrl);
     if (host === null || isMinutesDeniedHost(host)) {
       skippedDeniedHost += 1;
-      continue;
+      return;
     }
 
-    const sourceUrl = officialUrl(pickField(row, ['source_url', 'meeting_url', 'page_url']));
+    const sourceUrl = officialUrl(
+      pickField(row, ['source_url', 'meeting_url', 'page_url', 'detail_url']),
+    );
     const safeSourceUrl =
       sourceUrl !== null && !isMinutesDeniedHost(hostOfUrl(sourceUrl) ?? '') ? sourceUrl : null;
     const meetingId = pickField(row, ['meeting_id', 'id']) || `${govId}:${meetingDate}`;
 
-    const bucket = ensureBucket(gov, rawBodyName);
+    const bucket = ensureBucket(gov, bodyName);
     const existing = bucket.meetingsByDate.get(meetingDate);
     if (existing === undefined || minutesUrl < existing.minutesUrl) {
       bucket.meetingsByDate.set(meetingDate, {
@@ -395,155 +440,182 @@ export function parseOdwMinutesIndex(input: ParseOdwMinutesIndexInput): ParseOdw
     if (bucket.indexUrl === null && safeSourceUrl !== null) {
       bucket.indexUrl = safeSourceUrl;
     }
-  }
+  };
 
-  // 2. Read governing-body meeting-page index URLs from `odw-meeting-pages.csv`.
-  for (const row of input.meetingPages ?? []) {
+  const addMeetingPageRow = (row: Record<string, string>): void => {
     const govId = pickField(row, ['government_id', 'census_id_pid6', 'pid6']);
-    if (govId === '') continue;
+    if (govId === '') return;
     if (input.excludeGovernmentIds?.has(govId)) {
       skippedExcluded += 1;
-      continue;
+      return;
     }
     const gov = input.governments.get(govId);
-    if (gov === undefined) continue;
-    if (stateFilter !== undefined && gov.state !== stateFilter) continue;
+    if (gov === undefined) return;
+    if (stateFilter !== undefined && gov.state !== stateFilter) return;
 
-    const rawBodyName =
-      pickField(row, ['body_name', 'body', 'governing_body']) || defaultBodyNameForGovernment(gov);
-    const bodyKind = pickField(row, ['body_kind', 'body_type']);
-    if (!isGoverningMinutesBody(rawBodyName, bodyKind)) {
+    const bodyName = resolveBodyName(row, gov);
+    if (bodyName === null) {
       skippedNonGoverning += 1;
-      continue;
+      return;
     }
 
-    const pageUrl = officialUrl(
-      pickField(row, ['minutes_url', 'minutes_page_url', 'meetings_url', 'page_url', 'url']),
+    // In live `odw-meeting-pages.csv`, `page_url` is the minutes index page and `minutes_url` is
+    // the direct dated document link. Fall back to `minutes_url` as `indexUrl` only when no index
+    // page URL or meeting date is provided (compact index-only rows).
+    const explicitPageUrl = officialUrl(
+      pickField(row, ['page_url', 'minutes_page_url', 'meetings_url', 'url']),
     );
-    if (pageUrl === null) {
-      skippedNoMinutesUrl += 1;
-      continue;
-    }
-    const host = hostOfUrl(pageUrl);
-    if (host === null || isMinutesDeniedHost(host)) {
-      skippedDeniedHost += 1;
-      continue;
-    }
-
-    const bucket = ensureBucket(gov, rawBodyName);
-    bucket.indexUrl = pageUrl;
-
-    // Some rows in `odw-meeting-pages.csv` also carry a dated direct minutes URL.
-    const directMinutesUrl = officialUrl(
-      pickField(row, ['newest_minutes_url', 'latest_minutes_url']),
+    const rawMinutesUrl = officialUrl(
+      pickField(row, ['minutes_url', 'newest_minutes_url', 'latest_minutes_url']),
     );
     const directDate = parseSaneMeetingDate(
-      pickField(row, ['newest_minutes_date', 'last_minutes_date', 'meeting_date']),
+      pickField(row, ['meeting_date', 'newest_minutes_date', 'last_minutes_date']),
       minDate,
       maxDate,
     );
+    const pageUrl = explicitPageUrl ?? (directDate === null ? rawMinutesUrl : null);
+    if (pageUrl === null && rawMinutesUrl === null) {
+      skippedNoMinutesUrl += 1;
+      return;
+    }
+
+    const pageHost = pageUrl !== null ? hostOfUrl(pageUrl) : null;
+    const minHost = rawMinutesUrl !== null ? hostOfUrl(rawMinutesUrl) : null;
     if (
-      directMinutesUrl !== null &&
-      directDate !== null &&
-      !isMinutesDeniedHost(hostOfUrl(directMinutesUrl) ?? '') &&
-      !bucket.meetingsByDate.has(directDate)
+      (pageUrl !== null && (pageHost === null || isMinutesDeniedHost(pageHost))) ||
+      (pageUrl === null && (minHost === null || isMinutesDeniedHost(minHost)))
     ) {
-      bucket.meetingsByDate.set(directDate, {
-        meetingId: `${govId}:page:${directDate}`,
-        meetingDate: directDate,
-        minutesUrl: directMinutesUrl,
-        sourceUrl: pageUrl,
-      });
-    }
-  }
-
-  const entries: OdwMinutesBodyEntry[] = [];
-  const seedsByState = new Map<string, MinutesBodySeed[]>();
-  const govSet = new Set<string>();
-  let bodiesWithTwoMeetings = 0;
-
-  for (const bucket of buckets.values()) {
-    const sortedMeetings = [...bucket.meetingsByDate.values()].sort(
-      (a, b) => byteOrder(b.meetingDate, a.meetingDate) || byteOrder(a.minutesUrl, b.minutesUrl),
-    );
-    const recentMeetings = sortedMeetings.slice(0, CONSECUTIVE_MEETINGS_COUNT);
-    const indexUrl = bucket.indexUrl ?? recentMeetings[0]?.minutesUrl ?? null;
-    if (indexUrl === null) continue;
-
-    const indexHost = hostOfUrl(indexUrl);
-    if (indexHost === null || isMinutesDeniedHost(indexHost)) {
       skippedDeniedHost += 1;
-      continue;
+      return;
     }
 
-    const officialHosts = new Set<string>([indexHost]);
-    if (bucket.gov.websiteUrl !== null) {
-      const siteHost = hostOfUrl(bucket.gov.websiteUrl);
-      if (siteHost !== null && !isMinutesDeniedHost(siteHost)) {
-        officialHosts.add(siteHost);
+    const bucket = ensureBucket(gov, bodyName);
+    if (pageUrl !== null) {
+      bucket.indexUrl = pageUrl;
+    }
+
+    if (
+      rawMinutesUrl !== null &&
+      directDate !== null &&
+      minHost !== null &&
+      !isMinutesDeniedHost(minHost)
+    ) {
+      const existing = bucket.meetingsByDate.get(directDate);
+      if (existing === undefined || rawMinutesUrl < existing.minutesUrl) {
+        bucket.meetingsByDate.set(directDate, {
+          meetingId: pickField(row, ['extraction_id', 'id']) || `${govId}:page:${directDate}`,
+          meetingDate: directDate,
+          minutesUrl: rawMinutesUrl,
+          sourceUrl: pageUrl,
+        });
       }
     }
-
-    const jurisdictionKey = `census:${bucket.gov.governmentId}`;
-    const officeTypeIds = inferMinutesOfficeTypeIds(bucket.bodyName, bucket.gov.unitKind);
-    const seed: MinutesBodySeed = {
-      jurisdictionKey,
-      unitName: bucket.gov.unitName,
-      state: bucket.gov.state,
-      officeTypeIds,
-      minutesUrl: indexUrl,
-      officialHosts: [...officialHosts].slice(0, 5),
-      bodyName: `${bucket.gov.unitName} ${bucket.bodyName}`.slice(0, 300),
-    };
-
-    govSet.add(bucket.gov.governmentId);
-    if (recentMeetings.length >= CONSECUTIVE_MEETINGS_COUNT) {
-      bodiesWithTwoMeetings += 1;
-    }
-    entries.push({
-      governmentId: bucket.gov.governmentId,
-      jurisdictionKey,
-      state: bucket.gov.state,
-      unitName: bucket.gov.unitName,
-      unitKind: bucket.gov.unitKind,
-      unitSite: bucket.gov.websiteUrl,
-      bodyName: bucket.bodyName,
-      officeTypeIds,
-      indexUrl,
-      recentMeetings,
-      newestMinutesDate: recentMeetings[0]?.meetingDate ?? null,
-      seed,
-    });
-  }
-
-  entries.sort(
-    (a, b) =>
-      byteOrder(a.state, b.state) ||
-      byteOrder(a.governmentId, b.governmentId) ||
-      byteOrder(a.bodyName, b.bodyName),
-  );
-
-  for (const entry of entries) {
-    const list = seedsByState.get(entry.state) ?? [];
-    list.push(entry.seed);
-    seedsByState.set(entry.state, list);
-  }
-
-  return {
-    entries,
-    seedsByState,
-    counts: {
-      governments: govSet.size,
-      bodies: entries.length,
-      bodiesWithTwoMeetings,
-      skippedNonGoverning,
-      skippedDeniedHost,
-      skippedInvalidDate,
-      skippedCancelled,
-      skippedNoMinutesUrl,
-      skippedExcluded,
-    },
   };
+
+  const finish = (): ParseOdwMinutesIndexResult => {
+    const entries: OdwMinutesBodyEntry[] = [];
+    const seedsByState = new Map<string, MinutesBodySeed[]>();
+    const govSet = new Set<string>();
+    let bodiesWithTwoMeetings = 0;
+
+    for (const bucket of buckets.values()) {
+      const sortedMeetings = [...bucket.meetingsByDate.values()].sort(
+        (a, b) => byteOrder(b.meetingDate, a.meetingDate) || byteOrder(a.minutesUrl, b.minutesUrl),
+      );
+      const recentMeetings = sortedMeetings.slice(0, CONSECUTIVE_MEETINGS_COUNT);
+      const indexUrl = bucket.indexUrl ?? recentMeetings[0]?.minutesUrl ?? null;
+      if (indexUrl === null) continue;
+
+      const indexHost = hostOfUrl(indexUrl);
+      if (indexHost === null || isMinutesDeniedHost(indexHost)) {
+        skippedDeniedHost += 1;
+        continue;
+      }
+
+      const officialHosts = new Set<string>([indexHost]);
+      if (bucket.gov.websiteUrl !== null) {
+        const siteHost = hostOfUrl(bucket.gov.websiteUrl);
+        if (siteHost !== null && !isMinutesDeniedHost(siteHost)) {
+          officialHosts.add(siteHost);
+        }
+      }
+
+      const jurisdictionKey = `census:${bucket.gov.governmentId}`;
+      const officeTypeIds = inferMinutesOfficeTypeIds(bucket.bodyName, bucket.gov.unitKind);
+      const seed: MinutesBodySeed = {
+        jurisdictionKey,
+        unitName: bucket.gov.unitName,
+        state: bucket.gov.state,
+        officeTypeIds,
+        minutesUrl: indexUrl,
+        officialHosts: [...officialHosts].slice(0, 5),
+        bodyName: `${bucket.gov.unitName} ${bucket.bodyName}`.slice(0, 300),
+      };
+
+      govSet.add(bucket.gov.governmentId);
+      if (recentMeetings.length >= CONSECUTIVE_MEETINGS_COUNT) {
+        bodiesWithTwoMeetings += 1;
+      }
+      entries.push({
+        governmentId: bucket.gov.governmentId,
+        jurisdictionKey,
+        state: bucket.gov.state,
+        unitName: bucket.gov.unitName,
+        unitKind: bucket.gov.unitKind,
+        unitSite: bucket.gov.websiteUrl,
+        bodyName: bucket.bodyName,
+        officeTypeIds,
+        indexUrl,
+        recentMeetings,
+        newestMinutesDate: recentMeetings[0]?.meetingDate ?? null,
+        seed,
+      });
+    }
+
+    entries.sort(
+      (a, b) =>
+        byteOrder(a.state, b.state) ||
+        byteOrder(a.governmentId, b.governmentId) ||
+        byteOrder(a.bodyName, b.bodyName),
+    );
+
+    for (const entry of entries) {
+      const list = seedsByState.get(entry.state) ?? [];
+      list.push(entry.seed);
+      seedsByState.set(entry.state, list);
+    }
+
+    return {
+      entries,
+      seedsByState,
+      counts: {
+        governments: govSet.size,
+        bodies: entries.length,
+        bodiesWithTwoMeetings,
+        skippedNonGoverning,
+        skippedDeniedHost,
+        skippedInvalidDate,
+        skippedCancelled,
+        skippedNoMinutesUrl,
+        skippedExcluded,
+      },
+    };
+  };
+
+  return { addMeetingRow, addMeetingPageRow, finish };
+}
+
+/**
+ * Parses Open Data Works `odw-meetings.csv` and `odw-meeting-pages.csv` joined with
+ * `odw-governments.csv`, keeping only governing-body minutes links on non-denied hosts, picking
+ * the two newest distinct-date minutes documents per body, and emitting `MinutesBodySeed` values
+ * ready for `mergeSeededMinutesBodies` in `pipeline/records/minutes-index.ts`.
+ */
+export function parseOdwMinutesIndex(input: ParseOdwMinutesIndexInput): ParseOdwMinutesIndexResult {
+  const acc = createMinutesIndexAccumulator(input);
+  for (const row of input.meetings) acc.addMeetingRow(row);
+  for (const row of input.meetingPages ?? []) acc.addMeetingPageRow(row);
+  return acc.finish();
 }
 
 export type OdwMinutesIndexFetchState = {
@@ -556,6 +628,8 @@ export type ReadOdwMinutesIndexOptions = {
   readonly stateFilter?: string;
   readonly minDate?: string;
   readonly excludeGovernmentIds?: ReadonlySet<string>;
+  /** When true, also exclude governments present in `odw-votes.csv` inside the meetings pack. */
+  readonly excludeVotedGovernments?: boolean;
   readonly previousState?: OdwMinutesIndexFetchState | null;
   readonly manifestUrl?: string;
   readonly packBaseUrl?: string;
@@ -585,10 +659,66 @@ export type ReadOdwMinutesIndexResult =
       readonly attribution: typeof ODW_ATTRIBUTION;
     };
 
+async function streamZipCsvEntries(
+  zipBytes: Uint8Array,
+  handlers: Readonly<Record<string, (row: Record<string, string>) => void>>,
+): Promise<void> {
+  const zip = await yauzl.fromBufferPromise(
+    Buffer.from(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength),
+    { lazyEntries: true, autoClose: true },
+  );
+  const entries: yauzl.Entry[] = await new Promise((resolvePromise, reject) => {
+    const seen: yauzl.Entry[] = [];
+    zip.on('error', reject);
+    zip.on('end', () => {
+      resolvePromise(seen);
+    });
+    zip.on('entry', (entry: yauzl.Entry) => {
+      seen.push(entry);
+      zip.readEntry();
+    });
+    zip.readEntry();
+  });
+  try {
+    for (const entry of entries) {
+      if (
+        entry.fileName.includes('..') ||
+        entry.fileName.startsWith('/') ||
+        yauzl.validateFileName(entry.fileName) !== null
+      ) {
+        throw new RangeError(`unsafe zip entry name: ${entry.fileName}`);
+      }
+      const base = entry.fileName.split('/').at(-1)?.toLowerCase() ?? '';
+      const handler = handlers[base] ?? handlers[entry.fileName.toLowerCase()];
+      if (handler === undefined) continue;
+      const stream = await zip.openReadStreamPromise(entry);
+      let headers: readonly string[] | null = null;
+      for await (const { record } of readDelimited(stream, {
+        delimiter: ',',
+        header: true,
+        encoding: 'utf8',
+      })) {
+        if (headers === null) {
+          headers = record.map((col) => col.trim().toLowerCase());
+          continue;
+        }
+        const obj: Record<string, string> = {};
+        for (let i = 0; i < headers.length; i += 1) {
+          const col = headers[i];
+          if (col !== undefined && col !== '') obj[col] = record[i] ?? '';
+        }
+        handler(obj);
+      }
+    }
+  } finally {
+    zip.close();
+  }
+}
+
 /**
  * Fetches the Open Data Works manifest and downloads `odw-meetings-csv.zip` +
  * `odw-directory-csv.zip` only when `content_sha256` changes, verifying archive SHA-256 digests
- * before unpacking.
+ * before streaming CSV rows directly into the minutes index accumulator.
  */
 export async function readOdwMinutesIndex(
   ctx: RunContext,
@@ -687,14 +817,42 @@ export async function readOdwMinutesIndex(
     };
   }
 
-  let dirTables: ReadonlyMap<string, readonly Record<string, string>[]>;
-  let meetingsTables: ReadonlyMap<string, readonly Record<string, string>[]>;
+  let index: ParseOdwMinutesIndexResult;
   try {
-    dirTables = await readOdwZipCsvTables(dirRes.bytes, ['odw-governments.csv']);
-    meetingsTables = await readOdwZipCsvTables(meetingsRes.bytes, [
-      'odw-meetings.csv',
-      'odw-meeting-pages.csv',
-    ]);
+    const govRows: Record<string, string>[] = [];
+    await streamZipCsvEntries(dirRes.bytes, {
+      'odw-governments.csv': (row) => {
+        govRows.push(row);
+      },
+    });
+    const governments = parseOdwGovernments(govRows);
+
+    const excludeSet = new Set<string>(opts.excludeGovernmentIds ?? []);
+    if (opts.excludeVotedGovernments) {
+      await streamZipCsvEntries(meetingsRes.bytes, {
+        'odw-votes.csv': (row) => {
+          const gid = pickField(row, ['government_id', 'census_id_pid6', 'pid6']);
+          if (gid !== '') excludeSet.add(gid);
+        },
+      });
+    }
+
+    const acc = createMinutesIndexAccumulator({
+      governments,
+      today: ctx.today,
+      ...(opts.minDate !== undefined ? { minDate: opts.minDate } : {}),
+      ...(opts.stateFilter !== undefined ? { stateFilter: opts.stateFilter } : {}),
+      ...(excludeSet.size > 0 ? { excludeGovernmentIds: excludeSet } : {}),
+    });
+    await streamZipCsvEntries(meetingsRes.bytes, {
+      'odw-meetings.csv': (row) => {
+        acc.addMeetingRow(row);
+      },
+      'odw-meeting-pages.csv': (row) => {
+        acc.addMeetingPageRow(row);
+      },
+    });
+    index = acc.finish();
   } catch {
     return {
       kind: 'format',
@@ -704,19 +862,6 @@ export async function readOdwMinutesIndex(
       attribution: ODW_ATTRIBUTION,
     };
   }
-
-  const governments = parseOdwGovernments(dirTables.get('odw-governments.csv') ?? []);
-  const index = parseOdwMinutesIndex({
-    governments,
-    meetings: meetingsTables.get('odw-meetings.csv') ?? [],
-    meetingPages: meetingsTables.get('odw-meeting-pages.csv') ?? [],
-    today: ctx.today,
-    ...(opts.minDate !== undefined ? { minDate: opts.minDate } : {}),
-    ...(opts.stateFilter !== undefined ? { stateFilter: opts.stateFilter } : {}),
-    ...(opts.excludeGovernmentIds !== undefined
-      ? { excludeGovernmentIds: opts.excludeGovernmentIds }
-      : {}),
-  });
 
   return {
     kind: 'ok',
@@ -736,11 +881,11 @@ export async function readOdwMinutesIndex(
 
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu;
 const PHONE_RE =
-  /(?:\b(?:tel|telephone|phone|ph|cell|mobile|fax)\s*[:.#-]?\s*)?(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b(?:\s*(?:ext\.?|x)\s*\d{1,5})?/giu;
+  /(?:\b(?:tel|telephone|phone|ph|cell|mobile|fax)\s*[:.#-]?\s*)?(?:\+?1[\s.-]?)?\(?\b[2-9]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b(?:\s*(?:ext\.?|x)\s*\d{1,5})?/giu;
 const PO_BOX_RE =
   /\b(?:p\.?\s*o\.?\s*box|post\s+office\s+box)\s+[a-z0-9-]+(?:,\s*[a-z .'-]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)?/giu;
 const STREET_ADDR_RE =
-  /\b\d{1,6}\s+(?:[NSEW]\.?\s+|(?:north|south|east|west)\s+)?(?:[A-Za-z0-9'.-]+\s+){0,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike|route|rt)\.?(?:\s*(?:#|apt\.?|ste\.?|suite|unit)\s*[a-z0-9-]+)?(?:,\s*[a-z .'-]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)?/giu;
+  /\b\d{1,6}\s+(?:[NSEW]\.?\s+|(?:north|south|east|west)\s+)?(?:[A-Za-z0-9'.-]+\s+){0,4}(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|boulevard|blvd|court|ct|place|pl|highway|hwy|parkway|pkwy|circle|cir|terrace|ter|trail|trl|route|rt|way|loop|pike)\b\.?(?:\s*(?:#|apt\.?|ste\.?|suite|unit)\s*[a-z0-9-]+)?(?:,\s*[a-z .'-]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)?/giu;
 const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/gu;
 const DOB_RE =
   /\b(?:dob|date\s+of\s+birth|birth\s*date|born)\s*[:#-]?\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/giu;
@@ -787,7 +932,7 @@ export function attendanceTextHasPii(text: string): boolean {
 }
 
 const ATTENDANCE_START_RE =
-  /\b(?:roll\s+call|members?\s+present|council\s*members?\s+present|commissioners?\s+present|supervisors?\s+present|trustees?\s+present|alder(?:men|persons?)\s+present|select(?:men|persons?)\s+present|board\s+members?\s+present|directors?\s+present|attendance|present\s*:|those\s+present|in\s+attendance|quorum\s+(?:present|established)|call\s+to\s+order)\b/iu;
+  /(?:(?<!\bupon\s)(?<!\bby\s)\broll\s+call\b|\b(?:members?\s+present|council\s*members?\s+present|commissioners?\s+present|supervisors?\s+present|trustees?\s+present|alder(?:men|persons?)\s+present|select(?:men|persons?)\s+present|board\s+members?\s+present|directors?\s+present|attendance|present\s*:|present\s+were|being\s+present|those\s+present|in\s+attendance|quorum\s+(?:present|established)|call\s+to\s+order)\b)/iu;
 
 const ATTENDANCE_STOP_RE =
   /^\s*(?:\d+\.?\s+)?(?:public\s+comment|citizens?\s+to\s+be\s+heard|open\s+forum|public\s+hearing|approval\s+of\s+(?:the\s+)?(?:agenda|minutes)|consent\s+agenda|old\s+business|unfinished\s+business|new\s+business|reports?\s+of\s+officers|committee\s+reports|correspondence|executive\s+session|closed\s+session|adjournment)\b/iu;
@@ -1074,7 +1219,7 @@ const TITLE_QUOTE_ALIASES: readonly (readonly [RegExp, RegExp])[] = [
     /\b(?:council\s*member|councilman|councilwoman|councilor|councillor)\b/iu,
     /\b(?:council\s*members?|councilmen|councilwomen|councilors?|councillors?|cm\.?|council\s+president|council\s+vice\s+president)\b/iu,
   ],
-  [/\bmayor\s+pro\s+tem(?:pore)?\b/iu, /\bmayor\s+pro\s+tem(?:pore)?\b/iu],
+  [/\bmayor\s+pro[\s-]+tem(?:pore)?\b/iu, /\bmayor\s+pro[\s-]+tem(?:pore)?\b/iu],
   [/\b(?:vice|deputy)\s+mayor\b/iu, /\b(?:vice|deputy)\s+mayor\b/iu],
   [/\bmayor\b/iu, /\bmayor\b/iu],
   [/\balder(?:man|woman|person)\b/iu, /\balder(?:men|women|persons?|man|woman)?\b|\bald\.?\b/iu],
@@ -1094,6 +1239,7 @@ const TITLE_QUOTE_ALIASES: readonly (readonly [RegExp, RegExp])[] = [
     /\bassembly(?:members?|men|women|\s+members?)\b/iu,
   ],
   [/\bpolice\s+juror\b/iu, /\bpolice\s+jurors?\b|\bjurors?\b/iu],
+  [/\bjudge(?:\s*\/\s*|\s+)executive\b/iu, /\bjudge(?:\s*\/\s*|\s+)executive\b/iu],
   [
     /\b(?:vice[\s-]+)?chair(?:man|woman|person)?\b/iu,
     /\b(?:vice[\s-]+)?chair(?:man|woman|person)?\b/iu,
@@ -1194,21 +1340,21 @@ export function verifyAttendanceAgainstQuote(
 // --- strict non-member, staff, heading, and member-title guards ---
 
 const REJECTED_STAFF_TITLE_RE =
-  /\b(?:city\s+manager|town\s+manager|village\s+manager|county\s+manager|borough\s+manager|district\s+manager|general\s+manager|assistant\s+manager|deputy\s+manager|business\s+manager|operations\s+manager|project\s+manager|county\s+administrator|city\s+administrator|town\s+administrator|village\s+administrator|township\s+administrator|borough\s+administrator|chief\s+administrative\s+officer|cao|chief\s+operating\s+officer|coo|chief\s+financial\s+officer|cfo|executive\s+director|finance\s+director|planning\s+director|public\s+works\s+director|community\s+development\s+director|utilities\s+director|parks\s+director|hr\s+director|human\s+resources|it\s+director|information\s+technology|communications\s+director|city\s+attorney|town\s+attorney|village\s+attorney|county\s+attorney|township\s+attorney|borough\s+attorney|district\s+attorney|board\s+attorney|school\s+attorney|assistant\s+attorney|deputy\s+attorney|attorney|solicitor|general\s+counsel|legal\s+counsel|corporation\s+counsel|special\s+counsel|counsel|recording\s+secretary|minutes\s+(?:clerk|secretary|taker)|deputy\s+clerk|assistant\s+clerk|city\s+clerk|town\s+clerk|village\s+clerk|county\s+clerk|borough\s+clerk|township\s+clerk|board\s+clerk|district\s+clerk|municipal\s+clerk|clerk(?:\s*[-/]\s*treasurer)?|board\s+secretary|executive\s+secretary|administrative\s+assistant|secretary|comptroller|controller|auditor|accountant|city\s+engineer|county\s+engineer|town\s+engineer|village\s+engineer|district\s+engineer|engineer|planner|zoning\s+(?:officer|administrator)|building\s+(?:official|inspector)|code\s+enforcement|inspector|police\s+chief|chief\s+of\s+police|fire\s+chief|sheriff|superintendent|assistant\s+superintendent|principal|staff(?:\s+member)?|employee|guest|visitor|resident|citizen|public|audience|speaker|applicant|petitioner|presenter|consultant|architect|press|reporter|media|journalist|parliamentarian|sergeant[\s-]+at[\s-]+arms|chaplain|student\s+(?:representative|member|liaison)|youth\s+representative|liaison|ex[\s-]+officio|non[\s-]*voting)\b/iu;
+  /\b(?:city\s+manager|town\s+manager|village\s+manager|county\s+manager|borough\s+manager|district\s+manager|general\s+manager|assistant\s+manager|deputy\s+manager|business\s+manager|operations\s+manager|project\s+manager|fleet\s+manager|transit\s+manager|finance\s+manager|county\s+administrator|city\s+administrator|town\s+administrator|village\s+administrator|township\s+administrator|borough\s+administrator|deputy\s+administrator|chief\s+administrative\s+officer|cao|chief\s+operating\s+officer|coo|chief\s+financial\s+officer|cfo|public\s+information\s+officer|pio|executive\s+director|finance\s+director|planning\s+director|public\s+works\s+director|community\s+development\s+director|utilities\s+director|parks\s+director|hr\s+director|human\s+resources|it\s+director|information\s+technology|communications\s+director|gis\s+coordinator|city\s+attorney|town\s+attorney|village\s+attorney|county\s+attorney|township\s+attorney|borough\s+attorney|district\s+attorney|board\s+attorney|school\s+attorney|assistant\s+attorney|deputy\s+attorney|attorney|solicitor|general\s+counsel|legal\s+counsel|corporation\s+counsel|special\s+counsel|counsel|paralegal|esq\.?|recording\s+secretary|minutes\s+(?:clerk|secretary|taker)|law\s+clerk|deputy\s+clerk|assistant\s+clerk|city\s+clerk|town\s+clerk|village\s+clerk|county\s+clerk|borough\s+clerk|township\s+clerk|board\s+clerk|district\s+clerk|municipal\s+clerk|clerk(?:\s*[-/]\s*treasurer)?|(?:city|town|village|borough|county|deputy|assistant)\s+recorder|board\s+secretary|executive\s+secretary|administrative\s+assistant|secretary|comptroller|controller|auditor|accountant|tax\s+collector|city\s+engineer|county\s+engineer|town\s+engineer|village\s+engineer|district\s+engineer|engineer|planner|zoning\s+(?:officer|administrator)|building\s+(?:official|inspector)|code\s+enforcement|inspector|police\s+chief|chief\s+of\s+police|fire\s+chief|deputy\s+chief|fire\s+marshal|sheriff|superintendent|assistant\s+superintendent|principal|boc\s+staff|staff(?:\s+member)?|employee|guest|visitor|resident|citizen|public\s+comment(?:er)?|member\s+of\s+the\s+public|public|audience|speaker|applicant|petitioner|presenter|consultant|architect|press|reporter|media|journalist|state\s+representative|state\s+senator|parliamentarian|sergeant[\s-]+at[\s-]+arms|chaplain|student\s+(?:representative|member|liaison)|youth\s+representative|liaison|ex[\s-]+officio|non[\s-]*voting)\b/iu;
 
 const REJECTED_HEADING_OR_NOISE_RE =
   /\b(?:public\s+comment|public\s+hearing|citizens?\s+to\s+be\s+heard|open\s+forum|call\s+to\s+order|roll\s+call|pledge\s+of\s+allegiance|invocation|moment\s+of\s+silence|members?\s+present|members?\s+absent|others?\s+present|also\s+present|staff\s+present|guests?\s+present|audience\s+present|visitors?\s+present|approval\s+of\s+(?:the\s+)?(?:agenda|minutes)|consent\s+agenda|old\s+business|unfinished\s+business|new\s+business|committee\s+reports?|department\s+reports?|executive\s+session|closed\s+session|adjourn(?:ment|ed)?|motion\s+(?:carried|passed|approved|failed|seconded)|quorum\s+(?:present|established)|all\s+members|full\s+board|vacant|vacancy|unfilled|open\s+seat|to\s+be\s+determined|tbd|unknown|none|n\/a)\b/iu;
 
 const EXPLICIT_MEMBER_TITLE_RE =
-  /\b(?:council\s*member|councilman|councilwoman|councilor|councillor|council\s+(?:president|vice\s+president)|alder(?:man|woman|person)|(?:county\s+|township\s+)?supervisor|(?:village\s+|town\s+|township\s+|school\s+|board\s+|district\s+)?trustee|(?:county\s+|city\s+|town\s+|village\s+|district\s+)?commissioner|mayor(?:\s+pro\s+tem(?:pore)?)?|(?:vice|deputy)\s+mayor|(?:first\s+)?select(?:man|woman|person)|select\s*board\s+member|(?:school\s+|governing\s+)?board\s+member|school\s+director|(?:board|district)\s+director|(?:county\s+)?legislator|freeholder|assembly(?:member|man|woman|\s+member)|police\s+juror|reeve|warden|burgess|(?:vice[\s-]+)?chair(?:man|woman|person)?|(?:vice[\s-]+)?president)\b|^director$/iu;
+  /\b(?:council\s*member|councilman|councilwoman|councilor|councillor|council\s+(?:president|vice\s+president)|alder(?:man|woman|person)|(?:county\s+|township\s+)?supervisor|(?:village\s+|town\s+|township\s+|school\s+|board\s+|district\s+)?trustee|(?:county\s+|city\s+|town\s+|village\s+|district\s+)?commissioner|judge(?:\s*\/\s*|\s+)executive|mayor(?:\s+pro[\s-]+tem(?:pore)?)?|(?:vice|deputy)\s+mayor|(?:first\s+)?select(?:man|woman|person)|select\s*board\s+member|(?:school\s+|governing\s+)?board\s+member|school\s+director|(?:board|district)\s+director|(?:county\s+)?legislator|freeholder|assembly(?:member|man|woman|\s+member)|police\s+juror|reeve|warden|burgess|(?:vice[\s-]+)?chair(?:man|woman|person)?|(?:vice[\s-]+)?president)\b|^director$/iu;
 
 const HONORIFIC_PREFIX_RE =
-  /^(?:Hon\.?|Honorable|Mayor(?:\s+Pro\s+Tem(?:pore)?)?|Vice\s+Mayor|Deputy\s+Mayor|Council\s*member|Councilman|Councilwoman|Councilor|Councillor|Alder(?:man|woman|person)|Ald\.?|Commissioner|Comm\.?|Supervisor|Supv?\.?|Trustee|Select(?:man|woman|person)|Board\s+Member|School\s+Director|Director|Chair(?:man|woman|person)?|Vice[\s-]+Chair(?:man|woman|person)?|President|Vice[\s-]+President|Pres\.?|Mr\.?|Mrs\.?|Ms\.?|Dr\.?)\s+/iu;
+  /^(?:Hon\.?|Honorable|Judge(?:\s*\/\s*|\s+)Executive|Mayor(?:\s+Pro[\s-]+Tem(?:pore)?)?|Pro[\s-]+Tem(?:pore)?|Vice\s+Mayor|Deputy\s+Mayor|Council\s*member|Councilman|Councilwoman|Councilor|Councillor|Alder(?:man|woman|person)|Ald\.?|Commissioner|Comm\.?|Supervisor|Supv?\.?|Trustee|Select(?:man|woman|person)|Board\s+Member|School\s+Director|Director|Chair(?:man|woman|person)?|Vice[\s-]+Chair(?:man|woman|person)?|President|Vice[\s-]+President|Pres\.?|Mr\.?|Mrs\.?|Ms\.?|Dr\.?)\s+/iu;
 
 const SUFFIX_AFTER_COMMA_RE = /^(?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI)$/iu;
 
 const ROLE_PATTERNS: readonly (readonly [RegExp, string])[] = [
-  [/\bmayor\s+pro\s+tem(?:pore)?\b/iu, 'Mayor Pro Tem'],
+  [/\bmayor\s+pro[\s-]+tem(?:pore)?\b/iu, 'Mayor Pro Tem'],
   [/\bvice\s+mayor\b/iu, 'Vice Mayor'],
   [/\bdeputy\s+mayor\b/iu, 'Deputy Mayor'],
   [/\bmayor\b/iu, 'Mayor'],
@@ -1360,6 +1506,11 @@ export type JoinAttendanceInput = {
   readonly meetings: readonly MeetingAttendanceInput[];
   readonly directory?: string;
   readonly unitSite?: string | null;
+  /**
+   * Minimum number of distinct-date meetings a member must appear in to be emitted.
+   * Defaults to 1; set to 2 (`CONSECUTIVE_MEETINGS_COUNT`) to reject single-meeting-only names.
+   */
+  readonly minMeetings?: number;
 };
 
 export type AttendanceRejectionReason =
@@ -1367,6 +1518,7 @@ export type AttendanceRejectionReason =
   | 'ocr_suspect'
   | 'missing_attendance_quote'
   | 'ungrounded_attendance_quote'
+  | 'insufficient_meetings'
   | 'no_valid_members'
   | 'missing_title_and_seat_count'
   | 'seat_count_mismatch'
@@ -1399,6 +1551,7 @@ export type JoinAttendanceResult = {
     rejectedHallucinatedNames: number;
     rejectedStaffOrHeadings: number;
     rejectedInvalidNames: number;
+    rejectedSingleMeeting: number;
     rejectedGateMembers: number;
     droppedContact: number;
     piiStripped: number;
@@ -1439,12 +1592,14 @@ function rowHasAnyPii(row: DirectoryRow): boolean {
  */
 export function joinConsecutiveMeetingAttendance(input: JoinAttendanceInput): JoinAttendanceResult {
   const directory = input.directory ?? MINUTES_ATTENDANCE_SOURCE_ID;
+  const minMeetings = Math.max(1, Math.floor(input.minMeetings ?? 1));
   const emptyCounts = {
     rejectedNonGoverningMeetings: 0,
     rejectedUngroundedMeetings: 0,
     rejectedHallucinatedNames: 0,
     rejectedStaffOrHeadings: 0,
     rejectedInvalidNames: 0,
+    rejectedSingleMeeting: 0,
     rejectedGateMembers: 0,
     droppedContact: 0,
     piiStripped: 0,
@@ -1603,7 +1758,7 @@ export function joinConsecutiveMeetingAttendance(input: JoinAttendanceInput): Jo
     }
   }
 
-  const allJoined: JoinedAttendanceMember[] = [...merged.values()]
+  const rawJoined: JoinedAttendanceMember[] = [...merged.values()]
     .map((entry) => ({
       holder: entry.holder,
       title: entry.title,
@@ -1619,7 +1774,7 @@ export function joinConsecutiveMeetingAttendance(input: JoinAttendanceInput): Jo
     }))
     .sort((a, b) => byteOrder(a.holder.full, b.holder.full));
 
-  if (allJoined.length === 0) {
+  if (rawJoined.length === 0) {
     const rejectionReason: AttendanceRejectionReason =
       rejectedNonGoverningMeetings > 0 && meetingsAccepted === 0 && rejectedUngroundedMeetings === 0
         ? 'non_governing_body'
@@ -1643,6 +1798,54 @@ export function joinConsecutiveMeetingAttendance(input: JoinAttendanceInput): Jo
         rejectedHallucinatedNames,
         rejectedStaffOrHeadings,
         rejectedInvalidNames,
+        rejectedSingleMeeting: 0,
+        rejectedGateMembers: 0,
+        droppedContact: 0,
+        piiStripped,
+      },
+    };
+  }
+
+  if (meetingsAccepted < minMeetings) {
+    return {
+      rows: [],
+      members: [],
+      meetingsAccepted,
+      joinedFromTwoMeetings: false,
+      acceptedBy: 'rejected',
+      rejectionReason: 'insufficient_meetings',
+      counts: {
+        rejectedNonGoverningMeetings,
+        rejectedUngroundedMeetings,
+        rejectedHallucinatedNames,
+        rejectedStaffOrHeadings,
+        rejectedInvalidNames,
+        rejectedSingleMeeting: rawJoined.length,
+        rejectedGateMembers: 0,
+        droppedContact: 0,
+        piiStripped,
+      },
+    };
+  }
+
+  const allJoined = rawJoined.filter((member) => member.meetingsSeen >= minMeetings);
+  const rejectedSingleMeeting = rawJoined.length - allJoined.length;
+
+  if (allJoined.length === 0) {
+    return {
+      rows: [],
+      members: [],
+      meetingsAccepted,
+      joinedFromTwoMeetings: meetingsAccepted >= CONSECUTIVE_MEETINGS_COUNT,
+      acceptedBy: 'rejected',
+      rejectionReason: 'insufficient_meetings',
+      counts: {
+        rejectedNonGoverningMeetings,
+        rejectedUngroundedMeetings,
+        rejectedHallucinatedNames,
+        rejectedStaffOrHeadings,
+        rejectedInvalidNames,
+        rejectedSingleMeeting,
         rejectedGateMembers: 0,
         droppedContact: 0,
         piiStripped,
@@ -1695,6 +1898,7 @@ export function joinConsecutiveMeetingAttendance(input: JoinAttendanceInput): Jo
         rejectedHallucinatedNames,
         rejectedStaffOrHeadings,
         rejectedInvalidNames,
+        rejectedSingleMeeting,
         rejectedGateMembers,
         droppedContact: 0,
         piiStripped,
@@ -1748,9 +1952,252 @@ export function joinConsecutiveMeetingAttendance(input: JoinAttendanceInput): Jo
       rejectedHallucinatedNames,
       rejectedStaffOrHeadings,
       rejectedInvalidNames,
+      rejectedSingleMeeting,
       rejectedGateMembers,
       droppedContact,
       piiStripped,
     },
+  };
+}
+
+// --- bridge from two-pass minutes assembly & persisted stage output rows ---
+
+const INLINE_TITLE_BEFORE_RE =
+  /(?:^|[\s,;:|•●(-])(Mayor(?:\s+Pro[\s-]+Tem(?:pore)?)?|(?:Vice|Deputy)\s+Mayor|Judge(?:\s*\/\s*|\s+)Executive|Council\s+(?:Vice\s+)?President|Council\s*member|Councilman|Councilwoman|Councilor|Councillor|Alder(?:man|woman|person)|County\s+Supervisor|Supervisor|Commissioner|Trustee|Select(?:man|woman|person)|Board\s+Member|School\s+Director|(?:Vice[\s-]+)?Chair(?:man|woman|person)?|(?:Vice[\s-]+)?President)\s*[:.]?\s*$/iu;
+
+const INLINE_TITLE_AFTER_RE =
+  /^\s*(?:,|\(|[-–—])\s*(Mayor(?:\s+Pro[\s-]+Tem(?:pore)?)?|(?:Vice|Deputy)\s+Mayor|Judge(?:\s*\/\s*|\s+)Executive|Council\s+(?:Vice\s+)?President|Council\s*member|Councilman|Councilwoman|Councilor|Councillor|Alder(?:man|woman|person)|County\s+Supervisor|Supervisor|Commissioner|Trustee|Select(?:man|woman|person)|Board\s+Member|School\s+Director|(?:Vice[\s-]+)?Chair(?:man|woman|person)?|(?:Vice[\s-]+)?President)\b/iu;
+
+const GROUP_HEADER_TITLE_PATTERNS: readonly (readonly [RegExp, string])[] = [
+  [
+    /\b(?:council\s*members?|councilmen|councilwomen|councilors?|councillors?)\s*(?:present|absent)?\s*[:]/iu,
+    'Councilmember',
+  ],
+  [/\bselect(?:men|women|persons?|board)\s*(?:present|absent)?\s*[:]/iu, 'Selectboard Member'],
+  [/\bcommissioners?\s*(?:present|absent)?\s*[:]/iu, 'Commissioner'],
+  [/\bsupervisors?\s*(?:present|absent)?\s*[:]/iu, 'Supervisor'],
+  [/\btrustees?\s*(?:present|absent)?\s*[:]/iu, 'Trustee'],
+  [/\balder(?:men|women|persons?)\s*(?:present|absent)?\s*[:]/iu, 'Alderman'],
+  [/\b(?:school\s+)?board\s+members?\s*(?:present|absent)?\s*[:]/iu, 'Board Member'],
+  [/\bdirectors?\s*(?:present|absent)?\s*[:]/iu, 'Board Director'],
+];
+
+const INLINE_STAFF_AFTER_RE = /^\s*(?:,|\(|[-–—])\s*([^,;\n.):(]{2,60})/u;
+
+function inferTitleFromQuoteContext(
+  name: string,
+  quote: string,
+): { readonly title: string | null; readonly role: string | null; readonly staffMatch: boolean } {
+  // Check whether the printed name itself starts with an explicit title or staff title.
+  const leading =
+    /^(Mayor(?:\s+Pro[\s-]+Tem(?:pore)?)?|(?:Vice|Deputy)\s+Mayor|Judge(?:\s*\/\s*|\s+)Executive|Council\s+(?:Vice\s+)?President|Council\s*member|Councilman|Councilwoman|Councilor|Councillor|Alder(?:man|woman|person)|County\s+Supervisor|Supervisor|Commissioner|Trustee|Select(?:man|woman|person)|Board\s+Member|School\s+Director|(?:Vice[\s-]+)?Chair(?:man|woman|person)?|(?:Vice[\s-]+)?President)\s+/iu.exec(
+      words(name),
+    );
+  if (leading?.[1] !== undefined) {
+    const title = words(leading[1]);
+    return { title, role: extractCanonicalRole(title, null), staffMatch: false };
+  }
+
+  const tokens = nameTokens(name);
+  if (tokens.length === 0) return { title: null, role: null, staffMatch: false };
+  const pattern = new RegExp(
+    `(?<![a-z0-9])${tokens.map(escapeRegex).join('[\\s,.-]+')}(?![a-z0-9])`,
+    'iu',
+  );
+  const match = pattern.exec(quote);
+  if (match === null) return { title: null, role: null, staffMatch: false };
+
+  const before = quote.slice(Math.max(0, match.index - 80), match.index);
+  const after = quote.slice(match.index + match[0].length, match.index + match[0].length + 80);
+
+  // Check if immediately labeled as staff/guest/clerk/attorney/public commenter (ignoring the next
+  // councilmember in a comma-separated list such as ", Councilmember ...").
+  const staffAfter = INLINE_STAFF_AFTER_RE.exec(after)?.[1];
+  if (
+    staffAfter !== undefined &&
+    !INLINE_TITLE_AFTER_RE.test(after) &&
+    REJECTED_STAFF_TITLE_RE.test(staffAfter)
+  ) {
+    return { title: words(staffAfter), role: null, staffMatch: true };
+  }
+  const beforeTail = before.slice(-45);
+  if (
+    /(?:staff|others|guests?|visitors?|audience|public\s+comment(?:ers?)?)\s*(?:present|in\s+attendance)?\s*[:]\s*[^.\n]*$/iu.test(
+      quote.slice(0, match.index),
+    ) &&
+    !INLINE_TITLE_BEFORE_RE.test(beforeTail)
+  ) {
+    return { title: 'Staff', role: null, staffMatch: true };
+  }
+
+  const beforeTitle = INLINE_TITLE_BEFORE_RE.exec(beforeTail)?.[1];
+  if (beforeTitle !== undefined) {
+    const title = words(beforeTitle);
+    return { title, role: extractCanonicalRole(title, null), staffMatch: false };
+  }
+  const afterTitle = INLINE_TITLE_AFTER_RE.exec(after)?.[1];
+  if (afterTitle !== undefined) {
+    const title = words(afterTitle);
+    return { title, role: extractCanonicalRole(title, null), staffMatch: false };
+  }
+
+  // Group header preceding the member list on the same clause (e.g., "Council Members: Alice, Bob").
+  const clauseBefore = quote.slice(Math.max(0, match.index - 220), match.index);
+  const lastPeriod = Math.max(clauseBefore.lastIndexOf('.'), clauseBefore.lastIndexOf('\n'));
+  const segment = lastPeriod >= 0 ? clauseBefore.slice(lastPeriod + 1) : clauseBefore;
+  for (const [headerRe, groupTitle] of GROUP_HEADER_TITLE_PATTERNS) {
+    if (headerRe.test(segment)) {
+      return { title: groupTitle, role: null, staffMatch: false };
+    }
+  }
+  return { title: null, role: null, staffMatch: false };
+}
+
+/**
+ * Converts a two-pass agreed `AssembledAttendance` block from `s13-records-minutes` into a
+ * `MinutesAttendanceExtraction` suitable for `joinConsecutiveMeetingAttendance`, preserving only
+ * verbatim-grounded titles and flagging any staff/guest context for strict exclusion.
+ */
+export function extractionFromAgreedAttendance(input: {
+  readonly bodyName: string;
+  readonly meetingDate: string | null;
+  readonly attendance: {
+    readonly present: readonly string[];
+    readonly absent: readonly string[];
+    readonly quote: string;
+  };
+}): MinutesAttendanceExtraction {
+  const quote = input.attendance.quote;
+  const members: ExtractedAttendanceMember[] = [];
+  const staffOrGuests: string[] = [];
+
+  const pushEntries = (names: readonly string[], status: AttendanceStatus): void => {
+    for (const rawName of names) {
+      const cleaned = words(rawName);
+      if (cleaned === '') continue;
+      const ctx = inferTitleFromQuoteContext(cleaned, quote);
+      if (ctx.staffMatch) {
+        staffOrGuests.push(cleaned);
+        continue;
+      }
+      members.push({
+        name: cleaned,
+        status,
+        title: ctx.title,
+        role: ctx.role,
+        seat: null,
+      });
+    }
+  };
+
+  pushEntries(input.attendance.present, 'present');
+  pushEntries(input.attendance.absent, 'absent');
+
+  return {
+    body_name: words(input.bodyName) || null,
+    meeting_date: input.meetingDate,
+    meeting_date_quote: null,
+    attendance_quote: quote,
+    members: members.slice(0, 60),
+    staff_or_guests: staffOrGuests.slice(0, 100),
+  };
+}
+
+const DIRECTORY_UNIT_KINDS = [
+  'county',
+  'city',
+  'town',
+  'village',
+  'township',
+  'borough',
+  'municipality',
+  'school_district',
+  'special_district',
+] as const;
+
+/** Persisted stage-output row of verified minutes-attendance holders (`attendance_rows.ndjson.gz`). */
+export const MinutesAttendanceOutputRowSchema = z.strictObject({
+  directory: z.literal(MINUTES_ATTENDANCE_SOURCE_ID),
+  state: z.string().regex(/^[A-Z]{2}$/),
+  unit_name: z.string().min(1).max(200),
+  unit_kind: z.enum(DIRECTORY_UNIT_KINDS).nullable(),
+  unit_county: z.string().min(1).max(120).nullable(),
+  office_title: z.string().min(1).max(120),
+  body_name: z.string().min(1).max(200),
+  seat: z.string().min(1).max(80).nullable(),
+  holder_name: z.string().min(1).max(200),
+  role: z.string().min(1).max(80).nullable(),
+  unit_site: SafeUrlSchema.nullable(),
+  source_url: SafeUrlSchema,
+  quote: z.string().min(1).max(1000),
+  read_on: IsoDateSchema,
+  as_of: IsoDateSchema,
+});
+export type MinutesAttendanceOutputRow = z.infer<typeof MinutesAttendanceOutputRowSchema>;
+
+/** Serializes a verified PII-free `DirectoryRow` into a stage output row; returns null if unsafe. */
+export function serializeMinutesAttendanceRow(
+  row: DirectoryRow,
+): MinutesAttendanceOutputRow | null {
+  if (row.holder === null || row.officeTitle === null || row.bodyName === null) return null;
+  if (rowHasAnyPii(row)) return null;
+  const parsed = MinutesAttendanceOutputRowSchema.safeParse({
+    directory: MINUTES_ATTENDANCE_SOURCE_ID,
+    state: row.unit.state,
+    unit_name: row.unit.name,
+    unit_kind: row.unit.kind,
+    unit_county: row.unit.county,
+    office_title: row.officeTitle,
+    body_name: row.bodyName,
+    seat: row.seat,
+    holder_name: row.holder.full,
+    role: row.role,
+    unit_site: row.unitSite,
+    source_url: row.sourceUrl,
+    quote: row.quote,
+    read_on: row.readOn,
+    as_of: row.asOf ?? row.readOn,
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+/** Rehydrates persisted `MinutesAttendanceOutputRow` values into a `DirectoryRead` for `s09-local`. */
+export function directoryReadFromAttendanceRows(
+  rows: readonly MinutesAttendanceOutputRow[],
+): DirectoryRead {
+  const rebuilt: DirectoryRow[] = [];
+  for (const row of rows) {
+    const holder = holderName(row.holder_name);
+    if (holder === null || holder.first === null || holder.last === null) continue;
+    const built = directoryRow({
+      directory: MINUTES_ATTENDANCE_SOURCE_ID,
+      unit: {
+        state: row.state,
+        name: row.unit_name,
+        kind: row.unit_kind,
+        county: row.unit_county,
+      },
+      officeTitle: row.office_title,
+      bodyName: row.body_name,
+      seat: row.seat,
+      holder,
+      role: row.role,
+      selection: 'elected',
+      unitSite: row.unit_site,
+      sourceUrl: row.source_url,
+      quote: row.quote,
+      readOn: row.read_on,
+      asOf: row.as_of,
+    });
+    if (!rowHasAnyPii(built)) rebuilt.push(built);
+  }
+  const cleaned = cleanRows(rebuilt);
+  return {
+    kind: 'ok',
+    directory: MINUTES_ATTENDANCE_SOURCE_ID,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, cleaned.droppedContact, 1),
+    refused: [],
+    failed: [],
   };
 }

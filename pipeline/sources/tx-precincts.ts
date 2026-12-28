@@ -1,28 +1,33 @@
-// Texas Legislative Council, 2026 primary. PCTKEY = the numeric county
-// FIPS component followed by the full four-character PREC label. The
-// county remains explicit. No aliases, suffix matches or 2020 map claims.
+// Texas Legislative Council, November 2026 general map (Precincts26G). PCTKEY = the numeric county
+// FIPS component followed by the full four-character PREC label (numeric, alphanumeric, or
+// hyphenated). The county remains explicit. No aliases, suffix matches or 2020 map claims.
 import { createHash } from 'node:crypto';
 import type { BDistrict } from '@citizenrun/shared';
 export const TX_26P = {
   prefix: 'precinct:TX:',
-  count: 6284,
+  count: 8348,
   dataset: 'tx-tlc-precincts',
-  edition: '2026-03-03',
-  lookupHash: '87acf21bbc40b9023e2d7f2c36b3727c03623a03037ddaa1ed23d45e0a433459',
-  codesHash: 'bf0e85cb6eea7b8bef5b17d531a868dff6fe4733281449affc95426e2ada1a3b',
+  edition: '2026-11-03',
+  lookupHash: '97cf66c3daee2a9e008cfa338671063f3bf2805cd468f9f145064c37fe10d706',
+  codesHash: '5623551499bb9e5e5262c21103842d6f4a512a3d1acde8cbcee81e5c2d616167',
   source: 'https://data.capitol.texas.gov/dataset/precincts',
   shape:
-    'https://data.capitol.texas.gov/dataset/d04c72b9-16c4-4ab2-8c6d-c666d41e04b7/resource/33ec5b30-ee4d-424f-9769-57b87cb5e311/download/precincts26p.zip',
-  shapeHash: '70a67743d55a218ba5ce6057816563376f61cf0bc531a77d1edc98644c310107',
+    'https://data.capitol.texas.gov/dataset/d04c72b9-16c4-4ab2-8c6d-c666d41e04b7/resource/b4d259ec-2842-401b-9160-2c1f8ad62c38/download/precincts26g.zip',
+  shapeHash: '5f94652248c6679cbc96cb7ee02b993f506ba5d3478cad6604a4a2511d93e134',
   workbook:
-    'https://data.capitol.texas.gov/dataset/d04c72b9-16c4-4ab2-8c6d-c666d41e04b7/resource/58899c7b-a3ba-4cea-b70c-524fbd3920af/download/precincts26p_districts.xls',
-  workbookHash: '3eddce7d46e5d998d1507b8497c6e1ca46fe9fdb9296b6dc409070a2a55ee15e',
+    'https://data.capitol.texas.gov/dataset/d04c72b9-16c4-4ab2-8c6d-c666d41e04b7/resource/b3e46750-f3ae-47d3-b722-0a98e2dcf54d/download/precincts26g_districts.xls',
+  workbookHash: '35481c5dd386cf15239485209eba0aa92c17cb7fd2dbdd15765319dfd4bd442e',
 } as const;
 
-// Entire counties only. Require a replayed filing, numeric precincts, and
-// zero unresolved filings in either party, including every runoff.
+/** Exact four-character TLC PREC code: numeric, alphanumeric (e.g. `001A`, `214B`, `2GBN`), or hyphenated (`01-1`). */
+export const TX_PRECINCT_CODE_RE = /^(?!0000$)(?!.*--)(?=.*[0-9])[0-9A-Z][0-9A-Z-]{2}[0-9A-Z]$/u;
+
+// Reviewed whole counties on the November 2026 general precinct map (180 counties: original 151
+// plus 29 verified counties including Tarrant, Travis, Williamson, Fort Bend, Hays, Galveston, and
+// alphanumeric-label counties). Unverified or renumbered counties remain on county stand-ins.
 export const texasCounties: ReadonlySet<string> = new Set([
   '48001',
+  '48005',
   '48007',
   '48009',
   '48011',
@@ -35,9 +40,11 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48029',
   '48031',
   '48035',
+  '48037',
   '48039',
   '48041',
   '48043',
+  '48047',
   '48049',
   '48051',
   '48053',
@@ -46,6 +53,7 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48059',
   '48061',
   '48063',
+  '48067',
   '48071',
   '48073',
   '48077',
@@ -54,6 +62,7 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48089',
   '48091',
   '48093',
+  '48097',
   '48103',
   '48121',
   '48123',
@@ -70,8 +79,10 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48147',
   '48149',
   '48151',
+  '48157',
   '48159',
   '48161',
+  '48167',
   '48171',
   '48175',
   '48177',
@@ -85,10 +96,16 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48199',
   '48201',
   '48203',
+  '48209',
+  '48213',
   '48215',
   '48217',
   '48219',
   '48221',
+  '48223',
+  '48227',
+  '48229',
+  '48231',
   '48237',
   '48239',
   '48241',
@@ -104,6 +121,7 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48267',
   '48273',
   '48275',
+  '48277',
   '48281',
   '48285',
   '48287',
@@ -119,7 +137,11 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48311',
   '48315',
   '48319',
+  '48321',
+  '48323',
+  '48325',
   '48327',
+  '48329',
   '48331',
   '48333',
   '48337',
@@ -142,26 +164,35 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48381',
   '48383',
   '48385',
+  '48387',
+  '48391',
   '48395',
+  '48397',
   '48399',
   '48401',
   '48403',
   '48407',
   '48409',
+  '48411',
   '48415',
+  '48419',
   '48421',
   '48423',
   '48427',
   '48435',
+  '48439',
   '48441',
   '48443',
   '48449',
   '48451',
+  '48453',
   '48455',
   '48457',
   '48459',
+  '48461',
   '48463',
   '48465',
+  '48467',
   '48469',
   '48471',
   '48473',
@@ -169,13 +200,15 @@ export const texasCounties: ReadonlySet<string> = new Set([
   '48479',
   '48481',
   '48485',
+  '48491',
   '48493',
   '48497',
   '48499',
   '48503',
+  '48505',
 ]);
 export function texasKey(fips: string, code: string) {
-  if (!texasCounties.has(fips) || !/^\d{4}$/u.test(code) || code === '0000') return null;
+  if (!texasCounties.has(fips) || !TX_PRECINCT_CODE_RE.test(code)) return null;
   return TX_26P.prefix + fips + ':' + String(Number(fips.slice(2))) + code;
 }
 export function texasPrecinct(key: string) {
@@ -184,7 +217,7 @@ export function texasPrecinct(key: string) {
     code = key.slice(-4);
   return texasKey(county, code) === key ? { county, code } : null;
 }
-export const texasTitle = (code: string) => 'Precinct ' + code + ' (2026 primary map)';
+export const texasTitle = (code: string) => 'Precinct ' + code + ' (2026 general map)';
 export function completeTexasCodes(keys: readonly string[]) {
   if (
     keys.length !== TX_26P.count ||

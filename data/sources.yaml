@@ -7662,18 +7662,18 @@
 
 - id: tx-tlc-precincts
   kind: dataset
-  name: Texas voting precincts for the 2026 primary
+  name: Texas voting precincts for the November 2026 general election
   publisher: Texas Legislative Council
   url: https://data.capitol.texas.gov/dataset/precincts
-  terms_url: https://data.capitol.texas.gov/dataset/precincts/resource/33ec5b30-ee4d-424f-9769-57b87cb5e311
-  terms_read_on: 2026-12-21
-  basis: 'The Capitol Data Portal identifies both the 26P shapefile and the district workbook as Creative Commons Attribution. Credit Texas Legislative Council. Boundaries reflect county submissions for this primary and are for reference. Consult local officials for changes.'
+  terms_url: https://data.capitol.texas.gov/dataset/precincts/resource/b4d259ec-2842-401b-9160-2c1f8ad62c38
+  terms_read_on: 2026-12-27
+  basis: 'The Capitol Data Portal identifies both the 26G shapefile and the district workbook as Creative Commons Attribution. Credit Texas Legislative Council. Boundaries reflect county submissions for the November 2026 general election and are for reference. Consult local officials for changes.'
   licence_spdx: null
-  attribution: Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)
-  robots_checked_on: 2026-12-21
+  attribution: Texas Legislative Council, Precincts26G, November 2026 general, CC BY (selected counties, reprojected and simplified for display)
+  robots_checked_on: 2026-12-27
   ci_status: unknown
   state: TX
-  notes: 'July 15 release. Compare county, PREC and PCTKEY in both files. Limit to reviewed whole counties with fully reconciled primary and runoff filings. No party chair or other current service inferred from the layer or filings. Stop on archive, identifier or geometry changes.'
+  notes: 'December 21 release (Precincts26G). Compare county, PREC and PCTKEY in both files. Covers 180 reviewed counties (8,348 precincts, including numeric, alphanumeric, and hyphenated codes). No party chair or other current service inferred from the layer or filings. Stop on archive, identifier or geometry changes.'
   cadence: yearly
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
@@ -66523,7 +66523,26 @@
   state: TX
   hosts: [emr.sos.texas.gov]
   fetch_class: adapter
-  notes: 'Reads the statewide precinct chairs table (grdPC) via one ASP.NET WebForms POST (rblParty=0, btnPC=+) for the 151 counties in the reviewed 2026 primary precinct map. Keeps only County, Party, Precinct #, and Chair Name (zero PII); drops TEST, STATE PARTY, blank-party, non-numeric, and conflicting duplicate rows; never combined with a county party directory for the same county and party.'
+  notes: 'Reads the statewide precinct chairs table (grdPC) via one ASP.NET WebForms POST (rblParty=0, btnPC=+) for the 180 counties in the reviewed November 2026 general precinct map. Keeps only County, Party, Precinct #, and Chair Name (zero PII); accepts numeric, alphanumeric, and hyphenated precinct codes; drops TEST, STATE PARTY, blank-party, and conflicting duplicate rows; leaves any single unmatched precinct blank; never combined with a county party directory for the same county and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-republican-county-chairs
+  kind: crawl_host
+  name: 'Texas Secretary of State County and Precinct Chairs Report (Republican County Chairs)'
+  publisher: 'Texas Secretary of State'
+  url: https://emr.sos.texas.gov/cpc-filings/cpc-contact-report.aspx
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official statutory county and precinct chair report published by the Texas Secretary of State under Texas Election Code §§ 172.118 and 171.024(e), populated by county party chairs. Site disclaimer states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [emr.sos.texas.gov]
+  fetch_class: adapter
+  notes: 'Reads the statewide county chairs table (grdCC) via one ASP.NET WebForms POST (rblParty=0, btnCC=+) and extracts Republican county chairs across all 254 Texas counties (Democratic county chairs remain sourced solely from tx-democratic-county-chairs). Keeps only County, Party, and Chair Name (zero PII); drops TEST, STATE PARTY, blank-party, VACANT, and conflicting duplicate rows.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -66583,6 +66602,55 @@
   state: MA
   fetch_class: crawl
   notes: 'URL pattern: per Massachusetts municipality, official town board and elected-official pages discovered from civic-data leads. Streams HTML and text-layer PDF pages strictly in memory (`transientStream: true`), drops all contact fields, records scanned PDFs, script shells, and refused hosts in structured diagnostics without publishing unverified leads, and distinguishes printed vs election-cycle-derived term-end years.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civicpatch
+  kind: dataset
+  credit: false
+  name: CivicPatch open-data local officeholder lead archive
+  publisher: CivicPatch
+  url: https://codeload.github.com/CivicPatch/open-data/tar.gz/refs/heads/main
+  terms_url: https://github.com/CivicPatch/open-data/blob/main/LICENSE
+  terms_read_on: 2026-12-27
+  basis: The repository is published under CC0-1.0. Used strictly as a lead index (name, office title, official source URL, candidate term-end year, and single-person non-social contact page URL); no person or term end is published without live verification on the government's own official website.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  notes: codeload.github.com has no robots.txt (404). Tarball is streamed strictly in memory (transientStream) with conditional caching (ETag/Last-Modified) and parsed only on allowlisted public fields; emails, phones, images, and addresses are dropped at parse.
+  hosts: [codeload.github.com, github.com]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: id'
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: name'
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: geoid'
+    - 'data_source/<st>/(local|counties)/jurisdictions.yml: url'
+    - 'data/<st>/local/*.yml: name'
+    - 'data/<st>/local/*.yml: roles[].name'
+    - 'data/<st>/local/*.yml: roles[].role_id'
+    - 'data/<st>/local/*.yml: roles[].jurisdiction_ocdid'
+    - 'data/<st>/local/*.yml: roles[].division_ocdid'
+    - 'data/<st>/local/*.yml: roles[].end_date'
+    - 'data/<st>/local/*.yml: source_urls'
+    - 'data/<st>/local/*.yml: urls'
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civicpatch-verified-towns
+  kind: crawl_host
+  name: Municipal Official Websites Verified via CivicPatch Leads
+  publisher: U.S. Municipalities and Counties
+  url: https://github.com/CivicPatch/open-data
+  terms_url: null
+  terms_read_on: null
+  basis: Public official roster pages published on municipal and county websites across states covered by the CivicPatch CC0 lead index. Candidate official pages are streamed strictly in memory respecting robots.txt and denied hosts; names and term ends are published only when proven beside a matching office title on the official page itself.
+  licence_spdx: null
+  attribution: U.S. Municipalities and Counties
+  robots_checked_on: null
+  ci_status: unknown
+  fetch_class: crawl
+  notes: 'URL pattern: per municipality or county, official council, select board, or officer roster pages discovered from the CivicPatch CC0 lead index. Streams official HTML pages strictly in memory (`transientStream: true`), verifies each name beside a matching title in the same block, attaches termEnd only when printed beside the name on the official page, keeps single-person non-social contact URLs, and strips all contact PII.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -66909,9 +66977,9 @@
   name: Indiana Election Division — Precinct Committeemen (Certified 2024/2026 Primaries & Lone Filers)
   publisher: Indiana Election Division
   url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
-  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_url: https://www.in.gov/sos/elections/
   terms_read_on: 2026-12-27
-  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports and Secretary of State abbreviated candidate lists; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.
+  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports (gated on settings.json Certified=T) and Secretary of State abbreviated primary candidate lists for unopposed lone filers; streamed transiently with zero PII stored.
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: 2026-12-27
@@ -66920,15 +66988,31 @@
   hosts:
     - enr.indianavoters.in.gov
     - www.in.gov
+  robots_decisions:
+    - url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://enr.indianavoters.in.gov/archive/2024Primary/download/AllOfficeResults.csv
+      decision: absent
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://www.in.gov/dA/916c64d0f5/Primary-Candidate-List-3.25.26.xlsx?language_id=1
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
+    - url: https://www.in.gov/sos/elections/files/rpt_CandidateListPrimary_Short2.13.pdf
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-27
   certified_label: Certified=T
   fetch_class: adapter
-  notes: 'Party committee posts (not public seats): streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
-  cadence: on_publication
-  publication:
-    name: Official certified Indiana primary AllOfficeResults.csv and abbreviated primary candidate lists
-    every_days: 730
+  notes: 'Party committee posts (not public seats): transiently streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
+  cadence: weekly
   schedule:
-    none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified primary CSV exports and Secretary of State abbreviated candidate lists.'
+    workflow: pipeline-local.yml
+    job: local-bodies
+    cron: 17 3 * * *
 - id: az-maricopa-precinct-committeemen
   kind: crawl_host
   name: Maricopa County Precinct Committeemen (2026-2028)
@@ -66985,7 +67069,7 @@
       rule: null
       checked_on: 2026-12-27
   fetch_class: adapter
-  notes: Direct Matter 21233 PDF exhibit streamed in memory without querying the vendor API. robots.txt returned HTTP 403 on 2026-12-27 (absent). Strips contact columns by PDF position and retains precinct, party, and name only.
+  notes: Direct Matter 21233 PDF exhibit streamed in memory without querying the vendor API. Both robots.txt and the attachment URL returned HTTP 403 (Akamai EdgeSuite) on 2026-12-27; reader returns refused cleanly without bypassing. Strips contact columns by PDF position and retains precinct, party, and name only.
   cadence: weekly
   schedule:
     workflow: pipeline-local.yml
@@ -72194,5 +72278,1290 @@
   ci_status: unknown
   state: WV
   notes: 'Reads the newest populated County Surveyor office table from the Secretary of State county register without requesting individual profiles. Skips Vacant rows instead of treating them as named holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sacramento-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Sacramento County Republican Party'
+  publisher: 'Sacramento County Republican Party'
+  url: https://www.saccountygop.com/central-committee/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review. Only district headings and member names are parsed; any contact strings are discarded.'
+  licence_spdx: null
+  attribution: 'Sacramento County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.saccountygop.com]
+  robots_decisions:
+    - {
+        url: 'https://www.saccountygop.com/central-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.saccountygop.com/robots.txt allows /central-committee/ under User-agent *. Emits sitting elected members only and omits ex-officio officials and alternates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-santa-clara-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Santa Clara County Republican Party'
+  publisher: 'Santa Clara County Republican Party'
+  url: https://svgop.com/the-team
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review. Only district headings and member names are retained.'
+  licence_spdx: null
+  attribution: 'Santa Clara County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [svgop.com]
+  robots_decisions:
+    - {
+        url: 'https://svgop.com/the-team',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: svgop.com/robots.txt allows /the-team under User-agent *. Excludes ex-officio officials and any contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-francisco-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Delegates — San Francisco Republican Party'
+  publisher: 'San Francisco Republican Party'
+  url: https://sfgop.org/about
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected delegates across Assembly Districts 17 and 19 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Francisco Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [sfgop.org]
+  robots_decisions:
+    - {
+        url: 'https://sfgop.org/about',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: sfgop.org/robots.txt disallows only /404 under User-agent *. Reads AD-17 and AD-19 delegate cards and stops before Ex Officio Delegates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-stanislaus-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Republican Party of Stanislaus County'
+  publisher: 'Republican Party of Stanislaus County'
+  url: https://stangop.org/about-us/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee membership table across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Republican Party of Stanislaus County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [stangop.org]
+  robots_decisions:
+    - {
+        url: 'https://stangop.org/about-us/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: stangop.org/robots.txt returns 200 with no disallow rules. Reads only numbered District 1-5 rows and drops Vacant, Ex-Officio, Associate, and Alternate columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-el-dorado-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — El Dorado County Republican Party'
+  publisher: 'El Dorado County Republican Party'
+  url: https://www.edcgop.com/central-committee
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts I-V (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'El Dorado County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.edcgop.com]
+  robots_decisions:
+    - {
+        url: 'https://www.edcgop.com/central-committee',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.edcgop.com/robots.txt allows / under User-agent *. Emits sitting elected district members and excludes ex-officio and alternate entries.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-tehama-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Tehama County Republican Party'
+  publisher: 'Tehama County Republican Central Committee'
+  url: https://www.tehamagop.org/centralcommittee
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts One-Five (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Tehama County Republican Central Committee'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.tehamagop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.tehamagop.org/centralcommittee',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.tehamagop.org/robots.txt allows / under User-agent *. Omits open seats, ex-officio officials, and alternates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-humboldt-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Humboldt County Republican Party'
+  publisher: 'Humboldt County Republican Party'
+  url: https://humboldtrepublicanparty.com/about-us/committee-members/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members by Supervisorial District (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Humboldt County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [humboldtrepublicanparty.com]
+  robots_decisions:
+    - {
+        url: 'https://humboldtrepublicanparty.com/about-us/committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: humboldtrepublicanparty.com/robots.txt allows / under User-agent *. Omits open seats and ex-officio officials.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-el-dorado-democratic-central-committee
+  kind: crawl_host
+  name: 'Central Committee — El Dorado County Democratic Party'
+  publisher: 'El Dorado County Democratic Party'
+  url: https://edcdems.org/about/leadership/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'El Dorado County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [edcdems.org]
+  robots_decisions:
+    - {
+        url: 'https://edcdems.org/about/leadership/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: edcdems.org/robots.txt allows / under User-agent *. Reads Member lines inside District 1-5 accordions and drops Alternate entries.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-imperial-democratic-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Imperial County Democratic Party'
+  publisher: 'Imperial County Democratic Party'
+  url: https://www.imperialcountydems.com/about
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Imperial County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.imperialcountydems.com]
+  robots_decisions:
+    - {
+        url: 'https://www.imperialcountydems.com/about',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.imperialcountydems.com/robots.txt allows / under User-agent *. Drops ex-officio officials and contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-benito-democratic-central-committee
+  kind: crawl_host
+  name: 'Central Committee — San Benito County Democratic Party'
+  publisher: 'San Benito County Democratic Central Committee'
+  url: https://sanbenitodemocrats.org/about-us/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Benito County Democratic Central Committee'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [sanbenitodemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://sanbenitodemocrats.org/about-us/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: sanbenitodemocrats.org/robots.txt allows / under User-agent *. Drops ex-officio officials and contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-marin-democratic-central-committee
+  kind: crawl_host
+  name: 'Roster of Members — Marin County Democratic Central Committee'
+  publisher: 'Marin County Democratic Party'
+  url: https://marindemocrats.org/roster-of-members/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts One-Five (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Marin County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [marindemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://marindemocrats.org/roster-of-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: marindemocrats.org/robots.txt allows / under User-agent *. Omits vacant seats and ex-officio members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-lake-democratic-central-committee
+  kind: crawl_host
+  name: 'Voting Members — Lake County Democratic Central Committee'
+  publisher: 'Lake County Democratic Party'
+  url: https://lakecountydemocrats.org/about-us/dcc-members/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of regular voting members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Lake County Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [lakecountydemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://lakecountydemocrats.org/about-us/dcc-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: lakecountydemocrats.org/robots.txt disallows only /wp-admin/. Parses Regular Member Seats lines only and excludes County Supervisor headings, alternates, open seats, and ex-officio members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-joaquin-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — San Joaquin County Republican Party'
+  publisher: 'San Joaquin County Republican Party'
+  url: https://www.sjgop.org/about
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.), superseding March 2024 ballot winners where former members no longer serve. No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Joaquin County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.sjgop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sjgop.org/about',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.sjgop.org/robots.txt allows / under User-agent *. Used in place of March 2024 ballot results so resigned members are not shown.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-mateo-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — San Mateo County Republican Party'
+  publisher: 'San Mateo County Republican Party'
+  url: https://smgop.org/about-us
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.), superseding March 2024 ballot results. No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'San Mateo County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [smgop.org]
+  robots_decisions:
+    - {
+        url: 'https://smgop.org/about-us',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: smgop.org/robots.txt allows /about-us under User-agent *. Omits vacant seats and ex-officio members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-kern-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee — Kern County Republican Party'
+  publisher: 'Kern County Republican Party'
+  url: https://thekerngop.org/?page_id=52
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.), superseding the Republican contests of March 2024. No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Kern County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [thekerngop.org]
+  robots_decisions:
+    - {
+        url: 'https://thekerngop.org/?page_id=52',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: thekerngop.org/robots.txt returns 404 (absent). Replaces the Republican contests of the Kern March 2024 primary results so only one authoritative roster feeds Kern Republicans.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-orange-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Republican Party of Orange County Central Committee'
+  publisher: 'Republican Party of Orange County'
+  url: https://ocgop.org/leadership/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Orange County Assembly Districts 59, 64, 67, 68, 70, 71, 72, 73, and 74 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Republican Party of Orange County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [ocgop.org]
+  robots_decisions:
+    - {
+        url: 'https://ocgop.org/leadership/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: ocgop.org/robots.txt allows / under User-agent *. Strictly stops at Ex-Officio Members so only elected members are emitted.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-orange-democratic-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Democratic Party of Orange County Central Committee'
+  publisher: 'Democratic Party of Orange County'
+  url: https://www.orangecountydemocrats.com/governance
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members linked from orangecountydemocrats.com/governance as a public spreadsheet CSV export (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Orange County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.orangecountydemocrats.com, docs.google.com]
+  robots_decisions:
+    - {
+        url: 'https://www.orangecountydemocrats.com/governance',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://docs.google.com/spreadsheets/d/1skAMAfkkLoyHux01buajijsFAajwZ7_DP5YS3W_97ns/export?format=csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.orangecountydemocrats.com/robots.txt allows /governance under User-agent *. Reads elected AD rows and stops strictly at Ex-Officio Members, omitting all ex-officio and associate rows.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-riverside-central-committee
+  kind: crawl_host
+  name: 'Riverside County March 5, 2024 Certified Canvass — County Central Committees'
+  publisher: 'Riverside County Board of Supervisors and Registrar of Voters'
+  url: https://media.rivcocob.org/proceeds/2024/p2024_04_09_files/02.03001.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: certified March 5, 2024 presidential primary Statement of Votes Cast received by the Riverside County Board of Supervisors on April 9, 2024 (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'Riverside County Board of Supervisors and Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [media.rivcocob.org]
+  robots_decisions:
+    - {
+        url: 'https://media.rivcocob.org/proceeds/2024/p2024_04_09_files/02.03001.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: media.rivcocob.org/robots.txt returns 404 (absent). Extracts deterministic top-6 winners for contested Democratic and Republican County Central Committee districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-alameda-central-committee
+  kind: crawl_host
+  name: 'Alameda County March 5, 2024 Certified Results — County Central Committees'
+  publisher: 'Alameda County Registrar of Voters'
+  url: https://alamedacountyca.gov/rovresults/251/
+  terms_url: https://www.alamedacountyca.gov/government/legal.htm
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: certified March 5, 2024 presidential primary election results published by the Alameda County Registrar of Voters (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'Alameda County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [alamedacountyca.gov]
+  robots_decisions:
+    - {
+        url: 'https://alamedacountyca.gov/rovresults/251/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: alamedacountyca.gov/robots.txt allows /rovresults/251/ under User-agent *. Reads certified top-N winners across Democratic, Republican, Green Party County Council, and Peace and Freedom contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-bernardino-central-committee
+  kind: crawl_host
+  name: 'San Bernardino County March 5, 2024 Certified Results — County Central Committees'
+  publisher: 'San Bernardino County Registrar of Voters'
+  url: https://results.rov.sbcounty.gov/Results/20240305
+  terms_url: https://main.sbcounty.gov/policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: final certified March 5, 2024 presidential primary results published by the San Bernardino County Registrar of Voters (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'San Bernardino County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [results.rov.sbcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://results.rov.sbcounty.gov/Results/20240305',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: results.rov.sbcounty.gov/robots.txt returns 404 (absent). Verifies voting-channel sums match totals and extracts deterministic top-N winners for Democratic and Republican contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-diego-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Republican Party of San Diego County Central Committee'
+  publisher: 'Republican Party of San Diego County'
+  url: https://www.sandiegorepublicans.org/leadership
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 cross-checked against the San Diego Registrar March 2024 CandidateList.pdf (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Republican Party of San Diego County'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.sandiegorepublicans.org, www.sdvote.com]
+  robots_decisions:
+    - {
+        url: 'https://www.sandiegorepublicans.org/leadership',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.sdvote.com/content/dam/rov/en/election/2024March/CandidateList.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.sandiegorepublicans.org/robots.txt returns 200 with no disallow rules and www.sdvote.com/robots.txt disallows only /voters/. Caps each district at 9 seats and retains only filing-verified members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-ventura-republican-central-committee
+  kind: crawl_host
+  name: 'Elected Members — Ventura County Republican Central Committee'
+  publisher: 'Ventura County Republican Party'
+  url: https://www.venturagop.org/our-committee
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official county party central committee roster of sitting elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7400 et seq.). No website terms of use found in the 2026-12-27 review.'
+  licence_spdx: null
+  attribution: 'Ventura County Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [www.venturagop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.venturagop.org/our-committee',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.venturagop.org/robots.txt allows / under User-agent *. Reads five Supervisorial District lines and stops strictly before Ex Officio Members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-kern-democratic-central-committee
+  kind: crawl_host
+  name: 'Kern County March 5, 2024 Official Final Results — Democratic Central Committee'
+  publisher: 'Kern County Elections Division'
+  url: https://electionsapps.kerncounty.com/ElectionInformation/Results?ID=119
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official California public election record: official final March 5, 2024 presidential primary results published by the Kern County Elections Division (Cal. Gov. Code § 7920 et seq.).'
+  licence_spdx: null
+  attribution: 'Kern County Elections Division'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  hosts: [electionsapps.kerncounty.com]
+  robots_decisions:
+    - {
+        url: 'https://electionsapps.kerncounty.com/ElectionInformation/Results?ID=119',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: electionsapps.kerncounty.com/robots.txt returns HTTP 403 (treated as absent without challenge); results page returns 200 Official Final Results. Reads Democratic Central Committee contests only so Kern Republicans come exclusively from the current party roster.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ca-san-diego-elections
+  kind: crawl_host
+  name: 'San Diego County Registrar of Voters — Official Candidate List & Winners PDF'
+  publisher: 'San Diego County Registrar of Voters'
+  url: https://www.sdvote.com/content/dam/rov/en/election/nov-3-2026-gubernatorial-general-election/candidate-list.pdf
+  terms_url: https://www.sandiegocounty.gov/security-and-privacy-policies/
+  terms_read_on: 2026-12-05
+  basis: 'Official San Diego County Registrar of Voters R740.03 Candidate List PDF with Election = YES|NO and Winner columns. San Diego County security and privacy policies place no restriction on reading or reusing public election records; optional candidate phone numbers and email addresses are stripped at parse time.'
+  licence_spdx: null
+  attribution: 'San Diego County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  county_geoid: '06073'
+  hosts: [www.sdvote.com]
+  robots_decisions:
+    - {
+        url: 'https://www.sdvote.com/content/dam/rov/en/election/nov-3-2026-gubernatorial-general-election/candidate-list.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Robots, www.sdvote.com: /robots.txt answered 200 OK on 2026-12-27 disallowing only /voters/. Reads positioned columns from the official R740.03 Candidate List PDF covering both unopposed (Election = NO) and contested (Election = YES) school, community college, special district, and advisory community planning group winners, preserving every division/trustee area/zone/seat label and never emitting false vacancies when no candidate filed (Cal. Elec. Code § 10515(b)).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ca-solano-disclosure-boards
+  kind: crawl_host
+  name: 'Solano County Registrar of Voters — Form 700 DisclosureDocs Filer Register'
+  publisher: 'Solano County Registrar of Voters'
+  url: https://solanocounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public Form 700 Statement of Economic Interests filer index published by the Solano County Registrar of Voters under the California Political Reform Act (Cal. Gov. Code §§ 81000-91014). No restrictive terms of use published on portal pages; /robots.txt answered 404 on 2026-12-27.'
+  licence_spdx: null
+  attribution: 'Solano County Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  county_geoid: '06095'
+  hosts: [solanocounty.southtechhosting.com]
+  robots_decisions:
+    - {
+        url: 'https://solanocounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Queries elected local school and special district agencies with Show Only Currently Held Positions checked, paginating DevExpress GridView pages of 10 rows. Strictly skips staff, managers, superintendents, candidate rows, and appointed/ex-officio/JPA/landowner agencies.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ca-humboldt-disclosure-boards
+  kind: crawl_host
+  name: 'Humboldt County — Form 700 DisclosureDocs School & Special District Filer Register'
+  publisher: 'Humboldt County Clerk-Recorder / Registrar of Voters'
+  url: https://humboldtcounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public Form 700 Statement of Economic Interests filer index published by Humboldt County under the California Political Reform Act (Cal. Gov. Code §§ 81000-91014). No restrictive terms of use published on portal pages; /robots.txt answered 404 on 2026-12-27.'
+  licence_spdx: null
+  attribution: 'Humboldt County Clerk-Recorder / Registrar of Voters'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  county_geoid: '06023'
+  hosts: [humboldtcounty.southtechhosting.com]
+  robots_decisions:
+    - {
+        url: 'https://humboldtcounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Queries School Districts and Special Districts entities with Show Only Currently Held Positions checked, paginating DevExpress GridView pages of 10 rows. Strictly skips staff, managers, and rows marked Candidate, and strips personal contact data at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-delaware-democratic-committee
+  kind: crawl_host
+  name: 'Delaware County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Delaware County Bureau of Elections'
+  url: https://results.enr.clarityelections.com/PA/Delaware/126192/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Delaware County May 19, 2026 General Primary Clarity ENR detailxml.zip (EID 126192, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Delaware County Bureau of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Delaware/126192/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic County Committee winners strictly outvoting cutoff ties and unassigned write-ins; excludes State Committee contests and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-york-county-committee
+  kind: crawl_host
+  name: 'York County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'York County Office of Elections and Voter Registration'
+  url: https://results.enr.clarityelections.com/PA/York/126283/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified York County May 19, 2026 General Primary Clarity ENR detailxml.zip (EID 126283, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'York County Office of Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/York/126283/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic and Republican Committeeperson winners strictly outvoting cutoff ties and write-in totals; excludes State Committee contests and carries zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-fayette-county-committee
+  kind: crawl_host
+  name: 'Fayette County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Fayette County Election Bureau'
+  url: https://results.enr.clarityelections.com/PA/Fayette/126353/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Fayette County May 19, 2026 Primary Election Clarity ENR detailxml.zip (EID 126353, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Fayette County Election Bureau'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Fayette/126353/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic Committeeman/Committeewoman and Republican Committee Member winners strictly outvoting cutoff ties and write-ins; excludes State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-pike-county-committee
+  kind: crawl_host
+  name: 'Pike County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Pike County Office of Elections and Voter Registration'
+  url: https://results.enr.clarityelections.com/PA/Pike/126373/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Pike County May 19, 2026 General Primary Clarity ENR detailxml.zip (EID 126373, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Pike County Office of Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Pike/126373/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic and Republican Committeeperson winners strictly outvoting cutoff ties and Write-In (Total); excludes State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-crawford-county-committee
+  kind: crawl_host
+  name: 'Crawford County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Crawford County Voter Services'
+  url: https://results.enr.clarityelections.com/PA/Crawford/126362/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Crawford County May 19, 2026 General Municipal Primary Clarity ENR detailxml.zip (EID 126362, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Crawford County Voter Services'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [results.enr.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/PA/Crawford/126362/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed local Democratic and Republican committee winners strictly outvoting cutoff ties and write-in ceilings; excludes State Committee contests.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lehigh-county-committee
+  kind: crawl_host
+  name: 'Lehigh County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Lehigh County Voter Registration and Elections'
+  url: https://www.livevoterturnout.com/ENR/lehighpaenr/12/summary_12.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Lehigh County May 19, 2026 Primary LiveVoterTurnout summary XML (158 of 158 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Lehigh County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.livevoterturnout.com]
+  robots_decisions:
+    - {
+        url: 'https://www.livevoterturnout.com/ENR/lehighpaenr/12/summary_12.xml',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Computes winners strictly from TotalVotes and VoteFor (holding ties open), ignoring ContestantWinner="N" on every row.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-franklin-county-committee
+  kind: crawl_host
+  name: 'Franklin County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Franklin County Voter Registration and Elections'
+  url: https://www.livevoterturnout.com/ENR/franklinpaenr/14/summary_14.xml
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Franklin County May 19, 2026 Primary LiveVoterTurnout summary XML (73 of 73 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Franklin County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.livevoterturnout.com]
+  robots_decisions:
+    - {
+        url: 'https://www.livevoterturnout.com/ENR/franklinpaenr/14/summary_14.xml',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Computes winners strictly from TotalVotes and VoteFor (holding ties open), ignoring ContestantWinner="N" and filtering Write-in rows by both flag and label.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lackawanna-county-committee
+  kind: crawl_host
+  name: 'Lackawanna County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Lackawanna County Department of Elections'
+  url: https://www.lackawannacounty.org/Document_center/Department/Elections/P26.SUM.Certified.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Lackawanna County May 19, 2026 General Primary Summary Results Report PDF (CERTIFIED RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Lackawanna County Department of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.lackawannacounty.org]
+  robots_decisions:
+    - {
+        url: 'https://www.lackawannacounty.org/Document_center/Department/Elections/P26.SUM.Certified.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic and Republican District Committeeman and Committeewoman winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-washington-county-committee
+  kind: crawl_host
+  name: 'Washington County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Washington County Elections Office'
+  url: https://cms.washingtoncopa.gov/uploads/2026_Primary_Election_Summary_Official_84fb840688.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Washington County May 19, 2026 General Primary Election Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Washington County Elections Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [cms.washingtoncopa.gov]
+  robots_decisions:
+    - {
+        url: 'https://cms.washingtoncopa.gov/uploads/2026_Primary_Election_Summary_Official_84fb840688.pdf',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: RFC 9309 robots evaluation allows / (Allow: / wins over equal-length Disallow: /). Emits deterministic ballot-listed Democratic and Republican Precinct Committeeman and Committeewoman winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-indiana-county-committee
+  kind: crawl_host
+  name: 'Indiana County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Indiana County Bureau of Elections'
+  url: https://www.indianacountypa.gov/wp-content/uploads/May-19-2026-Summary-Report-Second-Signing.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Indiana County May 19, 2026 General Primary Election Summary Report Second Signing PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Indiana County Bureau of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.indianacountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.indianacountypa.gov/wp-content/uploads/May-19-2026-Summary-Report-Second-Signing.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt disallows only /wp-admin/. Emits deterministic ballot-listed Democratic and Republican County Committee winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-northumberland-county-committee
+  kind: crawl_host
+  name: 'Northumberland County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Northumberland County Board of Elections'
+  url: https://www.northumberlandcountypa.gov/htdocs/wp-content/uploads/documents/elections/2026_0519_official/overall.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Northumberland County May 19, 2026 General Primary Election Summary Results Report PDF (OFFICIAL REPORTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Northumberland County Board of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.northumberlandcountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.northumberlandcountypa.gov/htdocs/wp-content/uploads/documents/elections/2026_0519_official/overall.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt disallows only /wp-admin/ for User-agent *. Emits deterministic ballot-listed Democratic and Republican County Committeeperson winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-mifflin-county-committee
+  kind: crawl_host
+  name: 'Mifflin County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Mifflin County Elections and Voter Registration'
+  url: https://mifflincountypa.gov/getmedia/1c448b72-97ad-43ff-8e51-973cc96ef3bf/2026-Primary-Election-Official-Results
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Mifflin County May 19, 2026 General Primary Election Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Mifflin County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [mifflincountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://mifflincountypa.gov/getmedia/1c448b72-97ad-43ff-8e51-973cc96ef3bf/2026-Primary-Election-Official-Results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt sets no Disallow rules. Emits deterministic ballot-listed Democratic and Republican Precinct Committee Representative winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-venango-democratic-committee
+  kind: crawl_host
+  name: 'Venango County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Venango County Voter Registration and Elections'
+  url: https://www.venangocountypa.gov/Documents/Government/Voters%20and%20Elections/Election%20Results%20Archive/2026%20General%20Primary%20Election%20Summary%20with%20Writeins%20OFFICIAL.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Venango County May 19, 2026 General Primary Election Summary Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Venango County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.venangocountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.venangocountypa.gov/Documents/Government/Voters%20and%20Elections/Election%20Results%20Archive/2026%20General%20Primary%20Election%20Summary%20with%20Writeins%20OFFICIAL.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic Committeeman and Committeewoman winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-juniata-republican-committee
+  kind: crawl_host
+  name: 'Juniata County Republican County Committee Elected May 19, 2026'
+  publisher: 'Juniata County Voter Registration and Elections'
+  url: https://www.juniatacountypa.gov/DocumentCenter/View/418/2026-Primary-Summary-Report-PDF
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Juniata County May 19, 2026 General Primary Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Juniata County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.juniatacountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.juniatacountypa.gov/DocumentCenter/View/418/2026-Primary-Summary-Report-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Emits deterministic ballot-listed Republican Committeeperson winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-montour-county-committee
+  kind: crawl_host
+  name: 'Montour County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Montour County Voter Registration and Elections'
+  url: https://www.montourcounty.gov/getmedia/95249aa6-64cd-4f46-b216-4e94692e4604/19-May-2026-Official-Election-Summary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Montour County May 19, 2026 General Primary Summary Results Report PDF (OFFICIAL RESULTS, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Montour County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.montourcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.montourcounty.gov/getmedia/95249aa6-64cd-4f46-b216-4e94692e4604/19-May-2026-Official-Election-Summary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt sets no Disallow rules. Emits deterministic ballot-listed Democratic Committeeman/Committeewoman and Republican Committeeperson winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-warren-county-committee
+  kind: crawl_host
+  name: 'Warren County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Warren County Voter Registration and Elections'
+  url: https://warrencountypa.gov/DocumentCenter/View/3832/Official-Results-2026-General-Primary
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Warren County May 19, 2026 Closed Primary Election Summary Report PDF (Official Results, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Warren County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [warrencountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://warrencountypa.gov/DocumentCenter/View/3832/Official-Results-2026-General-Primary',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Emits deterministic ballot-listed Democratic and Republican County Committee winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-bedford-democratic-committee
+  kind: crawl_host
+  name: 'Bedford County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Bedford County Elections Office'
+  url: https://www.bedfordcountypa.org/Certified%20Summary%20Report%202026%20Primary%2006.08.2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Certified Bedford County May 19, 2026 Closed Primary Election Summary Report PDF (Official Canvass, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Bedford County Elections Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.bedfordcountypa.org]
+  robots_decisions:
+    - {
+        url: 'https://www.bedfordcountypa.org/Certified%20Summary%20Report%202026%20Primary%2006.08.2026.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Emits deterministic ballot-listed Democratic County Committee winners strictly outvoting cutoff ties and write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-columbia-county-committee
+  kind: crawl_host
+  name: 'Columbia County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Columbia County Voter Registration and Elections'
+  url: https://www.columbiapa.org/voter/2026/2026GeneralPrimaryCertifiedResults.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Columbia County May 19, 2026 General Primary Election Summary Report PDF (42 of 42 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Columbia County Voter Registration and Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.columbiapa.org]
+  robots_decisions:
+    - {
+        url: 'https://www.columbiapa.org/voter/2026/2026GeneralPrimaryCertifiedResults.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt returns 404 (absent). Splits two-column certified PDF and emits deterministic ballot-listed Democratic and Republican Committeeperson winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-bradford-democratic-committee
+  kind: crawl_host
+  name: 'Bradford County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Bradford County Elections and Voter Registration'
+  url: https://www.bradfordcountypa.gov/DocumentCenter/View/1559/2026-Primary----Final-Results
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Final Bradford County May 19, 2026 General Primary Election Summary Report PDF (FINAL RESULTS, 61 of 61 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Bradford County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.bradfordcountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bradfordcountypa.gov/DocumentCenter/View/1559/2026-Primary----Final-Results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Splits two-column final PDF and emits deterministic ballot-listed Democratic County Committee winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-wayne-democratic-committee
+  kind: crawl_host
+  name: 'Wayne County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Wayne County Bureau of Elections'
+  url: https://www.waynecountypa.gov/DocumentCenter/View/8327/Statement-of-Votes-Cast-by-Precincts-for-MAY_19_2026_GENERAL_PRIMARY-ZERO1
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Wayne County May 19, 2026 General Primary Statement of Votes Cast PDF (35 of 35 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Wayne County Bureau of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.waynecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.waynecountypa.gov/DocumentCenter/View/8327/Statement-of-Votes-Cast-by-Precincts-for-MAY_19_2026_GENERAL_PRIMARY-ZERO1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /DocumentCenter/. Emits deterministic ballot-listed Democratic County Committee Male and Female winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-perry-democratic-committee
+  kind: crawl_host
+  name: 'Perry County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Perry County Elections and Voter Registration'
+  url: https://perryco.org/wp-content/uploads/2026/06/Titled-05.19.2026-Preliminary-Certification-Results-for-the-General-Primary.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Certified Perry County May 19, 2026 General Primary Statement of Votes Cast PDF (31 of 31 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Perry County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [perryco.org]
+  robots_decisions:
+    - {
+        url: 'https://perryco.org/wp-content/uploads/2026/06/Titled-05.19.2026-Preliminary-Certification-Results-for-the-General-Primary.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt allows /wp-content/uploads/ (no query string). Emits deterministic ballot-listed Democratic County Committee winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-greene-county-committee
+  kind: crawl_host
+  name: 'Greene County Democratic and Republican County Committee Elected May 19, 2026'
+  publisher: 'Greene County Elections and Voter Registration'
+  url: https://greenecountypa.gov/Elections/Default.aspx?PageLayout=SUMMARY&Election=30067
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Greene County May 19, 2026 Primary Election Final Results HTML portal (42 of 42 precincts, 25 P.S. §§ 2837, 2840); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Greene County Elections and Voter Registration'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [greenecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://greenecountypa.gov/Elections/Default.aspx?PageLayout=SUMMARY&Election=30067',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt disallows only /manager/ and /files/. Emits deterministic ballot-listed Democratic and Republican County Committee winners strictly exceeding cutoff ties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-clearfield-democratic-committee
+  kind: crawl_host
+  name: 'Clearfield County Democratic Committee Precinct Committee Members'
+  publisher: 'Clearfield County Democratic Committee'
+  url: https://www.clearfieldcountydemocrats.org/precinctchairs
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Clearfield County Democratic Committee public roster of sitting Precinct Committee Members (25 P.S. § 2837); no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Clearfield County Democratic Committee'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts: [www.clearfieldcountydemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.clearfieldcountydemocrats.org/precinctchairs',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt explicitly sets Allow: / for User-agent *. Pairs sitting precinct labels with Democratic committee member names and drops any personal contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

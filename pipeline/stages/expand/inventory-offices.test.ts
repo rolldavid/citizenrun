@@ -883,4 +883,126 @@ describe('inventoryOffices', () => {
     expect(out.offices).toHaveLength(1);
     expect(out.offices[0]?.title).toBe('Acadia Parish Constable, Ward 2');
   });
+
+  it('splits a Kansas whole-unit multi-seat template board when ballot inventory names numbered positions while keeping at-large boards intact', () => {
+    const usd512 = unit('census:213512', 'school_district', 'Shawnee Mission Public Schools', {
+      countyGeoid: '20091',
+      ownDistrictKey: 'tiger:unsd:2010512',
+      exactViaKeys: ['tiger:unsd:2010512'],
+    });
+    const usd411 = unit('census:213411', 'school_district', 'Goessel Unified School District 411', {
+      countyGeoid: '20115',
+      ownDistrictKey: 'tiger:unsd:2006411',
+      exactViaKeys: ['tiger:unsd:2006411'],
+    });
+    const makeUsdRow = (
+      unitKey: string,
+      label: string | null,
+      title: string,
+      date: string,
+      magnitude: number,
+    ): InventoryRow => ({
+      key: `KS|${unitKey}|school-board|${label === null ? 'all' : label.toLowerCase().replaceAll(' ', '-')}`,
+      state: 'KS',
+      jurisdiction_key: unitKey,
+      office_type_id: 'school-board',
+      label,
+      title,
+      body_text: title,
+      magnitudes: [magnitude],
+      special_only: false,
+      contests: [
+        {
+          source: 'ks-local-results',
+          election_date: date,
+          kind: 'general',
+          office_text: title,
+          district_text: label,
+          source_url: NEW_URL,
+          magnitude,
+        },
+      ],
+      first_seen: date,
+      last_seen: date,
+    });
+    const positionRows = [1, 2, 3, 4, 5, 6, 7].map((n) =>
+      makeUsdRow(
+        usd512.key,
+        `POSITION ${String(n)}`,
+        `Shawnee Mission Public Schools Board of Education, Position ${String(n)}`,
+        n % 2 === 1 ? '2023-11-07' : '2025-11-04',
+        1,
+      ),
+    );
+    const goesselAtLargeRow = makeUsdRow(
+      usd411.key,
+      null,
+      'Goessel Unified School District 411 Board of Education',
+      '2023-11-07',
+      3,
+    );
+    const out = plan({
+      state: 'KS',
+      units: new Map([
+        [usd512.key, usd512],
+        [usd411.key, usd411],
+      ]),
+      rows: [...positionRows, goesselAtLargeRow],
+      unitOffices: new Map([
+        [
+          usd512.key,
+          [
+            {
+              officeTypeId: 'school-board',
+              placeholder: false,
+              fromPlaceholderEntry: false,
+              slug: 'ks-shawnee-mission-usd-512-board-of-education',
+              title: 'Shawnee Mission Public Schools Board of Education',
+              districtKey: usd512.ownDistrictKey,
+              seats: 7,
+              bodySize: 7,
+              templateKey: 'board-of-education',
+              termYears: 4,
+              partisan: false,
+              schedule: 'ks_school_board',
+              trackSet: 'ks_school_nonpartisan',
+            },
+          ],
+        ],
+        [
+          usd411.key,
+          [
+            {
+              officeTypeId: 'school-board',
+              placeholder: false,
+              fromPlaceholderEntry: false,
+              slug: 'ks-goessel-usd-411-board-of-education',
+              title: 'Goessel Unified School District 411 Board of Education',
+              districtKey: usd411.ownDistrictKey,
+              seats: 7,
+              bodySize: 7,
+              templateKey: 'board-of-education',
+              termYears: 4,
+              partisan: false,
+              schedule: 'ks_school_board',
+              trackSet: 'ks_school_nonpartisan',
+            },
+          ],
+        ],
+      ]),
+    });
+
+    // USD 512 is replaced by its 7 distinct Position offices (each seats=1, body_size=7,
+    // inheriting schedule/term_years/template_key); at-large USD 411 stays untouched.
+    expect(out.replacedPlaceholders).toEqual(['ks-shawnee-mission-usd-512-board-of-education']);
+    expect(out.offices).toHaveLength(7);
+    expect(out.offices.map((o) => [o.seats, o.body_size, o.term_years, o.seats_known])).toEqual(
+      Array.from({ length: 7 }, () => [1, 7, 4, undefined]),
+    );
+    expect(
+      out.refs.every(
+        (r) => r.schedule === 'ks_school_board' && r.template_key === 'board-of-education',
+      ),
+    ).toBe(true);
+  });
 });

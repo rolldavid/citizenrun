@@ -37,7 +37,7 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
     .string()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
     .optional(),
-  seats: z.int().min(1).max(100),
+  seats: z.int().min(1).max(200),
   basis: z.enum([
     'statute_fixed',
     'statute_strong_default',

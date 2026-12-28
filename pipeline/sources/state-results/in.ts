@@ -579,14 +579,27 @@ export type ParsedInCommitteemanOffice = {
 };
 
 const IN_COMMITTEEMAN_TITLE_RE =
-  /\b(?:(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?)\s+)?(?:Precinct\s+|Preinct\s+|Pct\.?\s+)?Com+it+e+(?:person|m[ae]n)?(?:\s*[-–—:,]?\s*(?:\(?\s*(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?|D|R)\s*\)?))?/iu;
+  /\b(?:(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?)\s+)?(?:Precinct\s+|Preinct\s+|Precicnt\s+|Pct\.?\s+)?Com+it+e+(?:person|\s+person|m[ae]n)?(?:\s*[-–—:,]?\s*(?:\(?\s*(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?|D|R)\s*\)?))?/iu;
+
+const IN_COUNTY_TYPOS: Readonly<Record<string, string>> = Object.freeze({
+  admas: 'Adams',
+});
+
+function normalizeInCountyName(raw: string): string {
+  const cleaned = cleanCell(raw)
+    .replace(/\s+County$/iu, '')
+    .trim();
+  const mapped = IN_COUNTY_TYPOS[cleaned.toLowerCase()];
+  return mapped ?? cleaned;
+}
 
 function stripPartyTags(raw: string): string {
   return raw
     .replace(
-      /^(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?|D|R)\s+/iu,
+      /^(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?)\s+/iu,
       '',
     )
+    .replace(/^(?:D|R)\s+(?=[A-Za-z]{2,})/iu, '')
     .replace(
       /\s+(?:Democratic|Democractic|Democrat|Demo\.?|Dem\.?|Republican|Repubilcan|Repbulican|Rep\.?)$/iu,
       '',
@@ -611,19 +624,18 @@ export function parseInCommitteemanOffice(
 ): ParsedInCommitteemanOffice | null {
   let text = cleanCell(officeText)
     .replace(/\s+\d{1,2}\/\d{1,2}\/\d{4}\s*$/u, '')
+    .replace(/,\s*[A-Za-z.\s]+?\s+County\s*committeeman(?=,|\s*$)/iu, '')
     .replace(/[)]+\s*$/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
   if (text === '') return null;
 
-  let county = cleanCell(fallbackCounty)
-    .replace(/\s+County$/iu, '')
-    .trim();
+  let county = normalizeInCountyName(fallbackCounty ?? '');
 
   // Pattern 1: trailing `, <County> Count[y]` (including truncated `Count` on Allen/Jay ballots).
   const trailingCounty = /,\s*([A-Za-z.\s]+?)\s+Count(?:y)?\.?\s*$/iu.exec(text);
   if (trailingCounty?.[1] !== undefined) {
-    if (county === '') county = trailingCounty[1].trim();
+    if (county === '') county = normalizeInCountyName(trailingCounty[1]);
     text = text.slice(0, trailingCounty.index).trim();
   }
 
@@ -631,7 +643,7 @@ export function parseInCommitteemanOffice(
   if (county === '') {
     const parenCounty = /\(([A-Za-z.\s]+?)\s+County\)\s*$/iu.exec(text);
     if (parenCounty?.[1] !== undefined) {
-      county = parenCounty[1].trim();
+      county = normalizeInCountyName(parenCounty[1]);
       text = text.slice(0, parenCounty.index).trim();
     }
   }
@@ -642,7 +654,7 @@ export function parseInCommitteemanOffice(
       text,
     );
   if (leadingCounty?.[1] !== undefined && leadingCounty[2] !== undefined) {
-    if (county === '') county = leadingCounty[1].trim();
+    if (county === '') county = normalizeInCountyName(leadingCounty[1]);
     const label = stripPartyTags(leadingCounty[2].trim());
     if (county === '' || label === '') return null;
     return { county, precinctLabel: label, altPrecinctLabel: null };
@@ -665,15 +677,33 @@ export function parseInCommitteemanOffice(
   }
 
   const jClean = cleanCell(jurisdictionName);
-  const jDistinct =
+  const jIsCountyOnly =
     jClean !== '' &&
-    !/^statewide$/iu.test(jClean) &&
-    normalizeInCountyKey(jClean) !== normalizeInCountyKey(county)
+    !/\d/u.test(jClean) &&
+    normalizeInCountyKey(jClean) === normalizeInCountyKey(county);
+  const jIsMultiPrecinctList = jClean.includes(',') && officeLabel !== '';
+  const jDistinct =
+    jClean !== '' && !/^statewide$/iu.test(jClean) && !jIsCountyOnly && !jIsMultiPrecinctList
       ? jClean
       : null;
 
   if (county === '') return null;
   if (jDistinct !== null) {
+    // When `Office` adds an explicit `Township`/`Twp` qualifier to `JurisdictionName`
+    // (e.g. Jefferson County `Madison 1` vs `Madison Township 1`), prefer the qualified form so
+    // it never collides with city ward precincts of the same name.
+    const jTokens = normalizeInPrecinctKey(jDistinct).split(' ');
+    const oTokens = normalizeInPrecinctKey(officeLabel).split(' ');
+    const officeAddsTownship =
+      officeLabel !== '' &&
+      jTokens.length >= 2 &&
+      !jTokens.includes('township') &&
+      !jTokens.includes('twp') &&
+      (oTokens.includes('township') || oTokens.includes('twp')) &&
+      oTokens.filter((t) => t !== 'township' && t !== 'twp').join(' ') === jTokens.join(' ');
+    if (officeAddsTownship) {
+      return { county, precinctLabel: officeLabel, altPrecinctLabel: jDistinct };
+    }
     const altPrecinctLabel =
       officeLabel !== '' &&
       normalizeInPrecinctKey(officeLabel) !== normalizeInPrecinctKey(jDistinct)
@@ -733,13 +763,22 @@ const REQUIRED_CSV_COLUMNS = [
 ] as const;
 
 type MutablePrecinctContest = {
+  readonly baseContestKey: string;
   readonly party: 'Democratic' | 'Republican';
   readonly county: string;
   readonly precinctLabel: string;
   readonly altPrecinctLabel: string | null;
   readonly office: string;
+  dataEntryCountyOnly: boolean;
   readonly winners: Map<string, { name: string; votes: number; rows: number }>;
 };
+
+function isUnrelatedSingleWordPair(a: string, b: string): boolean {
+  const aClean = cleanCell(a).toLowerCase();
+  const bClean = cleanCell(b).toLowerCase();
+  if (!/^[a-z]{4,}$/u.test(aClean) || !/^[a-z]{4,}$/u.test(bClean)) return false;
+  return aClean[0] !== bClean[0] && !aClean.includes(bClean) && !bClean.includes(aClean);
+}
 
 function parseCsvVotes(raw: string | undefined): number {
   const cleaned = cleanCell(raw).replace(/,/gu, '');
@@ -778,6 +817,7 @@ export async function parseInPrecinctCommitteemenCsvStream(
   const seenUnparsed = new Set<string>();
 
   let colIndex: Record<(typeof REQUIRED_CSV_COLUMNS)[number], number> | null = null;
+  let dataEntryCol = -1;
   let rowsScanned = 0;
   let committeemanRows = 0;
   let skippedPersonal = 0;
@@ -804,6 +844,7 @@ export async function parseInPrecinctCommitteemenCsvStream(
         }
         resolved[req] = idx;
       }
+      dataEntryCol = headerMap.get('DataEntryJurisdictionName') ?? -1;
       colIndex = resolved;
       continue;
     }
@@ -817,6 +858,7 @@ export async function parseInPrecinctCommitteemenCsvStream(
     const county = cleanCell(record[colIndex.ReportingCountyName]);
     const office = cleanCell(record[colIndex.Office]);
     const jurisdictionName = cleanCell(record[colIndex.JurisdictionName]);
+    const dataEntryJur = dataEntryCol >= 0 ? cleanCell(record[dataEntryCol]) : '';
     const rawName = cleanCell(record[colIndex.NameonBallot]).replace(/\s+/gu, ' ');
     const winnerFlag = cleanCell(record[colIndex.Winner]).toLowerCase();
     const votes = parseCsvVotes(record[colIndex.TotalVotes]);
@@ -833,8 +875,8 @@ export async function parseInPrecinctCommitteemenCsvStream(
       continue;
     }
 
-    const contestKey = inCommitteemanContestKey(parsed.county, party, parsed.precinctLabel);
-    certifiedContestKeys.add(contestKey);
+    const baseContestKey = inCommitteemanContestKey(parsed.county, party, parsed.precinctLabel);
+    certifiedContestKeys.add(baseContestKey);
     if (parsed.altPrecinctLabel !== null) {
       certifiedContestKeys.add(
         inCommitteemanContestKey(parsed.county, party, parsed.altPrecinctLabel),
@@ -852,17 +894,28 @@ export async function parseInPrecinctCommitteemenCsvStream(
 
     certifiedCandidateKeys.add(inCommitteemanCandidateKey(parsed.county, party, rawName));
 
-    let entry = contests.get(contestKey);
+    const altKey = normalizeInPrecinctKey(parsed.altPrecinctLabel ?? parsed.precinctLabel);
+    const bucketKey = `${baseContestKey}||${altKey}`;
+    const rowDataEntryCountyOnly =
+      dataEntryJur !== '' &&
+      !/\d/u.test(dataEntryJur) &&
+      normalizeInCountyKey(dataEntryJur) === normalizeInCountyKey(parsed.county);
+
+    let entry = contests.get(bucketKey);
     if (entry === undefined) {
       entry = {
+        baseContestKey,
         party,
         county: parsed.county,
         precinctLabel: parsed.precinctLabel,
         altPrecinctLabel: parsed.altPrecinctLabel,
         office,
+        dataEntryCountyOnly: rowDataEntryCountyOnly,
         winners: new Map(),
       };
-      contests.set(contestKey, entry);
+      contests.set(bucketKey, entry);
+    } else if (!rowDataEntryCountyOnly) {
+      entry.dataEntryCountyOnly = false;
     }
 
     if (winnerFlag === 'yes') {
@@ -877,23 +930,55 @@ export async function parseInPrecinctCommitteemenCsvStream(
     }
   }
 
+  // Group accumulated buckets by base `(county, party, JurisdictionName)` so that if two
+  // distinct ballot `Office` titles collide on one ENR `JurisdictionName` (e.g. Floyd County
+  // Georgetown 2 & Georgetown 3, or Knox County Bicknell 1 & Bicknell 2), each contest retains
+  // its distinct ballot `Office` precinct label instead of overwriting the sibling precinct.
+  const byBaseContest = new Map<string, MutablePrecinctContest[]>();
+  for (const contest of contests.values()) {
+    let group = byBaseContest.get(contest.baseContestKey);
+    if (group === undefined) {
+      group = [];
+      byBaseContest.set(contest.baseContestKey, group);
+    }
+    group.push(contest);
+  }
+
   let splitRowsDeduplicated = 0;
   const winners: InPrecinctCommitteemanWinner[] = [];
-  for (const contest of contests.values()) {
-    for (const w of contest.winners.values()) {
-      if (w.rows > 1) splitRowsDeduplicated += w.rows - 1;
-      winners.push({
-        electionDate: opts.electionDate,
-        party: contest.party,
-        county: contest.county,
-        precinctLabel: contest.precinctLabel,
-        altPrecinctLabel: contest.altPrecinctLabel,
-        office: contest.office,
-        nameOnBallot: w.name,
-        totalVotes: w.votes,
-        sourceRows: w.rows,
-        sourceUrl,
-      });
+  for (const group of byBaseContest.values()) {
+    const hasJurisdictionCollision = group.length > 1;
+    for (const contest of group) {
+      const totalContestVotes = [...contest.winners.values()].reduce((acc, w) => acc + w.votes, 0);
+      const alt = contest.altPrecinctLabel;
+      const preferAlt =
+        alt !== null &&
+        (hasJurisdictionCollision ||
+          (totalContestVotes === 0 &&
+            contest.dataEntryCountyOnly &&
+            isUnrelatedSingleWordPair(contest.precinctLabel, alt)));
+      const effectiveLabel = preferAlt ? alt : contest.precinctLabel;
+      const effectiveAlt = preferAlt ? contest.precinctLabel : alt;
+      if (preferAlt) {
+        certifiedContestKeys.add(
+          inCommitteemanContestKey(contest.county, contest.party, effectiveLabel),
+        );
+      }
+      for (const w of contest.winners.values()) {
+        if (w.rows > 1) splitRowsDeduplicated += w.rows - 1;
+        winners.push({
+          electionDate: opts.electionDate,
+          party: contest.party,
+          county: contest.county,
+          precinctLabel: effectiveLabel,
+          altPrecinctLabel: effectiveAlt,
+          office: contest.office,
+          nameOnBallot: w.name,
+          totalVotes: w.votes,
+          sourceRows: w.rows,
+          sourceUrl,
+        });
+      }
     }
   }
 
