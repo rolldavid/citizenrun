@@ -3,6 +3,7 @@ import { currentRace, emailMatchesSite, parseSafeUrl } from '@citizenrun/shared'
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
+import { factLinesOf, personRoleLines } from '@/lib/view-models/over-time';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 
@@ -158,6 +159,8 @@ export function buildPerson({
     onToggleFollow: null,
     links,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
+    roles: personRoleLines(person),
+    facts: factLinesOf(person.facts),
     soliciting,
     record: personHasRecord(person)
       ? {

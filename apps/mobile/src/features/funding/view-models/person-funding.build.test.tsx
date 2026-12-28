@@ -62,6 +62,7 @@ const TREASURER: PersonDetail['seats'][number] = {
   governmentEndedOn: null,
   fieldMeta: {},
   nameProof: null,
+  roles: [],
   current: true,
   partyLabel: PARTY,
 };
@@ -92,6 +93,7 @@ const CAROL: PersonDetail = {
   seats: [TREASURER, { ...TREASURER, current: false, until: '2018-12-31' }],
   candidacies: [],
   campaignLinks: [],
+  facts: [],
   claimedBy: null,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },

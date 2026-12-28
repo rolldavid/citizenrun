@@ -164,6 +164,8 @@ export type OfficeDetailInput = {
   lastBallot: OfficeDetail['lastBallot'];
   /** loadPayYears' answer for the office. */
   payYears: OfficeDetail['payYears'];
+  /** loadPastHolders' answer for the office. */
+  pastHolders: OfficeDetail['pastHolders'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -644,6 +646,7 @@ export function buildOfficeDetail(
       positions: input.positions.get(holder.person.id) ?? null,
       trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
+    pastHolders: input.pastHolders,
     holdersNotKnown: input.holdersNotKnown,
     unnamedSeats: input.unnamedSeats,
     incomingWinners: input.incomingWinners,

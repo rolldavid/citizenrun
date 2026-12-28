@@ -189,6 +189,8 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   elector_contests: 'civic data loaded from public records',
   finance_report_deadlines: 'civic data loaded from public records',
   campaign_links: 'civic data loaded from public records',
+  person_facts: 'civic data loaded from public records',
+  office_past_terms: 'civic data loaded from public records',
   contact_points: 'civic data loaded from public records',
   person_aliases: 'civic data loaded from public records',
   given_name_aliases: 'civic data loaded from public records',
@@ -816,9 +818,10 @@ describe('J-account.delete', () => {
       .select({ moved: personMerges.moved })
       .from(personMerges)
       .where(eq(personMerges.id, kind.candidate.mergeId));
-    expect((merge?.moved as { follower_ids?: unknown } | undefined)?.follower_ids).toEqual([
-      kind.candidate.mergeOtherFollowerId,
-    ]);
+    expect(merge?.moved).toMatchObject({
+      follower_ids: [kind.candidate.mergeOtherFollowerId],
+      both_follower_ids: [],
+    });
     expect(lines('account.deleted')).toEqual([
       expect.objectContaining({ personMergesCleared: 1, claimedProfileCleared: 1 }),
     ]);
@@ -1368,6 +1371,47 @@ describe('J-account.delete', () => {
     expect(second.mailer.sent).toHaveLength(0);
     expect(lines('account.delete.skipped')).toEqual([expect.objectContaining({ reason: 'gone' })]);
     expect(await getTestDb().select().from(reservedHandles)).toHaveLength(1);
+  });
+
+  it('leaves the user on no list of a join that was being written meanwhile', async () => {
+    const db = getTestDb();
+    const [userId, other] = [await insertBareUser(), await insertUser(db)];
+    await markDeleting(userId);
+    const [from, to] = [await insertPerson(db), await insertPerson(db)];
+    let deletion: Promise<void> | null = null;
+    // A load sends the follow on, notes it on the join, and commits once the deletion waits for it.
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(follows)
+        .values({ followerId: userId, targetType: 'person', targetId: to.id });
+      const ids = JSON.stringify([other.id, userId]);
+      await tx.execute(
+        sql`insert into person_merges (id, kind, from_person_id, to_person_id, moved)
+            values (${newId()}::uuid, 'merge', ${from.id}::uuid, ${to.id}::uuid,
+                    jsonb_build_object('follower_ids', ${ids}::jsonb, 'both_follower_ids', ${ids}::jsonb))`,
+      );
+      deletion = run(userId, new FakeClock());
+      await expect
+        .poll(
+          async () => {
+            const rows = await db.execute<{ n: number }>(
+              sql`select count(*)::int as n from pg_stat_activity
+                  where datname = current_database() and wait_event_type = 'Lock'`,
+              'objects',
+            );
+            return rows[0]?.n;
+          },
+          { timeout: 10_000 },
+        )
+        .toBe(1);
+    });
+    await (deletion as Promise<void> | null);
+    expect(await userCount(userId)).toBe(0);
+    const [merge] = await db
+      .select({ moved: personMerges.moved })
+      .from(personMerges)
+      .where(eq(personMerges.fromPersonId, from.id));
+    expect(merge?.moved).toEqual({ follower_ids: [other.id], both_follower_ids: [other.id] });
   });
 
   it('skips an account that is not being deleted', async () => {

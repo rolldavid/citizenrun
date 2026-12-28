@@ -10,6 +10,7 @@ import type { Db } from '@citizenrun/db';
 import {
   fieldFamily,
   fieldMetaEntries,
+  localDateTimeIn,
   NOT_KNOWN_TRACK_RECORD,
   sendableAddress,
   toFieldMeta,
@@ -34,6 +35,7 @@ import { GOVERNMENT_SITES_SQL, ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
+import { holderRolesOf } from '../offices/holder-roles.ts';
 import { listedResultsSql } from '../offices/listed-results.ts';
 import {
   holderNameProof,
@@ -44,6 +46,7 @@ import { resolveRecordContext } from '../records/context.ts';
 import { recordStandingsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
+import { loadPersonFacts } from './person-facts.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
 import { resolvePerson } from './resolve-person.ts';
@@ -102,6 +105,10 @@ type SeatRow = {
   partisanMeta: unknown;
   ownSites: string[];
   governmentSites: string[];
+  officeTypeId: string;
+  today: string;
+  /** officeholders.roles as stored. */
+  roles: unknown;
 };
 
 const ORIGINS = ['bundle', 'filing', 'admin'] as const;
@@ -180,7 +187,10 @@ async function readSeats(
                o.partisan,
                o.field_meta -> 'partisan' as "partisanMeta",
                ${ownSitesSql(sql`oh.person_id`)} as "ownSites",
-               ${GOVERNMENT_SITES_SQL} as "governmentSites"
+               ${GOVERNMENT_SITES_SQL} as "governmentSites",
+               o.office_type_id as "officeTypeId",
+               (${today})::text as today,
+               oh.roles
         from officeholders oh
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -214,7 +224,23 @@ async function readSeats(
       { partisan: row.partisan, partisanMeta: partisanMetaOf(row, input) },
       input.now,
     ),
+    roles: seatRoles(row, input),
   }));
+}
+
+/** The roles of a seat the person holds; none once its term is over. */
+function seatRoles(
+  row: SeatRow,
+  input: { now: Date; ctx: CivicReadContext },
+): PersonDetail['seats'][number]['roles'] {
+  if (!row.current || row.termEndedOn !== null) {
+    return [];
+  }
+  const { roles, invalid } = holderRolesOf(row.roles, { ...row, now: input.now });
+  for (const column of invalid) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column });
+  }
+  return roles;
 }
 
 /** The proof of a seat's dates; a stored proof that does not parse is logged and left out. */
@@ -498,10 +524,11 @@ export async function loadPersonDetail(
     const standings = await recordStandingsOf(db, context, [summary.id]);
     return { context, standings, sections: standings.sections };
   });
-  const [detail, seats, candidacies, links, record, trackRecords, funding, positions] =
+  const [detail, seats, facts, candidacies, links, record, trackRecords, funding, positions] =
     await Promise.all([
       readDetail(db, summary.id),
       readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
+      loadPersonFacts(db, { personId: summary.id, today: localDateTimeIn(null, now).date }),
       readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
       loadCampaignLinks(db, { ids: [summary.id], now }),
       recordRead.then(({ context, sections }) =>
@@ -557,6 +584,7 @@ export async function loadPersonDetail(
     pendingLinks: candidate.pendingLinks,
     fieldMeta: proof.entries,
     seats,
+    facts,
     candidacies,
     campaignLinks: (links.get(summary.id) ?? []).map((entry) => entry.view),
     record,

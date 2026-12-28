@@ -33,6 +33,24 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Fulton County School District',
     parentKey: null,
   },
+  {
+    key: 'census:130501',
+    kind: 'city',
+    name: 'Augusta-Richmond County consolidated government (balance)',
+    parentKey: null,
+  },
+  {
+    key: 'census:130502',
+    kind: 'city',
+    name: 'Columbus city',
+    parentKey: null,
+  },
+  {
+    key: 'census:130503',
+    kind: 'city',
+    name: 'Athens-Clarke County unified government',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -333,6 +351,69 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'ga-augusta-mayor',
+    title: 'Augusta Mayor',
+    jurisdictionKey: 'census:130501',
+    districtKey: 'tiger:place:1304204',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ga-augusta-comm-8',
+    title: 'Augusta Commissioner, District 8',
+    jurisdictionKey: 'census:130501',
+    districtKey: 'parent_fallback:census:130501:district-8',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ga-columbus-mayor',
+    title: 'Columbus city Mayor',
+    jurisdictionKey: 'census:130502',
+    districtKey: 'tiger:place:1319000',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ga-columbus-council-7',
+    title: 'Columbus city Councilor, District 7',
+    jurisdictionKey: 'census:130502',
+    districtKey: 'parent_fallback:census:130502:district-7',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ga-columbus-post-9',
+    title: 'Columbus city Councilor, Post 9 At Large',
+    jurisdictionKey: 'census:130502',
+    districtKey: 'tiger:place:1319000',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ga-athens-mayor',
+    title: 'Athens-Clarke County unified government Mayor',
+    jurisdictionKey: 'census:130503',
+    districtKey: 'tiger:place:1303440',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ga-athens-comm-5',
+    title: 'Athens-Clarke County unified government Commissioner, District 5',
+    jurisdictionKey: 'census:130503',
+    districtKey: 'parent_fallback:census:130503:district-5',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -459,6 +540,39 @@ describe('GA results contest map', () => {
     expect(
       resolveOffice(row('Special - Chairman', { jurisdiction_text: 'Fulton County' }), PARSE),
     ).toBe('ga-fulton-chair');
+  });
+
+  it('resolves consolidated city-county mayors and commissions for Augusta, Columbus, and Athens', () => {
+    expect(resolveOffice(row('Mayor', { jurisdiction_text: 'Richmond County' }), PARSE)).toBe(
+      'ga-augusta-mayor',
+    );
+    expect(
+      resolveOffice(
+        row('Augusta Commission - District 8', { jurisdiction_text: 'Richmond County' }),
+        PARSE,
+      ),
+    ).toBe('ga-augusta-comm-8');
+    expect(resolveOffice(row('Mayor', { jurisdiction_text: 'Muscogee County' }), PARSE)).toBe(
+      'ga-columbus-mayor',
+    );
+    expect(
+      resolveOffice(row('Council - District 7', { jurisdiction_text: 'Muscogee County' }), PARSE),
+    ).toBe('ga-columbus-council-7');
+    expect(
+      resolveOffice(
+        row('Council - District 9 - At Large', { jurisdiction_text: 'Muscogee County' }),
+        PARSE,
+      ),
+    ).toBe('ga-columbus-post-9');
+    expect(resolveOffice(row('Mayor', { jurisdiction_text: 'Clarke County' }), PARSE)).toBe(
+      'ga-athens-mayor',
+    );
+    expect(
+      resolveOffice(
+        row('County Commission - District 5', { jurisdiction_text: 'Clarke County' }),
+        PARSE,
+      ),
+    ).toBe('ga-athens-comm-5');
   });
 
   it('rejects presidential, SPLOST/amendments, and wrong state', () => {

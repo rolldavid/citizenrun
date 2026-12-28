@@ -28,7 +28,7 @@ import {
   parseArEnrJson,
   parseArRows,
 } from './ar.ts';
-import { requiresMajorityWinner, tallyToResult } from './aggregate.ts';
+import { runoffThresholdRule, tallyToResult } from './aggregate.ts';
 import {
   AR_CONTEST_RULES,
   arContestRuleOf,
@@ -354,12 +354,13 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
     expect(bucket.keys()).toEqual([]);
   });
 
-  it('applies majority (>50%) and holds runoff contests from the live-shape 2026 fixture', async () => {
+  it('applies majority (>50%) and Arkansas municipal 40%/20-pt rule on the live-shape 2026 fixture', async () => {
     const list = await SOURCE.parse(enr2026Bytes(), DATE_2026);
     const build = (name: string, officeSlug: string, officeTypeId: string, place?: string) =>
       tallyToResult({
         tally: contest(list, name, place),
         officeSlug,
+        officeTypeId,
         electionDate: DATE_2026,
         kind: 'general',
         party: null,
@@ -369,7 +370,7 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
         certified: true,
         sourceUrl: ENR_2026_URL,
         checkedAt: '2026-12-26T15:00:00.000Z',
-        requireMajority: requiresMajorityWinner('AR', DATE_2026, 'general', officeTypeId),
+        requireMajority: runoffThresholdRule('AR', DATE_2026, 'general', officeTypeId),
       });
 
     // Strict majority winners (>50%): winner is marked.
@@ -392,10 +393,23 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
       expect(ashleyJudge.candidates?.find((c) => c.winner)?.name).toBe('Jim Wells');
     }
 
-    // No majority (<=50%): Blytheville 481/969 (49.6%), Ouachita Judge 2732/6418 (42.6%),
-    // Washington JP 15 3227/6594 (48.9%), Conway CC 8194/16941 (48.4%) — ALL held with no winner!
+    // Municipal 40% + 20-pt lead rule (Ark. Code § 7-5-106): Blytheville CC leader has 481/969
+    // (49.6%) vs second place 251/969 (25.9%, +23.7 pts) -> wins outright without a runoff.
+    const blytheville = build(
+      'Blytheville City Council Ward 2, Position 2',
+      'ar-blytheville-w2-p2',
+      'city-council',
+    );
+    expect('skipped' in blytheville).toBe(false);
+    if (!('skipped' in blytheville)) {
+      expect(blytheville.winner_votes).toBe(481);
+      expect(blytheville.margin_votes).toBe(230);
+      expect(blytheville.candidates?.filter((c) => c.winner)).toHaveLength(1);
+    }
+
+    // Held for runoff: county races <=50% (Ouachita Judge 2732/6418 = 42.6%, Washington JP 15
+    // 3227/6594 = 48.9%) and municipal races without a 20-pt lead (Conway CC 8194/16941 = 48.4%).
     for (const [name, slug, typeId] of [
-      ['Blytheville City Council Ward 2, Position 2', 'ar-blytheville-w2-p2', 'city-council'],
       ['Ouachita County Judge', 'ar-ouachita-judge', 'county-executive'],
       ['Washington County Justice of the Peace District 15', 'ar-wash-jp-15', 'county-commission'],
       ['City of Conway, CC Ward Four, Pos. Two', 'ar-conway-w4-p2', 'city-council'],

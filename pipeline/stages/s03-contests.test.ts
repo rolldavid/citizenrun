@@ -24,6 +24,7 @@ import {
   hasHistoryMode,
   inventoryShrinkCheck,
   makeS03Contests,
+  previousPlacedCount,
   previousYearsRead,
 } from './s03-contests.ts';
 import type { S03ContestsDeps } from './s03-contests.ts';
@@ -700,10 +701,115 @@ describe('s03-contests', () => {
     const before = await readStageMeta(bucket, 's03-contests', 'VA');
     expect(before?.files.find((f) => f.name === S03_CONTESTS_FILES.inventory)?.rows).toBe(20);
 
-    // Dropping 11 of 20 rows (55%, >10 rows) fails the blocking inventory_shrink check and keeps prior output.
+    // Dropping 11 of 20 placed contests (55%, >10) fails the blocking inventory_shrink check and keeps prior output.
     const shrunk = await runStage(stageFor(9), context(bucket), ['VA'], { dryRun: false });
     expect(shrunk.exitCode).toBe(1);
     expect(shrunk.summaries[0]?.failedChecks).toEqual([INVENTORY_SHRINK]);
     expect(await readStageMeta(bucket, 's03-contests', 'VA')).toEqual(before);
+  });
+
+  it('passes with a warning when raw inventory rows shrink due to intentional merging but placed contests hold steady', async () => {
+    const bucket = createMemoryBucket();
+    const header =
+      'precinct,office,party_detailed,party_simplified,mode,votes,county_name,county_fips,jurisdiction_name,jurisdiction_fips,candidate,district,dataverse,year,stage,state,special,writein,state_po,state_fips,state_cen,state_ic,date,magnitude';
+    // 20 placed contests: 10 cities x 2 commissioner districts each.
+    const rowsCsv = [
+      header,
+      ...Array.from({ length: 10 }, (_, i) => {
+        const idx = String(i + 1).padStart(2, '0');
+        return [
+          `P1,COUNTY ${idx} COMMISSIONER,,,TOTAL,10,COUNTY ${idx},180${idx},COUNTY ${idx},180${idx},Candidate A${idx},01,LOCAL,2024,GEN,Indiana,FALSE,FALSE,IN,18,32,22,2024-11-05,1`,
+          `P1,COUNTY ${idx} COMMISSIONER,,,TOTAL,10,COUNTY ${idx},180${idx},COUNTY ${idx},180${idx},Candidate B${idx},02,LOCAL,2024,GEN,Indiana,FALSE,FALSE,IN,18,32,22,2024-11-05,1`,
+        ];
+      }).flat(),
+    ].join('\n');
+    const units: UnitIndexEntry[] = Array.from({ length: 10 }, (_, i) => {
+      const idx = String(i + 1).padStart(2, '0');
+      return {
+        key: `census:9920${idx}`,
+        name: `County ${idx}`,
+        folded: foldUnitName(`County ${idx}`, []),
+        kind: 'county',
+        countyGeoids: [`180${idx}`],
+        active: true,
+      };
+    });
+    const splitRules = LocalContestRulesSchema.parse([
+      {
+        state: 'IN',
+        source: 'medsl',
+        office_pattern: '^(?:.+ )?COMMISSIONER$',
+        office_type_id: 'county-executive',
+        unit_kind: 'county',
+        unit_from: 'county',
+        strip_words: [],
+        district_from: 'district',
+        title: 'Board of Commissioners',
+      },
+    ]);
+    const mergedRules = LocalContestRulesSchema.parse([
+      {
+        state: 'IN',
+        source: 'medsl',
+        office_pattern: '^(?:.+ )?COMMISSIONER$',
+        office_type_id: 'county-executive',
+        unit_kind: 'county',
+        unit_from: 'county',
+        strip_words: [],
+        district_from: 'none',
+        title: 'Board of Commissioners',
+      },
+    ]);
+
+    // First run: 20 placed contests -> 20 inventory rows (one per district).
+    const first = await runStage(
+      makeS03Contests({
+        ...deps(rowsCsv),
+        loadRules: () => Promise.resolve(splitRules),
+        loadUnits: () => Promise.resolve(units),
+      }),
+      context(bucket),
+      ['IN'],
+      { dryRun: false },
+    );
+    expect(first.exitCode).toBe(0);
+    const metaBefore = await readStageMeta(bucket, 's03-contests', 'IN');
+    expect(previousPlacedCount(metaBefore)).toBe(20);
+    expect(metaBefore?.files.find((f) => f.name === S03_CONTESTS_FILES.inventory)?.rows).toBe(20);
+
+    // Second run: districts merge onto one Board of Commissioners row per county -> 20 placed, 10 rows (50% row drop).
+    const captured = captureLogger();
+    const ctxWarn = createRunContext({
+      env: loadEnv(ENV),
+      now: new Date('2026-12-28T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captured.log,
+    });
+    const second = await runStage(
+      makeS03Contests({
+        ...deps(rowsCsv),
+        loadRules: () => Promise.resolve(mergedRules),
+        loadUnits: () => Promise.resolve(units),
+      }),
+      ctxWarn,
+      ['IN'],
+      { dryRun: false },
+    );
+    expect(second.exitCode).toBe(0);
+    const metaAfter = await readStageMeta(bucket, 's03-contests', 'IN');
+    expect(previousPlacedCount(metaAfter)).toBe(20);
+    expect(metaAfter?.files.find((f) => f.name === S03_CONTESTS_FILES.inventory)?.rows).toBe(10);
+    expect(
+      captured.lines.some(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'contests.inventory_rows_dropped' &&
+          line.parsed['rows'] === 10 &&
+          line.parsed['previous_rows'] === 20 &&
+          line.parsed['placed'] === 20 &&
+          line.parsed['previous_placed'] === 20,
+      ),
+    ).toBe(true);
   });
 });

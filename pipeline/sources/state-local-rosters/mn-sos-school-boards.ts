@@ -15,8 +15,13 @@
 // - Computes `bodySize` from the sum of regular-cycle seat counts across the last two regular
 //   cycles while excluding special/unexpired contests from the sum.
 // - Enforces strict PII stripping via `cleanRows` and `withoutContact`.
+import { createHash } from 'node:crypto';
 import { IsoDateSchema } from '@citizenrun/shared';
+import { bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { readOwnerSavesIndex } from '../../owner-saves/index-file.ts';
+import { extOf, saveIdOf } from '../../owner-saves/match.ts';
+import { decodeText } from '../state-results/read.ts';
 import { mnSchoolDistrictByCode, mnSchoolDistrictByName } from './mn-school-districts.ts';
 import {
   cleanRows,
@@ -34,6 +39,7 @@ import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 export const SOURCE_IDS = ['mn-sos-school-boards'] as const;
 
 export const MN_SDRACE_BASE_URL = 'https://electionresultsfiles.sos.mn.gov';
+export const MN_SOS_RESULTS_OWNER_SAVE_ID = 'mn-sos-results-files';
 
 /** Default recent Minnesota November school election dates covered by `sdrace.txt`. */
 export const MN_SCHOOL_ELECTION_DATES = [
@@ -84,7 +90,20 @@ const ELECT_COUNT_RE = /\(Elect\s+([1-9]\d*)\)/iu;
 const SPECIAL_RE = /\b(?:special\s+election|unexpired\s+term|to\s+fill\s+(?:a\s+)?vacancy)\b/iu;
 const SEAT_RE = /\b(District\s+0*\d{1,2}|Subdistrict\s+0*\d{1,2}|Seat\s+[A-Z0-9]+|At[- ]Large)\b/iu;
 const WRITE_IN_RE = /^write[- ]?ins?\**$/iu;
+const SDRACE_SAVE_RE = /^mn-sos-results-files-sdrace-(\d{4})(\d{2})(\d{2})\.txt$/iu;
 const QUESTION_CHOICES: ReadonlySet<string> = new Set(['YES', 'NO']);
+
+function sha256(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** Extracts the ISO election date (`YYYY-MM-DD`) from an owner-saved `mn-sos-results-files-sdrace-YYYYMMDD.txt` filename. */
+export function mnSdraceDateFromFilename(name: string): string | null {
+  const match = SDRACE_SAVE_RE.exec(name.trim());
+  if (match === null) return null;
+  const iso = `${match[1] ?? ''}-${match[2] ?? ''}-${match[3] ?? ''}`;
+  return IsoDateSchema.safeParse(iso).success ? iso : null;
+}
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -382,10 +401,22 @@ export function parseMnSdraceCycle(input: MnSdraceCycleInput): {
 
     const termStart = mnSchoolTermStart(contest.electionDate);
     const termEnd = contest.isSpecial ? null : `${String(Number(termStart.slice(0, 4)) + 4)}-01`;
+    const writeInTotal = [...contest.votesByCandidate.entries()].reduce(
+      (sum, [name, votes]) => (WRITE_IN_RE.test(name) && votes > 0 ? sum + votes : sum),
+      0,
+    );
 
+    let namedRank = 0;
     for (const [candidate, votes] of ranked.slice(0, cutoff)) {
       if (votes <= 0) continue;
       if (WRITE_IN_RE.test(candidate)) {
+        skippedWriteInWins += 1;
+        continue;
+      }
+      const displacedByWriteIns =
+        writeInTotal > 0 && namedRank + Math.floor(writeInTotal / votes) >= cutoff;
+      namedRank += 1;
+      if (displacedByWriteIns) {
         skippedWriteInWins += 1;
         continue;
       }
@@ -614,9 +645,68 @@ export function parseMnSdraceFiles(
   };
 }
 
+async function loadOwnerSavedSdraceCycles(
+  ctx: RunContext,
+  requestedDates: readonly string[],
+): Promise<readonly MnSdraceCycleInput[]> {
+  const bucket = ctx.bucket as Partial<RunContext['bucket']>;
+  if (typeof bucket.readIndexFile !== 'function') return [];
+  const index = await readOwnerSavesIndex(ctx);
+  if (index === null) return [];
+  const indexGeneratedMs = Date.parse(index.generated_at);
+  const now = (ctx as Partial<RunContext>).now;
+  if (now instanceof Date && indexGeneratedMs > now.getTime()) return [];
+
+  const allowedDates = new Set(requestedDates);
+  const candidates = index.saves
+    .filter((save) => save.item_id === MN_SOS_RESULTS_OWNER_SAVE_ID && save.folder === 'mn')
+    .map((save) => ({ save, electionDate: mnSdraceDateFromFilename(save.name) }))
+    .filter(
+      (
+        entry,
+      ): entry is { readonly save: (typeof index.saves)[number]; readonly electionDate: string } =>
+        entry.electionDate !== null &&
+        entry.electionDate <= ctx.today &&
+        allowedDates.has(entry.electionDate),
+    )
+    .sort((a, b) => Date.parse(b.save.saved_at) - Date.parse(a.save.saved_at));
+
+  const seenDates = new Set<string>();
+  const cycles: MnSdraceCycleInput[] = [];
+  for (const { save, electionDate } of candidates) {
+    if (seenDates.has(electionDate)) continue;
+    if (
+      save.bytes <= 0 ||
+      save.bytes > MAX_BYTES ||
+      Date.parse(save.saved_at) > indexGeneratedMs ||
+      (save.via === 'folder'
+        ? save.save_id !== saveIdOf(save.sha256)
+        : !save.save_id.startsWith('u-'))
+    ) {
+      continue;
+    }
+    const key = bucketKeys.ownerSave(save.folder, save.save_id, extOf(save.name));
+    if (typeof bucket.head === 'function') {
+      const info = await ctx.bucket.head(key);
+      if (info?.size !== save.bytes) continue;
+    }
+    const bytes = await ctx.bucket.getBytes(key);
+    if (bytes === null || bytes.length !== save.bytes || sha256(bytes) !== save.sha256) continue;
+    seenDates.add(electionDate);
+    cycles.push({
+      electionDate,
+      text: decodeText(bytes),
+      sourceUrl: mnSdraceUrl(electionDate),
+    });
+  }
+  cycles.sort((a, b) => byteOrder(a.electionDate, b.electionDate));
+  return cycles;
+}
+
 /**
- * Fetches and parses Minnesota `sdrace.txt` files for the requested November election dates
- * (defaults to `MN_SCHOOL_ELECTION_DATES`).
+ * Reads and parses Minnesota `sdrace.txt` files for the requested November election dates
+ * (defaults to `MN_SCHOOL_ELECTION_DATES`). Prefers verified owner-saved files under
+ * `mn-sos-results-files` in place of live requests whenever staged in the bucket.
  */
 export async function readMnSosSchoolBoards(
   ctx: RunContext,
@@ -628,29 +718,32 @@ export async function readMnSosSchoolBoards(
 ): Promise<DirectoryRead> {
   const directory = MN_SOS_SCHOOL_BOARDS.key;
   const dates = opts.dates ?? MN_SCHOOL_ELECTION_DATES;
-  const cycles: MnSdraceCycleInput[] = [];
+  const savedCycles = await loadOwnerSavedSdraceCycles(ctx, dates);
+  const cycles: MnSdraceCycleInput[] = [...savedCycles];
   const refused: string[] = [];
   const failed: string[] = [];
 
-  for (const date of dates) {
-    const url = mnSdraceUrl(date);
-    const fetched = await fetchBody(ctx, url, {
-      class: 'adapter',
-      maxBytes: MAX_BYTES,
-      state: 'MN',
-    });
-    if (fetched.kind === 'ok') {
-      cycles.push({
-        electionDate: date,
-        text: Buffer.from(fetched.bytes).toString('utf8'),
-        sourceUrl: fetched.finalUrl,
+  if (cycles.length === 0) {
+    for (const date of dates) {
+      const url = mnSdraceUrl(date);
+      const fetched = await fetchBody(ctx, url, {
+        class: 'adapter',
+        maxBytes: MAX_BYTES,
+        state: 'MN',
       });
-    } else if (fetched.kind === 'refused') {
-      refused.push(fetched.url);
-    } else if (fetched.kind === 'deferred') {
-      return readFailure(directory, fetched);
-    } else {
-      failed.push(fetched.url);
+      if (fetched.kind === 'ok') {
+        cycles.push({
+          electionDate: date,
+          text: decodeText(fetched.bytes),
+          sourceUrl: fetched.finalUrl,
+        });
+      } else if (fetched.kind === 'refused') {
+        refused.push(fetched.url);
+      } else if (fetched.kind === 'deferred') {
+        return readFailure(directory, fetched);
+      } else {
+        failed.push(fetched.url);
+      }
     }
   }
 

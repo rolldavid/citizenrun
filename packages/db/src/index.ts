@@ -161,7 +161,7 @@ export {
 } from './sql/open-seat.ts';
 export { seatsKnownSql } from './sql/seats-known.ts';
 export { closestContestSql, shortTermSeatSql, wholeElectorateSql } from './sql/result-seat.ts';
-export { personTakenDown } from './sql/taken-down.ts';
+export { personTakenDown, standingPerson } from './sql/taken-down.ts';
 export { liveSeatFactsSql } from './sql/seat-facts.ts';
 export type { SeatFactRow } from './sql/seat-facts.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
@@ -281,6 +281,9 @@ export {
 } from './bundle/match-person.ts';
 export type { FilingName, FilingNameRaw } from './bundle/match-person.ts';
 export { contactTakedownKeysOf } from './bundle/contact-takedown.ts';
+export { pastHolderSuppressed } from './bundle/takedown.ts';
+export { allowPersonPair, takeBackPersonMerge } from './bundle/join-people.ts';
+export { INCOMING_WINNER_DAYS, factsStandSql } from './sql/person-facts.ts';
 export { closeFromResults } from './bundle/results-close.ts';
 export { applyFilingDecision, FilingDecisionError } from './bundle/apply-filing-decision.ts';
 export type { FilingDecision } from './bundle/apply-filing-decision.ts';

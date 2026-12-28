@@ -425,28 +425,43 @@ export function previousYearsRead(meta: StageMeta | null): readonly MedslYear[] 
     .filter((year): year is MedslYear => MEDSL_YEAR_SET.has(year));
 }
 
+/** The placed-contest count recorded in a previous stage metadata record, or null when absent. */
+export function previousPlacedCount(meta: StageMeta | null): number | null {
+  const detail = meta?.checks.find((check) => check.name === CONTESTS_CHECK)?.detail ?? '';
+  const token = detail.split(' ').find((part) => part.startsWith('placed='));
+  if (token === undefined) return null;
+  const parsed = Number(token.slice('placed='.length));
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
 /**
- * The blocking `inventory_shrink` check: fails when the new inventory drops by more than 10% and
- * more than 10 rows compared to the previous inventory. Passes when there is no previous output.
+ * The blocking `inventory_shrink` check: fails when placed contests drop by more than 10% and
+ * more than 10 contests compared to the previous run. Passes when there is no previous output,
+ * and allows intentional row-merging drops when placed contests hold steady.
  */
 export function inventoryShrinkCheck(
-  currentRows: number,
-  previousRows: number | null,
+  currentPlaced: number,
+  previousPlaced: number | null,
+  rows?: { readonly current: number; readonly previous: number | null },
 ): { name: string; passed: boolean; detail: string } {
-  if (previousRows === null) {
+  const rowSuffix =
+    rows === undefined
+      ? ''
+      : ` rows=${String(rows.current)} previous_rows=${rows.previous === null ? 'none' : String(rows.previous)}`;
+  if (previousPlaced === null) {
     return {
       name: INVENTORY_SHRINK,
       passed: true,
-      detail: `rows=${String(currentRows)} previous=none`,
+      detail: `placed=${String(currentPlaced)} previous=none${rowSuffix}`,
     };
   }
-  const drop = previousRows - currentRows;
+  const drop = previousPlaced - currentPlaced;
   const shrunk =
-    drop > INVENTORY_SHRINK_MIN_ROWS && drop * 100 > previousRows * INVENTORY_SHRINK_MAX_PCT;
+    drop > INVENTORY_SHRINK_MIN_ROWS && drop * 100 > previousPlaced * INVENTORY_SHRINK_MAX_PCT;
   return {
     name: INVENTORY_SHRINK,
     passed: !shrunk,
-    detail: `rows=${String(currentRows)} previous=${String(previousRows)} drop=${String(Math.max(0, drop))}`,
+    detail: `placed=${String(currentPlaced)} previous=${String(previousPlaced)} drop=${String(Math.max(0, drop))}${rowSuffix}`,
   };
 }
 
@@ -612,10 +627,27 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
         await opts.out.writeRows(S03_CONTESTS_FILES.inventory, rows),
         await opts.out.writeRows(S03_CONTESTS_FILES.unplaced, unplacedRows),
       ];
+      const previousPlaced = previousPlacedCount(previousMeta);
       const previousRows =
         previousMeta?.files.find((file) => file.name === S03_CONTESTS_FILES.inventory)?.rows ??
         null;
-      const shrink = inventoryShrinkCheck(rows.length, previousRows);
+      const shrink =
+        previousPlaced !== null
+          ? inventoryShrinkCheck(counts.placed, previousPlaced, {
+              current: rows.length,
+              previous: previousRows,
+            })
+          : inventoryShrinkCheck(rows.length, previousRows);
+      if (shrink.passed && previousRows !== null && rows.length < previousRows) {
+        ctx.log.warn('contests.inventory_rows_dropped', {
+          state,
+          rows: rows.length,
+          previous_rows: previousRows,
+          row_drop: previousRows - rows.length,
+          placed: counts.placed,
+          previous_placed: previousPlaced,
+        });
+      }
       const check = contestsCheck(counts, yearsRead);
       const yearChecks = contestsYearChecks(groups, unplaced);
       ctx.log.info('contests.counts', { state, ...counts });

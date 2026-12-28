@@ -6,8 +6,11 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 
-/** Users per transaction (J-affinity.decay). */
-export const AFFINITY_DECAY_BATCH = 5000; // J-affinity.decay
+/**
+ * Users per transaction (J-affinity.decay): few enough that it holds their rows for well under the
+ * three seconds an API request waits for a lock.
+ */
+export const AFFINITY_DECAY_BATCH = 500; // J-affinity.decay
 /** The `usage_counters` name of the per-day marker: one row per UTC day whose decay has started. */
 export const AFFINITY_DECAY_MARKER = 'affinity.decay.day';
 

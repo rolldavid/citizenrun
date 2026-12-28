@@ -35,12 +35,21 @@ describe('data/owner-saves.yaml', () => {
 
   it('matches hand-saved results only for private staging in the correct state', async () => {
     const items = await loadOwnerSaves(dataDir());
+    for (const name of [
+      'Election Results (11-06-2018).xlsx',
+      'Election Results (06-27-2026).xlsx',
+      'Election Results (12-12-2026).xlsx',
+    ]) {
+      expect(matchSave('la', name, items), name).toMatchObject({
+        id: 'la-sos-results-workbooks',
+        folder: 'la',
+        seed: { kind: 'none' },
+        consumer: { workflow: 'pipeline-results.yml', job: 'results' },
+        closed: false,
+      });
+      expect(matchSave('md', name, items), name).toBeNull();
+    }
     for (const [folder, id, names] of [
-      [
-        'la',
-        'la-sos-results-workbooks',
-        ['Election Results (11-06-2018).xlsx', 'Election Results (06-27-2026).xlsx'],
-      ],
       [
         'hi',
         'hi-election-results-media',
@@ -97,6 +106,25 @@ describe('data/owner-saves.yaml', () => {
       ['md', 'GG22_AllPrecincts.csv.html'],
     ] as const) {
       expect(matchSave(folder, name, items), name).toBeNull();
+    }
+  });
+
+  it('matches Minnesota local results and school board owner saves and keeps the consumer open', async () => {
+    const items = await loadOwnerSaves(dataDir());
+    for (const name of [
+      'mn-sos-results-files-2026-localprct.txt',
+      'mn-sos-results-files-sdrace-20221108.txt',
+      'mn-sos-results-files-sdrace-20231107.txt',
+      'mn-sos-results-files-sdrace-20241105.txt',
+      'mn-sos-results-files-sdrace-20251104.txt',
+      'mn-sos-results-files-sdrace-20261103.txt',
+    ]) {
+      expect(matchSave('mn', name, items), name).toMatchObject({
+        id: 'mn-sos-results-files',
+        folder: 'mn',
+        consumer: { workflow: 'pipeline-local.yml', job: 'local-bodies' },
+        closed: false,
+      });
     }
   });
 

@@ -13,4 +13,4 @@ export {
   isStoredPastTarget,
 } from './targets.ts';
 export type { FreshnessContext, FreshnessFamily, FreshnessTable } from './targets.ts';
-export { lastDayOf, startsAfter } from './part-day.ts';
+export { clearlyAfter, lastDayOf, startsAfter } from './part-day.ts';

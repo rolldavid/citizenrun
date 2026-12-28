@@ -107,6 +107,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
+    roles: [],
   };
 }
 
@@ -323,6 +324,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     incomingWinners: null,
     lastBallot: null,
     payYears: [],
+    pastHolders: { items: [], count: 0, nextCursor: null },
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -815,6 +817,7 @@ describe('buildOfficeDetail', () => {
         cashOnHandCents: null,
         cashAsOf: null,
         cashSourceUrl: null,
+        roles: [],
       },
     ];
     const detail = buildOfficeDetail(input({ officeholders }));

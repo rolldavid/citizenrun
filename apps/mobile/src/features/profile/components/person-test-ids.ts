@@ -33,6 +33,11 @@ export const PERSON_TEST_IDS = {
   // The office the header names: a link in its line, and a row beside the page.
   office: 'person.office',
   officeRow: 'person.office-row',
+  /** What the person does inside the body they sit in, in the header; its source is one press away. */
+  duty: 'person.duty',
+  /** What is known of the person beside the office: the group, a line by its kind, and its control. */
+  about: 'person.about',
+  aboutMore: 'person.about-more',
   // The actions. Donate and Volunteer open a small window each; the link in it leaves the app.
   follow: 'person.follow',
   helpButton: 'person.help-button',
