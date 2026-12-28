@@ -532,4 +532,47 @@ describe('localHolders history since 2018 (D-1024)', () => {
       ),
     ).toBe(true);
   });
+
+  it('gives a rescued multi-holder Wikidata mayor low confidence and never overrides an official list', () => {
+    const emptySeat = localHolders(
+      input({
+        records: [],
+        persons: new Map(),
+        wikidata: [
+          {
+            officeKey: MAYOR,
+            holder: wikidata('Fixture Recent Mayor', {
+              start: '2026-12-14',
+              lowConfidence: true,
+            }),
+          },
+        ],
+      }),
+    );
+    expect(emptySeat.officeholders).toHaveLength(1);
+    expect(emptySeat.officeholders[0]?.field_meta.person?.confidence).toBe('low');
+    expect(emptySeat.officeholders[0]?.field_meta.since?.confidence).toBe('low');
+
+    const withList = localHolders(
+      input({
+        records: [rec('1', '3', 'Mayor', '2024-01-01', null)],
+        persons: names('3'),
+        wikidata: [
+          {
+            officeKey: MAYOR,
+            holder: wikidata('Fixture Different Mayor', {
+              start: '2026-12-14',
+              lowConfidence: true,
+            }),
+          },
+        ],
+      }),
+    );
+    expect(withList.officeholders.map((row) => row.person_key)).toEqual([
+      'legistar:fixtureville:3',
+    ]);
+    expect(withList.officeholders[0]?.field_meta.person?.confidence).toBe('medium');
+    expect(withList.officeholders[0]?.field_meta.person?.conflict).toBeUndefined();
+    expect(withList.conflicts).toEqual([]);
+  });
 });

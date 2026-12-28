@@ -341,14 +341,20 @@ export function localHolders(input: LocalHoldersInput): LocalHoldersOutput {
       if (!people.has(personKey)) {
         people.set(personKey, newPerson(personKey, holder.label, null, null, 'wikidata'));
       }
+      const confidence = holder.lowConfidence ? ('low' as const) : ('medium' as const);
       const quote = `${holder.personQid} ${holder.label}: position held ${holder.positionQid}`;
-      const meta: Record<string, FieldMetaRow> = { person: proof(itemUrl, quote, wikidataAt) };
+      const meta: Record<string, FieldMetaRow> = {
+        person: { ...proof(itemUrl, quote, wikidataAt), confidence },
+      };
       if (holder.start !== null) {
-        meta['since'] = proof(
-          itemUrl,
-          `${holder.personQid}: position held ${holder.positionQid}, start time ${holder.start}`,
-          wikidataAt,
-        );
+        meta['since'] = {
+          ...proof(
+            itemUrl,
+            `${holder.personQid}: position held ${holder.positionQid}, start time ${holder.start}`,
+            wikidataAt,
+          ),
+          confidence,
+        };
       }
       const key = `${officeKey}|${personKey}|${holder.start ?? ''}`;
       if (!holders.has(key)) {
@@ -388,6 +394,10 @@ export function localHolders(input: LocalHoldersInput): LocalHoldersOutput {
           });
         }
       }
+      continue;
+    }
+    // A low-confidence Wikidata fallback never replaces, upgrades or disputes an official roster.
+    if (holder.lowConfidence) {
       continue;
     }
     const agreeing = current.filter(({ row }) => {
