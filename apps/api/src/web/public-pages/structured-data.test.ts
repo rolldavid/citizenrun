@@ -46,6 +46,7 @@ const HOLDER: Holder = {
   termEnd: '2028-12-04',
   fieldMeta: { since: fixtureProof('high'), termEnd: fixtureProof('medium') },
   nameProof: PROOF,
+  roles: [],
 };
 const SEAT: Seat = {
   office: officeRefFixture,
@@ -59,6 +60,7 @@ const SEAT: Seat = {
   governmentEndedOn: null,
   fieldMeta: { since: fixtureProof('high'), termEnd: fixtureProof('medium') },
   nameProof: PROOF,
+  roles: [],
   current: true,
   partyLabel: personSummaryFixture.partyLabel,
 };
