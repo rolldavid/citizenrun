@@ -546,7 +546,9 @@ export function joinAlParts(parts: readonly Part[]): readonly ContestTally[] {
     const signature = part.contest.signature();
     const key =
       signature === ''
-        ? `title\u0000${part.party}\u0000${part.title}`
+        ? /\bconstable\b/iu.test(part.title)
+          ? `title\u0000${part.county}\u0000${part.party}\u0000${part.title}`
+          : `title\u0000${part.party}\u0000${part.title}`
         : `names\u0000${part.party}\u0000${signature}`;
     const list = groups.get(key) ?? [];
     list.push(part);

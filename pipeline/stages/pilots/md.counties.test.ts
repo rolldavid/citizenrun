@@ -550,4 +550,11 @@ describe('Maryland statute pass, county', () => {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });
+
+  it("records Prince George's County Question B expiration on at-large council seats", () => {
+    const atLarge = mergedEntry('prince-georges-council-at-large');
+    expect(atLarge.terms_expire_on?.value).toBe('2030-12-02');
+    expect(atLarge.terms_expire_on?.citation).toContain("Prince George's County Question B");
+    expect(atLarge.terms_expire_on?.quote).toContain('effective December 2030');
+  });
 });

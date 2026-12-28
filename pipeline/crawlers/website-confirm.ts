@@ -1,6 +1,7 @@
 // The name check of a discovered website: a candidate a registry names for a unit is kept
 // only when its home page's title or first heading names the unit.
 import { load } from 'cheerio';
+import { ipedsAlternateNamesForUnit } from '../lib/ipeds-college-boards.ts';
 import { isSuspiciousPage } from './domain-guard.ts';
 import {
   buildSharedAddressIndex,
@@ -143,18 +144,9 @@ function containsKey(text: string, key: string): boolean {
   return ` ${unitNameKey(text)} `.includes(` ${key} `);
 }
 
-/**
- * True when the home page's `<title>` or first `<h1>`, keyed by `unitNameKey` (or equivalent
- * canonical school/special-district form), contains the unit's name key. A unit whose name keys
- * to nothing is never named.
- */
-export function namesUnit(html: string, unitName: string): boolean {
-  if (isSuspiciousPage(html)) return false;
-  const key = unitNameKey(unitName);
+function matchesNameKey(texts: readonly string[], key: string): boolean {
   if (key === '') return false;
   const districtKey = canonicalDistrictKey(key);
-  const $ = load(html);
-  const texts = [$('title').first().text(), $('h1').first().text()];
   return texts.some((text) => {
     if (text.trim() === '') return false;
     if (containsKey(text, key)) return true;
@@ -165,13 +157,54 @@ export function namesUnit(html: string, unitName: string): boolean {
 }
 
 /**
+ * True when the home page's `<title>` or first `<h1>`, keyed by `unitNameKey` (or equivalent
+ * canonical school/special-district form), contains the unit's name key or one of its official
+ * multi-word alternate names (strictly 2+ words; one-word acronyms are never accepted). A unit
+ * whose name keys to nothing is never named.
+ */
+export function namesUnit(
+  html: string,
+  unitName: string,
+  alternateNames?: readonly string[],
+): boolean {
+  if (isSuspiciousPage(html)) return false;
+  const key = unitNameKey(unitName);
+  const $ = load(html);
+  const texts = [$('title').first().text(), $('h1').first().text()];
+  if (matchesNameKey(texts, key)) return true;
+  if (alternateNames === undefined || alternateNames.length === 0) return false;
+  for (const alt of alternateNames) {
+    const altKey = unitNameKey(alt);
+    if (altKey.split(' ').filter(Boolean).length < 2) continue;
+    if (matchesNameKey(texts, altKey)) return true;
+  }
+  return false;
+}
+
+/**
+ * Resolves official multi-word alternate names for a unit (such as NCES IPEDS HD2024 `INSTNM`
+ * and multi-word `IALIAS` names for public college governing boards).
+ */
+export function resolveUnitAlternateNames(
+  unit: Pick<SiteIdentityUnit, 'id' | 'state'>,
+): readonly string[] {
+  return ipedsAlternateNamesForUnit(unit.id, unit.state);
+}
+
+/**
  * Confirms whether a candidate website belongs to `unit` by combining the postal-address and
- * ZIP identity rule (Proofs A, B, and C) with the existing `namesUnit` check. Postal addresses
- * are compared strictly in memory and are never persisted or logged.
+ * ZIP identity rule (Proofs A, B, and C) with the existing `namesUnit` check (including official
+ * multi-word alternate names when provided or resolved from IPEDS HD2024). Postal addresses are
+ * compared strictly in memory and are never persisted or logged.
  */
 export function confirmSiteIdentity(
-  input: Omit<ConfirmSiteIdentityInput, 'engineNameOk'> & { readonly engineNameOk?: boolean },
+  input: Omit<ConfirmSiteIdentityInput, 'engineNameOk'> & {
+    readonly engineNameOk?: boolean;
+    readonly alternateNames?: readonly string[];
+  },
 ): SiteIdentityVerdict {
-  const engineNameOk = input.engineNameOk ?? namesUnit(input.homeHtml, input.unit.name);
+  const alternateNames = input.alternateNames ?? resolveUnitAlternateNames(input.unit);
+  const engineNameOk =
+    input.engineNameOk ?? namesUnit(input.homeHtml, input.unit.name, alternateNames);
   return confirmSiteIdentityCore({ ...input, engineNameOk });
 }

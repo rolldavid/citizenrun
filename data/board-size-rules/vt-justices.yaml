@@ -1,0 +1,2627 @@
+# Verified Vermont Justice of the Peace seat counts from the official November 3, 2026
+# Vermont General Election town results shard (vote-for count `vf` per municipality),
+# cross-checked against Vt. Const. ch. II, § 52 and 1 V.S.A. § 130 (2020 U.S. Census
+# population tiers: <=5 under 1,000; <=7 for 1,000-1,999; <=10 for 2,000-2,999;
+# <=12 for 3,000-4,999; <=15 for 5,000+).
+#
+# All 247 Vermont towns and cities appear on the November 3, 2026 official ballot (1,967
+# ballot seats total). Three municipalities whose ballot vote-for count exceeds their 2020
+# Census constitutional ceiling are held for review rather than overridden above the cap:
+#   - Newport city (census:176557): 2020 Census 4,455 (cap 12), ballot vf=15
+#   - Pittsford town (census:176635): 2020 Census 2,862 (cap 10), ballot vf=12
+#   - Rockingham town (census:176654): 2020 Census 4,832 (cap 12), ballot vf=15
+#
+# The remaining 244 municipalities (1,925 verified seats) are loaded below:
+#   - 81 under-1,000 towns (placeholder in the Census-tier template, including Jamaica town
+#     whose 2020 Census population is 1,005 with 7 seats) graduate immediately.
+#   - 163 towns and cities (>=1,000 in the Census listing) take effect on 2027-02-01
+#     (4 V.S.A. § 491 term start) so no sitting 2025-2026 justice is dropped before 1 February.
+schema_version: 1
+sources:
+  - url: https://static.electionresults.vermont.gov/elections/68d61e96-1d28-4210-8c1d-8e90512ae105-t-20261117185828.json
+    quote: 'Official November 3, 2026 Vermont General Election town shard (247 Justice of the Peace contests; vote-for count vf per municipality).'
+sizes:
+  - state: VT
+    unit_key: census:202719
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Addison town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,365, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135956
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Albany town Justice of the Peace (2026 official ballot vf=5; 2020 Census 976, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:140630
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Alburgh town Justice of the Peace (2026 official ballot vf=7; 2020 Census 2,106, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135969
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Andover town Justice of the Peace (2026 official ballot vf=5; 2020 Census 568, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176579
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Arlington town Justice of the Peace (2026 official ballot vf=7; 2020 Census 2,457, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135966
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Athens town Justice of the Peace (2026 official ballot vf=5; 2020 Census 380, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114417
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Bakersfield town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,273, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176659
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Baltimore town Justice of the Peace (2026 official ballot vf=5; 2020 Census 229, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114432
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Barnard town Justice of the Peace (2026 official ballot vf=5; 2020 Census 992, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:209673
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Barnet town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,663, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114404
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Barre city Justice of the Peace (2026 official ballot vf=15; 2020 Census 8,491, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135964
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Barre town Justice of the Peace (2026 official ballot vf=15; 2020 Census 7,923, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114423
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Barton town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,872, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176606
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Belvidere town Justice of the Peace (2026 official ballot vf=5; 2020 Census 358, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135944
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Bennington town Justice of the Peace (2026 official ballot vf=15; 2020 Census 15,333, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209679
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Benson town Justice of the Peace (2026 official ballot vf=5; 2020 Census 974, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176598
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Berkshire town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,547, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:183935
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Berlin town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,849, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:205563
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Bethel town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,942, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140626
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bloomfield town Justice of the Peace (2026 official ballot vf=5; 2020 Census 217, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176589
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bolton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,301, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176611
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Bradford town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,790, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176612
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Braintree town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,207, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114424
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Brandon town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,129, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:194169
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Brattleboro town Justice of the Peace (2026 official ballot vf=15; 2020 Census 12,184, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140640
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bridgewater town Justice of the Peace (2026 official ballot vf=5; 2020 Census 903, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176568
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Bridport town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,225, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176593
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Brighton town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,157, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176569
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Bristol town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,782, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:191737
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Brookfield town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,244, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209680
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Brookline town Justice of the Peace (2026 official ballot vf=5; 2020 Census 540, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176622
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Brownington town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,042, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176594
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Brunswick town Justice of the Peace (2026 official ballot vf=5; 2020 Census 88, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114410
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Burke town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,651, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176546
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Burlington city Justice of the Peace (2026 official ballot vf=15; 2020 Census 44,743, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135965
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Cabot town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,443, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176641
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Calais town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,661, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176607
+    office_type_id: trial-judge
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Cambridge town Justice of the Peace (2026 official ballot vf=9; 2020 Census 3,839, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:194166
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Canaan town Justice of the Peace (2026 official ballot vf=5; 2020 Census 896, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176629
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Castleton town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,458, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209682
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Cavendish town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,392, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140632
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Charleston town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,021, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:209676
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Charlotte town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,912, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176613
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Chelsea town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,233, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176660
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Chester town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,005, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176630
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Chittenden town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,237, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:191738
+    office_type_id: trial-judge
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Clarendon town Justice of the Peace (2026 official ballot vf=8; 2020 Census 2,412, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:187832
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Colchester town Justice of the Peace (2026 official ballot vf=15; 2020 Census 17,524, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:202725
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Concord town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,141, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140631
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Corinth town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,455, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:191735
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Cornwall town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,207, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176623
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Coventry town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,100, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135957
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Craftsbury town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,343, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176631
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Danby town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,284, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176584
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Danville town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,335, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140633
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Derby town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,579, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140623
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Dorset town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,133, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176649
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Dover town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,798, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176650
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Dummerston town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,865, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176642
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Duxbury town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,413, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176595
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'East Haven town Justice of the Peace (2026 official ballot vf=5; 2020 Census 270, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:205560
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'East Montpelier town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,598, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135952
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Eden town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,338, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176608
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Elmore town Justice of the Peace (2026 official ballot vf=5; 2020 Census 886, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:140629
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Enosburgh town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,810, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176547
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Essex Junction city Justice of the Peace (2026 official ballot vf=15; Census listing 10,787 (incorporated 2022), constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176590
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Essex town Justice of the Peace (2026 official ballot vf=15; 2020 Census 22,094, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114425
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Fair Haven town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,736, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:211882
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Fairfax town Justice of the Peace (2026 official ballot vf=15; 2020 Census 5,014, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176599
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Fairfield town Justice of the Peace (2026 official ballot vf=7; 2020 Census 2,044, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114421
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Fairlee town Justice of the Peace (2026 official ballot vf=5; 2020 Census 988, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114429
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Fayston town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,364, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:202720
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Ferrisburgh town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,646, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176600
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Fletcher town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,346, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135950
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Franklin town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,363, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114418
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Georgia town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,845, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140634
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Glover town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,114, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135940
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Goshen town Justice of the Peace (2026 official ballot vf=5; 2020 Census 172, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:205561
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Grafton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 645, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:205558
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Granby town Justice of the Peace (2026 official ballot vf=5; 2020 Census 81, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:212131
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Grand Isle town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,086, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176570
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Granville town Justice of the Peace (2026 official ballot vf=5; 2020 Census 301, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:187834
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Greensboro town Justice of the Peace (2026 official ballot vf=5; 2020 Census 811, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:140624
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Groton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 984, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176596
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Guildhall town Justice of the Peace (2026 official ballot vf=5; 2020 Census 262, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:187835
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Guilford town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,120, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176651
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Halifax town Justice of the Peace (2026 official ballot vf=5; 2020 Census 771, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135941
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hancock town Justice of the Peace (2026 official ballot vf=5; 2020 Census 359, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:187831
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Hardwick town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,920, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176661
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Hartford town Justice of the Peace (2026 official ballot vf=15; 2020 Census 10,686, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114433
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Hartland town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,446, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176601
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Highgate town Justice of the Peace (2026 official ballot vf=7; 2020 Census 3,472, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:202724
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Hinesburg town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,698, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176624
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Holland town Justice of the Peace (2026 official ballot vf=5; 2020 Census 632, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135960
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hubbardton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 735, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:212130
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Huntington town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,934, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:187833
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Hyde Park town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,020, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:194167
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ira town Justice of the Peace (2026 official ballot vf=5; 2020 Census 368, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176625
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Irasburg town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,233, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:202726
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Isle La Motte town Justice of the Peace (2026 official ballot vf=5; 2020 Census 488, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176652
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Jamaica town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,005, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135958
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Jay town Justice of the Peace (2026 official ballot vf=5; 2020 Census 551, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176591
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Jericho town Justice of the Peace (2026 official ballot vf=12; 2020 Census 5,104, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:183938
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Johnson town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,491, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:194168
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Killington town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,407, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209674
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Kirby town Justice of the Peace (2026 official ballot vf=5; 2020 Census 575, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:209671
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Landgrove town Justice of the Peace (2026 official ballot vf=5; 2020 Census 177, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176571
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Leicester town Justice of the Peace (2026 official ballot vf=5; 2020 Census 990, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135948
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Lemington town Justice of the Peace (2026 official ballot vf=5; 2020 Census 87, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176572
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Lincoln town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,323, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135967
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Londonderry town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,919, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176626
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Lowell town Justice of the Peace (2026 official ballot vf=5; 2020 Census 887, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135970
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Ludlow town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,172, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140627
+    office_type_id: trial-judge
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Lunenburg town Justice of the Peace (2026 official ballot vf=3; 2020 Census 1,246, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176585
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Lyndon town Justice of the Peace (2026 official ballot vf=15; 2020 Census 5,491, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140628
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Maidstone town Justice of the Peace (2026 official ballot vf=5; 2020 Census 211, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:183936
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Manchester town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,484, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:202727
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Marlboro town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,722, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:212132
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Marshfield town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,583, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176632
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Mendon town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,149, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176573
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Middlebury town Justice of the Peace (2026 official ballot vf=15; 2020 Census 9,152, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176643
+    office_type_id: trial-judge
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Middlesex town Justice of the Peace (2026 official ballot vf=6; 2020 Census 1,779, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176633
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Middletown Springs town Justice of the Peace (2026 official ballot vf=5; 2020 Census 794, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114415
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Milton town Justice of the Peace (2026 official ballot vf=15; 2020 Census 10,723, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114406
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Monkton town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,079, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176602
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Montgomery town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,184, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135937
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Montpelier city Justice of the Peace (2026 official ballot vf=15; 2020 Census 8,074, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176644
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Moretown town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,753, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140635
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Morgan town Justice of the Peace (2026 official ballot vf=5; 2020 Census 638, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176609
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Morristown town Justice of the Peace (2026 official ballot vf=15; 2020 Census 5,434, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140637
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Mount Holly town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,385, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114426
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Mount Tabor town Justice of the Peace (2026 official ballot vf=5; 2020 Census 210, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135942
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'New Haven town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,683, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176586
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Newark town Justice of the Peace (2026 official ballot vf=5; 2020 Census 584, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176614
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Newbury town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,293, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135968
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Newfane town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,645, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176627
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Newport town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,526, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135951
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'North Hero town Justice of the Peace (2026 official ballot vf=5; 2020 Census 939, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176645
+    office_type_id: trial-judge
+    seats: 14
+    basis: official_source
+    source: 0
+    derived_from: 'Northfield town Justice of the Peace (2026 official ballot vf=14; 2020 Census 5,918, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176597
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Norton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 153, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135971
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Norwich town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,612, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176615
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Orange town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,048, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176574
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Orwell town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,239, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176575
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Panton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 646, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135961
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Pawlet town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,424, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:202722
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Peacham town Justice of the Peace (2026 official ballot vf=5; 2020 Census 715, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114408
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Peru town Justice of the Peace (2026 official ballot vf=5; 2020 Census 531, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176634
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pittsfield town Justice of the Peace (2026 official ballot vf=5; 2020 Census 504, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:140639
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Plainfield town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,236, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209683
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Plymouth town Justice of the Peace (2026 official ballot vf=5; 2020 Census 641, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176662
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pomfret town Justice of the Peace (2026 official ballot vf=5; 2020 Census 916, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135962
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Poultney town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,020, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176580
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Pownal town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,258, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114427
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Proctor town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,763, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176653
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Putney town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,617, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135954
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Randolph town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,774, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140641
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Reading town Justice of the Peace (2026 official ballot vf=5; 2020 Census 687, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176581
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Readsboro town Justice of the Peace (2026 official ballot vf=5; 2020 Census 702, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176603
+    office_type_id: trial-judge
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Richford town Justice of the Peace (2026 official ballot vf=9; 2020 Census 2,346, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176592
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Richmond town Justice of the Peace (2026 official ballot vf=12; 2020 Census 4,167, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140622
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ripton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 739, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135972
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Rochester town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,099, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:183937
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Roxbury town Justice of the Peace (2026 official ballot vf=5; 2020 Census 678, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114434
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Royalton town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,750, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:191736
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Rupert town Justice of the Peace (2026 official ballot vf=5; 2020 Census 698, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135936
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Rutland city Justice of the Peace (2026 official ballot vf=15; 2020 Census 15,807, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176636
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Rutland town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,924, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176587
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Ryegate town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,165, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135943
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Salisbury town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,221, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:211471
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sandgate town Justice of the Peace (2026 official ballot vf=5; 2020 Census 387, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:209672
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Searsburg town Justice of the Peace (2026 official ballot vf=5; 2020 Census 126, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:202721
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Shaftsbury town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,598, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176663
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Sharon town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,560, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176588
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sheffield town Justice of the Peace (2026 official ballot vf=5; 2020 Census 682, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135946
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Shelburne town Justice of the Peace (2026 official ballot vf=15; 2020 Census 7,717, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176604
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Sheldon town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,136, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176576
+    office_type_id: trial-judge
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Shoreham town Justice of the Peace (2026 official ballot vf=6; 2020 Census 1,260, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140638
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Shrewsbury town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,096, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176549
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'South Burlington city Justice of the Peace (2026 official ballot vf=15; 2020 Census 20,292, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176605
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Hero town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,674, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176664
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Springfield town Justice of the Peace (2026 official ballot vf=15; 2020 Census 9,062, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176550
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'St. Albans city Justice of the Peace (2026 official ballot vf=15; 2020 Census 6,877, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114419
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'St. Albans town Justice of the Peace (2026 official ballot vf=15; 2020 Census 6,988, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209677
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'St. George town Justice of the Peace (2026 official ballot vf=5; 2020 Census 794, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114412
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'St. Johnsbury town Justice of the Peace (2026 official ballot vf=15; 2020 Census 7,364, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135945
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Stamford town Justice of the Peace (2026 official ballot vf=5; 2020 Census 861, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114413
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Stannard town Justice of the Peace (2026 official ballot vf=5; 2020 Census 208, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114407
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Starksboro town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,756, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135973
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Stockbridge town Justice of the Peace (2026 official ballot vf=5; 2020 Census 718, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176610
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Stowe town Justice of the Peace (2026 official ballot vf=15; 2020 Census 5,223, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176616
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Strafford town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,094, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:205562
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Stratton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 440, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176637
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sudbury town Justice of the Peace (2026 official ballot vf=5; 2020 Census 545, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176582
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sunderland town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,056, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114414
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sutton town Justice of the Peace (2026 official ballot vf=5; 2020 Census 913, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:205559
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Swanton town Justice of the Peace (2026 official ballot vf=15; 2020 Census 6,701, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176617
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Thetford town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,775, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176638
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Tinmouth town Justice of the Peace (2026 official ballot vf=5; 2020 Census 553, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135955
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Topsham town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,199, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176655
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Townshend town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,291, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140636
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Troy town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,722, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114422
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Tunbridge town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,337, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209678
+    office_type_id: trial-judge
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Underhill town Justice of the Peace (2026 official ballot vf=9; 2020 Census 3,129, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:183892
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Vergennes city Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,553, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176656
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Vernon town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,192, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176618
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Vershire town Justice of the Peace (2026 official ballot vf=5; 2020 Census 672, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135949
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Victory town Justice of the Peace (2026 official ballot vf=5; 2020 Census 70, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:191739
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Waitsfield town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,844, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209675
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Walden town Justice of the Peace (2026 official ballot vf=5; 2020 Census 956, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:135963
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Wallingford town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,129, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:205557
+    office_type_id: trial-judge
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Waltham town Justice of the Peace (2026 official ballot vf=3; 2020 Census 446, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114431
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Wardsboro town Justice of the Peace (2026 official ballot vf=5; 2020 Census 869, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176646
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Warren town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,977, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176619
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Washington town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,032, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176647
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Waterbury town Justice of the Peace (2026 official ballot vf=15; 2020 Census 5,331, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:140625
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Waterford town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,268, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114420
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Waterville town Justice of the Peace (2026 official ballot vf=5; 2020 Census 686, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176665
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Weathersfield town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,842, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114428
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Wells town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,214, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176620
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'West Fairlee town Justice of the Peace (2026 official ballot vf=5; 2020 Census 621, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176639
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'West Haven town Justice of the Peace (2026 official ballot vf=5; 2020 Census 239, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176640
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'West Rutland town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,214, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176666
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'West Windsor town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,344, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135959
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Westfield town Justice of the Peace (2026 official ballot vf=5; 2020 Census 534, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114416
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Westford town Justice of the Peace (2026 official ballot vf=7; 2020 Census 2,062, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:211883
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Westminster town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,016, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176628
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Westmore town Justice of the Peace (2026 official ballot vf=5; 2020 Census 357, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:191740
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Weston town Justice of the Peace (2026 official ballot vf=5; 2020 Census 623, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176577
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Weybridge town Justice of the Peace (2026 official ballot vf=5; 2020 Census 814, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:202723
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Wheelock town Justice of the Peace (2026 official ballot vf=5; 2020 Census 759, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176578
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Whiting town Justice of the Peace (2026 official ballot vf=5; 2020 Census 405, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176657
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Whitingham town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,344, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176621
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Williamstown town Justice of the Peace (2026 official ballot vf=10; 2020 Census 3,515, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135947
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Williston town Justice of the Peace (2026 official ballot vf=15; 2020 Census 10,103, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:209681
+    office_type_id: trial-judge
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Wilmington town Justice of the Peace (2026 official ballot vf=10; 2020 Census 2,255, constitutional cap 10)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176658
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Windham town Justice of the Peace (2026 official ballot vf=5; 2020 Census 449, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:114435
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Windsor town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,559, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114409
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Winhall town Justice of the Peace (2026 official ballot vf=5; 2020 Census 1,182, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176548
+    office_type_id: trial-judge
+    seats: 15
+    basis: official_source
+    source: 0
+    derived_from: 'Winooski city Justice of the Peace (2026 official ballot vf=15; 2020 Census 7,997, constitutional cap 15)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:135953
+    office_type_id: trial-judge
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Wolcott town Justice of the Peace (2026 official ballot vf=7; 2020 Census 1,670, constitutional cap 7)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:176648
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Woodbury town Justice of the Peace (2026 official ballot vf=5; 2020 Census 928, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:176583
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Woodford town Justice of the Peace (2026 official ballot vf=5; 2020 Census 355, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: VT
+    unit_key: census:205564
+    office_type_id: trial-judge
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Woodstock town Justice of the Peace (2026 official ballot vf=12; 2020 Census 3,005, constitutional cap 12)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    effective_from: '2027-02-01'
+  - state: VT
+    unit_key: census:114430
+    office_type_id: trial-judge
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Worcester town Justice of the Peace (2026 official ballot vf=5; 2020 Census 964, constitutional cap 5)'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+removals: []
