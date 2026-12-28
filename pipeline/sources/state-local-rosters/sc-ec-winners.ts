@@ -301,12 +301,6 @@ export type ScEcElectionHtml = {
   readonly html: string;
 };
 
-function addIsoDays(isoDate: string, days: number): string {
-  const ms = Date.parse(`${isoDate}T00:00:00.000Z`);
-  if (Number.isNaN(ms)) return isoDate;
-  return new Date(ms + days * 86_400_000).toISOString().slice(0, 10);
-}
-
 /**
  * Parses one or more South Carolina Candidate Tracking HTML search responses and emits sitting or
  * incoming `DirectoryRow` records for Elected county council members, 2026 county row officers,
@@ -320,6 +314,7 @@ export function parseScEcWinners(
   readonly rows: DirectoryRow[];
   readonly droppedContact: number;
   readonly unread: number;
+  readonly heldOverflow: number;
 } | null {
   if (answers.length === 0) return null;
 
@@ -449,13 +444,20 @@ export function parseScEcWinners(
         continue;
       }
 
-      // School board trustees (S.C. Code § 59-19-315: term commences one week after certification).
+      // School board trustees (S.C. Code § 59-19-315: term commences one week after certification;
+      // Candidate Tracking omits certification dates, so termStart stays null and regular 4-year
+      // terms carry month-precision termEnd so expired cycles such as 2023 drop after Nov 2027).
       const parsedSchool = parseScSchoolOfficeLabel(officeRaw, countiesRaw);
       if (parsedSchool !== null) {
         // 4-year school trustee terms from 2022 expire after the November 2026 election.
         if (election.year <= 2022 && today >= '2026-11-24') continue;
         // Drop older unexpired-term rows from prior cycles when newer general cycles exist.
         if (parsedSchool.isUnexpired && election.year <= 2024 && today >= '2026-11-24') continue;
+
+        const termEnd = parsedSchool.isUnexpired
+          ? null
+          : `${String(election.year + 4)}-${election.date.slice(5, 7)}`;
+        if (termEnd !== null && termEnd < today.slice(0, 7)) continue;
 
         const holder = holderName(nameRaw);
         if (!holder?.first || !holder.last) {
@@ -468,7 +470,6 @@ export function parseScEcWinners(
           continue;
         }
 
-        const termStart = addIsoDays(election.date, 7);
         const quoteParts = [
           election.label,
           officeRaw,
@@ -492,8 +493,8 @@ export function parseScEcWinners(
           seat: parsedSchool.seat,
           holder,
           party: parsedSchool.partisan ? normalizeScWinnerParty(partyRaw) : null,
-          termStart,
-          termEnd: null,
+          termStart: null,
+          termEnd,
           selection: 'elected',
           sourceUrl: SC_EC_LIST_URL,
           quote: quoteParts.join(' … '),
@@ -501,10 +502,10 @@ export function parseScEcWinners(
           asOf: election.date,
         });
 
-        if (parsedSchool.isAtLarge) {
+        if (parsedSchool.isMultiMember) {
           addMultiWinner(
             `school|${parsedSchool.districtKey}|${parsedSchool.seat.toLowerCase()}`,
-            parsedSchool.boardSize,
+            parsedSchool.seatCapacity,
             election.date,
             pKey,
             row,
@@ -634,12 +635,35 @@ export function parseScEcWinners(
   }
 
   const emitted: DirectoryRow[] = [...winnersBySeat.values()].map((entry) => entry.row);
+  let heldOverflow = 0;
   for (const bucket of multiSeatBuckets.values()) {
     const sorted = [...bucket.byHolder.values()].sort((a, b) =>
       a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
     );
-    const limited = bucket.cap !== null ? sorted.slice(0, bucket.cap) : sorted;
-    emitted.push(...limited.map((entry) => entry.row));
+    if (bucket.cap === null || sorted.length <= bucket.cap) {
+      emitted.push(...sorted.map((entry) => entry.row));
+      continue;
+    }
+    // More winners than seats (e.g. a short-term election overlapping a prior cycle): keep only
+    // whole newer election dates that fit within capacity and hold older election dates back
+    // rather than arbitrarily cutting names in page order.
+    const byDate = new Map<string, DirectoryRow[]>();
+    for (const entry of sorted) {
+      const list = byDate.get(entry.date) ?? [];
+      list.push(entry.row);
+      byDate.set(entry.date, list);
+    }
+    let kept = 0;
+    let holdingOlder = false;
+    for (const dateRows of byDate.values()) {
+      if (!holdingOlder && kept + dateRows.length <= bucket.cap) {
+        emitted.push(...dateRows);
+        kept += dateRows.length;
+      } else {
+        holdingOlder = true;
+        heldOverflow += dateRows.length;
+      }
+    }
   }
 
   const cleaned = cleanRows(emitted);
@@ -647,6 +671,7 @@ export function parseScEcWinners(
     rows: cleaned.rows,
     droppedContact: cleaned.droppedContact,
     unread,
+    heldOverflow,
   };
 }
 
@@ -712,15 +737,16 @@ export async function readScEcWinners(
     };
   }
 
-  // Refuse to publish older statewide election winners as current when a newer statewide general
-  // election table has already taken place (`date <= today`) and failed to load.
+  // Refuse to publish older election winners as current when a newer statewide general or any
+  // past local election table (`date <= today`) failed to load, so last-good rows stay preserved.
   const statewideIds = new Set(SC_EC_WINNER_ELECTIONS.map((e) => e.id));
   const newestYear = SC_EC_WINNER_ELECTIONS[0]?.year ?? 0;
   const missingNewer = failedOutcomes.find(
     ({ election }) =>
-      statewideIds.has(election.id) &&
       election.date <= ctx.today &&
-      (election.year === newestYear || answers.some((a) => election.year > a.election.year)),
+      (statewideIds.has(election.id)
+        ? election.year === newestYear || answers.some((a) => election.year > a.election.year)
+        : true),
   );
   if (missingNewer !== undefined) {
     return missingNewer.outcome;

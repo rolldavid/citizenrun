@@ -7,13 +7,13 @@
 //   District 4 Seats 1–5), Richland (11–14 = District 1 Districts 1–4), Spartanburg (51–53 =
 //   District 5 Areas 1–3, 71–75 = District 7 Areas 1–5), and Florence (55 = District 5 At Large).
 // - Greenwood District 52 (Ninety Six) vs Greenwood District 50 (single-member Districts 1–8).
-// - Anderson County Board of Education (countywide board above Anderson School Districts 1–5).
 // - York County's four named districts (Clover, Fort Mill, Rock Hill, York).
 // - Greenville County's numbered areas (17–28), Laurens Districts 55/56, Lexington 1–4 and
 //   Lexington-Richland 5, Saluda 1, and Barnwell County School District (consolidated 5-member
 //   board; pre-consolidation 2022 Districts 6–7 excluded).
-// - Explicit exclusion of Charleston Constituent School Boards (abolished July 1, 2025) and
-//   appointed Dillon School Districts 3 and 4.
+// - Explicit exclusion of Charleston Constituent School Boards (abolished July 1, 2025),
+//   appointed Dillon School Districts 3 and 4, and the Anderson County Board of Education
+//   (no countywide school-board office on the Anderson County unit).
 import { words } from './types.ts';
 
 export type ScSchoolDistrictSpec = {
@@ -36,6 +36,8 @@ export type ParsedScSchoolOffice = {
   readonly bodyName: string;
   readonly seat: string;
   readonly isAtLarge: boolean;
+  readonly isMultiMember: boolean;
+  readonly seatCapacity: number | null;
   readonly isUnexpired: boolean;
   readonly partisan: boolean;
   readonly boardSize: number | null;
@@ -217,8 +219,8 @@ function countyDistrict(
 }
 
 /**
- * Canonical catalog of South Carolina's 70 elected school boards plus the Anderson County Board of
- * Education (the countywide board above Anderson School Districts 1–5).
+ * Canonical catalog of South Carolina's 70 elected school boards, keyed to exact Census
+ * jurisdiction names with alternate County/local spellings preserved in `aliases`.
  */
 export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>> = Object.freeze({
   abbeville: countyDistrict('abbeville', 'Abbeville', 9),
@@ -226,15 +228,6 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
     aliases: ['Aiken County School District', 'Aiken County Public School District'],
   }),
   allendale: countyDistrict('allendale', 'Allendale', 5),
-  'anderson-boe': {
-    key: 'anderson-boe',
-    name: 'Anderson County',
-    aliases: ['Anderson County', 'Anderson County Board of Education'],
-    county: 'Anderson County',
-    unitKind: 'county',
-    boardSize: 9,
-    partisan: false,
-  },
   'anderson-1': {
     key: 'anderson-1',
     name: 'Anderson School District 1',
@@ -296,8 +289,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   darlington: countyDistrict('darlington', 'Darlington', 8),
   'dorchester-2': {
     key: 'dorchester-2',
-    name: 'Dorchester County School District 2',
-    aliases: ['Dorchester County School District 2', 'Dorchester School District 2'],
+    name: 'Dorchester School District 2',
+    aliases: ['Dorchester School District 2', 'Dorchester County School District 2'],
     county: 'Dorchester County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -316,10 +309,10 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   fairfield: countyDistrict('fairfield', 'Fairfield', 7),
   'florence-1': {
     key: 'florence-1',
-    name: 'Florence County School District 1',
+    name: 'Florence School District 1',
     aliases: [
-      'Florence County School District 1',
       'Florence School District 1',
+      'Florence County School District 1',
       'Florence 1 Schools',
     ],
     county: 'Florence County',
@@ -329,8 +322,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'florence-2': {
     key: 'florence-2',
-    name: 'Florence County School District 2',
-    aliases: ['Florence County School District 2', 'Florence School District 2'],
+    name: 'Florence School District 2',
+    aliases: ['Florence School District 2', 'Florence County School District 2'],
     county: 'Florence County',
     unitKind: 'school_district',
     boardSize: 5,
@@ -338,8 +331,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'florence-3': {
     key: 'florence-3',
-    name: 'Florence County School District 3',
-    aliases: ['Florence County School District 3', 'Florence School District 3'],
+    name: 'Florence School District 3',
+    aliases: ['Florence School District 3', 'Florence County School District 3'],
     county: 'Florence County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -347,8 +340,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'florence-5': {
     key: 'florence-5',
-    name: 'Florence County School District 5',
-    aliases: ['Florence County School District 5', 'Florence School District 5'],
+    name: 'Florence School District 5',
+    aliases: ['Florence School District 5', 'Florence County School District 5'],
     county: 'Florence County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -358,8 +351,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   greenville: countyDistrict('greenville', 'Greenville', 12),
   'greenwood-50': {
     key: 'greenwood-50',
-    name: 'Greenwood County School District 50',
-    aliases: ['Greenwood County School District 50', 'Greenwood School District 50'],
+    name: 'Greenwood School District 50',
+    aliases: ['Greenwood School District 50', 'Greenwood County School District 50'],
     county: 'Greenwood County',
     unitKind: 'school_district',
     boardSize: 9,
@@ -367,10 +360,10 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'greenwood-52': {
     key: 'greenwood-52',
-    name: 'Greenwood County School District 52',
+    name: 'Greenwood School District 52',
     aliases: [
-      'Greenwood County School District 52',
       'Greenwood School District 52',
+      'Greenwood County School District 52',
       'Ninety Six School District',
     ],
     county: 'Greenwood County',
@@ -380,10 +373,10 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'ware-shoals': {
     key: 'ware-shoals',
-    name: 'Greenwood County School District 51',
+    name: 'Greenwood School District 51',
     aliases: [
-      'Greenwood County School District 51',
       'Greenwood School District 51',
+      'Greenwood County School District 51',
       'Ware Shoals School District',
       'Ware Shoals School District 51',
     ],
@@ -399,8 +392,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   lancaster: countyDistrict('lancaster', 'Lancaster', 7),
   'laurens-55': {
     key: 'laurens-55',
-    name: 'Laurens County School District 55',
-    aliases: ['Laurens County School District 55', 'Laurens School District 55'],
+    name: 'Laurens School District 55',
+    aliases: ['Laurens School District 55', 'Laurens County School District 55'],
     county: 'Laurens County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -408,8 +401,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'laurens-56': {
     key: 'laurens-56',
-    name: 'Laurens County School District 56',
-    aliases: ['Laurens County School District 56', 'Laurens School District 56'],
+    name: 'Laurens School District 56',
+    aliases: ['Laurens School District 56', 'Laurens County School District 56'],
     county: 'Laurens County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -418,8 +411,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   lee: countyDistrict('lee', 'Lee', 7, { partisan: true }),
   'lexington-1': {
     key: 'lexington-1',
-    name: 'Lexington County School District 1',
-    aliases: ['Lexington County School District 1', 'Lexington School District 1'],
+    name: 'Lexington School District 1',
+    aliases: ['Lexington School District 1', 'Lexington County School District 1'],
     county: 'Lexington County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -427,8 +420,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'lexington-2': {
     key: 'lexington-2',
-    name: 'Lexington County School District 2',
-    aliases: ['Lexington County School District 2', 'Lexington School District 2'],
+    name: 'Lexington School District 2',
+    aliases: ['Lexington School District 2', 'Lexington County School District 2'],
     county: 'Lexington County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -436,8 +429,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'lexington-3': {
     key: 'lexington-3',
-    name: 'Lexington County School District 3',
-    aliases: ['Lexington County School District 3', 'Lexington School District 3'],
+    name: 'Lexington School District 3',
+    aliases: ['Lexington School District 3', 'Lexington County School District 3'],
     county: 'Lexington County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -445,8 +438,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'lexington-4': {
     key: 'lexington-4',
-    name: 'Lexington County School District 4',
-    aliases: ['Lexington County School District 4', 'Lexington School District 4'],
+    name: 'Lexington School District 4',
+    aliases: ['Lexington School District 4', 'Lexington County School District 4'],
     county: 'Lexington County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -454,8 +447,9 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'lexington-richland-5': {
     key: 'lexington-richland-5',
-    name: 'Lexington-Richland School District 5',
+    name: 'Lexington School District 5',
     aliases: [
+      'Lexington School District 5',
       'Lexington-Richland School District 5',
       'Lexington and Richland Counties School District 5',
       'Lexington County School District 5',
@@ -465,7 +459,10 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
     boardSize: 7,
     partisan: false,
   },
-  marion: countyDistrict('marion', 'Marion', 7),
+  marion: countyDistrict('marion', 'Marion', 7, {
+    name: 'Marion School District 10',
+    aliases: ['Marion School District 10', 'Marion County School District'],
+  }),
   marlboro: countyDistrict('marlboro', 'Marlboro', 9),
   mccormick: countyDistrict('mccormick', 'McCormick', 7),
   newberry: countyDistrict('newberry', 'Newberry', 7),
@@ -474,8 +471,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   pickens: countyDistrict('pickens', 'Pickens', 6),
   'richland-1': {
     key: 'richland-1',
-    name: 'Richland County School District 1',
-    aliases: ['Richland County School District 1', 'Richland School District 1'],
+    name: 'Richland School District 1',
+    aliases: ['Richland School District 1', 'Richland County School District 1'],
     county: 'Richland County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -483,8 +480,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'richland-2': {
     key: 'richland-2',
-    name: 'Richland County School District 2',
-    aliases: ['Richland County School District 2', 'Richland School District 2'],
+    name: 'Richland School District 2',
+    aliases: ['Richland School District 2', 'Richland County School District 2'],
     county: 'Richland County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -495,8 +492,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   }),
   'spartanburg-1': {
     key: 'spartanburg-1',
-    name: 'Spartanburg County School District 1',
-    aliases: ['Spartanburg County School District 1', 'Spartanburg School District 1'],
+    name: 'Spartanburg School District 1',
+    aliases: ['Spartanburg School District 1', 'Spartanburg County School District 1'],
     county: 'Spartanburg County',
     unitKind: 'school_district',
     boardSize: 9,
@@ -504,8 +501,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'spartanburg-2': {
     key: 'spartanburg-2',
-    name: 'Spartanburg County School District 2',
-    aliases: ['Spartanburg County School District 2', 'Spartanburg School District 2'],
+    name: 'Spartanburg School District 2',
+    aliases: ['Spartanburg School District 2', 'Spartanburg County School District 2'],
     county: 'Spartanburg County',
     unitKind: 'school_district',
     boardSize: 9,
@@ -513,8 +510,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'spartanburg-3': {
     key: 'spartanburg-3',
-    name: 'Spartanburg County School District 3',
-    aliases: ['Spartanburg County School District 3', 'Spartanburg School District 3'],
+    name: 'Spartanburg School District 3',
+    aliases: ['Spartanburg School District 3', 'Spartanburg County School District 3'],
     county: 'Spartanburg County',
     unitKind: 'school_district',
     boardSize: 9,
@@ -522,8 +519,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'spartanburg-4': {
     key: 'spartanburg-4',
-    name: 'Spartanburg County School District 4',
-    aliases: ['Spartanburg County School District 4', 'Spartanburg School District 4'],
+    name: 'Spartanburg School District 4',
+    aliases: ['Spartanburg School District 4', 'Spartanburg County School District 4'],
     county: 'Spartanburg County',
     unitKind: 'school_district',
     boardSize: 9,
@@ -531,8 +528,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'spartanburg-5': {
     key: 'spartanburg-5',
-    name: 'Spartanburg County School District 5',
-    aliases: ['Spartanburg County School District 5', 'Spartanburg School District 5'],
+    name: 'Spartanburg School District 5',
+    aliases: ['Spartanburg School District 5', 'Spartanburg County School District 5'],
     county: 'Spartanburg County',
     unitKind: 'school_district',
     boardSize: 9,
@@ -540,8 +537,8 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'spartanburg-6': {
     key: 'spartanburg-6',
-    name: 'Spartanburg County School District 6',
-    aliases: ['Spartanburg County School District 6', 'Spartanburg School District 6'],
+    name: 'Spartanburg School District 6',
+    aliases: ['Spartanburg School District 6', 'Spartanburg County School District 6'],
     county: 'Spartanburg County',
     unitKind: 'school_district',
     boardSize: 9,
@@ -549,20 +546,23 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'spartanburg-7': {
     key: 'spartanburg-7',
-    name: 'Spartanburg County School District 7',
-    aliases: ['Spartanburg County School District 7', 'Spartanburg School District 7'],
+    name: 'Spartanburg School District 7',
+    aliases: ['Spartanburg School District 7', 'Spartanburg County School District 7'],
     county: 'Spartanburg County',
     unitKind: 'school_district',
     boardSize: 9,
     partisan: false,
   },
-  sumter: countyDistrict('sumter', 'Sumter', 9),
+  sumter: countyDistrict('sumter', 'Sumter', 9, {
+    name: 'Sumter County Consolidated School District',
+    aliases: ['Sumter County Consolidated School District', 'Sumter County School District'],
+  }),
   union: countyDistrict('union', 'Union', 9),
   williamsburg: countyDistrict('williamsburg', 'Williamsburg', 9),
   'york-1': {
     key: 'york-1',
-    name: 'York County School District 1',
-    aliases: ['York County School District 1', 'York School District 1'],
+    name: 'York School District 1',
+    aliases: ['York School District 1', 'York County School District 1'],
     county: 'York County',
     unitKind: 'school_district',
     boardSize: 7,
@@ -570,8 +570,9 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'york-2': {
     key: 'york-2',
-    name: 'York County School District 2',
+    name: 'York School District 2',
     aliases: [
+      'York School District 2',
       'York County School District 2',
       'Clover School District',
       'Clover School District 2',
@@ -583,8 +584,9 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'york-3': {
     key: 'york-3',
-    name: 'York County School District 3',
+    name: 'York School District 3',
     aliases: [
+      'York School District 3',
       'York County School District 3',
       'Rock Hill School District',
       'Rock Hill School District 3',
@@ -596,8 +598,9 @@ export const SC_SCHOOL_DISTRICTS: Readonly<Record<string, ScSchoolDistrictSpec>>
   },
   'york-4': {
     key: 'york-4',
-    name: 'York County School District 4',
+    name: 'York School District 4',
     aliases: [
+      'York School District 4',
       'York County School District 4',
       'Fort Mill School District',
       'Fort Mill School District 4',
@@ -670,10 +673,13 @@ function buildResult(
   seat: string,
   isAtLarge: boolean,
   isUnexpired: boolean,
+  multi?: { readonly isMultiMember: boolean; readonly seatCapacity: number | null },
 ): ParsedScSchoolOffice | null {
   const spec = SC_SCHOOL_DISTRICTS[specKey];
   if (spec === undefined) return null;
   const isCountyBoe = spec.unitKind === 'county';
+  const isMultiMember = multi?.isMultiMember ?? isAtLarge;
+  const seatCapacity = multi !== undefined ? multi.seatCapacity : isAtLarge ? spec.boardSize : 1;
   return {
     districtKey: spec.key,
     districtName: spec.name,
@@ -684,6 +690,8 @@ function buildResult(
     bodyName: isCountyBoe ? 'County Board of Education' : 'School Board',
     seat,
     isAtLarge,
+    isMultiMember,
+    seatCapacity,
     isUnexpired,
     partisan: spec.partisan,
     boardSize: spec.boardSize,
@@ -774,11 +782,20 @@ export function parseScSchoolOfficeLabel(
       const code = Number(spTwoDigit[1]);
       const distNum = Math.floor(code / 10);
       const areaNum = code % 10;
+      // Spartanburg 5 Area 3 (code 53, 7 seats) and Spartanburg 7 Area 5 (code 75, 5 seats)
+      // elect multiple trustees across staggered odd-year cycles.
+      const multi =
+        code === 53
+          ? { isMultiMember: true, seatCapacity: 7 }
+          : code === 75
+            ? { isMultiMember: true, seatCapacity: 5 }
+            : undefined;
       return buildResult(
         `spartanburg-${String(distNum)}`,
         `Area ${String(areaNum)}`,
         false,
         isUnexpired,
+        multi,
       );
     }
     const spAtLarge =
@@ -795,22 +812,14 @@ export function parseScSchoolOfficeLabel(
     }
   }
 
-  // Anderson County: Board of Education (countywide) vs School Districts 1–5 vs Pickens District 1.
+  // Anderson County: School Districts 1–5 (and Pickens District 1 when shared with Pickens).
+  // Anderson County Board of Education has no modeled office on the Anderson County unit.
   if (primary === 'anderson') {
     if (counties.includes('pickens')) {
       const pickensD1 = /^school\s+trustee,?\s+district\s+0*1$/iu.exec(cleaned);
       if (pickensD1 !== null) {
         return buildResult('pickens', 'District 1', false, isUnexpired);
       }
-    }
-    const andersonBoe = /^board\s+of\s+education,?\s+district\s+0*(\d{1,2})$/iu.exec(cleaned);
-    if (andersonBoe?.[1] !== undefined) {
-      return buildResult(
-        'anderson-boe',
-        `District ${String(Number(andersonBoe[1]))}`,
-        false,
-        isUnexpired,
-      );
     }
     const andersonDistArea =
       /^school\s+trustee(?:\s+district)?,?\s+district\s+0*([1-5])\s+(?:area\s+0*(\d{1,2})|(at[- ]large))$/iu.exec(

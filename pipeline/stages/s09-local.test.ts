@@ -10594,4 +10594,163 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
     });
     expect(merged.officeholders).toHaveLength(6);
   });
+
+  it('treats sc-ec-winners as fallback-only so a board page keeps an appointed replacement over a departed 2024 winner', () => {
+    const officeKey = 'sc-example-school-board-7';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory !== undefined ? { directory } : {}),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          kind === 'body_page'
+            ? 'https://example.sc.gov/school-board'
+            : 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+
+    const boardPage = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Gray', 'Appointed'],
+    ].map(([first, last]) =>
+      makeHolding('body_page', first ?? '', last ?? '', '2026-12-27T12:00:00.000Z'),
+    );
+    const scWinners = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Harper', 'Departed'],
+    ].map(([first, last]) =>
+      makeHolding(
+        'directory',
+        first ?? '',
+        last ?? '',
+        '2026-12-27T12:00:00.000Z',
+        'sc-ec-winners',
+      ),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...boardPage, ...scWinners],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    const seatedNames = merged.officeholders
+      .filter((h) => h.office_key === officeKey && h.until === null)
+      .map((h) => peopleByKey.get(h.person_key))
+      .sort();
+    expect(seatedNames).toEqual([
+      'Avery One',
+      'Bailey Two',
+      'Casey Three',
+      'Devon Four',
+      'Ellis Five',
+      'Finley Six',
+      'Gray Appointed',
+    ]);
+
+    // When the board has no own page, sc-ec-winners still fills all 7 seats.
+    const emptyMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: scWinners,
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(emptyMerged.officeholders.filter((h) => h.until === null)).toHaveLength(7);
+  });
+
+  it('seats offset-numbered subdivision districts (Greenville Areas 17-28) onto a 12-seat single-office board', () => {
+    const unit = rowJurisdiction('census:210917', {
+      state: 'SC',
+      kind: 'school_district',
+      name: 'Greenville County School District',
+    });
+    const boardRec = rowOffice('sc-greenville-school-board', {
+      jurisdiction_key: unit.source_key,
+      district_key: 'county_approx:census:210917',
+      office_type_id: 'school-board',
+      title: 'Greenville County School District Board of Trustees',
+      seats: 12,
+      body_size: 12,
+      placeholder: false,
+      seat_count_known: true,
+    });
+    const rows = Array.from({ length: 12 }, (_, idx) => {
+      const area = 17 + idx;
+      const converted = directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'sc-ec-winners',
+          unit: {
+            state: 'SC',
+            name: 'Greenville County School District',
+            kind: 'school_district',
+            county: 'Greenville County',
+          },
+          officeTitle: 'School Board Trustee',
+          bodyName: 'School Board',
+          seat: `Area ${String(area)}`,
+          holder: {
+            full: `Jordan Trustee${String(area)}`,
+            first: 'Jordan',
+            middle: null,
+            last: `Trustee${String(area)}`,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+          quote: `School Board, ${String(area)} Greenville County … Jordan Trustee${String(area)}`,
+          readOn: '2026-12-27',
+        }),
+      );
+      if (converted === null) throw new Error('expected valid directory holder');
+      return converted;
+    });
+
+    const placed = placeDirectoryRows({
+      units: [unit],
+      offices: [bodyOfficeOf(boardRec)],
+      records: new Map([[boardRec.slug, boardRec]]),
+      rows,
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      today: '2026-12-27',
+    });
+
+    expect(placed.listed).toEqual([]);
+    expect(placed.holdings).toHaveLength(12);
+    expect(placed.holdings.map((h) => h.seatLabel)).toEqual(
+      Array.from({ length: 12 }, (_, idx) => `Area ${String(17 + idx)}`),
+    );
+  });
 });

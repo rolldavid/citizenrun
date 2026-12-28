@@ -146,9 +146,9 @@ function resolveScWatershedOrSpd(listed: AllowedFilingRow, parse: ParseContext):
   }
   const spd = parseScSpdOffice(listed.office_text, counties);
   if (spd !== null) {
-    const wanted = plain(spd.unitName);
+    const wantedNames = new Set([plain(spd.unitName), ...spd.aliases.map((a) => plain(a))]);
     const units = parse.jurisdictions.filter(
-      (unit) => unit.kind === 'special_district' && plain(unit.name) === wanted,
+      (unit) => unit.kind === 'special_district' && wantedNames.has(plain(unit.name)),
     );
     const [unit] = units;
     if (units.length !== 1 || unit === undefined) return null;

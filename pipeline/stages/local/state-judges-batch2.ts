@@ -42,6 +42,7 @@ import { FL_8CIR_JUDGES } from '../../sources/state-local-rosters/fl-8cir-judges
 import { FL_9CIR_JUDGES } from '../../sources/state-local-rosters/fl-9cir-judges.ts';
 import { FL_DOS_ELECTED } from '../../sources/state-local-rosters/fl-dos-elected.ts';
 import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
+import { GA_SUPERIOR_JUDGES } from '../../sources/state-local-rosters/ga-superior-judges.ts';
 import { ID_TRIAL_JUDGES } from '../../sources/state-local-rosters/id-trial-judges.ts';
 import { IL_APPELLATE_JUDGES } from '../../sources/state-local-rosters/il-appellate-judges.ts';
 import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
@@ -114,7 +115,7 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
     FL_20CIR_JUDGES.key,
     FL_DOS_ELECTED.key,
   ],
-  GA: [GA_APPELLATE_JUDGES.key],
+  GA: [GA_APPELLATE_JUDGES.key, GA_SUPERIOR_JUDGES.key],
   ID: [ID_TRIAL_JUDGES.key],
   IL: [
     IL_SUPREME_COURT.key,

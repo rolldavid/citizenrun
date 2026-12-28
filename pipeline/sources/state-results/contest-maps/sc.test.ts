@@ -116,6 +116,30 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Woodruff-Roebuck Water District',
     parentKey: null,
   },
+  {
+    key: 'census:244260',
+    kind: 'school_district',
+    name: 'Marion School District 10',
+    parentKey: null,
+  },
+  {
+    key: 'census:213274',
+    kind: 'school_district',
+    name: 'Lexington School District 5',
+    parentKey: null,
+  },
+  {
+    key: 'census:118599',
+    kind: 'school_district',
+    name: 'York School District 2',
+    parentKey: null,
+  },
+  {
+    key: 'census:156608',
+    kind: 'special_district',
+    name: 'Dunklin Fire District Board of Fire Control',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -254,6 +278,42 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'sc-marion-d4',
+    title: 'Marion School District 10 Board of Education, District 4',
+    jurisdictionKey: 'census:244260',
+    districtKey: 'parent_fallback:census:244260:district-4',
+    officeTypeId: 'school-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'sc-lex5-al',
+    title: 'Lexington School District 5 Board of Trustees',
+    jurisdictionKey: 'census:213274',
+    districtKey: 'county_approx:census:213274',
+    officeTypeId: 'school-board',
+    seats: 7,
+    placeholder: false,
+  },
+  {
+    slug: 'sc-york2-seat-1',
+    title: 'York School District 2 Board of Trustees, Seat 1',
+    jurisdictionKey: 'census:118599',
+    districtKey: 'parent_fallback:census:118599:seat-1',
+    officeTypeId: 'school-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'sc-dunklin-fire-board',
+    title: 'Dunklin Fire District Board of Fire Control',
+    jurisdictionKey: 'census:156608',
+    districtKey: 'county_approx:census:156608',
+    officeTypeId: 'fire-district-board',
+    seats: 5,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -291,7 +351,27 @@ describe('SC results contest map', () => {
         row('Board of Education, District 1', { jurisdiction_text: 'Anderson' }),
         PARSE,
       ),
-    ).toBe('sc-anderson-boe-d1');
+    ).toBeNull();
+    expect(
+      resolveOffice(row('School Board, District 4', { jurisdiction_text: 'Marion' }), PARSE),
+    ).toBe('sc-marion-d4');
+    expect(
+      resolveOffice(row('School Trustee, District 5', { jurisdiction_text: 'Lexington' }), PARSE),
+    ).toBe('sc-lex5-al');
+    expect(
+      resolveOffice(
+        row('Clover School District Trustees Seat 1', { jurisdiction_text: 'York' }),
+        PARSE,
+      ),
+    ).toBe('sc-york2-seat-1');
+    expect(
+      resolveOffice(
+        row('Fire District Commissioner, Dunklin Fire District', {
+          jurisdiction_text: 'Greenville',
+        }),
+        PARSE,
+      ),
+    ).toBe('sc-dunklin-fire-board');
     expect(
       resolveOffice(
         row('School Trustee District, District 5 Area 2', { jurisdiction_text: 'Anderson' }),

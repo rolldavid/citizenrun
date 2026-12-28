@@ -38,6 +38,7 @@ export type ParsedScSpdOffice = {
   readonly kind: 'spd';
   readonly spdKey: string;
   readonly unitName: string;
+  readonly aliases: readonly string[];
   readonly primaryCounty: string;
   readonly officeTitle: string;
   readonly bodyName: string;
@@ -402,6 +403,7 @@ export function parseScWatershedOffice(
 type SpdRule = {
   readonly id: string;
   readonly unitName: string;
+  readonly aliases?: readonly string[];
   readonly county: string;
   readonly officeTitle: string;
   readonly boardSize: number | null;
@@ -409,6 +411,8 @@ type SpdRule = {
   readonly seat?: (m: RegExpExecArray) => { readonly seat: string; readonly isAtLarge: boolean };
 };
 
+// Langley Water and Sewer District (inactive in Census) and Keowee Fire Protection District
+// (unlisted in Census) are intentionally omitted so no orphan rows are emitted.
 const SC_SPD_RULES: readonly SpdRule[] = [
   {
     id: 'bath-water-sewer',
@@ -427,14 +431,6 @@ const SC_SPD_RULES: readonly SpdRule[] = [
     test: /^commissioner\s+of\s+public\s+works,?\s+college\s+acres\s+water\s*(?:&|and)\s*sewer$/iu,
   },
   {
-    id: 'langley-water-sewer',
-    unitName: 'Langley Water and Sewer District',
-    county: 'Aiken County',
-    officeTitle: 'Water and Sewer Commissioner',
-    boardSize: 3,
-    test: /^commissioner\s+of\s+public\s+works,?\s+langley\s+water\s*(?:&|and)\s*sewer$/iu,
-  },
-  {
     id: 'homeland-park-water-sewer',
     unitName: 'Homeland Park Water and Sewer District',
     county: 'Anderson County',
@@ -444,7 +440,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'piedmont-public-service',
-    unitName: 'Piedmont Public Service District',
+    unitName: 'Piedmont Public Service District of Anderson and Greenville Coun',
+    aliases: ['Piedmont Public Service District'],
     county: 'Anderson County',
     officeTitle: 'Fire District Commissioner',
     boardSize: 5,
@@ -462,7 +459,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'hilton-head-psd-1',
-    unitName: 'Hilton Head No. 1 Public Service District',
+    unitName: 'Hilton Head Public Service District 1',
+    aliases: ['Hilton Head No. 1 Public Service District'],
     county: 'Beaufort County',
     officeTitle: 'Public Service District Commissioner',
     boardSize: 7,
@@ -479,7 +477,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'st-andrews-psd',
-    unitName: 'St. Andrews Public Service District',
+    unitName: 'St Andrews Public Service District',
+    aliases: ['St. Andrews Public Service District'],
     county: 'Charleston County',
     officeTitle: 'Public Service District Commissioner',
     boardSize: 5,
@@ -499,7 +498,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'dunklin-fire',
-    unitName: 'Dunklin Fire District',
+    unitName: 'Dunklin Fire District Board of Fire Control',
+    aliases: ['Dunklin Fire District'],
     county: 'Greenville County',
     officeTitle: 'Fire District Commissioner',
     boardSize: 5,
@@ -512,14 +512,6 @@ const SC_SPD_RULES: readonly SpdRule[] = [
     officeTitle: 'Fire District Commissioner',
     boardSize: 5,
     test: /^fire\s+district\s+commissioner,?\s+lugoff\s+fire\s+district(?:\s+commissioners)?$/iu,
-  },
-  {
-    id: 'keowee-fire',
-    unitName: 'Keowee Fire Protection District',
-    county: 'Oconee County',
-    officeTitle: 'Fire District Commissioner',
-    boardSize: 5,
-    test: /^fire\s+district\s+commissioner,?\s+keowee\s+fire\s+protection$/iu,
   },
   {
     id: 'spartanburg-sanitary-sewer',
@@ -540,7 +532,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'spartanburg-metro-b-water',
-    unitName: 'Metropolitan Subdistrict B Water and Sewer District',
+    unitName: 'Metropolitan Subdistrict B Water and Sewer',
+    aliases: ['Metropolitan Subdistrict B Water and Sewer District'],
     county: 'Spartanburg County',
     officeTitle: 'Water and Sewer Commissioner',
     boardSize: 3,
@@ -548,7 +541,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'cherokee-springs-fire',
-    unitName: 'Cherokee Springs Fire District',
+    unitName: 'Cherokee Springs Fire District Board of Fire Control',
+    aliases: ['Cherokee Springs Fire District'],
     county: 'Spartanburg County',
     officeTitle: 'Fire District Commissioner',
     boardSize: 5,
@@ -556,7 +550,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'hilltop-fire',
-    unitName: 'Hilltop Fire District',
+    unitName: 'Hilltop Area Fire District',
+    aliases: ['Hilltop Fire District'],
     county: 'Spartanburg County',
     officeTitle: 'Fire District Commissioner',
     boardSize: 5,
@@ -564,7 +559,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'holly-springs-fire',
-    unitName: 'Holly Springs Fire District',
+    unitName: 'Holly Springs Fire and Rescue District',
+    aliases: ['Holly Springs Fire District'],
     county: 'Spartanburg County',
     officeTitle: 'Fire District Commissioner',
     boardSize: 5,
@@ -572,7 +568,8 @@ const SC_SPD_RULES: readonly SpdRule[] = [
   },
   {
     id: 'mayo-fire',
-    unitName: 'Mayo Fire District',
+    unitName: 'Mayo Area Fire District',
+    aliases: ['Mayo Fire District'],
     county: 'Spartanburg County',
     officeTitle: 'Fire District Commissioner',
     boardSize: 5,
@@ -632,6 +629,7 @@ export function parseScSpdOffice(
       kind: 'spd',
       spdKey: rule.id,
       unitName: rule.unitName,
+      aliases: rule.aliases ?? [rule.unitName],
       primaryCounty: rule.county,
       officeTitle: rule.officeTitle,
       bodyName: 'Board of Commissioners',

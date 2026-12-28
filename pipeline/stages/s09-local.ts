@@ -3319,6 +3319,7 @@ export function placeDirectoryRows(input: {
     counts['ca_roster_city_seats_enriched'] = caCityEnriched.enriched;
   }
   const placementRows = caCityEnriched.rows;
+  const subdivisionSeatOrdsByDirUnit = new Map<string, Set<number>>();
   for (const row of placementRows) {
     if (row.directory === NYC_COUNCIL.key && row.seat)
       districtCounts.set(row.seat, 1 + (districtCounts.get(row.seat) ?? 0));
@@ -3326,6 +3327,16 @@ export function placeDirectoryRows(input: {
     if (district) {
       const key = row.unit_name + '|' + district;
       districtCounts.set(key, 1 + (districtCounts.get(key) ?? 0));
+    }
+    if (row.seat !== null && row.name !== null) {
+      const seatOrdMatch = GRADUATED_SUBDIVISION_SEAT.exec(row.seat.trim());
+      const tok = seatOrdMatch?.[1];
+      if (tok !== undefined && /^\d+$/u.test(tok) && seatOrdMatch?.[2] === undefined) {
+        const key = `${row.directory}|${row.unit_kind ?? ''}|${row.unit_name.trim().toLowerCase()}`;
+        const set = subdivisionSeatOrdsByDirUnit.get(key) ?? new Set<number>();
+        set.add(Number(tok));
+        subdivisionSeatOrdsByDirUnit.set(key, set);
+      }
     }
   }
   for (const row of placementRows) {
@@ -4428,12 +4439,34 @@ export function placeDirectoryRows(input: {
               ? token.toUpperCase().charCodeAt(0) - 64
               : Number(token);
         const subOrd = subPos === undefined ? null : Number(subPos);
-        if (
+        const withinDirectBounds =
           seatOrd !== null &&
           seatOrd >= 1 &&
           seatOrd <= bodyOffices[0].seats &&
-          (subOrd === null || (subOrd >= 1 && subOrd <= bodyOffices[0].seats))
+          (subOrd === null || (subOrd >= 1 && subOrd <= bodyOffices[0].seats));
+        let withinOffsetBounds = false;
+        if (
+          !withinDirectBounds &&
+          seatOrd !== null &&
+          subOrd === null &&
+          seatOrd > bodyOffices[0].seats
         ) {
+          const ordSet = subdivisionSeatOrdsByDirUnit.get(
+            `${row.directory}|${row.unit_kind ?? ''}|${row.unit_name.trim().toLowerCase()}`,
+          );
+          if (ordSet !== undefined && ordSet.size >= 2 && ordSet.size <= bodyOffices[0].seats) {
+            let minOrd = Infinity;
+            let maxOrd = -Infinity;
+            for (const value of ordSet) {
+              if (value < minOrd) minOrd = value;
+              if (value > maxOrd) maxOrd = value;
+            }
+            if (minOrd > bodyOffices[0].seats && maxOrd - minOrd + 1 <= bodyOffices[0].seats) {
+              withinOffsetBounds = true;
+            }
+          }
+        }
+        if (withinDirectBounds || withinOffsetBounds) {
           placement = { slug: bodyOffices[0].slug, seat: row.seat };
         }
       } else if (
@@ -6069,12 +6102,25 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     TX_DALLAS_TAX_DISTRICTS.key,
     TX_MONTGOMERY_TAX_DISTRICTS.key,
     'va-election-winners',
+    'sc-ec-winners',
     AR_COUNTY_UNOPPOSED_NOTICES.key,
   ]);
-  const isFallbackHolding = (holding: RosterHolding): boolean =>
-    holding.kind === 'directory' &&
-    holding.directory !== undefined &&
-    FALLBACK_ONLY_DIRECTORIES.has(holding.directory);
+  const isFallbackHolding = (holding: RosterHolding): boolean => {
+    if (holding.kind !== 'directory' || holding.directory === undefined) return false;
+    if (!FALLBACK_ONLY_DIRECTORIES.has(holding.directory)) return false;
+    if (holding.directory === 'sc-ec-winners') {
+      // Newly elected SC single-seat officers with a verified current/incoming term start still
+      // supersede older undated county association directories, while board-level and prior-cycle
+      // SC winner rows remain fallback-only so current board pages keep appointed replacements.
+      if (holding.since !== null && (input.seats.get(holding.officeKey) ?? 1) === 1) {
+        const checkedDay = holding.proof.checked_at.slice(0, 10);
+        if (holding.since.slice(0, 4) >= checkedDay.slice(0, 4)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  };
   for (const row of input.holdings) {
     if (!row.carried && !isFallbackHolding(row)) {
       occupied.add(row.officeKey);

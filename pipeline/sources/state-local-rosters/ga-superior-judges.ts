@@ -78,7 +78,9 @@ export function buildGaSuperiorJudgeRows(
         ? winner.decidedIn === 'nonpartisan_runoff'
           ? GA_OPENELECTIONS_JUN_2024_RUNOFF_URL
           : GA_OPENELECTIONS_MAY_2024_URL
-        : GA_ACCG_MAY_2026_URL;
+        : winner.decidedIn === 'nonpartisan_runoff'
+          ? GA_ACCG_JUNE_2026_RUNOFF_URL
+          : GA_ACCG_MAY_2026_URL;
     const cycleLabel =
       winner.electionYear === 2024
         ? winner.decidedIn === 'nonpartisan_runoff'
@@ -91,7 +93,7 @@ export function buildGaSuperiorJudgeRows(
     rawRows.push(
       directoryRow({
         directory: GA_SUPERIOR_JUDGES.key,
-        unit: { state: 'GA', name: 'Georgia', kind: 'state', county: null },
+        unit: { state: 'GA', name: 'Georgia', kind: null, county: null },
         officeTitle: winner.officeTitle,
         bodyName: `${winner.circuitName} Judicial Circuit Superior Court`,
         seat: winner.seatTag,
@@ -188,10 +190,10 @@ export async function readGaSuperiorJudges(ctx: RunContext): Promise<DirectoryRe
 
   const built = buildGaSuperiorJudgeRows(
     {
-      may2024Tallies,
-      jun2024RunoffTallies,
-      may2026Tallies,
-      jun2026RunoffTallies,
+      ...(may2024Tallies !== undefined ? { may2024Tallies } : {}),
+      ...(jun2024RunoffTallies !== undefined ? { jun2024RunoffTallies } : {}),
+      ...(may2026Tallies !== undefined ? { may2026Tallies } : {}),
+      ...(jun2026RunoffTallies !== undefined ? { jun2026RunoffTallies } : {}),
     },
     ctx.today,
   );

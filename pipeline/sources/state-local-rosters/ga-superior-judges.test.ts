@@ -122,6 +122,7 @@ describe('ga-superior-judges', () => {
     expect(built.rows).toHaveLength(17);
     expect(built.droppedContact).toBe(0);
     expect(built.rows.every((r) => r.directory === GA_SUPERIOR_JUDGES.key)).toBe(true);
+    expect(built.rows.every((r) => r.unit.kind === null)).toBe(true);
     expect(built.rows.every((r) => !/@|\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b/u.test(r.quote))).toBe(true);
   });
 

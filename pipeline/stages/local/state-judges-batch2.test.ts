@@ -1,6 +1,7 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { GA_SUPERIOR_JUDGES } from '../../sources/state-local-rosters/ga-superior-judges.ts';
 import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
 import {
   IL_SBE_JUDICIAL_PDF_URL,
@@ -1069,6 +1070,116 @@ Hon. Kent A. Jeffirs, Judge`;
         'Daniel Emge',
         null,
         '2030-12-02',
+      ],
+    ]);
+  });
+
+  it('seats Georgia Superior Court judges from ga-superior-judges with unit_kind null onto statewide circuit offices', () => {
+    expect(isStateJudgeBatch2Directory(GA_SUPERIOR_JUDGES.key)).toBe(true);
+
+    const alcovy = makeOffice({
+      slug: 'ga/superior-court-judge-alcovy',
+      source_key: 'ga/superior-court-judge-alcovy',
+      jurisdiction_key: 'state:GA',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Superior Court, Alcovy Judicial Circuit',
+      seats: 5,
+      body_size: 5,
+      partisan: false,
+    });
+    const dekalb = makeOffice({
+      slug: 'ga/superior-court-judge-dekalb',
+      source_key: 'ga/superior-court-judge-dekalb',
+      jurisdiction_key: 'state:GA',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Superior Court, DeKalb Judicial Circuit',
+      seats: 10,
+      body_size: 10,
+      partisan: false,
+    });
+
+    const gaOffices = [alcovy, dekalb];
+    const gaRefs = gaOffices.map((o) =>
+      makeRef({
+        slug: o.slug,
+        jurisdiction_key: 'state:GA',
+        jurisdiction_kind: 'state',
+        office_type_id: 'trial-judge',
+        seats: o.seats,
+        body_size: o.body_size,
+        template_seats: o.seats,
+      }),
+    );
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'GA',
+      source: 'directories',
+      read_on: '2026-12-27',
+      read_at: '2026-12-27T12:00:00.000Z',
+      payload: {
+        outcomes: { [GA_SUPERIOR_JUDGES.key]: 'ok' },
+        rows: [
+          makeRow({
+            directory: GA_SUPERIOR_JUDGES.key,
+            unit_name: 'Georgia',
+            unit_kind: null,
+            office_title: 'Judge of the Superior Court, Alcovy Judicial Circuit',
+            seat: 'Seat A',
+            name: 'Avery Mercer',
+            first: 'Avery',
+            last: 'Mercer',
+            term_start: '2025-01-01',
+            term_end: '2028-12-31',
+            source_url: 'https://example.gov/ga/2024-may-results',
+            quote: 'May 2024 Nonpartisan General … Alcovy Judicial Circuit … Avery Mercer',
+            read_on: '2026-12-27',
+          }),
+          makeRow({
+            directory: GA_SUPERIOR_JUDGES.key,
+            unit_name: 'Georgia',
+            unit_kind: null,
+            office_title: 'Judge of the Superior Court, DeKalb Judicial Circuit',
+            seat: 'Seat B',
+            name: 'Jordan Brooks',
+            first: 'Jordan',
+            last: 'Brooks',
+            term_start: '2027-01-01',
+            term_end: '2030-12-31',
+            source_url: 'https://example.gov/ga/2026-may-results',
+            quote: 'May 2026 Nonpartisan General … DeKalb Judicial Circuit … Jordan Brooks',
+            read_on: '2026-12-27',
+          }),
+        ],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-27T18:00:00.000Z'),
+      refs: gaRefs,
+      records: new Map(gaOffices.map((o) => [o.slug, o])),
+      units: [],
+      blocked: new Set(),
+    });
+
+    expect(
+      placed.map((h) => [h.officeKey, h.directory, h.name, h.seatLabel, h.since, h.termEnd]),
+    ).toEqual([
+      [
+        'ga/superior-court-judge-alcovy',
+        GA_SUPERIOR_JUDGES.key,
+        'Avery Mercer',
+        'Seat A',
+        '2025-01-01',
+        '2028-12-31',
+      ],
+      [
+        'ga/superior-court-judge-dekalb',
+        GA_SUPERIOR_JUDGES.key,
+        'Jordan Brooks',
+        'Seat B',
+        '2027-01-01',
+        '2030-12-31',
       ],
     ]);
   });
