@@ -97,7 +97,11 @@ describe('the sources of the past holders', () => {
       ctx,
       bind,
     );
-    expect(proof).toMatchObject({ label: 'Past holders', value: '34 people', confidence: null });
+    expect(proof).toMatchObject({
+      label: 'Past holders',
+      value: '2 of 34 people',
+      confidence: null,
+    });
     expect(proof.sources).toEqual([
       {
         publisher: 'wrencounty.example',

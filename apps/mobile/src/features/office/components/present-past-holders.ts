@@ -134,7 +134,13 @@ export function presentPastProof(
   return proofOfLines(
     {
       label: t('office:past.title'),
-      value: t('office:past.people', { count: total, total: formatNumber(total, ctx.locale) }),
+      value:
+        entries.length < total
+          ? t('office:past.peopleSome', {
+              shown: formatNumber(entries.length, ctx.locale),
+              total: formatNumber(total, ctx.locale),
+            })
+          : t('office:past.people', { count: total, total: formatNumber(total, ctx.locale) }),
     },
     [
       ...[...pages.values()].flatMap((people) => {

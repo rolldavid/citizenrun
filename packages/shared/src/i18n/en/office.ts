@@ -178,6 +178,8 @@ export const office = {
     titled: 'Past holders · {{total}}',
     people_one: '{{total}} person',
     people_other: '{{total}} people',
+    // While the list is not whole: how many of them the sources below are for.
+    peopleSome: '{{shown}} of {{total}} people',
     range: '{{from}} to {{to}}',
     until: 'until {{year}}',
     from: 'from {{year}}',
