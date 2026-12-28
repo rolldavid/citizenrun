@@ -79,8 +79,14 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   const presence = useViewerPresence();
   // While the session is not known yet the visitor counts as having none.
   const publicPage = links.appPromotionSupported && presence !== 'signedIn' ? chrome : null;
+  // The page's own data is a visitor's. Where the server read a session, the office waits for the
+  // person's own answer under the first view the server wrote: a visitor's version would stand there
+  // for a moment, with other issues and actions, and the page would move as it changed.
   const placeholder = useMemo(
-    () => (answer === null ? null : officePlaceholderFromPage(answer)),
+    () =>
+      answer === null || links.pageViewer() === 'account'
+        ? null
+        : officePlaceholderFromPage(answer),
     [answer],
   );
 
