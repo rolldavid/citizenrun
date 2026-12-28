@@ -8,6 +8,7 @@ import type { RootViewModel } from '@/features/system/view-models/root.types';
 import { pageOf, restFocus } from '@/ui/components/focus-rest';
 import { AppShell } from '@/ui/shells/app-shell';
 import type { NavItemId } from '@/ui/shells/app-shell';
+import { useFullScreen } from '@/ui/shells/full-screen';
 import type { ShellViewer } from '@/ui/shells/viewer';
 import { useTheme } from '@/ui/theme';
 import { z } from '@/ui/tokens';
@@ -170,6 +171,8 @@ export function RootLayoutScreenView({
 }: RootLayoutScreenViewProps): JSX.Element {
   const theme = useTheme();
   const covered = systemScreen !== null;
+  // A screen that has the whole window has the bar's room too.
+  const full = useFullScreen();
   const stackRef = useRef<HostInstance>(null);
   useInertWhile(stackRef, covered);
   useFocusWhenUncovered(stackRef, covered);
@@ -188,7 +191,7 @@ export function RootLayoutScreenView({
       onReselect={vm.onReselect}
       unread={vm.shell.unread}
       viewer={viewerOf(vm)}
-      topBar={topBar}
+      topBar={full ? null : topBar}
       banner={banner}
     >
       <RootNavContext.Provider value={nav}>

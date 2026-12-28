@@ -136,6 +136,50 @@ function appTargetFor(path: string): AppTarget {
   return { kind: 'qr', qrValue: 'https://' + go + p, appStoreUrl, playStoreUrl, device: 'desktop' };
 }
 
+/** True where the person or the browser asks for less data. */
+function savesData(): boolean {
+  const connection: unknown = Reflect.get(navigator, 'connection');
+  return (
+    typeof connection === 'object' &&
+    connection !== null &&
+    Reflect.get(connection, 'saveData') === true
+  );
+}
+
+/** How long a loaded page is left alone where the browser cannot tell when it is idle. */
+const QUIET_MS = 1500;
+
+function whenQuiet(work: () => void): Unsubscribe {
+  if (savesData()) {
+    return () => undefined;
+  }
+  let callOff = (): void => undefined;
+  const wait = (): void => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const idle = window.requestIdleCallback(work);
+      callOff = () => {
+        window.cancelIdleCallback(idle);
+      };
+    } else {
+      const timer = setTimeout(work, QUIET_MS);
+      callOff = () => {
+        clearTimeout(timer);
+      };
+    }
+  };
+  if (document.readyState === 'complete') {
+    wait();
+  } else {
+    window.addEventListener('load', wait, { once: true });
+    callOff = () => {
+      window.removeEventListener('load', wait);
+    };
+  }
+  return () => {
+    callOff();
+  };
+}
+
 let pageDataRead = false;
 
 /** The page data the API inlined, once per page load. Nothing is logged: the block may hold a public profile. */
@@ -496,6 +540,7 @@ export const links: Links = {
   subscribeHistoryStep,
   holdBack,
   newestLink: () => null,
+  whenQuiet,
   keepPlace: () => undefined,
   takeRestart: () => null,
 };

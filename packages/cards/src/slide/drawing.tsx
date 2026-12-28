@@ -4,6 +4,7 @@ import {
   fieldFace,
   G,
   Image,
+  Path,
   Rect,
   Svg,
   svgRootProps,
@@ -15,7 +16,8 @@ import type { FieldFace } from '../primitives/types.ts';
 import { SLIDE } from '../canvas.ts';
 import { gradientLine, LinearGradientDef, paintOf, useCanvasId } from '../primitives/gradients.tsx';
 import { layoutSlide } from './layout.ts';
-import type { SlideBoxLayout, SlideLayout } from './layout.ts';
+import type { SlideBoxLayout, SlideItemLayout, SlideLayout } from './layout.ts';
+import type { StickerPart } from './stickers.ts';
 
 // A slide drawn from its layout: the preview on every platform, and on a phone the image itself.
 // It is hidden from screen readers; whoever shows it names it with `slideWords`.
@@ -79,10 +81,50 @@ function BoxShapes({ box }: { box: SlideBoxLayout }): JSX.Element {
   );
 }
 
-function Box({ box }: { box: SlideBoxLayout }): JSX.Element {
+/** A sticker in its own units, round its centre. */
+function StickerShapesOf({ parts }: { parts: readonly StickerPart[] }): JSX.Element {
+  return (
+    <G>
+      {parts.map((part, index) =>
+        part.kind === 'text' ? (
+          <Text
+            key={index}
+            {...faceAttrs(SLIDE_FONTS[part.font])}
+            x={part.x}
+            y={part.baseline}
+            fontSize={part.size}
+            fill={part.color}
+            textAnchor="middle"
+          >
+            {part.text}
+          </Text>
+        ) : (
+          <Path
+            key={index}
+            d={part.d}
+            fill={part.fill}
+            {...(part.stroke === undefined
+              ? {}
+              : {
+                  stroke: part.stroke,
+                  strokeWidth: part.strokeWidth ?? 0,
+                  strokeLinecap: 'round' as const,
+                })}
+          />
+        ),
+      )}
+    </G>
+  );
+}
+
+function ItemShapes({ box }: { box: SlideItemLayout }): JSX.Element {
+  return box.kind === 'text' ? <BoxShapes box={box} /> : <StickerShapesOf parts={box.parts} />;
+}
+
+function Box({ box }: { box: SlideItemLayout }): JSX.Element {
   return (
     <G transform={slideBoxTransform(box)}>
-      <BoxShapes box={box} />
+      <ItemShapes box={box} />
     </G>
   );
 }
@@ -96,10 +138,16 @@ export function slideFieldFace(font: SlideFontId): FieldFace {
 export const SLIDE_BOX_BLEED = SLIDE.type;
 
 /**
- * One box by itself, upright, `unit` points to one of its own units: what an editor moves, turns
+ * One text or sticker by itself, upright, `unit` points to one of its own units: what an editor moves, turns
  * and scales. It is larger than the box by SLIDE_BOX_BLEED on every side.
  */
-export function SlideBoxDrawing({ box, unit }: { box: SlideBoxLayout; unit: number }): JSX.Element {
+export function SlideBoxDrawing({
+  box,
+  unit,
+}: {
+  box: SlideItemLayout;
+  unit: number;
+}): JSX.Element {
   const width = box.width + 2 * SLIDE_BOX_BLEED;
   const height = box.height + 2 * SLIDE_BOX_BLEED;
   return (
@@ -109,7 +157,7 @@ export function SlideBoxDrawing({ box, unit }: { box: SlideBoxLayout; unit: numb
       height={height * unit}
       viewBox={`${String(-width / 2)} ${String(-height / 2)} ${String(width)} ${String(height)}`}
     >
-      <BoxShapes box={box} />
+      <ItemShapes box={box} />
     </Svg>
   );
 }

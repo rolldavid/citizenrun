@@ -1,0 +1,78 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`layoutSlide > sets a slide posted before the wrap could be wider as it did then 1`] = `
+[
+  {
+    "anchor": "middle",
+    "color": "#FFFFFF",
+    "cx": 270,
+    "cy": 675,
+    "font": "jakarta-bold",
+    "height": 283.7,
+    "kind": "text",
+    "lines": [
+      {
+        "baseline": -58.1,
+        "text": "Registration closes",
+        "x": 0,
+      },
+      {
+        "baseline": 26.8,
+        "text": "soon at your",
+        "x": 0,
+      },
+      {
+        "baseline": 111.8,
+        "text": "county office",
+        "x": 0,
+      },
+    ],
+    "plate": null,
+    "rotation": 0,
+    "scale": 1.4,
+    "size": 72,
+    "width": 731.9,
+  },
+  {
+    "anchor": "start",
+    "color": "#FFFFFF",
+    "cx": 270,
+    "cy": 675,
+    "font": "anton",
+    "height": 468,
+    "kind": "text",
+    "lines": [
+      {
+        "baseline": -144.8,
+        "text": "Vote",
+        "x": -74.7,
+      },
+      {
+        "baseline": -56.9,
+        "text": "early",
+        "x": -74.7,
+      },
+      {
+        "baseline": 30.9,
+        "text": "or on",
+        "x": -74.7,
+      },
+      {
+        "baseline": 118.8,
+        "text": "the",
+        "x": -74.7,
+      },
+      {
+        "baseline": 206.6,
+        "text": "day",
+        "x": -74.7,
+      },
+    ],
+    "plate": null,
+    "rotation": -8,
+    "scale": 1,
+    "size": 72,
+    "width": 206.9,
+  },
+]
+`;

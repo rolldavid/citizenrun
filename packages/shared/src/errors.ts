@@ -80,6 +80,7 @@ export const ERROR_CODES = {
     message: 'Push notifications are not available on this platform.',
   },
   office_not_runnable: { status: 422, message: 'This office cannot be run for.' },
+  run_limit_reached: { status: 422, message: 'Too many open runs.' },
   public_limit: { status: 422, message: 'Too many public declarations.' },
   declaration_hidden: { status: 403, message: 'The declaration was hidden by an admin.' },
   declaration_ended: { status: 422, message: 'The declaration has ended.' },

@@ -27,6 +27,8 @@ export const motion = {
     heartHold: 400,
     flagDip: 600,
     toastHold: 4000,
+    celebrate: 2000, // the shapes of the Run celebration, from its middle until they have fallen
+    celebrationHold: 2500, // how long the Run celebration stands before it goes by itself
     pulse: 1200,
     mapPulse: 1400,
     levelCrossfade: 300,
@@ -43,7 +45,16 @@ export const motion = {
     glowFloatSlow: 9000,
   },
   count: { entranceSteps: 6 }, // the sixth block of an entrance and everything after it arrive together
-  scale: { press: 0.96, pressIcon: 0.9, like: 1.15, done: 1.06, run: 1.08, glowFloat: 1.1 },
+  scale: {
+    press: 0.96,
+    pressIcon: 0.9,
+    like: 1.15,
+    done: 1.06,
+    run: 1.08,
+    lift: 1.04,
+    glowFloat: 1.1,
+    celebrate: 0.8,
+  },
   distance: {
     entrance: 16,
     riseNumber: 6,
@@ -51,6 +62,7 @@ export const motion = {
     riseSent: 12,
     riseIncoming: 8,
     burst: 12,
+    celebrate: [440, 460, 300], // how far the shapes of a celebration go to a side and up, and then fall
     glowFloat: [-16, 14], // x and y of the coral glow's float; the sky glow floats the other way
   },
   /** The only presets that repeat. */
@@ -78,6 +90,7 @@ export type MotionId =
   | 'like'
   | 'follow'
   | 'run'
+  | 'celebrate'
   | 'cardToPage'
   | 'gridToPost'
   | 'meters'
@@ -135,6 +148,14 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     animates: ['transform', 'opacity'],
     spring: 'stamp',
     durationMs: 120,
+    staggerMs: null,
+    delayMs: null,
+    loops: false,
+  },
+  celebrate: {
+    animates: ['transform', 'opacity'],
+    spring: 'standard',
+    durationMs: 2000,
     staggerMs: null,
     delayMs: null,
     loops: false,

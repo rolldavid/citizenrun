@@ -38,10 +38,12 @@ export class ApiResponseBodyError extends Error {
 
 // ApiError.status comes from the code registry. Keep the wire status separately for
 // non-idempotent clients, even if a proxy supplied a different error envelope.
-const responseStatuses = new WeakMap<ApiError, number>();
+// The status of a success is kept by its body: an operation may answer 200 or 201.
+const responseStatuses = new WeakMap<object, number>();
 
-export function apiResponseStatus(error: ApiError): number | undefined {
-  return responseStatuses.get(error);
+/** The wire status of a thrown error, or of the object a successful request returned. */
+export function apiResponseStatus(answer: object): number | undefined {
+  return responseStatuses.get(answer);
 }
 
 let clientConfig: ApiClientConfig | null = null;
@@ -129,7 +131,11 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
       return undefined as T; // a 204 has no body; the generated type of such an operation is void
     }
     try {
-      return (await response.json()) as T;
+      const body: unknown = await response.json();
+      if (typeof body === 'object' && body !== null) {
+        responseStatuses.set(body, response.status);
+      }
+      return body as T;
     } catch {
       // Retrying a write here can duplicate it. Keep payloads out of errors.
       throw new ApiResponseBodyError();

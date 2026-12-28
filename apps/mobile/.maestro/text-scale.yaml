@@ -48,6 +48,14 @@ tags:
 # Run, or Running when the user is running already: either opens the plan.
 - tapOn:
     id: 'office.run-button'
+# Run asks first; Running asks nothing.
+- runFlow:
+    when:
+      visible:
+        id: 'run.question-yes'
+    commands:
+      - tapOn:
+          id: 'run.question-yes'
 # The system's own dialog, when it asks for notifications. A text match is whole, so "Don't Allow"
 # is never pressed.
 - runFlow:

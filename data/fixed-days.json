@@ -2141,10 +2141,34 @@
     {
       "finder": "line",
       "day": "2027-01-11",
+      "target": "pipeline/records/daily/parsers/incoming-members.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Washington Legislature 2027 convening day, the second Monday of January."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "2027 convening day of the legislatures that meet on the second Monday of January, among them Arkansas, Arizona, Georgia and Idaho."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
       "target": "pipeline/sources/co-term-limits.ts",
       "state": "US",
       "status": "expected",
       "notes": "Published official swearing-in or qualifying calendar date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/de-municipal-notices.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Magnolia town election day as printed in its posted candidate solicitation notice."
     },
     {
       "finder": "line",
@@ -2169,6 +2193,14 @@
       "state": "MO",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/mo-sos-roster.ts (2027-01-11)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/plains-county-directories.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Kansas township clerk handover after the November 2026 election, the second Monday of January."
     },
     {
       "finder": "line",
@@ -2205,6 +2237,22 @@
     {
       "finder": "line",
       "day": "2027-01-12",
+      "target": "pipeline/records/daily/parsers/incoming-members.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "South Dakota Legislature 2027 convening day, the second Tuesday of January."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "2027 convening day of the legislatures that meet on the second Tuesday of January, among them the Alabama organizational session."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
       "target": "pipeline/sources/state-local-rosters/co-courts.ts",
       "state": "CO",
       "status": "review",
@@ -2233,6 +2281,22 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-13)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "2027 convening day of the legislatures that meet on the second Wednesday of January, among them Illinois."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/sources/de-municipal-notices.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Bethel candidate filing deadline as printed in its posted solicitation notice."
     },
     {
       "finder": "line",
@@ -2285,10 +2349,34 @@
     {
       "finder": "line",
       "day": "2027-01-15",
+      "target": "pipeline/sources/de-municipal-notices.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Frankford candidate filing deadline as printed in its posted solicitation notice."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-15",
       "target": "pipeline/sources/la-proclamations.ts",
       "state": "US",
       "status": "expected",
       "notes": "Published official swearing-in or qualifying calendar date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-15",
+      "target": "pipeline/sources/state-local-rosters/nj-dca-fds.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Turnover day the reader uses for New Jersey nonpartisan towns that voted in November 2026; review after the day."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-16",
+      "target": "pipeline/sources/de-municipal-notices.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Greenwood town election day as printed in its posted candidate solicitation notice."
     },
     {
       "finder": "line",
@@ -2297,6 +2385,14 @@
       "state": "IN",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-18",
+      "target": "pipeline/sources/state-results/al-seats-and-cycles.ts",
+      "state": "AL",
+      "status": "law",
+      "notes": "Alabama judges elected in November 2026 take office on the first Monday after the second Tuesday of January."
     },
     {
       "finder": "function",
@@ -2332,11 +2428,35 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-19",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Alaska Legislature 2027 convening day, the third Tuesday of January after an election for governor."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-20",
       "target": "pipeline/pay/appropriations.ts",
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/pay/appropriations.ts (2027-01-20)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-20",
+      "target": "pipeline/records/leaders-states.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Hawaii Legislature 2027 convening day, the third Wednesday of January."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-20",
+      "target": "pipeline/sources/state-local-rosters/nv-ethics-acknowledgments.ts",
+      "state": "NV",
+      "status": "expected",
+      "notes": "End of the January window in which a silent Nevada ethics acknowledgment feed raises an alarm."
     },
     {
       "finder": "line",

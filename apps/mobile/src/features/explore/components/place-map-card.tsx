@@ -1,14 +1,13 @@
 import { locatePlace } from '@citizenrun/cards';
-import type { OutlineInput, TFunction } from '@citizenrun/shared';
-import { useState } from 'react';
+import type { TFunction } from '@citizenrun/shared';
+import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useScreenFocused } from '@/lib/navigation';
-import type { DistrictMapModel, DistrictMapStyle } from '@/lib/view-models/district-map';
+import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import { MapCard, useMapCardHeight } from '@/ui/components/map-card';
-import type { MapCardProps } from '@/ui/components/map-card';
 import { miniMapText } from '@/ui/components/mini-map-still';
 import { PlacePicture } from '@/ui/components/place-picture';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -16,9 +15,8 @@ import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 import { useNearView } from '@/ui/use-near-view';
 
-import { DistrictMapCreditRoom } from '../map/district-map-credit';
+import { DistrictMapCredit, DistrictMapCreditRoom } from '../map/district-map-credit';
 import { useExploreMapParts } from './explore-map-loader';
-import type { ExploreMapParts } from './explore-map-loader';
 
 type MapStatus = 'loading' | 'ready' | 'unsupported' | 'error';
 
@@ -30,55 +28,13 @@ export type PlaceMapCardProps = {
 
 const LOADING: ViewStyle = { gap: space.x2 };
 
-/** The card with the live map in it. Its state starts again with another place or another theme. */
-function LiveMapCard({
-  parts,
-  style,
-  styleUrl,
-  outline,
-  state,
-  wholeState,
-  mapAlt,
-  ...card
-}: MapCardProps & {
-  parts: ExploreMapParts;
-  style: DistrictMapStyle;
-  styleUrl: string;
-  outline: OutlineInput;
-  state: string;
-  wholeState: boolean;
-  mapAlt: string;
-}): JSX.Element {
-  const [status, setStatus] = useState<MapStatus>('loading');
-  if (status === 'error' || status === 'unsupported') return <MapCard {...card} />;
-  return (
-    <MapCard
-      {...card}
-      map={
-        <parts.DistrictMap
-          outline={outline}
-          styleUrl={styleUrl}
-          sources={style.sources}
-          testID={`${card.testID}-map`}
-          accessibilityLabel={mapAlt}
-          cornerTaken={card.inset != null}
-          state={state}
-          wholeState={wholeState}
-          onStateChange={setStatus}
-        />
-      }
-      mapReady={status === 'ready'}
-      credit={<parts.DistrictMapCredit testID={`${card.testID}-credit`} />}
-    />
-  );
-}
-
 /**
  * Where an office is: its district on the live map with what lies round it, on one card that opens
  * the full map. The map's code and its tiles are asked for when the card comes near the view, and the
  * map leaves with the screen. In its corner stands the state with the district in it, where that is
  * certain and says more than the map: a map of the whole state needs none. Until the map has drawn,
- * offline and where it cannot be drawn the same picture stands large in its place.
+ * offline and where it cannot be drawn the same picture stands large in its place. The card and the
+ * map's credit are the same elements before and after, so a focus on them is never lost.
  */
 export function PlaceMapCard({
   map: { state, officeTypeId, district, outline, style, onOpen },
@@ -90,39 +46,62 @@ export function PlaceMapCard({
   const drawable = style !== null && outline !== null;
   const { ref, near } = useNearView(focused && drawable);
   const parts = useExploreMapParts(focused && drawable && near);
+  const styleUrl =
+    style === null ? null : theme.name === 'dark' ? style.styleUrlDark : style.styleUrl;
+  // One start of the map. Another place, another theme and a return to the screen each begin a new one.
+  const start =
+    focused && parts !== null && styleUrl !== null && outline !== null
+      ? `${styleUrl}:${district.name}:${outline.svg}`
+      : null;
+  const [told, setTold] = useState<{ start: string | null; status: MapStatus }>({
+    start,
+    status: 'loading',
+  });
+  if (told.start !== start) setTold({ start, status: 'loading' });
+  const status = told.start === start ? told.status : 'loading';
+  const onStateChange = useCallback((next: MapStatus): void => {
+    setTold((last) => ({ ...last, status: next }));
+  }, []);
   const { mapAlt, levelLabel, approximateText, openLabel } = miniMapText(district, t);
   const place = { state, officeTypeId, district, outline };
   const kind = locatePlace(place)?.kind;
-  const card: MapCardProps = {
-    placeName: district.name,
-    levelLabel,
-    approximateText,
-    openLabel,
-    onPress: onOpen,
-    inset: kind === 'area' || kind === 'point' ? <PlacePicture variant="inset" {...place} /> : null,
-    stillPicture: <PlacePicture variant="still" {...place} />,
-    creditRoom: outline === null ? null : <DistrictMapCreditRoom />,
-    testID,
-  };
-  const styleUrl =
-    style === null ? null : theme.name === 'dark' ? style.styleUrlDark : style.styleUrl;
+  const cornerTaken = kind === 'area' || kind === 'point';
+  const failed = status === 'error' || status === 'unsupported';
   return (
     <View ref={ref} collapsable={false}>
-      {!focused || parts === null || style === null || styleUrl === null || outline === null ? (
-        <MapCard {...card} />
-      ) : (
-        <LiveMapCard
-          key={`${styleUrl}:${district.name}:${outline.svg}`}
-          {...card}
-          parts={parts}
-          style={style}
-          styleUrl={styleUrl}
-          outline={outline}
-          state={state}
-          wholeState={kind === 'whole'}
-          mapAlt={mapAlt ?? district.name}
-        />
-      )}
+      <MapCard
+        placeName={district.name}
+        levelLabel={levelLabel}
+        approximateText={approximateText}
+        openLabel={openLabel}
+        onPress={onOpen}
+        map={
+          start === null ||
+          failed ||
+          parts === null ||
+          style === null ||
+          styleUrl === null ||
+          outline === null ? null : (
+            <parts.DistrictMap
+              key={start}
+              outline={outline}
+              styleUrl={styleUrl}
+              sources={style.sources}
+              testID={`${testID}-map`}
+              accessibilityLabel={mapAlt ?? district.name}
+              cornerTaken={cornerTaken}
+              state={state}
+              wholeState={kind === 'whole'}
+              onStateChange={onStateChange}
+            />
+          )
+        }
+        mapReady={status === 'ready'}
+        inset={cornerTaken ? <PlacePicture variant="inset" {...place} /> : null}
+        stillPicture={<PlacePicture variant="still" {...place} />}
+        credit={outline === null ? null : <DistrictMapCredit testID={`${testID}-credit`} />}
+        testID={testID}
+      />
     </View>
   );
 }

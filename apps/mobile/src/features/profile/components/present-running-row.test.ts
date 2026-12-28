@@ -40,6 +40,7 @@ function declarationOf(shape: Shape, office: OfficeSummary = TREASURER): Declara
     id,
     office: { ...office, viewer: { ...office.viewer, running: true, declarationId: id } },
     electionId: office.nextElection?.id ?? null,
+    electionDate: office.nextElection?.electionDate ?? null,
     ballotLine: null,
     isPublic: shape.isPublic,
     nameInAlerts: false,

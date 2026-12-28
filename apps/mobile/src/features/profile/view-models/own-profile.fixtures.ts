@@ -75,6 +75,7 @@ function declaration(n: number, of: OfficeSummary, shape: DeclarationShape): Dec
     id,
     office: { ...of, viewer: { ...of.viewer, running: true, declarationId: id } },
     electionId: of.nextElection?.id ?? null,
+    electionDate: of.nextElection?.electionDate ?? null,
     ballotLine: null,
     isPublic: shape.isPublic,
     nameInAlerts: false,

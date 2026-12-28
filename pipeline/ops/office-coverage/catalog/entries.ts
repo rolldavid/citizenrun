@@ -777,6 +777,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'collected',
     [
       'ElectionView#electionDate',
+      'DeclarationView#electionDate',
       'ElectionView#kind',
       'ElectionView#party',
       'ElectionView#turnoutClass',

@@ -24,6 +24,7 @@ describe('storage keys', () => {
       'appBar.closedAt',
       'draft:message:<uuid>',
       'draft:post',
+      'emoji.recent',
       'nudge:dismissed:<nudge id>',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
@@ -34,6 +35,7 @@ describe('storage keys', () => {
       | 'reload.chunkReloaded'
       | 'reload.upgradeReloaded'
       | 'draft:post'
+      | 'emoji.recent'
       | 'action.pending'
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
@@ -135,7 +137,17 @@ describe('storage keys', () => {
     const userData = Object.entries(STORAGE_KEY_RULES)
       .filter(([, rule]) => rule.userData)
       .map(([key]) => key);
-    expect(userData).toEqual(['draft:post', 'action.pending']);
+    expect(userData).toEqual(['draft:post', 'emoji.recent', 'action.pending']);
+  });
+
+  it('the emojis chosen last are a short list of short strings', () => {
+    const { isValid, scope } = STORAGE_KEY_RULES['emoji.recent'];
+    expect(scope).toBe('persistent');
+    expect(isValid([])).toBe(true);
+    expect(isValid(['\u{1F389}', '\u{1F5F3}\uFE0F'])).toBe(true);
+    for (const value of [null, 'x', [''], [4], ['x'.repeat(81)], Array(15).fill('x')]) {
+      expect(isValid(value)).toBe(false);
+    }
   });
 
   it('a draft is an object with a text and a UTC instant', () => {

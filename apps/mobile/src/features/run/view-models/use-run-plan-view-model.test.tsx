@@ -3,11 +3,13 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetRunMoment } from '@/lib/run-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { calendarFake } from '@/test/platform/calendar';
 import { queryClientFake } from '@/test/platform/query-client';
+import { finishCelebration, sayYes } from '@/test/run';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -68,6 +70,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetRunMoment();
   resetSessionPresence();
 });
 
@@ -191,6 +194,10 @@ describe('useRunPlanViewModel', () => {
     act(() => {
       data.actions.onRun();
     });
+    // The page stands as it is behind the question, and while the server is asked.
+    expect(readyData(result.current).kind).toBe('notRunning');
+    await sayYes();
+    finishCelebration();
     await waitFor(() => {
       expect(planOf(result.current).declaration.id).toBe(fixtureRunDetail.declaration.id);
     });

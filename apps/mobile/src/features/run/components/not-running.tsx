@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { RunPlanReady } from '@/features/run/view-models/run-plan.types';
+import { useRunPress } from '@/lib/run-request';
 import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Link } from '@/ui/components/link';
@@ -28,6 +29,7 @@ const LINK_DRAWN = { width: size.target, height: typeRoles.body.lineHeight };
  */
 export function NotRunning({ data, t }: NotRunningProps): JSX.Element {
   const slot = presentRunSlot(data.actions, t);
+  const { waiting, press } = useRunPress(data.actions.onRun, slot.state === 'idle');
   return (
     <View>
       <EmptyState art="none" title={t('run:notRunning.title')} />
@@ -38,7 +40,8 @@ export function NotRunning({ data, t }: NotRunningProps): JSX.Element {
           <Button
             variant="run"
             label={t('common:ui.actions.runLong')}
-            onPress={data.actions.onRun}
+            busy={waiting}
+            onPress={press}
             testID="run.not-running-run"
           />
         )}

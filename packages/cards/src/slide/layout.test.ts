@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { SLIDE_FONT_IDS, SLIDE_WRAP } from '@citizenrun/shared/slide';
+import { LIMITS } from '@citizenrun/shared';
+import { SLIDE_FONT_IDS, SLIDE_SCALE, SLIDE_WRAP } from '@citizenrun/shared/slide';
 import type { SlideBox } from '@citizenrun/shared/slide';
-import { layoutSlide, slideLines, slideSize, slideTypeSize } from './layout.ts';
+import { layoutSlide, slideSize } from './layout.ts';
+import { slideLines, slideTypeSize } from './lines.ts';
 import { clustersOf, measureSlideText } from './measure.ts';
 
 const BOX: SlideBox = {
@@ -20,8 +22,11 @@ const FAMILY = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
 const FLAGS = '\u{1F1FA}\u{1F1F8}\u{1F1E8}\u{1F1E6}';
 
 const linesOf = (box: Partial<SlideBox>) => slideLines({ ...BOX, scale: 1, ...box });
-const layoutOf = (box: Partial<SlideBox>) =>
-  layoutSlide({ ratio: 'portrait', background: 'cobalt', boxes: [{ ...BOX, ...box }] }).boxes[0];
+const layoutOf = (box: Partial<SlideBox>) => {
+  const boxes = [{ ...BOX, ...box }];
+  const [laid] = layoutSlide({ ratio: 'portrait', background: 'cobalt', boxes }).boxes;
+  return laid?.kind === 'text' ? laid : undefined;
+};
 
 describe('clustersOf', () => {
   it('never parts a joined emoji, a flag, a skin tone or a mark from its letter', () => {
@@ -72,7 +77,51 @@ describe('slideLines', () => {
   });
 });
 
+describe('the ends of the wrap', () => {
+  const long = 'a'.repeat(LIMITS.slideChars);
+
+  it('the narrowest line takes the longest text one character at a time', () => {
+    for (const font of SLIDE_FONT_IDS) {
+      const lines = slideLines({ text: long, font, scale: 1, wrap: SLIDE_WRAP.min });
+      expect(lines).toHaveLength(LIMITS.slideChars);
+      expect(lines.join('')).toBe(long);
+      const words = slideLines({ text: 'to be', font, scale: 4, wrap: SLIDE_WRAP.min });
+      expect(words).toEqual(['t', 'o', 'b', 'e']);
+    }
+  });
+
+  it('the widest line holds one letter, and a long text in few lines', () => {
+    expect(linesOf({ text: 'a', wrap: SLIDE_WRAP.max })).toEqual(['a']);
+    const lines = linesOf({ text: long, scale: SLIDE_SCALE.min, wrap: SLIDE_WRAP.max });
+    expect(lines.length).toBeLessThan(6);
+    expect(lines.join('')).toBe(long);
+  });
+
+  it('a box scaled with its wrap keeps its lines, up to the largest scale', () => {
+    const text = 'Register to vote before the end of the month at your county office';
+    const lines = linesOf({ text });
+    for (const scale of [SLIDE_SCALE.min, 1.7, 2.9, SLIDE_SCALE.max]) {
+      expect(linesOf({ text, scale, wrap: SLIDE_WRAP.default * scale })).toEqual(lines);
+    }
+  });
+});
+
 describe('layoutSlide', () => {
+  it('sets a slide posted before the wrap could be wider as it did then', () => {
+    const boxes: SlideBox[] = [
+      { ...BOX, text: 'Registration closes soon at your county office', scale: 1.4, rotation: 0 },
+      {
+        ...BOX,
+        text: 'Vote early\nor on the day',
+        font: 'anton',
+        wrap: 200,
+        scale: 1,
+        align: 'left',
+      },
+    ];
+    expect(layoutSlide({ ratio: 'portrait', background: 'cobalt', boxes }).boxes).toMatchSnapshot();
+  });
+
   it('places, turns and scales a box around its centre', () => {
     const box = layoutOf({ text: 'Vote' });
     expect(box).toMatchObject({ cx: 270, cy: 675, scale: 2, rotation: -8, anchor: 'middle' });

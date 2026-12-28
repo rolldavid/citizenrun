@@ -9,6 +9,7 @@ export const LIMITS = {
   fieldReportsPerDay: 10, // L-limits
   reportNoteChars: 1_000, // L-limits
   runTapsPerDayNew: 5, // L-limits
+  openRunsAtOnce: 3, // L-limits, D-1161
   publicDeclarationsAtOnce: 3, // L-limits
   reminderEmailsPerDay: 5, // L-limits
   notificationsPerActorTargetDay: 1, // L-limits
@@ -23,6 +24,8 @@ export const LIMITS = {
   tagsPerPost: 5, // L-limits
   captionChars: 2_200, // L-limits
   slideBoxes: 8, // L-limits, D-1084
+  slideStickers: 10, // L-limits, D-1084
+  slideStickerChars: 80, // L-limits, D-1084
   slideBoxChars: 400, // L-limits, D-1084
   slideBoxLineBreaks: 10, // L-limits, D-1084
   slideChars: 800, // L-limits, D-1084

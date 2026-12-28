@@ -151,6 +151,10 @@ export interface Links {
    *  the app's code ran included; null without one. Web: null, the page's address is its link. */
   readonly newestLink: () => string | null;
 
+  /** Runs `work` once, when the page has loaded and has nothing to do; the returned function calls it off. For
+   *  code that is fetched before it is asked for. Web: never where the browser is told to save data. */
+  readonly whenQuiet: (work: () => void) => Unsubscribe;
+
   // ---- PM-links: the sheet of a route (D-972) ----
   /** Phones: 'formSheet', the system's own sheet. Web: 'transparentModal', which leaves the page under the route
    *  in place; the navigator draws no sheet there, so the route draws its own (06a RouteSheet). */

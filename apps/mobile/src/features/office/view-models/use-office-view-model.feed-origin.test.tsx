@@ -45,10 +45,11 @@ vi.mock('../data/use-office-toggles', () => ({
 }));
 vi.mock('../data/use-run-office', () => ({
   useRunOffice: () => ({
-    run: () => {
+    // The server says yes at once to an office that is not run for yet.
+    run: (office: OfficeDetail, { onRan }: { onRan: () => void }) => {
       order.push('run');
+      if (!office.viewer.running) onRan();
     },
-    pendingOfficeId: null,
   }),
 }));
 
@@ -130,7 +131,7 @@ describe('the office page opened from a feed item', () => {
     expect(order).toEqual([]);
   });
 
-  it('reports follow, bookmark and run with the origin, then runs the action', async () => {
+  it('reports follow and bookmark before the action, and a run once it has started', async () => {
     const unfollowed = {
       ...OFFICE,
       viewer: { ...OFFICE.viewer, following: false, bookmarked: false, running: false },
@@ -152,8 +153,8 @@ describe('the office page opened from a feed item', () => {
       'setFollowing:on',
       'event:bookmark',
       'setBookmarked:on',
-      'event:run',
       'run',
+      'event:run',
     ]);
   });
 

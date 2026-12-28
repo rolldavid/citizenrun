@@ -2,7 +2,9 @@ import type {
   layoutSlide,
   gradientLine,
   SlideBoxLayout,
+  SlideItemLayout,
   SlideLayout,
+  SlideStickerLayout,
 } from '@citizenrun/cards/slide';
 import { SLIDE_FONTS } from '@citizenrun/shared/slide';
 import type { SlideDesign, SlideFontId } from '@citizenrun/shared/slide';
@@ -39,24 +41,62 @@ function paintBackground(ctx: CanvasRenderingContext2D, layout: SlideLayout, kit
   ctx.fillRect(0, 0, width, height);
 }
 
-function paintBox(ctx: CanvasRenderingContext2D, box: SlideBoxLayout): void {
-  ctx.save();
-  ctx.translate(box.cx, box.cy);
-  ctx.rotate((box.rotation * Math.PI) / 180);
-  ctx.scale(box.scale, box.scale);
+/** Sets the canvas for words as the drawing sets them. */
+function setWords(
+  ctx: CanvasRenderingContext2D,
+  words: { font: SlideFontId; size: number; color: string },
+  align: CanvasTextAlign,
+): void {
+  ctx.font = cssFont(words.font, words.size);
+  ctx.fontKerning = 'none';
+  ctx.textAlign = align;
+  ctx.textBaseline = 'alphabetic';
+  ctx.direction = 'ltr';
+  ctx.fillStyle = words.color;
+}
+
+function paintSticker(ctx: CanvasRenderingContext2D, { parts }: SlideStickerLayout): void {
+  // As an SVG has them, where nothing says otherwise.
+  ctx.lineJoin = 'miter';
+  ctx.miterLimit = 4;
+  ctx.lineCap = 'round';
+  for (const part of parts) {
+    if (part.kind === 'text') {
+      setWords(ctx, part, 'center');
+      ctx.fillText(part.text, part.x, part.baseline);
+      continue;
+    }
+    const path = new Path2D(part.d);
+    if (part.fill !== 'none') {
+      ctx.fillStyle = part.fill;
+      ctx.fill(path);
+    }
+    if (part.stroke !== undefined) {
+      ctx.strokeStyle = part.stroke;
+      ctx.lineWidth = part.strokeWidth ?? 0;
+      ctx.stroke(path);
+    }
+  }
+}
+
+function paintWords(ctx: CanvasRenderingContext2D, box: SlideBoxLayout): void {
   if (box.plate !== null) {
     ctx.fillStyle = box.plate.color;
     ctx.beginPath();
     ctx.roundRect(-box.width / 2, -box.height / 2, box.width, box.height, box.plate.radius);
     ctx.fill();
   }
-  ctx.font = cssFont(box.font, box.size);
-  ctx.fontKerning = 'none';
-  ctx.textAlign = ALIGN[box.anchor];
-  ctx.textBaseline = 'alphabetic';
-  ctx.direction = 'ltr';
-  ctx.fillStyle = box.color;
+  setWords(ctx, box, ALIGN[box.anchor]);
   for (const line of box.lines) ctx.fillText(line.text, line.x, line.baseline);
+}
+
+function paintItem(ctx: CanvasRenderingContext2D, item: SlideItemLayout): void {
+  ctx.save();
+  ctx.translate(item.cx, item.cy);
+  ctx.rotate((item.rotation * Math.PI) / 180);
+  ctx.scale(item.scale, item.scale);
+  if (item.kind === 'text') paintWords(ctx, item);
+  else paintSticker(ctx, item);
   ctx.restore();
 }
 
@@ -83,5 +123,5 @@ export function paintSlide(
     );
   }
   paintBackground(ctx, layout, kit);
-  for (const box of layout.boxes) paintBox(ctx, box);
+  for (const item of layout.boxes) paintItem(ctx, item);
 }

@@ -3,6 +3,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetRunMoment } from '@/lib/run-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
   fixtureDeclarationDetail,
@@ -10,6 +11,7 @@ import {
 } from '@/lib/view-models/__fixtures__/civic';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { finishCelebration, sayYes } from '@/test/run';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -64,6 +66,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetRunMoment();
   resetSessionPresence();
 });
 
@@ -91,6 +94,9 @@ describe('useBookmarkActions', () => {
     act(() => {
       hook.result.current(IDLE).onRun();
     });
+    expect(writes()).toEqual([]);
+    await sayYes();
+    finishCelebration();
     await settle();
     expect(writes()).toEqual([['POST', RUN_PATH]]);
 

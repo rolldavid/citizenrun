@@ -1,9 +1,9 @@
-import type { fitBox } from '@citizenrun/cards/slide';
+import type { fitBox, freeSpot } from '@citizenrun/cards/slide';
 
 // The layout of slides and its width tables load on demand, with the first slide that is edited: a
 // page that only reads posts never loads them.
 
-export type SlideKit = { fitBox: typeof fitBox };
+export type SlideKit = { fitBox: typeof fitBox; freeSpot: typeof freeSpot };
 
 let kit: SlideKit | null = null;
 let loading: Promise<void> | null = null;

@@ -18,6 +18,7 @@ import { GetAppBarSlot } from '@/features/nudges/root';
 import { CreateDialogHost } from '@/features/post/root';
 // Opening the app only needs the presentation of an office's route, not the plan.
 import { officeUnderPlanOptions } from '@/features/run/data/run-plan-presentation';
+import { RunHost } from '@/features/run/root';
 import {
   AdultsOnlyScreen,
   AgreementsScreen,
@@ -162,6 +163,8 @@ export default function RootLayout() {
                       <SignUpHost onPost={openPost} />
                       <FinishedActionSlot />
                     </RootLayoutScreenView>
+                    {/* Beside the shell and not in it: the celebration stands over the rail too. */}
+                    {vm.system === null ? <RunHost /> : null}
                   </ToastHost>
                 </HeroTransitionProvider>
                 <ShortcutListSlot />

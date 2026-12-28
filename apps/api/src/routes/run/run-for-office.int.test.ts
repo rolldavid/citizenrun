@@ -13,6 +13,7 @@ import {
   ERROR_CODES,
   ErrorEnvelopeSchema,
   LIMITS,
+  PublicDeclarationViewPageSchema,
 } from '@citizenrun/shared';
 import type { DeclarationDetail, ErrorCode } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
@@ -21,7 +22,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
+import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 import {
   electionIdOf,
   insertBallotShape,
@@ -68,6 +69,34 @@ async function user(
 
 function run(officeId: string, options: TestRequestOptions = {}): Promise<TestResponse> {
   return testApp.request.post(`/v1/offices/${officeId}/run`, options);
+}
+
+/** Runs for a new office and drops it again: a tap that leaves nothing open. */
+async function runAndDrop(auth: TestAuth): Promise<string> {
+  const office = await insertOffice(testApp.deps.db);
+  const response = await run(office.id, { auth });
+  expect(response.status).toBe(201);
+  const { id } = (await detailOf(response)).declaration;
+  await drop(id, auth);
+  return id;
+}
+
+async function drop(id: string, auth: TestAuth): Promise<void> {
+  expect((await testApp.request.delete(`/v1/declarations/${id}`, { auth })).status).toBe(204);
+}
+
+/** `count` open declarations of the user, the first `publicOnes` of them public. */
+async function openRuns(userId: string, count: number, publicOnes = 0): Promise<string[]> {
+  const ids: string[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const row = await insertDeclaration(testApp.deps.db, { userId, public: index < publicOnes });
+    ids.push(row.id);
+  }
+  return ids;
+}
+
+async function openIds(userId: string): Promise<string[]> {
+  return (await rowsOf(userId)).filter((row) => row.endedAt === null).map((row) => row.id);
 }
 
 async function detailOf(response: TestResponse): Promise<DeclarationDetail> {
@@ -351,8 +380,7 @@ describe('POST /v1/offices/:id/run', () => {
     const young = await user(6 * DAY_MS);
     const first = now();
     for (let tap = 0; tap < LIMITS.runTapsPerDayNew; tap += 1) {
-      const office = await insertOffice(testApp.deps.db);
-      expect((await run(office.id, { auth: young.auth })).status).toBe(201);
+      await runAndDrop(young.auth);
       testApp.deps.clock.advance(MINUTE_MS);
     }
     const sixth = await insertOffice(testApp.deps.db);
@@ -366,23 +394,15 @@ describe('POST /v1/offices/:id/run', () => {
 
     const settled = await user(8 * DAY_MS);
     for (let tap = 0; tap <= LIMITS.runTapsPerDayNew; tap += 1) {
-      const office = await insertOffice(testApp.deps.db);
-      expect((await run(office.id, { auth: settled.auth })).status).toBe(201);
+      await runAndDrop(settled.auth);
     }
   });
 
   it('a withdrawn declaration still counts', async () => {
     const { userId, auth } = await user(3 * DAY_MS);
-    let firstId: string | null = null;
     for (let tap = 0; tap < LIMITS.runTapsPerDayNew; tap += 1) {
-      const office = await insertOffice(testApp.deps.db);
-      const response = await run(office.id, { auth });
-      expect(response.status).toBe(201);
-      firstId ??= (await detailOf(response)).declaration.id;
+      await runAndDrop(auth);
     }
-    expect(
-      (await testApp.request.delete(`/v1/declarations/${String(firstId)}`, { auth })).status,
-    ).toBe(204);
     const sixth = await insertOffice(testApp.deps.db);
     await expectEnvelope(await run(sixth.id, { auth }), 'daily_limit_reached');
     expect(await rowsOf(userId)).toHaveLength(LIMITS.runTapsPerDayNew);
@@ -392,7 +412,12 @@ describe('POST /v1/offices/:id/run', () => {
     const { userId, auth } = await user(3 * DAY_MS);
     const old = new Date(now().getTime() - 25 * HOUR_MS);
     for (let index = 0; index < LIMITS.runTapsPerDayNew; index += 1) {
-      await insertDeclaration(testApp.deps.db, { userId, id: idAt(old), createdAt: old });
+      await insertDeclaration(testApp.deps.db, {
+        userId,
+        id: idAt(old),
+        createdAt: old,
+        endedAt: old,
+      });
     }
     const office = await insertOffice(testApp.deps.db);
     expect((await run(office.id, { auth })).status).toBe(201);
@@ -431,5 +456,170 @@ describe('POST /v1/offices/:id/run', () => {
     for (const line of testApp.logs) {
       expect(line.raw).not.toContain(party);
     }
+  });
+});
+
+describe('three offices at a time', () => {
+  it('the third passes, the fourth is refused and counts as no tap', async () => {
+    const { userId, auth } = await user(3 * DAY_MS);
+    // Two older ones, private and public alike.
+    await openRuns(userId, LIMITS.openRunsAtOnce - 1, 1);
+    const third = await insertOffice(testApp.deps.db);
+    expect((await run(third.id, { auth })).status).toBe(201);
+    const before = await runTaps(userId);
+
+    const fourth = await insertOffice(testApp.deps.db);
+    const path = `/v1/offices/${fourth.id}/run`;
+    const refused = await run(fourth.id, { auth });
+    const text = await refused.text();
+    await saveExchange('run-fourth-office', { method: 'POST', path }, refused, text);
+    await expectEnvelope(refused, 'run_limit_reached', text);
+    expect(await rowsOf(userId)).toHaveLength(LIMITS.openRunsAtOnce);
+    expect(await runTaps(userId)).toEqual(before);
+    // An office one runs for answers its plan as before.
+    expect((await run(third.id, { auth })).status).toBe(200);
+  });
+
+  it('a dropped run makes room', async () => {
+    const { userId, auth } = await user();
+    const [first] = await openRuns(userId, LIMITS.openRunsAtOnce);
+    const office = await insertOffice(testApp.deps.db);
+    await expectEnvelope(await run(office.id, { auth }), 'run_limit_reached');
+    await drop(first ?? '', auth);
+    expect((await run(office.id, { auth })).status).toBe(201);
+  });
+
+  it('two at once make no fourth', async () => {
+    const { userId, auth } = await user();
+    await openRuns(userId, LIMITS.openRunsAtOnce - 1);
+    const offices = [await insertOffice(testApp.deps.db), await insertOffice(testApp.deps.db)];
+    const answers = await Promise.all(offices.map((office) => run(office.id, { auth })));
+    expect(answers.map((answer) => answer.status).sort()).toEqual([
+      201,
+      ERROR_CODES.run_limit_reached.status,
+    ]);
+    expect(await openIds(userId)).toHaveLength(LIMITS.openRunsAtOnce);
+  });
+
+  it('more runs from before the limit stay, and no new one starts', async () => {
+    const { userId, auth } = await user();
+    const old = await openRuns(userId, 5);
+    const office = await insertOffice(testApp.deps.db);
+    await expectEnvelope(await run(office.id, { auth }), 'run_limit_reached');
+    // One dropped of five leaves four: the swap is refused, and all five stand.
+    await expectEnvelope(
+      await run(office.id, { auth, body: { insteadOf: old[0] } }),
+      'run_limit_reached',
+    );
+    expect((await openIds(userId)).sort()).toEqual([...old].sort());
+    for (const id of old.slice(0, 2)) {
+      await drop(id, auth);
+    }
+    const swapped = await run(office.id, { auth, body: { insteadOf: old[2] } });
+    expect(swapped.status).toBe(201);
+    expect(await openIds(userId)).toHaveLength(LIMITS.openRunsAtOnce);
+  });
+});
+
+describe('one run instead of another', () => {
+  it('ends the one and starts the other', async () => {
+    const { userId, auth } = await user();
+    const [first = '', ...rest] = await openRuns(userId, LIMITS.openRunsAtOnce);
+    const office = await insertOffice(testApp.deps.db);
+    const response = await run(office.id, { auth, body: { insteadOf: first } });
+    expect(response.status).toBe(201);
+    const { declaration } = await detailOf(response);
+    expect((await openIds(userId)).sort()).toEqual([...rest, declaration.id].sort());
+    const dropped = (await rowsOf(userId)).find((row) => row.id === first);
+    expect(dropped?.endedAt?.toISOString()).toBe(now().toISOString());
+
+    // The same request again answers the run it started, and ends nothing more.
+    const again = await run(office.id, { auth, body: { insteadOf: first } });
+    expect(again.status).toBe(200);
+    expect((await detailOf(again)).declaration.id).toBe(declaration.id);
+    const other = await run(office.id, { auth, body: { insteadOf: rest[0] } });
+    expect(other.status).toBe(200);
+    expect(await openIds(userId)).toHaveLength(LIMITS.openRunsAtOnce);
+  });
+
+  it('swaps below the limit too', async () => {
+    const { userId, auth } = await user();
+    const [only = ''] = await openRuns(userId, 1);
+    const office = await insertOffice(testApp.deps.db);
+    const response = await run(office.id, { auth, body: { insteadOf: only } });
+    expect(response.status).toBe(201);
+    expect(await openIds(userId)).toEqual([(await detailOf(response)).declaration.id]);
+  });
+
+  it('what refuses the new run leaves the old one open', async () => {
+    const { userId, auth } = await user();
+    const old = await openRuns(userId, LIMITS.openRunsAtOnce, 1);
+    const body = { insteadOf: old[0] };
+    const retired = await insertOffice(testApp.deps.db, { retiredAt: now() });
+    await expectEnvelope(await run(retired.id, { auth, body }), 'office_retired');
+    const placeholder = await insertOffice(testApp.deps.db, { placeholder: true });
+    await expectEnvelope(await run(placeholder.id, { auth, body }), 'office_not_runnable');
+    await expectEnvelope(await run(UNKNOWN_ID, { auth, body }), 'not_found');
+    const shape = await insertBallotShape(testApp.deps.db, 'PARTY_PRIMARIES', testApp.deps.clock);
+    // Refused after the old run was ended inside the transaction.
+    await expectEnvelope(
+      await run(shape.officeId, { auth, body: { ...body, ballotLine: 'party:green' } }),
+      'ballot_line_invalid',
+    );
+    expect((await openIds(userId)).sort()).toEqual([...old].sort());
+    expect(await runTaps(userId)).toHaveLength(0);
+  });
+
+  it('a new account past its taps of the day keeps the old run', async () => {
+    const { userId, auth } = await user(3 * DAY_MS);
+    for (let tap = 0; tap < LIMITS.runTapsPerDayNew - LIMITS.openRunsAtOnce; tap += 1) {
+      await runAndDrop(auth);
+    }
+    const old = await openRuns(userId, LIMITS.openRunsAtOnce);
+    const office = await insertOffice(testApp.deps.db);
+    await expectEnvelope(
+      await run(office.id, { auth, body: { insteadOf: old[0] } }),
+      'daily_limit_reached',
+    );
+    expect((await openIds(userId)).sort()).toEqual([...old].sort());
+  });
+
+  it("drops only an open run of one's own", async () => {
+    const { userId, auth } = await user();
+    const stranger = await user();
+    const [theirs = ''] = await openRuns(stranger.userId, 1);
+    const ended = await insertDeclaration(testApp.deps.db, { userId, endedAt: now() });
+    const office = await insertOffice(testApp.deps.db);
+    for (const insteadOf of [theirs, ended.id, UNKNOWN_ID]) {
+      await expectEnvelope(await run(office.id, { auth, body: { insteadOf } }), 'not_found');
+    }
+    expect(await openIds(stranger.userId)).toEqual([theirs]);
+    expect(await openIds(userId)).toEqual([]);
+    const bad = await expectEnvelope(
+      await run(office.id, { auth, body: { insteadOf: 'the first' } }),
+      'invalid_request',
+    );
+    expect(Object.keys(bad.error.fields)).toEqual(['insteadOf']);
+  });
+
+  it('a public run that is dropped is gone for others too', async () => {
+    const { userId, auth } = await user();
+    const listing = await insertOffice(testApp.deps.db);
+    const row = await insertDeclaration(testApp.deps.db, {
+      userId,
+      officeId: listing.id,
+      public: true,
+    });
+    const listed = async (): Promise<string[]> => {
+      const response = await testApp.request.get(`/v1/offices/${listing.id}/declarations`, {});
+      expect(response.status).toBe(200);
+      return PublicDeclarationViewPageSchema.parse(await response.json()).items.map(
+        (item) => item.id,
+      );
+    };
+    expect(await listed()).toEqual([row.id]);
+    const office = await insertOffice(testApp.deps.db);
+    expect((await run(office.id, { auth, body: { insteadOf: row.id } })).status).toBe(201);
+    expect(await listed()).toEqual([]);
   });
 });

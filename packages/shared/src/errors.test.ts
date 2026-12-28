@@ -94,6 +94,7 @@ const RUN_CODE_STATUSES: Record<string, number> = {
   email_required: 422,
   push_not_supported: 422,
   office_not_runnable: 422,
+  run_limit_reached: 422,
   public_limit: 422,
   declaration_hidden: 403,
   declaration_ended: 422,
@@ -569,7 +570,7 @@ describe('error registry', () => {
       ]),
     );
     expect(registered).toEqual(RUN_CODE_STATUSES);
-    expect(Object.keys(RUN_CODE_STATUSES)).toHaveLength(7);
+    expect(Object.keys(RUN_CODE_STATUSES)).toHaveLength(8);
   });
 
   it('the run and notification codes have their catalog text', () => {

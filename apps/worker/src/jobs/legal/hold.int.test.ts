@@ -28,7 +28,7 @@ import {
 import { newId } from '@citizenrun/shared';
 import type { JobPayload, OsEvent, SlideDesign } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
-import { FakeClock, marker, slideDesign } from '@citizenrun/shared/testing';
+import { FakeClock, marker, slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { deleteKeys } from '../../lib/bucket-ops.ts';
@@ -56,8 +56,10 @@ async function photoPost(
 ): Promise<{ postId: string; caption: string; slides: SlideDesign[]; items: Item[] }> {
   const db = getTestDb();
   const post = await insertPost(db, { authorId, status: 'live' });
-  // The first item is a slide, so its words are held with the post.
-  const slides = [slideDesign(`Fixture slide ${marker()}`)];
+  // The first item is a slide, so its words and its sticker are held with the post.
+  const slide = slideDesign(`Fixture slide ${marker()}`);
+  slide.boxes.push(slideSticker('Fixture sticker', { sticker: 'mention' }));
+  const slides = [slide];
   const items: Item[] = [];
   for (let position = 0; position < count; position += 1) {
     const original = await solidJpeg(64 + position, 48);

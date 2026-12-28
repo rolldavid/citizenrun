@@ -76,10 +76,9 @@ export function runPlanPhaseOf(input: {
     data: DeclarationDetail | undefined;
     errorCode: ErrorCode | null;
   };
-  running: boolean;
 }): RunPlanPhase {
   const { office, declaration } = input;
-  if (office.status === 'pending' || input.running) {
+  if (office.status === 'pending') {
     return { phase: 'loading' };
   }
   if (office.status === 'error') {

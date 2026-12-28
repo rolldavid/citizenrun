@@ -19,6 +19,11 @@ export type OnDemand<P> = {
    * the try fails. It asks for them as it mounts, or once `wanted` is true.
    */
   useParts: (wanted?: boolean) => PartsLoad<P>;
+  /**
+   * Loads the parts ahead of the press that needs them: once the page is quiet, while `likely` is
+   * true. One that fails says nothing, since the press asks again.
+   */
+  useAhead: (likely: boolean) => void;
 };
 
 /** What one on-demand module has loaded so far, and how to ask for it. */
@@ -62,6 +67,16 @@ function usePartsOf<P>(source: Source<P>, wanted: boolean): PartsLoad<P> {
   return { parts, failed: parts === null && failed, retry };
 }
 
+/** The hook behind every `useAhead`, declared here for the same reason. */
+function useAheadOf<P>(source: Source<P>, likely: boolean): void {
+  useEffect(() => {
+    if (!likely || source.loaded !== null) return undefined;
+    return links.whenQuiet(() => {
+      source.load().catch(() => undefined);
+    });
+  }, [likely, source]);
+}
+
 /** One on-demand module: `fetchParts` is its `import()`, which the build makes a chunk of its own. */
 export function onDemand<P>(fetchParts: () => Promise<P>): OnDemand<P> {
   let loading: Promise<P> | null = null;
@@ -80,7 +95,13 @@ export function onDemand<P>(fetchParts: () => Promise<P>): OnDemand<P> {
       return loading;
     },
   };
-  return { load: source.load, useParts: (wanted = true) => usePartsOf(source, wanted) };
+  return {
+    load: source.load,
+    useParts: (wanted = true) => usePartsOf(source, wanted),
+    useAhead: (likely) => {
+      useAheadOf(source, likely);
+    },
+  };
 }
 
 type ReadyOf<VM> = Extract<VM, { status: 'ready' }>;

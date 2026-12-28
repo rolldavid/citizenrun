@@ -850,6 +850,8 @@ export * from './slideDesign.ts';
 export * from './slideDesignBackground.ts';
 export * from './slideDesignRatio.ts';
 export * from './slideDesignV.ts';
+export * from './slideSticker.ts';
+export * from './slideStickerSticker.ts';
 export * from './spendingPayeeRow.ts';
 export * from './spendingPurpose.ts';
 export * from './startConversationBody.ts';

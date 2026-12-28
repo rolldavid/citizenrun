@@ -46,6 +46,7 @@ const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
 const historyStepListeners = new Set<HistoryStepListener>();
 const backHolds: (() => void)[] = [];
+const quietWork = new Set<() => void>();
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
@@ -199,6 +200,13 @@ export const links: Links = {
     };
   },
   newestLink: () => state.newestLink,
+  // Runs when the test says that the page is quiet.
+  whenQuiet: (work) => {
+    quietWork.add(work);
+    return () => {
+      quietWork.delete(work);
+    };
+  },
   keepPlace: (path, route) => {
     calls.push({ op: 'keepPlace', path, route });
   },
@@ -240,6 +248,15 @@ export const linksFake = {
     const onBack = backHolds.at(-1);
     onBack?.();
     return onBack !== undefined;
+  },
+  /** The page has nothing to do: runs what waits for it, each once, and answers how many there were. */
+  beQuiet: (): number => {
+    const waiting = [...quietWork];
+    quietWork.clear();
+    for (const work of waiting) {
+      work();
+    }
+    return waiting.length;
   },
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
@@ -308,6 +325,7 @@ export const linksFake = {
     keyListeners.clear();
     historyStepListeners.clear();
     backHolds.length = 0;
+    quietWork.clear();
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;

@@ -7,23 +7,16 @@ import { scheduleOnUI } from 'react-native-worklets';
 
 import { Icon } from '@/ui/components/icon';
 import { Text } from '@/ui/components/text';
-import { ICONS } from '@/ui/icons';
 import { motion, useFade, useReducedMotion, useSettleValue } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { fixed, radius, rule, size, space } from '@/ui/tokens';
+import { fixed, opacity, radius, rule, size, space } from '@/ui/tokens';
 
-import { reachOf } from './box-geometry';
-import type { BoxPlace, HandleName, HandlePlace } from './box-geometry';
+import type { BoxPlace, CornerName } from './box-geometry';
 import type { LiveBox } from './live-box';
 import { useDrawn } from './use-drawn';
 
 const LAYER: ViewStyle = { position: 'absolute', left: 0, top: 0 };
-const OUTER: ViewStyle = {
-  position: 'absolute',
-  borderColor: fixed.studioLineKey,
-  borderWidth: rule.hairline,
-  borderRadius: size.studioFrameRadius + rule.hairline,
-};
+const FRAME: ViewStyle = { position: 'absolute' };
 const LINE: ViewStyle = {
   position: 'absolute',
   top: 0,
@@ -31,145 +24,62 @@ const LINE: ViewStyle = {
   right: 0,
   bottom: 0,
   borderColor: fixed.studioLine,
-  borderWidth: size.studioFrameLine,
+  borderWidth: rule.hairline,
   borderRadius: size.studioFrameRadius,
 };
-const INNER: ViewStyle = {
+// One sheer dark line outside the light one, so that it shows on white too.
+const KEYLINE: ViewStyle = {
   position: 'absolute',
-  top: size.studioFrameLine,
-  left: size.studioFrameLine,
-  right: size.studioFrameLine,
-  bottom: size.studioFrameLine,
+  top: -rule.hairline,
+  left: -rule.hairline,
+  right: -rule.hairline,
+  bottom: -rule.hairline,
   borderColor: fixed.studioLineKey,
   borderWidth: rule.hairline,
-  borderRadius: size.studioFrameRadius - rule.hairline,
+  borderRadius: size.studioFrameRadius + rule.hairline,
+  opacity: opacity.studioGrid,
 };
-const TARGET: ViewStyle = {
-  position: 'absolute',
-  left: -size.target / 2,
-  top: -size.target / 2,
-  width: size.target,
-  height: size.target,
-  alignItems: 'center',
-  justifyContent: 'center',
-};
+/** A round corner of the frame: what is pulled is the corner itself, which it stands on. */
 const KNOB: ViewStyle = {
-  alignItems: 'center',
-  justifyContent: 'center',
+  position: 'absolute',
+  width: size.studioHandle,
+  height: size.studioHandle,
   borderRadius: radius.full,
   backgroundColor: fixed.studioLine,
   borderColor: fixed.studioLineKey,
-  borderWidth: rule.control,
+  borderWidth: rule.hairline,
 };
-const STEM: ViewStyle = {
-  position: 'absolute',
-  left: -(size.studioFrameLine / 2 + rule.hairline),
-  width: size.studioFrameLine + 2 * rule.hairline,
-  height: size.studioTurnStem,
-  backgroundColor: fixed.studioLine,
-  borderColor: fixed.studioLineKey,
-  borderLeftWidth: rule.hairline,
-  borderRightWidth: rule.hairline,
+const OUT = -size.studioHandle / 2;
+const CORNERS: Readonly<Record<CornerName, ViewStyle>> = {
+  nw: { left: OUT, top: OUT },
+  ne: { right: OUT, top: OUT },
+  sw: { left: OUT, bottom: OUT },
+  se: { right: OUT, bottom: OUT },
 };
+const CORNER_NAMES = ['nw', 'ne', 'sw', 'se'] as const satisfies readonly CornerName[];
 
 /**
- * What a pointer shows over each handle, before the box is turned. They are web styles that only the
- * generated Expo types know, so a build without those takes them as they are.
- */
-const CURSOR: Readonly<Record<HandleName, object>> = {
-  nw: { cursor: 'nwse-resize' },
-  se: { cursor: 'nwse-resize' },
-  ne: { cursor: 'nesw-resize' },
-  sw: { cursor: 'nesw-resize' },
-  w: { cursor: 'ew-resize' },
-  e: { cursor: 'ew-resize' },
-  turn: { cursor: 'grab' },
-};
-
-function Knob({ name }: { name: HandleName }): JSX.Element {
-  switch (name) {
-    case 'turn': {
-      const Turn = ICONS.turnRight;
-      return (
-        <View style={[KNOB, { width: size.studioTurnHandle, height: size.studioTurnHandle }]}>
-          <Turn px={size.icon.small} color={fixed.studioLineKey} />
-        </View>
-      );
-    }
-    case 'w':
-    case 'e':
-      return <View style={[KNOB, size.studioSideHandle]} />;
-    case 'nw':
-    case 'ne':
-    case 'sw':
-    case 'se':
-      return <View style={[KNOB, { width: size.studioHandle, height: size.studioHandle }]} />;
-  }
-}
-
-/** Points the drawn frame takes from its words: the words' own size and the gap round them. */
-type Words = { width: number; height: number; scale: number };
-
-/** One handle, on its corner or edge of the frame at whatever size the frame has now. */
-function Handle({
-  handle,
-  sides,
-  id,
-  words,
-  live,
-  testID,
-}: {
-  handle: HandlePlace;
-  /** True where a handle stands at each side too. */
-  sides: boolean;
-  id: string;
-  words: Words;
-  live: LiveBox;
-  testID: string;
-}): JSX.Element {
-  const { name } = handle;
-  const across = Math.sign(handle.x);
-  const down = Math.sign(handle.y);
-  const { width, height, scale } = words;
-  const at = useDrawn(() => {
-    'worklet';
-    const grown = live.id.get() === id ? live.scale.get() / scale : 1;
-    const wide = width * grown + 2 * size.studioFrameGap;
-    const high = height * grown + 2 * size.studioFrameGap;
-    const y = name === 'turn' ? high / 2 + size.studioTurnStem : reachOf(high, sides);
-    return {
-      transform: [{ translateX: across * reachOf(wide, true) }, { translateY: down * y }],
-    };
-  }, [live, id, name, across, down, sides, width, height, scale]);
-  return (
-    <Animated.View style={[TARGET, CURSOR[name], at]} testID={testID}>
-      <Knob name={name} />
-    </Animated.View>
-  );
-}
-
-/**
- * The frame round the selected box, turned with it, and its handles. It lies over the stage, not
- * inside the slide, so a box at an edge keeps every handle. While it is moved the frame shows alone.
+ * The thin line round a box, turned with it: with its four corners round the one that is selected,
+ * and without them round the one a pointer is over. It lies over the stage, not inside the slide, so
+ * a box at an edge keeps every corner. It takes no press: the stage asks the geometry.
  */
 export function SelectionFrame({
   place,
   scale,
   live,
-  handles,
+  corners,
   testID,
 }: {
   place: BoxPlace;
   /** The scale the box's place was worked out at. */
   scale: number;
   live: LiveBox;
-  handles: readonly HandlePlace[];
+  corners: boolean;
   testID: string;
 }): JSX.Element {
   const { id, x, y, turn } = place;
   const width = place.width - 2 * size.studioFrameGap;
   const height = place.height - 2 * size.studioFrameGap;
-  const words = { width, height, scale };
   const anchor = useDrawn(() => {
     'worklet';
     const held = live.id.get() === id;
@@ -188,35 +98,58 @@ export function SelectionFrame({
     const high = height * grown + 2 * size.studioFrameGap;
     return { left: -wide / 2, top: -high / 2, width: wide, height: high };
   }, [live, id, scale, width, height]);
-  const stemHeight = height / 2 + size.studioFrameGap;
-  const turnHandle = handles.find((handle) => handle.name === 'turn');
-  const stem = useDrawn(() => {
-    'worklet';
-    const grown = live.id.get() === id ? live.scale.get() / scale : 1;
-    const from = (stemHeight - size.studioFrameGap) * grown + size.studioFrameGap;
-    const under = turnHandle !== undefined && turnHandle.y > 0;
-    return { transform: [{ translateY: under ? from : -from - size.studioTurnStem }] };
-  }, [live, id, scale, stemHeight, turnHandle]);
   return (
-    <Animated.View style={[LAYER, anchor]} pointerEvents="box-none">
-      {turnHandle === undefined ? null : (
-        <Animated.View style={[STEM, stem]} pointerEvents="none" />
-      )}
-      <Animated.View style={[OUTER, outline]} pointerEvents="none" testID={testID}>
+    <Animated.View style={[LAYER, anchor]} pointerEvents="none">
+      <Animated.View style={[FRAME, outline]} testID={testID}>
+        <View style={KEYLINE} />
         <View style={LINE} />
-        <View style={INNER} />
+        {corners
+          ? CORNER_NAMES.map((name) => (
+              <View
+                key={name}
+                style={[KNOB, CORNERS[name]]}
+                testID={`${testID.replace(/-frame$/, '')}-handle-${name}`}
+              />
+            ))
+          : null}
       </Animated.View>
-      {handles.map((handle) => (
-        <Handle
-          sides={handles.some(({ name }) => name === 'w')}
-          key={handle.name}
-          handle={handle}
-          id={id}
-          words={words}
-          live={live}
-          testID={`${testID.replace(/-frame$/, '')}-handle-${handle.name}`}
-        />
-      ))}
+    </Animated.View>
+  );
+}
+
+/** The line through a box that is upright, on its side or half way while two fingers turn it. */
+export function TurnGuide({
+  live,
+  length,
+  origin,
+  testID,
+}: {
+  live: LiveBox;
+  length: number;
+  /** The canvas's corner on the stage. */
+  origin: { x: number; y: number };
+  testID: string;
+}): JSX.Element {
+  const { x: left, y: top } = origin;
+  const at = useDrawn(() => {
+    'worklet';
+    return {
+      transform: [
+        { translateX: live.x.get() - left - length },
+        { translateY: live.y.get() - top },
+        { rotate: `${String(live.turn.get())}deg` },
+      ],
+    };
+  }, [live, length, left, top]);
+  return (
+    <Animated.View
+      style={[LAYER, { width: 2 * length, marginTop: -rule.hairline }, at]}
+      pointerEvents="none"
+      testID={testID}
+    >
+      <View style={{ height: rule.hairline, backgroundColor: fixed.studioLineKey }} />
+      <View style={{ height: rule.hairline, backgroundColor: fixed.studioLine }} />
+      <View style={{ height: rule.hairline, backgroundColor: fixed.studioLineKey }} />
     </Animated.View>
   );
 }
@@ -230,7 +163,8 @@ const DISC: ViewStyle = {
 };
 const CHIP: ViewStyle = {
   position: 'absolute',
-  width: size.target * 2,
+  left: 0,
+  right: 0,
   alignItems: 'center',
 };
 const CHIP_FILL: ViewStyle = {
@@ -238,9 +172,6 @@ const CHIP_FILL: ViewStyle = {
   paddingVertical: space.x1,
   paddingHorizontal: space.x3,
 };
-/** From the box's centre to the chip that shows its angle. */
-const CHIP_AWAY = size.target + space.x6;
-
 /** A line across the canvas that the box under the hand is on, with its keyline beside it. */
 export function Guide({
   axis,
@@ -268,30 +199,20 @@ export function Guide({
   );
 }
 
-/** The angle of a box while it is turned; in brand while the turn is snapped. */
+/** The angle of a box while it is turned, at the head of the slide; in brand while it is snapped. */
 export function DegreeChip({
-  place,
+  top,
   text,
   snapped,
 }: {
-  place: BoxPlace;
+  /** Where the slide begins on the stage. */
+  top: number;
   text: string;
   snapped: boolean;
 }): JSX.Element {
   const theme = useTheme();
-  const above = place.y > 2 * CHIP_AWAY;
   return (
-    <View
-      style={[
-        CHIP,
-        {
-          left: place.x - size.target,
-          top: place.y + (above ? -CHIP_AWAY : CHIP_AWAY) - space.x3,
-        },
-      ]}
-      pointerEvents="none"
-      aria-hidden={true}
-    >
+    <View style={[CHIP, { top: top + space.x3 }]} pointerEvents="none" aria-hidden={true}>
       <View
         style={[
           CHIP_FILL,

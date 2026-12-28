@@ -189,8 +189,8 @@ describe('TEST-run-plan', () => {
     const settled = await user(25 * HOUR_MS);
     const ids: string[] = [];
     for (let index = 0; index < 4; index += 1) {
-      const target = await insertOffice(testApp.deps.db);
-      ids.push((await detailOf(await run(target.id, settled.auth), 201)).declaration.id);
+      // Written directly: a fourth open run dates from before the limit of three.
+      ids.push((await insertDeclaration(testApp.deps.db, { userId: settled.userId })).id);
     }
     for (const id of ids.slice(0, 3)) {
       expect(
