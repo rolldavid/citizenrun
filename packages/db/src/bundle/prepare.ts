@@ -223,10 +223,14 @@ export async function prepareLoad(
       }
     : null;
   const today = localDateTimeIn(HOLD_TODAY_ZONE, now).date;
-  await refusePeopleRows(db, bundleId, new Set(files), report, today);
-  if (files.includes('officeholders')) {
-    await fitRoles(db, bundleId, report, today);
-  }
+  await db.transaction(async (tx) => {
+    // Their pages of a thousand rows take less time to run than to compile.
+    await tx.execute(sql`select set_config('jit', 'off', true)`);
+    await refusePeopleRows(tx, bundleId, new Set(files), report, today);
+    if (files.includes('officeholders')) {
+      await fitRoles(tx, bundleId, report, today);
+    }
+  });
   gates.push(
     ...(await sqlGates(db, bundleId, files, report, filings ? 'filings' : 'full', {
       names: unchanged.names,
