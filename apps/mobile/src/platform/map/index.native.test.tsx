@@ -17,6 +17,8 @@ const lib = vi.hoisted(() => {
     map: null as Props | null,
     camera: null as Props | null,
     layers: [] as Props[],
+    /** Every render of a source, in the order of rendering. */
+    sources: [] as Props[],
     /** The root View's props per testID, so a test can run its layout callback. */
     views: new Map<string, Props>(),
     /** The features a query of one layer answers, by layer id. */
@@ -73,6 +75,7 @@ vi.mock('@maplibre/maplibre-react-native', () => {
     return null;
   }
   function Container(props: Props): ReactElement {
+    lib.sources.push(props);
     return createElement('div', null, props.children);
   }
   function Layer(props: Props): null {
@@ -251,6 +254,46 @@ describe('the phone map surface', () => {
     expect(ids).toContain('cr-local-fill-a');
     expect(ids).toContain('cr-pins-hit');
     expect(ids).not.toContain('cr-local-hover');
+  });
+
+  it('a source that lies under the tiles is declared before them, the others after', async () => {
+    const map = await load();
+    const point = { type: 'Point' as const, coordinates: [-78.64, 35.78] as const };
+    const feature = {
+      type: 'Feature' as const,
+      id: null,
+      geometry: point,
+      properties: { st: 'NC' },
+    };
+    const under = { type: 'FeatureCollection' as const, features: [feature] };
+    const over = { type: 'FeatureCollection' as const, features: [] };
+    const geojsonSources = [
+      { id: 'cr-under', data: under, under: true },
+      { id: 'cr-over', data: over },
+    ];
+    lib.sources.length = 0;
+    const { rerender } = render(<map.Surface {...surfaceProps({ geojsonSources })} />);
+    const drawn = (): string[] => lib.sources.map(({ id }) => String(id));
+    expect([...new Set(drawn())].map((id) => id.replace(/@.*$/, ''))).toEqual([
+      'cr-under',
+      expect.stringContaining('cr-districts-local'),
+      expect.stringContaining('cr-places'),
+      'cr-over',
+    ]);
+    const dataOf = (id: string): unknown => lib.sources.findLast((each) => each.id === id)?.data;
+    const first = dataOf('cr-under');
+    // The library reads a text as it is; an id that is not there is left out of it.
+    expect(JSON.parse(first as string)).toEqual({
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: point, properties: { st: 'NC' } }],
+    });
+
+    // The same collection is not written again with a change of the layers.
+    const stringify = vi.spyOn(JSON, 'stringify');
+    rerender(<map.Surface {...surfaceProps({ geojsonSources, layers: LAYERS.slice(1) })} />);
+    expect(stringify.mock.calls.filter(([value]) => value !== null)).toEqual([]);
+    stringify.mockRestore();
+    expect(dataOf('cr-under')).toBe(first);
   });
 
   it('a press reports the features under it, tagged by layer, topmost first', async () => {
