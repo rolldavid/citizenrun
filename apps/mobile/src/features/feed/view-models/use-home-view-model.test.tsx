@@ -36,6 +36,7 @@ import { storageFake } from '@/test/platform/storage';
 import { queryClientFake } from '@/test/platform/query-client';
 import { setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
+import { openSharing, takeShared } from '@/test/shares';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import type * as BreakpointModuleNs from '@/ui/shells/use-breakpoint';
 
@@ -398,7 +399,7 @@ it.each(['post', 'office'] as const)(
       });
     act(() => {
       if (row.kind === 'office') row.menu.onShare?.();
-      else row.post.onShare();
+      else row.post.onShare?.();
     });
     expect(hook.data().openMenuItemId).toBeNull();
     expect(hook.data().shareItemId).toBe(row.item.id);
@@ -712,4 +713,34 @@ it('asks for no feed while sign-up is unfinished, and for the first page once it
     expect(hook.result.current.status).toBe('ready');
   });
   expect(reads().map((r) => r.query)).toEqual([{}]);
+});
+
+it('while sharing is open, an office and a share open the window with the origin of their item', () => {
+  openSharing();
+  const hook = mount();
+  const office = hook.data().items.find((row) => row.kind === 'office');
+  if (office?.kind !== 'office') throw new Error('no office');
+  act(() => {
+    office.menu.onShare?.();
+  });
+  expect(takeShared()).toMatchObject({
+    type: 'office',
+    key: office.office.office.id,
+    feedOrigin: { itemKey: office.item.key },
+  });
+  expect(hook.data().shareItemId).toBeNull();
+});
+
+it('a post of photos keeps the menu while sharing is open', async () => {
+  openSharing();
+  const hook = mount();
+  const post = hook.data().items.find((row) => row.kind === 'post');
+  if (post?.kind !== 'post') throw new Error('no post');
+  act(() => {
+    post.post.onShare?.();
+  });
+  expect(takeShared()).toBeNull();
+  await waitFor(() => {
+    expect(hook.data().shareMenu.open).toBe(true);
+  });
 });

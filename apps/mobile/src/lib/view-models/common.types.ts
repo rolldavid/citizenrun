@@ -23,6 +23,7 @@ export type OfficeActions = {
   onRun: () => void; // idle: POST E-RUN-01, then opens the run plan; running: opens the run plan
   onToggleFollow: () => void; // E-OFF-04 / E-OFF-05, optimistic
   onToggleBookmark: () => void; // E-OFF-06 / E-OFF-07, optimistic
+  onShare?: (() => void) | null; // opens the share window, on a card of the feed; its icon is drawn while sharing is open
 };
 
 export type OfficeEntry = {
@@ -67,9 +68,9 @@ export type PostEntry = {
   href: Href; // '/p/<id>'
   authorHref: Href;
   onToggleLike: () => void; // E-POST-04 / E-POST-05, optimistic; acts on the original
-  onToggleRepost: (() => void) | null; // null while reposts are not offered, on one's own post and when logged out
+  onToggleRepost: (() => void) | null; // on somebody's share it opens the share window on the same thing; null while reposts are not offered, on one's own post and when logged out
   onOpenComments: () => void;
-  onShare: () => void; // opens the share menu
+  onShare: (() => void) | null; // opens the share window or the share menu; null for a share whose thing is held or gone
   menu: ItemMenu;
   itemKey: string; // 'post:<id>'
 };

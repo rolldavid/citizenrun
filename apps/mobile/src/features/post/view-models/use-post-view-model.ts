@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
+import { openShare } from '@/features/share';
 import { useMe } from '@/features/system';
 import { canGoBack, goBack, navigateTo, signInHref, useFeedOriginReporter } from '@/lib/navigation';
 import { askForAccount, takeCommentFocus, useCommentFocusAsked } from '@/lib/pending-action';
@@ -17,6 +18,7 @@ import type { ConfirmDelete, Notice } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { useViewerPresence } from '@/lib/viewer';
+import { sharedAgain } from '@/lib/share-target';
 import { links } from '@/platform/links';
 import { storage } from '@/platform/storage';
 import { video } from '@/platform/video';
@@ -331,7 +333,10 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
         }
       : null;
     const sharedOffice = shown.kind === 'office_share' ? shown.sharedOffice : null;
-    const openShare = (target: PostView): void => {
+    // What the post shares, or null: it opens the share window while sharing is open.
+    const thing = sharedAgain(shown);
+    const openShareOf = (target: PostView): void => {
+      if (thing !== null && openShare({ ...thing, feedOrigin })) return;
       share.open(postShareRequest(target), {
         feedOrigin,
         extras: {
@@ -349,7 +354,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     const menu = postMenu(shown, {
       viewerId,
       onShare: () => {
-        openShare(shown);
+        openShareOf(shown);
       },
       onReport: () => {
         report.onOpen({ type: 'post', id: shown.id });
@@ -376,7 +381,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     const entry = buildPostEntry(shown, {
       onToggleLike,
       onOpenComments: () => undefined, // the comments are on this page
-      onShare: openShare,
+      onShare: openShareOf,
       menu,
     });
     return {
@@ -384,7 +389,10 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
         ...entry,
         onToggleRepost:
           repost === null
-            ? null
+            ? // Somebody else's share is passed on as the thing itself, not as their post.
+              shown.kind === 'share' && known && !isAuthor && thing !== null
+              ? entry.onShare
+              : null
             : () => {
                 if (repost.reposted) repost.onUndo();
                 else repost.onOpen();

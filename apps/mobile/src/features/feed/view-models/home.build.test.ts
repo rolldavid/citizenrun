@@ -26,7 +26,7 @@ import {
   userSuggestion,
 } from '@/lib/optimistic-feed.fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
-import { fixtureSharePost, sharedVote } from '@/ui/present/shared-thing.fixtures';
+import { fixtureSharePost, sharedHeld, sharedVote } from '@/ui/present/shared-thing.fixtures';
 import { fixtureBlockFlow, fixtureReportFlow } from '@/lib/view-models/__fixtures__/social';
 
 import { createHomeBinders } from './home-binders';
@@ -336,6 +336,21 @@ describe('home.build', () => {
       expect(targets.sendInMessage, item.type).toEqual({ type: 'office', office: O1 });
       expect(targets.repost, item.type).toBeNull();
     }
+  });
+
+  it('a held or gone share is passed on by nobody, nor does any share offer Repost', () => {
+    const live = postBy(34, { kind: 'share', shared: sharedVote });
+    expect(menuTargetsFor(postItem(0, live), VIEWER_ID)).toMatchObject({
+      share: { kind: 'post', post: live },
+      repost: null,
+      sendInMessage: { type: 'post', post: live },
+    });
+    const held = postBy(35, { kind: 'share', shared: sharedHeld });
+    expect(menuTargetsFor(postItem(0, held), VIEWER_ID)).toMatchObject({
+      share: null,
+      repost: null,
+      sendInMessage: null,
+    });
   });
 
   it('an office share offers the office, not Repost', () => {

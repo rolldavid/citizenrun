@@ -532,7 +532,7 @@ describe('usePostViewModel', () => {
     routes();
     const hook = await loaded();
     act(() => {
-      dataOf(hook.result.current).entry.onShare();
+      dataOf(hook.result.current).entry.onShare?.();
     });
     await waitFor(() => {
       expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
@@ -632,7 +632,7 @@ describe('usePostViewModel', () => {
     routes();
     const hook = await loaded();
     act(() => {
-      dataOf(hook.result.current).entry.onShare();
+      dataOf(hook.result.current).entry.onShare?.();
     });
     await waitFor(() => {
       expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
@@ -654,7 +654,7 @@ describe('usePostViewModel', () => {
     routes();
     const visitor = await loaded({ me: null });
     act(() => {
-      dataOf(visitor.result.current).entry.onShare();
+      dataOf(visitor.result.current).entry.onShare?.();
     });
     await waitFor(() => {
       expect(dataOf(visitor.result.current).shareMenu.open).toBe(true);

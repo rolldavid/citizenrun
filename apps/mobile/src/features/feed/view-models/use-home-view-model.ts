@@ -15,6 +15,7 @@ import {
 } from '@/features/post';
 import type { RepostTarget } from '@/features/post';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
+import { openShare } from '@/features/share';
 import { openCreate, useMe } from '@/features/system';
 import { getI18n } from '@/lib/i18n';
 import { navigateTo, publicPageUrl, rememberFeedOrigin } from '@/lib/navigation';
@@ -24,6 +25,7 @@ import { useShareMenu } from '@/lib/share-menu';
 import type { ShareMenuExtras } from '@/lib/share-menu';
 import type { OfficeActions } from '@/lib/view-models/common.types';
 import { useIsOnline } from '@/lib/view-models/query';
+import { officeShareTarget, sharedAgain } from '@/lib/share-target';
 import { video } from '@/platform/video';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
@@ -275,13 +277,21 @@ export function useHomeViewModel(): HomeViewModel {
   );
   const { undo: undoRepost } = useRepostMutations();
 
-  // 15. Share: the share menu reports the one share event.
+  // 15. Share: the share window, or the share menu, reports the one share event.
   const { open: openShareMenu } = share;
   const shareItem = useCallback(
-    (target: ShareTarget, item: FeedItem | null, extras: ShareMenuExtras) => {
+    (
+      target: ShareTarget,
+      item: FeedItem | null,
+      extras: ShareMenuExtras,
+      pageOfficeId: string | null = null,
+    ) => {
       setOpenMenuItemId(null);
+      const feedOrigin = item === null ? null : originFor(item, pageOfficeId);
+      const thing =
+        target.kind === 'office' ? officeShareTarget(target.office) : sharedAgain(target.post);
+      if (thing !== null && openShare({ ...thing, feedOrigin })) return;
       setShareItemId(item?.id ?? (target.kind === 'post' ? 'own:' + target.post.id : null));
-      const feedOrigin = item === null ? null : originFor(item, null);
       if (target.kind === 'office') {
         const office = target.office;
         openShareMenu(

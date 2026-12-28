@@ -13,6 +13,7 @@ import { resetNudgeVisitForTests } from '@/test/nudges';
 import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { openSharing } from '@/test/shares';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as ListModule from '@/ui/components/list';
@@ -29,6 +30,7 @@ import {
   homeExpandedAsideOffice,
   homeFeed,
   homeFeedOfficeSuggestion,
+  homeItemRunAgainst,
   homeItemSuggestions,
   homeLoading,
   homeNewFilingMenu,
@@ -654,5 +656,17 @@ describe('HomeScreenView, at each width', () => {
       expect(screen.getByTestId('feed.screen')).toBeTruthy();
       expect(screen.queryByTestId('feed.right-column')).toBeNull();
     }
+  });
+});
+
+describe('sharing from the feed', () => {
+  it('an office card has the share icon in its action row, and none while sharing is closed', () => {
+    draw(homeItemRunAgainst, PHONE);
+    expect(screen.queryByTestId('feed.item-share')).toBeNull();
+    openSharing();
+    draw(homeItemRunAgainst, PHONE);
+    expect(screen.getByRole('button', { name: 'Share' })).toBe(
+      screen.getByTestId('feed.item-share'),
+    );
   });
 });

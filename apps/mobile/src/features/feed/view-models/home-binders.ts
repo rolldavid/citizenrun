@@ -16,6 +16,7 @@ import type {
 } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 import { userHref } from '@/lib/view-models/user-href';
+import { isSharedOut, sharedAgain } from '@/lib/share-target';
 
 import type { FeedToggles } from '../data/use-feed-toggles';
 
@@ -37,7 +38,13 @@ export type HomeBinderInput = {
   open: (item: FeedItem, pageOfficeId: string | null) => void; // a press on the item: its open event and feed origin (SCR-home)
   navigate: (path: Href) => void; // the view-model's navigation function
   runOffice: (office: OfficeSummary, runState: OfficeActions['runState']) => void; // E-RUN-01 and the run plan
-  share: (target: ShareTarget, item: FeedItem | null, extras: ShareMenuExtras) => void;
+  /** The share window, or the share menu while sharing is closed. A carousel's page names its office. */
+  share: (
+    target: ShareTarget,
+    item: FeedItem | null,
+    extras: ShareMenuExtras,
+    pageOfficeId?: string | null,
+  ) => void;
   openRepost: (target: RepostTarget, item: FeedItem | null) => void; // opens the repost dialog; the item is the event's origin
   undoRepost: (originalId: string) => void; // E-POST-08, optimistic
   openWhy: (itemId: string) => void;
@@ -50,6 +57,13 @@ export type HomeBinderInput = {
 };
 
 const ADDRESS_HREF: Href = '/settings/location';
+
+/** The share window has its own ways on; nothing is added to them. */
+const NO_EXTRAS: ShareMenuExtras = {
+  onRepost: null,
+  onShareToFollowers: null,
+  sendInMessage: null,
+};
 
 export function createHomeBinders(input: HomeBinderInput): HomeBinders {
   const menu: HomeBinders['menu'] = (item, targets) => {
@@ -143,6 +157,13 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
           report(feedActionEvent({ action: 'bookmark', bookmarked }));
           input.toggles.toggleOfficeBookmark(summary);
         },
+        // The aside's suggestions have no such control.
+        onShare:
+          item === null
+            ? null
+            : () => {
+                input.share({ kind: 'office', office: summary }, item, NO_EXTRAS, pageOfficeId);
+              },
       },
     };
   };
@@ -154,13 +175,16 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
     const openRepost = (): void => {
       input.openRepost({ kind: 'post', postId: view.id }, item);
     };
-    const onShare = (): void => {
+    const share = (): void => {
       input.share({ kind: 'post', post: view }, item, {
         onRepost: repostable && !view.viewer.reposted ? openRepost : null,
         onShareToFollowers: null,
         sendInMessage: { type: 'post', post: view },
       });
     };
+    const onShare = isSharedOut(view) ? null : share;
+    // Somebody else's share is passed on as the thing itself, not as their post.
+    const passesOn = view.kind === 'share' && !view.viewer.isAuthor && sharedAgain(view) !== null;
     const ownMenu: ItemMenu = {
       onShare,
       onWhy: null,
@@ -187,7 +211,9 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
             if (view.viewer.reposted) input.undoRepost(view.id);
             else openRepost();
           }
-        : null,
+        : passesOn
+          ? share
+          : null,
       onOpenComments: () => {
         // The press reports open and leaves the origin for the post page, which reports comment.
         if (item !== null) input.open(item, null);

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { sharedHeld, sharedVote } from '@/ui/present/shared-thing.fixtures';
 
 import { fixtureItemMenu, fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
@@ -40,7 +41,7 @@ describe('a post entry', () => {
     const entry = buildPostEntry(post, handlers);
     entry.onToggleLike();
     entry.onOpenComments();
-    entry.onShare();
+    entry.onShare?.();
     expect(handlers.onToggleLike).toHaveBeenCalledWith(post);
     expect(handlers.onOpenComments).toHaveBeenCalledWith(post.id);
     expect(handlers.onShare).toHaveBeenCalledWith(post);
@@ -51,5 +52,15 @@ describe('a post entry', () => {
     const request = postShareRequest(fixturePost());
     expect(request).toMatchObject({ kind: 'link', title: '@test_ames' });
     expect(request.url.endsWith(`/p/${fixturePost().id}`)).toBe(true);
+  });
+});
+
+describe('sharing a share again', () => {
+  const share = fixturePost({ kind: 'share', shared: sharedVote });
+  const held = fixturePost({ kind: 'share', shared: sharedHeld });
+
+  it('is offered for what stands on record, and for nothing held', () => {
+    expect(buildPostEntry(share, ctx()).onShare).not.toBeNull();
+    expect(buildPostEntry(held, ctx()).onShare).toBeNull();
   });
 });

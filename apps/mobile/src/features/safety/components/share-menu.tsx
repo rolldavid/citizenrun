@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useSharesOpen } from '@/lib/shares-open';
 import type { ShareMenuItemId, ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { Menu } from '@/ui/components/menu';
 import type { MenuProps } from '@/ui/components/menu';
@@ -95,8 +96,8 @@ function noticeText(kind: ShareNotice['kind'], t: TFunction): string {
  * the view-model closes the menu when the share ends. C-Menu asks to close before it acts, and
  * closing gives up the share that was prepared, so that request is passed on only when no item was
  * chosen. Each new notice of the view-model is said once, in a toast. The rows the view-model lists
- * as extra follow the device's own, in its order; choosing one closes the menu through the
- * view-model before what it opens appears.
+ * as extra follow the device's own, or stand first while sharing is open, in its order; choosing one
+ * closes the menu through the view-model before what it opens appears.
  */
 export function ShareMenu({
   vm,
@@ -146,22 +147,22 @@ export function ShareMenu({
     said.current = seq;
   }, [seq, kind]);
 
-  const items = [
-    ...vm.items.map((id) =>
-      itemOf(id, t, () => {
-        // An item was chosen: the close asked for a moment ago is not a dismissal.
-        setAsked((count) => count - 1);
-        onSelect(id);
-      }),
-    ),
-    ...vm.extraItems.map((item) =>
-      extraItemOf(item.id, extraT, () => {
-        // The row closes the menu itself, before the dialog or the picker it opens.
-        setAsked((count) => count - 1);
-        item.onSelect();
-      }),
-    ),
-  ];
+  const own = vm.items.map((id) =>
+    itemOf(id, t, () => {
+      // An item was chosen: the close asked for a moment ago is not a dismissal.
+      setAsked((count) => count - 1);
+      onSelect(id);
+    }),
+  );
+  const extras = vm.extraItems.map((item) =>
+    extraItemOf(item.id, extraT, () => {
+      // The row closes the menu itself, before the dialog or the picker it opens.
+      setAsked((count) => count - 1);
+      item.onSelect();
+    }),
+  );
+  // As in the share window, what stays in the app comes before what leaves it.
+  const items = useSharesOpen() ? [...extras, ...own] : [...own, ...extras];
 
   return (
     <Menu

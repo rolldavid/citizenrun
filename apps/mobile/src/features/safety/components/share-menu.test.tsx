@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { openSharing } from '@/test/shares';
 import { ToastHost } from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 import { size } from '@/ui/tokens';
@@ -246,6 +247,23 @@ describe('ShareMenu', () => {
       expect(colors.size).toBe(1);
       office.unmount();
     }
+  });
+
+  it('while sharing is open what stays in the app stands first', () => {
+    openSharing();
+    draw({
+      ...fixtures.shareOpenWeb,
+      extraItems: [
+        { id: 'repost', onSelect: () => undefined },
+        { id: 'sendInMessage', onSelect: () => undefined },
+      ],
+    });
+    expect(drawn().map(([, words]) => words)).toEqual([
+      'Repost',
+      'Send in a message',
+      'Share link',
+      'Copy link',
+    ]);
   });
 
   it('no extra rows without extraItems', () => {

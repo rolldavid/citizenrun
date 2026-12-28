@@ -24,6 +24,7 @@ import type {
   SuggestionEntry,
   UserEntry,
 } from '@/lib/view-models/common.types';
+import { isSharedOut } from '@/lib/share-target';
 
 import type { HomeItem, HomeToastBody } from './home.types';
 
@@ -279,6 +280,10 @@ export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
         repost = null;
         shareToFollowers = office === null ? null : { officeId: office.id };
         sendInMessage = office === null ? null : { type: 'office', office };
+      } else if (isSharedOut(post)) {
+        // What is held or gone is not passed on in any way.
+        share = null;
+        sendInMessage = null;
       }
       const tagsViewer = post.tags.some((tag) => tag.targetType === 'user' && tag.id === viewerId);
       return {

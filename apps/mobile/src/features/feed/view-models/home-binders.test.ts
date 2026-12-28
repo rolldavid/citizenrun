@@ -15,6 +15,7 @@ import {
   runAgainstItem,
   suggestedFollowsItem,
 } from '@/lib/optimistic-feed.fixtures';
+import { sharedHeld, sharedVote } from '@/ui/present/shared-thing.fixtures';
 import { fixtureBlockFlow, fixtureReportFlow } from '@/lib/view-models/__fixtures__/social';
 
 import { createHomeBinders } from './home-binders';
@@ -328,11 +329,38 @@ describe('createHomeBinders', () => {
     expect(binders.post(share, postItem(1, share)).onToggleRepost).toBeNull();
   });
 
+  it("passes somebody else's share on as the thing, and a held one not at all", () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const share = { ...POST, kind: 'share' as const, shared: sharedVote };
+    const entry = binders.post(share, postItem(1, share));
+    entry.onToggleRepost?.();
+    entry.onShare?.();
+    expect(log.map(([name]) => name)).toEqual(['share', 'share']);
+    log.length = 0;
+    const held = { ...share, shared: sharedHeld };
+    expect(binders.post(held, postItem(1, held))).toMatchObject({
+      onShare: null,
+      onToggleRepost: null,
+    });
+    const own = { ...share, viewer: { ...share.viewer, isAuthor: true } };
+    expect(binders.post(own, postItem(1, own)).onToggleRepost).toBeNull();
+  });
+
+  it('the share icon of an office names its item, and an office of no item has none', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = runAgainstItem(2, O1);
+    binders.office(O1, item, null).actions.onShare?.();
+    expect(log).toEqual([['share', { kind: 'office', office: O1 }, item, NO_EXTRAS, null]]);
+    expect(binders.office(O1, null, null).actions.onShare).toBeNull();
+  });
+
   it("a post's share menu offers Repost and Send in a message", () => {
     const { input, log } = recording();
     const binders = createHomeBinders(input);
     const item = postItem(1, POST);
-    binders.post(POST, item).onShare();
+    binders.post(POST, item).onShare?.();
     const extras = extrasOf(log[0]);
     expect(log[0]?.slice(0, 3)).toEqual(['share', { kind: 'post', post: POST }, item]);
     expect(extras.onShareToFollowers).toBeNull();
@@ -343,7 +371,7 @@ describe('createHomeBinders', () => {
     // A reposted post is undone from its control, so its menu offers no Repost.
     log.length = 0;
     const reposted = { ...POST, viewer: { ...POST.viewer, reposted: true } };
-    binders.post(reposted, item).onShare();
+    binders.post(reposted, item).onShare?.();
     expect(extrasOf(log[0]).onRepost).toBeNull();
   });
 

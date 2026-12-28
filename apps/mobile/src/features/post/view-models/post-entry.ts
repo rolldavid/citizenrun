@@ -3,6 +3,7 @@ import type { PostView } from '@citizenrun/shared';
 import { publicPageUrl } from '@/lib/navigation';
 import type { ItemMenu, PostEntry } from '@/lib/view-models/common.types';
 import { userHref } from '@/lib/view-models/user-href';
+import { isSharedOut } from '@/lib/share-target';
 import type { ShareRequest } from '@/platform/share';
 
 /** The share menu's request for a post: its public page and the author's handle as a data name. */
@@ -31,9 +32,11 @@ export function buildPostEntry(
     onOpenComments: () => {
       ctx.onOpenComments(post.id);
     },
-    onShare: () => {
-      ctx.onShare(post);
-    },
+    onShare: isSharedOut(post)
+      ? null
+      : () => {
+          ctx.onShare(post);
+        },
     menu: ctx.menu,
     itemKey: `post:${post.id}`,
   };

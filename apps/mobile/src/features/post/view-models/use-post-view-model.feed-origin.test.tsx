@@ -188,7 +188,7 @@ describe('the post page opened from a feed item', () => {
   it('shares with the origin', async () => {
     const hook = await loaded({ fromFeed: true });
     act(() => {
-      dataOf(hook.result.current).entry.onShare();
+      dataOf(hook.result.current).entry.onShare?.();
     });
     await waitFor(() => {
       expect(dataOf(hook.result.current).shareMenu.open).toBe(true);

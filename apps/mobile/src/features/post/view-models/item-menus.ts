@@ -1,6 +1,7 @@
 import type { CommentView, PostView } from '@citizenrun/shared';
 
 import type { ItemMenu } from '@/lib/view-models/common.types';
+import { isSharedOut } from '@/lib/share-target';
 
 const NOTHING: ItemMenu = {
   onShare: null,
@@ -13,7 +14,8 @@ const NOTHING: ItemMenu = {
 };
 
 /**
- * A post's menu: Share while the post is live (anyone else gets 404 otherwise);
+ * A post's menu: Share while the post is live (anyone else gets 404 otherwise) and what it shares is
+ * neither held nor gone;
  * the author deletes and never reports or blocks; another signed-in viewer reports, blocks and
  * removes a tag of their own account; a visitor only shares.
  */
@@ -28,7 +30,7 @@ export function postMenu(
     onDelete: () => void;
   },
 ): ItemMenu {
-  const onShare = post.status === 'live' ? ctx.onShare : null;
+  const onShare = post.status === 'live' && !isSharedOut(post) ? ctx.onShare : null;
   const { viewerId } = ctx;
   if (viewerId === null) return { ...NOTHING, onShare };
   if (post.viewer.isAuthor || post.author.id === viewerId) {
