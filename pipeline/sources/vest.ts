@@ -11,7 +11,14 @@ import type { RunContext } from '../lib/runner.ts';
 import { multiPolygonToWkb, toHex } from '../lib/wkb.ts';
 import type { Position } from '../lib/wkb.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
-import { datasetTempFile, ensureDatasetFile, readEditionRecord } from './dataset.ts';
+import {
+  EDITION_FILES_DIR,
+  EDITION_RECORD_FILE,
+  datasetTempFile,
+  ensureDatasetFile,
+  readEditionRecord,
+  rememberEditionRecord,
+} from './dataset.ts';
 
 export const SOURCE_IDS = ['vest'] as const;
 
@@ -529,36 +536,10 @@ function errorText(error: unknown): string {
   return (error instanceof Error ? error.message : 'unknown error').slice(0, DETAIL_CHARS);
 }
 
-/**
- * The state's VEST precincts: found through the dataset's metadata, downloaded (or confirmed)
- * through ensureDatasetFile, checked (zip signature and MD5), and read with mapshaper in WGS84 from
- * the file's `.prj`.
- */
-export async function loadVestState(ctx: RunContext, state: string): Promise<VestState> {
-  let release: DataverseRelease;
-  try {
-    release = await dataverseRelease(ctx, VEST_DOI);
-  } catch (error) {
-    if (error instanceof DataverseRequestError) {
-      return { status: 'failed', detail: `metadata:${error.reason}` };
-    }
-    throw error;
-  }
-  const wanted = vestFileName(state);
-  const file = release.files.find((entry) => storedName(entry) === wanted);
-  if (file === undefined) {
-    return { status: 'not_found', detail: `no_file:${wanted}` };
-  }
-  const got = await downloadDataverseFile(ctx, {
-    dataset: VEST_DATASET,
-    release,
-    file,
-    looksRight: isZip,
-  });
-  if (got.status !== 'ok') {
-    return got;
-  }
-  const temp = await datasetTempFile(ctx, got.key, '.zip');
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+async function readVestZip(ctx: RunContext, key: string, edition: string): Promise<VestState> {
+  const temp = await datasetTempFile(ctx, key, '.zip');
   let json: unknown;
   try {
     const parts = await shapefileInputs(temp.path);
@@ -582,5 +563,105 @@ export async function loadVestState(ctx: RunContext, state: string): Promise<Ves
     await temp.remove();
   }
   const read = vestFromFeatures(geoJsonFeatures(json));
-  return read.status === 'ok' ? { ...read, edition: got.edition } : read;
+  return read.status === 'ok' ? { ...read, edition } : read;
+}
+
+/**
+ * Falls back to the newest already-stored VEST edition in the bucket for `state` when the Harvard
+ * Dataverse metadata or file host does not answer.
+ */
+async function loadStoredVestState(
+  ctx: RunContext,
+  state: string,
+  reason: string,
+): Promise<VestState | null> {
+  const wanted = vestFileName(state);
+  const prefix = `${bucketKeys.datasetsRoot()}${VEST_DATASET}/`;
+  const editions = new Set<string>();
+  for await (const obj of ctx.bucket.list(prefix)) {
+    const rest = obj.key.slice(prefix.length);
+    const slash = rest.indexOf('/');
+    if (slash <= 0) continue;
+    const edition = rest.slice(0, slash);
+    const rel = rest.slice(slash + 1);
+    if (
+      rel === EDITION_RECORD_FILE ||
+      rel.startsWith(`${EDITION_FILES_DIR}/`) ||
+      rel.includes('/')
+    ) {
+      continue;
+    }
+    if (rel === wanted) {
+      editions.add(edition);
+    }
+  }
+  const ordered = [...editions].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  for (const edition of ordered) {
+    const key = bucketKeys.dataset(VEST_DATASET, edition, wanted);
+    const info = await ctx.bucket.head(key);
+    if (info === null) continue;
+    if (!isZip(await headOf(ctx, key))) continue;
+    const record = await readEditionRecord(ctx, VEST_DATASET, edition);
+    if (record === null) {
+      rememberEditionRecord(ctx, {
+        dataset: VEST_DATASET,
+        edition,
+        downloaded_on: ISO_DATE.test(edition)
+          ? edition
+          : info.lastModified.toISOString().slice(0, 10),
+        source_url: VEST_SOURCE_URL,
+        seeded: false,
+        files: [],
+      });
+    }
+    const read = await readVestZip(ctx, key, edition);
+    if (read.status !== 'ok') continue;
+    ctx.log.warn('vest.stored_edition_fallback', {
+      dataset: VEST_DATASET,
+      edition,
+      state,
+      reason,
+    });
+    return read;
+  }
+  return null;
+}
+
+/**
+ * The state's VEST precincts: found through the dataset's metadata, downloaded (or confirmed)
+ * through ensureDatasetFile, checked (zip signature and MD5), and read with mapshaper in WGS84 from
+ * the file's `.prj`. Falls back to the newest stored edition in the bucket when Dataverse does not
+ * answer.
+ */
+export async function loadVestState(ctx: RunContext, state: string): Promise<VestState> {
+  let release: DataverseRelease;
+  try {
+    release = await dataverseRelease(ctx, VEST_DOI);
+  } catch (error) {
+    if (error instanceof DataverseRequestError) {
+      const stored = await loadStoredVestState(ctx, state, `metadata:${error.reason}`);
+      if (stored !== null) return stored;
+      return { status: 'failed', detail: `metadata:${error.reason}` };
+    }
+    throw error;
+  }
+  const wanted = vestFileName(state);
+  const file = release.files.find((entry) => storedName(entry) === wanted);
+  if (file === undefined) {
+    return { status: 'not_found', detail: `no_file:${wanted}` };
+  }
+  const got = await downloadDataverseFile(ctx, {
+    dataset: VEST_DATASET,
+    release,
+    file,
+    looksRight: isZip,
+  });
+  if (got.status !== 'ok') {
+    if (got.status === 'failed') {
+      const stored = await loadStoredVestState(ctx, state, got.detail);
+      if (stored !== null) return stored;
+    }
+    return got;
+  }
+  return readVestZip(ctx, got.key, got.edition);
 }

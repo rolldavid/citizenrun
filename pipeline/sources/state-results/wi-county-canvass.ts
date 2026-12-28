@@ -1951,14 +1951,29 @@ export const wiCountyCanvassResults: StateResultsSource = {
 
   async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
     const countyRef = wiCountyFromStored(stored);
-    const parsed = await parseWiCountyCanvassDocument(raw, {
-      county: countyRef?.county ?? null,
-      fips: countyRef?.fips ?? null,
-    });
+    const countyLabel =
+      countyRef !== null
+        ? `${countyRef.fips} (${countyRef.county})`
+        : (stored.objectKey.split('/').at(-1) ?? stored.objectKey);
+    let parsed: WiCanvassParseResult;
+    try {
+      parsed = await parseWiCountyCanvassDocument(raw, {
+        county: countyRef?.county ?? null,
+        fips: countyRef?.fips ?? null,
+      });
+    } catch (error) {
+      if (error instanceof ResultsFormatError) {
+        throw new ResultsFormatError(
+          WI_CANVASS_SOURCE_ID,
+          `Wisconsin county canvass ${countyLabel} failed: ${error.message}`,
+        );
+      }
+      throw error;
+    }
     if (parsed.status !== 'ok' || !parsed.official) {
       throw new ResultsFormatError(
         WI_CANVASS_SOURCE_ID,
-        `Wisconsin county canvass rejected (${parsed.status}: ${parsed.reason})`,
+        `Wisconsin county canvass ${countyLabel} rejected (${parsed.status}: ${parsed.reason})`,
       );
     }
     return parsed.tallies;

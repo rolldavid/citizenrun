@@ -3,6 +3,10 @@
 // replaces a stale sourced holder only when a cited term-start rule exists, handover has arrived,
 // the sourced term ended, and the sourced evidence predates handover. Pure.
 import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
+import {
+  AR_MUNICIPAL_RUNOFF_OFFICE_TYPES,
+  meetsRunoffThreshold,
+} from '../../sources/state-results/aggregate.ts';
 import { alSeatTermYearsForOffice } from '../../sources/state-results/al-seats-and-cycles.ts';
 import { mnCityTermYearsForOffice } from '../../sources/state-results/mn-city-terms.ts';
 import {
@@ -209,11 +213,7 @@ const AR_COUNTY_RUNOFF_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 /** Arkansas municipal office types subject to the majority or 40%-with-20-point-lead runoff rule (Ark. Code § 7-5-106). */
-const AR_MUNICIPAL_RUNOFF_TYPES: ReadonlySet<string> = new Set([
-  'mayor',
-  'city-council',
-  'city-officer',
-]);
+const AR_MUNICIPAL_RUNOFF_TYPES: ReadonlySet<string> = AR_MUNICIPAL_RUNOFF_OFFICE_TYPES;
 
 /**
  * True when an Arkansas local November general election leader fell below the statutory threshold
@@ -254,17 +254,11 @@ export function requiresArkansasLocalRunoff(
   }
   const totalVotes =
     result.total_votes ?? candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
-  if (totalVotes <= 0) return true;
-  if (top.votes * 2 > totalVotes) return false;
-  if (isMunicipal) {
-    const runnerUpVotes = candidates
-      .filter((candidate) => candidate !== top)
-      .reduce((max, candidate) => Math.max(max, candidate.votes), 0);
-    const hasFortyPercent = top.votes * 5 >= totalVotes * 2;
-    const hasTwentyPointLead = (top.votes - runnerUpVotes) * 5 >= totalVotes;
-    if (hasFortyPercent && hasTwentyPointLead) return false;
-  }
-  return true;
+  const runnerUpVotes = candidates
+    .filter((candidate) => candidate !== top)
+    .reduce((max, candidate) => Math.max(max, candidate.votes), 0);
+  const rule = isMunicipal ? 'ar_municipal_40_20' : 'strict_majority';
+  return !meetsRunoffThreshold(rule, top.votes, runnerUpVotes, totalVotes);
 }
 
 function partyResultKindRank(kind: BResult['kind']): number {

@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import mapshaper from 'mapshaper';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
 import { storedZip } from '../lib/zip.fixtures.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import { readDbfBytes } from './tiger.ts';
@@ -287,11 +289,36 @@ describe('the body check', () => {
     });
   });
 
-  it('metadata that cannot be read fails the state', async () => {
+  it('metadata that cannot be read fails the state when no stored edition exists', async () => {
     const { ctx } = scriptedRun(() => ({ kind: 'challenge', status: 403 }));
     expect(await loadVestState(ctx, 'DC')).toEqual({
       status: 'failed',
       detail: 'metadata:challenge',
     });
+  });
+
+  it('falls back to a stored VEST edition when Harvard Dataverse refuses the request', async () => {
+    const zip = await fixtureShapefile(true);
+    const { ctx, bucket } = scriptedRun(() => ({ kind: 'challenge', status: 403 }));
+    const captured = captureLogger();
+    const ctxWithLog = { ...ctx, log: captured.log };
+    await bucket.putBytes(
+      bucketKeys.dataset('vest', '2026-10-03', 'dc_2020.zip'),
+      zip,
+      'application/zip',
+    );
+    const state = await loadVestState(ctxWithLog, 'DC');
+    if (state.status !== 'ok') throw new Error(`${state.status}: ${state.detail}`);
+    expect(state.edition).toBe('2026-10-03');
+    expect(state.totals).toEqual({ dem: 105, rep: 95 });
+    expect(
+      captured.lines.some(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'vest.stored_edition_fallback' &&
+          line.parsed['edition'] === '2026-10-03' &&
+          line.parsed['state'] === 'DC',
+      ),
+    ).toBe(true);
   });
 });
