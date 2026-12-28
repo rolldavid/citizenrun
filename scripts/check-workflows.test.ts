@@ -9,6 +9,7 @@ import {
   EAS_WORKFLOW_FILE,
   PERF_WORKFLOW_FILE,
   checkActionText,
+  checkEasPlan,
   checkEasProfiles,
   checkPerfDispatch,
   checkWorkflowText,
@@ -459,16 +460,8 @@ describe('the repository', () => {
   });
 });
 
-const GUARD_STEP = [
-  '      - name: Closed-test builds are Android only',
-  "        if: inputs.profile == 'closed-test'",
-  '        env:',
-  '          PLATFORM: ${{ inputs.platform }}',
-  '        run: test "$PLATFORM" = android || { echo "closed-test builds Android only"; exit 1; }',
-];
-
-/** An eas.yml with the given profile options, and the Android-only guard unless `guard` is false. */
-function easWorkflow(options: readonly string[] = EAS_DISPATCH_PROFILES, guard = true): string {
+/** An eas.yml with the given profile options. */
+function easWorkflow(options: readonly string[] = EAS_DISPATCH_PROFILES): string {
   return [
     'name: eas',
     'on:',
@@ -488,7 +481,6 @@ function easWorkflow(options: readonly string[] = EAS_DISPATCH_PROFILES, guard =
     '    timeout-minutes: 20',
     '    steps:',
     CHECKOUT,
-    ...(guard ? GUARD_STEP : []),
     '      - name: Start the EAS build',
     '        run: eas build --profile "$PROFILE" --platform "$PLATFORM" --non-interactive --no-wait',
     '',
@@ -560,6 +552,57 @@ function closedTest(profiles: Profiles): Record<string, unknown> {
   }
   return profile;
 }
+
+describe('checkEasPlan', () => {
+  const text = readFileSync(join(repoRoot(), EAS_WORKFLOW_FILE), 'utf8');
+  const changed = (from: string, to: string): string => {
+    expect(text).toContain(from);
+    return text.replace(from, to);
+  };
+
+  it("the repository's workflow builds only what was planned", () => {
+    expect(checkEasPlan(text)).toEqual([]);
+  });
+
+  it('a way round the plan fails', () => {
+    const cases: Record<string, string> = {
+      'no plan': changed('run: node scripts/release/plan-build.ts', 'run: echo planned'),
+      'a plan with an environment': changed('  plan:\n', '  plan:\n    environment: production\n'),
+      'a plan with a secret': changed(
+        '          REF: ${{ github.ref }}\n',
+        '          REF: ${{ github.ref }}\n          TOKEN: ${{ secrets.EXPO_TOKEN }}\n',
+      ),
+      'a plan whose refusal is passed over': changed(
+        '      - id: plan\n',
+        '      - id: plan\n        continue-on-error: true\n',
+      ),
+      'a job that does not need the plan': changed('    needs: plan\n', ''),
+      'a job that runs after a refusal': changed(
+        '    needs: plan\n',
+        '    needs: plan\n    if: always()\n',
+      ),
+      'an environment of its own': changed(
+        'environment: ${{ needs.plan.outputs.environment }}',
+        'environment: production',
+      ),
+      'the profile of the request': changed(
+        'PROFILE: ${{ needs.plan.outputs.profile }}',
+        'PROFILE: ${{ inputs.profile }}',
+      ),
+      'no second look': changed(
+        '      - name: Check that the plan still holds\n',
+        '      - name: Check that the plan still holds\n        if: false\n',
+      ),
+    };
+    for (const [name, workflowText] of Object.entries(cases)) {
+      expect(rules(checkEasPlan(workflowText)), name).toContain('eas-plan');
+    }
+  });
+
+  it('an empty file fails', () => {
+    expect(rules(checkEasPlan(''))).toEqual(['eas-plan']);
+  });
+});
 
 describe('checkEasProfiles', () => {
   it('eas profiles match the build profiles', () => {
@@ -653,18 +696,6 @@ describe('checkEasProfiles', () => {
     );
     expect(violations).toHaveLength(1);
     expect(violations[0]?.message).not.toContain('staging');
-  });
-
-  it('the Android-only guard is required', () => {
-    const violations = checkEasProfiles(easWorkflow(EAS_DISPATCH_PROFILES, false), easJson());
-    expect(violations).toHaveLength(1);
-    expect(violations[0]).toMatchObject({ file: EAS_WORKFLOW_FILE, rule: 'eas-profiles' });
-  });
-
-  it('a guard without an if naming closed-test does not count', () => {
-    const unguarded = easWorkflow().replace("        if: inputs.profile == 'closed-test'\n", '');
-    expect(unguarded).not.toContain("if: inputs.profile == 'closed-test'");
-    expect(rules(checkEasProfiles(unguarded, easJson()))).toEqual(['eas-profiles']);
   });
 
   it('invalid JSON is a violation', () => {

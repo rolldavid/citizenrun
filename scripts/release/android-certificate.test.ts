@@ -87,21 +87,24 @@ describe('the Android certificate check', () => {
 });
 
 describe('eas.yml', () => {
-  type Step = { name?: string; if?: string; run?: string };
-  const workflow = parse(readFileSync(join(repoRoot(), '.github/workflows/eas.yml'), 'utf8')) as {
-    jobs: { build: { steps: Step[] } };
+  type Step = { id?: string; if?: string; run?: string; 'continue-on-error'?: unknown };
+  const { jobs } = parse(readFileSync(join(repoRoot(), '.github/workflows/eas.yml'), 'utf8')) as {
+    jobs: Record<'plan' | 'build', { needs?: unknown; if?: unknown; steps: Step[] }>;
   }; // the shape the assertions below check
 
   it('checks the certificate before a production Android build, and before no other', () => {
-    const { steps } = workflow.jobs.build;
+    const { steps } = jobs.plan;
+    const plan = steps.findIndex((step) => step.id === 'plan');
     const check = steps.findIndex((step) => step.run?.includes('android-certificate.ts') === true);
-    const build = steps.findIndex((step) => step.run?.includes('eas build') === true);
-    expect(check).toBeGreaterThan(-1);
-    expect(check).toBeLessThan(build);
-    // A dispatch names its profile and platform; a version tag builds production for both platforms.
-    // The closed test is another profile: its first upload is what gives the app its Play certificate.
-    expect(steps[check]?.if).toBe(
-      "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (inputs.profile == 'production' && inputs.platform != 'ios')",
-    );
+    expect(plan).toBeGreaterThan(-1);
+    expect(check).toBeGreaterThan(plan);
+    // The plan asks for the check for production builds that hold Android, and for no other: the
+    // closed test's first upload is what gives the app its Play certificate (plan-build.test.ts).
+    expect(steps[check]?.if).toBe("steps.plan.outputs.certificate == 'true'");
+    expect(steps[check]).not.toHaveProperty('continue-on-error');
+    // A failed check fails the job, and the job that asks for the build needs it.
+    expect(jobs.build.needs).toBe('plan');
+    expect(jobs.build).not.toHaveProperty('if');
+    expect(jobs.build.steps.some((step) => step.run?.startsWith('eas build') === true)).toBe(true);
   });
 });

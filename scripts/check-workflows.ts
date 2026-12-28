@@ -1,6 +1,7 @@
 // Checks every workflow under .github/workflows/ and every composite action under .github/actions/
 // against the rules for a public repository's CI (CTL-25; D-114, D-115), and that eas.yml and
-// apps/mobile/eas.json agree on the build profiles (rule eas-profiles):
+// apps/mobile/eas.json agree on the build profiles (rule eas-profiles) and that no build is asked for
+// outside the release plan (rule eas-plan):
 //   pnpm exec tsx scripts/check-workflows.ts
 // Prints one line per violation and exits 1, or prints the number of files checked and exits 0.
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
@@ -518,7 +519,11 @@ export const CLOSED_TEST_PROFILE = {
   android: { buildType: 'app-bundle' },
 } as const;
 
-const CLOSED_TEST_GUARD = 'closed-test builds Android only';
+const PLAN_COMMAND = 'node scripts/release/plan-build.ts';
+const PLAN_ENVIRONMENT = '${{ needs.plan.outputs.environment }}';
+// A condition with one of these runs a job although a job it needs was refused.
+const RUNS_ANYWAY = /\b(?:always|cancelled|failure)\s*\(/;
+const BUILD_CALL = /\beas\s+build(?:\s|$)/;
 
 /**
  * The first key path at which `actual` differs from `expected`: a missing or different key in
@@ -545,18 +550,78 @@ function firstDifference(expected: unknown, actual: unknown, path: string): stri
   return extra === undefined ? null : at(extra);
 }
 
-/** The steps of every job of a parsed workflow. */
-function workflowSteps(workflow: YamlMap): YamlMap[] {
-  const jobs = isMap(workflow.jobs) ? Object.values(workflow.jobs) : [];
-  return jobs.flatMap((job) =>
-    isMap(job) && Array.isArray(job.steps) ? job.steps.filter((step) => isMap(step)) : [],
-  );
+function stepsOf(job: unknown): YamlMap[] {
+  return isMap(job) && Array.isArray(job.steps) ? job.steps.filter((step) => isMap(step)) : [];
 }
 
 /**
- * The rule `eas-profiles`: eas.yml dispatches exactly the build profiles it should, refuses a
- * closed-test build for any platform but Android, and eas.json has a profile for every dispatch
- * option with `closed-test` exactly as the contract writes it.
+ * The rule `eas-plan`: eas.yml's job `plan` runs the release plan with no environment and no secret;
+ * every other job needs it, takes its environment from it and cannot run after a refusal; and a step
+ * that asks for a build takes the profile and the platform from the plan, after planning once more.
+ */
+export function checkEasPlan(workflowText: string): Violation[] {
+  const violations: Violation[] = [];
+  const add = (message: string): void => {
+    violations.push({ file: EAS_WORKFLOW_FILE, rule: 'eas-plan', message });
+  };
+  const parsed = parseYaml(workflowText);
+  const workflow = parsed.ok && isMap(parsed.value) ? parsed.value : {};
+  const jobs = isMap(workflow.jobs) ? workflow.jobs : {};
+  const isPlanStep = (step: YamlMap): boolean =>
+    step.run === PLAN_COMMAND && step['continue-on-error'] === undefined && step.if === undefined;
+
+  const plan = jobs.plan;
+  if (!isMap(plan) || !stepsOf(plan).some(isPlanStep)) {
+    add(`no job plan runs "${PLAN_COMMAND}"`);
+  } else {
+    if (plan.environment !== undefined || secretNames(plan).length > 0) {
+      add('job plan may have no environment and no secret');
+    }
+    if (plan['continue-on-error'] !== undefined) {
+      add('job plan may not go on after an error');
+    }
+  }
+  if (secretNames(workflow.env).length > 0) {
+    add('the workflow env may hold no secret');
+  }
+  for (const [id, job] of Object.entries(jobs)) {
+    if (id === 'plan' || !isMap(job)) {
+      continue;
+    }
+    if (!needsOf(job).includes('plan')) {
+      add(`job ${id} does not need plan`);
+    }
+    if (typeof job.if === 'string' && RUNS_ANYWAY.test(job.if)) {
+      add(`job ${id} can run after a refusal`);
+    }
+    if (job.environment !== undefined && job.environment !== PLAN_ENVIRONMENT) {
+      add(`job ${id} does not take its environment from the plan`);
+    }
+    const steps = stepsOf(job);
+    const planned = steps.findIndex(isPlanStep);
+    for (const [at, step] of steps.entries()) {
+      if (typeof step.run !== 'string' || !BUILD_CALL.test(step.run)) {
+        continue;
+      }
+      if (planned === -1 || planned > at) {
+        add(`job ${id} asks for a build without planning it once more`);
+      }
+      const env = isMap(step.env) ? step.env : {};
+      if (
+        env.PROFILE !== '${{ needs.plan.outputs.profile }}' ||
+        env.PLATFORM !== '${{ needs.plan.outputs.platform }}' ||
+        !step.run.includes('--profile "$PROFILE" --platform "$PLATFORM"')
+      ) {
+        add(`job ${id} asks for a build other than the planned one`);
+      }
+    }
+  }
+  return violations;
+}
+
+/**
+ * The rule `eas-profiles`: eas.yml dispatches exactly the build profiles it should, and eas.json has
+ * a profile for every dispatch option with `closed-test` exactly as the contract writes it.
  */
 export function checkEasProfiles(workflowText: string, easJsonText: string): Violation[] {
   const violations: Violation[] = [];
@@ -590,16 +655,6 @@ export function checkEasProfiles(workflowText: string, easJsonText: string): Vio
         EAS_WORKFLOW_FILE,
         `workflow_dispatch profile options must be exactly ${EAS_DISPATCH_PROFILES.join(', ')}`,
       );
-    }
-    const guarded = workflowSteps(workflow).some(
-      (step) =>
-        typeof step.run === 'string' &&
-        step.run.includes(CLOSED_TEST_GUARD) &&
-        typeof step.if === 'string' &&
-        step.if.includes('closed-test'),
-    );
-    if (!guarded) {
-      add(EAS_WORKFLOW_FILE, `no step under an if naming closed-test runs "${CLOSED_TEST_GUARD}"`);
     }
   }
 
@@ -711,6 +766,7 @@ function main(): number {
       .filter((file) => basename(file) === 'ci.yml')
       .flatMap((file) => checkCiJobs(file, readFileSync(join(root, file), 'utf8'))),
     ...checkEasProfiles(readOrEmpty(EAS_WORKFLOW_FILE), readOrEmpty(EAS_JSON_FILE)),
+    ...checkEasPlan(readOrEmpty(EAS_WORKFLOW_FILE)),
     ...checkPerfDispatch(readOrEmpty(PERF_WORKFLOW_FILE)),
   ];
   for (const { file, rule, message: detail } of violations) {
