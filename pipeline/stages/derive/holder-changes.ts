@@ -178,9 +178,9 @@ export function prepareVerifiedHolderChanges(input: {
 
     if (entry.kind === 'vacancy') {
       if (office.seats === 1) {
-        if (office.seats === 1 && isSupersededByFreshSourced(currentSourced, entry.effective_on)) {
-      continue;
-    }
+        if (isSupersededByFreshSourced(currentSourced, entry.effective_on)) {
+          continue;
+        }
         vacantOffices.add(office.slug);
         const prior = supersedeCutoffByOffice.get(office.slug);
         if (prior === undefined || entry.effective_on > prior) {
