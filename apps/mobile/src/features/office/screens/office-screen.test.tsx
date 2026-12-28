@@ -432,7 +432,7 @@ describe('OfficeScreenView', () => {
   it('Run cannot be taken', () => {
     const reasons = [
       ['officeClosed', 'Filing closed'],
-      ['officeNoElection', 'Date not known yet'],
+      ['officeNoElection', 'No date yet'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
       ['officeEnded', 'Government ended'],

@@ -523,7 +523,7 @@ describe('ActionRow', () => {
         RunIdle: { state: 'idle' },
         Running: { state: 'running' },
         UnavailableClosed: { state: 'unavailable', label: 'Filing closed' },
-        UnavailableNoElection: { state: 'unavailable', label: 'Date not known yet' },
+        UnavailableNoElection: { state: 'unavailable', label: 'No date yet' },
         UnavailablePlaceholder: { state: 'unavailable', label: 'No filing details yet' },
       } as const;
       for (const [suffix, run] of Object.entries(runs)) {
@@ -706,7 +706,7 @@ describe('ActionRow', () => {
   it('unavailable says why', () => {
     const reasons = {
       UnavailableClosed: 'Filing closed',
-      UnavailableNoElection: 'Date not known yet',
+      UnavailableNoElection: 'No date yet',
       UnavailablePlaceholder: 'No filing details yet',
     } as const;
     for (const prefix of ['row', 'sticky', 'stacked'] as const) {
