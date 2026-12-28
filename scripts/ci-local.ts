@@ -299,7 +299,7 @@ export function hostedSmokeEnv(databaseUrl: string): Record<string, string> {
     ...SMOKE_ENV,
     APP_ENV: 'staging',
     DATABASE_URL: databaseUrl,
-    PUBLIC_URL: `https://${BRAND.variants.staging.host ?? 'staging.example.test'}`,
+    PUBLIC_URL: `https://${BRAND.variants.staging.host}`,
     CLIENT_IP_HEADER: 'x-real-ip',
     RESEND_API_KEY: 're_fixture_0000000000',
     EMAIL_FROM: 'Test <test@example.test>',
