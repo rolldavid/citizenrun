@@ -516,9 +516,12 @@ describe('Arizona statute pass, statewide', () => {
       expect(rule?.citation, key).toBe('Ariz. Const. art. 5, sec. 1(A)');
       expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-04');
     }
-    // No section read states when a legislator's, the Mine Inspector's or a commissioner's term
-    // begins (art. 4, pt. 2, secs. 3 and 21; 41-1101; art. 19; art. 15, sec. 1), so none has one.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // A.R.S. § 41-1101(A): legislators take office on the second Monday of January (11 Jan 2027).
+    expect(
+      merged.template.template.legislature.map((c) =>
+        c.term_start === null ? null : termStartDate(c.term_start.value, 2026),
+      ),
+    ).toEqual(['2027-01-11', '2027-01-11']);
     expect(entry('state-mine-inspector').term_start).toBeNull();
     expect(entry('corporation-commission').term_start).toBeNull();
   });

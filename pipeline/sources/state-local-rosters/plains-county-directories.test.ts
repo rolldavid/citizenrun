@@ -67,6 +67,7 @@ function makeEntry(
     expected_kinds: overrides.expected_kinds ?? ['township'],
     county_board: null,
     column_split: false,
+    title_after_name: false,
     name_order: 'first_last',
     max_bytes: null,
     notes: null,
@@ -398,7 +399,7 @@ describe('Kansas clerk handover and Dakota meeting handover guards', () => {
     );
   });
 
-  it('holds pre-March-2026 Dakota clerks and treasurers without per-row terms while retaining supervisors', () => {
+  it('holds pre-March-2026 Dakota clerks, treasurers, and supervisors without per-row terms while retaining explicit future terms', () => {
     expect(
       isHeldByDakotaMeetingTurnover({
         state: 'ND',
@@ -415,6 +416,16 @@ describe('Kansas clerk handover and Dakota meeting handover guards', () => {
         officeTitle: 'Supervisor',
         readOn: '2026-12-27',
         editionDate: '2025-11-13',
+      }),
+    ).toBe(true);
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Supervisor',
+        readOn: '2026-12-27',
+        editionDate: '2025-11-13',
+        termEnd: '2027-03',
       }),
     ).toBe(false);
     expect(
@@ -670,5 +681,50 @@ describe('reusable plains layout parsers', () => {
       'Mayor:Chris Soiseth',
       'Council Member:Scott Boyer',
     ]);
+  });
+
+  it('holds Dakota township supervisors too when the list predates the last March meeting and prints no future term end', () => {
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'SD',
+        unitKind: 'township',
+        officeTitle: 'Supervisor',
+        readOn: '2026-12-28',
+        editionDate: '2024-04-30',
+        termEnd: null,
+      }),
+    ).toBe(true);
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Supervisor',
+        readOn: '2026-12-28',
+        editionDate: '2024-03',
+        termEnd: null,
+      }),
+    ).toBe(true);
+    // An explicit term end after the March 2026 meeting stays current.
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'SD',
+        unitKind: 'township',
+        officeTitle: 'Supervisor',
+        readOn: '2026-12-28',
+        editionDate: '2024-04-30',
+        termEnd: '2027-03',
+      }),
+    ).toBe(false);
+    // A post-March-2026 edition stays current before the March 2027 meeting.
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'SD',
+        unitKind: 'township',
+        officeTitle: 'Supervisor',
+        readOn: '2026-12-28',
+        editionDate: '2026-04',
+        termEnd: null,
+      }),
+    ).toBe(false);
   });
 });

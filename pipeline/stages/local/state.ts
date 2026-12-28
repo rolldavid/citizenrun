@@ -558,6 +558,9 @@ export const StoredDirectoriesSchema = z.strictObject({
 });
 export type StoredDirectories = z.infer<typeof StoredDirectoriesSchema>;
 
+/** Maximum member/home page URLs kept per candidate site entry. */
+export const MAX_SITE_CANDIDATE_PAGES = 12;
+
 /** A unit's candidate sites from the rosters, for governing-body discovery, by unit key. */
 export const SiteCandidatesSchema = z.record(
   z.string().regex(/^census:\d{6}$/),
@@ -568,7 +571,7 @@ export const SiteCandidatesSchema = z.record(
         found_via: z.literal('state_directory'),
         pages: z
           .array(z.strictObject({ url: SafeUrlSchema, role: z.enum(['home', 'members']) }))
-          .max(4)
+          .max(MAX_SITE_CANDIDATE_PAGES)
           .optional(),
       }),
     )

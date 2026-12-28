@@ -383,7 +383,7 @@ describe('mn-sos-results source', () => {
       state: 'MN',
       resolver: 'inventory',
       severalPerDate: true,
-      parserVersion: 6,
+      parserVersion: 7,
     });
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'MN', results_host: true });
@@ -881,5 +881,153 @@ describe('mn-sos-results void township officer elections (Minn. Stat. 367.34 / 3
     expect(byDate('2024-11-05')).toHaveLength(18);
     expect(byDate('2026-11-03')).toHaveLength(26);
     expect(MN_VERIFIED_VOID_TOWNSHIP_CONTESTS).toHaveLength(58);
+  });
+
+  it('parses localprct.txt by summing precincts before winner selection, holds write-in leads and ties, and deduplicates against summary files', async () => {
+    const syntheticLocalPrct = [
+      // Multi-precinct mayor race: Candidate Alpha leads precinct 0005 (600 vs 200),
+      // but Candidate Beta leads precincts 0010 and 0015 (150 vs 500 and 100 vs 400) -> Beta wins 1100 to 850.
+      'MN;55;0005;1001;Mayor (Rochester);54880;1001;Avery Alpha;;;NP;1;1;600;75.00;800',
+      'MN;55;0005;1001;Mayor (Rochester);54880;1002;Jordan Beta;;;NP;1;1;200;25.00;800',
+      'MN;55;0010;1001;Mayor (Rochester);54880;1001;Avery Alpha;;;NP;1;1;150;23.08;650',
+      'MN;55;0010;1001;Mayor (Rochester);54880;1002;Jordan Beta;;;NP;1;1;500;76.92;650',
+      'MN;55;0015;1001;Mayor (Rochester);54880;1001;Avery Alpha;;;NP;1;1;100;20.00;500',
+      'MN;55;0015;1001;Mayor (Rochester);54880;1002;Jordan Beta;;;NP;1;1;400;80.00;500',
+      // Exact tie summed across two counties (Anoka 02 + Ramsey 62): 700+701=1401 vs 701+700=1401
+      'MN;02;0005;1001;Mayor (Spring Lake Park);61996;1001;Morgan Gamma;;;NP;1;1;700;49.96;1401',
+      'MN;02;0005;1001;Mayor (Spring Lake Park);61996;1002;Riley Delta;;;NP;1;1;701;50.04;1401',
+      'MN;62;0010;1001;Mayor (Spring Lake Park);61996;1001;Morgan Gamma;;;NP;1;1;701;50.04;1401',
+      'MN;62;0010;1001;Mayor (Spring Lake Park);61996;1002;Riley Delta;;;NP;1;1;700;49.96;1401',
+      // Write-in-led contest: unnamed write-ins outvote the only named candidate
+      'MN;43;0005;1001;Mayor (Fixture Hamlet);99001;1001;Taylor Epsilon;;;NP;1;1;12;20.00;60',
+      'MN;43;0005;1001;Mayor (Fixture Hamlet);99001;9999;WRITE-IN**;;;WI;1;1;48;80.00;60',
+      // Special election for unexpired remainder of term
+      'MN;19;0005;1001;Special Election for Mayor (Farmington);20618;1001;Casey Zeta;;;NP;1;1;950;100.00;950',
+    ].join('\n');
+
+    const storedLocalPrct = {
+      date: '2026-11-03',
+      objectKey: 'owner-saves/mn/u-00000000-0000-4000-8000-000000000001.txt',
+      url: 'https://electionresultsfiles.sos.mn.gov/20261103/localprct.txt',
+      sha256: 'c'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-22T20:00:00.000Z',
+    };
+
+    const tallies =
+      (await SOURCE.parseStored?.(storedLocalPrct, new TextEncoder().encode(syntheticLocalPrct))) ??
+      [];
+    expect(tallies).toHaveLength(4);
+
+    // 1. Multi-precinct sum: Jordan Beta wins 1100 to 850.
+    const rochester = tallies.find((t) => t.contestName === 'Mayor (Rochester)');
+    expect(rochester).toBeDefined();
+    if (rochester === undefined) throw new Error('missing Rochester mayor tally');
+    expect(rochester.unitCode).toBe('54880');
+    const rochesterResult = tallyToResult({
+      tally: rochester,
+      officeSlug: 'mn-rochester-city-mayor',
+      officeTypeId: 'mayor',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: resolveContestMagnitude({
+        tally: rochester,
+        seatsUpNext: 1,
+        officeSeats: 1,
+      }),
+      officeSeats: 1,
+      electionKey: 'mn-rochester-city-mayor|2026-11-03|general|',
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: storedLocalPrct.url,
+      checkedAt: '2026-12-28T00:00:00.000Z',
+    });
+    expect('skipped' in rochesterResult).toBe(false);
+    if (!('skipped' in rochesterResult)) {
+      const winner = rochesterResult.candidates?.find((c) => c.winner);
+      expect(winner).toMatchObject({ name: 'Jordan Beta', votes: 1100, winner: true });
+    }
+
+    // 2. Tie after summing across both counties: skipped, nobody seated.
+    const slp = tallies.find((t) => t.contestName === 'Mayor (Spring Lake Park)');
+    expect(slp).toBeDefined();
+    if (slp === undefined) throw new Error('missing Spring Lake Park mayor tally');
+    expect(mnContestWinners(slp)).toMatchObject({ tieAtCutoff: true, winners: [] });
+    const slpResult = tallyToResult({
+      tally: slp,
+      officeSlug: 'mn-spring-lake-park-city-mayor',
+      officeTypeId: 'mayor',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: 1,
+      officeSeats: 1,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: storedLocalPrct.url,
+      checkedAt: '2026-12-28T00:00:00.000Z',
+    });
+    expect(slpResult).toEqual({ skipped: 'tie' });
+
+    // 3. Write-in-led contest: zero named winners marked.
+    const hamlet = tallies.find((t) => t.contestName === 'Mayor (Fixture Hamlet)');
+    expect(hamlet).toBeDefined();
+    if (hamlet === undefined) throw new Error('missing Fixture Hamlet mayor tally');
+    expect(mnContestWinners(hamlet)).toMatchObject({
+      writeInLead: true,
+      openWriteInSeats: 1,
+      winners: [],
+    });
+    const hamletResult = tallyToResult({
+      tally: hamlet,
+      officeSlug: 'mn-fixture-hamlet-city-mayor',
+      officeTypeId: 'mayor',
+      electionDate: '2026-11-03',
+      kind: 'general',
+      party: null,
+      magnitude: 1,
+      officeSeats: 1,
+      electionKey: null,
+      turnoutClass: 'midterm_general',
+      certified: true,
+      sourceUrl: storedLocalPrct.url,
+      checkedAt: '2026-12-28T00:00:00.000Z',
+    });
+    expect('skipped' in hamletResult).toBe(false);
+    if (!('skipped' in hamletResult)) {
+      expect(hamletResult.candidates?.some((c) => c.winner)).toBe(false);
+    }
+
+    // 4. Special election for unexpired remainder carries Special Election label.
+    const farmington = tallies.find(
+      (t) => t.contestName === 'Special Election for Mayor (Farmington)',
+    );
+    expect(farmington?.electionLabel).toBe('Special Election');
+
+    // 5. Deduplication when both summary local.txt and localprct.txt exist on the same date.
+    const summaryLocal =
+      'MN;55;;1001;Mayor (Rochester);54880;1002;Jordan Beta;;;NP;3;3;1100;56.41;1950\n';
+    const storedSummary = {
+      date: '2026-11-03',
+      objectKey: 'datasets/mn-sos-results-20261103/2026-11-03/local.txt',
+      url: 'https://electionresultsfiles.sos.mn.gov/20261103/local.txt',
+      sha256: 'd'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-22T20:00:00.000Z',
+    };
+    const summaryTallies =
+      (await SOURCE.parseStored?.(storedSummary, new TextEncoder().encode(summaryLocal))) ?? [];
+    const aggregated = SOURCE.aggregateDateExports?.([
+      { stored: storedSummary, tallies: summaryTallies, certifiedStated: false },
+      { stored: storedLocalPrct, tallies, certifiedStated: false },
+    ]);
+    const rochesterEntries = (aggregated ?? [])
+      .flatMap((item) => item.tallies)
+      .filter((t) => t.contestName === 'Mayor (Rochester)');
+    expect(rochesterEntries).toHaveLength(1);
   });
 });

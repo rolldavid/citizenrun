@@ -2646,7 +2646,12 @@ export async function loadWinnerHolds(
 
 export const VERIFIED_HOLDER_CHANGES_FILE = 'verified-holder-changes.yaml';
 
-export const VerifiedHolderChangeKindSchema = z.enum(['appointment', 'special_winner', 'vacancy']);
+export const VerifiedHolderChangeKindSchema = z.enum([
+  'appointment',
+  'special_winner',
+  'regular_winner',
+  'vacancy',
+]);
 export type VerifiedHolderChangeKind = z.infer<typeof VerifiedHolderChangeKindSchema>;
 
 export const VerifiedHolderChangeEntrySchema = z
@@ -2695,7 +2700,7 @@ export const VerifiedHolderChangeEntrySchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['holder_name'],
-        message: 'appointment and special_winner entries require holder_name',
+        message: 'appointment, special_winner, and regular_winner entries require holder_name',
       });
     }
     if (entry.until !== null && entry.until < entry.effective_on) {
@@ -3017,6 +3022,7 @@ export const CountyLocalDirectoryEntrySchema = z
     expected_kinds: z.array(z.enum(COUNTY_DIRECTORY_UNIT_KINDS)).min(1).max(8),
     county_board: CountyBoardDistrictConfigSchema.nullable().default(null),
     column_split: z.boolean().default(false),
+    title_after_name: z.boolean().default(false),
     name_order: z.enum(['first_last', 'last_first']).default('first_last'),
     max_bytes: z.int().min(1_000_000).max(50_000_000).nullable().default(null),
     notes: text(1000).nullable().default(null),

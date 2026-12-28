@@ -309,3 +309,18 @@ describe('Alabama League of Municipalities directory reader', () => {
     expect(requestedUrls).toEqual([AL_ALM_DIRECTORY_URL, AL_ALM_DIRECTORY_URL]);
   });
 });
+
+describe('list box of the Alabama directory form', () => {
+  it('sends a drop-down default but no value for a list box with nothing chosen', () => {
+    const form = parseAlmIndexForm(`<form>
+      <select name="Kind"><option value="">(Any)</option><option value="1">One</option></select>
+      <select name="Town" size="4" multiple="multiple">
+        <option value="Abbeville">Abbeville</option><option value="Adamsville">Adamsville</option>
+      </select>
+      <select name="Chosen" size="4" multiple="multiple">
+        <option value="A">A</option><option value="B" selected="selected">B</option>
+      </select></form>`);
+    expect(Object.keys(form.formFields)).toEqual(['Kind', 'Chosen']);
+    expect(form.formFields['Chosen']).toBe('B');
+  });
+});
