@@ -35,6 +35,8 @@ export type ChipRowProps = {
    * 'scroll': every chip in one line that scrolls sideways under a fade.
    */
   overflow?: 'more' | 'scroll';
+  /** Of a phone's row: the points at its end that something stands over. The last chip scrolls clear of them. */
+  coveredEnd?: number;
   testID: string;
 };
 
@@ -323,16 +325,23 @@ function RowEnd({
 }
 
 /**
- * Scrolls the row so the chip `id` is wholly in view, a gutter clear of either edge. False where
+ * Scrolls the row so the chip `id` is wholly in view, a gutter clear of either edge and of what
+ * stands over the row's end. False where
  * the chip's place or the window's width is not known yet.
  */
-function showChip(row: RowView, id: string | null, gutter: number, animated: boolean): boolean {
+function showChip(
+  row: RowView,
+  id: string | null,
+  gutter: number,
+  covered: number,
+  animated: boolean,
+): boolean {
   const place = id === null ? undefined : row.places.get(id);
   if (place === undefined || row.windowWidth === null) {
     return false;
   }
   const start = place.x - gutter;
-  const end = place.x + place.width + gutter;
+  const end = place.x + place.width + gutter + covered;
   if (start < row.scrolled) {
     row.scroller?.scrollTo({ x: Math.max(0, start), animated });
   } else if (end > row.scrolled + row.windowWidth) {
@@ -352,6 +361,7 @@ function ScrollingRow({
   label,
   testID,
   inline,
+  coveredEnd = 0,
 }: ChipRowProps & { inline: boolean }): JSX.Element {
   const screen = useBreakpoint();
   const gutter = inline ? RING_ROOM : screen.gutter;
@@ -385,16 +395,16 @@ function ScrollingRow({
   /** The first time the chosen chip's place is known, the row opens on it with no scroll to watch. */
   const settle = (): void => {
     if (!settled.current) {
-      settled.current = showChip(row.current, selectedId, clear, false);
+      settled.current = showChip(row.current, selectedId, clear, coveredEnd, false);
     }
   };
 
   // A new choice is brought into view by the platform's own scroll, and at once under reduced motion.
   useEffect(() => {
     if (settled.current) {
-      showChip(row.current, selectedId, clear, !reduced);
+      showChip(row.current, selectedId, clear, coveredEnd, !reduced);
     }
-  }, [selectedId, clear, reduced]);
+  }, [selectedId, clear, coveredEnd, reduced]);
 
   const scroller = (
     <ScrollView
@@ -429,7 +439,8 @@ function ScrollingRow({
           style={[
             ROW,
             {
-              paddingHorizontal: gutter,
+              paddingLeft: gutter,
+              paddingRight: gutter + coveredEnd,
               paddingTop: inline ? RING_ROOM : 0,
               paddingBottom: GLOW_ROOM,
             },

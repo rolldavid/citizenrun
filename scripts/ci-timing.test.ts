@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,6 +17,7 @@ import {
   estimates,
   parseShard,
   partition,
+  shuffled,
   testIdentity,
 } from './ci-timing/partition.ts';
 import {
@@ -140,6 +142,16 @@ describe('the shard partition', () => {
     const plan = partition(['unit:ai|packages/ai/a.test.ts'], {}, 3);
     expect(plan.shards).toEqual([['unit:ai|packages/ai/a.test.ts'], [], []]);
     expect(partition([], {}, 2).shards).toEqual([[], []]);
+  });
+
+  it('shuffles by the seed alone and keeps every file once', () => {
+    const files = Array.from({ length: 50 }, (_, index) => `file-${String(index)}`);
+    const order = shuffled(files, 7);
+    expect(order).not.toEqual(files);
+    expect([...order].sort()).toEqual([...files].sort());
+    expect(shuffled(files, 7)).toEqual(order);
+    expect(shuffled(files, 8)).not.toEqual(order);
+    expect(shuffled([], 7)).toEqual([]);
   });
 
   it('reads a shard argument and refuses a malformed one', () => {
@@ -1130,6 +1142,105 @@ describe('ci.yml', () => {
       rules(tokenJob(['    permissions:', '      contents: read', '      actions: write'])),
     ).toEqual(['ci-token']);
     expect(checkWorkflowText('.github/workflows/other.yml', tokenJob([]))).toEqual([]);
+  });
+});
+
+describe('nightly.yml', () => {
+  type Step = { if?: string; uses?: string; run?: string; env?: Record<string, string> };
+  type Job = {
+    needs?: string[];
+    if?: string;
+    env?: Record<string, string>;
+    services?: Record<string, unknown>;
+    strategy?: { matrix?: { shard?: number[] }; 'fail-fast'?: boolean };
+    steps: Step[];
+  };
+  const { jobs } = parse(readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8')) as {
+    jobs: Record<string, Job>;
+  };
+  const PARTS = ['verify-static', 'verify-unit', 'verify-integration', 'verify-web'];
+  const SHARDS = { 'verify-unit': 'unit', 'verify-integration': 'integration' } as const;
+  const wanted = "github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'";
+  const runs = (name: string): string[] =>
+    (jobs[name]?.steps ?? []).flatMap((step) => (step.run === undefined ? [] : [step.run]));
+
+  it('the parts run every command of pnpm verify', () => {
+    const { scripts } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    const commands = (scripts.verify ?? '').split('&&').map((command) => command.trim());
+    expect(commands.length).toBeGreaterThan(1);
+    const inParts = PARTS.flatMap(runs)
+      .filter((run) => run.startsWith('pnpm '))
+      .map((run) => run.split(' --config ')[0]);
+    expect([...inParts].sort()).toEqual([...commands].sort());
+  });
+
+  it('the parts always run in full: no cache, no plan and no condition of their own', () => {
+    for (const name of PARTS) {
+      const job = jobs[name];
+      expect(job?.if, name).toBe(wanted);
+      expect(job?.needs, name).toBeUndefined();
+      const pnpmSteps = job?.steps.filter((step) => step.run?.startsWith('pnpm ')) ?? [];
+      expect(pnpmSteps.every((step) => step.if === undefined)).toBe(true);
+      expect(job?.steps.some((step) => step.uses?.startsWith('actions/cache@'))).toBe(false);
+    }
+  });
+
+  it('the shards run shuffled, and the last job checks as many as there are', () => {
+    for (const [name, suite] of Object.entries(SHARDS)) {
+      const job = jobs[name];
+      const shards = job?.strategy?.matrix?.shard ?? [];
+      expect(shards).toEqual(shards.map((_, index) => index + 1));
+      expect(job?.strategy?.['fail-fast']).toBe(false);
+      const test = job?.steps.find((step) => step.run?.includes('vitest.shard.config.ts'));
+      expect(test?.run).toMatch(new RegExp(`--shard="\\$SHARD/${String(shards.length)}"$`));
+      expect(test?.env).toMatchObject({ TEST_SHUFFLE: '1', CI_TIMING_SUITE: suite });
+      const check = jobs.verify?.steps.find((step) => step.run?.includes(`--suite ${suite} `));
+      expect(check?.run).toContain(`--count ${String(shards.length)} `);
+      expect(check?.if).toBe('always()');
+      expect(check?.env).toEqual({
+        MODE: 'split',
+        SHARDS_RESULT: `\${{ needs.${name}.result }}`,
+      });
+    }
+    expect(Object.keys(jobs['verify-integration']?.services ?? {})).toEqual([
+      'postgres',
+      'seaweedfs',
+    ]);
+  });
+
+  it('verify needs every part and passes only when each succeeded', () => {
+    const verify = jobs.verify;
+    expect(verify?.needs).toEqual(PARTS);
+    expect(verify?.if).toBe(`always() && (${wanted})`);
+    const step = verify?.steps[0];
+    const names = Object.keys(step?.env ?? {});
+    expect(Object.values(step?.env ?? {})).toEqual(
+      PARTS.map((part) => `\${{ needs.${part}.result }}`),
+    );
+    const status = (results: Record<string, string>): number | null =>
+      spawnSync('bash', ['-e', '-c', step?.run ?? ''], {
+        env: { PATH: process.env.PATH ?? '', ...results },
+      }).status;
+    const green = Object.fromEntries(names.map((name) => [name, 'success']));
+    expect(status(green)).toBe(0);
+    for (const name of names) {
+      for (const result of ['failure', 'cancelled', 'skipped', '']) {
+        expect(status({ ...green, [name]: result }), `${name} ${result}`).toBe(1);
+      }
+    }
+  });
+
+  it('a dispatch for verify or for maestro-android runs nothing else', () => {
+    expect(jobs['maestro-android']?.if).toBe(
+      "github.event_name != 'workflow_dispatch' || inputs.only != 'verify'",
+    );
+    for (const name of ['migration-compat', 'bucket-smoke', 'pipeline-tests', 'map-glyphs']) {
+      expect(jobs[name]?.if, name).toContain(
+        "github.event_name != 'workflow_dispatch' || inputs.only == 'all'",
+      );
+    }
   });
 });
 

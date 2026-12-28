@@ -93,6 +93,12 @@ export function fillSelectionFrom(feature: MapFeature): MapSelection | null {
   return level === null ? null : districtSelectionFrom(feature, level);
 }
 
+/** The postal code of a state, which every place in it carries: what lies in a chosen state is known by it. */
+function stateCode(properties: Properties): { state?: string } {
+  const code = stringAt(properties, 'st');
+  return code === null || stringAt(properties, 'kind') !== 'state' ? {} : { state: code };
+}
+
 /** A district selection from a feature of a level; null when it lacks an id or district_id. */
 function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelection | null {
   const districtId = stringAt(feature.properties, 'district_id');
@@ -105,6 +111,7 @@ function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelecti
     districtKind: stringAt(feature.properties, 'kind'),
     name: stringAt(feature.properties, 'name'),
     officeCount: numberAt(feature.properties, 'n'),
+    ...stateCode(feature.properties),
     outline: null,
   };
 }
@@ -137,6 +144,7 @@ export function numberSelectionFrom(
     name: stringAt(properties, 'name'),
     officeCount: count,
     listCount: count,
+    ...stateCode(properties),
     outline: null,
   };
 }

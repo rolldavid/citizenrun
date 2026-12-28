@@ -328,13 +328,16 @@ describe('MAP-controller', () => {
     expect(layerState.selectedDistrict).toEqual({
       source: 'local',
       districtId: 'fixture-district-5',
+      state: null,
     });
+    expect(layerState.outlined).toBe(false);
     expect(overlay.features).toEqual([]);
 
     const outline = outlineOf([-78.7, 35.7, -78.5, 35.9]);
     core.update(input({ filter: at('local'), selection: { ...district, outline } }));
     ({ layerState, overlay } = core.getSnapshot());
     expect(layerState.selectedDistrict).toBeNull();
+    expect(layerState.outlined).toBe(true);
     expect(overlay.features.map((f) => [f.properties.kind, f.geometry.type])).toEqual([
       ['outline', 'MultiLineString'],
     ]);
@@ -349,6 +352,7 @@ describe('MAP-controller', () => {
     expect(core.getSnapshot().layerState.selectedDistrict).toEqual({
       source: 'county',
       districtId: 'fixture-district-5',
+      state: null,
     });
     expect(core.getSnapshot().layerState.chosen).toBe('local');
     // A precinct is drawn from the precinct tiles.
@@ -361,6 +365,7 @@ describe('MAP-controller', () => {
     expect(core.getSnapshot().layerState.selectedDistrict).toEqual({
       source: 'precinct',
       districtId: 'fixture-district-5',
+      state: null,
     });
 
     core.update(

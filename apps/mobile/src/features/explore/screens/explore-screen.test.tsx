@@ -17,6 +17,8 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type * as ToastModule from '@/ui/components/toast';
+import { TopFoldContext } from '@/ui/shells/top-fold';
+import type { TopFold } from '@/ui/shells/top-fold';
 
 import * as mapLoader from '../components/explore-map-loader';
 import { sheetHeight } from '../components/explore-map-pane';
@@ -49,7 +51,11 @@ type Handed = {
   ItemSeparatorComponent?: ComponentType | null;
   ListHeaderComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
+  onScroll?: (event: unknown) => void;
 };
+
+/** What the last list drawn does with a scroll. */
+const lists = vi.hoisted(() => ({ onScroll: null as ((event: unknown) => void) | null }));
 
 // jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
 // that draws every item takes its place.
@@ -57,6 +63,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   function StandIn(props: Handed): ReactElement {
     const { ref, data, renderItem, keyExtractor } = props;
+    lists.onScroll = props.onScroll ?? null;
     // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
     useImperativeHandle(
       ref,
@@ -777,6 +784,142 @@ describe('ExploreScreenView', () => {
     draw(fixtures.exploreMapSelected);
     expect(screen.queryByTestId('explore.mode-map')).toBeNull();
     expect(screen.getByTestId('explore.level')).toBeTruthy();
+  });
+
+  describe('the top of a phone while its list or its map is read', () => {
+    /** How far the box around this part is moved up. */
+    const movedBy = (testID: string): string => {
+      let part: HTMLElement | null = screen.getByTestId(testID);
+      while (part !== null && !part.style.transform.startsWith('translateY')) {
+        part = part.parentElement;
+      }
+      return part?.style.transform ?? 'nowhere';
+    };
+    const drag = (x: number, y: number): void => {
+      act(() => {
+        mapFake.emitDrag({ x: 0, y: 0 });
+        mapFake.emitDrag({ x, y });
+      });
+    };
+
+    it('goes with a drag of the map, the level bar up in its place, and comes with a pull back', () => {
+      draw(fixtures.exploreMap);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      mapAt(COMPACT[0]);
+      const before = mapFake.lastProps();
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+      drag(0, -40);
+      for (const part of [
+        EXPLORE_TEST_IDS.controlRow,
+        'explore.mode-map',
+        EXPLORE_TEST_IDS.level,
+      ]) {
+        expect(movedBy(part), part).toBe('translateY(-52px)');
+      }
+      // The map itself stands still under it: its size and the room its camera keeps are the same.
+      expect(mapFake.lastProps()?.initialPadding).toEqual(before?.initialPadding);
+      expect(mapFake.lastProps()?.maxBounds).toEqual(before?.maxBounds);
+      drag(0, 30);
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+    });
+
+    it('comes back when the keyboard reaches it', () => {
+      draw(fixtures.exploreMap);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      mapAt(COMPACT[0]);
+      drag(-40, 0);
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(-52px)');
+      act(() => {
+        screen.getByTestId(EXPLORE_TEST_IDS.sortOpen).focus();
+      });
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+    });
+
+    it('stands again over every list that starts anew, which says nothing of a scroll', () => {
+      const grid = readyOf(fixtures.exploreGrid).data.grid;
+      const drawn = (change: Partial<typeof grid>, data: Partial<ExploreReadyData> = {}) => (
+        <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+          <ExploreScreenView
+            vm={withData(fixtures.exploreGrid, { ...data, grid: { ...grid, ...change } })}
+          />
+        </NowOverrideContext.Provider>
+      );
+      const cases: Readonly<Record<string, (run: number) => ReactElement>> = {
+        // Another issue, order, filter or ZIP code, whatever it finds.
+        full: (run) => drawn({ run: run + 1 }),
+        'two offices': (run) =>
+          drawn({ run: run + 1, items: grid.items.slice(0, 2), status: 'end' }),
+        none: (run) => drawn({ run: run + 1, items: [], status: 'end' }),
+        failed: (run) => drawn({ run: run + 1, items: [], status: 'moreFailed' }),
+        // The same choice that holds nothing any more, with nothing left to scroll.
+        'none any more': (run) => drawn({ run, items: [], status: 'end' }),
+        'the map': (run) => drawn({ run }, { mode: 'map' }),
+      };
+      for (const [index, [name, next]] of Object.entries(cases).entries()) {
+        // A list keeps its place by its run, so each case has runs of its own.
+        const run = index * 10;
+        cleanup();
+        setViewport(...COMPACT);
+        const view = renderWithProviders(drawn({ run }));
+        layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+        layOut(EXPLORE_TEST_IDS.listRows, COMPACT[0], 112);
+        gridAt(COMPACT[0]);
+        for (const y of [20, 600]) {
+          act(() => {
+            lists.onScroll?.({
+              nativeEvent: {
+                contentOffset: { x: 0, y },
+                layoutMeasurement: { width: COMPACT[0], height: 700 },
+                contentSize: { width: COMPACT[0], height: 4000 },
+              },
+            });
+          });
+        }
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(-52px)');
+        // More of the same list leaves it away.
+        view.rerender(drawn({ run, items: [...grid.items] }));
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(-52px)');
+        view.rerender(next(run));
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(0px)');
+      }
+    });
+
+    it('stays where it is on a wider screen', () => {
+      draw(fixtures.exploreMap, MEDIUM);
+      mapAt(MEDIUM[0]);
+      drag(0, -200);
+      expect(movedBy(EXPLORE_TEST_IDS.level)).toBe('nowhere');
+    });
+
+    it('lies under the bars from the first loading block on, so nothing moves when it is ready', () => {
+      const under = (vm: ExploreViewModel, viewport: readonly [number, number]): boolean => {
+        const hold = vi.fn<TopFold['hold']>(() => () => undefined);
+        cleanup();
+        setViewport(viewport[0], viewport[1]);
+        renderWithProviders(
+          <TopFoldContext.Provider value={{ room: 96, stays: 0, away: 0, hold, fold: vi.fn() }}>
+            <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+              <ExploreScreenView vm={vm} />
+            </NowOverrideContext.Provider>
+          </TopFoldContext.Provider>,
+        );
+        return hold.mock.calls.length > 0;
+      };
+      for (const vm of [fixtures.exploreLoading, fixtures.exploreGrid, fixtures.exploreMap]) {
+        expect(under(vm, COMPACT), vm.status).toBe(true);
+        expect(under(vm, MEDIUM), vm.status).toBe(false);
+      }
+    });
+
+    it('the list lies under its rows, and starts below them', () => {
+      draw(fixtures.exploreGrid);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      layOut(EXPLORE_TEST_IDS.listRows, COMPACT[0], 112);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.controlRow).style.position).toBe('absolute');
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.listRows).style.top).toBe('60px');
+      const grid = gridAt(COMPACT[0]);
+      expect(grid.querySelector('[style*="height: 172px"]')).not.toBeNull();
+    });
   });
 
   it('asks for a closer look where the area holds too many offices', () => {

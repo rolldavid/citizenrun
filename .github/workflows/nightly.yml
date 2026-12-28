@@ -3,13 +3,14 @@ name: nightly
 on:
   schedule:
     - cron: '17 7 * * *'
-  # A release tag dispatches `only: maestro-android` on the tag, which runs that job alone.
+  # A release tag dispatches `only: maestro-android` on the tag, which runs that job alone;
+  # `only: verify` runs the parts of `pnpm verify` alone.
   workflow_dispatch:
     inputs:
       only:
         description: Which jobs to run
         type: choice
-        options: [all, maestro-android]
+        options: [all, verify, maestro-android]
         default: all
 
 permissions:
@@ -20,13 +21,64 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify:
-    if: github.event_name != 'workflow_dispatch' || inputs.only == 'all'
+  # `pnpm verify` in parts that run side by side, each on its own machine. Every night runs all of
+  # it: no cache, no scope by changed paths and no earlier verdict. `verify` below is the one
+  # verdict over the parts.
+  verify-static:
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'
     runs-on: ubuntu-24.04
-    # Lint, type checks and the whole unit and integration suites run one after another here.
-    timeout-minutes: 150
+    # Lint without a cache takes about 25 of the 32 minutes.
+    timeout-minutes: 60
     env:
       NODE_OPTIONS: --max-old-space-size=7168
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm check:gen
+      - run: pnpm check:db
+      - run: pnpm check:i18n
+      - run: pnpm check:licenses
+
+  # The unit and dom tests in the shards of ci.yml, in a shuffled order whose seed the log prints.
+  verify-unit:
+    name: verify-unit-${{ matrix.shard }}
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
+          CI_TIMING_SUITE: unit
+          SHARD: ${{ matrix.shard }}
+          TEST_SHUFFLE: '1'
+        run: pnpm test --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/4"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-timing-unit-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ci-timing
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: ignore
+
+  # The integration tests likewise, each shard with a database server and an object store of its own.
+  verify-integration:
+    name: verify-integration-${{ matrix.shard }}
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
@@ -52,9 +104,75 @@ jobs:
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-      - run: pnpm verify
-        env:
+      - env:
+          CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
+          CI_TIMING_SUITE: integration
+          NODE_OPTIONS: --max-old-space-size=7168
+          SHARD: ${{ matrix.shard }}
           TEST_SHUFFLE: '1'
+        run: pnpm test:integration --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/3"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-timing-integration-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ci-timing
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: ignore
+
+  verify-web:
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm build:web
+      - run: pnpm check:bundle
+
+  # Green only when every part succeeded and the shards together ran every test file once.
+  verify:
+    needs: [verify-static, verify-unit, verify-integration, verify-web]
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part succeeded
+        env:
+          STATIC_RESULT: ${{ needs.verify-static.result }}
+          UNIT_RESULT: ${{ needs.verify-unit.result }}
+          INTEGRATION_RESULT: ${{ needs.verify-integration.result }}
+          WEB_RESULT: ${{ needs.verify-web.result }}
+        run: |
+          echo "static $STATIC_RESULT, unit $UNIT_RESULT, integration $INTEGRATION_RESULT, web $WEB_RESULT"
+          for result in "$STATIC_RESULT" "$UNIT_RESULT" "$INTEGRATION_RESULT" "$WEB_RESULT"; do
+            test "$result" = success
+          done
+      # The steps below run after a red part too, so the summary names what failed.
+      - if: always()
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci-timing
+      - if: always()
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - if: always()
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ci-timing-*
+          path: ${{ runner.temp }}/ci-timing
+          merge-multiple: true
+      - if: always()
+        env:
+          MODE: split
+          SHARDS_RESULT: ${{ needs.verify-unit.result }}
+        run: node scripts/ci-timing/aggregate.ts --suite unit --count 4 --dir "$RUNNER_TEMP/ci-timing"
+      - if: always()
+        env:
+          MODE: split
+          SHARDS_RESULT: ${{ needs.verify-integration.result }}
+        run: node scripts/ci-timing/aggregate.ts --suite integration --count 3 --dir "$RUNNER_TEMP/ci-timing"
 
   # The previous code's API and worker integration tests against the current migrations.
   migration-compat:
@@ -106,6 +224,7 @@ jobs:
 
   # Every Maestro flow on an API 34 emulator, against the seeded stack (D-181).
   maestro-android:
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'verify'
     environment: staging
     runs-on: ubuntu-24.04
     timeout-minutes: 75

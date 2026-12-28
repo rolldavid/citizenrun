@@ -77,6 +77,16 @@ const KEYBOARD_FOCUS = 'html:not([data-focus=pointer]) :focus-visible';
 const COMPACT_CLASS = 'maplibregl-compact';
 const SHOWN_CLASS = 'maplibregl-compact-show';
 
+/** Where the pointer, or the one finger, of a drag is on the page; null for more fingers and for a key. */
+function pointerAt(event: unknown): ScreenPoint | null {
+  if (event instanceof MouseEvent) return { x: event.clientX, y: event.clientY };
+  if (typeof TouchEvent === 'undefined' || !(event instanceof TouchEvent)) return null;
+  const [finger] = event.touches;
+  return finger === undefined || event.touches.length > 1
+    ? null
+    : { x: finger.clientX, y: finger.clientY };
+}
+
 /**
  * MAP-attribution: the credit control. A compact one starts closed, showing the info mark and the
  * short label, and opens the full line when pressed. The library opens it each time it turns compact
@@ -633,6 +643,26 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         if (!map.isMoving()) return;
         leaveHover();
         latest.current.onMoveStart?.();
+      });
+
+      // Counted from where the finger went down, as on a phone: the browser and the library let the
+      // first points of a drag pass before they say that there is one.
+      let downAt: ScreenPoint | null = null;
+      let dragFrom: ScreenPoint | null = null;
+      const pressed = (event: { originalEvent: unknown }): void => {
+        downAt = pointerAt(event.originalEvent);
+      };
+      map.on('mousedown', pressed);
+      map.on('touchstart', pressed);
+      map.on('dragstart', (event) => {
+        const at = pointerAt(event.originalEvent);
+        dragFrom = at === null ? null : (downAt ?? at);
+        if (dragFrom !== null) latest.current.onDrag?.({ x: 0, y: 0 });
+      });
+      map.on('drag', (event) => {
+        const at = pointerAt(event.originalEvent);
+        if (dragFrom === null || at === null) return;
+        latest.current.onDrag?.({ x: at.x - dragFrom.x, y: at.y - dragFrom.y });
       });
 
       map.on('moveend', () => {

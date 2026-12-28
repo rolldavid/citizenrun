@@ -101,6 +101,20 @@ describe('LevelControl', () => {
     ]);
   });
 
+  it('can be pressed 44 points high beside each other too, and is drawn no higher for it', () => {
+    draw();
+    const row = screen.getByTestId('explore.level-row');
+    const words = row.firstElementChild as HTMLElement;
+    const bar = screen.getByRole('radiogroup');
+    const [over, under] = [words.style.paddingTop, words.style.paddingBottom].map(parseFloat);
+    // What a press reaches is cut at the row's edge.
+    const pressed = parseFloat(boxOf('state').style.minHeight) + (over ?? 0) + (under ?? 0);
+    expect(pressed).toBeGreaterThanOrEqual(size.target);
+    const drawnHigh =
+      pressed + parseFloat(bar.style.marginTop) + parseFloat(bar.style.marginBottom);
+    expect(drawnHigh).toBe(size.segmented + 6);
+  });
+
   it('marks the chosen level by its tint, with no outline, and the checked state', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { unmount } = renderWithProviders(

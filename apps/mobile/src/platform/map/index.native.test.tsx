@@ -472,6 +472,32 @@ describe('the phone map surface', () => {
     expect(onMoveStart).toHaveBeenCalledTimes(2);
   });
 
+  it('a drag says how far the one finger has gone, and a pinch says nothing', async () => {
+    const map = await load();
+    const onDrag = vi.fn<NonNullable<MapSurfaceProps['onDrag']>>();
+    render(<map.Surface {...surfaceProps({ onDrag })} />);
+    const touch = (
+      name: 'onTouchStart' | 'onTouchMove',
+      at: [number, number],
+      fingers = 1,
+    ): void => {
+      const callback = lib.views.get(TEST_ID)?.[name];
+      if (typeof callback !== 'function') throw new Error(`the surface has no ${name}`);
+      const touches = Array.from({ length: fingers }, () => ({}));
+      Reflect.apply(callback, null, [{ nativeEvent: { pageX: at[0], pageY: at[1], touches } }]);
+    };
+    touch('onTouchStart', [100, 300]);
+    touch('onTouchMove', [104, 260]);
+    expect(onDrag.mock.calls.map(([by]) => by)).toEqual([
+      { x: 0, y: 0 },
+      { x: 4, y: -40 },
+    ]);
+    // A second finger makes it a pinch, until all have left the map.
+    touch('onTouchMove', [104, 200], 2);
+    touch('onTouchMove', [104, 160]);
+    expect(onDrag).toHaveBeenCalledTimes(2);
+  });
+
   it('says nothing is settled while the map moves', async () => {
     const map = await load();
     const onSettled = vi.fn();

@@ -1103,6 +1103,48 @@ describe('the web map surface', () => {
     expect(said).toEqual(['3', 'none', 'move', '3']);
   });
 
+  it('a drag says how far the pointer or the one finger has gone, and a pinch says nothing', async () => {
+    const map = await load();
+    const onDrag = vi.fn<NonNullable<MapSurfaceProps['onDrag']>>();
+    const { glMap } = await mount(map, surfaceProps({ onDrag }));
+    const pointer = (clientX: number, clientY: number) => ({
+      originalEvent: new MouseEvent('mousemove', { clientX, clientY }),
+    });
+    fire(glMap, 'dragstart', pointer(100, 300));
+    fire(glMap, 'drag', pointer(104, 260));
+    expect(onDrag.mock.calls.map(([by]) => by)).toEqual([
+      { x: 0, y: 0 },
+      { x: 4, y: -40 },
+    ]);
+    // A move with no pointer in it, as the end of a pinch gives one.
+    fire(glMap, 'dragstart', { originalEvent: undefined });
+    fire(glMap, 'drag', pointer(104, 200));
+    expect(onDrag).toHaveBeenCalledTimes(2);
+  });
+
+  it('a drag is counted from where the finger went down, not from where the library saw it', async () => {
+    const map = await load();
+    const onDrag = vi.fn<NonNullable<MapSurfaceProps['onDrag']>>();
+    const { glMap } = await mount(map, surfaceProps({ onDrag }));
+    const pointer = (type: string, clientX: number, clientY: number) => ({
+      originalEvent: new MouseEvent(type, { clientX, clientY }),
+    });
+    for (const [at, end] of [
+      [300, 324],
+      [500, 470],
+    ] as const) {
+      onDrag.mockClear();
+      fire(glMap, 'mousedown', pointer('mousedown', 100, at));
+      // The browser held the first points back.
+      fire(glMap, 'dragstart', pointer('mousemove', 100, at + Math.sign(end - at) * 16));
+      fire(glMap, 'drag', pointer('mousemove', 100, end));
+      expect(onDrag.mock.calls.map(([by]) => by)).toEqual([
+        { x: 0, y: 0 },
+        { x: 0, y: end - at },
+      ]);
+    }
+  });
+
   it('the pointer leaving the map over a feature reports null once', async () => {
     const map = await load();
     const hovers: (MapHit | null)[] = [];

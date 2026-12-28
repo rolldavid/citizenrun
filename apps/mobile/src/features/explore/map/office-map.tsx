@@ -17,6 +17,7 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useAppFocused } from '@/lib/app-activity';
 import { appVariant } from '@/lib/i18n';
@@ -29,6 +30,7 @@ import type {
   LngLatBounds,
   MapCamera,
   MapFeature,
+  MapFeatureCollection,
   MapHandle,
   MapHit,
   MapPadding,
@@ -45,8 +47,11 @@ import { useTheme } from '@/ui/theme';
 import { mapStyle, radius, rule, size as sizes, space, z } from '@/ui/tokens';
 
 import {
+  NO_CONTROLS,
+  controlsRoom,
   boundsCentre,
   cameraPadding,
+  paddingOn,
   decideCameraRequest,
   drawnCentre,
   durationOf,
@@ -58,7 +63,7 @@ import {
   numbersZoom,
   pointsBetween,
   regionAtOpen,
-  loweredBy,
+  isWholeIn,
   regionMaxBounds,
   selectionMove,
   unionBounds,
@@ -67,6 +72,7 @@ import {
 import type { RequestDecision } from './camera';
 import { AttributionButton } from './controls/attribution-button';
 import { CentreMark } from './controls/centre-mark';
+import { ControlBar } from './controls/control-bar';
 import { HoverTooltip } from './controls/hover-tooltip';
 import { JumpControl } from './controls/jump-control';
 import { LevelControl } from './controls/level-control';
@@ -74,14 +80,22 @@ import { MapLoading } from './controls/map-loading';
 import { MapNotice, noticeKindFor } from './controls/map-notice';
 import { NearMeButton } from './controls/near-me-button';
 import { SelectedPinMarker, useSelectedPinMotion } from './controls/selected-pin-marker';
-import { WideButton } from './controls/wide-button';
-import { ZoomButtons } from './controls/zoom-buttons';
+import { coverOf } from './cover';
+import type { CoverRect } from './cover';
 import { firstOpenFlight, openingView } from './home-bounds';
 import type { OpeningView } from './home-bounds';
-import { NUMBER_LAYER, fillLevelOf, fillLayersOf, isLabelLayer, shapeLayersOf } from './layer-ids';
+import {
+  COVER_SOURCE,
+  NUMBER_LAYER,
+  fillLevelOf,
+  fillLayersOf,
+  isLabelLayer,
+  shapeLayersOf,
+} from './layer-ids';
 import {
   LEVEL_ORDER,
   SOURCE_ORDER,
+  tilesOf,
   buildLayers,
   interactiveLayerIds,
   namingLayersOf,
@@ -140,6 +154,22 @@ const ROOM_SETTLED_MS = motion.duration.sheet;
 const SAME_PLACE = { points: 2, zoom: 0.01 } as const;
 const NO_PADDING = { top: 0, right: 0, bottom: 0, left: 0 } as const;
 const DISTRICTS_SOURCE_LAYER = 'districts';
+const NUMBERS_SOURCE = { sourceId: 'cr-offices', sourceLayer: 'offices' } as const;
+/** The longest a pressed number waits for the camera to say that it is there. */
+const OPENING_MS = motion.duration.cameraFly + motion.duration.sheet;
+/** The credit in the map's corner: the web's chip, one padded line high, or the phone's button. */
+const CREDIT_HEIGHT = map.ownAttribution ? sizes.target : typeRoles.meta.lineHeight + 2 * space.x1;
+/** For a place the map made again has not drawn yet: only its box and its name are known. */
+const NO_FEATURE: MapFeature = {
+  layerId: '',
+  sourceId: '',
+  id: null,
+  properties: {},
+  point: null,
+  bounds: null,
+};
+const NOTHING_OVER: readonly CoverRect[] = [];
+const NO_COVER: MapFeatureCollection = { type: 'FeatureCollection', features: [] };
 const HOVER_STATE = 'hover';
 const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
 /** The sprite's names: one per pin glyph, one per level, plus the dot. */
@@ -188,19 +218,12 @@ const LEGEND_CORNER: ViewStyle = {
   right: mapStyle.controlInset,
   alignItems: 'flex-start',
 };
-// The wide-map button is the first stop inside the map, so it stands before the canvas in the
-// page and is raised over it.
-const WIDE_CORNER: ViewStyle = {
+// The bar of controls, over the credit. The wide-map button on it is the first stop inside the map, so
+// the bar stands before the canvas in the page and is raised over it.
+const CONTROLS_CORNER: ViewStyle = {
   position: 'absolute',
   right: mapStyle.controlInset,
   zIndex: z.sticky,
-};
-// On a desktop the locate and zoom buttons stand at the bottom right, over the credit.
-const BOTTOM_RIGHT: ViewStyle = {
-  position: 'absolute',
-  right: mapStyle.controlInset,
-  alignItems: 'flex-end',
-  gap: space.x2,
 };
 // MAP-attribution: the credit keeps the corner the library's own control has on the web.
 const CREDIT_CORNER: ViewStyle = { position: 'absolute', right: mapStyle.controlInset };
@@ -310,6 +333,11 @@ function hoverTargetOf(
       };
 }
 
+/** The box round the drawn pieces of a place; null when none is drawn. */
+function boxOf(pieces: readonly MapFeature[]): LngLatBounds | null {
+  return unionBounds(pieces.map((piece) => piece.bounds).filter((bounds) => bounds !== null));
+}
+
 function clampZoom(zoom: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 }
@@ -331,6 +359,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     onHoverDistrict,
     cameraRequest,
     insets,
+    coveredBy = NOTHING_OVER,
+    topAway,
     isOffline,
     firstOpenSequence,
     testID,
@@ -356,6 +386,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // The districts that carry the hover state now, so each is removed before another is set.
   const applied = useRef<readonly Outlined[]>([]);
   const hovered = useRef<Outlined | null>(null);
+  // The number under the pointer, or under the mark a keyboard moves.
+  const hoveredNumber = useRef<number | null>(null);
   const lastSeq = useRef<number | null>(null);
   // The camera request in flight: acted on, and no camera move has ended since.
   const openRequest = useRef<number | null>(null);
@@ -377,8 +409,17 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     regionAtOpen(home, coverage.areas, sessionViewport),
   );
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  const [topRowHeight, setTopRowHeight] = useState(0);
-  const [controlsWidth, setControlsWidth] = useState(0);
+  // The level bar, and the controls: a phone's at the right under it, else their bar.
+  const [levelBar, setLevelBar] = useState({ width: 0, height: 0 });
+  const topRowHeight = levelBar.height;
+  const [controls, setControls] = useState<CoverRect>({ x: 0, y: 0, width: 0, height: 0 });
+  // What the numbers keep clear of is worked out for the view the camera is in, or is sent to.
+  const [coverView, setCoverView] = useState<LngLatBounds | null>(null);
+  const coverFor = (view: LngLatBounds): void => {
+    setCoverView((before) =>
+      before !== null && view.every((side, at) => side === before[at]) ? before : view,
+    );
+  };
   const [legend, setLegend] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
   // MAP-first-open-sequence: where the last camera move that counted ended. A surface mounted again
@@ -394,6 +435,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const [emptyFor, setEmptyFor] = useState<OfficeMapProps['filter'] | null>(null);
   // MAP-selection: the centre the camera move used, which is where a district's name is set.
   // Kept by district, so a place come back to has its name where it was.
+  // The place whose number was pressed, until the camera is there.
+  const [opening, setOpening] = useState<string | null>(null);
   const [labelPoints, setLabelPoints] = useState<Readonly<Record<string, LngLat>>>({});
   const nameAt = (districtId: string, point: LngLat): void => {
     setLabelPoints((before) => ({ ...before, [districtId]: point }));
@@ -409,26 +452,53 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // Where the camera stood once the chosen place was shown: null from the first move of the person's own.
   const shownAt = useRef<'coming' | { center: LngLat; zoom: number } | null>(null);
   // A map made again in another size, as a phone turned sideways makes it, opens on the middle of the last view.
+  // Where the person had moved the map themselves, it stays there.
+  const [openedOn] = useState(sessionViewport);
+  const chosenId = selection?.districtId ?? null;
+  const before = openedOn?.chosen;
+  const knownPlace = before !== undefined && before.districtId === chosenId ? before : null;
   const refitOwed = useRef(
-    selection !== null && cameraRequest === null && sessionViewport !== null,
+    selection !== null && cameraRequest === null && openedOn !== null && knownPlace?.moved !== true,
   );
+  /** Whether the person has moved the map since it showed the chosen place. */
+  const movedByHand = useRef(knownPlace?.moved === true);
+  /** The boxes of the places the map has drawn whole. */
+  const boxes = useRef(
+    new Map<string, LngLatBounds>(
+      knownPlace === null || knownPlace.box === null
+        ? []
+        : [[knownPlace.districtId, knownPlace.box]],
+    ),
+  );
+  const chosenNow = useRef(chosenId);
+  /** A view as it is reported: with what the map knows of the chosen place in it. */
+  const viewportOf = (bounds: LngLatBounds, zoom: number): MapViewport => {
+    const districtId = chosenNow.current;
+    if (districtId === null) return { bounds, zoom, area };
+    const box = boxes.current.get(districtId) ?? null;
+    return { bounds, zoom, area, chosen: { districtId, moved: movedByHand.current, box } };
+  };
   // What a press does is said until a place has been chosen, once.
   const hintOwed = usePlaceHint(selection !== null);
 
+  const openingId = selection !== null && selection.districtId === opening ? opening : null;
   const selectionLabel = useMemo(() => {
     if (selection?.kind !== 'district' || selection.name === null) return null;
+    // The pressed number stands there until the camera has come: the name takes its place.
+    if (openingId !== null) return null;
     const point =
       labelPoints[selection.districtId] ??
       (selection.outline === null
         ? null
         : boundsCentre(mercatorBoundsToLngLat(selection.outline.bbox)));
     return point === null ? null : { text: selection.name, point, below: false };
-  }, [selection, labelPoints]);
+  }, [selection, labelPoints, openingId]);
 
   const { core, firstOpen, ...snapshot } = useMapController({
     filter,
     filterKeys: meta.filterKeys,
     selection,
+    openingDistrictId: openingId,
     selectionLabel,
     area,
     zoom: camera?.zoom ?? null,
@@ -457,19 +527,37 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const root = useRef<ViewInstance>(null);
   const obscured = size !== null && size.height > 0 && insets.bottom >= size.height;
   const compact = breakpoint === 'compact';
-  const zoomButtonsShown = map.hoverSupported && !compact;
+  // Over a phone's map the controls stand under the level bar; with more room they are a bar of their own.
+  const barShown = wide !== null || !compact;
+  const credit = {
+    width:
+      size === null || size.width < ATTRIBUTION_FULL_FROM || map.ownAttribution
+        ? mapStyle.creditShort
+        : mapStyle.creditFull,
+    height: CREDIT_HEIGHT,
+  };
+  const controlsBottom = insets.bottom + mapStyle.controlInset + CREDIT_HEIGHT + space.x2;
+  const controlsHeight =
+    barShown && controls.height > 0 ? CREDIT_HEIGHT + space.x2 + controls.height : 0;
   // On a narrow map the legend stands above the credit, and the camera keeps clear of both.
-  const lift = size === null ? 0 : legendLift(size.width, legend.width);
+  const lift =
+    size === null
+      ? 0
+      : legendLift(size.width - insets.left, legend, credit, barShown ? controls : null);
   // Over a phone's map the chosen place's sheet says what matters now: the notes make room for the place.
   const notesShown = wide !== null || selection === null;
   const legendHeight = notesShown ? legend.height + lift : 0;
+  const mapHeight = size?.height ?? null;
   const padding = useMemo(
-    () => cameraPadding({ insets, topRowHeight, legendHeight, zoomButtonsShown }),
-    [insets, topRowHeight, legendHeight, zoomButtonsShown],
+    () =>
+      paddingOn(mapHeight, cameraPadding({ insets, topRowHeight, legendHeight, controlsHeight })),
+    [mapHeight, insets, topRowHeight, legendHeight, controlsHeight],
   );
   // The box the camera is held in only grows: made smaller while a place is chosen, it would move the map.
-  const [lowered, setLowered] = useState(0);
-  if (loweredBy(padding) > lowered) setLowered(loweredBy(padding));
+  // Nor does the sheet over a chosen place count: the country is not shown above it.
+  const [room, setRoom] = useState(NO_CONTROLS);
+  const roomNow = controlsRoom({ ...padding, bottom: padding.bottom - insets.bottom }, room);
+  if (roomNow !== room) setRoom(roomNow);
   const tokens = useMemo(() => mapThemeTokens(theme.name), [theme.name]);
   const levelTokens = useMemo(() => mapLevelTokens(theme.name), [theme.name]);
   const sourceIds = useMemo(() => meta.sources.map((source) => source.id), [meta.sources]);
@@ -491,12 +579,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const sources = useMemo(
     () =>
       SOURCE_ORDER.flatMap((id) => {
-        const source = meta.sources.find((each) => each.id === id);
+        const source = meta.sources.find((each) => each.id === tilesOf(id));
         return source === undefined
           ? []
           : [
               {
-                id: source.id,
+                id,
                 tiles: [source.tiles],
                 minzoom: source.minzoom,
                 maxzoom: source.maxzoom,
@@ -505,9 +593,74 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       }),
     [meta.sources],
   );
+  const awayBy = topAway?.distance ?? 0;
+  const { x: controlsX, y: controlsY, width: controlsWidth } = controls;
+  // The numbers and the names keep clear of all that lies over the map, and of its edges.
+  const cover = useMemo(() => {
+    if (size === null || coverView === null) return NO_COVER;
+    const inset = mapStyle.controlInset;
+    const top = insets.top + inset - awayBy;
+    const right = size.width - inset;
+    const creditTop = size.height - insets.bottom - inset - credit.height;
+    // The rows over a phone's map stand on a ground of their own, down to the end of the level bar.
+    const grounded = insets.top > 0;
+    return coverOf(
+      coverView,
+      size,
+      { top: grounded ? top + levelBar.height : 0, bottom: insets.bottom },
+      [
+        ...(grounded ? [] : [{ x: inset, y: top, ...levelBar }]),
+        barShown
+          ? {
+              x: right - controlsWidth,
+              y: size.height - controlsBottom - controls.height,
+              width: controlsWidth,
+              height: controls.height,
+            }
+          : {
+              x: inset + controlsX,
+              y: top + controlsY,
+              width: controlsWidth,
+              height: controls.height,
+            },
+        { x: right - credit.width, y: creditTop, width: credit.width, height: credit.height },
+        ...(legendHeight === 0
+          ? []
+          : [
+              {
+                x: insets.left + inset,
+                y: size.height - insets.bottom - inset - lift - legend.height,
+                ...legend,
+              },
+            ]),
+        ...coveredBy,
+      ],
+    );
+  }, [
+    size,
+    coverView,
+    insets,
+    awayBy,
+    levelBar,
+    barShown,
+    controlsX,
+    controlsY,
+    controlsWidth,
+    controls.height,
+    controlsBottom,
+    credit.width,
+    credit.height,
+    legend,
+    legendHeight,
+    lift,
+    coveredBy,
+  ]);
   const geojsonSources = useMemo(
-    () => [{ id: 'cr-overlay', data: snapshot.overlay }],
-    [snapshot.overlay],
+    () => [
+      { id: 'cr-overlay', data: snapshot.overlay },
+      { id: COVER_SOURCE, data: cover },
+    ],
+    [snapshot.overlay, cover],
   );
   const attributionShort = t('explore:map.attributionShort');
   const webStyle = useMemo(
@@ -551,6 +704,30 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     applied.current = wanted;
   };
 
+  /** The number under the pointer, or under the keyboard's mark, takes the chosen place's colors. */
+  const lightNumber = (id: number | null, fresh = false): void => {
+    const handle = surface.current;
+    if (handle === null || !map.hoverSupported) return;
+    const before = hoveredNumber.current;
+    if (id === before && !fresh) return;
+    if (before !== null && !fresh) {
+      handle.removeFeatureState({ ...NUMBERS_SOURCE, id: before }, HOVER_STATE);
+    }
+    hoveredNumber.current = id;
+    if (id !== null) handle.setFeatureState({ ...NUMBERS_SOURCE, id }, { [HOVER_STATE]: true });
+  };
+
+  /** With the keyboard, the number under the mark in the middle is the one Enter opens: it is lit. */
+  const lightCentre = async (): Promise<void> => {
+    const handle = surface.current;
+    if (handle === null || !map.hoverSupported) return;
+    const before = moves.current;
+    const under = await handle.queryRenderedFeatures('center', [NUMBER_LAYER]);
+    if (surface.current !== handle || moves.current !== before) return;
+    lightNumber(under?.[0]?.id ?? null);
+  };
+  const byKeyboard = focus.focused && focus.keyboard;
+
   const clearSelection = (): void => {
     if (selection !== null) onSelectionChange(null, 'clear');
   };
@@ -569,7 +746,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     { padding: room, durationMs }: { padding: MapPadding; durationMs: number },
   ): void => {
     if (size === null) return;
-    const viewport = { bounds: viewAround(center, zoom, size, room), zoom, area };
+    const viewport = viewportOf(viewAround(center, zoom, size, room), zoom);
+    coverFor(viewport.bounds);
     core.cameraSent(viewport, onViewportChange, durationMs);
   };
   const fly = (
@@ -613,8 +791,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     if (next.kind === 'district' && feature.point !== null) {
       nameAt(next.districtId, feature.point);
     }
+    setOpening(feature.layerId === NUMBER_LAYER ? next.districtId : null);
+    movedByHand.current = false;
+    refitOwed.current = false;
     const chosen: Aim = { selection: next, feature, pressed, ...options };
     aims.current.set(next.districtId, chosen);
+    chosenNow.current = next.districtId;
     setAim(chosen);
     playHaptic('selection');
     onSelectionChange(next, cause);
@@ -642,14 +824,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       }
     } catch {
       // A surface that cannot say where it stands makes no move: the place is chosen all the same.
+      setOpening(null);
       return;
     }
     // Another choice, or another map, has taken this one's place while the view was read.
     if (surface.current !== handle || showing.current !== chosen) return;
     const pieces = isDistrict ? piecesOf([feature, ...drawn], next.districtId) : [];
-    const box = unionBounds(
-      pieces.map((piece) => piece.bounds).filter((bounds) => bounds !== null),
-    );
+    const measured = isDistrict ? boxes.current.get(next.districtId) : undefined;
+    const box = measured ?? boxOf(pieces);
     const point =
       feature.point ?? (isDistrict ? piecesOf(named, next.districtId)[0]?.point : null) ?? null;
     // A map made again may have nothing of the place to go by.
@@ -658,6 +840,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       kind: next.kind,
       point,
       box,
+      measured: measured !== undefined,
       pressed,
       view: view.bounds,
       zoom: view.zoom,
@@ -794,6 +977,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
     hovered.current = next;
     syncFeatureStates(false);
+    lightNumber(hit?.features.find((feature) => feature.layerId === NUMBER_LAYER)?.id ?? null);
     const target =
       hit === null
         ? null
@@ -812,7 +996,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
     const off = pointsBetween(hit.lngLat, number.point, camera.zoom);
     const middle = { x: hit.point.x + off.x, y: hit.point.y + off.y };
-    core.hover(target, middle, numberRadiusOf(target.count ?? 0, tokens.dims));
+    core.hover(target, middle, numberRadiusOf(target.count ?? 0, tokens.dims, camera.zoom));
   };
 
   /**
@@ -828,10 +1012,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       const view = await handle.getCamera();
       if (moves.current !== before) return;
       setCamera({ zoom: view.zoom, bounds: view.bounds });
+      coverFor(view.bounds);
       // With a flight home still to come, the view that counts is the one it ends on.
       const { phase } = core.getSnapshot().firstOpen;
       if (phase === 'off' || phase === 'done') {
-        core.cameraIdle({ bounds: view.bounds, zoom: view.zoom, area }, onViewportChange);
+        core.cameraIdle(viewportOf(view.bounds, view.zoom), onViewportChange);
       }
     } catch {
       // A surface that cannot answer says so through its status.
@@ -874,6 +1059,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   /** The camera moves: what was under the pointer is not any more. */
   const onMoveStart = (): void => {
     core.hover(null, null);
+    lightNumber(null);
     if (awaited.current?.arrived === true) awaited.current = null;
     forgetView();
   };
@@ -897,6 +1083,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         setLiveKey(surfaceKey);
         // A style reload clears every feature state: the hover and the highlight are set again.
         syncFeatureStates(true);
+        lightNumber(hoveredNumber.current, true);
         onStateChange('ready');
         void readOpeningCamera();
         void openOnHome();
@@ -930,6 +1117,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     if (!firstOpen.idle(next)) return;
     moves.current += 1;
     setCamera({ zoom: next.zoom, bounds: next.bounds });
+    coverFor(next.bounds);
+    setOpening(null);
+    if (byKeyboard) void lightCentre();
     setSettled({ zoom: next.zoom, bounds: next.bounds });
     const at = shownAt.current;
     if (at === 'coming') shownAt.current = { center: next.center, zoom: next.zoom };
@@ -938,10 +1128,17 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       const moved =
         Math.max(Math.abs(off.x), Math.abs(off.y)) > SAME_PLACE.points ||
         Math.abs(at.zoom - next.zoom) > SAME_PLACE.zoom;
-      if (moved) shownAt.current = null;
+      if (moved) {
+        shownAt.current = null;
+        movedByHand.current = true;
+      }
+    } else if (refitOwed.current && camera !== null && !isSameView(camera, next)) {
+      // Moved before the map made again had shown the place: it stays where the person took it.
+      refitOwed.current = false;
+      movedByHand.current = true;
     }
     endCameraRequest();
-    core.cameraIdle({ bounds: next.bounds, zoom: next.zoom, area }, onViewportChange);
+    core.cameraIdle(viewportOf(next.bounds, next.zoom), onViewportChange);
   };
 
   /**
@@ -951,6 +1148,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
    */
   const onSettled = async (): Promise<void> => {
     void chooseAwaited();
+    void measureChosen();
     refitOnce();
     const handle = surface.current;
     if (level === null || handle === null || isOffline || !match.active) return;
@@ -971,18 +1169,40 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     setEmptyFor(held ? null : filter);
   };
 
+  /** The chosen place's own box, read once from a view that holds all of it: a turned map has it then. */
+  const measureChosen = async (): Promise<void> => {
+    const handle = surface.current;
+    if (handle === null || !whole.current || selection?.kind !== 'district') return;
+    const { districtId, outline } = selection;
+    if (outline !== null || boxes.current.has(districtId)) return;
+    const before = views.current;
+    const drawn = await handle.queryRenderedFeatures('viewport', shapeLayersOf(selection.level));
+    const view = await handle.getCamera();
+    if (surface.current !== handle || views.current !== before || drawn === null) return;
+    const box = boxOf(piecesOf(drawn, districtId));
+    if (box === null || !isWholeIn(view.bounds, box)) return;
+    boxes.current.set(districtId, box);
+    core.cameraIdle(viewportOf(view.bounds, view.zoom), onViewportChange);
+  };
+
   /** The chosen place in a map made again in another size: whole, once its tiles are drawn. */
   const refitOnce = (): void => {
     if (!refitOwed.current || size === null) return;
     refitOwed.current = false;
-    if (selection === null || sessionViewport === null || shownAt.current !== null) return;
-    const [west, , east, north] = sessionViewport.bounds;
-    const before = pointsBetween([west, north], [east, north], sessionViewport.zoom);
-    if (Math.abs(before.x - size.width) <= SAME_PLACE.points) return;
+    if (selection === null || openedOn === null || shownAt.current !== null) return;
+    const [west, , east, north] = openedOn.bounds;
+    const before = pointsBetween([west, north], [east, north], openedOn.zoom);
+    if (Math.abs(before.x - size.width) <= SAME_PLACE.points) {
+      // The place stands as it was shown: from here on a move is the person's own.
+      if (camera !== null) {
+        shownAt.current = { center: drawnCentre(camera.bounds), zoom: camera.zoom };
+      }
+      return;
+    }
     const again: Aim = {
       selection,
-      feature: { layerId: '', sourceId: '', id: null, properties: {}, point: null, bounds: null },
-      pressed: boundsCentre(sessionViewport.bounds),
+      feature: NO_FEATURE,
+      pressed: boundsCentre(openedOn.bounds),
       rebuildRing: false,
       leastZoom: null,
       whole: true,
@@ -1008,7 +1228,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       void showWhole(again);
       return;
     }
-    if (decision.kind !== 'change-region') shownAt.current = null;
+    if (decision.kind !== 'change-region') {
+      // Back to a view that showed the place is no move away from it; any other request is one.
+      const shows = decision.kind === 'fly-view' && selection !== null;
+      shownAt.current = shows ? 'coming' : null;
+      movedByHand.current = !shows;
+      refitOwed.current = false;
+    }
     const handle = decision.kind === 'change-region' ? null : mover();
     switch (decision.kind) {
       case 'fly-point':
@@ -1105,6 +1331,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     },
   }));
 
+  // Another choice starts anew. What is chosen by a press is known before this render.
+  useEffect(() => {
+    chosenNow.current = chosenId;
+  }, [chosenId]);
+
   // MAP-level-switch: a new level drops the hover, and the ring with the selection the caller drops.
   // A place that stays selected keeps its neighbours.
   useEffect(() => {
@@ -1119,6 +1350,27 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   useEffect(() => {
     syncFeatureStates(false);
   });
+
+  // The mark comes and goes with the keyboard's focus, and the number under it is lit with it.
+  // Only the focus is looked at: a move that ends lights the number itself.
+  const hadKeyboard = useRef(false);
+  useEffect(() => {
+    if (hadKeyboard.current === byKeyboard) return;
+    hadKeyboard.current = byKeyboard;
+    if (byKeyboard) void lightCentre();
+    else lightNumber(null);
+  });
+
+  // A camera that is there already may say nothing: the pressed number does not wait for it for ever.
+  useEffect(() => {
+    if (opening === null) return;
+    const timer = setTimeout(() => {
+      setOpening(null);
+    }, OPENING_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [opening]);
 
   // A choice is shown once, after the render that gave the map the room its sheet leaves.
   useEffect(() => {
@@ -1157,8 +1409,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   useEffect(() => {
     if (refits === refitted.current) return;
     refitted.current = refits;
-    const last = selection === null ? undefined : aims.current.get(selection.districtId);
-    if (last === undefined) return;
+    if (selection === null) return;
+    const last = aims.current.get(selection.districtId) ?? {
+      selection,
+      feature: NO_FEATURE,
+      pressed: camera === null ? boundsCentre(REGIONS[area].fit) : boundsCentre(camera.bounds),
+    };
     const again: Aim = { ...last, rebuildRing: false, leastZoom: null, whole: true };
     showing.current = again;
     void showWhole(again);
@@ -1216,16 +1472,10 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   // Larger text needs that much more of the map's width for the same words.
   const wordRoom = size === null ? Infinity : size.width / theme.textScale;
   const wordsBeside = wordRoom >= mapStyle.levelWordsFrom;
-  const wideWords = wordRoom >= mapStyle.wideButtonWordsFrom;
-  const wideBeside = wordRoom >= mapStyle.wideButtonBesideFrom;
-  // On a desktop, where the map can be made wide, the locate and zoom buttons stand at the bottom right.
-  const controlsBelow = wide !== null;
-  // Beside the list a map can be too narrow for a whole note and the zoom buttons at its right.
+  const controlWords = wordRoom >= mapStyle.controlWordsFrom;
   const notesWidth = Math.min(
     mapStyle.noticeMaxWidth * theme.textScale,
-    size === null
-      ? Infinity
-      : size.width - 2 * mapStyle.controlInset - (controlsBelow ? sizes.target + space.x2 : 0),
+    size === null ? Infinity : size.width - insets.left - 2 * mapStyle.controlInset,
   );
   const notice = noticeKindFor({
     isOffline,
@@ -1278,9 +1528,18 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       ? t('explore:map.viewEmpty', { offices })
       : t('explore:map.viewEmptyFiltered', { offices });
   };
-  const keyboardShown = focus.focused && focus.keyboard;
   const hint = map.keyboardSupported ? t('explore:map.keyboardHint') : t('explore:map.touchHint');
   const covered = coverage.areas;
+  const jumpTo = (next: MapArea): void => {
+    runDecision(decideCameraRequest({ seq: 0, kind: 'region', area: next }, area, covered));
+  };
+  const measured = ({ x, y, width, height }: CoverRect): void => {
+    setControls((before) =>
+      before.x === x && before.y === y && before.width === width && before.height === height
+        ? before
+        : { x, y, width, height },
+    );
+  };
   const statusLine = `${status.kind} ${String(status.kind === 'ready' ? status.styleErrors : 0)}`;
 
   /**
@@ -1288,11 +1547,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
    * flight. Otherwise on the view the map was left at, by this map or by the one before it in the
    * session, else on the home area, never on the region's box again.
    */
-  const opening = (mapSize: { width: number; height: number }): OpeningView =>
+  const openingFor = (mapSize: { width: number; height: number }): OpeningView =>
     firstOpen.phase === 'waiting'
       ? { bounds: REGIONS[area].fit, padding }
       : openingView({ last: settled ?? sessionViewport, home, area, size: mapSize, padding });
-  const opened = size === null ? null : opening(size);
+  const opened = size === null ? null : openingFor(size);
 
   return (
     <View
@@ -1318,19 +1577,29 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       }}
     >
       {obscured ? <head.CoveredView target={root} /> : null}
-      {wide === null ? null : (
+      {barShown ? (
         <View
-          style={[
-            WIDE_CORNER,
-            // At the right edge either way, which the wider map does not move: the way back is where the way in was.
-            {
-              top: insets.top + mapStyle.controlInset + (wideBeside ? 0 : topRowHeight + space.x2),
-            },
-          ]}
+          // From the right edge, which the wider map does not move: the way back is where the way in was.
+          style={[CONTROLS_CORNER, { bottom: controlsBottom }]}
+          onLayout={(event) => {
+            measured(event.nativeEvent.layout);
+          }}
         >
-          <WideButton on={wide.on} words={wideWords} onToggle={wide.onToggle} />
+          <ControlBar
+            wide={wide}
+            area={area}
+            covered={covered}
+            zooms={map.hoverSupported}
+            words={controlWords}
+            disabled={loading}
+            onNearMe={onNearMe}
+            onJump={jumpTo}
+            onZoom={(step) => {
+              void zoomMap(step);
+            }}
+          />
         </View>
-      )}
+      ) : null}
       <View style={COVER} accessibilityHint={hint}>
         {size === null || opened === null ? null : (
           <map.Surface
@@ -1341,7 +1610,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             layers={layers}
             initialBounds={opened.bounds}
             initialPadding={opened.padding}
-            maxBounds={regionMaxBounds(area, size, lowered)}
+            maxBounds={regionMaxBounds(area, size, room)}
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}
             interactiveLayerIds={interactive}
@@ -1361,6 +1630,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             }}
             onHover={onHover}
             onMoveStart={onMoveStart}
+            {...(topAway === undefined ? {} : { onDrag: topAway.onDrag })}
             onCameraIdle={onCameraIdle}
             onSettled={() => {
               void onSettled();
@@ -1391,7 +1661,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         <Text role="caption">{hint}</Text>
       </View>
       <MapLoading pulsing={status.kind === 'loading' && !isOffline} shown={loading} />
-      {keyboardShown ? (
+      {byKeyboard ? (
         <>
           <View
             testID="explore.map-focus-ring"
@@ -1404,7 +1674,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       <View
         style={[
           FREE_AREA,
-          size === null || controlsBelow ? padding : noticeRoom(padding, size.width, controlsWidth),
+          size === null || barShown ? padding : noticeRoom(padding, size.width, controlsWidth),
         ]}
         pointerEvents="box-none"
       >
@@ -1421,23 +1691,30 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       </View>
       {insets.top > 0 ? (
         // Between a phone's rows of controls no number shows cut, and a press chooses nothing unseen.
-        <View
+        <Animated.View
           style={[
             TOP_GROUND,
             {
               height: insets.top + mapStyle.controlInset + topRowHeight,
               backgroundColor: theme.color.bg,
             },
+            topAway?.style,
           ]}
           testID="explore.map-top-ground"
         />
       ) : null}
-      <View style={[TOP_ROW, { top: insets.top + mapStyle.controlInset }]} pointerEvents="box-none">
+      <Animated.View
+        style={[TOP_ROW, { top: insets.top + mapStyle.controlInset }, topAway?.style]}
+        pointerEvents="box-none"
+      >
         <View style={[TOP_LEFT, wordsBeside ? null : WHOLE_ROW]} pointerEvents="box-none">
           <View
             style={[SWITCH_BOX, wordsBeside ? null : WHOLE_ROW]}
             onLayout={(event) => {
-              setTopRowHeight(event.nativeEvent.layout.height);
+              const { width, height } = event.nativeEvent.layout;
+              setLevelBar((before) =>
+                before.width === width && before.height === height ? before : { width, height },
+              );
             }}
           >
             <LevelControl
@@ -1461,38 +1738,27 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             </View>
           ) : null}
         </View>
-        {controlsBelow ? null : (
+        {barShown ? null : (
           <View
             style={TOP_RIGHT}
             pointerEvents="box-none"
             onLayout={(event) => {
-              setControlsWidth(event.nativeEvent.layout.width);
+              measured(event.nativeEvent.layout);
             }}
           >
-            <NearMeButton compact={compact} disabled={loading} onPress={onNearMe} />
+            <NearMeButton disabled={loading} onPress={onNearMe} />
             {covered.length < 2 ? null : (
               <JumpControl
                 area={area}
                 covered={covered}
                 disabled={loading}
-                onJump={(next) => {
-                  runDecision(
-                    decideCameraRequest({ seq: 0, kind: 'region', area: next }, area, covered),
-                  );
-                }}
+                inBar={false}
+                onJump={jumpTo}
               />
             )}
-            {zoomButtonsShown ? (
-              <ZoomButtons
-                disabled={loading}
-                onZoom={(step) => {
-                  void zoomMap(step);
-                }}
-              />
-            ) : null}
           </View>
         )}
-      </View>
+      </Animated.View>
       <View
         style={[
           LEGEND_CORNER,
@@ -1575,37 +1841,6 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           ) : null}
         </View>
       </View>
-      {controlsBelow ? (
-        <View
-          style={[
-            BOTTOM_RIGHT,
-            { bottom: insets.bottom + mapStyle.controlInset + sizes.target + space.x2 },
-          ]}
-          pointerEvents="box-none"
-        >
-          <NearMeButton compact={compact} disabled={loading} onPress={onNearMe} />
-          {covered.length < 2 ? null : (
-            <JumpControl
-              area={area}
-              covered={covered}
-              disabled={loading}
-              onJump={(next) => {
-                runDecision(
-                  decideCameraRequest({ seq: 0, kind: 'region', area: next }, area, covered),
-                );
-              }}
-            />
-          )}
-          {zoomButtonsShown ? (
-            <ZoomButtons
-              disabled={loading}
-              onZoom={(step) => {
-                void zoomMap(step);
-              }}
-            />
-          ) : null}
-        </View>
-      ) : null}
       {map.ownAttribution ? (
         <View style={[CREDIT_CORNER, { bottom: insets.bottom + mapStyle.controlInset }]}>
           <AttributionButton />

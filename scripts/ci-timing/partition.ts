@@ -32,7 +32,8 @@ export function parseShard(text: string): Shard {
   return { index, count };
 }
 
-function byText(a: string, b: string): number {
+/** Orders two texts by code unit, the same on every machine. */
+export function byText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
@@ -130,4 +131,23 @@ export function partition(
 /** SHA-256 of the sorted, distinct identities, one per line. */
 export function digest(ids: readonly string[]): string {
   return createHash('sha256').update(distinctSorted(ids).join('\n')).digest('hex');
+}
+
+/**
+ * The items in an order that only the seed and the items' own order decide (Fisher-Yates over a
+ * mulberry32 stream).
+ */
+export function shuffled<T>(items: readonly T[], seed: number): T[] {
+  const result = [...items];
+  let state = seed >>> 0;
+  for (let last = result.length - 1; last > 0; last -= 1) {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    const pick = Math.floor((((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32) * (last + 1));
+    const moved = result[last] as T;
+    result[last] = result[pick] as T;
+    result[pick] = moved;
+  }
+  return result;
 }

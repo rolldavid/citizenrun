@@ -109,6 +109,10 @@ const CENTRED: ViewStyle = { alignItems: 'center', justifyContent: 'center', pad
 /** The bin stands this far above the canvas's lower edge. */
 const BIN_FROM_EDGE = space.x4 + size.studioBin / 2;
 const NONE: ReadonlySet<string> = new Set();
+/** Ends a touch with the finger: no press of a mouse comes after it. */
+const endTouch = (event: Event): void => {
+  event.preventDefault();
+};
 
 /** What two presses on a photo enlarge it to; two more bring it back to filling the frame. */
 const DOUBLE_ZOOM = 2;
@@ -517,10 +521,19 @@ export function SlideCanvas({
     const onOut = (): void => {
       setOver(null);
     };
+    // After a touch a browser presses once more with a mouse, where the finger was. By then a text
+    // may be open for typing and stand elsewhere: that press would take its focus, and the keyboard.
+    // The gestures have heard the finger, so it ends with its touch. The box that was pressed is gone
+    // from the page by that time, so it is asked itself.
+    const onTouch = ({ target }: TouchEvent): void => {
+      target?.addEventListener('touchend', endTouch, { once: true, passive: false });
+    };
+    element.addEventListener('touchstart', onTouch, { passive: true });
     element.addEventListener('wheel', onWheel, { passive: false });
     element.addEventListener('pointermove', onPointer);
     element.addEventListener('pointerleave', onOut);
     return () => {
+      element.removeEventListener('touchstart', onTouch);
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('pointermove', onPointer);
       element.removeEventListener('pointerleave', onOut);

@@ -31,6 +31,7 @@ describe('tile keys', () => {
       'level',
       'rank',
       'slug',
+      'st',
       'title',
     ]);
     expect(TILE_KEYS_READ.perIssue).toEqual(['n', 'd']);
@@ -40,11 +41,11 @@ describe('tile keys', () => {
 
   it('concrete names for two issues', () => {
     const names = tileKeysReadFor(['climate', 'schools']);
-    expect(names).toHaveLength(13 + 4);
-    expect(names.slice(0, 13)).toEqual(TILE_KEYS_READ.plain);
+    expect(names).toHaveLength(14 + 4);
+    expect(names.slice(0, 14)).toEqual(TILE_KEYS_READ.plain);
     expect(names).toContain('d:schools');
     expect(names).toContain('n:climate');
-    expect(new Set(names).size).toBe(17);
+    expect(new Set(names).size).toBe(18);
     expect(() => tileKeysReadFor(['Climate'])).toThrow(RangeError);
   });
 });
