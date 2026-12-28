@@ -68,7 +68,11 @@ describe('pivot', () => {
     ['township-officer', null, 0.75],
     // The types that never asked for a count keep their score.
     ['trial-judge', null, 1.0],
-    ['mayor', null, 1.0],
+    // One seat, unless more people are on file than one: then nobody knows what the office is.
+    ['mayor', 1, 1.0],
+    ['mayor', null, 0.75],
+    ['county-executive', 1, 1.0],
+    ['county-executive', null, 0.75],
     ['city-officer', 3, 1.0],
   ] as const)('%s of unknown size with %s known seats', (officeType, seats, expected) => {
     expect(pivot(officeType, null, null, seats)).toBe(expected);

@@ -62,6 +62,7 @@ async function hold(
     until?: string;
     termEndedOn?: string;
     termLimited?: boolean;
+    termEnd?: string;
   } = {},
 ): Promise<string> {
   const { db } = testApp.deps;
@@ -314,13 +315,29 @@ describe('the seats nobody is known to hold', () => {
 
   it('a placeholder with many holders is no office of one seat: its page says the number is not known', async () => {
     const office = await council(await city(), { seats: 1, placeholder: true });
-    await hold(office.id, { termLimited: true });
+    await hold(office.id, { termLimited: true, termEnd: '2028-12-31' });
     await hold(office.id);
     await hold(office.id);
     const detail = await officeAt(office.id);
     expect(detail).toMatchObject({ seatsKnown: false, openSeat: null, featuredOfficeholder: null });
     const page = await text(`/office/${office.slug}`);
     expect(page).toContain('How many people hold this office is not known yet.');
+  });
+
+  it('a placeholder of a mayor is one seat: its page names the holder and asks for no number', async () => {
+    const mayor = { officeTypeId: 'mayor', seats: 1, placeholder: true };
+    const held = await council(await city(), mayor);
+    await hold(held.id, { termLimited: true, termEnd: '2028-12-31' });
+    const detail = await officeAt(held.id);
+    expect(detail).toMatchObject({
+      seatsKnown: true,
+      openSeat: 'term_limited',
+      holdersNotKnown: 0,
+    });
+    expect(detail.featuredOfficeholder?.name).toBe('Dale Pike');
+    expect(await text(`/office/${held.slug}`)).not.toContain('How many people hold this office');
+    // Nobody on file: there is a mayor, and the name is not known.
+    expect((await officeAt((await council(await city(), mayor)).id)).holdersNotKnown).toBe(1);
   });
 
   it('another office of one person, or a retired one, splits no body', async () => {

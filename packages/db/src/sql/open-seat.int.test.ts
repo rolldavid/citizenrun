@@ -368,6 +368,35 @@ describe('the open-seat rule', () => {
     expect(await reasonOf({ seats: { value: 1 } })).toBe('term_limited');
   });
 
+  it('a placeholder of a mayor or a county executive is one seat while at most one holder is on file', async () => {
+    const db = getTestDb();
+    const read = async (officeTypeId: string, holders: number) => {
+      const { id: officeId } = await insertOffice(db, { officeTypeId, placeholder: true });
+      // Whoever left is no current holder.
+      await insertOfficeholder(db, { officeId, until: '2020-01-01' });
+      for (let n = 0; n < holders; n += 1) {
+        await insertOfficeholder(db, { officeId, termLimited: true, termEnd: '2028-12-31' });
+      }
+      const [row] = await officeSummaryRows(db, {
+        officeIds: [officeId],
+        viewerId: null,
+        singleIssueId: null,
+        todayPagoPago: PAGO_PAGO,
+        now: NOW,
+      });
+      return [row?.seatsKnown, row?.openSeat, (row?.featuredPersonId ?? null) !== null];
+    };
+    for (const type of ['mayor', 'county-executive']) {
+      expect(await read(type, 0), type).toEqual([true, null, false]);
+      expect(await read(type, 1), type).toEqual([true, 'term_limited', true]);
+      expect(await read(type, 2), type).toEqual([false, null, false]);
+    }
+    // A type of one person of which a government may have several.
+    for (const type of ['trial-judge', 'county-row-other', 'city-council']) {
+      expect(await read(type, 1), type).toEqual([false, null, false]);
+    }
+  });
+
   it('is the shared rule: both give one answer from the same rows', async () => {
     type Vote = Parameters<typeof choicesOf>[0][number];
     const db = getTestDb();
