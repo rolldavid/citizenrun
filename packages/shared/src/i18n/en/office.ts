@@ -171,6 +171,26 @@ export const office = {
     cash: 'Campaign cash',
     cashAsOf: '{{amount}} on {{date}}',
   },
+  // Who held it before. The years are as far as they are known; "listed" are those of the lists that
+  // name the person, who may have come earlier and left later.
+  past: {
+    title: 'Past holders',
+    titled: 'Past holders · {{total}}',
+    people_one: '{{total}} person',
+    people_other: '{{total}} people',
+    range: '{{from}} to {{to}}',
+    until: 'until {{year}}',
+    from: 'from {{year}}',
+    listed: 'listed {{year}}',
+    listedRange: 'listed {{from}} to {{to}}',
+    elected: 'elected',
+    appointed: 'appointed',
+    notOnList: 'No longer on the list of {{day}}: {{names}}',
+    sources: 'Sources of these names and years',
+    showAll: 'Show all {{total}}',
+    showMore: 'Show more',
+    failed: "The rest didn't load.",
+  },
   // Why a seat has no name, in place of "Holder not known yet". A date is a day, a month or a year.
   unnamed: {
     // Which seats, where it is not all of them: "2 seats: Vacant", "Ward 2: Vacant".

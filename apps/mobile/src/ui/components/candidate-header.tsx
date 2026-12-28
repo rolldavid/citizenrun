@@ -20,6 +20,8 @@ export type CandidateHeaderProps = {
   tag: ReactElement | null;
   /** One line of text: the office, its place and the party as a word. */
   line: ReactElement | null;
+  /** What the person does inside the body they sit in, right under the line; pressed, it opens its source. */
+  duty?: ReactElement | null;
   /** "@dana.okafor · 2,318 followers"; null for a page nobody has claimed. */
   meta: string | null;
   /** Caption lines under the line, each its own fact: where sources differ, where the page came from. */
@@ -83,6 +85,7 @@ export function CandidateHeader({
   name,
   tag,
   line,
+  duty = null,
   meta,
   notes,
   bio,
@@ -142,6 +145,7 @@ export function CandidateHeader({
             {compact || !alone ? null : <View style={ALONE}>{more}</View>}
           </View>
           {line}
+          {duty}
           {meta === null ? null : (
             <Text role="meta" tone="secondary">
               {meta}

@@ -1,5 +1,5 @@
 import type { Href } from '@/lib/view-models/common.types';
-import type { HolderRoleView, PastHolderView, PersonFactView } from '@citizenrun/shared';
+import type { FieldMeta, HolderRoleView, PastHolderView, PersonFactView } from '@citizenrun/shared';
 
 // What a person did over time, as the screens read it: raw values, for which a screen writes the words.
 
@@ -10,6 +10,8 @@ export type LineSource = {
   withheld: boolean; // there is a page, and its address is not sent
   quote: string | null;
   checkedOn: string | null; // YYYY-MM-DD, the day it was read
+  confidence: FieldMeta['confidence'] | null; // null where the answer states none
+  stale: boolean; // it was not confirmed since
 };
 
 /** A role inside the body, held today: one short line under the name. */
@@ -22,6 +24,9 @@ export type RoleLine = {
   source: LineSource;
   pay: { annualCents: number; source: LineSource } | null; // the whole year's pay in the post
 };
+
+/** A role of the person whose page it is, with the office the body of it belongs to. */
+export type PersonRoleLine = RoleLine & { office: { id: string; title: string } };
 
 /** A fact about the person, under the portrait. */
 export type FactLine = {
@@ -53,4 +58,5 @@ export type PastHolders = {
   entries: readonly PastHolderEntry[]; // the newest first
   total: number;
   onShowMore: (() => void) | null; // the next page; null once all are here
+  more: 'idle' | 'loading' | 'failed'; // the page asked for last; after 'failed' onShowMore asks again
 };
