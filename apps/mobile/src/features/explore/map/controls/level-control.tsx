@@ -40,11 +40,14 @@ export type LevelControlProps = {
 const TEST_ID = 'explore.level';
 const BAR_INSET = space.x1 - rule.hairline;
 const CELL_RADIUS = radius.control - BAR_INSET;
+/** How far the row of words side by side can be pressed over and under the bar it is drawn in. */
+const REACH = (size.target - size.segmented) / 2 - BAR_INSET;
 const BAR: ViewStyle = { maxWidth: '100%', borderRadius: radius.control, overflow: 'hidden' };
-const BAR_BESIDE: ViewStyle = { ...BAR, alignSelf: 'flex-start' };
+const BAR_BESIDE: ViewStyle = { ...BAR, alignSelf: 'flex-start', marginVertical: -REACH };
 const BAR_UNDER: ViewStyle = { ...BAR, width: '100%' };
 const RAISED: ViewStyle = { maxWidth: '100%', borderRadius: radius.control };
 const ROW: ViewStyle = { flexDirection: 'row', columnGap: space.pip, padding: BAR_INSET };
+const ROW_BESIDE: ViewStyle = { ...ROW, paddingVertical: BAR_INSET + REACH };
 // Shorter than the map's width, the row fills it and its cells share what is left.
 const ROW_UNDER: ViewStyle = { ...ROW, minWidth: '100%', columnGap: 0 };
 /** How often the row says where it is while it is scrolled. */
@@ -256,7 +259,7 @@ export function LevelControl({
           onLayout={(event) => {
             place({ room: event.nativeEvent.layout.width });
           }}
-          contentContainerStyle={beside ? ROW : ROW_UNDER}
+          contentContainerStyle={beside ? ROW_BESIDE : ROW_UNDER}
         >
           {choices.map((id, index) => {
             const chosen = id === chosenId;
