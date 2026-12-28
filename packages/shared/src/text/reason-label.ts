@@ -16,11 +16,8 @@ export function reasonLabelKey(
   if (type === 'suggested_follows') {
     return 'feed:why.suggestions';
   }
-  if (type === 'set_location') {
+  if (type === 'set_location' || type === 'confirm_districts') {
     return 'feed:why.setLocation';
-  }
-  if (type === 'confirm_districts') {
-    return 'feed:why.confirmLocation';
   }
   const refType = reasonRef?.type ?? null;
   if (code === 'follow') {

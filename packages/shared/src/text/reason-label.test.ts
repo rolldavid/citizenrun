@@ -17,9 +17,9 @@ describe('reasonLabelKey', () => {
     expect(reasonLabelKey('popular', 'suggested_follows', null)).toBe('feed:why.suggestions');
   });
 
-  it('gives each notice its own location key', () => {
+  it('gives both notices the location key', () => {
     expect(reasonLabelKey('district', 'set_location', null)).toBe('feed:why.setLocation');
-    expect(reasonLabelKey('district', 'confirm_districts', null)).toBe('feed:why.confirmLocation');
+    expect(reasonLabelKey('district', 'confirm_districts', null)).toBe('feed:why.setLocation');
   });
 
   it('names the followed user', () => {
@@ -80,7 +80,7 @@ describe('reasonLabelKey', () => {
     expect(reasonLabelKey('district', 'set_location', null)).toBe('feed:why.setLocation');
   });
 
-  it('returns only the twelve keys', () => {
+  it('returns only the eleven keys', () => {
     const refs: (SnapshotReasonRef | null)[] = [
       null,
       { type: 'user', id: ID },

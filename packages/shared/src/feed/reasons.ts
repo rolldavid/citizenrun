@@ -16,12 +16,11 @@ export const FEED_REASONS = [
 
 export type FeedReason = (typeof FEED_REASONS)[number];
 
-/** The twelve `feed:why.*` label keys, in the order L-reason-label applies them. */
+/** The eleven `feed:why.*` label keys, in the order L-reason-label applies them. */
 export const FEED_REASON_LABEL_KEYS = [
   'feed:why.explore',
   'feed:why.suggestions',
   'feed:why.setLocation',
-  'feed:why.confirmLocation',
   'feed:why.followUser',
   'feed:why.followPerson',
   'feed:why.followOffice',

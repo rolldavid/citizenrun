@@ -240,7 +240,6 @@ function collect(item: FeedSnapshotItem, ids: WindowIds): void {
     case 'feed:why.explore':
     case 'feed:why.suggestions':
     case 'feed:why.setLocation':
-    case 'feed:why.confirmLocation':
     case 'feed:why.popular':
       break;
   }
@@ -483,7 +482,6 @@ function reasonView(item: FeedSnapshotItem, facts: Hydrated): FeedReasonView {
     case 'feed:why.explore':
     case 'feed:why.suggestions':
     case 'feed:why.setLocation':
-    case 'feed:why.confirmLocation':
     case 'feed:why.popular':
       break;
   }

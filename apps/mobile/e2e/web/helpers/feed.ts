@@ -36,7 +36,6 @@ function label({ labelKey, params }: FeedReasonView, t: TFunction): string {
     case 'feed:why.explore':
     case 'feed:why.suggestions':
     case 'feed:why.setLocation':
-    case 'feed:why.confirmLocation':
       return t(labelKey);
     case 'feed:why.followUser':
     case 'feed:why.followPerson':

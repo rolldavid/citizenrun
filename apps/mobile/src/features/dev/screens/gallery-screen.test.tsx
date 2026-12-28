@@ -1068,7 +1068,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
 
   it('every civic component has its section', () => {
     expect(CIVIC_SLUGS).toHaveLength(23);
-    // Each has exactly one section, and the 24 stand in this order among the others.
+    // Each has exactly one section, and the 23 stand in this order among the others.
     const slugs = COMPONENTS.map((component) => component.slug);
     for (const slug of CIVIC_SLUGS) {
       expect(

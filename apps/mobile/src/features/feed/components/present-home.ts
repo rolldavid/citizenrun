@@ -114,6 +114,8 @@ export function isPoster({ item }: Pick<HomeItem, 'item'>): boolean {
   return item.type === 'sleeper_win' || item.type === 'results';
 }
 export function presentItemReason(item: FeedItem, t: TFunction, ctx: CardContext): string {
+  // Both location cards come with one reason; a person who has a location is asked to confirm it.
+  if (item.type === 'confirm_districts') return t('feed:why.confirmLocation');
   if (item.type === 'deadline' && item.reason.labelKey === 'feed:why.deadline') {
     // The reminder names this election, even if the office has since moved to another one.
     const due = item.election.filingDeadline;
@@ -136,7 +138,6 @@ export function presentReasonLabel({ labelKey, params }: FeedReasonView, t: TFun
     case 'feed:why.explore':
     case 'feed:why.suggestions':
     case 'feed:why.setLocation':
-    case 'feed:why.confirmLocation':
       return t(labelKey);
     case 'feed:why.followUser':
     case 'feed:why.followPerson':

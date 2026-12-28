@@ -244,6 +244,7 @@ type Variant<T extends FeedItem['type']> = Extract<FeedItem, { type: T }>;
 
 /** The first line of a card's header: why the item is shown, in English. */
 export function fixtureReasonLine(item: FeedItem): string {
+  if (item.type === 'confirm_districts') return fixtureT()('feed:why.confirmLocation');
   const values: Record<string, string> = {};
   for (const [name, value] of Object.entries(item.reason.params)) {
     if (value !== null) {
@@ -606,13 +607,12 @@ export const nationwideStory: Variant<'nationwide_story'> = {
   unfiledSeats: 9,
 };
 
-/** What a prompt for the viewer's place is shown for, and the prompt to confirm it. */
+/** What a prompt for the viewer's place is shown for. */
 const PROMPT_REASON: Reason = {
   code: 'district',
   labelKey: 'feed:why.setLocation',
   params: NO_PARAMS,
 };
-const CONFIRM_REASON: Reason = { ...PROMPT_REASON, labelKey: 'feed:why.confirmLocation' };
 
 /** The first item of a feed that has no location. */
 export const setLocation: Variant<'set_location'> = {
@@ -622,6 +622,6 @@ export const setLocation: Variant<'set_location'> = {
 
 /** District lines changed near the viewer. */
 export const confirmDistricts: Variant<'confirm_districts'> = {
-  ...fixtureItemCommon(16, 'confirm_districts', CONFIRM_REASON),
+  ...fixtureItemCommon(16, 'confirm_districts', PROMPT_REASON),
   type: 'confirm_districts',
 };

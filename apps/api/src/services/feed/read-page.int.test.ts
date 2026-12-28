@@ -781,7 +781,7 @@ describe('readFeedPage', () => {
             type: 'confirm_districts',
             ref: {},
           },
-          reason: { code: 'district', labelKey: 'feed:why.confirmLocation', params: none },
+          reason: { code: 'district', labelKey: 'feed:why.setLocation', params: none },
         },
         {
           item: runAgainstItem(card(1), null, {
