@@ -1,3 +1,4 @@
+import type { OfficeSummary } from '@citizenrun/shared';
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -50,6 +51,23 @@ describe('HeroOffices', () => {
     const page = renderWithProviders(<HeroOffices offices={null} tile={TILE} />);
     page.rerender(<HeroOffices offices={[]} tile={TILE} />);
     expect([drawn(), offices()]).toEqual([3, 0]);
+  });
+
+  it('says the place whole, else its state, and cuts no word of either', () => {
+    const at = (id: string, name: string, state: string): OfficeSummary => {
+      const office = fixtureOfficeSummary({ id, title: `Fixture Office ${id}`, state });
+      return { ...office, jurisdiction: { ...office.jurisdiction, kind: 'city', name, state } };
+    };
+    const places = [
+      at('a', 'Alder', 'WI'),
+      at('b', 'Fixture Howards Grove', 'WI'),
+      at('c', 'District of Columbia', 'DC'),
+    ];
+    renderWithProviders(<HeroOffices offices={places} tile={TILE} />);
+    for (const words of ['Alder, WI', 'Wisconsin', 'DC']) {
+      expect(screen.getByText(words), words).toBeTruthy();
+    }
+    expect(document.body.textContent).not.toContain('…');
   });
 
   it('draws the offices alone where they are there from the start', () => {

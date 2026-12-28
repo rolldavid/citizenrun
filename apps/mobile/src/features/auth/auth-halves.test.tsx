@@ -340,20 +340,21 @@ describe('AuthHalves', () => {
     };
 
     it('an office on a phone says its place, and its pay where there is room for that too', async () => {
+      highlights(fixtureOfficeSummary({ jurisdiction: { ...OFFICE.jurisdiction, name: 'Alder' } }));
       draw(first());
       leave(170);
       await waitFor(() => {
         expect(office()).toBeTruthy();
       });
       const row = screen.getByTestId(SPARE);
-      expect(row.textContent).toContain('Fixture County');
+      expect(row.textContent).toContain('Alder, ZZ');
       expect(row.textContent).not.toContain('$52,900');
       leave(260);
-      expect(row.textContent).toContain('Fixture County');
+      expect(row.textContent).toContain('Alder, ZZ');
       expect(row.textContent).toContain('$52,900');
     });
 
-    it('a long place is cut at a word, and one word too long gives way to the state', async () => {
+    it('a place too long for its line gives way to its state, and is never cut', async () => {
       const at = (id: string, name: string): OfficeSummary =>
         fixtureOfficeSummary({ id, jurisdiction: { ...OFFICE.jurisdiction, name } });
       highlights(
@@ -366,8 +367,8 @@ describe('AuthHalves', () => {
         expect(screen.getByTestId(SPARE).textContent).toContain(OFFICE.title);
       });
       const row = screen.getByTestId(SPARE);
-      expect(within(row).getByText('Saint…, ZZ')).toBeTruthy();
-      expect(within(row).getByText('ZZ')).toBeTruthy();
+      expect(within(row).getAllByText('ZZ')).toHaveLength(2);
+      expect(row.textContent).not.toContain('…');
     });
 
     it('a room too low for offices has drawings without words, and reads nothing', async () => {

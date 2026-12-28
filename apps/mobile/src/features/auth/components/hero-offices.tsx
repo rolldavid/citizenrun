@@ -94,35 +94,21 @@ function dataOf(office: OfficeSummary): RunAgainstData {
 
 type Figure = Extract<ThumbModel, { kind: 'office' }>['figure'];
 
+/** The place, and its state by name and by code. */
+type Place = { text: string; state: string; code: string };
+
 /**
- * The place on one line: whole, else its name without the state, else as many of its words as fit
- * with the state, else without it, else the state alone. No word is cut.
+ * The place on one line: whole, else its state alone, since the title over it says the rest, else
+ * the state's code. No word is cut.
  */
-function placeLine(place: string, state: string, measure: number): string {
-  const fits = (text: string): boolean => measureText(text, PLACE) <= measure;
-  if (fits(place)) return place;
-  const ending = `, ${state}`;
-  const stated = place.endsWith(ending);
-  const name = stated ? place.slice(0, -ending.length) : place;
-  if (fits(name)) return name;
-  const words = name.split(' ');
-  // From the most words to the first alone.
-  const cuts = words.slice(1).map(
-    (_, dropped) =>
-      words
-        .slice(0, -1 - dropped)
-        .join(' ')
-        .replace(/[,.;:]$/, '') + '…',
-  );
-  return (
-    (stated ? cuts.map((cut) => cut + ending).find(fits) : undefined) ?? cuts.find(fits) ?? state
-  );
+function placeLine({ text, state, code }: Place, measure: number): string {
+  return [text, state].find((line) => measureText(line, PLACE) <= measure) ?? code;
 }
 
 type PlateWords = {
   title: string;
   /** Null for a kind of office, which is in no place. */
-  place: { text: string; state: string } | null;
+  place: Place | null;
   figure: Figure;
 };
 
@@ -161,7 +147,7 @@ function OfficePlate({
           </Text>
           {place === null ? null : (
             <Text role="caption" tone="heroInk" numberOfLines={1}>
-              {placeLine(place.text, place.state, measure)}
+              {placeLine(place, measure)}
             </Text>
           )}
         </View>
@@ -305,7 +291,10 @@ function OfficeRow({
             return {
               id: office.id,
               drawing: illustrationFor(office.officeTypeId),
-              state: office.state,
+              state: words(`common:state.${office.state.toLowerCase()}`, {
+                defaultValue: office.state,
+              }),
+              code: office.state,
               model: buildOfficeThumb(dataOf(office), words, ctx),
               alt: runAgainstAltText(dataOf(office), words, ctx),
             };
@@ -344,7 +333,7 @@ function OfficeRow({
                 id={tile.drawing}
                 words={{
                   title: tile.model.title,
-                  place: { text: tile.model.place, state: tile.state },
+                  place: { text: tile.model.place, state: tile.state, code: tile.code },
                   figure: tile.model.figure,
                 }}
                 says={says}

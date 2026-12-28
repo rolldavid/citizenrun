@@ -293,6 +293,20 @@ export function clipText(text: string, style: TextStyle, maxWidth: number): stri
   return fits(normalized) ? normalized : cutLine(normalized, fits);
 }
 
+/** One line cut to maxWidth units after a whole word; as `clipText` where the first word alone is too long. */
+export function clipWords(text: string, style: TextStyle, maxWidth: number): string {
+  const words = normalizeText(text).split(' ');
+  // From the most words to the first alone.
+  const cuts = words.slice(1).map((_, dropped) => {
+    const kept = words.slice(0, -1 - dropped).join(' ');
+    return kept.replace(/[,.;:]+$/u, '') + ELLIPSIS;
+  });
+  return (
+    [words.join(' '), ...cuts].find((line) => clipText(line, style, maxWidth) === line) ??
+    clipText(text, style, maxWidth)
+  );
+}
+
 /** The first baseline of a block whose cap top is at capTop units, set at size units. */
 export function baselineFromCapTop(capTop: number, size: number): number {
   return round1(capTop + CAP_HEIGHT * size);
