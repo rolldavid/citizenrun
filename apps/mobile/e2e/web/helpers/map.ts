@@ -1,10 +1,12 @@
+/// <reference lib="dom" />
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { SELECTORS } from '../../selectors.ts';
 
 // The web map as the journeys see it: the container PM-map marks with `data-map-*` (TC-38), and
-// its drawn pixels. No wait here is a fixed one: each is on an attribute or a polled comparison.
+// its drawn pixels. No wait here is a fixed one: each is on an attribute, a line the app writes, a
+// polled comparison or the frames the page draws.
 
 const READY_TIMEOUT_MS = 20_000;
 const CHANGE_TIMEOUT_MS = 5_000;
@@ -34,6 +36,45 @@ export async function afterMapIdle(page: Page, action: () => Promise<void>): Pro
   await expect(mapLocator(page)).toHaveAttribute('data-map-features', /^\d+$/, {
     timeout: READY_TIMEOUT_MS,
   });
+}
+
+/**
+ * Waits until the map stands at the place it was sent to, with a level chosen: `prompt` is the line
+ * that asks for a place of that level. From the view of the whole country the app says to zoom in
+ * instead, until the camera has come to rest where the level is drawn. A key pressed before then
+ * ends the flight half way.
+ */
+export async function waitForMapAtPlace(page: Page, prompt: string): Promise<void> {
+  await waitForMapReady(page);
+  await expect(
+    page.getByTestId(SELECTORS.explore.mapPrompt),
+    'the map stands at the place',
+  ).toHaveText(prompt, { timeout: READY_TIMEOUT_MS });
+}
+
+/**
+ * Waits until the page has drawn past `ms` from now, by its own clock. A move of the map that takes
+ * `ms` ends in the first frame after them, however slowly the page draws; the frame after that one
+ * finds it at rest. For a map whose layers go on fading, which is never idle.
+ */
+export async function waitForFramesPast(page: Page, ms: number): Promise<void> {
+  await page.evaluate(
+    (span) =>
+      new Promise<void>((resolve) => {
+        const from = performance.now();
+        const frame = (): void => {
+          if (performance.now() - from <= span) {
+            requestAnimationFrame(frame);
+            return;
+          }
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        };
+        requestAnimationFrame(frame);
+      }),
+    ms,
+  );
 }
 
 /**

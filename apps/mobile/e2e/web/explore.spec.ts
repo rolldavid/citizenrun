@@ -22,6 +22,8 @@ import {
   mapLocator,
   mapPixels,
   mapSheetAtRest,
+  waitForFramesPast,
+  waitForMapAtPlace,
   waitForMapReady,
 } from './helpers/map.ts';
 import { signedInState } from './helpers/session.ts';
@@ -723,12 +725,12 @@ test.describe('with no account', () => {
       await page.goto('/explore?view=map');
       await waitForMapReady(page);
       // The seed holds one state's shapes, so a ZIP code brings the map to them.
-      await afterMapIdle(page, () => page.getByTestId(explore.searchField).fill(SEEDED_ZIP));
+      await page.getByTestId(explore.searchField).fill(SEEDED_ZIP);
       await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
       expect(page.url()).not.toContain(SEEDED_ZIP);
-      await waitForMapReady(page);
-      await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
-      await waitForMapReady(page);
+      await page.getByTestId(explore.level.id('county')).click();
+      await waitForMapAtPlace(page, 'Choose a county to see its offices.');
+      await mapPixels(page);
       const centre = await mapCentre(page);
       const place = page.waitForResponse(
         answersGet(operationPath('listOffices'), { place: null, level: 'county' }),
@@ -768,7 +770,7 @@ test.describe('with no account', () => {
         await mapLocator(page).locator('canvas').focus();
         for (let time = 0; time < times; time += 1) {
           await page.keyboard.press(key);
-          await page.waitForTimeout(MAP_KEY_MS);
+          await waitForFramesPast(page, MAP_KEY_MS);
         }
       };
       const empty = page.getByTestId(explore.mapEmpty);
@@ -776,11 +778,12 @@ test.describe('with no account', () => {
       await page.getByTestId(explore.searchField).fill(SEEDED_ZIP);
       await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
       await page.getByTestId(explore.level.id('special')).click();
+      await waitForMapAtPlace(page, 'Choose a district to see its offices.');
       await press('=', PINS_KEYS);
       await expect(empty, 'no special district is near').toBeVisible();
       // The first fade starts one beat after the pins are drawn. From then on each move ends while one
       // is under way: the line goes with the move, and each time it is said again.
-      await page.waitForTimeout(2 * PULSE_MS);
+      await waitForFramesPast(page, 2 * PULSE_MS);
       for (let move = 1; move <= MOVES_WHILE_FADING; move += 1) {
         await press('ArrowUp', 1);
         await expect(empty, `said again after move ${String(move)}`).toBeVisible();
