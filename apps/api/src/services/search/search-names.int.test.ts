@@ -101,6 +101,68 @@ describe('search by a name that places have too', () => {
     }
   });
 
+  it('leads with a person whose title or place is typed with the name', async () => {
+    const { db } = testApp.deps;
+    for (const state of ['OH', 'KS', 'IA', 'NC', 'TX']) {
+      await insertTown(db, 'Veldane city', state);
+      await insertTown(db, 'Orquist town', state);
+    }
+    const [mayor = ''] = await insertTown(db, 'Kellor city', 'KS', ['Mayor']);
+    const holder = await insertPerson(db, { name: 'Veldane Orquist' });
+    await insertOfficeholder(db, { personId: holder.id, officeId: mayor });
+    for (const q of [
+      'mayor veldane orquist',
+      'Senator Veldane Orquist',
+      'veldane orquist kansas',
+      'veldane orquist, KS',
+      'who is veldane orquist',
+    ]) {
+      expect((await shown(q))[0], q).toBe('@Veldane Orquist');
+    }
+    expect(kindsOf(await shown('mayor veldane orquist'))).toMatch(/^po+$/);
+  });
+
+  it('shows the person after the office that holds every word, a name that is a place too', async () => {
+    const { db } = testApp.deps;
+    await insertTown(db, 'Veldane Orquist town', 'OH');
+    await insertTown(db, 'Orquist town', 'TX');
+    await insertPerson(db, { name: 'Veldane Orquist' });
+    const rows = await shown('Veldane Orquist town clerk');
+    expect(rows.slice(0, 2)).toEqual(['Veldane Orquist town Clerk', '@Veldane Orquist']);
+    expect(rows.length).toBeGreaterThan(2);
+  });
+
+  it('changes at most once from offices to people while a name is typed', async () => {
+    const { db } = testApp.deps;
+    for (const state of ['OH', 'TX', 'IA']) {
+      await insertTown(db, 'Veldane city', state);
+      await insertTown(db, 'Orquist town', state);
+      await insertTown(db, "O'Quist town", state);
+    }
+    for (const name of ['Veldane Orquist', 'Veldane Orrin', 'J.Q. Orquist', "Joe O'Quist"]) {
+      await insertPerson(db, { name });
+    }
+    for (const name of ['veldane orquist', 'j.q. orquist', 'jq orquist', 'joe o quist']) {
+      let kinds = '';
+      for (let end = 2; end <= name.length; end += 1) {
+        const [first] = await shown(name.slice(0, end));
+        if (first !== undefined) kinds += first.startsWith('@') ? 'p' : 'o';
+      }
+      expect(kinds, name).toMatch(/^o*p+$/);
+    }
+  });
+
+  it('reads initials with points, spaces or neither as one word', async () => {
+    const { db } = testApp.deps;
+    const [mayor = ''] = await insertTown(db, 'Kellor city', 'OH', ['Mayor']);
+    await insertPerson(db, { name: 'JQ Orquist' });
+    const holder = await insertPerson(db, { name: 'J.Q. Orquist' });
+    await insertOfficeholder(db, { personId: holder.id, officeId: mayor });
+    for (const q of ['jq orquist', 'J.Q. Orquist', 'J. Q. Orquist', 'mayor jq orquist']) {
+      expect((await shown(q)).slice(0, 2), q).toEqual(['@J.Q. Orquist', '@JQ Orquist']);
+    }
+  });
+
   it('shows a few offices and then people for one word that is a town and a surname', async () => {
     const { db } = testApp.deps;
     for (const state of ['OH', 'TX', 'IA', 'NC']) {

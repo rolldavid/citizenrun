@@ -2,6 +2,7 @@ import {
   electionStandsAloneSql,
   endedTermSql,
   governmentEndedOnSql,
+  holdsNowSql,
   namedPlaces,
   nameOffices,
   officeTodaySql,
@@ -12,6 +13,7 @@ import {
   scorePowers,
   searchPeopleSql,
   searchUsersSql,
+  termNotRunSql,
   titledOffices,
   withBoundedReads,
 } from '@citizenrun/db';
@@ -135,8 +137,9 @@ const NO_OFFICE: NamedOffice = { office: null, officeStatus: null };
  * in now (the next one), else of a current seat (`until` null, and the person still named as its
  * holder, D-1111; one still in term first, D-1114, then one whose last day has not passed, then by
  * `since`, then id), else of their newest candidacy (latest election date, then candidacy id); a
- * person with none is absent. With it, whether they run for that office or hold it today: neither for
- * a race that is over, a term that has run out, with the mark or without it, and a retired office.
+ * person with none is absent. With it, whether they hold that office today, also when they run for it
+ * again, or run for it: neither for a race that is over, a term that has run out, with the mark or
+ * without it, and a retired office.
  * One statement for every person of the page.
  */
 async function personOffices(
@@ -147,9 +150,6 @@ async function personOffices(
   const found = new Map<string, NamedOffice>();
   const today = officeTodaySql(sql`hj.timezone`, now);
   const { shown, inTerm } = endedTermSql('oh', today);
-  // A last day before the holder took the seat is another term's (termEndOf of @citizenrun/shared).
-  const notRun = sql`(oh.term_end is null or oh.term_end >= ${today}
-                      or coalesce(oh.term_end < oh.since, false))`;
   if (personIds.length === 0) {
     return found;
   }
@@ -161,12 +161,18 @@ async function personOffices(
     sql`select pe.id as "personId", o.id, o.slug, o.title, o.state::text as state,
                j.name as "jurisdictionName",
                to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
-               case when o.retired_at is null then chosen.status end as "officeStatus"
+               case when o.retired_at is not null then null
+                    when chosen.tier < 2 and exists (
+                      select from officeholders hh
+                      where hh.person_id = pe.id and hh.office_id = o.id
+                        and ${holdsNowSql('hh', 'o', 'j', now)}
+                    ) then 'holds'
+                    when chosen.tier = 0 then 'runs' end as "officeStatus"
         from unnest(${sql.param([...personIds])}::uuid[]) as pe(id)
         join lateral (
-          select pick.office_id, pick.status
+          select pick.office_id, pick.tier
           from (
-            (select e.office_id, 0 as tier, 'runs'::text as status
+            (select e.office_id, 0 as tier
              from candidacies c
              join elections e on e.id = c.election_id
              where c.person_id = pe.id and ${electionStandsAloneSql('e')}
@@ -174,17 +180,16 @@ async function personOffices(
              order by e.election_date, c.id
              limit 1)
             union all
-            (select oh.office_id, 1 as tier,
-                    case when ${inTerm} and ${notRun} then 'holds' end as status
+            (select oh.office_id, 1 as tier
              from officeholders oh
              join offices ho on ho.id = oh.office_id
              join jurisdictions hj on hj.id = ho.jurisdiction_id
              where oh.person_id = pe.id and oh.until is null and ${shown}
                and (${governmentEndedOnSql('hj', today)}) is null
-             order by ${inTerm} desc, ${notRun} desc, oh.since asc nulls last, oh.id
+             order by ${inTerm} desc, ${termNotRunSql('oh', today)} desc, oh.since asc nulls last, oh.id
              limit 1)
             union all
-            (select e.office_id, 2 as tier, null::text as status
+            (select e.office_id, 2 as tier
              from candidacies c
              join elections e on e.id = c.election_id
              where c.person_id = pe.id and ${electionStandsAloneSql('e')}
@@ -419,6 +424,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     wholeOffices,
     namedPeople: new Set(matches.flatMap((row) => (row.match === null ? [] : [row.id]))),
     wholePeople: new Set(matches.flatMap((row) => (row.match === 'whole' ? [row.id] : []))),
+    withinPeople: new Set(matches.flatMap((row) => (row.match === 'within' ? [row.id] : []))),
     people: people.map((row) => row.id),
     users: userIds,
   });
