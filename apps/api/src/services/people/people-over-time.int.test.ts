@@ -209,6 +209,27 @@ describe('the facts about a person', () => {
     await fact(gone.id);
     expect((await personAt(gone.slug)).facts).toEqual([]);
   });
+
+  it.each([
+    ['filed', '2027-01-05', 1],
+    ['on_ballot', '2027-01-04', 0],
+    ['lost', '2027-01-05', 0],
+    ['lost', '2022-11-08', 0],
+    ['advanced', '2026-11-03', 1],
+    ['won', '2026-11-03', 1],
+    ['won', '2022-11-08', 0],
+  ] as const)(
+    'of somebody who %s in an election of %s are %i',
+    async (status, electionDate, count) => {
+      const { db } = testApp.deps;
+      const { id: officeId } = await office();
+      const election = await insertElection(db, { officeId, electionDate });
+      const person = await insertPerson(db);
+      await insertCandidacy(db, { electionId: election.id, personId: person.id, status });
+      await fact(person.id);
+      expect((await personAt(person.slug)).facts).toHaveLength(count);
+    },
+  );
 });
 
 describe('two pages of one person that were joined', () => {
