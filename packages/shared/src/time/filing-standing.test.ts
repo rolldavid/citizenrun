@@ -140,7 +140,8 @@ describe('officeFilingStanding', () => {
   });
 
   it('says nothing of an opening an older answer does not hold', () => {
-    const { filingOpens: _, ...older } = OFFICE;
+    const older: OfficeFiling = { ...OFFICE };
+    delete older.filingOpens;
     expect(officeFilingStanding(older, new Date(NOON))).toEqual({
       state: 'closes',
       closesInDays: 4,

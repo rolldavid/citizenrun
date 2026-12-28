@@ -885,7 +885,7 @@ type StoredTrack = {
   track: TrackKind;
   opens_on: string | null;
   /** Not in the tracks an elector contest stores. */
-  opening_basis?: OpeningBasis | null;
+  opening_basis?: OpeningBasis | null | undefined;
   closes_on: string | null;
   closes_time: string | null;
   petition_opens: string | null;
