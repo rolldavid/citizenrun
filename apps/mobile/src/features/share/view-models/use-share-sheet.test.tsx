@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigateTo, resetNavigationState, setFeedEventSink } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
-import { showSharesOpen } from '@/lib/shares-open';
+import { openShare, shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { sharedOffice, sharedPerson } from '@/ui/present/shared-thing.fixtures';
@@ -17,14 +17,7 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { ANSWER_WAIT_MS } from '../data/share-requests';
 
 import type { ShareTarget } from './share-sheet.types';
-import {
-  keepWords,
-  keptWords,
-  openShare,
-  resetShareStore,
-  shareWindow,
-  takeWaiting,
-} from './share-store';
+import { keepWords, keptWords, resetShareStore, takeWaiting } from './share-store';
 import { useShareSheet } from './use-share-sheet';
 import type { ShareNews } from './use-share-sheet';
 

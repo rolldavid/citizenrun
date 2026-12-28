@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 
+import { NamedScroll } from './named-scroll';
 import { SheetScroll } from './sheet-scroll';
 
 // react-native-svg names its CommonJS build as `main`, which loads the phone files; the module build
@@ -28,12 +29,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('SheetScroll', () => {
-  it('with a label is a named stop the keyboard can scroll, and keeps the focus', () => {
+describe('NamedScroll', () => {
+  it('is a named stop the keyboard can scroll, and keeps the focus', () => {
     renderWithProviders(
-      <SheetScroll label={NAME}>
+      <NamedScroll label={NAME}>
         <View />
-      </SheetScroll>,
+      </NamedScroll>,
     );
     const area = screen.getByRole('group', { name: NAME });
     expect(area.tabIndex).toBe(0);
@@ -46,15 +47,17 @@ describe('SheetScroll', () => {
   it('is no stop where it holds all of it', () => {
     measured.held = 300;
     renderWithProviders(
-      <SheetScroll label={NAME}>
+      <NamedScroll label={NAME}>
         <View />
-      </SheetScroll>,
+      </NamedScroll>,
     );
     expect(screen.queryByRole('group', { name: NAME })).toBeNull();
     expect(fade()).toBeNull();
   });
+});
 
-  it('without a label hands the focus on, as a form does', () => {
+describe('SheetScroll', () => {
+  it('hands the focus on, as a form does', () => {
     renderWithProviders(
       <SheetScroll>
         <View testID="held" />

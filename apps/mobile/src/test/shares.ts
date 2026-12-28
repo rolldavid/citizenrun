@@ -1,7 +1,7 @@
 import { resetSeatLine } from '@/features/share/view-models/seat-line';
 import type { ShareTarget } from '@/features/share';
-import { closeShare, resetShareStore, shareWindow } from '@/features/share/view-models/share-store';
-import { setSharesOpen, showSharesOpen } from '@/lib/shares-open';
+import { closeShare, resetShareStore } from '@/features/share/view-models/share-store';
+import { setSharesOpen, shareWindow, showSharesOpen } from '@/lib/shares-open';
 
 /** Draws the pages with sharing open; the setup file closes it again after each test. */
 export function openSharing(): void {

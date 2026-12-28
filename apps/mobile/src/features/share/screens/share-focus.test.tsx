@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { openShare } from '@/lib/shares-open';
 import { setSessionPresence } from '@/lib/session-state';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -14,7 +15,6 @@ import { Sheet } from '@/ui/components/sheet';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { openShare } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';
 

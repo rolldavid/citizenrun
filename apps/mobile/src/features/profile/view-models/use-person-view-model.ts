@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 
 import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
-import { openShare } from '@/features/share';
 import { useMe } from '@/features/system';
 import {
   navigateTo,
@@ -19,6 +18,7 @@ import { askForAccount } from '@/lib/pending-action';
 import { useAssumedPresence } from '@/lib/session-state';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
+import { openShare } from '@/lib/shares-open';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewerIssue } from '@/lib/view-models/win.types';

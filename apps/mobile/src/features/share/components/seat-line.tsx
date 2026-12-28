@@ -6,14 +6,13 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { officeShareTarget } from '@/lib/share-target';
-import { useSharesOpen } from '@/lib/shares-open';
+import { openShare, useShareOffer } from '@/lib/shares-open';
 import { Button } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
 import { followSeatPage, useSeatPlace } from '../view-models/seat-line';
 import type { SeatPlace } from '../view-models/seat-line';
-import { openShare } from '../view-models/share-store';
 
 const LINE: ViewStyle = {
   flexDirection: 'row',
@@ -28,7 +27,7 @@ const LINE: ViewStyle = {
  */
 export function useSeatOffer(officeId: string, canRun: boolean): SeatPlace {
   const place = useSeatPlace(officeId);
-  const open = useSharesOpen();
+  const open = useShareOffer();
   return place === 'line' && !(open && canRun) ? null : place;
 }
 

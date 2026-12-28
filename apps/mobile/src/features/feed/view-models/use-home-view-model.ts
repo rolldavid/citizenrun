@@ -16,7 +16,6 @@ import {
 } from '@/features/post';
 import type { RepostTarget } from '@/features/post';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
-import { openShare } from '@/features/share';
 import { openCreate, useMe } from '@/features/system';
 import { getI18n } from '@/lib/i18n';
 import { navigateTo, publicPageUrl, rememberFeedOrigin } from '@/lib/navigation';
@@ -26,6 +25,7 @@ import type { ShareMenuExtras } from '@/lib/share-menu';
 import type { OfficeActions } from '@/lib/view-models/common.types';
 import { useIsOnline } from '@/lib/view-models/query';
 import { officeShareTarget, sharedAgain } from '@/lib/share-target';
+import { openShare } from '@/lib/shares-open';
 import { video } from '@/platform/video';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 

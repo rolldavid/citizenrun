@@ -21,7 +21,7 @@ import type { PostCell } from '@/features/profile/view-models/user-profile.types
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { TrackRecordBlock } from '@/features/track-record';
 import { nextDayIn, useNow } from '@/lib/now';
-import { useSharesOpen } from '@/lib/shares-open';
+import { useShareOffer } from '@/lib/shares-open';
 import type { Paged } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { CandidateHeader } from '@/ui/components/candidate-header';
@@ -302,7 +302,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
 
   // A person is no account: the menu names none, so it never offers a block.
   // While sharing is open the page has the share icon in its own place, so the menu is without it.
-  const sharesOpen = useSharesOpen();
+  const sharesOpen = useShareOffer();
   const share = sharesOpen ? data.share : null;
   const items = presentItemMenu(share === null ? data.menu : { ...data.menu, onShare: null }, t, {
     handle: null,

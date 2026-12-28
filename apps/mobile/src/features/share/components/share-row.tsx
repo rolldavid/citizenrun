@@ -3,12 +3,12 @@ import type { JSX, ReactNode, RefObject } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
+import { openShare } from '@/lib/shares-open';
 import { useHoverOrFocusWithin } from '@/ui/components/carousel-pager';
 import { isElement, pageOf } from '@/ui/components/focus-rest';
 import { isKeyboardFocus } from '@/ui/focus';
 import { space } from '@/ui/tokens';
 
-import { openShare } from '../view-models/share-store';
 import type { ShareTarget } from '../view-models/share-sheet.types';
 
 import { ShareButton } from './share-button';

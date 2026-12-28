@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
-import { showSharesOpen } from '@/lib/shares-open';
+import { openShare, shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
@@ -10,9 +10,7 @@ import {
   closeShare,
   keepWords,
   keptWords,
-  openShare,
   resetShareStore,
-  shareWindow,
   waitForAccount,
   waitForAnswer,
 } from './share-store';

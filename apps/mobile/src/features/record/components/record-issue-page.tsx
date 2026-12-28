@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 
-import { useSharesOpen } from '@/lib/shares-open';
+import { useShareOffer } from '@/lib/shares-open';
 import { Button } from '@/ui/components/button';
 import { FamilyLines } from '@/ui/components/family-lines';
 import { FigureCard } from '@/ui/components/figure-head';
@@ -139,7 +139,7 @@ export function RecordIssuePage({
     requestedGroup,
   );
 
-  const sharesOpen = useSharesOpen();
+  const sharesOpen = useShareOffer();
   const [detail, setDetail] = useState<{ key: string; open: boolean } | null>(null);
   const closeDetail = (): void => {
     setDetail((current) => (current === null ? null : { ...current, open: false }));

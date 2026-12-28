@@ -7,12 +7,13 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useNow } from '@/lib/now';
+import { shareOpenedFrom } from '@/lib/shares-open';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
+import { NamedScroll } from '@/ui/components/named-scroll';
 import { NoteField } from '@/ui/components/note-field';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
-import { SheetScroll } from '@/ui/components/sheet-scroll';
 import { Text } from '@/ui/components/text';
 import { useKeptForm } from '@/ui/components/use-kept-form';
 import { useFocusBackOnClose } from '@/ui/focus-back';
@@ -20,7 +21,6 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 import type { ShareSheetViewModel } from '../view-models/share-sheet.types';
-import { shareOpenedFrom } from '../view-models/share-store';
 
 import { ShareAction } from './share-action';
 import type { ShareActionProps } from './share-action';
@@ -289,7 +289,7 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
         </View>
       )}
       <FocusBack />
-      <SheetScroll label={t('share:sheet.scroll')}>
+      <NamedScroll label={t('share:sheet.scroll')}>
         <View style={BODY}>
           {vm.card.status === 'failed' ? (
             <View style={FAILED}>
@@ -315,7 +315,7 @@ export function ShareSheet({ vm }: { vm: ShareSheetViewModel }): JSX.Element {
           )}
           {asOne ? footer : null}
         </View>
-      </SheetScroll>
+      </NamedScroll>
     </Sheet>
   );
 }

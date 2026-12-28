@@ -1,12 +1,12 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { showSharesOpen } from '@/lib/shares-open';
+import { shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { renderWithProviders } from '@/test/render';
 import { Pressable } from '@/ui/components/pressable';
 
 import type { ShareTarget } from '../view-models/share-sheet.types';
-import { resetShareStore, shareWindow } from '../view-models/share-store';
+import { resetShareStore } from '../view-models/share-store';
 
 import { ShareButton } from './share-button';
 import { ShareRow } from './share-row';

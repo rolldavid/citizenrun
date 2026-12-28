@@ -17,7 +17,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import { navigateTo } from '@/lib/navigation';
 import { SharedThingBox } from '@/features/share';
-import { sharesOpenSaid, useSharesOpen } from '@/lib/shares-open';
+import { sharesOpenSaid, useShareOffer } from '@/lib/shares-open';
 import { sharedOf } from '@/lib/shared-of';
 import type { OfficeEntry, PostEntry, SuggestionEntry } from '@/lib/view-models/common.types';
 import { useIsActiveVideo } from '@/ui/components/list';
@@ -210,7 +210,7 @@ export function FeedItemView({
   onSources,
   onCarouselPage,
 }: FeedItemViewProps): JSX.Element | null {
-  const sharesOpen = useSharesOpen();
+  const sharesOpen = useShareOffer();
   const key = rowKey(row);
   const shareHeld = useShareHeld(key);
   const onOpenMenu = () => {

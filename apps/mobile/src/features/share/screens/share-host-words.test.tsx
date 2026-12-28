@@ -2,7 +2,7 @@ import { act, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
-import { showSharesOpen } from '@/lib/shares-open';
+import { openShare, showSharesOpen } from '@/lib/shares-open';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -10,7 +10,7 @@ import { WithTestClient } from '@/test/render-hook';
 import { ToastHost } from '@/ui/components/toast';
 
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { openShare, resetShareStore } from '../view-models/share-store';
+import { resetShareStore } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';
 

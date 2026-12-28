@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useSharesOpen } from '@/lib/shares-open';
+import { useShareOffer } from '@/lib/shares-open';
 import { Link } from '@/ui/components/link';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import { presentVoteRow, presentVoteRowDetail } from '@/ui/present/present-record';
@@ -39,7 +39,7 @@ export function useListedVotes(input: {
 }): { row: (index: number) => JSX.Element; detail: JSX.Element | null; dropped: number } {
   const { rows, focused = null, report, offline, onOpenLink, cards = false, testIDs } = input;
   const { t, record: recordT, report: reportT, ctx } = useRecordWords();
-  const sharesOpen = useSharesOpen();
+  const sharesOpen = useShareOffer();
   const [open, setOpen] = useState<{ key: string; shown: boolean } | null>(null);
   const close = (): void => {
     setOpen((current) => (current === null ? null : { ...current, shown: false }));

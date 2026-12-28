@@ -1,75 +1,19 @@
-import { useSyncExternalStore } from 'react';
-
-import { waysBack } from '@/lib/opener';
-import type { FocusTarget } from '@/lib/opener';
-import { sharesOpen } from '@/lib/shares-open';
+import { hideShareWindow, shareWindow } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
 
-// What the share window is open on, and the words written in it. The words reach no log and no
+// The words written in the share window, and the share that waits for an account or an answer. It loads
+// with the window; a page opens that through '@/lib/shares-open'. The words reach no log and no
 // address. They are in memory alone, but for two: a visitor's on the way to an account, and those of
 // a share that got no answer. The visit's store holds them until they are read back, for an hour at
 // the most.
 
-export type ShareOpening = {
-  /** A new number for each opening, so one never shows what another left. */
-  seq: number;
-  target: ShareTarget;
-};
-
-type Shown = { opening: ShareOpening | null; open: boolean };
-
-let shown: Shown = { opening: null, open: false };
-let lastSeq = 0;
-let openedFrom: readonly FocusTarget[] = [];
-const listeners = new Set<() => void>();
-
-function publish(next: Shown): void {
-  shown = next;
-  for (const listener of [...listeners]) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export function shareWindow(): Shown {
-  return shown;
-}
-
-/** What is open, or was last while the window goes. */
-export function useShareWindow(): Shown {
-  return useSyncExternalStore(subscribe, shareWindow, shareWindow);
-}
-
-/**
- * Opens the share window on a thing, and says whether the press was taken: while sharing is closed
- * nothing opens, and the page does what it did before. A second press while it is open changes nothing.
- */
-export function openShare(target: ShareTarget): boolean {
-  if (!sharesOpen()) return false;
-  if (!shown.open) {
-    lastSeq += 1;
-    openedFrom = waysBack();
-    publish({ opening: { seq: lastSeq, target }, open: true });
-  }
-  return true;
-}
-
-/** What the window was opened from, the nearest first: a control may have left with the sheet it stood in. */
-export function shareOpenedFrom(): readonly FocusTarget[] {
-  return openedFrom;
-}
-
 /** Closes the window. A share that got no answer is not waited for any longer. */
 export function closeShare(): void {
-  if (!shown.open) return;
+  if (!shareWindow().open) return;
   forgetWaiting();
-  publish({ ...shown, open: false });
+  hideShareWindow({ forget: false });
 }
 
 // The words written about each thing, so neither closing the window nor sharing something else in
@@ -152,13 +96,5 @@ export function takeWaiting(): ShareTarget | null {
 export function resetShareStore(): void {
   words.clear();
   forgetWaiting();
-  openedFrom = [];
-  publish({ opening: null, open: false });
-}
-
-const OPENER = { open: openShare } as const;
-
-/** What a page opens the window with. The same object at every render. */
-export function useShare(): { open: (target: ShareTarget) => boolean } {
-  return OPENER;
+  hideShareWindow({ forget: true });
 }

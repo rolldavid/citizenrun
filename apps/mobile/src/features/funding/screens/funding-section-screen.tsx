@@ -6,7 +6,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
-import { useSharesOpen } from '@/lib/shares-open';
+import { useShareOffer } from '@/lib/shares-open';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FundingSection } from '@/ui/components/funding-section';
 import { MoneyRowDetail } from '@/ui/components/money-row-detail';
@@ -249,7 +249,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       setDetail({ kind: 'lobbying', key, open: true });
     },
   });
-  const sharesOpen = useSharesOpen();
+  const sharesOpen = useShareOffer();
   let periodProps = null;
   let periodDropped = 0;
   let periodTotal: { cents: number | null; conflict: boolean } | null = null;

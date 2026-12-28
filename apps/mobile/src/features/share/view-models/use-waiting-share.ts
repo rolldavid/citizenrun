@@ -4,9 +4,9 @@ import { useEffect, useRef } from 'react';
 
 import { useMe } from '@/features/system';
 import { useSessionPresence } from '@/lib/session-state';
-import { useSharesOpen } from '@/lib/shares-open';
+import { openShare, shareWindow, useSharesOpen } from '@/lib/shares-open';
 
-import { followWaiting, openShare, resetShareStore, shareWindow, takeWaiting } from './share-store';
+import { followWaiting, resetShareStore, takeWaiting } from './share-store';
 
 /**
  * Opens a waiting share again, with its words, once a person with an account stands on a page of the

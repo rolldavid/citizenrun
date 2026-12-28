@@ -13,6 +13,7 @@ import {
 } from '@/lib/navigation';
 import { repostInvalidations } from '@/lib/optimistic-repost';
 import { useAssumedPresence } from '@/lib/session-state';
+import type { ShareOpening } from '@/lib/shares-open';
 import { setPendingShare } from '@/lib/share-handoff';
 import { useShareT } from '../components/use-share-t';
 import { share } from '@/platform/share';
@@ -21,7 +22,6 @@ import type { PreparedShare, ShareOutcome } from '@/platform/share';
 import { createShare, readSharePreview } from '../data/share-requests';
 import type { Answer } from '../data/share-requests';
 import { closeShare, keepWords, keptWords, waitForAccount, waitForAnswer } from './share-store';
-import type { ShareOpening } from './share-store';
 
 import { initialShareSheetState, shareSheetReducer } from './share-sheet.state';
 import type { ShareProblem, ShareSheetViewModel } from './share-sheet.types';

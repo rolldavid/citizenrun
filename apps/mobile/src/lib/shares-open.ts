@@ -1,4 +1,13 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+
+import { storage } from '@/platform/storage';
+
+import { waysBack } from './opener';
+import type { FocusTarget } from './opener';
+import type { ShareTarget } from './share-target';
+
+// All that every page holds of sharing: whether it is open, and what its window stands on. The window
+// itself and what it remembers load on demand.
 
 // Whether sharing is open, for the pages that offer it. The account's answer says it, so it is closed
 // until that has come, and for a visitor, whom no answer tells it: then every page keeps the controls
@@ -8,6 +17,10 @@ let account: boolean | null = null;
 // The development screens draw every control either way, with no account to ask.
 let shown: boolean | null = null;
 const listeners = new Set<() => void>();
+
+function notify(): void {
+  for (const listener of [...listeners]) listener();
+}
 
 export function sharesOpen(): boolean {
   return shown ?? account ?? false;
@@ -22,7 +35,7 @@ function change(next: { account?: boolean | null; shown?: boolean | null }): voi
   const before = sharesOpen();
   account = next.account === undefined ? account : next.account;
   shown = next.shown === undefined ? shown : next.shown;
-  if (sharesOpen() !== before) for (const listener of [...listeners]) listener();
+  if (sharesOpen() !== before) notify();
 }
 
 /** Takes what the account's answer says; null while a person with a session waits for it. */
@@ -42,7 +55,92 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** Whether the controls of the share window stand on the page. */
+/** Whether sharing is open, for what draws differently then. */
 export function useSharesOpen(): boolean {
   return useSyncExternalStore(subscribe, sharesOpen, () => false);
+}
+
+/** The parts of the page that open the share window. */
+let offers = 0;
+
+/**
+ * Whether sharing is open, for what opens the share window. It is counted while it is drawn, so the
+ * code of the window comes before the press.
+ */
+export function useShareOffer(): boolean {
+  const open = useSharesOpen();
+  useEffect(() => {
+    if (!open) return undefined;
+    offers += 1;
+    if (offers === 1) notify();
+    return () => {
+      offers -= 1;
+      if (offers === 0) notify();
+    };
+  }, [open]);
+  return open;
+}
+
+/** Whether something on the page opens the share window. */
+export function useSharesOffered(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => offers > 0,
+    () => false,
+  );
+}
+
+/** Whether a share waits for an account or an answer: the code of the window opens it again. */
+export function shareWaits(): boolean {
+  return storage.get('share.waiting') !== null;
+}
+
+export type ShareOpening = {
+  /** A new number for each opening, so one never shows what another left. */
+  seq: number;
+  target: ShareTarget;
+};
+
+type Shown = { opening: ShareOpening | null; open: boolean };
+
+const CLOSED: Shown = { opening: null, open: false };
+
+let shownNow = CLOSED;
+let lastSeq = 0;
+let openedFrom: readonly FocusTarget[] = [];
+
+export function shareWindow(): Shown {
+  return shownNow;
+}
+
+/** What is open, or was last while the window goes. */
+export function useShareWindow(): Shown {
+  return useSyncExternalStore(subscribe, shareWindow, shareWindow);
+}
+
+/**
+ * Opens the share window on a thing, and says whether the press was taken: while sharing is closed
+ * nothing opens, and the page does what it did before. A second press while it is open changes nothing.
+ */
+export function openShare(target: ShareTarget): boolean {
+  if (!sharesOpen()) return false;
+  if (!shownNow.open) {
+    lastSeq += 1;
+    openedFrom = waysBack();
+    shownNow = { opening: { seq: lastSeq, target }, open: true };
+    notify();
+  }
+  return true;
+}
+
+/** What the window was opened from, the nearest first: a control may have left with the sheet it stood in. */
+export function shareOpenedFrom(): readonly FocusTarget[] {
+  return openedFrom;
+}
+
+/** Takes the window away; `forget` leaves nothing of what it stood on. */
+export function hideShareWindow({ forget }: { forget: boolean }): void {
+  if (forget) openedFrom = [];
+  shownNow = forget ? CLOSED : { ...shownNow, open: false };
+  notify();
 }

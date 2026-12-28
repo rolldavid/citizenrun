@@ -2,9 +2,9 @@ import type { RecordVoteRow } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { openShare, ShareRow } from '@/features/share';
+import { ShareRow } from '@/features/share';
 import type { ShareTarget } from '@/features/share';
-import { useSharesOpen } from '@/lib/shares-open';
+import { openShare, useShareOffer } from '@/lib/shares-open';
 import { VoteRow } from '@/ui/components/vote-row';
 import type { VoteRowProps } from '@/ui/components/vote-row';
 
@@ -46,7 +46,7 @@ export function SharedVoteRow({ of, ...row }: VoteRowProps & { of: RecordVoteRow
   const target = voteShareTarget(of);
   const { t } = useTranslation('record');
   const { receipt } = row;
-  if (!useSharesOpen() || target === null || receipt === null) return <VoteRow {...row} />;
+  if (!useShareOffer() || target === null || receipt === null) return <VoteRow {...row} />;
   return (
     <ShareRow
       target={target}

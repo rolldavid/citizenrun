@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { showSharesOpen } from '@/lib/shares-open';
+import { openShare, shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
@@ -9,9 +9,7 @@ import {
   followWaiting,
   keepWords,
   keptWords,
-  openShare,
   resetShareStore,
-  shareWindow,
   takeWaiting,
   waitForAccount,
 } from './share-store';

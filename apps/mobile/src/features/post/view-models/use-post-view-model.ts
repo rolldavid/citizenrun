@@ -6,7 +6,6 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
-import { openShare } from '@/features/share';
 import { useMe } from '@/features/system';
 import { canGoBack, goBack, navigateTo, signInHref, useFeedOriginReporter } from '@/lib/navigation';
 import { askForAccount, takeCommentFocus, useCommentFocusAsked } from '@/lib/pending-action';
@@ -19,6 +18,7 @@ import { buildUserEntry } from '@/lib/view-models/user-href';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { useViewerPresence } from '@/lib/viewer';
 import { sharedAgain } from '@/lib/share-target';
+import { openShare, useShareOffer } from '@/lib/shares-open';
 import { links } from '@/platform/links';
 import { storage } from '@/platform/storage';
 import { video } from '@/platform/video';
@@ -119,6 +119,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const commentPages = useCommentPages(id);
   const { toggle: toggleLike } = usePostLikeToggle();
   const share = useShareMenu();
+  useShareOffer();
   const report = useReportFlow();
   // The feed item this page was opened from, if any: actions on the post report to it.
   const { report: reportFeed, origin: feedOrigin } = useFeedOriginReporter(`/p/${id}`);

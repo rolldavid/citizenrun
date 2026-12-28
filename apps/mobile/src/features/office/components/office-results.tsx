@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
-import { useSharesOpen } from '@/lib/shares-open';
+import { useShareOffer } from '@/lib/shares-open';
 import { Icon } from '@/ui/components/icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Table } from '@/ui/components/table';
@@ -22,7 +22,7 @@ import { useOfficeFrame } from './use-office-frame';
 export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const page = useOfficeSheets();
   const { columnsWidth } = useOfficeFrame();
-  const sharesOpen = useSharesOpen();
+  const sharesOpen = useShareOffer();
   const { office } = data;
   const table = presentResults(
     office,

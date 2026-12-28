@@ -1,21 +1,27 @@
 import { loadShareCatalogs } from '@citizenrun/shared';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useMe } from '@/features/system';
 import { onDemand } from '@/lib/on-demand';
 import { useSessionPresence } from '@/lib/session-state';
-import { setSharesOpen } from '@/lib/shares-open';
+import {
+  hideShareWindow,
+  openShare,
+  setSharesOpen,
+  shareWaits,
+  useSharesOffered,
+  useShareWindow,
+} from '@/lib/shares-open';
 import { showToast } from '@/ui/components/toast';
 
-import { closeShare, openShare, shareWindow, useShareWindow } from '../view-models/share-store';
-import { useWaitingShare } from '../view-models/use-waiting-share';
-
-// Loaded on the first press, so the window, its words and the drawings of its cards stay off every
-// route's first load. It is drawn once all of them are here, so it never shows a key for a word.
+// Loaded when a page with a share icon is quiet, or on the press if that comes first, so the window,
+// its words, the drawings of its cards and what it remembers stay off every route's first load. It is
+// drawn once all of them are here, so it never shows a key for a word.
 const windowCode = onDemand(async () => {
-  const [parts] = await Promise.all([import('./share-window'), loadShareCatalogs()]);
+  const { loadShareWindow } = await import('./share-window-loader');
+  const [parts] = await Promise.all([loadShareWindow(), loadShareCatalogs()]);
   return parts;
 });
 
@@ -26,22 +32,32 @@ const windowCode = onDemand(async () => {
 export function ShareHost(): JSX.Element | null {
   const { t } = useTranslation(['common', 'errors']);
   const { opening, open } = useShareWindow();
-  const { parts, failed, retry } = windowCode.useParts(open);
+  // A share the visit's store kept through a reload is opened again by the code of the window.
+  // Where it does not arrive nothing is said: nobody pressed, and the next press asks again.
+  const [resumes, setResumes] = useState(false);
+  useEffect(() => {
+    if (!shareWaits()) return;
+    windowCode.load().then(
+      () => {
+        setResumes(true);
+      },
+      () => undefined,
+    );
+  }, []);
+  const { parts, failed, retry } = windowCode.useParts(open || resumes);
+  windowCode.useAhead(useSharesOffered());
   const visitor = useSessionPresence() === 'absent';
   const sharesOpen = useMe().me?.flags.sharesOpen.enabled ?? (visitor ? false : null);
-  // Told to the pages before a waiting share is opened again.
   useEffect(() => {
     setSharesOpen(sharesOpen);
   }, [sharesOpen]);
-  useWaitingShare();
 
   useEffect(() => {
-    if (!failed) return;
-    const target = shareWindow().opening?.target;
-    closeShare();
+    if (!failed || !open || opening === null) return;
+    const { target } = opening;
+    hideShareWindow({ forget: false });
     // The next press asks for the code again.
     retry();
-    if (target === undefined) return;
     showToast({
       kind: 'error',
       text: t('errors:generic'),
@@ -54,9 +70,7 @@ export function ShareHost(): JSX.Element | null {
       },
       testID: 'share.failed',
     });
-  }, [failed, retry, t]);
+  }, [failed, open, opening, retry, t]);
 
-  return opening === null || parts === null ? null : (
-    <parts.ShareWindow key={opening.seq} opening={opening} open={open} />
-  );
+  return parts === null ? null : <parts.ShareWindowPlace opening={opening} open={open} />;
 }

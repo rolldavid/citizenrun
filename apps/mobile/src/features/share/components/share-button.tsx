@@ -1,11 +1,10 @@
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useSharesOpen } from '@/lib/shares-open';
+import { openShare, useShareOffer } from '@/lib/shares-open';
 import { IconButton } from '@/ui/components/icon-button';
 import type { IconButtonProps } from '@/ui/components/icon-button';
 
-import { openShare } from '../view-models/share-store';
 import type { ShareTarget } from '../view-models/share-sheet.types';
 
 export type ShareButtonProps = Pick<
@@ -27,7 +26,7 @@ export function ShareButton({
   ...button
 }: ShareButtonProps): JSX.Element | null {
   const { t } = useTranslation('share');
-  return useSharesOpen() ? (
+  return useShareOffer() ? (
     <IconButton
       {...button}
       icon="share"
