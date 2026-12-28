@@ -111,9 +111,11 @@ function drawState(
 /** The row held as a screen holds it, so a choice is drawn. */
 function Held({
   start,
+  coveredEnd,
   onSelect,
 }: {
   start: string | null;
+  coveredEnd: number;
   onSelect: (id: string) => void;
 }): JSX.Element {
   const [selectedId, setSelectedId] = useState(start);
@@ -123,6 +125,7 @@ function Held({
       selectedId={selectedId}
       moreLabel="More"
       label="Topics"
+      coveredEnd={coveredEnd}
       testID={PROBE}
       onSelect={(id) => {
         onSelect(id);
@@ -138,12 +141,13 @@ function drawHeld(
   viewport: readonly [number, number],
   onSelect: (id: string) => void = () => undefined,
   options: RenderWithProvidersOptions = {},
+  coveredEnd = 0,
 ): void {
   cleanup();
   drawn.views = [];
   drawn.scrollers = [];
   setViewport(viewport[0], viewport[1]);
-  renderWithProviders(<Held start={start} onSelect={onSelect} />, options);
+  renderWithProviders(<Held start={start} coveredEnd={coveredEnd} onSelect={onSelect} />, options);
 }
 
 type Layout = { nativeEvent: { layout: { x: number; y: number; width: number; height: number } } };
@@ -427,6 +431,17 @@ describe('ChipRow', () => {
         expect(part.style.transition, String(reducedMotion)).toBe('');
       }
     }
+  });
+
+  it('a chosen chip is brought clear of what stands over the end of a phone row', () => {
+    drawHeld('mine', COMPACT, undefined, { reducedMotion: true }, 100);
+    const scroll = layOutScroller(PROBE, 390);
+    fireEvent.click(chip('wages-workers'));
+    expect(scroll).toHaveBeenLastCalledWith({
+      left: scrolledTo(7, 390) + 100,
+      top: 0,
+      behavior: 'auto',
+    });
   });
 
   it('a radiogroup of radios', () => {

@@ -119,7 +119,7 @@ const SEARCH: SearchResult = {
   powers: [],
   items: [
     { kind: 'office', office: WARD_3, via: 'name', powerId: null },
-    { kind: 'person', person: LEE, office: null },
+    { kind: 'person', person: LEE, office: null, officeStatus: null },
   ],
 };
 

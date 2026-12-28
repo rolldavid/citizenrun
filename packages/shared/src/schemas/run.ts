@@ -21,7 +21,11 @@ export type RunForOfficeParams = z.infer<typeof RunForOfficeParamsSchema>;
 
 /** The body of E-RUN-01; an absent ballot line means null (L-ballot-select rule 2). */
 export const RunForOfficeBodySchema = z
-  .object({ ballotLine: BallotLineSchema.nullable().optional() })
+  .object({
+    ballotLine: BallotLineSchema.nullable().optional(),
+    /** An open declaration of the viewer's own, ended when the new one starts, together or not at all. */
+    insteadOf: z.uuid().optional(),
+  })
   .meta({ id: 'RunForOfficeBody' });
 
 export type RunForOfficeBody = z.infer<typeof RunForOfficeBodySchema>;

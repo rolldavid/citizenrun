@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, LayoutAnimation } from 'react-native';
 import type { KeyboardEvent, KeyboardMetrics, LayoutChangeEvent } from 'react-native';
 
@@ -14,6 +14,7 @@ function moveWithKeyboard({ duration, easing }: KeyboardEvent): void {
 
 /** What a browser says of the part of the page that is in view; a phone's app has no such thing. */
 type PageView = {
+  width: number;
   height: number;
   offsetTop: number;
   scale: number;
@@ -57,6 +58,77 @@ export function useCoveredHeight(on: boolean): number {
     };
   }, [on]);
   return on ? covered : 0;
+}
+
+/** A keyboard takes more of a window than this, and the bars a browser hides and shows take less. */
+const LEAST_KEYBOARD = 120;
+/** One keyboard may leave before the next one comes; one that is away for longer was put away. */
+const AWAY_MS = 300;
+
+/** Says when a browser's keyboard is up and when it has gone. Gives back what stops listening. */
+function onPageKeyboard(hear: (up: boolean) => void): (() => void) | undefined {
+  const found = pageView();
+  if (found === null) return undefined;
+  const { view, page } = found;
+  const now = (): { width: number; height: number } => ({
+    width: Math.round(view.width * view.scale),
+    height: Math.round(view.height * view.scale),
+  });
+  let free = now();
+  let turned = false;
+  const measure = (): void => {
+    const { width, height } = now();
+    const same = width === free.width;
+    turned ||= !same;
+    // A phone that is turned keeps its keyboard: the page says how tall the window is without it.
+    free = { width, height: Math.max(same ? free.height : 0, height, turned ? page() : 0) };
+    hear(height < free.height - LEAST_KEYBOARD);
+  };
+  view.addEventListener('resize', measure);
+  return () => {
+    view.removeEventListener('resize', measure);
+  };
+}
+
+/**
+ * Calls `onAway` when the keyboard that came up while `on` is put away by the phone's own key. The
+ * field may keep the focus then: Android's back key takes the keyboard and nothing else.
+ */
+export function useKeyboardPutAway(on: boolean, onAway: () => void): void {
+  const away = useRef(onAway);
+  useEffect(() => {
+    away.current = onAway;
+  }, [onAway]);
+  useEffect(() => {
+    if (!on) return undefined;
+    // One that is on its way out as this begins belongs to what was typed in before.
+    let was = false;
+    let leaving: ReturnType<typeof setTimeout> | undefined;
+    const hear = (up: boolean): void => {
+      if (up) {
+        clearTimeout(leaving);
+      } else if (was) {
+        leaving = setTimeout(() => {
+          away.current();
+        }, AWAY_MS);
+      }
+      was = up;
+    };
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidShow', () => {
+        hear(true);
+      }),
+      Keyboard.addListener('keyboardDidHide', () => {
+        hear(false);
+      }),
+    ];
+    const stop = onPageKeyboard(hear);
+    return () => {
+      clearTimeout(leaving);
+      for (const subscription of subscriptions) subscription.remove();
+      stop?.();
+    };
+  }, [on]);
 }
 
 /**

@@ -1,5 +1,5 @@
 import * as kit from '@citizenrun/cards/slide';
-import { slideDesign } from '@citizenrun/shared/testing';
+import { slideDesign, slideSticker } from '@citizenrun/shared/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCaptureQueue, readCapture } from './capture';
@@ -83,16 +83,44 @@ describe('the painter on the web', () => {
     const { calls, target, ctx } = recorder();
     paintSlide(ctx, design, null, kit);
     const [box] = kit.layoutSlide(design).boxes;
+    if (box?.kind !== 'text') throw new Error('the design holds a text');
     expect(calls.filter(([op]) => op === 'stop')).toHaveLength(2);
     expect(calls).toContainEqual(['fillRect', 0, 0, 1080, 1350]);
     expect(calls).toContainEqual(['rotate', Math.PI / 2]);
     expect(calls).toContainEqual(['scale', 2, 2]);
     expect(calls.filter(([op]) => op === 'roundRect')).toHaveLength(1);
     expect(calls.filter(([op]) => op === 'fillText')).toEqual(
-      box?.lines.map((line) => ['fillText', line.text, line.x, line.baseline]),
+      box.lines.map((line) => ['fillText', line.text, line.x, line.baseline]),
     );
     expect(target).toMatchObject({ font: cssFont('anton', 72), textAlign: 'left' });
     expect(target['fontKerning']).toBe('none');
+  });
+
+  it('paints a sticker between the texts it stands among, from the shapes of the layout', () => {
+    vi.stubGlobal(
+      'Path2D',
+      class {
+        readonly d: string;
+        constructor(d: string) {
+          this.d = d;
+        }
+      },
+    );
+    const design = slideDesign('under', { background: 'cobalt' });
+    const over = slideDesign('over', { background: 'cobalt' }).boxes;
+    design.boxes.push(slideSticker('Vote', { sticker: 'vote', scale: 2 }), ...over);
+    const { calls, ctx } = recorder();
+    paintSlide(ctx, design, null, kit);
+    const sticker = kit.layoutSlide(design).boxes[1];
+    if (sticker?.kind !== 'sticker') throw new Error('the second entry is a sticker');
+    const paths = sticker.parts.flatMap((part) => (part.kind === 'path' ? [part] : []));
+    const painted = (op: string) =>
+      calls.filter(([name]) => name === op).map(([, path]) => (path as { d: string }).d);
+    expect(painted('fill')).toEqual(paths.filter((p) => p.fill !== 'none').map((p) => p.d));
+    expect(painted('stroke')).toEqual(paths.filter((p) => p.stroke !== undefined).map((p) => p.d));
+    const said = calls.filter(([op]) => op === 'fillText').map(([, text]) => text);
+    expect(said).toEqual(['under', 'Vote', 'over']);
+    vi.unstubAllGlobals();
   });
 
   it('a photo covers the canvas from its centre and has no background over it', () => {

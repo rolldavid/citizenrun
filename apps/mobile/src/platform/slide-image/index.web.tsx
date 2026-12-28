@@ -51,7 +51,7 @@ async function photoOf(uri: string): Promise<ImageBitmap> {
 async function draw(design: SlideDesign, photoUri: string | null): Promise<SlideImageOutcome> {
   try {
     const kit = await import('@citizenrun/cards/slide');
-    await loadFonts(design.boxes.map((box) => box.font));
+    await loadFonts(kit.slideFonts(design));
     const { width, height } = kit.slideSize(design.ratio);
     const canvas = document.createElement('canvas');
     canvas.width = width;

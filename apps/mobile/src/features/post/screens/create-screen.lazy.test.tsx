@@ -70,7 +70,8 @@ describe('the dialog of Create before its studio has arrived', () => {
       </ToastHost>,
     );
     expect(screen.getByTestId('post.studio-waiting')).toBeTruthy();
-    const waiting = screen.getByTestId('post.close');
+    // The frame itself has it: a button would open its tooltip.
+    const waiting = screen.getByTestId('post.studio-waiting');
     expect(document.activeElement).toBe(waiting);
 
     act(() => {
@@ -79,7 +80,7 @@ describe('the dialog of Create before its studio has arrived', () => {
     await screen.findByTestId('post.studio', {}, { timeout: 20_000 });
     expect(waiting.isConnected).toBe(false);
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByTestId('post.close'));
+      expect(document.activeElement).toBe(screen.getByTestId('post.studio'));
     });
   }, 30_000);
 });

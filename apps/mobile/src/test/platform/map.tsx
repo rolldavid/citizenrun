@@ -79,6 +79,7 @@ export type MapFakeSurfaceProps = Omit<
   | 'onPress'
   | 'onHover'
   | 'onMoveStart'
+  | 'onDrag'
   | 'onCameraIdle'
   | 'onSettled'
   | 'onKeyCommand'
@@ -107,6 +108,7 @@ const state: {
   keyboard: boolean;
   ownAttribution: boolean;
   emptyViews: boolean;
+  bareGround: readonly LngLatBounds[];
   lastProps: MapFakeProps | null;
   lastSurfaceProps: MapFakeSurfaceProps | null;
   mounted: MapSurfaceProps | null;
@@ -118,6 +120,7 @@ const state: {
   keyboard: true,
   ownAttribution: false,
   emptyViews: true,
+  bareGround: [],
   lastProps: null,
   lastSurfaceProps: null,
   mounted: null,
@@ -140,6 +143,7 @@ const handle: MapHandle = {
     });
     return Promise.resolve(state.features);
   },
+  bareGround: () => state.bareGround,
   flyTo: (target, opts) => {
     calls.push({ op: 'flyTo', target, opts });
   },
@@ -182,6 +186,7 @@ const CALLBACK_PROPS: ReadonlySet<string> = new Set([
   'onPress',
   'onHover',
   'onMoveStart',
+  'onDrag',
   'onCameraIdle',
   'onSettled',
   'onKeyCommand',
@@ -289,6 +294,10 @@ export const mapFake = {
   emitMoveStart: (): void => {
     state.mounted?.onMoveStart?.();
   },
+  /** Calls the mounted surface's onDrag; nothing when no surface is mounted. */
+  emitDrag: (by: ScreenPoint): void => {
+    state.mounted?.onDrag?.(by);
+  },
   /** Calls the mounted surface's onCameraIdle; nothing when no surface is mounted. */
   emitCameraIdle: (camera: MapCamera): void => {
     state.mounted?.onCameraIdle?.(camera);
@@ -304,6 +313,10 @@ export const mapFake = {
   /** The answer of every queryRenderedFeatures call; null: every read fails. */
   scriptFeatures: (features: readonly MapFeature[] | null): void => {
     state.features = features;
+  },
+  /** The answer of every bareGround call: the tiles of the base map that failed in the view. */
+  scriptBareGround: (bounds: readonly LngLatBounds[]): void => {
+    state.bareGround = bounds;
   },
   /** The answer of every getCamera call. */
   scriptCamera: (camera: MapCamera): void => {
@@ -332,6 +345,7 @@ export const mapFake = {
     state.keyboard = true;
     state.ownAttribution = false;
     state.emptyViews = true;
+    state.bareGround = [];
     state.lastProps = null;
     state.lastSurfaceProps = null;
     state.mounted = null;

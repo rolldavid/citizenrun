@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { WordSpace } from '@/ui/components/fact-row';
+import { GroupCard } from '@/ui/components/group-card';
 import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -41,29 +42,31 @@ export function OfficeLinks({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   return (
     <View>
       <SectionHeader label={t('office:links.title')} />
-      <View style={LINKS}>
-        {links.map((link, index) => (
-          <View key={link.key} style={ITEM}>
-            {index === 0 ? null : <WordSpace />}
-            <Link
-              href={link.href}
-              external={true}
-              label={link.label}
-              drawn={linkTarget}
-              room={LINK_ROOM}
-              testID={link.testID}
-            >
-              <Text role="label">{link.label}</Text>
-            </Link>
-            <WordSpace />
-            <View pointerEvents="none">
-              <Text role="meta" tone="secondary">
-                {link.source ?? link.host}
-              </Text>
+      <GroupCard>
+        <View style={LINKS}>
+          {links.map((link, index) => (
+            <View key={link.key} style={ITEM}>
+              {index === 0 ? null : <WordSpace />}
+              <Link
+                href={link.href}
+                external={true}
+                label={link.label}
+                drawn={linkTarget}
+                room={LINK_ROOM}
+                testID={link.testID}
+              >
+                <Text role="label">{link.label}</Text>
+              </Link>
+              <WordSpace />
+              <View pointerEvents="none">
+                <Text role="meta" tone="secondary">
+                  {link.source ?? link.host}
+                </Text>
+              </View>
             </View>
-          </View>
-        ))}
-      </View>
+          ))}
+        </View>
+      </GroupCard>
     </View>
   );
 }

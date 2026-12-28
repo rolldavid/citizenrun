@@ -3,7 +3,7 @@ import { ApiError, createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
-import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import type { ComponentType, JSX, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { noteDailyLimit, resetDailyLimit } from '@/lib/daily-limit';
@@ -17,8 +17,11 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type * as ToastModule from '@/ui/components/toast';
+import { TopFoldContext } from '@/ui/shells/top-fold';
+import type { TopFold } from '@/ui/shells/top-fold';
 
 import * as mapLoader from '../components/explore-map-loader';
+import { sheetHeight } from '../components/explore-map-pane';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
 import { resetWideMap } from '../components/wide-map-session';
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
@@ -48,7 +51,11 @@ type Handed = {
   ItemSeparatorComponent?: ComponentType | null;
   ListHeaderComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
+  onScroll?: (event: unknown) => void;
 };
+
+/** What the last list drawn does with a scroll. */
+const lists = vi.hoisted(() => ({ onScroll: null as ((event: unknown) => void) | null }));
 
 // jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
 // that draws every item takes its place.
@@ -56,6 +63,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   function StandIn(props: Handed): ReactElement {
     const { ref, data, renderItem, keyExtractor } = props;
+    lists.onScroll = props.onScroll ?? null;
     // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
     useImperativeHandle(
       ref,
@@ -232,6 +240,17 @@ function nativeWords(part: HTMLElement): string {
   return copy.textContent;
 }
 
+/** How high a control can be pressed: its drawing and the reach above and below it. */
+function targetHeightOf(control: HTMLElement): number {
+  const drawn = control.querySelector<HTMLElement>('[style*="min-height"]');
+  const reach = control.firstElementChild;
+  const slop =
+    reach instanceof HTMLElement && reach.style.position === 'absolute'
+      ? -parseFloat(reach.style.top) - parseFloat(reach.style.bottom)
+      : 0;
+  return parseFloat(drawn?.style.minHeight ?? '0') + slop;
+}
+
 /** The grid, laid out as wide as its column. */
 function gridAt(width: number): HTMLElement {
   layOut(EXPLORE_TEST_IDS.grid, width, width);
@@ -349,6 +368,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  linksFake.reset();
   resetWideMap();
   resetDailyLimit();
   resetSessionPresence();
@@ -358,13 +378,30 @@ afterEach(() => {
 });
 
 describe('ExploreScreenView', () => {
-  it('announces a cleared selection without announcing an initial selection', () => {
+  it('announces the chosen place with its number, and a cleared selection', () => {
     draw(fixtures.exploreMapOpenedOnOffice);
-    expect(screen.getByTestId('explore.map-cleared').textContent).toBe('');
+    expect(screen.getByTestId('explore.map-cleared').textContent).toBe('Fixture County, 6 offices');
     draw(fixtures.exploreMapClearedFromOffice);
     const region = screen.getByTestId('explore.map-cleared');
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.textContent).toBe('Showing the whole map.');
+  });
+
+  it('says a place once its number is known, and its name alone where it cannot be', () => {
+    const ready = readyOf(fixtures.exploreMapOpenedOnOffice);
+    const { sheet } = ready.data.map;
+    if (sheet === null) throw new Error('the fixture has no sheet');
+    const said = (change: Partial<typeof sheet>): string => {
+      const vm = withMap(ready, { sheet: { ...sheet, ...change } });
+      draw(vm);
+      return screen.getByTestId('explore.map-cleared').textContent;
+    };
+    const { offices } = sheet;
+    expect(said({ offices: { ...offices, status: 'loading' }, listCount: null })).toBe('');
+    expect(said({ offices: { ...offices, status: 'loading' }, listCount: 7281 })).toBe(
+      'Fixture County, 7,281 offices',
+    );
+    expect(said({ errorCode: 'internal', listCount: 7281 })).toBe('Fixture County');
   });
 
   it('has a fixture for every state', () => {
@@ -687,6 +724,20 @@ describe('ExploreScreenView', () => {
     expect(mapAt(COMPACT[0])).toBeTruthy();
   });
 
+  it('lets the sheet of a place rise so far that the map keeps its share of the window', () => {
+    // A phone of 844: 45 of 100 stay the map's, under the level bar.
+    expect(844 - 158 - 62 - sheetHeight(844 - 158, 844)).toBeCloseTo(0.45 * 844, 0);
+    // Lower phones: the sheet still shows its heading and one whole office.
+    expect(sheetHeight(740 - 158, 740)).toBe(212);
+    expect(sheetHeight(664 - 158, 664)).toBe(212);
+    expect(sheetHeight(640 - 158, 640)).toBe(212);
+    // A high window: half of the box, and a very low one: enough for the place's name.
+    expect(sheetHeight(1000, 1100)).toBe(443);
+    expect(sheetHeight(700, 700)).toBe(323);
+    expect(sheetHeight(2000, 1100)).toBe(1000);
+    expect(sheetHeight(260, 430)).toBe(78);
+  });
+
   it('puts the offices of the selected place in the results column on a desktop', () => {
     const onClose = vi.fn<() => void>();
     const ready = readyOf(fixtures.exploreMapOpenedOnOffice);
@@ -706,6 +757,169 @@ describe('ExploreScreenView', () => {
     expect(wholeMap).toBe(screen.getByTestId('explore.map-sheet-close'));
     fireEvent.click(wholeMap);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('says once that a place has no office, with no count of none and nothing to confirm', () => {
+    draw(fixtures.exploreMapSheetEmpty, EXPANDED);
+    const { textContent } = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
+    expect(textContent).toContain('No offices here match your filters.');
+    expect(textContent).not.toContain('0 offices');
+    expect(textContent).not.toContain('Confirm with your election office.');
+  });
+
+  it('gives the map a phone’s whole screen, with the controls on it', () => {
+    draw(fixtures.exploreMap);
+    // The heading is there to be read out, and takes no room.
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.closest('[style*="width: 1px"]')).not.toBeNull();
+    const map = screen.getByTestId(EXPLORE_TEST_IDS.mapStatus);
+    const chips = screen.getByTestId('explore.mode-map');
+    expect(chips.getAttribute('aria-label')).toBe('Map');
+    let floating: HTMLElement | null = chips;
+    while (floating !== null && floating.style.position !== 'absolute') {
+      floating = floating.parentElement;
+    }
+    expect(floating?.contains(map)).toBe(false);
+    // A chosen place needs the room more than the issues do.
+    draw(fixtures.exploreMapSelected);
+    expect(screen.queryByTestId('explore.mode-map')).toBeNull();
+    expect(screen.getByTestId('explore.level')).toBeTruthy();
+  });
+
+  describe('the top of a phone while its list or its map is read', () => {
+    /** How far the box around this part is moved up. */
+    const movedBy = (testID: string): string => {
+      let part: HTMLElement | null = screen.getByTestId(testID);
+      while (part !== null && !part.style.transform.startsWith('translateY')) {
+        part = part.parentElement;
+      }
+      return part?.style.transform ?? 'nowhere';
+    };
+    const drag = (x: number, y: number): void => {
+      act(() => {
+        mapFake.emitDrag({ x: 0, y: 0 });
+        mapFake.emitDrag({ x, y });
+      });
+    };
+
+    it('goes with a drag of the map, the level bar up in its place, and comes with a pull back', () => {
+      draw(fixtures.exploreMap);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      mapAt(COMPACT[0]);
+      const before = mapFake.lastProps();
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+      drag(0, -40);
+      for (const part of [
+        EXPLORE_TEST_IDS.controlRow,
+        'explore.mode-map',
+        EXPLORE_TEST_IDS.level,
+      ]) {
+        expect(movedBy(part), part).toBe('translateY(-52px)');
+      }
+      // The map itself stands still under it: its size and the room its camera keeps are the same.
+      expect(mapFake.lastProps()?.initialPadding).toEqual(before?.initialPadding);
+      expect(mapFake.lastProps()?.maxBounds).toEqual(before?.maxBounds);
+      drag(0, 30);
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+    });
+
+    it('comes back when the keyboard reaches it', () => {
+      draw(fixtures.exploreMap);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      mapAt(COMPACT[0]);
+      drag(-40, 0);
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(-52px)');
+      act(() => {
+        screen.getByTestId(EXPLORE_TEST_IDS.sortOpen).focus();
+      });
+      expect(movedBy(EXPLORE_TEST_IDS.controlRow)).toBe('translateY(0px)');
+    });
+
+    it('stands again over every list that starts anew, which says nothing of a scroll', () => {
+      const grid = readyOf(fixtures.exploreGrid).data.grid;
+      const drawn = (change: Partial<typeof grid>, data: Partial<ExploreReadyData> = {}) => (
+        <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+          <ExploreScreenView
+            vm={withData(fixtures.exploreGrid, { ...data, grid: { ...grid, ...change } })}
+          />
+        </NowOverrideContext.Provider>
+      );
+      const cases: Readonly<Record<string, (run: number) => ReactElement>> = {
+        // Another issue, order, filter or ZIP code, whatever it finds.
+        full: (run) => drawn({ run: run + 1 }),
+        'two offices': (run) =>
+          drawn({ run: run + 1, items: grid.items.slice(0, 2), status: 'end' }),
+        none: (run) => drawn({ run: run + 1, items: [], status: 'end' }),
+        failed: (run) => drawn({ run: run + 1, items: [], status: 'moreFailed' }),
+        // The same choice that holds nothing any more, with nothing left to scroll.
+        'none any more': (run) => drawn({ run, items: [], status: 'end' }),
+        'the map': (run) => drawn({ run }, { mode: 'map' }),
+      };
+      for (const [index, [name, next]] of Object.entries(cases).entries()) {
+        // A list keeps its place by its run, so each case has runs of its own.
+        const run = index * 10;
+        cleanup();
+        setViewport(...COMPACT);
+        const view = renderWithProviders(drawn({ run }));
+        layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+        layOut(EXPLORE_TEST_IDS.listRows, COMPACT[0], 112);
+        gridAt(COMPACT[0]);
+        for (const y of [20, 600]) {
+          act(() => {
+            lists.onScroll?.({
+              nativeEvent: {
+                contentOffset: { x: 0, y },
+                layoutMeasurement: { width: COMPACT[0], height: 700 },
+                contentSize: { width: COMPACT[0], height: 4000 },
+              },
+            });
+          });
+        }
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(-52px)');
+        // More of the same list leaves it away.
+        view.rerender(drawn({ run, items: [...grid.items] }));
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(-52px)');
+        view.rerender(next(run));
+        expect(movedBy(EXPLORE_TEST_IDS.controlRow), name).toBe('translateY(0px)');
+      }
+    });
+
+    it('stays where it is on a wider screen', () => {
+      draw(fixtures.exploreMap, MEDIUM);
+      mapAt(MEDIUM[0]);
+      drag(0, -200);
+      expect(movedBy(EXPLORE_TEST_IDS.level)).toBe('nowhere');
+    });
+
+    it('lies under the bars from the first loading block on, so nothing moves when it is ready', () => {
+      const under = (vm: ExploreViewModel, viewport: readonly [number, number]): boolean => {
+        const hold = vi.fn<TopFold['hold']>(() => () => undefined);
+        cleanup();
+        setViewport(viewport[0], viewport[1]);
+        renderWithProviders(
+          <TopFoldContext.Provider value={{ room: 96, stays: 0, away: 0, hold, fold: vi.fn() }}>
+            <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+              <ExploreScreenView vm={vm} />
+            </NowOverrideContext.Provider>
+          </TopFoldContext.Provider>,
+        );
+        return hold.mock.calls.length > 0;
+      };
+      for (const vm of [fixtures.exploreLoading, fixtures.exploreGrid, fixtures.exploreMap]) {
+        expect(under(vm, COMPACT), vm.status).toBe(true);
+        expect(under(vm, MEDIUM), vm.status).toBe(false);
+      }
+    });
+
+    it('the list lies under its rows, and starts below them', () => {
+      draw(fixtures.exploreGrid);
+      layOut(EXPLORE_TEST_IDS.controlRow, COMPACT[0], 60);
+      layOut(EXPLORE_TEST_IDS.listRows, COMPACT[0], 112);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.controlRow).style.position).toBe('absolute');
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.listRows).style.top).toBe('60px');
+      const grid = gridAt(COMPACT[0]);
+      expect(grid.querySelector('[style*="height: 172px"]')).not.toBeNull();
+    });
   });
 
   it('asks for a closer look where the area holds too many offices', () => {
@@ -818,6 +1032,212 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.chips)).toBeNull();
     fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.searchCancel));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  describe('a name that is typed', () => {
+    const { offices, people, places } = fixtures.exploreSearch.data.search;
+    const named = people[0]?.person.name ?? '';
+    const headsOf = (
+      search: Partial<ExploreSearch>,
+      viewport: readonly [number, number] = COMPACT,
+    ): string[] => {
+      draw(withSearch(fixtures.exploreSearch, search), viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      return within(list)
+        .getAllByRole('heading')
+        .map((head) => head.textContent);
+    };
+
+    it('puts the person first, then the places and the offices', () => {
+      const order = [...people.map(() => 'people' as const), 'offices' as const];
+      for (const viewport of [COMPACT, EXPANDED]) {
+        const heads = headsOf({ order, answeredText: named }, viewport);
+        expect(heads).toEqual(['People', 'Places', 'Offices']);
+      }
+      // A person who is only like the text stands after the places.
+      expect(headsOf({ order, answeredText: 'fixture zorblat' })).toEqual([
+        'Places',
+        'People',
+        'Offices',
+      ]);
+    });
+
+    it('says More over the second run of a kind, and gives each kind one chip', () => {
+      expect(offices).toHaveLength(4);
+      const [first] = people;
+      if (first === undefined) throw new Error('the fixture found no person');
+      const heads = headsOf({
+        places,
+        people: [first, { ...first, person: { ...first.person, id: 'again' } }],
+        order: ['offices', 'people', 'offices', 'offices', 'offices', 'people'],
+      });
+      expect(heads).toEqual(['Places', 'Offices', 'People', 'More offices', 'More people']);
+      const chips = within(screen.getByTestId(EXPLORE_TEST_IDS.searchKinds));
+      expect(chips.queryByText('More offices')).toBeNull();
+      fireEvent.click(chips.getByText('Offices'));
+      expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(4);
+    });
+  });
+
+  describe('Enter in the search field', () => {
+    const TEXT = 'fixture';
+    /** A screen over a search that a test answers as late as it likes. */
+    function searching(given: Partial<ExploreSearch> = {}): {
+      search: ExploreSearch;
+      type: (text: string) => void;
+      enter: () => void;
+      blur: () => void;
+      answer: (search: Partial<ExploreSearch>) => void;
+      opened: () => readonly string[];
+    } {
+      const opened: string[] = [];
+      const start = withSearch(fixtures.exploreSearch, {
+        answeredText: null,
+        onOpenOffice: (id) => opened.push(id),
+        onSelectPlace: (id) => opened.push(id),
+        ...given,
+      });
+      cleanup();
+      setViewport(EXPANDED[0], EXPANDED[1]);
+      const page = (vm: ExploreViewModel): JSX.Element => (
+        <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+          <ExploreScreenView vm={vm} />
+        </NowOverrideContext.Provider>
+      );
+      const drawn = renderWithProviders(page(start));
+      const input = (): HTMLElement => screen.getByTestId(EXPLORE_TEST_IDS.searchField);
+      return {
+        search: start.data.search,
+        type: (text) => {
+          fireEvent.change(input(), { target: { value: text } });
+        },
+        enter: () => {
+          fireEvent.keyDown(input(), { key: 'Enter' });
+        },
+        blur: () => {
+          fireEvent.blur(input());
+        },
+        answer: (search) => {
+          drawn.rerender(page(withSearch(start, search)));
+        },
+        opened: () => opened,
+      };
+    }
+    const officeIds = fixtures.exploreSearch.data.search.offices.map((entry) => entry.office.id);
+
+    it('opens the first result of the kind that is shown', () => {
+      const field = searching();
+      field.type(TEXT);
+      field.answer({ answeredText: TEXT });
+      expect(field.opened()).toEqual([]);
+      field.enter();
+      expect(field.opened()).toEqual([field.search.places[0]?.id]);
+      // With no place among the results it is the first office.
+      field.answer({ answeredText: TEXT, places: [] });
+      field.enter();
+      expect(field.opened().slice(1)).toEqual([officeIds[0]]);
+    });
+
+    it('opens nothing of the text before, and the new first result as its answer arrives', () => {
+      const field = searching();
+      field.type('ma');
+      field.answer({ answeredText: 'ma' });
+      field.type(TEXT);
+      // The rows of the text before stay in view while the next question is on its way.
+      expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchPlace)).toHaveLength(2);
+      field.enter();
+      field.answer({ answeredText: null, status: 'loading' });
+      expect(field.opened()).toEqual([]);
+      field.answer({ answeredText: TEXT, places: [{ id: 'p9', label: 'New, ZZ', kind: 'city' }] });
+      expect(field.opened()).toEqual(['p9']);
+      // Once, however often the screen is drawn again.
+      field.answer({ answeredText: TEXT });
+      expect(field.opened()).toEqual(['p9']);
+    });
+
+    it('waits for the places too, which are asked for by themselves', () => {
+      const field = searching();
+      field.type(TEXT);
+      field.enter();
+      field.answer({ answeredText: null, status: 'ready', places: [] });
+      expect(field.opened()).toEqual([]);
+      field.answer({ answeredText: TEXT });
+      expect(field.opened()).toEqual([field.search.places[0]?.id]);
+    });
+
+    it('is let go of when the text changes or the field loses the focus', () => {
+      for (const leave of ['text', 'focus'] as const) {
+        const field = searching();
+        field.type(TEXT);
+        field.enter();
+        if (leave === 'text') {
+          field.type(`${TEXT}s`);
+          field.type(TEXT);
+        } else {
+          field.blur();
+        }
+        field.answer({ answeredText: TEXT });
+        expect(field.opened(), leave).toEqual([]);
+      }
+    });
+
+    it('is let go of when nothing is found, the question fails or none is asked', () => {
+      const none = { places: [], offices: [], people: [], users: [] };
+      const ends: readonly Partial<ExploreSearch>[] = [
+        { answeredText: TEXT, ...none },
+        { answeredText: TEXT, status: 'error', ...none },
+      ];
+      for (const end of ends) {
+        const field = searching();
+        field.type(TEXT);
+        field.enter();
+        field.answer(end);
+        field.answer({ answeredText: TEXT });
+        expect(field.opened(), end.status).toEqual([]);
+      }
+      const field = searching();
+      field.type('f');
+      field.enter();
+      field.answer({ answeredText: 'f' });
+      expect(field.opened()).toEqual([]);
+    });
+
+    it('opens nothing on a touch screen, whose key puts the keyboard away', () => {
+      linksFake.setFinePointer(false);
+      const field = searching();
+      field.type(TEXT);
+      field.answer({ answeredText: TEXT });
+      field.enter();
+      expect(field.opened()).toEqual([]);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchNext).textContent).toBe('');
+    });
+
+    it('stands its result on a quiet ground once something is typed, and says its name', () => {
+      const field = searching();
+      const groundOf = (index: number): string => {
+        const place = screen.getAllByTestId(EXPLORE_TEST_IDS.searchPlace)[index];
+        const ground = [...(place?.querySelectorAll<HTMLElement>('div') ?? [])].find(
+          (each) => each.style.backgroundColor !== '',
+        );
+        return ground?.style.backgroundColor ?? '';
+      };
+      const plain = groundOf(0);
+      expect(plain).not.toBe('');
+      expect(groundOf(1)).toBe(plain);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchNext).textContent).toBe('');
+
+      field.type(TEXT);
+      expect(groundOf(0)).toBe(plain);
+      field.answer({ answeredText: TEXT });
+      expect(groundOf(0)).not.toBe(plain);
+      expect(groundOf(1)).toBe(plain);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchNext).textContent).toBe(
+        'Enter opens Fixture City, ZZ.',
+      );
+      // Another text: what stands there is no longer what Enter opens.
+      field.type(`${TEXT}s`);
+      expect(groundOf(0)).toBe(plain);
+    });
   });
 
   it('accounts follow offices in search', () => {
@@ -1028,11 +1448,18 @@ describe('ExploreScreenView', () => {
         '/c/fixture-candidate-lee',
         '/c/fixture-candidate-ortiz',
       ]);
-      // A row says the person's name and nothing else: no handle, no office, no status.
-      expect(people.map(nameOf)).toEqual(['Fixture Candidate Lee', 'Fixture Candidate Ortiz']);
+      // A row says the person's name and the office they hold or run for: no handle and no status.
+      expect(people.map(nameOf)).toEqual([
+        'Fixture Candidate Lee. Fixture City Council, Ward 3',
+        'Fixture Candidate Ortiz. Running for Fixture County Treasurer',
+      ]);
+
       const [first] = people;
       if (first === undefined) throw new Error('the fixture found a person');
       expect(first.textContent).not.toContain('@');
+      // The office stays on one line.
+      const line = within(first).getByText(/^Fixture City Council/u);
+      expect(window.getComputedStyle(line).textOverflow).toBe('ellipsis');
       // It is a row to open, with no control of its own: Follow is on the person's page.
       expect(within(first).queryAllByRole('button')).toHaveLength(0);
       expect(screen.queryByTestId('explore.search-person-follow')).toBeNull();
@@ -1201,12 +1628,12 @@ describe('ExploreScreenView', () => {
     expect(nameOf(apply)).toBe('Show 38 offices');
     expect(screen.getByTestId('explore.filter-where-mine')).toBeTruthy();
     expect(screen.getByTestId('explore.filter-where-state')).toBeTruthy();
-    expect(screen.getByTestId('explore.filter-min-pay-40000').textContent).toBe('$40,000');
-    expect(screen.getByTestId('explore.filter-deadline-30').textContent).toBe('30 days');
+    expect(nameOf(screen.getByTestId('explore.filter-min-pay-40000'))).toBe('$40,000');
+    expect(nameOf(screen.getByTestId('explore.filter-deadline-30'))).toBe('30 days');
     expect(within(sheet).getByRole('switch', { name: /^Fits around a job/ })).toBeTruthy();
     expect(within(sheet).queryByText('Offices with no known value are left out.')).toBeNull();
 
-    // A change is kept in the sheet and counted, and applied only by the button.
+    // A change is kept in the sheet and counted, and applied as the sheet closes.
     fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
     const pending = { ...DEFAULT_EXPLORE_FILTERS, minPayCents: 4000000 };
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith(pending);
@@ -1231,6 +1658,23 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId('explore.filter-min-pay-any').getAttribute('aria-checked')).toBe(
       'true',
     );
+  });
+
+  it('keeps what was chosen on a phone when the sheet is closed by a press outside it', () => {
+    const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    const onCloseFilters = vi.fn<() => void>();
+    draw(withData(fixtures.exploreFiltersOpen, { onApplyFilters, onCloseFilters }), COMPACT);
+    // With nothing chosen a press outside closes the sheet and applies nothing.
+    fireEvent.click(screen.getByTestId(`${EXPLORE_TEST_IDS.filter}-scrim`));
+    expect(onCloseFilters).toHaveBeenCalledTimes(1);
+    expect(onApplyFilters).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+    fireEvent.click(screen.getByTestId(`${EXPLORE_TEST_IDS.filter}-scrim`));
+    expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      minPayCents: 4000000,
+    });
+    expect(onCloseFilters).toHaveBeenCalledTimes(2);
   });
 
   it('asks a person with no location for no place', () => {
@@ -1578,7 +2022,7 @@ describe('ExploreScreenView', () => {
       // Only one copy of the place is drawn, and focus is on its name.
       expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);
       expect(document.activeElement).toBe(screen.getByTestId('explore.map-sheet-title'));
-      expect(panel.style.width).toBe('360px');
+      expect(panel.parentElement?.style.width).toBe('360px');
       expect(panel.style.boxShadow).not.toBe('');
 
       escape();
@@ -1780,7 +2224,7 @@ describe('ExploreScreenView', () => {
       }
     });
 
-    it('says how many offices cover the ZIP code, that it is not exact, and the way on', () => {
+    it('says the ZIP code and its count once, that it is not exact, and the way on', () => {
       for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
         const onClear = vi.fn<() => void>();
         const ready = readyOf(fixtures.exploreVisitorZip);
@@ -1792,11 +2236,21 @@ describe('ExploreScreenView', () => {
         );
         gridAt(viewport[0]);
         const card = screen.getByTestId(EXPLORE_TEST_IDS.zipCard);
-        expect(card.textContent).toContain('38 elected offices cover');
+        expect(card.textContent).toBe(
+          'From the ZIP center, not\u00a0your\u00a0address.Sign up for yours',
+        );
+        // The way on is a button of its own, whose target is as high as every other.
+        const wayOn = screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp);
+        expect(wayOn.textContent).toBe('Sign up for yours');
+        expect(targetHeightOf(wayOn)).toBeGreaterThanOrEqual(44);
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
+          'Offices near 00000',
+        );
         fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipClear));
         expect(onClear).toHaveBeenCalledTimes(1);
-        fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp));
-        expect(routerCalls.at(-1)?.path).toBe('/sign-in?next=%2Fexplore');
+        expect(screen.getByTestId(EXPLORE_TEST_IDS.zipSignUp).getAttribute('href')).toBe(
+          '/sign-in?next=%2Fexplore',
+        );
       }
     });
 

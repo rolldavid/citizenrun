@@ -87,6 +87,27 @@ describe('missing parts', () => {
     expect(at({ minzoom: 9, maxzoom: 10, layout: { visibility: 'visible' } })).toBe(1);
   });
 
+  it('says which tiles the base map lacks in the view, and none of the caller’s own', () => {
+    const parts = createMissingParts();
+    const own = new Set(['cr-special']);
+    const beside = { ...TILE, x: 144 };
+    const wanted = (): { tiles: TileId[]; maxzoom: number } => ({
+      tiles: [TILE, beside],
+      maxzoom: 12,
+    });
+    parts.failed(about('cr-special'));
+    parts.failed({ error: new Error('fixture') });
+    expect(parts.bare(own, wanted)).toEqual([]);
+    parts.failed(about('openmaptiles', beside));
+    parts.failed(about('openmaptiles', { ...TILE, x: 20 }));
+    expect(parts.bare(own, wanted)).toEqual([beside]);
+    parts.came(about('openmaptiles', beside));
+    expect(parts.bare(own, wanted)).toEqual([]);
+    // With the source itself gone, no tile of it is there.
+    parts.failed(about('openmaptiles', null));
+    expect(parts.bare(own, wanted)).toEqual([TILE, beside]);
+  });
+
   it('counts what no tile can bring back until all is cleared', () => {
     const parts = createMissingParts();
     parts.failed(about('cr-special', null));

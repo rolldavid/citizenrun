@@ -92,6 +92,9 @@ export interface Links {
    *  true; for a press of the person's own, since nothing limits it. `path` is one safeInternalPath
    *  answered. Phones: returns false and does nothing. */
   loadAgain(path: string): boolean;
+  /** Web: true while what the person points with first is a mouse or a trackpad, which is where a real
+   *  keyboard is, and false on a touch screen of any size. Phones and tablets of the apps: false. */
+  hasFinePointer(): boolean;
   /** True on the web, where `subscribeKeyDown` hears the page's keys; false on phones. */
   readonly keysSupported: boolean;
   /** Web: adds one `keydown` listener on `document`; the returned function removes it. Phones: never calls the
@@ -147,6 +150,10 @@ export interface Links {
   /** Phones: the newest link the system opened the app with since its process began, one that came before any of
    *  the app's code ran included; null without one. Web: null, the page's address is its link. */
   readonly newestLink: () => string | null;
+
+  /** Runs `work` once, when the page has loaded and has nothing to do; the returned function calls it off. For
+   *  code that is fetched before it is asked for. Web: never where the browser is told to save data. */
+  readonly whenQuiet: (work: () => void) => Unsubscribe;
 
   // ---- PM-links: the sheet of a route (D-972) ----
   /** Phones: 'formSheet', the system's own sheet. Web: 'transparentModal', which leaves the page under the route

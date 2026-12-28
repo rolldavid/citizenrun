@@ -28,6 +28,7 @@ describe('LIMITS', () => {
       'helpOffersPerDay',
       'likesPerDay',
       'notificationsPerActorTargetDay',
+      'openRunsAtOnce',
       'photosPerPost',
       'postsPerDay',
       'publicDeclarationsAtOnce',
@@ -40,6 +41,8 @@ describe('LIMITS', () => {
       'slideBoxLineBreaks',
       'slideBoxes',
       'slideChars',
+      'slideStickerChars',
+      'slideStickers',
       'tagsPerPost',
       'videoSeconds',
       'videosPerPost',
@@ -61,6 +64,8 @@ describe('LIMITS', () => {
     expect(LIMITS.slideBoxChars).toBe(400);
     expect(LIMITS.slideBoxLineBreaks).toBe(10);
     expect(LIMITS.slideChars).toBe(800);
+    expect(LIMITS.slideStickers).toBe(10);
+    expect(LIMITS.slideStickerChars).toBe(80);
     expect(LIMITS.commentChars).toBe(1000);
     expect(LIMITS.followListPage).toBe(50);
     expect(LIMITS.followListMaxForOthers).toBe(1000);
@@ -84,6 +89,7 @@ describe('LIMITS', () => {
 
   it('run and notification limits', () => {
     expect(LIMITS.runTapsPerDayNew).toBe(5);
+    expect(LIMITS.openRunsAtOnce).toBe(3);
     expect(LIMITS.publicDeclarationsAtOnce).toBe(3);
     expect(LIMITS.reminderEmailsPerDay).toBe(5);
     expect(LIMITS.notificationsPerActorTargetDay).toBe(1);

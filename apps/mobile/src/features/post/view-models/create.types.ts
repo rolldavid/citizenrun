@@ -10,13 +10,15 @@ import type {
   SlideBox,
   SlideFontId,
   SlidePlate,
+  SlideStickerId,
   SlideToneId,
 } from '@citizenrun/shared/slide';
 import type { ComponentType } from 'react';
 
+import type { PersonOffice } from '@/lib/view-models/common.types';
 import type { PickedMedia } from '@/platform/upload';
 
-import type { SlideDraft, StudioBox } from './slide-draft';
+import type { ChosenTag, SlideDraft, StudioBox } from './slide-draft';
 import type { StudioNotice } from './studio.machine';
 
 // SCR-create
@@ -61,11 +63,10 @@ export type CreateFailure =
 /** One result of the tag picker's search, in the view-model's order: offices, people, accounts. */
 export type TagResult =
   | { kind: 'office'; office: OfficeSummary }
-  | { kind: 'person'; person: PersonSummary }
+  | { kind: 'person'; person: PersonSummary; office?: PersonOffice }
   | { kind: 'user'; user: UserSummary };
 
-/** A tag the person chose: `label` is the office title, the person's name or `@handle`. */
-export type ChosenTag = { id: string; kind: 'office' | 'person' | 'user'; label: string };
+export type { ChosenTag } from './slide-draft';
 
 export type CreateViewModel = {
   stage: 'pick' | 'crop' | 'details';
@@ -76,12 +77,12 @@ export type CreateViewModel = {
   media: readonly CreateMediaItem[];
   ratio: 'square' | 'portrait';
   draftCaption: string; // storage 'draft:post', read on mount and when the screen comes back to the front with nothing made
-  tags: readonly ChosenTag[];
+  tags: readonly ChosenTag[]; // chosen by hand, and those the stickers on the slides bring
   tagPicker: {
     status: 'idle' | 'loading' | 'ready' | 'empty';
     results: readonly TagResult[];
     onQueryChange: (text: string) => void;
-    onToggle: (id: string) => void;
+    onToggle: (id: string) => void; // taking a tag off takes its stickers off the slides too
   };
   failure: CreateFailure | null;
   preparing: boolean; // SCR-create: "Next" is busy while the photos are prepared
@@ -137,10 +138,13 @@ export type PostStudio = {
   positionOpen: boolean;
   colorOptions: readonly SlideToneId[]; // of the selected box; empty without one
   plateOptions: readonly SlidePlate[];
-  canAddBox: boolean; // a slide is in view and holds fewer than 8 boxes
+  canAddBox: boolean; // a slide is in view and holds fewer than 8 texts
+  canAddSticker: boolean; // a slide is in view and holds fewer than 10 stickers
+  recentEmojis: readonly string[]; // those chosen last on this device, the newest first
+  arrivedId: string | null; // the sticker that was just put on the slide
   canAddSlide: boolean; // fewer than 10 slides, and no video
   textCount: { count: number; max: number } | null; // the selected box's, from 320 characters
-  undo: { kind: 'box'; id: string; onUndo: () => void } | null; // id: the box that was removed
+  undo: { kind: 'text' | 'sticker'; id: string; onUndo: () => void } | null; // id: what was removed
   notice: StudioNotice | null; // emptySlide speaks of the slide in view
   onDismissUndo: () => void; // when the toast goes
   onDismissNotice: () => void;
@@ -152,6 +156,11 @@ export type PostStudio = {
   onRemoveSlide: (id: string) => void;
   onBackground: (id: SlideBackgroundId) => void;
   onAddBox: (font?: SlideFontId) => void;
+  // In the middle of the slide in view
+  onAddSticker: (sticker: SlideStickerId, text: string) => void;
+  // A sticker that names a result of the tag search, and the post's tag with it. False when it cannot be
+  onAddTagSticker: (resultId: string) => boolean;
+  onRaiseBox: (id: string) => void; // over the others on its slide
   onSelectBox: (id: string | null) => void;
   // Once at the end of a gesture. The box is brought into range, given a color that reads, and fitted
   onBoxChange: (id: string, patch: Partial<SlideBox>) => void;
@@ -171,7 +180,7 @@ export type PostInMaking = {
   media: readonly CreateMediaItem[];
   ratio: 'square' | 'portrait';
   slideId: string | null; // the slide in view
-  tags: readonly ChosenTag[];
+  tags: readonly ChosenTag[]; // those chosen by hand
   caption: string; // as typed
   picked: ReadonlyMap<string, PickedMedia>; // the picked file of each item, by the item's id
   serial: number; // the last number an id was made with

@@ -9,6 +9,7 @@ import { ConfidenceBadge } from './confidence-badge';
 import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { ListRow } from './list-row';
+import { ROW_ROOM } from './row-room';
 import { Rule } from './rule';
 import { Sheet } from './sheet';
 import { Text } from './text';
@@ -62,7 +63,7 @@ type DrawnLink =
   | { id: string; label: string; href: string };
 
 // A sheet no taller than its window: what it holds gives way and scrolls.
-const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const BLOCK: ViewStyle = { marginTop: space.x3 };
 // The confidence mark opens the label's source line; where the two do not fit, the line goes under.
@@ -181,7 +182,11 @@ export function VoteRowDetail({
       testID={testID}
       {...(foot === undefined ? {} : { footer: foot })}
     >
-      <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCROLLER}
+        contentContainerStyle={ROW_ROOM.content}
+        showsVerticalScrollIndicator={false}
+      >
         {quote === null ? null : (
           <View testID={`${testID}-quote`}>
             <Text role="body" selectable={true}>

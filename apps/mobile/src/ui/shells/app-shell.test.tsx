@@ -20,6 +20,7 @@ import { MediumShell } from './medium-shell';
 import { subscribeReselect } from './reselect';
 import { useCoverShell } from './shell-cover';
 import { useWindowTopInset } from './top-chrome';
+import { useTopFold } from './top-fold';
 import { layoutFor, useBreakpoint } from './use-breakpoint';
 import { ACCOUNT, UNKNOWN_VIEWER, VISITOR } from './viewer.fixtures';
 
@@ -717,6 +718,91 @@ describe('AppShell', () => {
     for (const part of screen.getByTestId('shell.rail').querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
     }
+  });
+});
+
+describe('a screen that lies under the bars at the top', () => {
+  const HEIGHT = size.getAppBar + size.visitorBar;
+
+  function Under({
+    holds,
+    onRoom,
+  }: {
+    holds: boolean;
+    onRoom: (room: number) => void;
+  }): JSX.Element {
+    const fold = useTopFold(holds);
+    useEffect(() => {
+      onRoom(fold.room);
+    }, [fold.room, onRoom]);
+    return (
+      <View
+        testID="probe.under"
+        onPointerDown={() => {
+          fold.fold(HEIGHT + 60);
+        }}
+      />
+    );
+  }
+
+  function drawUnder(holds: boolean, options: RenderWithProvidersOptions = {}) {
+    setViewport(390, 844);
+    const onRoom = vi.fn<(room: number) => void>();
+    const shell = (on: boolean): JSX.Element => (
+      <AppShell {...STATES.signedOut} topBar={<View testID="probe.top" />}>
+        <Under holds={on} onRoom={onRoom} />
+      </AppShell>
+    );
+    const { rerender } = renderWithProviders(shell(holds), options);
+    return {
+      top: screen.getByTestId('shell.top'),
+      slot: (): HTMLElement | null =>
+        screen.getByRole('main').closest<HTMLElement>('[style*="margin-top"]'),
+      onRoom,
+      away: (): void => {
+        fireEvent.pointerDown(screen.getByTestId('probe.under'));
+      },
+      hold: (on: boolean): void => {
+        rerender(shell(on));
+      },
+    };
+  }
+
+  it('is told their height, reaches up under them, and stands clear again when it lets go', () => {
+    const { onRoom, slot, hold } = drawUnder(true);
+    expect(onRoom).toHaveBeenLastCalledWith(HEIGHT);
+    expect(slot()?.style.marginTop).toBe(`-${String(HEIGHT)}px`);
+    hold(false);
+    expect(onRoom).toHaveBeenLastCalledWith(0);
+    expect(slot()).toBeNull();
+  });
+
+  it('moves them up and back, laying nothing out, and brings them back to the keyboard', () => {
+    const { top, slot, away } = drawUnder(true);
+    expect(top.style.transform).toBe('translateY(0px)');
+    away();
+    expect(top.style.transform).toBe(`translateY(-${String(HEIGHT + 60)}px)`);
+    expect(slot()?.style.marginTop).toBe(`-${String(HEIGHT)}px`);
+    act(() => {
+      screen.getByTestId('shell.visitor-log-in').focus();
+    });
+    expect(top.style.transform).toBe('translateY(0px)');
+  });
+
+  it('brings them back for the screen that comes after it', () => {
+    const { top, away, hold } = drawUnder(true);
+    away();
+    hold(false);
+    expect(top.style.transform).toBe('');
+    hold(true);
+    expect(top.style.transform).toBe('translateY(0px)');
+  });
+
+  it('cuts under reduced motion', () => {
+    const { top, away } = drawUnder(true, { reducedMotion: true });
+    away();
+    expect(top.style.transform).toBe(`translateY(-${String(HEIGHT + 60)}px)`);
+    expect(top.style.transitionDuration).toBe('');
   });
 });
 

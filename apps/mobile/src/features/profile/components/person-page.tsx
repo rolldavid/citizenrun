@@ -42,7 +42,7 @@ import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
 import { MoreButton } from './more-button';
 import { personActions } from './person-actions';
-import { PersonAside } from './person-aside';
+import { hasPersonAside, hasPersonColumn, PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
@@ -186,11 +186,10 @@ function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.El
  * the first that has something to read. Posts are the ones that tag the person, as every profile's
  * grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
- * facts with their footings and the offices held. Beside the tabs at expanded stand the district,
- * the office and where the page came from; elsewhere the office stands under the tabs, above what
- * they show, and the district at the page's end. One sheet shows the
- * footing of whichever fact was pressed (D-943 item 5). The screen loads this module on demand
- * (D-1058).
+ * facts with their footings, the offices held and the map of where the office is. At expanded that map
+ * stands in a column beside every tab, under the office, which the filings name themselves; elsewhere
+ * the office stands under the tabs, above what they show. One sheet shows the footing of whichever fact was pressed (D-943 item 5). The screen loads this module
+ * on demand (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();
@@ -261,8 +260,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     besideMoney,
     support,
   });
-  // At expanded the column beside the page says where it came from.
-  const origin = expanded ? null : presentPersonOrigin(data, t);
+  const origin = presentPersonOrigin(data, t);
 
   // A person is no account: the menu names none, so it never offers a block.
   const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
@@ -270,21 +268,21 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
     setMenuOpen(true);
   };
 
-  const aside = (
+  const column = expanded && hasPersonColumn(data, support);
+  const aside = hasPersonAside(data, support, besideMoney, column) ? (
     <PersonAside
       data={data}
       support={support}
+      column={column}
       besideMoney={besideMoney}
       besideFilings={frame === 'filings'}
-      // Under the posts it moves from the loading page to the grid's end.
-      settling={!expanded && tab === 'posts' && posts.status === 'loading'}
       stale={stale}
       bind={bind}
       onOpenProof={setProof}
       t={t}
       ctx={ctx}
     />
-  );
+  ) : null;
   const photo = presentWholePhoto(person, t);
   const top = (
     <View style={compact ? TOP : TOP_NO_BAR}>
@@ -334,16 +332,9 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       )}
       <PersonTabs data={data} active={tab} onChange={onChange} t={t} />
       {/* A grid of posts has no end, so the office stands above it. The filings name it themselves. */}
-      {expanded || frame === 'filings' ? null : (
+      {column || frame === 'filings' ? null : (
         <View style={OFFICE}>
-          <PersonOffice
-            data={data}
-            besideFilings={false}
-            bind={bind}
-            onOpenProof={setProof}
-            t={t}
-            ctx={ctx}
-          />
+          <PersonOffice data={data} bind={bind} onOpenProof={setProof} t={t} ctx={ctx} />
         </View>
       )}
     </View>
@@ -364,7 +355,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       <View key={label} role="tabpanel" aria-label={label}>
         {content}
       </View>,
-      expanded || onItsWay ? null : aside,
+      column || onItsWay ? null : aside,
     );
   const body = (): JSX.Element => {
     switch (tab) {
@@ -386,6 +377,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           <PersonFilings
             data={data}
             facts={presentPersonFacts(data, t, ctx, bind, compact)}
+            placeBeside={column}
             bind={bind}
             onOpenProof={setProof}
             t={t}
@@ -422,7 +414,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
                   <EmptyState title={t('profile:person.noPostsNamed', { name: person.name })} />
                 )
               }
-              end={expanded ? null : aside}
+              end={column ? null : aside}
               t={t}
               onRefresh={data.onRefresh}
               refreshing={vm.refreshing}
@@ -441,7 +433,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         width="page"
         offline={stale}
         scroll={tab !== 'posts'}
-        aside={aside}
+        aside={column ? aside : null}
         appBar={
           compact
             ? {

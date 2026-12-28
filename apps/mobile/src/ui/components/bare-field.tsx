@@ -1,18 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { TextInput } from 'react-native';
 import type { TextInputInstance, TextStyle } from 'react-native';
 
 import { opacity } from '@/ui/tokens';
 
+import { focusAt, isPageField } from './focus-at';
+import { isLost } from './focus-rest';
+
 export type BareFieldProps = {
   value: string;
   onChange: (text: string) => void;
+  /** Where the caret stands at first, as an index of the words; without it, at their end. */
+  caret?: number;
   placeholder: string;
   /** The accessible name. */
   label: string;
   /** Null where something above the field hears the key. */
   onEscape: (() => void) | null;
+  /**
+   * On a page the focus left the words and went to nothing: what was pressed takes none, or the
+   * phone's keyboard was put away. Without it the field stays as it is.
+   */
+  onLeave?: () => void;
   /** True while a question stands over it: it takes the focus again once that is gone. */
   waits?: boolean;
   /** Of the words, the caret and, sheerer, the placeholder. */
@@ -49,25 +59,43 @@ const AS_DRAWN = {
 export function BareField({
   value,
   onChange,
+  caret,
   placeholder,
   label,
   onEscape,
+  onLeave,
   waits = false,
   color,
   style,
   testID,
 }: BareFieldProps): JSX.Element {
   const field = useRef<TextInputInstance>(null);
+  const [first] = useState(caret ?? value.length);
+  const begun = useRef(false);
+  // A phone's browser brings its keyboard only for a focus that is given while the person's press is
+  // still being heard, so the field of a page has it as soon as it is put there.
+  useLayoutEffect(() => {
+    if (waits || begun.current || !isPageField(field.current)) return;
+    focusAt(field.current, first);
+    begun.current = true;
+  }, [first, waits]);
+  const leaves = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    leaves.current = waits ? null : (onLeave ?? null);
+  }, [onLeave, waits]);
   useEffect(() => {
     if (waits) return undefined;
     // After the frame that draws the field: a dialog that opens a menu gives the focus back first.
     const frame = requestAnimationFrame(() => {
-      field.current?.focus();
+      // Once typing has begun the caret is the person's: it is where they left it.
+      if (begun.current) field.current?.focus();
+      else focusAt(field.current, first);
+      begun.current = true;
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [waits]);
+  }, [first, waits]);
   return (
     <TextInput
       ref={field}
@@ -81,6 +109,13 @@ export function BareField({
       aria-label={label}
       autoCorrect={true}
       spellCheck={false}
+      onBlur={() => {
+        // A frame later: until then what takes the focus, or this field drawn anew, has not come.
+        requestAnimationFrame(() => {
+          const host: unknown = field.current;
+          if (isPageField(host) && isLost(host.ownerDocument)) leaves.current?.();
+        });
+      }}
       // What is typed is the drawing itself, at the size it is drawn: the system's text size may
       // not carry the field away from it.
       maxFontSizeMultiplier={1}
@@ -96,7 +131,8 @@ export function BareField({
         AS_DRAWN,
         style,
         { color },
-        value === '' ? { opacity: opacity.studioPlaceholder } : null,
+        // The caret alone, with no words to stand back, is as clear as the letters will be.
+        value === '' && placeholder !== '' ? { opacity: opacity.studioPlaceholder } : null,
       ]}
       testID={testID}
     />

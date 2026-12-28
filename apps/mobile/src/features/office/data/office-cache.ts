@@ -78,9 +78,13 @@ export function patchOfficeViewerEverywhere(
   officeId: string,
   patch: OfficeViewerPatch,
 ): void {
-  client.setQueriesData(OFFICE_CACHE_FILTERS, (data: unknown) =>
-    patchOfficeViewer(data, officeId, patch),
-  );
+  for (const query of client.getQueryCache().getAll()) {
+    const data: unknown = query.state.data;
+    const patched = patchOfficeViewer(data, officeId, patch);
+    if (patched !== data) {
+      client.setQueryData(query.queryKey, patched);
+    }
+  }
 }
 
 /** A listed person of this id with the viewer's follow set; else the same value. */

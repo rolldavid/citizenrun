@@ -46,9 +46,11 @@ const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
 const historyStepListeners = new Set<HistoryStepListener>();
 const backHolds: (() => void)[] = [];
+const quietWork = new Set<() => void>();
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
+  finePointer: boolean;
   keysSupported: boolean;
   appSettingsSupported: boolean;
   routeSheet: RouteSheetPresentation;
@@ -64,6 +66,7 @@ const state: {
   newestLink: string | null;
   restart: ScreenRestart | null;
 } = {
+  finePointer: true,
   keysSupported: true,
   appSettingsSupported: true,
   routeSheet: 'formSheet',
@@ -130,6 +133,7 @@ export const links: Links = {
     calls.push({ op: 'loadAgain', path });
     return false;
   },
+  hasFinePointer: () => state.finePointer,
   get keysSupported() {
     return state.keysSupported;
   },
@@ -196,6 +200,13 @@ export const links: Links = {
     };
   },
   newestLink: () => state.newestLink,
+  // Runs when the test says that the page is quiet.
+  whenQuiet: (work) => {
+    quietWork.add(work);
+    return () => {
+      quietWork.delete(work);
+    };
+  },
   keepPlace: (path, route) => {
     calls.push({ op: 'keepPlace', path, route });
   },
@@ -208,6 +219,10 @@ export const links: Links = {
 
 export const linksFake = {
   calls: calls as readonly LinksFakeCall[],
+  /** False is a touch screen: no mouse, and no keyboard but the one on the screen. */
+  setFinePointer: (value: boolean): void => {
+    state.finePointer = value;
+  },
   /** False is a phone, which has no keys to move through a list. */
   setKeysSupported: (value: boolean): void => {
     state.keysSupported = value;
@@ -233,6 +248,15 @@ export const linksFake = {
     const onBack = backHolds.at(-1);
     onBack?.();
     return onBack !== undefined;
+  },
+  /** The page has nothing to do: runs what waits for it, each once, and answers how many there were. */
+  beQuiet: (): number => {
+    const waiting = [...quietWork];
+    quietWork.clear();
+    for (const work of waiting) {
+      work();
+    }
+    return waiting.length;
   },
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
@@ -301,11 +325,13 @@ export const linksFake = {
     keyListeners.clear();
     historyStepListeners.clear();
     backHolds.length = 0;
+    quietWork.clear();
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;
     state.routeSheet = 'formSheet';
     state.storeListingSupported = false;
+    state.finePointer = true;
     state.keysSupported = true;
     state.appPromotionSupported = false;
     state.appOffered = null;

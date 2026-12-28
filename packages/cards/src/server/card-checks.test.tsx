@@ -334,7 +334,7 @@ describe('the feed and share fixtures', () => {
     const count = (prefix: string): number =>
       fixtures.filter((fixture) => fixture.name.startsWith(prefix)).length;
     expect(count('run-against.')).toBe(14);
-    expect(count('poster.')).toBe(7);
+    expect(count('poster.')).toBe(9);
     expect(count('deadline.')).toBe(5);
     expect(count('headline.')).toBe(8);
     expect(count('thumbnail.')).toBe(5);

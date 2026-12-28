@@ -33,6 +33,17 @@ export type ThemeProviderProps = {
 
 const ThemeContext = createContext<Theme | null>(null);
 
+function themeOf(name: ThemeName, textScale: number): Theme {
+  return {
+    name,
+    color: color[name],
+    gradient: gradient[name],
+    shadow: shadow[name],
+    issue: (id) => (isIssueId(id) ? { fill: issue[id][name] } : null),
+    textScale,
+  };
+}
+
 /** Sets the color behind the root view. Where the system refuses, it keeps its own: nothing depends on it. */
 async function paintSystemBackground(ground: string): Promise<void> {
   try {
@@ -55,17 +66,7 @@ export function ThemeProvider({
   // The only call of useColorScheme in the app. No scheme, or one that is not dark, is light.
   const system = useColorScheme();
   const name: ThemeName = choice === 'system' ? (system === 'dark' ? 'dark' : 'light') : choice;
-  const theme = useMemo<Theme>(
-    () => ({
-      name,
-      color: color[name],
-      gradient: gradient[name],
-      shadow: shadow[name],
-      issue: (id) => (isIssueId(id) ? { fill: issue[id][name] } : null),
-      textScale,
-    }),
-    [name, textScale],
-  );
+  const theme = useMemo<Theme>(() => themeOf(name, textScale), [name, textScale]);
   const ground = theme.color.bg;
 
   useEffect(() => {
@@ -75,13 +76,24 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={theme}>
       <StatusBar style={name === 'light' ? 'dark' : 'light'} />
-      <head.ThemeColor color={ground} />
+      <head.ThemeColor color={ground} text={theme.color.text} />
       <View style={{ flex: 1, backgroundColor: ground }}>{children}</View>
     </ThemeContext.Provider>
   );
 }
 
-/** The theme of the nearest ThemeProvider. */
+/**
+ * Gives its children the dark theme, whatever the person chose: for a part of the app that is dark in
+ * both themes. What they open over themselves is dark too. The window, the status bar, the browser's
+ * theme color and the stored choice stay as they are.
+ */
+export function DarkScope({ children }: { children: ReactNode }): JSX.Element {
+  const { textScale } = useTheme();
+  const theme = useMemo<Theme>(() => themeOf('dark', textScale), [textScale]);
+  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}
+
+/** The theme of the nearest ThemeProvider or DarkScope. */
 export function useTheme(): Theme {
   const theme = useContext(ThemeContext);
   if (theme === null) {

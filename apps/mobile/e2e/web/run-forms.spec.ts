@@ -25,6 +25,7 @@ import { apiHeaders, operationPath } from './helpers/api.ts';
 import { common } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
+import { pressRunAndSayYes } from './helpers/nudges.ts';
 
 // INV-11: what a runner types into an official form stays in the browser. Every request the page
 // makes is recorded from before the first navigation; a marker typed into the form sheet must reach
@@ -193,7 +194,7 @@ async function openPlan(page: Page, slug: string): Promise<string> {
   );
   const [response] = await Promise.all([
     page.waitForResponse((each) => opensPlan(each, running)),
-    runButton.click(),
+    pressRunAndSayYes(page, running),
   ]);
   // An open declaration answers 200 and a new one 201.
   expect([200, 201], 'the plan is answered').toContain(response.status());

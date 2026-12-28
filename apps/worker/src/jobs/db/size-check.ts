@@ -4,8 +4,8 @@ import type { SQL } from 'drizzle-orm';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 
-/** The database volume in bytes: 50,000 MB read as decimal megabytes, so percentages err early. */
-export const DB_VOLUME_BYTES = 50_000_000_000; // D-137
+/** The database volume in bytes: 100,000 MB read as decimal megabytes, so percentages err early. */
+export const DB_VOLUME_BYTES = 100_000_000_000; // D-137
 /** The size at which the hourly check alerts: 15 GB. */
 export const DB_SIZE_ALERT_BYTES = 15_000_000_000; // D-137
 

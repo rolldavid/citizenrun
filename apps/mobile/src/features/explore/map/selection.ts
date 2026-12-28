@@ -7,7 +7,7 @@ import type { LngLat, MapFeature, MapHit } from '@/platform/map';
 import { boundsCentre, unionBounds } from './camera';
 import { pinLevelOf, pinSizeFor, pinTypeOf } from './expressions';
 import type { PinLevel, PinOfficeTypes } from './expressions';
-import { LEVEL_ORDER, fillLayersOf, fillLevelOf, isLabelLayer } from './layer-ids';
+import { LEVEL_ORDER, NUMBER_LAYER, fillLayersOf, fillLevelOf, isLabelLayer } from './layer-ids';
 import type { MapLevel } from './layers';
 import { NEIGHBOR_LIMIT } from './map-constants';
 import type { MapSelection } from './office-map.types';
@@ -25,7 +25,8 @@ export type PressState = PinContext & { selection: MapSelection | null };
 export type PressOutcome =
   | { kind: 'none' }
   | { kind: 'expand'; point: LngLat; zoom: number }
-  | { kind: 'select'; selection: MapSelection; feature: MapFeature }
+  // leastZoom: how close a number says the camera has to come, for a place whose shape is not on the map.
+  | { kind: 'select'; selection: MapSelection; feature: MapFeature; leastZoom: number | null }
   | { kind: 'clear' };
 
 export type NeighbourRing = {
@@ -37,7 +38,7 @@ export type NeighbourRing = {
 /** The tile kinds a person lives in and whose offices are listed by level (D-1087): a state, a county, a city, a township. */
 export const PLACE_KINDS: readonly string[] = ['state', 'county', 'city', 'township'];
 
-const PIN_HIT_LAYERS: readonly string[] = ['cr-pins-hit', 'cr-bubbles-hit'];
+const PIN_HIT_LAYERS: readonly string[] = ['cr-pins-hit', NUMBER_LAYER];
 
 type Properties = MapFeature['properties'];
 
@@ -92,6 +93,12 @@ export function fillSelectionFrom(feature: MapFeature): MapSelection | null {
   return level === null ? null : districtSelectionFrom(feature, level);
 }
 
+/** The postal code of a state, which every place in it carries: what lies in a chosen state is known by it. */
+function stateCode(properties: Properties): { state?: string } {
+  const code = stringAt(properties, 'st');
+  return code === null || stringAt(properties, 'kind') !== 'state' ? {} : { state: code };
+}
+
 /** A district selection from a feature of a level; null when it lacks an id or district_id. */
 function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelection | null {
   const districtId = stringAt(feature.properties, 'district_id');
@@ -104,6 +111,7 @@ function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelecti
     districtKind: stringAt(feature.properties, 'kind'),
     name: stringAt(feature.properties, 'name'),
     officeCount: numberAt(feature.properties, 'n'),
+    ...stateCode(feature.properties),
     outline: null,
   };
 }
@@ -112,6 +120,41 @@ function districtSelectionFrom(feature: MapFeature, level: MapLevel): MapSelecti
 export function labelSelectionFrom(feature: MapFeature): MapSelection | null {
   const level = LEVEL_ORDER.find((each) => each === feature.properties.level);
   return level === undefined ? null : districtSelectionFrom(feature, level);
+}
+
+/**
+ * The place a number stands for, with the number as its list will show it; null for a number of an
+ * older tile version, which stands for a cell of the map and names no place.
+ */
+export function numberSelectionFrom(
+  feature: MapFeature,
+  matchOf: PinContext['matchOf'],
+): MapSelection | null {
+  const { properties } = feature;
+  const districtId = stringAt(properties, 'district_id');
+  const level = LEVEL_ORDER.find((each) => each === properties.level);
+  const count = matchOf(properties) ?? numberAt(properties, 'count');
+  if (districtId === null || level === undefined || count === null) return null;
+  return {
+    kind: 'district',
+    districtId,
+    tileId: null,
+    level,
+    districtKind: stringAt(properties, 'kind'),
+    name: stringAt(properties, 'name'),
+    officeCount: count,
+    listCount: count,
+    ...stateCode(properties),
+    outline: null,
+  };
+}
+
+/** The pieces of one district among what the map has drawn. */
+export function piecesOf(
+  features: readonly MapFeature[],
+  districtId: string,
+): readonly MapFeature[] {
+  return features.filter((feature) => feature.properties.district_id === districtId);
 }
 
 /** The topmost feature of the fills a press reads: the chosen level's district, or with All the smallest place drawn. */
@@ -129,7 +172,7 @@ export function fillUnder(
   return null;
 }
 
-/** MAP-selection, in its order: the nearest pin or bubble, then a name, then the district of the fills, else clear. */
+/** MAP-selection, in its order: the nearest pin or number, then a name, then the district of the fills, else clear. */
 export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
   let nearest: { feature: MapFeature; point: LngLat; distance: number } | null = null;
   for (const feature of hit.features) {
@@ -146,6 +189,10 @@ export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
     const { feature, point } = nearest;
     if (isCluster(feature)) {
       const zoom = numberAt(feature.properties, 'expand_zoom');
+      const numbered = numberSelectionFrom(feature, state.matchOf);
+      if (numbered !== null) {
+        return { kind: 'select', selection: numbered, feature, leastZoom: zoom };
+      }
       return zoom === null ? { kind: 'none' } : { kind: 'expand', point, zoom };
     }
     const { selection } = state;
@@ -153,7 +200,7 @@ export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
       return { kind: 'none' };
     }
     const place = placeSelectionFrom(feature, state);
-    if (place !== null) return { kind: 'select', selection: place, feature };
+    if (place !== null) return { kind: 'select', selection: place, feature, leastZoom: null };
   }
   const fills = fillLayersOf(state.pins.chosen);
   for (const feature of hit.features) {
@@ -164,13 +211,13 @@ export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
     const shape = hit.features.find(
       (under) => fills.includes(under.layerId) && under.id !== null && under.id === feature.id,
     );
-    return { kind: 'select', selection: named, feature: shape ?? feature };
+    return { kind: 'select', selection: named, feature: shape ?? feature, leastZoom: null };
   }
   const feature = fillUnder(hit.features, state.pins.chosen);
   const district = feature === null ? null : fillSelectionFrom(feature);
   return feature === null || district === null
     ? { kind: 'clear' }
-    : { kind: 'select', selection: district, feature };
+    : { kind: 'select', selection: district, feature, leastZoom: null };
 }
 
 /** The feature's own point, else the centre of its bounds, else null. */

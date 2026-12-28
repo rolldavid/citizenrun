@@ -18,7 +18,7 @@ import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { emitReselect } from '@/ui/shells/reselect';
 import { useActiveShortcuts } from '@/ui/shortcuts';
 import type { ActiveShortcut } from '@/ui/shortcuts';
-import { color, gutter, rule, size, space } from '@/ui/tokens';
+import { color, gutter, radius, rule, size, space } from '@/ui/tokens';
 
 import {
   List,
@@ -37,6 +37,7 @@ import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
 import { ListCellLayer } from './list-cell-layer';
 import { ListEdgeRoom, useListSideRoom } from './list-side-room';
+import { ListUnderContext } from './list-under';
 import { InteractionPreview } from './pressable';
 import { Screen } from './screen';
 import { Text } from './text';
@@ -53,6 +54,8 @@ const flash = vi.hoisted(() => ({
   scrollToOffset: vi.fn(),
   scrollToEnd: vi.fn(),
   scrollToIndex: vi.fn(),
+  /** Where the list stands. */
+  offset: 0,
   /** The library's own layout call, as it hands it to what is drawn inside its list. */
   layout: vi.fn(),
 }));
@@ -74,7 +77,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these four methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these five methods of the library's list. The stand-in draws no scroll element.
     useImperativeHandle(
       ref,
       () =>
@@ -82,8 +85,9 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
           scrollToOffset: flash.scrollToOffset,
           scrollToEnd: flash.scrollToEnd,
           scrollToIndex: flash.scrollToIndex,
+          getAbsoluteLastScrollOffset: () => flash.offset,
           getScrollableNode: () => null,
-        }) as unknown as Handle, // four methods stand in
+        }) as unknown as Handle, // five methods stand in
       [],
     );
     // The library tells the list when its items are laid out, before they are painted.
@@ -2233,6 +2237,28 @@ function pressKey(key: string): void {
   });
 }
 
+describe('a C-List that lies under what its screen draws over it', () => {
+  it('keeps that room free above everything it draws, in every state, and says where it stands', () => {
+    flash.standIn = true;
+    const onScroll = vi.fn<(offset: number, most: number) => void>();
+    const under = (props: ListProps<Row>, room: number): HTMLElement => {
+      draw(
+        <ListUnderContext.Provider value={{ room, onScroll }}>
+          <List<Row> {...props} />
+        </ListUnderContext.Provider>,
+      );
+      return screen.getByTestId(props.testID);
+    };
+    for (const state of [STATES.loading, STATES.ready, STATES.empty]) {
+      expect(under(state, 172).querySelector('[style*="height: 172px"]')).not.toBeNull();
+      expect(under(state, 0).querySelector('[style*="height: 172px"]')).toBeNull();
+    }
+    under(STATES.ready, 172);
+    scrollThread(300, 844, 2844);
+    expect(onScroll).toHaveBeenLastCalledWith(300, 2000);
+  });
+});
+
 describe('C-List keyboard items', () => {
   it('names each cell by its place in the list', () => {
     renderWithProviders(<Cells />);
@@ -2422,6 +2448,40 @@ describe('C-List keyboard items', () => {
     expect(document.activeElement).toBe(cells[0]);
   });
 
+  it('the item with the focus is put at the top again as the next page arrives', async () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    flash.offset = 0;
+    const top = (index: number): unknown => ({ index, animated: false, viewPosition: 0 });
+    const page = (items: readonly Clip[]): JSX.Element => clipList({ keyboardItems: true, items });
+    const settle = async (): Promise<void> => {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    };
+    const list = renderWithProviders(page([A, B]));
+    see([B], [A, B]);
+    pressKey('j');
+    expect(flash.scrollToIndex.mock.calls).toEqual([[top(1)]]);
+    // The list ends under it, so the jump stops short.
+    flash.offset = 100;
+    await settle();
+
+    // A longer list puts it at the top; the same list again does nothing.
+    list.rerender(page([A, B, C]));
+    expect(flash.scrollToIndex.mock.calls).toEqual([[top(1)], [top(1)]]);
+    list.rerender(page([A, B, C]));
+    expect(flash.scrollToIndex).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(screen.getAllByTestId('probe.list-cell')[1]);
+
+    // The person has scrolled since: the list stays where they are.
+    flash.offset = 400;
+    await settle();
+    flash.offset = 0;
+    list.rerender(page([A, B, C, D]));
+    expect(flash.scrollToIndex).toHaveBeenCalledTimes(2);
+  });
+
   it('the cell draws the ring only for its own focus', () => {
     for (const theme of ['light', 'dark'] as const) {
       draw(<Cells />, { theme });
@@ -2430,13 +2490,13 @@ describe('C-List keyboard items', () => {
       act(() => {
         target.focus();
       });
-      // The ring of every control, with square corners: the cells' boxes have none.
+      // The ring of every control, with the corners of a card in a list.
       expect(target.style.outlineStyle, theme).toBe('solid');
       expect(target.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
       expect(target.style.outlineColor, theme).toBe(written(color[theme].focusRing));
       expect(target.style.outlineOffset, theme).toBe(`${String(rule.focusGap)}px`);
-      expect(target.style.borderTopLeftRadius, theme).toBe('0px');
-      expect(target.style.borderBottomRightRadius, theme).toBe('0px');
+      expect(target.style.borderTopLeftRadius, theme).toBe(`${String(radius.row)}px`);
+      expect(target.style.borderBottomRightRadius, theme).toBe(`${String(radius.row)}px`);
       // Nothing else about the cell changes, and no other cell is ringed.
       expect(target.style.backgroundColor, theme).toBe('');
       expect(target.style.paddingTop, theme).toBe('');

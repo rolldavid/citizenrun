@@ -16,7 +16,10 @@ import { showsSolicitingControl } from './soliciting';
 export type BuildPersonInput = {
   /** The office whose district the page maps, once it has loaded; left out where there is none. */
   seatMap?: {
-    office: Pick<OfficeDetail, 'title' | 'slug' | 'outline' | 'district'> | null;
+    office: Pick<
+      OfficeDetail,
+      'title' | 'slug' | 'state' | 'officeTypeId' | 'outline' | 'district'
+    > | null;
     meta: MapMeta | null;
     open: (slug: string) => void;
   };

@@ -11,6 +11,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
+import { useAskFullScreen } from '@/ui/shells/full-screen';
 
 import { SuspendedBanner } from '../components/suspended-banner';
 
@@ -286,6 +287,28 @@ describe('RootLayoutScreenView', () => {
       </RootLayoutScreenView>,
     );
     expect(screen.queryByTestId('system.suspended-banner')).toBeNull();
+  });
+
+  it('the bar over the pages leaves while a screen has the whole window', () => {
+    function Asks({ on }: { on: boolean }): null {
+      useAskFullScreen(on);
+      return null;
+    }
+    const layout = (on: boolean): ReactElement => (
+      <RootLayoutScreenView
+        vm={fixtures.rootSignedIn}
+        systemScreen={null}
+        overlay={null}
+        topBar={<View testID="probe.bar" />}
+      >
+        <Asks on={on} />
+      </RootLayoutScreenView>
+    );
+    cleanup();
+    const view = renderWithProviders(layout(true));
+    expect(screen.queryByTestId('probe.bar')).toBeNull();
+    view.rerender(layout(false));
+    expect(screen.getByTestId('probe.bar')).toBeDefined();
   });
 
   it('the update screen covers a hidden stack', () => {

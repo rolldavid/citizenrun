@@ -60,9 +60,40 @@ export type SlideFontId = (typeof SLIDE_FONT_IDS)[number];
 /** How far a box may be scaled; 1 is the drawing's own type size. */
 export const SLIDE_SCALE = { min: 0.4, max: 4 } as const;
 /**
- * How wide a box's lines may be, in units of a canvas 1080 wide, whatever the box's scale. The size of
- * the words and where they wrap are set apart.
+ * How wide a box's lines may be, in units of a canvas 1080 wide, at the box's own scale. A box that is
+ * scaled takes its wrap along, so that its lines stay: at the largest scale the usual width is 3792.
  */
-export const SLIDE_WRAP = { min: 200, max: 948, default: 948 } as const;
+export const SLIDE_WRAP = { min: 20, max: 3792, default: 948 } as const;
 /** The turn of a box in degrees, clockwise. */
 export const SLIDE_ROTATION = { min: -180, max: 180 } as const;
+
+/**
+ * What a sticker can be. `emoji`, `mention` and `place` say what a person chose: one emoji, a name with
+ * its @, and an office. The others are the app's own drawings, those with words first.
+ */
+export const SLIDE_STICKER_IDS = [
+  'emoji',
+  'mention',
+  'place',
+  'run',
+  'open-seat',
+  'im-running',
+  'vote',
+  'meet-me',
+  'my-town',
+  'thank-you',
+  'join-us',
+  'hello',
+  'today',
+  'star',
+  'heart',
+  'check',
+  'arrow',
+  'circle',
+  'underline',
+  'sparkles',
+  'sun',
+  'megaphone',
+  'ballot',
+] as const;
+export type SlideStickerId = (typeof SLIDE_STICKER_IDS)[number];

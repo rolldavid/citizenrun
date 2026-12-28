@@ -3,6 +3,7 @@ import {
   formatDate,
   formatLocalTime,
   formatMoney,
+  formatWholeMoney,
   isAbout,
   localDateTimeIn,
   payMinimum,
@@ -67,11 +68,16 @@ function payOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | 
   if (office.payKind === 'none') return t('explore:map.placeUnpaid');
   if (office.payAnnualCents !== null) {
     const about = isAbout(office.payAnnualCents, office.fieldMeta.payAnnualCents ?? null, null);
-    return payWords('year', formatMoney(office.payAnnualCents, ctx.locale), about, t);
+    return payWords('year', formatWholeMoney(office.payAnnualCents, ctx.locale), about, t);
   }
   if (office.payAmountCents !== null && office.payPeriod !== null) {
     const about = isAbout(office.payAmountCents, office.fieldMeta.payAmountCents ?? null, null);
-    return payWords(office.payPeriod, formatMoney(office.payAmountCents, ctx.locale), about, t);
+    return payWords(
+      office.payPeriod,
+      formatWholeMoney(office.payAmountCents, ctx.locale),
+      about,
+      t,
+    );
   }
   const max = officePayMaximum(office);
   if (max === null) {

@@ -1,12 +1,13 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode, FeedItem, OfficeSummary } from '@citizenrun/shared';
-import { onlineManager, useQueryClient } from '@tanstack/react-query';
+import { onlineManager } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useUnreadMessageCounts } from '@/features/messages';
 import { useGetAppCard } from '@/features/nudges';
+import { useRunOffice } from '@/features/office';
 import {
   postShareRequest,
   usePostUpload,
@@ -19,7 +20,6 @@ import { openCreate, useMe } from '@/features/system';
 import { getI18n } from '@/lib/i18n';
 import { navigateTo, publicPageUrl, rememberFeedOrigin } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
-import { feedQueryKey } from '@/lib/optimistic-feed';
 import { useShareMenu } from '@/lib/share-menu';
 import type { ShareMenuExtras } from '@/lib/share-menu';
 import type { OfficeActions } from '@/lib/view-models/common.types';
@@ -33,7 +33,6 @@ import { useAsideSuggestions, useDeadlinesNearYou } from '../data/use-aside';
 import { useFeed } from '../data/use-feed';
 import { useFeedLocation } from '../data/use-feed-location';
 import { useDeleteFeedPost, useRemoveFeedTag } from '../data/use-feed-post-actions';
-import { useFeedRun } from '../data/use-feed-run';
 import { useFeedToggles } from '../data/use-feed-toggles';
 import { useHideFeedItem } from '../data/use-hide-feed-item';
 
@@ -68,10 +67,6 @@ const NO_DELETED: ReadonlySet<string> = new Set();
 
 function errorCodeOf(error: unknown): ErrorCode {
   return error instanceof ApiError ? error.code : 'internal';
-}
-
-function runPlanPath(office: { slug: string }): string {
-  return `/office/${office.slug}/run`;
 }
 
 /** SCR-home: the feed, from the feed hooks and the pure builder and binders. */
@@ -138,7 +133,6 @@ export function useHomeViewModel(): HomeViewModel {
   const hideItem = useHideFeedItem();
   const deleteFeedPost = useDeleteFeedPost();
   const removeFeedTag = useRemoveFeedTag();
-  const feedRun = useFeedRun();
   const feedLocation = useFeedLocation();
   const share = useShareMenu();
   const report = useReportFlow();
@@ -301,31 +295,13 @@ export function useHomeViewModel(): HomeViewModel {
     [openShareMenu],
   );
 
-  // 21. Run: E-RUN-01, then the feed reads Running and the plan opens.
-  const { run: sendRun } = feedRun;
-  const { markRunning } = toggles;
-  const cache = useQueryClient().getQueryCache();
+  // 21. Run: the question first, or the plan of an office the viewer runs for already.
+  const { run } = useRunOffice();
   const runOffice = useCallback(
-    (office: OfficeSummary, runState: OfficeActions['runState']) => {
-      if (runState === 'running') {
-        navigateTo(runPlanPath(office));
-        return;
-      }
-      if (runState !== 'idle' || !pending.start(office.id)) return;
-
-      const original = cache.find({ queryKey: feedQueryKey() });
-      void sendRun(office).then((result) => {
-        pending.finish(office.id);
-        if (!original || cache.get(original.queryHash) !== original) return;
-        if (!result.ok) {
-          showToast(toastForError(result.code));
-          return;
-        }
-        markRunning(office.id);
-        navigateTo(runPlanPath(office));
-      });
+    (office: OfficeSummary, runState: OfficeActions['runState'], onRan: () => void) => {
+      if (runState !== 'unavailable') run(office, { openPlan: true, onRan });
     },
-    [sendRun, markRunning, showToast, pending, cache],
+    [run],
   );
 
   // 20. The prompt cards' device location; its success asks for a new snapshot (D-616).

@@ -7,11 +7,12 @@ import type {
 } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
-import type { PersonEntry } from '@/lib/view-models/common.types';
+import type { PersonEntry, PersonOffice } from '@/lib/view-models/common.types';
 import { partyFactsOf } from '@/lib/view-models/depth';
 import type { PartyFacts } from '@/lib/view-models/depth.types';
 import type { PersonRowProps, PersonRowTag } from '@/ui/components/person-row';
 
+import { personOfficeLine } from './person-office-line';
 import { presentPartyFacts } from './present-party';
 import type { PartyTags } from './present-party';
 
@@ -36,8 +37,8 @@ export type PersonRowInput =
       party?: PartyFacts;
       testID: string;
     }
-  /** A person with nothing else known of them here: a search result. */
-  | { kind: 'person'; entry: PersonEntry; testID: string }
+  /** A person alone: a search result, with the office they hold or run for where that is known. */
+  | { kind: 'person'; entry: PersonEntry; office?: PersonOffice | null; testID: string }
   | {
       kind: 'declaration';
       declaration: PublicDeclarationView;
@@ -200,8 +201,13 @@ export function presentPersonRow(
     };
   }
   if (input.kind === 'person') {
-    // The person alone carries no office and no status: neither is made up.
-    return { ...shared, line: null, ...tagged(null, NO_PARTY) };
+    // An office that is not known is not made up, and the row says nothing of it.
+    const office = input.office ?? null;
+    return {
+      ...shared,
+      line: office === null ? null : personOfficeLine(office, t),
+      ...tagged(null, NO_PARTY),
+    };
   }
   let line: string;
   if (input.since !== null) {

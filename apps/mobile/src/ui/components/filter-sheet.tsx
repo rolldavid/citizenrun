@@ -10,6 +10,7 @@ import { rule, size, space } from '@/ui/tokens';
 import { Button } from './button';
 import { Popover } from './popover';
 import { SectionHeader } from './section-header';
+import { ROW_ROOM } from './row-room';
 import { Sheet } from './sheet';
 import { StickyFooter } from './sticky-footer';
 import { useKeptForm } from './use-kept-form';
@@ -38,8 +39,13 @@ const DETENTS = ['content'] as const;
 // A section starts a step below the one before it.
 const SECTION_AFTER: ViewStyle = { marginTop: space.x6 };
 const SECTION_AFTER_CLOSE: ViewStyle = { marginTop: space.x4 };
+const SHEET_AREA: ViewStyle = { marginHorizontal: ROW_ROOM.area.marginHorizontal };
+// The first section stands a step below the sheet's title.
+const SHEET_BODY: ViewStyle = { ...ROW_ROOM.content, paddingTop: space.x2 };
 // The popover keeps a small margin round what it holds; the sections take the rest of theirs.
-const POPOVER_BODY: ViewStyle = { padding: space.x2 };
+// The area that scrolls runs to the popover's edges, so it does not cut the fill of a row or its ring.
+const POPOVER_AREA: ViewStyle = { marginHorizontal: -space.x2 };
+const POPOVER_BODY: ViewStyle = { paddingVertical: space.x2, paddingHorizontal: space.x4 };
 // The foot runs to the popover's edges and stays while the sections scroll over it.
 const POPOVER_FOOT: ViewStyle = {
   flexDirection: 'row',
@@ -136,7 +142,10 @@ export function FilterSheet({
         testID={testID}
       >
         <ScrollView
-          style={{ maxHeight: Math.max(LEAST_BODY, freeHeight - ROUND_BODY - gutter) }}
+          style={[
+            POPOVER_AREA,
+            { maxHeight: Math.max(LEAST_BODY, freeHeight - ROUND_BODY - gutter) },
+          ]}
           contentContainerStyle={POPOVER_BODY}
           showsVerticalScrollIndicator={false}
         >
@@ -184,7 +193,11 @@ export function FilterSheet({
         </SheetFoot>
       }
     >
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SHEET_AREA}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={SHEET_BODY}
+      >
         <Sections sections={sections} />
       </ScrollView>
     </Sheet>

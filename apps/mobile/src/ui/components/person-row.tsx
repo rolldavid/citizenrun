@@ -30,6 +30,8 @@ export type PersonRowProps = {
   stackHandle?: boolean;
   /** A caption line: an office and place, a filing, a reason. It wraps where it is long. */
   line: string | null;
+  /** The line stays on one line and ends with an ellipsis; with larger text it wraps all the same. */
+  cutLine?: boolean;
   /**
    * Zero to three status and party words, drawn in order (PC6A-14, D-944). A party is a word in a
    * neutral tag and never a color.
@@ -90,8 +92,8 @@ const AT = '@';
 /**
  * C-PersonRow: a person or an account as one row of C-ListRow. A round avatar, the name with the
  * handle after it as it is written, or the handle alone for an account with no name, a caption line, and at the right the action, else the tags, else a chevron on a
- * link. With both a tag and an action the tags move in front of the line. The line is never cut:
- * it wraps and the row grows with it, at any text size, and a tag at the right goes under the words
+ * link. With both a tag and an action the tags move in front of the line. The line is not cut unless
+ * the caller asks for one line: it wraps and the row grows with it, at any text size, and a tag at the right goes under the words
  * where the row cannot hold both. Two or three tags stand under the line on a phone and with larger
  * text, in a row that wraps, and no tag is squeezed. A note is one more caption line. With larger
  * text the handle is never cut either, and on a narrow screen the action stands under the words.
@@ -104,6 +106,7 @@ export function PersonRow({
   handle,
   stackHandle = false,
   line,
+  cutLine = false,
   tags,
   note = null,
   tag,
@@ -142,6 +145,7 @@ export function PersonRow({
   const larger = useLargerText();
   const whole = crowded || larger;
   const handleCut = larger ? {} : { numberOfLines: 1 };
+  const lineCut = cutLine ? handleCut : {};
   // Two or three tags, or one long one, take more room than a phone's row has beside the words,
   // and more than any row has with larger text: they stand under the line there, where no tag
   // reaches past the row, and the words keep the measure.
@@ -160,10 +164,10 @@ export function PersonRow({
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
   const lineText =
     line === null ? null : (
-      // A string would be cut at one line: the line is given as text that wraps.
+      // A string would be cut at one line: the line is given as text that wraps unless asked.
       <>
         <WordSpace />
-        <Text role="caption" tone="secondary">
+        <Text role="caption" tone="secondary" {...lineCut}>
           {line}
         </Text>
       </>
@@ -175,7 +179,7 @@ export function PersonRow({
         {line === null ? null : (
           <View style={LINE}>
             <WordSpace />
-            <Text role="caption" tone="secondary">
+            <Text role="caption" tone="secondary" {...lineCut}>
               {line}
             </Text>
           </View>

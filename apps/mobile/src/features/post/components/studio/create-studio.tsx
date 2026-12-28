@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
 import type { TFunction } from '@citizenrun/shared';
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { JSX, ReactNode, RefObject } from 'react';
+import { isSlideSticker } from '@citizenrun/shared/slide';
+import type { JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -8,13 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PostStudioViewModel, StudioSlide } from '@/features/post/view-models/create.types';
 import { useHeldBack } from '@/features/post/view-models/use-held-back';
-import { Button } from '@/ui/components/button';
 import { FormScroll } from '@/ui/components/form-scroll';
-import { IconButton } from '@/ui/components/icon-button';
 import { Notice } from '@/ui/components/notice';
-import { StickyFooter } from '@/ui/components/sticky-footer';
-import { Text } from '@/ui/components/text';
-import { useCoveredHeight } from '@/ui/keyboard';
+import { Pressable } from '@/ui/components/pressable';
+import { useCoveredHeight, useKeyboardPutAway } from '@/ui/keyboard';
+import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
@@ -22,22 +21,28 @@ import { useAnnouncer } from '@/ui/use-announcer';
 
 import { CreateNotice, PausedBanner } from '../create-notice';
 import type { CaptureMode } from '../create-notice';
-import { DiscardDialog } from '../discard-dialog';
 import { stepOut } from '../create-frame';
+import { DiscardDialog } from '../discard-dialog';
 import { pausedBannerText, presentPost } from '../present-create';
 import { TagSheet } from '../tag-sheet';
+import { FOCUS_REST, useStageFocus } from '../use-stage-focus';
 import { usePostT } from '../use-post-t';
-import { StudioDetails } from './details-form';
+import { DetailsAuthor, DetailsCaption, DetailsTags } from './details-form';
 import { PostPreview } from './post-preview';
 import { SlideCanvas } from './slide-canvas';
+import type { StageHand } from './slide-canvas';
 import type { SlideStripProps } from './slide-strip';
 import { DropOverlay, StartCard, Starters, StarterSection } from './start-stage';
-import { studioLayout } from './studio-layout';
-import type { StudioLayout } from './studio-layout';
-import { DockWords, StudioDock, StudioPane } from './studio-tools';
-import type { ToolsProps } from './studio-tools';
+import { Stickers } from './sticker-tray';
+import { StudioHeader } from './studio-header';
+import { STRIP_ROOM, studioLayout, studioRoom } from './studio-layout';
+import type { SlidePlace, StudioLayout } from './studio-layout';
+import { PictureTools, StudioDock, StudioPane, StudioStrip, TextRows } from './studio-tools';
+import type { ToolsProps, Tray } from './studio-tools';
+import { Travel } from './travel';
 import { useBoxSteps } from './use-box-steps';
 import { useCrossfade } from './use-crossfade';
+import { useFocusKept } from './use-focus-kept';
 import { useKeepsFocus } from './use-keeps-focus';
 import type { StageShown } from './use-stage-gestures';
 import { useStudioToasts } from './use-studio-toasts';
@@ -46,185 +51,56 @@ import { useStudioToasts } from './use-studio-toasts';
 export type StudioStill = {
   shown?: StageShown;
   carried?: NonNullable<SlideStripProps['carriedStill']>;
+  /** The stickers are open. */
+  stickers?: true;
 };
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-const GIVES: ViewStyle = { flexShrink: 1, minHeight: 0 };
-// Takes the focus and draws no ring: it only gives focus somewhere to stand.
-const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 // The pane comes first in the tree, so the focus starts at its header, and stands at the right.
 const PANES: ViewStyle = { flex: 1, minHeight: 0, flexDirection: 'row-reverse' };
 const PANE: ViewStyle = { width: size.messagesList };
 const MIDDLE: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
+const CLIPPED: ViewStyle = { overflow: 'hidden' };
 const FULL: ViewStyle = { width: '100%', alignSelf: 'center' };
-
-/**
- * Gives the studio the focus when the stage changes. The control that had it is gone, or is now the
- * next stage's button, and focus left on nothing leaves the keyboard outside the dialog. The studio
- * takes it at its start, so Tab goes on to the stage's first control, unless something in it has
- * taken the focus already. It can hold the focus only until the focus moves on.
- */
-function useStageFocus(
-  stage: string,
-  root: RefObject<ViewInstance | null>,
-): { tabIndex?: -1; onBlur?: () => void } {
-  const [shown, setShown] = useState(stage);
-  const [resting, setResting] = useState(false);
-  if (shown !== stage) {
-    setShown(stage);
-    setResting(true);
-  }
-  // As the stage is put in place: the dialog gives a focus that is still lost to its first control.
-  useLayoutEffect(() => {
-    // On the web, whose element has attributes: a phone's view has none, and no focus to lose.
-    const host: unknown = root.current;
-    if (!resting || typeof host !== 'object' || host === null || !('setAttribute' in host)) return;
-    const element = host as HTMLElement; // only a browser's element has the method
-    if (!element.contains(element.ownerDocument.activeElement)) element.focus();
-  }, [resting, shown, root]);
-  return resting
-    ? {
-        tabIndex: -1,
-        onBlur: () => {
-          setResting(false);
-        },
-      }
-    : {};
-}
-
-const HEADER: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  paddingHorizontal: space.x1,
-  zIndex: z.sticky,
-};
-const HEADER_TITLE: ViewStyle = {
+const GROWS: ViewStyle = { flexGrow: 1 };
+const WIDE: ViewStyle = { flex: 1, minWidth: 0 };
+// The picture is over what stands round it while it moves.
+const OVER: ViewStyle = { zIndex: z.sticky };
+// Laid as a row, so the press target inside it is as tall as the ground.
+const GROUND: ViewStyle = {
   position: 'absolute',
   top: 0,
   right: 0,
   bottom: 0,
   left: 0,
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-const HEADER_LEAD: ViewStyle = {
-  flex: 1,
   flexDirection: 'row',
-  alignItems: 'center',
-  gap: space.x2,
 };
-const HEADER_ACTIONS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
-// A button that ends the bar stands further from its edge than an icon in its own target does.
-const HEADER_LAST: ViewStyle = { paddingRight: space.x3 };
-
-/**
- * The bar of the studio: the way back, its title, the one thing the stage ends with, and the way out
- * of the post. On a phone the tab bar is the way out of the first stage, and Back out of the slides.
- */
-function StudioHeader({
-  vm,
-  mode,
-  t,
-}: {
-  vm: PostStudioViewModel;
-  mode: StudioLayout['mode'];
-  t: TFunction;
-}): JSX.Element {
-  const { studio } = vm;
-  const { stage } = studio;
-  const phone = mode === 'compact';
-  const beside = mode === 'expanded';
-  const typing = studio.typingBoxId !== null;
-  // Asking to leave takes nobody out of the words: a slide's, or the caption.
-  const bar = useKeepsFocus(typing || stage === 'details');
-  const closes = !phone || stage === 'details';
-  const title = (
-    <Text role="bodyStrong" heading={phone ? 1 : 2} numberOfLines={1}>
-      {t('post:create.title')}
-    </Text>
-  );
-  return (
-    <View ref={bar} style={[HEADER, { height: phone ? size.appBar : size.studioHeader }]}>
-      {beside ? null : (
-        <View style={HEADER_TITLE} pointerEvents="none">
-          {title}
-        </View>
-      )}
-      <View style={HEADER_LEAD}>
-        {stage === 'start' ? null : (
-          <IconButton
-            icon="back"
-            label={t('common:ui.nav.back')}
-            onPress={vm.onBack}
-            testID="post.back"
-          />
-        )}
-        {beside ? (
-          <View style={stage === 'start' ? { paddingLeft: space.cardPadding } : null}>{title}</View>
-        ) : null}
-      </View>
-      <View style={[HEADER_ACTIONS, closes ? null : HEADER_LAST]}>
-        {stage !== 'edit' ? null : (
-          // In a view of its own: a button places itself at the start of the row it stands in.
-          <View>
-            {phone && typing ? (
-              <Button
-                variant="quiet"
-                size="sm"
-                label={t('post:studio.done')}
-                onPress={studio.onEndTyping}
-                testID="post.typing-done"
-              />
-            ) : (
-              <Button
-                variant="primary"
-                size="sm"
-                label={t('post:create.next')}
-                busy={vm.preparing}
-                onPress={vm.onNext}
-                testID="post.crop-confirm"
-              />
-            )}
-          </View>
-        )}
-        {closes ? (
-          <IconButton
-            icon="close"
-            label={t('common:ui.close')}
-            onPress={vm.onLeave}
-            testID="post.close"
-          />
-        ) : null}
-      </View>
-    </View>
-  );
-}
 
 type StageProps = {
   vm: PostStudioViewModel;
   layout: StudioLayout;
   header: ReactNode;
   notice: ReactNode;
+  /** What stands round the picture comes in after it. */
+  arrives: StyleOf;
   t: TFunction;
 };
+type StyleOf = ReturnType<typeof useFade>;
 
-const START_GAP = space.x3;
-
-/** Where a post begins: photos or a video, or words on a color. */
+/** Where a post begins: photos or a video, the camera, or words on a color. */
 function StartStage({
   vm,
   layout,
   header,
   notice,
+  arrives,
   onMode,
   bottom,
   t,
 }: StageProps & { onMode: (mode: CaptureMode) => void; bottom: number }): JSX.Element {
-  const theme = useTheme();
   const banner = <PausedBanner vm={vm} />;
+  const tall = layout.stage.height - 2 * space.x6;
   if (layout.mode === 'expanded') {
-    const inside = size.messagesList - 2 * space.x6;
     return (
       <View style={PANES}>
         <View style={PANE}>
@@ -242,37 +118,55 @@ function StartStage({
           >
             {notice}
             <StarterSection t={t}>
-              <Starters vm={vm} width={inside} columns={2} gap={START_GAP} t={t} />
+              <Starters
+                vm={vm}
+                width={size.messagesList - 2 * space.x6}
+                columns={2}
+                gap={space.x3}
+                t={t}
+              />
             </StarterSection>
-            <Text role="caption" tone="secondary">
-              {t('post:studio.mixHelper')}
-            </Text>
           </ScrollView>
         </View>
-        <View style={[FILL, MIDDLE, { backgroundColor: theme.color.well }]}>
-          <StartCard vm={vm} form="stage" stage={layout.canvas} onMode={onMode} t={t} />
-        </View>
+        <Animated.View style={[FILL, { padding: space.x6, paddingRight: 0 }, arrives]}>
+          <StartCard
+            vm={vm}
+            least={tall}
+            large={tall >= size.studioStartCard}
+            onMode={onMode}
+            t={t}
+          />
+        </Animated.View>
       </View>
     );
   }
   const phone = layout.mode === 'compact';
   const gutter = phone ? space.x4 : space.x6;
   return (
-    <View style={phone ? FILL : GIVES}>
+    <View style={FILL}>
       {header}
       {banner}
       <ScrollView
-        style={phone ? FILL : GIVES}
+        style={FILL}
         contentContainerStyle={{
+          flexGrow: 1,
           paddingTop: space.x2,
           paddingHorizontal: gutter,
-          paddingBottom: phone ? space.x6 + bottom : space.x6,
-          gap: space.cardPadding,
+          paddingBottom: phone ? space.x4 + bottom : space.x6,
+          gap: space.x6,
         }}
         showsVerticalScrollIndicator={false}
       >
         {notice}
-        <StartCard vm={vm} form={phone ? 'card' : 'well'} onMode={onMode} t={t} />
+        <View style={GROWS}>
+          <StartCard
+            vm={vm}
+            least={phone ? size.studioStartLeast : size.studioStartCard}
+            large={!phone}
+            onMode={onMode}
+            t={t}
+          />
+        </View>
         <StarterSection t={t}>
           <Starters
             vm={vm}
@@ -287,21 +181,26 @@ function StartStage({
   );
 }
 
-const DOCK: ViewStyle = { paddingTop: space.x3 };
-
-/** One slide on its stage, with the tools of what is selected beside it or under it. */
+/** One slide on its stage, with the tools of what is selected on it, beside it or under it. */
 function EditStage({
   vm,
   slide,
   layout,
   header,
   notice,
+  arrives,
+  from,
+  hand,
+  onHand,
   inDialog,
   bottom,
   still,
   t,
 }: StageProps & {
   slide: StudioSlide;
+  from: SlidePlace | null;
+  hand: StageHand;
+  onHand: (hand: StageHand) => void;
   inDialog: boolean;
   bottom: number;
   still: StudioStill | undefined;
@@ -311,14 +210,37 @@ function EditStage({
   const { mode, stage, canvas } = layout;
   const { announce, region } = useAnnouncer('post.studio-said');
   const onStep = useBoxSteps(slide.boxes, studio.onBoxChange, announce, t);
-  const box = slide.boxes.find((one) => one.id === studio.boxId) ?? null;
   const typing = studio.typingBoxId !== null;
+  // A finger selects nothing: what it does to a box it does on the box.
+  const box =
+    hand === 'touch' && !typing
+      ? null
+      : (slide.boxes.find((one) => one.id === studio.boxId) ?? null);
+  const written = box === null || isSlideSticker(box) ? null : box;
   const phone = mode === 'compact';
+  const beside = mode === 'expanded';
   const tools = useKeepsFocus(typing);
-  const covered = useCoveredHeight(phone && typing);
+  const riding = phone && typing;
+  const covered = useCoveredHeight(riding);
+  const ground = useKeepsFocus(riding);
+  // Words with no keyboard are put down: the question that asks to leave takes it for a moment only.
+  // In a wider window something else may take the height, and the words are typed where they stand.
+  useKeyboardPutAway(typing && !vm.confirmDiscard, () => {
+    if (phone) studio.onEndTyping();
+  });
   // The room above the tools while a phone's keyboard is up, which the words are typed in.
   const [room, setRoom] = useState<number | null>(null);
   const place = slide.kind === 'photo' ? slide.id : null;
+
+  const [tray, setTray] = useState<{ of: string; open: Tray } | null>(null);
+  const [stickers, setStickers] = useState(still?.stickers === true);
+  const stickersTool = useRef<ViewInstance>(null);
+  const positionTool = useRef<ViewInstance>(null);
+  const surface = useRef<ViewInstance>(null);
+  useFocusKept(studio, surface, positionTool);
+  // While a finger works on the slide, nothing else is on the stage.
+  const [held, setHeld] = useState(false);
+  const rest = useFade(!(held && hand === 'touch'));
 
   const picture = (
     <SlideCanvas
@@ -326,6 +248,7 @@ function EditStage({
       ratio={vm.ratio}
       stage={stage}
       canvas={canvas}
+      corner={phone ? radius.none : radius.tile}
       label={t('post:studio.canvasLabel', {
         n: studio.slides.indexOf(slide) + 1,
         total: studio.slides.length,
@@ -336,6 +259,11 @@ function EditStage({
       enabled={!vm.preparing}
       hearsEscape={!inDialog}
       waits={vm.confirmDiscard}
+      arrivedId={studio.arrivedId}
+      hand={hand}
+      onHand={onHand}
+      onHeld={setHeld}
+      onRaiseBox={studio.onRaiseBox}
       onSelectBox={studio.onSelectBox}
       onBoxChange={studio.onBoxChange}
       onStep={onStep}
@@ -352,13 +280,40 @@ function EditStage({
       onCropChange={(crop) => {
         if (place !== null) vm.onCropChange(place, crop);
       }}
+      tools={
+        <PictureTools
+          vm={vm}
+          slide={slide}
+          box={box}
+          canvas={canvas}
+          pane={beside}
+          dock={mode === 'medium'}
+          tray={tray?.of === slide.id ? tray.open : null}
+          onTray={(open) => {
+            setTray(open === null ? null : { of: slide.id, open });
+          }}
+          stickers={stickers}
+          onStickers={() => {
+            setStickers(true);
+          }}
+          stickersRef={stickersTool}
+          positionRef={positionTool}
+          keys={hand === 'keys'}
+          t={t}
+        />
+      }
+      onEscape={() => {
+        if (studio.positionOpen) studio.onTogglePosition();
+        else studio.onSelectBox(null);
+      }}
+      surface={surface}
       {...(still?.shown === undefined ? {} : { shownStill: still.shown })}
       t={t}
       testID="post.canvas"
     />
   );
   const inset = phone ? space.x4 : space.x6;
-  const across = mode === 'expanded' ? size.messagesList : stage.width;
+  const across = beside ? size.messagesList : stage.width;
   const props: ToolsProps = {
     vm,
     slide,
@@ -367,70 +322,142 @@ function EditStage({
     width: across - 2 * inset,
     inset,
     onStep,
+    keys: hand === 'keys',
     announce,
+    positionRef: positionTool,
     notice,
     ...(still?.carried === undefined ? {} : { carriedStill: still.carried }),
     t,
   };
   // While the slides are drawn nothing may change.
-  const held = vm.preparing ? 'none' : 'auto';
+  const reach = vm.preparing ? 'none' : 'auto';
+  const tiles = (
+    <Stickers
+      vm={vm}
+      open={stickers}
+      onClose={() => {
+        setStickers(false);
+      }}
+      anchor={stickersTool}
+      phone={phone}
+      holdsBack={!inDialog}
+      t={t}
+    />
+  );
 
-  if (mode === 'expanded') {
+  if (beside) {
+    const strip = layout.strip === 'stage';
     return (
       <View style={PANES}>
         <View style={PANE}>
           {header}
           <PausedBanner vm={vm} />
-          <View ref={tools} style={FILL} pointerEvents={held}>
-            <StudioPane {...props} />
-          </View>
+          <Animated.View ref={tools} style={[FILL, arrives]} pointerEvents={reach}>
+            <StudioPane {...props} strip={!strip} />
+          </Animated.View>
         </View>
-        <View style={[FILL, MIDDLE, { backgroundColor: theme.color.well }]}>{picture}</View>
+        <View style={FILL}>
+          <View style={[stage, OVER]}>
+            <Travel from={from} to={layout.place}>
+              {picture}
+            </Travel>
+          </View>
+          {strip ? (
+            <Animated.View
+              style={[{ height: STRIP_ROOM, justifyContent: 'center' }, arrives]}
+              pointerEvents={reach}
+            >
+              <StudioStrip {...props} />
+            </Animated.View>
+          ) : null}
+        </View>
+        {tiles}
         {region}
       </View>
     );
   }
-  const riding = phone && typing;
   return (
     <View style={[FILL, { paddingBottom: covered }]}>
-      {header}
+      <Animated.View style={[OVER, rest]}>{header}</Animated.View>
       <PausedBanner vm={vm} />
+      {riding ? null : <View style={{ height: layout.lead }} />}
       <View
         style={[
           riding ? FILL : { height: stage.height },
-          { overflow: 'hidden', backgroundColor: phone ? theme.color.bg : theme.color.well },
+          // On its way the picture is larger or smaller than its place.
+          riding ? { overflow: 'hidden' } : null,
+          { backgroundColor: theme.color.bg },
         ]}
         onLayout={(event) => {
           setRoom(Math.round(event.nativeEvent.layout.height));
         }}
       >
-        {picture}
+        {riding ? (
+          // The ground round the slide puts the words down, as a press beside them on it does.
+          // A screen reader has the "Done" of the bar and not this one too.
+          <View
+            ref={ground}
+            aria-hidden={true}
+            accessibilityElementsHidden={true}
+            importantForAccessibility="no-hide-descendants"
+            style={GROUND}
+          >
+            <Pressable
+              role="button"
+              label={t('post:studio.done')}
+              feedback="none"
+              // For a hand alone: the keyboard has "Done" and Escape.
+              focusable={false}
+              onPress={studio.onEndTyping}
+              testID="post.ground"
+            >
+              <View style={{ width: stage.width }} />
+            </Pressable>
+          </View>
+        ) : null}
+        <Travel from={from} to={layout.place}>
+          {picture}
+        </Travel>
       </View>
-      <View ref={tools} style={riding ? null : FILL} pointerEvents={held} testID="post.dock">
-        <ScrollView
-          style={riding ? null : FILL}
-          contentContainerStyle={[
-            DOCK,
-            {
+      <Animated.View
+        ref={tools}
+        style={[riding ? null : FILL, rest]}
+        pointerEvents={reach}
+        testID="post.dock"
+      >
+        <Animated.View style={[riding ? null : FILL, arrives]}>
+          <ScrollView
+            style={riding ? null : FILL}
+            contentContainerStyle={{
+              // On a phone the tools stand at the foot, where a thumb is.
+              flexGrow: 1,
+              justifyContent: phone ? 'flex-end' : 'flex-start',
+              paddingTop: space.x3,
               paddingHorizontal: inset,
               paddingBottom: phone ? space.x2 + (riding ? 0 : bottom) : space.x4,
               gap: space.x2,
-            },
-          ]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="always"
-        >
-          {riding && box !== null ? (
-            <DockWords {...props} box={box} />
-          ) : (
-            <StudioDock {...props} sized={!phone} columns={phone ? 2 : 3} />
-          )}
-        </ScrollView>
-      </View>
+            }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="always"
+          >
+            {riding && written !== null ? (
+              <TextRows {...props} box={written} />
+            ) : (
+              <StudioDock {...props} whole={!phone} columns={phone ? 2 : 3} />
+            )}
+          </ScrollView>
+        </Animated.View>
+      </Animated.View>
+      {tiles}
       {region}
     </View>
   );
 }
+
+const BESIDE_CAPTION: ViewStyle = { flexDirection: 'row', gap: space.x4, zIndex: z.sticky };
+/** The caption stands this many lines tall before it is written: as tall as a picture beside it. */
+const LINES = { beside: 4, under: 3, pane: 6 } as const;
+const OVER_CAPTION: ViewStyle = { gap: space.x4, zIndex: z.sticky };
 
 /** What will be posted, and what is said with it. */
 function DetailsStage({
@@ -438,57 +465,64 @@ function DetailsStage({
   layout,
   header,
   notice,
+  arrives,
+  from,
   caption,
   onCaptionChange,
   onOpenTags,
   t,
 }: StageProps & {
+  from: SlidePlace | null;
   caption: string;
   onCaptionChange: (text: string) => void;
   onOpenTags: () => void;
 }): JSX.Element {
-  const theme = useTheme();
   const { studio } = vm;
   const { mode, stage, canvas } = layout;
   const phone = mode === 'compact';
-  const post = presentPost(vm, t);
-  const primary = {
-    label: post.label,
-    disabled: post.disabled,
-    onPress: () => {
-      vm.onPost(caption);
-    },
-    testID: 'post.submit',
-  };
+  const beside = mode === 'expanded';
+  const over = phone && layout.preview === 'over';
   const preview = (
-    <PostPreview
-      slides={studio.slides}
-      videoItem={studio.video}
-      start={Math.max(
-        studio.slides.findIndex((slide) => slide.id === studio.slideId),
-        0,
-      )}
-      onIndexChange={(index) => {
-        const slide = studio.slides[index];
-        if (slide !== undefined) studio.onSelectSlide(slide.id);
-      }}
-      room={stage.width}
-      width={canvas.width}
-      ratio={vm.ratio}
-      peek={phone}
+    <Travel from={from} to={layout.place}>
+      <PostPreview
+        slides={studio.slides}
+        videoItem={studio.video}
+        start={Math.max(
+          studio.slides.findIndex((slide) => slide.id === studio.slideId),
+          0,
+        )}
+        onIndexChange={(index) => {
+          const slide = studio.slides[index];
+          if (slide !== undefined) studio.onSelectSlide(slide.id);
+        }}
+        width={canvas.width}
+        ratio={vm.ratio}
+        small={phone}
+        corner={phone && !over ? radius.small : radius.tile}
+        arrives={arrives}
+        t={t}
+      />
+    </Travel>
+  );
+  const post = presentPost(vm, t);
+  const words = (
+    <DetailsCaption
+      value={caption}
+      onChange={onCaptionChange}
+      lines={over ? LINES.under : phone ? LINES.beside : LINES.pane}
       t={t}
     />
   );
-  const form = (
-    <StudioDetails
-      vm={vm}
-      caption={caption}
-      onCaptionChange={onCaptionChange}
-      onOpenTags={onOpenTags}
-      grow={!phone}
-      t={t}
-    />
+  const notices = (
+    <>
+      {notice}
+      {post.disabled && pausedBannerText(vm, t) === null ? (
+        <Notice kind="info" text={post.label} testID="post.waits" />
+      ) : null}
+    </>
   );
+  const author = <DetailsAuthor vm={vm} t={t} />;
+  const tags = <DetailsTags vm={vm} onOpen={onOpenTags} t={t} />;
   if (phone) {
     return (
       <View style={FILL}>
@@ -496,53 +530,60 @@ function DetailsStage({
         <PausedBanner vm={vm} />
         <FormScroll
           style={FILL}
-          contentContainerStyle={{ paddingTop: space.x2, paddingBottom: space.x6 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingTop: space.x3,
+            paddingHorizontal: space.x4,
+            paddingBottom: space.x6,
+            gap: space.x4,
+          }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={MIDDLE}>{preview}</View>
-          <View
-            style={{ paddingHorizontal: space.cardPadding, paddingTop: space.x3, gap: space.x4 }}
-          >
-            {notice}
-            {form}
+          <View style={over ? OVER_CAPTION : BESIDE_CAPTION}>
+            <View style={over ? MIDDLE : null}>{preview}</View>
+            <Animated.View style={[over ? null : WIDE, arrives]}>{words}</Animated.View>
           </View>
+          <Animated.View style={[{ gap: space.x4 }, arrives]}>
+            {notices}
+            {tags}
+            {author}
+          </Animated.View>
         </FormScroll>
-        <StickyFooter primary={primary} />
       </View>
     );
   }
-  const words = (
-    <>
-      <FormScroll
-        style={FILL}
-        contentContainerStyle={{
-          flexGrow: 1,
-          paddingTop: mode === 'medium' ? space.x4 : space.x2,
-          paddingHorizontal: space.x6,
-          gap: space.x4,
-        }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {notice}
-        {form}
-      </FormScroll>
-      <View style={{ paddingTop: space.x4, paddingHorizontal: space.x6, paddingBottom: space.x6 }}>
-        <Button {...primary} variant="primary" size="lg" fullWidth={true} />
-      </View>
-    </>
+  const pane = (
+    <FormScroll
+      style={FILL}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingTop: space.x4,
+        paddingHorizontal: space.x6,
+        paddingBottom: space.x6,
+        gap: space.x4,
+      }}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Animated.View style={[{ gap: space.x4 }, arrives]}>
+        {notices}
+        {author}
+        {words}
+        {tags}
+      </Animated.View>
+    </FormScroll>
   );
-  const ground: ViewStyle = { backgroundColor: theme.color.well };
-  if (mode === 'expanded') {
+  const shown = <View style={[MIDDLE, OVER, stage]}>{preview}</View>;
+  if (beside) {
     return (
       <View style={PANES}>
         <View style={PANE}>
           {header}
           <PausedBanner vm={vm} />
-          {words}
+          {pane}
         </View>
-        <View style={[FILL, MIDDLE, ground]}>{preview}</View>
+        <View style={FILL}>{shown}</View>
       </View>
     );
   }
@@ -550,8 +591,8 @@ function DetailsStage({
     <View style={FILL}>
       {header}
       <PausedBanner vm={vm} />
-      <View style={[MIDDLE, ground, { height: stage.height }]}>{preview}</View>
-      <View style={FILL}>{words}</View>
+      {shown}
+      {pane}
     </View>
   );
 }
@@ -559,8 +600,8 @@ function DetailsStage({
 /**
  * The post studio: choosing photos, a video or words, making each slide, and what is said with the
  * post. It fills the frame it is given, a dialog or a phone's screen, and stays while the stages
- * change. The caption as typed and whether the tag picker is open are its own; everything else is
- * the view-model's.
+ * change; between the slides and the details the picture itself moves. The caption as typed and
+ * whether the tag picker is open are its own; everything else is the view-model's.
  */
 export function CreateStudio({
   vm,
@@ -578,17 +619,22 @@ export function CreateStudio({
   const inDialog = vm.presentation === 'dialog';
   const slide = studio.slides.find((one) => one.id === studio.slideId) ?? studio.slides[0] ?? null;
 
-  // A window that was made narrower or wider keeps the frame it has until its owner changes it.
-  const breakpoint = inDialog
-    ? window.breakpoint === 'compact'
-      ? 'medium'
-      : window.breakpoint
-    : 'compact';
-  const layout = studioLayout(
-    { breakpoint, width: window.width, height: window.height, insets },
+  const room = studioRoom(window, inDialog, insets);
+  const { breakpoint } = room;
+  const layout = studioLayout(room, stage, vm.ratio);
+
+  // Where the picture stood on the stage before: it moves from there.
+  const [walk, setWalk] = useState<{ stage: typeof stage; from: SlidePlace | null }>({
     stage,
-    vm.ratio,
-  );
+    from: null,
+  });
+  if (walk.stage !== stage) {
+    const pictured = walk.stage !== 'start' && stage !== 'start' && studio.video === null;
+    setWalk({
+      stage,
+      from: pictured ? studioLayout(room, walk.stage, vm.ratio).place : null,
+    });
+  }
 
   // What the camera was last opened for: a camera that was not allowed is asked for again for it.
   const [mode, setMode] = useState<CaptureMode>('photo');
@@ -604,6 +650,17 @@ export function CreateStudio({
   // A search that is under way is a picker in use.
   const [tagsOpen, setTagsOpen] = useState(vm.tagPicker.status !== 'idle');
 
+  // A phone is held in the hand until a pointer or the keys say otherwise. What is selected as the
+  // studio opens was selected by one of them.
+  const { boxId, typingBoxId, onSelectBox } = studio;
+  const [hand, setHand] = useState<StageHand>(() =>
+    breakpoint === 'compact' && (boxId === null || typingBoxId !== null) ? 'touch' : 'mouse',
+  );
+  const letsGo = hand === 'touch' && boxId !== null && typingBoxId === null;
+  useEffect(() => {
+    if (letsGo) onSelectBox(null);
+  }, [letsGo, onSelectBox]);
+
   const tagsShown = tagsOpen && stage === 'details';
   useHeldBack(!inDialog && stage !== 'start', () => {
     if (vm.confirmDiscard) vm.onKeepEditing();
@@ -613,8 +670,8 @@ export function CreateStudio({
 
   useStudioToasts(studio, t);
   const root = useRef<ViewInstance>(null);
-  const rest = useStageFocus(stage, root);
-  const fade = useCrossfade(stage);
+  const rest = useStageFocus(stage, root, inDialog);
+  const arrives = useCrossfade(stage);
 
   const viewed = slide === null ? 0 : studio.slides.indexOf(slide) + 1;
   // That only the first photos had room is told in a toast on the slides they became.
@@ -633,29 +690,44 @@ export function CreateStudio({
   const shared: StageProps = {
     vm,
     layout,
-    header: <StudioHeader vm={vm} mode={layout.mode} t={t} />,
+    header: (
+      <StudioHeader
+        vm={vm}
+        mode={layout.mode}
+        onDone={studio.onEndTyping}
+        onPost={() => {
+          vm.onPost(caption);
+        }}
+        t={t}
+      />
+    ),
     notice,
+    arrives,
     t,
   };
-  const ground = inDialog ? theme.color.surface : theme.color.bg;
   const frame: ViewStyle =
     layout.dialog === null || breakpoint === 'expanded'
       ? FILL
-      : layout.dialog.height === null
-        ? GIVES
-        : { height: layout.dialog.height, maxHeight: '100%' };
+      : { height: layout.dialog.height, maxHeight: '100%' };
   return (
-    <View ref={root} style={[frame, FULL, FOCUS_REST]} testID="post.studio" {...rest}>
+    <View
+      ref={root}
+      // The frame of a box at an edge reaches past the slide, and never past the stage.
+      style={[frame, FULL, CLIPPED, FOCUS_REST, { backgroundColor: theme.color.bg }]}
+      testID="post.studio"
+      {...rest}
+    >
       <CaptureHost />
-      <Animated.View
-        style={[layout.dialog?.height === null ? GIVES : FILL, { backgroundColor: ground }, fade]}
-      >
+      <View style={[FILL, { backgroundColor: theme.color.bg }]}>
         {stage === 'start' || (stage === 'edit' && slide === null) ? (
-          <StartStage {...shared} onMode={setMode} bottom={0} />
+          <StartStage {...shared} onMode={setMode} bottom={insets.bottom} />
         ) : stage === 'edit' && slide !== null ? (
           <EditStage
             {...shared}
             slide={slide}
+            from={walk.from}
+            hand={hand}
+            onHand={setHand}
             inDialog={inDialog}
             bottom={insets.bottom}
             still={still}
@@ -663,6 +735,7 @@ export function CreateStudio({
         ) : (
           <DetailsStage
             {...shared}
+            from={walk.from}
             caption={caption}
             onCaptionChange={(text) => {
               setCaption(text);
@@ -673,7 +746,7 @@ export function CreateStudio({
             }}
           />
         )}
-      </Animated.View>
+      </View>
       {vm.dragging && stage !== 'details' ? (
         <DropOverlay corner={inDialog ? radius.card : radius.none} t={t} />
       ) : null}

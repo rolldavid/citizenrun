@@ -41,7 +41,13 @@ const SCROLL_FROM: [number, number] = [-size.icon.standard, size.icon.standard];
 const ROW: ViewStyle = { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' };
 const SIGN: ViewStyle = { width: size.icon.medium, alignItems: 'center' };
 const ROOT: ViewStyle = { flex: 1, minWidth: 0, marginHorizontal: space.x2 };
-const TARGET: ViewStyle = { height: size.target, justifyContent: 'center' };
+// The thumb draws the focus ring, so the browser draws none of its own round the whole target.
+const TARGET: ViewStyle = {
+  height: size.target,
+  justifyContent: 'center',
+  outlineStyle: 'solid',
+  outlineWidth: 0,
+};
 const TRACK: ViewStyle = { height: size.slider.track, borderRadius: radius.full };
 const DONE: ViewStyle = { height: size.slider.track, borderRadius: radius.full };
 const THUMB: ViewStyle = {

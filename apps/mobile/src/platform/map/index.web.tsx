@@ -12,6 +12,12 @@ import { createPortal } from 'react-dom';
 import { StyleSheet, View } from 'react-native';
 import type * as MapLibre from 'maplibre-gl';
 
+import {
+  WEB_MERCATOR_HALF_M,
+  WEB_MERCATOR_WORLD_M,
+  mercatorBoundsToLngLat,
+} from '@citizenrun/shared';
+
 import { PlatformError } from '@/platform/shared';
 
 import { isJump } from './camera-ops';
@@ -21,13 +27,16 @@ import { keyCommandFor } from './key-commands';
 import { changesView, diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
+import { attachDoublePress } from './double-press';
+import type { DoublePress } from './double-press';
 import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
 import { createMissingParts } from './missing-parts';
-import type { MissingParts } from './missing-parts';
+import type { MissingParts, TileId } from './missing-parts';
 import { createTileRetries } from './tile-retry';
 import type { TileRetries } from './tile-retry';
 import type {
+  LngLatBounds,
   MapCamera,
   MapFeature,
   MapFeatureCollection,
@@ -60,8 +69,23 @@ type Attribution = {
   /** Stops watching the control; called when it is removed. */
   release: () => void;
 };
+/**
+ * Focus that the keyboard moved: the selector of KEYBOARD_FOCUS in `@/ui/focus`. After a click and any
+ * key the browser alone calls a clicked canvas `:focus-visible`; the root's `data-focus` tells the two apart.
+ */
+const KEYBOARD_FOCUS = 'html:not([data-focus=pointer]) :focus-visible';
 const COMPACT_CLASS = 'maplibregl-compact';
 const SHOWN_CLASS = 'maplibregl-compact-show';
+
+/** Where the pointer, or the one finger, of a drag is on the page; null for more fingers and for a key. */
+function pointerAt(event: unknown): ScreenPoint | null {
+  if (event instanceof MouseEvent) return { x: event.clientX, y: event.clientY };
+  if (typeof TouchEvent === 'undefined' || !(event instanceof TouchEvent)) return null;
+  const [finger] = event.touches;
+  return finger === undefined || event.touches.length > 1
+    ? null
+    : { x: finger.clientX, y: finger.clientY };
+}
 
 /**
  * MAP-attribution: the credit control. A compact one starts closed, showing the info mark and the
@@ -318,22 +342,38 @@ function markChanged(track: Track, map: GlMap): void {
   }
 }
 
+/** A tile of the view, and how many turns of the world east of the first one it is drawn. */
+type ViewTile = TileId & { wrap: number };
+
+/** The tiles of a source the view is drawn from. */
+function tilesInView(map: GlMap, sourceId: string): { tiles: ViewTile[]; maxzoom: number } {
+  const source = map.getSource(sourceId) as Partial<MapLibre.VectorTileSource> | undefined;
+  const { minzoom = 0, maxzoom = map.getMaxZoom(), tileSize = 512 } = source ?? {};
+  const tiles = map.coveringTiles({ minzoom, maxzoom, tileSize });
+  return {
+    tiles: tiles.map(({ canonical: { z, x, y }, wrap }) => ({ z, x, y, wrap })),
+    maxzoom,
+  };
+}
+
 /** How many parts of the caller's own layers the view lacks; one where the library cannot be asked. */
 function missingFrom(track: Track, map: GlMap, layers: readonly MapLayerSpec[]): number {
   try {
     return track.parts.count({
       zoom: map.getZoom(),
       layers,
-      wanted: (sourceId) => {
-        const source = map.getSource(sourceId) as Partial<MapLibre.VectorTileSource> | undefined;
-        const { minzoom = 0, maxzoom = map.getMaxZoom(), tileSize = 512 } = source ?? {};
-        const tiles = map.coveringTiles({ minzoom, maxzoom, tileSize });
-        return { tiles: tiles.map((tile) => tile.canonical), maxzoom };
-      },
+      wanted: (sourceId) => tilesInView(map, sourceId),
     });
   } catch {
     return 1;
   }
+}
+
+function boundsOfTile({ z, x, y, wrap }: ViewTile): LngLatBounds {
+  const side = WEB_MERCATOR_WORLD_M / 2 ** z;
+  const west = x * side - WEB_MERCATOR_HALF_M + wrap * WEB_MERCATOR_WORLD_M;
+  const north = WEB_MERCATOR_HALF_M - y * side;
+  return mercatorBoundsToLngLat([west, north - side, west + side, north]);
 }
 
 /** Whether the camera is at rest and every tile of the view has arrived or was refused. */
@@ -432,6 +472,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     let cancelled = false;
     let created: GlMap | null = null;
     let releasePinch: (() => void) | null = null;
+    let doublePress: DoublePress | null = null;
     const t = track.current;
     const report = (status: MapStatus): void => {
       if (!cancelled) announce(status);
@@ -526,7 +567,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         canvas.addEventListener('focus', () => {
           latest.current.onFocusChange?.({
             focused: true,
-            keyboard: canvas.matches(':focus-visible'),
+            keyboard: canvas.matches(KEYBOARD_FOCUS),
           });
         });
         canvas.addEventListener('blur', () => {
@@ -554,6 +595,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         if (t.ready) {
           tileRetries.failed(event);
           t.parts.failed(event);
+          // A refused tile asks for no frame, and a view that waits for it is settled by a frame.
+          if (t.unsettled) markChanged(t, map);
         }
         const url = (event.error as { url?: unknown } | undefined)?.url;
         fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed', map);
@@ -564,13 +607,27 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       });
 
       // The library fires no click for a press that moved (a drag), so a drag that ends on a pin
-      // selects nothing. The second click of a double click is the library's zoom, not a press.
+      // selects nothing. The second click of a double click is the library's zoom, not a press, and on
+      // what the first one hit it is nothing at all.
+      const presses = attachDoublePress(container);
+      doublePress = presses;
       map.on('click', (event: MapLibre.MapMouseEvent) => {
-        if (isRepeatClick(event.originalEvent)) return;
-        latest.current.onPress?.(hitOf(map, event, latest.current.interactiveLayerIds));
+        if (isRepeatClick(event.originalEvent) || presses.repeats()) return;
+        const hit = hitOf(map, event, latest.current.interactiveLayerIds);
+        if (hit.features.length > 0) presses.hit();
+        latest.current.onPress?.(hit);
       });
 
+      const leaveHover = (): void => {
+        if (t.hoverKey === null) return;
+        t.hoverKey = null;
+        canvas.style.cursor = '';
+        latest.current.onHover?.(null);
+      };
+
       map.on('mousemove', (event: MapLibre.MapMouseEvent) => {
+        // Under a moving camera nothing is pointed at: the next move of the pointer after it is read.
+        if (map.isMoving()) return;
         const hit = hitOf(map, event, latest.current.interactiveLayerIds);
         const key = hoverKeyOf(hit.features);
         if (!hoverChanged(t.hoverKey, key)) return;
@@ -579,16 +636,33 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         latest.current.onHover?.(key === null ? null : hit);
       });
 
-      map.on('mouseout', () => {
-        if (t.hoverKey === null) return;
-        t.hoverKey = null;
-        canvas.style.cursor = '';
-        latest.current.onHover?.(null);
-      });
+      map.on('mouseout', leaveHover);
 
       // Another size of the map fires the start and the end of a move in one go, with nothing moving.
       map.on('movestart', () => {
-        if (map.isMoving()) latest.current.onMoveStart?.();
+        if (!map.isMoving()) return;
+        leaveHover();
+        latest.current.onMoveStart?.();
+      });
+
+      // Counted from where the finger went down, as on a phone: the browser and the library let the
+      // first points of a drag pass before they say that there is one.
+      let downAt: ScreenPoint | null = null;
+      let dragFrom: ScreenPoint | null = null;
+      const pressed = (event: { originalEvent: unknown }): void => {
+        downAt = pointerAt(event.originalEvent);
+      };
+      map.on('mousedown', pressed);
+      map.on('touchstart', pressed);
+      map.on('dragstart', (event) => {
+        const at = pointerAt(event.originalEvent);
+        dragFrom = at === null ? null : (downAt ?? at);
+        if (dragFrom !== null) latest.current.onDrag?.({ x: 0, y: 0 });
+      });
+      map.on('drag', (event) => {
+        const at = pointerAt(event.originalEvent);
+        if (dragFrom === null || at === null) return;
+        latest.current.onDrag?.({ x: at.x - dragFrom.x, y: at.y - dragFrom.y });
       });
 
       map.on('moveend', () => {
@@ -672,6 +746,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     return () => {
       cancelled = true;
       releasePinch?.();
+      doublePress?.release();
       t.tileRetries?.clear();
       t.tileRetries = null;
       created?.remove();
@@ -806,6 +881,21 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       focusCanvas() {
         if (latest.current.focusable)
           track.current.surface?.map.getCanvas().focus({ preventScroll: true });
+      },
+      bareGround() {
+        const { surface: at, parts } = track.current;
+        if (at === null) return [];
+        const { sources: own, geojsonSources: drawn } = latest.current;
+        try {
+          return parts
+            .bare(new Set([...own, ...drawn].map(({ id }) => id)), (sourceId) =>
+              tilesInView(at.map, sourceId),
+            )
+            .map(boundsOfTile);
+        } catch {
+          // Library errors stay inside the module (PM-map).
+          return [];
+        }
       },
       setFeatureState(target, state) {
         const t = track.current;

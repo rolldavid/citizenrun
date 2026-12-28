@@ -15,7 +15,6 @@ import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
 import { FactGrid, UNDER } from './office-facts';
-import { UnknownLine } from './office-missing';
 import type { OfficePanel, OfficePanels } from './office-panels';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
@@ -93,7 +92,7 @@ export function OfficeEffort({
       testID: `${OFFICE_TEST_IDS.field}-effortCostCents`,
     },
   ];
-  // What nobody knows is named in the line under the section.
+  // What nobody knows is named once, in the page's last card.
   const facts = all.filter(isKnown);
   const hasMeter = office.ease !== null || office.impact !== null;
   return (
@@ -185,7 +184,6 @@ export function OfficeEffort({
           <FactGrid rows={facts} />
         </View>
       )}
-      <UnknownLine data={data} t={t} section="effort" />
       {effort.assumptions.length === 0 ? null : (
         <View style={UNDER}>
           <Disclosure

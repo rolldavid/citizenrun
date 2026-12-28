@@ -14,12 +14,12 @@ import Animated from 'react-native-reanimated';
 
 import { noteOpener } from '@/lib/opener';
 import { assertRouterPath } from '@/lib/router-path';
-import { focusRingStyle } from '@/ui/focus';
+import { focusRingStyle, isKeyboardFocus } from '@/ui/focus';
 import { playHaptic } from '@/ui/haptic';
 import type { HapticName } from '@/ui/haptic';
 import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { gesture, radius, size } from '@/ui/tokens';
+import { gesture, radius, rule, size } from '@/ui/tokens';
 
 /** The free room over and under a drawing, up to the next target. A side left out has enough. */
 export type TargetRoom = { top?: number; bottom?: number };
@@ -60,6 +60,13 @@ export type PressableProps = {
   haptic?: HapticName;
   /** Default radius.control: the corner radius of the control's box; the focus ring and the fills follow it. */
   radius?: number;
+  /**
+   * Look only. How far the fills and the focus ring reach past the content at its left and right,
+   * for a row whose words stand on the edge of a column: the content stays where it is.
+   */
+  outset?: number;
+  /** The control touches the window's edge, which would cut a ring round it: the ring is drawn inside its box. */
+  ringInside?: boolean;
   /** The active item of a navigation list (C-TabBar, C-Rail). */
   current?: boolean;
   /**
@@ -97,6 +104,7 @@ export type PressableProps = {
     | ((s: {
         pressed: boolean;
         hovered: boolean;
+        /** True for a focus the keyboard gave, which is the one the ring shows for. */
         focused: boolean;
         /** Pressed under reduced motion: the control shows its pressed fill instead of scaling (PC6A-21). */
         swapsFill: boolean;
@@ -233,8 +241,10 @@ function toggledState(
 
 const STRETCH: ViewStyle = { flexGrow: 1 };
 const WITHIN: ViewStyle = { maxWidth: '100%' };
-/** The target's place over its picture. */
+/** The target's place over its picture, and the ring's over the target. */
 const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+/** A control whose ring stands inside it draws that itself, and the browser none of its own. */
+const NO_OUTLINE: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
 /**
  * C-Pressable: the one press target. Pressed runs MO-press on its content (a scale, never a move),
@@ -261,6 +271,8 @@ export function Pressable({
   room,
   haptic,
   radius: corner = radius.control,
+  outset = 0,
+  ringInside = false,
   current = false,
   focusable = true,
   onFocusChange,
@@ -279,6 +291,7 @@ export function Pressable({
   const motion = usePressMotion(pressScale, preview.pressed === true);
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
+  const [byKeyboard, setByKeyboard] = useState(false);
   const host = useRef<ViewInstance | null>(null);
   const busy = state?.busy === true;
 
@@ -314,6 +327,9 @@ export function Pressable({
   const pressed = motion.isPressed;
   const hovered = isHovered || preview.hovered === true;
   const focused = isFocused || preview.focused === true;
+  // What the content marks for a focus is for the keyboard, as the ring is: a press leaves the focus
+  // on a control, and its words would stay marked after it.
+  const marked = (isFocused && byKeyboard) || preview.focused === true;
   const fills = feedback === 'fill' || feedback === 'moveAndFill';
   const moves = feedback === 'move' || feedback === 'moveAndFill';
 
@@ -383,23 +399,27 @@ export function Pressable({
   // Content that scales carries the fill with it, so the fill stays inside the control's outline.
   const painted: ViewStyle | undefined =
     fill === null ? undefined : { backgroundColor: fill, borderRadius: corner };
+  // The room the box takes at its sides is given back to the content inside it.
+  const inset: ViewStyle | undefined = outset === 0 ? undefined : { paddingHorizontal: outset };
   // On a gradient surface the ring is drawn in the color that shows there.
-  const ring: ViewStyle = onGradient
-    ? { ...focusRingStyle(theme, corner), outlineColor: theme.color.focusRingOnHero }
-    : focusRingStyle(theme, corner);
+  const ringColor = onGradient ? theme.color.focusRingOnHero : theme.color.focusRing;
+  const ring: ViewStyle = ringInside
+    ? NO_OUTLINE
+    : { ...focusRingStyle(theme, corner), outlineColor: ringColor };
   // One plain object: the router's link refuses a child whose style is a list.
   const style: ViewStyle = {
     borderRadius: corner,
     ...(stretch || picture !== undefined ? STRETCH : {}),
     ...(within ? WITHIN : {}),
     ...(disabled ? {} : { cursor: 'pointer' }),
-    ...(moves ? {} : painted),
+    ...(outset === 0 ? {} : { marginHorizontal: -outset }),
+    ...(moves ? {} : { ...inset, ...painted }),
     ...(focused ? ring : {}),
   };
 
   const content =
     typeof children === 'function'
-      ? children({ pressed, hovered, focused, swapsFill: motion.swapsFill })
+      ? children({ pressed, hovered, focused: marked, swapsFill: motion.swapsFill })
       : children;
   const slop = hitSlopFor(drawn, room);
   const reach = reachFor(slop);
@@ -440,8 +460,9 @@ export function Pressable({
       onHoverOut={() => {
         setHovered(false);
       }}
-      onFocus={() => {
+      onFocus={(event) => {
         setFocused(true);
+        setByKeyboard(isKeyboardFocus(event.target));
         onFocusChange?.(true);
       }}
       onBlur={() => {
@@ -452,12 +473,22 @@ export function Pressable({
     >
       {reach === undefined ? null : <View style={reach} />}
       {moves ? (
-        <Animated.View style={[stretch ? STRETCH : null, motion.style, painted]}>
+        <Animated.View style={[stretch ? STRETCH : null, motion.style, inset, painted]}>
           {content}
         </Animated.View>
       ) : (
         content
       )}
+      {/* Over the content: an outline inside the box would lie under whatever ground that has. */}
+      {ringInside && marked ? (
+        <View
+          style={[OVER, { borderWidth: rule.focus, borderColor: ringColor, borderRadius: corner }]}
+          pointerEvents="none"
+          aria-hidden={true}
+          accessibilityElementsHidden={true}
+          importantForAccessibility="no-hide-descendants"
+        />
+      ) : null}
     </NativePressable>
   );
 
@@ -466,9 +497,9 @@ export function Pressable({
     picture === undefined ? (
       control
     ) : (
-      <View>
+      <View style={stretch ? STRETCH : null}>
         <Animated.View
-          style={moves ? motion.style : null}
+          style={[stretch ? STRETCH : null, moves ? motion.style : null]}
           aria-hidden={true}
           accessibilityElementsHidden={true}
           importantForAccessibility="no-hide-descendants"

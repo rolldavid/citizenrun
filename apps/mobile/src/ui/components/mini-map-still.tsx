@@ -70,7 +70,15 @@ export function miniMapText(
   };
 }
 
-const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', minHeight: size.target };
+// The row's fill reaches past its words, which keep the edge of the map over them.
+const ROW: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  minHeight: size.target,
+  marginHorizontal: -space.x2,
+  paddingHorizontal: space.x2,
+  borderRadius: radius.control,
+};
 const FRAME: ViewStyle = {
   width: '100%',
   aspectRatio: mapStyle.districtMapAspect,
@@ -116,8 +124,6 @@ export function MiniMapStill({
       style={{
         minHeight: size.target,
         gap: space.x3,
-        backgroundColor: fill ?? 'transparent',
-        borderRadius: radius.card,
       }}
     >
       {outline === null ? null : (
@@ -148,7 +154,7 @@ export function MiniMapStill({
           {map !== null ? <Animated.View style={[{ flex: 1 }, fadeIn]}>{map}</Animated.View> : null}
         </View>
       )}
-      <View style={ROW}>
+      <View style={[ROW, fill === null ? null : { backgroundColor: fill }]}>
         <View style={WORDS}>
           {/* A line with another under it ends in a space, so the row's text reads as separate words
             ("Fixture Wren County County", not "Fixture Wren CountyCounty") and the words it shows
@@ -187,12 +193,16 @@ export function MiniMapStill({
         role="button"
         label={said}
         feedback="move"
-        hover="fill"
+        hover="none"
+        radius={radius.card}
         testID={testID}
         onPress={press}
       >
-        {/* MO-press: the row scales under a finger. Where nothing may scale, it fills instead. */}
-        {({ swapsFill }) => rowOn(swapsFill ? theme.color.pressedBg : null)}
+        {/* MO-press: the row scales under a finger. Where nothing may scale, its words are filled
+            behind instead, as they are under a pointer. */}
+        {({ hovered, swapsFill }) =>
+          rowOn(swapsFill ? theme.color.pressedBg : hovered ? theme.color.hoverBg : null)
+        }
       </Pressable>
       {drawn ? credit : creditRoom}
     </View>

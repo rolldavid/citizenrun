@@ -10,8 +10,10 @@ import {
   takePendingAction,
 } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
+import { resetRunMoment, runMoment } from '@/lib/run-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { recipientFor, resetShareHandoff } from '@/lib/share-handoff';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -42,6 +44,7 @@ afterEach(() => {
   takePendingAction();
   resetPendingAction();
   resetPendingActionRunner();
+  resetRunMoment();
   resetSessionPresence();
   resetNavigationState();
   resetShareHandoff();
@@ -81,27 +84,80 @@ describe('runPendingAction', () => {
     expect(pendingActionResult()).toBeNull();
   });
 
-  it('a Run opens its plan, on the page it was pressed on', async () => {
-    answer(`/v1/offices/${ID}/run`, json(201, {}));
-    await press({ kind: 'run', ...OFFICE }, '/office/wren-county-clerk');
-    expect(stub.requests[0]?.body).toEqual({});
-    expect(routerCalls).toEqual([{ op: 'push', path: '/office/wren-county-clerk/run' }]);
+  describe('a Run', () => {
+    const slug = OFFICE.slug;
+    const page = `/office/${slug}`;
+    const read = `/v1/offices/${slug}`;
+    const office = fixtureOfficeSummary({ id: ID, slug });
+
+    it('opens the question on the page it was pressed on, once, and sends no run', async () => {
+      answer(read, json(200, office), 'GET');
+      await press({ kind: 'run', ...OFFICE }, page);
+      expect(runMoment()).toMatchObject({
+        ask: { office: { id: ID }, path: page, openPlan: true },
+        step: { at: 'opening' },
+      });
+      expect(stub.requests.map((request) => request.method)).toEqual(['GET']);
+      expect(routerCalls).toEqual([]);
+      expect(pendingActionResult()).toBeNull();
+
+      resetRunMoment();
+      await runPendingAction(ME, client);
+      expect(runMoment()).toBeNull();
+      expect(stub.requests).toHaveLength(1);
+    });
+
+    it('asks on the page sign-in did not end on, which it opens', async () => {
+      answer(read, json(200, office), 'GET');
+      await press({ kind: 'run', ...OFFICE }, '/');
+      expect(routerCalls).toEqual([{ op: 'replace', path: page }]);
+      expect(runMoment()?.ask.path).toBe(page);
+    });
+
+    it('asks nothing about an office the person runs for already, and opens the plan', async () => {
+      const running = { ...office, viewer: { ...office.viewer, running: true } };
+      answer(read, json(200, running), 'GET');
+      await press({ kind: 'run', ...OFFICE }, page);
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([{ op: 'push', path: `${page}/run` }]);
+    });
+
+    it('asks nothing when the person has gone to another page meanwhile', async () => {
+      answer(
+        read,
+        () => {
+          trackCurrentPath('/explore');
+          return json(200, office);
+        },
+        'GET',
+      );
+      await press({ kind: 'run', ...OFFICE }, page);
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([]);
+      expect(pendingActionResult()).toBeNull();
+    });
+
+    it('asks nothing where running is closed', async () => {
+      answer(read, json(200, { ...office, filingStatus: 'closed' }), 'GET');
+      await press({ kind: 'run', ...OFFICE }, page);
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([]);
+    });
   });
 
-  it('a refusal is kept with its code and can be tried again', async () => {
-    const path = `/v1/offices/${ID}/run`;
-    answer(path, apiError(422, 'office_not_runnable'));
-    await press({ kind: 'run', ...OFFICE }, '/office/wren-county-clerk');
-    expect(pendingActionResult()).toMatchObject({
-      status: 'failed',
-      errorCode: 'office_not_runnable',
-    });
+  it('a failure is kept with its code and can be tried again', async () => {
+    const path = `/v1/offices/${OFFICE.slug}`;
+    answer(path, apiError(503, 'unavailable'), 'GET');
+    await press({ kind: 'run', ...OFFICE }, `/office/${OFFICE.slug}`);
+    expect(pendingActionResult()).toMatchObject({ status: 'failed', errorCode: 'unavailable' });
     expect(routerCalls).toEqual([]);
-    answer(path, json(201, {}));
+    expect(runMoment()).toBeNull();
+    answer(path, json(200, fixtureOfficeSummary({ id: ID, slug: OFFICE.slug })), 'GET');
     pendingActionResult()?.onRetry();
     await vi.waitFor(() => {
-      expect(pendingActionResult()?.status).toBe('done');
+      expect(runMoment()?.step.at).toBe('opening');
     });
+    expect(pendingActionResult()).toBeNull();
     expect(stub.requests).toHaveLength(2);
   });
 

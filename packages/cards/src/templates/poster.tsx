@@ -1,8 +1,5 @@
 import type { JSX } from 'react';
-import { Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
-import { DistrictShape } from '../art/district-shape.tsx';
-import { OfficeArt } from '../art/office-art.tsx';
-import type { OfficeArtBodyRoles } from '../art/office-art.tsx';
+import { Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import {
@@ -20,11 +17,13 @@ import { FactsRegion } from '../regions/facts.tsx';
 import { capitals, KickerRegion } from '../regions/kicker.tsx';
 import { SourcesRegion } from '../regions/sources.tsx';
 import { foldForCanvas } from '../text/fold.ts';
+import { PlatePicture } from './plate-picture.tsx';
 
 // CARD-template-poster: a fact stated as a headline, the same in both themes. Top to bottom: the
 // kicker in its white pill, the statement across the measure, the second sentence and the address
-// block in a column beside the district's shape, the two white fact tiles, the source lines. The
-// district is whole and inside the margin, and its name closes the block beside it. A poster never
+// block in a column beside the picture on its white plate, the two white fact tiles, the source
+// lines. The plate holds the office's drawing or its place in its state, whole and inside the margin,
+// and the district's name closes the block beside it. A poster never
 // carries a sticker. Its ground is the featured gradient under the coral glow.
 
 export type PosterCanvasProps = { model: PosterModel; colors: CanvasColors; width: number };
@@ -42,7 +41,7 @@ const BASE = 902;
  * the gap between it and the column of text.
  */
 const DISTRICT = { max: 420, min: 280, underStatement: 44, gap: 36 } as const;
-/** The white plate a drawing stands on in the district's place, and the room round the drawing. */
+/** The room round a drawing on the white plate. */
 const PLATE_PADDING = 28;
 /**
  * The address block, bottom up: the district label's last baseline over the base line and its line
@@ -73,7 +72,7 @@ type Line = { text: string; baseline: number };
 
 export type PosterLayout = {
   statement: { size: number; x: number; lines: Line[]; cut: boolean };
-  /** The district's square, or the plate's when the drawing stands in its place. */
+  /** The square of the plate. */
   district: { x: number; y: number; size: number };
   /** The width of the column left of the district. */
   column: number;
@@ -166,19 +165,6 @@ export function layoutPoster(model: PosterModel): PosterLayout {
   };
 }
 
-/**
- * The roles of a drawing on a poster's white plate: the same in both themes, so no color of the
- * paper theme reaches the poster. Its body is flat, in the poster's own blue.
- */
-function plateRoles(colors: CanvasColors): OfficeArtBodyRoles {
-  return {
-    ink: colors.posterBg,
-    paper: colors.onHero,
-    tone: colors.onHeroSecondary,
-    spot: colors.accent,
-  };
-}
-
 /** One poster as a 4:5 canvas `width` wide. */
 export function PosterCanvas(props: PosterCanvasProps): JSX.Element {
   const { model, colors, width } = props;
@@ -209,35 +195,17 @@ export function PosterCanvas(props: PosterCanvasProps): JSX.Element {
           {line.text}
         </CanvasText>
       ))}
-      {model.outline === null ? (
-        <>
-          <Rect
-            x={round1(district.x)}
-            y={round1(district.y)}
-            width={round1(district.size)}
-            height={round1(district.size)}
-            fill={colors.onHero}
-            rx={CANVAS.radius.plate}
-          />
-          <OfficeArt
-            id={model.illustrationId}
-            x={district.x + PLATE_PADDING}
-            y={district.y + PLATE_PADDING}
-            size={district.size - 2 * PLATE_PADDING}
-            roles={plateRoles(colors)}
-            gradientId={`${id}a`}
-          />
-        </>
-      ) : (
-        <DistrictShape
-          svg={model.outline.svg}
-          bbox={model.outline.bbox}
-          x={district.x}
-          y={district.y}
-          size={district.size}
-          fill={ink}
-        />
-      )}
+      <PlatePicture
+        place={model.place}
+        illustrationId={model.illustrationId}
+        x={district.x}
+        y={district.y}
+        size={district.size}
+        radius={CANVAS.radius.plate}
+        inset={PLATE_PADDING}
+        colors={colors}
+        gradientId={`${id}a`}
+      />
       {second.map((line) => (
         <CanvasText
           key={`second-${String(line.baseline)}`}

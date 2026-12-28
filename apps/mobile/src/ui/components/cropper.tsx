@@ -254,7 +254,7 @@ export function Cropper({
           style={[
             STAGE,
             { backgroundColor: theme.color.well },
-            focused ? focusRingStyle(theme, radius.none) : null,
+            focused ? focusRingStyle(theme, radius.small) : null,
           ]}
           focusable={true}
           tabIndex={0}

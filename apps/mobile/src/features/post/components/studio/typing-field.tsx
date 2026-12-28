@@ -14,51 +14,33 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import type { StudioBox } from '@/features/post/view-models/slide-draft';
+import type { StudioText } from '@/features/post/view-models/slide-draft';
 import { letterDrop } from '@/features/post/view-models/slide-letters';
 import { BareField } from '@/ui/components/bare-field';
 import { motion, useRise } from '@/ui/motion';
-import { fixed, rule, size } from '@/ui/tokens';
 
 const PLACED: ViewStyle = { position: 'absolute' };
 const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
-const FRAME: ViewStyle = {
-  position: 'absolute',
-  borderStyle: 'dashed',
-  borderWidth: size.studioFrameLine,
-  borderRadius: size.studioFrameRadius,
-  borderColor: fixed.studioLine,
-};
-const KEY: ViewStyle = {
-  position: 'absolute',
-  borderWidth: rule.hairline,
-  borderRadius: size.studioFrameRadius + rule.hairline,
-  borderColor: fixed.studioLineKey,
-};
 const FIELD: ViewStyle = { position: 'absolute' };
 /** Room past the longest line, so that a browser's own measure never breaks it earlier. */
 const SLACK = 1.02;
 
+/** One letter, for the height of a line that nothing stands in yet. */
+const LETTER = 'A';
+
 /** A box as it is laid out while it is typed in: a line that was just begun counts already. */
-export function layoutTyped(
-  box: StudioBox,
-  placeholder: string,
-  ratio: SlideRatio,
-): SlideBoxLayout {
+export function layoutTyped(box: StudioText, ratio: SlideRatio): SlideBoxLayout {
   const begun = box.text.replace(/\n(?=\n|$)/gu, '\n.');
-  const text = box.text.trim() === '' ? (box.text === '' ? placeholder : begun) : begun;
-  const [laid] = layoutSlide({
-    ratio,
-    background: null,
-    boxes: [{ ...box, text: text === '' ? placeholder : text }],
-  }).boxes;
-  if (laid === undefined) throw new Error('A box that is typed in has a layout');
+  const text = begun.trim() === '' ? LETTER : begun;
+  const [laid] = layoutSlide({ ratio, background: null, boxes: [{ ...box, text }] }).boxes;
+  if (laid?.kind !== 'text') throw new Error('A box that is typed in has a layout');
   return laid;
 }
 
 /**
  * The box that is typed in: a text field in the box's own face, size and color, on its plate, at
- * the place it has on the slide. Its frame is dashed and it has no handles.
+ * the place it has on the slide. Nothing is drawn round it, and before the first letter there is
+ * nothing but the caret.
  */
 export function TypingField({
   box,
@@ -67,14 +49,15 @@ export function TypingField({
   scale,
   centre,
   turn,
-  placeholder,
   label,
+  caret,
   onChange,
   onEscape,
+  onLeave,
   waits,
   testID,
 }: {
-  box: StudioBox;
+  box: StudioText;
   laid: SlideBoxLayout;
   /** Points to a canvas unit. */
   unit: number;
@@ -83,11 +66,14 @@ export function TypingField({
   /** Its centre, in points of the stage. */
   centre: { x: number; y: number };
   turn: number;
-  placeholder: string;
   label: string;
+  /** The letter that was pressed, as an index of the words; null puts the caret behind them. */
+  caret: number | null;
   onChange: (text: string) => void;
   /** Null where something above the field hears the key. */
   onEscape: (() => void) | null;
+  /** The words have lost the focus to nothing. */
+  onLeave: () => void;
   /** True while a question stands over the studio. */
   waits: boolean;
   testID: string;
@@ -108,8 +94,6 @@ export function TypingField({
   const height = laid.height * points;
   const type = slideTypeSize(box.font) * points;
   const line = SLIDE_FONTS[box.font].lineStep * type;
-  const gap = size.studioFrameGap;
-  const edge = gap + rule.hairline;
   const padX = SLIDE.padding.x * points;
   const inner = width - 2 * padX;
   // The field is as wide as a line may be, and stands so that its words fall where they are drawn.
@@ -117,7 +101,11 @@ export function TypingField({
   const left =
     box.align === 'left' ? padX : box.align === 'right' ? width - padX - room : (width - room) / 2;
   const plate =
-    box.plate === 'none' ? null : box.plate === 'fill' ? slideTones[box.tone] : laid.plate?.color;
+    box.plate === 'none' || box.text === ''
+      ? null
+      : box.plate === 'fill'
+        ? slideTones[box.tone]
+        : laid.plate?.color;
   const color = box.plate === 'fill' ? slideToneText(box.tone) : slideTones[box.tone];
   return (
     <View
@@ -133,15 +121,6 @@ export function TypingField({
       ]}
     >
       <Animated.View style={[FILL, rise]}>
-        <View
-          style={[KEY, { left: -edge, top: -edge, right: -edge, bottom: -edge }]}
-          pointerEvents="none"
-        />
-        <View
-          style={[FRAME, { left: -gap, top: -gap, right: -gap, bottom: -gap }]}
-          pointerEvents="none"
-          testID={`${testID}-frame`}
-        />
         {plate === null ? null : (
           <View
             style={[
@@ -159,9 +138,11 @@ export function TypingField({
         <BareField
           value={box.text}
           onChange={onChange}
-          placeholder={placeholder}
+          {...(caret === null ? {} : { caret })}
+          placeholder=""
           label={label}
           onEscape={onEscape}
+          onLeave={onLeave}
           waits={waits}
           color={color}
           style={{

@@ -74,6 +74,7 @@ export const ErrorEnvelopeErrorCode = {
   email_required: 'email_required',
   push_not_supported: 'push_not_supported',
   office_not_runnable: 'office_not_runnable',
+  run_limit_reached: 'run_limit_reached',
   public_limit: 'public_limit',
   declaration_hidden: 'declaration_hidden',
   declaration_ended: 'declaration_ended',

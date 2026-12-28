@@ -12,7 +12,7 @@ export const office = {
     allSteps_other: 'See all {{count}} steps',
     due: 'Due {{date}}',
     form: 'Official form',
-    afterFiling: 'After you file',
+    afterFiling: 'Reports due after filing',
     afterFilingNone: 'No reports are due after filing for this office.',
   },
   meter: {
@@ -243,10 +243,12 @@ export const office = {
     fewer: 'Show fewer issues',
   },
   section: {
-    deal: 'The deal',
+    deal: 'What you could change',
     win: 'What it takes to win',
     electoral: 'How it is won',
     where: 'Where it is',
+    /** On a person's page. */
+    whereOffice: 'Where the office is',
     pay: 'Pay and time',
     controls: 'What it controls',
     budget: 'Budget',
@@ -366,6 +368,7 @@ export const office = {
     fields: '{{fields}}.',
     tell: 'Tell us a source',
     title: 'Still collecting',
+    lead: 'These facts are not known yet.',
     body: 'We have nothing yet for <n>{{sections}}</n>. Sections appear here when a source does.',
     section: {
       holders: 'who holds it',
@@ -561,7 +564,6 @@ export const office = {
     steps: 'See the filing steps',
     stepsTitle: 'How to file',
     noTracks: 'The filing steps are not known yet.',
-    costToRun: 'Cost to run',
     // Under the first sentence of a longer text, on a tile that opens it whole.
     readRest: 'Read the rest',
     runHint: 'Tap Run for a step-by-step plan with these dates.',
@@ -646,6 +648,9 @@ export const office = {
     title: 'Share this office with your followers?',
     confirm: 'Share',
     done: 'Shared with your followers.',
+  },
+  fold: {
+    fewer: 'Show fewer',
   },
   running: {
     none: 'Nobody has filed yet.',
@@ -773,6 +778,7 @@ export const office = {
   },
   lead: {
     payAndBenefits: '{{period}}, plus benefits',
+    payPeriod: 'Pay {{period}}',
     votesEstimated: 'Estimated from population',
     votesFromResult: 'From the last result',
     placeAndDate: '{{place}}, {{closes}}',

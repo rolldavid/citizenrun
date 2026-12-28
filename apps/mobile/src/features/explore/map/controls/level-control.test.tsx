@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
-import { color, level as levelColor, rule, size, space } from '@/ui/tokens';
+import { color, level as levelColor, size, space } from '@/ui/tokens';
 
 import { LEVEL_ORDER } from '../layer-ids';
 import type { MapLevel, MapPicture } from '../layer-ids';
@@ -52,10 +52,10 @@ function cell(level: MapPicture): HTMLElement {
   return screen.getByTestId(`explore.level-${level}`);
 }
 
-/** The box that draws a cell's fill and outline: the first element under the radio with a border. */
+/** The box that draws a cell's fill: the first element under the radio with round corners. */
 function boxOf(level: MapPicture): HTMLElement {
   const box = [...cell(level).querySelectorAll<HTMLElement>('*')].find(
-    (element) => element.style.borderTopWidth !== '',
+    (element) => element.style.borderTopLeftRadius !== '',
   );
   if (box === undefined) throw new Error(`the ${level} cell draws no box`);
   return box;
@@ -101,7 +101,21 @@ describe('LevelControl', () => {
     ]);
   });
 
-  it('marks the chosen level three ways: its tint, an outline in its color and the checked state', () => {
+  it('can be pressed 44 points high beside each other too, and is drawn no higher for it', () => {
+    draw();
+    const row = screen.getByTestId('explore.level-row');
+    const words = row.firstElementChild as HTMLElement;
+    const bar = screen.getByRole('radiogroup');
+    const [over, under] = [words.style.paddingTop, words.style.paddingBottom].map(parseFloat);
+    // What a press reaches is cut at the row's edge.
+    const pressed = parseFloat(boxOf('state').style.minHeight) + (over ?? 0) + (under ?? 0);
+    expect(pressed).toBeGreaterThanOrEqual(size.target);
+    const drawnHigh =
+      pressed + parseFloat(bar.style.marginTop) + parseFloat(bar.style.marginBottom);
+    expect(drawnHigh).toBe(size.segmented + 6);
+  });
+
+  it('marks the chosen level by its tint, with no outline, and the checked state', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { unmount } = renderWithProviders(
         <LevelControl
@@ -117,19 +131,15 @@ describe('LevelControl', () => {
       expect(chosen.style.backgroundColor).toBe(
         rgb(theme === 'light' ? tone.tintLight : tone.tintDark),
       );
-      expect(chosen.style.borderTopColor).toBe(rgb(theme === 'light' ? tone.light : tone.dark));
-      expect(chosen.style.borderTopWidth).toBe(`${String(rule.control)}px`);
+      expect(chosen.style.borderTopWidth).toBe('');
       expect(cell('state').getAttribute('aria-checked')).toBe('true');
-      // A level that is not chosen keeps the room of the outline, with nothing drawn in it.
       const rest = boxOf('county');
       expect(rest.style.backgroundColor).toBe('');
-      expect(rest.style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
-      expect(rest.style.borderTopWidth).toBe(`${String(rule.control)}px`);
       unmount();
     }
   });
 
-  it("marks All the same three ways, in no level's color", () => {
+  it("marks All the same way, in no level's color", () => {
     for (const theme of ['light', 'dark'] as const) {
       const { unmount } = renderWithProviders(
         <LevelControl
@@ -141,7 +151,7 @@ describe('LevelControl', () => {
         { theme },
       );
       expect(boxOf('all').style.backgroundColor).toBe(rgb(color[theme].well));
-      expect(boxOf('all').style.borderTopColor).toBe(rgb(color[theme].text));
+      expect(boxOf('all').style.borderTopWidth).toBe('');
       expect(cell('all').getAttribute('aria-checked')).toBe('true');
       for (const level of LEVEL_ORDER) {
         expect(cell(level).getAttribute('aria-checked')).toBe('false');

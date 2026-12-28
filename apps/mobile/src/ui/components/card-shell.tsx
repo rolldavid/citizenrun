@@ -1,3 +1,4 @@
+import { CANVAS } from '@citizenrun/cards';
 import { useRecyclingState } from '@shopify/flash-list';
 import { Children, isValidElement } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
@@ -49,6 +50,8 @@ export type CardShellProps = {
     | {
         kind: 'media';
         media: ReactElement;
+        /** The box's width over its height, where it is not the shared 4:5. */
+        ratio?: number;
         /** Told the page a carousel comes to show. */
         onPage?: (index: number) => void;
       };
@@ -120,11 +123,7 @@ const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
 const META_ALONE: ViewStyle = { paddingTop: space.x3 };
 const CARD: ViewStyle = { borderRadius: radius.card };
 // A post's media stands inside the card's edges, with corners of its own.
-const MEDIA: ViewStyle = {
-  aspectRatio: BOX_RATIO,
-  marginHorizontal: space.x2,
-  borderRadius: radius.row,
-};
+const MEDIA: ViewStyle = { marginHorizontal: space.x2, borderRadius: radius.row };
 // The box's link lies over its canvas, edge to edge.
 const OVER_BOX: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -134,18 +133,20 @@ type MediaBoxProps = {
   onDoubleTap: (() => void) | undefined;
   onOpen: (() => void) | undefined;
   onPage: ((index: number) => void) | undefined;
-  /** The card's width: the box stands inside its edges. */
+  /** The box's own width, and its width over its height. */
   width: number;
+  ratio: number;
   /** The card's own id: the box's press target is `<testID>-media`. */
   testID: string;
 };
 
 /**
- * The box of a post: its media on the well, inset from the card's edges, untouched, and no press target of its own. The media
- * hold controls, so the one target of the box is the layer each of them draws between its pictures
- * and its controls; the box tells that layer where a press goes and what a double tap does. A
- * double tap stamps the large heart over the media, the only shape that ever crosses a photo
- * (MO-like). The box is not cut to its edges: a carousel's pager buttons stand outside it.
+ * The box of a post: its media on the well, inset from the card's edges, untouched, and no press
+ * target of its own. It is as wide at every height of the window: the feed scrolls. The media hold
+ * controls, so the one target of the box is the layer each of them draws between its pictures and
+ * its controls; the box tells that layer where a press goes and what a double tap does. A double
+ * tap stamps the large heart over the media, the only shape that ever crosses a photo (MO-like).
+ * The box is not cut to its edges: a carousel's pager buttons stand outside it.
  */
 function MediaBox({
   media,
@@ -154,6 +155,7 @@ function MediaBox({
   onOpen,
   onPage,
   width,
+  ratio,
   testID,
 }: MediaBoxProps): JSX.Element {
   const theme = useTheme();
@@ -165,7 +167,7 @@ function MediaBox({
     onDoubleTap?.();
   };
   return (
-    <View style={[MEDIA, { width: width - 2 * space.x2, backgroundColor: theme.color.well }]}>
+    <View style={[MEDIA, { width, aspectRatio: ratio, backgroundColor: theme.color.well }]}>
       <MediaBoxContext
         value={{
           href: href ?? null,
@@ -173,6 +175,7 @@ function MediaBox({
           onOpen: onOpen ?? null,
           testID: `${testID}-media`,
           corner: radius.row,
+          ratio,
           ...(onPage === undefined ? {} : { onPage }),
         }}
       >
@@ -226,7 +229,13 @@ export function CardShell({
   // width from medium up. Its header and its meta rows keep the card's own padding.
   const width = layout.canvasWidth;
   const openTitle = header.onOpenTitle ?? onOpen;
-  const sides = space.cardPadding;
+  // Round a canvas they stand on the canvas's own margin where that is the wider of the two, so the
+  // drawing, the buttons and the words keep one edge.
+  const inset =
+    box.kind === 'media'
+      ? 0
+      : Math.max(0, Math.round((width * CANVAS.margin) / CANVAS.width) - space.cardPadding);
+  const sides = space.cardPadding + inset;
   const placed: ViewStyle = {
     width,
     marginHorizontal: layout.breakpoint === 'compact' ? space.feedGap : 0,
@@ -255,6 +264,7 @@ export function CardShell({
   const initialSide = initialed === null ? 0 : avatarSide(initialed.props.size);
   const drawnBox = (): JSX.Element => {
     if (box.kind === 'media') {
+      const ratio = box.ratio ?? BOX_RATIO;
       return (
         <MediaBox
           media={box.media}
@@ -262,7 +272,8 @@ export function CardShell({
           onDoubleTap={onDoubleTap}
           onOpen={onOpen}
           onPage={box.onPage}
-          width={width}
+          width={width - 2 * space.x2}
+          ratio={ratio}
           testID={testID}
         />
       );
@@ -326,7 +337,7 @@ export function CardShell({
             label={box.altText}
             feedback="none"
             hover="none"
-            radius={radius.none}
+            radius={radius.small}
             testID={`${testID}-box`}
           >
             {/* The link is as large as the box it lies over. */}
@@ -402,7 +413,11 @@ export function CardShell({
         )}
       </View>
       {drawnBox()}
-      {actions}
+      {inset === 0 || actions === null ? (
+        actions
+      ) : (
+        <View style={{ paddingHorizontal: inset }}>{actions}</View>
+      )}
       <View style={[META, actions === null ? META_ALONE : null, { paddingHorizontal: sides }]}>
         {meta}
       </View>

@@ -28,7 +28,6 @@ const ROW_TIGHT: ViewStyle = { alignItems: 'flex-start', gap: space.x2 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const WORDS_TIGHT: ViewStyle = { alignSelf: 'stretch' };
 const MORE: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
-const NONE: ViewStyle = { paddingVertical: space.x3 };
 
 type OpenContact = OfficeReadyData['onOpenContact'];
 
@@ -125,28 +124,19 @@ function Row({
  * are text to read and copy, with a button that calls or writes; a page has one that opens it; an
  * address and hours are text alone. The page a value was read on and the day it was checked are
  * one press away, said once where they are the same for all. A few rows stand open and one button
- * shows the rest. With nothing on file the block says so, once.
+ * shows the rest. With nothing on file there is no block: the page's last card says so.
  */
 export function OfficeContactPoints({
   data,
   contact,
   t,
   ctx,
-}: OfficeBlockProps & { contact: OfficeContact }): JSX.Element {
+}: OfficeBlockProps & { contact: OfficeContact }): JSX.Element | null {
   const [open, setOpen] = useState(false);
   const block = presentContact({ office: data.office, contact }, t, ctx);
   const title = t('office:contact.title');
   if (block === null || block.rows.length === 0) {
-    return (
-      <View testID={OFFICE_TEST_IDS.contact}>
-        <SectionHeader label={title} />
-        <View style={NONE}>
-          <Text role="body" testID={OFFICE_TEST_IDS.contactNotKnown}>
-            {t('office:contact.notKnown')}
-          </Text>
-        </View>
-      </View>
-    );
+    return null;
   }
   const { rows, first, source } = block;
   return (

@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useNudge } from '@/features/nudges';
 import type { NudgeViewModel } from '@/features/nudges';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetRunMoment } from '@/lib/run-request';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { getI18n } from '@/lib/i18n';
 import { setViewerPresence } from '@/lib/viewer';
@@ -22,6 +23,7 @@ import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { resetNudgeVisitForTests } from '@/test/nudges';
+import { finishCelebration, sayYes } from '@/test/run';
 import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
@@ -101,7 +103,6 @@ function runner(): RunOffice {
 async function settled(): Promise<void> {
   await waitFor(() => {
     expect(queryClient.get().isMutating()).toBe(0);
-    expect(runner().pendingOfficeId).toBeNull();
   });
   await act(async () => {
     await Promise.resolve();
@@ -139,6 +140,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetRunMoment();
   resetSessionPresence();
   setViewerPresence('unknown');
 });
@@ -262,6 +264,9 @@ describe('the office Run', () => {
     act(() => {
       runner().run(OFFICE, { openPlan: false });
     });
+    expect(await sayYes()).toEqual({ at: 'celebrating' });
+    expect(current().nudge).toBeNull();
+    finishCelebration();
     await waitFor(() => {
       expect(current().nudge?.id).toBe('after_run');
     });
@@ -273,6 +278,8 @@ describe('the office Run', () => {
     act(() => {
       runner().run(OFFICE, { openPlan: false });
     });
+    // Its plan opens at once: there is no new run to celebrate.
+    expect(await sayYes()).toBeNull();
     await waitFor(() => {
       expect(current().nudge?.id).toBe('after_run');
     });
@@ -284,6 +291,7 @@ describe('the office Run', () => {
     act(() => {
       runner().run(OFFICE, { openPlan: false });
     });
+    expect(await sayYes()).toEqual({ at: 'failed', reason: 'office_not_runnable' });
     await settled();
     expect(stub.requests.filter((request) => request.path === RUN_PATH)).toHaveLength(1);
     expect(current().nudge).toBeNull();
@@ -300,6 +308,9 @@ describe('the office Run', () => {
     act(() => {
       runner().run(OFFICE, { openPlan: false });
     });
+    expect(await sayYes()).toEqual({ at: 'celebrating' });
+    expect(current().nudge).toBeNull();
+    finishCelebration();
     await waitFor(() => {
       expect(current().nudge?.id).toBe('after_run');
     });

@@ -40,6 +40,8 @@ export type MediaBoxContextValue = {
   corner?: number;
   /** Where a carousel's pager buttons stand: beside the box (default), or on the media at its edges. */
   pagers?: 'outside' | 'inside';
+  /** The box's width over its height, where it is not the shared 4:5. */
+  ratio?: number;
   /** Told the page a carousel comes to show, so that dots outside the box can follow it. */
   onPage?: (index: number) => void;
 };
@@ -148,7 +150,9 @@ function Target({
         label={label}
         feedback="none"
         hover="none"
-        radius={corner}
+        // The ring stands inside the media, which cuts what leaves it, and is round where it is square.
+        radius={Math.max(corner, radius.small)}
+        ringInside={true}
         testID={testID}
         {...(href === undefined ? {} : { href })}
         {...(onPress === undefined ? {} : { onPress })}

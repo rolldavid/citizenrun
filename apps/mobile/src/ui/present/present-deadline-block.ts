@@ -16,6 +16,7 @@ import type { CardContext } from '@citizenrun/cards';
 
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
 
+import { COUNTED_DAYS } from './counted-days';
 import { sourceDomain, sourceLine } from './present-sources';
 import type { SourceProof } from './present-sources';
 
@@ -172,15 +173,19 @@ export function presentDeadlineBlock(
   const { window, proof } = input;
   const state = filingWindowState(window, ctx.now);
   const daysLeft = state.state === 'open' ? state.daysLeft : null;
+  const ahead = state.state === 'not_open' ? state.opensInDays : daysLeft;
+  const lines = linesOf(state.state, window, t, ctx);
+  // Too far ahead to count the days: the date the headline would count to is the headline.
+  const [date] = ahead !== null && ahead > COUNTED_DAYS ? lines : [];
   return {
     state: state.state,
     daysLeft,
-    headline: deadlineLabel(state, window.zone, t),
+    headline: date ?? deadlineLabel(state, window.zone, t),
     flagLabel:
       daysLeft !== null && daysLeft <= FLAG_FROM_DAYS
         ? t('common:deadline.flag', { count: daysLeft })
         : null,
-    lines: linesOf(state.state, window, t, ctx),
+    lines: date === undefined ? lines : lines.slice(1),
     source:
       state.state === 'unknown' || proof === null
         ? null

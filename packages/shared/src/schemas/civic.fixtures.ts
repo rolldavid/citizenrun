@@ -1175,6 +1175,7 @@ export const declarationViewFixture: DeclarationView = {
   id: DECLARATION_ID,
   office: officeSummaryFixture,
   electionId: ELECTION_ID,
+  electionDate: '2026-11-03',
   ballotLine: 'party:democratic',
   isPublic: true,
   nameInAlerts: false,
@@ -1193,6 +1194,7 @@ export const declarationViewFixture: DeclarationView = {
 export const declarationViewNullsFixture: DeclarationView = {
   ...declarationViewFixture,
   electionId: null,
+  electionDate: null,
   ballotLine: null,
   isPublic: false,
   announcedAt: null,

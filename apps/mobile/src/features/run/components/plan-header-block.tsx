@@ -1,21 +1,22 @@
 import { formatDate, sentOrNull } from '@citizenrun/shared';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { DeadlineBlock } from '@/ui/components/deadline-block';
 import { ElectionOfficeRow } from '@/ui/components/election-office-row';
-import { FactTile } from '@/ui/components/fact-tile';
-import { FactTiles } from '@/ui/components/fact-tiles';
 import { Icon } from '@/ui/components/icon';
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
+import { ROW_ROOM } from '@/ui/components/row-room';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
+import { WordSpace } from '@/ui/components/word-space';
 import { presentDeadlineBlock } from '@/ui/present';
 import { presentElectionOffice } from '@/ui/present/present-election-office';
 import { size, space } from '@/ui/tokens';
 
+import { KnownFacts } from './known-facts';
 import { planDeadline, presentTrackFacts } from './present-run-plan';
 import type { BlockProps } from './run-plan-parts';
 import { SheetSource } from './source-row';
@@ -23,33 +24,31 @@ import { SheetSource } from './source-row';
 type PlanHeaderBlockProps = BlockProps & {
   /** Opens the sources of the closing date. */
   onOpenDeadlineSources: () => void;
+  /** What to do now: it stands right under the office, over its deadline. */
+  nextStep?: ReactNode;
 };
 
+// The page cuts what is over its first line: the name's focus ring takes its room there.
+const UNDER_EDGE: ViewStyle = { paddingTop: ROW_ROOM.content.paddingVertical };
 const NOTICES: ViewStyle = { gap: space.x3, marginBottom: space.x6 };
-// The office's name is the link's whole target: never lower than the smallest one.
-const TITLE: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: space.x2,
-  minHeight: size.target,
-};
-const TITLE_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
-const PLACE: ViewStyle = { marginTop: space.x1 };
+// The office's name and its place are one target: never lower than the smallest one.
+const TITLE: ViewStyle = { minHeight: size.target, gap: space.x1 };
+const PLACE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
 const DEADLINE: ViewStyle = { marginTop: space.x4 };
-// Nearer to the caution it belongs to than to what follows.
-const ELECTION_OFFICE: ViewStyle = { marginTop: space.x2, marginBottom: space.x2 };
 const INCUMBENT: ViewStyle = { marginTop: space.x6 };
 
 /**
- * Blocks 1 and 2: what stands in the way of the plan, said first; then the office and its deadline
- * with its date, its confidence, its source and the caution; the election office it means; then the
- * dates of a holder's own track.
+ * Blocks 1 and 2: what stands in the way of the plan, said first; then the office, whose name and
+ * place are the way to its page, and the next step; then its deadline with its date, its confidence,
+ * its source, the caution and the election office it means, on one card; then the dates of a holder's
+ * own track.
  */
 export function PlanHeaderBlock({
   data,
   t,
   ctx,
   onOpenDeadlineSources,
+  nextStep = null,
 }: PlanHeaderBlockProps): JSX.Element {
   const { declaration, plan } = data;
   const ended = declaration.endedAt !== null || data.errorCode === 'declaration_ended';
@@ -125,7 +124,7 @@ export function PlanHeaderBlock({
   }
 
   return (
-    <View>
+    <View style={notices.length === 0 ? UNDER_EDGE : null}>
       {notices.length === 0 ? null : (
         <View style={NOTICES}>
           {notices.map((notice) => (
@@ -142,21 +141,24 @@ export function PlanHeaderBlock({
       <Link
         href={data.officeHref}
         variant="bare"
-        label={declaration.office.title}
+        label={t('common:ui.factTile.withCaption', {
+          name: declaration.office.title,
+          caption: declaration.office.jurisdiction.name,
+        })}
         testID="run.office-link"
       >
         <View style={TITLE}>
-          <View style={TITLE_WORDS}>
-            <Text role="title">{declaration.office.title}</Text>
+          <Text role="title">{declaration.office.title}</Text>
+          <WordSpace />
+          <View style={PLACE}>
+            <Text role="caption" tone="secondary">
+              {declaration.office.jurisdiction.name}
+            </Text>
+            <Icon name="chevronRight" size="small" tone="secondary" />
           </View>
-          <Icon name="chevronRight" size="medium" tone="secondary" />
         </View>
       </Link>
-      <View style={PLACE}>
-        <Text role="caption" tone="secondary">
-          {declaration.office.jurisdiction.name}
-        </Text>
-      </View>
+      {nextStep}
       {block === null ? null : (
         <View style={DEADLINE}>
           {/* A window nobody knows is headed by its field's name: the tag under it says it is not
@@ -164,34 +166,27 @@ export function PlanHeaderBlock({
           <DeadlineBlock
             {...block}
             headline={block.state === 'unknown' ? t('office:field.filingDeadline') : block.headline}
+            // Whom the plan's "your election office" means, said once and first.
+            office={
+              electionOffice === null ? null : (
+                <ElectionOfficeRow
+                  {...electionOffice}
+                  onOpenContact={data.onOpenContact}
+                  testID="run.election-office"
+                />
+              )
+            }
           />
-          {/* Whom the plan's "your election office" means, said once and first. */}
-          {electionOffice === null ? null : (
-            <View style={ELECTION_OFFICE}>
-              <ElectionOfficeRow
-                {...electionOffice}
-                onOpenContact={data.onOpenContact}
-                testID="run.election-office"
-              />
-            </View>
-          )}
         </View>
       )}
       {plan.incumbentTrack === null ? null : (
         <View style={INCUMBENT}>
           <SectionHeader label={t('run:track.incumbent')} level={3} />
-          <FactTiles>
-            {presentTrackFacts(plan.incumbentTrack, t, ctx).map((fact) => (
-              <FactTile
-                key={fact.key}
-                label={fact.label}
-                value={fact.value}
-                valueRole="heading"
-                line={null}
-                testID={`run.incumbent-${fact.key}`}
-              />
-            ))}
-          </FactTiles>
+          <KnownFacts
+            facts={presentTrackFacts(plan.incumbentTrack, t, ctx)}
+            idPrefix="run.incumbent"
+            t={t}
+          />
         </View>
       )}
     </View>

@@ -552,17 +552,23 @@ describe('GET /v1/search', () => {
       }
       const result = await search({ q: 'Fixture Standing Smith', type: 'person' });
       const named = result.items.flatMap((item) =>
-        item.kind === 'person' && item.person.id === person.id ? [item.office?.slug ?? null] : [],
+        item.kind === 'person' && item.person.id === person.id ? [item] : [],
       )[0];
-      return { named, slugs, held: held.slug };
+      return {
+        named: named?.office?.slug ?? null,
+        status: named?.officeStatus,
+        slugs,
+        held: held.slug,
+      };
     }
 
     it('the race they stand in now comes before a committee for a later year', async () => {
-      const { named, slugs } = await officeNamed([
+      const { named, status, slugs } = await officeNamed([
         { on: '2027-11-02' },
         { on: '2030-11-05', status: 'committee_registered' },
       ]);
       expect(named).toBe(slugs[0]);
+      expect(status).toBe('runs');
     });
 
     it('of two races the next one, and it comes before the seat they hold', async () => {
@@ -574,7 +580,7 @@ describe('GET /v1/search', () => {
     });
 
     it('the seat they hold comes before a committee, a race that was left and one that was held', async () => {
-      const { named, held } = await officeNamed(
+      const { named, status, held } = await officeNamed(
         [
           { on: '2030-11-05', status: 'committee_registered' },
           { on: '2027-11-02', status: 'withdrawn' },
@@ -583,14 +589,118 @@ describe('GET /v1/search', () => {
         true,
       );
       expect(named).toBe(held);
+      expect(status).toBe('holds');
     });
 
     it('with no race now and no seat, the race they last stood in', async () => {
-      const { named, slugs } = await officeNamed([
+      const { named, status, slugs } = await officeNamed([
         { on: '2022-11-08', status: 'lost' },
         { on: '2026-11-03', status: 'lost' },
       ]);
       expect(named).toBe(slugs[1]);
+      // They neither hold the office nor run for it.
+      expect(status).toBeNull();
+    });
+
+    /** The office and the status a search gives a person with these seats, each in its own office. */
+    async function seatNamed(
+      ...seats: readonly {
+        since?: string;
+        termEnd?: string;
+        termEndedOn?: string;
+        until?: string;
+        retired?: boolean;
+      }[]
+    ) {
+      const { db } = testApp.deps;
+      const person = await insertPerson(db, { name: 'Fixture Sitting Smith' });
+      const ids: string[] = [];
+      for (const { retired = false, ...seat } of seats) {
+        const office = await insertOffice(
+          db,
+          retired ? { retiredAt: new Date('2026-10-01T00:00:00.000Z') } : {},
+        );
+        await insertOfficeholder(db, { personId: person.id, officeId: office.id, ...seat });
+        ids.push(office.id);
+      }
+      const result = await search({ q: 'Fixture Sitting Smith', type: 'person' });
+      const [item] = result.items.flatMap((each) =>
+        each.kind === 'person' && each.person.id === person.id ? [each] : [],
+      );
+      return {
+        at: item?.office === null || item === undefined ? null : ids.indexOf(item.office.id),
+        status: item?.officeStatus,
+      };
+    }
+
+    it('nobody holds a seat that has an end, a term that ended or one whose last day has passed', async () => {
+      testApp.deps.clock.set(new Date('2026-12-27T17:00:00.000Z'));
+      expect(await seatNamed({ since: '2023-01-01', termEnd: '2027-01-01' })).toEqual({
+        at: 0,
+        status: 'holds',
+      });
+      // Given up: the seat names nobody.
+      expect(await seatNamed({ since: '2019-01-01', until: '2023-01-01' })).toEqual({
+        at: null,
+        status: null,
+      });
+      // Ended by law, and still named for a while as the last to hold it.
+      expect(await seatNamed({ since: '2022-12-12', termEndedOn: '2026-12-11' })).toEqual({
+        at: 0,
+        status: null,
+      });
+      // Run out, and nothing says that it ended.
+      expect(await seatNamed({ since: '2022-12-12', termEnd: '2026-12-11' })).toEqual({
+        at: 0,
+        status: null,
+      });
+      // A last day from before they took the seat is another term's.
+      expect(await seatNamed({ since: '2026-12-11', termEnd: '2026-12-10' })).toEqual({
+        at: 0,
+        status: 'holds',
+      });
+      expect(await seatNamed({ since: '2023-01-01', retired: true })).toEqual({
+        at: 0,
+        status: null,
+      });
+    });
+
+    it('who runs again for the seat they hold is named by it as its holder, and a challenger runs', async () => {
+      testApp.deps.clock.set(new Date('2026-12-27T17:00:00.000Z'));
+      const { db } = testApp.deps;
+      /** The status of people of one new seat, all in its next race, by the last day of their term. */
+      async function statusOf(termEnd: string | null, raceOn = 'seat'): Promise<unknown> {
+        const seat = await insertOffice(db);
+        const raced = raceOn === 'seat' ? seat : await insertOffice(db);
+        const race = await insertElection(db, { officeId: raced.id, electionDate: '2027-11-02' });
+        const person = await insertPerson(db, { name: 'Fixture Renewing Smith' });
+        await insertCandidacy(db, { personId: person.id, electionId: race.id, status: 'filed' });
+        if (termEnd !== null) {
+          const holding = { personId: person.id, officeId: seat.id, since: '2023-01-01', termEnd };
+          await insertOfficeholder(db, holding);
+        }
+        const result = await search({ q: 'Fixture Renewing Smith', type: 'person' });
+        const [item] = result.items.flatMap((each) =>
+          each.kind === 'person' && each.person.id === person.id ? [each] : [],
+        );
+        expect(item?.office?.id).toBe(raced.id);
+        return item?.officeStatus;
+      }
+      expect(await statusOf('2027-12-31')).toBe('holds');
+      expect(await statusOf(null)).toBe('runs');
+      // For another seat, or for one that their term has run out of.
+      expect(await statusOf('2027-12-31', 'other')).toBe('runs');
+      expect(await statusOf('2026-12-26')).toBe('runs');
+    });
+
+    it('a seat in its term comes before an earlier one whose last day has passed', async () => {
+      testApp.deps.clock.set(new Date('2026-12-27T17:00:00.000Z'));
+      expect(
+        await seatNamed(
+          { since: '2018-01-01', termEnd: '2022-01-01' },
+          { since: '2022-01-02', termEnd: '2028-01-01' },
+        ),
+      ).toEqual({ at: 1, status: 'holds' });
     });
 
     it('a race is stood in to the end of its day in the last place that votes', async () => {

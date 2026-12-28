@@ -1,4 +1,10 @@
-import { CardCanvas, illustrationFor } from '@citizenrun/cards';
+import {
+  CANVAS,
+  LandingCardCanvas,
+  illustrationFor,
+  landingCanvasHeight,
+  landingCardSteps,
+} from '@citizenrun/cards';
 import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -15,7 +21,7 @@ import { useFontsReady } from '@/ui/fonts';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { TILE_RATIO, Unread, useCanvasColors, useLandingText } from './landing-parts';
+import { Unread, useCanvasColors, useLandingText } from './landing-parts';
 import { presentLandingCard } from './landing-present';
 
 const CARD: ViewStyle = { borderRadius: radius.card };
@@ -24,11 +30,24 @@ const HEADER: ViewStyle = {
   alignItems: 'center',
   gap: space.x3,
   minHeight: size.cardHeaderMin,
-  paddingVertical: space.x2,
   paddingHorizontal: space.x4,
 };
+/**
+ * The header in the height the page keeps for it: its room is over the words, where the card's edge
+ * is, and the canvas under it brings its own. Its sides are the canvas's own margin.
+ */
+function headerOf(width: number): ViewStyle {
+  const side = Math.round((width * CANVAS.margin) / CANVAS.width);
+  return {
+    ...HEADER,
+    paddingTop: size.cardHeaderMin - size.officeTile.md,
+    paddingHorizontal: side,
+  };
+}
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const BARS: ViewStyle = { flex: 1, gap: space.x2 };
+/** A canvas without its empty room is lower than the shape that waits for it. */
+const CROP: ViewStyle = { overflow: 'hidden' };
 const OVER: ViewStyle = { position: 'absolute', top: 0, left: 0 };
 
 /**
@@ -41,8 +60,11 @@ export function LandingCard({ entry, width }: { entry: OfficeEntry; width: numbe
   const colors = useCanvasColors();
   const fontsReady = useFontsReady();
   const { office, href, actions } = entry;
-  const { page, line, place } = useMemo(() => presentLandingCard(office, t, ctx), [office, t, ctx]);
-  const box: ViewStyle = { width, height: width / TILE_RATIO };
+  const { model, alt, line, place } = useMemo(
+    () => presentLandingCard(office, t, ctx),
+    [office, t, ctx],
+  );
+  const box: ViewStyle = { width, height: landingCanvasHeight(width, landingCardSteps(model)) };
   return (
     <View
       role="group"
@@ -54,7 +76,7 @@ export function LandingCard({ entry, width }: { entry: OfficeEntry; width: numbe
       ]}
       testID="landing.card"
     >
-      <View style={HEADER}>
+      <View style={headerOf(width)}>
         <OfficeTile illustration={illustrationFor(office.officeTypeId)} size="md" />
         <View style={WORDS}>
           <Text role="label">{line}</Text>
@@ -66,18 +88,20 @@ export function LandingCard({ entry, width }: { entry: OfficeEntry; width: numbe
       <View>
         <Unread>
           {fontsReady ? (
-            <CardCanvas page={page} colors={colors} width={width} />
+            <LandingCardCanvas model={model} colors={colors} width={width} />
           ) : (
-            <Skeleton shape="canvas" />
+            <View style={[box, CROP]}>
+              <Skeleton shape="canvas" />
+            </View>
           )}
         </Unread>
         <View style={OVER}>
           <Pressable
             role="link"
             href={href}
-            label={page.alt}
+            label={alt}
             feedback="none"
-            radius={radius.none}
+            radius={radius.small}
             testID="landing.card-box"
           >
             <View style={box} />
@@ -111,14 +135,14 @@ export function LandingCardSkeleton({ width }: { width: number }): JSX.Element {
       ]}
       testID="landing.card-skeleton"
     >
-      <View style={HEADER}>
+      <View style={headerOf(width)}>
         <Skeleton shape="block" width={size.officeTile.md} height={size.officeTile.md} />
         <View style={BARS}>
           <Skeleton shape="block" width={width / 2} height={SKELETON_TEXT_BAR} />
           <Skeleton shape="block" width={width / 3} height={SKELETON_TEXT_BAR} />
         </View>
       </View>
-      <View style={{ width, height: width / TILE_RATIO }}>
+      <View style={[{ width, height: landingCanvasHeight(width, landingCardSteps(null)) }, CROP]}>
         <Skeleton shape="canvas" />
       </View>
       <View style={[HEADER, { minHeight: size.actionRow }]}>

@@ -245,10 +245,10 @@ function frameOf(cell: HTMLElement): HTMLElement {
 }
 
 /** The outline drawn over a cell under a pointer or with focus: a 2-point rule inside its box. */
-function outlinesIn(part: HTMLElement): HTMLElement[] {
+function outlinesIn(part: HTMLElement, width: number = rule.tab): HTMLElement[] {
   return [...part.querySelectorAll<HTMLElement>('*')].filter(
     (each) =>
-      each.style.position === 'absolute' && each.style.borderTopWidth === `${String(rule.tab)}px`,
+      each.style.position === 'absolute' && each.style.borderTopWidth === `${String(width)}px`,
   );
 }
 
@@ -670,6 +670,31 @@ describe('MediaGrid', () => {
     expect(inset()).toBeUndefined();
     // The window the cases after this one draw in.
     setViewport(1024, 768);
+  });
+
+  it('the focus ring stands inside a cell where the grid touches the edges of the window', () => {
+    /** How the cell that has the focus is ringed: inside it, over what it shows, or round it. */
+    const ringOf = (state: Parameters<typeof draw>[0], width: number): string => {
+      const [cell] = cellsOf(draw(state, width, {}, { focused: true }), state);
+      if (cell === undefined) throw new Error('the grid draws no cell');
+      if (outlinesIn(cell, rule.focus).length > 0) return 'inside';
+      const parts = [cell, ...cell.querySelectorAll<HTMLElement>('*')];
+      return parts.some((part) => part.style.outlineOffset === `${String(rule.focusGap)}px`)
+        ? 'round'
+        : 'none';
+    };
+    setViewport(390, 844);
+    expect(ringOf(STATES.explore, 390)).toBe('inside');
+    // One ring to a cell, and no line of the cell's own beside it.
+    for (const cell of cellsOf(screen.getByTestId(STATES.explore.testID), STATES.explore)) {
+      expect(outlinesIn(cell)).toHaveLength(0);
+      const rings = outlinesIn(cell, rule.focus);
+      expect(rings).toHaveLength(1);
+      expect(rings[0]?.style.borderTopColor).toBe(written(color.light.focusRing));
+    }
+    expect(ringOf(STATES.explore, 358)).toBe('round');
+    setViewport(1024, 768);
+    expect(ringOf(STATES.explore, 390)).toBe('round');
   });
 
   it('the hover outline', () => {

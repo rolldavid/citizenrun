@@ -9,7 +9,7 @@ import type {
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
-import type { PersonEntry } from '@/lib/view-models/common.types';
+import type { PersonEntry, PersonOffice } from '@/lib/view-models/common.types';
 import type { PartyFacts } from '@/lib/view-models/depth.types';
 
 import { presentPersonRow } from './present-person-row';
@@ -88,6 +88,34 @@ function candidacy(status: CandidacyView['status'], filedOn: string | null): Can
 }
 
 describe('presentPersonRow', () => {
+  it('a person alone has the line of the office they hold or run for, and none without one', () => {
+    const { office } = candidacy('filed', null);
+    const lineOf = (given?: PersonOffice | null) =>
+      presentPersonRow(
+        {
+          kind: 'person',
+          entry: entryOf(),
+          ...(given === undefined ? {} : { office: given }),
+          testID: 'probe.person',
+        },
+        t,
+        ctx,
+      );
+    expect(lineOf({ office, status: 'holds' }).line).toBe('County Treasurer · Fixture Wren County');
+    expect(lineOf({ office, status: 'runs' }).line).toBe(
+      'Running for County Treasurer · Fixture Wren County',
+    );
+    // A title that names its place says it once.
+    const mayor = { ...office, title: 'Mayor of Fixture Alder', jurisdictionName: 'Fixture Alder' };
+    expect(lineOf({ office: mayor, status: 'holds' }).line).toBe('Mayor of Fixture Alder');
+    expect(lineOf({ office: { ...office, jurisdictionName: '' }, status: 'holds' }).line).toBe(
+      'County Treasurer',
+    );
+    for (const none of [undefined, null]) {
+      expect(lineOf(none)).toMatchObject({ line: null, tags: [], note: null, tag: null });
+    }
+  });
+
   it('holder in a partisan office', () => {
     expect(
       presentPersonRow(

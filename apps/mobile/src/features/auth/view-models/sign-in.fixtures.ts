@@ -1,4 +1,4 @@
-import { STATE_CODES } from '@citizenrun/shared';
+import { STATE_CODES, size } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -25,6 +25,8 @@ export const signInMethods = {
   appleButton: FIXTURE_APPLE_BUTTON,
   googleButton: FIXTURE_GOOGLE_BUTTON,
   providersDrawn: true,
+  providersRoom: { apple: size.target, google: size.target },
+  onlyEmail: false,
   notice: null,
   legalLinks: {
     terms: 'https://example.test/terms',
@@ -44,6 +46,8 @@ export const signInMethodsEmailOnly = {
   ...signInMethods,
   appleButton: null,
   googleButton: null,
+  providersRoom: { apple: 0, google: 0 },
+  onlyEmail: true,
 } satisfies SignInViewModel;
 
 export const signInMethodsBusy = {
@@ -70,6 +74,7 @@ export const signInMethodsSignupsClosed = {
 export const signInMethodsNoApple = {
   ...signInMethods,
   appleButton: null,
+  providersRoom: { apple: 0, google: size.target },
 } satisfies SignInViewModel;
 
 /** Email was chosen in the sign-up prompt: its field has the focus, and the page it came from is behind. */

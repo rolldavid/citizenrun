@@ -15,7 +15,7 @@ import type { OwnProfileTab } from '../view-models/own-profile.types';
 
 import type { CandidacyTag } from './candidacy-status';
 import { presentUserStats, STAT_TEST_IDS, USER_HEADER_TEST_ID } from './present-user-header';
-import { CenteredTabs } from './profile-tabs';
+import { ProfileTabsRow } from './profile-tabs';
 import { RunningChip } from './running-chip';
 
 /** The translate function of the header's parts, as a presenter takes it, and the language. */
@@ -95,15 +95,19 @@ export function OwnProfileHeader({
           fullWidth={compact}
           testID="profile.edit"
         />,
-        <Button
-          key="settings"
-          variant="secondary"
-          icon="settings"
-          label={t('profile:own.settings')}
-          href={settingsHref}
-          fullWidth={compact}
-          testID="profile.settings"
-        />,
+        // On a phone the gear of the bar over the header is the way into settings.
+        ...(compact
+          ? []
+          : [
+              <Button
+                key="settings"
+                variant="secondary"
+                icon="settings"
+                label={t('profile:own.settings')}
+                href={settingsHref}
+                testID="profile.settings"
+              />,
+            ]),
       ]}
       chip={
         running === undefined ? null : (
@@ -123,7 +127,7 @@ export type OwnProfileTabsProps = {
   onChange: (tab: OwnProfileTab) => void;
 };
 
-/** The profile's sections as C-Tabs in the middle of the page: one word a tab, in the view-model's order. */
+/** The profile's sections as C-Tabs: one word a tab, in the view-model's order. */
 export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps): JSX.Element {
   const { t } = useHeaderT();
   const words = tabs.flatMap((id): TabsProps['tabs'][number][] => {
@@ -139,7 +143,7 @@ export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps):
     }
   });
   return (
-    <CenteredTabs>
+    <ProfileTabsRow>
       <Tabs
         tabs={words}
         active={active}
@@ -150,6 +154,6 @@ export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps):
         label={t('profile:tabs.label')}
         testID="profile.tab"
       />
-    </CenteredTabs>
+    </ProfileTabsRow>
   );
 }

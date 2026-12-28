@@ -82,6 +82,7 @@ export const links: Links = {
   },
   reloadOnce: () => false,
   loadAgain: () => false,
+  hasFinePointer: () => false,
   keysSupported: false,
   subscribeKeyDown: () => () => undefined,
   fontsReady: () => Promise.resolve(true), // the faces are in the binary
@@ -117,6 +118,13 @@ export const links: Links = {
     const url = getLinkingURL();
     // The development build's launcher opens the app with a link of its own.
     return url === null || url.includes('expo-development-client') ? null : url;
+  },
+  // The code is in the binary, so nothing is saved by leaving it out.
+  whenQuiet: (work) => {
+    const wait = requestIdleCallback(work);
+    return () => {
+      cancelIdleCallback(wait);
+    };
   },
   keepPlace: (path, route) => {
     screenRestart?.keepPlace(createURL(path), route);

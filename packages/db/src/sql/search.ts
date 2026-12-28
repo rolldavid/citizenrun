@@ -1,11 +1,12 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { SEARCH_MAX_OFFICES, normalizeQuery } from '@citizenrun/shared';
+import { SEARCH_MAX_OFFICES, nameForms, normalizeQuery } from '@citizenrun/shared';
 import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
 import { NATION_SCOPE, titleWordsSql } from '../schema/civic.ts';
+import { holdsNowSql } from './holds-now.ts';
 import { personalImpactSql } from './impact.ts';
 import { NATION_STATE, SEARCH_HITS, searchNames, typedSql } from './office-names.ts';
 import type { SearchHits } from './office-names.ts';
@@ -399,16 +400,19 @@ export async function powerOffices(
 /**
  * `exact`: the office's whole title is the text, letter case and punctuation aside. `guessed`: it was
  * found by a corrected word or by some of the words, so an office that holds a power goes before it.
+ * `holds`: it holds every word of the text as typed, the state it names aside.
  * `inState`: it is what the text asks for in the state it names, or like it, or in a place called by
  * the state's name; `placed`: that name is the whole name of the place. `titled`: its title holds
- * every word of the text, the state aside.
+ * every word of the text, the state aside. `name`: its title and its place, for `nameMatch`.
  */
 export type NameOfficeRow = {
   officeId: string;
+  name: string;
   state: string;
   score: number;
   exact: boolean;
   guessed: boolean;
+  holds: boolean;
   inState: boolean;
   placed: boolean;
   titled: boolean;
@@ -470,10 +474,12 @@ export async function nameOffices(
   const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most), TEXT_READS);
   return rows.map((row) => ({
     officeId: row.id,
+    name: `${row.title} ${row.place}`,
     state: row.state,
     score: toNumber(row.score),
     exact: normalizeQuery(row.title) === normalized,
     guessed: row.guessed,
+    holds: row.holds,
     inState: row.in_state || row.near_state,
     placed: row.placed,
     titled: row.titled,
@@ -499,22 +505,43 @@ where o.id = any(${sql.param(officeIds)}::uuid[]) and ${titleWordsSql(sql`o.sear
 }
 
 /**
- * L-search-name-sql, people: at most 20 by trigram similarity of the name, best first, then by id;
- * retired, merged and roster-only people left out. The statement selects `id` and `score`; the
- * similarity threshold stays at its default (0.3).
+ * L-search-name-sql, people: at most 20, best first; retired, merged and roster-only people left out.
+ * First those whose name is the text, or, when the text has more than two words, stands whole in it
+ * beside a title or a place; then by trigram similarity of the name, initials joined or apart. Of the
+ * people so named with the same likeness, those who hold an office at `now` come first; then by id.
+ * The statement selects `id`, `name` and `score`; the similarity threshold stays at its default (0.3).
  */
-/** The least similarity at which a name that shares no word with the text is no guess: "jon smit". */
-const PERSON_LIKE = 0.5;
-
-export function searchPeopleSql(normalized: string): SQL {
-  // index: people_name_trgm
+export function searchPeopleSql(normalized: string, now: Date): SQL {
+  const forms = nameForms(normalized);
+  const bestOf = (score: (form: string) => SQL): SQL =>
+    forms.length === 1 ? score(normalized) : sql`greatest(${sql.join(forms.map(score), sql`, `)})`;
+  const like = sql.join(
+    forms.map((form) => sql`p.name % ${form}`),
+    sql` or `,
+  );
+  // A name of two words that stands in a text of two is the text.
+  const within =
+    normalized.split(' ').length > 2
+      ? sql`position(' ' in p.name) > 0
+         and ${bestOf((form) => sql`word_similarity(p.name, ${form})`)} >= 1`
+      : sql`false`;
+  // index: people_name_trgm; officeholders_person, offices_pkey, jurisdictions_pkey for the people named
   return sql`-- L-search-name-sql, people. $1 text = normalized query
-select p.id, similarity(p.name, ${normalized}) as score,
-       similarity(p.name, ${normalized}) < ${PERSON_LIKE}::real
-       and not string_to_array(lower(p.name), ' ') && array_remove(string_to_array(${normalized}, ' '), '') as guessed
-from people p
-where p.name % ${normalized} and p.retired_at is null and p.merged_into is null and not p.roster_only   -- people_name_trgm
-order by score desc, p.id
+select n.id, n.name, n.score from (
+  select p.id, p.name, ${bestOf((form) => sql`similarity(p.name, ${form})`)} as score,
+         ${within} as within
+  from people p
+  where (${like}) and p.retired_at is null and p.merged_into is null and not p.roster_only   -- people_name_trgm
+  offset 0   -- each likeness is worked out once
+) n
+order by (n.score >= 1 or n.within) desc, n.score desc,
+         case when n.score >= 1 or n.within then exists (
+           select from officeholders oh
+           join offices o on o.id = oh.office_id
+           join jurisdictions j on j.id = o.jurisdiction_id
+           where oh.person_id = n.id and ${holdsNowSql('oh', 'o', 'j', now)}
+           offset 0   -- asked for each of those people; without it every holding may be read into a hash
+         ) else false end desc, n.id
 limit 20`;
 }
 

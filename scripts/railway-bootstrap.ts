@@ -65,7 +65,8 @@ type RotateKey =
   | 'GEO_API_KEY'
   | 'RESEND_WEBHOOK_SECRET'
   | 'EXPO_ACCESS_TOKEN'
-  | 'ANTHROPIC_API_KEY';
+  | 'ANTHROPIC_API_KEY'
+  | 'ANTHROPIC_API_KEY_2';
 
 export type BootstrapArgs = {
   env: EnvName;
@@ -105,6 +106,7 @@ const ROTATE_KEYS: readonly RotateKey[] = [
   'RESEND_WEBHOOK_SECRET',
   'EXPO_ACCESS_TOKEN',
   'ANTHROPIC_API_KEY',
+  'ANTHROPIC_API_KEY_2',
 ];
 
 function isStepName(value: string): value is StepName {
@@ -209,6 +211,9 @@ const INPUT_KEY_ROWS = {
   // Copied to the GitHub staging Environment only, never to a Railway service (step 12).
   ANTHROPIC_PIPELINE_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
   ANTHROPIC_SCREENING_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
+  // The optional second key of each place (D-1155).
+  ANTHROPIC_PIPELINE_API_KEY_2: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
+  ANTHROPIC_SCREENING_API_KEY_2: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
   RESEND_WEBHOOK_SECRET: { ownerInput: 'OI-resend-webhook', setByThisVersion: true },
   EXPO_ACCESS_TOKEN: { ownerInput: 'OI-expo-push', setByThisVersion: true },
   ANDROID_CERT_FINGERPRINTS: { ownerInput: 'OI-play-fingerprint', setByThisVersion: true },
@@ -338,6 +343,11 @@ export const InputsFileSchema = z
     ANTHROPIC_PIPELINE_API_KEY: oneLine.optional(),
     // Printable, no space, as the worker reads it; set on the worker as ANTHROPIC_API_KEY (D-283).
     ANTHROPIC_SCREENING_API_KEY: z
+      .string()
+      .regex(/^[\x21-\x7E]{20,512}$/)
+      .optional(),
+    ANTHROPIC_PIPELINE_API_KEY_2: oneLine.optional(),
+    ANTHROPIC_SCREENING_API_KEY_2: z
       .string()
       .regex(/^[\x21-\x7E]{20,512}$/)
       .optional(),
@@ -708,6 +718,15 @@ export const OWNER_VALUE_TARGETS = [
     ownerInputs: ['OI-anthropic-workspaces'],
   },
   {
+    // The optional second key, asked when the other one is refused for money (D-1155).
+    variable: 'ANTHROPIC_API_KEY_2',
+    services: ['worker'],
+    source: 'ANTHROPIC_SCREENING_API_KEY_2',
+    from: 'value',
+    sealed: true,
+    ownerInputs: ['OI-anthropic-workspaces'],
+  },
+  {
     // The link files and the go host (D-166); the web build reads the store pair by reference.
     variable: 'ANDROID_CERT_FINGERPRINTS',
     services: ['api'],
@@ -870,8 +889,21 @@ export function reusedStagingValues(
 
 /** Everything step 12 writes to the `production` GitHub Environment, by name (OPS-gh-secrets). */
 export const PRODUCTION_GITHUB_VALUES = {
-  secrets: ['RAILWAY_TOKEN_PRODUCTION', 'DATA_ACCESS_KEY_ID', 'DATA_SECRET_ACCESS_KEY'],
-  variables: ['DATA_BUCKET', 'DATA_ENDPOINT', 'DATA_REGION'],
+  secrets: [
+    'RAILWAY_TOKEN_PRODUCTION',
+    'DATA_ACCESS_KEY_ID',
+    'DATA_SECRET_ACCESS_KEY',
+    'HOME_DATA_ACCESS_KEY_ID',
+    'HOME_DATA_SECRET_ACCESS_KEY',
+  ],
+  variables: [
+    'DATA_BUCKET',
+    'DATA_ENDPOINT',
+    'DATA_REGION',
+    'HOME_DATA_BUCKET',
+    'HOME_DATA_ENDPOINT',
+    'HOME_DATA_REGION',
+  ],
 } as const;
 
 /**
@@ -895,22 +927,34 @@ export function generatedSecretsPath(env: RailwayEnvironment, home: string, slug
 
 /**
  * The environments whose `data` bucket values step 12 copies into their GitHub Environment, for
- * the pipeline workflows (D-133). Each run copies its own environment's values only.
+ * the pipeline workflows (D-133). Each run copies its own environment's values; a production run
+ * also copies the home's (HOME_DATA_COPIES).
  */
 export const DATA_COPY_ENVIRONMENTS = ['staging', 'production'] as const;
 
+type DataCopy = { name: string; kind: 'variable' | 'secret'; value: keyof BucketCredentials };
+
 /** The `data` bucket values step 12 copies: plain variables first, then the two keys as secrets. */
-const DATA_COPIES: readonly {
-  name: string;
-  kind: 'variable' | 'secret';
-  value: keyof BucketCredentials;
-}[] = [
+const DATA_COPIES: readonly DataCopy[] = [
   { name: 'DATA_BUCKET', kind: 'variable', value: 'bucket' },
   { name: 'DATA_ENDPOINT', kind: 'variable', value: 'endpoint' },
   { name: 'DATA_REGION', kind: 'variable', value: 'region' },
   { name: 'DATA_ACCESS_KEY_ID', kind: 'secret', value: 'accessKeyId' },
   { name: 'DATA_SECRET_ACCESS_KEY', kind: 'secret', value: 'secretAccessKey' },
 ];
+
+/** The environment whose `data` bucket is the pipeline's home (PIPE-bucket-layout). */
+const HOME_ENVIRONMENT = 'staging';
+
+/**
+ * The home bucket's values, for production's GitHub Environment only: its promote jobs read the
+ * finished edition there, and its pull jobs write production's report exports into it
+ * (PIPE-promote). Railway has one read-write key pair for each bucket and environment.
+ */
+const HOME_DATA_COPIES: readonly DataCopy[] = DATA_COPIES.map((copy) => ({
+  ...copy,
+  name: `HOME_${copy.name}`,
+}));
 
 /** Fields OPS-check-iac-fields moved out of railway.ts; step 10 sets each with the CLI. */
 export const IAC_FIELD_FALLBACKS: readonly { service: string; path: string; value: string }[] = [];
@@ -967,6 +1011,8 @@ type Ctx = {
   tokenSetInRun: boolean;
   /** Step 12 set the five `data` values in the GitHub Environment in this run. */
   dataValuesSet: boolean;
+  /** Step 12 set the five values of the pipeline's home in production's GitHub Environment. */
+  homeValuesSet: boolean;
   /** Step 12 found no `GOOGLE_SERVICES_JSON` secret in the staging GitHub Environment. */
   firebaseSecretAbsent: boolean;
   /** The staging values of step 12 the GitHub Environment holds after this run, by name. */
@@ -1064,15 +1110,21 @@ function spawnTool(
   });
 }
 
+// The names of staging's GitHub variables, without a value.
+const STAGING_VARIABLE_NAMES = ['variable', 'list', '--env', 'staging', '--json', 'name'] as const;
+
 /**
  * The only commands a dry run runs: they change nothing on Railway or GitHub and return no value.
- * The link changes only this machine's CLI link, and the environment list lets the dry run take
- * the branch a real run would.
+ * The link changes only this machine's CLI link, and the environment list and the names of
+ * staging's variables let the dry run take the branch a real run would.
  */
 function runsInDryRun(tool: Tool, args: readonly string[]): boolean {
   const [first, second] = args;
   if (tool === 'gh') {
-    return args.length === 2 && first === 'auth' && second === 'status';
+    return (
+      (args.length === 2 && first === 'auth' && second === 'status') ||
+      args.join(' ') === STAGING_VARIABLE_NAMES.join(' ')
+    );
   }
   return (
     (args.length === 1 && (first === '--version' || first === 'whoami')) ||
@@ -2201,6 +2253,42 @@ function ownerValue(ctx: Ctx, row: OwnerValueRow): string | null {
   }
 }
 
+/** The worker's monthly screening budget in US dollars where Railway holds none yet (D-283, PC9-41). */
+export const WORKER_AI_BUDGET_USD = { staging: '1', production: '8' } as const satisfies Record<
+  RailwayEnvironment,
+  string
+>;
+/** The worker asks its second key first, so the pipeline and the worker do not empty one key together. */
+export const WORKER_AI_KEY_ORDER = '2,1';
+
+/**
+ * Sets a variable of the worker that Railway does not hold yet. A value that is there is a person's
+ * choice and stays, whatever it is: no flag replaces it.
+ */
+async function setWhereAbsent(
+  ctx: Ctx,
+  out: StepPrinter,
+  worker: VariableList,
+  name: 'AI_BUDGET_USD' | 'AI_KEY_ORDER',
+  value: string,
+  condition = '',
+): Promise<boolean> {
+  if (ctx.args.dryRun) {
+    // A dry run does not read Railway's variables, so it cannot say which case it is.
+    out.line('skip', `dry-run: ${name} on worker is set only where it is absent${condition}`);
+    return true;
+  }
+  if (worker.has(name)) {
+    out.line('skip', `${name} on worker is kept`);
+    return true;
+  }
+  if (!(await setVariable(ctx, out, 'worker', name, value))) {
+    return false;
+  }
+  out.line('ok', `set ${name} on worker`);
+  return true;
+}
+
 async function stepOwnerValues(ctx: Ctx, out: StepPrinter): Promise<void> {
   const lists = new Map<string, VariableList>();
   for (const row of OWNER_VALUE_TARGETS) {
@@ -2250,6 +2338,24 @@ async function stepOwnerValues(ctx: Ctx, out: StepPrinter): Promise<void> {
         out.line('owner-check', `seal ${service}/${row.variable}`);
       }
     }
+  }
+  const worker = lists.get('worker') ?? (await readVariables(ctx, out, 'worker'));
+  if (worker === null) {
+    return;
+  }
+  const budget = WORKER_AI_BUDGET_USD[ctx.args.env];
+  if (!(await setWhereAbsent(ctx, out, worker, 'AI_BUDGET_USD', budget))) {
+    return;
+  }
+  // The order means something only with a second key, which may be on Railway alone: a dry run
+  // cannot see that and states the condition.
+  if (
+    ctx.args.dryRun ||
+    ctx.inputs.ANTHROPIC_SCREENING_API_KEY_2 !== undefined ||
+    worker.has('ANTHROPIC_API_KEY_2')
+  ) {
+    const condition = ' and a second key is there';
+    await setWhereAbsent(ctx, out, worker, 'AI_KEY_ORDER', WORKER_AI_KEY_ORDER, condition);
   }
 }
 
@@ -2575,9 +2681,22 @@ const UsageLimitStatus = z.looseObject({
   agentUsage: z.looseObject({ hardLimitCents: z.number().nullable() }),
 });
 
+/** The Railway workspace's hard monthly spending limit in US dollars (D-027). */
+export const WORKSPACE_HARD_LIMIT_USD = 150;
+
 async function stepUsageLimits(ctx: Ctx, out: StepPrinter): Promise<void> {
   const commands = [
-    ['usage', 'limit', 'set', '--target', 'workspace', '--soft', '80', '--hard', '110'],
+    [
+      'usage',
+      'limit',
+      'set',
+      '--target',
+      'workspace',
+      '--soft',
+      '80',
+      '--hard',
+      String(WORKSPACE_HARD_LIMIT_USD),
+    ],
     ['usage', 'limit', 'set', '--target', 'agent', '--hard', '0'],
   ];
   for (const args of commands) {
@@ -2602,14 +2721,17 @@ async function stepUsageLimits(ctx: Ctx, out: StepPrinter): Promise<void> {
   const workspace = limits.workspaceUsage?.usageLimit ?? null;
   if (
     workspace?.softLimit !== 80 ||
-    workspace.hardLimit !== 110 ||
+    workspace.hardLimit !== WORKSPACE_HARD_LIMIT_USD ||
     limits.agentUsage.hardLimitCents !== 0
   ) {
-    out.line('fail', 'usage limit status does not show 80, 110 and the agent limit 0');
+    out.line(
+      'fail',
+      `usage limit status does not show 80, ${String(WORKSPACE_HARD_LIMIT_USD)} and the agent limit 0`,
+    );
     return;
   }
   ctx.limitsVerified = true;
-  out.line('ok', 'workspace soft 80 and hard 110, agent hard 0');
+  out.line('ok', `workspace soft 80 and hard ${String(WORKSPACE_HARD_LIMIT_USD)}, agent hard 0`);
 }
 
 async function stepServiceConfigFallbacks(ctx: Ctx, out: StepPrinter): Promise<void> {
@@ -2716,7 +2838,7 @@ async function setProjectToken(ctx: Ctx, out: StepPrinter): Promise<boolean> {
 }
 
 /** The `data` values step 12 copies for an environment; production's are named by PRODUCTION_GITHUB_VALUES. */
-function dataCopies(env: EnvName): typeof DATA_COPIES {
+function dataCopies(env: EnvName): readonly DataCopy[] {
   if (env !== 'production') {
     return DATA_COPIES;
   }
@@ -2727,8 +2849,34 @@ function dataCopies(env: EnvName): typeof DATA_COPIES {
   return DATA_COPIES.filter((copy) => allowed[copy.kind].includes(copy.name));
 }
 
-// The `data` bucket's values into the run's own GitHub Environment, each on standard input; false
-// on failure.
+// One bucket's values into the run's own GitHub Environment, each on standard input; false on
+// failure. A dry run has no credentials to pass on: it prints the commands.
+async function writeCopies(
+  ctx: Ctx,
+  out: StepPrinter,
+  copies: readonly DataCopy[],
+  credentials: BucketCredentials | null,
+): Promise<boolean> {
+  const env = ctx.args.env;
+  for (const copy of copies) {
+    const set = await cli(ctx, 'gh', [copy.kind, 'set', copy.name, '--env', env], {
+      stdin: credentials === null ? '' : credentials[copy.value],
+      mutating: true,
+    });
+    if (set.code !== 0) {
+      out.line('fail', `gh ${copy.kind} set ${copy.name}: exit ${String(set.code)}`);
+      return false;
+    }
+  }
+  const names = copies.map((copy) => copy.name).join(', ');
+  out.line(
+    ctx.args.dryRun ? 'skip' : 'ok',
+    ctx.args.dryRun ? `dry-run: ${names} not set` : `${names} set in the GitHub Environment ${env}`,
+  );
+  return true;
+}
+
+// The run's own `data` bucket into its GitHub Environment; false on failure.
 async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
   const env = ctx.args.env;
   if (!isDataCopyEnvironment(env)) {
@@ -2755,24 +2903,42 @@ async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
       return false;
     }
   }
-  const copies = dataCopies(env);
-  for (const copy of copies) {
-    const set = await cli(ctx, 'gh', [copy.kind, 'set', copy.name, '--env', env], {
-      stdin: credentials === null ? '' : credentials[copy.value],
-      mutating: true,
-    });
-    if (set.code !== 0) {
-      out.line('fail', `gh ${copy.kind} set ${copy.name}: exit ${String(set.code)}`);
-      return false;
-    }
+  if (!(await writeCopies(ctx, out, dataCopies(env), credentials))) {
+    return false;
   }
-  const names = copies.map((copy) => copy.name).join(', ');
-  if (ctx.args.dryRun) {
-    out.line('skip', `dry-run: ${names} not set`);
+  ctx.dataValuesSet = !ctx.args.dryRun;
+  return true;
+}
+
+// The pipeline's home bucket into production's GitHub Environment; false when a write failed. A
+// home that cannot be read is left open: nothing is written, and the rest of the run goes on.
+async function copyHomeDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
+  if (ctx.args.env !== 'production') {
     return true;
   }
-  ctx.dataValuesSet = true;
-  out.line('ok', `${names} set in the GitHub Environment ${env}`);
+  const result = await cli(
+    ctx,
+    'railway',
+    ['bucket', 'credentials', '-b', 'data', '-e', HOME_ENVIRONMENT, '--json'],
+    { mutating: false },
+  );
+  const credentials = ctx.args.dryRun || result.code !== 0 ? null : toCredentials(result.stdout);
+  if (credentials === null && !ctx.args.dryRun) {
+    const reason = result.code === 0 ? 'unexpected output' : `exit ${String(result.code)}`;
+    const names = HOME_DATA_COPIES.map((copy) => copy.name).join(', ');
+    out.line(
+      'owner-check',
+      `${names} not set, production's jobs cannot reach the pipeline's home: bucket credentials -b data -e ${HOME_ENVIRONMENT}: ${reason}`,
+    );
+    const note = `when the data bucket of ${HOME_ENVIRONMENT} can be read, run: ${bootstrapCommand(ctx, 'tokens')}, then: ${bootstrapCommand(ctx, 'redeploy')}`;
+    // With the token set, the note so far names step 13 alone, which would now only wait.
+    ctx.nextNote = ctx.nextNote === null || ctx.tokenSetInRun ? note : `${ctx.nextNote}; ${note}`;
+    return true;
+  }
+  if (!(await writeCopies(ctx, out, HOME_DATA_COPIES, credentials))) {
+    return false;
+  }
+  ctx.homeValuesSet = !ctx.args.dryRun;
   return true;
 }
 
@@ -2805,9 +2971,18 @@ async function copyFecKey(ctx: Ctx, out: StepPrinter): Promise<void> {
 /** The `labels` sub-cap of the pipeline's AI budget, in US dollars a month (PIPE-ai-label). */
 export const AI_LABELS_BUDGET_USD = '5';
 
-// The labels sub-cap into staging's GitHub Environment only, on standard input (OPS-gh-secrets).
-async function setLabelsBudget(ctx: Ctx, out: StepPrinter): Promise<void> {
+// The labels sub-cap into staging's GitHub Environment only, on standard input (OPS-gh-secrets);
+// one that is set is kept.
+async function setLabelsBudget(
+  ctx: Ctx,
+  out: StepPrinter,
+  current: StagingVariables,
+): Promise<void> {
   if (ctx.args.env !== 'staging') {
+    return;
+  }
+  if (current.has('AI_LABELS_BUDGET_USD')) {
+    out.line('skip', 'AI_LABELS_BUDGET_USD is kept');
     return;
   }
   const result = await cli(
@@ -3013,12 +3188,13 @@ async function reportFirebaseSecret(ctx: Ctx, out: StepPrinter): Promise<void> {
   }
 }
 
-/** The pipeline workflows' monthly AI budget in US dollars (OPS-gh-secrets). */
+/** The pipeline workflows' monthly AI budget in US dollars where GitHub holds none (OPS-gh-secrets). */
 export const AI_BUDGET_USD = '42';
 
 /** The values step 12 copies to the GitHub staging Environment for the AI and perf workflows. */
 export const STAGING_GITHUB_NAMES = [
   'ANTHROPIC_API_KEY',
+  'ANTHROPIC_API_KEY_2',
   'AI_BUDGET_USD',
   'PERF_REVIEW_CODE',
   'PERF_BASE_URL',
@@ -3026,6 +3202,31 @@ export const STAGING_GITHUB_NAMES = [
 type StagingGithubName = (typeof STAGING_GITHUB_NAMES)[number];
 
 const VariableValues = z.array(z.looseObject({ name: z.string(), value: z.string().optional() }));
+/** The variables of staging's GitHub Environment; a dry run knows their names alone. */
+type StagingVariables = ReadonlyMap<string, string | null>;
+
+/**
+ * Reads staging's variables, or answers null after a `fail` line. A dry run reads the names, which
+ * tells it what a real run keeps; where it cannot, it takes every variable as unset and says so.
+ */
+async function readStagingVariables(ctx: Ctx, out: StepPrinter): Promise<StagingVariables | null> {
+  const args = ctx.args.dryRun
+    ? STAGING_VARIABLE_NAMES
+    : ['variable', 'list', '--env', 'staging', '--json', 'name,value'];
+  const listed = await cli(ctx, 'gh', args, { mutating: false });
+  const entries = listed.code === 0 ? parseJson(VariableValues, listed.stdout) : null;
+  if (entries === null) {
+    const reason = listed.code === 0 ? 'unexpected output' : `exit ${String(listed.code)}`;
+    const line = `gh variable list --env staging: ${reason}`;
+    if (ctx.args.dryRun) {
+      out.line('skip', `dry-run: ${line}; every variable is taken as unset`);
+      return new Map();
+    }
+    out.line('fail', line);
+    return null;
+  }
+  return new Map(entries.map((entry) => [entry.name, entry.value ?? null]));
+}
 
 // A secret cannot be read back, so it is set on every run that has its value, on standard input.
 async function setStagingSecret(
@@ -3057,14 +3258,20 @@ async function setStagingSecret(
   return true;
 }
 
-// A variable is set only when the Environment does not already hold the same value.
+// A variable is set only when the Environment does not already hold the same value. A budget is set
+// only when it holds none, so that one that is there stays (D-1155).
 async function setStagingVariable(
   ctx: Ctx,
   out: StepPrinter,
-  current: ReadonlyMap<string, string | null>,
+  current: StagingVariables,
   name: StagingGithubName,
   value: string,
 ): Promise<boolean> {
+  if (name === 'AI_BUDGET_USD' && current.has(name) && current.get(name) !== value) {
+    out.line('skip', `${name} is kept`);
+    ctx.githubValues.set(name, 'set');
+    return true;
+  }
   if (current.get(name) === value) {
     out.line('skip', `${name} unchanged`);
     ctx.githubValues.set(name, 'set');
@@ -3090,10 +3297,14 @@ async function setStagingVariable(
 }
 
 /**
- * The pipeline key, the AI budget and the perf values into staging's GitHub Environment (OPS-gh-
+ * The pipeline keys, the AI budget and the perf values into staging's GitHub Environment (OPS-gh-
  * secrets): never onto Railway, and never on production. No value is printed.
  */
-async function copyStagingValues(ctx: Ctx, out: StepPrinter): Promise<void> {
+async function copyStagingValues(
+  ctx: Ctx,
+  out: StepPrinter,
+  current: StagingVariables,
+): Promise<void> {
   if (ctx.args.env !== 'staging') {
     // Production's Environment gets none of them, and no line names them there.
     out.line('skip', 'the pipeline key, the AI budget and the perf values: staging only');
@@ -3102,27 +3313,6 @@ async function copyStagingValues(ctx: Ctx, out: StepPrinter): Promise<void> {
     }
     return;
   }
-  const listed = await cli(
-    ctx,
-    'gh',
-    ['variable', 'list', '--env', 'staging', '--json', 'name,value'],
-    { mutating: false },
-  );
-  // A dry run printed the list without reading it, so it takes every variable as unset.
-  let entries: z.infer<typeof VariableValues> | null = [];
-  if (!ctx.args.dryRun) {
-    entries = listed.code === 0 ? parseJson(VariableValues, listed.stdout) : null;
-  }
-  if (entries === null) {
-    out.line(
-      'fail',
-      listed.code === 0
-        ? 'gh variable list --env staging: unexpected output'
-        : `gh variable list --env staging: exit ${String(listed.code)}`,
-    );
-    return;
-  }
-  const current = new Map(entries.map((entry) => [entry.name, entry.value ?? null]));
   const pipelineKey = INPUT_KEYS.ANTHROPIC_PIPELINE_API_KEY.ownerInput;
   if (
     !(await setStagingSecret(
@@ -3131,6 +3321,17 @@ async function copyStagingValues(ctx: Ctx, out: StepPrinter): Promise<void> {
       'ANTHROPIC_API_KEY',
       ctx.inputs.ANTHROPIC_PIPELINE_API_KEY,
       `ANTHROPIC_API_KEY (${pipelineKey})`,
+    ))
+  ) {
+    return;
+  }
+  if (
+    !(await setStagingSecret(
+      ctx,
+      out,
+      'ANTHROPIC_API_KEY_2',
+      ctx.inputs.ANTHROPIC_PIPELINE_API_KEY_2,
+      `ANTHROPIC_API_KEY_2 (${pipelineKey})`,
     ))
   ) {
     return;
@@ -3165,11 +3366,19 @@ async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (!(await copyDataValues(ctx, out))) {
     return;
   }
+  if (!(await copyHomeDataValues(ctx, out))) {
+    return;
+  }
   await copyFecKey(ctx, out);
-  await setLabelsBudget(ctx, out);
+  const current: StagingVariables | null =
+    ctx.args.env === 'staging' ? await readStagingVariables(ctx, out) : new Map();
+  if (current === null) {
+    return;
+  }
+  await setLabelsBudget(ctx, out, current);
   await addReleaseTagRule(ctx, out);
   await reportFirebaseSecret(ctx, out);
-  await copyStagingValues(ctx, out);
+  await copyStagingValues(ctx, out, current);
 }
 
 const FAILED_STATES = new Set(['FAILED', 'CRASHED', 'REMOVED']);
@@ -3216,6 +3425,36 @@ async function readyzAnswers(ctx: Ctx, host: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * The home's values production's GitHub Environment does not hold, asked by name; null when the
+ * variables cannot be listed. A dry run printed the lists without reading them and takes them as set.
+ */
+async function missingHomeValues(
+  ctx: Ctx,
+  secrets: readonly { name: string }[],
+): Promise<string[] | null> {
+  if (ctx.args.env !== 'production') {
+    return [];
+  }
+  const listed = await cli(
+    ctx,
+    'gh',
+    ['variable', 'list', '--env', ctx.args.env, '--json', 'name'],
+    { mutating: false },
+  );
+  if (ctx.args.dryRun) {
+    return [];
+  }
+  const variables = listed.code === 0 ? parseJson(NamedArray, listed.stdout) : null;
+  if (variables === null) {
+    return null;
+  }
+  const held = { secret: secrets, variable: variables };
+  return HOME_DATA_COPIES.filter(
+    (copy) => !held[copy.kind].some((item) => item.name === copy.name),
+  ).map((copy) => copy.name);
 }
 
 async function stepRedeploy(ctx: Ctx, out: StepPrinter): Promise<void> {
@@ -3271,8 +3510,25 @@ async function stepRedeploy(ctx: Ctx, out: StepPrinter): Promise<void> {
     out.line('fail', `gh secret list --env ${env}: unexpected output`);
     return;
   }
-  if (!names.some((item) => item.name === tokenSecret)) {
+  const missingHome = await missingHomeValues(ctx, names);
+  if (missingHome === null) {
+    out.line('fail', `gh variable list --env ${env}: unexpected output; ${ready} not set`);
+    return;
+  }
+  const hasToken = names.some((item) => item.name === tokenSecret);
+  if (!hasToken) {
     out.line('owner-check', `${ready} waits for the project token`);
+  }
+  if (missingHome.length > 0) {
+    // The jobs this variable switches on would find no edition to promote.
+    const command = bootstrapCommand(ctx, 'tokens');
+    out.line(
+      'owner-check',
+      `${ready} waits for ${missingHome.join(', ')} in the GitHub Environment ${env}; run: ${command}`,
+    );
+    ctx.nextNote ??= `run: ${command}, then: ${bootstrapCommand(ctx, 'redeploy')}`;
+  }
+  if (!hasToken || missingHome.length > 0) {
     return;
   }
   const set = await cli(ctx, 'gh', ['variable', 'set', ready, '--body', 'true'], {
@@ -3322,6 +3578,9 @@ async function stepReport(ctx: Ctx): Promise<void> {
     out('absent GOOGLE_SERVICES_JSON (OI-firebase)');
   }
   out(`github data values ${ctx.dataValuesSet ? 'set' : 'not set'}`);
+  if (ctx.args.env === 'production') {
+    out(`github home data values ${ctx.homeValuesSet ? 'set' : 'not set'}`);
+  }
   // The pipeline and perf values are staging's alone, so a production report does not name them.
   if (ctx.args.env === 'staging') {
     for (const name of STAGING_GITHUB_NAMES) {
@@ -3463,6 +3722,7 @@ export async function runBootstrap(argv: readonly string[], io: BootstrapIo): Pr
     readyVariableSet: false,
     tokenSetInRun: false,
     dataValuesSet: false,
+    homeValuesSet: false,
     firebaseSecretAbsent: false,
     githubValues: new Map(),
     stopRun: false,

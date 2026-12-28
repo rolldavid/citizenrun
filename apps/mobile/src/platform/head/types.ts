@@ -3,6 +3,8 @@ import type { ComponentType } from 'react';
 export type ThemeColorProps = {
   /** The ground of the current theme (`color.bg`). */
   color: string;
+  /** The color of its text (`color.text`), for the words a browser fills into a field. */
+  text: string;
 };
 
 export type TitleProps = {
@@ -20,7 +22,10 @@ export type ModalLayerProps = {
 export interface HeadModule {
   /** Exclude a fully covered, non-modal view from web focus until it is visible again. */
   CoveredView: ComponentType<Pick<ModalLayerProps, 'target'>>;
-  /** Web: keeps the document's `theme-color` meta tag equal to `color`. Phones: renders nothing (D-820). */
+  /**
+   * Web: keeps the document's `theme-color` meta tag equal to `color`, and `--field-text` on its root
+   * element to `text`. Phones: renders nothing (D-820).
+   */
   ThemeColor: ComponentType<ThemeColorProps>;
   /** Web: keeps the document's title equal to `children`. Phones: renders nothing (D-821). */
   Title: ComponentType<TitleProps>;
@@ -30,6 +35,12 @@ export interface HeadModule {
    * renders nothing; the system's modal stack does this.
    */
   ModalLayer: ComponentType<ModalLayerProps>;
+  /**
+   * Web: marks the page with what moved the focus last, `data-focus` `pointer` or `keys` on the root
+   * element, so a focus frame stands only where the keyboard put the focus. The browser alone would
+   * draw one round whatever was clicked last as soon as any key is pressed. Phones: renders nothing.
+   */
+  FocusSource: ComponentType;
   /**
    * Web: true, for a page draws the letters that reach below the box of their text, and gives a line
    * the height of the tallest text in it. Phones: false: every line is as tall as the text's first

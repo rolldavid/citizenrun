@@ -1,7 +1,7 @@
 // MAP-level-switch: the level of Explore as radios on one bar (D-1142): All, then the five levels of
 // government. Each cell shows its glyph on its tint and its word, so a level is told by its shape and
-// its word as well as its color. The chosen cell takes the level's tint, an outline in the level's
-// color and the checked state; All, which is no level, takes the neutral ones.
+// its word as well as its color. The chosen cell takes the level's tint, the ink of the words and the
+// checked state; All, which is no level, takes the neutral ground.
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,11 +40,14 @@ export type LevelControlProps = {
 const TEST_ID = 'explore.level';
 const BAR_INSET = space.x1 - rule.hairline;
 const CELL_RADIUS = radius.control - BAR_INSET;
+/** How far the row of words side by side can be pressed over and under the bar it is drawn in. */
+const REACH = (size.target - size.segmented) / 2 - BAR_INSET;
 const BAR: ViewStyle = { maxWidth: '100%', borderRadius: radius.control, overflow: 'hidden' };
-const BAR_BESIDE: ViewStyle = { ...BAR, alignSelf: 'flex-start' };
+const BAR_BESIDE: ViewStyle = { ...BAR, alignSelf: 'flex-start', marginVertical: -REACH };
 const BAR_UNDER: ViewStyle = { ...BAR, width: '100%' };
 const RAISED: ViewStyle = { maxWidth: '100%', borderRadius: radius.control };
 const ROW: ViewStyle = { flexDirection: 'row', columnGap: space.pip, padding: BAR_INSET };
+const ROW_BESIDE: ViewStyle = { ...ROW, paddingVertical: BAR_INSET + REACH };
 // Shorter than the map's width, the row fills it and its cells share what is left.
 const ROW_UNDER: ViewStyle = { ...ROW, minWidth: '100%', columnGap: 0 };
 /** How often the row says where it is while it is scrolled. */
@@ -78,14 +81,13 @@ const CELL: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: CELL_RADIUS,
-  borderWidth: rule.control,
 };
 const CELL_BESIDE: ViewStyle = {
   ...CELL,
   flexDirection: 'row',
   gap: space.x1 + space.pip,
   minHeight: size.segmented,
-  paddingHorizontal: space.x2 - rule.control,
+  paddingHorizontal: space.x2,
 };
 const CELL_UNDER: ViewStyle = {
   ...CELL,
@@ -257,14 +259,13 @@ export function LevelControl({
           onLayout={(event) => {
             place({ room: event.nativeEvent.layout.width });
           }}
-          contentContainerStyle={beside ? ROW : ROW_UNDER}
+          contentContainerStyle={beside ? ROW_BESIDE : ROW_UNDER}
         >
           {choices.map((id, index) => {
             const chosen = id === chosenId;
             const word = id === 'all' ? t('explore:map.levelAll') : wordOf(id);
             const tone = id === 'all' ? null : levelColor[id];
             const fill = tone === null ? theme.color.well : light ? tone.tintLight : tone.tintDark;
-            const outline = tone === null ? theme.color.text : light ? tone.light : tone.dark;
             return (
               <View
                 key={id}
@@ -303,9 +304,7 @@ export function LevelControl({
                   <View
                     style={[
                       beside ? CELL_BESIDE : CELL_UNDER,
-                      chosen
-                        ? { backgroundColor: fill, borderColor: outline }
-                        : { borderColor: 'transparent' },
+                      chosen ? { backgroundColor: fill } : null,
                     ]}
                   >
                     {id === 'all' ? (

@@ -288,11 +288,11 @@ describe('MiniMapStill', () => {
       const moving = pressed({ theme });
       expect(moving.mover?.style.transform, theme).toBe(`scale(${String(motion.scale.press)})`);
       expect(moving.filled, theme).toEqual([]);
-      // Reduced motion: nothing scales, and the whole row shows the pressed fill.
+      // Reduced motion: nothing scales, and the row of words shows the pressed fill.
       const still = pressed({ theme, reducedMotion: true });
       expect(still.mover?.style.transform, theme).toBe('scale(1)');
       expect(still.filled, theme).toHaveLength(1);
-      expect(still.filled[0]?.style.borderRadius, theme).toBe(`${String(radius.card)}px`);
+      expect(still.filled[0]?.style.borderRadius, theme).toBe(`${String(radius.control)}px`);
       expect(still.filled[0]?.style.minHeight, theme).toBe(`${String(size.target)}px`);
     }
     // At rest neither form marks the row.

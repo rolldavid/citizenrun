@@ -17,12 +17,15 @@ import {
 } from './__fixtures__/tile-properties.fixtures';
 import type { TilePropertyFixture } from './__fixtures__/tile-properties.fixtures';
 import {
-  bubbleFilter,
-  bubbleRadiusExpression,
   bubbleTextExpression,
   dayExpression,
   idSetFilter,
   kindFilter,
+  numberDiscSizeExpression,
+  numberFilter,
+  numberPaddingExpression,
+  numberRadiusOf,
+  numberTextLayout,
   pinColorExpression,
   pinFilter,
   pinIconExpression,
@@ -32,6 +35,7 @@ import {
   pinSizeFor,
   pinTypeOf,
   ringFilter,
+  stateNameFilter,
 } from './expressions';
 import type { PinLevel, PinOfficeTypes, PinSize } from './expressions';
 import { LEVEL_ORDER } from './layer-ids';
@@ -39,6 +43,7 @@ import type { MapLevel } from './layer-ids';
 import { mapLevelTokens } from './level-tokens';
 import { COHORTS, NO_DAY } from './map-constants';
 import { matchCountOf } from './match-count';
+import { FAR_MOVES, NAMED_NUMBERS, NO_FAR_NUMBER } from './state-names';
 
 // The motion entry loads Reanimated, which a test without a DOM cannot import. The layer module reads
 // only its duration tokens, so the entry is replaced by those tokens alone.
@@ -205,6 +210,111 @@ function pinEntry(properties: Properties, chosen: MapLevel): Record<string, unkn
     ring: ring.length === 1 ? ring[0] : ring.length === 0 ? null : ring,
   };
 }
+
+describe('the name of a state', () => {
+  const { dims } = mapThemeTokens('light');
+  const layout = numberTextLayout(
+    ['to-string', ['get', 'count']],
+    ['get', 'count'],
+    '#123456',
+    dims,
+  );
+  const symbol = latest.layout_symbol;
+  const stateAt = (st: string, name: string, count: number, kind = 'state'): Feature =>
+    ({ type: 1, properties: { cluster: true, st, name, kind, count } }) as unknown as Feature;
+  const read = (key: keyof typeof symbol, zoom: number, at: Feature): unknown => {
+    const all: typeof layout = {
+      ...layout,
+      'icon-size': numberDiscSizeExpression(['get', 'count'], dims),
+      'icon-padding': numberPaddingExpression(['get', 'count'], dims),
+    };
+    const parsed = expression.createExpression(all[key], 'test', symbol[key] as never);
+    if (parsed.result !== 'success') throw new Error(parsed.value.map(String).join());
+    return parsed.value.evaluate({ zoom }, at);
+  };
+  const written = (zoom: number, at: Feature): string => String(read('text-field', zoom, at));
+
+  it('stands under its number only where both fit inside the state', () => {
+    const texas = stateAt('TX', 'Texas', 10764);
+    const kansas = stateAt('KS', 'Kansas', 7281);
+    const florida = stateAt('FL', 'Florida', 1679);
+    expect(written(3, texas)).toBe('10764\nTEXAS');
+    expect(written(3, kansas)).toBe('7281');
+    expect(written(4, kansas)).toBe('7281\nKANSAS');
+    expect(written(4, florida)).toBe('1679');
+    // The number of a county in the same state is a number and nothing else.
+    expect(written(3, stateAt('TX', 'Travis County', 40, 'county'))).toBe('40');
+    expect(written(5, texas)).toBe('10764');
+  });
+
+  it('moves disc and words together, whatever the size of the disc', () => {
+    for (const count of [40, 995, 7281]) {
+      const texas = stateAt('TX', 'Texas', count);
+      const [x, y] = read('icon-offset', 3, texas) as [number, number];
+      const size = Number(read('icon-size', 3, texas));
+      expect([x * size, y * size].map(Math.round)).toEqual([0, -dims.numberRise]);
+      expect((read('text-offset', 3, texas) as [number, number])[1]).toBeGreaterThan(0);
+    }
+    expect(read('icon-offset', 3, stateAt('KS', 'Kansas', 7281))).toEqual([0, 0]);
+    expect(read('text-offset', 3, stateAt('KS', 'Kansas', 7281))).toEqual([0, 0]);
+  });
+
+  it('leaves the numbers of the far view room beside each other, each inside its own state', () => {
+    const tennessee = stateAt('TN', 'Tennessee', 1500);
+    const [x, y] = read('icon-offset', 3, tennessee) as [number, number];
+    const size = Number(read('icon-size', 3, tennessee));
+    expect([x * size, y * size].map(Math.round)).toEqual([...(FAR_MOVES['TN'] ?? [])]);
+    const [right, down] = read('text-offset', 3, tennessee) as [number, number];
+    expect([right * dims.labelSize, down * dims.labelSize]).toEqual([...(FAR_MOVES['TN'] ?? [])]);
+    expect(written(3, tennessee)).toBe('1500');
+    expect(read('icon-offset', 4, tennessee)).toEqual([0, 0]);
+    // A state has one place for its number: beside the next one, or over its own name.
+    const named = [...NAMED_NUMBERS[3].usual, ...Object.keys(NAMED_NUMBERS[3].moved)];
+    expect(Object.keys(FAR_MOVES).filter((code) => named.includes(code))).toEqual([]);
+    expect(Object.keys(FAR_MOVES).filter((code) => NO_FAR_NUMBER.includes(code))).toEqual([]);
+  });
+
+  it('has a box as wide as the disc with its keyline and the clear space, and no wider', () => {
+    const imageHalf = 18;
+    const room = dims.bubbleKeyline + dims.numberGap;
+    for (const [zoom, radii] of [
+      [3, [12, 14, 14]],
+      [4, [12, 14, 17]],
+    ] as const) {
+      [40, 995, 7281].forEach((count, index) => {
+        const at = stateAt('KS', 'Kansas', count);
+        const radius = radii[index] ?? 0;
+        expect(Number(read('icon-size', zoom, at)) * 12).toBeCloseTo(radius, 10);
+        // Both map libraries size the box as one zoom further in.
+        const box = Number(read('icon-size', zoom + 1, at)) * imageHalf;
+        const { values } = read('icon-padding', zoom, at) as { values: number[] };
+        expect(values.map((side) => Math.round((box + side) * 100) / 100)).toEqual(
+          Array.from({ length: 4 }, () => radius + room),
+        );
+      });
+    }
+    // The numbers of counties and places stand as far apart as before.
+    const county = stateAt('KS', 'Butler County', 310, 'county');
+    expect((read('icon-padding', 5, county) as { values: number[] }).values).toEqual([0, 0, 0, 0]);
+  });
+
+  it('is not shown in the far view where its disc would lie on the neighbours', () => {
+    const shown = (st: string, zoom: number): boolean =>
+      featureFilter(numberFilter(NONE, null) as never, 'test').filter({ zoom }, stateAt(st, st, 1));
+    expect(NO_FAR_NUMBER.map((st) => shown(st, 3))).toEqual([false, false, false]);
+    expect(NO_FAR_NUMBER.map((st) => shown(st, 4))).toEqual([true, true, true]);
+    expect(shown('MA', 3)).toBe(true);
+  });
+
+  it('stands alone from the zoom it fits inside the state', () => {
+    const named = (st: string, zoom: number): boolean =>
+      featureFilter(stateNameFilter() as never, 'test').filter({ zoom }, stateAt(st, st, 1));
+    expect([4, 5].map((zoom) => named('KS', zoom))).toEqual([false, true]);
+    expect([5, 6].map((zoom) => named('VT', zoom))).toEqual([false, true]);
+    expect([7, 8].map((zoom) => named('RI', zoom))).toEqual([false, true]);
+    expect([5, 13].map((zoom) => named('DC', zoom))).toEqual([false, false]);
+  });
+});
 
 describe('expressions', () => {
   it('a pin takes the color of its level, in both themes', () => {
@@ -408,8 +518,13 @@ describe('expressions', () => {
       expect(text(evaluate(bubbleTextExpression(NONE.office, 'K'), SPECS.textField, at))).toBe(
         texts[index],
       );
-      expect(evaluate(bubbleRadiusExpression(NONE.office, dims), SPECS.circleRadius, at)).toBe(
-        radii[index],
+      // The sprite's dot has a radius of 12 at size 1.
+      const size = evaluate(numberDiscSizeExpression(NONE.office, dims), SPECS.iconSize, at);
+      expect(Number(size) * 12).toBeCloseTo(radii[index] ?? 0, 10);
+      expect(numberRadiusOf(count, dims, 4)).toBe((radii[index] ?? 0) + dims.bubbleKeyline);
+      // With the whole country in view no disc is larger than one of three digits.
+      expect(numberRadiusOf(count, dims, 3.9)).toBe(
+        Math.min(radii[index] ?? 0, dims.bubbleRadius3) + dims.bubbleKeyline,
       );
     });
   });
@@ -470,9 +585,13 @@ describe('expressions', () => {
     const asBubble = fixtureFeature(fixture, { cluster: true });
     const asPin = fixtureFeature(fixture, { cluster: false });
 
-    expect(passes(bubbleFilter(NONE, cohort), asBubble)).toBe(true);
-    expect(passes(bubbleFilter(NONE, null), asBubble)).toBe(true);
-    expect(passes(bubbleFilter(NONE, cohort), asPin)).toBe(false);
+    expect(passes(numberFilter(NONE, null), asBubble)).toBe(true);
+    // The chosen place's own number is left out: its list says it.
+    const numbered = fixtureFeature(fixture, { cluster: true, district_id: 'fixture-district-9' });
+    expect(passes(numberFilter(NONE, 'fixture-district-8'), numbered)).toBe(true);
+    expect(passes(numberFilter(NONE, 'fixture-district-9'), numbered)).toBe(false);
+    expect(passes(numberFilter(NONE, 'fixture-district-9'), asBubble)).toBe(true);
+    expect(passes(numberFilter(NONE, null), asPin)).toBe(false);
     expect(passes(pinFilter(NONE, cohort, null), asPin)).toBe(true);
     expect(passes(pinFilter(NONE, null, null), asPin)).toBe(true);
     expect(passes(pinFilter(NONE, cohort, null), asBubble)).toBe(false);
@@ -481,13 +600,12 @@ describe('expressions', () => {
     expect(passes(pinFilter(NONE, cohort, fixture.id), asPin)).toBe(false);
     expect(passes(pinFilter(NONE, null, fixture.id), asPin)).toBe(true);
 
-    expect(passes(bubbleFilter(FILTERED, cohort), asBubble)).toBe(false);
-    expect(passes(bubbleFilter(FILTERED, null), asBubble)).toBe(false);
+    expect(passes(numberFilter(FILTERED, null), asBubble)).toBe(false);
     expect(passes(pinFilter(FILTERED, cohort, null), asPin)).toBe(false);
     expect(passes(pinFilter(FILTERED, null, null), asPin)).toBe(false);
     const match = { 'c:l2112.1': 1 };
     expect(
-      passes(bubbleFilter(FILTERED, cohort), fixtureFeature(fixture, { cluster: true, ...match })),
+      passes(numberFilter(FILTERED, null), fixtureFeature(fixture, { cluster: true, ...match })),
     ).toBe(true);
     expect(
       passes(

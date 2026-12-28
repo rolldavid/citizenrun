@@ -9,6 +9,7 @@ import type { PersonOwner } from '@/features/profile/view-models/person.types';
 import { Button } from '@/ui/components/button';
 import { FormScroll } from '@/ui/components/form-scroll';
 import { Notice } from '@/ui/components/notice';
+import { ROW_ROOM } from '@/ui/components/row-room';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
 import { TextField } from '@/ui/components/text-field';
@@ -72,7 +73,7 @@ export type LinksSheetProps = {
 const FULL = ['full'] as const;
 const FORM: ViewStyle = { gap: space.x4, paddingTop: space.x2 };
 // The fields scroll inside the sheet, so the keyboard never covers the one being typed in.
-const SCROLLS: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SCROLLS: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const NO_ERRORS: Partial<Record<LinksField, 'link_invalid'>> = {};
 
 /**
@@ -166,6 +167,7 @@ export function LinksSheet({ owner, person, state, t }: LinksSheetProps): JSX.El
     >
       <FormScroll
         style={SCROLLS}
+        contentContainerStyle={ROW_ROOM.content}
         keyboardShouldPersistTaps="handled"
         onFocus={passFocusOn}
         showsVerticalScrollIndicator={false}

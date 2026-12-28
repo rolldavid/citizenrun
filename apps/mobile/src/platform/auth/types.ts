@@ -77,10 +77,16 @@ export type GoogleSignInButtonProps = ProviderButtonBase & {
 
 export type ProviderAvailability = { apple: boolean; google: boolean };
 
+/** How high each provider's button is drawn, in points; 0 for one that is not offered. */
+export type ProviderRoom = { apple: number; google: number };
+
 export interface Auth {
   /** Loads what the buttons need (the web's two provider scripts; the phone Google library's configuration) and
    *  answers which providers this build and device can offer. Idempotent; later calls answer the first result. */
   prepare(): Promise<ProviderAvailability>;
+  /** The room to keep for the buttons before prepare() has answered: every provider this build may offer
+   *  here, drawn `height` high where the provider takes a height. After the answer, what it offers. */
+  room(height: number): ProviderRoom;
   AppleSignInButton: ComponentType<AppleSignInButtonProps>;
   GoogleSignInButton: ComponentType<GoogleSignInButtonProps>;
   /** Forgets the provider's remembered account, so the next sign-in asks again. Never rejects. Called by session.endLocal(). */

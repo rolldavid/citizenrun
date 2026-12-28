@@ -19,6 +19,7 @@ import { FollowButton } from './follow-button';
 import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 import { WordSpace } from './word-space';
 
@@ -66,6 +67,12 @@ export type ListRowProps = {
  * it; the row's own parts see none.
  */
 export const RowNameContext = createContext<string | null>(null);
+
+/**
+ * True: the row card right under it stands on the quiet fill it has under a pointer, because it is
+ * the one a key opens. Its own parts see none.
+ */
+export const RowTintContext = createContext(false);
 
 /** The words of a node that is a string, or one element around a string; null for anything else. */
 function wordsOfNode(node: ReactNode): string | null {
@@ -211,7 +218,8 @@ function ListRowParts({
   destructive = false,
   testID,
   given,
-}: ListRowProps & { given: string | null }): JSX.Element {
+  tinted,
+}: ListRowProps & { given: string | null; tinted: boolean }): JSX.Element {
   const theme = useTheme();
   const { t, i18n } = useTranslation('common');
   // A row card that draws an avatar over its target moves as one with it when pressed.
@@ -219,7 +227,6 @@ function ListRowParts({
   const press = usePressMotion('control', touch.pressed);
   const least = sizeName === 'compact' ? size.listRowCompact : size.listRowMin;
   const floating = form === 'floating';
-  const corner = floating ? radius.row : radius.none;
   const frame: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
@@ -239,7 +246,7 @@ function ListRowParts({
       ? {
           backgroundColor: pressed
             ? theme.color.pressedBg
-            : hovered
+            : hovered || tinted
               ? theme.color.hoverBg
               : theme.color.surface,
         }
@@ -373,14 +380,14 @@ function ListRowParts({
             label={name}
             hover="fill"
             feedback="fill"
-            radius={floating ? radius.small : radius.none}
+            outset={ROW_OUTSET}
             // The link's line stands inside the row's padding: its target reaches up to a full one.
             drawn={{ width: size.target, height: least - space.x2 * 2 }}
             testID={testID}
           >
             {({ hovered, pressed }) => (
               <View style={[LINK_LINE, { minHeight: least - space.x2 * 2 }]}>
-                {body(hovered || pressed, room)}
+                {body(hovered || pressed || tinted, room)}
                 {dot === null ? null : <View style={TAIL}>{dot}</View>}
               </View>
             )}
@@ -430,14 +437,15 @@ function ListRowParts({
       // A row card has a ground of its own, so it paints its fills itself and moves when pressed.
       hover={floating ? 'none' : 'fill'}
       feedback={floating ? (movedFromOutside ? 'none' : 'move') : 'fill'}
-      radius={corner}
+      // Inside a card its words stand on the card's own edge, and the fill reaches a little past them.
+      {...(floating ? { radius: radius.row } : { outset: ROW_OUTSET })}
       testID={testID}
     >
       {({ hovered, pressed }) => (
         <>
           {movedFromOutside ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}
           <View style={[frame, groundOf(hovered, pressed)]}>
-            {body(hovered || pressed, room)}
+            {body(hovered || pressed || tinted, room)}
             {tail}
           </View>
         </>
@@ -477,9 +485,12 @@ function ListRowParts({
  */
 export function ListRow(props: ListRowProps): JSX.Element {
   const given = useContext(RowNameContext);
+  const tinted = useContext(RowTintContext);
   return (
     <RowNameContext.Provider value={null}>
-      <ListRowParts {...props} given={given} />
+      <RowTintContext.Provider value={false}>
+        <ListRowParts {...props} given={given} tinted={tinted} />
+      </RowTintContext.Provider>
     </RowNameContext.Provider>
   );
 }

@@ -6,10 +6,11 @@ import type { ViewStyle } from 'react-native';
 import type { DisplayValue } from '@/ui/display-value';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space, textScale } from '@/ui/tokens';
+import { size, space, textScale } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Tag } from './tag';
 import { Text } from './text';
 import { WordSpace } from './word-space';
@@ -73,7 +74,10 @@ export function FactRow({ label, value, onPress, testID }: FactRowProps): JSX.El
       <WordSpace />
       <View style={stacked ? VALUE_START : VALUE_END}>
         {drawn === null ? (
-          <Tag variant="unknown" />
+          // In a box of its own the tag stands where the value would, at the row's end.
+          <View>
+            <Tag variant="unknown" />
+          </View>
         ) : (
           <Text role="bodyStrong" align={stacked ? 'start' : 'end'}>
             {drawn}
@@ -97,7 +101,7 @@ export function FactRow({ label, value, onPress, testID }: FactRowProps): JSX.El
       label={t('ui.factRow.label', { label, value: drawn ?? t('notKnownYet') })}
       feedback="fill"
       hover="fill"
-      radius={radius.none}
+      outset={ROW_OUTSET}
       testID={testID ?? ''}
       onPress={onPress}
     >

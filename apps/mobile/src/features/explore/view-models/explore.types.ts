@@ -16,6 +16,7 @@ import type {
   OfficeEntry,
   Paged,
   PersonEntry,
+  PersonOffice,
   UserEntry,
 } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
@@ -66,14 +67,27 @@ export type ExploreCell =
   | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
   | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
 
+/** A person among the results, with the office they hold or run for; null where neither is known. */
+export type FoundPerson = PersonEntry & { office: PersonOffice | null };
+
+/** A kind of result the API answers. */
+export type SearchKind = 'offices' | 'people' | 'accounts';
+
 export type ExploreSearch = {
   active: boolean; // focused || text.trim() !== ''
   focusSeq: number; // SCR-explore: raised by one each time Explore takes the / default's request
   status: 'idle' | 'loading' | 'ready' | 'error';
+  /**
+   * The text, without the space round it, that the status and every row below belong to; null while
+   * a part of the answer is still that of an earlier text, or is on its way.
+   */
+  answeredText: string | null;
   places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
   offices: readonly OfficeEntry[];
-  people: readonly PersonEntry[]; // SCR-explore: the People rows, in the API's order
+  people: readonly FoundPerson[]; // SCR-explore: the People rows, in the API's order
   users: readonly UserEntry[]; // SCR-explore: the Accounts rows, in the API's order
+  /** The kind of each office, person and account in the API's order, so a person can lead the offices. */
+  order: readonly SearchKind[];
   onQueryChange: (text: string) => void;
   onFocusChange: (focused: boolean) => void;
   onSelectPlace: (id: string) => void;
@@ -122,6 +136,10 @@ export type ExplorePlace = {
 
 export type ExploreMapSheet = {
   place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
+  /** What the place's number on the map said its list holds; shown until the list answers. */
+  listCount?: number | null;
+  /** The larger place one step back; null where that step is the whole map. */
+  back?: string | null;
   /** The place's offices by level; null where the sheet lists one district's offices. */
   byLevel: ExplorePlace | null;
   /** Whether a filter besides the level narrows what the sheet lists. */
@@ -139,7 +157,8 @@ export type ExploreMapSheet = {
   onRetry: () => void; // reads the first page again
   onSwipePlace: (direction: 'next' | 'previous') => void;
   onHoverOffice: (officeId: string | null) => void;
-  onClose: () => void;
+  onClose: () => void; // one step back
+  onDismiss?: () => void; // the sheet was dragged away: nothing is chosen and the camera stays
 };
 
 export type ExploreMap = {

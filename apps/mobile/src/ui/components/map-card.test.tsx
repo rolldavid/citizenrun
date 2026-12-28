@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, level as levelColors, size } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { MapCard } from './map-card';
@@ -25,9 +25,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 type StateName = keyof typeof STATES;
 
 const STATE_NAMES = [
-  'shape',
+  'still',
+  'stillPicture',
   'mapLoading',
   'mapReady',
+  'withInset',
   'approximate',
   'noOutline',
   'longPlace',
@@ -51,14 +53,14 @@ function draw(props: MapCardProps, options: RenderWithProvidersOptions = {}): HT
   return screen.getByTestId(props.testID);
 }
 
-/** The path of the district's shape. */
-function shapeOf(card: HTMLElement): Element | null {
-  return within(card)
-    .getByTestId(`${card.getAttribute('data-testid') ?? ''}-frame`)
-    .querySelector('path');
-}
+const COMPACT = [390, 844] as const;
+const EXPANDED = [1440, 900] as const;
 
 describe('MapCard', () => {
+  beforeEach(() => {
+    setViewport(...COMPACT);
+  });
+
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
@@ -86,7 +88,7 @@ describe('MapCard', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the six states', () => {
+  it('the fixtures hold the eight states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -97,7 +99,7 @@ describe('MapCard', () => {
       const card = draw(ALL[state]);
       expect(ALL[state].testID, state).toMatch(TEST_ID);
       if (state === 'noOutline') {
-        // Nothing to show on a map: plain words, and nothing to press.
+        // Nothing to show on a map: a picture and plain words, and nothing to press.
         expect(card.getAttribute('role')).toBeNull();
         expect(screen.queryByRole('button')).toBeNull();
         continue;
@@ -109,7 +111,7 @@ describe('MapCard', () => {
         state,
       ).toBe('true');
     }
-    expect(draw(STATES.shape).getAttribute('aria-label')).toBe(
+    expect(draw(STATES.still).getAttribute('aria-label')).toBe(
       'Fixture Wren County. County. Show Fixture Wren County on the map',
     );
     expect(draw(STATES.approximate).getAttribute('aria-label')).toBe(
@@ -119,65 +121,78 @@ describe('MapCard', () => {
 
   it('a press opens the map', () => {
     const onPress = vi.fn();
-    fireEvent.click(draw({ ...STATES.shape, onPress }));
+    fireEvent.click(draw({ ...STATES.still, onPress }));
     expect(onPress).toHaveBeenCalledTimes(1);
     // With no way to open it there is no button.
-    draw({ ...STATES.shape, onPress: null });
+    draw({ ...STATES.still, onPress: null });
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it("the shape takes its level's color, and no other", () => {
+  it('the still picture stands until the map has drawn, and is a pin where the page gives none', () => {
+    const frameOf = (state: StateName): HTMLElement =>
+      within(draw(ALL[state])).getByTestId(`${ALL[state].testID}-frame`);
+    // A pin on the calm tint: never the bare outline of a district.
     for (const theme of ['light', 'dark'] as const) {
-      for (const [state, id] of [
-        ['shape', 'county'],
-        ['approximate', 'local'],
-        ['longPlace', 'special'],
-      ] as const) {
-        const path = shapeOf(draw(ALL[state], { theme }));
-        const colors = levelColors[id];
-        expect(path?.getAttribute('fill'), state).toBe(
-          theme === 'light' ? colors.fillLight : colors.fillDark,
-        );
-        expect(path?.getAttribute('stroke'), state).toBe(
-          theme === 'light' ? colors.light : colors.dark,
+      const frame = within(draw(STATES.still, { theme })).getByTestId(
+        `${STATES.still.testID}-frame`,
+      );
+      expect(frame.querySelectorAll('svg')).toHaveLength(1);
+      const grounds = [...frame.querySelectorAll<HTMLElement>('*')].map(
+        (part) => part.style.backgroundColor,
+      );
+      expect(grounds).toContain(written(color[theme].tintBlue));
+    }
+    // The picture a page gives: the state's shape in place of the pin alone.
+    expect(frameOf('stillPicture').querySelector('svg')).toBeTruthy();
+    // Both are drawn over each other, so the one fades into the other with nothing moving.
+    const [still, live] = [...frameOf('mapReady').children] as HTMLElement[];
+    expect(still?.style.position).toBe('absolute');
+    expect(live).toBeDefined();
+  });
+
+  it('the small picture stands in the upper right corner of the map, and only with the map', () => {
+    draw(STATES.withInset);
+    const corner = screen.getByTestId('gallery.map-card-with-inset-inset');
+    expect(corner.style.position).toBe('absolute');
+    expect([corner.style.top, corner.style.right]).toEqual([
+      `${String(space.x3)}px`,
+      `${String(space.x3)}px`,
+    ]);
+    expect([corner.style.width, corner.style.height]).toEqual(['64px', '64px']);
+    draw({ ...STATES.withInset, map: null });
+    expect(screen.queryByTestId('gallery.map-card-with-inset-inset')).toBeNull();
+    // With no picture there is no empty box.
+    draw(STATES.mapReady);
+    expect(screen.queryByTestId('gallery.map-card-map-ready-inset')).toBeNull();
+  });
+
+  it('the credit stands under the card, outside its button, whether the map has drawn or not', () => {
+    const credit = <span data-testid="probe.credit" />;
+    for (const state of ['still', 'mapLoading', 'mapReady'] as const) {
+      const card = draw({ ...STATES[state], credit });
+      // A credit holds links of its own.
+      expect(card.contains(screen.getByTestId('probe.credit')), state).toBe(false);
+    }
+  });
+
+  it('keeps one height of picture whatever it shows, and a higher one on a wider window', () => {
+    for (const [viewport, height] of [
+      [COMPACT, size.mapCard],
+      [EXPANDED, size.mapCardWide],
+    ] as const) {
+      setViewport(viewport[0], viewport[1]);
+      for (const state of STATE_NAMES) {
+        draw(ALL[state]);
+        expect(screen.getByTestId(`${ALL[state].testID}-frame`).style.height, state).toBe(
+          `${String(height)}px`,
         );
       }
     }
   });
 
-  it('the credit stands under the card only while the map is shown', () => {
-    const credit = <span data-testid="probe.credit" />;
-    draw({ ...STATES.mapLoading, credit });
-    expect(screen.queryByTestId('probe.credit')).toBeNull();
-    const card = draw({ ...STATES.mapReady, credit });
-    // Outside the button: a credit holds links of its own.
-    expect(card.contains(screen.getByTestId('probe.credit'))).toBe(false);
-    draw({ ...STATES.shape, credit });
-    expect(screen.queryByTestId('probe.credit')).toBeNull();
-  });
-
-  it("the credit's place is held until the map is drawn, so nothing under the card moves", () => {
-    const words = {
-      credit: <span data-testid="probe.credit" />,
-      creditRoom: <span data-testid="probe.room" />,
-    };
-    for (const state of ['shape', 'mapLoading'] as const) {
-      const card = draw({ ...STATES[state], ...words });
-      expect(screen.queryByTestId('probe.credit'), state).toBeNull();
-      expect(card.contains(screen.getByTestId('probe.room')), state).toBe(false);
-    }
-    draw({ ...STATES.mapReady, ...words });
-    expect(screen.getByTestId('probe.credit')).toBeTruthy();
-    expect(screen.queryByTestId('probe.room')).toBeNull();
-  });
-
-  it('keeps one height of picture whatever it shows', () => {
-    for (const state of ['shape', 'mapLoading', 'mapReady'] as const) {
-      draw(ALL[state]);
-      expect(screen.getByTestId(`${ALL[state].testID}-frame`).style.height, state).toBe(
-        `${String(size.mapCard)}px`,
-      );
-    }
+  it('the map takes no press, drag or wheel of the page', () => {
+    const frame = within(draw(STATES.mapReady)).getByTestId('gallery.map-card-map-ready-frame');
+    expect(window.getComputedStyle(frame).pointerEvents).toBe('none');
   });
 
   it('respects reduced motion', () => {

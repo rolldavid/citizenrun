@@ -19,6 +19,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
+import { ListUnderContext } from './list-under';
 
 export type PullToRefreshProps = {
   /** Called once when a pull is let go at or past the threshold. */
@@ -110,6 +111,8 @@ function Frame({
 }: FrameProps): JSX.Element {
   const theme = useTheme();
   const reduced = useReducedMotion();
+  // The band opens under what the screen lays over the list.
+  const covered = useContext(ListUnderContext)?.room ?? 0;
 
   const content = useDrawn(() => {
     'worklet';
@@ -147,7 +150,7 @@ function Frame({
   const drawn = (
     <>
       <Animated.View
-        style={[BAND, band]}
+        style={[BAND, covered > 0 ? { top: covered } : null, band]}
         testID={`${testID}-band`}
         pointerEvents="none"
         aria-hidden={true}

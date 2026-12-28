@@ -10,10 +10,13 @@ import {
 import type { JSX, ReactElement, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { HostInstance, ViewStyle } from 'react-native';
+import type { HostInstance, LayoutChangeEvent, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
+import { useMoveUp } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
@@ -23,6 +26,7 @@ import { CoverShellContext } from './shell-cover';
 import type { CoverShell } from './shell-cover';
 import { useReportSideChrome } from './side-chrome';
 import { TopInsetTaken } from './top-chrome';
+import { TopFoldContext, useFoldOf } from './top-fold';
 import { TopBarHeightProvider, useBreakpoint } from './use-breakpoint';
 import type { Breakpoint } from './use-breakpoint';
 import type { ShellViewer } from './viewer';
@@ -72,6 +76,14 @@ const TOP_BAR: ViewStyle = { height: size.getAppBar, zIndex: z.bar };
 // What stands at the top of the window is drawn over the content, a covered shell's under it.
 const TOP: ViewStyle = { zIndex: z.popover };
 const TOP_COVERED: ViewStyle = { zIndex: z.base };
+// The ground of the status bar, which stays while the bars under it move away.
+const STATUS_GROUND: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  zIndex: z.popover,
+};
 const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
 const ROW_COVERING: ViewStyle = { zIndex: z.overlay };
 // The slot takes focus from the skip link, and shows no ring of its own for it. A style of its own
@@ -212,6 +224,17 @@ export function ShellLayout({
       setCovers((count) => count - 1);
     };
   }, []);
+  const statusBar = useSafeAreaInsets().top;
+  // The bars' height: worked out at once, and with larger text what they turn out to take.
+  const [laidOut, setLaidOut] = useState({ of: 0, height: 0 });
+  const barsHeight =
+    (topBar !== null ? size.getAppBar : 0) + (visitor === null ? 0 : size.visitorBar + statusBar);
+  const topFold = useFoldOf(
+    breakpoint === 'compact' ? (laidOut.of === barsHeight ? laidOut.height : barsHeight) : 0,
+    visitor === null ? 0 : statusBar,
+  );
+  const under = topFold.room > 0;
+  const movedUp = useMoveUp(topFold.away);
   const shell = useMemo<ShellContextValue>(
     () => ({ banner, mainProvided: inApp, active }),
     [banner, inApp, active],
@@ -219,17 +242,45 @@ export function ShellLayout({
 
   return (
     <View style={[ROOT, { backgroundColor: theme.color.bg }]}>
-      <View ref={topRef} style={covered ? TOP_COVERED : TOP}>
+      <Animated.View
+        ref={topRef}
+        style={[covered ? TOP_COVERED : TOP, under ? movedUp : null]}
+        testID="shell.top"
+        onLayout={(event: LayoutChangeEvent) => {
+          setLaidOut({ of: barsHeight, height: event.nativeEvent.layout.height });
+        }}
+        // A bar the keyboard reaches is there to be seen.
+        onFocus={() => {
+          topFold.fold(0);
+        }}
+      >
         {inApp ? <SkipLink target={mainRef} /> : null}
         {topBar !== null ? <View style={TOP_BAR}>{topBar}</View> : null}
         {visitor === null ? null : (
           <VisitorBar onSignUp={visitor.onSignUp} onLogIn={visitor.onLogIn} />
         )}
-      </View>
+      </Animated.View>
+      {topFold.stays > 0 ? (
+        <View
+          pointerEvents="none"
+          style={[
+            STATUS_GROUND,
+            covered ? TOP_COVERED : null,
+            { height: topFold.stays, backgroundColor: theme.color.tabBarBg },
+          ]}
+        />
+      ) : null}
       <TopBarHeightProvider
         height={(topBar !== null ? size.getAppBar : 0) + (visitor === null ? 0 : size.visitorBar)}
       >
-        <View style={[ROW, covered ? ROW_COVERING : null]}>
+        <View
+          style={[
+            ROW,
+            covered ? ROW_COVERING : null,
+            // The screen in front lies under the bars and keeps their room free itself.
+            under ? { marginTop: -topFold.room } : null,
+          ]}
+        >
           {inApp && breakpoint !== 'compact' ? (
             <Rail
               variant={breakpoint === 'medium' ? 'icons' : 'labeled'}
@@ -247,7 +298,9 @@ export function ShellLayout({
           <ShellContext.Provider value={shell}>
             <TopInsetTaken taken={visitor !== null}>
               <View ref={mainRef} tabIndex={-1} style={CONTENT}>
-                <CoverShellContext.Provider value={cover}>{children}</CoverShellContext.Provider>
+                <CoverShellContext.Provider value={cover}>
+                  <TopFoldContext.Provider value={topFold}>{children}</TopFoldContext.Provider>
+                </CoverShellContext.Provider>
               </View>
             </TopInsetTaken>
           </ShellContext.Provider>

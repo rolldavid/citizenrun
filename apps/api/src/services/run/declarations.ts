@@ -28,7 +28,7 @@ import type { RunViewer } from './declaration-view.ts';
 import { syncElectionId } from './election-sync.ts';
 import { loadOwnDeclaration } from './own-declaration.ts';
 import type { DeclarationRow } from './own-declaration.ts';
-import { checkCanGoPublic, checkRunTapLimit } from './run-limits.ts';
+import { checkCanGoPublic, checkOpenRunLimit, checkRunTapLimit } from './run-limits.ts';
 import { lockRunState } from './run-lock.ts';
 
 // E-RUN-01 to E-RUN-05. The line a runner picks and plan_state are private (INV-06): nothing
@@ -107,12 +107,41 @@ function noElectionLeft(
   return office.governmentEndsOn !== null && ballot.upcoming.length === 0;
 }
 
-/** E-RUN-01: a new private declaration, or the open one; the Run-tap limit (CTL-40). */
+/**
+ * Ends an open declaration of the user's own and keeps the row (PC-53): every listing, reminder and
+ * calendar reads `ended_at`. False when nothing of that id is open for them.
+ */
+async function endDeclaration(
+  db: Db | Tx,
+  userId: string,
+  declarationId: string,
+  now: Date,
+): Promise<boolean> {
+  // index: declarations_pkey
+  const ended = await db
+    .update(declarations)
+    .set({ endedAt: now })
+    .where(
+      and(
+        eq(declarations.id, declarationId),
+        eq(declarations.userId, userId),
+        isNull(declarations.endedAt),
+      ),
+    )
+    .returning({ id: declarations.id });
+  return ended.length > 0;
+}
+
+/**
+ * E-RUN-01: a new private declaration, or the open one; the Run-tap limit (CTL-40) and the limit of
+ * open runs (D-1161). `insteadOf` ends another open run of the viewer's in the same transaction, so
+ * whatever refuses the new run leaves that one open.
+ */
 export async function runForOffice(
   deps: Deps,
   viewer: RunViewer,
   officeId: string,
-  ballotLine: BallotLine | null,
+  { ballotLine, insteadOf }: { ballotLine: BallotLine | null; insteadOf: string | null },
   now: Date,
 ): Promise<{ created: boolean; detail: DeclarationDetail }> {
   const result = await deps.db.transaction(
@@ -155,6 +184,10 @@ export async function runForOffice(
         throw new ApiError('office_retired');
       }
       await checkRunTapLimit(tx, viewer, now);
+      if (insteadOf !== null && !(await endDeclaration(tx, viewer.userId, insteadOf, now))) {
+        throw new ApiError('not_found');
+      }
+      await checkOpenRunLimit(tx, viewer.userId);
       assertBallotLine(ballot, ballotLine);
       const selection = selectBallot(ballot, ballotLine);
       // is_public, plan_state and name_in_alerts take their defaults: the declaration is private.
@@ -426,19 +459,7 @@ export async function withdrawDeclaration(
   declarationId: string,
   now: Date,
 ): Promise<void> {
-  // index: declarations_pkey
-  const ended = await deps.db
-    .update(declarations)
-    .set({ endedAt: now })
-    .where(
-      and(
-        eq(declarations.id, declarationId),
-        eq(declarations.userId, viewer.userId),
-        isNull(declarations.endedAt),
-      ),
-    )
-    .returning({ id: declarations.id });
-  if (ended.length > 0) {
+  if (await endDeclaration(deps.db, viewer.userId, declarationId, now)) {
     return;
   }
   // index: declarations_pkey

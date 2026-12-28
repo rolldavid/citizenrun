@@ -1,5 +1,10 @@
 import { rateLimits, users } from '@citizenrun/db';
-import { insertOffice, insertUser, registerScanValue } from '@citizenrun/db/testing';
+import {
+  insertDeclaration,
+  insertOffice,
+  insertUser,
+  registerScanValue,
+} from '@citizenrun/db/testing';
 import {
   DeclarationDetailSchema,
   ERROR_CODES,
@@ -27,6 +32,8 @@ const DAY_MS = 24 * HOUR_MS;
 // Run taps a day for an account under 7 days old, and open public declarations at once.
 const NEW_ACCOUNT_RUN_TAPS = 5;
 const PUBLIC_AT_ONCE = 3;
+// Open declarations at once, private and public alike.
+const OPEN_AT_ONCE = 3;
 // D-481 and D-240: the feed's per-address and per-token limits, each halved per replica.
 const FEED_PER_ADDRESS = 60;
 const FEED_PER_TOKEN = 30;
@@ -119,6 +126,11 @@ async function runNew(testApp: TestApp, auth: TestAuth): Promise<string> {
   return DeclarationDetailSchema.parse(await response.json()).declaration.id;
 }
 
+async function drop(testApp: TestApp, auth: TestAuth, declarationId: string): Promise<void> {
+  const response = await testApp.request.delete(`/v1/declarations/${declarationId}`, { auth });
+  expect(response.status).toBe(204);
+}
+
 function makePublic(testApp: TestApp, auth: TestAuth, declarationId: string) {
   return testApp.request.patch(`/v1/declarations/${declarationId}`, {
     auth,
@@ -172,7 +184,8 @@ describe('the Run limits', () => {
     // An account 6 days 23 hours old gets the new-account limit.
     const young = await userAged(testApp, 7 * DAY_MS - HOUR_MS);
     for (let tap = 1; tap <= NEW_ACCOUNT_RUN_TAPS; tap += 1) {
-      await runNew(testApp, young);
+      // Dropped at once, so the open runs never reach their own limit; a tap counts all the same.
+      await drop(testApp, young, await runNew(testApp, young));
     }
     const office = await insertOffice(testApp.deps.db);
     await expectCode(await run(testApp, young, office.id), 'daily_limit_reached');
@@ -180,16 +193,33 @@ describe('the Run limits', () => {
     // An account exactly 7 days old does not (new-account limits use account age).
     const week = await userAged(testApp, 7 * DAY_MS);
     for (let tap = 1; tap <= NEW_ACCOUNT_RUN_TAPS + 1; tap += 1) {
-      await runNew(testApp, week);
+      await drop(testApp, week, await runNew(testApp, week));
     }
+  });
+
+  it('three open at once, and a dropped one makes room', async () => {
+    const testApp = await createTestApp();
+    const auth = await userAged(testApp, 30 * DAY_MS);
+    const ids: string[] = [];
+    for (let index = 0; index < OPEN_AT_ONCE; index += 1) {
+      ids.push(await runNew(testApp, auth));
+    }
+    const office = await insertOffice(testApp.deps.db);
+    await expectCode(await run(testApp, auth, office.id), 'run_limit_reached');
+    await drop(testApp, auth, ids[0] ?? newId());
+    expect((await run(testApp, auth, office.id)).status).toBe(201);
   });
 
   it('three public at once', async () => {
     const testApp = await createTestApp();
-    const auth = await userAged(testApp, 30 * DAY_MS);
+    // Four open runs, as an account may hold from before the limit of three.
+    const user = await insertUser(testApp.deps.db, {
+      createdAt: new Date(testApp.deps.clock.now().getTime() - 30 * DAY_MS),
+    });
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
     const ids: string[] = [];
     for (let index = 0; index <= PUBLIC_AT_ONCE; index += 1) {
-      ids.push(await runNew(testApp, auth));
+      ids.push((await insertDeclaration(testApp.deps.db, { userId: user.id })).id);
     }
     for (const id of ids.slice(0, PUBLIC_AT_ONCE)) {
       expect((await makePublic(testApp, auth, id)).status).toBe(200);

@@ -15,6 +15,7 @@ export {
   presentDeadlineBlock,
 } from './present-deadline-block';
 export type { DeadlineInput } from './present-deadline-block';
+export { personOfficeLine } from './person-office-line';
 export { presentPersonRow } from './present-person-row';
 export type { PersonRowInput } from './present-person-row';
 export {

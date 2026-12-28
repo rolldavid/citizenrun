@@ -8,6 +8,7 @@ import { markNavigationReady } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { hapticsFake } from '@/test/platform/haptics';
 import { headFake } from '@/test/platform/head';
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
@@ -271,6 +272,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  linksFake.reset();
   resetRouterMock();
   toasts.show.mockClear();
   flash.scrollToEnd.mockClear();
@@ -1321,6 +1323,34 @@ describe('ThreadScreenPreview and MessagesSplitPreview', () => {
     );
     expect(screen.getByTestId('messages.inbox-screen')).toBeTruthy();
     expect(screen.queryByTestId('messages.thread')).toBeNull();
+  });
+});
+
+describe('the field of a conversation beside the list', () => {
+  it('is ready to type in on a desktop, and says whom the message is for', async () => {
+    const list = inboxFixtures.inboxReady;
+    await drawView(<ThreadScreenPreview vm={fixtures.threadActive} list={list} />, EXPANDED);
+    const vm = fixtures.threadActive;
+    if (vm.status !== 'ready') throw new Error('the fixture is a loaded thread');
+    const { user } = vm.data.other;
+    const typed = await field();
+    expect(typed.placeholder).toBe(`Message ${user.name ?? user.handle}`);
+    expect(document.activeElement).toBe(typed);
+  });
+
+  it('waits for a press on a touch screen, however wide it is', async () => {
+    linksFake.setFinePointer(false);
+    const list = inboxFixtures.inboxReady;
+    await drawView(<ThreadScreenPreview vm={fixtures.threadActive} list={list} />, EXPANDED);
+    expect(document.activeElement).not.toBe(await field());
+  });
+
+  it('waits for a press on a phone', async () => {
+    const list = inboxFixtures.inboxReady;
+    await drawView(<ThreadScreenPreview vm={fixtures.threadActive} list={list} />, COMPACT);
+    const typed = await field();
+    expect(typed.placeholder).toBe('Message');
+    expect(document.activeElement).not.toBe(typed);
   });
 });
 

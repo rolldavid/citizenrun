@@ -47,7 +47,7 @@ export type AnimatedStyle = ComponentProps<typeof Animated.View>['style'];
 
 // The hooks below have already chosen the reduced form, so no animation here asks the library to
 // shorten itself: it would end the reduced fade at once.
-const NEVER = ReduceMotion.Never;
+export const NEVER = ReduceMotion.Never;
 
 /** easeOut as a CSS transition timing function. */
 const EASE_OUT_CSS = cubicBezier(...motion.easeOut);
@@ -60,13 +60,16 @@ const ENTRANCE = Easing.bezier(...motion.easing.entrance);
 /** easing.drift as a function of a leg's progress, read inside the drift and float worklets. */
 const DRIFT_EASE = Easing.bezierFn(...motion.easing.drift);
 
+/** No easing, for a clock that others read their place from. */
+export const LINEAR = Easing.linear;
+
 /** The length of the one fade every preset becomes under reduced motion. */
 const REDUCED_FADE_MS = REDUCED_MOTION_SPEC.durationMs ?? motion.duration.fade;
 const REDUCED_FADE = { duration: REDUCED_FADE_MS, easing: EASE_OUT, reduceMotion: NEVER };
 
 const STAMP_SPRING = { ...motion.spring.stamp, reduceMotion: NEVER };
 const SNAP_SPRING = { ...motion.spring.snap, reduceMotion: NEVER };
-const STANDARD_SPRING = { ...motion.spring.standard, reduceMotion: NEVER };
+export const STANDARD_SPRING = { ...motion.spring.standard, reduceMotion: NEVER };
 /** The springs by name, for a hook that is told which one to settle on. */
 const SPRINGS = { standard: STANDARD_SPRING, snap: SNAP_SPRING, stamp: STAMP_SPRING } as const;
 
@@ -85,7 +88,7 @@ const CUT = { duration: 0, reduceMotion: NEVER };
  * `'worklet'` directive, because the plugin turns only the functions given straight to Reanimated's own
  * hooks into worklets without it.
  */
-function useWorkletStyle(updater: () => ViewStyle, dependencies: unknown[]): AnimatedStyle {
+export function useWorkletStyle(updater: () => ViewStyle, dependencies: unknown[]): AnimatedStyle {
   return useAnimatedStyle(updater, isWorkletFunction(updater) ? undefined : dependencies);
 }
 
@@ -284,6 +287,22 @@ export function useRise(play: boolean, distance: number, durationMs: number): An
     transitionTimingFunction: EASE_OUT_CSS,
     opacity: play ? 1 : 0,
     transform: [{ translateY: play ? 0 : distance }],
+  };
+}
+
+/**
+ * Moves a view up by `distance` points over motion.duration.rise, and back at 0: what goes out of the
+ * way of a list or a map while it is read. Nothing is laid out for it. A cut under reduced motion.
+ */
+export function useMoveUp(distance: number): AnimatedStyle {
+  const reduced = useReducedMotion();
+  const transform = [{ translateY: distance === 0 ? 0 : -distance }];
+  if (reduced) return { transform };
+  return {
+    transitionProperty: 'transform',
+    transitionDuration: motion.duration.rise,
+    transitionTimingFunction: EASE_OUT_CSS,
+    transform,
   };
 }
 

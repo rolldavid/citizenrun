@@ -15,6 +15,8 @@ export function presentCorrection(
   item: CorrectionItem,
   t: TFunction,
   ctx: PresentCtx,
+  /** The page the entry stands on: it is not linked to itself. */
+  own: string | null = null,
 ): Omit<LabelChangeRowProps, 'testID'> | null {
   const line = presentLine(item.line, t);
   if (line === null) {
@@ -23,7 +25,8 @@ export function presentCorrection(
   return {
     // The day's format is the common catalog's, whichever catalog the screen's words start in.
     date: t('date', { ns: 'common', date: item.date }),
-    subject: { label: item.subject.name, href: item.subject.href },
+    subject:
+      item.subject.href === own ? null : { label: item.subject.name, href: item.subject.href },
     line,
   };
 }

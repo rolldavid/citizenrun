@@ -112,8 +112,9 @@ export const NO_SCROLLBAR_CSS = '*{scrollbar-width:none}\n*::-webkit-scrollbar{d
 
 /**
  * The whole text of the web shell's style element: the font faces, the ground, the one rule that
- * hides the focus ring from a pointer and leaves it for the keyboard, then the rules that leave no
- * scroller in the app a scrollbar.
+ * hides the focus ring from a pointer and leaves it for the keyboard, the rule that keeps a field
+ * the browser filled in as it is drawn, then the rules that leave no scroller in the app a
+ * scrollbar.
  */
 export const SHELL_CSS =
   FONT_FACE_CSS +
@@ -121,6 +122,16 @@ export const SHELL_CSS =
   SHELL_GROUND_CSS +
   '\n' +
   ':focus:not(:focus-visible){outline:none!important}' +
+  '\n' +
+  // What the app marks the page with while a pointer moved the focus last (head.FocusSource).
+  'html[data-focus=pointer] :focus{outline:none!important}' +
+  '\n' +
+  // A browser paints the text it filled in on a square ground of its own, inside the field's round
+  // frame, and lets no style change that ground. One that takes a day to arrive is never seen. The
+  // text's own color waits with it, so the words and the caret take the color the app names on the
+  // page (head.ThemeColor). A field that sets either itself keeps it: the rule weighs nothing.
+  ':where(:autofill){transition:background-color 86400s,color 86400s;' +
+  '-webkit-text-fill-color:var(--field-text);caret-color:var(--field-text)}' +
   '\n' +
   NO_SCROLLBAR_CSS;
 
@@ -489,7 +500,12 @@ function landingHeroRules(): string[] {
     `.os-landing__source{${cssRole('label')};padding-top:${px(space.x2)};color:var(--on-hero-secondary)}.os-landing__source a{color:var(--on-brand);text-decoration-thickness:${px(rule.underline)};text-underline-offset:0.18em}`,
     // The room of the ZIP field and the line under it, which the app draws.
     `.os-landing__room{height:${room(space.x3)}}`,
-    `.os-landing__card{width:var(--card);height:calc(var(--card)*1.25 + ${px(size.cardHeaderMin + size.actionRow)});flex:none;border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-overlay)}`,
+    `.os-landing__card{width:var(--card);height:calc(var(--card)*(1350 - ${String(landing.card.closeStep)}*var(--closed,0))/1080 + ${px(size.cardHeaderMin + size.actionRow)});flex:none;border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-overlay)}`,
+    // How many steps of empty room the office's canvas has lost (landingCardSteps of the cards).
+    Array.from(
+      { length: landing.card.closeMost },
+      (_step, index) => `.os-landing__card--${String(index + 1)}{--closed:${String(index + 1)}}`,
+    ).join(''),
     '.os-landing--alone .os-landing__card{display:none}',
     `.os-landing--alone .os-landing__words{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
     from(

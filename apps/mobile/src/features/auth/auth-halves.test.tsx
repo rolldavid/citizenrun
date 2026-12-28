@@ -1,4 +1,5 @@
-import type { LandingHighlights } from '@citizenrun/shared';
+import { size, space, typeRoles } from '@citizenrun/shared';
+import type { LandingHighlights, OfficeSummary } from '@citizenrun/shared';
 import { getGetOfficeQueryKey } from '@citizenrun/shared/api';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
@@ -12,12 +13,15 @@ import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { authFake } from '@/test/platform/auth';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock, setRoute } from '@/test/router-mock';
 
 import { AuthScreen, WholeWindow } from './components/auth-screen';
 
 import { AuthHalves } from './screens/auth-halves';
+import { SignInScreen } from './screens/sign-in-screen';
 
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 // The packages name their CommonJS builds as `main`, which load the phone files; the module builds are
@@ -50,6 +54,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetRouterMock();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -207,9 +212,280 @@ describe('AuthHalves', () => {
     expect(pictures()).toEqual([]);
   });
 
+  it('the panel says what the step is for, and fills its row where few offices close soon', async () => {
+    setViewport(1440, 900);
+    stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, HIGHLIGHTS) }]);
+    draw();
+    const half = screen.getByTestId('auth.hero-half');
+    expect(half.textContent).toContain('See the offices you could run for.');
+    await waitFor(() => {
+      expect(
+        within(half).queryAllByRole('img', { name: (name) => name.includes(OFFICE.title) }),
+      ).toHaveLength(1);
+    });
+    // One real office, and a drawing in each of the two places left.
+    expect(half.textContent).toContain('School board');
+    expect(half.textContent).toContain('City council');
+    expect(half.textContent).not.toContain('Sheriff');
+    act(() => {
+      setRoute('/onboarding/location');
+    });
+    expect(screen.getByTestId('auth.hero-half')).toBe(half);
+    expect(half.textContent).toContain('Your address sits in many districts.');
+  });
+
+  it('no drawing shows a kind of office that a real tile shows', async () => {
+    setViewport(1440, 900);
+    const board = fixtureOfficeSummary({ officeTypeId: 'school-board', title: 'Fixture Trustee' });
+    stub.use([
+      { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [board], strip: [] }) },
+    ]);
+    draw();
+    const half = screen.getByTestId('auth.hero-half');
+    await waitFor(() => {
+      expect(
+        within(half).queryAllByRole('img', { name: (name) => name.includes(board.title) }),
+      ).toHaveLength(1);
+    });
+    expect(half.textContent).not.toContain('School board');
+    expect(half.textContent).toContain('City council');
+    expect(half.textContent).toContain('Sheriff');
+  });
+
   it('a narrow window has no half and asks for no offices', () => {
     draw();
     expect(screen.queryByTestId('auth.hero-half')).toBeNull();
     expect(stub.requests).toEqual([]);
+  });
+
+  describe('the band over the form of the first screen', () => {
+    const SPARE = 'auth.hero-spare';
+    const landingReads = (): number =>
+      stub.requests.filter((request) => request.path === '/v1/landing').length;
+    /** What the form leaves the band, as the phone lays it out. */
+    const leave = (height: number): void => {
+      const handler: unknown = Reflect.get(screen.getByTestId(SPARE), '__reactLayoutHandler');
+      if (typeof handler !== 'function') throw new Error('the band reports no layout');
+      act(() => {
+        Reflect.apply(handler, screen.getByTestId(SPARE), [
+          { nativeEvent: { layout: { x: 0, y: 0, width: 318, height } } },
+        ]);
+      });
+    };
+    const first = (onBack: (() => void) | null = null): JSX.Element => (
+      <AuthScreen
+        first={true}
+        step={null}
+        onBack={onBack}
+        title="first"
+        offline={false}
+        action={null}
+        testID="step-first"
+      >
+        <input data-testid="typed" />
+      </AuthScreen>
+    );
+    const office = (): HTMLElement | null =>
+      within(screen.getByTestId(SPARE)).queryByRole('img', {
+        name: (name) => name.includes(OFFICE.title),
+      });
+
+    beforeEach(() => {
+      queryClient.get().clear();
+      stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, HIGHLIGHTS) }]);
+    });
+
+    it('asks for no office and draws none where the form needs the height', () => {
+      draw(first());
+      leave(24);
+      expect(landingReads()).toBe(0);
+      expect(screen.getByTestId(SPARE).childElementCount).toBe(0);
+    });
+
+    it('shows the real ones first and a drawing in each place left, once there is room', async () => {
+      draw(first());
+      leave(260);
+      await waitFor(() => {
+        expect(office()).toBeTruthy();
+      });
+      const row = screen.getByTestId(SPARE);
+      expect(row.textContent).toContain(OFFICE.title);
+      expect(row.textContent).toContain('School board');
+      expect(row.textContent).toContain('City council');
+      expect(row.textContent).not.toContain('Sheriff');
+      expect(within(row).queryAllByRole('link')).toEqual([]);
+    });
+
+    const highlights = (...offices: OfficeSummary[]): void => {
+      stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, { offices, strip: [] }) }]);
+    };
+
+    it('an office on a phone says its place, and its pay where there is room for that too', async () => {
+      draw(first());
+      leave(170);
+      await waitFor(() => {
+        expect(office()).toBeTruthy();
+      });
+      const row = screen.getByTestId(SPARE);
+      expect(row.textContent).toContain('Fixture County');
+      expect(row.textContent).not.toContain('$52,900');
+      leave(260);
+      expect(row.textContent).toContain('Fixture County');
+      expect(row.textContent).toContain('$52,900');
+    });
+
+    it('a long place is cut at a word, and one word too long gives way to the state', async () => {
+      const at = (id: string, name: string): OfficeSummary =>
+        fixtureOfficeSummary({ id, jurisdiction: { ...OFFICE.jurisdiction, name } });
+      highlights(
+        at('01890000-0000-7000-8000-0000000003a1', 'Saint Bartholomew of the Northern Hills'),
+        at('01890000-0000-7000-8000-0000000003a2', 'Chargoggagoggmanchauggagoggchaubunagungamaugg'),
+      );
+      draw(first());
+      leave(260);
+      await waitFor(() => {
+        expect(screen.getByTestId(SPARE).textContent).toContain(OFFICE.title);
+      });
+      const row = screen.getByTestId(SPARE);
+      expect(within(row).getByText('Saint…, ZZ')).toBeTruthy();
+      expect(within(row).getByText('ZZ')).toBeTruthy();
+    });
+
+    it('a room too low for offices has drawings without words, and reads nothing', async () => {
+      draw(first());
+      leave(150);
+      const row = screen.getByTestId(SPARE);
+      await waitFor(() => {
+        expect(row.querySelectorAll('svg').length).toBeGreaterThanOrEqual(3);
+      });
+      expect(row.textContent).toBe('');
+      expect(within(row).queryAllByRole('img')).toEqual([]);
+      expect(landingReads()).toBe(0);
+    });
+
+    it('they fade where they stand when a keyboard takes the room, and the field stays', async () => {
+      draw(first());
+      const typed = screen.getByTestId<HTMLInputElement>('typed');
+      leave(260);
+      await waitFor(() => {
+        expect(office()).toBeTruthy();
+      });
+      const row = screen.getByTestId(SPARE).firstElementChild;
+      typed.focus();
+      leave(24);
+      // Still drawn, on its way out, and no longer read out.
+      expect(screen.getByTestId(SPARE).firstElementChild).toBe(row);
+      expect(row?.getAttribute('aria-hidden')).toBe('true');
+      expect(document.activeElement).toBe(typed);
+      leave(260);
+      expect(row?.getAttribute('aria-hidden')).not.toBe('true');
+      expect(screen.getByTestId('typed')).toBe(typed);
+      expect(landingReads()).toBe(1);
+    });
+
+    it('a person who came from a page has the form alone', () => {
+      draw(first(() => undefined));
+      expect(screen.queryByTestId('auth.hero-band')).toBeNull();
+      expect(landingReads()).toBe(0);
+    });
+
+    describe('provider buttons that come late', () => {
+      const LATE = 4_500;
+      const high = (testID: string): number =>
+        Number.parseFloat(getComputedStyle(screen.getByTestId(testID)).minHeight);
+      const pass = (ms: number): Promise<void> =>
+        act(async () => {
+          await vi.advanceTimersByTimeAsync(ms);
+        });
+
+      beforeEach(() => {
+        vi.useFakeTimers({
+          now: NOW,
+          toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+        });
+        authFake.reset();
+        const expiresAt = new Date(NOW.getTime() + HOUR).toISOString();
+        const nonce = {
+          nonce: 'n'.repeat(43),
+          nonceHash: 'hash',
+          state: 's'.repeat(43),
+          expiresAt,
+        };
+        stub.use([
+          { method: 'GET', path: '/v1/landing', reply: json(200, HIGHLIGHTS) },
+          { method: 'POST', path: '/v1/auth/nonce', reply: json(200, nonce) },
+        ]);
+      });
+
+      afterEach(() => {
+        authFake.reset();
+      });
+
+      const late = (): void => {
+        authFake.scriptAnswer(
+          new Promise((resolve) => {
+            setTimeout(resolve, LATE);
+          }),
+        );
+      };
+
+      it.each([
+        [360, 740],
+        [390, 844],
+        [430, 932],
+        [820, 1180],
+      ])('take the room that was kept for them at %i by %i', async (width, height) => {
+        setViewport(width, height);
+        late();
+        draw(<SignInScreen next={null} />);
+        await pass(LATE - 100);
+        expect(screen.queryByTestId('auth.apple-button')).toBeNull();
+        expect(screen.queryByText('or')).toBeNull();
+        const field = screen.getByTestId('auth.email-field');
+        const kept = [high('auth.or'), high('auth.providers')];
+        expect(kept).toEqual([typeRoles.caption.lineHeight, 2 * size.target + space.x3]);
+        await pass(200);
+        expect(screen.getByTestId('auth.apple-button')).toBeTruthy();
+        expect(screen.getByTestId('auth.google-button')).toBeTruthy();
+        expect(screen.getByText('or')).toBeTruthy();
+        expect([high('auth.or'), high('auth.providers')]).toEqual(kept);
+        expect(screen.getByTestId('auth.email-field')).toBe(field);
+      });
+
+      it('leave their room where they never come', async () => {
+        late();
+        const view = draw(<SignInScreen next={null} />);
+        const kept = high('auth.providers');
+        // The scripts fail: the build offers both, and the device neither.
+        authFake.scriptAvailability({ apple: false, google: false });
+        await pass(LATE + 100);
+        expect(screen.queryByText('or')).toBeNull();
+        expect(high('auth.providers')).toBe(kept);
+        view.unmount();
+        // The next visit knows, and keeps none.
+        draw(<SignInScreen next={null} />);
+        expect(screen.queryByTestId('auth.providers')).toBeNull();
+        expect(screen.queryByTestId('auth.or')).toBeNull();
+      });
+
+      it('have no room in a build that offers none', () => {
+        authFake.scriptAvailability({ apple: false, google: false });
+        draw(<SignInScreen next={null} />);
+        expect(screen.getByTestId('auth.email-field')).toBeTruthy();
+        expect(screen.queryByTestId('auth.providers')).toBeNull();
+        expect(screen.queryByTestId('auth.or')).toBeNull();
+      });
+    });
+
+    it('a window that turns keeps the form', () => {
+      const view = draw(first());
+      const typed = screen.getByTestId('typed');
+      act(() => {
+        setViewport(1180, 820);
+      });
+      view.rerender(inGroup(first()));
+      expect(screen.queryByTestId('auth.hero-band')).toBeNull();
+      expect(screen.getByTestId('typed')).toBe(typed);
+    });
   });
 });

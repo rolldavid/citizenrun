@@ -3,6 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { SELECTORS } from '../../selectors.ts';
+
 /** The WCAG A and AA rules every journey step is checked against; none is turned off (TEST-a11y-auto). */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
@@ -47,4 +49,21 @@ export async function expectNoA11yViolations(page: Page): Promise<void> {
   expect(
     results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
   ).toEqual([]);
+}
+
+/**
+ * Brings the row of the office page's first declared runner whole into the window. A row that the
+ * window's edge cuts through shows only some of its words, and read then it has a name that does
+ * not match them. Called before a window opens over the page, which then keeps its place.
+ */
+export async function bringRunnersIntoView(page: Page): Promise<void> {
+  const row = page.getByTestId(SELECTORS.office.declaredRunner.id('0'));
+  await row.scrollIntoViewIfNeeded();
+  await expect(row).toBeInViewport({ ratio: 1 });
+}
+
+/** Reads the office page with the row of its first declared runner whole in the window. */
+export async function expectNoA11yViolationsAtRunners(page: Page): Promise<void> {
+  await bringRunnersIntoView(page);
+  await expectNoA11yViolations(page);
 }

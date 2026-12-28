@@ -24,6 +24,7 @@ export type PersonScreenProps = { slug: string };
 
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 // The loading blocks stand where the header and the first posts will.
+const LOADING_ASIDE: ViewStyle = { gap: space.x3 };
 const LOADING_TOP: ViewStyle = { paddingTop: space.x3 };
 const LOADING_TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
 const LOADING_GRID: ViewStyle = { paddingTop: space.x8, paddingBottom: space.x12 };
@@ -92,8 +93,9 @@ function PersonLoading(): JSX.Element {
       // nothing moves when it arrives.
       appBar={compact ? { variant: 'screen', title: null, onBack: leave } : null}
       aside={
-        <View {...QUIET_BLOCK}>
-          <Skeleton shape="block" height={size.mapCard} />
+        <View {...QUIET_BLOCK} style={LOADING_ASIDE}>
+          <Skeleton shape="block" height={size.listRowMin} />
+          <Skeleton shape="block" height={size.mapCardWide + size.target} />
         </View>
       }
       testID={PERSON_TEST_IDS.loading}

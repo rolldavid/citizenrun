@@ -12,30 +12,30 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { isWorkletFunction, scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { elevationStyle } from '@/ui/elevation';
-import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade, useReducedMotion, useSettleValue } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import {
-  Content,
-  FILL,
-  Header,
-  MapPlacePanel,
-  RING_INSET,
-  dismissal,
-  useScrollAreaFocus,
-} from './map-place-panel';
+import { Content, FILL, Header, MapPlacePanel, dismissal } from './map-place-panel';
 import type { MapPlaceProps } from './map-place-panel';
 import { Pressable } from './pressable';
+import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
 
 export type MapSheetProps = MapPlaceProps & {
   /** The points of the screen the sheet covers, each time it settles; 0 when it closes. Never called by the panel. */
   onCoveredHeightChange?: (height: number) => void;
   /** The detent the sheet first rises to. Default 'half'. */
   initialDetent?: 'peek' | 'half' | 'full';
+  /** The most of its box the sheet covers at its half detent. Default: half of the box. */
+  halfHeight?: number;
+  /**
+   * The place is no longer chosen, and the sheet slides away with what it held; `onLeft` says when it has
+   * gone. Another place given meanwhile raises it again. The panel has no such slide.
+   */
+  leaving?: boolean;
+  onLeft?: () => void;
 };
 
 type Detent = NonNullable<MapSheetProps['initialDetent']>;
@@ -113,8 +113,13 @@ function Sheet({
   onHoverOffice,
   onCoveredHeightChange,
   closeLabel,
+  backName = null,
   onClose,
+  onDismiss = onClose,
   initialDetent = 'half',
+  halfHeight,
+  leaving = false,
+  onLeft,
   testID,
   height,
 }: SheetProps): JSX.Element {
@@ -122,7 +127,12 @@ function Sheet({
   const { t } = useTranslation('common');
   const { gutter } = useBreakpoint();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrollFocused = useScrollAreaFocus(scrollRef);
+  const scrollNode = useCallback(
+    (): unknown => scrollRef.current?.getScrollableNode() ?? null,
+    [scrollRef],
+  );
+  // The browser alone makes the rows a stop: only while they hold no control of their own.
+  const scrollFocused = useScrollAreaFocus(scrollNode, true, null);
   const reduced = useReducedMotion();
   const { value: top, settle } = useSettleValue(height);
 
@@ -133,30 +143,39 @@ function Sheet({
   const [detent, setDetent] = useState<Detent>(initialDetent);
   /** The sheet has settled once: it can be dragged, and it follows its box. */
   const [opened, setOpened] = useState(false);
+  const [wasLeaving, setWasLeaving] = useState(leaving);
+  if (wasLeaving !== leaving) {
+    setWasLeaving(leaving);
+    // The next place starts as the first one did.
+    if (leaving) setDetent(initialDetent);
+  }
 
-  // The peek shows the header and one row, and never more than half of the box.
+  const half = Math.round(Math.min(height / 2, halfHeight ?? height));
+  // The peek shows the header and one row, and never more than the half detent.
   const peekHeight =
     handleHeight === null || firstHeight === null
       ? null
-      : Math.min(handleHeight + firstHeight, height / 2);
+      : Math.min(handleHeight + firstHeight, half);
   const tops = useMemo<Tops | null>(
     () =>
-      peekHeight === null
-        ? null
-        : { full: 0, half: Math.round(height / 2), peek: height - peekHeight },
-    [height, peekHeight],
+      peekHeight === null ? null : { full: 0, half: height - half, peek: height - peekHeight },
+    [height, half, peekHeight],
   );
   const target = tops === null ? null : tops[detent];
 
   /** What the caller asked for, as the callbacks that outlive a render read it. */
-  const latest = useRef({ onClose, onCoveredHeightChange, onSwipePlace, tops, height });
+  const now = { onDismiss, onCoveredHeightChange, onSwipePlace, leaving, onLeft, tops, height };
+  const latest = useRef(now);
   useEffect(() => {
-    latest.current = { onClose, onCoveredHeightChange, onSwipePlace, tops, height };
+    latest.current = now;
   });
   /** Where the sheet last settled, in the box it settled in; null until it has. */
   const settled = useRef<{ height: number; top: number } | null>(null);
   const rising = useRef(false);
-  const closed = useRef(false);
+  /** The finger has thrown the sheet away, and it is sliding there on its own. */
+  const thrown = useRef(false);
+  /** It has slid out of the box. */
+  const out = useRef(false);
   const reported = useRef(0);
 
   // What the worklets read of the box.
@@ -174,39 +193,57 @@ function Sheet({
 
   const onSettled = useCallback(
     (to: number): void => {
-      const now = latest.current;
-      settled.current = { height: now.height, top: to };
-      if (now.tops !== null) {
-        setDetent(detentAt(to, now.tops));
+      const at = latest.current;
+      if (at.leaving) return;
+      settled.current = { height: at.height, top: to };
+      if (at.tops !== null) {
+        setDetent(detentAt(to, at.tops));
       }
       setOpened(true);
-      report(now.height - to);
+      report(at.height - to);
     },
     [report],
   );
 
-  const onClosed = useCallback((): void => {
-    closed.current = true;
-    report(0);
-    latest.current.onClose();
-  }, [report]);
+  // Only a sheet whose place is still gone when it is out of the box has left: another may have come.
+  const onGone = useCallback((): void => {
+    out.current = true;
+    if (latest.current.leaving) latest.current.onLeft?.();
+  }, []);
+
+  // What the drag asks for is asked at the release: the map moves with the sheet, not after it.
+  const onThrown = useCallback((): void => {
+    thrown.current = true;
+    latest.current.onDismiss();
+  }, []);
 
   const swipe = useCallback((direction: 'next' | 'previous'): void => {
     latest.current.onSwipePlace?.(direction);
   }, []);
 
-  const close = useCallback((): void => {
-    scheduleOnUI(settle, latest.current.height, 'standard', onClosed);
-  }, [settle, onClosed]);
+  useEffect(() => {
+    if (!leaving) return;
+    report(0);
+    // Whatever comes next rises from where the sheet is then.
+    rising.current = false;
+    settled.current = null;
+    if (!thrown.current) {
+      scheduleOnUI(settle, height, 'standard', onGone);
+      return;
+    }
+    thrown.current = false;
+    if (out.current) latest.current.onLeft?.();
+  }, [leaving, height, settle, onGone, report]);
 
   useEffect(() => {
-    if (tops === null || target === null || closed.current) {
+    if (tops === null || target === null || leaving) {
       return;
     }
     frame.set({ height, half: tops.half, peek: tops.peek, peekHeight: height - tops.peek });
     if (!rising.current) {
       // MO-sheet: the sheet rises once its content is laid out.
       rising.current = true;
+      out.current = false;
       scheduleOnUI(settle, target, 'standard', onSettled);
       return;
     }
@@ -218,7 +255,7 @@ function Sheet({
     settled.current = { height, top: target };
     top.set(target);
     report(height - target);
-  }, [tops, target, height, opened, frame, top, settle, onSettled, report]);
+  }, [tops, target, height, opened, leaving, frame, top, settle, onSettled, report]);
 
   // The screen removes the sheet when the selection is cleared: the map gets its room back.
   useEffect(
@@ -271,7 +308,8 @@ function Sheet({
       // Where the sheet would be a moment after the release, at the speed it was let go.
       const projected = event.canceled ? at : at + (event.velocityY * AHEAD_MS) / 1000;
       if (!event.canceled && box.height - projected < box.peekHeight / 2) {
-        settle(box.height, 'standard', onClosed);
+        settle(box.height, 'standard', onGone);
+        scheduleOnRN(onThrown);
         return;
       }
       let to = 0;
@@ -339,7 +377,8 @@ function Sheet({
                 place={place}
                 counting={status === 'loading'}
                 closeLabel={closeLabel}
-                onClose={close}
+                backName={backName}
+                onClose={onClose}
                 testID={testID}
                 gutter={gutter}
                 {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
@@ -350,11 +389,7 @@ function Sheet({
         <View style={FILL} testID={`${testID}-list`}>
           <ScrollView
             ref={scrollRef}
-            style={
-              scrollFocused
-                ? [focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
-                : undefined
-            }
+            style={scrollAreaRing(theme, scrollFocused)}
             nestedScrollEnabled={true}
             scrollIndicatorInsets={{ bottom: hidden }}
             showsVerticalScrollIndicator={false}
@@ -390,7 +425,10 @@ function SheetBox(props: MapSheetProps): JSX.Element {
     // Touches that land on no part of the sheet go to the map under it.
     <View
       style={[StyleSheet.absoluteFill, CLIP]}
-      pointerEvents="box-none"
+      pointerEvents={props.leaving === true ? 'none' : 'box-none'}
+      // What slides away is nobody's to read any more.
+      aria-hidden={props.leaving === true}
+      importantForAccessibility={props.leaving === true ? 'no-hide-descendants' : 'auto'}
       {...dismissal(props.onClose)}
       testID={props.testID}
       onLayout={(event) => {
@@ -406,7 +444,8 @@ function SheetBox(props: MapSheetProps): JSX.Element {
  * C-MapSheet: the offices of the place selected on the map. On a phone and a tablet it is a sheet
  * over the map with three detents (a peek that shows the heading and one row, half, and full),
  * dragged by its grabber and its heading; it never dims the map, which stays in use above it, and
- * it tells the caller how much of the map it covers each time it settles. On a desktop it is a
+ * it tells the caller how much of the map it covers each time it settles. Closing it is told at the
+ * press or the release, so the map moves together with it. On a desktop it is a
  * card beside the map with a close button. Swiping the heading sideways asks for the next or the
  * previous place. Its rows are its own: an office tile, the office, one line and its closing date,
  * with the lead issue's tile where the caller names one. A day count is never drawn without its

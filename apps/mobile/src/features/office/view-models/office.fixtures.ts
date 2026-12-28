@@ -665,6 +665,12 @@ const OFFICE: OfficeDetail = {
     filingDeadline: proof(FILING_SOURCE, 'Filing closes at 5:00 pm on November 27.'),
   },
 };
+/** Where the fixture's office is: its state, the kind of seat and its district. */
+const PLACE = {
+  state: OFFICE.state,
+  officeTypeId: OFFICE.officeTypeId,
+  district: OFFICE.district,
+};
 
 const DECLARATION_ID = '01890000-0000-7000-8000-000000000141';
 const CRUZ_PERSON_ID = '01890000-0000-7000-8000-000000000142';
@@ -783,7 +789,7 @@ const officeReadyData: OfficeReadyData = {
     },
   ],
   posts: null,
-  where: { district: OFFICE.district, outline: OFFICE.outline, style: null, onOpen: noop },
+  where: { ...PLACE, outline: OFFICE.outline, style: null, onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
   onSignInToReport: null,
   reportWaits: false,
@@ -804,6 +810,8 @@ const officeReadyData: OfficeReadyData = {
 function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewModel {
   const { outline, district } = data.office;
   const where = {
+    state: data.office.state,
+    officeTypeId: data.office.officeTypeId,
     district,
     outline,
     onOpen: outline === null ? null : noop,
@@ -1120,7 +1128,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     results: [],
   }),
   officeholders: [],
-  where: { district: OFFICE.district, outline: null, style: null, onOpen: null },
+  where: { ...PLACE, outline: null, style: null, onOpen: null },
 });
 
 /** A record with real gaps: the votes, the term and the filing window held, most of the rest not. */

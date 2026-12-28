@@ -329,6 +329,37 @@
     "webOnly": false
   },
   {
+    "id": "cr-mask",
+    "type": "fill",
+    "source": "cr-mask",
+    "sourceLayer": "mask",
+    "before": "anchor-mask",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {},
+    "paint": {
+      "fill-color": "#0C0F24"
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-mask-edge",
+    "type": "line",
+    "source": "cr-mask",
+    "sourceLayer": "mask",
+    "before": "anchor-mask",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {},
+    "paint": {
+      "line-color": "#2B3058",
+      "line-width": 1
+    },
+    "webOnly": false
+  },
+  {
     "id": "cr-precinct-line",
     "type": "line",
     "source": "cr-precincts",
@@ -368,12 +399,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 7
+      "line-width": 5
     },
     "webOnly": false
   },
@@ -393,12 +424,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 3
+      "line-color": "#9CACFF",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -540,12 +571,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 7
+      "line-width": 5
     },
     "webOnly": false
   },
@@ -565,12 +596,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 3
+      "line-color": "#9CACFF",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -606,8 +637,8 @@
       "line-cap": "round"
     },
     "paint": {
-      "line-color": "#A9AFD0",
-      "line-width": 0.75,
+      "line-color": "#535B8E",
+      "line-width": 0.5,
       "line-opacity": 0,
       "line-opacity-transition": {
         "duration": 300,
@@ -828,12 +859,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 7
+      "line-width": 5
     },
     "webOnly": false
   },
@@ -853,12 +884,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 3
+      "line-color": "#9CACFF",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -893,8 +924,8 @@
       "line-cap": "round"
     },
     "paint": {
-      "line-color": "#A9AFD0",
-      "line-width": 1.25,
+      "line-color": "#535B8E",
+      "line-width": 0.75,
       "line-opacity": 0,
       "line-opacity-transition": {
         "duration": 300,
@@ -1071,12 +1102,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 7
+      "line-width": 5
     },
     "webOnly": false
   },
@@ -1096,12 +1127,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 3
+      "line-color": "#9CACFF",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -1136,8 +1167,8 @@
       "line-cap": "round"
     },
     "paint": {
-      "line-color": "#A9AFD0",
-      "line-width": 2,
+      "line-color": "#535B8E",
+      "line-width": 1.25,
       "line-opacity": 0,
       "line-opacity-transition": {
         "duration": 300,
@@ -1314,12 +1345,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 7
+      "line-width": 5
     },
     "webOnly": false
   },
@@ -1339,12 +1370,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 3
+      "line-color": "#9CACFF",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -1480,12 +1511,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 7
+      "line-width": 5
     },
     "webOnly": false
   },
@@ -1505,12 +1536,12 @@
       -1
     ],
     "layout": {
-      "line-join": "miter",
+      "line-join": "round",
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 3
+      "line-color": "#9CACFF",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -1536,7 +1567,7 @@
     },
     "paint": {
       "line-color": "#0C0F24",
-      "line-width": 7
+      "line-width": 5
     },
     "webOnly": false
   },
@@ -1561,39 +1592,8 @@
       "line-cap": "butt"
     },
     "paint": {
-      "line-color": "#F2F4FF",
-      "line-width": 3
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-mask",
-    "type": "fill",
-    "source": "cr-mask",
-    "sourceLayer": "mask",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {},
-    "paint": {
-      "fill-color": "#0C0F24"
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-mask-edge",
-    "type": "line",
-    "source": "cr-mask",
-    "sourceLayer": "mask",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": null,
-    "layout": {},
-    "paint": {
-      "line-color": "#2B3058",
-      "line-width": 1
+      "line-color": "#9CACFF",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -1650,7 +1650,7 @@
     "paint": {
       "text-color": "#A9AFD0",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -1707,7 +1707,7 @@
     "paint": {
       "text-color": "#A9AFD0",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -1764,7 +1764,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -1803,13 +1803,7 @@
       "text-variable-anchor": [
         "center",
         "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
+        "bottom"
       ],
       "text-radial-offset": 2.4,
       "text-justify": "auto",
@@ -1821,7 +1815,7 @@
     "paint": {
       "text-color": "#4F9B54",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -1878,66 +1872,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-label-state",
-    "type": "symbol",
-    "source": "cr-labels",
-    "sourceLayer": "labels",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "match",
-      [
-        "get",
-        "kind"
-      ],
-      [
-        "state"
-      ],
-      true,
-      false
-    ],
-    "layout": {
-      "visibility": "visible",
-      "text-field": [
-        "get",
-        "name"
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 13,
-      "text-max-width": 8,
-      "text-padding": 4,
-      "text-variable-anchor": [
-        "center",
-        "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
-      ],
-      "text-radial-offset": 2.4,
-      "text-justify": "auto",
-      "symbol-sort-key": [
-        "get",
-        "rank"
-      ],
-      "text-transform": "uppercase",
-      "text-letter-spacing": 0.08
-    },
-    "paint": {
-      "text-color": "#60A7D6",
-      "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -2011,7 +1946,7 @@
     "paint": {
       "text-color": "#16CFD8",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -2069,7 +2004,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -2126,7 +2061,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -2183,7 +2118,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -2222,13 +2157,7 @@
       "text-variable-anchor": [
         "center",
         "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
+        "bottom"
       ],
       "text-radial-offset": 2.4,
       "text-justify": "auto",
@@ -2240,7 +2169,7 @@
     "paint": {
       "text-color": "#4F9B54",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -2299,66 +2228,7 @@
     "paint": {
       "text-color": "#60A7D6",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-label-chosen-state",
-    "type": "symbol",
-    "source": "cr-labels",
-    "sourceLayer": "labels",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": null,
-    "filter": [
-      "match",
-      [
-        "get",
-        "kind"
-      ],
-      [
-        "state"
-      ],
-      true,
-      false
-    ],
-    "layout": {
-      "visibility": "none",
-      "text-field": [
-        "get",
-        "name"
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 13,
-      "text-max-width": 8,
-      "text-padding": 4,
-      "text-variable-anchor": [
-        "center",
-        "top",
-        "bottom",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
-      ],
-      "text-radial-offset": 2.4,
-      "text-justify": "auto",
-      "symbol-sort-key": [
-        "get",
-        "rank"
-      ],
-      "text-transform": "uppercase",
-      "text-letter-spacing": 0.08
-    },
-    "paint": {
-      "text-color": "#60A7D6",
-      "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -2415,7 +2285,7 @@
     "paint": {
       "text-color": "#996FDA",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
     },
     "webOnly": false
   },
@@ -3072,34 +2942,8 @@
     "webOnly": false
   },
   {
-    "id": "cr-bubbles-hit",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": 22,
-      "circle-opacity": 0
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-0-disc",
-    "type": "circle",
+    "id": "cr-numbers",
+    "type": "symbol",
     "source": "cr-offices",
     "sourceLayer": "offices",
     "before": "anchor-top",
@@ -3116,21 +2960,3631 @@
         true
       ],
       [
-        "==",
+        "any",
         [
-          "%",
+          ">=",
           [
-            "id"
+            "zoom"
           ],
-          6
+          4
         ],
-        0
+        [
+          "!",
+          [
+            "in",
+            [
+              "coalesce",
+              [
+                "get",
+                "st"
+              ],
+              ""
+            ],
+            [
+              "literal",
+              [
+                "DC",
+                "DE",
+                "RI"
+              ]
+            ]
+          ]
+        ]
       ]
     ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
+    "layout": {
+      "icon-image": "map-dot",
+      "icon-size": [
         "step",
+        [
+          "zoom"
+        ],
+        [
+          "step",
+          [
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
+          ],
+          1,
+          100,
+          1.1666666666666667,
+          1000,
+          1.1666666666666667
+        ],
+        4,
+        [
+          "step",
+          [
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
+          ],
+          1,
+          100,
+          1.1666666666666667,
+          1000,
+          1.4166666666666667
+        ]
+      ],
+      "icon-padding": [
+        "step",
+        [
+          "zoom"
+        ],
+        [
+          "step",
+          [
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
+          ],
+          [
+            "literal",
+            [
+              -3,
+              -3,
+              -3,
+              -3
+            ]
+          ],
+          100,
+          [
+            "literal",
+            [
+              -4,
+              -4,
+              -4,
+              -4
+            ]
+          ],
+          1000,
+          [
+            "literal",
+            [
+              -8.5,
+              -8.5,
+              -8.5,
+              -8.5
+            ]
+          ]
+        ],
+        4,
+        [
+          "step",
+          [
+            "coalesce",
+            [
+              "get",
+              "count"
+            ],
+            0
+          ],
+          [
+            "literal",
+            [
+              -3,
+              -3,
+              -3,
+              -3
+            ]
+          ],
+          100,
+          [
+            "literal",
+            [
+              -4,
+              -4,
+              -4,
+              -4
+            ]
+          ],
+          1000,
+          [
+            "literal",
+            [
+              -5.5,
+              -5.5,
+              -5.5,
+              -5.5
+            ]
+          ]
+        ],
+        5,
+        [
+          "literal",
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "icon-offset": [
+        "step",
+        [
+          "zoom"
+        ],
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          [
+            "literal",
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "MT",
+              "OR",
+              "TX",
+              "WY"
+            ],
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  -10
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  -8.571428571428571
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  -8.571428571428571
+                ]
+              ]
+            ],
+            "ID",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  2,
+                  -4
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  -3.4285714285714284
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  -3.4285714285714284
+                ]
+              ]
+            ],
+            "UT",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  -8
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  -6.857142857142857
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  -6.857142857142857
+                ]
+              ]
+            ],
+            "AL",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  4,
+                  0
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  3.4285714285714284,
+                  0
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  3.4285714285714284,
+                  0
+                ]
+              ]
+            ],
+            "GA",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  2,
+                  10
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  8.571428571428571
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  8.571428571428571
+                ]
+              ]
+            ],
+            "IN",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  2,
+                  0
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  0
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  0
+                ]
+              ]
+            ],
+            "KY",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  6,
+                  2
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  5.142857142857143,
+                  1.7142857142857142
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  5.142857142857143,
+                  1.7142857142857142
+                ]
+              ]
+            ],
+            "LA",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  -2,
+                  0
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  -1.7142857142857142,
+                  0
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  -1.7142857142857142,
+                  0
+                ]
+              ]
+            ],
+            "MS",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  6
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  5.142857142857143
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  5.142857142857143
+                ]
+              ]
+            ],
+            "NC",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  6,
+                  2
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  5.142857142857143,
+                  1.7142857142857142
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  5.142857142857143,
+                  1.7142857142857142
+                ]
+              ]
+            ],
+            "NY",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  -6,
+                  0
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  -5.142857142857143,
+                  0
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  -5.142857142857143,
+                  0
+                ]
+              ]
+            ],
+            "OH",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  -6
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  -5.142857142857143
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  -5.142857142857143
+                ]
+              ]
+            ],
+            "SC",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  -4,
+                  -6
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  -3.4285714285714284,
+                  -5.142857142857143
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  -3.4285714285714284,
+                  -5.142857142857143
+                ]
+              ]
+            ],
+            "TN",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  -10,
+                  0
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  -8.571428571428571,
+                  0
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  -8.571428571428571,
+                  0
+                ]
+              ]
+            ],
+            "VA",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  6,
+                  -2
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  5.142857142857143,
+                  -1.7142857142857142
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  5.142857142857143,
+                  -1.7142857142857142
+                ]
+              ]
+            ],
+            "VT",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  2,
+                  -8
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  -6.857142857142857
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  -6.857142857142857
+                ]
+              ]
+            ],
+            "WV",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  -4,
+                  6
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  -3.4285714285714284,
+                  5.142857142857143
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  -3.4285714285714284,
+                  5.142857142857143
+                ]
+              ]
+            ],
+            [
+              "literal",
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        ],
+        4,
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          [
+            "literal",
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "AZ",
+              "CO",
+              "IA",
+              "ID",
+              "IL",
+              "KS",
+              "ME",
+              "MO",
+              "MT",
+              "ND",
+              "NE",
+              "NM",
+              "NV",
+              "OH",
+              "OK",
+              "OR",
+              "SD",
+              "TX",
+              "UT",
+              "WY"
+            ],
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  -10
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  -8.571428571428571
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  -7.0588235294117645
+                ]
+              ]
+            ],
+            "AL",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  2,
+                  -10
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  -8.571428571428571
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  1.411764705882353,
+                  -7.0588235294117645
+                ]
+              ]
+            ],
+            "AR",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  -2,
+                  -14
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  -1.7142857142857142,
+                  -12
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  -1.411764705882353,
+                  -9.882352941176471
+                ]
+              ]
+            ],
+            "CA",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  4,
+                  -14
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  3.4285714285714284,
+                  -12
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  2.823529411764706,
+                  -9.882352941176471
+                ]
+              ]
+            ],
+            "GA",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  -4
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  -3.4285714285714284
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  -2.823529411764706
+                ]
+              ]
+            ],
+            "KY",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  2,
+                  -14
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  -12
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  1.411764705882353,
+                  -9.882352941176471
+                ]
+              ]
+            ],
+            "MN",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  -18
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  -15.428571428571429
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  -12.705882352941176
+                ]
+              ]
+            ],
+            "NY",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  -16,
+                  4
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  -13.714285714285714,
+                  3.4285714285714284
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  -11.294117647058824,
+                  2.823529411764706
+                ]
+              ]
+            ],
+            "WA",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  2,
+                  -8
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  1.7142857142857142,
+                  -6.857142857142857
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  1.411764705882353,
+                  -5.647058823529412
+                ]
+              ]
+            ],
+            "WI",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  8,
+                  -12
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  6.857142857142857,
+                  -10.285714285714286
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  5.647058823529412,
+                  -8.470588235294118
+                ]
+              ]
+            ],
+            [
+              "literal",
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        ],
+        5,
+        [
+          "literal",
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "text-field": [
+        "step",
+        [
+          "zoom"
+        ],
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          [
+            "format",
+            [
+              "case",
+              [
+                ">=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
+                ],
+                1000
+              ],
+              [
+                "concat",
+                [
+                  "to-string",
+                  [
+                    "round",
+                    [
+                      "/",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "count"
+                        ],
+                        0
+                      ],
+                      1000
+                    ]
+                  ]
+                ],
+                "K"
+              ],
+              [
+                "to-string",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
+                ]
+              ]
+            ],
+            {}
+          ],
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "MT",
+              "OR",
+              "TX",
+              "WY"
+            ],
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "ID",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "UT",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "AL",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "GA",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "IN",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "KY",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "LA",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "MS",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "NC",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "NY",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "OH",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "SC",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "TN",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "VA",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "VT",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            "WV",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ]
+          ]
+        ],
+        4,
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          [
+            "format",
+            [
+              "case",
+              [
+                ">=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
+                ],
+                1000
+              ],
+              [
+                "concat",
+                [
+                  "to-string",
+                  [
+                    "round",
+                    [
+                      "/",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "count"
+                        ],
+                        0
+                      ],
+                      1000
+                    ]
+                  ]
+                ],
+                "K"
+              ],
+              [
+                "to-string",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "count"
+                  ],
+                  0
+                ]
+              ]
+            ],
+            {}
+          ],
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "AZ",
+              "CO",
+              "IA",
+              "ID",
+              "IL",
+              "KS",
+              "ME",
+              "MO",
+              "MT",
+              "ND",
+              "NE",
+              "NM",
+              "NV",
+              "OH",
+              "OK",
+              "OR",
+              "SD",
+              "TX",
+              "UT",
+              "WY"
+            ],
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "AL",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "AR",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "CA",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "GA",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "KY",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "MN",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "NY",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "WA",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            "WI",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "upcase",
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "font-scale": 1.0833333333333333,
+                "text-color": "#A9AFD0"
+              }
+            ],
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ]
+          ]
+        ],
+        5,
+        [
+          "format",
+          [
+            "case",
+            [
+              ">=",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              1000
+            ],
+            [
+              "concat",
+              [
+                "to-string",
+                [
+                  "round",
+                  [
+                    "/",
+                    [
+                      "coalesce",
+                      [
+                        "get",
+                        "count"
+                      ],
+                      0
+                    ],
+                    1000
+                  ]
+                ]
+              ],
+              "K"
+            ],
+            [
+              "to-string",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ]
+            ]
+          ],
+          {}
+        ]
+      ],
+      "text-offset": [
+        "step",
+        [
+          "zoom"
+        ],
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          [
+            "literal",
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "MT",
+              "OR",
+              "TX",
+              "WY"
+            ],
+            [
+              "literal",
+              [
+                0,
+                0.20833333333333334
+              ]
+            ],
+            "ID",
+            [
+              "literal",
+              [
+                0.16666666666666666,
+                0.7083333333333334
+              ]
+            ],
+            "UT",
+            [
+              "literal",
+              [
+                0,
+                0.375
+              ]
+            ],
+            "AL",
+            [
+              "literal",
+              [
+                0.3333333333333333,
+                0
+              ]
+            ],
+            "GA",
+            [
+              "literal",
+              [
+                0.16666666666666666,
+                0.8333333333333334
+              ]
+            ],
+            "IN",
+            [
+              "literal",
+              [
+                0.16666666666666666,
+                0
+              ]
+            ],
+            "KY",
+            [
+              "literal",
+              [
+                0.5,
+                0.16666666666666666
+              ]
+            ],
+            "LA",
+            [
+              "literal",
+              [
+                -0.16666666666666666,
+                0
+              ]
+            ],
+            "MS",
+            [
+              "literal",
+              [
+                0,
+                0.5
+              ]
+            ],
+            "NC",
+            [
+              "literal",
+              [
+                0.5,
+                0.16666666666666666
+              ]
+            ],
+            "NY",
+            [
+              "literal",
+              [
+                -0.5,
+                0
+              ]
+            ],
+            "OH",
+            [
+              "literal",
+              [
+                0,
+                -0.5
+              ]
+            ],
+            "SC",
+            [
+              "literal",
+              [
+                -0.3333333333333333,
+                -0.5
+              ]
+            ],
+            "TN",
+            [
+              "literal",
+              [
+                -0.8333333333333334,
+                0
+              ]
+            ],
+            "VA",
+            [
+              "literal",
+              [
+                0.5,
+                -0.16666666666666666
+              ]
+            ],
+            "VT",
+            [
+              "literal",
+              [
+                0.16666666666666666,
+                -0.6666666666666666
+              ]
+            ],
+            "WV",
+            [
+              "literal",
+              [
+                -0.3333333333333333,
+                0.5
+              ]
+            ],
+            [
+              "literal",
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        ],
+        4,
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          [
+            "literal",
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "AZ",
+              "CO",
+              "IA",
+              "ID",
+              "IL",
+              "KS",
+              "ME",
+              "MO",
+              "MT",
+              "ND",
+              "NE",
+              "NM",
+              "NV",
+              "OH",
+              "OK",
+              "OR",
+              "SD",
+              "TX",
+              "UT",
+              "WY"
+            ],
+            [
+              "literal",
+              [
+                0,
+                0.4583333333333333
+              ]
+            ],
+            "AL",
+            [
+              "literal",
+              [
+                0.16666666666666666,
+                0.4583333333333333
+              ]
+            ],
+            "AR",
+            [
+              "literal",
+              [
+                -0.16666666666666666,
+                0.125
+              ]
+            ],
+            "CA",
+            [
+              "literal",
+              [
+                0.3333333333333333,
+                0.125
+              ]
+            ],
+            "GA",
+            [
+              "literal",
+              [
+                0,
+                0.9583333333333334
+              ]
+            ],
+            "KY",
+            [
+              "literal",
+              [
+                0.16666666666666666,
+                0.125
+              ]
+            ],
+            "MN",
+            [
+              "literal",
+              [
+                0,
+                -0.20833333333333334
+              ]
+            ],
+            "NY",
+            [
+              "literal",
+              [
+                -1.3333333333333333,
+                1.625
+              ]
+            ],
+            "WA",
+            [
+              "literal",
+              [
+                0.16666666666666666,
+                0.625
+              ]
+            ],
+            "WI",
+            [
+              "literal",
+              [
+                0.6666666666666666,
+                0.2916666666666667
+              ]
+            ],
+            [
+              "literal",
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        ],
+        5,
+        [
+          "literal",
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "text-line-height": [
+        "step",
+        [
+          "zoom"
+        ],
+        1.6923076923076923,
+        4,
+        1.9230769230769231
+      ],
+      "text-letter-spacing": [
+        "step",
+        [
+          "zoom"
+        ],
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          0,
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "MT",
+              "OR",
+              "TX",
+              "WY"
+            ],
+            0.08,
+            "ID",
+            0.08,
+            "UT",
+            0.08,
+            "AL",
+            0,
+            "GA",
+            0,
+            "IN",
+            0,
+            "KY",
+            0,
+            "LA",
+            0,
+            "MS",
+            0,
+            "NC",
+            0,
+            "NY",
+            0,
+            "OH",
+            0,
+            "SC",
+            0,
+            "TN",
+            0,
+            "VA",
+            0,
+            "VT",
+            0,
+            "WV",
+            0,
+            0
+          ]
+        ],
+        4,
+        [
+          "case",
+          [
+            "!=",
+            [
+              "get",
+              "kind"
+            ],
+            "state"
+          ],
+          0,
+          [
+            "match",
+            [
+              "get",
+              "st"
+            ],
+            [
+              "AK",
+              "AZ",
+              "CO",
+              "IA",
+              "ID",
+              "IL",
+              "KS",
+              "ME",
+              "MO",
+              "MT",
+              "ND",
+              "NE",
+              "NM",
+              "NV",
+              "OH",
+              "OK",
+              "OR",
+              "SD",
+              "TX",
+              "UT",
+              "WY"
+            ],
+            0.08,
+            "AL",
+            0.08,
+            "AR",
+            0.08,
+            "CA",
+            0.08,
+            "GA",
+            0.08,
+            "KY",
+            0.08,
+            "MN",
+            0.08,
+            "NY",
+            0.08,
+            "WA",
+            0.08,
+            "WI",
+            0.08,
+            0
+          ]
+        ],
+        5,
+        0
+      ],
+      "text-max-width": 24,
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "symbol-sort-key": [
+        "-",
+        0,
         [
           "coalesce",
           [
@@ -3138,126 +6592,63 @@
             "count"
           ],
           0
+        ]
+      ]
+    },
+    "paint": {
+      "icon-color": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
         ],
-        12,
-        100,
-        14,
-        1000,
-        17
+        "#1E2757",
+        "#171B38"
       ],
-      "circle-color": "#0C0F24",
-      "circle-stroke-color": "#F2F4FF",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
+      "icon-halo-color": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        "#9CACFF",
+        "#535B8E"
+      ],
+      "icon-halo-width": 1,
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
         "duration": 180,
         "delay": 0
       },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 0
-      },
-      "circle-translate": [
+      "icon-translate": [
         0,
         0
       ],
-      "circle-translate-transition": {
+      "icon-translate-transition": {
         "duration": 180,
         "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-0-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        0
-      ]
-    ],
-    "layout": {
-      "text-field": [
+      },
+      "text-color": [
         "case",
         [
-          ">=",
+          "boolean",
           [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
+            "feature-state",
+            "hover"
           ],
-          1000
+          false
         ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
+        "#F2F4FF",
+        "#F2F4FF"
       ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#F2F4FF",
       "text-opacity": 1,
       "text-opacity-transition": {
         "duration": 180,
@@ -3270,891 +6661,6 @@
       "text-translate-transition": {
         "duration": 180,
         "delay": 0
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-1-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        1
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#0C0F24",
-      "circle-stroke-color": "#F2F4FF",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 30
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 30
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 30
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-1-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        1
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#F2F4FF",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 30
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 30
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-2-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        2
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#0C0F24",
-      "circle-stroke-color": "#F2F4FF",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 60
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 60
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 60
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-2-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        2
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#F2F4FF",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 60
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 60
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-3-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        3
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#0C0F24",
-      "circle-stroke-color": "#F2F4FF",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 90
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 90
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 90
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-3-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        3
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#F2F4FF",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 90
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 90
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-4-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        4
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#0C0F24",
-      "circle-stroke-color": "#F2F4FF",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 120
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 120
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 120
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-4-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        4
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#F2F4FF",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 120
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 120
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-5-disc",
-    "type": "circle",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        5
-      ]
-    ],
-    "layout": {},
-    "paint": {
-      "circle-radius": [
-        "step",
-        [
-          "coalesce",
-          [
-            "get",
-            "count"
-          ],
-          0
-        ],
-        12,
-        100,
-        14,
-        1000,
-        17
-      ],
-      "circle-color": "#0C0F24",
-      "circle-stroke-color": "#F2F4FF",
-      "circle-stroke-width": 1.5,
-      "circle-opacity": 1,
-      "circle-opacity-transition": {
-        "duration": 180,
-        "delay": 150
-      },
-      "circle-stroke-opacity": 1,
-      "circle-stroke-opacity-transition": {
-        "duration": 180,
-        "delay": 150
-      },
-      "circle-translate": [
-        0,
-        0
-      ],
-      "circle-translate-transition": {
-        "duration": 180,
-        "delay": 150
-      }
-    },
-    "webOnly": false
-  },
-  {
-    "id": "cr-bubbles-5-count",
-    "type": "symbol",
-    "source": "cr-offices",
-    "sourceLayer": "offices",
-    "before": "anchor-top",
-    "minzoom": null,
-    "maxzoom": 13,
-    "filter": [
-      "all",
-      [
-        "==",
-        [
-          "get",
-          "cluster"
-        ],
-        true
-      ],
-      [
-        "==",
-        [
-          "%",
-          [
-            "id"
-          ],
-          6
-        ],
-        5
-      ]
-    ],
-    "layout": {
-      "text-field": [
-        "case",
-        [
-          ">=",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ],
-          1000
-        ],
-        [
-          "concat",
-          [
-            "to-string",
-            [
-              "round",
-              [
-                "/",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "count"
-                  ],
-                  0
-                ],
-                1000
-              ]
-            ]
-          ],
-          "K"
-        ],
-        [
-          "to-string",
-          [
-            "coalesce",
-            [
-              "get",
-              "count"
-            ],
-            0
-          ]
-        ]
-      ],
-      "text-font": [
-        "Noto Sans Bold"
-      ],
-      "text-size": 12,
-      "text-allow-overlap": true,
-      "text-ignore-placement": false,
-      "text-padding": 8
-    },
-    "paint": {
-      "text-color": "#F2F4FF",
-      "text-opacity": 1,
-      "text-opacity-transition": {
-        "duration": 180,
-        "delay": 150
-      },
-      "text-translate": [
-        0,
-        0
-      ],
-      "text-translate-transition": {
-        "duration": 180,
-        "delay": 150
       }
     },
     "webOnly": false
@@ -7546,6 +10052,273 @@
     "webOnly": false
   },
   {
+    "id": "cr-label-state",
+    "type": "symbol",
+    "source": "cr-state-names",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": 5,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "match",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "state"
+        ],
+        true,
+        false
+      ],
+      [
+        ">=",
+        [
+          "zoom"
+        ],
+        [
+          "match",
+          [
+            "coalesce",
+            [
+              "get",
+              "st"
+            ],
+            ""
+          ],
+          [
+            "CT",
+            "MA",
+            "NH",
+            "VT"
+          ],
+          6,
+          [
+            "DE",
+            "HI",
+            "MD",
+            "NJ"
+          ],
+          7,
+          [
+            "RI"
+          ],
+          8,
+          [
+            "AS",
+            "DC",
+            "GU",
+            "MP",
+            "PR",
+            "VI"
+          ],
+          22,
+          5
+        ]
+      ]
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 13,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ],
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.08
+    },
+    "paint": {
+      "text-color": "#60A7D6",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-chosen-state",
+    "type": "symbol",
+    "source": "cr-state-names",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": 5,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "match",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "state"
+        ],
+        true,
+        false
+      ],
+      [
+        ">=",
+        [
+          "zoom"
+        ],
+        [
+          "match",
+          [
+            "coalesce",
+            [
+              "get",
+              "st"
+            ],
+            ""
+          ],
+          [
+            "CT",
+            "MA",
+            "NH",
+            "VT"
+          ],
+          6,
+          [
+            "DE",
+            "HI",
+            "MD",
+            "NJ"
+          ],
+          7,
+          [
+            "RI"
+          ],
+          8,
+          [
+            "AS",
+            "DC",
+            "GU",
+            "MP",
+            "PR",
+            "VI"
+          ],
+          22,
+          5
+        ]
+      ]
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 13,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ],
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.08
+    },
+    "paint": {
+      "text-color": "#60A7D6",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-state-sea",
+    "type": "symbol",
+    "source": "cr-state-names",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": 5,
+    "maxzoom": 7,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "state"
+      ],
+      [
+        "==",
+        [
+          "get",
+          "st"
+        ],
+        "HI"
+      ]
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 13,
+      "text-max-width": 8,
+      "text-padding": 4,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ],
+      "text-transform": "uppercase",
+      "text-letter-spacing": 0.08
+    },
+    "paint": {
+      "text-color": "#60A7D6",
+      "text-halo-color": "#1C2145",
+      "text-halo-width": 2,
+      "text-translate": [
+        "interpolate",
+        [
+          "exponential",
+          2
+        ],
+        [
+          "zoom"
+        ],
+        5,
+        [
+          "literal",
+          [
+            0,
+            50
+          ]
+        ],
+        7,
+        [
+          "literal",
+          [
+            0,
+            155
+          ]
+        ]
+      ]
+    },
+    "webOnly": false
+  },
+  {
     "id": "cr-sel-label",
     "type": "symbol",
     "source": "cr-overlay",
@@ -7615,7 +10388,39 @@
     "paint": {
       "text-color": "#F2F4FF",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 3
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-cover",
+    "type": "symbol",
+    "source": "cr-cover",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "icon-image": "map-box",
+      "icon-size": [
+        "get",
+        "size"
+      ],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": false,
+      "icon-padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "paint": {
+      "icon-opacity": [
+        "get",
+        "opacity"
+      ]
     },
     "webOnly": false
   }

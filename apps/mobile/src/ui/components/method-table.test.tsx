@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { MethodTable } from './method-table';
 import type { MethodTableProps } from './method-table';
@@ -342,7 +342,7 @@ describe('MethodTable', () => {
     STATES.ready.rows.forEach((row, index) => {
       const block = within(root).getByTestId(`${STATES.ready.testID}-${row.id}`);
       expect(blocks[index]?.contains(block)).toBe(true);
-      expect(block.style.paddingTop).toBe(`${String(space.x3)}px`);
+      expect(block.style.paddingTop).toBe(`${String(space.x2)}px`);
       // The first value in the label role, then each other column as its header and its value.
       const name = within(block).getByText(row.cells.period.text);
       expect(name.style.fontSize).toBe('14px');
@@ -353,11 +353,8 @@ describe('MethodTable', () => {
         'PlusJakartaSans-Bold',
       );
     });
-    // A soft rule stands between two blocks and nowhere else.
-    const rules = [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
-      (part) => part.style.height === `${String(rule.hairline)}px`,
-    );
-    expect(rules).toHaveLength(STATES.ready.rows.length - 1);
+    // Each block is a card of its own, apart from the next.
+    expect(root.style.gap).toBe(`${String(space.x2)}px`);
     // Two columns stay a table on a phone.
     const narrow = draw(STATES.withLinks);
     expect(narrow.getAttribute('role')).toBe('table');

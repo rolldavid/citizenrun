@@ -39,6 +39,14 @@ onFlowComplete:
 # Run, or Running when the seed has the user running already: either opens the plan.
 - tapOn:
     id: 'office.run-button'
+# Run asks first; Running asks nothing.
+- runFlow:
+    when:
+      visible:
+        id: 'run.question-yes'
+    commands:
+      - tapOn:
+          id: 'run.question-yes'
 - extendedWaitUntil:
     visible:
       id: 'run.sheet'

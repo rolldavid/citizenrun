@@ -82,14 +82,7 @@ describe('run plan builder', () => {
         runPlanPhaseOf({
           office: { status: 'pending', data: undefined, errorCode: null },
           declaration: { status: 'idle', data: undefined, errorCode: null },
-          running: false,
         }),
-      ).toEqual({ phase: 'loading' });
-    });
-
-    it('a Run in flight is loading, even with the office and the plan loaded', () => {
-      expect(
-        runPlanPhaseOf({ office: officeLoaded, declaration: declarationLoaded, running: true }),
       ).toEqual({ phase: 'loading' });
     });
 
@@ -98,7 +91,6 @@ describe('run plan builder', () => {
         runPlanPhaseOf({
           office: { status: 'error', data: undefined, errorCode: 'not_found' },
           declaration: { status: 'idle', data: undefined, errorCode: null },
-          running: false,
         }),
       ).toEqual({ phase: 'error', code: 'not_found' });
     });
@@ -108,7 +100,6 @@ describe('run plan builder', () => {
         runPlanPhaseOf({
           office: { status: 'success', data: NOT_RUNNING, errorCode: null },
           declaration: { status: 'idle', data: undefined, errorCode: null },
-          running: false,
         }),
       ).toEqual({ phase: 'notRunning', office: NOT_RUNNING });
     });
@@ -118,7 +109,6 @@ describe('run plan builder', () => {
         runPlanPhaseOf({
           office: officeLoaded,
           declaration: { status: 'pending', data: undefined, errorCode: null },
-          running: false,
         }),
       ).toEqual({ phase: 'loading' });
     });
@@ -128,15 +118,15 @@ describe('run plan builder', () => {
         runPlanPhaseOf({
           office: officeLoaded,
           declaration: { status: 'error', data: undefined, errorCode: 'not_found' },
-          running: false,
         }),
       ).toEqual({ phase: 'error', code: 'not_found' });
     });
 
     it('a loaded declaration is the plan', () => {
-      expect(
-        runPlanPhaseOf({ office: officeLoaded, declaration: declarationLoaded, running: false }),
-      ).toEqual({ phase: 'plan', detail: DETAIL });
+      expect(runPlanPhaseOf({ office: officeLoaded, declaration: declarationLoaded })).toEqual({
+        phase: 'plan',
+        detail: DETAIL,
+      });
     });
   });
 });

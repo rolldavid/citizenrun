@@ -24,6 +24,7 @@ import {
   selectTileFilterKeys,
 } from './map-derived.ts';
 import { selectCoveredLabelTiles, selectCoveredSpecialTiles } from './tiles-covered.ts';
+import { prepareOverlapRuns, recomputeOverlaps, selectDueOverlaps } from './place-overlaps.ts';
 import {
   districtTileFeatures,
   districtTileSql,
@@ -512,6 +513,35 @@ describe('the special shapes and the filter counts', () => {
     expect((await selectTileFilterKeys(db(), { issues, now: NOW })).votes).toEqual([]);
   });
 
+  it("adds the nation's offices to the keys and takes none away", async () => {
+    const { issues } = await world();
+    const before = await selectTileFilterKeys(db(), { issues, now: NOW });
+    const nation = await insertJurisdiction(db(), { kind: 'nation', state: 'US', timezone: null });
+    const district = await insertDistrict(db(), {
+      level: 'federal',
+      sourceKey: 'nation:US',
+      jurisdictionId: nation.id,
+    });
+    const { id: officeId } = await insertOffice(db(), {
+      jurisdictionId: nation.id,
+      districtId: district.id,
+      officeTypeId: 'us-president',
+      state: 'US',
+      payAnnualCents: 40_000_000,
+      nextFilingDeadline: '2027-03-20',
+    });
+    await insertOfficeholder(db(), { officeId, termLimited: true, termEnd: '2028-12-31' });
+    await insertNextVote(db(), { officeId, voteOn: '2027-04-06' });
+    await refreshDistrictOfficeCounts(db(), { state: 'US', issues, today: TODAY });
+    const profile = 'f3000.0';
+    const day = `${String(DAY + 15)}.${profile}`;
+    const after = await selectTileFilterKeys(db(), { issues, now: NOW });
+    expect(new Set(after.profiles)).toEqual(new Set([...before.profiles, profile]));
+    expect(new Set(after.days)).toEqual(new Set([...before.days, day]));
+    expect(new Set(after.open)).toEqual(new Set([...(before.open ?? []), day]));
+    expect(after.votes).toEqual([`${String(DAY + 32)}.1.${day}`]);
+  });
+
   it('counts the seats known to be open on every kind of feature, with their day and profile', async () => {
     const { issues } = await world();
     const openOf = (props: Record<string, unknown> | undefined): Record<string, unknown> =>
@@ -629,7 +659,11 @@ describe('the special shapes and the filter counts', () => {
     ]);
     expect(await bytesOf(specialTileSql({ ...special, precinct: true }))).toBeGreaterThan(0);
 
-    // A cell counts every place in it, and the approximate district through its county.
+    // The county's number counts every district over it, the approximate one with them.
+    await prepareOverlapRuns(db(), 100);
+    for (const due of await selectDueOverlaps(db(), 100)) {
+      await db().transaction((tx) => recomputeOverlaps(tx, due));
+    }
     const [cell] = await propsOf(officeTileFeatures({ z, ...tile, issues, now: NOW, legend }));
     expect(cell).toMatchObject({
       count: 5,

@@ -591,7 +591,7 @@ describe('useCreateViewModel', () => {
         reply: (request) =>
           json(
             200,
-            request.query.type === 'office'
+            request.query.type === 'all'
               ? officeResult
               : { searchId: null, intent: 'name', powers: [], items: [] },
           ),
@@ -648,7 +648,7 @@ describe('useCreateViewModel', () => {
         reply: (request) =>
           json(
             200,
-            request.query.type === 'person'
+            request.query.type === 'all'
               ? { ...empty, items: [{ kind: 'person', person: lee, office: null }] }
               : empty,
           ),
@@ -755,6 +755,12 @@ describe('the post studio', () => {
       studioOf(hook).onEndTyping();
     });
   }
+  /** The layout of the slides, which the first editor of the file loads, has come. */
+  async function layoutThere(): Promise<void> {
+    await vi.waitFor(() => {
+      expect(slideKit()).not.toBeNull();
+    });
+  }
   async function next(hook: Hook): Promise<void> {
     act(() => {
       hook.result.current.onNext();
@@ -789,6 +795,135 @@ describe('the post studio', () => {
       { v: 1, ratio: 'portrait', background: 'cobalt', boxes: [{ font: 'anton', scale: 1.4 }] },
     ]);
     start.mockRestore();
+  });
+
+  /** Six offices as the search of the tags finds them. */
+  async function findOffices(hook: Hook) {
+    const offices = Array.from({ length: 6 }, (_, index) =>
+      fixtureOfficeSummary({
+        id: `01890000-0000-7000-8000-${String(970 + index).padStart(12, '0')}`,
+        title: `Fixture Office ${String(index + 1)}`,
+      }),
+    );
+    const found = (request: { query: Record<string, string | undefined> }): SearchResult => ({
+      searchId: null,
+      intent: 'name',
+      powers: [],
+      items:
+        request.query['type'] === 'all'
+          ? offices.map((office) => ({ kind: 'office', office, via: 'name', powerId: null }))
+          : [],
+    });
+    stub.use([
+      { method: 'GET', path: '/v1/search', reply: (request) => json(200, found(request)) },
+    ]);
+    act(() => {
+      hook.result.current.tagPicker.onQueryChange('fixture');
+    });
+    await advance(300);
+    return offices;
+  }
+  const labels = (hook: Hook) => hook.result.current.tags.map((tag) => tag.label);
+
+  it('a sticker of an office tags the post while it is on a slide', async () => {
+    const start = vi.spyOn(postUpload, 'start');
+    const hook = mount();
+    writeSlide(hook, 'Come and see');
+    // It finds the free spot beside the words.
+    await layoutThere();
+    const [first, second, ...others] = await findOffices(hook);
+    if (first === undefined || second === undefined) throw new Error('six offices');
+    act(() => {
+      expect(studioOf(hook).onAddTagSticker(first.id)).toBe(true);
+    });
+    expect(studioOf(hook).slides[0]?.boxes.at(-1)).toMatchObject({
+      sticker: 'place',
+      text: first.title,
+    });
+    // It lands beside the words, not on them.
+    const [words, sticker] = studioOf(hook).slides[0]?.boxes ?? [];
+    expect(Math.abs((sticker?.y ?? 0) - (words?.y ?? 0))).toBeGreaterThan(0.08);
+    expect(labels(hook)).toEqual([first.title]);
+    const { boxId } = studioOf(hook);
+    act(() => {
+      studioOf(hook).onRemoveBox(boxId ?? '');
+    });
+    expect(labels(hook)).toEqual([]);
+    expect(studioOf(hook).undo?.kind).toBe('sticker');
+    act(() => {
+      studioOf(hook).undo?.onUndo();
+    });
+    expect(labels(hook)).toEqual([first.title]);
+    // Five tags is the most, however they come; one that is there already is no sixth.
+    for (const office of [second, ...others.slice(0, 3)]) {
+      act(() => {
+        hook.result.current.tagPicker.onToggle(office.id);
+      });
+    }
+    expect(labels(hook)).toHaveLength(5);
+    act(() => {
+      expect(studioOf(hook).onAddTagSticker(others[3]?.id ?? '')).toBe(false);
+      expect(studioOf(hook).onAddTagSticker(second.id)).toBe(true);
+    });
+    expect(labels(hook)).toHaveLength(5);
+    await next(hook);
+    act(() => {
+      hook.result.current.onPost('');
+    });
+    const job = start.mock.calls[0]?.[0];
+    expect(job?.tags.map((tag) => tag.targetId)).toContain(first.id);
+    if (job?.media.kind !== 'photos') throw new Error('no slides were sent');
+    // What the server is sent holds nothing the studio alone knows.
+    expect(job.media.slides?.[0]?.boxes[1]).toEqual({
+      sticker: 'place',
+      text: first.title,
+      x: 0.5,
+      // Under the words, as near to the middle as they leave it.
+      y: expect.closeTo(0.633, 2) as number,
+      scale: 1,
+      rotation: 0,
+    });
+    start.mockRestore();
+  });
+
+  it('a tag taken off on the details takes its sticker out of the picture', async () => {
+    const hook = mount();
+    writeSlide(hook, 'Come and see');
+    const [first] = await findOffices(hook);
+    act(() => {
+      studioOf(hook).onAddTagSticker(first?.id ?? '');
+    });
+    await next(hook);
+    const drawn = () => slideImageFake.calls.flatMap((c) => (c.op === 'render' ? [c.boxes] : []));
+    expect(drawn()).toEqual([2]);
+    act(() => {
+      hook.result.current.tagPicker.onToggle(first?.id ?? '');
+    });
+    expect(labels(hook)).toEqual([]);
+    expect(hook.result.current.preparing).toBe(true);
+    await advance(0);
+    expect(hook.result.current).toMatchObject({ stage: 'details', preparing: false });
+    expect(drawn()).toEqual([2, 1]);
+  });
+
+  it('a slide that was only the sticker of a tag comes back into the editor without it', async () => {
+    const hook = mount();
+    act(() => {
+      studioOf(hook).onStartText('cobalt', 'anton');
+      studioOf(hook).onEndTyping();
+    });
+    const [first] = await findOffices(hook);
+    act(() => {
+      studioOf(hook).onAddTagSticker(first?.id ?? '');
+    });
+    await next(hook);
+    expect(hook.result.current.stage).toBe('details');
+    act(() => {
+      hook.result.current.tagPicker.onToggle(first?.id ?? '');
+    });
+    await advance(0);
+    expect(hook.result.current).toMatchObject({ stage: 'crop', preparing: false });
+    expect(studioOf(hook)).toMatchObject({ notice: 'emptySlide', slides: [{ boxes: [] }] });
   });
 
   it('photos, words on a photo and text slides go in the order set', async () => {
@@ -976,9 +1111,7 @@ describe('the post studio', () => {
   it('a tall box is made to fit, again when the post turns square', async () => {
     const hook = mount();
     writeSlide(hook, 'one\ntwo\nthree\nfour');
-    await vi.waitFor(() => {
-      expect(slideKit()).not.toBeNull();
-    });
+    await layoutThere();
     const id = studioOf(hook).boxId ?? '';
     const scaleOf = () => studioOf(hook).slides[0]?.boxes[0]?.scale ?? 0;
     act(() => {

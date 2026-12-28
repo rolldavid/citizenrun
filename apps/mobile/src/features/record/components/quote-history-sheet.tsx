@@ -10,6 +10,7 @@ import type {
 
 import { Notice } from '@/ui/components/notice';
 import { OwnWords } from '@/ui/components/own-words';
+import { ROW_ROOM } from '@/ui/components/row-room';
 import { Rule } from '@/ui/components/rule';
 import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -34,7 +35,7 @@ const LOADING_GROUPS = 2;
 const NEAR_END = size.listRowMin;
 
 // A long list scrolls inside its sheet and a short one takes its own height.
-const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const ITEM: ViewStyle = { paddingVertical: space.x3 };
 /** A view that takes focus from code is no control: it can hold the focus and draws no ring. */
 const LANDING = { tabIndex: -1 } as const;
@@ -130,6 +131,7 @@ export function QuoteHistorySheet({
     >
       <ScrollView
         style={area}
+        contentContainerStyle={ROW_ROOM.content}
         onScroll={onScroll}
         scrollEventThrottle={16}
         testID={`${QUOTE_HISTORY_TEST_ID}-list`}

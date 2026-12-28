@@ -106,7 +106,7 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   const signedIn = useSessionPresence() === 'present';
   const reportWaits = useAssumedPresence() === 'unknown';
   const toggles = useOfficeToggles();
-  const { run, pendingOfficeId } = useRunOffice();
+  const { run } = useRunOffice();
   const officeId = office.data?.id ?? null;
   const candidates = useOfficeCandidatePages(officeId ?? '', showAll);
   const toggleFollowPerson = usePersonFollowToggle();
@@ -204,11 +204,14 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   const callbacks = {
     onRun: () => {
       if (detail !== undefined) {
-        // A press that sends nothing (signed out, offline, or a Run already on its way) reports nothing.
-        if (signedIn && online && pendingOfficeId !== detail.id) {
-          reportAction('run');
-        }
-        run(detail, { openPlan: true, subject: subjectOf(detail) });
+        run(detail, {
+          openPlan: true,
+          subject: subjectOf(detail),
+          // A press only asks: the run is reported once the server has said yes.
+          onRan: () => {
+            reportAction('run');
+          },
+        });
       }
     },
     onToggleFollow: () => {

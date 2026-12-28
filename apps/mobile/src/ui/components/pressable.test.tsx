@@ -8,6 +8,7 @@ import { openerNow } from '@/lib/opener';
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { KEYBOARD_FOCUS } from '@/ui/focus';
 import { motion } from '@/ui/motion';
 import { color } from '@/ui/tokens';
 
@@ -667,6 +668,19 @@ describe('Pressable', () => {
     expect(forced.style.borderRadius).toBe('16px');
     expect(drawState('focused', { theme: 'dark' }).style.outlineColor).toBe(written('#A48BFF'));
 
+    // At the window's edge the whole ring stands inside the control.
+    cleanup();
+    renderWithProviders(
+      <InteractionPreview state={{ focused: true }}>
+        <Pressable role="button" label="At the edge" ringInside={true} testID="probe.edge" />
+      </InteractionPreview>,
+    );
+    const atEdge = screen.getByTestId('probe.edge');
+    expect(atEdge.style.outlineWidth).toBe('0px');
+    const inside = atEdge.lastElementChild as HTMLElement;
+    expect(inside.style.borderTopWidth).toBe('3px');
+    expect(inside.style.borderTopColor).toBe(written('#7A3FF2'));
+
     // Real focus draws the same ring, and it goes with the focus.
     const element = drawState('idle');
     expect(element.style.outlineStyle).toBe('');
@@ -682,12 +696,103 @@ describe('Pressable', () => {
     expect(element.style.outlineStyle).toBe('');
   });
 
+  it('a ring inside the control lies over what the control holds, for the keyboard alone', () => {
+    const target = draw({ ringInside: true, radius: 8, children: line });
+    const matches = target.matches.bind(target);
+    let byKeyboard = false;
+    vi.spyOn(target, 'matches').mockImplementation((selector: string) =>
+      selector === KEYBOARD_FOCUS ? byKeyboard : matches(selector),
+    );
+    const held = target.childElementCount;
+    act(() => {
+      target.focus();
+    });
+    // A press left the focus here.
+    expect(target.childElementCount).toBe(held);
+    act(() => {
+      target.blur();
+    });
+    byKeyboard = true;
+    act(() => {
+      target.focus();
+    });
+    // The last thing drawn: a ground of the content, however solid, lies under it.
+    expect(target.childElementCount).toBe(held + 1);
+    const ring = target.lastElementChild as HTMLElement;
+    expect(ring.style.position).toBe('absolute');
+    expect([ring.style.top, ring.style.right, ring.style.bottom, ring.style.left]).toEqual([
+      '0px',
+      '0px',
+      '0px',
+      '0px',
+    ]);
+    expect(ring.style.borderTopWidth).toBe('3px');
+    expect(ring.style.borderRadius).toBe('8px');
+    expect(ring.getAttribute('aria-hidden')).toBe('true');
+    expect(window.getComputedStyle(ring).pointerEvents).toBe('none');
+    // The browser draws none of its own beside it.
+    expect(target.style.outlineWidth).toBe('0px');
+    act(() => {
+      target.blur();
+    });
+    expect(target.childElementCount).toBe(held);
+  });
+
   it('the radius is the corner of the box, the fills and the ring', () => {
     expect(draw().style.borderRadius).toBe('16px');
     const square = draw({ radius: 0, preview: { focused: true } });
     expect(square.style.borderRadius).toBe('0px');
     expect(square.style.outlineStyle).toBe('solid');
     expect(draw({ radius: 9999 }).style.borderRadius).toBe('9999px');
+  });
+
+  it('tells its content of a focus the keyboard gave, and of no other', () => {
+    const seen: boolean[] = [];
+    const children: PressableProps['children'] = (state) => {
+      seen.push(state.focused);
+      return line;
+    };
+    const target = draw({ children });
+    const matches = target.matches.bind(target);
+    let byKeyboard = false;
+    vi.spyOn(target, 'matches').mockImplementation((selector: string) =>
+      selector === KEYBOARD_FOCUS ? byKeyboard : matches(selector),
+    );
+    act(() => {
+      target.focus();
+    });
+    // A press left the focus here: the words it holds are not marked.
+    expect(seen.at(-1)).toBe(false);
+    act(() => {
+      target.blur();
+    });
+    byKeyboard = true;
+    act(() => {
+      target.focus();
+    });
+    expect(seen.at(-1)).toBe(true);
+    act(() => {
+      target.blur();
+    });
+    expect(seen.at(-1)).toBe(false);
+  });
+
+  it('a fill can reach past the content at its sides, which stays where it is', () => {
+    const outset = { outset: 8, hover: 'fill', preview: { hovered: true } } as const;
+    const filled = draw({ ...outset, feedback: 'fill' });
+    expect(filled.style.marginLeft).toBe('-8px');
+    expect(filled.style.marginRight).toBe('-8px');
+    expect(filled.style.paddingLeft).toBe('8px');
+    expect(filled.style.paddingRight).toBe('8px');
+    expect(filled.style.borderRadius).toBe('16px');
+    // Content that moves carries the fill, and with it the room.
+    const moving = draw({ ...outset, feedback: 'moveAndFill' });
+    expect(moving.style.marginLeft).toBe('-8px');
+    expect(moving.style.paddingLeft).toBe('');
+    expect(mover(moving)?.style.paddingLeft).toBe('8px');
+    expect(mover(moving)?.style.borderRadius).toBe('16px');
+    // Without it the box is the content's own.
+    expect(draw({ hover: 'fill' }).style.marginLeft).toBe('');
   });
 
   it('a pressed control moves its content, and a filled one does not', () => {

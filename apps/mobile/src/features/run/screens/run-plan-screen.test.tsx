@@ -32,6 +32,7 @@ import { setScreenFocused as setTestScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
+import { deadlineDate } from '@/ui/present/present-deadline-block';
 import { size } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';
@@ -506,9 +507,27 @@ describe('RunPlanScreenView', () => {
     expect(column.textContent.trim().endsWith(CAUTION)).toBe(true);
     // The office names the plan and leads back to its page.
     const office = screen.getByTestId('run.office-link');
-    expect(nameOf(office)).toBe('Fixture County Treasurer');
+    expect(nameOf(office)).toBe('Fixture County Treasurer. Wren County');
     expect(office.getAttribute('href')).toBe(OFFICE);
-    expect(within(column).getByText('Wren County')).toBeTruthy();
+    expect(within(office).getByText('Wren County')).toBeTruthy();
+  });
+
+  it('the next step is the first thing on the plan, with its date, and opens it', () => {
+    draw(fixtures.runPlanOpen);
+    const next = screen.getByTestId('run.next-step');
+    const { petitionDue } = planOf(fixtures.runPlanOpen).plan.track ?? {};
+    if (petitionDue == null) throw new Error('the fixture has no petition day');
+    const day = deadlineDate(petitionDue, 'America/New_York', { locale: 'en', now: NOW });
+    expect(nameOf(next)).toBe(`Next step. Collect petition signatures. due ${day}`);
+    const [first] = within(screen.getByTestId('run.sheet-scroll')).getAllByRole('button');
+    expect(first).toBe(next);
+    expect(precedes(next, screen.getByTestId('run.deadline-live'))).toBe(true);
+    fireEvent.click(next);
+    expect(screen.getByTestId('run.step-sheet')).toBeTruthy();
+    // In the last days the deadline's own card counts them, and the step under it says its date.
+    draw(fixtures.runPlanSoon);
+    expect(screen.getByTestId('run.deadline-live').textContent).toContain('5 days to file');
+    expect(screen.getByTestId('run.next-step').textContent).not.toContain('days to file');
   });
 
   it('the ballot line', () => {
@@ -603,6 +622,8 @@ describe('RunPlanScreenView', () => {
       const row = screen.getByTestId('run.election-office');
       expect(row.textContent).toContain('Town clerk Fixture Wren town (336) 555-2368');
       expect(precedes(screen.getAllByText(CAUTION)[0] as HTMLElement, row)).toBe(true);
+      // It stands on the deadline's own card.
+      expect(screen.getByTestId('run.deadline-live').contains(row)).toBe(true);
     }
     fireEvent.click(screen.getByTestId('run.election-office-call'));
     expect(onOpenContact).toHaveBeenCalledOnce();

@@ -174,11 +174,16 @@ export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
     <View style={HEADING}>
       <SectionHeader
         label={t('post:comments.title')}
-        trailing={
-          <Text role="meta" tone="secondary" tabular={true} testID="post.comment-count">
-            {formatNumber(comments, locale)}
-          </Text>
-        }
+        // The line under the heading says that there is none.
+        {...(comments === 0
+          ? {}
+          : {
+              trailing: (
+                <Text role="meta" tone="secondary" tabular={true} testID="post.comment-count">
+                  {formatNumber(comments, locale)}
+                </Text>
+              ),
+            })}
       />
       {empty && data.composer.mode !== 'closed' ? (
         <View style={NONE}>
@@ -241,7 +246,7 @@ export function SignInLine({
         onPress={onPress}
         feedback="none"
         hover="none"
-        radius={radius.none}
+        radius={radius.small}
         testID="post.sign-in"
       >
         {({ hovered, focused }) => {

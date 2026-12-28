@@ -31,9 +31,39 @@ describe('personal-data patterns', () => {
     }
   });
 
-  it('finds email addresses', () => {
-    expect(EMAIL.test('jane@example.test')).toBe(true);
-    expect(looksPersonal('jane@example.test')).toBe(true);
+  it('finds a phone number right after a word, and leaves an id with letters alone', () => {
+    for (const s of [
+      'Ward Alderperson919-555-0100 Council',
+      'Mobile919.555.0100',
+      'Tel919 555 0100',
+    ]) {
+      expect(looksPersonal(s), s).toBe(true);
+    }
+    for (const s of ['DOC9195550100', 'R2024-110-2026', 'HB919-2026', 'Resolution2026-11-0312']) {
+      expect(looksPersonal(s), s).toBe(false);
+    }
+  });
+
+  it('finds email addresses, one cut off at its end too', () => {
+    for (const s of ['jane@example.test', 'Trustee jane@example.t']) {
+      expect(EMAIL.test(s), s).toBe(true);
+      expect(looksPersonal(s), s).toBe(true);
+    }
+    expect(looksPersonal('Meeting @ 7.30 p.m.')).toBe(false);
+    for (const s of [
+      'https://teams.example.test/l/meetup-join/19:meeting_x@thread.v2/0',
+      'https://cdn.example.test/lib@3.x/map.js',
+      'Rally@7p.m. at the hall',
+      'Wreaths@T.H. on Saturday',
+    ]) {
+      expect(EMAIL.test(s), s).toBe(false);
+    }
+  });
+
+  it('reads a long text without an address quickly', () => {
+    const started = performance.now();
+    expect(EMAIL.test('a'.repeat(100_000))).toBe(false);
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 
   it('leaves civic text alone', () => {

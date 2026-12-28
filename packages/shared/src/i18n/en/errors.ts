@@ -73,6 +73,7 @@ export const errors = {
   email_required: 'Add an email address to your account first.',
   push_not_supported: 'Push alerts work in the phone app.',
   office_not_runnable: "You can't start a run for this office.",
+  run_limit_reached: 'You can run for 3 offices at a time. Drop one to start another.',
   public_limit: 'You can have 3 public runs at once.',
   declaration_hidden: "This run was taken off the office page, so it can't be made public.",
   declaration_ended: 'This run has ended.',
