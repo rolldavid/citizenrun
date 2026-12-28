@@ -19,6 +19,8 @@ import { Text } from './text';
 export type FieldProofProps = {
   /** The field's name as its tile or row shows it: "Pays", "Term ends", "Party". */
   label: string;
+  /** An action on the value itself, at the end of its name's line: sharing a past result. */
+  action?: ReactNode;
   /** The value as shown, with "about" or "up to" where the tile has it. */
   value: string;
   /** What stands behind the value, drawn between it and its sources: everyone who ran in a result. */
@@ -64,6 +66,14 @@ export type FieldProofSheetProps = {
 
 // A sheet as tall as its content: a long proof scrolls inside it.
 const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+// An action stands beside the name, which gives way to it.
+const HEAD: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: space.x3,
+};
+const HEAD_LABEL: ViewStyle = { flexShrink: 1 };
 const VALUE: ViewStyle = { marginTop: space.x1 };
 const PART: ViewStyle = { marginTop: space.x3 };
 const SOURCES: ViewStyle = { marginTop: space.x4, gap: space.x2 };
@@ -101,9 +111,20 @@ export function FieldProofSheet({ proof, testID }: FieldProofSheetProps): JSX.El
     <Sheet open={proof !== null} onClose={close} testID={testID}>
       {shown === null ? null : (
         <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
-          <Text role="eyebrow" tone="secondary">
-            {shown.label}
-          </Text>
+          {shown.action == null ? (
+            <Text role="eyebrow" tone="secondary">
+              {shown.label}
+            </Text>
+          ) : (
+            <View style={HEAD}>
+              <View style={HEAD_LABEL}>
+                <Text role="eyebrow" tone="secondary">
+                  {shown.label}
+                </Text>
+              </View>
+              {shown.action}
+            </View>
+          )}
           <View style={VALUE}>
             <Text role={isShortValue(shown.value, 'sheet') ? 'heading' : 'body'} heading={2}>
               {shown.value}

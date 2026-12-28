@@ -51,8 +51,8 @@ export type VoteRowDetailProps = {
    */
   onOpen: (url: string) => void;
   reports: readonly DetailReport[];
-  /** Opens the menu that shares the row's link. */
-  share: { label: string; onPress: () => void } | null;
+  /** Shares the row. `main`: it stands first, as a button; else it is the last of the quiet ones. */
+  share: { label: string; onPress: () => void; main?: boolean } | null;
   testID: string;
 };
 
@@ -151,9 +151,21 @@ export function VoteRowDetail({
     }
     return link.href === null ? [] : [{ id: link.id, label: link.label, href: link.href }];
   });
+  const shareButton =
+    share === null ? null : (
+      <Button
+        variant={share.main === true ? 'secondary' : 'quiet'}
+        size="sm"
+        {...(share.main === true ? { icon: 'share' as const } : {})}
+        label={share.label}
+        onPress={share.onPress}
+        testID={`${testID}-share`}
+      />
+    );
   const foot =
     reports.length === 0 && share === null ? undefined : (
       <View style={FOOT}>
+        {share?.main === true ? shareButton : null}
         {reports.map((report) => (
           <ReportButton
             key={report.id}
@@ -162,15 +174,7 @@ export function VoteRowDetail({
             testID={`${testID}-${report.id}`}
           />
         ))}
-        {share === null ? null : (
-          <Button
-            variant="quiet"
-            size="sm"
-            label={share.label}
-            onPress={share.onPress}
-            testID={`${testID}-share`}
-          />
-        )}
+        {share?.main === true ? null : shareButton}
       </View>
     );
   return (

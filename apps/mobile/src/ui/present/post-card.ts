@@ -39,6 +39,11 @@ function noRepost(): void {
   // Nothing to do.
 }
 
+/** The thing of a share is held or gone: the control keeps its place and a press does nothing. */
+function noShare(): void {
+  // Nothing to do.
+}
+
 /** Who a post's media is by: the name, or the handle of an author with none. */
 function byline(post: PostView): string {
   return post.author.name ?? AT + post.author.handle;
@@ -118,7 +123,8 @@ function actionsOf(entry: PostEntry, place: 'feed' | 'page'): PostActions | null
     onToggleLike: entry.onToggleLike,
     onOpenComments: entry.onOpenComments,
     onToggleRepost: entry.onToggleRepost ?? noRepost,
-    onShare: entry.onShare,
+    canShare: entry.onShare !== null,
+    onShare: entry.onShare ?? noShare,
     itemKey: entry.itemKey,
     partTestIDs: place === 'page' ? PAGE_PARTS : FEED_PARTS,
     testID: place === 'page' ? 'post.actions' : 'feed.item',

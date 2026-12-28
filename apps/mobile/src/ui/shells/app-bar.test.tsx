@@ -722,3 +722,26 @@ describe('AppBar', () => {
     }
   });
 });
+
+describe('two actions in the bar of a screen', () => {
+  const lead = {
+    icon: 'share',
+    label: 'Share',
+    onPress: vi.fn<() => void>(),
+    testID: 'gallery.app-bar-lead',
+  } as const;
+  const names = (): (string | null)[] =>
+    screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+
+  it('stand side by side at the end, the menu last, and the title keeps its middle', () => {
+    renderWithProviders(<AppBar {...STATES.screenAction} lead={lead} />);
+    expect(names()).toEqual(['Back', 'Share', 'Settings']);
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(lead.onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('one alone stands in the slot at the edge', () => {
+    renderWithProviders(<AppBar {...STATES.screenAction} action={null} lead={lead} />);
+    expect(names()).toEqual(['Back', 'Share']);
+  });
+});

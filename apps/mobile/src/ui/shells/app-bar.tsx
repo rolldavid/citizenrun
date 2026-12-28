@@ -17,6 +17,8 @@ import { size, space, z } from '@/ui/tokens';
 
 import { useBreakpoint } from './use-breakpoint';
 
+type BarAction = { icon: IconName; label: string; onPress: () => void; testID: string };
+
 export type AppBarProps =
   | {
       variant: 'home';
@@ -37,7 +39,9 @@ export type AppBarProps =
       onBack: (() => void) | null;
       /** The back button's name, in place of the usual one. */
       backLabel?: string;
-      action?: { icon: IconName; label: string; onPress: () => void; testID: string } | null;
+      action?: BarAction | null;
+      /** A second action, before the other: the share icon of a person's page. */
+      lead?: BarAction | null;
       /** Set on the box that holds the action: what a menu the action opens stands by. */
       actionRef?: RefObject<HostInstance | null>;
       /** Replaces the title. */
@@ -61,6 +65,9 @@ const SCREEN_BAR: ViewStyle = {
 };
 // Both slots are drawn even when empty, so a title stays centered.
 const SLOT: ViewStyle = { width: size.target, minHeight: size.target };
+// With two actions both slots are as wide as the two.
+const SLOT_OF_TWO: ViewStyle = { ...SLOT, width: 2 * size.target };
+const TWO: ViewStyle = { flexDirection: 'row' };
 const TITLE: ViewStyle = { flex: 1 };
 const INSET_COVER: ViewStyle = {
   position: 'absolute',
@@ -160,6 +167,7 @@ function ScreenBar({
   onBack,
   backLabel,
   action,
+  lead = null,
   actionRef,
   center,
   besidePane = false,
@@ -172,7 +180,10 @@ function ScreenBar({
   const titleRef = useRef<TextInstance>(null);
   // A screen reader announces the screen by its heading.
   useFocusOnMount(titleRef);
-  const hasAction = action !== undefined && action !== null;
+  // One action alone stands in the slot at the edge, whichever of the two it is.
+  const atEdge = action ?? lead;
+  const before = action === undefined || action === null ? null : lead;
+  const slot = before === null ? SLOT : SLOT_OF_TWO;
   const replaced = center !== undefined && center !== null;
   const side = sideRoom(onHero, layout.gutter);
   // The rest of the gutter beside the bar's own padding.
@@ -187,7 +198,7 @@ function ScreenBar({
         onHero ? null : { backgroundColor: theme.color.bg },
       ]}
     >
-      <View style={replaced && onBack === null ? toGutter : SLOT}>
+      <View style={replaced && onBack === null ? toGutter : slot}>
         {onBack === null ? null : (
           <IconButton
             icon="back"
@@ -208,17 +219,20 @@ function ScreenBar({
           ))}
       </View>
       <View
-        style={replaced && !hasAction ? toGutter : SLOT}
+        style={replaced && atEdge === null ? toGutter : before === null ? slot : [slot, TWO]}
         {...(actionRef === undefined ? {} : { ref: actionRef })}
       >
-        {!hasAction ? null : (
-          <IconButton
-            icon={action.icon}
-            {...(onHero ? { variant: 'glass' as const } : {})}
-            label={action.label}
-            testID={action.testID}
-            onPress={action.onPress}
-          />
+        {[before, atEdge].map((each) =>
+          each === null ? null : (
+            <IconButton
+              key={each.testID}
+              icon={each.icon}
+              {...(onHero ? { variant: 'glass' as const } : {})}
+              label={each.label}
+              testID={each.testID}
+              onPress={each.onPress}
+            />
+          ),
         )}
       </View>
     </View>

@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -21,12 +21,27 @@ const RECEIPT: ViewStyle = {
   paddingVertical: space.x2,
   paddingHorizontal: SIDE,
 };
+const OVER: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  right: SIDE + size.icon.small + space.x2,
+  justifyContent: 'center',
+  pointerEvents: 'box-none',
+};
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 
-type EvidenceButtonProps = {
-  receipt: { label: string; accessibilityLabel: string; onPress: () => void };
-  testID: string;
+export type Receipt = {
+  label: string;
+  accessibilityLabel: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+  onFocusChange?: (focused: boolean) => void;
+  /** A control over the end of the line, before its chevron: the share icon of a row under a pointer. */
+  over?: ReactNode;
 };
+
+type EvidenceButtonProps = { receipt: Receipt; testID: string };
 
 /** A common target for the original filing or roll call behind a statement. It stands on the ground it is given. */
 export function EvidenceButton({ receipt, testID }: EvidenceButtonProps): JSX.Element {
@@ -36,6 +51,8 @@ export function EvidenceButton({ receipt, testID }: EvidenceButtonProps): JSX.El
         role="button"
         label={receipt.accessibilityLabel}
         onPress={receipt.onPress}
+        {...(receipt.onLongPress === undefined ? {} : { onLongPress: receipt.onLongPress })}
+        {...(receipt.onFocusChange === undefined ? {} : { onFocusChange: receipt.onFocusChange })}
         feedback="moveAndFill"
         hover="fill"
         radius={radius.small}
@@ -50,6 +67,7 @@ export function EvidenceButton({ receipt, testID }: EvidenceButtonProps): JSX.El
           <Icon name="chevronRight" size="small" tone="secondary" />
         </View>
       </Pressable>
+      {receipt.over == null ? null : <View style={OVER}>{receipt.over}</View>}
     </View>
   );
 }

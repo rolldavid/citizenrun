@@ -7,6 +7,7 @@ import { useFocusOnMount } from '@/ui/focus';
 import { space } from '@/ui/tokens';
 
 import { EvidenceButton } from './evidence-button';
+import type { Receipt } from './evidence-button';
 import { FigureCard } from './figure-head';
 import { PartyTallies } from './party-tallies';
 import type { PartyTalliesProps } from './party-tallies';
@@ -43,7 +44,7 @@ export type VoteRowProps = {
   /** On a larger or mixed bill: the quote of the provision that touches the topic. */
   provisionQuote: string | null;
   /** Opens the row's detail. */
-  receipt: { label: string; accessibilityLabel: string; onPress: () => void } | null;
+  receipt: Receipt | null;
   /** The line of a held vote or a held measure; null otherwise. */
   underReview: string | null;
   /** Reached by a deep link: focus moves here once. */

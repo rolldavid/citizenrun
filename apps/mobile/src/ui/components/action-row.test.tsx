@@ -1880,3 +1880,29 @@ describe('ActionRow', () => {
     }
   });
 });
+
+describe('the share control', () => {
+  it('stands before the bookmark of an office row that can be shared, and takes no room elsewhere', () => {
+    const onShare = vi.fn<() => void>();
+    const plain = draw(STATES.rowRunIdle);
+    const before = within(plain).getAllByRole('button');
+    const root = draw({ ...STATES.rowRunIdle, onShare });
+    const buttons = within(root).getAllByRole('button');
+    expect(buttons).toHaveLength(before.length + 1);
+    const share = within(root).getByRole('button', { name: 'Share' });
+    expect(buttons.indexOf(share)).toBe(buttons.length - 2);
+    fireEvent.click(share);
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps its place, disabled, where a post cannot be shared', () => {
+    const onShare = vi.fn<() => void>();
+    const post = Object.values(STATES).find((state) => state.kind === 'post');
+    if (post?.kind !== 'post') throw new Error('no post state');
+    const root = draw({ ...post, onShare, canShare: false });
+    const share = within(root).getByRole('button', { name: 'Share' });
+    expect(share.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(share);
+    expect(onShare).not.toHaveBeenCalled();
+  });
+});

@@ -73,6 +73,8 @@ export type FundingPeriodProps = {
     testID: string | null;
     reportTestID: string | null;
   }[];
+  /** Shares what was raised, at the head of its tile; nothing where no such amount was sent. */
+  share?: ReactElement | null;
   /** The one line of a period that is not covered; then no group of the period is drawn. */
   coverageLine: string | null;
   /** The period that line is of, over it. */
@@ -157,6 +159,8 @@ const PERIOD: ViewStyle = { gap: space.x6 };
 const TOTALS: ViewStyle = { gap: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const FIGURES: ViewStyle = { gap: space.x2 + space.pip };
+// Over the end of the tile's first line, which its short label leaves free.
+const SHARE: ViewStyle = { position: 'absolute', top: space.x2, right: space.x2 };
 const RAISED: ViewStyle = {
   borderRadius: radius.row,
   overflow: 'hidden',
@@ -251,7 +255,13 @@ function TotalLine({ total, reportTestID }: { total: Total; reportTestID: string
 }
 
 /** What was raised, on the wash: the label, the amount in number type and its whole sentence. */
-function RaisedTile({ label, value, lines, testID }: FundingFigure): JSX.Element {
+function RaisedTile({
+  label,
+  value,
+  lines,
+  testID,
+  share,
+}: FundingFigure & { share: ReactElement | null }): JSX.Element {
   return (
     <View style={RAISED} testID={testID ?? undefined}>
       <GradientFill gradient="wash" />
@@ -276,6 +286,7 @@ function RaisedTile({ label, value, lines, testID }: FundingFigure): JSX.Element
           </Text>
         </View>
       ))}
+      {share === null ? null : <View style={SHARE}>{share}</View>}
     </View>
   );
 }
@@ -283,15 +294,17 @@ function RaisedTile({ label, value, lines, testID }: FundingFigure): JSX.Element
 /** The period's amounts: what was raised over where it came from, each as it was sent. */
 function Figures({
   figures,
+  share,
 }: {
   figures: NonNullable<FundingPeriodProps['figures']>;
+  share: ReactElement | null;
 }): JSX.Element {
   const { total, parts } = figures;
   // A long amount takes the whole row, so it never breaks inside a number.
   const wide = parts.length === 1 || parts.some(({ value }) => (value?.length ?? 0) > HALF_MAX);
   return (
     <View style={FIGURES}>
-      {total === null ? null : <RaisedTile {...total} />}
+      {total === null ? null : <RaisedTile {...total} share={share} />}
       {parts.length === 0 ? null : (
         <FactTiles>
           {parts.map((part) => (
@@ -499,6 +512,7 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
  */
 export function FundingPeriod({
   figures = null,
+  share = null,
   totals,
   coverageLine,
   coverageLabel = null,
@@ -539,7 +553,7 @@ export function FundingPeriod({
     <View style={PERIOD} testID={testID}>
       {!leads ? null : (
         <View style={FIGURES}>
-          {figures === null ? null : <Figures figures={figures} />}
+          {figures === null ? null : <Figures figures={figures} share={share} />}
           {toHistory}
           {gifts === null ? null : <GiftFigures {...gifts} />}
           {campaign === null ? null : <CampaignMoney {...campaign} />}

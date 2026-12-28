@@ -49,6 +49,8 @@ export type ActionRowProps =
       /** Null: the control is not offered and is not drawn. */
       onToggleFollow: (() => void) | null;
       onToggleBookmark: (() => void) | null;
+      /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn. */
+      onShare?: (() => void) | null;
       /** The item the row acts on: a done state stamps once for each press on it. */
       itemKey: string;
       /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
@@ -89,6 +91,8 @@ export type ActionRowProps =
       onOpenComments: () => void;
       onToggleRepost: () => void;
       onShare: () => void;
+      /** Default true. False: the share control keeps its place, drawn disabled. */
+      canShare?: boolean;
       /** The post the row acts on: a like and a repost stamp once for each press on it. */
       itemKey: string;
       /** The page of the carousel over the row: its dots stand at the row's end. */
@@ -295,6 +299,8 @@ const SLOT: ViewStyle = { flex: 1, minWidth: 0 };
 // As wide as its button's wider state, and never squeezed.
 const SLOT_NATURAL: ViewStyle = { flexShrink: 0 };
 const SLOT_FIXED: ViewStyle = { width: size.target };
+// Two icons at the edge stand target to target, which leaves the buttons their words on a phone.
+const PAIR: ViewStyle = { flexDirection: 'row' };
 
 const ROW: ViewStyle = {
   flexDirection: 'row',
@@ -333,6 +339,8 @@ type RowGridProps = {
   second: ReactNode | null;
   /** Slot 3, at the right edge: the bookmark, or null for the slot left empty (D-513). */
   third: ReactNode | null;
+  /** A second fixed slot at the edge, before the bookmark: the share icon. Left out, it takes no room. */
+  share?: ReactNode;
 };
 
 /**
@@ -340,12 +348,19 @@ type RowGridProps = {
  * layout for an office's three actions, a title page's one button and a prompt's two, so the three
  * can never differ. The third slot is always there, as wide as a target, whatever it holds.
  */
-function RowGrid({ testID, first, second, third }: RowGridProps): JSX.Element {
+function RowGrid({ testID, first, second, third, share = null }: RowGridProps): JSX.Element {
   return (
     <RowFrame testID={testID}>
       <View style={SLOT}>{first}</View>
       {second === null ? null : <View style={SLOT}>{second}</View>}
-      <View style={SLOT_FIXED}>{third}</View>
+      {share === null ? (
+        <View style={SLOT_FIXED}>{third}</View>
+      ) : (
+        <View style={PAIR}>
+          <View style={SLOT_FIXED}>{share}</View>
+          <View style={SLOT_FIXED}>{third}</View>
+        </View>
+      )}
     </RowFrame>
   );
 }
@@ -384,10 +399,12 @@ function OfficeActions({
   onRun,
   onToggleFollow,
   onToggleBookmark,
+  onShare = null,
   partTestIDs,
   testID,
 }: OfficeRowProps): JSX.Element {
-  const idOf = (part: 'run' | 'follow' | 'bookmark'): string =>
+  const { t } = useTranslation('common');
+  const idOf = (part: 'run' | 'follow' | 'bookmark' | 'share'): string =>
     partTestIDs?.[part] ?? `${testID}-${part}`;
 
   const runControl = <RunControl run={run} layout={layout} onRun={onRun} testID={idOf('run')} />;
@@ -414,7 +431,24 @@ function OfficeActions({
 
   switch (layout) {
     case 'row':
-      return <RowGrid testID={testID} first={runControl} second={follow} third={bookmarkControl} />;
+      return (
+        <RowGrid
+          testID={testID}
+          first={runControl}
+          second={follow}
+          third={bookmarkControl}
+          share={
+            onShare === null ? null : (
+              <IconButton
+                icon="share"
+                label={t('ui.actions.share')}
+                onPress={onShare}
+                testID={idOf('share')}
+              />
+            )
+          }
+        />
+      );
     case 'sticky':
       return (
         <StickyFrame testID={testID} sideRoom={sideRoom}>
@@ -609,18 +643,33 @@ type PostControlProps = {
   icon: IconName;
   count: number;
   label: string;
+  disabled?: boolean;
   onPress: () => void;
   testID: string;
 };
 
 /** Comment and share: an icon, its count where it has one, and the press scale alone. */
-function PostControl({ icon, count, label, onPress, testID }: PostControlProps): JSX.Element {
+function PostControl({
+  icon,
+  count,
+  label,
+  disabled = false,
+  onPress,
+  testID,
+}: PostControlProps): JSX.Element {
   const name = useCountName(count, label);
   return (
-    <Pressable role="button" label={name} drawn={POST_DRAWN} onPress={onPress} testID={testID}>
+    <Pressable
+      role="button"
+      label={name}
+      disabled={disabled}
+      drawn={POST_DRAWN}
+      onPress={onPress}
+      testID={testID}
+    >
       <View style={POST_CONTROL}>
-        <Icon name={icon} tone="primary" />
-        <PostCount count={count} tone="primary" />
+        <Icon name={icon} tone={disabled ? 'disabled' : 'primary'} />
+        <PostCount count={count} tone={disabled ? 'disabled' : 'primary'} />
       </View>
     </Pressable>
   );
@@ -788,6 +837,7 @@ function PostActions({
   onOpenComments,
   onToggleRepost,
   onShare,
+  canShare = true,
   itemKey,
   partTestIDs,
   testID,
@@ -827,6 +877,7 @@ function PostActions({
           icon="share"
           count={0}
           label={t('ui.actions.share')}
+          disabled={!canShare}
           onPress={onShare}
           testID={idOf('share')}
         />
