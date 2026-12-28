@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test';
 
 import { drawnRingShows } from '../drawn-ring.ts';
 import { parseAriaLine } from './aria-line.ts';
+import { standsRound } from './frame-place.ts';
+import type { Box } from './frame-place.ts';
 
 export { parseAriaLine };
 
@@ -15,7 +17,7 @@ export type FocusStop = {
   testId: string | null;
   role: string;
   name: string;
-  box: { x: number; y: number; width: number; height: number } | null;
+  box: Box | null;
   ringVisible: boolean;
   tabIndex: number;
 };
@@ -38,11 +40,20 @@ const SHOWN_BY: readonly (readonly [RegExp, string | null])[] = [
   [/^post\.caption-field$/, null],
 ];
 
-/** Whether a control without a ring shows its focus as SHOWN_BY says. */
-async function isShownOtherwise(page: Page, testId: string | null): Promise<boolean> {
+/** Whether a control without a ring shows its focus as SHOWN_BY says, in the place it stands in. */
+async function isShownOtherwise(
+  page: Page,
+  testId: string | null,
+  box: Box | null,
+): Promise<boolean> {
   const shown = SHOWN_BY.find(([control]) => control.test(testId ?? ''));
   if (shown === undefined) return false;
-  return shown[1] === null || (await page.getByTestId(shown[1]).isVisible());
+  if (shown[1] === null) return true;
+  const view = page.getByTestId(shown[1]);
+  return (
+    (await view.isVisible()) &&
+    standsRound(await view.boundingBox({ timeout: READ_TIMEOUT_MS }), box)
+  );
 }
 
 /** The attribute a visited stop carries, with its index. */
@@ -154,11 +165,11 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
     if (read === 'body' || read === 'visited') {
       break;
     }
-    const ringVisible =
-      read.ring || (await drawnRingShows(page)) || (await isShownOtherwise(page, read.testId));
     const element = page.locator(`[${STOP_ATTRIBUTE}="${String(index)}"]`);
     const { role, name } = parseAriaLine(await element.ariaSnapshot({ timeout: READ_TIMEOUT_MS }));
     const box = await element.boundingBox({ timeout: READ_TIMEOUT_MS });
+    const ringVisible =
+      read.ring || (await drawnRingShows(page)) || (await isShownOtherwise(page, read.testId, box));
     stops.push({
       index,
       testId: read.testId,
