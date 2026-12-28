@@ -37,7 +37,7 @@ export { licenseInCredit } from './text/license-in-credit.ts';
 export { officeHoursLines } from './text/office-hours.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
-export { holdersNotKnownText, seatsNotKnown } from './text/seats-known.ts';
+export { holdersNotKnownText, saysSeatsNotKnown, seatsNotKnown } from './text/seats-known.ts';
 export { capitalized, firstSentence } from './text/sentence.ts';
 export { sentOrNull } from './text/sent-or-null.ts';
 export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './text/unnamed-seats.ts';

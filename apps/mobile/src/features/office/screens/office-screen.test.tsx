@@ -5105,7 +5105,7 @@ describe('an office with little on file', () => {
     expect(sections).toBeGreaterThan(1);
   });
 
-  it('says that how many hold it is not known only beside holders who leave it open', () => {
+  it('says that how many hold it is not known only beside a holder', () => {
     const holders = dataOf(fixtures.officeReady).office.officeholders;
     const [holder] = holders;
     if (holder === undefined) throw new Error('expected a holder');
@@ -5115,7 +5115,7 @@ describe('an office with little on file', () => {
     }));
     for (const [officeholders, seats, said] of [
       [[], 1, false],
-      [[holder], 1, false],
+      [[holder], 1, true],
       [[holder], 3, true],
       [many, 1, true],
       [many, 3, true],
