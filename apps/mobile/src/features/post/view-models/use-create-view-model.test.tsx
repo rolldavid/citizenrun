@@ -804,7 +804,7 @@ describe('the post studio', () => {
       intent: 'name',
       powers: [],
       items:
-        request.query['type'] === 'office'
+        request.query['type'] === 'all'
           ? offices.map((office) => ({ kind: 'office', office, via: 'name', powerId: null }))
           : [],
     });

@@ -495,13 +495,15 @@ describe('TEST-search people', () => {
       if (item.kind === 'office') return [item.office.title];
       return item.kind === 'person' ? [item.person.name] : [];
     });
-    // The one office of both words, the person, the offices of one word, the other people, users.
-    expect(names.slice(0, 2)).toEqual([
-      'Fixture County Precinct committee person',
-      'Fixture Person Smith',
-    ]);
+    // The one office of both words, the people who have both or a word that begins with the second, the
+    // offices of one word, the other people, users.
+    expect(names[0]).toBe('Fixture County Precinct committee person');
+    const nextOffice = kinds.indexOf('office', 1);
     const lastOffice = kinds.lastIndexOf('office');
-    expect(kinds.slice(2, lastOffice + 1).every((kind) => kind === 'office')).toBe(true);
+    const named = names.slice(1, nextOffice);
+    expect(named).toContain('Fixture Person Smith');
+    expect(named.filter((name) => !name.startsWith('Fixture Person'))).toEqual([]);
+    expect(kinds.slice(nextOffice, lastOffice + 1).every((kind) => kind === 'office')).toBe(true);
     expect(names.slice(lastOffice + 1)).toContain(near.name);
     expect(kinds.indexOf('user')).toBeGreaterThan(kinds.lastIndexOf('person'));
   });
