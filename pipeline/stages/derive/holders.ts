@@ -920,55 +920,52 @@ const RUNOFF_BY_LAW: Readonly<Record<string, ReadonlySet<string>>> = {
   MS: new Set(['school-board']),
 };
 
-/** The dated votes of each office, by its slug. */
-export function electionsByOfficeOf(
-  elections: readonly BElection[],
-): ReadonlyMap<string, readonly BElection[]> {
-  const byOffice = new Map<string, BElection[]>();
-  for (const election of elections) {
-    const list = byOffice.get(election.office_key) ?? [];
-    list.push(election);
-    byOffice.set(election.office_key, list);
-  }
-  return byOffice;
-}
-
 /** Whether a vote is for the rest of a term. */
 const fillsRestOfTerm = (row: Pick<BResult, 'kind' | 'source_key'>): boolean =>
   row.kind === 'special' || (GENERAL_KINDS.has(row.kind) && UNEXPIRED_KEY.test(row.source_key));
 
+/** A vote that can have filled a seat again, with no certified winner of it on file. */
+export type MissingVote = {
+  /** The day of the vote; of a missing runoff the day of the first round. */
+  readonly day: string;
+  /** Who else can have won it; null when anybody can. */
+  readonly among: readonly string[] | null;
+};
+
 /**
- * Whether the leader of a vote for one seat has no majority where a runoff is possible: a runoff
- * of the office is dated or on file, or the law lets the place require a majority.
+ * Who stood in the runoff against the leader of a vote for one seat: the second, when the leader
+ * has no majority and a runoff of the office is dated, on file or possible by law. Else nobody.
  */
-function leadsFirstRound(
+function runoffRivals(
   vote: BResult,
-  office: Pick<BOffice, 'office_type_id' | 'seats'>,
+  office: Pick<BOffice, 'office_type_id'>,
   state: string,
   rows: readonly Pick<BElection, 'kind'>[],
-): boolean {
-  if (office.seats !== 1 || (vote.kind !== 'general' && vote.kind !== 'special')) return false;
+): readonly string[] {
+  if (vote.kind !== 'general' && vote.kind !== 'special') return [];
   // Arkansas cities elect with 40 percent too, and `certifiedElectingDesc` has checked that.
-  if (state === 'AR' && AR_MUNICIPAL_RUNOFF_TYPES.has(office.office_type_id)) return false;
-  const candidates = vote.candidates ?? [];
-  const cast = vote.total_votes ?? candidates.reduce((sum, { votes }) => sum + votes, 0);
-  // Of two candidates one has the majority; the total can count blank ballots too.
-  if (candidates.length < 3 || cast <= 0 || resultWinners(vote).length !== 1) return false;
-  if (hasStrictMajorityWinner(vote)) return false;
-  return (
+  if (state === 'AR' && AR_MUNICIPAL_RUNOFF_TYPES.has(office.office_type_id)) return [];
+  const possible =
     RUNOFF_BY_LAW[state]?.has(office.office_type_id) === true ||
-    rows.some((row) => row.kind === 'general_runoff')
-  );
+    rows.some((row) => row.kind === 'general_runoff');
+  const [leader, ...others] = resultWinners(vote);
+  if (!possible || leader === undefined || others.length > 0) return [];
+  // The stated total can count blank ballots.
+  const candidates = vote.candidates ?? [];
+  const cast = candidates.reduce((sum, { votes }) => sum + votes, 0);
+  if (cast === 0 || leader.votes * 2 > cast) return [];
+  const rivals = candidates.filter((candidate) => candidate !== leader);
+  const most = Math.max(...rivals.map(({ votes }) => votes));
+  return rivals.filter(({ votes }) => votes === most).map(({ name }) => name);
 }
 
 /**
- * Whether the seats of a certified vote can have been filled again by `today` without a certified
- * winner on file. Then its winners say nothing against a list: it was a first round
- * (`leadsFirstRound`), a later election day of the office has passed with no result, or the next
- * regular vote must have been held by the length of the term. The dated votes go back about a year,
- * so a vote one term before a dated coming one counts as a passed day too.
+ * The votes that can have filled the one seat of an office again by `today` after `vote`, without a
+ * certified winner on file: the runoff of a first round, and the first later day of the seat that
+ * has passed with no result, or on which its next regular vote must have been held by the length
+ * of the term. On a board the winners of the last vote sit, whatever other seats were voted on.
  */
-function laterVoteMissing(
+function missingVotes(
   vote: BResult,
   firstDay: string,
   input: {
@@ -981,78 +978,89 @@ function laterVoteMissing(
     readonly elections: readonly BElection[];
     readonly today: string;
   },
-): boolean {
+): readonly MissingVote[] {
   const { office, state, results, electing, elections, today } = input;
+  if (office.seats !== 1) return [];
   const rows = [...elections, ...results];
-  const isOpen = (result: BResult): boolean => leadsFirstRound(result, office, state, rows);
-  if (isOpen(vote)) return true;
+  const rivals = runoffRivals(vote, office, state, rows);
 
   const votedOn = vote.election_date;
-  const regular = electing.filter(
-    (result) => !fillsRestOfTerm(result) && resultWinners(result).length > 0 && !isOpen(result),
-  );
-  // The winner of a special vote for the seat can sit at once, though the first day is not known.
+  const decided = (result: BResult): boolean =>
+    result === vote ||
+    (resultWinners(result).length > 0 && runoffRivals(result, office, state, rows).length === 0);
+  const regular = electing.filter(decided);
+  // The winner of a special vote can sit at once, though the first day is not known.
   const specials = results.filter(
     (result) =>
       result.certified &&
       result.party === null &&
       fillsRestOfTerm(result) &&
-      resultWinners(result).length > 0 &&
-      !isOpen(result) &&
-      (office.seats > 1 || addDays(result.election_date, UNKNOWN_START_HOLD_DAYS) <= today),
+      decided(result) &&
+      addDays(result.election_date, UNKNOWN_START_HOLD_DAYS) <= today,
   );
   const hasWinner = (day: BElection | BResult): boolean => {
-    const gapTo = (result: BResult): number =>
-      Math.abs(dayNumber(day.election_date) - dayNumber(result.election_date));
+    const within = (result: BResult, days: number): boolean =>
+      Math.abs(dayNumber(day.election_date) - dayNumber(result.election_date)) <= days;
     if (fillsRestOfTerm(day)) {
       return (
         day.election_date < firstDay ||
-        [...specials, ...regular].some((result) => gapTo(result) === 0)
+        [...specials, ...regular].some((result) => within(result, 0))
       );
     }
     // The rounds of one vote: a primary that elects outright and its general, or a runoff.
     return (
       regular.some(
         (result) =>
-          gapTo(result) <= RUNOFF_WINDOW_DAYS ||
-          ((day.kind === 'primary' || result.kind === 'primary') &&
+          within(result, RUNOFF_WINDOW_DAYS) ||
+          (result.kind === 'primary' &&
             day.election_date.slice(0, 4) === result.election_date.slice(0, 4)),
       ) ||
       (day.kind === 'general_runoff' &&
-        specials.some((result) => gapTo(result) <= RUNOFF_WINDOW_DAYS))
+        specials.some((result) => within(result, RUNOFF_WINDOW_DAYS)))
     );
   };
+  // A primary fills the seat only where it can elect outright and no general of its year follows.
+  // A retention vote seats nobody else.
   const fillsSeat = (row: BElection | BResult): boolean =>
     row.party === null &&
-    row.kind !== 'primary_runoff' &&
-    (row.kind !== 'primary' || ('elects_outright' in row && row.elects_outright === true));
+    (GENERAL_KINDS.has(row.kind) ||
+      row.kind === 'special' ||
+      ('elects_outright' in row &&
+        row.elects_outright === true &&
+        row.kind === 'primary' &&
+        !rows.some(
+          (other) =>
+            GENERAL_KINDS.has(other.kind) &&
+            other.election_date.slice(0, 4) === row.election_date.slice(0, 4),
+        )));
+  const days = rows
+    .filter((row) => row.election_date > votedOn && fillsSeat(row) && !hasWinner(row))
+    .map((row) => row.election_date);
+
   // Who won the rest of a term leaves with the term the last regular vote began.
   const full = electing.find((result) => result.election_date <= votedOn) ?? vote;
   const years = termYearsOfResult(office, state, cycleYearOf(full, electing));
-  const termBefore =
-    years === null
-      ? []
-      : elections
-          .filter((election) => election.kind === 'general' && election.election_date > today)
-          .map((election) => ({
-            ...election,
-            election_date: addYears(election.election_date, -years),
-          }));
+  const termsLater = (terms: number, shift: number): string =>
+    addDays(addYears(full.election_date, terms * (years ?? 0)), shift);
   if (
-    [...rows, ...termBefore].some(
+    years !== null &&
+    !regular.some((result) => result.election_date > votedOn) &&
+    !rows.some(
       (row) =>
-        row.election_date > votedOn &&
-        row.election_date <= today &&
-        fillsSeat(row) &&
-        !hasWinner(row),
+        row.kind === 'retention' ||
+        // The next vote is dated less than two terms later: the term was made longer.
+        (row.kind === 'general' &&
+          row.election_date > today &&
+          row.election_date < termsLater(2, -ELECTION_DAY_SHIFT_DAYS)),
     )
   ) {
-    return true;
+    days.push(termsLater(1, ELECTION_DAY_SHIFT_DAYS));
   }
-  if (regular.some((result) => result.election_date > votedOn)) return false;
-  return (
-    years !== null && addDays(addYears(full.election_date, years), ELECTION_DAY_SHIFT_DAYS) <= today
-  );
+  const [first] = days.filter((day) => day <= today).sort();
+  return [
+    ...(rivals.length === 0 ? [] : [{ day: votedOn, among: rivals }]),
+    ...(first === undefined ? [] : [{ day: first, among: null }]),
+  ];
 }
 
 /** A certified vote whose winners are in office by `today`. */
@@ -1070,8 +1078,8 @@ export type StartedVote = {
   readonly term: 'running' | 'over';
   /** A vote for the rest of a term: its first day is never known. */
   readonly special: boolean;
-  /** Whether the seats can have been filled again since with no winner on file (`laterVoteMissing`). */
-  readonly laterVoteMissing: boolean;
+  /** The later votes for the seat with no winner on file (`missingVotes`). */
+  readonly missing: readonly MissingVote[];
 };
 
 /**
@@ -1084,8 +1092,8 @@ export function startedVotes(input: {
   readonly state: string;
   readonly results: readonly BResult[];
   readonly electionsByKey: ReadonlyMap<string, BElection>;
-  /** The dated votes of the office, passed and to come. */
-  readonly elections: readonly BElection[];
+  /** The dated votes of the office, for `missing`. */
+  readonly elections?: readonly BElection[];
   readonly rule: TermStartRule | null;
   readonly today: string;
 }): readonly StartedVote[] {
@@ -1105,8 +1113,12 @@ export function startedVotes(input: {
     if (winners.length === 0) return;
     const won = new Set(winners);
     const others = (result.candidates ?? []).filter((candidate) => !won.has(candidate));
-    const missing = laterVoteMissing(result, rest.firstDay, { ...input, electing });
-    votes.push({ result, winners, others, ...rest, laterVoteMissing: missing });
+    const missing = missingVotes(result, rest.firstDay, {
+      ...input,
+      electing,
+      elections: input.elections ?? [],
+    });
+    votes.push({ result, winners, others, ...rest, missing });
   };
   for (const result of electing) {
     const runoff =
@@ -1154,7 +1166,7 @@ export function seatWinOf(vote: StartedVote): SeatWin {
     resultKey: vote.result.source_key,
     firstDay: vote.firstDay,
     cited: vote.cited,
-    running: vote.term === 'running' && !vote.laterVoteMissing,
+    running: vote.term === 'running',
     winners: vote.winners.map((winner) => nameParts(winner.name)),
   };
 }
@@ -1492,7 +1504,6 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
   for (const dates of regularElectionDatesByOffice.values()) {
     dates.sort();
   }
-  const electionsByOffice = electionsByOfficeOf(input.elections ?? []);
   const officeBySlug = new Map<string, BOffice>(input.offices.map((o) => [o.slug, o]));
   const certifiedHoldoverYearsByState = new Map<string, Set<number>>();
   const recordCertifiedHoldoverYear = (stateCode: string, electionDate: string): void => {
@@ -1537,7 +1548,6 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       state: (input.state ?? officeKey.slice(0, 2)).toUpperCase(),
       results,
       electionsByKey,
-      elections: electionsByOffice.get(officeKey) ?? [],
       rule: input.termStarts?.get(officeKey) ?? null,
       today: input.today,
     }).map(seatWinOf);
@@ -2031,14 +2041,6 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       rule !== null &&
       newestClaim !== null &&
       newestClaim.basis === 'cited_term_start' &&
-      !laterVoteMissing(general, newestClaim.from, {
-        office,
-        state: officeState,
-        results,
-        electing: electingResults,
-        elections: electionsByOffice.get(office.slug) ?? [],
-        today: input.today,
-      }) &&
       sourced.every((holder) => {
         const turnoverEvidence =
           input.turnoverEvidence?.get(holder.source_key) ??

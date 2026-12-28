@@ -2,7 +2,7 @@ import { BOfficeholderSchema, BPersonSchema, FieldMetaRowSchema } from '@citizen
 import type { BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
 import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
 import { describe, expect, it } from 'vitest';
-import { election, holder, office, person, proof } from '../../bundle/testing/rows.ts';
+import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { ElectRowSchema } from './output.ts';
@@ -1344,46 +1344,6 @@ describe('derived holders', () => {
     );
     expect(newerPage.officeholders).toEqual([]);
     expect(newerPage.conflicts).toHaveLength(1);
-  });
-
-  it('does not put a winner over the listed holder when the seat was voted on again since', () => {
-    const listed = holder(SHERIFF, 'roster:zz:lee-morgan', {
-      since: null,
-      field_meta: { person: proof({ checked_at: '2026-12-27T06:00:00.000Z' }) },
-    });
-    const people = peopleOf(
-      person('roster:zz:lee-morgan', {
-        name: 'Lee Morgan',
-        first_name: 'Lee',
-        last_name: 'Morgan',
-      }),
-    );
-    const win = (date: string) =>
-      result(SHERIFF, date, {
-        candidates: [
-          { name: 'Dana Fox', party: null, votes: 1400, winner: true },
-          { name: 'Lee Morgan', party: null, votes: 1300, winner: false },
-        ],
-      });
-    const named = (extra: Partial<HoldersInput>) => {
-      const out = deriveHolders(
-        input({
-          today: '2026-12-28',
-          offices: [office(SHERIFF, { term_years: 4 })],
-          termStarts: new Map([[SHERIFF, FIRST_MONDAY_OF_JANUARY]]),
-          holders: [listed],
-          people,
-          ...extra,
-        }),
-      );
-      return out.people.map((row) => row.name);
-    };
-    expect(named({ results: [win('2022-11-08')] })).toEqual([]);
-    const passed = [election(SHERIFF, '2026-11-03')];
-    expect(named({ results: [win('2024-11-05')], elections: passed })).toEqual([]);
-    // The last vote of the seat still names its winner.
-    const next = [election(SHERIFF, '2028-11-07')];
-    expect(named({ results: [win('2024-11-05')], elections: next })).toEqual(['Dana Fox']);
   });
 
   it('evaluates extended statutory term_start shapes deterministically in deriveHolders', () => {
