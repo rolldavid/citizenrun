@@ -25,6 +25,10 @@ export type MapThemeTokens = {
   districtLine: string;
   levelLine: string;
   selection: string;
+  chosen: string;
+  chosenLine: string;
+  placeLine: string;
+  placeLineQuiet: string;
   lineCasing: string;
   you: string;
   pinBg: string;
@@ -32,7 +36,11 @@ export type MapThemeTokens = {
   pinKeyline: string;
   bubbleBg: string;
   bubbleText: string;
+  bubbleTextQuiet: string;
   bubbleKeyline: string;
+  bubbleKeylineQuiet: string;
+  bubbleOpenBg: string;
+  bubbleOpenText: string;
   pulse: string;
   youTagBg: string;
   youTagText: string;
@@ -67,6 +75,10 @@ export function mapThemeTokens(theme: ThemeName): MapThemeTokens {
     districtLine: c.mapDistrictLine,
     levelLine: c.mapLevelLine,
     selection: c.mapSelection,
+    chosen: c.mapChosen,
+    chosenLine: c.mapChosenLine,
+    placeLine: c.mapPlaceLine,
+    placeLineQuiet: c.mapPlaceLineQuiet,
     lineCasing: c.mapLineCasing,
     you: c.mapYou,
     pinBg: c.pinBg,
@@ -74,7 +86,11 @@ export function mapThemeTokens(theme: ThemeName): MapThemeTokens {
     pinKeyline: c.pinKeyline,
     bubbleBg: c.bubbleBg,
     bubbleText: c.bubbleText,
+    bubbleTextQuiet: c.bubbleTextQuiet,
     bubbleKeyline: c.bubbleKeyline,
+    bubbleKeylineQuiet: c.bubbleKeylineQuiet,
+    bubbleOpenBg: c.bubbleOpenBg,
+    bubbleOpenText: c.bubbleOpenText,
     pulse: c.mapPulse,
     youTagBg: c.inverseBg,
     youTagText: c.inverseText,
@@ -105,7 +121,8 @@ export const MAP_SOURCE_IDS = [
   'cr-labels',
 ] as const;
 export const OVERLAY_SOURCE_ID = 'cr-overlay';
-export const MAP_ANCHORS = ['anchor-fill', 'anchor-line', 'anchor-top'] as const;
+/** `anchor-mask` stands under the water: what covers the land outside the map leaves the sea to be seen. */
+export const MAP_ANCHORS = ['anchor-fill', 'anchor-mask', 'anchor-line', 'anchor-top'] as const;
 export type MapAnchorId = (typeof MAP_ANCHORS)[number];
 /** The only text-font stacks; also the stacks whose glyph ranges CI builds and requests (D-549). */
 export const MAP_FONTS = {
@@ -172,6 +189,12 @@ export function buildBaseStyle(tokens: MapThemeTokens): BaseStyle {
     },
     {
       id: 'anchor-fill',
+      type: 'background',
+      layout: { visibility: 'none' },
+      paint: { 'background-color': T.land },
+    },
+    {
+      id: 'anchor-mask',
       type: 'background',
       layout: { visibility: 'none' },
       paint: { 'background-color': T.land },
@@ -380,8 +403,13 @@ export const BASE_LAYER_IDS: readonly string[] = Object.freeze(
   buildBaseStyle(mapThemeTokens('light')).layers.map((layer) => layer.id),
 );
 
-/** The base layers that name places: left out where the map's own label tiles name them (D-1087). */
-export const BASE_PLACE_LABEL_IDS: readonly string[] = [
+/**
+ * The base layers that say what the map's own tiles say: left out where those are drawn (D-1087). A
+ * border drawn from two maps is a double line, because the two never run quite together.
+ */
+export const BASE_OWN_TILE_IDS: readonly string[] = [
+  'base-boundary-county',
+  'base-boundary-state',
   'base-label-state',
   'base-label-village',
   'base-label-town',

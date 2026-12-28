@@ -1,11 +1,12 @@
 // The shard sequencer (D-1038): with --shard it splits the discovered test files by measured
-// duration instead of by hash, and writes the plan it chose beside the run's result.
+// duration instead of by hash, and writes the plan it chose beside the run's result. Vitest gives
+// up its own random file order for a custom sequencer, so with TEST_SHUFFLE=1 this one shuffles.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { BaseSequencer } from 'vitest/node';
 import type { TestSpecification } from 'vitest/node';
 import { readDurationTable } from './durations.ts';
-import { distinctSorted, partition, testIdentity } from './partition.ts';
+import { byText, distinctSorted, partition, shuffled, testIdentity } from './partition.ts';
 import { OUT_VARIABLE, SUITE_VARIABLE, planFileName } from './records.ts';
 import type { PlanRecord } from './records.ts';
 
@@ -43,5 +44,17 @@ export class DurationSequencer extends BaseSequencer {
     }
     const chosen = new Set(assigned);
     return Promise.resolve(files.filter((spec) => chosen.has(identity(spec))));
+  }
+
+  override sort(files: TestSpecification[]): Promise<TestSpecification[]> {
+    const { shuffle, seed } = this.ctx.config.sequence;
+    if (shuffle !== true) {
+      return super.sort(files);
+    }
+    // The order files are found in can differ between runs, so only the seed may decide.
+    const found = [...files].sort(
+      (a, b) => byText(a.project.name, b.project.name) || byText(a.moduleId, b.moduleId),
+    );
+    return Promise.resolve(shuffled(found, seed));
   }
 }

@@ -291,6 +291,22 @@ export function useRise(play: boolean, distance: number, durationMs: number): An
 }
 
 /**
+ * Moves a view up by `distance` points over motion.duration.rise, and back at 0: what goes out of the
+ * way of a list or a map while it is read. Nothing is laid out for it. A cut under reduced motion.
+ */
+export function useMoveUp(distance: number): AnimatedStyle {
+  const reduced = useReducedMotion();
+  const transform = [{ translateY: distance === 0 ? 0 : -distance }];
+  if (reduced) return { transform };
+  return {
+    transitionProperty: 'transform',
+    transitionDuration: motion.duration.rise,
+    transitionTimingFunction: EASE_OUT_CSS,
+    transform,
+  };
+}
+
+/**
  * MO-sheet for the sheet this app draws itself: it rises by its own height from under the bottom
  * edge over motion.duration.sheet when `shown` turns true, and leaves the same way. Under reduced
  * motion it does not move: it is the one short fade.

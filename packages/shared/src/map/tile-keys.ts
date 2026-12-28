@@ -51,6 +51,7 @@ export const TILE_KEYS_READ: {
     'level',
     'rank',
     'slug',
+    'st',
     'title',
   ],
   perIssue: ['n', 'd'],

@@ -83,6 +83,8 @@ export type ControllerInput = {
   filter: MapFilter; // what narrows the map: the level, the chosen issue and the filters a tile can answer
   filterKeys: TileFilterKeys | undefined; // MapMeta.filterKeys; absent for an older tile version
   selection: MapSelection | null;
+  /** The chosen place while the camera is on its way to it. */
+  openingDistrictId?: string | null;
   selectionLabel: { text: string; point: LngLat; below: boolean } | null;
   area: MapArea;
   zoom: number | null; // the last camera-idle zoom
@@ -260,6 +262,7 @@ function selectedDistrictOf(selection: MapSelection | null): MapLayerState['sele
   return {
     source: selection.districtKind === 'precinct' ? 'precinct' : selection.level,
     districtId: selection.districtId,
+    state: selection.state ?? null,
   };
 }
 
@@ -376,7 +379,9 @@ export function createMapControllerCore(
       match: currentMatch(),
       issueId: input.filter.issueId,
       selectedDistrict: selectedDistrictOf(input.selection),
+      outlined: input.selection?.kind === 'district' && input.selection.outline !== null,
       selectedPlaceTileId: input.selection?.kind === 'place' ? input.selection.tileId : null,
+      openingDistrictId: input.openingDistrictId ?? null,
       today,
       pinsShown: shows.pins,
       pulse,
@@ -667,6 +672,7 @@ export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>):
     filter,
     filterKeys,
     selection,
+    openingDistrictId,
     selectionLabel,
     area,
     zoom,
@@ -680,6 +686,7 @@ export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>):
       filter,
       filterKeys,
       selection,
+      openingDistrictId: openingDistrictId ?? null,
       selectionLabel,
       area,
       zoom,
@@ -694,6 +701,7 @@ export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>):
     filter,
     filterKeys,
     selection,
+    openingDistrictId,
     selectionLabel,
     area,
     zoom,

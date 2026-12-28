@@ -14,7 +14,14 @@ import { useExploreT } from './use-explore-t';
  * the rest. Choosing one changes what the grid and the map show. On a phone the row scrolls; on a wider
  * screen it holds the chips that fit whole and ends in More, which opens every other one at once.
  */
-export function ExploreChipRow({ data }: { data: ExploreReadyData }): JSX.Element {
+export function ExploreChipRow({
+  data,
+  coveredEnd = 0,
+}: {
+  data: ExploreReadyData;
+  /** The points at the row's end that the map's switch stands over. */
+  coveredEnd?: number;
+}): JSX.Element {
   const { t } = useExploreT();
   const { issues, viewerIssueIds, selectedIssueId, onSelectIssue } = data;
   const chips = useMemo(() => presentChips(issues, viewerIssueIds, t), [issues, viewerIssueIds, t]);
@@ -27,6 +34,7 @@ export function ExploreChipRow({ data }: { data: ExploreReadyData }): JSX.Elemen
       }}
       label={t('explore:chips.label')}
       moreLabel={t('explore:chips.more')}
+      coveredEnd={coveredEnd}
       testID={EXPLORE_TEST_IDS.chips}
     />
   );
