@@ -25,7 +25,7 @@ import type {
   PushRow,
   PushedNotice,
 } from '../../lib/push-text/render.ts';
-import { currentDeadline, loadReminderElections } from './reminder-deadline.ts';
+import { currentDeadline, loadReminderElections, reminderClosed } from './reminder-deadline.ts';
 
 /** One stored notification row as J-notify.push reads it. */
 export type StoredNotification = {
@@ -62,11 +62,13 @@ type Parsed =
       id: string;
       officeId: string;
       electionId: string;
+      /** The recipient's own run the row was written for; null when they follow the office. */
+      runId: string | null;
       /** The stored date and time; what is pushed is read from current rows. */
       closesOn: string;
       closesTime: string | null;
     }
-  | { type: 'deadline_changed' | 'government_ends'; id: string; officeId: string }
+  | { type: 'deadline_changed' | 'government_ends'; id: string; officeId: string; runId: string }
   | { type: 'new_filing'; id: string; officeId: string; personId: string }
   | { type: 'claim_prompt'; id: string; officeId: string; personId: string; candidacyId: string }
   | { type: 'new_registration'; id: string; officeId: string; personId: string }
@@ -112,7 +114,15 @@ type Parsed =
       personId: string | null;
     };
 
-type OpenDeclaration = { isPublic: boolean; nameInAlerts: boolean; ballotLine: string | null };
+/** A run of the recipient's for an office, open or ended. */
+type Run = {
+  id: string;
+  officeId: string;
+  open: boolean;
+  isPublic: boolean;
+  nameInAlerts: boolean;
+  ballotLine: string | null;
+};
 
 // The notices that are pushed.
 const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
@@ -227,16 +237,27 @@ function parseRow(row: StoredNotification): Parsed | null {
             id: row.id,
             officeId: target.data.office_id,
             electionId: target.data.id,
+            runId: target.data.declaration_id,
             closesOn: target.data.closes_on,
             closesTime: target.data.closes_time,
           }
         : null;
     }
-    case 'deadline_changed':
-    case 'government_ends': {
-      const target = targetSchemaFor(row.type).safeParse(row.target);
+    case 'deadline_changed': {
+      const target = targetSchemaFor('deadline_changed').safeParse(row.target);
       return target.success
-        ? { type: row.type, id: row.id, officeId: target.data.office_id }
+        ? {
+            type: row.type,
+            id: row.id,
+            officeId: target.data.office_id,
+            runId: target.data.declaration_id,
+          }
+        : null;
+    }
+    case 'government_ends': {
+      const target = targetSchemaFor('government_ends').safeParse(row.target);
+      return target.success
+        ? { type: row.type, id: row.id, officeId: target.data.office_id, runId: target.data.id }
         : null;
     }
     case 'new_filing': {
@@ -447,37 +468,69 @@ async function loadSuspendedReason(db: Db, recipientId: string): Promise<Suspend
   return reason.success ? reason.data : null;
 }
 
-// The recipient's open declarations on the offices; index declarations_one_open.
-async function loadOpenDeclarations(
-  db: Db,
-  recipientId: string,
-  officeIds: readonly string[],
-): Promise<Map<string, OpenDeclaration>> {
+// The recipient's runs for the offices, open and ended; index declarations_user.
+async function loadRuns(db: Db, recipientId: string, officeIds: readonly string[]): Promise<Run[]> {
   if (officeIds.length === 0) {
-    return new Map();
+    return [];
   }
-  const rows = await db.execute<{
-    office_id: string;
-    is_public: boolean;
-    name_in_alerts: boolean;
-    ballot_line: string | null;
-  }>(
-    sql`select office_id, is_public, name_in_alerts, ballot_line
+  return db.execute<Run>(
+    sql`select id, office_id as "officeId", ended_at is null as open, is_public as "isPublic",
+               name_in_alerts as "nameInAlerts", ballot_line as "ballotLine"
         from declarations
-        where user_id = ${recipientId}::uuid and office_id = any(${sql.param(officeIds)}::uuid[])
-          and ended_at is null`,
+        where user_id = ${recipientId}::uuid and office_id = any(${sql.param(officeIds)}::uuid[])`,
     'objects',
   );
-  return new Map(
-    rows.map((row) => [
-      row.office_id,
-      {
-        isPublic: row.is_public,
-        nameInAlerts: row.name_in_alerts,
-        ballotLine: row.ballot_line,
-      },
-    ]),
+}
+
+// The types that go to the runners of an office with no word of the run in the row. A prompt goes to
+// runners alone, the others to the followers too.
+const RUNNER_TYPES: ReadonlySet<string> = new Set<Parsed['type']>([
+  'claim_prompt',
+  'new_filing',
+  'new_registration',
+  'public_declaration',
+]);
+
+/**
+ * The rows of RUNNER_TYPES that lost their reason: the run that was open when the row was written
+ * has ended, and, but for a prompt, the recipient does not follow the office. A later run for the
+ * office does not take its place. Asked only of an office with an ended run, or a prompt with none.
+ */
+async function loadLapsed(
+  db: Db,
+  recipientId: string,
+  parsed: readonly Parsed[],
+  runs: readonly Run[],
+): Promise<ReadonlySet<string>> {
+  const asked = parsed.flatMap((row) => {
+    if (!RUNNER_TYPES.has(row.type) || !('officeId' in row)) {
+      return [];
+    }
+    const prompt = row.type === 'claim_prompt';
+    const own = runs.filter((run) => run.officeId === row.officeId);
+    const doubtful = own.some((run) => !run.open) || (prompt && own.length === 0);
+    return doubtful ? [{ id: row.id, officeId: row.officeId, prompt }] : [];
+  });
+  if (asked.length === 0) {
+    return new Set();
+  }
+  // index: notifications_pkey; declarations_one_open; follows_pkey
+  const rows = await db.execute<{ id: string }>(
+    sql`select a.id
+        from unnest(${sql.param(asked.map((row) => row.id))}::uuid[],
+                    ${sql.param(asked.map((row) => row.officeId))}::uuid[],
+                    ${sql.param(asked.map((row) => row.prompt))}::boolean[]) as a(id, office_id, prompt)
+        left join notifications n on n.id = a.id
+        where not exists (select 1 from declarations d
+                          where d.user_id = ${recipientId}::uuid and d.office_id = a.office_id
+                            and d.ended_at is null and d.created_at <= n.created_at)
+          and (a.prompt
+               or not exists (select 1 from follows f
+                              where f.follower_id = ${recipientId}::uuid
+                                and f.target_type = 'office' and f.target_id = a.office_id))`,
+    'objects',
   );
+  return new Set(rows.map((row) => row.id));
 }
 
 /**
@@ -487,7 +540,9 @@ async function loadOpenDeclarations(
  * fails logs `notify.push.target_invalid` with the row's id, and an unknown deadline
  * `notify.push.skipped` `deadline_unknown`. `now` tells which filing tracks have closed. A
  * suspension notice while the support address is not known is left out with `notify.push.skipped`
- * `no_support_email`: its sentence names that address.
+ * `no_support_email`: its sentence names that address. A row about the recipient's own run is left
+ * out with `declaration_ended` unless that very run is open, and takes its privacy as it is now
+ * (INV-46); a reminder whose deadline closed at the office is left out with `deadline_passed`.
  */
 export async function loadPushRows(
   db: Db,
@@ -537,11 +592,11 @@ export async function loadPushRows(
       : [],
   );
   const switches = flags ?? SWITCHES_OFF;
-  const [offices, handles, declared, suspendedReason, people, votes, totals, elections, endDays] =
+  const [offices, handles, runs, suspendedReason, people, votes, totals, elections, endDays] =
     await Promise.all([
       loadOffices(db, officeIds),
       loadHandles(db, actorIds),
-      loadOpenDeclarations(db, recipientId, officeIds),
+      loadRuns(db, recipientId, officeIds),
       suspension ? loadSuspendedReason(db, recipientId) : Promise.resolve(null),
       loadPeople(db, personIds),
       readAlertVotes(db, voteRefs, switches),
@@ -550,7 +605,12 @@ export async function loadPushRows(
       loadEndDays(db, endingOfficeIds),
     ]);
 
-  const issueNames = await loadIssueNames(db, parsed, votes);
+  const [issueNames, lapsed] = await Promise.all([
+    loadIssueNames(db, parsed, votes),
+    loadLapsed(db, recipientId, parsed, runs),
+  ]);
+  // At most one run for an office is open (declarations_one_open).
+  const openRuns = new Map(runs.filter((run) => run.open).map((run) => [run.officeId, run]));
   const supportEmail = supportAddress();
   const out: PushRow[] = [];
   for (const row of parsed) {
@@ -621,7 +681,13 @@ export async function loadPushRows(
     if (office === undefined) {
       continue;
     }
-    const declaration = declared.get(row.officeId) ?? null;
+    const declaration = openRuns.get(row.officeId) ?? null;
+    // The very run the row was written for; a newer one for the office does not stand in for it.
+    const ofRun = 'runId' in row ? row.runId : null;
+    if ((ofRun !== null && declaration?.id !== ofRun) || lapsed.has(row.id)) {
+      log.info('notify.push.skipped', { reason: 'declaration_ended' });
+      continue;
+    }
     const generic = usesGenericAlert(declaration);
     switch (row.type) {
       case 'public_declaration': {
@@ -645,6 +711,10 @@ export async function loadPushRows(
           log.info('notify.push.skipped', { reason: 'deadline_unknown' });
           break;
         }
+        if (reminderClosed(deadline, office.timezone, now)) {
+          log.info('notify.push.skipped', { reason: 'deadline_passed' });
+          break;
+        }
         out.push({
           type: row.type,
           id: row.id,
@@ -660,12 +730,10 @@ export async function loadPushRows(
         out.push({ type: row.type, id: row.id, office, generic });
         break;
       case 'government_ends': {
-        // A run withdrawn since the row was written, or a day no source states any more.
+        // Missing when no source states the day any more.
         const endsOn = endDays.get(row.officeId);
-        if (declaration === null || endsOn === undefined) {
-          log.info('notify.push.skipped', {
-            reason: declaration === null ? 'declaration_ended' : 'end_day_unknown',
-          });
+        if (endsOn === undefined) {
+          log.info('notify.push.skipped', { reason: 'end_day_unknown' });
           break;
         }
         out.push({ type: row.type, id: row.id, endsOn, office, generic });

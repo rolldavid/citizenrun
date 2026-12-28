@@ -15,6 +15,7 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { isTrackKind, reminderElectionId, trackSelected } from './ballot-track.ts';
 import type { ElectionFacts } from './ballot-track.ts';
+import { reminderClosed } from './reminder-deadline.ts';
 
 /** The declarations, or the follows, one batch reads and writes in one transaction. */
 const BATCH_SIZE = 1000;
@@ -278,7 +279,8 @@ async function followedPairs(
 
 type DueRow = { insert: NotificationInsert; pair: ReminderPair; threshold: ReminderThreshold };
 
-// The reminder each pair is due today, at most one per user and dedupe key: the first pair wins.
+// The reminder each pair is due today, at most one per user and dedupe key: the first pair wins, and
+// when its closing minute has passed no later one of the day speaks for it.
 function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
   const seen = new Set<string>();
   const due: DueRow[] = [];
@@ -302,6 +304,9 @@ function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
       continue;
     }
     seen.add(key);
+    if (reminderClosed(pair, pair.timezone, now)) {
+      continue;
+    }
     due.push({ insert: { ...row, id: newId(), userId: pair.userId }, pair, threshold });
   }
   return due;

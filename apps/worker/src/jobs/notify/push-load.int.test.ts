@@ -116,12 +116,12 @@ function changedRow(officeId: string, declarationId: string): StoredNotification
   };
 }
 
-function endsRow(officeId: string): StoredNotification {
+function endsRow(officeId: string, declarationId: string): StoredNotification {
   return {
     id: newId(),
     type: 'government_ends',
     actorId: null,
-    target: { type: 'declaration', id: newId(), office_id: officeId, bundle_id: newId() },
+    target: { type: 'declaration', id: declarationId, office_id: officeId, bundle_id: newId() },
     groupKey: null,
   };
 }
@@ -136,7 +136,7 @@ describe('loadPushRows', () => {
       officeId: target.id,
       nameInAlerts: true,
     });
-    const row = endsRow(target.id);
+    const row = endsRow(target.id, declaration.id);
     const endOn = (day: string | null, meta: Record<string, unknown>) =>
       db.execute(
         sql`update jurisdictions set ended_on = ${day}::date, field_meta = ${JSON.stringify(meta)}::jsonb
@@ -177,11 +177,16 @@ describe('loadPushRows', () => {
     const recipient = await insertUser(db);
     const a = await insertUser(db, { handle: 'fixture_a' });
     const b = await insertUser(db, { handle: 'fixture_b' });
+    const own = await insertDeclaration(db, {
+      userId: recipient.id,
+      officeId: third.id,
+      public: true,
+    });
     const stored = [
       declarationRow(first.id, a.id),
       declarationRow(second.id, b.id),
       declarationRow(first.id, b.id),
-      changedRow(third.id, newId()),
+      changedRow(third.id, own.id),
     ];
 
     let statements = 0;

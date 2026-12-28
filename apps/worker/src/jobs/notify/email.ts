@@ -26,6 +26,7 @@ import {
   loadRemovalOutcomeFacts,
 } from './email-data.ts';
 import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.ts';
+import { reminderClosed } from './reminder-deadline.ts';
 
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
@@ -220,8 +221,11 @@ function checkDeadlineEmail(
   if (facts.reminder === null) {
     return { skip: 'deadline_unknown' };
   }
+  if (reminderClosed(facts.reminder, facts.office.timezone, now)) {
+    return { skip: 'deadline_passed' };
+  }
   const days = daysUntil(facts.reminder.closesOn, facts.office.timezone, now);
-  return days < 0 ? { skip: 'deadline_passed' } : { skip: null, to: user.email, days };
+  return { skip: null, to: user.email, days };
 }
 
 // The email of the template, generic for a private declaration whose alerts do not name the

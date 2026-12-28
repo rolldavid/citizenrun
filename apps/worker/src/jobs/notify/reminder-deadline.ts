@@ -1,5 +1,6 @@
 // The deadline a stored reminder names when its push or email is sent, read from current rows.
 import type { Db } from '@citizenrun/db';
+import { filingWindowState } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { isTrackKind, trackSelected } from './ballot-track.ts';
 
@@ -83,6 +84,15 @@ function deadlineOf(date: StoredDeadline, track: ReminderTrack | undefined): Cur
         ? { confidence: track.confidence, sourceUrl: track.sourceUrl }
         : null,
   };
+}
+
+/**
+ * Whether filing has closed at `now` by the rule every page shows (L-filing-window-state): at the closing
+ * minute in the office's zone, and with no closing hour on file after the end of the day (D-081).
+ */
+export function reminderClosed(deadline: StoredDeadline, zone: string | null, now: Date): boolean {
+  const { closesOn, closesTime } = deadline;
+  return filingWindowState({ opensOn: null, closesOn, closesTime, zone }, now).state === 'closed';
 }
 
 const DAY_MS = 86_400_000;

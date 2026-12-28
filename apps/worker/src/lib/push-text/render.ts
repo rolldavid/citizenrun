@@ -56,8 +56,9 @@ export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'e
 export type PushNewsSummary = { officeCount: number; officeIds: readonly string[] };
 
 /**
- * One notification row as J-notify.push hands it to the renderer. `generic` is true when the
- * recipient's open declaration on the office is private with `name_in_alerts` off;
+ * One notification row as J-notify.push hands it to the renderer: its title, body and route all come
+ * from `generic`, true when the recipient's open declaration on the office is private with
+ * `name_in_alerts` off (the row's own run, when it was written for one);
  * `declared` is true when the recipient has an open declaration on the office. A social row
  * carries its actor's current handle and its `group_key`; an admin alert has no member, because it
  * is never pushed (D-801).
