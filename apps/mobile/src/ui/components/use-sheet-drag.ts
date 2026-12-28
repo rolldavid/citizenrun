@@ -82,7 +82,10 @@ export function useSheetDrag({ open, onClose }: { open: boolean; onClose: () => 
   };
   const pulls = (event: GestureResponderEvent): boolean => {
     const now = hand.current;
-    if (!open || now === null || event.nativeEvent.pageY - now.from < DRAG_FROM) return false;
+    // Up as well as down: a pull that ends above its start is a pull too, and no press on Close.
+    if (!open || now === null || Math.abs(event.nativeEvent.pageY - now.from) < DRAG_FROM) {
+      return false;
+    }
     dragged.current = true;
     return true;
   };

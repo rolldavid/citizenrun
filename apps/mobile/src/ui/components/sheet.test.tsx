@@ -317,8 +317,9 @@ describe('Sheet', () => {
     expect(kept).not.toHaveBeenCalled();
     fireEvent.pointerDown(grabber, { pointerId: 7, pointerType: 'mouse' });
     expect(kept).toHaveBeenCalledExactlyOnceWith(7);
-    // Up and sideways it does not move.
+    // Up it does not move, and the press a browser makes of the release is no press on Close.
     pull([-10, -40], 100);
+    fireEvent.click(grabber);
     expect(onClose).not.toHaveBeenCalled();
     // Let go a little further down it comes back.
     pull([10, 40, 60], 200);
