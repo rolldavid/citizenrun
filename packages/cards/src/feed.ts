@@ -119,8 +119,8 @@ function carousel(
 }
 
 /**
- * The canvases of a feed item, in page order. [] for a post, a repost, the suggested follows, an
- * office share whose office is gone, an item whose builder has no canvas for its data, and any type
+ * The canvases of a feed item, in page order. [] for a post, a repost, a shared record, the suggested
+ * follows, an office share whose office is gone, an item whose builder has no canvas for its data, and any type
  * this build does not know.
  */
 export function feedCardCanvases(
@@ -221,6 +221,8 @@ export function feedCardCanvases(
       const office = item.post.sharedOffice;
       return office === null ? [] : [officePage(bareOffice(office), t, ctx, options)];
     }
+    // A shared record has its own card (`shared-thing`).
+    case 'share':
     case 'post':
     case 'repost':
     case 'suggested_follows':

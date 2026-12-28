@@ -3,6 +3,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
 import type { Mock } from 'vitest';
+import type { JSX } from 'react';
 import { setSharesOpen } from '@/lib/shares-open';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -49,6 +50,8 @@ vi.mock('expo-router', async () => {
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
+// The image library does not load in this environment. This stands in for its view.
+vi.mock('expo-image', () => ({ Image: (): JSX.Element => <div /> }));
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (): never => {
