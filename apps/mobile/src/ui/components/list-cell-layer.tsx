@@ -25,23 +25,40 @@ export type ListCellLayerProps = {
   children?: ReactNode;
 };
 
+/** Whether anything a layer of the list holds asks it to stand above the others, and how it is asked. */
+export function useRaisedLayer(): { raised: ViewStyle | null; raise: Raise } {
+  // How many of the things the layer holds ask for it now.
+  const [asks, setAsks] = useState(0);
+  // One function for the life of the layer: what asks does so once, whatever the layer renders.
+  const [raise] = useState<Raise>(() => (raised: boolean): void => {
+    setAsks((count) => Math.max(0, count + (raised ? 1 : -1)));
+  });
+  return { raised: asks > 0 ? RAISED : null, raise };
+}
+
+/** What stands above the items is a layer beside them, which it asks for through this. */
+export function ListHeadLayer({
+  raise,
+  children,
+}: {
+  raise: Raise;
+  children: ReactNode;
+}): JSX.Element {
+  return <CellRaiseContext.Provider value={raise}>{children}</CellRaiseContext.Provider>;
+}
+
 /**
  * The view of one cell of C-List: the library's own view, which what the cell holds can raise
  * above the cells beside it (`useRaiseListCell`).
  */
 export function ListCellLayer({ ref, style, onLayout, children }: ListCellLayerProps): JSX.Element {
-  // How many of the things the cell holds ask for it now.
-  const [asks, setAsks] = useState(0);
-  // One function for the life of the cell: what asks does so once, whatever the cell renders.
-  const [raise] = useState<Raise>(() => (raised: boolean): void => {
-    setAsks((count) => Math.max(0, count + (raised ? 1 : -1)));
-  });
+  const { raised, raise } = useRaisedLayer();
   return (
     <CellRaiseContext.Provider value={raise}>
       <View
         {...(ref === undefined ? {} : { ref })}
         {...(onLayout === undefined ? {} : { onLayout })}
-        style={asks > 0 ? [style, RAISED] : style}
+        style={raised === null ? style : [style, raised]}
       >
         {children}
       </View>
@@ -50,8 +67,8 @@ export function ListCellLayer({ ref, style, onLayout, children }: ListCellLayerP
 }
 
 /**
- * Keeps the list cell this is drawn in above its neighbours while `raised` is true: what a
- * tooltip needs for a bubble that hangs under its control, over the next cell. Outside a list it
+ * Keeps the list cell this is drawn in, or what stands above the items, over the cells beside it
+ * while `raised` is true: what a tooltip needs for a bubble that hangs under its control. Outside a list it
  * does nothing.
  */
 export function useRaiseListCell(raised: boolean): void {
