@@ -161,18 +161,31 @@ function outlineOf(row: OfficeSummaryRow): OfficeSummary['outline'] {
   return { svg: row.districtOutlineSvg, bbox: [minX, minY, maxX, maxY] };
 }
 
+type VoteCounts = Pick<ResultView, 'totalVotes' | 'winnerVotes' | 'marginVotes'>;
+
+/** The votes of a stored result. A total of 0 is no count: none of the three is known then. */
+function countedVotes(votes: VoteCounts): VoteCounts {
+  return votes.totalVotes === 0
+    ? { totalVotes: null, winnerVotes: null, marginVotes: null }
+    : votes;
+}
+
 /** The newest general result (L-office-summary step 8b); null when the office has none. */
 function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
   if (row.lastResultId === null || row.lastResultElectionDate === null) {
     return null;
   }
-  const total = row.lastResultTotalVotes;
-  const margin = row.lastResultMarginVotes;
+  const counted = countedVotes({
+    totalVotes: row.lastResultTotalVotes,
+    winnerVotes: row.lastResultWinnerVotes,
+    marginVotes: row.lastResultMarginVotes,
+  });
+  const { totalVotes: total, marginVotes: margin } = counted;
   return {
     resultId: row.lastResultId,
     electionDate: row.lastResultElectionDate,
     totalVotes: total,
-    winnerVotes: row.lastResultWinnerVotes,
+    winnerVotes: counted.winnerVotes,
     marginVotes: margin,
     // Points in TypeScript with the shared rounding, never SQL round() (L-rounding).
     marginPoints:
@@ -1175,7 +1188,7 @@ function retentionOf(row: ResultDbRow): ResultView['retention'] {
  */
 export async function loadResultViews(
   db: Db | Tx,
-  input: { ids: readonly string[] },
+  input: { ids: readonly string[]; log: Pick<Logger, 'warn'> },
 ): Promise<Map<string, ResultView>> {
   const result = new Map<string, ResultView>();
   const ids = [...new Set(input.ids)];
@@ -1210,9 +1223,10 @@ export async function loadResultViews(
     'objects',
   );
   for (const row of rows) {
+    const { totalVotes, winnerVotes, marginVotes } = countedVotes(row);
     const known =
-      row.totalVotes !== null && row.population18 !== null && row.population18 > 0
-        ? { votes: row.totalVotes, population: row.population18 }
+      totalVotes !== null && row.population18 !== null && row.population18 > 0
+        ? { votes: totalVotes, population: row.population18 }
         : null;
     result.set(row.id, {
       id: row.id,
@@ -1221,10 +1235,10 @@ export async function loadResultViews(
       party: row.party,
       seat: row.seat,
       turnoutClass: row.turnoutClass,
-      totalVotes: row.totalVotes,
+      totalVotes,
       turnoutPct: known === null ? null : roundDiv(100 * known.votes, known.population),
-      winnerVotes: row.winnerVotes,
-      marginVotes: row.marginVotes,
+      winnerVotes,
+      marginVotes,
       contested: row.contested,
       candidates:
         row.candidates === null
@@ -1239,7 +1253,7 @@ export async function loadResultViews(
       sourceUrl: sendableAddress(row.sourceUrl),
       checkedAt: row.checkedAt,
       retention: retentionOf(row),
-      noVote: resultNoVote(row),
+      noVote: resultNoVote(row, input.log),
     });
   }
   return result;

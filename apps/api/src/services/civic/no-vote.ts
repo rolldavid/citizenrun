@@ -1,5 +1,5 @@
 import { sendableAddress } from '@citizenrun/shared';
-import type { ResultView } from '@citizenrun/shared';
+import type { Logger, ResultView } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { z } from 'zod';
@@ -12,7 +12,8 @@ export function storedNoVoteSql(r: SQL): SQL {
   return sql`to_jsonb(${r}) -> 'no_vote'`;
 }
 
-const StoredNoVoteSchema = z.strictObject({
+// A key added later is left out, never a reason to say nothing.
+const StoredNoVoteSchema = z.object({
   seats: z.int().min(1),
   law: z.string().min(1),
   law_url: z.string().nullable(),
@@ -23,15 +24,25 @@ type StoredResult = Pick<ResultView, 'contested' | 'totalVotes' | 'candidates' |
 /**
  * The law that declared the winners of a result without a vote. Null unless the row bears it out: nobody
  * else ran, no votes are on file of anybody, everyone named was declared the winner, no more of them than
- * there were seats, and a paper is on file. Votes on file always win over a stored law.
+ * there were seats, and a paper is on file. Votes on file always win over a stored law. A stored value
+ * that cannot be read is logged by the id of its result alone.
  */
-export function resultNoVote(row: StoredResult & { noVote: unknown }): ResultView['noVote'] {
+export function resultNoVote(
+  row: StoredResult & { id: string; noVote: unknown },
+  log: Pick<Logger, 'warn'>,
+): ResultView['noVote'] {
+  if (row.noVote === null || row.noVote === undefined) {
+    return null;
+  }
   const parsed = StoredNoVoteSchema.safeParse(row.noVote);
+  if (!parsed.success) {
+    log.warn('civic.no_vote_invalid', { resultId: row.id });
+    return null;
+  }
   const people = row.candidates ?? [];
   if (
-    !parsed.success ||
     row.contested !== false ||
-    row.totalVotes !== null ||
+    (row.totalVotes ?? 0) !== 0 ||
     sendableAddress(row.sourceUrl) === null ||
     people.length === 0 ||
     people.length > parsed.data.seats ||
