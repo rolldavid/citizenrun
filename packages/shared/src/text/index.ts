@@ -1,6 +1,7 @@
 export { isAbout } from './about.ts';
 export { deadlineLabel } from './deadline-label.ts';
 export { dealLine } from './deal-line.ts';
+export { districtTitle } from './district-title.ts';
 export { leanLabel } from './lean-label.ts';
 export { licenseInCredit } from './license-in-credit.ts';
 export { officeHoursLines } from './office-hours.ts';

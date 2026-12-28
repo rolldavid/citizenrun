@@ -1,7 +1,5 @@
-import { mercatorBoundsToLngLat } from '@citizenrun/shared';
+import { mercatorBoundsToLngLat, districtTitle } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
-
-import { districtTitle } from '@/lib/view-models/district-title';
 
 import { SELECT_MAX_ZOOM } from './map-constants';
 import type { MapCameraRequest, MapSelection } from './office-map.types';
