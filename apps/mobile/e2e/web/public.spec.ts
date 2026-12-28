@@ -11,6 +11,7 @@ import type {
   TestInfo,
 } from '@playwright/test';
 
+import { drawnRingShows } from '../drawn-ring.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
@@ -125,7 +126,8 @@ type TabWalk = { reached: number; missed: string[]; ringless: string[] };
 
 /**
  * Presses Tab from the top of the page until focus is back on the document or the presses run out,
- * and answers which visible controls never had focus and which had it with no ring.
+ * and answers which visible controls never had focus and which had it with no ring: neither the
+ * browser's outline nor a whole one the control draws itself.
  */
 async function walkByTab(page: Page): Promise<TabWalk> {
   await page.evaluate(() => {
@@ -154,7 +156,7 @@ async function walkByTab(page: Page): Promise<TabWalk> {
     if (at === null) {
       break;
     }
-    if (!at.ring) {
+    if (!at.ring && !(await drawnRingShows(page))) {
       ringless.push(at.html);
     }
   }

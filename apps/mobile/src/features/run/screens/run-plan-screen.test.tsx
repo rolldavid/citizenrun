@@ -32,6 +32,7 @@ import { setScreenFocused as setTestScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
+import { deadlineDate } from '@/ui/present/present-deadline-block';
 import { size } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';
@@ -514,7 +515,10 @@ describe('RunPlanScreenView', () => {
   it('the next step is the first thing on the plan, with its date, and opens it', () => {
     draw(fixtures.runPlanOpen);
     const next = screen.getByTestId('run.next-step');
-    expect(nameOf(next)).toBe('Next step. Collect petition signatures. due Jan 8, 2027');
+    const { petitionDue } = planOf(fixtures.runPlanOpen).plan.track ?? {};
+    if (petitionDue == null) throw new Error('the fixture has no petition day');
+    const day = deadlineDate(petitionDue, 'America/New_York', { locale: 'en', now: NOW });
+    expect(nameOf(next)).toBe(`Next step. Collect petition signatures. due ${day}`);
     const [first] = within(screen.getByTestId('run.sheet-scroll')).getAllByRole('button');
     expect(first).toBe(next);
     expect(precedes(next, screen.getByTestId('run.deadline-live'))).toBe(true);
