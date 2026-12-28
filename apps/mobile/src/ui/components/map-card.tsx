@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { districtTitle } from '@/lib/view-models/district-title';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -58,14 +59,6 @@ function levelLabelOf(level: DistrictRef['level'], t: TFunction): string {
     default:
       return assertNever(level);
   }
-}
-
-/** A numbered body's own numbered district: "Public Utility District 1, District 2". */
-const NUMBER_THEN_DISTRICT = /(\d) (?=District \d+$)/u;
-
-/** A district's name as its card draws it: the body's number and the district's are told apart. */
-export function districtTitle(name: string): string {
-  return name.replace(NUMBER_THEN_DISTRICT, '$1, ');
 }
 
 /** The words of a district's card, and what a screen reader says of its map (MAP-strings). */
