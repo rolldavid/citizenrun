@@ -6,8 +6,14 @@ import { describe, expect, it } from 'vitest';
 import type { LoadedRecordsFiles } from '../lib/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { runRecordsBuild } from './build.ts';
-import { LOCAL_OUTPUT_MAX_AGE_DAYS, buildLocalBodies } from './build-local.ts';
+import {
+  LOCAL_OUTPUT_MAX_AGE_DAYS,
+  buildLocalBodies,
+  filterKnownRecordRows,
+  knownPerson,
+} from './build-local.ts';
 import type { LocalBuild } from './build-local.ts';
+import { omitUnknownPeopleRows } from './bundle-assemble.ts';
 import { readScopeOutput } from './bundle-rows.ts';
 import { readLabelQueue, writeLabelQueue } from './label-queue.ts';
 import type { LocalOutput } from './local.ts';
@@ -406,5 +412,134 @@ describe('buildMinutesBodies', () => {
         })
       ).bodies,
     ).toEqual([]);
+  });
+
+  it('omits member and vote rows whose person is absent from the edition and counts omissions per body', async () => {
+    const { people } = await minutesWorld();
+    expect(knownPerson(people, 'filing:missing-candidate')).toBe(false);
+
+    const knownKey = [...people.known][0];
+    if (knownKey === undefined) throw new Error('expected at least one fixture person');
+
+    const filtered = filterKnownRecordRows(people, {
+      votes: [
+        {
+          source_key: 'rc:1|' + knownKey,
+          roll_call_key: 'rc:1',
+          person_key: knownKey,
+          option: 'yes',
+        },
+        {
+          source_key: 'rc:1|filing:missing-candidate',
+          roll_call_key: 'rc:1',
+          person_key: 'filing:missing-candidate',
+          option: 'no',
+        },
+      ],
+      members: [
+        {
+          source_key: `${MINUTES_BODY}|${knownKey}`,
+          body_key: MINUTES_BODY,
+          person_key: knownKey,
+          office_key: null,
+          first_day: '2025-01-01',
+          last_day: null,
+          is_current: true,
+          roll_calls_in_service: 1,
+          roll_calls_linked: 1,
+          complete: true,
+          votes_cast: 1,
+        },
+        {
+          source_key: `${MINUTES_BODY}|filing:missing-candidate`,
+          body_key: MINUTES_BODY,
+          person_key: 'filing:missing-candidate',
+          office_key: null,
+          first_day: '2025-01-01',
+          last_day: null,
+          is_current: true,
+          roll_calls_in_service: 1,
+          roll_calls_linked: 1,
+          complete: true,
+          votes_cast: 1,
+        },
+      ],
+    });
+    expect(filtered.members.map((m) => m.person_key)).toEqual([knownKey]);
+    expect(filtered.membersOmitted).toBe(1);
+    expect(filtered.votes.map((v) => v.person_key)).toEqual([knownKey]);
+    expect(filtered.votesOmitted).toBe(1);
+
+    const omitted = omitUnknownPeopleRows(
+      {
+        rollCalls: [
+          {
+            source_key: 'rc:1',
+            body_key: MINUTES_BODY,
+            measure_key: `${MINUTES_BODY}:m1`,
+            version_key: null,
+            vote_date: '2025-11-01',
+            motion: 'Adopt',
+            kind: 'passage',
+            yes_relation: 'enact',
+            fast_track_statute: null,
+            contest: 'contested',
+            yes_count: 1,
+            no_count: 1,
+            present_count: 0,
+            not_voting_count: 0,
+            party_tallies: null,
+            result: 'passed',
+            passed: true,
+            not_counted_reason: null,
+            source_url: 'https://fixture.example.test/minutes',
+            checked_at: '2025-12-01T00:00:00.000Z',
+            read_from: 'minutes',
+            source_quote: 'Adopted by a recorded roll call vote.',
+          },
+        ],
+        memberVotes: [
+          {
+            source_key: 'rc:1|' + knownKey,
+            roll_call_key: 'rc:1',
+            person_key: knownKey,
+            option: 'yes',
+          },
+        ],
+        members: [
+          {
+            source_key: `${MINUTES_BODY}|${knownKey}`,
+            body_key: MINUTES_BODY,
+            person_key: knownKey,
+            office_key: null,
+            first_day: '2025-01-01',
+            last_day: null,
+            is_current: true,
+            roll_calls_in_service: 1,
+            roll_calls_linked: 1,
+            complete: true,
+            votes_cast: 1,
+          },
+          {
+            source_key: `${MINUTES_BODY}|roster:absent-person`,
+            body_key: MINUTES_BODY,
+            person_key: 'roster:absent-person',
+            office_key: null,
+            first_day: '2025-01-01',
+            last_day: null,
+            is_current: true,
+            roll_calls_in_service: 1,
+            roll_calls_linked: 1,
+            complete: true,
+            votes_cast: 1,
+          },
+        ],
+      },
+      people.known,
+    );
+    expect(omitted.members.map((m) => m.person_key)).toEqual([knownKey]);
+    expect(omitted.membersOmitted).toBe(1);
+    expect(omitted.membersByBody).toEqual({ [MINUTES_BODY]: 1 });
+    expect(omitted.byBody).toEqual({ [MINUTES_BODY]: 1 });
   });
 });
